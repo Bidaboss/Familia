@@ -64,6 +64,8 @@ import fr.familia.app.core.power.rememberBatterySaving
 import fr.familia.app.feature.trips.map.GeoPoint
 import fr.familia.app.feature.trips.carnet.flagOf
 import fr.familia.app.core.model.TravelPlace
+import fr.familia.app.feature.trips.carnet.ManualTrip
+import fr.familia.app.feature.trips.carnet.manualGroups
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
@@ -247,7 +249,7 @@ fun TripsScreen(
               // count too: a member with only those sees « Souvenirs ».
               if (success != null && !(success.isEmpty && handAdded.isEmpty())) {
                   TripsSwitch(
-                      souvenirs, success.past.size + handAdded.size, onChoose = { souvenirs = it },
+                      souvenirs, success.past.size + manualGroups(handAdded).size, onChoose = { souvenirs = it },
                       Modifier.align(Alignment.CenterHorizontally).padding(start = 16.dp, end = 16.dp, top = if (globeOn) 0.dp else 8.dp, bottom = 8.dp),
                   )
               }
@@ -635,7 +637,10 @@ internal fun MiniLandscape(landscape: TripLandscape, modifier: Modifier, pale: B
     }
 }
 
-/** A card of « Souvenirs »: a past trip, or a destination added by hand to the carnet (règle 38). */
+/**
+ * A card of « Souvenirs »: a past trip, or a trip added by hand to the carnet (règle 38), one card
+ * for all its places (retour de l'admin du 29/11).
+ */
 private sealed interface SouvenirItem {
     val date: LocalDate
     val key: String
@@ -645,9 +650,9 @@ private sealed interface SouvenirItem {
         override val key: String get() = "past-" + summary.trip.id
     }
 
-    data class HandAdded(val place: TravelPlace) : SouvenirItem {
-        override val date: LocalDate get() = place.date
-        override val key: String get() = "hand-" + place.id
+    data class HandAdded(val trip: ManualTrip) : SouvenirItem {
+        override val date: LocalDate get() = trip.start
+        override val key: String get() = "hand-" + trip.places.first().id
     }
 }
 
@@ -655,8 +660,8 @@ private sealed interface SouvenirItem {
 @Composable
 private fun Souvenirs(state: TripsUiState.Success, onOpenTrip: (String) -> Unit, handAdded: List<TravelPlace> = emptyList(), onOpenCarnet: (() -> Unit)? = null) {
     val columns = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2
-    // The trips and the hand-added destinations (règle 38) together, the most recent first.
-    val cards = (state.past.map { SouvenirItem.Trip(it) } + handAdded.map { SouvenirItem.HandAdded(it) }).sortedByDescending { it.date }
+    // The trips and the hand-added trips (règle 38, one card each, its places inside) together, the most recent first.
+    val cards = (state.past.map { SouvenirItem.Trip(it) } + manualGroups(handAdded).map { SouvenirItem.HandAdded(it) }).sortedByDescending { it.date }
     LazyColumn(
         Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
@@ -674,7 +679,7 @@ private fun Souvenirs(state: TripsUiState.Success, onOpenTrip: (String) -> Unit,
                 row.forEach { card ->
                     when (card) {
                         is SouvenirItem.Trip -> SouvenirCard(card.summary, Modifier.weight(1f)) { onOpenTrip(card.summary.trip.id) }
-                        is SouvenirItem.HandAdded -> HandAddedCard(card.place, Modifier.weight(1f), onOpenCarnet)
+                        is SouvenirItem.HandAdded -> HandAddedCard(card.trip, Modifier.weight(1f), onOpenCarnet)
                     }
                 }
                 repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
@@ -705,18 +710,21 @@ private fun SouvenirCard(summary: TripSummary, modifier: Modifier, onClick: () -
 }
 
 /**
- * A destination added by hand to the carnet (récit 107, règle 38): no photo, no path, so its flag
- * on a sand band; a touch opens the carnet.
+ * A trip added by hand to the carnet (récit 107, règle 38): no photo, no path, so the flag of its
+ * first place on a sand band, its name, its month and days, then its places (« La Samoure · 3 j,
+ * Noé · 2 j »); a touch opens the carnet. One card for the whole trip (retour de l'admin du 29/11).
  */
 @Composable
-private fun HandAddedCard(place: TravelPlace, modifier: Modifier, onOpen: (() -> Unit)?) {
+private fun HandAddedCard(trip: ManualTrip, modifier: Modifier, onOpen: (() -> Unit)?) {
+    val place = trip.places.first()
     val line = stringResource(
         R.string.trips_dates_and_length,
-        place.date.format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH)).replaceFirstChar { it.titlecase(Locale.FRANCE) },
-        pluralStringResource(R.plurals.trips_days, place.days, place.days),
+        trip.start.format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH)).replaceFirstChar { it.titlecase(Locale.FRANCE) },
+        pluralStringResource(R.plurals.trips_days, trip.days, trip.days),
     )
     val added = stringResource(R.string.carnet_hand_added)
-    val description = "${place.name}, $line, $added"
+    val stops = if (trip.places.size > 1) trip.places.map { stringResource(R.string.carnet_manual_line, it.name, it.days) }.joinToString(", ") else null
+    val description = listOfNotNull(trip.title, line, stops, added).joinToString(", ")
     Column(
         modifier
             .clip(RoundedCornerShape(24.dp))
@@ -729,8 +737,9 @@ private fun HandAddedCard(place: TravelPlace, modifier: Modifier, onOpen: (() ->
             contentAlignment = Alignment.Center,
         ) { Text(place.countryCode?.let(::flagOf).orEmpty(), fontSize = 40.sp) }
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(place.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = TripPathColors.Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(trip.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = TripPathColors.Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(line, style = MaterialTheme.typography.bodyMedium, color = TripPathColors.InkSoft)
+            stops?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = TripPathColors.Ink, maxLines = 3, overflow = TextOverflow.Ellipsis) }
             Text(added, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = TripPathColors.InkSoft)
         }
     }

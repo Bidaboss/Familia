@@ -1,6 +1,8 @@
 package fr.familia.app.feature.trips.list
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -51,5 +53,24 @@ class TripsHandAddedTest {
         compose.onNodeWithText("Souvenirs", substring = true, useUnmergedTree = true).performClick()
         compose.waitForIdle()
         compose.onNodeWithContentDescription("Lisbonne, ", substring = true).assertExists()
+    }
+
+    @Test
+    fun `a trip of several places added by hand is one card of Souvenirs, its places inside`() {
+        val start = LocalDate.now().minusDays(20)
+        fun stop(id: String, name: String, day: Long, days: Int) = TravelPlace(
+            id = id, name = name, country = "Portugal", countryCode = "PT", lat = 38.72, lng = -9.14,
+            date = start.plusDays(day), days = days, tripId = "t1", tripName = "Le tour des îles",
+        )
+        val trip = listOf(stop("a", "Samoure", 0, 3), stop("b", "Camilles", 3, 2), stop("c", "Noé", 5, 1))
+        val empty = TripsUiState.Success(emptyList(), emptyList(), emptyList(), LocalDate.now(), canCreate = false)
+        compose.setContent {
+            FamiliaTheme { TripsScreen(empty, {}, {}, {}, {}, onOpenCarnet = {}, handAdded = trip) }
+        }
+        compose.onNodeWithText("Souvenirs", substring = true, useUnmergedTree = true).performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription("Le tour des îles, ", substring = true).assertCountEquals(1)
+        compose.onNodeWithContentDescription("Samoure · 3 j, Camilles · 2 j, Noé · 1 j", substring = true).assertExists()
+        compose.onAllNodesWithContentDescription("Camilles, ", substring = true).assertCountEquals(0)
     }
 }

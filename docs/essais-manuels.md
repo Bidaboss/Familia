@@ -2905,3 +2905,10 @@ Sur un téléphone en Android 10 ou plus :
 2. C'est la même que sur la tuile de la liste des voyages : la photo envoyée avec « Choisir dans la galerie » si elle existe, sinon celle trouvée d'après le nom du voyage, sinon celle de la première destination.
 3. ⟳ reste : « Autre photo » pour les participants, « Photo du voyage » (« Autre photo », « Choisir dans la galerie », « Retirer la photo envoyée ») pour le créateur, l'admin et un chef de famille qui part.
 4. « Crédits des photos », en bas, ne cite plus que cette photo.
+
+## Voyages, « Souvenirs » : un voyage du carnet = un souvenir (retour du 29/11)
+
+**Publier Firebase : non.**
+1. Ajouter au carnet de baroudeur un voyage de 3 lieux (« Ajouter un voyage »), puis ouvrir Voyages, onglet « Souvenirs ».
+2. Une seule carte pour ce voyage : drapeau du premier lieu, nom du voyage (sinon le premier lieu), « Septembre 2026 · 6 jours », puis ses lieux avec leurs jours (« Samoure · 3 j, Camilles · 2 j, Noé · 1 j »), et « Ajouté à la main ». Toucher la carte ouvre le carnet.
+3. Le compteur « Souvenirs (N) » compte ce voyage une fois. Les anciennes destinations dont les dates se suivent forment aussi une seule carte, comme dans le carnet.
