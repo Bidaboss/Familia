@@ -223,12 +223,16 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
         if (line.rows.firstOrNull() !is TimelineRow.Move) spots.firstOrNull()?.let { InsertPoint(it, actions, hasDestination) }
         line.rows.forEachIndexed { index, row ->
             when (row) {
-                is TimelineRow.Destination -> DestinationRow(
+                is TimelineRow.Destination -> {
+                    val plus = changeNights(trip, steps, row.step, 1)
+                    DestinationRow(
                     trip = trip,
                     row = row,
-                    plusBlocked = changeNights(trip, steps, row.step, 1) is NightsChange.Blocked,
+                    plusBlocked = plus is NightsChange.Blocked,
                     actions = actions,
-                    blocked = blocked?.takeIf { it.first == row.step.id }?.second,
+                    // The phrase only where it is true: the last destination, already at the return (retour du 29/11).
+                    blocked = blocked?.takeIf { it.first == row.step.id }?.second
+                        ?: (plus as? NightsChange.Blocked)?.why?.takeIf { it == NightsBlock.AtReturn },
                     onChange = { delta ->
                         val onNights = actions.onNights ?: return@DestinationRow
                         when (val change = onNights(row.step.id, delta)) {
@@ -236,7 +240,8 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
                             is NightsChange.Blocked -> blocked = row.step.id to change.why
                         }
                     },
-                )
+                    )
+                }
                 is TimelineRow.Move -> PlusAndMove(spots.getOrNull(index), row, actions, hasDestination)
             }
             if (insertAfter(line.rows, index)) spots.getOrNull(index + 1)?.let { InsertPoint(it, actions, hasDestination) }
@@ -414,9 +419,9 @@ private fun DestinationRow(trip: Trip, row: TimelineRow.Destination, plusBlocked
                 NightsButton("+", stringResource(R.string.timeline_more_a11y, name), enabled = !plusBlocked) { onChange(1) }
             }
         }
-        if (actions.onNights != null && (plusBlocked || blocked != null)) {
+        if (actions.onNights != null && blocked != null) {
             Text(
-                stringResource(if (blocked == NightsBlock.OneNight) R.string.timeline_one_night else R.string.timeline_at_return),
+                stringResource(nightsBlockText(blocked)),
                 style = MaterialTheme.typography.bodySmall,
                 color = InkSoft,
                 modifier = Modifier.padding(start = ROUND_SIZE + 8.dp),
@@ -680,3 +685,10 @@ private val Thread = Color(0xFFB8C7D0)
 private val Cream = Color(0xFFEDE3D6)
 private val EndRound = Color(0xFF9FB2BD)
 private val MenuBackground = Color(0xFFF4F5F7)
+
+/** What a blocked « − » or « + » says, in few words. */
+internal fun nightsBlockText(why: NightsBlock): Int = when (why) {
+    NightsBlock.OneNight -> R.string.timeline_one_night
+    NightsBlock.AtReturn -> R.string.timeline_at_return
+    NightsBlock.Full -> R.string.timeline_full
+}

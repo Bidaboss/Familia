@@ -207,7 +207,7 @@ private fun DestinationCard(
         )
         blocked?.let { why ->
             Text(
-                stringResource(if (why == NightsBlock.OneNight) R.string.timeline_one_night else R.string.timeline_at_return),
+                stringResource(nightsBlockText(why)),
                 fontSize = 13.sp,
                 color = InkSoft,
             )
