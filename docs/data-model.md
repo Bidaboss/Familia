@@ -888,7 +888,7 @@ Droits : tous les membres lisent les commentaires et en écrivent en leur nom. S
 | `kind` | texte, facultatif | « Type de voyage » (demande du 29/11) : `croisiere` ou `roadtrip`. Absent : un voyage classique. Choisi dans le formulaire du voyage, affiché dans la pastille de la couverture et de la liste (« Voyage programmé · Croisière ») |
 | `createdAt`, `updatedAt` | horodatage | Heure du serveur |
 
-Droits : seul un membre de `readerIds` lit le voyage. L'appli le cherche avec `readerIds array-contains <son id>`, car les règles refusent toute requête plus large. Par défaut, tous les membres proposés par `tripAudience()` sont cochés, et le créateur décoche qui ne doit pas le voir (récit 12). La liste est figée au moment où elle est enregistrée : un membre ajouté plus tard à la famille ne voit pas les anciens voyages, sauf si le créateur le coche. Seul un adulte crée un voyage (PRD rév. 131) : un enfant y participe quand un adulte l'ajoute, et il dit alors « bien arrivé » et remplit les étapes. Le créateur et l'admin principal le modifient et le suppriment. Le créateur peut ajouter comme participant n'importe quel membre de la famille, de tous les foyers, enfants compris, car plusieurs foyers partent souvent ensemble (PRD rév. 190). L'appli propose aussi « Ajouter toute la famille » et « Ajouter tout le foyer … ».
+Droits : seul un membre de `readerIds` lit le voyage, et l'admin principal (pour « Voir comme » : l'appli cherche les voyages que le membre vu suit ; ses étapes, lieux, mots, couvertures, photos, notes vocales et films aussi, côté Firestore seulement : Storage ne peut pas reconnaître l'admin sans lire un troisième document, donc les fichiers d'un voyage qu'il ne suit pas ne s'affichent pas en « Voir comme »). Documents, valise, liste « à emporter » et alertes restent privés. L'appli le cherche avec `readerIds array-contains <son id>`, car les règles refusent toute requête plus large. Par défaut, tous les membres proposés par `tripAudience()` sont cochés, et le créateur décoche qui ne doit pas le voir (récit 12). La liste est figée au moment où elle est enregistrée : un membre ajouté plus tard à la famille ne voit pas les anciens voyages, sauf si le créateur le coche. Seul un adulte crée un voyage (PRD rév. 131) : un enfant y participe quand un adulte l'ajoute, et il dit alors « bien arrivé » et remplit les étapes. Le créateur et l'admin principal le modifient et le suppriment. Le créateur peut ajouter comme participant n'importe quel membre de la famille, de tous les foyers, enfants compris, car plusieurs foyers partent souvent ensemble (PRD rév. 190). L'appli propose aussi « Ajouter toute la famille » et « Ajouter tout le foyer … ».
 
 ### `trips/{tripId}/steps/{stepId}`
 
@@ -1008,16 +1008,18 @@ Récit 122 : ces trois champs sont facultatifs, écrits seulement quand ils ont 
 
 Droits : ceux qui suivent le voyage (`readerIds`) lisent, les participants ajoutent, modifient et suppriment, sous une destination qui existe ; l'admin principal peut aussi supprimer. Un nom changé retire l'adresse et le point (c'est un autre lieu). `onStepDeletedPlaces` supprime les lieux d'une destination supprimée ; la suppression du voyage les emporte tous. Tests : `firebase/tests/tripPlaces.test.mjs` et `firebase/functions/test/tripPlaces.test.ts`.
 
-### `trips/{tripId}/covers/{stepId}` (« Autre photo », demande de l'admin du 25/11 soir)
+### `trips/{tripId}/covers/_own` (récit 124 b, la photo du voyage ajoutée à la main)
+
+La photo principale d'un voyage est seulement celle ajoutée à la main (demande du 29/11 soir) : aucune photo n'est cherchée. Sans ce document, le paysage dessiné.
 
 | Champ | Type | Rôle |
 |---|---|---|
-| `url` | texte | La photo choisie pour la couverture de la destination `stepId`, toujours sur `https://upload.wikimedia.org/`, 600 caractères au plus |
-| `credit` | texte | Auteur et licence de la photo, 1 à 200 caractères, montré dans « Crédits des photos » |
-| `byId` | texte | Le participant qui l'a choisie (lui-même) |
+| `photo` | texte | La base des fichiers envoyés d'abord dans Storage : `trips/{tripId}/cover/{memberId}/{photoId}` (`.jpg`, 1600 px, et `-thumb.jpg`), dans le dossier de l'expéditeur |
+| `credit` | texte | « Photo de » et le prénom de l'expéditeur |
+| `byId` | texte | L'expéditeur (lui-même) |
 | `updatedAt` | horodatage | Heure du serveur |
 
-Droits : ceux qui suivent le voyage lisent ; chaque participant choisit une autre photo pour toute la famille, sous une destination qui existe ; un participant ou l'admin principal supprime. La suppression du voyage les emporte. Sans document, l'appli montre la photo qu'elle trouve. Tests : `firebase/tests/tripCovers.test.mjs`.
+Droits : ceux qui suivent le voyage lisent ; l'admin principal, le créateur ou un chef de famille qui part envoient, remplacent et retirent. Les anciens documents d'« Autre photo » (sous l'id d'une destination ou `_trip`) ne sont plus écrits ni lus par l'appli ; un participant ou l'admin principal peut les supprimer, et la suppression du voyage les emporte. `deleteSharedBy` retire le `_own` d'un membre retiré et son dossier. Tests : `firebase/tests/tripCovers.test.mjs`, `firebase/tests/storage.test.mjs`.
 
 ### `members/{memberId}/travelPlaces/{placeId}` (récit 107, destinations ajoutées à la main au carnet de baroudeur)
 

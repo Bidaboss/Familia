@@ -67,19 +67,12 @@ interface TripRepository {
      */
     suspend fun alertFamily(tripId: String, me: Member)
 
-    /**
-     * « Autre photo » (demande de l'admin du 25/11 soir): the photo chosen for the cover of each
-     * destination, by step id, the same for the whole family, updated live. Empty while none was chosen.
-     */
-    fun observeCovers(tripId: String): Flow<Map<String, fr.familia.app.core.place.PlacePhoto>> = kotlinx.coroutines.flow.flowOf(emptyMap())
-
-    /** [me], who takes part in the trip, chooses [photo] for the cover of the destination [stepId], for everyone. */
-    suspend fun chooseCover(tripId: String, stepId: String, photo: fr.familia.app.core.place.PlacePhoto, me: Member) = Unit
+    /** The photo added by hand for the cover of the trip (récit 124 b), by its path in Storage; null: none. */
+    fun observeOwnCover(tripId: String): Flow<fr.familia.app.core.place.PlacePhoto?> = kotlinx.coroutines.flow.flowOf(null)
 
     /**
      * [me] puts their own photo, sent beforehand to Storage at [base] (récit 124 b), on the cover of
-     * the trip, credited « Photo de » and their first name. In [observeCovers] it is the key
-     * « _own », whose address is then the path of the file in Storage.
+     * the trip, credited « Photo de » and their first name ([observeOwnCover]).
      */
     suspend fun chooseOwnCover(tripId: String, base: String, me: Member) = Unit
 

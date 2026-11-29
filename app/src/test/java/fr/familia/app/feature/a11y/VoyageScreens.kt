@@ -169,7 +169,7 @@ internal object VoyageScreens {
             TripDetailScreen(
                 previewTripDetail(), {}, {}, {}, {}, {}, {}, {}, photos = previewAlbumPhotos(), onOpenExpenses = {},
                 illustrated = true,
-                cover = { success -> fr.familia.app.feature.trips.detail.TripCoverCarousel(success.trip, success.steps, null, today = success.today) },
+                cover = { success -> fr.familia.app.feature.trips.detail.TripCoverCard(success.trip, success.steps, today = success.today) },
                 onOpenEnrich = {}, onOpenPacking = {}, packingCount = 2, onOpenDocuments = {}, onShare = {},
             )
         },
