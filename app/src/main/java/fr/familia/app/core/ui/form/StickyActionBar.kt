@@ -1,27 +1,18 @@
 package fr.familia.app.core.ui.form
 
+import fr.familia.app.core.ui.FormSubmitButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 
 /**
- * The main button of a form, fixed at the bottom (DESIGN-50): dark, 56 dp, over the navigation bar
- * and the keyboard. [busy] shows a wheel while it sends.
+ * The main button of a form, fixed at the bottom (DESIGN-50): a [FormSubmitButton], style D
+ * « verre crème », 56 dp, over the navigation bar and the keyboard. [busy] shows a wheel while it sends.
  */
 @Composable
 fun StickyActionBar(
@@ -31,7 +22,6 @@ fun StickyActionBar(
     enabled: Boolean = true,
     busy: Boolean = false,
 ) {
-    val colors = MaterialTheme.colorScheme
     Box(
         modifier
             .fillMaxWidth()
@@ -39,18 +29,6 @@ fun StickyActionBar(
             .imePadding()
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        Button(
-            onClick = onClick,
-            enabled = enabled && !busy,
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = colors.inverseSurface, contentColor = colors.inverseOnSurface),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) {
-            if (busy) {
-                CircularProgressIndicator(Modifier.size(24.dp), color = colors.inverseOnSurface)
-            } else {
-                Text(text, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            }
-        }
+        FormSubmitButton(text, onClick = onClick, enabled = enabled, busy = busy)
     }
 }

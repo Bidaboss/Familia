@@ -24,4 +24,11 @@ class StepAddKindTest {
         assertEquals(StepType.Car, presetStepType(StepAddKind.Transport))
         assertNull(presetStepType(null))
     }
+
+    @Test fun aCruiseGoesByBoatARoadTripByCar() {
+        assertEquals(StepType.Boat, presetStepType(StepAddKind.Transport, fr.familia.app.core.model.TripKind.Cruise))
+        assertEquals(StepType.Car, presetStepType(StepAddKind.Transport, fr.familia.app.core.model.TripKind.RoadTrip))
+        assertEquals(StepType.Lodging, presetStepType(StepAddKind.Destination, fr.familia.app.core.model.TripKind.Cruise))
+        assertTrue(StepType.Boat in TRANSPORT_TYPES)
+    }
 }

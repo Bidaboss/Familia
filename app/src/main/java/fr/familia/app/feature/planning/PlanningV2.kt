@@ -1,60 +1,65 @@
 package fr.familia.app.feature.planning
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.ArrowDropDown
-import androidx.compose.material.icons.outlined.Cake
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -69,23 +74,16 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.photo.CoverThumbnail
 import fr.familia.app.core.share.ShareButton
-import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.Fredoka
-import fr.familia.app.core.theme.dayHeaderColor
-import fr.familia.app.core.theme.dayHeaderTextStyle
-import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.theme.LocalPhotoTheme
+import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.LocalFeatureFlags
-import fr.familia.app.core.ui.MemberAvatar
-import fr.familia.app.core.ui.dayTitle
-import fr.familia.app.feature.home.DayBox
 import fr.familia.app.feature.home.DayTone
-import fr.familia.app.feature.home.HomeDay
-import fr.familia.app.feature.home.WeekFrise
 import fr.familia.app.feature.home.isFestive
-import fr.familia.app.feature.home.toneColors
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
@@ -94,12 +92,13 @@ import java.time.temporal.ChronoUnit
 import java.util.Locale
 
 /**
- * The Planning tab (PRODUIT-126, maquettes PL1 à PL5, haut C), the only one since PRODUIT-131:
- * Semaine or Mois, chosen by touching the title between the two round arrows; the frise of the
- * Accueil for the week (the same word of the day), a grid of the same boxes for the month; then the
- * cards of the days, with the hour in a block on the pale color of the event. The filter and the
- * « + » are round buttons in the bar of the tab. Nothing about the gifts or the surprises shows here:
- * the planning has only the events, the birthdays and the trips.
+ * The Planning (Planning v2 du 29/11, maquette design/planning/v2/planning-v2.png), in the language
+ * of Tout Familia and the gazette: on the photo of the theme, ONE card of cream glass holds the whole
+ * top (the arrows and « Du 23 au 29 novembre », « Semaine | Mois », the 7 days or the month, each day
+ * with a dot of color per kind of thing), then the title of each day in a brown pill, and each event
+ * in a glass card with its big hour tile. An empty day says so kindly and shows the next event, so the
+ * screen is never a big void. Nothing about the gifts or the surprises shows here: the planning has
+ * only the events, the birthdays and the trips. The data and its rules are those of before.
  */
 @Composable
 fun PlanningV2(
@@ -118,16 +117,17 @@ fun PlanningV2(
     val chosenDate = LocalDate.ofEpochDay(chosen)
     val byDate = state.days.associateBy { it.date }
     val child = me != null && me.profile != MemberProfile.Adult
-    val cards = PlanningCards(me?.id, child, state.today, onOpenEvent, onOpenTrip, onShareBirthday)
-    // Room at the bottom so that « + Ajouter » never hides the last card (récit 75).
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 104.dp)) {
+    val cards = PlanningCards(me?.id, child, state.today, state.days, onOpenEvent, onOpenTrip, onShareBirthday)
+    val dots: (LocalDate) -> List<PlanningKind> = { date -> dayKinds(byDate[date], date in state.tripDays) }
+    // Room at the bottom so that « ＋ Ajouter » never hides the last card (88 dp, spec du bouton).
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = FamiliaFabDefaults.ListBottomSpace)) {
         top?.let { card ->
             item(key = "v2-polls") {
                 Box(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) { card() }
             }
         }
         item(key = "v2-header") {
-            PlanningV2Header(
+            PlanningHeaderCard(
                 mode = mode,
                 chosen = chosenDate,
                 today = state.today,
@@ -135,61 +135,43 @@ fun PlanningV2(
                 child = child,
                 onMode = { mode = it },
                 onMove = { forward -> chosen = planningMove(mode, chosenDate, state.today, forward).toEpochDay() },
-            )
-        }
-        when (mode) {
-            PlanningMode.Month -> {
-                val month = YearMonth.from(chosenDate)
-                item(key = "v2-month-$month") {
-                    MonthBoxes(month, state.today, chosenDate, byDate, onChoose = { chosen = it.toEpochDay() })
+            ) {
+                if (mode == PlanningMode.Month) {
+                    MonthDays(YearMonth.from(chosenDate), state.today, chosenDate, byDate, dots, onChoose = { chosen = it.toEpochDay() })
+                } else {
+                    WeekDays(weekStart(chosenDate), state.today, chosenDate, byDate, dots, onChoose = { chosen = it.toEpochDay() })
                 }
-                dayBlocks(listOf(chosenDate), byDate, cards, alwaysFirst = true)
-            }
-            else -> {
-                val monday = weekStart(chosenDate)
-                item(key = "v2-frise") {
-                    val week = (0L until 7L).map { offset ->
-                        val date = monday.plusDays(offset)
-                        HomeDay(date, byDate[date]?.let { planningDayItems(it) }.orEmpty())
-                    }
-                    Box(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) {
-                        WeekFrise(week, state.today, chosenDate, onChoose = { chosen = it.toEpochDay() })
-                    }
-                }
-                dayBlocks(weekDaysShown(chosenDate, byDate.keys), byDate, cards, alwaysFirst = true)
             }
         }
+        val shown = if (mode == PlanningMode.Month) listOf(chosenDate) else weekDaysShown(chosenDate, byDate.keys)
+        dayBlocks(shown, byDate, cards)
     }
 }
 
-/** What the cards need beside their day: who I am, and where they lead. */
+/** What the cards need beside their day: who I am, the days to come, and where they lead. */
 private class PlanningCards(
     val meId: String?,
     val child: Boolean,
     val today: LocalDate,
+    val days: List<PlanningDay>,
     val onOpenEvent: (String) -> Unit,
     val onOpenTrip: (String) -> Unit,
     val onShareBirthday: ((Birthday) -> Unit)?,
 )
 
 /**
- * The days in [dates]: their title, « n événements » from 2, and their cards. The first day is
- * shown even empty, with « Rien de prévu. Une journée tranquille. »
+ * The days in [dates]: their pill, and their cards. The first day (the one touched) is shown even
+ * empty, with « Rien de prévu » and the next event under it.
  */
-private fun LazyListScope.dayBlocks(dates: List<LocalDate>, byDate: Map<LocalDate, PlanningDay>, cards: PlanningCards, alwaysFirst: Boolean) {
+private fun LazyListScope.dayBlocks(dates: List<LocalDate>, byDate: Map<LocalDate, PlanningDay>, cards: PlanningCards) {
     dates.forEachIndexed { index, date ->
         val day = byDate[date]
         val count = day?.let { it.birthdays.size + it.trips.size + it.items.size } ?: 0
-        if (count == 0 && !(alwaysFirst && index == 0)) return@forEachIndexed
-        item(key = "v2-day-$date") { DayTitle(date, cards.today, count) }
+        if (count == 0 && index != 0) return@forEachIndexed
+        item(key = "v2-day-$date") { DayPill(date, cards.today) }
         if (day == null || count == 0) {
             item(key = "v2-empty-$date") {
-                Text(
-                    stringResource(R.string.home_r1_day_empty),
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
-                )
+                CardSlot { EmptyDayCard(date, cards) }
             }
             return@forEachIndexed
         }
@@ -197,7 +179,7 @@ private fun LazyListScope.dayBlocks(dates: List<LocalDate>, byDate: Map<LocalDat
             CardSlot { BirthdayCard(birthday, cards.onShareBirthday?.let { share -> { share(birthday) } }) }
         }
         items(day.trips, key = { "v2-trip-$date-${it.trip.id}" }) { trip ->
-            CardSlot { TripCard(trip, date, cards.today, onClick = { cards.onOpenTrip(trip.trip.id) }) }
+            CardSlot { TripCard(trip, date, onClick = { cards.onOpenTrip(trip.trip.id) }) }
         }
         items(day.items, key = { "v2-event-${it.event.id}" }) { item ->
             CardSlot { EventCard(item, cards, onClick = { cards.onOpenEvent(item.event.id) }) }
@@ -207,47 +189,165 @@ private fun LazyListScope.dayBlocks(dates: List<LocalDate>, byDate: Map<LocalDat
 
 @Composable
 private fun CardSlot(content: @Composable () -> Unit) {
-    Box(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 6.dp)) { content() }
+    Box(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 5.dp)) { content() }
 }
 
-/** « Aujourd'hui, mercredi 18 », a thin line, then « 4 événements » from two. */
+/**
+ * The cream glass of the maquette: the frosted card of the photo themes ([photoCard]), and without a
+ * photo a cream card with a soft shadow (a shadow under a see-through glass would darken it). The ink on it is always the brown of the gazette.
+ */
 @Composable
-private fun DayTitle(date: LocalDate, today: LocalDate, count: Int) {
+private fun Modifier.planningGlass(radius: Dp = 24.dp): Modifier {
+    val shape = RoundedCornerShape(radius)
+    return if (LocalPhotoTheme.current != null) {
+        photoCard(radius)
+    } else {
+        shadow(4.dp, shape, clip = false).clip(shape).background(GlassCream)
+    }
+}
+
+/** « Aujourd'hui · dim. 29 nov. » or « Jeudi 26 novembre »: one line in a brown pill with a coral edge. */
+@Composable
+private fun DayPill(date: LocalDate, today: LocalDate) {
+    val label = dayPillLabel(date, today)
+    Box(Modifier.fillMaxWidth().padding(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 14.dp, bottom = 6.dp)) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .shadow(4.dp, PillShape, clip = false)
+                .clip(PillShape)
+                .background(Brown)
+                .border(2.dp, Coral, PillShape)
+                .heightIn(min = 44.dp)
+                .padding(start = 7.dp, end = 16.dp, top = 6.dp, bottom = 6.dp)
+                .semantics(mergeDescendants = true) { heading() },
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(30.dp).clip(CircleShape).background(Coral).clearAndSetSemantics { },
+            ) {
+                Text(if (date == today) "☀️" else "📅", fontSize = 15.sp)
+            }
+            Text(label, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 19.sp)
+        }
+    }
+}
+
+/** The French words of the pill, without the resources: tested in [PlanningV2Test]. */
+internal fun dayPillLabel(date: LocalDate, today: LocalDate): String = when (date) {
+    today -> "Aujourd'hui · " + date.format(SHORT_DAY)
+    today.plusDays(1) -> "Demain · " + date.format(SHORT_DAY)
+    else -> date.format(if (date.year == today.year) LONG_DAY else LONG_DAY_YEAR).replaceFirstChar { it.titlecase(Locale.FRANCE) }
+}
+
+/** « Demain, lundi 30 » or « Jeudi 3 décembre »: when the next event is, under an empty day. */
+internal fun nextDayLabel(date: LocalDate, today: LocalDate): String = when (date) {
+    today -> "Aujourd'hui, " + date.format(WEEKDAY_DAY)
+    today.plusDays(1) -> "Demain, " + date.format(WEEKDAY_DAY)
+    else -> date.format(if (date.year == today.year) LONG_DAY else LONG_DAY_YEAR).replaceFirstChar { it.titlecase(Locale.FRANCE) }
+}
+
+/**
+ * An empty day (maquette 1): a leaf, « Rien de prévu aujourd'hui », « Une journée tranquille. », and
+ * under a thin line the next thing planned, which opens it.
+ */
+@Composable
+private fun EmptyDayCard(date: LocalDate, cards: PlanningCards) {
+    val next = cards.days.firstOrNull { it.date > date && (it.birthdays.size + it.trips.size + it.items.size) > 0 }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        modifier = Modifier.fillMaxWidth().planningGlass().padding(horizontal = 16.dp, vertical = 20.dp),
+    ) {
+        Text("🌿", fontSize = 40.sp, modifier = Modifier.clearAndSetSemantics { })
+        Spacer(Modifier.height(4.dp))
+        Text(
+            stringResource(if (date == cards.today) R.string.planning_v3_empty_today else R.string.planning_v3_empty_day),
+            color = Brown,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 18.sp,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(R.string.planning_v3_empty_calm),
+            color = SoftInk,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
+            textAlign = TextAlign.Center,
+        )
+        if (next != null) {
+            Spacer(Modifier.height(14.dp))
+            Box(Modifier.fillMaxWidth().height(1.dp).background(LineCream))
+            Spacer(Modifier.height(8.dp))
+            NextRow(next, cards)
+        }
+    }
+}
+
+/** The first thing of [day]: its small tile, « Demain, lundi 30 », its title. */
+@Composable
+private fun NextRow(day: PlanningDay, cards: PlanningCards) {
+    val birthday = day.birthdays.firstOrNull()
+    val trip = day.trips.firstOrNull()
+    val event = day.items.firstOrNull()
+    val title: String
+    val kind: PlanningKind
+    val onClick: (() -> Unit)?
+    when {
+        birthday != null -> {
+            title = stringResource(R.string.planning_birthday_of, birthday.member.firstName)
+            kind = PlanningKind.Birthday
+            onClick = null
+        }
+        trip != null -> {
+            title = stringResource(R.string.planning_trip, trip.trip.title)
+            kind = PlanningKind.Trip
+            onClick = { cards.onOpenTrip(trip.trip.id) }
+        }
+        else -> {
+            title = event?.event?.title.orEmpty()
+            kind = event?.let { kindOf(it.event) } ?: PlanningKind.Family
+            onClick = event?.let { found -> { cards.onOpenEvent(found.event.id) } }
+        }
+    }
+    val tint = kind.tint
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
-        modifier = Modifier.fillMaxWidth().padding(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 16.dp, bottom = 6.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = stringResource(R.string.planning_open_action), role = Role.Button, onClick = onClick) else Modifier)
+            .heightIn(min = 56.dp)
+            .padding(vertical = 4.dp)
+            .semantics(mergeDescendants = true) { },
     ) {
-        Text(
-            dayTitle(date, today),
-            style = dayHeaderTextStyle(),
-            color = dayHeaderColor(),
-            modifier = Modifier.weight(1f, fill = false).semantics { heading() },
-        )
-        Box(
-            Modifier
-                .weight(1f)
-                .heightIn(min = 2.dp)
-                .clip(RoundedCornerShape(1.dp))
-                .background(MaterialTheme.colorScheme.outlineVariant)
-                .clearAndSetSemantics { },
-        )
-        if (count >= 2) {
-            Text(
-                pluralStringResource(R.plurals.planning_v2_day_count, count, count),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+        val time = event?.event?.time.takeIf { birthday == null && trip == null }
+        Tile(tint, size = 54.dp) {
+            when {
+                birthday != null -> Text("🎂", fontSize = 22.sp)
+                trip != null -> Text("🧳", fontSize = 22.sp)
+                time != null -> {
+                    val (hours, minutes) = hourParts(time)
+                    Text(hours, fontFamily = Fredoka, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 24.sp, color = tint.ink)
+                    Text(minutes, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = tint.ink)
+                }
+                else -> Text(stringResource(R.string.planning_all_day), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = tint.ink)
+            }
+        }
+        Column(Modifier.weight(1f)) {
+            Text(nextDayLabel(day.date, cards.today), color = SoftInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(title, color = Brown, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, lineHeight = 20.sp)
         }
     }
 }
 
 /**
- * Haut C: « ‹ Du 18 au 24 novembre ▾ › », and « Semaine · toute la famille » under it. Touching the
- * title opens the choice Semaine or Mois. Arrows of 56 dp to touch, the title on two lines at a large font.
+ * The whole top in one card of glass (maquette): the round arrows of 40 dp around « Du 23 au 29
+ * novembre » and « Toute la famille » in orange, « Semaine | Mois » in two segments, then [days].
  */
 @Composable
-private fun PlanningV2Header(
+private fun PlanningHeaderCard(
     mode: PlanningMode,
     chosen: LocalDate,
     today: LocalDate,
@@ -255,94 +355,99 @@ private fun PlanningV2Header(
     child: Boolean,
     onMode: (PlanningMode) -> Unit,
     onMove: (forward: Boolean) -> Unit,
+    days: @Composable ColumnScope.() -> Unit,
 ) {
-    var choosing by remember { mutableStateOf(false) }
     val title = if (mode == PlanningMode.Month) {
         YearMonth.from(chosen).format(MONTH).replaceFirstChar { it.titlecase(Locale.FRANCE) }
     } else {
         val (from, to) = weekRange(weekStart(chosen))
         stringResource(R.string.planning_v2_week_range, from, to)
     }
-    val view = stringResource(if (mode == PlanningMode.Month) R.string.planning_mode_month else R.string.planning_mode_week)
     val who = stringResource(
         when {
             scope == PlanningScope.Family -> R.string.planning_v2_scope_family
             child -> R.string.planning_v2_scope_house
             else -> R.string.planning_v2_scope_household
         },
-    )
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
+    ).replaceFirstChar { it.titlecase(Locale.FRANCE) }
+    Column(
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ClaySpacing.screen, vertical = 6.dp)
+            .planningGlass()
+            .padding(horizontal = 10.dp, vertical = 10.dp),
     ) {
-        RoundArrow(
-            back = true,
-            enabled = canMoveBack(mode, chosen, today),
-            label = stringResource(if (mode == PlanningMode.Month) R.string.planning_month_previous else R.string.planning_week_previous),
-            onClick = { onMove(false) },
-        )
-        Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            val choose = stringResource(R.string.planning_v2_choose_view)
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(16.dp))
-                    .clickable(onClickLabel = choose, role = Role.Button) { choosing = true }
-                    .heightIn(min = 56.dp)
-                    .padding(horizontal = 8.dp, vertical = 4.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                        textAlign = TextAlign.Center,
-                        maxLines = 2,
-                        modifier = Modifier.weight(1f, fill = false).semantics { heading() },
-                    )
-                    Icon(Icons.Outlined.ArrowDropDown, contentDescription = null)
-                }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            RoundArrow(
+                back = true,
+                enabled = canMoveBack(mode, chosen, today),
+                label = stringResource(if (mode == PlanningMode.Month) R.string.planning_month_previous else R.string.planning_week_previous),
+                onClick = { onMove(false) },
+            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.weight(1f).padding(horizontal = 4.dp)) {
                 Text(
-                    stringResource(R.string.planning_v2_subtitle, view, who),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    title,
+                    color = Brown,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 17.sp,
+                    lineHeight = 21.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.semantics { heading() },
+                )
+                Text(
+                    who,
+                    color = Orange,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 13.sp,
+                    textDecoration = TextDecoration.Underline,
                     textAlign = TextAlign.Center,
                 )
             }
-            DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
-                listOf(PlanningMode.Week to R.string.planning_mode_week, PlanningMode.Month to R.string.planning_mode_month).forEach { (value, label) ->
-                    DropdownMenuItem(
-                        text = {
-                            Text(
-                                stringResource(label),
-                                style = MaterialTheme.typography.bodyLarge,
-                                fontWeight = if (value == mode) FontWeight.Bold else FontWeight.Normal,
-                            )
-                        },
-                        onClick = {
-                            choosing = false
-                            onMode(value)
-                        },
-                        modifier = Modifier.heightIn(min = 56.dp),
-                    )
-                }
-            }
+            RoundArrow(
+                back = false,
+                enabled = canMoveForward(mode, chosen, today),
+                label = stringResource(if (mode == PlanningMode.Month) R.string.planning_month_next else R.string.planning_week_next),
+                onClick = { onMove(true) },
+            )
         }
-        RoundArrow(
-            back = false,
-            enabled = canMoveForward(mode, chosen, today),
-            label = stringResource(if (mode == PlanningMode.Month) R.string.planning_month_next else R.string.planning_week_next),
-            onClick = { onMove(true) },
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+            Segment(stringResource(R.string.planning_mode_week), mode == PlanningMode.Week, Modifier.weight(1f)) { onMode(PlanningMode.Week) }
+            Segment(stringResource(R.string.planning_mode_month), mode == PlanningMode.Month, Modifier.weight(1f)) { onMode(PlanningMode.Month) }
+        }
+        days()
+    }
+}
+
+/** One half of « Semaine | Mois »: brown when on, white otherwise; 56 dp high (règle du projet). */
+@Composable
+private fun Segment(label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(if (on) Brown else Color.White)
+            .clickable(role = Role.Tab, onClick = onClick)
+            .semantics { selected = on }
+            .padding(horizontal = 8.dp, vertical = 6.dp),
+    ) {
+        Text(label, color = if (on) Color.White else Brown, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 private fun RoundArrow(back: Boolean, enabled: Boolean, label: String, onClick: () -> Unit) {
-    // 56 dp to touch (règle du projet), the white round drawn at 48 dp inside.
-    IconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(56.dp)) {
+    // 56 dp to touch (règle du projet), the white round of the maquette drawn at 40 dp inside.
+    IconButton(
+        onClick = onClick,
+        enabled = enabled,
+        colors = IconButtonDefaults.iconButtonColors(contentColor = Brown, disabledContentColor = Brown.copy(alpha = 0.3f)),
+        modifier = Modifier.size(56.dp),
+    ) {
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(48.dp).clip(CircleShape).background(FamiliaClay.colors.card),
+            modifier = Modifier.size(40.dp).clip(CircleShape).background(Color.White).alpha(if (enabled) 1f else 0.6f),
         ) {
             Icon(
                 if (back) Icons.AutoMirrored.Outlined.KeyboardArrowLeft else Icons.AutoMirrored.Outlined.KeyboardArrowRight,
@@ -353,38 +458,67 @@ private fun RoundArrow(back: Boolean, enabled: Boolean, label: String, onClick: 
 }
 
 /**
- * The month (PRODUIT-123): a white card, the names of the days above 7 columns, then the boxes of
- * the frise, with the number, the word and the round count. The chosen day is dark.
+ * The 7 days of the week: « Lun / 23 » and the dots of what is planned. The day touched is full brown,
+ * today has a coral ring. From a text at 130 % the boxes keep 56 dp and the row scrolls sideways.
  */
 @Composable
-private fun MonthBoxes(month: YearMonth, today: LocalDate, chosen: LocalDate, byDate: Map<LocalDate, PlanningDay>, onChoose: (LocalDate) -> Unit) {
-    ClayCard(modifier = Modifier.fillMaxWidth().padding(horizontal = ClaySpacing.screen, vertical = 8.dp), contentPadding = PaddingValues(8.dp)) {
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val gap = 4.dp
-            val width: Dp = (maxWidth - gap * 6) / 7
-            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.clearAndSetSemantics { }) {
-                    WEEK_DAYS.forEach { name ->
-                        Text(
-                            name,
-                            style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.width(width),
-                        )
-                    }
+private fun WeekDays(
+    monday: LocalDate,
+    today: LocalDate,
+    chosen: LocalDate,
+    byDate: Map<LocalDate, PlanningDay>,
+    dots: (LocalDate) -> List<PlanningKind>,
+    onChoose: (LocalDate) -> Unit,
+) {
+    val big = LocalDensity.current.fontScale >= LARGE_TEXT
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = 4.dp
+        val fitted = (maxWidth - gap * 6) / 7
+        val width = if (big) maxOf(fitted, 56.dp * LocalDensity.current.fontScale / LARGE_TEXT) else fitted
+        Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+            (0L until 7L).forEach { offset ->
+                val date = monday.plusDays(offset)
+                DayCell(date, today, chosen = date == chosen, width = width, minHeight = if (big) 72.dp else 62.dp, showWeekday = true, kinds = dots(date), count = countOf(byDate[date]), onChoose = onChoose)
+            }
+        }
+    }
+}
+
+/** The month (maquette 3): the names of the days over 7 columns, then a box per day with its dots. */
+@Composable
+private fun MonthDays(
+    month: YearMonth,
+    today: LocalDate,
+    chosen: LocalDate,
+    byDate: Map<LocalDate, PlanningDay>,
+    dots: (LocalDate) -> List<PlanningKind>,
+    onChoose: (LocalDate) -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val gap = 3.dp
+        val width: Dp = (maxWidth - gap * 6) / 7
+        Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.clearAndSetSemantics { }) {
+                WEEK_DAYS.forEach { name ->
+                    Text(
+                        name,
+                        color = SoftInk,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 11.sp,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Clip,
+                        modifier = Modifier.width(width),
+                    )
                 }
-                monthCells(month).chunked(7).forEach { week ->
-                    Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                        week.forEach { date ->
-                            if (date == null) {
-                                Spacer(Modifier.width(width))
-                            } else {
-                                val items = byDate[date]?.let { planningDayItems(it) }.orEmpty()
-                                DayBox(HomeDay(date, items), today, date == chosen, width, onChoose, weekday = false, minHeight = 56.dp)
-                            }
+            }
+            monthCells(month).chunked(7).forEach { week ->
+                Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    week.forEach { date ->
+                        if (date == null) {
+                            Spacer(Modifier.width(width))
+                        } else {
+                            DayCell(date, today, chosen = date == chosen, width = width, minHeight = 56.dp, showWeekday = false, kinds = dots(date), count = countOf(byDate[date]), onChoose = onChoose)
                         }
                     }
                 }
@@ -393,61 +527,148 @@ private fun MonthBoxes(month: YearMonth, today: LocalDate, chosen: LocalDate, by
     }
 }
 
-/** The block on the left of a card: its pale color, and inside the hour, a cake, or the day of a trip. */
+/** One day box, of the week or the month. TalkBack reads « Jeudi 26, 2 événements ». */
 @Composable
-private fun TimeTile(tone: DayTone, spoken: String, content: @Composable () -> Unit) {
-    val colors = toneColors(tone)
-    Box(
-        contentAlignment = Alignment.Center,
+private fun DayCell(
+    date: LocalDate,
+    today: LocalDate,
+    chosen: Boolean,
+    width: Dp,
+    minHeight: Dp,
+    showWeekday: Boolean,
+    kinds: List<PlanningKind>,
+    count: Int,
+    onChoose: (LocalDate) -> Unit,
+) {
+    val shape = RoundedCornerShape(if (showWeekday) 16.dp else 12.dp)
+    val name = date.format(WEEKDAY).replaceFirstChar { it.titlecase(Locale.FRANCE) }
+    val spoken = if (count == 0) {
+        stringResource(R.string.home_r1_day_none, "$name ${date.dayOfMonth}")
+    } else {
+        pluralStringResource(R.plurals.home_r1_day_events, count, "$name ${date.dayOfMonth}", count)
+    }
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
-            .width(68.dp)
-            .heightIn(min = 68.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .background(colors.pale)
-            .padding(vertical = 8.dp)
-            .clearAndSetSemantics { contentDescription = spoken },
+            .width(width)
+            .heightIn(min = minHeight)
+            .clip(shape)
+            .background(if (chosen) Brown else Color.White)
+            .then(if (date == today && !chosen) Modifier.border(2.dp, Coral, shape) else Modifier)
+            .clickable(role = Role.Tab) { onChoose(date) }
+            .semantics {
+                contentDescription = spoken
+                selected = chosen
+            }
+            .padding(top = if (showWeekday) 6.dp else 4.dp, bottom = 5.dp),
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) { content() }
+        if (showWeekday) {
+            Text(
+                date.format(SHORT_WEEKDAY).replace(".", "").replaceFirstChar { it.titlecase(Locale.FRANCE) },
+                color = if (chosen) ChosenSoft else SoftInk,
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp,
+                maxLines = 1,
+                modifier = Modifier.clearAndSetSemantics { },
+            )
+        }
+        Text(
+            date.dayOfMonth.toString(),
+            color = if (chosen) Color.White else Brown,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = if (showWeekday) 19.sp else 14.sp,
+            maxLines = 1,
+            modifier = Modifier.clearAndSetSemantics { },
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.padding(top = 2.dp).height(7.dp).clearAndSetSemantics { },
+        ) {
+            kinds.forEach { kind -> Box(Modifier.size(6.dp).clip(CircleShape).background(kind.tint.dot)) }
+        }
     }
 }
 
+private fun countOf(day: PlanningDay?): Int = day?.let { it.birthdays.size + it.trips.size + it.items.size } ?: 0
+
+/**
+ * The kinds of things the planning shows, each with its color (maquette; the inks a bit darker for a
+ * contrast of 4.5 on their tile): a birthday framboise, a
+ * party or an outing orange, a trip green, every other event lilac. The events have no type (the admin
+ * wants none), so the party is found by its title, as in the frise of the Accueil.
+ */
+internal enum class PlanningKind(val tint: Tint) {
+    Birthday(Tint(Color(0xFFF8E1EE), Color(0xFF9E3069), Color(0xFFB03A78))),
+    Party(Tint(Color(0xFFFBE6D6), Color(0xFF9A4413), Color(0xFFB5541C))),
+    Trip(Tint(Color(0xFFDDEFE4), Color(0xFF1F5C3C), Color(0xFF1F5C3C))),
+    Family(Tint(Color(0xFFECE6FA), Color(0xFF5A45B5), Color(0xFF6B55C9))),
+}
+
+/** The pale tile, its ink, and the dot under the day. */
+internal data class Tint(val pale: Color, val ink: Color, val dot: Color)
+
+internal fun kindOf(event: Event): PlanningKind = if (eventTone(event) == DayTone.Party) PlanningKind.Party else PlanningKind.Family
+
+/** The dots under a day: one per kind present, in a fixed order, at most 3 (the box is narrow). */
+internal fun dayKinds(day: PlanningDay?, tripDay: Boolean): List<PlanningKind> {
+    val kinds = buildSet {
+        if (day != null) {
+            if (day.birthdays.isNotEmpty()) add(PlanningKind.Birthday)
+            day.items.forEach { add(kindOf(it.event)) }
+            if (day.trips.isNotEmpty()) add(PlanningKind.Trip)
+        }
+        if (tripDay) add(PlanningKind.Trip)
+    }
+    return PlanningKind.entries.filter { it in kinds }.take(3)
+}
+
+/** The tile on the left of a card: its pale color, and inside the hour, a cake, or the day of a trip. */
 @Composable
-private fun HourTile(time: LocalTime?, tone: DayTone) {
-    val ink = toneColors(tone).text
+private fun Tile(tint: Tint, size: Dp = 62.dp, spoken: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = Modifier
+            .width(size)
+            .heightIn(min = size)
+            .clip(RoundedCornerShape(18.dp))
+            .background(tint.pale)
+            .padding(vertical = 6.dp)
+            .then(if (spoken != null) Modifier.clearAndSetSemantics { contentDescription = spoken } else Modifier.clearAndSetSemantics { }),
+        content = content,
+    )
+}
+
+@Composable
+private fun HourTile(time: LocalTime?, tint: Tint) {
     if (time == null) {
         val allDay = stringResource(R.string.planning_all_day)
-        TimeTile(tone, allDay) { Text(allDay, color = ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp) }
+        Tile(tint, spoken = allDay) { Text(allDay, color = tint.ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp) }
         return
     }
     val (hours, minutes) = hourParts(time)
-    TimeTile(tone, fr.familia.app.core.ui.formatTime(time)) {
-        Text(hours, fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 30.sp, color = ink)
-        Text(minutes, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, color = ink)
+    Tile(tint, spoken = fr.familia.app.core.ui.formatTime(time)) {
+        Text(hours, fontFamily = Fredoka, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, lineHeight = 28.sp, color = tint.ink)
+        Text(minutes, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = tint.ink)
     }
 }
 
-/** The middle of a card: title, place, note, then the avatars and « 4 y vont ». */
+/** The middle of a card: the title, 📍 the place, a note, then what goes under it. */
 @Composable
 private fun CardBody(
     title: String,
     place: String?,
     note: String?,
-    tone: DayTone,
     modifier: Modifier = Modifier,
     footer: @Composable () -> Unit = {},
 ) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(title, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold, color = Brown)
         if (!place.isNullOrBlank()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(Icons.Outlined.Place, contentDescription = null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(place, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+            Text("📍 $place", fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = SoftInk)
         }
         if (!note.isNullOrBlank()) {
-            // The tone ink is made for pale tiles: on a dark card (dark themes) it would be unreadable.
-            val noteInk = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) MaterialTheme.colorScheme.onSurface else toneColors(tone).text
-            Text(note, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = noteInk)
+            Text(note, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = SoftInk)
         }
         footer()
     }
@@ -455,34 +676,37 @@ private fun CardBody(
 
 @Composable
 private fun CardRow(onClick: (() -> Unit)?, onClickLabel: String?, content: @Composable RowScope.() -> Unit) {
-    ClayCard(modifier = Modifier.fillMaxWidth(), onClick = onClick, onClickLabel = onClickLabel, contentPadding = PaddingValues(12.dp)) {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
-            content()
-        }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .planningGlass()
+            .then(if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick) else Modifier)
+            .semantics(mergeDescendants = true) { }
+            .padding(10.dp),
+    ) {
+        // The glass is always cream: its icons (« Partager ») take the brown, even in a dark theme.
+        CompositionLocalProvider(LocalContentColor provides Brown) { content() }
     }
 }
 
 @Composable
 private fun EventCard(item: PlanningItem, cards: PlanningCards, onClick: () -> Unit) {
     val event = item.event
-    val tone = eventTone(event)
+    val tint = kindOf(event).tint
     CardRow(onClick, stringResource(R.string.planning_open_action)) {
-        HourTile(event.time, tone)
+        HourTile(event.time, tint)
         val forWhom = if (event.target is EventTarget.ForFamily) null else stringResource(R.string.planning_for, fr.familia.app.feature.events.edit.targetLabel(item.target))
         CardBody(
             title = event.title,
             place = listOfNotNull(event.place?.takeIf { it.isNotBlank() }, forWhom).joinToString(" · ").ifEmpty { null },
             note = event.note,
-            tone = tone,
             modifier = Modifier.weight(1f),
         ) {
-            Comers(item.comers, cards.meId)
+            Going(item.comers, cards.meId)
             if (cards.child && cards.meId != null && event.authorId == cards.meId) {
-                Text(
-                    stringResource(R.string.planning_v2_added_by_you),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                Text(stringResource(R.string.planning_v2_added_by_you), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SoftInk)
             }
         }
         val cover = event.coverPhoto?.takeIf { LocalFeatureFlags.current.isOn(Feature.MorePhotos) }
@@ -490,99 +714,94 @@ private fun EventCard(item: PlanningItem, cards: PlanningCards, onClick: () -> U
     }
 }
 
-/** Up to 4 avatars of those who go, then « +2 », and the green « 4 y vont » or « Tu y vas ». */
+/** The green pill « Tu y vas » or « 6 y vont » (maquette). */
 @Composable
-private fun Comers(comers: List<Member>, meId: String?) {
+private fun Going(comers: List<Member>, meId: String?) {
     if (comers.isEmpty()) return
     val label = if (comers.size == 1 && comers.first().id == meId) {
         stringResource(R.string.planning_v2_you_go)
     } else {
         pluralStringResource(R.plurals.planning_v2_going, comers.size, comers.size)
     }
-    val shown = comers.take(MAX_AVATARS)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(modifier = Modifier.clearAndSetSemantics { }) {
-            shown.forEachIndexed { index, member ->
-                MemberAvatar(member, size = 32.dp, modifier = Modifier.offset(x = (-8 * index).dp))
-            }
-        }
-        val overlap = (-8 * (shown.size - 1)).dp
-        Row(Modifier.offset(x = overlap), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (comers.size > shown.size) {
-                Text(
-                    "+${comers.size - shown.size}",
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.clearAndSetSemantics { },
-                )
-            }
-            val going = toneColors(DayTone.Help)
-            Text(
-                label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = going.text,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(going.pale)
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-            )
-        }
-    }
+    val green = PlanningKind.Trip.tint
+    Text(
+        label,
+        fontSize = 12.sp,
+        fontWeight = FontWeight.ExtraBold,
+        color = green.ink,
+        modifier = Modifier
+            .padding(top = 2.dp)
+            .clip(RoundedCornerShape(10.dp))
+            .background(green.pale)
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+    )
 }
 
 @Composable
 private fun BirthdayCard(birthday: Birthday, onShare: (() -> Unit)?) {
     CardRow(onClick = null, onClickLabel = null) {
         val allDay = stringResource(R.string.planning_all_day)
-        val ink = toneColors(DayTone.Party).text
-        TimeTile(DayTone.Party, allDay) {
-            Icon(Icons.Outlined.Cake, contentDescription = null, tint = ink)
-            Text(allDay, color = ink, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        val tint = PlanningKind.Birthday.tint
+        Tile(tint, spoken = allDay) {
+            Text("🎂", fontSize = 24.sp, lineHeight = 28.sp)
+            Text(allDay, color = tint.ink, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
         }
         CardBody(
             title = stringResource(R.string.planning_birthday_of, birthday.member.firstName),
             place = null,
             note = pluralStringResource(R.plurals.birthday_age, birthday.age, birthday.age),
-            tone = DayTone.Party,
             modifier = Modifier.weight(1f),
-        ) {
-            Box(Modifier.clearAndSetSemantics { }) { MemberAvatar(birthday.member, size = 32.dp) }
-        }
+        )
         if (onShare != null) ShareButton(onClick = onShare)
     }
 }
 
 @Composable
-private fun TripCard(item: PlanningTrip, date: LocalDate, today: LocalDate, onClick: () -> Unit) {
+private fun TripCard(item: PlanningTrip, date: LocalDate, onClick: () -> Unit) {
     val trip = item.trip
-    val tone = DayTone.Help
-    val ink = toneColors(tone).text
+    val tint = PlanningKind.Trip.tint
     CardRow(onClick, stringResource(R.string.trips_open_action)) {
         val (day, of) = tripDay(trip, date)
-        TimeTile(tone, stringResource(R.string.planning_v2_trip_day_spoken, day, of)) {
-            Text(stringResource(R.string.planning_v2_trip_day), color = ink, fontWeight = FontWeight.SemiBold, fontSize = 12.sp)
-            Text(day.toString(), fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = 28.sp, lineHeight = 30.sp, color = ink)
-            Text(stringResource(R.string.planning_v2_trip_of, of), color = ink, fontWeight = FontWeight.SemiBold, fontSize = 13.sp)
+        Tile(tint, spoken = stringResource(R.string.planning_v2_trip_day_spoken, day, of)) {
+            Text(stringResource(R.string.planning_v2_trip_day), color = tint.ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+            Text(day.toString(), fontFamily = Fredoka, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, lineHeight = 26.sp, color = tint.ink)
+            Text(stringResource(R.string.planning_v2_trip_of, of), color = tint.ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
         }
         val (from, to) = tripRange(trip)
         CardBody(
             title = stringResource(R.string.planning_trip, trip.title),
             place = stringResource(R.string.planning_v2_trip_dates, from, to),
             note = item.participants.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.trip_with, fr.familia.app.feature.trips.joinNames(it)) },
-            tone = tone,
             modifier = Modifier.weight(1f),
         )
     }
 }
 
-private const val MAX_AVATARS = 4
+/** From this text size the boxes grow to 56 dp and the week scrolls sideways (spec). */
+private const val LARGE_TEXT = 1.3f
+
+/** The colors of the maquette: the brown of the gazette, its coral, the orange link, the soft ink. */
+private val Brown = Color(0xFF3A2A1A)
+private val Coral = Color(0xFFE8A98C)
+private val Orange = Color(0xFFB5481F)
+private val SoftInk = Color(0xFF4F5D66)
+private val ChosenSoft = Color(0xFFE8CDB9)
+private val GlassCream = Color(0xFFFFF8EC)
+private val LineCream = Color(0xFFF0E2D2)
+private val PillShape = RoundedCornerShape(24.dp)
+
+private val SHORT_DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.FRANCE)
+private val LONG_DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)
+private val LONG_DAY_YEAR = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRANCE)
+private val WEEKDAY_DAY = DateTimeFormatter.ofPattern("EEEE d", Locale.FRANCE)
+private val WEEKDAY = DateTimeFormatter.ofPattern("EEEE", Locale.FRANCE)
+private val SHORT_WEEKDAY = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 
 private val MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRANCE)
 private val DAY_MONTH = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
 private val DAY_MONTH_YEAR = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)
 private val SHORT_DAY_MONTH = DateTimeFormatter.ofPattern("d MMM", Locale.FRANCE)
-private val WEEK_DAYS = listOf("lun", "mar", "mer", "jeu", "ven", "sam", "dim")
+private val WEEK_DAYS = listOf("Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim")
 
 /** The color of an event: terracotta for a party, violet otherwise, as in the frise of the Accueil. */
 internal fun eventTone(event: Event): DayTone = if (isFestive(event.title)) DayTone.Party else DayTone.Organise

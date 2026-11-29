@@ -2,6 +2,7 @@ package fr.familia.app.feature.trips.detail
 
 import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.model.TripKind
 import fr.familia.app.core.model.TripPlace
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.model.TripStep
@@ -74,6 +75,19 @@ class TripTimelineTest {
         val less = changeNights(trip, steps, bordeaux, -1) as NightsChange.Steps
         assertEquals(day(11), less.changed.first { it.id == "bordeaux" }.arriveDate)
         assertEquals(day(11), less.changed.first { it.id == "samoure" }.departDate)
+    }
+
+    @Test
+    fun aRoadTripShowsTheKilometresBetweenTwoStops() {
+        val stops = listOf(bordeaux, samoure)
+        assertTrue(roadTripLegs(trip, tripTimeline(trip, stops).rows).isEmpty())
+        val road = trip.copy(kind = TripKind.RoadTrip)
+        val legs = roadTripLegs(road, tripTimeline(road, stops).rows)
+        assertEquals(setOf(1), legs.keys)
+        assertTrue(legs.getValue(1) in 80..140)
+        // A transport between the two: its own line already gives the distance.
+        val withCar = listOf(bordeaux, step("car2", StepType.Car, 12, lat = 44.9, lng = -0.9), samoure)
+        assertTrue(roadTripLegs(road, tripTimeline(road, withCar).rows).isEmpty())
     }
 
     @Test fun theProgrammeOfADestinationPutsTheAccommodationFirstThenByTime() {

@@ -24,7 +24,12 @@ data class Trip(
     val currency: String? = null,
     /** « Type de voyage » (demande de l'admin du 29/11): a cruise, a road trip, or a classic trip. */
     val kind: TripKind = TripKind.Classic,
+    /** A cruise (récit 125): the name of the ship, if given; null for any other trip. */
+    val shipName: String? = null,
 )
+
+/** The longest name of a ship (récit 125). */
+const val MAX_SHIP_NAME = 60
 
 /** The kinds of trip, [key] as stored in Firestore; a classic trip stores none. */
 enum class TripKind(val key: String) {
@@ -62,6 +67,8 @@ enum class StepType(val firestoreValue: String) {
     /** « Bus » (récit 112, règle 46): reminded the day before and the morning, like a flight or a train. */
     Bus("bus"),
     Car("car"),
+    /** « Bateau » (récit 125): the transport of a cruise. */
+    Boat("boat"),
     Lodging("lodging"),
     Activity("activity"),
     ;
