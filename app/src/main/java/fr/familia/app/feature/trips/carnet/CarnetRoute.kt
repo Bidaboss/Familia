@@ -49,6 +49,7 @@ fun CarnetRoute(container: AppContainer?, currentMember: Member, onBack: () -> U
     val others = stringResource(R.string.members_other_household)
     val companionGroups = family?.let { f -> pickGroups(f.members, f, currentMember.householdId, others).filter { it.members.isNotEmpty() } }.orEmpty()
     val names = family?.members.orEmpty().associate { it.id to it.firstName }
+    val colors = family?.members.orEmpty().associate { it.id to fr.familia.app.core.ui.memberColor(it) }
     var sheet by rememberSaveable { mutableStateOf(false) }
     var lastName by rememberSaveable { mutableStateOf("") }
     /** « Modifier le voyage »: the id of the first place of the trip open in the sheet, else null. */
@@ -74,6 +75,7 @@ fun CarnetRoute(container: AppContainer?, currentMember: Member, onBack: () -> U
         snackbar = snackbar,
         onEdit = { trip -> viewModel.resetAdding(); editingId = trip.places.first().id; sheet = true },
         names = names,
+        colors = colors,
     )
     if (sheet && (editingId == null || editing != null)) {
         // A new key for each trip: the sheet starts again from what is saved.

@@ -62,7 +62,8 @@ class TripTimelineTest {
         val two = changeNights(trip, withEnd, bordeaux, 2) as NightsChange.Steps
         assertEquals(day(14), two.changed.first { it.id == "bordeaux" }.arriveDate)
         assertEquals(day(17), two.changed.first { it.id == "samoure" }.arriveDate)
-        assertEquals(NightsChange.Blocked(NightsBlock.AtReturn), changeNights(trip, withEnd, bordeaux, 3))
+        // Not the last destination: every night is taken, the return is not just after it (retour du 29/11).
+        assertEquals(NightsChange.Blocked(NightsBlock.Full), changeNights(trip, withEnd, bordeaux, 3))
         assertEquals(NightsChange.Blocked(NightsBlock.OneNight), changeNights(trip, withEnd, bordeaux, -2))
     }
 

@@ -432,7 +432,8 @@
     <string name="timeline_open">Ouvrir %1$s</string>
     <string name="timeline_less_a11y">Une nuit de moins à %1$s</string>
     <string name="timeline_more_a11y">Une nuit de plus à %1$s</string>
-    <string name="timeline_at_return">Le voyage se termine juste après : pour une nuit de plus, change d\'abord la date de retour.</string>
+    <string name="timeline_at_return">Dernière étape : pour une nuit de plus, recule la date de retour.</string>
+    <string name="timeline_full">Toutes les nuits sont prises : enlève-en une ailleurs.</string>
     <string name="timeline_one_night">Une destination garde au moins une nuit. Pour aucune, supprime-la.</string>
     <string name="timeline_changed">Nuits de %1$s changées</string>
     <string name="timeline_undo">Annuler</string>

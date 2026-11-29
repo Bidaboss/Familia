@@ -2913,6 +2913,17 @@ Sur un téléphone en Android 10 ou plus :
 2. Une seule carte pour ce voyage : drapeau du premier lieu, nom du voyage (sinon le premier lieu), « Septembre 2026 · 6 jours », puis ses lieux avec leurs jours (« Samoure · 3 j, Camilles · 2 j, Noé · 1 j »), et « Ajouté à la main ». Toucher la carte ouvre le carnet.
 3. Le compteur « Souvenirs (N) » compte ce voyage une fois. Les anciennes destinations dont les dates se suivent forment aussi une seule carte, comme dans le carnet.
 
+## Carnet de baroudeur : présentation soignée des voyages ajoutés (demande du 29/11)
+
+**Publier Firebase : non.** Maquette : `design/voyages/carnet-presentation-voyage.png`.
+1. Dans « Ajoutés à la main », chaque voyage est une carte crème. Elle montre le drapeau dans un rond, le nom en gras, puis « sept. 2026 · 8 jours · 7 lieux » sur une seule ligne, et le crayon dans un rond à droite. Il n'y a plus de « Retirer » rouge dans la liste.
+2. « avec … » s'affiche avec une pastille d'initiale à la couleur du membre.
+3. Les lieux forment une frise de points reliés, pleins pour le premier et le dernier. La durée est dans une pastille « 2 j » à droite. Un nom comme « Samoure 281 00 » s'affiche sans le code postal.
+4. Un voyage de plus de 3 lieux est replié sur ses 3 premiers. « Voir les N lieux » le déplie, puis « Réduire » le replie. Un voyage de 1 à 3 lieux n'a pas ce bouton.
+5. Toucher la carte ou le crayon ouvre « Modifier le voyage ». Pour retirer le voyage, utiliser « Retirer ce voyage » en bas de cette feuille.
+6. Un voyage partagé par un autre membre n'a pas de crayon : une croix propose de le retirer de son carnet, après confirmation.
+7. « Voir comme » : ni crayon ni croix.
+
 ## Carnet de baroudeur : les km d'un voyage ajouté à la main (retour du 29/11)
 
 **Publier Firebase : non.**
@@ -2929,3 +2940,11 @@ Sur un téléphone en Android 10 ou plus :
 4. Modifier le voyage, passer en Road trip : le nom du navire disparaît, l'enregistrement passe. Le transport proposé par le « + » redevient « Voiture ».
 5. Road trip avec deux arrêts placés sur la carte et sans transport entre eux : « 🚗 105 km » s'affiche entre les deux. Le total est dans « km parcourus » du carnet de baroudeur.
 6. Repasser en Classique : plus de « À bord » ni de km entre arrêts. Un ancien voyage s'ouvre comme avant, en Classique.
+
+## Voyage, « Le trajet » : la phrase des nuits seulement quand elle est vraie (retour du 29/11)
+
+**Publier Firebase : non.**
+1. Ouvrir un voyage dont toutes les nuits sont prises, jusqu'au retour, avec 4 destinations. Le « + » de chaque destination est grisé. Sous les trois premières, aucune phrase n'apparaît.
+2. Sous la dernière destination seulement : « Dernière étape : pour une nuit de plus, recule la date de retour. »
+3. Ouvrir la page d'une destination du milieu et choisir un départ trop tard : « Toutes les nuits sont prises : enlève-en une ailleurs. » Pour la dernière destination, c'est la phrase de l'étape 2.
+4. Retirer une nuit à une destination : le « + » des autres redevient actif, et la phrase disparaît.
