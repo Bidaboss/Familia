@@ -9,19 +9,13 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.FloatingActionButtonDefaults
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -51,6 +45,10 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import java.time.Instant
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** The fil as the Accueil holds it: the cards (null while they load) and the badge of « Le fil ». */
 class FeedState(
@@ -164,12 +162,13 @@ fun FeedList(
         }
     }
     val memberOf: (String) -> Member? = remember(context) { { id -> context.member(id) } }
-    Box(modifier.fillMaxSize()) {
+    val fab = rememberFabScroll()
+    Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
         // Room under the last card for « ＋ Publier ».
-        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 4.dp, bottom = if (onPublish != null) 96.dp else 24.dp),
+        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 4.dp, bottom = if (onPublish != null) FamiliaFabDefaults.ListBottomSpace else 24.dp),
         // 8 dp between two actualités of a day (PRODUIT-127); the day titles keep their 12 dp.
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
@@ -216,24 +215,13 @@ fun FeedList(
         }
     }
     if (onPublish != null) {
-        // « ＋ Publier », folded into « + » once the gazette scrolls, unfolded back at the top.
-        val atTop by remember { derivedStateOf { listState.firstVisibleItemIndex == 0 && listState.firstVisibleItemScrollOffset < 40 } }
-        val label = stringResource(R.string.gazette_publish_fab)
-        ExtendedFloatingActionButton(
-            // Prototype: 16 sp, 800, radius 24, a marked shadow.
-            text = { Text(label, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) },
-            icon = { Text("＋", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold) },
-            expanded = atTop,
+        // « ＋ Publier », the one creation button of every menu (spec boutons-creation): folded into
+        // « ＋ » while the gazette scrolls down, unfolded when it scrolls back up.
+        FamiliaFab(
+            stringResource(R.string.gazette_publish_fab),
             onClick = onPublish,
-            shape = RoundedCornerShape(24.dp),
-            elevation = FloatingActionButtonDefaults.elevation(defaultElevation = 10.dp, pressedElevation = 6.dp),
-            containerColor = PublishBrown,
-            contentColor = Color(0xFFFFF6EA),
-            modifier = Modifier
-                .align(Alignment.BottomEnd)
-                .padding(end = ClaySpacing.screen, bottom = 16.dp)
-                .heightIn(min = 56.dp)
-                .semantics { contentDescription = label },
+            expanded = fab.expanded,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin),
         )
     }
     val social = detail?.social

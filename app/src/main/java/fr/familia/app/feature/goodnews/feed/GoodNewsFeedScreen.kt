@@ -1,6 +1,5 @@
 package fr.familia.app.feature.goodnews.feed
 
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -10,12 +9,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -36,7 +32,6 @@ import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.model.Reaction
 import fr.familia.app.core.photo.LocalOnline
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
@@ -47,6 +42,10 @@ import fr.familia.app.feature.goodnews.GoodNewsCard
 import fr.familia.app.feature.goodnews.RemoveGoodNewsDialog
 import fr.familia.app.feature.goodnews.previewGoodNewsItems
 import java.time.Instant
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** All the good news, newest first (PRD, récit 32). Stateless. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -70,18 +69,16 @@ fun GoodNewsFeedScreen(
     yearAgain: (@Composable () -> Unit)? = null,
 ) {
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
+    val fab = rememberFabScroll()
     Scaffold(
+        modifier = Modifier.nestedScroll(fab.connection),
         topBar = {
             FamiliaTopBar(stringResource(R.string.goodnews_title), onBack = onBack)
         },
         floatingActionButton = {
             // Empty, the screen keeps a single action: the button of its message.
             if (state is GoodNewsFeedUiState.Success && !(state.items.isEmpty() && !state.littleOnesOnly)) {
-                ExtendedFloatingActionButton(
-                    onClick = onPublish,
-                    icon = { Icon(Icons.Outlined.AddAPhoto, contentDescription = stringResource(R.string.goodnews_publish)) },
-                    text = { Text(stringResource(R.string.goodnews_publish)) },
-                )
+                FamiliaFab(stringResource(R.string.goodnews_publish), onClick = onPublish, expanded = fab.expanded)
             }
         },
     ) { padding ->
@@ -139,7 +136,7 @@ private fun Feed(
 ) {
     // The bottom padding keeps the last card above the « Publier » button.
     LazyColumn(
-        contentPadding = PaddingValues(start = ClaySpacing.screen, top = 16.dp, end = ClaySpacing.screen, bottom = 96.dp),
+        contentPadding = PaddingValues(start = ClaySpacing.screen, top = 16.dp, end = ClaySpacing.screen, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
     ) {
         if (yearAgain != null) item(key = "yearAgain") { yearAgain() }

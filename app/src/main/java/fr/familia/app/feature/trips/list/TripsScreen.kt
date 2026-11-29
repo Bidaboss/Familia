@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -24,11 +22,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -46,7 +42,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -81,7 +76,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
@@ -94,8 +88,6 @@ import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.LoadingState
-import fr.familia.app.core.ui.MemberAvatar
-import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.core.model.TripLandscape
@@ -107,6 +99,10 @@ import fr.familia.app.feature.trips.PlaceCover
 import fr.familia.app.feature.trips.joinNames
 import fr.familia.app.feature.trips.map.GlobeHealth
 import java.time.LocalDate
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** A part of a trip that the card of the next trip opens directly. */
 enum class TripPart { Steps, ToBring, Expenses }
@@ -190,8 +186,10 @@ fun TripsScreen(
     val dark = globeOn
     val skyColor = if (dark) Color.Transparent else TripPathColors.Sky
     Box(Modifier.fillMaxSize().onGloballyPositioned { screenBottom = it.positionInRoot().y + it.size.height }.then(if (dark) Modifier.background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF0B1F45), Color(0xFF050B1A)))) else Modifier)) {
+    val fab = rememberFabScroll()
     CompositionLocalProvider(LocalContentColor provides TripPathColors.Ink) {
         Scaffold(
+            modifier = Modifier.nestedScroll(fab.connection),
             containerColor = skyColor,
             contentColor = TripPathColors.Ink,
             topBar = {
@@ -204,7 +202,7 @@ fun TripsScreen(
             contentWindowInsets = if (globeOn) WindowInsets(0, 0, 0, 0) else ScaffoldDefaults.contentWindowInsets,
             floatingActionButton = {
                 // E-68: the sheet low leaves no room under « À venir | Souvenirs »: the button comes back with the sheet up.
-                if (success?.canCreate == true && !(globeOn && level == 0)) Box(Modifier.navigationBarsPadding()) { NewTripButton(onAddTrip) }
+                if (success?.canCreate == true && !(globeOn && level == 0)) Box(Modifier.navigationBarsPadding()) { NewTripButton(onAddTrip, fab.expanded) }
             },
         ) { padding ->
             // E-69: the globe lies inside the content of the Scaffold, not under it: the surface of a
@@ -388,20 +386,10 @@ private fun GlobeAnimSwitch(on: Boolean, onToggle: () -> Unit, modifier: Modifie
     }
 }
 
-/** « + Nouveau voyage » (E-28, E-37): the accent yellow of the bottom bar's pill, 56 dp high, dark bold text, with its shadow. */
+/** « ＋ Nouveau voyage »: the one creation button of every menu (spec boutons-creation). */
 @Composable
-private fun NewTripButton(onClick: () -> Unit) {
-    androidx.compose.material3.ExtendedFloatingActionButton(
-        onClick = onClick,
-        shape = RoundedCornerShape(28.dp),
-        containerColor = fr.familia.app.core.theme.LocalClayStyle.current.tabPill,
-        contentColor = TripPathColors.Ink,
-        modifier = Modifier.heightIn(min = 56.dp),
-    ) {
-        Text("+", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-        Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.trips_add), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-    }
+private fun NewTripButton(onClick: () -> Unit, expanded: Boolean) {
+    FamiliaFab(stringResource(R.string.trips_add), onClick = onClick, expanded = expanded)
 }
 
 /** « À venir »: the landscape to the next trip and its card on the dune, then the others on the sand. */
@@ -423,7 +411,7 @@ private fun Coming(
         }
         else -> LandscapeGoal.Next(waitLabel(hero.trip, state.today))
     }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = FamiliaFabDefaults.ListBottomSpace)) {
         val landscape = hero?.trip?.landscape ?: TripLandscape.Dunes
         // E-36: over the globe there is no landscape, so no sand band under the cards either.
         val ground = if (withLandscape) landscape.palette.near else Color.Transparent
@@ -664,7 +652,7 @@ private fun Souvenirs(state: TripsUiState.Success, onOpenTrip: (String) -> Unit,
     val cards = (state.past.map { SouvenirItem.Trip(it) } + manualGroups(handAdded).map { SouvenirItem.HandAdded(it) }).sortedByDescending { it.date }
     LazyColumn(
         Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "intro") {
