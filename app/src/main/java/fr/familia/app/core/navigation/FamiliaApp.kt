@@ -23,7 +23,22 @@ import fr.familia.app.feature.albums.FeedPhotosRoute
 import fr.familia.app.feature.all.AllFamiliaScreen
 import fr.familia.app.feature.all.AllModule
 import fr.familia.app.feature.all.ModuleSpec
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.tappableElement
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.ui.platform.LocalDensity
+import fr.familia.app.core.ui.FamiliaPicto
 import fr.familia.app.core.ui.ModuleEmoji
+import fr.familia.app.core.ui.Picto
+import fr.familia.app.core.ui.widthFor
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -84,6 +99,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.theme.LocalClayColors
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Celebration
@@ -93,7 +109,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
@@ -938,7 +953,7 @@ fun FamiliaApp(
                 if (onTab && !useRail && !detailOpen) Box {
                 Column {
                 Spacer(Modifier.height(ALL_ROUND_RISE))
-                NavigationBar {
+                CompactNavigationBar {
                     tabs.forEachIndexed { index, destination ->
                         // « Tout Familia » takes the center: 2 tabs on each side (DESIGN-55, variante A).
                         if (index == tabs.size / 2) Box(Modifier.weight(1f))
@@ -952,8 +967,8 @@ fun FamiliaApp(
                             icon = {
                                 val badge = if (destination == TopLevelDestination.HelpRequests) helpBadge else 0
                                 BadgedBox(badge = { if (badge > 0) Badge { Text(badge.toString()) } }) {
-                                    // The label below already names the tab: the emoji is decorative.
-                                    TabEmoji(destination)
+                                    // The label below already names the tab: the picto is decorative.
+                                    TabPicto(destination)
                                 }
                             },
                             label = { TabLabel(stringResource(destination.labelFor(currentMember))) },
@@ -2315,10 +2330,55 @@ private fun TabLabel(text: String) {
 
 private const val MIN_TAB_LABEL_SP = 9f
 
-/** The picto of a tab (récit 120): an emoji in color, 24 sp, or the double one of Cadeaux and Voyages. */
+/** The picto of a tab in the rail of a tablet (récit 120): an emoji in color, 24 sp, or the double one of Cadeaux and Voyages. */
 @Composable
 private fun TabEmoji(destination: TopLevelDestination) {
     ModuleEmoji(destination.emoji, size = if (destination.double) 20.sp else 24.sp, double = destination.double)
+}
+
+/**
+ * The picto of a tab of the bottom bar: an image of the app, the same on every phone, a little bigger
+ * than the emoji was (TAB_PICTO_HEIGHT, rectificatif de l'admin 29/11). It still takes the place of an
+ * icon of 24 dp, so the pill, the label and the round « Tout Familia » stay exactly where they were.
+ */
+@Composable
+private fun TabPicto(destination: TopLevelDestination) {
+    val picto = Picto.of(destination.emoji) ?: return TabEmoji(destination)
+    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+        FamiliaPicto(
+            picto,
+            TAB_PICTO_HEIGHT,
+            Modifier.requiredSize(picto.widthFor(TAB_PICTO_HEIGHT, destination.double), TAB_PICTO_HEIGHT),
+            double = destination.double,
+        )
+    }
+}
+
+private val TAB_PICTO_HEIGHT = 32.dp
+
+/**
+ * The bottom bar of Material, shorter (retouche de l'admin 29/11, « moins d'espace blanc sous les
+ * pictos »): 64 dp instead of 80, the labels right under the pictos, and under them only 8 dp when the
+ * phone is swiped (gesture navigation lets the app be touched there). With the 3 buttons of Android,
+ * the bar stays above them ([WindowInsets.tappableElement]).
+ */
+@Composable
+private fun CompactNavigationBar(content: @Composable RowScope.() -> Unit) {
+    val density = LocalDensity.current
+    val buttons = with(density) { WindowInsets.tappableElement.getBottom(density).toDp() }
+    Surface(color = NavigationBarDefaults.containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
+                .padding(bottom = maxOf(buttons, 8.dp))
+                .height(64.dp)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
 }
 
 

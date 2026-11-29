@@ -17,9 +17,16 @@ import androidx.compose.ui.unit.TextUnit
  * The picto of a module (Tout Familia et barre du bas, récit 120): an emoji in color, decorative (the
  * label beside it names the module). [double]: the same emoji twice, a small one tilted -10° behind,
  * a big one tilted 8° in front (Voyages 🧳🧳, Cadeaux 🎁🎁, maquette tout-familia.html, « .dv »).
+ * Drawn by the app ([FamiliaPicto], the same on every phone) when the set has it; else the emoji of the phone.
  */
 @Composable
 fun ModuleEmoji(emoji: String, size: TextUnit, modifier: Modifier = Modifier, double: Boolean = false) {
+    Picto.of(emoji)?.let {
+        // As high as the emoji was (its double box 1.2 times): it follows the size of the text of the phone.
+        val height = with(LocalDensity.current) { (if (double) size * 1.2f else size).toDp() }
+        FamiliaPicto(it, height, modifier, double)
+        return
+    }
     val style = LocalTextStyle.current.copy(platformStyle = PlatformTextStyle(includeFontPadding = false))
     if (!double) {
         Text(emoji, style = style.copy(fontSize = size, lineHeight = size), modifier = modifier.clearAndSetSemantics { })
