@@ -33,6 +33,7 @@
         <item quantity="other">jours sur la route</item>
     </plurals>
     <string name="carnet_km">km parcourus</string>
+    <string name="carnet_counter_manual_note">Un voyage ajouté à la main compte ses km d\'un lieu à l\'autre, à vol d\'oiseau. Les photos viennent des voyages de l\'appli.</string>
     <plurals name="carnet_trips">
         <item quantity="one">voyage</item>
         <item quantity="many">voyages</item>

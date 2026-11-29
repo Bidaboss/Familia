@@ -2923,3 +2923,10 @@ Sur un téléphone en Android 10 ou plus :
 5. Toucher la carte ou le crayon ouvre « Modifier le voyage ». Pour retirer le voyage, utiliser « Retirer ce voyage » en bas de cette feuille.
 6. Un voyage partagé par un autre membre n'a pas de crayon : une croix propose de le retirer de son carnet, après confirmation.
 7. « Voir comme » : ni crayon ni croix.
+
+## Carnet de baroudeur : les km d'un voyage ajouté à la main (retour du 29/11)
+
+**Publier Firebase : non.**
+1. Le carnet a un voyage ajouté à la main avec plusieurs lieux. Dans « Au compteur », « km parcourus » additionne les distances à vol d'oiseau d'un lieu au suivant, dans l'ordre du voyage. Le nombre de tours de la Terre et le trophée « 10 000 km » en tiennent compte.
+2. Un voyage d'un seul lieu ajouté à la main ne compte aucun km.
+3. Sous le compteur, une phrase explique que les km d'un voyage ajouté à la main vont d'un lieu à l'autre et que les photos viennent des voyages de l'appli. Elle n'apparaît que si le carnet a un voyage ajouté à la main.

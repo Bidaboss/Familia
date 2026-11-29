@@ -459,6 +459,10 @@ private fun Counter(carnet: Carnet) {
         }
         val laps = String.format(Locale.FRENCH, "%.2f", carnet.laps)
         Text(pluralStringResource(R.plurals.carnet_destinations, carnet.destinations, carnet.destinations, laps), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = CarnetColors.Soft)
+        // Retour de l'admin du 29/11 (« les compteurs restent à zéro »): what a trip added by hand counts.
+        if (carnet.manualPoints.isNotEmpty()) {
+            Text(stringResource(R.string.carnet_counter_manual_note), style = MaterialTheme.typography.bodyMedium, color = CarnetColors.Soft)
+        }
     }
 }
 
