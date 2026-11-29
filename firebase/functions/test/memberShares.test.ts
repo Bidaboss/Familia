@@ -40,6 +40,7 @@ describe('what a removed member shared, against the emulator', () => {
     b.set(db.doc('trips/t1/words/s2/comments/c2'), { text: 'Bof', authorId: 'ines' });
     b.set(db.doc('trips/t1/words/s2/commentMutes/noe'), { at: 1 });
     b.set(db.doc('trips/t1/films/f1'), { authorId: 'noe' });
+    b.set(db.doc('trips/t1/covers/_own'), { photo: 'trips/t1/cover/noe/p1', credit: 'Photo de noe', byId: 'noe' });
     b.set(db.doc('memberPhotos/noe'), { jpeg: 'x' });
     b.set(db.doc('memberPhotos/ines'), { jpeg: 'y' });
     b.set(db.doc('capsules/k1'), { authorId: 'noe' });
@@ -65,15 +66,15 @@ describe('what a removed member shared, against the emulator', () => {
 
     for (const gone of ['recipes/r1', 'recipes/r2/comments/c1', 'goodNews/g1', 'goodNews/g2/comments/c1', 'goodDeals/d1',
       'whoIsIt/w1', 'events/e1/photos/noe_1', 'events/e1/comments/c1', 'trips/t1/photos/p1', 'trips/t1/words/s1',
-      'trips/t1/films/f1', 'memberPhotos/noe', 'trips/t1/words/s1/comments/c1', 'trips/t1/words/s2/comments/c1',
+      'trips/t1/films/f1', 'trips/t1/covers/_own', 'memberPhotos/noe', 'trips/t1/words/s1/comments/c1', 'trips/t1/words/s2/comments/c1',
       'trips/t1/words/s2/commentMutes/noe', 'gazetteThreads/help:h1/comments/c1', 'gazetteThreads/wishes:noe',
       'gazetteThreads/wishes:noe/comments/c1', 'gazetteThreads/wishes:noe:2026-11-25', 'gazetteThreads/birthday:noe:2026-03-02', 'gazettePosts/p1']) {
       assert.equal(await exists(gone), false, gone);
     }
-    assert.equal(result.documents, 19);
+    assert.equal(result.documents, 20);
     assert.deepEqual((await db.doc('gazetteThreads/help:h1').get()).get('reactions'), { ines: '🎉' });
     assert.deepEqual((await db.doc('gazetteThreads/wishes:ines').get()).get('reactions'), {});
-    assert.deepEqual(folders.sort(), ['events/e1/noe/', 'gazettePosts/noe/', 'goodNews/noe/', 'trips/t1/noe/', 'whoIsIt/noe/']);
+    assert.deepEqual(folders.sort(), ['events/e1/noe/', 'gazettePosts/noe/', 'goodNews/noe/', 'trips/t1/cover/noe/', 'trips/t1/noe/', 'whoIsIt/noe/']);
   });
 
   test('what the others shared stays, and so do the events and trips they created, and their capsules', async () => {

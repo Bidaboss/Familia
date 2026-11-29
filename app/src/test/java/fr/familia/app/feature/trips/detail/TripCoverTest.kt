@@ -85,4 +85,14 @@ class TripCoverTest {
         val named = fr.familia.app.core.place.NamedPlace("Cyclades", 37.0, 25.0)
         assertEquals(listOf("Cyclades"), coverPlacesWithName(trip, emptyList(), named, chosenForName = false).map { it.name })
     }
+
+    @Test
+    fun aPhotoOfTheirOwnComesFirstInsteadOfThePhotoOfTheName() {
+        val steps = listOf(step(StepType.Lodging, "Naxos", 11))
+        val named = fr.familia.app.core.place.NamedPlace("Cyclades", 37.0, 25.0)
+        val places = coverPlacesWithName(trip, steps, named, chosenForName = true, own = true)
+        assertEquals(listOf("Printemps", "Naxos"), places.map { it.name })
+        assertEquals(OWN_COVER_KEY, places[0].stepId)
+        assertNull(places[0].point)
+    }
 }

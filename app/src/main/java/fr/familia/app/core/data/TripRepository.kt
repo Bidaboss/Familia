@@ -76,6 +76,16 @@ interface TripRepository {
     /** [me], who takes part in the trip, chooses [photo] for the cover of the destination [stepId], for everyone. */
     suspend fun chooseCover(tripId: String, stepId: String, photo: fr.familia.app.core.place.PlacePhoto, me: Member) = Unit
 
+    /**
+     * [me] puts their own photo, sent beforehand to Storage at [base] (récit 124 b), on the cover of
+     * the trip, credited « Photo de » and their first name. In [observeCovers] it is the key
+     * « _own », whose address is then the path of the file in Storage.
+     */
+    suspend fun chooseOwnCover(tripId: String, base: String, me: Member) = Unit
+
+    /** Takes the photo of their own off the cover: the photo found comes back. */
+    suspend fun removeOwnCover(tripId: String) = Unit
+
     /** The checklist of a trip (récit 13), in [itemOrder], updated live. */
     fun observeItems(tripId: String): Flow<List<TripItem>>
 

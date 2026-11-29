@@ -38,6 +38,18 @@ class TripRightsTest {
     }
 
     @Test
+    fun `the creator, the admin principal and a chef de famille who goes send a photo of their own (récit 124 b)`() {
+        val trip = TestTrips.trip()
+        assertTrue(canSendTripCover(trip, TestFamily.adult, family))
+        assertTrue(canSendTripCover(trip, TestFamily.admin, family))
+        // A participant who is not chef de famille keeps only « Autre photo ».
+        assertFalse(canSendTripCover(trip, TestFamily.otherAdult.copy(isAdmin = false), family))
+        assertTrue(canSendTripCover(trip, TestFamily.otherAdult.copy(isAdmin = true), family))
+        // A chef de famille who does not go, never.
+        assertFalse(canSendTripCover(trip, TestFamily.kid.copy(id = "chef9", isAdmin = true), family))
+    }
+
+    @Test
     fun `anyone of the family can be added, of every household, children included (PRD rev 190)`() {
         val ids = participantChoices(TestFamily.adult, family).map { it.id }
         assertEquals("adult1", ids.first())

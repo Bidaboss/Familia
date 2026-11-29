@@ -162,6 +162,41 @@ fun TripDetailRoute(
             }
         }
     }
+    // Récit 124 b: a photo of their own for the cover, sent first, then named by covers/_own.
+    val ownSaver = remember(container) {
+        val uploader = container?.photoUploader
+        val storage = container?.photoStorage
+        if (uploader != null && storage != null) fr.familia.app.core.photo.SinglePhotoSaver(uploader, storage) else null
+    }
+    val ownPhoto: (String?) -> Unit = { picked ->
+        val saver = ownSaver
+        if (repo != null && saver != null && !choosing) {
+            choosing = true
+            scope.launch {
+                val before = covers[OWN_COVER_KEY]?.url?.removeSuffix(".jpg")
+                var sent: String? = null
+                try {
+                    if (picked == null) {
+                        repo.removeOwnCover(tripId)
+                    } else {
+                        sent = saver.prepare(before, fr.familia.app.core.photo.PhotoEdit.Picked(picked)) {
+                            "trips/$tripId/cover/${currentMember.id}/${fr.familia.app.core.photo.SinglePhoto.newId()}"
+                        }
+                        repo.chooseOwnCover(tripId, sent!!, currentMember)
+                    }
+                    saver.cleanUp(previous = before, saved = sent)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // The cover was not written: the file just sent is no longer needed.
+                    saver.cleanUp(previous = sent, saved = before)
+                    Toast.makeText(context, R.string.trip_cover_own_failed, Toast.LENGTH_LONG).show()
+                } finally {
+                    choosing = false
+                }
+            }
+        }
+    }
     var voiceStep by rememberSaveable { mutableStateOf<String?>(null) }
     val quickAdd = stay?.let { today ->
         val id = today.step.id
@@ -280,9 +315,10 @@ fun TripDetailRoute(
         cover = { success ->
             TripCoverCarousel(
                 success.trip, success.steps, container?.placePhotos, today = success.today,
-                covers = covers,
+                covers = rememberShownCovers(covers),
                 onOtherPhoto = otherPhoto.takeIf { success.isParticipant && repo != null },
                 choosing = choosing,
+                onOwnPhoto = ownPhoto.takeIf { success.canSendCover && repo != null && ownSaver != null },
             )
         },
         credits = { success -> TripPhotoCredits(success.trip, success.steps, container?.placePhotos, covers = covers) },

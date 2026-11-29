@@ -48,6 +48,8 @@ sealed interface TripDetailUiState {
         val canManage: Boolean,
         /** Adds steps and says « bien arrivé ». */
         val isParticipant: Boolean,
+        /** Sends a photo of their own for the cover (récit 124 b). */
+        val canSendCover: Boolean = false,
         val today: LocalDate,
         val sendFailed: Boolean = false,
         /** The checklist (récit 13): what is left to do first. */
@@ -240,6 +242,7 @@ class TripDetailViewModel(
             steps = steps,
             canManage = canManageTrip(trip, current, family),
             isParticipant = isParticipant(trip, current),
+            canSendCover = fr.familia.app.feature.trips.canSendTripCover(trip, current, family),
             today = day,
             sendFailed = failed,
             items = items,

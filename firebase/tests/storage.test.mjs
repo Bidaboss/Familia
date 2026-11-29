@@ -288,6 +288,49 @@ describe('cover of an event (récit 44)', () => {
   });
 });
 
+describe('photo of their own for the cover of a trip (récit 124 b)', () => {
+  let n = 0;
+  const file = (author, name) => `trips/o${n}/cover/${author}/${name}`;
+  beforeEach(async () => {
+    n += 1;
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `trips/o${n}`), {
+        title: 'Surprise', creatorId: 'adult1', participantIds: ['adult1'], readerIds: ['adult1', 'admin1'],
+      });
+    });
+  });
+
+  test('sent to their own folder, small JPEG only, read by the followers of the trip only', async () => {
+    const storage = storageAs(ADULT);
+    await assertSucceeds(uploadString(ref(storage, file('adult1', 'p1.jpg')), 'x'.repeat(300 * 1024), 'raw', jpeg));
+    await assertSucceeds(uploadString(ref(storage, file('adult1', 'p1-thumb.jpg')), 'x'.repeat(30 * 1024), 'raw', jpeg));
+    await assertFails(uploadString(ref(storage, file('adult1', 'p1.jpg')), 'y', 'raw', jpeg));
+    await assertFails(uploadString(ref(storageAs(OTHER_ADULT), file('adult1', 'p2.jpg')), 'x', 'raw', jpeg));
+    await assertFails(uploadString(ref(storage, file('adult1', 'p3.jpg')), 'x'.repeat(513 * 1024), 'raw', jpeg));
+    await assertFails(uploadString(ref(storage, file('adult1', 'p3.png')), 'x', 'raw', { contentType: 'image/png' }));
+    await assertSucceeds(getBytes(ref(storageAs(ADMIN), file('adult1', 'p1.jpg'))));
+    // A surprise trip: adult2 does not follow it and never sees its cover.
+    await assertFails(getBytes(ref(storageAs(OTHER_ADULT), file('adult1', 'p1.jpg'))));
+  });
+
+  test('its sender removes it; the others only a photo the cover no longer names', async () => {
+    const storage = storageAs(ADULT);
+    for (const name of ['p1.jpg', 'p0.jpg']) await uploadString(ref(storage, file('adult1', name)), 'x', 'raw', jpeg);
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `trips/o${n}/covers/_own`), { photo: `trips/o${n}/cover/adult1/p1` });
+    });
+    await assertFails(deleteObject(ref(storageAs(OTHER_ADULT), file('adult1', 'p1.jpg'))));
+    await assertSucceeds(deleteObject(ref(storageAs(OTHER_ADULT), file('adult1', 'p0.jpg'))));
+    await assertSucceeds(deleteObject(ref(storage, file('adult1', 'p1.jpg'))));
+  });
+
+  test('once the photo of their own is removed, anyone of the family removes its files', async () => {
+    await uploadString(ref(storageAs(ADULT), file('adult1', 'p1.jpg')), 'x', 'raw', jpeg);
+    await assertSucceeds(deleteObject(ref(storageAs(ADMIN), file('adult1', 'p1.jpg'))));
+    await assertFails(deleteObject(ref(storageAs(STRANGER), file('adult1', 'p1.jpg'))));
+  });
+});
+
 describe('photos of the gift lists (récit 44)', () => {
   // Each test has its own lists, so a file left by another test never gets in the way.
   let n = 0;

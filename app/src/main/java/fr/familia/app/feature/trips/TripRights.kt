@@ -22,6 +22,13 @@ fun canManageTrip(trip: Trip, me: Member, family: Family): Boolean =
     trip.creatorId == me.id || family.isOwner(me)
 
 /**
+ * A photo of their own for the cover (récit 124 b): the creator, the admin principal, or a chef de
+ * famille who takes part in the trip. The others only have « Autre photo ».
+ */
+fun canSendTripCover(trip: Trip, me: Member, family: Family): Boolean =
+    canManageTrip(trip, me, family) || (me.isAdmin && me.id in trip.participantIds)
+
+/**
  * The members who can be ticked as followers of a trip, all ticked for a new one. Today the whole
  * family; when the family becomes several circles, this is the one place to switch to the shared
  * audience function of core/model.

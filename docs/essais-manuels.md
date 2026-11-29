@@ -2888,3 +2888,12 @@ Sur un téléphone en Android 10 ou plus :
 4. Sur la photo des Cyclades, « Autre photo » propose les autres photos autour des Cyclades ; sur Naxos, celles autour de Naxos. La tuile de la liste suit le choix.
 5. Renommer ensuite le voyage « Printemps » : la photo choisie à la main reste en premier, sous le nom du voyage, sans « Autre photo ».
 6. « Crédits des photos », en bas du voyage, cite aussi la photo du nom.
+
+## Voyages : envoyer sa propre photo de couverture (récit 124 b)
+
+**Publier Firebase : oui** (règles Firestore et Storage, et la fonction qui retire les partages d'un membre), puis « APK de publication ».
+1. Avec le créateur du voyage (ou l'admin principal, ou un chef de famille qui part) : sur la première photo du voyage, le bouton ⟳ ouvre « Photo du voyage » : « Autre photo », « Choisir dans la galerie ».
+2. « Choisir dans la galerie », prendre une photo : elle devient la première photo du voyage et la tuile de la liste, pour tous ceux qui suivent le voyage (voyage surprise compris, jamais pour celui à qui il est caché). « Crédits des photos » dit « Photo de » et le prénom.
+3. Rouvrir « Photo du voyage » : « Retirer la photo envoyée » revient à la photo trouvée (celle du nom, ou celle choisie avec « Autre photo », sinon la première destination). En choisir une autre la remplace.
+4. Avec un participant qui n'est pas chef de famille : le bouton ⟳ fait seulement « Autre photo », comme avant. Un membre qui ne part pas ne voit pas le bouton.
+5. Sans réseau : « La photo n'a pas pu être envoyée. Réessaie avec du réseau. », rien ne change.

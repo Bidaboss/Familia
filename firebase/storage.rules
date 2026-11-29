@@ -188,6 +188,27 @@ service firebase.storage {
       allow delete: if isMember() && authorId == myMemberId();
     }
 
+    // Récit 124 b: the photo of their own for the cover of a trip, trips/{tripId}/cover/{authorId}/{photoId}.jpg
+    // (1600 px, 500 KB at most) and its {photoId}-thumb.jpg. Sent to the sender's own folder before
+    // trips/{tripId}/covers/_own names it, where firestore.rules checks who may send one: sending
+    // reads no other document (LIMIT above). Read by the followers of the trip, surprise trips
+    // included (the trip is the one document read besides the caller). Never replaced; its sender
+    // removes it, and any member removes a photo the cover no longer names (the old one, after
+    // another replaced it). Deleting the trip removes them all.
+    match /trips/{tripId}/cover/{authorId}/{fileName} {
+      allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
+      allow create: if isMember()
+        && resource == null
+        && authorId == myMemberId()
+        && ((fileName.matches('^[A-Za-z0-9]{1,40}[.]jpg$') && isJpegUnder(512 * 1024))
+            || (fileName.matches('^[A-Za-z0-9]{1,40}-thumb[.]jpg$') && isJpegUnder(64 * 1024)));
+      allow delete: if isMember()
+        && (authorId == myMemberId()
+            || !firestore.exists(docPath('trips/' + tripId + '/covers/_own'))
+            || firestore.get(docPath('trips/' + tripId + '/covers/_own')).data.get('photo', null)
+                != 'trips/' + tripId + '/cover/' + authorId + '/' + fileName.split('[-.]')[0]);
+    }
+
     match /trips/{tripId}/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
       allow create, update: if isMember()
