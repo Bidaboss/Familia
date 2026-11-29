@@ -111,6 +111,9 @@ export async function gazetteThreadViewers(db: Firestore, threadId: string, with
       return all;
     case 'post':
       return first !== '' && (await db.collection('gazettePosts').doc(first).get()).exists ? all : new Set();
+    // « Qui est-ce ? » (retour du 29/11): the whole family, while its photo is there.
+    case 'whoisit':
+      return first !== '' && (await db.collection('whoIsIt').doc(first).get()).exists ? all : new Set();
     case 'album':
       if (first === 'events') return all;
       if (first === 'trips' && second !== '') return among((await db.collection('trips').doc(second).get()).get('readerIds'));
