@@ -1,12 +1,6 @@
 package fr.familia.app.feature.gifts
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.graphics.Color
-import androidx.compose.material3.Icon
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -46,6 +40,10 @@ import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.nextBirthday
 import java.time.LocalDate
 import fr.familia.app.core.ui.LoadingState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** Cadeaux tab: one row per person, grouped by household (récit 91). Stateless. */
 @Composable
@@ -69,7 +67,8 @@ fun GiftsScreen(
     surprises: List<SurpriseTile>? = null,
     onOpenSurprise: (String) -> Unit = {},
 ) {
-    Box(modifier.fillMaxSize()) {
+    val fab = rememberFabScroll()
+    Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
         when (state) {
             GiftsUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
             GiftsUiState.Error -> EmptyState(
@@ -85,7 +84,7 @@ fun GiftsScreen(
             is GiftsUiState.Success -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = rememberTopListState(preparingLines(state).map { it.key }),
-                contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 16.dp, bottom = 96.dp),
+                contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 16.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
                 verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
             ) {
                 if (someListsHidden) {
@@ -109,15 +108,7 @@ fun GiftsScreen(
         // line of the black bar once the surprises are there.
         val prepare = onOpenSurprisePicker
         if (state is GiftsUiState.Success && surprises != null && !someListsHidden && state.canPrepareSurprise && prepare != null) {
-            ExtendedFloatingActionButton(
-                onClick = prepare,
-                icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                text = { Text(stringResource(R.string.gifts_prepare_surprise), fontWeight = FontWeight.ExtraBold) },
-                containerColor = surpriseDark(),
-                contentColor = Color.White,
-                shape = RoundedCornerShape(24.dp),
-                modifier = Modifier.align(Alignment.BottomEnd).padding(ClaySpacing.screen),
-            )
+            FamiliaFab(stringResource(R.string.gifts_prepare_surprise), onClick = prepare, expanded = fab.expanded, modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin))
         }
     }
 }

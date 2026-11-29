@@ -37,14 +37,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -112,6 +109,10 @@ import fr.familia.app.feature.help.HelpLink
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.core.share.ShareButton
 import java.time.LocalDate
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** What a gift list screen can ask for. Grouped so the screen stays readable. */
 data class GiftListActions(
@@ -169,8 +170,9 @@ fun GiftListScreen(
         WishListScreen(success, actions, ideas, freshIds, modifier)
         return
     }
+    val fab = rememberFabScroll()
     Scaffold(
-        modifier = modifier.themeBackground(),
+        modifier = modifier.themeBackground().nestedScroll(fab.connection),
         containerColor = Color.Transparent,
         topBar = {
             FamiliaTopBar(
@@ -204,12 +206,7 @@ fun GiftListScreen(
                         else -> R.string.gift_add_item
                     },
                 )
-                ExtendedFloatingActionButton(
-                    onClick = actions.onAddItem,
-                    // The text of an extended button is hidden from TalkBack (Material 3): the icon says it.
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = addLabel) },
-                    text = { Text(addLabel) },
-                )
+                FamiliaFab(addLabel, onClick = actions.onAddItem, expanded = fab.expanded)
             }
         },
     ) { padding ->
@@ -247,7 +244,7 @@ private fun Content(state: GiftListUiState.Success, actions: GiftListActions) {
     var openItemId by rememberSaveable { mutableStateOf<String?>(null) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 16.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 16.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
     ) {
         item(key = "header") { Header(state, actions.onOpenBeneficiary) }

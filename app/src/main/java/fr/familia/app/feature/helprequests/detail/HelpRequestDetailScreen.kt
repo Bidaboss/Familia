@@ -1,6 +1,7 @@
 package fr.familia.app.feature.helprequests.detail
 
-import androidx.compose.foundation.clickable
+import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.photo.opensFullScreen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.VolunteerActivism
@@ -23,7 +23,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -47,8 +46,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.R
 import fr.familia.app.core.mention.MentionText
 import fr.familia.app.core.model.Feature
@@ -432,38 +429,15 @@ private fun HelpRequestDetailScreenPreview() {
  */
 @Composable
 private fun HelpPhoto(base: String) {
-    var full by rememberSaveable { mutableStateOf(false) }
-    val label = stringResource(R.string.helprequest_photo_label)
-    val open = stringResource(R.string.helprequest_photo_open)
+    val fullScreen = rememberFullScreenPhotos()
     StorageImage(
         path = SinglePhoto.photoPath(base),
-        contentDescription = label,
+        contentDescription = stringResource(R.string.helprequest_photo_label),
         contentScale = ContentScale.Fit,
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f)
             .clip(RoundedCornerShape(16.dp))
-            .clickable(onClickLabel = open) { full = true },
+            .opensFullScreen(fullScreen, listOf(SinglePhoto.photoPath(base))),
     )
-    if (full) {
-        Dialog(onDismissRequest = { full = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(Modifier.fillMaxSize(), color = Color.Black) {
-                Column(Modifier.fillMaxSize()) {
-                    TextButton(
-                        onClick = { full = false },
-                        modifier = Modifier.align(Alignment.End).padding(8.dp).heightIn(min = 56.dp),
-                    ) {
-                        Icon(Icons.Outlined.Close, contentDescription = null, tint = Color.White)
-                        Text(stringResource(R.string.helprequest_photo_close), color = Color.White, modifier = Modifier.padding(start = 8.dp))
-                    }
-                    StorageImage(
-                        path = SinglePhoto.photoPath(base),
-                        contentDescription = label,
-                        contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxWidth().weight(1f),
-                    )
-                }
-            }
-        }
-    }
 }

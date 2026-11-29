@@ -84,19 +84,17 @@ class TripsViewModel(
         } else {
             combine(
                 list.map { trip ->
-                    combine(repo.observeSteps(trip.id), repo.observeCovers(trip.id)) { steps, covers -> steps to covers }
-                        .map { (steps, covers) ->
-                            // The photo is the one of the first destination, never of a transport nor its departure (retour du 25/11 soir);
-                            // a trip without a stay takes the first arrival or activity, as its cover does.
+                    combine(repo.observeSteps(trip.id), repo.observeOwnCover(trip.id)) { steps, cover -> steps to cover }
+                        .map { (steps, cover) ->
+                            // Its first destination, never a transport nor its departure (retour du 25/11 soir); a trip
+                            // without a stay takes the first arrival or activity.
                             val first = fr.familia.app.feature.trips.detail.coverPlaces(trip, steps).firstOrNull { it.fromStep }
                             trip.id to TripWhere(
                                 point = first?.point ?: steps.firstOrNull { it.hasPosition }?.let { GeoPoint(it.lat!!, it.lng!!) },
                                 name = first?.name,
                                 km = fr.familia.app.feature.trips.detail.tripFigures(trip, steps, 0)?.distanceKm,
-                                // « Autre photo »: the photo chosen for the first destination, for everyone.
-                                cover = first?.stepId?.let { covers[it] },
-                                nameCover = covers[fr.familia.app.feature.trips.detail.TRIP_COVER_KEY],
-                                ownCover = covers[fr.familia.app.feature.trips.detail.OWN_COVER_KEY],
+                                // Récit 124 b: the photo added by hand, the only one (no search, 29/11).
+                                cover = cover,
                             )
                         }
                         .catch { e -> if (e is CancellationException) throw e else emit(trip.id to TripWhere(null, null, null)) }
@@ -116,8 +114,6 @@ class TripsViewModel(
                 placeName = places[trip.id]?.name?.ifEmpty { null },
                 distanceKm = places[trip.id]?.km,
                 cover = places[trip.id]?.cover,
-                nameCover = places[trip.id]?.nameCover,
-                ownCover = places[trip.id]?.ownCover,
             )
         }
             .groupBy { tripPhase(it.trip, day) }
@@ -132,4 +128,4 @@ class TripsViewModel(
 }
 
 /** What the steps of a trip tell the list: where it goes, its name, how far it goes. */
-private data class TripWhere(val point: GeoPoint?, val name: String?, val km: Int?, val cover: fr.familia.app.core.place.PlacePhoto? = null, val nameCover: fr.familia.app.core.place.PlacePhoto? = null, val ownCover: fr.familia.app.core.place.PlacePhoto? = null)
+private data class TripWhere(val point: GeoPoint?, val name: String?, val km: Int?, val cover: fr.familia.app.core.place.PlacePhoto? = null)

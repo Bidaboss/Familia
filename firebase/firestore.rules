@@ -3060,7 +3060,9 @@ service cloud.firestore {
     // of it, not even its steps (récit 12). The creator, or the admin principal, edits and deletes it.
     // Deleting a trip deletes its steps on the server.
     match /trips/{tripId} {
-      allow read: if isMember() && myMemberId() in resource.data.readerIds;
+      // The admin principal also reads every trip (and its steps, places, words, covers, photos, notes, films):
+      // « Voir comme » asks for the trips a member follows. Documents, bags, items and alerts stay private.
+      allow read: if isMember() && (isOwner() || myMemberId() in resource.data.readerIds);
 
       allow create: if isMember()
         && isValidTrip(request.resource.data)
@@ -3122,7 +3124,7 @@ service cloud.firestore {
     // trips/{tripId}/steps/{stepId}. The followers of the trip read the steps; each participant adds,
     // edits and deletes them, and says « bien arrivé » (or takes it back) for everyone of the trip.
     match /trips/{tripId}/steps/{stepId} {
-      allow read: if isMember() && myMemberId() in tripOf(tripId).readerIds;
+      allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
 
       allow create: if isMember()
         && isParticipantOf(tripId)
@@ -3241,7 +3243,7 @@ service cloud.firestore {
     }
 
     match /trips/{tripId}/words/{stepId} {
-      allow read: if isMember() && myMemberId() in tripOf(tripId).readerIds;
+      allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
 
       allow create: if isMember()
         && isParticipantOf(tripId)
@@ -3274,7 +3276,7 @@ service cloud.firestore {
       // The comments under a word: every follower reads and writes their own (1 to 500 characters,
       // with « @Prénom »), as under a good news. They go with the word.
       match /comments/{commentId} {
-        allow read: if isMember() && myMemberId() in tripOf(tripId).readerIds;
+        allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
         allow create: if isMember()
           && myMemberId() in tripOf(tripId).readerIds
           && exists(/databases/$(database)/documents/trips/$(tripId)/words/$(stepId))
@@ -3334,7 +3336,7 @@ service cloud.firestore {
     }
 
     match /trips/{tripId}/places/{placeId} {
-      allow read: if isMember() && myMemberId() in tripOf(tripId).readerIds;
+      allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
 
       allow create: if isMember()
         && isParticipantOf(tripId)
@@ -3347,20 +3349,6 @@ service cloud.firestore {
         && request.resource.data.stepId == resource.data.stepId;
 
       allow delete: if isMember() && (isParticipantOf(tripId) || isOwner());
-    }
-
-    // « Autre photo » (demande de l'admin du 25/11 soir, pour toute la famille): the photo chosen
-    // for the cover of a destination, trips/{tripId}/covers/{stepId}. Read by the followers, chosen
-    // by a participant, signed by them at the time of the server. Only a photo of Wikimedia Commons,
-    // with its credit (author and licence), under an existing destination or « _trip » for the place
-    // named by the trip (récit 124). Goes with the trip.
-    function isValidTripCover(c) {
-      return c.keys().hasAll(['url', 'credit', 'byId', 'updatedAt'])
-        && c.keys().hasOnly(['url', 'credit', 'byId', 'updatedAt'])
-        && c.url is string && c.url.size() <= 600 && c.url.matches('https://upload[.]wikimedia[.]org/.+')
-        && c.credit is string && c.credit.size() > 0 && c.credit.size() <= 200
-        && c.byId == myMemberId()
-        && c.updatedAt == request.time;
     }
 
     // Récit 124 b: a photo of their own for the cover, trips/{tripId}/covers/_own, sent by the admin
@@ -3383,18 +3371,17 @@ service cloud.firestore {
         && c.updatedAt == request.time;
     }
 
+    // The photo of a trip is only the one added by hand (demande du 29/11 soir): « _own » alone is
+    // written. The photos once chosen with « Autre photo » (other ids) are only read, removed by a
+    // participant, and go with the trip.
     match /trips/{tripId}/covers/{stepId} {
-      allow read: if isMember() && myMemberId() in tripOf(tripId).readerIds;
+      allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
 
       allow create, update: if isMember()
-        && ((stepId == '_own' && canSendTripCover(tripId) && isValidTripOwnCover(tripId, request.resource.data))
-            || (stepId != '_own'
-                && isParticipantOf(tripId)
-                && isValidTripCover(request.resource.data)
-                // « _trip »: the photo of the place named by the trip (récit 124), else an existing destination.
-                && (stepId == '_trip' || exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(stepId)))));
+        && stepId == '_own'
+        && canSendTripCover(tripId)
+        && isValidTripOwnCover(tripId, request.resource.data);
 
-      // The photo sent is removed by those who may send one; « Autre photo » by any participant.
       allow delete: if isMember()
         && (isOwner() || (stepId == '_own' ? canSendTripCover(tripId) : isParticipantOf(tripId)));
     }
@@ -3463,7 +3450,7 @@ service cloud.firestore {
     // Who removes one: isAlbumPhotoRemover (récit 121). A photo is never edited. Deleting the trip
     // deletes the photos and their files on the server.
     match /trips/{tripId}/photos/{photoId} {
-      allow read: if isMember() && myMemberId() in tripOf(tripId).readerIds;
+      allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
       allow create: if isMember() && isParticipantOf(tripId) && isValidTripPhoto(request.resource.data, photoId, tripId);
       allow delete: if isAlbumPhotoRemover(resource.data);
     }
@@ -3475,7 +3462,7 @@ service cloud.firestore {
     // trip removes one, and the server removes its file. Never edited. A removed step takes its
     // notes with it (server), and a removed trip everything.
     match /trips/{tripId}/voiceNotes/{noteId} {
-      allow read: if isMember() && myMemberId() in tripOf(tripId).readerIds;
+      allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
       allow create: if isMember()
         && isParticipantOf(tripId)
         && noteId.matches('^[A-Za-z0-9]{1,40}$')
@@ -3500,7 +3487,7 @@ service cloud.firestore {
     // a participant publishes in their own name; never edited; the author or who manages the trip
     // removes it, and the server its file. A removed step takes its films, a removed trip everything.
     match /trips/{tripId}/films/{filmId} {
-      allow read: if isMember() && myMemberId() in tripOf(tripId).readerIds;
+      allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
       allow create: if isMember()
         && isParticipantOf(tripId)
         && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'stepId', 'day', 'seconds', 'photoCount', 'createdAt'])

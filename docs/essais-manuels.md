@@ -2931,6 +2931,14 @@ Sur un téléphone en Android 10 ou plus :
 2. Un voyage d'un seul lieu ajouté à la main ne compte aucun km.
 3. Sous le compteur, une phrase explique que les km d'un voyage ajouté à la main vont d'un lieu à l'autre et que les photos viennent des voyages de l'appli. Elle n'apparaît que si le carnet a un voyage ajouté à la main.
 
+## Voyages, « À venir » : les voyages de « Ensuite » en grande carte (retour du 29/11)
+
+**Publier Firebase : non.**
+1. Avoir au moins trois voyages à venir. Ouvrir Voyages, onglet « À venir ».
+2. Le prochain voyage est en haut, en grande carte photo, comme avant.
+3. Sous « Ensuite », chaque autre voyage a la même grande carte, l'un sous l'autre : photo du lieu (ou paysage dessiné), pastille « Voyage programmé », « Dans N nuits », titre, dates, et mois, jours et km. Toucher une carte ouvre le voyage.
+4. Un voyage en cours en même temps qu'un autre reste en ligne sous « En ce moment ».
+
 ## Voyage, « Le trajet » : la phrase des nuits seulement quand elle est vraie (retour du 29/11)
 
 **Publier Firebase : non.**
@@ -2938,3 +2946,11 @@ Sur un téléphone en Android 10 ou plus :
 2. Sous la dernière destination seulement : « Dernière étape : pour une nuit de plus, recule la date de retour. »
 3. Ouvrir la page d'une destination du milieu et choisir un départ trop tard : « Toutes les nuits sont prises : enlève-en une ailleurs. » Pour la dernière destination, c'est la phrase de l'étape 2.
 4. Retirer une nuit à une destination : le « + » des autres redevient actif, et la phrase disparaît.
+
+## Voyages : la photo principale seulement ajoutée à la main (demande du 29/11 soir)
+
+**Publier Firebase : oui** (les règles n'acceptent plus que la photo ajoutée à la main), puis « APK de publication ».
+1. Un voyage sans photo ajoutée : en haut du voyage et sur sa tuile dans la liste, le paysage dessiné, jamais une photo trouvée sur internet (même pour « Les Cyclades »).
+2. Avec le créateur, l'admin ou un chef de famille qui part : le bouton photo, en haut à droite, ouvre « Photo du voyage » : « Choisir dans la galerie », puis « Retirer la photo envoyée » une fois qu'il y en a une. La photo s'affiche en haut et sur la tuile pour tous ceux qui suivent le voyage.
+3. Avec un autre participant : pas de bouton. « Autre photo » et « Crédits des photos » ont disparu.
+4. Les photos des lieux (tuiles des destinations dans « Le trajet », pages des lieux) gardent leur photo trouvée.

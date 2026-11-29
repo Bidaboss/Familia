@@ -341,10 +341,6 @@
     <string name="place_article_title">À savoir sur %1$s</string>
     <string name="place_cover_photo">Photo de %1$s</string>
     <string name="place_cover_credit">Photo : %1$s</string>
-    <string name="trip_photo_credits">Crédits des photos</string>
-    <string name="trip_photo_credits_show">Afficher les crédits</string>
-    <string name="trip_photo_credits_hide">Replier les crédits</string>
-    <string name="trip_photo_credit_line">%1$s : %2$s</string>
     <string name="trip_cover_planned">Voyage programmé</string>
     <string name="trip_field_kind">Type de voyage</string>
     <string name="trip_kind_classic">Classique</string>
@@ -447,11 +443,7 @@
     <string name="timeline_empty">Aucune destination pour le moment. Ajoute une destination pour commencer le trajet.</string>
     <string name="timeline_km">≈ %1$d km à vol d\'oiseau</string>
     <string name="timeline_road">%1$s de route · %2$d km</string>
-    <string name="trip_cover_other_photo">Autre photo pour %1$s</string>
-    <string name="trip_cover_other_photo_none">Pas d\'autre photo près de %1$s</string>
-    <string name="trip_cover_other_photo_failed">La photo n\'a pas pu être changée. Réessaie avec du réseau.</string>
     <string name="trip_cover_sheet_title">Photo du voyage</string>
-    <string name="trip_cover_sheet_other">Autre photo</string>
     <string name="trip_cover_sheet_gallery">Choisir dans la galerie</string>
     <string name="trip_cover_sheet_remove">Retirer la photo envoyée</string>
     <string name="trip_cover_own_failed">La photo n\'a pas pu être envoyée. Réessaie avec du réseau.</string>
@@ -1301,8 +1293,6 @@
     <string name="helprequest_screen_title">Entraide</string>
     <string name="helprequest_photo_hint">Un QR code de colis, ce qu\'il faut récupérer, l\'endroit : seuls ceux que tu préviens la voient.</string>
     <string name="helprequest_photo_label">Photo jointe à la demande</string>
-    <string name="helprequest_photo_open">Voir la photo en grand</string>
-    <string name="helprequest_photo_close">Fermer</string>
     <string name="helprequest_kind_childcare">Garde</string>
     <string name="helprequest_kind_ride">Trajet</string>
     <string name="helprequest_kind_other">Autre</string>
@@ -4495,8 +4485,6 @@
     <string name="feed_comment_hours_ago">Il y a %1$d h</string>
     <string name="feed_detail_comments_title">Commentaires (%1$d)</string>
     <string name="feed_detail_no_comment">Pas encore de commentaire</string>
-    <string name="feed_detail_told_one">%1$s sera prévenu de ton commentaire.</string>
-    <string name="feed_detail_told_many">%1$s seront prévenus de ton commentaire.</string>
     <plurals name="feed_detail_photo_count">
         <item quantity="one">Photo</item>
         <item quantity="many">%1$d photos</item>

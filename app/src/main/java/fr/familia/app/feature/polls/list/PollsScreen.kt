@@ -1,6 +1,5 @@
 package fr.familia.app.feature.polls.list
 
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -11,12 +10,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Poll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -36,7 +32,6 @@ import fr.familia.app.core.model.Poll
 import fr.familia.app.core.theme.ClayTint
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -49,6 +44,10 @@ import fr.familia.app.feature.polls.optionLabel
 import java.time.Instant
 import java.time.LocalDate
 import fr.familia.app.core.ui.LoadingState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** « Sondages », opened from the Planning (récits 2 bis et 2 ter). Stateless. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -61,18 +60,15 @@ fun PollsScreen(
     onBack: () -> Unit,
     today: LocalDate = familyToday(),
 ) {
+    val fab = rememberFabScroll()
     Scaffold(
+        modifier = Modifier.nestedScroll(fab.connection),
         topBar = {
             FamiliaTopBar(stringResource(R.string.polls_title), onBack = onBack, actions = { HelpButton(ScreenHelp.Polls) })
         },
         floatingActionButton = {
             if ((state as? PollsUiState.Success)?.canAsk == true) {
-                ExtendedFloatingActionButton(
-                    onClick = onNew,
-                    // The text of an extended button is hidden from TalkBack (Material 3): the icon says it.
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.polls_new)) },
-                    text = { Text(stringResource(R.string.polls_new)) },
-                )
+                FamiliaFab(stringResource(R.string.polls_new), onClick = onNew, expanded = fab.expanded)
             }
         },
     ) { padding ->
@@ -104,7 +100,7 @@ fun PollsScreen(
 @Composable
 private fun PollList(state: PollsUiState.Success, today: LocalDate, onOpen: (String) -> Unit) {
     LazyColumn(
-        contentPadding = PaddingValues(start = ClaySpacing.screen, top = 16.dp, end = ClaySpacing.screen, bottom = 96.dp),
+        contentPadding = PaddingValues(start = ClaySpacing.screen, top = 16.dp, end = ClaySpacing.screen, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
     ) {
         if (state.open.isNotEmpty()) {

@@ -1,5 +1,7 @@
 package fr.familia.app.feature.weeklyquestion
 
+import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.photo.opensFullScreen
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -248,10 +250,12 @@ private fun AnswerCard(questionId: String, answer: WeeklyAnswer) {
 /** The photo of an answer, in full width (the large file: it is read only once shown). */
 @Composable
 private fun AnswerPhoto(questionId: String, memberId: String, photoId: String) {
+    val fullScreen = rememberFullScreenPhotos()
+    val path = weeklyPhotoPath(questionId, memberId, photoId)
     StorageImage(
-        path = weeklyPhotoPath(questionId, memberId, photoId),
+        path = path,
         contentDescription = stringResource(R.string.weekly_photo_description),
-        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(MaterialTheme.shapes.medium),
+        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(MaterialTheme.shapes.medium).opensFullScreen(fullScreen, listOf(path)),
     )
 }
 

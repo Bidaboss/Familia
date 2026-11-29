@@ -1,5 +1,5 @@
-// Rules of « Autre photo » (demande de l'admin du 25/11 soir): the photo chosen for the cover of a
-// destination, shared with the whole family. Fictional family: adult1 creates the trip, adult3
+// Rules of the photo of a trip: only the one added by hand (récit 124 b, demande du 29/11 soir);
+// the photos once chosen with « Autre photo » are only read and removed. Fictional family: adult1 creates the trip, adult3
 // takes part, adult2 only follows it.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
@@ -47,41 +47,18 @@ async function storedCover() {
   });
 }
 
-describe('chosen cover photo of a destination', () => {
-  test('each participant chooses another photo, signed with their own id', async () => {
-    await assertSucceeds(setDoc(doc(as(env, NEIGHBOUR), 'trips/t1/covers/s1'), cover(NEIGHBOUR)));
-    await assertSucceeds(setDoc(doc(as(env, ADULT), 'trips/t1/covers/s1'), cover(ADULT)));
-    await assertFails(setDoc(doc(as(env, ADULT), 'trips/t1/covers/s1'), cover(NEIGHBOUR)));
+describe('the photos once chosen with « Autre photo » (removed on 29/11)', () => {
+  test('no photo of Wikimedia Commons is written any more, under a destination nor « _trip »', async () => {
+    await assertFails(setDoc(doc(as(env, ADULT), 'trips/t1/covers/s1'), cover(ADULT)));
+    await assertFails(setDoc(doc(as(env, NEIGHBOUR), 'trips/t1/covers/_trip'), cover(NEIGHBOUR)));
+    await assertFails(setDoc(doc(as(env, ADMIN), 'trips/t1/covers/s1'), cover(ADMIN)));
   });
 
-  test('the followers read it; a follower who does not take part chooses nothing', async () => {
+  test('an old one is still read by the followers and removed by a participant or the admin principal', async () => {
     await storedCover();
-    const db = as(env, OTHER_ADULT);
-    await assertSucceeds(getDoc(doc(db, 'trips/t1/covers/s1')));
-    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), cover(OTHER_ADULT)));
-    await assertFails(deleteDoc(doc(db, 'trips/t1/covers/s1')));
+    await assertSucceeds(getDoc(doc(as(env, OTHER_ADULT), 'trips/t1/covers/s1')));
     await assertFails(getDoc(doc(as(env, STRANGER), 'trips/t1/covers/s1')));
-  });
-
-  test('only a photo of Wikimedia Commons, with a credit, under an existing destination', async () => {
-    const db = as(env, ADULT);
-    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), cover(ADULT, { url: 'https://exemple.fr/photo.jpg' })));
-    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), cover(ADULT, { credit: '' })));
-    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), cover(ADULT, { note: 'en plus' })));
-    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), cover(ADULT, { updatedAt: Timestamp.fromMillis(0) })));
-    await assertFails(setDoc(doc(db, 'trips/t1/covers/nowhere'), cover(ADULT)));
-  });
-
-  test('the photo of the place named by the trip goes under « _trip », never under another missing destination (récit 124)', async () => {
-    await assertSucceeds(setDoc(doc(as(env, NEIGHBOUR), 'trips/t1/covers/_trip'), cover(NEIGHBOUR)));
-    await assertSucceeds(getDoc(doc(as(env, OTHER_ADULT), 'trips/t1/covers/_trip')));
-    await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'trips/t1/covers/_trip'), cover(OTHER_ADULT)));
-    await assertFails(setDoc(doc(as(env, ADULT), 'trips/t1/covers/trip'), cover(ADULT)));
-    await assertFails(setDoc(doc(as(env, ADULT), 'trips/t1/covers/_trip'), cover(ADULT, { url: 'https://example.com/a.jpg' })));
-  });
-
-  test('a participant or the admin principal removes it', async () => {
-    await storedCover();
+    await assertFails(deleteDoc(doc(as(env, OTHER_ADULT), 'trips/t1/covers/s1')));
     await assertSucceeds(deleteDoc(doc(as(env, NEIGHBOUR), 'trips/t1/covers/s1')));
     await storedCover();
     await assertSucceeds(deleteDoc(doc(as(env, ADMIN), 'trips/t1/covers/s1')));

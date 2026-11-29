@@ -11,12 +11,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Poll
 import androidx.compose.material3.Badge
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -35,18 +33,14 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.feature.polls.PollsSummary
 
 /** « + Ajouter » at the bottom of the Planning (récit 75), the same as « Demander » of Entraide. */
 @Composable
-fun PlanningAddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
-    ExtendedFloatingActionButton(
-        onClick = onClick,
-        icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-        text = { Text(stringResource(R.string.planning_add)) },
-        modifier = modifier,
-    )
+fun PlanningAddButton(onClick: () -> Unit, modifier: Modifier = Modifier, expanded: Boolean = true) {
+    FamiliaFab(stringResource(R.string.planning_add), onClick = onClick, modifier = modifier, expanded = expanded)
 }
 
 /** What « + Ajouter » adds: an event, or a poll when the module is on. A sheet from the bottom, never a ⋮ menu. */

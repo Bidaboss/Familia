@@ -11,11 +11,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -46,6 +44,10 @@ import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.lending.lendCategoryLabel
 import java.time.Instant
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 
 /** « Chez Inès depuis le 12 décembre », « Demandé par Inès », « Disponible ». */
@@ -80,7 +82,8 @@ fun LendItemsScreen(
     onPickCategory: (LendCategory?) -> Unit = {},
     onToggleAvailable: () -> Unit = {},
 ) {
-    Box(modifier.fillMaxSize()) {
+    val fab = rememberFabScroll()
+    Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
         when (state) {
             LendItemsUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
             LendItemsUiState.Error -> EmptyState(
@@ -106,7 +109,7 @@ fun LendItemsScreen(
                 } else {
                     // The bottom padding keeps the last card above the « Ajouter un objet » button.
                     LazyColumn(
-                        contentPadding = PaddingValues(start = ClaySpacing.screen, top = 16.dp, end = ClaySpacing.screen, bottom = 96.dp),
+                        contentPadding = PaddingValues(start = ClaySpacing.screen, top = 16.dp, end = ClaySpacing.screen, bottom = FamiliaFabDefaults.ListBottomSpace),
                         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
                     ) {
                         item(key = "search") { LendSearch(state.filter, onSearch, onPickCategory, onToggleAvailable) }
@@ -118,12 +121,7 @@ fun LendItemsScreen(
                 }
         }
         if (state is LendItemsUiState.Success && state.canAdd && onAdd != null && state.hasItems) {
-            ExtendedFloatingActionButton(
-                onClick = onAdd,
-                icon = { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.lend_add)) },
-                text = { Text(stringResource(R.string.lend_add)) },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            )
+            FamiliaFab(stringResource(R.string.lend_add), onClick = onAdd, expanded = fab.expanded, modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin))
         }
     }
 }
