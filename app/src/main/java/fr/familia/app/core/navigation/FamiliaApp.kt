@@ -23,7 +23,9 @@ import fr.familia.app.feature.albums.FeedPhotosRoute
 import fr.familia.app.feature.all.AllFamiliaScreen
 import fr.familia.app.feature.all.AllModule
 import fr.familia.app.feature.all.ModuleSpec
+import fr.familia.app.core.ui.FamiliaPicto
 import fr.familia.app.core.ui.ModuleEmoji
+import fr.familia.app.core.ui.Picto
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -94,8 +96,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -937,16 +937,15 @@ fun FamiliaApp(
                         if (index == tabs.size / 2) Box(Modifier.weight(1f))
                         // The Planning opens as a page of the Accueil, which stays lit.
                         val selected = currentDestination.isOn(destination) || (destination == TopLevelDestination.Home && onPlanningPage)
-                        NavigationBarItem(
+                        // R1 bis: the tab on shows in a yellow pill; its picto takes all the height (29/11).
+                        FamiliaTabItem(
                             selected = selected,
                             onClick = { navController.navigateToTab(destination) },
-                            // R1 bis: the tab on shows in a yellow pill, its icon dark on it.
-                            colors = NavigationBarItemDefaults.colors(indicatorColor = LocalClayStyle.current.tabPill, selectedIconColor = Color(0xFF1B1B1B)),
                             icon = {
                                 val badge = if (destination == TopLevelDestination.HelpRequests) helpBadge else 0
                                 BadgedBox(badge = { if (badge > 0) Badge { Text(badge.toString()) } }) {
-                                    // The label below already names the tab: the emoji is decorative.
-                                    TabEmoji(destination)
+                                    // The label below already names the tab: the picto is decorative.
+                                    TabPicto(destination)
                                 }
                             },
                             label = { TabLabel(stringResource(destination.labelFor(currentMember))) },
@@ -2306,10 +2305,17 @@ private fun TabLabel(text: String) {
 
 private const val MIN_TAB_LABEL_SP = 9f
 
-/** The picto of a tab (récit 120): an emoji in color, 24 sp, or the double one of Cadeaux and Voyages. */
+/** The picto of a tab in the rail of a tablet (récit 120): 24 sp, or the double one of Cadeaux. */
 @Composable
 private fun TabEmoji(destination: TopLevelDestination) {
     ModuleEmoji(destination.emoji, size = if (destination.double) 20.sp else 24.sp, double = destination.double)
+}
+
+/** The picto of a tab of the bottom bar: drawn by the app, the same on every phone, 44 dp high (29/11). */
+@Composable
+private fun TabPicto(destination: TopLevelDestination) {
+    val picto = Picto.of(destination.emoji)
+    if (picto == null) TabEmoji(destination) else FamiliaPicto(picto, TAB_PICTO_HEIGHT, double = destination.double)
 }
 
 

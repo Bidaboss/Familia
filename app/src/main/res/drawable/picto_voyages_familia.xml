@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Voyages, deux valises de baroudeur dessinées pour Familia (pictos/voyages.svg du design, 29/11). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="100dp"
+    android:viewportWidth="120"
+    android:viewportHeight="100">
+    <group android:rotation="-9" android:pivotX="38" android:pivotY="56">
+        <path
+            android:pathData="M26 22q0-8 8-8h10q8 0 8 8"
+            android:strokeColor="#5A3A1C"
+            android:strokeWidth="5"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M21,24h34a9,9 0 0 1 9,9v46a9,9 0 0 1 -9,9h-34a9,9 0 0 1 -9,-9v-46a9,9 0 0 1 9,-9z"
+            android:fillColor="#3E8E7E"
+            android:strokeColor="#1F4F46"
+            android:strokeWidth="3" />
+        <path
+            android:pathData="M12,46h52v7h-52z"
+            android:fillColor="#C98A2B"
+            android:fillAlpha="0.9" />
+        <path
+            android:pathData="M32,44h12a3,3 0 0 1 3,3v5a3,3 0 0 1 -3,3h-12a3,3 0 0 1 -3,-3v-5a3,3 0 0 1 3,-3z"
+            android:fillColor="#F2C14E"
+            android:strokeColor="#7A5412"
+            android:strokeWidth="2" />
+        <path
+            android:pathData="M15,31a5,5 0 1 0 10,0a5,5 0 1 0 -10,0z"
+            android:fillColor="#E8657B" />
+        <path
+            android:pathData="M51,62h5a3,3 0 0 1 3,3v8a3,3 0 0 1 -3,3h-5a3,3 0 0 1 -3,-3v-8a3,3 0 0 1 3,-3z"
+            android:fillColor="#F5E9D0" />
+    </group>
+    <group android:rotation="5" android:pivotX="80" android:pivotY="58">
+        <path
+            android:pathData="M62 30q0-11 11-11h14q11 0 11 11"
+            android:strokeColor="#4A2C12"
+            android:strokeWidth="6"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M56,31h48a10,10 0 0 1 10,10v42a10,10 0 0 1 -10,10h-48a10,10 0 0 1 -10,-10v-42a10,10 0 0 1 10,-10z"
+            android:fillColor="#B3692C"
+            android:strokeColor="#4A2C12"
+            android:strokeWidth="3.5" />
+        <path
+            android:pathData="M53,31h54a7,7 0 0 1 7,7v0a7,7 0 0 1 -7,7h-54a7,7 0 0 1 -7,-7v-0a7,7 0 0 1 7,-7z"
+            android:fillColor="#C98240"
+            android:fillAlpha="0.9" />
+        <path
+            android:pathData="M58,31h9v62h-9z"
+            android:fillColor="#6B3B15" />
+        <path
+            android:pathData="M93,31h9v62h-9z"
+            android:fillColor="#6B3B15" />
+        <path
+            android:pathData="M76,52h8a3,3 0 0 1 3,3v8a3,3 0 0 1 -3,3h-8a3,3 0 0 1 -3,-3v-8a3,3 0 0 1 3,-3z"
+            android:fillColor="#F2C14E"
+            android:strokeColor="#7A5412"
+            android:strokeWidth="2.4" />
+        <path
+            android:pathData="M77.8,59a2.2,2.2 0 1 0 4.4,0a2.2,2.2 0 1 0 -4.4,0z"
+            android:fillColor="#7A5412" />
+        <path
+            android:pathData="M46 38l8-7M114 38l-8-7M46 86l8 7M114 86l-8 7"
+            android:fillColor="#000000"
+            android:strokeColor="#F2C14E"
+            android:strokeWidth="4"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M60,78a8,8 0 1 0 16,0a8,8 0 1 0 -16,0z"
+            android:fillColor="#F5E9D0"
+            android:strokeColor="#4A2C12"
+            android:strokeWidth="1.8" />
+        <path
+            android:pathData="M62 78h12M68 72v12"
+            android:fillColor="#000000"
+            android:strokeColor="#D9441F"
+            android:strokeWidth="2.4" />
+        <path
+            android:pathData="M89,70h11a3,3 0 0 1 3,3v5a3,3 0 0 1 -3,3h-11a3,3 0 0 1 -3,-3v-5a3,3 0 0 1 3,-3z"
+            android:fillColor="#6FA8C9"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.6" />
+        <path
+            android:pathData="M89 76l4-4 3 3 3-4 3 5"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="1.5" />
+    </group>
+</vector>
