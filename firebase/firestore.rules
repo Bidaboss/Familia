@@ -620,6 +620,26 @@ service cloud.firestore {
       return !('mentionIds' in data) || isIdList(data.mentionIds, 0, 20);
     }
 
+    // A comment written in one's own name (good news, gazette, recipes, words of a trip): 1 to 500
+    // characters, the members named, never another author nor another time.
+    function isMyNewComment(d) {
+      return d.keys().hasAll(['text', 'authorId', 'authorName', 'createdAt'])
+        && d.keys().hasOnly(['text', 'authorId', 'authorName', 'createdAt', 'mentionIds'])
+        && isCommentText(d.text)
+        && hasCommentMentions(d)
+        && d.authorId == myMemberId()
+        && d.authorName == me().firstName
+        && d.createdAt == request.time;
+    }
+
+    // Its author changes the text and the members named of a comment, editedAt shows « modifié ».
+    function isCommentEdit(d, old) {
+      return d.diff(old).affectedKeys().hasOnly(['text', 'editedAt', 'mentionIds'])
+        && isCommentText(d.text)
+        && hasCommentMentions(d)
+        && d.editedAt == request.time;
+    }
+
     match /events/{eventId}/comments/{commentId} {
       allow read: if isMember();
       allow create: if isMember()
@@ -636,10 +656,7 @@ service cloud.firestore {
         && request.resource.data.expireAt < request.time + duration.value(370, 'd');
       allow update: if isMember()
         && resource.data.authorId == myMemberId()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'editedAt', 'mentionIds'])
-        && isCommentText(request.resource.data.text)
-        && hasCommentMentions(request.resource.data)
-        && request.resource.data.editedAt == request.time;
+        && isCommentEdit(request.resource.data, resource.data);
       allow delete: if isMember()
         && (resource.data.authorId == myMemberId()
             || isOwner()
@@ -1202,19 +1219,10 @@ service cloud.firestore {
       allow read: if isMember();
       allow create: if isMember()
         && exists(/databases/$(database)/documents/goodNews/$(postId))
-        && request.resource.data.keys().hasAll(['text', 'authorId', 'authorName', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['text', 'authorId', 'authorName', 'createdAt', 'mentionIds'])
-        && isCommentText(request.resource.data.text)
-        && hasCommentMentions(request.resource.data)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time;
+        && isMyNewComment(request.resource.data);
       allow update: if isMember()
         && resource.data.authorId == myMemberId()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'editedAt', 'mentionIds'])
-        && isCommentText(request.resource.data.text)
-        && hasCommentMentions(request.resource.data)
-        && request.resource.data.editedAt == request.time;
+        && isCommentEdit(request.resource.data, resource.data);
       allow delete: if isMember()
         && (resource.data.authorId == myMemberId()
             || isParentOf(resource.data.authorId)
@@ -1311,20 +1319,11 @@ service cloud.firestore {
       allow create: if isMember()
         && seesThread(threadId)
         && takesComments(threadId)
-        && request.resource.data.keys().hasAll(['text', 'authorId', 'authorName', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['text', 'authorId', 'authorName', 'createdAt', 'mentionIds'])
-        && isCommentText(request.resource.data.text)
-        && hasCommentMentions(request.resource.data)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time;
+        && isMyNewComment(request.resource.data);
       allow update: if isMember()
         && seesThread(threadId)
         && resource.data.authorId == myMemberId()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'editedAt', 'mentionIds'])
-        && isCommentText(request.resource.data.text)
-        && hasCommentMentions(request.resource.data)
-        && request.resource.data.editedAt == request.time;
+        && isCommentEdit(request.resource.data, resource.data);
       allow delete: if isMember()
         && (resource.data.authorId == myMemberId()
             || caresFor(resource.data.authorId)
@@ -3002,14 +3001,7 @@ service cloud.firestore {
       allow read: if isMember();
       allow create: if isMember()
         && exists(/databases/$(database)/documents/recipes/$(recipeId))
-        && request.resource.data.keys().hasAll(['text', 'authorId', 'authorName', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['text', 'authorId', 'authorName', 'createdAt', 'mentionIds'])
-        && request.resource.data.text is string
-        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
-        && hasCommentMentions(request.resource.data)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time;
+        && isMyNewComment(request.resource.data);
       allow delete: if isMember()
         && (resource.data.authorId == myMemberId() || canManageRecipe(recipeOf(recipeId)));
     }
@@ -3284,19 +3276,10 @@ service cloud.firestore {
         allow create: if isMember()
           && myMemberId() in tripOf(tripId).readerIds
           && exists(/databases/$(database)/documents/trips/$(tripId)/words/$(stepId))
-          && request.resource.data.keys().hasAll(['text', 'authorId', 'authorName', 'createdAt'])
-          && request.resource.data.keys().hasOnly(['text', 'authorId', 'authorName', 'createdAt', 'mentionIds'])
-          && isCommentText(request.resource.data.text)
-          && hasCommentMentions(request.resource.data)
-          && request.resource.data.authorId == myMemberId()
-          && request.resource.data.authorName == me().firstName
-          && request.resource.data.createdAt == request.time;
+          && isMyNewComment(request.resource.data);
         allow update: if isMember()
           && resource.data.authorId == myMemberId()
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'editedAt', 'mentionIds'])
-          && isCommentText(request.resource.data.text)
-          && hasCommentMentions(request.resource.data)
-          && request.resource.data.editedAt == request.time;
+          && isCommentEdit(request.resource.data, resource.data);
         allow delete: if isMember()
           && (resource.data.authorId == myMemberId()
               || isOwner()

@@ -43,6 +43,14 @@ jobs:
 
       - run: npm ci --prefix functions
 
+      # Google caps the size of the rules it activates (29/11: firestore.rules at 236 KB, with its
+      # comments, was refused with a misleading 409). The repository keeps the commented rules;
+      # only this runner's copy loses its comments, indentation and empty lines, never a string.
+      - name: Compact the rules
+        run: |
+          node ../scripts/compacter-regles.mjs firestore.rules firestore.rules
+          node ../scripts/compacter-regles.mjs storage.rules storage.rules
+
       # The secret only reaches this step, through a file deleted when the step ends.
       - name: Publish
         env:
@@ -65,6 +73,11 @@ jobs:
               exit 0
             fi
             echo "::warning::Publication refusée (essai $try sur 3)."
+            # The CLI hides the answer of Google to the release of the rules behind a 409: show the
+            # rules calls of its log (never the bodies sent, nor the key).
+            if [ -f firebase-debug.log ]; then
+              grep -E 'firebaserules|\[rules\]' firebase-debug.log | grep -v '>>> \[apiv2\]\[body\]' | cut -c1-600 | tail -n 20 || true
+            fi
             [ "$try" -lt 3 ] && sleep 60
           done
           exit 1
