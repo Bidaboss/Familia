@@ -121,7 +121,9 @@ internal fun FeedCardDetail(
                 ) {
                     card.Content(context)
                 }
-                FeedSocialBar(social, env, onOpen = null, inDetail = true)
+                CompositionLocalProvider(LocalFeedMember provides { context.member(it) }) {
+                    FeedSocialBar(social, env, onOpen = null, inDetail = true)
+                }
                 if (social.commentable && env.comments != null) {
                     CommentsSection(
                         repository = env.comments,
@@ -215,7 +217,9 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
                             card.Content(context)
                         }
                         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                            FeedSocialBar(social, env, onOpen = null, inDetail = true)
+                            CompositionLocalProvider(LocalFeedMember provides { context.member(it) }) {
+                                FeedSocialBar(social, env, onOpen = null, inDetail = true)
+                            }
                             if (comments != null && commentState != null) {
                                 DetailCommentList(commentState, comments, context, env.readOnly)
                             }
