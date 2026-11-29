@@ -136,6 +136,9 @@ internal const val GLOBE_RESUME_AFTER_TOUCH_MS = 3_000L
 internal const val GLOBE_MIN_ZOOM = 0.5
 internal const val GLOBE_MAX_ZOOM = 14.0
 
+/** Demande de l'admin du 29/11: on arriving on « Voyages », the globe is as small as the fingers can make it. */
+internal const val GLOBE_ARRIVAL_ZOOM = GLOBE_MIN_ZOOM
+
 /** Pure rule: the globe turns by itself only when it is seen whole (at most one step closer than its own zoom). */
 internal fun globeTurnsAt(zoom: Double, globeZoom: Double): Boolean = zoom <= globeZoom + 1.0
 

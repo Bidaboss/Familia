@@ -218,6 +218,8 @@ fun TripsScreen(
                     onFailed = { GlobeHealth.markFailed(context); globeFailed = true },
                     onOpenTrip = { id -> openTrip(id) },
                     accent = fr.familia.app.core.theme.LocalClayStyle.current.tabPill,
+                    // Demande de l'admin du 29/11: zoomed out as far as it goes on arrival.
+                    zoom = GLOBE_ARRIVAL_ZOOM,
                     // E-65: the whole screen, the camera keeping the sheet as its bottom padding.
                     bottomInsetDp = with(LocalDensity.current) { sheetFromBottom.toDp().value },
                     modifier = Modifier.fillMaxSize(),

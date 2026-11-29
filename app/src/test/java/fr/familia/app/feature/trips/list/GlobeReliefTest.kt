@@ -23,6 +23,14 @@ class GlobeReliefTest {
     }
 
     @Test
+    fun `on arrival the globe is zoomed out as far as the fingers can`() {
+        assertEquals(GLOBE_MIN_ZOOM, GLOBE_ARRIVAL_ZOOM, 0.0)
+        assertEquals(GLOBE_ARRIVAL_ZOOM, globeFrame(400.0, 860.0, 860.0 * 0.22, GLOBE_ARRIVAL_ZOOM), 1e-9)
+        // Zoomed out, it still turns by itself.
+        assertTrue(globeTurnsAt(zoom = GLOBE_ARRIVAL_ZOOM, globeZoom = GLOBE_ARRIVAL_ZOOM))
+    }
+
+    @Test
     fun `only image tiles count as imagery, not the elevation nor the vector map`() {
         val images = imagerySources(
             listOf("mapbox://mapbox.satellite" to "raster", "composite" to "vector", "globe-dem" to "raster-dem", "trips" to "geojson"),
