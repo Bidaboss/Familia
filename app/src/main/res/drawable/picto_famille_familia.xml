@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Famille, dessiné en couleur pour Familia (pictos/famille.svg du design, retouche du 29/11). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="120dp"
+    android:height="100dp"
+    android:viewportWidth="120"
+    android:viewportHeight="100">
+    <path
+        android:pathData="M22,44h6a12,12 0 0 1 12,12v22a12,12 0 0 1 -12,12h-6a12,12 0 0 1 -12,-12v-22a12,12 0 0 1 12,-12z"
+        android:fillColor="#3F7CC4" />
+    <path
+        android:pathData="M18,80h1a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-1a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z"
+        android:fillColor="#2B4A6F" />
+    <path
+        android:pathData="M31,80h1a4,4 0 0 1 4,4v8a4,4 0 0 1 -4,4h-1a4,4 0 0 1 -4,-4v-8a4,4 0 0 1 4,-4z"
+        android:fillColor="#2B4A6F" />
+    <path
+        android:pathData="M11,30a14,14 0 1 0 28,0a14,14 0 1 0 -28,0z"
+        android:fillColor="#F2C29B" />
+    <path
+        android:pathData="M11 28c0-12 8-17 15-17s14 5 14 15c-4-5-9-7-15-7s-10 3-14 9z"
+        android:fillColor="#5A3A22" />
+    <path
+        android:pathData="M18.3,31a1.7,1.7 0 1 0 3.4,0a1.7,1.7 0 1 0 -3.4,0z"
+        android:fillColor="#3A2A1A" />
+    <path
+        android:pathData="M28.3,31a1.7,1.7 0 1 0 3.4,0a1.7,1.7 0 1 0 -3.4,0z"
+        android:fillColor="#3A2A1A" />
+    <path
+        android:pathData="M21 37q4 3.5 8 0"
+        android:strokeColor="#3A2A1A"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M62 46c-12 2-18 24-20 44h42c-2-20-8-42-22-44z"
+        android:fillColor="#E8657B" />
+    <path
+        android:pathData="M48,30a14,14 0 1 0 28,0a14,14 0 1 0 -28,0z"
+        android:fillColor="#F4CBA8" />
+    <path
+        android:pathData="M47 32c-3-14 6-23 16-23s19 8 15 24c-1 6-3 12-3 16-3-6-4-14-4-20-6 1-14-1-18-6-1 4-3 7-6 9z"
+        android:fillColor="#B5612C" />
+    <path
+        android:pathData="M55.3,32a1.7,1.7 0 1 0 3.4,0a1.7,1.7 0 1 0 -3.4,0z"
+        android:fillColor="#3A2A1A" />
+    <path
+        android:pathData="M65.3,32a1.7,1.7 0 1 0 3.4,0a1.7,1.7 0 1 0 -3.4,0z"
+        android:fillColor="#3A2A1A" />
+    <path
+        android:pathData="M58 38q4 3.5 8 0"
+        android:strokeColor="#3A2A1A"
+        android:strokeWidth="1.8"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M92 62c-7 1-10 12-11 28h22c-1-16-4-27-11-28z"
+        android:fillColor="#F2B632" />
+    <path
+        android:pathData="M81,50a11,11 0 1 0 22,0a11,11 0 1 0 -22,0z"
+        android:fillColor="#F2C29B" />
+    <path
+        android:pathData="M81 49c-2-11 5-17 11-17s13 6 11 17c0-5-4-8-11-8s-11 3-11 8z"
+        android:fillColor="#E0A03A" />
+    <path
+        android:pathData="M77.5,46a4.5,4.5 0 1 0 9,0a4.5,4.5 0 1 0 -9,0z"
+        android:fillColor="#E0A03A" />
+    <path
+        android:pathData="M97.5,46a4.5,4.5 0 1 0 9,0a4.5,4.5 0 1 0 -9,0z"
+        android:fillColor="#E0A03A" />
+    <path
+        android:pathData="M86.6,51a1.4,1.4 0 1 0 2.8,0a1.4,1.4 0 1 0 -2.8,0z"
+        android:fillColor="#3A2A1A" />
+    <path
+        android:pathData="M94.6,51a1.4,1.4 0 1 0 2.8,0a1.4,1.4 0 1 0 -2.8,0z"
+        android:fillColor="#3A2A1A" />
+    <path
+        android:pathData="M89 56q3 2.5 6 0"
+        android:strokeColor="#3A2A1A"
+        android:strokeWidth="1.5"
+        android:strokeLineCap="round" />
+    <path
+        android:pathData="M110,68h2a6,6 0 0 1 6,6v10a6,6 0 0 1 -6,6h-2a6,6 0 0 1 -6,-6v-10a6,6 0 0 1 6,-6z"
+        android:fillColor="#5BAE5A" />
+    <path
+        android:pathData="M102,60a9,9 0 1 0 18,0a9,9 0 1 0 -18,0z"
+        android:fillColor="#EDB78C" />
+    <path
+        android:pathData="M102 59c0-8 5-11 9-11s9 3 9 11c-3-4-6-5-9-5s-6 1-9 5z"
+        android:fillColor="#3A2A1A" />
+    <path
+        android:pathData="M106.8,61a1.2,1.2 0 1 0 2.4,0a1.2,1.2 0 1 0 -2.4,0z"
+        android:fillColor="#3A2A1A" />
+    <path
+        android:pathData="M112.8,61a1.2,1.2 0 1 0 2.4,0a1.2,1.2 0 1 0 -2.4,0z"
+        android:fillColor="#3A2A1A" />
+</vector>
