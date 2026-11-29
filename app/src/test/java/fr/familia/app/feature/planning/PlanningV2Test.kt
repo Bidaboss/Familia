@@ -104,4 +104,10 @@ class PlanningV2Test {
         assertEquals(listOf(PlanningKind.Trip), dayKinds(null, tripDay = true))
         assertEquals(emptyList<PlanningKind>(), dayKinds(null, tripDay = false))
     }
+
+    @Test
+    fun `a date of the gazette opens the Planning on that day, never before today`() {
+        assertEquals(LocalDate.of(2026, 11, 26), planningStartDay(LocalDate.of(2026, 11, 26), today))
+        assertEquals(today, planningStartDay(LocalDate.of(2026, 11, 10), today))
+    }
 }

@@ -149,6 +149,7 @@ class TripEditViewModel(
         savedState[DRAFT_READERS] = ArrayList(form.readerIds)
         savedState[DRAFT_LANDSCAPE] = form.landscape.key
         savedState[DRAFT_KIND] = form.kind.key
+        savedState[DRAFT_SHIP] = form.shipName
     }
 
     /** The draft kept before Android stopped the app, or null when there is none. */
@@ -162,6 +163,7 @@ class TripEditViewModel(
             readerIds = savedState.get<ArrayList<String>>(DRAFT_READERS).orEmpty().toSet(),
             landscape = TripLandscape.of(savedState.get<String>(DRAFT_LANDSCAPE)),
             kind = TripKind.of(savedState.get<String>(DRAFT_KIND)),
+            shipName = savedState.get<String>(DRAFT_SHIP).orEmpty(),
         )
     }
 
@@ -193,6 +195,7 @@ class TripEditViewModel(
             creatorName = original?.creatorName ?: author.firstName,
             landscape = form.landscape,
             kind = form.kind,
+            shipName = form.shipName.trim().takeIf { it.isNotEmpty() && form.kind == TripKind.Cruise },
         )
         _uiState.value = state.copy(isSaving = true, saveFailed = false)
         viewModelScope.launch {
@@ -246,6 +249,7 @@ class TripEditViewModel(
         const val DRAFT_READERS = "trip_draft_readers"
         const val DRAFT_LANDSCAPE = "trip_draft_landscape"
         const val DRAFT_KIND = "trip_draft_kind"
+        const val DRAFT_SHIP = "trip_draft_ship"
         const val DRAFT_ID = "trip_draft_id"
     }
 }

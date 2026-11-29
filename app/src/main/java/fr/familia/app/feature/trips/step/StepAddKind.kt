@@ -1,12 +1,13 @@
 package fr.familia.app.feature.trips.step
 
 import fr.familia.app.core.model.StepType
+import fr.familia.app.core.model.TripKind
 
 /** What a « + » of « Le trajet » adds (DESIGN-99 A): a destination (a stay), or a transport. */
 enum class StepAddKind { Destination, Transport }
 
 /** The ways to travel between two destinations. */
-val TRANSPORT_TYPES: List<StepType> = listOf(StepType.Flight, StepType.Train, StepType.Bus, StepType.Car)
+val TRANSPORT_TYPES: List<StepType> = listOf(StepType.Flight, StepType.Train, StepType.Bus, StepType.Car, StepType.Boat)
 
 /**
  * The types the form offers (E-17: no « Quel type d'étape ? » where the « + » already said it).
@@ -22,9 +23,9 @@ fun stepTypeOptions(kind: StepAddKind?, existing: StepType?): List<StepType> = w
     else -> StepType.entries
 }
 
-/** The type a new step starts with. */
-fun presetStepType(kind: StepAddKind?): StepType? = when (kind) {
+/** The type a new step starts with: a transport of a cruise goes by boat (récit 125), any other by car. */
+fun presetStepType(kind: StepAddKind?, tripKind: TripKind? = null): StepType? = when (kind) {
     StepAddKind.Destination -> StepType.Lodging
-    StepAddKind.Transport -> StepType.Car
+    StepAddKind.Transport -> if (tripKind == TripKind.Cruise) StepType.Boat else StepType.Car
     null -> null
 }

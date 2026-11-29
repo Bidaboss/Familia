@@ -120,6 +120,8 @@ class TimelineActions(
     val onDeleteVoice: (TripVoiceNote) -> Unit = {},
     /** The photos of the places (Wikimedia), for the picture of each destination card (F2 §1). */
     val placePhotos: PlacePhotos? = null,
+    /** A cruise (récit 125): the nights are « À bord » (of the ship, when named) unless an accommodation is added. Null otherwise. */
+    val aboard: String? = null,
 )
 
 /**
@@ -152,6 +154,18 @@ internal fun placesByStep(places: List<TripPlace>): Map<String, List<TripPlace>>
     }
 
 private const val UNDO_MILLIS = 5_000L
+
+/** « 🚗 320 km » between two stops of a road trip (récit 125), on the thread. */
+@Composable
+private fun RoadLeg(km: Int) {
+    Text(
+        stringResource(R.string.timeline_road_leg, km),
+        style = MaterialTheme.typography.bodyMedium,
+        fontWeight = FontWeight.Bold,
+        color = Ink,
+        modifier = Modifier.padding(start = ROUND_SIZE + 12.dp).heightIn(min = 24.dp),
+    )
+}
 
 /**
  * « Le trajet » (règles 7, 16, 18, DESIGN-68 A): « Le voyage commence », the destinations numbered
@@ -221,7 +235,9 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
         val hasDestination = line.destinations.isNotEmpty()
         // E-57: one row of 56 dp per « + »; retour du 25/11 soir: a transport has its « + » on the row above it, not beside it.
         if (line.rows.firstOrNull() !is TimelineRow.Move) spots.firstOrNull()?.let { InsertPoint(it, actions, hasDestination) }
+        val legs = remember(trip, line) { roadTripLegs(trip, line.rows) }
         line.rows.forEachIndexed { index, row ->
+            legs[index]?.let { km -> RoadLeg(km) }
             when (row) {
                 is TimelineRow.Destination -> {
                     val plus = changeNights(trip, steps, row.step, 1)
@@ -431,7 +447,7 @@ private fun DestinationRow(trip: Trip, row: TimelineRow.Destination, plusBlocked
         val photos = actions.photos[row.step.id].orEmpty()
         val notes = actions.voiceNotes[row.step.id].orEmpty()
         // Récit 122 (DESIGN-GAZETTE-1 A): the accommodation, then the days that have something, then « À caser ».
-        if (places.isNotEmpty()) {
+        if (places.isNotEmpty() || (actions.aboard != null && row.nights > 0)) {
             Box(Modifier.padding(start = ROUND_SIZE + 8.dp)) { DayProgramme(row, actions, full = false) }
         }
         // E-50: no card with only the add-photo icon; the photos are added from the page of the destination.

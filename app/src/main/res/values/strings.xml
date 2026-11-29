@@ -442,6 +442,7 @@
     <string name="timeline_next">Prochaine étape</string>
     <string name="timeline_empty">Aucune destination pour le moment. Ajoute une destination pour commencer le trajet.</string>
     <string name="timeline_km">≈ %1$d km à vol d\'oiseau</string>
+    <string name="timeline_road_leg">🚗 %1$d km</string>
     <string name="timeline_road">%1$s de route · %2$d km</string>
     <string name="trip_cover_sheet_title">Photo du voyage</string>
     <string name="trip_cover_sheet_gallery">Choisir dans la galerie</string>
@@ -2457,6 +2458,9 @@
     <string name="trip_edit_title">Modifier le voyage</string>
     <string name="trip_field_title">Nom du voyage</string>
     <string name="trip_tile_trip">Le voyage</string>
+    <string name="trip_ship_name">Nom du navire (facultatif)</string>
+    <string name="trip_aboard">À bord</string>
+    <string name="trip_aboard_ship">À bord · %1$s</string>
     <string name="trip_title_hint">Il deviendra le nom du voyage pour toute la famille : en haut du voyage, dans la liste et dans la gazette. Tu pourras le changer plus tard.</string>
     <string name="trip_form_no_night">Aller-retour dans la journée</string>
     <string name="trip_past_days_title">Combien de jours ?</string>
@@ -2594,6 +2598,7 @@
     <string name="battery_saving_reason_level">Batterie à %1$d %%.</string>
     <string name="battery_saving_banner">Économie de batterie : sous %1$d %% ou en mode économie, la carte satellite, le globe et les animations sont coupés. Ils reviennent une fois le téléphone branché.</string>
     <string name="trip_step_type_car">Voiture</string>
+    <string name="trip_step_type_boat">Bateau</string>
     <string name="trip_step_type_lodging">Destination</string>
     <string name="trip_step_type_activity">Activité</string>
     <string name="trip_step_field_place">Lieu</string>

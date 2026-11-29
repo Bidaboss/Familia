@@ -102,7 +102,7 @@ class StepEditViewModel(
         // Kept with the draft: a step saved just before Android stopped the app is not written twice.
         editedId = existing?.id ?: savedState.get<String>(DRAFT_ID) ?: tripRepo.newStepId(tripId).also { savedState[DRAFT_ID] = it }
         initialForm = existing?.let { StepForm.from(it) } ?: StepForm(
-            type = presetStepType(presetKind) ?: StepForm().type,
+            type = presetStepType(presetKind, trip.kind) ?: StepForm().type,
             place = presetPlace.orEmpty().take(MAX_STEP_PLACE),
             departDate = presetDay?.coerceIn(trip.startDate, trip.endDate) ?: trip.startDate,
         )

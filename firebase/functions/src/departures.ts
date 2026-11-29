@@ -1,4 +1,4 @@
-// « Rappel du départ » (récit 112, règle 46): for a flight, a train or a bus, the participants with
+// « Rappel du départ » (récit 112, règle 46): for a flight, a train, a bus or a boat (récit 125), the participants with
 // the app are reminded the day before from 18 h in Paris, and on the morning of the day from 7 h.
 // The morning one is skipped when the departure is before 9 h (the evening one was enough, nobody is
 // woken up) or already past. Sent by arrivalReminder, every 30 minutes: no new task. remindersSent
@@ -11,8 +11,8 @@ import { deliver, type AnySender } from './prefs';
 import { loadMembers } from './store';
 import { withApp, type TripData } from './trips';
 
-/** The steps that leave: a flight, a train or a bus. */
-export const DEPARTURE_TYPES = ['flight', 'train', 'bus'] as const;
+/** The steps that leave: a flight, a train, a bus or a boat (récit 125). */
+export const DEPARTURE_TYPES = ['flight', 'train', 'bus', 'boat'] as const;
 /** From this hour in Paris, the day before. */
 export const EVE_HOUR = 18;
 /** From this hour in Paris, on the day. */
@@ -29,7 +29,7 @@ export interface DepartureStep {
   departTime: string | null;
 }
 
-const WORDS: Record<string, string> = { flight: 'Vol', train: 'Train', bus: 'Bus' };
+const WORDS: Record<string, string> = { flight: 'Vol', train: 'Train', bus: 'Bus', boat: 'Bateau' };
 
 /** « Corse : départ demain », « Vol pour Ajaccio à 8 h 15. » */
 export function departureNotice(tripId: string, trip: Pick<TripData, 'title'>, step: DepartureStep, kind: DepartureKind): Notice {

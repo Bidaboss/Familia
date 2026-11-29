@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.DirectionsBoat
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -84,6 +85,8 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
     val add = actions.onAddPlace.takeIf { full }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         plan.lodgings.forEach { LodgingTile(it, actions) }
+        val aboard = actions.aboard
+        if (plan.lodgings.isEmpty() && aboard != null && row.nights > 0) AboardTile(aboard, nightsLabel(row.start, row.end))
         if (add != null) AddButton(stringResource(R.string.destination_add_a11y, placeKindLabel(TripPlaceKind.Lodging)), stringResource(R.string.day_add_lodging)) { add(row.step.id, TripPlaceKind.Lodging, null) }
         plan.days.forEach { day ->
             if (!full && day.places.isEmpty()) return@forEach
@@ -162,6 +165,27 @@ private fun LodgingTile(lodging: LodgingNights, actions: TimelineActions) {
             Text(placeKindLabel(TripPlaceKind.Lodging) + " · " + nights, style = MaterialTheme.typography.bodySmall, color = InkSoft)
         }
         Text("›", style = MaterialTheme.typography.titleMedium, color = InkSoft)
+    }
+}
+
+/** The nights of a cruise (récit 125): « À bord » of the ship, in the cream of the accommodations, not a button. */
+@Composable
+private fun AboardTile(label: String, nights: String) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .clip(RoundedCornerShape(20.dp))
+            .background(LodgingCream)
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(Icons.Outlined.DirectionsBoat, contentDescription = null, tint = InkSoft, modifier = Modifier.size(22.dp))
+        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+            Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(placeKindLabel(TripPlaceKind.Lodging) + " · " + nights, style = MaterialTheme.typography.bodySmall, color = InkSoft)
+        }
     }
 }
 

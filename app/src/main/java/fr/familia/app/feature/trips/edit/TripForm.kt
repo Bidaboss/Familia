@@ -16,6 +16,8 @@ data class TripForm(
     val landscape: TripLandscape = TripLandscape.Dunes,
     /** « Type de voyage » (demande de l'admin du 29/11). */
     val kind: TripKind = TripKind.Classic,
+    /** A cruise (récit 125): the ship, if given. */
+    val shipName: String = "",
 ) {
     /** Ticks or unticks a participant; a new participant also follows the trip. */
     fun withParticipant(id: String, taking: Boolean): TripForm =
@@ -50,6 +52,7 @@ data class TripForm(
             readerIds = trip.readerIds.toSet(),
             landscape = trip.landscape,
             kind = trip.kind,
+            shipName = trip.shipName.orEmpty(),
         )
     }
 }
