@@ -2901,7 +2901,7 @@ Sur un téléphone en Android 10 ou plus :
 ## Voyages : une seule photo en haut du voyage (demande du 29/11 soir)
 
 **Publier Firebase : non.**
-1. Ouvrir un voyage à plusieurs destinations (« La Palmyre ») : en haut, une seule photo, sans points ni bouton pause, qui ne défile plus.
+1. Ouvrir un voyage à plusieurs destinations (« Les Cyclades ») : en haut, une seule photo, sans points ni bouton pause, qui ne défile plus.
 2. C'est la même que sur la tuile de la liste des voyages : la photo envoyée avec « Choisir dans la galerie » si elle existe, sinon celle trouvée d'après le nom du voyage, sinon celle de la première destination.
 3. ⟳ reste : « Autre photo » pour les participants, « Photo du voyage » (« Autre photo », « Choisir dans la galerie », « Retirer la photo envoyée ») pour le créateur, l'admin et un chef de famille qui part.
 4. « Crédits des photos », en bas, ne cite plus que cette photo.
