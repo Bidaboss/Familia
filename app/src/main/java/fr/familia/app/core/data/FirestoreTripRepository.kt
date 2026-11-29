@@ -176,7 +176,8 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
                 }
                 snapshot != null -> trySend(
                     snapshot.documents.mapNotNull { d ->
-                        val url = d.getString("url") ?: return@mapNotNull null
+                        // Récit 124 b: the photo of their own is a file of Storage, by its path.
+                        val url = d.getString("url") ?: d.getString("photo")?.let(fr.familia.app.core.photo.SinglePhoto::photoPath) ?: return@mapNotNull null
                         d.id to fr.familia.app.core.place.PlacePhoto(url, d.getString("credit") ?: fr.familia.app.core.place.DEFAULT_CREDIT)
                     }.toMap(),
                 )
@@ -194,6 +195,21 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
                 "updatedAt" to FieldValue.serverTimestamp(),
             ),
         ).await()
+    }
+
+    override suspend fun chooseOwnCover(tripId: String, base: String, me: Member) {
+        db.collection(TRIPS).document(tripId).collection(COVERS).document(OWN_COVER).set(
+            mapOf(
+                "photo" to base,
+                "credit" to "Photo de ${me.firstName}",
+                "byId" to me.id,
+                "updatedAt" to FieldValue.serverTimestamp(),
+            ),
+        ).await()
+    }
+
+    override suspend fun removeOwnCover(tripId: String) {
+        db.collection(TRIPS).document(tripId).collection(COVERS).document(OWN_COVER).delete().await()
     }
 
     override suspend fun alertFamily(tripId: String, me: Member) {
@@ -344,6 +360,8 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
         const val ITEMS = "items"
         const val ALERTS = "alerts"
         const val COVERS = "covers"
+        /** The photo of their own for the cover of a trip (récit 124 b). */
+        const val OWN_COVER = "_own"
         private val CURRENCY_CODE = Regex("[A-Z]{3}")
     }
 }

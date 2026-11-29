@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
@@ -20,7 +21,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,6 +45,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
@@ -91,6 +95,38 @@ fun coverPlaces(trip: Trip, steps: List<TripStep>): List<CoverPlace> {
 /** The key of the photo of the name of the trip among the photos chosen with « Autre photo » (récit 124). */
 const val TRIP_COVER_KEY = "_trip"
 
+/** The key of the photo of their own sent for the cover (récit 124 b); its address is a path of Storage. */
+const val OWN_COVER_KEY = "_own"
+
+/**
+ * A photo of the covers ready to show: the photo of their own (a path of Storage, récit 124 b)
+ * becomes its link, the others stay as they are. Null while the link of a photo of their own comes.
+ */
+@Composable
+fun rememberShownCover(photo: PlacePhoto?): PlacePhoto? {
+    val storage = fr.familia.app.core.photo.LocalPhotoStorage.current
+    val path = photo?.url?.takeUnless { it.startsWith("https://") }
+    var link by androidx.compose.runtime.remember(path, storage) { mutableStateOf(path?.let { storage?.knownUrl(it) }) }
+    LaunchedEffect(path, storage) {
+        if (path == null || storage == null || link != null) return@LaunchedEffect
+        link = try {
+            storage.downloadUrl(path)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+    }
+    return if (path == null) photo else link?.let { PlacePhoto(it, photo.credit) }
+}
+
+/** The covers with the photo of their own ready to show ([rememberShownCover]). */
+@Composable
+fun rememberShownCovers(covers: Map<String, PlacePhoto>): Map<String, PlacePhoto> {
+    val own = rememberShownCover(covers[OWN_COVER_KEY])
+    return if (OWN_COVER_KEY !in covers) covers else (covers - OWN_COVER_KEY) + listOfNotNull(own?.let { OWN_COVER_KEY to it })
+}
+
 /** The place named by the title of the trip, looked for once (récit 124); null while looking or when the name is no sure place. */
 @Composable
 fun rememberTripNamePlace(title: String, photos: PlacePhotos?): NamedPlace? {
@@ -102,11 +138,14 @@ fun rememberTripNamePlace(title: String, photos: PlacePhotos?): NamedPlace? {
 /**
  * The places of the cover with the name of the trip first (récit 124): the place it names
  * (« Les Cyclades »), else, when a photo was chosen by hand for the name and the name changed since,
- * that photo under the title; then the destinations, each once. Without either, [coverPlaces].
+ * that photo under the title; then the destinations, each once. Without either, [coverPlaces]. A
+ * photo of their own ([own], récit 124 b) comes first instead of the photo of the name.
  */
-fun coverPlacesWithName(trip: Trip, steps: List<TripStep>, named: NamedPlace?, chosenForName: Boolean): List<CoverPlace> {
+fun coverPlacesWithName(trip: Trip, steps: List<TripStep>, named: NamedPlace?, chosenForName: Boolean, own: Boolean = false): List<CoverPlace> {
     val places = coverPlaces(trip, steps)
     val first = when {
+        // Récit 124 b: the photo of their own takes the place of the photo of the name.
+        own -> CoverPlace(trip.title, null, fromStep = false, stepId = OWN_COVER_KEY)
         named != null -> CoverPlace(named.title, GeoPoint(named.lat, named.lng), stepId = TRIP_COVER_KEY)
         chosenForName -> CoverPlace(trip.title, null, fromStep = false, stepId = TRIP_COVER_KEY)
         else -> return places
@@ -141,9 +180,15 @@ fun TripCoverCarousel(
     onOtherPhoto: ((CoverPlace) -> Unit)? = null,
     /** True while the other photo is looked for: the button waits. */
     choosing: Boolean = false,
+    /**
+     * Récit 124 b: a photo of their own for the cover, for the creator, the admin principal and a
+     * chef de famille of the trip (a URI of the gallery, or null to remove it); null for the others.
+     */
+    onOwnPhoto: ((String?) -> Unit)? = null,
 ) {
     // Récit 124: the place of the name of the trip first, then its destinations.
-    val places = coverPlacesWithName(trip, steps, rememberTripNamePlace(trip.title, photos), TRIP_COVER_KEY in covers)
+    val places = coverPlacesWithName(trip, steps, rememberTripNamePlace(trip.title, photos), TRIP_COVER_KEY in covers, OWN_COVER_KEY in covers)
+    var sheetFor by androidx.compose.runtime.remember { mutableStateOf<CoverPlace?>(null) }
     val pager = rememberPagerState { places.size }
     val context = LocalContext.current
     var paused by rememberSaveable { mutableStateOf(animationsOff(context) || talkBackOn(context)) }
@@ -227,14 +272,17 @@ fun TripCoverCarousel(
             }
         }
         val shown = places.getOrNull(pager.currentPage)
+        // The first photo is the one of the trip: those who may send their own choose there (récit 124 b).
+        val canOther = onOtherPhoto != null && shown?.stepId != null && shown.stepId != OWN_COVER_KEY && shown.point != null
+        val withOwn = onOwnPhoto != null && shown != null && pager.currentPage == 0
         Row(Modifier.align(Alignment.TopEnd).padding(4.dp)) {
             // « Autre photo » (demande de l'admin du 25/11 soir): the next photo around the destination shown, for everyone.
-            if (onOtherPhoto != null && shown?.stepId != null && shown.point != null) {
+            if (shown != null && (canOther || withOwn)) {
                 IconButton(
                     onClick = {
                         // The carousel stops on the place whose photo changes.
                         paused = true
-                        onOtherPhoto(shown)
+                        if (withOwn) sheetFor = shown else onOtherPhoto?.invoke(shown)
                     },
                     enabled = !choosing,
                     modifier = Modifier.size(56.dp),
@@ -262,6 +310,73 @@ fun TripCoverCarousel(
             }
         }
     }
+    val sheet = sheetFor
+    if (sheet != null && onOwnPhoto != null) {
+        CoverPhotoSheet(
+            place = sheet,
+            onOther = onOtherPhoto?.takeIf { sheet.stepId != null && sheet.stepId != OWN_COVER_KEY && sheet.point != null }?.let { other -> { other(sheet) } },
+            onPicked = { uri -> onOwnPhoto(uri) },
+            onRemove = if (OWN_COVER_KEY in covers) ({ onOwnPhoto(null) }) else null,
+            onDismiss = { sheetFor = null },
+        )
+    }
+}
+
+/**
+ * « Photo du voyage » (récit 124 b): « Autre photo » when the place has others around it,
+ * « Choisir dans la galerie », and « Retirer la photo envoyée » when there is one.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@Composable
+private fun CoverPhotoSheet(
+    place: CoverPlace,
+    onOther: (() -> Unit)?,
+    onPicked: (String) -> Unit,
+    onRemove: (() -> Unit)?,
+    onDismiss: () -> Unit,
+) {
+    val context = LocalContext.current
+    val gallery = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia()) { uri ->
+        uri?.let { fr.familia.app.core.photo.keepPhotoAccess(context, listOf(it)) }
+        uri?.let { onPicked(it.toString()) }
+        onDismiss()
+    }
+    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
+            Text(
+                stringResource(R.string.trip_cover_sheet_title),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() },
+            )
+            if (onOther != null) {
+                CoverSheetRow(Icons.Filled.Refresh, stringResource(R.string.trip_cover_sheet_other)) {
+                    onDismiss()
+                    onOther()
+                }
+            }
+            CoverSheetRow(Icons.Outlined.PhotoLibrary, stringResource(R.string.trip_cover_sheet_gallery)) {
+                gallery.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
+            if (onRemove != null) {
+                CoverSheetRow(Icons.Outlined.Delete, stringResource(R.string.trip_cover_sheet_remove)) {
+                    onDismiss()
+                    onRemove()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun CoverSheetRow(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 24.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        Icon(icon, contentDescription = null)
+        Text(label, style = MaterialTheme.typography.titleMedium)
+    }
 }
 
 /** The dark blue of the labels over the photo (F1: rgb(23,51,63)). */
@@ -285,7 +400,7 @@ private fun CoverFigure(value: String, label: String) {
 @Composable
 fun TripPhotoCredits(trip: Trip, steps: List<TripStep>, photos: PlacePhotos?, modifier: Modifier = Modifier, covers: Map<String, PlacePhoto> = emptyMap()) {
     if (photos == null) return
-    val places = coverPlacesWithName(trip, steps, rememberTripNamePlace(trip.title, photos), TRIP_COVER_KEY in covers)
+    val places = coverPlacesWithName(trip, steps, rememberTripNamePlace(trip.title, photos), TRIP_COVER_KEY in covers, OWN_COVER_KEY in covers)
     var credits by androidx.compose.runtime.remember { mutableStateOf(emptyList<Pair<String, String>>()) }
     LaunchedEffect(places, photos, covers) {
         val found = mutableListOf<Pair<String, String>>()

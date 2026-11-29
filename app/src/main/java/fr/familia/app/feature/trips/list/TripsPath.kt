@@ -26,6 +26,8 @@ data class TripSummary(
     val cover: fr.familia.app.core.place.PlacePhoto? = null,
     /** The photo chosen with « Autre photo » for the place named by the trip (récit 124); null: the one found. */
     val nameCover: fr.familia.app.core.place.PlacePhoto? = null,
+    /** The photo of their own sent for the cover (récit 124 b), by its path in Storage; it comes before the others. */
+    val ownCover: fr.familia.app.core.place.PlacePhoto? = null,
 )
 
 /**

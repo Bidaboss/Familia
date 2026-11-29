@@ -113,6 +113,10 @@ export async function deleteSharedBy(db: Firestore, memberId: string, removeFold
       }
       await remove(await authoredIn(db, `trips/${t.id}/films`, memberId));
       await folder(`trips/${t.id}/${memberId}/`);
+      // Récit 124 b: their photo for the cover, and its files; the photo found comes back.
+      const own = db.doc(`trips/${t.id}/covers/_own`);
+      if ((await own.get()).get('byId') === memberId) await remove([own]);
+      await folder(`trips/${t.id}/cover/${memberId}/`);
     }
   });
 

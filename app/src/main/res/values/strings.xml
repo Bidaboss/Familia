@@ -445,6 +445,11 @@
     <string name="trip_cover_other_photo">Autre photo pour %1$s</string>
     <string name="trip_cover_other_photo_none">Pas d\'autre photo près de %1$s</string>
     <string name="trip_cover_other_photo_failed">La photo n\'a pas pu être changée. Réessaie avec du réseau.</string>
+    <string name="trip_cover_sheet_title">Photo du voyage</string>
+    <string name="trip_cover_sheet_other">Autre photo</string>
+    <string name="trip_cover_sheet_gallery">Choisir dans la galerie</string>
+    <string name="trip_cover_sheet_remove">Retirer la photo envoyée</string>
+    <string name="trip_cover_own_failed">La photo n\'a pas pu être envoyée. Réessaie avec du réseau.</string>
     <string name="trip_cover_play">Reprendre le défilement des images</string>
     <string name="place_article_loading">On cherche des infos sur ce lieu…</string>
     <string name="place_article_more">Lire la suite</string>

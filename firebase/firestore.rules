@@ -3378,16 +3378,40 @@ service cloud.firestore {
         && c.updatedAt == request.time;
     }
 
+    // Récit 124 b: a photo of their own for the cover, trips/{tripId}/covers/_own, sent by the admin
+    // principal, the creator of the trip or a chef de famille who takes part in it. `photo` names the
+    // base of the files sent beforehand to the sender's own folder of Storage
+    // (trips/{tripId}/cover/{memberId}/{photoId}), `credit` is « Photo de » and their first name.
+    function canSendTripCover(tripId) {
+      return isOwner()
+        || tripOf(tripId).creatorId == myMemberId()
+        || (isParticipantOf(tripId) && me().isAdmin == true);
+    }
+
+    function isValidTripOwnCover(tripId, c) {
+      return c.keys().hasAll(['photo', 'credit', 'byId', 'updatedAt'])
+        && c.keys().hasOnly(['photo', 'credit', 'byId', 'updatedAt'])
+        && c.photo is string
+        && c.photo.matches('^trips/' + tripId + '/cover/' + myMemberId() + '/[A-Za-z0-9]{1,40}$')
+        && c.credit == 'Photo de ' + me().firstName
+        && c.byId == myMemberId()
+        && c.updatedAt == request.time;
+    }
+
     match /trips/{tripId}/covers/{stepId} {
       allow read: if isMember() && myMemberId() in tripOf(tripId).readerIds;
 
       allow create, update: if isMember()
-        && isParticipantOf(tripId)
-        && isValidTripCover(request.resource.data)
-        // « _trip »: the photo of the place named by the trip (récit 124), else an existing destination.
-        && (stepId == '_trip' || exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(stepId)));
+        && ((stepId == '_own' && canSendTripCover(tripId) && isValidTripOwnCover(tripId, request.resource.data))
+            || (stepId != '_own'
+                && isParticipantOf(tripId)
+                && isValidTripCover(request.resource.data)
+                // « _trip »: the photo of the place named by the trip (récit 124), else an existing destination.
+                && (stepId == '_trip' || exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(stepId)))));
 
-      allow delete: if isMember() && (isParticipantOf(tripId) || isOwner());
+      // The photo sent is removed by those who may send one; « Autre photo » by any participant.
+      allow delete: if isMember()
+        && (isOwner() || (stepId == '_own' ? canSendTripCover(tripId) : isParticipantOf(tripId)));
     }
 
     // « Ma valise » (récit 62, module packingList): trips/{tripId}/bags/{memberId}, one private list

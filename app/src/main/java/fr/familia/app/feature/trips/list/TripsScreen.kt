@@ -522,7 +522,9 @@ private fun HeroCard(
     ) {
         // The photo of the place (règles 10, 12), the drawn landscape when there is none: the labels always show (E-30).
         // Récit 124: the place named by the trip first (« Les Cyclades »), as on its cover, else its first destination.
+        // Récit 124 b: a photo of their own sent for the trip comes before all.
         val named = fr.familia.app.feature.trips.detail.rememberTripNamePlace(trip.title, photos)
+        val own = fr.familia.app.feature.trips.detail.rememberShownCover(summary.ownCover)
         val byName = named != null || summary.nameCover != null
         PlaceCover(
             place = if (byName) named?.title else summary.placeName,
@@ -530,7 +532,7 @@ private fun HeroCard(
             landscape = trip.landscape,
             photos = photos,
             modifier = Modifier.fillMaxSize(),
-            chosen = if (byName) summary.nameCover else summary.cover,
+            chosen = own ?: if (byName) summary.nameCover else summary.cover,
             // Retour du 25/11 soir : the credit is inside the trip, at its bottom.
             showCredit = false,
         )
