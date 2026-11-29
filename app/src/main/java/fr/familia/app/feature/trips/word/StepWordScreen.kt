@@ -1,5 +1,7 @@
 package fr.familia.app.feature.trips.word
 
+import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.photo.opensFullScreen
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -322,9 +324,16 @@ private fun ReadWord(state: StepWordUiState.Ready, actions: StepWordActions) {
 private fun WordPhotos(photos: List<AlbumPhoto>) {
     if (photos.isEmpty()) return
     val shape = RoundedCornerShape(12.dp)
+    val fullScreen = rememberFullScreenPhotos()
+    val paths = photos.map { it.photoPath }
     @Composable
     fun Photo(photo: AlbumPhoto, modifier: Modifier) =
-        StorageImage(photo.thumbnailPath, contentDescription = null, modifier = modifier.clip(shape), contentScale = ContentScale.Crop)
+        StorageImage(
+            photo.thumbnailPath,
+            contentDescription = null,
+            modifier = modifier.clip(shape).opensFullScreen(fullScreen, paths, photos.indexOf(photo)),
+            contentScale = ContentScale.Crop,
+        )
     when (photos.size) {
         1 -> Photo(photos[0], Modifier.fillMaxWidth().aspectRatio(4f / 3f))
         2 -> Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { photos.forEach { Photo(it, Modifier.weight(1f).aspectRatio(1f)) } }

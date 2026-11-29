@@ -17,10 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -81,6 +77,8 @@ import fr.familia.app.core.ui.LocalMemberInitials
 import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.core.ui.memberColor
 import kotlin.math.max
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
 
 /** The colors of the spec (DESIGN, 18/11): an illustration, the same in every theme. */
 private object Palette {
@@ -444,20 +442,11 @@ internal fun TreeOfLifeView(
         )
         // A card with rounded corners and margins, never a hard cut across the photo.
         Box(Modifier.fillMaxSize().padding(start = 12.dp, end = 12.dp, top = 4.dp).clip(RoundedCornerShape(24.dp))) {
-            TreeOfLifeDrawing(state.tree, state.words, onOpen, outlined, bottomSpace = if (onAddKin != null) 88.dp else 0.dp)
+            TreeOfLifeDrawing(state.tree, state.words, onOpen, outlined, bottomSpace = if (onAddKin != null) FamiliaFabDefaults.ListBottomSpace else 0.dp)
             if (onAddKin != null) {
-                ExtendedFloatingActionButton(
-                    onClick = onAddKin,
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.tree_of_life_add_kin)) },
-                    containerColor = AddKinColor,
-                    contentColor = Color.White,
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp).heightIn(min = 56.dp),
-                )
+                FamiliaFab(stringResource(R.string.tree_of_life_add_kin), onClick = onAddKin, modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin))
             }
         }
     }
 }
 
-/** The dark of the Famille tabs, for « + Ajouter un proche ». */
-private val AddKinColor = Color(0xFF3A2A1A)

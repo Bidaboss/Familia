@@ -11,11 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -43,6 +40,10 @@ import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import java.time.LocalDate
 import fr.familia.app.core.ui.LoadingState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** « Capsules temporelles »: those opened for me, then mine still sealed. Stateless. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,7 +56,9 @@ fun CapsulesScreen(
     /** « Nouvelle capsule », once the form exists. */
     onAdd: (() -> Unit)? = null,
 ) {
+    val fab = rememberFabScroll()
     Scaffold(
+        modifier = Modifier.nestedScroll(fab.connection),
         topBar = {
             FamiliaTopBar(
                 title = { Text(stringResource(R.string.capsules_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
@@ -65,12 +68,7 @@ fun CapsulesScreen(
         },
         floatingActionButton = {
             if (state is CapsulesUiState.Ready && onAdd != null) {
-                ExtendedFloatingActionButton(
-                    onClick = onAdd,
-                    // The text of an extended button is hidden from TalkBack (Material 3): the icon says it.
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.capsules_add)) },
-                    text = { Text(stringResource(R.string.capsules_add)) },
-                )
+                FamiliaFab(stringResource(R.string.capsules_add), onClick = onAdd, expanded = fab.expanded)
             }
         },
     ) { padding ->
@@ -101,7 +99,7 @@ private fun CapsuleList(state: CapsulesUiState.Ready, onOpen: ((String) -> Unit)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         // Room at the bottom so the add button never hides the last capsule.
-        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
     ) {
         if (state.opened.isNotEmpty()) {

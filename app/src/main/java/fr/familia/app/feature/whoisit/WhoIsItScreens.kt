@@ -1,5 +1,7 @@
 package fr.familia.app.feature.whoisit
 
+import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.photo.opensFullScreen
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -25,16 +27,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material.icons.outlined.PhotoAlbum
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
@@ -84,6 +82,10 @@ import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.LoadingState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** What one can do on a photo. */
 data class WhoIsItActions(
@@ -100,10 +102,11 @@ data class WhoIsItActions(
 @Composable
 fun ColumnScope.WhoIsItPostContent(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
     val muted = FamiliaClay.colors.onTintVariant(ClayTint.Plain)
+    val fullScreen = rememberFullScreenPhotos()
     StorageImage(
         path = state.post.photoPath,
         contentDescription = stringResource(R.string.who_is_it_photo),
-        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)),
+        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)).opensFullScreen(fullScreen, listOf(state.post.photoPath)),
         contentScale = ContentScale.Fit,
         showLoading = true,
     )
@@ -221,15 +224,13 @@ private fun RemoveButton(onDelete: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WhoIsItListScreen(state: WhoIsItListUiState, onOpen: (String) -> Unit, onAdd: (() -> Unit)?, onBack: () -> Unit) {
+    val fab = rememberFabScroll()
     Scaffold(
+        modifier = Modifier.nestedScroll(fab.connection),
         topBar = { FamiliaTopBar(title = { Text(stringResource(R.string.feature_who_is_it), maxLines = 2, overflow = TextOverflow.Ellipsis) }, navigationIcon = { BackButton(onClick = onBack) }) },
         floatingActionButton = {
             if (onAdd != null) {
-                ExtendedFloatingActionButton(
-                    onClick = onAdd,
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.who_is_it_add)) },
-                    text = { Text(stringResource(R.string.who_is_it_add)) },
-                )
+                FamiliaFab(stringResource(R.string.who_is_it_add), onClick = onAdd, expanded = fab.expanded)
             }
         },
     ) { padding ->
@@ -250,7 +251,7 @@ fun WhoIsItListScreen(state: WhoIsItListUiState, onOpen: (String) -> Unit, onAdd
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = 96.dp),
+                        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
                         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
                     ) {
                         items(state.posts, key = { it.id }) { post -> PostRow(post) { onOpen(post.id) } }

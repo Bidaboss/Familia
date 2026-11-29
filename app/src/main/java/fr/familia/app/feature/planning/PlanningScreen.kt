@@ -1,5 +1,8 @@
 package fr.familia.app.feature.planning
 
+import fr.familia.app.core.ui.rememberFabScroll
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import fr.familia.app.feature.home.DayItem
 import fr.familia.app.feature.home.DayOpen
 import fr.familia.app.feature.home.DayTone
@@ -64,7 +67,8 @@ fun PlanningScreen(
     polls: PollsSummary = PollsSummary(),
 ) {
     var choosing by rememberSaveable { mutableStateOf(false) }
-    Box(modifier.fillMaxSize()) {
+    val fab = rememberFabScroll()
+    Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
         when (state) {
             PlanningUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
             PlanningUiState.Error -> EmptyState(
@@ -89,7 +93,8 @@ fun PlanningScreen(
         if (onAddEvent != null && state !is PlanningUiState.Loading) {
             PlanningAddButton(
                 onClick = { if (onAddPoll == null) onAddEvent() else choosing = true },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
+                expanded = fab.expanded,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin),
             )
         }
     }

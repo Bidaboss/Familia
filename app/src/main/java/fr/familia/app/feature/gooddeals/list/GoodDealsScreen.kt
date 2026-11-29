@@ -13,13 +13,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.LocalOffer
 import androidx.compose.material.icons.outlined.Storefront
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -63,6 +61,10 @@ import fr.familia.app.feature.gooddeals.dealUntilLabel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** The « Bons plans » of Entraide (PRD, récit 45): the bons plans running, then the bonnes adresses. Stateless. */
 @Composable
@@ -79,7 +81,8 @@ fun GoodDealsScreen(
     onSearch: (String) -> Unit = {},
 ) {
     var choosing by rememberSaveable { mutableStateOf(false) }
-    Box(modifier.fillMaxSize()) {
+    val fab = rememberFabScroll()
+    Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
         when (state) {
             GoodDealsUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
             GoodDealsUiState.Error -> EmptyState(
@@ -105,7 +108,7 @@ fun GoodDealsScreen(
                 } else {
                     // The bottom padding keeps the last card above the « Publier » button.
                     LazyColumn(
-                        contentPadding = PaddingValues(start = ClaySpacing.screen, top = 16.dp, end = ClaySpacing.screen, bottom = 96.dp),
+                        contentPadding = PaddingValues(start = ClaySpacing.screen, top = 16.dp, end = ClaySpacing.screen, bottom = FamiliaFabDefaults.ListBottomSpace),
                         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
                     ) {
                         if (state.deals.isNotEmpty()) {
@@ -126,12 +129,7 @@ fun GoodDealsScreen(
                 }
         }
         if (state is GoodDealsUiState.Success && state.canPublish && onPublish != null && !(state.deals.isEmpty() && !state.hasAddresses)) {
-            ExtendedFloatingActionButton(
-                onClick = { choosing = true },
-                icon = { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.gooddeal_publish)) },
-                text = { Text(stringResource(R.string.gooddeal_publish)) },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            )
+            FamiliaFab(stringResource(R.string.gooddeal_publish), onClick = { choosing = true }, expanded = fab.expanded, modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin))
         }
     }
     if (choosing && onPublish != null) {

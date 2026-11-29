@@ -2954,3 +2954,11 @@ Sur un téléphone en Android 10 ou plus :
 2. Le voyage prend toute la largeur, avec la même carte que dans le carnet : fond crème bordé, drapeau dans un rond blanc, titre, « sept. 2026 · 8 jours · 3 lieux », frise des lieux repliée à 3 avec « Voir les N lieux ». Il n'a ni crayon ni croix.
 3. Toucher la carte ouvre le carnet. « Voir les N lieux » déplie la frise sans ouvrir le carnet.
 4. Les voyages de l'appli restent deux par ligne, au-dessus et en dessous, dans l'ordre des dates.
+
+## Voyages : la photo principale seulement ajoutée à la main (demande du 29/11 soir)
+
+**Publier Firebase : oui** (les règles n'acceptent plus que la photo ajoutée à la main), puis « APK de publication ».
+1. Un voyage sans photo ajoutée : en haut du voyage et sur sa tuile dans la liste, le paysage dessiné, jamais une photo trouvée sur internet (même pour « Les Cyclades »).
+2. Avec le créateur, l'admin ou un chef de famille qui part : le bouton photo, en haut à droite, ouvre « Photo du voyage » : « Choisir dans la galerie », puis « Retirer la photo envoyée » une fois qu'il y en a une. La photo s'affiche en haut et sur la tuile pour tous ceux qui suivent le voyage.
+3. Avec un autre participant : pas de bouton. « Autre photo » et « Crédits des photos » ont disparu.
+4. Les photos des lieux (tuiles des destinations dans « Le trajet », pages des lieux) gardent leur photo trouvée.
