@@ -147,6 +147,8 @@ class PollDetailViewModel(
             canChooseDate = canManage && poll.kind == Poll.Kind.Date && poll.chosen == null,
             isBusy = act.busy,
             error = act.error,
+            answeredCount = counted.size,
+            askedCount = poll.askedIds.count { it in byId },
         )
     }
 

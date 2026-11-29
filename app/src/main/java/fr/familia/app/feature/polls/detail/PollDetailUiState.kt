@@ -58,5 +58,8 @@ sealed interface PollDetailUiState {
         val canChooseDate: Boolean,
         val isBusy: Boolean = false,
         val error: PollActionError? = null,
+        /** « 9 sur 12 ont répondu »: the members asked who answered, and all those asked. */
+        val answeredCount: Int = 0,
+        val askedCount: Int = 0,
     ) : PollDetailUiState
 }
