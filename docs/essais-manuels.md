@@ -2946,3 +2946,11 @@ Sur un téléphone en Android 10 ou plus :
 2. Sous la dernière destination seulement : « Dernière étape : pour une nuit de plus, recule la date de retour. »
 3. Ouvrir la page d'une destination du milieu et choisir un départ trop tard : « Toutes les nuits sont prises : enlève-en une ailleurs. » Pour la dernière destination, c'est la phrase de l'étape 2.
 4. Retirer une nuit à une destination : le « + » des autres redevient actif, et la phrase disparaît.
+
+## Voyages : la photo principale seulement ajoutée à la main (demande du 29/11 soir)
+
+**Publier Firebase : oui** (les règles n'acceptent plus que la photo ajoutée à la main), puis « APK de publication ».
+1. Un voyage sans photo ajoutée : en haut du voyage et sur sa tuile dans la liste, le paysage dessiné, jamais une photo trouvée sur internet (même pour « Les Cyclades »).
+2. Avec le créateur, l'admin ou un chef de famille qui part : le bouton photo, en haut à droite, ouvre « Photo du voyage » : « Choisir dans la galerie », puis « Retirer la photo envoyée » une fois qu'il y en a une. La photo s'affiche en haut et sur la tuile pour tous ceux qui suivent le voyage.
+3. Avec un autre participant : pas de bouton. « Autre photo » et « Crédits des photos » ont disparu.
+4. Les photos des lieux (tuiles des destinations dans « Le trajet », pages des lieux) gardent leur photo trouvée.

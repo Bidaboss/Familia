@@ -22,12 +22,8 @@ data class TripSummary(
     val placeName: String? = null,
     /** From step to step as the crow flies, for the card of the next trip (E-31); null: fewer than two placed steps. */
     val distanceKm: Int? = null,
-    /** The photo chosen for that destination with « Autre photo », the same for the whole family; null: the one found. */
+    /** The photo added by hand for the trip (récit 124 b), by its path in Storage; null: the drawn landscape. */
     val cover: fr.familia.app.core.place.PlacePhoto? = null,
-    /** The photo chosen with « Autre photo » for the place named by the trip (récit 124); null: the one found. */
-    val nameCover: fr.familia.app.core.place.PlacePhoto? = null,
-    /** The photo of their own sent for the cover (récit 124 b), by its path in Storage; it comes before the others. */
-    val ownCover: fr.familia.app.core.place.PlacePhoto? = null,
 )
 
 /**
