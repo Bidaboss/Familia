@@ -217,7 +217,8 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
                             card.Content(context)
                         }
                         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
-                            CompositionLocalProvider(LocalFeedMember provides { context.member(it) }) {
+                            // On the black too: « Qui a aimé ? » was dark brown on black (retour du 29/11).
+                            CompositionLocalProvider(LocalFeedMember provides { context.member(it) }, LocalFeedDetailDark provides true) {
                                 FeedSocialBar(social, env, onOpen = null, inDetail = true)
                             }
                             if (comments != null && commentState != null) {
