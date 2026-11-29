@@ -23,7 +23,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CurrencyExchange
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Share
@@ -32,7 +31,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -82,6 +80,10 @@ import fr.familia.app.feature.trips.TripSectionTitle
 import java.time.LocalDate
 import java.util.Locale
 import fr.familia.app.core.ui.LoadingState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** Whole cents, the French way: « 12,50 € ». */
 fun formatCents(cents: Long): String = formatEuros(cents / 100.0)
@@ -127,10 +129,11 @@ fun ExpensesScreen(
             snackbar.showConfirmation(failedText)
         }
     }
+    val fab = rememberFabScroll()
     Scaffold(
         // The background of the theme, as on the redone screens (refonte lot 4).
         containerColor = Color.Transparent,
-        modifier = Modifier.themeBackground(),
+        modifier = Modifier.themeBackground().nestedScroll(fab.connection),
         topBar = {
             FamiliaTopBar(
                 title = { Text(success?.let { stringResource(R.string.expenses_title_of, it.title) } ?: stringResource(if (isEvent) R.string.expenses_title_event else R.string.expenses_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
@@ -147,12 +150,7 @@ fun ExpensesScreen(
         },
         floatingActionButton = {
             if (onAdd != null && success != null && !success.closed) {
-                ExtendedFloatingActionButton(
-                    onClick = onAdd,
-                    // The text of an extended button is hidden from TalkBack (Material 3): the icon says it.
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.expenses_add)) },
-                    text = { Text(stringResource(R.string.expenses_add)) },
-                )
+                FamiliaFab(stringResource(R.string.expenses_add), onClick = onAdd, expanded = fab.expanded)
             }
         },
     ) { padding ->
@@ -193,7 +191,7 @@ private fun Content(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         // Room at the bottom so the add button never hides the last expense.
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "summary") {

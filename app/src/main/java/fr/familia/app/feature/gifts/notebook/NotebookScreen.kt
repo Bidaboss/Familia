@@ -22,24 +22,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -86,6 +79,10 @@ import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.HelpLink
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.core.ui.LoadingState
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** What the notebook screen can ask for. */
 data class NotebookActions(
@@ -113,8 +110,9 @@ data class NotebookActions(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotebookScreen(state: NotebookUiState, actions: NotebookActions, modifier: Modifier = Modifier) {
+    val fab = rememberFabScroll()
     Scaffold(
-        modifier = modifier.themeBackground(),
+        modifier = modifier.themeBackground().nestedScroll(fab.connection),
         containerColor = Color.Transparent,
         topBar = {
             FamiliaTopBar(
@@ -125,12 +123,7 @@ fun NotebookScreen(state: NotebookUiState, actions: NotebookActions, modifier: M
         },
         floatingActionButton = {
             if (state is NotebookUiState.Success) {
-                ExtendedFloatingActionButton(
-                    onClick = { actions.onAddIdea(state.selected) },
-                    // The text of an extended button is hidden from TalkBack (Material 3): the icon says it.
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.notebook_add_idea)) },
-                    text = { Text(stringResource(R.string.notebook_add_idea)) },
-                )
+                FamiliaFab(stringResource(R.string.notebook_add_idea), onClick = { actions.onAddIdea(state.selected) }, expanded = fab.expanded)
             }
         },
     ) { padding ->
@@ -159,7 +152,7 @@ private fun Content(state: NotebookUiState.Success, actions: NotebookActions) {
     var openEntryId by rememberSaveable { mutableStateOf<String?>(null) }
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 16.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 16.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
     ) {
         item(key = "private") {

@@ -12,12 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.VolunteerActivism
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -53,6 +50,10 @@ import fr.familia.app.feature.helprequests.kindLabel
 import fr.familia.app.feature.helprequests.whenLabel
 import java.time.LocalDate
 import java.time.LocalTime
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /**
  * The « Coups de main » tab (PRD, récit 15). Stateless. With [r1bis] (présentation R1 bis, §4),
@@ -72,7 +73,8 @@ fun HelpRequestsScreen(
     onDecline: (HelpRequest) -> Unit = {},
     onDismissError: () -> Unit = {},
 ) {
-    Box(modifier.fillMaxSize()) {
+    val fab = rememberFabScroll()
+    Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
         when (state) {
             HelpRequestsUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
             HelpRequestsUiState.Error -> EmptyState(
@@ -104,12 +106,7 @@ fun HelpRequestsScreen(
         }
         // Empty, the screen keeps a single action: the button of its message.
         if (state !is HelpRequestsUiState.Loading && !(state is HelpRequestsUiState.Success && state.isEmpty)) {
-            ExtendedFloatingActionButton(
-                onClick = onAsk,
-                icon = { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.helprequest_ask)) },
-                text = { Text(stringResource(R.string.helprequest_ask)) },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(16.dp),
-            )
+            FamiliaFab(stringResource(R.string.helprequest_ask), onClick = onAsk, expanded = fab.expanded, modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin))
         }
     }
     helpActionErrorText(error)?.let { text ->
@@ -135,7 +132,7 @@ private fun R1bisRequestList(
     showTitle: Boolean,
 ) {
     LazyColumn(
-        contentPadding = PaddingValues(start = ClaySpacing.screen, top = 16.dp, end = ClaySpacing.screen, bottom = 96.dp),
+        contentPadding = PaddingValues(start = ClaySpacing.screen, top = 16.dp, end = ClaySpacing.screen, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
     ) {
         // Under the tabs « Coups de main » / « Bons plans », the tab already says it.
@@ -207,7 +204,7 @@ private fun HandledRow(row: HelpRequestRow, today: LocalDate, onOpenRequest: (St
 private fun RequestList(state: HelpRequestsUiState.Success, onOpenRequest: (String) -> Unit) {
     // The bottom padding keeps the last card above the « Demander » button.
     LazyColumn(
-        contentPadding = PaddingValues(start = ClaySpacing.screen, top = 16.dp, end = ClaySpacing.screen, bottom = 96.dp),
+        contentPadding = PaddingValues(start = ClaySpacing.screen, top = 16.dp, end = ClaySpacing.screen, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
     ) {
         // One card in full relief (DESIGN-11): the first request someone else asks, the one to answer.

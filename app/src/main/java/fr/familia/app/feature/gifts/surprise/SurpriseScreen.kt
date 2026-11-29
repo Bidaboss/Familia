@@ -24,7 +24,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -32,7 +31,6 @@ import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -62,7 +60,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.DropdownMenu
@@ -82,6 +79,10 @@ import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.form.FormHint
 import java.text.NumberFormat
 import java.util.Locale
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** The pink of the wishes and its edge (fiches §0). */
 internal val WishPink = Color(0xFFFFF0F6)
@@ -127,10 +128,10 @@ fun SurpriseScreen(state: SurpriseUiState, actions: SurpriseActions) {
     var chosen by rememberSaveable { mutableStateOf<SurpriseTab?>(null) }
     val tab = chosen ?: if (ready?.isDay == true) SurpriseTab.Results else SurpriseTab.Proposals
     val proposalsList = rememberLazyListState()
-    val proposalsTop by remember { derivedStateOf { proposalsList.firstVisibleItemIndex == 0 } }
+    val fab = rememberFabScroll()
     Scaffold(
         containerColor = Color.Transparent,
-        modifier = Modifier.themeBackground(),
+        modifier = Modifier.themeBackground().nestedScroll(fab.connection),
         topBar = {
             FamiliaTopBar(
                 title = { Text(ready?.surprise?.title.orEmpty(), maxLines = 2, overflow = TextOverflow.Ellipsis) },
@@ -171,15 +172,7 @@ fun SurpriseScreen(state: SurpriseUiState, actions: SurpriseActions) {
             // It shrinks to a round « + » of 56 dp once the list scrolls down (fiches, § 0).
             if (ready != null && tab == SurpriseTab.Proposals && !ready.declined) {
                 val label = stringResource(R.string.surprise_add_idea)
-                ExtendedFloatingActionButton(
-                    onClick = actions.onAddIdea,
-                    expanded = proposalsTop,
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = if (proposalsTop) null else label) },
-                    text = { Text(label, fontWeight = FontWeight.ExtraBold) },
-                    containerColor = Brown,
-                    contentColor = Color.White,
-                    shape = RoundedCornerShape(28.dp),
-                )
+                FamiliaFab(label, onClick = actions.onAddIdea, expanded = fab.expanded)
             }
         },
     ) { padding ->
@@ -283,7 +276,7 @@ private fun Proposals(state: SurpriseUiState.Ready, actions: SurpriseActions, ta
     LazyColumn(
         state = listState,
         // Room under the last tile for the floating button.
-        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = 110.dp),
+        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item(key = "notice") { SurpriseNotice("🎉 " + stringResource(R.string.surprise_never_sees, name)) }

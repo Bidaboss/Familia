@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts
 
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -309,9 +310,11 @@ private fun MyWishesCard(state: GiftsUiState.Success, mine: GiftPersonSection, a
             }
             Button(
                 onClick = { actions.onAddWish(listId) },
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface),
+                // A secondary button in a card: plain brown, the radius of the floating one (spec boutons-creation).
+                shape = FamiliaFabDefaults.Shape,
+                colors = ButtonDefaults.buttonColors(containerColor = FamiliaFabDefaults.Edge, contentColor = Color.White),
                 modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.gifts_v2_add_short)) }
+            ) { Text(stringResource(R.string.gifts_v2_add_short), fontWeight = FontWeight.Bold) }
         }
     }
 }
