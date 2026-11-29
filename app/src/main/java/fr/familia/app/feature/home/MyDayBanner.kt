@@ -248,7 +248,7 @@ private fun BannerRow(line: MyDayLine) {
 }
 
 /**
- * The banner folded into a pill of 48 dp at the top of the screen while the gazette scrolls down (only
+ * The banner folded into a pill of 56 dp at the top of the screen while the gazette scrolls down (only
  * while something waits, règle 1 du 29/11): a touch brings the gazette back to the top, unfolded.
  */
 @Composable
@@ -268,7 +268,7 @@ fun MyDayPill(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
                 contentDescription = spoken
                 role = Role.Button
             }
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .padding(start = 16.dp, end = 4.dp),
     ) {
         Text("☀️", fontSize = 16.sp)
