@@ -1277,6 +1277,9 @@ service cloud.firestore {
         || (kind == 'post' && threadPart(threadId, 1) != ''
             && exists(/databases/$(database)/documents/gazettePosts/$(threadPart(threadId, 1))))
         || (kind == 'album' && threadPart(threadId, 1) == 'events')
+        // « Qui est-ce ? » (29/11): every member, while its photo exists.
+        || (kind == 'whoisit' && threadPart(threadId, 1) != ''
+            && exists(/databases/$(database)/documents/whoIsIt/$(threadPart(threadId, 1))))
         || (kind == 'album' && threadPart(threadId, 1) == 'trips' && seesTripOf(threadPart(threadId, 2)))
         || (kind == 'film' && seesTripOf(threadPart(threadId, 1)))
         || (kind == 'wishes' && threadPart(threadId, 1) != '' && threadPart(threadId, 1) != myMemberId())
@@ -3033,13 +3036,16 @@ service cloud.firestore {
       return t.keys().hasAll(['title', 'startDate', 'endDate', 'participantIds', 'readerIds', 'creatorId',
                               'creatorName', 'createdAt', 'updatedAt'])
         && t.keys().hasOnly(['title', 'startDate', 'endDate', 'participantIds', 'readerIds', 'creatorId',
-                             'creatorName', 'createdAt', 'updatedAt', 'landscape', 'currency', 'kind'])
+                             'creatorName', 'createdAt', 'updatedAt', 'landscape', 'currency', 'kind', 'shipName'])
         // The landscape of the path (récit 81, DESIGN-53): optional, an older trip or app has none (dunes).
         && (!('landscape' in t) || t.landscape in ['dunes', 'mer', 'montagne', 'campagne', 'ville', 'neige'])
         // « Monnaie » (récit 105, règle 42): optional ISO code; absent is the euro.
         && (!('currency' in t) || (t.currency is string && t.currency.matches('^[A-Z]{3}$')))
         // « Type de voyage » (demande de l'admin du 29/11): optional, a classic trip has none.
         && (!('kind' in t) || t.kind in ['croisiere', 'roadtrip'])
+        // Récit 125: the name of the ship, only for a cruise.
+        && (!('shipName' in t) || (t.get('kind', '') == 'croisiere' && t.shipName is string
+                                   && t.shipName.size() > 0 && t.shipName.size() <= 60))
         && t.title is string && t.title.size() > 0 && t.title.size() <= 80
         && isDay(t.startDate) && isDay(t.endDate) && t.endDate >= t.startDate
         && isIdList(t.participantIds, 1, 13)
@@ -3099,7 +3105,7 @@ service cloud.firestore {
         && s.keys().hasOnly(['type', 'place', 'departDate', 'departTime', 'arriveDate', 'arriveTime', 'note',
                              'remindAt', 'arrivedAt', 'arrivedBy', 'arrivedByName', 'updatedAt', 'lat', 'lng'])
         && isValidStepPosition(s)
-        && s.type in ['flight', 'train', 'bus', 'car', 'lodging', 'activity']
+        && s.type in ['flight', 'train', 'bus', 'car', 'boat', 'lodging', 'activity']
         && s.place is string && s.place.size() > 0 && s.place.size() <= 120
         && isDay(s.departDate)
         && (s.departTime == null || isClockTime(s.departTime))

@@ -1,11 +1,11 @@
 package fr.familia.app.feature.feed.publish
 
+import fr.familia.app.core.ui.FormSubmitButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
@@ -79,9 +79,6 @@ internal val SheetBrown = Color(0xFF3A2A1A)
 internal val SheetCream = Color(0xFFFFFAF2)
 private val SheetLine = Color(0xFFE8DFD0)
 
-/** « Publier », grey while there is nothing to publish. */
-private val PublishOff = Color(0xFFA89F94)
-
 /** The count of the characters shows from 900 of the 1 000 (fiche M1, tranché le 26/11). */
 internal const val COUNT_SHOWN_FROM = 900
 
@@ -151,32 +148,14 @@ fun PostEditScreen(
             }
         }
         editing?.let {
-            // « Publier » across the bottom of the sheet (56 dp, radius 28): grey while empty, then brown.
-            Button(
+            // « Publier » across the bottom of the sheet: the form button, style D « verre crème » (DESIGN-GAZETTE-4).
+            FormSubmitButton(
+                stringResource(if (it.isNew) R.string.gazette_post_publish else R.string.gazette_post_save),
                 onClick = onSave,
-                enabled = it.canPublish && !it.isSaving,
-                shape = RoundedCornerShape(28.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = SheetBrown,
-                    contentColor = Color.White,
-                    disabledContainerColor = PublishOff,
-                    disabledContentColor = Color.White,
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = ClaySpacing.screen, vertical = 12.dp)
-                    .heightIn(min = 56.dp),
-            ) {
-                if (it.isSaving) {
-                    CircularProgressIndicator(Modifier.size(22.dp), color = Color.White, strokeWidth = 2.dp)
-                } else {
-                    Text(
-                        stringResource(if (it.isNew) R.string.gazette_post_publish else R.string.gazette_post_save),
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                }
-            }
+                enabled = it.canPublish,
+                busy = it.isSaving,
+                modifier = Modifier.padding(horizontal = ClaySpacing.screen, vertical = 12.dp),
+            )
         }
     }
     editing?.failure?.let { failure ->

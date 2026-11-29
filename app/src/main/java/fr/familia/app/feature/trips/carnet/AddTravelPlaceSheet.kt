@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.carnet
 
+import fr.familia.app.core.ui.FormSubmitButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,7 +40,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -53,7 +53,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -230,27 +229,22 @@ fun AddTravelPlaceSheet(
             }
             problem?.let { Text(stringResource(problemText(it)), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) }
             if (failed) Text(stringResource(R.string.carnet_add_failed), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
-            Button(
+            FormSubmitButton(
+                when {
+                    editing != null && ready -> pluralStringResource(R.plurals.carnet_edit_save_days, total, total)
+                    editing != null -> stringResource(R.string.carnet_edit_save)
+                    ready -> pluralStringResource(R.plurals.carnet_add_save_days, total, total)
+                    else -> stringResource(R.string.carnet_add_save)
+                },
                 onClick = {
                     val first = stops.firstOrNull { it.place == null }
                     problem = travelPlaceProblem(first == null, date, total.takeIf { it in 1..TravelPlace.MAX_DAYS }, today)
                     val day = date
                     if (problem == null && day != null) onSave(name.trim().ifEmpty { null }, day, stops.map { stop -> stop.namedPlace() to stop.days }, companions)
                 },
-                enabled = !saving && ready,
-                colors = ButtonDefaults.buttonColors(containerColor = CarnetColors.Ink, contentColor = androidx.compose.ui.graphics.Color.White),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                Text(
-                    when {
-                        editing != null && ready -> pluralStringResource(R.plurals.carnet_edit_save_days, total, total)
-                        editing != null -> stringResource(R.string.carnet_edit_save)
-                        ready -> pluralStringResource(R.plurals.carnet_add_save_days, total, total)
-                        else -> stringResource(R.string.carnet_add_save)
-                    },
-                    fontWeight = FontWeight.ExtraBold,
-                )
-            }
+                enabled = ready,
+                busy = saving,
+            )
             if (editing != null) {
                 TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.action_cancel), color = CarnetColors.Ink)

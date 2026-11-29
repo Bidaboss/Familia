@@ -40,12 +40,13 @@ beforeEach(async () => {
     await setDoc(doc(db, 'trips/t1'), { readerIds: ['adult1', 'adult2'], participantIds: ['adult1'] });
     await setDoc(doc(db, 'helpRequests/r1'), { viewerIds: ['adult1', 'adult2'], authorId: 'adult1' });
     await setDoc(doc(db, 'gazettePosts/p1'), { authorId: 'adult2', authorName: 'adult2', text: 'Coucou', photoIds: [], mentionIds: [], createdAt: Timestamp.fromMillis(0) });
+    await setDoc(doc(db, 'whoIsIt/w1'), { authorId: 'adult2', authorName: 'adult2', hint: '', createdAt: Timestamp.fromMillis(0) });
   });
 });
 
 describe('who reads a thread: who sees its card', () => {
   test('a publication, an event, a recipe, a birthday: every member', async () => {
-    for (const id of ['post:p1', 'event:e1', 'recipe:r1', 'birthday:adult2:2026-11-25', 'weekly:q1', 'deal:d1', 'album:events:e1:2026-11-20']) {
+    for (const id of ['post:p1', 'event:e1', 'recipe:r1', 'birthday:adult2:2026-11-25', 'weekly:q1', 'deal:d1', 'album:events:e1:2026-11-20', 'whoisit:w1']) {
       await stored(id, { reactions: {} });
       await assertSucceeds(getDoc(thread(as(env, NEIGHBOUR), id)));
       await assertSucceeds(getDocs(collection(as(env, KID), `gazetteThreads/${id}/comments`)));
@@ -84,6 +85,11 @@ describe('who reads a thread: who sees its card', () => {
     await assertFails(setDoc(thread(as(env, ADULT), 'post:gone2'), { reactions: { adult1: '💛' } }));
     await assertFails(setDoc(comment(as(env, ADULT), 'post:gone2'), newComment(ADULT)));
     await assertFails(getDoc(thread(as(env, ADULT), 'post:')));
+  });
+
+  test('a « Qui est-ce ? » photo removed: its thread is not read any more', async () => {
+    await stored('whoisit:gone', { reactions: {} });
+    await assertFails(getDoc(thread(as(env, ADULT), 'whoisit:gone')));
   });
 
   test('an unknown kind is refused', async () => {

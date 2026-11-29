@@ -180,8 +180,13 @@ private fun FormContent(
                 icon = ::stepTypeIcon,
                 selectedColor = TripFormColors.IconBackground,
                 selectedContentColor = TripPathColors.Ink,
-                // E-64 (b): the four ways on one line (two by two in big text), cream edges, the chosen one dark.
-                columns = if (LocalDensity.current.fontScale >= 1.3f) 2 else state.typeOptions.size.coerceAtMost(4),
+                // E-64 (b): the ways on one line up to four (two by two in big text), cream edges, the chosen one dark;
+                // five with « Bateau » (récit 125): three then two, the tiles keep their size.
+                columns = when {
+                    LocalDensity.current.fontScale >= 1.3f -> 2
+                    state.typeOptions.size > 4 -> 3
+                    else -> state.typeOptions.size
+                },
                 edgeColor = FieldCream,
                 selectedEdge = 3.dp,
             )

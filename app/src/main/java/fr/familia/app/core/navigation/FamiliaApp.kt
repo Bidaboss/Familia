@@ -199,6 +199,7 @@ import fr.familia.app.feature.members.MembersRoute
 import fr.familia.app.feature.members.manage.ManageFamilyDestination
 import fr.familia.app.feature.members.manage.ManageFamilyRoute
 import fr.familia.app.feature.events.edit.EventEditRoute
+import fr.familia.app.feature.planning.LocalOpenPlanningOn
 import fr.familia.app.feature.planning.PlanningRoute
 import fr.familia.app.feature.polls.detail.PollDetailRoute
 import fr.familia.app.feature.joinme.JoinMeRoute
@@ -770,6 +771,8 @@ fun FamiliaApp(
     // A publication of the gazette open in its detail takes the whole screen, without the bar (26/11).
     val detailOpen by FeedDetailOpen.shown.collectAsStateWithLifecycle()
     val onPlanningPage = currentDestination.isOn(TopLevelDestination.Planning)
+    // The day asked by LocalOpenPlanningOn, until the Planning has shown it.
+    var planningStart by rememberSaveable { mutableStateOf<Long?>(null) }
 
     // Profile photos (PRD, récit 3 bis): read once here, shown by every avatar of the app.
     val photos by rememberMemberPhotos(container?.memberPhotoRepository)
@@ -837,6 +840,10 @@ fun FamiliaApp(
         // « @Prénom » in the texts and comments (l'admin, 19/11).
         LocalMentionFamily provides liveFamily,
         LocalOpenMember provides { id -> navController.navigate(MemberProfileDestination(id)) },
+        LocalOpenPlanningOn provides { day ->
+            planningStart = day.toEpochDay()
+            navController.navigateToTab(TopLevelDestination.Planning)
+        },
         LocalDiscoverOrder provides remember(appConfig?.discoverOrder) { Discover.order(appConfig?.discoverOrder.orEmpty()) },
         LocalInAppUpdater provides updater,
         LocalSnackbarHost provides snackbar,
@@ -893,15 +900,15 @@ fun FamiliaApp(
         // The 8 photos into the cache once a photo shows, on Wi-Fi only (prefetchThemePhotos).
         val appContext = LocalContext.current.applicationContext
         LaunchedEffect(photoTheme != null) { if (photoTheme != null) fr.familia.app.core.theme.prefetchThemePhotos(appContext) }
-        // Cadeaux and Famille lie on the whole photo, their tiles in frosted glass (brief Cadeaux et
-        // Surprise §0, fiche C1; brief Famille-recettes F1).
+        // Cadeaux, Famille and the Planning lie on the whole photo, their tiles in frosted glass (brief
+        // Cadeaux et Surprise §0, fiche C1; brief Famille-recettes F1; Planning v2 du 29/11).
         val giftsPhoto = LocalPhotoTheme.current?.takeIf {
-            currentDestination.isOn(TopLevelDestination.Gifts) || currentDestination.isOn(TopLevelDestination.Members)
+            currentDestination.isOn(TopLevelDestination.Gifts) || currentDestination.isOn(TopLevelDestination.Members) || onPlanningPage
         }
         val giftsScroll = remember { PhotoScroll() }
         // Each tab starts with its photo at the top.
         val onMembers = currentDestination.isOn(TopLevelDestination.Members)
-        LaunchedEffect(onMembers) { giftsScroll.reset() }
+        LaunchedEffect(onMembers, onPlanningPage) { giftsScroll.reset() }
         Box(if (photoTheme != null) Modifier.fillMaxSize() else Modifier.fillMaxSize().themeBackground()) {
         if (photoTheme != null) PhotoBackdrop(photoTheme, photoScroll)
         if (giftsPhoto != null) PhotoBackdrop(giftsPhoto, giftsScroll)
@@ -1070,6 +1077,7 @@ fun FamiliaApp(
                             onPublishPost = { postSheet = PostSheetNew },
                             onEditPost = { id -> postSheet = id },
                             onOpenWeeklyQuestion = { navController.navigate(WeeklyQuestionDestination()) },
+                            onOpenWhoIsIt = { id -> navController.navigate(WhoIsItPostDestination(id)) },
                             onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
                             onJoinMe = { navController.navigate(JoinMeDestination) { launchSingleTop = true } },
                             onJoinChallenge = { navController.navigate(GoodNewsEditDestination(forChallenge = true)) },
@@ -1185,6 +1193,8 @@ fun FamiliaApp(
                             onAddPoll = if (pollsOn && canAskPoll(currentMember)) ({ navController.navigate(PollEditDestination) }) else null,
                             onOpenPolls = if (pollsOn) ({ navController.navigate(PollsDestination) { launchSingleTop = true } }) else null,
                             polls = if (pollsOn) rememberPollsSummary(container, currentMember.id) else PollsSummary(),
+                            startDay = planningStart?.let(LocalDate::ofEpochDay),
+                            onStartShown = { planningStart = null },
                         )
                     }
                     // --- Sondages (récits 2 bis et 2 ter), from the Planning bar ---

@@ -106,7 +106,7 @@ describe('against the emulator', () => {
   }
 
   beforeEach(async () => {
-    for (const c of ['members', 'gazettePosts', 'gazetteThreads', 'trips', 'helpRequests', 'quietQueue']) await db.recursiveDelete(db.collection(c));
+    for (const c of ['members', 'gazettePosts', 'gazetteThreads', 'trips', 'helpRequests', 'quietQueue', 'whoIsIt']) await db.recursiveDelete(db.collection(c));
     for (const id of people) {
       await db.doc(`members/${id}`).set({ firstName: id, profile: 'adult', householdId: 'h1', parentIds: [] });
       await db.doc(`members/${id}/devices/phone-${id}`).set({});
@@ -118,6 +118,7 @@ describe('against the emulator', () => {
     await db.doc('gazettePosts/p1').set({ authorId: 'camille', authorName: 'Camille', text: 'Au parc', photoIds: [], mentionIds: [] });
     await db.doc('gazetteThreads/post:p1/comments/c0').set(comment({ authorId: 'ines', authorName: 'Ines' }));
     await db.doc('trips/t1').set({ readerIds: ['camille', 'jules'] });
+    await db.doc('whoIsIt/w1').set({ authorId: 'camille', photoPath: 'whoIsIt/camille/w1/photo.jpg' });
     await db.doc('helpRequests/r1').set({ viewerIds: ['ines', 'jules', 'nina'] });
   });
 
@@ -126,6 +127,8 @@ describe('against the emulator', () => {
     const sorted = async (id: string) => [...await gazetteThreadViewers(db, id, withApp)].sort();
     assert.deepEqual(await sorted('post:p1'), withApp.slice().sort());
     assert.deepEqual(await sorted('post:gone'), []);
+    assert.deepEqual(await sorted('whoisit:w1'), withApp.slice().sort());
+    assert.deepEqual(await sorted('whoisit:gone'), []);
     assert.deepEqual(await sorted('album:trips:t1:2026-11-20'), ['camille', 'jules']);
     assert.deepEqual(await sorted('film:t1:f1'), ['camille', 'jules']);
     assert.deepEqual(await sorted('wishes:noe:2026-11-25'), ['camille', 'ines', 'jules']);

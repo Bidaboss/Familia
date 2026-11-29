@@ -953,6 +953,8 @@ export const onWhoIsItDeleted = onDocumentDeleted('whoIsIt/{postId}', async (eve
     getFirestore().recursiveDelete(post.collection('answer')),
     getFirestore().recursiveDelete(post.collection('guesses')),
     ...(authorId ? [getStorage().bucket().deleteFiles({ prefix: `whoIsIt/${authorId}/${event.params.postId}/` })] : []),
+    // Its card of the gazette (29/11): its J'aime and its comments go with it.
+    deleteGazetteThreadsOfThing(getFirestore(), { whoIsIt: event.params.postId }),
   ]);
   const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
   if (failed) throw failed.reason;

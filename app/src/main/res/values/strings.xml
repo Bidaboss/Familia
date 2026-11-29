@@ -442,6 +442,7 @@
     <string name="timeline_next">Prochaine étape</string>
     <string name="timeline_empty">Aucune destination pour le moment. Ajoute une destination pour commencer le trajet.</string>
     <string name="timeline_km">≈ %1$d km à vol d\'oiseau</string>
+    <string name="timeline_road_leg">🚗 %1$d km</string>
     <string name="timeline_road">%1$s de route · %2$d km</string>
     <string name="trip_cover_sheet_title">Photo du voyage</string>
     <string name="trip_cover_sheet_gallery">Choisir dans la galerie</string>
@@ -2457,6 +2458,9 @@
     <string name="trip_edit_title">Modifier le voyage</string>
     <string name="trip_field_title">Nom du voyage</string>
     <string name="trip_tile_trip">Le voyage</string>
+    <string name="trip_ship_name">Nom du navire (facultatif)</string>
+    <string name="trip_aboard">À bord</string>
+    <string name="trip_aboard_ship">À bord · %1$s</string>
     <string name="trip_title_hint">Il deviendra le nom du voyage pour toute la famille : en haut du voyage, dans la liste et dans la gazette. Tu pourras le changer plus tard.</string>
     <string name="trip_form_no_night">Aller-retour dans la journée</string>
     <string name="trip_past_days_title">Combien de jours ?</string>
@@ -2594,6 +2598,7 @@
     <string name="battery_saving_reason_level">Batterie à %1$d %%.</string>
     <string name="battery_saving_banner">Économie de batterie : sous %1$d %% ou en mode économie, la carte satellite, le globe et les animations sont coupés. Ils reviennent une fois le téléphone branché.</string>
     <string name="trip_step_type_car">Voiture</string>
+    <string name="trip_step_type_boat">Bateau</string>
     <string name="trip_step_type_lodging">Destination</string>
     <string name="trip_step_type_activity">Activité</string>
     <string name="trip_step_field_place">Lieu</string>
@@ -3903,11 +3908,9 @@
     <string name="notifications_evening_in_summary">Dans le résumé de 19 h</string>
     <string name="notifications_evening_immediate">Tout de suite</string>
     <string name="planning_v2_week_range">Du %1$s au %2$s</string>
-    <string name="planning_v2_subtitle">%1$s · %2$s</string>
     <string name="planning_v2_scope_family">toute la famille</string>
     <string name="planning_v2_scope_household">mon foyer</string>
     <string name="planning_v2_scope_house">mon foyer</string>
-    <string name="planning_v2_choose_view">Choisir Semaine ou Mois</string>
     <string name="planning_v2_previous">Précédent</string>
     <string name="planning_v2_next">Suivant</string>
     <string name="planning_v2_trip_day">JOUR</string>
@@ -3921,11 +3924,9 @@
         <item quantity="many">%d y vont</item>
         <item quantity="other">%d y vont</item>
     </plurals>
-    <plurals name="planning_v2_day_count">
-        <item quantity="one">%d événement</item>
-        <item quantity="many">%d événements</item>
-        <item quantity="other">%d événements</item>
-    </plurals>
+    <string name="planning_v3_empty_today">Rien de prévu aujourd\'hui</string>
+    <string name="planning_v3_empty_day">Rien de prévu ce jour-là</string>
+    <string name="planning_v3_empty_calm">Une journée tranquille.</string>
     <string name="packing_title">À emporter</string>
     <string name="notifications_packing">Ma valise</string>
     <string name="notifications_packing_help">La veille d\'un voyage, à 18 h, s\'il reste des objets à mettre dans ta valise.</string>
@@ -4497,4 +4498,8 @@
     <!-- La photo seule en plein écran, depuis le détail de la gazette (retour du 29/11). -->
     <string name="photo_full_screen">Photo, plein écran</string>
     <string name="feed_photo_open">Voir en plein écran</string>
+    <!-- « Qui est-ce ? » dans la gazette (retour du 29/11). -->
+    <string name="feed_detail_who_is_it">Qui est-ce ?</string>
+    <string name="feed_action_who_is_it">a posé une photo à deviner</string>
+    <string name="feed_who_is_it_guess">Deviner qui c\'est</string>
 </resources>

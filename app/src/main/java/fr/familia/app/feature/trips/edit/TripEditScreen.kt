@@ -217,6 +217,19 @@ private fun FormContent(
                 }
             }
             FormHint(stringResource(R.string.trip_kind_hint))
+            // Récit 125: a cruise may name its ship (« À bord · Belle Étoile » under each port of call).
+            if (form.kind == fr.familia.app.core.model.TripKind.Cruise) {
+                val shipLabel = stringResource(R.string.trip_ship_name)
+                FormLabel(shipLabel)
+                OutlinedTextField(
+                    value = form.shipName,
+                    onValueChange = { value -> onChange { it.copy(shipName = value.take(fr.familia.app.core.model.MAX_SHIP_NAME)) } },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = shipLabel },
+                )
+            }
             DateBoxes(form, onChange)
             // A past trip: « Combien de jours ? » instead of searching the return in the calendar (règle 15).
             if (startsInPast(form, remember { java.time.LocalDate.now() })) PastDays(form, onChange)

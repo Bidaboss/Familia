@@ -126,6 +126,7 @@ fun HomeRoute(
     onPublishPost: () -> Unit = {},
     onEditPost: (String) -> Unit = {},
     onOpenWeeklyQuestion: () -> Unit = {},
+    onOpenWhoIsIt: (String) -> Unit = {},
     onOpenMonth: (YearMonth) -> Unit = {},
     onJoinMe: () -> Unit = {},
     /** The guide of the challenge of the foyer (récit 35 bis). */
@@ -240,6 +241,7 @@ fun HomeRoute(
             onOpenGiftList = actions.onOpenList,
             onOpenGoodDeal = actions.onOpenGoodDeal,
             onEditPost = onEditPost,
+            onOpenWhoIsIt = onOpenWhoIsIt,
         )
     }
     // On the photo (règles 2 et 13), without the gazette: the greeting and the free top of the photo,

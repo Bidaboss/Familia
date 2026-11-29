@@ -7,8 +7,8 @@ import { departureDue, departureNotice, departureWindow, sendDepartureReminders,
 const step = (type: string, departTime: string | null, place = 'Ajaccio'): DepartureStep => ({ type, place, departDate: '2027-07-10', departTime });
 
 describe('departures, without the emulator', () => {
-  test('a flight, a train or a bus; never a car, a destination or an activity', () => {
-    for (const type of ['flight', 'train', 'bus']) assert.equal(departureDue(step(type, '10:00'), 'eve', '18:00'), true);
+  test('a flight, a train, a bus or a boat; never a car, a destination or an activity', () => {
+    for (const type of ['flight', 'train', 'bus', 'boat']) assert.equal(departureDue(step(type, '10:00'), 'eve', '18:00'), true);
     for (const type of ['car', 'lodging', 'activity']) assert.equal(departureDue(step(type, '10:00'), 'eve', '18:00'), false);
   });
 
@@ -28,6 +28,7 @@ describe('departures, without the emulator', () => {
     const morning = departureNotice('t1', { title: 'Corse' }, step('bus', null, 'Calvi'), 'morning');
     assert.equal(morning.title, "Corse : départ aujourd'hui");
     assert.equal(morning.body, 'Bus pour Calvi.');
+    assert.ok(departureNotice('t1', { title: 'Corse' }, step('boat', '20:00', 'Bastia'), 'eve').body.startsWith('Bateau pour Bastia à 20'));
   });
 
   test('the morning from 7 h, the day before from 18 h, in Paris', () => {

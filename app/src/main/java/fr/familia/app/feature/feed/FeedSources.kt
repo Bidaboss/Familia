@@ -34,11 +34,12 @@ fun rememberFeedSources(container: AppContainer?, me: Member, family: Family?, t
     // Se souvenir en un seul lieu (récit 71): each souvenir under the switch of its module.
     val capsulesOn = flags.isOn(Feature.Capsules)
     val recapOn = flags.isOn(Feature.Recap)
+    val whoIsItOn = flags.isOn(Feature.WhoIsIt)
     val yearAgo = if (flags.isOn(Feature.YearAgo)) rememberYearAgoMemory(container, me) else null
     val reviewYear = openableReviewYear(today, forCard = true)
     return remember(
         container, me.id, family, today, commentsOn, wishesOn, goodNewsOn, helpOn, weeklyOn, tripsOn, eventAlbumsOn, recipesOn,
-        capsulesOn, recapOn, yearAgo, reviewYear, giftsOn, dealsOn,
+        capsulesOn, recapOn, yearAgo, reviewYear, giftsOn, dealsOn, whoIsItOn,
     ) {
         buildList {
             // Publications (récit 117): no switch, the gazette is the Accueil (règle du 25/11).
@@ -74,6 +75,8 @@ fun rememberFeedSources(container: AppContainer?, me: Member, family: Family?, t
             // Capsule ouverte, Il y a un an, La semaine de la famille (le dimanche), Notre année (récit 71).
             if (capsulesOn) container?.capsuleRepository?.let { add(CapsuleFeedSource(it, me.id)) }
             yearAgo?.let { add(YearAgoFeedSource(it, today)) }
+            // « Qui est-ce ? » (l'admin, 29/11): a card for each new photo to guess.
+            if (whoIsItOn) container?.whoIsItRepository?.let { add(WhoIsItFeedSource(it)) }
             if (recapOn && family != null) {
                 add(WeekFeedSource(container?.goodNewsRepository.takeIf { goodNewsOn }, container?.tripRepository.takeIf { tripsOn }, family.members, me.id, today))
             }
