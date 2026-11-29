@@ -28,6 +28,9 @@ fun PlanningRoute(
     onAddPoll: (() -> Unit)? = null,
     onOpenPolls: (() -> Unit)? = null,
     polls: PollsSummary = PollsSummary(),
+    /** The day to open on (LocalOpenPlanningOn), shown once; null: today. */
+    startDay: java.time.LocalDate? = null,
+    onStartShown: () -> Unit = {},
 ) {
     // Trips show in the planning once their module is switched on (PRD rév. 120).
     val tripsOn = LocalFeatureFlags.current.isOn(Feature.Trips)
@@ -59,5 +62,7 @@ fun PlanningRoute(
         onAddPoll = onAddPoll,
         onOpenPolls = onOpenPolls,
         polls = polls,
+        startDay = startDay,
+        onStartShown = onStartShown,
     )
 }
