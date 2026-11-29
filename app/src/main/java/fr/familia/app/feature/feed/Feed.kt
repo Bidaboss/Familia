@@ -105,6 +105,8 @@ class FeedNavigation(
     val onOpenGoodDeal: (String) -> Unit = {},
     /** « Modifier le texte » of my own publication (récit 117, fiche R4). */
     val onEditPost: (String) -> Unit = {},
+    /** One photo of « Qui est-ce ? », to guess (l'admin, 29/11). */
+    val onOpenWhoIsIt: (String) -> Unit = {},
 )
 
 val LocalFeedNavigation = staticCompositionLocalOf { FeedNavigation() }

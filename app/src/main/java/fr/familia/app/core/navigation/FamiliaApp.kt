@@ -1055,6 +1055,7 @@ fun FamiliaApp(
                             onPublishPost = { postSheet = PostSheetNew },
                             onEditPost = { id -> postSheet = id },
                             onOpenWeeklyQuestion = { navController.navigate(WeeklyQuestionDestination()) },
+                            onOpenWhoIsIt = { id -> navController.navigate(WhoIsItPostDestination(id)) },
                             onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
                             onJoinMe = { navController.navigate(JoinMeDestination) { launchSingleTop = true } },
                             onJoinChallenge = { navController.navigate(GoodNewsEditDestination(forChallenge = true)) },
