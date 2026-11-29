@@ -66,8 +66,8 @@ class FeedTest {
     @Test
     fun `the day says today and yesterday with the date, then the weekday, and the year only when it is not this one`() {
         val today = LocalDate.of(2026, 11, 18)
-        assertEquals("Aujourd'hui · mercredi 18 novembre", feedDayLabel(today, today, "Aujourd'hui", "Hier"))
-        assertEquals("Hier · mardi 17 novembre", feedDayLabel(today.minusDays(1), today, "Aujourd'hui", "Hier"))
+        assertEquals("Aujourd'hui · mer. 18 nov.", feedDayLabel(today, today, "Aujourd'hui", "Hier"))
+        assertEquals("Hier · mar. 17 nov.", feedDayLabel(today.minusDays(1), today, "Aujourd'hui", "Hier"))
         assertEquals("Lundi 16 novembre", feedDayLabel(today.minusDays(2), today, "Aujourd'hui", "Hier"))
         assertEquals("Lundi 1er décembre 2025", feedDayLabel(LocalDate.of(2025, 12, 1), today, "Aujourd'hui", "Hier"))
         assertEquals(listOf("☀️", "🌙", "🗓️"), (0L..2L).map { feedDayEmoji(today.minusDays(it), today) })

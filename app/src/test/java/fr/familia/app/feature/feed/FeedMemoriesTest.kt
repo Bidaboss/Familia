@@ -41,16 +41,6 @@ class FeedMemoriesTest {
     }
 
     @Test
-    fun `the week of the family comes on Sundays only`() = runBlocking {
-        val window = FeedWindow(1, Instant.parse("2026-11-18T12:00:00Z"))
-        val monday = WeekFeedSource(null, null, emptyList(), "ines", LocalDate.of(2026, 11, 16))
-        assertTrue(monday.cards(window).first().isEmpty())
-        // A Sunday with nothing to tell makes no card either.
-        val sunday = WeekFeedSource(null, null, emptyList(), "ines", LocalDate.of(2026, 11, 22))
-        assertTrue(sunday.cards(window).first().isEmpty())
-    }
-
-    @Test
     fun `our year shows only when its card does, under the 26th of December`() = runBlocking {
         val window = FeedWindow(1, Instant.parse("2026-11-18T12:00:00Z"))
         assertTrue(YearInReviewFeedSource(null).cards(window).first().isEmpty())

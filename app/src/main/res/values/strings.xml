@@ -2640,22 +2640,28 @@
     <string name="home_r1_greeting">Bonjour %1$s</string>
     <string name="home_photo_greeting">Bonjour %1$s 👋</string>
     <string name="home_photo_my_day">Ma journée</string>
-    <!-- Ligne de l'en-tête de la gazette qui ouvre « Ma journée » (récit 115) -->
-    <string name="home_myday_nothing">Rien de prévu</string>
-    <plurals name="home_myday_events">
-        <item quantity="one">%1$d événement</item>
-        <item quantity="other">%1$d événements</item>
-    </plurals>
-    <plurals name="home_myday_to_answer">
+    <!-- Le bandeau « Ma journée » en haut de la gazette (piste B, 29/11) -->
+    <string name="home_banner_to_answer">à répondre</string>
+    <plurals name="home_banner_count">
         <item quantity="one">%1$d à répondre</item>
         <item quantity="other">%1$d à répondre</item>
     </plurals>
-    <string name="home_myday_open_a11y">Ouvrir Ma journée : %1$s</string>
-    <string name="home_myday_close">Fermer Ma journée</string>
-    <!-- La fermeture éclair (brief §7): the slider is a button for TalkBack. -->
-    <string name="home_zipper_open">Ouvrir Ma journée</string>
-    <string name="home_zipper_open_waiting">Ouvrir Ma journée, %1$s</string>
-    <string name="home_zipper_close">Fermer Ma journée</string>
+    <string name="home_banner_calm">Rien d\'urgent</string>
+    <string name="home_banner_calm_next">Rien d\'urgent · %1$s</string>
+    <string name="home_banner_folded">replié</string>
+    <string name="home_banner_unfolded">déplié</string>
+    <string name="home_banner_planning">Tout voir dans le Planning ›</string>
+    <string name="home_banner_pill_a11y">Ma journée, %1$s. Revenir en haut</string>
+    <string name="home_banner_reply">Répondre</string>
+    <string name="home_banner_see">Voir</string>
+    <string name="home_banner_open">Ouvrir</string>
+    <string name="home_banner_help">%1$s cherche un coup de main</string>
+    <string name="home_banner_challenge">Défi du mois</string>
+    <plurals name="home_banner_today_count">
+        <item quantity="one">%1$d chose aujourd\'hui</item>
+        <item quantity="other">%1$d choses aujourd\'hui</item>
+    </plurals>
+    <string name="home_banner_today_next">Prochaine : %1$s</string>
     <string name="home_photo_today">Aujourd\'hui</string>
     <string name="home_photo_planning">Planning ›</string>
     <string name="home_photo_nothing">Rien de prévu</string>
@@ -4229,20 +4235,6 @@
     <string name="feed_capsule_opened">La capsule de %1$s s\'est ouverte</string>
     <string name="feed_capsule_open">Ouvrir</string>
     <string name="feed_year_ago_again">Revoir l\'album</string>
-    <string name="feed_label_week">La semaine de la famille</string>
-    <plurals name="feed_week_photos">
-        <item quantity="one">%1$d photo</item>
-        <item quantity="other">%1$d photos</item>
-    </plurals>
-    <plurals name="feed_week_birthdays">
-        <item quantity="one">%1$d anniversaire</item>
-        <item quantity="other">%1$d anniversaires</item>
-    </plurals>
-    <plurals name="feed_week_trips">
-        <item quantity="one">%1$d voyage</item>
-        <item quantity="other">%1$d voyages</item>
-    </plurals>
-    <string name="feed_week_again">Revoir la semaine</string>
     <string name="feed_label_year">Notre année</string>
     <string name="feed_year_watch">Regarder</string>
     <string name="feed_recipe_origin">La recette de %1$s</string>

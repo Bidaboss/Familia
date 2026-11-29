@@ -17,14 +17,15 @@ import fr.familia.app.feature.feed.FeedList
 import fr.familia.app.feature.feed.FeedState
 import fr.familia.app.feature.feed.GoodNewsFeedCard
 import fr.familia.app.feature.feed.HelpFeedCard
-import fr.familia.app.feature.home.MyDaySummary
+import fr.familia.app.feature.home.MyDayBanner
+import fr.familia.app.feature.home.MyDayLine
+import fr.familia.app.feature.home.MyDayPill
 import fr.familia.app.feature.feed.FeedSocialEnv
 import fr.familia.app.core.data.GazetteLastComment
 import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.data.GazetteThreadRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import fr.familia.app.feature.home.MyDaySummaryLine
 import fr.familia.app.feature.goodnews.previewGoodNewsItems
 import fr.familia.app.feature.helprequests.list.previewHelpRequests
 import fr.familia.app.feature.planning.PlanningMode
@@ -71,8 +72,21 @@ class NewVersionsAccessibilityTest {
     @Test
     fun `the new Planning of a child`() = check { PlanningV2(previewPlanning(), child, {}, {}, onShareBirthday = null) }
 
+    private val bannerAnswers = listOf(MyDayLine("a", "🤝", "Une cousine cherche un coup de main", "Garder les enfants samedi", "Répondre") {})
+    private val bannerOthers = listOf(MyDayLine("e", "📅", "Judo · 18 h", "Demain", "Ouvrir") {})
+
     @Test
-    fun `the line of the header that opens Ma journée`() = check { MyDaySummaryLine(MyDaySummary(2, 3), onPhoto = false, onOpen = {}) }
+    fun `the banner Ma journée folded`() = check {
+        MyDayBanner(bannerAnswers, bannerOthers, calm = "Rien d'urgent", open = false, onToggle = {}, onOpenPlanning = {})
+    }
+
+    @Test
+    fun `the banner Ma journée unfolded`() = check {
+        MyDayBanner(bannerAnswers, bannerOthers, calm = "Rien d'urgent", open = true, onToggle = {}, onOpenPlanning = {})
+    }
+
+    @Test
+    fun `the pill of Ma journée at the top of the gazette`() = check { MyDayPill(3, onClick = {}) }
 
     @Test
     fun `the fil d'actualité`() = check { FeedList(feed(readOnly = false)) }

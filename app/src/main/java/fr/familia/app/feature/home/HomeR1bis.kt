@@ -5,7 +5,6 @@ import fr.familia.app.core.theme.PhotoSectionShadow
 import fr.familia.app.core.theme.PhotoSectionText
 import fr.familia.app.core.theme.LocalPhotoTheme
 
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -44,7 +43,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -71,8 +69,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.ui.ClayCard
-import fr.familia.app.core.ui.ClayNote
-import fr.familia.app.core.ui.LocalClayNote
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.SectionLabel
 import fr.familia.app.core.ui.dayShortLabel
@@ -133,15 +129,17 @@ fun HomeR1bisScreen(
      */
     joinMe: (@Composable () -> Unit)? = null,
     /**
-     * La gazette (récit 115): while the module is on, it IS the Accueil, given the line of the header
-     * that opens « Ma journée » ([myDayOpen]) over it.
+     * La gazette (récit 115): it IS the Accueil, given the banner « Ma journée » for its top (piste B,
+     * 29/11) and, while something waits, the pill that stays at the top as it scrolls down.
      */
-    feed: (@Composable (summary: @Composable () -> Unit) -> Unit)? = null,
-    /** « Ma journée » shown over the gazette; [onMyDay] opens or closes it. */
+    feed: (@Composable (banner: @Composable () -> Unit, pill: (@Composable (onTop: () -> Unit) -> Unit)?) -> Unit)? = null,
+    /** The banner « Ma journée » unfolded; [onMyDay] unfolds or folds it. */
     myDayOpen: Boolean = false,
     onMyDay: (Boolean) -> Unit = {},
-    /** How many coups de main wait in [helpTodos], for the line of the header. */
-    helpCount: Int = 0,
+    /** The coups de main that wait for me, for the banner. */
+    helpRequests: List<fr.familia.app.core.model.HelpRequest> = emptyList(),
+    /** « Défi du mois » in the banner, while there is one. */
+    onOpenChallenge: (() -> Unit)? = null,
     /**
      * The top of the Accueil on the photo of the theme (récit 113, règles 2, 3 et 13): the greeting,
      * the free part of the photo and the switch, scrolling with the day; [switcher] is then in it.
@@ -213,34 +211,34 @@ fun HomeR1bisScreen(
     val padding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 4.dp, bottom = 24.dp)
     val photoTheme = LocalPhotoTheme.current
     if (feed != null) {
-        // La gazette est l'Accueil (récit 115); « Ma journée » opens over it, never on its own (brief §3).
-        val summary = myDaySummary(ready, days, mySurprises, surprisesToRate.size, helpCount, actions.onOpenSurprise != null)
-        val onPhotoSummary = top != null && photoTheme != null
-        // The zipper of the brief §7 (PR 8): the gazette opens in a V on « Ma journée »; the line
-        // of the header and the ✕ stay the way without a gesture.
-        if (myDayOpen) BackHandler { onMyDay(false) }
-        val close = { onMyDay(false) }
-        MyDayZipper(
-            open = myDayOpen,
-            onOpen = onMyDay,
-            waiting = summary.toAnswer,
-            gazette = { feed { MyDaySummaryLine(summary, onPhoto = onPhotoSummary, onOpen = { onMyDay(true) }) } },
-            myDay = {
-                // « Carnet post-it » (brief §8): the day on a page of carnet, its cards as notes.
-                // The day is yellow, « À faire » pink, the other blocks alternate.
-                MyDayLayer {
-                    Column(Modifier.fillMaxSize()) {
-                        Box(Modifier.padding(start = CarnetPage.contentStart, end = ClaySpacing.screen)) { MyDayTitle(onClose = close) }
-                        ClassicDay(
-                            Modifier.weight(1f), null, joinMe?.onNote(ClayNote.Pink), frise, detail.onNote(ClayNote.Yellow), firstSteps?.onNote(ClayNote.Pink),
-                            buttons.onNote(ClayNote.Yellow), todo.onNote(ClayNote.Pink), newsAndChallenge.onNote(ClayNote.Yellow), nowTravelling?.onNote(ClayNote.Pink),
-                            hasTodo, calm, goodNews != null || challenge != null,
-                            PaddingValues(start = CarnetPage.contentStart, end = ClaySpacing.screen, top = 4.dp, bottom = MY_DAY_ZIPPER_ROOM),
-                        )
-                    }
-                }
-            },
-        )
+        // La gazette est l'Accueil (récit 115) and « Ma journée » is its banner (piste B, 29/11): no
+        // zipper, no screen of its own.
+        val lines = myDayLines(ready, days, helpRequests, mySurprises, surprisesToRate, actions, r1, onOpenChallenge)
+        val waiting = lines.answers.size
+        val banner: @Composable () -> Unit = {
+            MyDayBanner(
+                lines.answers, lines.others, lines.calm, myDayOpen,
+                onToggle = { onMyDay(!myDayOpen) },
+                onOpenPlanning = actions.onOpenPlanning,
+                modifier = Modifier.padding(top = 12.dp),
+                extra = joinMe,
+            )
+        }
+        // The pill at the top only while something waits (règle 1 du 29/11): a touch comes back up, unfolded.
+        val pill: (@Composable (onTop: () -> Unit) -> Unit)? = if (waiting > 0) {
+            { onTop ->
+                MyDayPill(
+                    waiting,
+                    onClick = {
+                        onMyDay(true)
+                        onTop()
+                    },
+                )
+            }
+        } else {
+            null
+        }
+        feed(banner, pill)
         return
     }
     if (top != null && photoTheme != null) {
@@ -254,12 +252,6 @@ fun HomeR1bisScreen(
     Column(Modifier.fillMaxSize()) {
         ClassicDay(Modifier.weight(1f), top, joinMe, frise, detail, firstSteps, buttons, todo, newsAndChallenge, nowTravelling, hasTodo, calm, goodNews != null || challenge != null, padding)
     }
-}
-
-/** The block drawn on [note]: its cards become notes of the carnet (brief §8). */
-private fun (@Composable () -> Unit).onNote(note: ClayNote): @Composable () -> Unit {
-    val block = this
-    return { CompositionLocalProvider(LocalClayNote provides note) { block() } }
 }
 
 /** The day without photo, by width (§5): two panes, one column with two halves, or one column. */
