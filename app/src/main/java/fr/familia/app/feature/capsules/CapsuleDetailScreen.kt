@@ -1,5 +1,7 @@
 package fr.familia.app.feature.capsules
 
+import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.photo.opensFullScreen
 import androidx.compose.ui.text.style.TextOverflow
 import fr.familia.app.core.ui.ClaySpacing
 import androidx.compose.foundation.layout.Arrangement
@@ -98,12 +100,14 @@ private fun Content(state: CapsuleDetailUiState.Ready, onRemove: () -> Unit) {
         ClayCard(modifier = Modifier.fillMaxWidth(), emphasis = true) {
             Text(capsule.text, style = MaterialTheme.typography.bodyLarge)
         }
+        val fullScreen = rememberFullScreenPhotos()
+        val paths = (1..capsule.photoCount).map { capsule.photoPath(it) }
         (1..capsule.photoCount).forEach { n ->
             StorageImage(
                 path = capsule.photoPath(n),
                 contentDescription = stringResource(R.string.capsule_photo, n, capsule.photoCount),
                 // StorageImage takes the size it is given: a 4:3 frame, the photo fitted inside.
-                modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f),
+                modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).opensFullScreen(fullScreen, paths, n - 1),
                 contentScale = ContentScale.Fit,
             )
         }

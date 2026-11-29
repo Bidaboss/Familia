@@ -1,5 +1,7 @@
 package fr.familia.app.feature.gooddeals.detail
 
+import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.photo.opensFullScreen
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -149,10 +151,12 @@ private fun Content(
                 color = muted,
             )
             deal.photo?.let { base ->
+                val fullScreen = rememberFullScreenPhotos()
                 StorageImage(
                     path = SinglePhoto.photoPath(base),
                     contentDescription = stringResource(R.string.gooddeal_photo_label),
-                    modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)),
+                    modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp))
+                        .opensFullScreen(fullScreen, listOf(SinglePhoto.photoPath(base))),
                 )
             }
             if (deal.text.isNotBlank()) Text(deal.text, style = MaterialTheme.typography.bodyLarge)

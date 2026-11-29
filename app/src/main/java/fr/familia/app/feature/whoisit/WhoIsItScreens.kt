@@ -1,5 +1,7 @@
 package fr.familia.app.feature.whoisit
 
+import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.photo.opensFullScreen
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -100,10 +102,11 @@ data class WhoIsItActions(
 @Composable
 fun ColumnScope.WhoIsItPostContent(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
     val muted = FamiliaClay.colors.onTintVariant(ClayTint.Plain)
+    val fullScreen = rememberFullScreenPhotos()
     StorageImage(
         path = state.post.photoPath,
         contentDescription = stringResource(R.string.who_is_it_photo),
-        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)),
+        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)).opensFullScreen(fullScreen, listOf(state.post.photoPath)),
         contentScale = ContentScale.Fit,
         showLoading = true,
     )
