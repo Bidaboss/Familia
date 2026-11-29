@@ -22,7 +22,22 @@ data class Trip(
     val landscape: TripLandscape = TripLandscape.Dunes,
     /** « Monnaie » (récit 105, règle 42): one currency per trip, its ISO code; null is the euro. */
     val currency: String? = null,
+    /** « Type de voyage » (demande de l'admin du 29/11): a cruise, a road trip, or a classic trip. */
+    val kind: TripKind = TripKind.Classic,
 )
+
+/** The kinds of trip, [key] as stored in Firestore; a classic trip stores none. */
+enum class TripKind(val key: String) {
+    Classic("classique"),
+    Cruise("croisiere"),
+    RoadTrip("roadtrip"),
+    ;
+
+    companion object {
+        /** Classic for a trip without kind, or one this version does not know. */
+        fun of(key: String?): TripKind = entries.firstOrNull { it.key == key } ?: Classic
+    }
+}
 
 /** The six landscapes of a trip, [key] as stored in Firestore. */
 enum class TripLandscape(val key: String) {

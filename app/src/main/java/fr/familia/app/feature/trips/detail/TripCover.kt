@@ -37,6 +37,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -144,8 +145,13 @@ fun TripCoverCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(Color.White))
-            Text(stringResource(phase), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+            // « Type de voyage » (demande du 29/11): its picture in place of the dot, its name after the phase.
+            if (trip.kind == fr.familia.app.core.model.TripKind.Classic) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(Color.White))
+            } else {
+                Text(fr.familia.app.feature.trips.edit.tripKindEmoji(trip.kind), fontSize = 13.sp, modifier = Modifier.clearAndSetSemantics {})
+            }
+            Text(tripPill(stringResource(phase), trip.kind), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
         }
         Column(
             Modifier
@@ -258,3 +264,9 @@ private fun CoverFigure(value: String, label: String) {
         Text(label.uppercase(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
     }
 }
+
+/** « Voyage programmé · Croisière » (demande de l'admin du 29/11): the kind follows the phase, a classic trip says only the phase. */
+@Composable
+fun tripPill(phase: String, kind: fr.familia.app.core.model.TripKind): String =
+    if (kind == fr.familia.app.core.model.TripKind.Classic) phase
+    else stringResource(R.string.trip_pill_with_kind, phase, stringResource(fr.familia.app.feature.trips.edit.tripKindLabel(kind)))

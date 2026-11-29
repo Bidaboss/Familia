@@ -8,6 +8,7 @@ import com.google.firebase.firestore.FirebaseFirestoreException
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.model.TripKind
 import fr.familia.app.core.model.TripLandscape
 import fr.familia.app.core.model.TripArrival
 import fr.familia.app.core.model.TripItem
@@ -93,14 +94,14 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
         )
         if (isNew) {
             ref.set(
-                fields + mapOf(
+                fields + (if (trip.kind == TripKind.Classic) emptyMap() else mapOf("kind" to trip.kind.key)) + mapOf(
                     "creatorId" to trip.creatorId,
                     "creatorName" to trip.creatorName,
                     "createdAt" to FieldValue.serverTimestamp(),
                 ),
             ).await()
         } else {
-            ref.update(fields).await()
+            ref.update(fields + ("kind" to if (trip.kind == TripKind.Classic) FieldValue.delete() else trip.kind.key)).await()
         }
     }
 
@@ -303,6 +304,7 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
             creatorName = getString("creatorName").orEmpty(),
             landscape = TripLandscape.of(getString("landscape")),
             currency = getString("currency")?.takeIf { it.matches(CURRENCY_CODE) },
+            kind = TripKind.of(getString("kind")),
         )
     }
 

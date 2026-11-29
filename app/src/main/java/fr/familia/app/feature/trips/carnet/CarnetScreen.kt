@@ -25,9 +25,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.semantics.Role
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Flag
@@ -109,6 +106,8 @@ fun CarnetScreen(
     onEdit: (ManualTrip) -> Unit = {},
     /** « Avec qui ? » (récit 123 suite): the first names of the members, by id, for « avec … ». */
     names: Map<String, String> = emptyMap(),
+    /** The color of each member, for the initials of « avec … ». */
+    colors: Map<String, Color> = emptyMap(),
 ) {
     Scaffold(
         containerColor = CarnetColors.Page,
@@ -141,7 +140,7 @@ fun CarnetScreen(
                 Counter(state.carnet)
                 state.carnet.farthest?.let { Farthest(it) }
                 Trophies(state.carnet)
-                if (state.manual.isNotEmpty()) Manual(state.manual, onRemove = if (onAdd != null) onRemove else null, onEdit = if (onAdd != null) onEdit else null, names = names)
+                if (state.manual.isNotEmpty()) Manual(state.manual, onRemove = if (onAdd != null) onRemove else null, onEdit = if (onAdd != null) onEdit else null, names = names, colors = colors)
             }
         }
     }
@@ -533,55 +532,37 @@ private fun TrophyCell(trophy: Trophy, won: Boolean, modifier: Modifier) {
 }
 
 /**
- * The hand-added trips (« Ajouter un voyage », retour de l'admin du 26/11): the flag of the first place,
- * the name, « sept. 2025 · 8 j · 3 lieux », then its places with their days; « Retirer » removes the
- * whole trip after a question. The row or its pencil opens « Modifier le voyage » (demande de l'admin
- * du 26/11). [onRemove] and [onEdit] null in « Voir comme ».
+ * The hand-added trips (« Ajouter un voyage », retour de l'admin du 26/11), one card each as the
+ * maquette « carnet-presentation-voyage » (demande de l'admin du 29/11): see [ManualTripCard]. The card
+ * or its pencil opens « Modifier le voyage », where « Retirer ce voyage » is; a trip shared by another
+ * member has a cross to leave it, after a question. [onRemove] and [onEdit] null in « Voir comme ».
  */
 @Composable
-private fun Manual(places: List<TravelPlace>, onRemove: ((ManualTrip) -> Unit)?, onEdit: ((ManualTrip) -> Unit)?, names: Map<String, String> = emptyMap()) {
+private fun Manual(
+    places: List<TravelPlace>,
+    onRemove: ((ManualTrip) -> Unit)?,
+    onEdit: ((ManualTrip) -> Unit)?,
+    names: Map<String, String> = emptyMap(),
+    colors: Map<String, Color> = emptyMap(),
+) {
     var asking by rememberSaveable { mutableStateOf<String?>(null) }
     val trips = manualGroups(places)
     CarnetPart(stringResource(R.string.carnet_manual)) {
-        trips.forEach { trip ->
-            val first = trip.places.first()
-            val editDescribed = stringResource(R.string.carnet_edit_described, trip.title)
-            // A trip shared by another member is theirs to change (récit 123 suite): here it can only leave.
-            val edit = onEdit.takeUnless { trip.isShared }
-            val companionsLine = trip.sharedByName ?: trip.companionIds.mapNotNull { names[it] }.takeIf { it.isNotEmpty() }?.joinToString(", ")
-            Row(
-                Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    .then(if (edit != null) Modifier.clickable(role = Role.Button, onClickLabel = editDescribed) { edit(trip) } else Modifier),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(first.countryCode?.let(::flagOf).orEmpty(), fontSize = 22.sp, modifier = Modifier.padding(end = 8.dp))
-                Column(Modifier.weight(1f)) {
-                    Text(trip.title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                    Text(
-                        pluralStringResource(R.plurals.carnet_manual_trip_line, trip.places.size, trip.start.format(monthYear), trip.days, trip.places.size),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = CarnetColors.Soft,
-                    )
-                    if (companionsLine != null) Text(stringResource(R.string.carnet_shared_with, companionsLine), style = MaterialTheme.typography.bodyMedium, color = CarnetColors.Soft)
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            trips.forEach { trip ->
+                val first = trip.places.first()
+                val people = if (trip.isShared) {
+                    listOfNotNull(trip.sharedByName?.let { it to (first.sharedById?.let(colors::get) ?: CarnetColors.Coral) })
+                } else {
+                    trip.companionIds.mapNotNull { id -> names[id]?.let { it to (colors[id] ?: CarnetColors.Coral) } }
                 }
-                if (edit != null) {
-                    androidx.compose.material3.IconButton(onClick = { edit(trip) }, modifier = Modifier.size(56.dp)) {
-                        Icon(Icons.Outlined.Edit, contentDescription = editDescribed, tint = CarnetColors.Ink)
-                    }
-                }
-                if (onRemove != null) {
-                    val described = stringResource(R.string.carnet_remove_described, trip.title)
-                    TextButton(onClick = { asking = first.id }, modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = described }) {
-                        Text(stringResource(R.string.carnet_remove), color = MaterialTheme.colorScheme.error)
-                    }
-                }
-            }
-            if (trip.places.size > 1) {
-                Column(Modifier.padding(start = 38.dp, bottom = 6.dp)) {
-                    trip.places.forEach { place ->
-                        Text(stringResource(R.string.carnet_manual_line, place.name, place.days), style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
+                ManualTripCard(
+                    trip = trip,
+                    people = people,
+                    // A trip shared by another member is theirs to change (récit 123 suite): here it can only leave.
+                    onEdit = onEdit?.takeUnless { trip.isShared }?.let { edit -> { edit(trip) } },
+                    onLeave = if (trip.isShared && onRemove != null) ({ asking = first.id }) else null,
+                )
             }
         }
     }
@@ -591,8 +572,8 @@ private fun Manual(places: List<TravelPlace>, onRemove: ((ManualTrip) -> Unit)?,
             onDismissRequest = { asking = null },
             title = { Text(stringResource(R.string.carnet_remove_title, target.title)) },
             text = { Text(target.sharedByName?.let { stringResource(R.string.carnet_leave_body, it) } ?: stringResource(R.string.carnet_remove_body)) },
-            confirmButton = { TextButton(onClick = { asking = null; onRemove(target) }) { Text(stringResource(R.string.carnet_remove), color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { asking = null }) { Text(stringResource(R.string.action_cancel)) } },
+            confirmButton = { TextButton(onClick = { asking = null; onRemove(target) }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.carnet_remove), color = MaterialTheme.colorScheme.error) } },
+            dismissButton = { TextButton(onClick = { asking = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
