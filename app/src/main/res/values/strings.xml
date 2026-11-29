@@ -346,6 +346,11 @@
     <string name="trip_photo_credits_hide">Replier les crédits</string>
     <string name="trip_photo_credit_line">%1$s : %2$s</string>
     <string name="trip_cover_planned">Voyage programmé</string>
+    <string name="trip_field_kind">Type de voyage</string>
+    <string name="trip_kind_classic">Classique</string>
+    <string name="trip_kind_cruise">Croisière</string>
+    <string name="trip_kind_roadtrip">Road trip</string>
+    <string name="trip_pill_with_kind">%1$s · %2$s</string>
     <string name="trip_cover_ongoing">En cours</string>
     <string name="trip_cover_over">Terminé</string>
     <plurals name="trip_cover_figure_days">

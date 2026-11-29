@@ -8,6 +8,7 @@ import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.model.TripKind
 import fr.familia.app.core.model.TripLandscape
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.pickGroups
@@ -147,6 +148,7 @@ class TripEditViewModel(
         savedState[DRAFT_PARTICIPANTS] = ArrayList(form.participantIds)
         savedState[DRAFT_READERS] = ArrayList(form.readerIds)
         savedState[DRAFT_LANDSCAPE] = form.landscape.key
+        savedState[DRAFT_KIND] = form.kind.key
     }
 
     /** The draft kept before Android stopped the app, or null when there is none. */
@@ -159,6 +161,7 @@ class TripEditViewModel(
             participantIds = savedState.get<ArrayList<String>>(DRAFT_PARTICIPANTS).orEmpty().toSet(),
             readerIds = savedState.get<ArrayList<String>>(DRAFT_READERS).orEmpty().toSet(),
             landscape = TripLandscape.of(savedState.get<String>(DRAFT_LANDSCAPE)),
+            kind = TripKind.of(savedState.get<String>(DRAFT_KIND)),
         )
     }
 
@@ -189,6 +192,7 @@ class TripEditViewModel(
             creatorId = creatorId,
             creatorName = original?.creatorName ?: author.firstName,
             landscape = form.landscape,
+            kind = form.kind,
         )
         _uiState.value = state.copy(isSaving = true, saveFailed = false)
         viewModelScope.launch {
@@ -241,6 +245,7 @@ class TripEditViewModel(
         const val DRAFT_PARTICIPANTS = "trip_draft_participants"
         const val DRAFT_READERS = "trip_draft_readers"
         const val DRAFT_LANDSCAPE = "trip_draft_landscape"
+        const val DRAFT_KIND = "trip_draft_kind"
         const val DRAFT_ID = "trip_draft_id"
     }
 }

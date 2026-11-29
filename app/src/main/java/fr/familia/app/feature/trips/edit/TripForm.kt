@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.edit
 
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.model.TripKind
 import fr.familia.app.core.model.TripLandscape
 import java.time.LocalDate
 
@@ -13,6 +14,8 @@ data class TripForm(
     val readerIds: Set<String> = emptySet(),
     /** The decor of the path (récit 81): dunes until another one is chosen. */
     val landscape: TripLandscape = TripLandscape.Dunes,
+    /** « Type de voyage » (demande de l'admin du 29/11). */
+    val kind: TripKind = TripKind.Classic,
 ) {
     /** Ticks or unticks a participant; a new participant also follows the trip. */
     fun withParticipant(id: String, taking: Boolean): TripForm =
@@ -46,6 +49,7 @@ data class TripForm(
             participantIds = trip.participantIds.toSet(),
             readerIds = trip.readerIds.toSet(),
             landscape = trip.landscape,
+            kind = trip.kind,
         )
     }
 }
@@ -84,4 +88,11 @@ fun validate(form: TripForm): Set<TripFormError> = buildSet {
     if (form.endDate == null) add(TripFormError.EndMissing)
     if (form.startDate != null && form.endDate != null && form.endDate < form.startDate) add(TripFormError.EndBeforeStart)
     if (form.participantIds.size > MAX_PARTICIPANTS) add(TripFormError.TooManyParticipants)
+}
+
+/** The name of a kind of trip, as the form and the pill of the trip say it. */
+fun tripKindLabel(kind: TripKind): Int = when (kind) {
+    TripKind.Classic -> fr.familia.app.R.string.trip_kind_classic
+    TripKind.Cruise -> fr.familia.app.R.string.trip_kind_cruise
+    TripKind.RoadTrip -> fr.familia.app.R.string.trip_kind_roadtrip
 }

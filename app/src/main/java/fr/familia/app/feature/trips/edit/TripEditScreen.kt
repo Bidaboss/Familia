@@ -200,6 +200,17 @@ private fun FormContent(
             )
             val titleError = errorMessage(errors, TripFormError.TitleMissing, TripFormError.TitleTooLong)
             FormHint(titleError ?: stringResource(R.string.trip_title_hint), isError = titleError != null)
+            // « Type de voyage » (demande de l'admin du 29/11): classic, cruise or road trip.
+            FormLabel(stringResource(R.string.trip_field_kind))
+            androidx.compose.foundation.layout.Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                fr.familia.app.core.model.TripKind.entries.forEach { kind ->
+                    androidx.compose.material3.FilterChip(
+                        selected = form.kind == kind,
+                        onClick = { onChange { it.copy(kind = kind) } },
+                        label = { Text(stringResource(tripKindLabel(kind))) },
+                    )
+                }
+            }
             DateBoxes(form, onChange)
             // A past trip: « Combien de jours ? » instead of searching the return in the calendar (règle 15).
             if (startsInPast(form, remember { java.time.LocalDate.now() })) PastDays(form, onChange)

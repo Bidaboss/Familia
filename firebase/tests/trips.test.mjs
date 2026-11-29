@@ -126,6 +126,17 @@ describe('creating a trip', () => {
     await storedTrip('l5', ADULT);
     await assertSucceeds(updateDoc(doc(db, 'trips/l5'), { landscape: 'neige', updatedAt: serverTimestamp() }));
   });
+
+  test('the kind is a cruise or a road trip, and a classic trip has none (demande du 29/11)', async () => {
+    const db = as(env, ADULT);
+    await assertSucceeds(setDoc(doc(db, 'trips/k1'), trip(ADULT, { kind: 'croisiere' })));
+    await assertSucceeds(setDoc(doc(db, 'trips/k2'), trip(ADULT, { kind: 'roadtrip' })));
+    await assertFails(setDoc(doc(db, 'trips/k3'), trip(ADULT, { kind: 'classique' })));
+    await assertFails(setDoc(doc(db, 'trips/k4'), trip(ADULT, { kind: 'fusée' })));
+    await storedTrip('k5', ADULT);
+    await assertSucceeds(updateDoc(doc(db, 'trips/k5'), { kind: 'croisiere', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'trips/k5'), { kind: deleteField(), updatedAt: serverTimestamp() }));
+  });
 });
 
 describe('who follows a trip (récit 12)', () => {

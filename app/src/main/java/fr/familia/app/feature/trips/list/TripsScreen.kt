@@ -552,7 +552,7 @@ private fun HeroCard(
         ) {
             Box(Modifier.size(7.dp).clip(CircleShape).background(Color.White))
             Text(
-                stringResource(if (ongoing) R.string.trips_now_label else R.string.trip_cover_planned),
+                fr.familia.app.feature.trips.detail.tripPill(stringResource(if (ongoing) R.string.trips_now_label else R.string.trip_cover_planned), trip.kind),
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = Color.White,

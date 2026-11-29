@@ -202,7 +202,7 @@ fun TripCoverCarousel(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Box(Modifier.size(8.dp).clip(CircleShape).background(Color.White))
-            Text(stringResource(phase), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+            Text(tripPill(stringResource(phase), trip.kind), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
         }
         Column(
             Modifier
@@ -390,3 +390,9 @@ fun TripPhotoCredits(trip: Trip, steps: List<TripStep>, photos: PlacePhotos?, mo
         }
     }
 }
+
+/** « Voyage programmé · Croisière » (demande de l'admin du 29/11): the kind follows the phase, a classic trip says only the phase. */
+@Composable
+fun tripPill(phase: String, kind: fr.familia.app.core.model.TripKind): String =
+    if (kind == fr.familia.app.core.model.TripKind.Classic) phase
+    else stringResource(R.string.trip_pill_with_kind, phase, stringResource(fr.familia.app.feature.trips.edit.tripKindLabel(kind)))
