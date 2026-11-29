@@ -878,15 +878,15 @@ fun FamiliaApp(
         // The 8 photos into the cache once a photo shows, on Wi-Fi only (prefetchThemePhotos).
         val appContext = LocalContext.current.applicationContext
         LaunchedEffect(photoTheme != null) { if (photoTheme != null) fr.familia.app.core.theme.prefetchThemePhotos(appContext) }
-        // Cadeaux and Famille lie on the whole photo, their tiles in frosted glass (brief Cadeaux et
-        // Surprise §0, fiche C1; brief Famille-recettes F1).
+        // Cadeaux, Famille and the Planning lie on the whole photo, their tiles in frosted glass (brief
+        // Cadeaux et Surprise §0, fiche C1; brief Famille-recettes F1; Planning v2 du 29/11).
         val giftsPhoto = LocalPhotoTheme.current?.takeIf {
-            currentDestination.isOn(TopLevelDestination.Gifts) || currentDestination.isOn(TopLevelDestination.Members)
+            currentDestination.isOn(TopLevelDestination.Gifts) || currentDestination.isOn(TopLevelDestination.Members) || onPlanningPage
         }
         val giftsScroll = remember { PhotoScroll() }
         // Each tab starts with its photo at the top.
         val onMembers = currentDestination.isOn(TopLevelDestination.Members)
-        LaunchedEffect(onMembers) { giftsScroll.reset() }
+        LaunchedEffect(onMembers, onPlanningPage) { giftsScroll.reset() }
         Box(if (photoTheme != null) Modifier.fillMaxSize() else Modifier.fillMaxSize().themeBackground()) {
         if (photoTheme != null) PhotoBackdrop(photoTheme, photoScroll)
         if (giftsPhoto != null) PhotoBackdrop(giftsPhoto, giftsScroll)

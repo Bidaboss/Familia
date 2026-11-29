@@ -74,4 +74,34 @@ class PlanningV2Test {
         assertEquals(DayTone.Party, eventTone(event("Repas de famille")))
         assertEquals(DayTone.Organise, eventTone(event("Judo")))
     }
+
+    @Test
+    fun `the pill of a day says it on one line`() {
+        val sunday = LocalDate.of(2026, 11, 29)
+        assertEquals("Aujourd'hui · dim. 29 nov.", dayPillLabel(sunday, sunday))
+        assertEquals("Demain · lun. 30 nov.", dayPillLabel(sunday.plusDays(1), sunday))
+        assertEquals("Jeudi 3 décembre", dayPillLabel(LocalDate.of(2026, 12, 3), sunday))
+        assertEquals("Samedi 2 janvier 2027", dayPillLabel(LocalDate.of(2027, 1, 2), sunday))
+    }
+
+    @Test
+    fun `under an empty day, when the next event is`() {
+        val sunday = LocalDate.of(2026, 11, 29)
+        assertEquals("Demain, lundi 30", nextDayLabel(sunday.plusDays(1), sunday))
+        assertEquals("Mercredi 2 décembre", nextDayLabel(LocalDate.of(2026, 12, 2), sunday))
+    }
+
+    @Test
+    fun `a day shows one dot per kind, in a fixed order`() {
+        fun item(id: String, title: String) = PlanningItem(
+            Event(id, title, today, null, null, null, EventTarget.ForFamily, "a", "Camille"),
+            fr.familia.app.feature.events.edit.TargetChoice(EventTarget.ForFamily, null),
+            "Camille",
+            canManage = false,
+        )
+        val day = PlanningDay(today, listOf(item("1", "Judo"), item("2", "Repas de famille"), item("3", "Piscine")))
+        assertEquals(listOf(PlanningKind.Party, PlanningKind.Family), dayKinds(day, tripDay = false))
+        assertEquals(listOf(PlanningKind.Trip), dayKinds(null, tripDay = true))
+        assertEquals(emptyList<PlanningKind>(), dayKinds(null, tripDay = false))
+    }
 }
