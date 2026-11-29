@@ -3347,20 +3347,6 @@ service cloud.firestore {
       allow delete: if isMember() && (isParticipantOf(tripId) || isOwner());
     }
 
-    // « Autre photo » (demande de l'admin du 25/11 soir, pour toute la famille): the photo chosen
-    // for the cover of a destination, trips/{tripId}/covers/{stepId}. Read by the followers, chosen
-    // by a participant, signed by them at the time of the server. Only a photo of Wikimedia Commons,
-    // with its credit (author and licence), under an existing destination or « _trip » for the place
-    // named by the trip (récit 124). Goes with the trip.
-    function isValidTripCover(c) {
-      return c.keys().hasAll(['url', 'credit', 'byId', 'updatedAt'])
-        && c.keys().hasOnly(['url', 'credit', 'byId', 'updatedAt'])
-        && c.url is string && c.url.size() <= 600 && c.url.matches('https://upload[.]wikimedia[.]org/.+')
-        && c.credit is string && c.credit.size() > 0 && c.credit.size() <= 200
-        && c.byId == myMemberId()
-        && c.updatedAt == request.time;
-    }
-
     // Récit 124 b: a photo of their own for the cover, trips/{tripId}/covers/_own, sent by the admin
     // principal, the creator of the trip or a chef de famille who takes part in it. `photo` names the
     // base of the files sent beforehand to the sender's own folder of Storage
@@ -3381,18 +3367,17 @@ service cloud.firestore {
         && c.updatedAt == request.time;
     }
 
+    // The photo of a trip is only the one added by hand (demande du 29/11 soir): « _own » alone is
+    // written. The photos once chosen with « Autre photo » (other ids) are only read, removed by a
+    // participant, and go with the trip.
     match /trips/{tripId}/covers/{stepId} {
       allow read: if isMember() && myMemberId() in tripOf(tripId).readerIds;
 
       allow create, update: if isMember()
-        && ((stepId == '_own' && canSendTripCover(tripId) && isValidTripOwnCover(tripId, request.resource.data))
-            || (stepId != '_own'
-                && isParticipantOf(tripId)
-                && isValidTripCover(request.resource.data)
-                // « _trip »: the photo of the place named by the trip (récit 124), else an existing destination.
-                && (stepId == '_trip' || exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(stepId)))));
+        && stepId == '_own'
+        && canSendTripCover(tripId)
+        && isValidTripOwnCover(tripId, request.resource.data);
 
-      // The photo sent is removed by those who may send one; « Autre photo » by any participant.
       allow delete: if isMember()
         && (isOwner() || (stepId == '_own' ? canSendTripCover(tripId) : isParticipantOf(tripId)));
     }

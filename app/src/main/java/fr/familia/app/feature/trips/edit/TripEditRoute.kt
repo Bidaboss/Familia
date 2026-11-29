@@ -138,7 +138,8 @@ fun TripEditRoute(
             onDelete = viewModel::delete,
             onBack = onBack,
             cover = { modifier ->
-                PlaceCover(coverPlace, coverPoint, landscape, container?.placePhotos, modifier)
+                // No photo is looked for (demande du 29/11 soir): the chosen landscape.
+                PlaceCover(coverPlace, coverPoint, landscape, null, modifier)
             },
             inSheet = inSheet,
         )

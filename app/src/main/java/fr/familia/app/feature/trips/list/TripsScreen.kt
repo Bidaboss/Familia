@@ -102,7 +102,6 @@ import fr.familia.app.core.model.TripLandscape
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.drawLandscape
 import fr.familia.app.feature.trips.detail.palette
-import fr.familia.app.core.place.PlacePhotos
 import fr.familia.app.feature.trips.PlaceCover
 import fr.familia.app.feature.trips.joinNames
 import fr.familia.app.feature.trips.map.GlobeHealth
@@ -127,8 +126,6 @@ fun TripsScreen(
     onOpenAlbums: (() -> Unit)? = null,
     /** Public Mapbox token of this APK; blank: no globe, the drawn landscape stays (récit 99). */
     globeToken: String = "",
-    /** The real photos of the places (règle 12); null: the satellite image, else the drawn landscape. */
-    placePhotos: PlacePhotos? = null,
     /** « Carnet de baroudeur » (récit 107); null: no button. */
     onOpenCarnet: (() -> Unit)? = null,
     /** The destinations the member added by hand to the carnet (règle 38): in Souvenirs and a mark on the globe. */
@@ -276,7 +273,7 @@ fun TripsScreen(
                             mascot = true,
                         )
                         souvenirs -> Souvenirs(state, openTrip, handAdded, onOpenCarnet)
-                        else -> Coming(state, openTrip, withLandscape = !globeOn, photos = placePhotos)
+                        else -> Coming(state, openTrip, withLandscape = !globeOn)
                     }
                 }
               }
@@ -410,7 +407,6 @@ private fun Coming(
     state: TripsUiState.Success,
     onOpenTrip: (String) -> Unit,
     withLandscape: Boolean = true,
-    photos: PlacePhotos? = null,
 ) {
     val plan = tripsPathPlan(state.ongoing, state.upcoming)
     val hero = plan.hero
@@ -431,7 +427,7 @@ private fun Coming(
         item(key = "hero") {
             Box(Modifier.fillMaxWidth().background(ground).padding(horizontal = 16.dp, vertical = 8.dp)) {
                 if (hero != null) {
-                    HeroCard(hero, plan.heroOngoing, state.today, onOpenTrip, photos)
+                    HeroCard(hero, plan.heroOngoing, state.today, onOpenTrip)
                 } else {
                     Text(
                         stringResource(if (state.canCreate) R.string.trips_none_coming else R.string.trips_none_coming_child),
@@ -501,7 +497,6 @@ private fun HeroCard(
     ongoing: Boolean,
     today: LocalDate,
     onOpenTrip: (String) -> Unit,
-    photos: PlacePhotos? = null,
 ) {
     val trip = summary.trip
     val wait = if (ongoing) stringResource(R.string.trips_day_of, tripDayNumber(trip, today), tripLength(trip)) else waitLabel(trip, today)
@@ -524,20 +519,15 @@ private fun HeroCard(
             .clickable(role = Role.Button, onClick = { onOpenTrip(trip.id) })
             .clearAndSetSemantics { contentDescription = "$description. $openLabel" },
     ) {
-        // The photo of the place (règles 10, 12), the drawn landscape when there is none: the labels always show (E-30).
-        // Récit 124: the place named by the trip first (« Les Cyclades »), as on its cover, else its first destination.
-        // Récit 124 b: a photo of their own sent for the trip comes before all.
-        val named = fr.familia.app.feature.trips.detail.rememberTripNamePlace(trip.title, photos)
-        val own = fr.familia.app.feature.trips.detail.rememberShownCover(summary.ownCover)
-        val byName = named != null || summary.nameCover != null
+        // The photo added by hand for the trip (récit 124 b), else the drawn landscape: no photo is looked
+        // for any more (demande du 29/11 soir). The labels always show (E-30).
         PlaceCover(
-            place = if (byName) named?.title else summary.placeName,
-            point = if (byName) named?.let { fr.familia.app.feature.trips.map.GeoPoint(it.lat, it.lng) } else summary.place,
+            place = trip.title,
+            point = null,
             landscape = trip.landscape,
-            photos = photos,
+            photos = null,
             modifier = Modifier.fillMaxSize(),
-            chosen = own ?: if (byName) summary.nameCover else summary.cover,
-            // Retour du 25/11 soir : the credit is inside the trip, at its bottom.
+            chosen = fr.familia.app.feature.trips.detail.rememberShownCover(summary.cover),
             showCredit = false,
         )
         Row(
