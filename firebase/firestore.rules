@@ -1277,6 +1277,9 @@ service cloud.firestore {
         || (kind == 'post' && threadPart(threadId, 1) != ''
             && exists(/databases/$(database)/documents/gazettePosts/$(threadPart(threadId, 1))))
         || (kind == 'album' && threadPart(threadId, 1) == 'events')
+        // « Qui est-ce ? » (29/11): every member, while its photo exists.
+        || (kind == 'whoisit' && threadPart(threadId, 1) != ''
+            && exists(/databases/$(database)/documents/whoIsIt/$(threadPart(threadId, 1))))
         || (kind == 'album' && threadPart(threadId, 1) == 'trips' && seesTripOf(threadPart(threadId, 2)))
         || (kind == 'film' && seesTripOf(threadPart(threadId, 1)))
         || (kind == 'wishes' && threadPart(threadId, 1) != '' && threadPart(threadId, 1) != myMemberId())

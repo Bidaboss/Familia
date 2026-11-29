@@ -4505,4 +4505,8 @@
     <!-- La photo seule en plein écran, depuis le détail de la gazette (retour du 29/11). -->
     <string name="photo_full_screen">Photo, plein écran</string>
     <string name="feed_photo_open">Voir en plein écran</string>
+    <!-- « Qui est-ce ? » dans la gazette (retour du 29/11). -->
+    <string name="feed_detail_who_is_it">Qui est-ce ?</string>
+    <string name="feed_action_who_is_it">a posé une photo à deviner</string>
+    <string name="feed_who_is_it_guess">Deviner qui c\'est</string>
 </resources>
