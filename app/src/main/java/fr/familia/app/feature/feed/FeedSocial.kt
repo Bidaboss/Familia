@@ -145,7 +145,33 @@ class FeedSocial(
     @StringRes val title: Int = R.string.feed_detail_title,
     /** Its detail lies on black (photos and films, brief §3): « un seul fond noir ». */
     val dark: Boolean = false,
+    /** Whether I may read and write its comments yet; null: always (every card but « Qui est-ce ? »). */
+    val commentsGate: FeedCommentsGate? = null,
 )
+
+/**
+ * Comments closed until something is done: « Qui est-ce ? » shows its comments only to those who
+ * answered, its author and the admin (PRODUIT, 29/11), so a comment never gives the answer away.
+ */
+interface FeedCommentsGate {
+    @Composable
+    fun isOpen(env: FeedSocialEnv): Boolean
+}
+
+/** Whether the comments of [social] are open to me; true without a gate. */
+@Composable
+internal fun commentsOpen(social: FeedSocial, env: FeedSocialEnv): Boolean = social.commentsGate?.isOpen(env) ?: true
+
+/** « Les commentaires s'ouvrent après ta réponse », in place of the comments while they are closed. */
+@Composable
+internal fun FeedCommentsClosed(modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.feed_comments_after_answer),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = modifier.padding(vertical = 8.dp),
+    )
+}
 
 /** What the bar needs from the app, provided by the gazette around its cards. */
 class FeedSocialEnv(
@@ -197,12 +223,16 @@ fun FeedSocialBar(
     val thread by threadFlow.collectAsStateWithLifecycle(initialValue = GazetteThread())
     val ownFlow: Flow<FeedCommentsState?> = remember(social) { social.own?.observe()?.catch { emit(FeedCommentsState(0, emptyList())) } ?: flowOf(null) }
     val own by ownFlow.collectAsStateWithLifecycle(initialValue = null)
-    val comments = if (social.own != null) {
+    // Closed comments (« Qui est-ce ? » before my answer): no count, no last ones, no field.
+    val open = commentsOpen(social, env)
+    val comments = if (!open) {
+        FeedCommentsState(0, emptyList())
+    } else if (social.own != null) {
         own ?: FeedCommentsState(0, emptyList())
     } else {
         FeedCommentsState(thread.commentCount, thread.last.map { FeedCommentLine(it.authorName, it.text) })
     }
-    val canComment = !env.readOnly && (social.own != null || (social.commentable && env.comments != null))
+    val canComment = open && !env.readOnly && (social.own != null || (social.commentable && env.comments != null))
     val mine = thread.reactionOf(env.me.id)
     val scope = rememberCoroutineScope()
     val context = LocalContext.current

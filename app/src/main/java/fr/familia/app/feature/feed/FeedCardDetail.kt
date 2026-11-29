@@ -124,7 +124,9 @@ internal fun FeedCardDetail(
                 CompositionLocalProvider(LocalFeedMember provides { context.member(it) }) {
                     FeedSocialBar(social, env, onOpen = null, inDetail = true)
                 }
-                if (social.commentable && env.comments != null) {
+                if (social.commentable && env.comments != null && !commentsOpen(social, env)) {
+                    FeedCommentsClosed()
+                } else if (social.commentable && env.comments != null) {
                     CommentsSection(
                         repository = env.comments,
                         container = env.container,
@@ -175,7 +177,8 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
     val title = photoCount.takeIf { it > 0 }
         ?.let { pluralStringResource(R.plurals.feed_detail_photo_count, it, it) }
         ?: stringResource(social.title)
-    val commentable = social.commentable && env.comments != null
+    val closed = social.commentable && env.comments != null && !commentsOpen(social, env)
+    val commentable = social.commentable && env.comments != null && !closed
     val comments = if (commentable) rememberDetailComments(env, social) else null
     val commentState = comments?.uiState?.collectAsStateWithLifecycle()?.value
     val scheme = MaterialTheme.colorScheme.copy(
@@ -224,6 +227,7 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
                             if (comments != null && commentState != null) {
                                 DetailCommentList(commentState, comments, context, env.readOnly)
                             }
+                            if (closed) FeedCommentsClosed()
                         }
                     }
                     if (comments != null && commentState != null && !env.readOnly) {
