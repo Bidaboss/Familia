@@ -219,22 +219,11 @@ private fun DetailComment(
  * commented, as the server tells them), then the rounded field and the round of « Envoyer ».
  */
 @Composable
-internal fun DetailCommentField(state: EventCommentsUiState, viewModel: EventCommentsViewModel, context: FeedContext, cardAuthorId: String?) {
-    val told = (listOfNotNull(cardAuthorId) + state.rows.map { it.comment.authorId })
-        .distinct()
-        .filter { it != context.me.id }
-        .mapNotNull { context.member(it)?.firstName }
+internal fun DetailCommentField(state: EventCommentsUiState, viewModel: EventCommentsViewModel, context: FeedContext) {
     Column(
         Modifier.fillMaxWidth().background(Color(0xFF15110E)).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (told.isNotEmpty()) {
-            Text(
-                "🔔 " + stringResource(if (told.size == 1) R.string.feed_detail_told_one else R.string.feed_detail_told_many, told.joinToString(", ")),
-                color = DetailCream,
-                fontSize = 14.sp,
-            )
-        }
         state.problem?.let {
             Text(stringResource(R.string.recipe_comment_send_failed), color = Color(0xFFFFB4A9), fontSize = 14.sp)
         }

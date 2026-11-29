@@ -14,9 +14,9 @@ data class TripForm(
     val readerIds: Set<String> = emptySet(),
     /** The decor of the path (récit 81): dunes until another one is chosen. */
     val landscape: TripLandscape = TripLandscape.Dunes,
-    /** Croisière or Road trip (récit 125); null: a trip as before. Can be changed after creation. */
-    val kind: TripKind? = null,
-    /** A cruise: the ship, if given. */
+    /** « Type de voyage » (demande de l'admin du 29/11). */
+    val kind: TripKind = TripKind.Classic,
+    /** A cruise (récit 125): the ship, if given. */
     val shipName: String = "",
 ) {
     /** Ticks or unticks a participant; a new participant also follows the trip. */
@@ -91,4 +91,18 @@ fun validate(form: TripForm): Set<TripFormError> = buildSet {
     if (form.endDate == null) add(TripFormError.EndMissing)
     if (form.startDate != null && form.endDate != null && form.endDate < form.startDate) add(TripFormError.EndBeforeStart)
     if (form.participantIds.size > MAX_PARTICIPANTS) add(TripFormError.TooManyParticipants)
+}
+
+/** The name of a kind of trip, as the form and the pill of the trip say it. */
+fun tripKindLabel(kind: TripKind): Int = when (kind) {
+    TripKind.Classic -> fr.familia.app.R.string.trip_kind_classic
+    TripKind.Cruise -> fr.familia.app.R.string.trip_kind_cruise
+    TripKind.RoadTrip -> fr.familia.app.R.string.trip_kind_roadtrip
+}
+
+/** The picture of a kind of trip, before its name in the pills and on the photo of the trip. */
+fun tripKindEmoji(kind: TripKind): String = when (kind) {
+    TripKind.Classic -> "🧳"
+    TripKind.Cruise -> "🛳️"
+    TripKind.RoadTrip -> "🚐"
 }

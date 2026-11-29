@@ -346,6 +346,12 @@
     <string name="trip_photo_credits_hide">Replier les crédits</string>
     <string name="trip_photo_credit_line">%1$s : %2$s</string>
     <string name="trip_cover_planned">Voyage programmé</string>
+    <string name="trip_field_kind">Type de voyage</string>
+    <string name="trip_kind_classic">Classique</string>
+    <string name="trip_kind_cruise">Croisière</string>
+    <string name="trip_kind_roadtrip">Road trip</string>
+    <string name="trip_kind_hint">Une croisière ou un road trip s\'affiche sur la photo du voyage, pour toute la famille.</string>
+    <string name="trip_pill_with_kind">%1$s · %2$s</string>
     <string name="trip_cover_ongoing">En cours</string>
     <string name="trip_cover_over">Terminé</string>
     <plurals name="trip_cover_figure_days">
@@ -2462,10 +2468,6 @@
     <string name="trip_edit_title">Modifier le voyage</string>
     <string name="trip_field_title">Nom du voyage</string>
     <string name="trip_tile_trip">Le voyage</string>
-    <string name="trip_kind_title">Type de voyage</string>
-    <string name="trip_kind_classic">Classique</string>
-    <string name="trip_kind_cruise">Croisière</string>
-    <string name="trip_kind_roadtrip">Road trip</string>
     <string name="trip_ship_name">Nom du navire (facultatif)</string>
     <string name="trip_aboard">À bord</string>
     <string name="trip_aboard_ship">À bord · %1$s</string>
@@ -4502,8 +4504,6 @@
     <string name="feed_comment_hours_ago">Il y a %1$d h</string>
     <string name="feed_detail_comments_title">Commentaires (%1$d)</string>
     <string name="feed_detail_no_comment">Pas encore de commentaire</string>
-    <string name="feed_detail_told_one">%1$s sera prévenu de ton commentaire.</string>
-    <string name="feed_detail_told_many">%1$s seront prévenus de ton commentaire.</string>
     <plurals name="feed_detail_photo_count">
         <item quantity="one">Photo</item>
         <item quantity="many">%1$d photos</item>

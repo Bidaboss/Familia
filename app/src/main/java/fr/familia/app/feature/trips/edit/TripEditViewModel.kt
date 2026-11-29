@@ -8,6 +8,7 @@ import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.model.TripKind
 import fr.familia.app.core.model.TripLandscape
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.pickGroups
@@ -147,7 +148,7 @@ class TripEditViewModel(
         savedState[DRAFT_PARTICIPANTS] = ArrayList(form.participantIds)
         savedState[DRAFT_READERS] = ArrayList(form.readerIds)
         savedState[DRAFT_LANDSCAPE] = form.landscape.key
-        savedState[DRAFT_KIND] = form.kind?.key.orEmpty()
+        savedState[DRAFT_KIND] = form.kind.key
         savedState[DRAFT_SHIP] = form.shipName
     }
 
@@ -161,7 +162,7 @@ class TripEditViewModel(
             participantIds = savedState.get<ArrayList<String>>(DRAFT_PARTICIPANTS).orEmpty().toSet(),
             readerIds = savedState.get<ArrayList<String>>(DRAFT_READERS).orEmpty().toSet(),
             landscape = TripLandscape.of(savedState.get<String>(DRAFT_LANDSCAPE)),
-            kind = fr.familia.app.core.model.TripKind.of(savedState.get<String>(DRAFT_KIND)),
+            kind = TripKind.of(savedState.get<String>(DRAFT_KIND)),
             shipName = savedState.get<String>(DRAFT_SHIP).orEmpty(),
         )
     }
@@ -194,7 +195,7 @@ class TripEditViewModel(
             creatorName = original?.creatorName ?: author.firstName,
             landscape = form.landscape,
             kind = form.kind,
-            shipName = form.shipName.trim().takeIf { it.isNotEmpty() && form.kind == fr.familia.app.core.model.TripKind.Cruise },
+            shipName = form.shipName.trim().takeIf { it.isNotEmpty() && form.kind == TripKind.Cruise },
         )
         _uiState.value = state.copy(isSaving = true, saveFailed = false)
         viewModelScope.launch {

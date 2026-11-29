@@ -443,12 +443,23 @@ private fun Coming(
             }
         }
         rows(R.string.trips_now, "now", plan.now, state.today, ground, onOpenTrip)
-        rows(R.string.trips_then, "then", plan.next, state.today, ground, onOpenTrip)
+        // Retour du 29/11 : les voyages de « Ensuite » prennent la même grande carte que le premier.
+        rows(R.string.trips_then, "then", plan.next, state.today, ground, onOpenTrip, big = true, photos = photos)
         item(key = "sand") { Spacer(Modifier.fillMaxWidth().heightIn(min = 24.dp).background(ground)) }
     }
 }
 
-private fun LazyListScope.rows(title: Int, key: String, trips: List<TripSummary>, today: LocalDate, ground: Color, onOpenTrip: (String) -> Unit) {
+private fun LazyListScope.rows(
+    title: Int,
+    key: String,
+    trips: List<TripSummary>,
+    today: LocalDate,
+    ground: Color,
+    onOpenTrip: (String) -> Unit,
+    /** The big photo card of the next trip, for each one (« Ensuite »); else a small line. */
+    big: Boolean = false,
+    photos: PlacePhotos? = null,
+) {
     if (trips.isEmpty()) return
     item(key = "title-$key") {
         Text(
@@ -460,8 +471,8 @@ private fun LazyListScope.rows(title: Int, key: String, trips: List<TripSummary>
         )
     }
     items(trips, key = { "$key-${it.trip.id}" }) { summary ->
-        Box(Modifier.fillMaxWidth().background(ground).padding(horizontal = 16.dp, vertical = 6.dp)) {
-            TripRow(summary, today, onClick = { onOpenTrip(summary.trip.id) })
+        Box(Modifier.fillMaxWidth().background(ground).padding(horizontal = 16.dp, vertical = if (big) 8.dp else 6.dp)) {
+            if (big) HeroCard(summary, ongoing = false, today, onOpenTrip, photos) else TripRow(summary, today, onClick = { onOpenTrip(summary.trip.id) })
         }
     }
 }
@@ -550,7 +561,18 @@ private fun HeroCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(Modifier.size(7.dp).clip(CircleShape).background(Color.White))
+            // « Type de voyage » (demande du 29/11): on the tile, its picture takes the place of the dot,
+            // the pill stays short beside « Dans 133 nuits »; the photo of the trip says its name.
+            if (trip.kind == fr.familia.app.core.model.TripKind.Classic) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(Color.White))
+            } else {
+                val kindName = stringResource(fr.familia.app.feature.trips.edit.tripKindLabel(trip.kind))
+                Text(
+                    fr.familia.app.feature.trips.edit.tripKindEmoji(trip.kind),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.semantics { contentDescription = kindName },
+                )
+            }
             Text(
                 stringResource(if (ongoing) R.string.trips_now_label else R.string.trip_cover_planned),
                 style = MaterialTheme.typography.labelLarge,
@@ -752,7 +774,7 @@ internal fun previewTrips(): TripsUiState.Success {
     return TripsUiState.Success(
         ongoing = emptyList(),
         upcoming = listOf(
-            TripSummary(trip("2", "La Samoure", LocalDate.of(2027, 4, 11), LocalDate.of(2027, 4, 16)), listOf("Camille", "Inès", "Noé"), isParticipant = true),
+            TripSummary(trip("2", "La Samoure", LocalDate.of(2027, 4, 11), LocalDate.of(2027, 4, 16)).copy(kind = fr.familia.app.core.model.TripKind.Cruise), listOf("Camille", "Inès", "Noé"), isParticipant = true),
             TripSummary(trip("4", "Annecy", LocalDate.of(2027, 7, 3), LocalDate.of(2027, 7, 10)), listOf("Inès", "Noé")),
         ),
         past = listOf(TripSummary(trip("3", "Ski à Morzine", LocalDate.of(2026, 2, 13), LocalDate.of(2026, 2, 20)), listOf("Inès"))),

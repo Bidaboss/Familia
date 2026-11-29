@@ -3038,8 +3038,9 @@ service cloud.firestore {
         && (!('landscape' in t) || t.landscape in ['dunes', 'mer', 'montagne', 'campagne', 'ville', 'neige'])
         // « Monnaie » (récit 105, règle 42): optional ISO code; absent is the euro.
         && (!('currency' in t) || (t.currency is string && t.currency.matches('^[A-Z]{3}$')))
-        // Croisière or Road trip (récit 125): optional, an older trip or app has none; a ship only for a cruise.
+        // « Type de voyage » (demande de l'admin du 29/11): optional, a classic trip has none.
         && (!('kind' in t) || t.kind in ['croisiere', 'roadtrip'])
+        // Récit 125: the name of the ship, only for a cruise.
         && (!('shipName' in t) || (t.get('kind', '') == 'croisiere' && t.shipName is string
                                    && t.shipName.size() > 0 && t.shipName.size() <= 60))
         && t.title is string && t.title.size() > 0 && t.title.size() <= 80

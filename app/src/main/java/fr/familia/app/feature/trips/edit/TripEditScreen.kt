@@ -72,14 +72,14 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripLandscape
-import fr.familia.app.core.model.TripKind
-import fr.familia.app.core.model.MAX_SHIP_NAME
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.form.ChipGroup
+import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.PeopleRow
@@ -202,7 +202,34 @@ private fun FormContent(
             )
             val titleError = errorMessage(errors, TripFormError.TitleMissing, TripFormError.TitleTooLong)
             FormHint(titleError ?: stringResource(R.string.trip_title_hint), isError = titleError != null)
-            KindPicker(form, onChange)
+            // « Type de voyage » (demande de l'admin du 29/11): the pills of the forms (DESIGN-50),
+            // 56 dp, one radio group for TalkBack, going to the line with large text.
+            FormLabel(stringResource(R.string.trip_field_kind))
+            ChipGroup {
+                fr.familia.app.core.model.TripKind.entries.forEach { kind ->
+                    val name = stringResource(tripKindLabel(kind))
+                    FormChip(
+                        label = "${tripKindEmoji(kind)} $name",
+                        selected = form.kind == kind,
+                        onClick = { onChange { it.copy(kind = kind) } },
+                        description = name,
+                    )
+                }
+            }
+            FormHint(stringResource(R.string.trip_kind_hint))
+            // Récit 125: a cruise may name its ship (« À bord · Belle Étoile » under each port of call).
+            if (form.kind == fr.familia.app.core.model.TripKind.Cruise) {
+                val shipLabel = stringResource(R.string.trip_ship_name)
+                FormLabel(shipLabel)
+                OutlinedTextField(
+                    value = form.shipName,
+                    onValueChange = { value -> onChange { it.copy(shipName = value.take(fr.familia.app.core.model.MAX_SHIP_NAME)) } },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                    modifier = Modifier.fillMaxWidth().semantics { contentDescription = shipLabel },
+                )
+            }
             DateBoxes(form, onChange)
             // A past trip: « Combien de jours ? » instead of searching the return in the calendar (règle 15).
             if (startsInPast(form, remember { java.time.LocalDate.now() })) PastDays(form, onChange)
@@ -323,68 +350,6 @@ private fun DateBoxes(form: TripForm, onChange: ((TripForm) -> TripForm) -> Unit
             onDismiss = { open = false },
         )
     }
-}
-
-/** Classique, Croisière or Road trip (récit 125): emoji rounds of 56 dp; a cruise may name its ship. */
-@Composable
-private fun KindPicker(form: TripForm, onChange: ((TripForm) -> TripForm) -> Unit) {
-    FormLabel(stringResource(R.string.trip_kind_title))
-    Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        listOf<TripKind?>(null, TripKind.Cruise, TripKind.RoadTrip).forEach { kind ->
-            val selected = form.kind == kind
-            val accent = MaterialTheme.colorScheme.primary
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier
-                    .weight(1f)
-                    .clip(RoundedCornerShape(16.dp))
-                    .selectable(selected = selected, role = Role.RadioButton) { onChange { it.copy(kind = kind) } }
-                    .padding(vertical = 4.dp),
-            ) {
-                Box(
-                    Modifier
-                        .size(56.dp)
-                        .clip(CircleShape)
-                        .background(if (selected) accent.copy(alpha = 0.16f) else Color.White)
-                        .border(if (selected) 2.5.dp else 1.dp, if (selected) accent else Color(0xFFE6D8C8), CircleShape),
-                    contentAlignment = Alignment.Center,
-                ) { Text(kindEmoji(kind), style = MaterialTheme.typography.titleLarge) }
-                Text(
-                    stringResource(kindLabel(kind)),
-                    style = MaterialTheme.typography.labelLarge,
-                    fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-        }
-    }
-    if (form.kind == TripKind.Cruise) {
-        val shipLabel = stringResource(R.string.trip_ship_name)
-        FormLabel(shipLabel)
-        OutlinedTextField(
-            value = form.shipName,
-            onValueChange = { value -> onChange { it.copy(shipName = value.take(MAX_SHIP_NAME)) } },
-            singleLine = true,
-            shape = RoundedCornerShape(16.dp),
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-            modifier = Modifier.fillMaxWidth().semantics { contentDescription = shipLabel },
-        )
-    }
-}
-
-internal fun kindEmoji(kind: TripKind?): String = when (kind) {
-    null -> "\uD83E\uDDF3"
-    TripKind.Cruise -> "\uD83D\uDEA2"
-    TripKind.RoadTrip -> "\uD83D\uDE97"
-}
-
-private fun kindLabel(kind: TripKind?): Int = when (kind) {
-    null -> R.string.trip_kind_classic
-    TripKind.Cruise -> R.string.trip_kind_cruise
-    TripKind.RoadTrip -> R.string.trip_kind_roadtrip
 }
 
 /** « Combien de jours ? » − 6 jours +, for a trip already done; it moves the return date. */
@@ -549,6 +514,8 @@ internal fun previewTripEditState(isNew: Boolean = true, errors: Set<TripFormErr
             participantIds = setOf("a", "b"),
             readerIds = setOf("a", "b", "c"),
             landscape = TripLandscape.Sea,
+            // An edited trip shows « Croisière » chosen in the screenshots (demande du 29/11).
+            kind = if (isNew) fr.familia.app.core.model.TripKind.Classic else fr.familia.app.core.model.TripKind.Cruise,
         ),
         isNew = isNew,
         participants = people,

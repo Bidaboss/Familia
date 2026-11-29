@@ -127,22 +127,29 @@ describe('creating a trip', () => {
     await assertSucceeds(updateDoc(doc(db, 'trips/l5'), { landscape: 'neige', updatedAt: serverTimestamp() }));
   });
 
-  test('Croisière or Road trip (récit 125): optional, a ship only for a cruise, changed after creation', async () => {
+  test('the kind is a cruise or a road trip, and a classic trip has none (demande du 29/11)', async () => {
     const db = as(env, ADULT);
-    await assertSucceeds(setDoc(doc(db, 'trips/k1'), trip(ADULT, { kind: 'croisiere', shipName: 'Belle Étoile' })));
+    await assertSucceeds(setDoc(doc(db, 'trips/k1'), trip(ADULT, { kind: 'croisiere' })));
     await assertSucceeds(setDoc(doc(db, 'trips/k2'), trip(ADULT, { kind: 'roadtrip' })));
-    await assertSucceeds(setDoc(doc(db, 'trips/k3'), trip(ADULT, { kind: 'croisiere' })));
-    await assertFails(setDoc(doc(db, 'trips/k4'), trip(ADULT, { kind: 'safari' })));
-    await assertFails(setDoc(doc(db, 'trips/k5'), trip(ADULT, { kind: 'roadtrip', shipName: 'Belle Étoile' })));
-    await assertFails(setDoc(doc(db, 'trips/k6'), trip(ADULT, { shipName: 'Belle Étoile' })));
-    await assertFails(setDoc(doc(db, 'trips/k7'), trip(ADULT, { kind: 'croisiere', shipName: '' })));
-    await assertFails(setDoc(doc(db, 'trips/k8'), trip(ADULT, { kind: 'croisiere', shipName: 'x'.repeat(61) })));
-    await storedTrip('k9', ADULT);
-    await assertSucceeds(updateDoc(doc(db, 'trips/k9'), { kind: 'croisiere', shipName: 'Belle Étoile', updatedAt: serverTimestamp() }));
-    // Back to a road trip: the ship goes with the cruise.
-    await assertFails(updateDoc(doc(db, 'trips/k9'), { kind: 'roadtrip', updatedAt: serverTimestamp() }));
-    await assertSucceeds(updateDoc(doc(db, 'trips/k9'), { kind: 'roadtrip', shipName: deleteField(), updatedAt: serverTimestamp() }));
-    await assertSucceeds(updateDoc(doc(db, 'trips/k9'), { kind: deleteField(), updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(db, 'trips/k3'), trip(ADULT, { kind: 'classique' })));
+    await assertFails(setDoc(doc(db, 'trips/k4'), trip(ADULT, { kind: 'fusée' })));
+    await storedTrip('k5', ADULT);
+    await assertSucceeds(updateDoc(doc(db, 'trips/k5'), { kind: 'croisiere', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'trips/k5'), { kind: deleteField(), updatedAt: serverTimestamp() }));
+  });
+
+  test('a cruise may name its ship (récit 125), no other trip has one', async () => {
+    const db = as(env, ADULT);
+    await assertSucceeds(setDoc(doc(db, 'trips/s1'), trip(ADULT, { kind: 'croisiere', shipName: 'Belle Étoile' })));
+    await assertFails(setDoc(doc(db, 'trips/s2'), trip(ADULT, { kind: 'roadtrip', shipName: 'Belle Étoile' })));
+    await assertFails(setDoc(doc(db, 'trips/s3'), trip(ADULT, { shipName: 'Belle Étoile' })));
+    await assertFails(setDoc(doc(db, 'trips/s4'), trip(ADULT, { kind: 'croisiere', shipName: '' })));
+    await assertFails(setDoc(doc(db, 'trips/s5'), trip(ADULT, { kind: 'croisiere', shipName: 'x'.repeat(61) })));
+    await storedTrip('s6', ADULT);
+    await assertSucceeds(updateDoc(doc(db, 'trips/s6'), { kind: 'croisiere', shipName: 'Belle Étoile', updatedAt: serverTimestamp() }));
+    // Another kind: the ship goes with the cruise.
+    await assertFails(updateDoc(doc(db, 'trips/s6'), { kind: 'roadtrip', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'trips/s6'), { kind: 'roadtrip', shipName: deleteField(), updatedAt: serverTimestamp() }));
   });
 });
 

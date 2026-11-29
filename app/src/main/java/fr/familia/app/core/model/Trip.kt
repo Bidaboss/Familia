@@ -22,29 +22,27 @@ data class Trip(
     val landscape: TripLandscape = TripLandscape.Dunes,
     /** « Monnaie » (récit 105, règle 42): one currency per trip, its ISO code; null is the euro. */
     val currency: String? = null,
-    /** Croisière or Road trip (récit 125); null: a trip as before. */
-    val kind: TripKind? = null,
-    /** A cruise: the name of the ship, if given (récit 125). */
+    /** « Type de voyage » (demande de l'admin du 29/11): a cruise, a road trip, or a classic trip. */
+    val kind: TripKind = TripKind.Classic,
+    /** A cruise (récit 125): the name of the ship, if given; null for any other trip. */
     val shipName: String? = null,
 )
 
-/**
- * The type of a trip (récit 125, demande de l'admin du 29/11), [key] as stored in Firestore: a cruise
- * (its stops are ports, travelled by boat, the nights on board) or a road trip (by car, the distance
- * between its stops shown). An older trip has none.
- */
+/** The longest name of a ship (récit 125). */
+const val MAX_SHIP_NAME = 60
+
+/** The kinds of trip, [key] as stored in Firestore; a classic trip stores none. */
 enum class TripKind(val key: String) {
+    Classic("classique"),
     Cruise("croisiere"),
     RoadTrip("roadtrip"),
     ;
 
     companion object {
-        fun of(key: String?): TripKind? = entries.firstOrNull { it.key == key }
+        /** Classic for a trip without kind, or one this version does not know. */
+        fun of(key: String?): TripKind = entries.firstOrNull { it.key == key } ?: Classic
     }
 }
-
-/** The longest name of a ship, as in the rules. */
-const val MAX_SHIP_NAME = 60
 
 /** The six landscapes of a trip, [key] as stored in Firestore. */
 enum class TripLandscape(val key: String) {
@@ -69,7 +67,7 @@ enum class StepType(val firestoreValue: String) {
     /** « Bus » (récit 112, règle 46): reminded the day before and the morning, like a flight or a train. */
     Bus("bus"),
     Car("car"),
-    /** « Bateau » (récit 125): a ferry or the ship of a cruise; not reminded, like a car. */
+    /** « Bateau » (récit 125): the transport of a cruise. */
     Boat("boat"),
     Lodging("lodging"),
     Activity("activity"),
