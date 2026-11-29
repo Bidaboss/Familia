@@ -1,6 +1,7 @@
 package fr.familia.app.feature.polls
 
 import fr.familia.app.core.model.DateAnswer
+import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
@@ -249,10 +250,24 @@ class PollViewModelsTest {
         assertEquals(12, event.time?.hour)
         assertEquals(EventTarget.ForFamily, event.target)
         assertEquals("adult1", event.authorId)
-        assertEquals(Triple("p", 1, "e-new"), repo.chosen.single())
+        // The event's id comes from the poll (récit 127): the server knows it, and a retry reuses it.
+        assertEquals("poll-p", event.id)
+        assertEquals(Triple("p", 1, "poll-p"), repo.chosen.single())
         val after = viewModel.uiState.value as PollDetailUiState.Success
         assertFalse(after.canChooseDate)
         assertTrue(after.results[1].isChosen)
+    }
+
+    @Test
+    fun `choosing again after a failure reuses the event already made`() = runTest {
+        val repo = FakePolls(listOf(poll("p")))
+        val made = Event("poll-p", "Repas", LocalDate.of(2026, 12, 20), null, null, null, EventTarget.ForFamily, "adult1", "Adult1")
+        val events = FakeEvents(listOf(made))
+        val viewModel = detail(repo, "adult1", events)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        viewModel.chooseDate(1, "Repas")
+        assertTrue(events.saved.isEmpty())
+        assertEquals(Triple("p", 1, "poll-p"), repo.chosen.single())
     }
 
     @Test

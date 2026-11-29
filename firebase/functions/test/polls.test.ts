@@ -6,8 +6,8 @@ import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { formatTime, Notice } from '../src/logic';
 import {
-  closeDuePolls, closeEventPolls, deletePollVotes, deleteVotesOf, formatOption, newPollNotice, onPollClosed, onPollCreated, PollData,
-  remapVote, remapVotes, resultNotice, VoteData, winners,
+  chosenGuests, chosenNotice, closeDuePolls, closeEventPolls, deletePollVotes, deleteVotesOf, formatOption, newPollNotice, onPollClosed,
+  onPollCreated, PollData, pollOfEvent, remapVote, remapVotes, resultNotice, VoteData, winners,
 } from '../src/polls';
 import { Sender } from '../src/store';
 
@@ -167,15 +167,15 @@ describe('against the emulator', () => {
     assert.match(sent[0].notice.body, /choisis la date/);
   });
 
-  test('the date chosen signs up those who said yes to it', async () => {
+  test('the date chosen signs up those who said yes or maybe to it (récit 127)', async () => {
     const p = poll({ kind: 'date', options: ['2026-12-19', '2026-12-20'] });
     await db.doc('polls/p1/votes/ines').set({ memberId: 'ines', answers: ['no', 'yes'], votedBy: 'ines' });
     await db.doc('polls/p1/votes/noe').set({ memberId: 'noe', answers: ['yes', 'maybe'], votedBy: 'camille' });
-    const { sent, send } = fakeSender();
+    await db.doc('polls/p1/votes/lou').set({ memberId: 'lou', answers: ['yes', 'no'], votedBy: 'lou' });
+    const { send } = fakeSender();
     await onPollClosed(db, send, 'p1', p, { ...p, closed: true, chosen: 1, createdEventId: 'e1' }, 'camille');
     const rsvps = await db.collection('events/e1/rsvps').get();
-    assert.deepEqual(rsvps.docs.map((d) => [d.id, d.get('status'), d.get('answeredBy')]), [['ines', 'yes', 'ines']]);
-    assert.equal(sent.length, 0);
+    assert.deepEqual(rsvps.docs.map((d) => [d.id, d.get('status'), d.get('answeredBy')]), [['ines', 'yes', 'ines'], ['noe', 'maybe', 'camille']]);
   });
 
   test('deleting a poll or removing a member deletes the votes', async () => {
@@ -212,6 +212,81 @@ describe('a poll modified, against the emulator (récit 127)', () => {
     await db.doc('polls/p1/votes/jules').set({ memberId: 'jules', answers: ['yes', 'yes'], votedBy: 'jules', updatedAt: Timestamp.fromDate(new Date('2026-11-29T10:00:05Z')) });
     await remapVotes(db, 'p1', before, { ...changed, updatedAt: editedAt } as PollData);
     assert.deepEqual((await db.doc('polls/p1/votes/jules').get()).get('answers'), ['yes', 'yes']);
+    // Run twice for the same change (a trigger may be run again): moved once only (relecture de la #751, C1).
+    await db.doc('polls/p1/votes/camille').set({ memberId: 'camille', answers: ['yes', 'no'], votedBy: 'camille' });
+    const edited2 = Timestamp.fromDate(new Date('2026-11-29T11:00:00Z'));
+    const next = { ...before, options: ['2026-12-20', '2026-12-26'], updatedAt: edited2 } as PollData;
+    await remapVotes(db, 'p1', before, next);
+    assert.deepEqual((await db.doc('polls/p1/votes/camille').get()).get('answers'), ['no', null]);
+    await remapVotes(db, 'p1', before, next);
+    assert.deepEqual((await db.doc('polls/p1/votes/camille').get()).get('answers'), ['no', null]);
     assert.equal(await remapVotes(db, 'p1', changed, { ...changed, options: ['2026-12-27', '2026-12-28'], closed: true }), 0);
+  });
+});
+
+describe('the date chosen (récit 127)', () => {
+  test('the event of a poll is known by its id', () => {
+    assert.equal(pollOfEvent('poll-p1'), 'p1');
+    assert.equal(pollOfEvent('poll-'), null);
+    assert.equal(pollOfEvent('abc'), null);
+  });
+
+  test('yes and maybe are signed up with their answer, no and nothing are not', () => {
+    const votes: VoteData[] = [
+      { memberId: 'ines', answers: ['yes', 'no'], votedBy: 'ines' },
+      { memberId: 'noe', answers: ['maybe', 'yes'], votedBy: 'camille' },
+      { memberId: 'lou', answers: ['no', 'yes'], votedBy: 'lou' },
+      { memberId: 'jules', answers: [null, 'yes'], votedBy: 'jules' },
+    ];
+    assert.deepEqual(chosenGuests(0, votes), [
+      { memberId: 'ines', status: 'yes', votedBy: 'ines' },
+      { memberId: 'noe', status: 'maybe', votedBy: 'camille' },
+    ]);
+  });
+
+  test('the notice says the poll, the date and that it is in the Planning', () => {
+    const p = poll({ kind: 'date', question: 'Repas de Noël', options: ['2026-12-19', '2026-12-20 12:30'], chosen: 1 });
+    const n = chosenNotice('p1', p, 'poll-p1');
+    assert.equal(n.title, 'Date retenue');
+    assert.equal(n.body, `« Repas de Noël » : dimanche 20 décembre à ${formatTime('12:30')}. C'est dans le Planning, avec ta réponse.`);
+    assert.equal(n.eventId, 'poll-p1');
+  });
+});
+
+describe('the date chosen, against the emulator (récit 127)', () => {
+  const app = initializeApp({ projectId: 'demo-familia' }, 'polls-chosen-test');
+  const db = getFirestore(app);
+  after(() => deleteApp(app));
+
+  test('yes and maybe are signed up, and the notice is given once', async () => {
+    await db.recursiveDelete(db.collection('polls'));
+    await db.recursiveDelete(db.collection('events'));
+    await db.recursiveDelete(db.collection('remindersSent'));
+    await db.recursiveDelete(db.collection('members'));
+    await db.doc('config/app').set({ features: { polls: true } });
+    await db.doc('members/ines').set({ firstName: 'Inès', profile: 'adult', parentIds: [] });
+    await db.doc('members/noe').set({ firstName: 'Noé', profile: 'childWithoutApp', parentIds: ['camille'] });
+    await db.doc('members/camille').set({ firstName: 'Camille', profile: 'adult', parentIds: [] });
+    await db.doc('members/ines/devices/token-ines').set({ updatedAt: new Date() });
+    await db.doc('polls/p1/votes/ines').set({ memberId: 'ines', answers: ['yes', 'no'], votedBy: 'ines' });
+    await db.doc('polls/p1/votes/noe').set({ memberId: 'noe', answers: ['maybe', 'no'], votedBy: 'camille' });
+    await db.doc('polls/p1/votes/lou').set({ memberId: 'lou', answers: ['no', 'yes'], votedBy: 'lou' });
+    const before = poll({ kind: 'date', options: ['2026-12-19', '2026-12-20'] });
+    const chosen = { ...before, closed: true, chosen: 0, createdEventId: 'poll-p1' };
+    const sends: string[][] = [];
+    const send: Sender = async (token) => {
+      sends.push([token]);
+      return 'ok';
+    };
+    await onPollClosed(db, send, 'p1', before, chosen, 'camille');
+    assert.equal((await db.doc('events/poll-p1/rsvps/ines').get()).get('status'), 'yes');
+    assert.equal((await db.doc('events/poll-p1/rsvps/noe').get()).get('status'), 'maybe');
+    assert.equal((await db.doc('events/poll-p1/rsvps/noe').get()).get('answeredBy'), 'camille');
+    assert.equal((await db.doc('events/poll-p1/rsvps/lou').get()).exists, false);
+    assert.equal((await db.doc('remindersSent/pollChosen_p1').get()).exists, true);
+    // A second run of the trigger signs up the same, and tells nobody again.
+    const count = sends.length;
+    await onPollClosed(db, send, 'p1', before, chosen, 'camille');
+    assert.equal(sends.length, count);
   });
 });
