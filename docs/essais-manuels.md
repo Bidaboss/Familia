@@ -2947,6 +2947,14 @@ Sur un téléphone en Android 10 ou plus :
 3. Ouvrir la page d'une destination du milieu et choisir un départ trop tard : « Toutes les nuits sont prises : enlève-en une ailleurs. » Pour la dernière destination, c'est la phrase de l'étape 2.
 4. Retirer une nuit à une destination : le « + » des autres redevient actif, et la phrase disparaît.
 
+## Voyages, « Souvenirs » : un voyage du carnet a la carte du carnet (retour du 29/11)
+
+**Publier Firebase : non.**
+1. Avoir un voyage de plusieurs lieux ajouté à la main dans le carnet de baroudeur, puis ouvrir Voyages, onglet « Souvenirs ».
+2. Le voyage prend toute la largeur, avec la même carte que dans le carnet : fond crème bordé, drapeau dans un rond blanc, titre, « sept. 2026 · 8 jours · 3 lieux », frise des lieux repliée à 3 avec « Voir les N lieux ». Il n'a ni crayon ni croix.
+3. Toucher la carte ouvre le carnet. « Voir les N lieux » déplie la frise sans ouvrir le carnet.
+4. Les voyages de l'appli restent deux par ligne, au-dessus et en dessous, dans l'ordre des dates.
+
 ## Voyages, Croisière et Road trip : navire, Bateau, « À bord » et km entre arrêts (récit 125)
 
 **Publier Firebase : oui** (champ `shipName` du voyage, type d'étape `boat` dans les règles, rappel de départ du bateau dans les fonctions), fait par la publication automatique après la fusion.

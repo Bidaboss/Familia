@@ -84,6 +84,8 @@ internal fun ManualTripCard(
     people: List<Pair<String, Color>>,
     onEdit: (() -> Unit)?,
     onLeave: (() -> Unit)?,
+    /** In « Souvenirs » (retour du 29/11): the touch opens the carnet, without pencil nor cross. */
+    onOpen: (() -> Unit)? = null,
 ) {
     key(trip.places.first().id) {
         var open by rememberSaveable { mutableStateOf(false) }
@@ -91,7 +93,26 @@ internal fun ManualTripCard(
         val editDescribed = stringResource(R.string.carnet_edit_described, trip.title)
         Column(
             Modifier.fillMaxWidth().clip(shape).background(CarnetColors.Paper).border(1.5.dp, Rim, shape)
-                .then(if (onEdit != null) Modifier.clickable(role = Role.Button, onClickLabel = editDescribed, onClick = onEdit) else Modifier),
+                .then(
+                    when {
+                        onEdit != null -> Modifier.clickable(role = Role.Button, onClickLabel = editDescribed, onClick = onEdit)
+                        onOpen != null -> {
+                            // The card read as one by TalkBack: its name, month and days, its places, « Ajouté à la main ».
+                            val line = stringResource(
+                                R.string.trips_dates_and_length,
+                                trip.start.format(DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH)).replaceFirstChar { it.titlecase(Locale.FRANCE) },
+                                pluralStringResource(R.plurals.trips_days, trip.days, trip.days),
+                            )
+                            val stops = if (trip.places.size > 1) trip.places.map { stringResource(R.string.carnet_manual_line, shownPlaceName(it.name), it.days) }.joinToString(", ") else null
+                            val described = listOfNotNull(trip.title, line, stops, stringResource(R.string.carnet_hand_added)).joinToString(", ")
+                            // Read as one card (its places are in the description, the frieze is not read again).
+                            Modifier
+                                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.carnet_open_from_souvenirs), onClick = onOpen)
+                                .clearAndSetSemantics { contentDescription = described; role = Role.Button }
+                        }
+                        else -> Modifier
+                    },
+                ),
         ) {
             Row(Modifier.fillMaxWidth().padding(start = 12.dp, top = 12.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(

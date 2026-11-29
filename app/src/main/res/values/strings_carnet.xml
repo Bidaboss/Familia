@@ -70,6 +70,7 @@
     <string name="carnet_add">Ajouter un voyage</string>
     <string name="carnet_add_intro">Pour un voyage déjà fait, avec un ou plusieurs lieux. Il compte pour 1 voyage.</string>
     <string name="carnet_hand_added">Ajouté à la main</string>
+    <string name="carnet_open_from_souvenirs">ouvrir le carnet de baroudeur</string>
     <string name="carnet_add_field">Recherchez une destination</string>
     <string name="carnet_add_search">Chercher</string>
     <string name="carnet_add_searching">Recherche…</string>
