@@ -47,15 +47,17 @@ class CarnetStatsTest {
     }
 
     @Test
-    fun `kilometres join the placed steps, never a hand-added destination`() {
+    fun `kilometres join the placed steps, and the places of a hand-added trip one after the other`() {
         val trip = CarnetTrip(LocalDate.of(2024, 5, 3), 4, listOf(lisbon, porto))
         val manual = CarnetTrip(LocalDate.of(2019, 5, 3), 6, listOf(marrakech, rome), manual = true)
+        val alone = CarnetTrip(LocalDate.of(2018, 5, 3), 2, listOf(rome), manual = true)
         assertTrue(trip.km in 270..290)
-        assertEquals(0, manual.km)
-        val carnet = carnetOf(listOf(trip, manual), home)
-        assertEquals(trip.km, carnet.km)
+        assertTrue(manual.km in 1_950..2_350)
+        assertEquals(0, alone.km)
+        val carnet = carnetOf(listOf(trip, manual, alone), home)
+        assertEquals(trip.km + manual.km, carnet.km)
         assertEquals(2, carnet.tripPoints.size)
-        assertEquals(2, carnet.manualPoints.size)
+        assertEquals(3, carnet.manualPoints.size)
     }
 
     @Test

@@ -9,8 +9,9 @@ data class CarnetStop(val name: String, val lat: Double, val lng: Double, val co
 
 /**
  * One finished trip as the carnet counts it (récit 107, règle 37): its days, its kilometres as the
- * crow flies between the placed steps, its photos. A hand-added destination ([manual]) has no
- * kilometre and no photo (règle 38).
+ * crow flies between the placed steps, its photos. A hand-added trip ([manual]) has no photo (règle
+ * 38), but its kilometres join its places one after the other, as the crow flies (retour de l'admin du
+ * 29/11: « les compteurs restent à zéro »); a single place, no kilometre.
  */
 data class CarnetTrip(
     val start: LocalDate,
@@ -20,7 +21,7 @@ data class CarnetTrip(
     val manual: Boolean = false,
 ) {
     val km: Int
-        get() = if (manual) 0 else stops.zipWithNext { a, b -> flightKm(a.lat, a.lng, b.lat, b.lng) }.sum().roundToInt()
+        get() = stops.zipWithNext { a, b -> flightKm(a.lat, a.lng, b.lat, b.lng) }.sum().roundToInt()
 }
 
 /**

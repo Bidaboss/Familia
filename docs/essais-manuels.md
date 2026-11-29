@@ -2912,3 +2912,10 @@ Sur un téléphone en Android 10 ou plus :
 1. Ajouter au carnet de baroudeur un voyage de 3 lieux (« Ajouter un voyage »), puis ouvrir Voyages, onglet « Souvenirs ».
 2. Une seule carte pour ce voyage : drapeau du premier lieu, nom du voyage (sinon le premier lieu), « Septembre 2026 · 6 jours », puis ses lieux avec leurs jours (« Samoure · 3 j, Camilles · 2 j, Noé · 1 j »), et « Ajouté à la main ». Toucher la carte ouvre le carnet.
 3. Le compteur « Souvenirs (N) » compte ce voyage une fois. Les anciennes destinations dont les dates se suivent forment aussi une seule carte, comme dans le carnet.
+
+## Carnet de baroudeur : les km d'un voyage ajouté à la main (retour du 29/11)
+
+**Publier Firebase : non.**
+1. Le carnet a un voyage ajouté à la main avec plusieurs lieux. Dans « Au compteur », « km parcourus » additionne les distances à vol d'oiseau d'un lieu au suivant, dans l'ordre du voyage. Le nombre de tours de la Terre et le trophée « 10 000 km » en tiennent compte.
+2. Un voyage d'un seul lieu ajouté à la main ne compte aucun km.
+3. Sous le compteur, une phrase explique que les km d'un voyage ajouté à la main vont d'un lieu à l'autre et que les photos viennent des voyages de l'appli. Elle n'apparaît que si le carnet a un voyage ajouté à la main.
