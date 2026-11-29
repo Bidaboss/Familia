@@ -158,7 +158,7 @@ fun FeedList(
             GazetteThreadRequest.consume()
         }
     }
-    val nameOf: (String) -> String? = remember(context) { { id -> context.member(id)?.firstName } }
+    val memberOf: (String) -> Member? = remember(context) { { id -> context.member(id) } }
     Box(modifier.fillMaxSize()) {
     LazyColumn(
         state = listState,
@@ -187,7 +187,7 @@ fun FeedList(
                 // Only a card whose comments live on its thread has a detail; the others open their page.
                 val openDetail: (() -> Unit)? = if (state.social != null && card.social?.own == null) ({ detailKey = card.key }) else null
                 CompositionLocalProvider(
-                    LocalFeedMemberName provides nameOf,
+                    LocalFeedMember provides memberOf,
                     LocalFeedSocialEnv provides state.social,
                     LocalFeedCardSocial provides card.social,
                     LocalFeedCardDetail provides openDetail,

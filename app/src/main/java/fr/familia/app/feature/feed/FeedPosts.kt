@@ -59,6 +59,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.photo.FullScreenPhotos
+import androidx.compose.runtime.saveable.rememberSaveable
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.GazettePostRepository
 import fr.familia.app.core.data.gazetteThreadId
@@ -325,6 +327,10 @@ internal fun FeedPhotos(paths: List<String>) {
     val dark = LocalFeedDetailDark.current
     val scope = rememberCoroutineScope()
     val count = paths.size
+    // A touch on a photo of the detail shows it alone, the whole screen, to zoom (retour du 29/11).
+    var fullScreen by rememberSaveable { mutableStateOf<Int?>(null) }
+    fullScreen?.let { FullScreenPhotos(paths, it, onClose = { fullScreen = null }) }
+    val openLabel = stringResource(R.string.feed_photo_open)
     Column(Modifier.feedEdgeToEdge().fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         // Edge to edge in the card (prototype: 366 × 200 dp in a card of 368); square on the black.
         Box(Modifier.fillMaxWidth().aspectRatio(if (dark) 1f else 366f / 200f).then(if (dark) Modifier.background(Color.Black) else Modifier)) {
@@ -332,7 +338,7 @@ internal fun FeedPhotos(paths: List<String>) {
                 StorageImage(
                     paths[page],
                     stringResource(R.string.gazette_post_photo, page + 1, count),
-                    Modifier.fillMaxSize(),
+                    Modifier.fillMaxSize().then(if (dark) Modifier.clickable(onClickLabel = openLabel) { fullScreen = page } else Modifier),
                     contentScale = if (dark) ContentScale.Fit else ContentScale.Crop,
                     showLoading = if (dark) true else null,
                 )

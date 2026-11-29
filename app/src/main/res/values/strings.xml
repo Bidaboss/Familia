@@ -4197,7 +4197,7 @@
         <item quantity="other">a ajouté %1$d envies</item>
     </plurals>
     <string name="feed_who_liked">Qui a aimé ?</string>
-    <string name="feed_who_liked_title">Ils ont aimé</string>
+    <string name="feed_who_liked_title">Ils aiment</string>
     <string name="feed_event_going">J\'y vais</string>
     <string name="feed_birthday_mine">C\'est ton anniversaire !</string>
     <string name="feed_birthday_mine_a11y">Anniversaire. C\'est ton anniversaire !</string>
@@ -4502,4 +4502,7 @@
         <item quantity="many">%1$d photos</item>
         <item quantity="other">%1$d photos</item>
     </plurals>
+    <!-- La photo seule en plein écran, depuis le détail de la gazette (retour du 29/11). -->
+    <string name="photo_full_screen">Photo, plein écran</string>
+    <string name="feed_photo_open">Voir en plein écran</string>
 </resources>

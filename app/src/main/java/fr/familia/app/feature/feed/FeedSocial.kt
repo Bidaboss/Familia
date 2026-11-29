@@ -72,6 +72,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
+import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.EventCommentRepository
 import fr.familia.app.core.data.GazetteReactions
@@ -222,7 +223,12 @@ fun FeedSocialBar(
     }
     if (inDetail) {
         // In the detail (fiche D1, retour du 26/11): one large button « ♡ 8 J'aime ».
-        DetailLikeButton(thread.reactions.size, mine, env.readOnly) { reaction -> react(reaction) }
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            DetailLikeButton(thread.reactions.size, mine, env.readOnly) { reaction -> react(reaction) }
+            // Who gave them (retour du 29/11): under the button, as on the cards.
+            if (thread.reactions.isNotEmpty()) WhoLikedLink(if (LocalFeedDetailDark.current) DetailCream else BarInk) { whoLiked = true }
+        }
+        if (whoLiked) WhoLikedSheet(thread, onClose = { whoLiked = false })
         return
     }
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -318,18 +324,7 @@ fun FeedSocialBar(
             }
             if (!inDetail && count > 0) {
                 // « Qui a aimé ? » (prototype): who gave which J'aime.
-                Text(
-                    stringResource(R.string.feed_who_liked),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
-                    color = BarInk,
-                    textDecoration = TextDecoration.Underline,
-                    modifier = Modifier
-                        .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(16.dp))
-                        .combinedClickable(onClick = { whoLiked = true })
-                        .padding(horizontal = 8.dp, vertical = 18.dp)
-                        .semantics { role = Role.Button },
-                )
+                WhoLikedLink(BarInk) { whoLiked = true }
             }
         }
         if (!inDetail) {
@@ -446,33 +441,61 @@ private fun DetailLikeButton(count: Int, mine: String?, readOnly: Boolean, onRea
 private val BarInk = Color(0xFF3A2A1A)
 private val BarStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
 
-/** The first name of a member of the family, for « Qui a aimé ? »; given by the gazette. */
-val LocalFeedMemberName = staticCompositionLocalOf<(String) -> String?> { { null } }
+/** A member of the family, for « Qui a aimé ? »: their photo and first name; given by the gazette. */
+val LocalFeedMember = staticCompositionLocalOf<(String) -> Member?> { { null } }
 
-/** « Qui a aimé ? »: each J'aime with who gave it, the most given first. */
+/** « Qui a aimé ? », underlined, 56 dp high. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun WhoLikedLink(ink: Color, onClick: () -> Unit) {
+    Text(
+        stringResource(R.string.feed_who_liked),
+        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+        color = ink,
+        textDecoration = TextDecoration.Underline,
+        modifier = Modifier
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .combinedClickable(onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 18.dp)
+            .semantics { role = Role.Button },
+    )
+}
+
+/**
+ * « Ils aiment » (retour du 29/11): one row of 56 dp per member, their photo or initial and their
+ * first name, the reaction at the end when several kinds were given. Only members of the family:
+ * one who left shows no more.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun WhoLikedSheet(thread: GazetteThread, onClose: () -> Unit) {
-    val nameOf = LocalFeedMemberName.current
+    val memberOf = LocalFeedMember.current
     val order = reactionSummary(thread)
     val rows = thread.reactions.entries
-        .mapNotNull { (id, emoji) -> nameOf(id)?.let { emoji to it } }
-        .sortedWith(compareBy<Pair<String, String>> { order.indexOf(it.first) }.thenBy { it.second })
-    ModalBottomSheet(onDismissRequest = onClose) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
+        .mapNotNull { (id, emoji) -> memberOf(id)?.let { emoji to it } }
+        .sortedWith(compareBy<Pair<String, Member>> { order.indexOf(it.first) }.thenBy { it.second.firstName })
+    val severalKinds = rows.map { it.first }.distinct().size > 1
+    ModalBottomSheet(
+        onDismissRequest = onClose,
+        containerColor = MaterialTheme.colorScheme.surface,
+        contentColor = MaterialTheme.colorScheme.onSurface,
+    ) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
             Text(
                 stringResource(R.string.feed_who_liked_title),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
             )
-            rows.forEach { (emoji, name) ->
-                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(emoji, style = MaterialTheme.typography.titleMedium)
+            rows.forEach { (emoji, member) ->
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics(mergeDescendants = true) {},
+                ) {
+                    MemberAvatar(member, size = 40.dp)
                     Spacer(Modifier.width(12.dp))
-                    Text(name, style = MaterialTheme.typography.bodyLarge)
+                    Text(member.firstName, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                    if (severalKinds) Text(emoji, style = MaterialTheme.typography.titleMedium)
                 }
             }
         }
