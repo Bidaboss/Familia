@@ -2954,3 +2954,8 @@ Sur un téléphone en Android 10 ou plus :
 2. Avec le créateur, l'admin ou un chef de famille qui part : le bouton photo, en haut à droite, ouvre « Photo du voyage » : « Choisir dans la galerie », puis « Retirer la photo envoyée » une fois qu'il y en a une. La photo s'affiche en haut et sur la tuile pour tous ceux qui suivent le voyage.
 3. Avec un autre participant : pas de bouton. « Autre photo » et « Crédits des photos » ont disparu.
 4. Les photos des lieux (tuiles des destinations dans « Le trajet », pages des lieux) gardent leur photo trouvée.
+
+## Voyages, « Ensuite » : correctif de compilation (29/11)
+
+**Publier Firebase : non.**
+1. Rien de neuf à l'écran : l'appli se construit de nouveau. Sous « Ensuite », chaque voyage a toujours la grande carte du premier, avec sa photo ajoutée à la main ou son paysage dessiné.
