@@ -63,12 +63,13 @@ fun FamiliaFab(
     ExtendedFloatingActionButton(
         onClick = onClick,
         expanded = expanded || largeFont,
-        icon = { Text("＋", fontSize = 20.sp, fontWeight = FontWeight.Bold) },
+        icon = { Text("＋", fontSize = FamiliaFabDefaults.TextSize, fontWeight = FontWeight.ExtraBold) },
         text = {
             Text(
                 label,
                 fontSize = FamiliaFabDefaults.TextSize,
-                fontWeight = FontWeight.Bold,
+                // Nunito 800, as on the mock-up (design/boutons/boutons-styles.png, D).
+                fontWeight = FontWeight.ExtraBold,
                 maxLines = 2,
                 textAlign = TextAlign.Start,
             )
