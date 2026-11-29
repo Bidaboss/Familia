@@ -1,5 +1,6 @@
 package fr.familia.app.feature.helprequests.edit
 
+import fr.familia.app.core.ui.FormSubmitButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -217,16 +218,11 @@ private fun SendBar(state: HelpRequestEditUiState.Editing, onSave: () -> Unit) {
             Text(stringResource(R.string.event_save_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
         val count = state.warnedIds.size
-        Button(onClick = onSave, enabled = !state.isSaving, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-            if (state.isSaving) {
-                CircularProgressIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
-            } else {
-                Text(
-                    if (state.isNew) pluralStringResource(R.plurals.helprequest_send_to, count, count) else stringResource(R.string.member_save),
-                    style = MaterialTheme.typography.titleMedium,
-                )
-            }
-        }
+        FormSubmitButton(
+            if (state.isNew) pluralStringResource(R.plurals.helprequest_send_to, count, count) else stringResource(R.string.member_save),
+            onClick = onSave,
+            busy = state.isSaving,
+        )
     }
 }
 
