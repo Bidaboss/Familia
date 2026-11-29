@@ -65,6 +65,9 @@ fun PlanningScreen(
     /** The card « Sondages » at the top, while one is open; null hides it. */
     onOpenPolls: (() -> Unit)? = null,
     polls: PollsSummary = PollsSummary(),
+    /** The day to open on, shown once (then [onStartShown]); null: today. */
+    startDay: LocalDate? = null,
+    onStartShown: () -> Unit = {},
 ) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     val fab = rememberFabScroll()
@@ -86,6 +89,8 @@ fun PlanningScreen(
                 PlanningV2(
                     state, me, onOpenEvent, onOpenTrip, onShareBirthday,
                     initialMode = initialMode,
+                    startDay = startDay,
+                    onStartShown = onStartShown,
                     top = pollsCard.takeIf { onOpenPolls != null && polls.open > 0 },
                 )
             }

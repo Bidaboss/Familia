@@ -184,6 +184,7 @@ import fr.familia.app.feature.members.MembersRoute
 import fr.familia.app.feature.members.manage.ManageFamilyDestination
 import fr.familia.app.feature.members.manage.ManageFamilyRoute
 import fr.familia.app.feature.events.edit.EventEditRoute
+import fr.familia.app.feature.planning.LocalOpenPlanningOn
 import fr.familia.app.feature.planning.PlanningRoute
 import fr.familia.app.feature.polls.detail.PollDetailRoute
 import fr.familia.app.feature.joinme.JoinMeRoute
@@ -755,6 +756,8 @@ fun FamiliaApp(
     // A publication of the gazette open in its detail takes the whole screen, without the bar (26/11).
     val detailOpen by FeedDetailOpen.shown.collectAsStateWithLifecycle()
     val onPlanningPage = currentDestination.isOn(TopLevelDestination.Planning)
+    // The day asked by LocalOpenPlanningOn, until the Planning has shown it.
+    var planningStart by rememberSaveable { mutableStateOf<Long?>(null) }
 
     // Profile photos (PRD, récit 3 bis): read once here, shown by every avatar of the app.
     val photos by rememberMemberPhotos(container?.memberPhotoRepository)
@@ -822,6 +825,10 @@ fun FamiliaApp(
         // « @Prénom » in the texts and comments (l'admin, 19/11).
         LocalMentionFamily provides liveFamily,
         LocalOpenMember provides { id -> navController.navigate(MemberProfileDestination(id)) },
+        LocalOpenPlanningOn provides { day ->
+            planningStart = day.toEpochDay()
+            navController.navigateToTab(TopLevelDestination.Planning)
+        },
         LocalDiscoverOrder provides remember(appConfig?.discoverOrder) { Discover.order(appConfig?.discoverOrder.orEmpty()) },
         LocalInAppUpdater provides updater,
         LocalSnackbarHost provides snackbar,
@@ -1171,6 +1178,8 @@ fun FamiliaApp(
                             onAddPoll = if (pollsOn && canAskPoll(currentMember)) ({ navController.navigate(PollEditDestination) }) else null,
                             onOpenPolls = if (pollsOn) ({ navController.navigate(PollsDestination) { launchSingleTop = true } }) else null,
                             polls = if (pollsOn) rememberPollsSummary(container, currentMember.id) else PollsSummary(),
+                            startDay = planningStart?.let(LocalDate::ofEpochDay),
+                            onStartShown = { planningStart = null },
                         )
                     }
                     // --- Sondages (récits 2 bis et 2 ter), from the Planning bar ---

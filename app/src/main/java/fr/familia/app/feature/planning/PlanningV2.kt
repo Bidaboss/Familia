@@ -37,6 +37,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -111,9 +112,19 @@ fun PlanningV2(
     initialMode: PlanningMode = PlanningMode.Week,
     /** Above the header: the card « Sondages » (récit 75). */
     top: (@Composable () -> Unit)? = null,
+    /** A day asked from elsewhere (a date of the gazette): its week, that day touched, once. */
+    startDay: LocalDate? = null,
+    onStartShown: () -> Unit = {},
 ) {
     var mode by rememberSaveable { mutableStateOf(initialMode) }
     var chosen by rememberSaveable { mutableLongStateOf(state.today.toEpochDay()) }
+    LaunchedEffect(startDay) {
+        if (startDay != null) {
+            mode = PlanningMode.Week
+            chosen = planningStartDay(startDay, state.today).toEpochDay()
+            onStartShown()
+        }
+    }
     val chosenDate = LocalDate.ofEpochDay(chosen)
     val byDate = state.days.associateBy { it.date }
     val child = me != null && me.profile != MemberProfile.Adult
