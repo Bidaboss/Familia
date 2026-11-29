@@ -310,7 +310,7 @@ fun FeedDayHeader(label: String, emoji: String, modifier: Modifier = Modifier, o
                     if (onOpen != null) {
                         Modifier
                             .clickable(role = Role.Button, onClick = onOpen)
-                            .heightIn(min = 48.dp)
+                            .heightIn(min = 56.dp)
                             .clearAndSetSemantics {
                                 contentDescription = spoken ?: label
                                 role = Role.Button
