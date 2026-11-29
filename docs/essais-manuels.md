@@ -2897,3 +2897,11 @@ Sur un téléphone en Android 10 ou plus :
 3. Rouvrir « Photo du voyage » : « Retirer la photo envoyée » revient à la photo trouvée (celle du nom, ou celle choisie avec « Autre photo », sinon la première destination). En choisir une autre la remplace.
 4. Avec un participant qui n'est pas chef de famille : le bouton ⟳ fait seulement « Autre photo », comme avant. Un membre qui ne part pas ne voit pas le bouton.
 5. Sans réseau : « La photo n'a pas pu être envoyée. Réessaie avec du réseau. », rien ne change.
+
+## Voyages : une seule photo en haut du voyage (demande du 29/11 soir)
+
+**Publier Firebase : non.**
+1. Ouvrir un voyage à plusieurs destinations (« Les Cyclades ») : en haut, une seule photo, sans points ni bouton pause, qui ne défile plus.
+2. C'est la même que sur la tuile de la liste des voyages : la photo envoyée avec « Choisir dans la galerie » si elle existe, sinon celle trouvée d'après le nom du voyage, sinon celle de la première destination.
+3. ⟳ reste : « Autre photo » pour les participants, « Photo du voyage » (« Autre photo », « Choisir dans la galerie », « Retirer la photo envoyée ») pour le créateur, l'admin et un chef de famille qui part.
+4. « Crédits des photos », en bas, ne cite plus que cette photo.
