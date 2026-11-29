@@ -145,7 +145,7 @@ internal fun ManualTripCard(
                 HorizontalDivider(color = Rim)
                 val label = if (open) stringResource(R.string.carnet_manual_less) else stringResource(R.string.carnet_manual_more, trip.places.size)
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { open = !open },
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { open = !open },
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
