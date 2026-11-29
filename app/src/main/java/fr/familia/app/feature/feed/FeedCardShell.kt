@@ -29,6 +29,10 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -280,11 +284,12 @@ private val DayOrange = Color(0xFFE8902F)
 private val DayBrown = Color(0xE63A2A1A)
 
 /**
- * « ── (☀️) Aujourd'hui · mardi 24 novembre ── » (prototype, .fnew.fd): a pill outlined in orange,
- * centered, the emoji of the day in an orange round, a short white line on each side.
+ * « ── (☀️) Aujourd'hui · mar. 24 nov. › ── » (prototype, .fnew.fd): a pill outlined in orange,
+ * centered, the emoji of the day in an orange round, a short white line on each side. With [onOpen],
+ * a touch opens the Planning on the day, said [spoken] (l'admin, 29/11), and « › » shows it.
  */
 @Composable
-fun FeedDayHeader(label: String, emoji: String, modifier: Modifier = Modifier) {
+fun FeedDayHeader(label: String, emoji: String, modifier: Modifier = Modifier, onOpen: (() -> Unit)? = null, spoken: String? = null) {
     val glass = LocalFeedGlass.current
     val line = if (glass) Color.White else MaterialTheme.colorScheme.outlineVariant
     Row(
@@ -301,14 +306,39 @@ fun FeedDayHeader(label: String, emoji: String, modifier: Modifier = Modifier) {
                 .clip(RoundedCornerShape(24.dp))
                 .background(DayBrown)
                 .border(BorderStroke(2.5.dp, DayOrange), RoundedCornerShape(24.dp))
-                .padding(start = 5.dp, end = 16.dp, top = 5.dp, bottom = 5.dp)
-                .semantics(mergeDescendants = true) { heading() },
+                .then(
+                    if (onOpen != null) {
+                        Modifier
+                            .clickable(role = Role.Button, onClick = onOpen)
+                            .heightIn(min = 56.dp)
+                            .clearAndSetSemantics {
+                                contentDescription = spoken ?: label
+                                role = Role.Button
+                                heading()
+                            }
+                    } else {
+                        Modifier.semantics(mergeDescendants = true) { heading() }
+                    },
+                )
+                .padding(start = 5.dp, end = 16.dp, top = 5.dp, bottom = 5.dp),
         ) {
             Box(Modifier.size(32.dp).clip(CircleShape).background(DayOrange), contentAlignment = Alignment.Center) {
                 Text(emoji, fontSize = 16.sp, modifier = Modifier.clearAndSetSemantics { })
             }
             Spacer(Modifier.width(10.dp))
-            Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                label,
+                color = Color.White,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (onOpen != null) {
+                Spacer(Modifier.width(10.dp))
+                Text("›", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+            }
         }
         Spacer(Modifier.width(12.dp))
         Box(Modifier.width(32.dp).height(2.dp).clip(RoundedCornerShape(1.dp)).background(line))

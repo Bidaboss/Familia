@@ -187,6 +187,8 @@ fun FeedList(
     }
     val memberOf: (String) -> Member? = remember(context) { { id -> context.member(id) } }
     val fab = rememberFabScroll()
+    // A day pill opens the Planning on its day (l'admin, 29/11); not in « Voir comme ».
+    val openDay = fr.familia.app.feature.planning.LocalOpenPlanningOn.current.takeIf { !context.readOnly }
     val scope = rememberCoroutineScope()
     val topGone by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
@@ -211,7 +213,13 @@ fun FeedList(
         }
         feedDays(cards).forEach { (day, onDay) ->
             item(key = "day-$day") {
-                FeedDayHeader(feedDayLabel(day, context.today, todayLabel, yesterdayLabel), feedDayEmoji(day, context.today))
+                val label = feedDayLabel(day, context.today, todayLabel, yesterdayLabel)
+                FeedDayHeader(
+                    label,
+                    feedDayEmoji(day, context.today),
+                    onOpen = openDay?.let { open -> { open(day) } },
+                    spoken = stringResource(R.string.feed_day_open_planning, fr.familia.app.core.ui.frenchDate(day, "EEEE d MMMM")),
+                )
             }
             items(onDay, key = { it.key }) { card ->
                 // Only a card whose comments live on its thread has a detail; the others open their page.
