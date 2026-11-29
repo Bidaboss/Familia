@@ -1,7 +1,10 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.model.WhoIsItGuess
 import fr.familia.app.core.model.WhoIsItPost
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
@@ -26,5 +29,14 @@ class FeedWhoIsItTest {
     @Test
     fun `its card keeps its thread with the photo`() {
         assertEquals("whoisit:w1", WhoIsItFeedCard(post("w1", since)).key)
+    }
+
+    @Test
+    fun `the comments open once I guessed, even with Je ne sais pas`() {
+        val guesses = listOf(WhoIsItGuess("b", "Noé", "", null), WhoIsItGuess("c", "Inès", "Mamie", 1960))
+        assertTrue(whoIsItAnswered(guesses, "b"))
+        assertTrue(whoIsItAnswered(guesses, "c"))
+        assertFalse(whoIsItAnswered(guesses, "d"))
+        assertFalse(whoIsItAnswered(emptyList(), "b"))
     }
 }

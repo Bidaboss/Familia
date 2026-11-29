@@ -6,6 +6,13 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.familia.app.core.ui.LocalFeatureFlags
+import fr.familia.app.core.model.WhoIsItGuess
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -31,18 +38,37 @@ import java.time.Instant
 /** The photos to guess posted in the window, newest first. */
 class WhoIsItFeedSource(private val posts: WhoIsItRepository) : FeedSource {
     override fun cards(window: FeedWindow): Flow<List<FeedCard>> =
-        posts.observeLatest(window.limit).map { list -> whoIsItForFeed(list, window.since).map(::WhoIsItFeedCard) }
+        posts.observeLatest(window.limit).map { list -> whoIsItForFeed(list, window.since).map { WhoIsItFeedCard(it, WhoIsItCommentsGate(posts, it)) } }
 }
 
 /** The photos of the gazette: posted since [since]; one just sent, with no server time yet, waits for it. */
 fun whoIsItForFeed(list: List<WhoIsItPost>, since: Instant): List<WhoIsItPost> =
     list.filter { it.createdAt?.isBefore(since) == false }
 
-class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
+/**
+ * The comments of a photo to guess open once I answered, and always to its author and the admin
+ * (PRODUIT, 29/11): before, a comment could give the answer away. Shown only: the rules let the
+ * family read the thread (a comfort, not a strong secret).
+ */
+class WhoIsItCommentsGate(private val posts: WhoIsItRepository?, private val post: WhoIsItPost) : FeedCommentsGate {
+    @Composable
+    override fun isOpen(env: FeedSocialEnv): Boolean {
+        val me = env.me.id
+        if (post.authorId == me || LocalFeatureFlags.current.isOwner) return true
+        val flow = remember(post.id, posts) { posts?.observeGuesses(post.id)?.catch { emit(emptyList()) } ?: flowOf(emptyList()) }
+        val guesses by flow.collectAsStateWithLifecycle(initialValue = emptyList())
+        return whoIsItAnswered(guesses, me)
+    }
+}
+
+/** Whether [memberId] gave a guess (« Je ne sais pas » counts): the guesses are read only after one's own. */
+fun whoIsItAnswered(guesses: List<WhoIsItGuess>, memberId: String): Boolean = guesses.any { it.memberId == memberId }
+
+class WhoIsItFeedCard(val post: WhoIsItPost, private val gate: FeedCommentsGate? = null) : FeedCard {
     override val key: String = "whoisit:${post.id}"
 
     /** J'aime and comments on its thread, like every card. */
-    override val social: FeedSocial = FeedSocial(gazetteThreadId(key), title = R.string.feed_detail_who_is_it)
+    override val social: FeedSocial = FeedSocial(gazetteThreadId(key), title = R.string.feed_detail_who_is_it, commentsGate = gate)
     override val at: Instant = post.createdAt ?: Instant.EPOCH
     override val authorId: String = post.authorId
 
