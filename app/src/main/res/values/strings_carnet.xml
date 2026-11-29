@@ -120,7 +120,7 @@
     </plurals>
     <!-- « Avec qui ? » (récit 123 suite) -->
     <string name="carnet_add_with">Avec qui ? (facultatif)</string>
-    <string name="carnet_add_with_hint">Le voyage apparaîtra aussi dans leur carnet.</string>
+    <string name="carnet_add_with_hint">Le voyage apparaîtra aussi dans leur carnet, dès qu\'ils ont l\'appli.</string>
     <string name="carnet_shared_with">avec %1$s</string>
     <string name="carnet_leave_body">Il disparaît de ton carnet. Il reste dans celui de %1$s.</string>
 </resources>

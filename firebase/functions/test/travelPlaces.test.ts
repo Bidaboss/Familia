@@ -3,7 +3,7 @@ import { after, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, type DocumentData } from 'firebase-admin/firestore';
-import { deleteTravelPlaceCopiesOf, syncTravelPlaceCopies } from '../src/travelPlaces';
+import { catchUpTravelPlaceCopies, deleteTravelPlaceCopiesOf, hasCarnet, syncTravelPlaceCopies } from '../src/travelPlaces';
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Start these tests with the emulator: npm run test:functions');
 
@@ -99,4 +99,28 @@ test('when the author goes, the copies of their trips leave the carnets of the o
   assert.equal((await db.doc(copyPath('jules', 'camille', 'p1')).get()).exists, false);
   assert.equal((await db.doc(copyPath('nina', 'camille', 'p1')).get()).exists, false);
   assert.equal((await db.doc('members/jules/travelPlaces/own').get()).exists, true);
+});
+
+test('a member listed before they had the app gets the trip once they have it', async () => {
+  // Noé (child without an account) and Lou (child of another household) came; Jules left an older trip.
+  await db.doc('members/camille/travelPlaces/p1').set(place(['noe', 'jules']));
+  await db.doc('members/camille/travelPlaces/p2').set(place(['noe'], { tripId: 'p2' }));
+  await db.doc('members/lou/travelPlaces/l1').set(place(['noe', 'camille'], { tripId: 'l1' }));
+  await db.doc('members/noe/travelPlaceLeft/camille_p2').set({ createdAt: new Date() });
+  const before = member('Noé', 'child', ['camille'], null);
+  // Nothing while Noé has no carnet.
+  assert.equal(await catchUpTravelPlaceCopies(db, 'noe', null, before), 0);
+  assert.equal(hasCarnet(before), false);
+  assert.equal(hasCarnet(member('Noé', 'childWithoutApp', ['camille'])), false);
+  const now = member('Noé', 'child', ['camille']);
+  await db.doc('members/noe').set(now);
+  const written = await catchUpTravelPlaceCopies(db, 'noe', before, now);
+  // p1 to Noé (and again to Jules, the same copy); p2 was left; Lou's trip to Noé, a child (and to Camille, an adult who is not Lou's parent: no).
+  assert.equal((await db.doc(copyPath('noe', 'camille', 'p1')).get()).exists, true);
+  assert.equal((await db.doc(copyPath('noe', 'camille', 'p2')).get()).exists, false);
+  assert.equal((await db.doc(copyPath('noe', 'lou', 'l1')).get()).exists, true);
+  assert.equal((await db.doc(copyPath('camille', 'lou', 'l1')).get()).exists, false);
+  assert.equal(written, 3);
+  // Written again (another field), nothing more: they already had a carnet.
+  assert.equal(await catchUpTravelPlaceCopies(db, 'noe', now, { ...now, firstName: 'Noé B' }), 0);
 });
