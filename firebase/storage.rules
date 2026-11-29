@@ -160,7 +160,7 @@ service firebase.storage {
     // sends their own once, before the record that names it (firestore.rules). The server removes
     // the file with its record, its step or its trip; the author may remove their own.
     match /trips/{tripId}/voice/{authorId}/{fileName} {
-      allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
+      allow read: if isMember() && (isOwner() || myMemberId() in tripData(tripId).readerIds);
       allow create: if isMember()
         && resource == null
         && authorId == myMemberId()
@@ -177,7 +177,7 @@ service firebase.storage {
     // that names it (firestore.rules, one film a step and a day). The server removes the file with
     // its record, its step or its trip; the author may remove their own.
     match /trips/{tripId}/films/{authorId}/{fileName} {
-      allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
+      allow read: if isMember() && (isOwner() || myMemberId() in tripData(tripId).readerIds);
       allow create: if isMember()
         && resource == null
         && authorId == myMemberId()
@@ -196,7 +196,7 @@ service firebase.storage {
     // removes it, and any member removes a photo the cover no longer names (the old one, after
     // another replaced it). Deleting the trip removes them all.
     match /trips/{tripId}/cover/{authorId}/{fileName} {
-      allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
+      allow read: if isMember() && (isOwner() || myMemberId() in tripData(tripId).readerIds);
       allow create: if isMember()
         && resource == null
         && authorId == myMemberId()
@@ -210,7 +210,7 @@ service firebase.storage {
     }
 
     match /trips/{tripId}/{authorId}/{fileName} {
-      allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
+      allow read: if isMember() && (isOwner() || myMemberId() in tripData(tripId).readerIds);
       allow create, update: if isMember()
         && authorId == myMemberId()
         && myMemberId() in tripData(tripId).participantIds
