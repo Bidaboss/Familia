@@ -50,6 +50,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onEach
+import androidx.compose.runtime.mutableStateMapOf
 import java.time.Instant
 
 /** The fil as the Accueil holds it: the cards (null while they load) and the badge of « Le fil ». */
@@ -70,6 +72,17 @@ private val PublishBrown = Color(0xFF3A2A1A)
 /** « Voir plus ancien » goes back 14 days each time, 12 weeks at most. */
 private const val MAX_PAGES = 6
 
+/**
+ * The end of the gazette: the last « Voir plus ancien » brought no card more than the window before.
+ * While the window is still loading, or the one before is not known, there may be more.
+ */
+internal fun feedEnded(pages: Int, loaded: Map<Int, Int>): Boolean {
+    if (pages <= 1) return false
+    val now = loaded[pages] ?: return false
+    val before = loaded[pages - 1] ?: return false
+    return now <= before
+}
+
 @Composable
 fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
     val families = remember(container) { container?.memberRepository?.observeFamily()?.catch { } ?: flowOf(null) }
@@ -79,13 +92,16 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
     var pages by rememberSaveable(key = "gazette-pages") { mutableIntStateOf(1) }
     val now = remember(pages, today) { Instant.now() }
     val sources = rememberFeedSources(container, me, family, today)
+    // How many cards each window brought: « Voir plus ancien » goes once going back brings nothing
+    // more (l'admin, 29/11: « ne pas mettre "Voir plus ancien" quand c'est la fin »).
+    val loaded = remember { mutableStateMapOf<Int, Int>() }
     val flow: Flow<List<FeedCard>> = remember(sources, pages, now) {
         val window = FeedWindow(pages, now)
         if (sources.isEmpty()) {
             flowOf(emptyList())
         } else {
             combine(sources.map { source -> source.cards(window).catch { emit(emptyList()) } }) { lists -> mergeFeed(lists.toList()) }
-        }
+        }.onEach { loaded[window.pages] = it.size }
     }
     // Back from a publication the gazette comes back at once, where it was (l'admin, 26/11): the last
     // cards of this member show while the fresh ones load, so the list is never empty (and scrolled to
@@ -101,7 +117,7 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
         cards = cards,
         context = family?.let { FeedContext(me, it, today, readOnly) },
         unseen = cards?.let { unseenCount(it, seenAt, me.id) } ?: 0,
-        canLoadMore = pages < MAX_PAGES,
+        canLoadMore = pages < MAX_PAGES && !feedEnded(pages, loaded),
         social = remember(container, me, readOnly) {
             container?.gazetteThreadRepository?.let { FeedSocialEnv(it, container.gazetteCommentRepository, me, readOnly, container) }
         },

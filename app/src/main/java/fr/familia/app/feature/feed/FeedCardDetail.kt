@@ -226,7 +226,7 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
                         }
                     }
                     if (comments != null && commentState != null && !env.readOnly) {
-                        DetailCommentField(commentState, comments, context, card.authorId)
+                        DetailCommentField(commentState, comments, context)
                     }
                 }
             }
