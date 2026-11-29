@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.ui.graphics.Color
@@ -77,7 +76,7 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
     val family by families.collectAsStateWithLifecycle(initialValue = null)
     val days = remember { currentDayFlow() }
     val today by days.collectAsStateWithLifecycle(initialValue = familyToday())
-    var pages by rememberSaveable { mutableIntStateOf(1) }
+    var pages by rememberSaveable(key = "gazette-pages") { mutableIntStateOf(1) }
     val now = remember(pages, today) { Instant.now() }
     val sources = rememberFeedSources(container, me, family, today)
     val flow: Flow<List<FeedCard>> = remember(sources, pages, now) {
@@ -132,7 +131,13 @@ fun FeedList(
     val context = state.context
     LaunchedEffect(cards) { state.onSeen() }
     // Before the early return below, so the scroll is kept (saved) whatever the loading does.
-    val listState = rememberLazyListState()
+    // Own keys: several rememberSaveable of one function share a key and are restored in the order of the
+    // calls, so a state saved by another version (calls in another order) crashed with a ClassCastException
+    // (« Plantages », 29/11).
+    val listState = androidx.compose.runtime.saveable.rememberSaveable(
+        saver = androidx.compose.foundation.lazy.LazyListState.Saver,
+        key = "gazette-list",
+    ) { androidx.compose.foundation.lazy.LazyListState() }
     if (cards == null || context == null) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
@@ -140,7 +145,7 @@ fun FeedList(
     val todayLabel = stringResource(R.string.feed_day_today)
     val yesterdayLabel = stringResource(R.string.feed_day_yesterday)
     // The card opened by its counter of comments (brief §4), over the gazette; kept by its key.
-    var detailKey by rememberSaveable { mutableStateOf<String?>(null) }
+    var detailKey by rememberSaveable(key = "gazette-detail") { mutableStateOf<String?>(null) }
     val detail = detailKey?.let { key -> cards.firstOrNull { it.key == key } }
     // A touched notification (a comment, a mention) opens the detail of its card once it shows;
     // a card no longer in the gazette leaves the gazette as it is.
