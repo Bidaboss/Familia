@@ -1797,6 +1797,18 @@ service cloud.firestore {
         && isValidPoll(request.resource.data);
     }
 
+    // « Modifier le sondage » (récit 127): while it is open and its date not chosen, the author or
+    // the admin principal changes the question, the options or the end date, nothing else (never
+    // the kind nor who is asked). The server then moves each vote to the options kept, and an
+    // option changed or removed loses its answers (onPollUpdated, polls.ts remapVotes).
+    function isPollEdit() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['question', 'options', 'closesAt', 'updatedAt'])
+        && pollIsOpen(resource.data)
+        && resource.data.chosen == null
+        && (request.resource.data.closesAt == null || request.resource.data.closesAt > request.time)
+        && isValidPoll(request.resource.data);
+    }
+
     match /polls/{pollId} {
       allow read: if isMember() && (myMemberId() in resource.data.viewerIds || isOwner());
 
@@ -1813,7 +1825,7 @@ service cloud.firestore {
 
       allow update: if isMember()
         && (resource.data.authorId == myMemberId() || isOwner())
-        && isPollClose();
+        && (isPollClose() || isPollEdit());
 
       allow delete: if isMember() && (resource.data.authorId == myMemberId() || isOwner());
     }

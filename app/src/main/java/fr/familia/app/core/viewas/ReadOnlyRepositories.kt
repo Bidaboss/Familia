@@ -514,6 +514,7 @@ class ReadOnlyPollRepository(private val inner: PollRepository, private val guar
     override suspend fun close(pollId: String) = guard.refuse()
     override suspend fun chooseDate(pollId: String, index: Int, eventId: String) = guard.refuse()
     override suspend fun delete(pollId: String) = guard.refuse()
+    override suspend fun modify(pollId: String, question: String, options: List<String>, closesAt: java.time.Instant?) = guard.refuse()
 }
 
 class ReadOnlyJoinMeRepository(private val inner: JoinMeRepository, private val guard: ViewAsGuard) : JoinMeRepository {

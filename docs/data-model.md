@@ -1283,7 +1283,7 @@ Un adulte pose une question à toute la famille ou aux membres qu'il coche : « 
 | Champ | Type | Description |
 |---|---|---|
 | `memberId` | `memberId` | Qui répond (identique à l'id) |
-| `answers` | liste de `yes`, `maybe`, `no` | Sondage de date : une réponse par date, dans l'ordre |
+| `answers` | liste de `yes`, `maybe`, `no` (ou `null`) | Sondage de date : une réponse par date, dans l'ordre. `null` : date ajoutée ou changée depuis le vote (« Modifier le sondage », récit 127, écrit par le serveur seulement) |
 | `choices` | liste d'entiers | Choix libre : les rangs choisis (un seul si `multiple` est faux) |
 | `votedBy` | `memberId` | Le membre lui-même, ou l'adulte qui répond pour son enfant |
 | `updatedAt` | horodatage serveur | |
@@ -1293,6 +1293,7 @@ Droits :
 - **Poser** : un adulte (un enfant avec l'appli répond mais ne pose pas).
 - **Lire** : ceux de `viewerIds`, et l'admin principal.
 - **Répondre** : le membre interrogé ou un de ses adultes responsables, tant que le sondage est ouvert. On peut changer sa réponse.
+- **Modifier** (récit 127) : l'auteur ou l'admin principal, tant qu'il est ouvert et sa date pas choisie : `question`, `options` et `closesAt` seulement (jamais `kind`, `multiple` ni `askedIds`). L'appli fige la question dès qu'une réponse existe. Le serveur (`onPollUpdated`, `remapVotes`) déplace chaque vote sur les options gardées : une date changée ou retirée perd ses réponses, un vote sans plus rien est effacé.
 - **Terminer, choisir la date, supprimer** : l'auteur ou l'admin principal. Choisir la date le termine aussi. L'appli crée d'abord l'événement (au nom de celui qui choisit), puis écrit `chosen` et `createdEventId` ; la règle vérifie que cet événement existe et qu'il est bien de lui.
 
 Cloud Functions (`functions/src/polls.ts`) :

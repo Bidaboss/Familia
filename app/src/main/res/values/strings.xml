@@ -3076,6 +3076,12 @@
     <string name="poll_unavailable_title">Ce sondage n\'existe plus</string>
     <string name="poll_unavailable_body">Il a été supprimé, ou il ne t\'est pas destiné.</string>
     <string name="poll_detail_title">Sondage</string>
+    <string name="poll_modify_title">Modifier le sondage</string>
+    <string name="poll_modify_leave_title">Abandonner les modifications ?</string>
+    <string name="poll_modify_leave_body">Le sondage reste comme avant.</string>
+    <string name="poll_save_changes">Enregistrer</string>
+    <string name="poll_question_locked">Des réponses sont arrivées : la question ne change plus.</string>
+    <string name="poll_modify_answered">%1$d sur %2$d ont déjà répondu. Changer une date efface les réponses à cette date.</string>
     <string name="poll_until">jusqu\'au %1$s</string>
     <string name="poll_answered_count">%1$d sur %2$d ont répondu</string>
     <string name="poll_for_author">Pour l\'auteur</string>

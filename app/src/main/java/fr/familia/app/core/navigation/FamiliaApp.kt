@@ -1213,6 +1213,16 @@ fun FamiliaApp(
                             pollId = entry.toRoute<PollDetailDestination>().pollId,
                             onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
                             onBack = { navController.popBackStack() },
+                            onModify = { id -> navController.navigate(PollModifyDestination(id)) },
+                        )
+                    }
+                    composable<PollModifyDestination> { entry ->
+                        // Deleted from here: back to its page, which then sees it gone and goes back too.
+                        PollEditRoute(
+                            container = container,
+                            currentMember = currentMember,
+                            onDone = { navController.popBackStack() },
+                            pollId = entry.toRoute<PollModifyDestination>().pollId,
                         )
                     }
                     composable<PollEditDestination> {

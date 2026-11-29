@@ -12,6 +12,7 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.PollRepository
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
+import fr.familia.app.core.model.answersAll
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -33,7 +34,7 @@ import java.time.Instant
  */
 fun pollsToVoteCount(memberId: String, polls: List<Poll>, votes: Map<String, List<PollVote>>, now: Instant): Int =
     polls.count { poll ->
-        poll.isOpen(now) && memberId in poll.askedIds && votes[poll.id].orEmpty().none { it.memberId == memberId }
+        poll.isOpen(now) && memberId in poll.askedIds && votes[poll.id].orEmpty().none { it.memberId == memberId && it.answersAll(poll) }
     }
 
 @OptIn(ExperimentalCoroutinesApi::class)

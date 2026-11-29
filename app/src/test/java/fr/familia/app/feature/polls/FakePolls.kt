@@ -74,6 +74,14 @@ class FakePolls(initial: List<Poll> = emptyList(), private val failWith: Excepti
         change(pollId) { it.copy(closed = true, chosen = index, createdEventId = eventId) }
     }
 
+    val modified = mutableListOf<Pair<String, List<String>>>()
+
+    override suspend fun modify(pollId: String, question: String, options: List<String>, closesAt: java.time.Instant?) {
+        failWith?.let { throw it }
+        modified += pollId to options
+        change(pollId) { it.copy(question = question, options = options, closesAt = closesAt) }
+    }
+
     override suspend fun delete(pollId: String) {
         failWith?.let { throw it }
         polls.value = polls.value.filter { it.id != pollId }

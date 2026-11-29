@@ -12,17 +12,29 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.feature.polls.rememberPlanned
 
-/** Connects the « Nouveau sondage » form to its ViewModel, and closes it once sent; [eventId]: asked from that event (récit 2 quater). */
+/**
+ * Connects the « Nouveau sondage » form to its ViewModel, and closes it once sent; [eventId]: asked
+ * from that event (récit 2 quater). [pollId]: « Modifier le sondage » (récit 127), and [onDeleted]
+ * once it is deleted from there.
+ */
 @Composable
-fun PollEditRoute(container: AppContainer?, currentMember: Member, onDone: () -> Unit, eventId: String? = null) {
+fun PollEditRoute(
+    container: AppContainer?,
+    currentMember: Member,
+    onDone: () -> Unit,
+    eventId: String? = null,
+    pollId: String? = null,
+    onDeleted: () -> Unit = onDone,
+) {
     val viewModel: PollEditViewModel = viewModel(
-        key = "pollEdit-$eventId",
+        key = "pollEdit-$eventId-$pollId",
         factory = viewModelFactory {
             initializer {
                 PollEditViewModel(
                     container?.pollRepository, container?.memberRepository, currentMember.id,
                     eventId = eventId, events = container?.eventRepository,
                     savedState = createSavedStateHandle(),
+                    pollId = pollId,
                 )
             }
         },
@@ -30,6 +42,7 @@ fun PollEditRoute(container: AppContainer?, currentMember: Member, onDone: () ->
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state) {
         if (state == PollEditUiState.Done) onDone()
+        if (state == PollEditUiState.Deleted) onDeleted()
     }
     val days = (state as? PollEditUiState.Editing)?.form?.dates?.mapNotNull { it.day }?.distinct().orEmpty()
     val planned = rememberPlanned(container, currentMember.id, days)
@@ -43,5 +56,6 @@ fun PollEditRoute(container: AppContainer?, currentMember: Member, onDone: () ->
         onRemoveOption = viewModel::removeOption,
         onSave = viewModel::save,
         onBack = onDone,
+        onDelete = viewModel::delete,
     )
 }
