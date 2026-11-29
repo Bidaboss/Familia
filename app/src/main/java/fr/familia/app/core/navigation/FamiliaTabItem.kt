@@ -24,7 +24,8 @@ val TAB_PICTO_HEIGHT = 44.dp
 
 /**
  * One tab of the bottom bar (spec « pictos identiques partout », 29/11): its picto on all the height
- * of the bar, in a yellow pill of 52 × 48 dp while it is on, its name below. It replaces the
+ * of the bar, in a yellow pill of 52 × 48 dp while it is on, its name below; the tabs and the round
+ * « Tout Familia » keep their places. It replaces the
  * NavigationBarItem of Material, whose pill and icon (24 dp) are too small for these pictos. The whole
  * tab is one target, read « Cadeaux, onglet, sélectionné » by TalkBack.
  */
@@ -39,9 +40,12 @@ fun RowScope.FamiliaTabItem(
         modifier = Modifier
             .weight(1f)
             .fillMaxHeight()
-            .selectable(selected = selected, onClick = onClick, role = Role.Tab),
+            .selectable(selected = selected, onClick = onClick, role = Role.Tab)
+            .padding(top = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
+        // Every tab stays where it was (l'admin 29/11, « changer l'apparence, pas l'emplacement »): the
+        // middle of the pill at 28 dp from the top of the bar, as the pill of Material, the label below.
+        verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Box(
             modifier = Modifier
