@@ -26,6 +26,7 @@ import fr.familia.app.feature.all.ModuleSpec
 import fr.familia.app.core.ui.FamiliaPicto
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.Picto
+import fr.familia.app.core.ui.widthFor
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -86,6 +87,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Surface
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.theme.LocalClayColors
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Celebration
@@ -96,6 +98,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -937,10 +941,11 @@ fun FamiliaApp(
                         if (index == tabs.size / 2) Box(Modifier.weight(1f))
                         // The Planning opens as a page of the Accueil, which stays lit.
                         val selected = currentDestination.isOn(destination) || (destination == TopLevelDestination.Home && onPlanningPage)
-                        // R1 bis: the tab on shows in a yellow pill; its picto takes all the height (29/11).
-                        FamiliaTabItem(
+                        NavigationBarItem(
                             selected = selected,
                             onClick = { navController.navigateToTab(destination) },
+                            // R1 bis: the tab on shows in a yellow pill, its icon dark on it.
+                            colors = NavigationBarItemDefaults.colors(indicatorColor = LocalClayStyle.current.tabPill, selectedIconColor = Color(0xFF1B1B1B)),
                             icon = {
                                 val badge = if (destination == TopLevelDestination.HelpRequests) helpBadge else 0
                                 BadgedBox(badge = { if (badge > 0) Badge { Text(badge.toString()) } }) {
@@ -2305,18 +2310,31 @@ private fun TabLabel(text: String) {
 
 private const val MIN_TAB_LABEL_SP = 9f
 
-/** The picto of a tab in the rail of a tablet (récit 120): 24 sp, or the double one of Cadeaux. */
+/** The picto of a tab in the rail of a tablet (récit 120): an emoji in color, 24 sp, or the double one of Cadeaux and Voyages. */
 @Composable
 private fun TabEmoji(destination: TopLevelDestination) {
     ModuleEmoji(destination.emoji, size = if (destination.double) 20.sp else 24.sp, double = destination.double)
 }
 
-/** The picto of a tab of the bottom bar: drawn by the app, the same on every phone, 44 dp high (29/11). */
+/**
+ * The picto of a tab of the bottom bar: an image of the app, the same on every phone, a little bigger
+ * than the emoji was (TAB_PICTO_HEIGHT, rectificatif de l'admin 29/11). It still takes the place of an
+ * icon of 24 dp, so the pill, the label and the round « Tout Familia » stay exactly where they were.
+ */
 @Composable
 private fun TabPicto(destination: TopLevelDestination) {
-    val picto = Picto.of(destination.emoji)
-    if (picto == null) TabEmoji(destination) else FamiliaPicto(picto, TAB_PICTO_HEIGHT, double = destination.double)
+    val picto = Picto.of(destination.emoji) ?: return TabEmoji(destination)
+    Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+        FamiliaPicto(
+            picto,
+            TAB_PICTO_HEIGHT,
+            Modifier.requiredSize(picto.widthFor(TAB_PICTO_HEIGHT, destination.double), TAB_PICTO_HEIGHT),
+            double = destination.double,
+        )
+    }
 }
+
+private val TAB_PICTO_HEIGHT = 32.dp
 
 
 /**

@@ -15,15 +15,15 @@ import fr.familia.app.R
 
 /**
  * The pictos drawn by the app itself, the same on every phone (spec « pictos identiques partout », 29/11):
- * images of one set, Noto Emoji v2.038 (© Google LLC, Apache License 2.0, assets/licences/notoemoji-Apache-2.0.txt),
- * instead of the emoji of each brand. Famille and Voyages are drawn for Familia (design, choix de l'admin
- * 29/11): a family in color, two travel cases of a backpacker. [emoji] is the character it replaces, to
- * find it from the old texts. The emojis the members type in their posts stay those of their phone.
+ * images of one set, Noto Emoji (© Google LLC: v2.038 under the Apache License 2.0, the family of v2.047
+ * under the SIL Open Font License 1.1, both in assets/licences), instead of the emoji of each brand.
+ * Voyages is drawn for Familia (choix de l'admin 29/11): two travel cases of a backpacker.
+ * [emoji] is the character it replaces, to find it from the old texts. The emojis the members type in their posts stay those of their phone.
  */
 enum class Picto(
     val emoji: String,
     @DrawableRes val image: Int,
-    /** Its width for a height of 1 (the drawn ones are 120 × 100). */
+    /** Its width for a height of 1 (the drawn one is 120 × 100). */
     val ratio: Float = 1f,
     /** It already shows two things (the two cases of Voyages): never doubled. */
     val alreadyTwo: Boolean = false,
@@ -33,7 +33,8 @@ enum class Picto(
     Gift("🎁", R.drawable.picto_cadeau),
     Handshake("🤝", R.drawable.picto_poignee_de_main),
     Luggage("🧳", R.drawable.picto_voyages_familia, ratio = 1.2f, alreadyTwo = true),
-    Family("👪", R.drawable.picto_famille_familia, ratio = 1.2f),
+    /** The one of the bar today, kept as it is (l'admin 29/11): the gray family of Noto v2.047. */
+    Family("👪", R.drawable.picto_famille),
     Label("🏷️", R.drawable.picto_etiquette),
     Package("📦", R.drawable.picto_colis),
     Chart("📊", R.drawable.picto_graphique),
