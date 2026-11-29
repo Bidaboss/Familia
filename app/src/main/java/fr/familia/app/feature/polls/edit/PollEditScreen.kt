@@ -1,7 +1,17 @@
 package fr.familia.app.feature.polls.edit
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.style.TextAlign
+import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.EventTarget
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -42,7 +52,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -85,14 +95,17 @@ import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassSection
+import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormOutlineButton
-import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.core.ui.formatDay
 import fr.familia.app.core.ui.formatTime
@@ -101,7 +114,6 @@ import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.home.DayTone
 import fr.familia.app.feature.home.toneColors
 import fr.familia.app.feature.polls.closingDayLabel
-import fr.familia.app.feature.polls.detail.pollAccent
 import fr.familia.app.feature.polls.kindLabel
 import java.time.Instant
 import java.time.LocalDate
@@ -121,6 +133,8 @@ fun PollEditScreen(
     onSave: () -> Unit,
     onBack: () -> Unit,
     today: LocalDate = familyToday(),
+    /** What the Planning already holds on the dates proposed (récit 127), to show under each. */
+    planned: Map<LocalDate, List<Event>> = emptyMap(),
 ) {
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val hasChanges = (state as? PollEditUiState.Editing)?.hasChanges == true
@@ -138,15 +152,12 @@ fun PollEditScreen(
             },
         )
     }
-    Scaffold(
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.poll_new_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = { if (hasChanges) confirmLeave = true else onBack() }) },
-                actions = { HelpButton(ScreenHelp.Polls) },
-            )
-        },
-        // « Envoyer le sondage », the black button at the bottom (maquette lot-1-sondage).
+    // Sondages v2 (29/11, maquette design/sondages/sondages-v2.png): on the photo, in cream glass.
+    GlassPage(
+        title = stringResource(R.string.poll_new_title),
+        onBack = { if (hasChanges) confirmLeave = true else onBack() },
+        actions = { HelpButton(ScreenHelp.Polls) },
+        // « Envoyer le sondage », style D at the bottom.
         bottomBar = {
             (state as? PollEditUiState.Editing)?.let { StickyActionBar(stringResource(R.string.poll_send), onSave, busy = it.isSaving) }
         },
@@ -154,12 +165,15 @@ fun PollEditScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 PollEditUiState.Loading, PollEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                PollEditUiState.Unavailable -> EmptyState(
-                    icon = Icons.Outlined.Poll,
-                    title = stringResource(R.string.poll_unavailable_title),
-                    body = stringResource(R.string.poll_unavailable_body),
-                )
-                is PollEditUiState.Editing -> FormContent(state, today, onChange, onAsked, onShortcut, onAddOption, onRemoveOption)
+                PollEditUiState.Unavailable -> GlassInk {
+                    EmptyState(
+                        icon = Icons.Outlined.Poll,
+                        title = stringResource(R.string.poll_unavailable_title),
+                        body = stringResource(R.string.poll_unavailable_body),
+                        modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
+                    )
+                }
+                is PollEditUiState.Editing -> FormContent(state, today, planned, onChange, onAsked, onShortcut, onAddOption, onRemoveOption)
             }
         }
     }
@@ -170,6 +184,7 @@ fun PollEditScreen(
 private fun FormContent(
     state: PollEditUiState.Editing,
     today: LocalDate,
+    planned: Map<LocalDate, List<Event>>,
     onChange: ((PollForm) -> PollForm) -> Unit,
     onAsked: (Set<String>) -> Unit,
     onShortcut: (AskShortcut) -> Unit,
@@ -178,7 +193,6 @@ private fun FormContent(
 ) {
     val form = state.form
     val errors = state.errors
-    val accent = pollAccent()
     // The screen goes to the first tile with an error (plan de refonte du 21/11).
     val tiles = remember { PollTile.entries.associateWith { BringIntoViewRequester() } }
     LaunchedEffect(errors) { errors.mapNotNull(::tileOf).minOrNull()?.let { tiles.getValue(it).bringIntoView() } }
@@ -188,14 +202,14 @@ private fun FormContent(
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .imePadding()
-            .padding(horizontal = ClaySpacing.screen, vertical = 16.dp),
-        verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
+            .padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         val event = state.forEvent
         if (event != null) {
             // Asked from an event (retour du 18/11): about it only, the event never changes here.
             EventHeader(event, today)
-            FormTile(Icons.AutoMirrored.Outlined.HelpOutline, stringResource(R.string.poll_motive), accent = accent) {
+            GlassSection(stringResource(R.string.poll_motive)) {
                 val questions = PollMotive.entries.associateWith { motiveQuestion(it, event.title) }
                 ChipGroup {
                     PollMotive.entries.forEach { motive ->
@@ -214,21 +228,16 @@ private fun FormContent(
                 }
             }
         } else {
-            FormTile(Icons.Outlined.Poll, stringResource(R.string.poll_kind), accent = accent) {
-                ChipGroup {
+            GlassSection(stringResource(R.string.poll_kind)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
                     Poll.Kind.entries.forEach { kind ->
-                        FormChip(
-                            kindLabel(kind),
-                            selected = form.kind == kind,
-                            onClick = { onChange { it.copy(kind = kind) } },
-                            icon = if (kind == Poll.Kind.Date) Icons.Outlined.CalendarMonth else Icons.AutoMirrored.Outlined.List,
-                        )
+                        KindTile(kind, selected = form.kind == kind, modifier = Modifier.weight(1f).fillMaxHeight()) { onChange { it.copy(kind = kind) } }
                     }
                 }
             }
         }
 
-        FormTile(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.poll_tile_question), Modifier.tile(PollTile.Question), accent = accent) {
+        GlassSection(stringResource(R.string.poll_tile_question), Modifier.tile(PollTile.Question)) {
             OutlinedTextField(
                 value = form.question,
                 onValueChange = { value -> onChange { it.copy(question = value) } },
@@ -248,12 +257,12 @@ private fun FormContent(
         }
 
         if (form.kind == Poll.Kind.Date) {
-            FormTile(Icons.Outlined.CalendarMonth, stringResource(R.string.poll_dates), Modifier.tile(PollTile.Options), accent = accent) {
-                DatesSection(form, errors, today, onChange, onRemoveOption)
+            GlassSection(stringResource(R.string.poll_dates), Modifier.tile(PollTile.Options)) {
+                DatesSection(form, errors, today, planned, onChange, onRemoveOption)
                 AddOptionRow(form, R.string.poll_add_date, Poll.MAX_DATES, form.dates.size, onAddOption)
             }
         } else {
-            FormTile(Icons.AutoMirrored.Outlined.List, stringResource(R.string.poll_choices), Modifier.tile(PollTile.Options), accent = accent) {
+            GlassSection(stringResource(R.string.poll_choices), Modifier.tile(PollTile.Options)) {
                 ChoicesSection(form, errors, onChange, onRemoveOption)
                 AddOptionRow(form, R.string.poll_add_choice, Poll.MAX_CHOICES, form.choices.size, onAddOption)
                 Row(
@@ -269,19 +278,24 @@ private fun FormContent(
             }
         }
 
-        FormTile(Icons.Outlined.Groups, stringResource(R.string.poll_asked), Modifier.tile(PollTile.Asked), accent = accent) {
+        GlassSection(stringResource(R.string.poll_asked), Modifier.tile(PollTile.Asked)) {
             AskedSection(state, onAsked, onShortcut)
         }
-        FormTile(Icons.Outlined.Schedule, stringResource(R.string.poll_closes), Modifier.tile(PollTile.Closes), accent = accent) {
+        GlassSection(stringResource(R.string.poll_closes), Modifier.tile(PollTile.Closes)) {
             ClosesSection(form, errors, today, onChange)
         }
 
         if (state.saveFailed) {
             Text(
                 stringResource(R.string.poll_save_failed),
-                color = MaterialTheme.colorScheme.error,
+                color = GlassColors.Danger,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .creamGlass(16.dp)
+                    .padding(12.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
     }
@@ -297,16 +311,73 @@ private fun tileOf(error: PollFormError): PollTile = when (error) {
     PollFormError.ClosesPast -> PollTile.Closes
 }
 
-/** « + Ajouter une date » and « 3 sur 5 » beside it. */
+/** « + Ajouter une date » in a dashed coral frame, and « 3 sur 5 » in it (maquette). */
 @Composable
 private fun AddOptionRow(form: PollForm, label: Int, max: Int, count: Int, onAddOption: () -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    val shape = RoundedCornerShape(18.dp)
+    val text = stringResource(label)
+    val countText = stringResource(R.string.poll_options_count, count, max)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(shape)
+            .dashedBorder(GlassColors.Coral, shape)
+            .then(if (form.canAddOption) Modifier.clickable(role = Role.Button, onClickLabel = text, onClick = onAddOption) else Modifier)
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
         if (form.canAddOption) {
-            FormOutlineButton(stringResource(label), onAddOption, modifier = Modifier.weight(1f), icon = Icons.Outlined.Add)
+            Text("＋ $text", color = GlassColors.Orange, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
         } else {
             Spacer(Modifier.weight(1f))
         }
-        Text(stringResource(R.string.poll_options_count, count, max), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(countText, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+    }
+}
+
+/** The dashed edge of « Ajouter une date ». */
+private fun Modifier.dashedBorder(color: androidx.compose.ui.graphics.Color, shape: RoundedCornerShape): Modifier = drawBehind {
+    val outline = shape.createOutline(size, layoutDirection, this)
+    drawOutline(
+        outline,
+        color,
+        style = androidx.compose.ui.graphics.drawscope.Stroke(
+            width = 2.dp.toPx(),
+            pathEffect = androidx.compose.ui.graphics.PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx())),
+        ),
+    )
+}
+
+/** « Trouver une date / oui, peut-être ou non » or « Choix libre / un lieu, un menu… », the one chosen with a brown edge. */
+@Composable
+private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val shape = RoundedCornerShape(18.dp)
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+        modifier = modifier
+            .heightIn(min = 72.dp)
+            .clip(shape)
+            .background(if (selected) GlassColors.Cream else androidx.compose.ui.graphics.Color.White)
+            .border(if (selected) 2.5.dp else 1.5.dp, if (selected) GlassColors.Brown else GlassColors.Line, shape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .padding(horizontal = 8.dp, vertical = 10.dp),
+    ) {
+        Text(
+            (if (kind == Poll.Kind.Date) "📅 " else "📋 ") + kindLabel(kind),
+            color = GlassColors.Brown,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = 16.sp,
+            textAlign = TextAlign.Center,
+        )
+        Text(
+            stringResource(if (kind == Poll.Kind.Date) R.string.poll_kind_date_hint else R.string.poll_kind_choice_hint),
+            color = GlassColors.Soft,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -320,6 +391,7 @@ private fun DatesSection(
     form: PollForm,
     errors: Set<PollFormError>,
     today: LocalDate,
+    planned: Map<LocalDate, List<Event>>,
     onChange: ((PollForm) -> PollForm) -> Unit,
     onRemoveOption: (Int) -> Unit,
 ) {
@@ -331,29 +403,15 @@ private fun DatesSection(
     }
     FormHint(stringResource(R.string.poll_dates_hint))
     form.dates.forEachIndexed { index, choice ->
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PickBox(
-                label = stringResource(R.string.poll_day_label),
-                value = choice.day?.let { formatDay(it, today) },
-                empty = stringResource(R.string.event_pick_date),
-                onClick = { dayPicker = index },
-                modifier = Modifier.weight(1.2f),
-            )
-            PickBox(
-                label = stringResource(R.string.poll_hour_label),
-                value = choice.time?.let(::formatTime) ?: stringResource(R.string.event_no_time).takeIf { choice.day != null },
-                empty = stringResource(R.string.poll_add_time),
-                onClick = { timePicker = index },
-                modifier = Modifier.weight(1f),
-                enabled = choice.day != null,
-            )
-            if (form.canRemoveOption) {
-                val name = choice.day?.let { formatDay(it, today) } ?: stringResource(R.string.event_pick_date)
-                OutlinedIconButton(onClick = { onRemoveOption(index) }, modifier = Modifier.size(56.dp)) {
-                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.poll_remove_option, name))
-                }
-            }
-        }
+        DateCard(
+            choice = choice,
+            today = today,
+            planned = choice.day?.let { planned[it] },
+            canRemove = form.canRemoveOption,
+            onDay = { dayPicker = index },
+            onTime = { timePicker = index },
+            onRemove = { onRemoveOption(index) },
+        )
     }
     errorText(errors, PollFormError.TooFewOptions, PollFormError.DatePast)?.invoke()
     val day = dayPicker
@@ -394,35 +452,121 @@ private fun DatesSection(
     }
 }
 
-/** A box of 64 dp like the TimeBox of the forms: a small label, then the value in bold; it opens a picker. */
+/**
+ * One proposed date (maquette): a white card, « 📅 Sam. 19 déc. » and its hour in a pill (each opens
+ * its picker), a round × to take it away, and under it what the Planning already holds that day.
+ */
 @Composable
-private fun PickBox(label: String, value: String?, empty: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val colors = MaterialTheme.colorScheme
-    val shown = value ?: empty
-    Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = colors.surface,
-        border = BorderStroke(1.5.dp, if (value != null) colors.outline else colors.outlineVariant),
-        modifier = modifier
-            .heightIn(min = 64.dp)
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .clearAndSetSemantics {
-                contentDescription = "$label $shown"
-                role = Role.Button
-                if (enabled) onClick { onClick(); true } else disabled()
-            },
+private fun DateCard(
+    choice: DateChoice,
+    today: LocalDate,
+    planned: List<Event>?,
+    canRemove: Boolean,
+    onDay: () -> Unit,
+    onTime: () -> Unit,
+    onRemove: () -> Unit,
+) {
+    val shape = RoundedCornerShape(18.dp)
+    val dayLabel = stringResource(R.string.poll_day_label)
+    val hourLabel = stringResource(R.string.poll_hour_label)
+    val day = choice.day?.let { shortDayLabel(it) }
+    val hour = choice.time?.let(::formatTime) ?: stringResource(R.string.event_no_time).takeIf { choice.day != null }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .background(androidx.compose.ui.graphics.Color.White)
+            .border(1.dp, GlassColors.Line, shape)
+            .padding(start = 12.dp, end = 6.dp, top = 6.dp, bottom = 10.dp),
     ) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-            Text(label, style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-            Text(
-                shown,
-                fontSize = if (value != null) 18.sp else 15.sp,
-                fontWeight = FontWeight.Bold,
-                color = if (value != null) colors.onSurface else colors.onSurfaceVariant,
-            )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .heightIn(min = 56.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable(role = Role.Button, onClick = onDay)
+                    .clearAndSetSemantics {
+                        contentDescription = "$dayLabel ${day ?: ""}".trim()
+                        role = Role.Button
+                        onClick { onDay(); true }
+                    }
+                    .padding(horizontal = 4.dp),
+            ) {
+                Text(
+                    "📅 " + (day ?: stringResource(R.string.event_pick_date)),
+                    color = if (day != null) GlassColors.Brown else GlassColors.Soft,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = if (day != null) 18.sp else 16.sp,
+                )
+            }
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .heightIn(min = 56.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable(enabled = choice.day != null, role = Role.Button, onClick = onTime)
+                    .clearAndSetSemantics {
+                        contentDescription = "$hourLabel ${hour ?: ""}".trim()
+                        role = Role.Button
+                        if (choice.day != null) onClick { onTime(); true } else disabled()
+                    }
+                    .padding(horizontal = 4.dp),
+            ) {
+                Text(
+                    hour ?: stringResource(R.string.poll_add_time),
+                    color = if (choice.day != null) GlassColors.Brown else GlassColors.Soft,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(Color(0xFFF6EEE3))
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                )
+            }
+            Spacer(Modifier.weight(0.01f))
+            if (canRemove) {
+                val name = day ?: stringResource(R.string.event_pick_date)
+                IconButton(onClick = onRemove, modifier = Modifier.size(56.dp)) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(44.dp).clip(CircleShape).background(Color(0xFFF6EEE3))) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.poll_remove_option, name), tint = GlassColors.Brown)
+                    }
+                }
+            }
         }
+        if (choice.day != null && planned != null) PlannedLine(planned, Modifier.padding(start = 4.dp))
     }
 }
+
+/** « ✓ Rien de prévu au Planning » in green, or « ⚠ Judo de Noé · 10 h » in orange (récit 127). */
+@Composable
+internal fun PlannedLine(planned: List<Event>, modifier: Modifier = Modifier, extra: String? = null) {
+    val text = plannedText(planned, stringResource(R.string.poll_planned_free))
+    val free = planned.isEmpty()
+    Text(
+        listOfNotNull(text, extra).joinToString(" · "),
+        color = if (free) GlassColors.Green else GlassColors.Warning,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 14.sp,
+        modifier = modifier,
+    )
+}
+
+/** The words of [PlannedLine]: the first event and its hour, « +1 » for the others. */
+internal fun plannedText(planned: List<Event>, free: String): String {
+    if (planned.isEmpty()) return "✓ $free"
+    val first = planned.sortedWith(compareBy(nullsLast()) { it.time }).first()
+    val hour = first.time?.let { if (it.minute == 0) "${it.hour} h" else "${it.hour} h ${"%02d".format(it.minute)}" }
+    val more = if (planned.size > 1) " +${planned.size - 1}" else ""
+    return "⚠ " + listOfNotNull(first.title, hour).joinToString(" · ") + more
+}
+
+/** « Sam. 19 déc. », the short day of a proposed date. */
+internal fun shortDayLabel(day: LocalDate): String =
+    day.format(SHORT_DAY).replaceFirstChar { it.titlecase(java.util.Locale.FRANCE) }
+
+private val SHORT_DAY = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.FRANCE)
 
 @Composable
 private fun ChoicesSection(
@@ -546,9 +690,9 @@ private fun EventHeader(event: PollEvent, today: LocalDate) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .creamGlass(18.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp),
-        color = MaterialTheme.colorScheme.onSecondaryContainer,
+        color = GlassColors.Brown,
     )
 }
 
@@ -614,5 +758,23 @@ internal fun previewPollEdit(kind: Poll.Kind = Poll.Kind.Date, errors: Set<PollF
 @FamiliaPreviews
 @Composable
 private fun PollEditScreenPreview() {
-    FamiliaTheme { Surface { PollEditScreen(previewPollEdit(), {}, {}, {}, {}, {}, {}, {}, today = LocalDate.of(2026, 11, 20)) } }
+    FamiliaTheme { Surface { PollEditScreen(previewPollEdit(), {}, {}, {}, {}, {}, {}, {}, today = LocalDate.of(2026, 11, 20), planned = previewPlanned()) } }
 }
+
+/** Fictional Planning for the previews: the 19 is free, « Judo de Noé » at 10 h the 20. */
+internal fun previewPlanned(): Map<LocalDate, List<Event>> = mapOf(
+    LocalDate.of(2026, 12, 19) to emptyList(),
+    LocalDate.of(2026, 12, 20) to listOf(
+        Event(
+            id = "e1",
+            title = "Judo de Noé",
+            date = LocalDate.of(2026, 12, 20),
+            time = LocalTime.of(10, 0),
+            place = null,
+            note = null,
+            target = EventTarget.ForFamily,
+            authorId = "ines",
+            authorName = "Inès",
+        ),
+    ),
+)

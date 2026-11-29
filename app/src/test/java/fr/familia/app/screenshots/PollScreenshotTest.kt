@@ -9,6 +9,7 @@ import fr.familia.app.feature.polls.detail.PollDetailScreen
 import fr.familia.app.feature.polls.detail.PollDetailUiState
 import fr.familia.app.feature.polls.detail.previewPollDetail
 import fr.familia.app.feature.polls.edit.PollEditScreen
+import fr.familia.app.feature.polls.edit.previewPlanned
 import fr.familia.app.feature.polls.edit.previewPollEdit
 import fr.familia.app.feature.polls.list.PollsScreen
 import fr.familia.app.feature.polls.list.previewPolls
@@ -28,11 +29,14 @@ class PollScreenshotTest {
     private val today = LocalDate.of(2026, 11, 20)
 
     private val list: @Composable () -> Unit = { Surface { PollsScreen(previewPolls(), {}, {}, {}, {}, today = today) } }
-    private val form: @Composable () -> Unit = { Surface { PollEditScreen(previewPollEdit(), {}, {}, {}, {}, {}, {}, {}, today = today) } }
+    private val form: @Composable () -> Unit = { Surface { PollEditScreen(previewPollEdit(), {}, {}, {}, {}, {}, {}, {}, today = today, planned = previewPlanned()) } }
     private val formChoice: @Composable () -> Unit = {
         Surface { PollEditScreen(previewPollEdit(Poll.Kind.Choice), {}, {}, {}, {}, {}, {}, {}, today = today) }
     }
     private val date: @Composable () -> Unit = { Surface { detail(previewPollDetail()) } }
+    private val author: @Composable () -> Unit = {
+        Surface { detail(previewPollDetail().copy(isMine = true, canManage = true, canChooseDate = true)) }
+    }
     private val choice: @Composable () -> Unit = { Surface { detail(previewPollDetail(Poll.Kind.Choice)) } }
 
     @Composable
@@ -70,6 +74,9 @@ class PollScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun pollDateFontScale200() = capture("sondage_date_police_200", content = date)
+
+    @Test
+    fun pollDateAuthorLight() = capture("sondage_date_auteur_clair", content = author)
 
     @Test
     fun pollChoiceLight() = capture("sondage_choix_clair", content = choice)

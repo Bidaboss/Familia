@@ -3011,7 +3011,10 @@
     <string name="event_polls_title">Sondages</string>
     <string name="event_polls_new">Lancer un sondage</string>
     <string name="event_polls_hint">Une date, un menu, un lieu : les invités répondent.</string>
-    <string name="poll_kind">Type de sondage</string>
+    <string name="poll_kind">Quel sondage ?</string>
+    <string name="poll_kind_date_hint">oui, peut-être ou non</string>
+    <string name="poll_kind_choice_hint">un lieu, un menu…</string>
+    <string name="poll_planned_free">Rien de prévu au Planning</string>
     <string name="poll_question">Question</string>
     <string name="poll_question_hint_date">Quand fait-on le repas de Noël ?</string>
     <string name="poll_question_hint_choice">Quel restaurant pour l\'anniversaire ?</string>
@@ -3026,7 +3029,7 @@
     <string name="poll_motive_q_place">Où fait-on %1$s ?</string>
     <string name="poll_motive_q_menu">Que mange-t-on pour %1$s ?</string>
     <string name="poll_question_hint_event">Une question sur %1$s</string>
-    <string name="poll_dates">Dates proposées</string>
+    <string name="poll_dates">Les dates proposées</string>
     <string name="poll_dates_hint">De 2 à 5 dates. L\'heure est facultative.</string>
     <string name="poll_choices">Réponses proposées</string>
     <string name="poll_choices_hint">De 2 à 6 réponses.</string>
@@ -3066,6 +3069,12 @@
     <!-- Detail -->
     <string name="poll_unavailable_title">Ce sondage n\'existe plus</string>
     <string name="poll_unavailable_body">Il a été supprimé, ou il ne t\'est pas destiné.</string>
+    <string name="poll_detail_title">Sondage</string>
+    <string name="poll_until">jusqu\'au %1$s</string>
+    <string name="poll_answered_count">%1$d sur %2$d ont répondu</string>
+    <string name="poll_for_author">Pour l\'auteur</string>
+    <string name="poll_author_hint">Choisir la date crée l\'événement dans le Planning.</string>
+    <string name="poll_choose_leader">📅 Choisir le %1$s</string>
     <string name="poll_my_answer">Ma réponse</string>
     <string name="poll_answer_for">Réponse de %1$s</string>
     <string name="poll_answer_yes">Oui</string>
