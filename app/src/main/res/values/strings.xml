@@ -4499,8 +4499,6 @@
     <string name="feed_comment_hours_ago">Il y a %1$d h</string>
     <string name="feed_detail_comments_title">Commentaires (%1$d)</string>
     <string name="feed_detail_no_comment">Pas encore de commentaire</string>
-    <string name="feed_detail_told_one">%1$s sera prévenu de ton commentaire.</string>
-    <string name="feed_detail_told_many">%1$s seront prévenus de ton commentaire.</string>
     <plurals name="feed_detail_photo_count">
         <item quantity="one">Photo</item>
         <item quantity="many">%1$d photos</item>
