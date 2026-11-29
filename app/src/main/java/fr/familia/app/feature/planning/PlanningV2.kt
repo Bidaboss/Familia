@@ -418,14 +418,13 @@ private fun PlanningHeaderCard(
     }
 }
 
-/** One half of « Semaine | Mois »: brown when on, white otherwise; 48 dp, 56 dp at a large text. */
+/** One half of « Semaine | Mois »: brown when on, white otherwise; 56 dp high (règle du projet). */
 @Composable
 private fun Segment(label: String, on: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val big = LocalDensity.current.fontScale >= LARGE_TEXT
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .heightIn(min = if (big) 56.dp else 48.dp)
+            .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(18.dp))
             .background(if (on) Brown else Color.White)
             .clickable(role = Role.Tab, onClick = onClick)
@@ -438,12 +437,12 @@ private fun Segment(label: String, on: Boolean, modifier: Modifier, onClick: () 
 
 @Composable
 private fun RoundArrow(back: Boolean, enabled: Boolean, label: String, onClick: () -> Unit) {
-    // 48 dp to touch, the white round of the maquette drawn at 40 dp inside.
+    // 56 dp to touch (règle du projet), the white round of the maquette drawn at 40 dp inside.
     IconButton(
         onClick = onClick,
         enabled = enabled,
         colors = IconButtonDefaults.iconButtonColors(contentColor = Brown, disabledContentColor = Brown.copy(alpha = 0.3f)),
-        modifier = Modifier.size(48.dp),
+        modifier = Modifier.size(56.dp),
     ) {
         Box(
             contentAlignment = Alignment.Center,
@@ -494,7 +493,6 @@ private fun MonthDays(
     dots: (LocalDate) -> List<PlanningKind>,
     onChoose: (LocalDate) -> Unit,
 ) {
-    val big = LocalDensity.current.fontScale >= LARGE_TEXT
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val gap = 3.dp
         val width: Dp = (maxWidth - gap * 6) / 7
@@ -519,7 +517,7 @@ private fun MonthDays(
                         if (date == null) {
                             Spacer(Modifier.width(width))
                         } else {
-                            DayCell(date, today, chosen = date == chosen, width = width, minHeight = if (big) 56.dp else 48.dp, showWeekday = false, kinds = dots(date), count = countOf(byDate[date]), onChoose = onChoose)
+                            DayCell(date, today, chosen = date == chosen, width = width, minHeight = 56.dp, showWeekday = false, kinds = dots(date), count = countOf(byDate[date]), onChoose = onChoose)
                         }
                     }
                 }
