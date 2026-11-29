@@ -25,7 +25,17 @@ data class TravelPlace(
      */
     val tripId: String? = null,
     val tripName: String? = null,
+    /** « Avec qui ? » (récit 123 suite): the members who came, on the author's places only. */
+    val companionIds: List<String> = emptyList(),
+    /**
+     * A trip another member shared with this one: the server's copy in this carnet, with who shared it.
+     * Never edited here; « Retirer » takes it out of this carnet only.
+     */
+    val sharedById: String? = null,
+    val sharedByName: String? = null,
 ) {
+    val isShared: Boolean get() = sharedById != null
+
     companion object {
         const val MAX_NAME = 80
         const val MAX_COUNTRY = 60

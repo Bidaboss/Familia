@@ -1030,9 +1030,13 @@ Droits : ceux qui suivent le voyage lisent ; chaque participant choisit une autr
 | `days` | entier, 1 à 365 | Le nombre de jours |
 | `tripId` | texte, facultatif | « Ajouter un voyage » (26/11) : l'id du premier lieu, commun à tous les lieux d'un même voyage ; absent pour un lieu ajouté seul |
 | `tripName` | texte, facultatif, 1 à 80 | Le nom du voyage (« Le tour des îles ») ; absent : le premier lieu |
+| `companionIds` | liste d'ids, facultatif, 12 au plus | « Avec qui ? » (récit 123 suite) : les membres venus, jamais l'auteur ; seulement sur les lieux de l'auteur |
+| `sharedById`, `sharedByName` | texte | Seulement sur une copie écrite par le serveur : qui a partagé le voyage (« avec Camille ») |
 | `createdAt` | horodatage | Heure du serveur |
 
-Un voyage fait hors de l'appli (règle 38) : ni étape, ni kilomètre, ni photo. Privé : seul son membre le lit, l'ajoute et le supprime, l'admin principal compris ; jamais modifié. « Modifier le voyage » (26/11) remplace donc ses lieux : les anciens sont supprimés et les nouveaux écrits dans un même lot, avec un nouveau `tripId`. Absent de « Voir comme ». La suppression du membre l'efface (`deleteMemberData`). Tests : `firebase/tests/travelPlaces.test.mjs`.
+Un voyage fait hors de l'appli (règle 38) : ni étape, ni kilomètre, ni photo. Privé : seul son membre le lit, l'ajoute et le supprime, l'admin principal compris ; jamais modifié. « Modifier le voyage » (26/11) remplace donc ses lieux : les anciens sont supprimés et les nouveaux écrits dans un même lot, en gardant le `tripId` (récit 123 suite). Absent de « Voir comme ».
+
+**Accompagnants (récit 123 suite).** La function `onTravelPlaceWritten` (`functions/src/travelPlaces.ts`) copie chaque lieu qui a des `companionIds` dans le carnet de chaque accompagnant, en `members/{accompagnant}/travelPlaces/{auteur}_{lieu}`, avec `tripId` = `{auteur}_{tripId}` et `sharedById`/`sharedByName`. Elle ne copie que vers un membre qui a l'appli, et le voyage d'un enfant ne va qu'à ses parents ou à d'autres enfants. Les copies suivent le lieu : elles sont modifiées et supprimées avec lui, ou quand l'accompagnant est retiré. Une copie ne déclenche rien, donc il n'y a pas de boucle. Le carnet reste privé, car chacun ne lit que le sien. Le client ne peut jamais écrire de copie (`sharedById` est refusé). L'accompagnant peut retirer la copie de son carnet : il écrit alors `members/{lui}/travelPlaceLeft/{auteur}_{tripId}` (`createdAt` seul, privé), et le serveur ne la recopie plus. `deleteMemberData` efface les copies d'un auteur supprimé et ses marques `travelPlaceLeft`. La suppression du membre l'efface (`deleteMemberData`). Tests : `firebase/tests/travelPlaces.test.mjs`.
 
 ### `trips/{tripId}/photos/{authorId}_{slot}`
 

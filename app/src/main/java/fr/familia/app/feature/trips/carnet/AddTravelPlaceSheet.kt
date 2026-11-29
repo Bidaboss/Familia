@@ -74,6 +74,8 @@ import fr.familia.app.feature.trips.TripDateButton
 import fr.familia.app.feature.trips.edit.DestinationSearch
 import java.time.LocalDate
 import kotlinx.coroutines.launch
+import fr.familia.app.core.ui.HouseholdMemberPicker
+import fr.familia.app.core.ui.PickGroup
 
 /** One place of « Ajouter un voyage »: what is typed, the place chosen, its days. */
 private class StopDraft(query: String = "", place: Place? = null, days: Int = DEFAULT_DAYS) {
@@ -114,15 +116,21 @@ fun AddTravelPlaceSheet(
     saving: Boolean,
     failed: Boolean,
     suggest: suspend (String) -> List<Place>,
-    onSave: (name: String?, start: LocalDate, stops: List<Pair<Place, Int>>) -> Unit,
+    onSave: (name: String?, start: LocalDate, stops: List<Pair<Place, Int>>, companions: Set<String>) -> Unit,
     onDismiss: () -> Unit,
     editing: ManualTrip? = null,
     onRemoveTrip: (() -> Unit)? = null,
+    /** « Avec qui ? » (récit 123 suite): who may be picked, by household; empty: no line. */
+    companionGroups: List<PickGroup> = emptyList(),
 ) {
     var name by rememberSaveable { mutableStateOf(editing?.name.orEmpty()) }
     var date by rememberSaveable { mutableStateOf(editing?.start) }
     var problem by rememberSaveable { mutableStateOf<TravelPlaceProblem?>(null) }
     var askingRemove by rememberSaveable { mutableStateOf(false) }
+    // The ids joined by « , »: a String keeps across a rotation.
+    var companionsSaved by rememberSaveable { mutableStateOf(editing?.companionIds.orEmpty().joinToString(",")) }
+    val pickable = companionGroups.flatMap { group -> group.members.map { it.id } }.toSet()
+    val companions = companionsSaved.split(',').filter { it.isNotBlank() && it in pickable }.toSet()
     var dragging by remember { mutableStateOf<StopDraft?>(null) }
     var dragOffset by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
     val stops = remember {
@@ -210,6 +218,16 @@ fun AddTravelPlaceSheet(
                 }
             }
             DashedAddButton(stringResource(R.string.carnet_add_another)) { stops += StopDraft() }
+            if (companionGroups.isNotEmpty()) {
+                Label(stringResource(R.string.carnet_add_with))
+                Text(stringResource(R.string.carnet_add_with_hint), style = MaterialTheme.typography.bodyMedium, color = CarnetColors.Soft)
+                HouseholdMemberPicker(
+                    groups = companionGroups,
+                    selected = companions,
+                    onChange = { picked -> companionsSaved = picked.joinToString(",") },
+                    enabled = !saving,
+                )
+            }
             problem?.let { Text(stringResource(problemText(it)), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold) }
             if (failed) Text(stringResource(R.string.carnet_add_failed), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
             Button(
@@ -217,7 +235,7 @@ fun AddTravelPlaceSheet(
                     val first = stops.firstOrNull { it.place == null }
                     problem = travelPlaceProblem(first == null, date, total.takeIf { it in 1..TravelPlace.MAX_DAYS }, today)
                     val day = date
-                    if (problem == null && day != null) onSave(name.trim().ifEmpty { null }, day, stops.map { stop -> stop.namedPlace() to stop.days })
+                    if (problem == null && day != null) onSave(name.trim().ifEmpty { null }, day, stops.map { stop -> stop.namedPlace() to stop.days }, companions)
                 },
                 enabled = !saving && ready,
                 colors = ButtonDefaults.buttonColors(containerColor = CarnetColors.Ink, contentColor = androidx.compose.ui.graphics.Color.White),

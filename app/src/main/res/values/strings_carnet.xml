@@ -118,4 +118,9 @@
         <item quantity="one">%1$s · %2$d j · %3$d lieu</item>
         <item quantity="other">%1$s · %2$d j · %3$d lieux</item>
     </plurals>
+    <!-- « Avec qui ? » (récit 123 suite) -->
+    <string name="carnet_add_with">Avec qui ? (facultatif)</string>
+    <string name="carnet_add_with_hint">Le voyage apparaîtra aussi dans leur carnet.</string>
+    <string name="carnet_shared_with">avec %1$s</string>
+    <string name="carnet_leave_body">Il disparaît de ton carnet. Il reste dans celui de %1$s.</string>
 </resources>

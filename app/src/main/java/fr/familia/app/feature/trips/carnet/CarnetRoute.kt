@@ -17,6 +17,7 @@ import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.ui.pickGroups
 import kotlinx.serialization.Serializable
 
 /** « Carnet de baroudeur » of the member (récit 107), from the list of the trips. */
@@ -43,6 +44,11 @@ fun CarnetRoute(container: AppContainer?, currentMember: Member, onBack: () -> U
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val adding by viewModel.adding.collectAsStateWithLifecycle()
+    // « Avec qui ? » (récit 123 suite): who may come, by household, mine first.
+    val family by viewModel.companions.collectAsStateWithLifecycle()
+    val others = stringResource(R.string.members_other_household)
+    val companionGroups = family?.let { f -> pickGroups(f.members, f, currentMember.householdId, others).filter { it.members.isNotEmpty() } }.orEmpty()
+    val names = family?.members.orEmpty().associate { it.id to it.firstName }
     var sheet by rememberSaveable { mutableStateOf(false) }
     var lastName by rememberSaveable { mutableStateOf("") }
     /** « Modifier le voyage »: the id of the first place of the trip open in the sheet, else null. */
@@ -67,6 +73,7 @@ fun CarnetRoute(container: AppContainer?, currentMember: Member, onBack: () -> U
         onRemove = viewModel::removeTrip,
         snackbar = snackbar,
         onEdit = { trip -> viewModel.resetAdding(); editingId = trip.places.first().id; sheet = true },
+        names = names,
     )
     if (sheet && (editingId == null || editing != null)) {
         // A new key for each trip: the sheet starts again from what is saved.
@@ -75,14 +82,15 @@ fun CarnetRoute(container: AppContainer?, currentMember: Member, onBack: () -> U
             saving = adding == AddState.Saving,
             failed = adding == AddState.Failed,
             suggest = { query -> locator?.suggest(query, 6).orEmpty() },
-            onSave = { name, date, stops ->
+            onSave = { name, date, stops, companions ->
                 lastName = name ?: fr.familia.app.feature.trips.edit.destinationName(stops.first().first)
                 edited = editing != null
-                viewModel.addTrip(name, date, stops, replacing = editing)
+                viewModel.addTrip(name, date, stops, replacing = editing, companionIds = companions)
             },
             onDismiss = { sheet = false; editingId = null },
             editing = editing,
             onRemoveTrip = editing?.let { trip -> { sheet = false; editingId = null; viewModel.removeTrip(trip) } },
+            companionGroups = companionGroups,
         ) }
     }
 }

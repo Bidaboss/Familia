@@ -3557,9 +3557,13 @@ service cloud.firestore {
 
     // « Ajouter un voyage » (retour de l'admin du 26/11): the places of one trip share an optional
     // tripId (the id of its first place) and tripName; older versions write neither.
-    function isValidTravelPlace(p) {
+    // « Avec qui ? » (récit 123 suite): companionIds, up to 12 members, never the author. The server
+    // copies the place into their carnets (functions/src/travelPlaces.ts) and checks who may receive
+    // it; a member never writes into another carnet, and never a copy (sharedById) into their own.
+    function isValidTravelPlace(p, memberId) {
       return p.keys().hasAll(['name', 'country', 'countryCode', 'lat', 'lng', 'date', 'days', 'createdAt'])
-        && p.keys().hasOnly(['name', 'country', 'countryCode', 'lat', 'lng', 'date', 'days', 'createdAt', 'tripId', 'tripName'])
+        && p.keys().hasOnly(['name', 'country', 'countryCode', 'lat', 'lng', 'date', 'days', 'createdAt', 'tripId', 'tripName', 'companionIds'])
+        && (!('companionIds' in p) || (p.companionIds is list && p.companionIds.size() <= 12 && !(memberId in p.companionIds)))
         && (!('tripId' in p) || (p.tripId is string && p.tripId.matches('^[A-Za-z0-9_-]{1,64}$')))
         && (!('tripName' in p) || (p.tripName is string && p.tripName.size() > 0 && p.tripName.size() <= 80))
         && p.name is string && p.name.size() > 0 && p.name.size() <= 80
@@ -3576,7 +3580,18 @@ service cloud.firestore {
 
     match /members/{memberId}/travelPlaces/{placeId} {
       allow read, delete: if isMember() && myMemberId() == memberId;
-      allow create: if isMember() && myMemberId() == memberId && isValidTravelPlace(request.resource.data);
+      allow create: if isMember() && myMemberId() == memberId && isValidTravelPlace(request.resource.data, memberId);
+      allow update: if false;
+    }
+
+    // members/{memberId}/travelPlaceLeft/{tripKey} (récit 123 suite): a trip shared by another member
+    // that this member took out of their carnet; the server does not copy it to them again. Private.
+    match /members/{memberId}/travelPlaceLeft/{tripKey} {
+      allow read, delete: if isMember() && myMemberId() == memberId;
+      allow create: if isMember() && myMemberId() == memberId
+        && tripKey.matches('^[A-Za-z0-9_-]{1,160}$')
+        && request.resource.data.keys().hasOnly(['createdAt'])
+        && request.resource.data.createdAt == request.time;
       allow update: if false;
     }
 
