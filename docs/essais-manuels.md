@@ -2947,6 +2947,17 @@ Sur un téléphone en Android 10 ou plus :
 3. Ouvrir la page d'une destination du milieu et choisir un départ trop tard : « Toutes les nuits sont prises : enlève-en une ailleurs. » Pour la dernière destination, c'est la phrase de l'étape 2.
 4. Retirer une nuit à une destination : le « + » des autres redevient actif, et la phrase disparaît.
 
+## Voyages, Croisière et Road trip : navire, Bateau, « À bord » et km entre arrêts (récit 125)
+
+**Publier Firebase : oui** (champ `shipName` du voyage, type d'étape `boat` dans les règles, rappel de départ du bateau dans les fonctions), fait par la publication automatique après la fusion.
+1. Voyages, « + » : choisir 🛳️ Croisière dans « Type de voyage ». Le champ « Nom du navire (facultatif) » apparaît dessous. Le remplir (« Belle Étoile »), créer le voyage.
+2. Dans « Le trajet », ajouter un transport avec le « + » : le type proposé est « Bateau » (nouveau choix, aussi dans la liste des transports). Ajouter deux escales : sous chacune, une tuile crème « À bord · Belle Étoile » avec ses nuits, tant qu'aucun hébergement n'y est ajouté. La page de l'escale la montre aussi.
+3. Modifier le voyage, passer en 🚐 Road trip : le nom du navire disparaît, l'enregistrement passe. Le transport proposé par le « + » redevient « Voiture ».
+4. Road trip avec deux arrêts placés sur la carte et sans transport entre eux : « 🚗 105 km » s'affiche entre les deux. Le total compte dans « km parcourus » du carnet de baroudeur.
+5. Repasser en Classique : plus de « À bord » ni de km entre arrêts.
+6. Dans n'importe quel voyage, « Quel type d'étape ? » propose Vol, Train, Bus, Voiture et Bateau : trois tuiles puis deux, de la même taille (deux par ligne en grand texte).
+7. Une étape Bateau avec une heure de départ envoie le rappel de la veille à 18 h et du matin à 7 h, comme un vol : « Bateau pour Bastia à 20 h 00. »
+
 ## Voyages : la photo principale seulement ajoutée à la main (demande du 29/11 soir)
 
 **Publier Firebase : oui** (les règles n'acceptent plus que la photo ajoutée à la main), puis « APK de publication ».

@@ -9,6 +9,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripKind
+import fr.familia.app.core.model.MAX_SHIP_NAME
 import fr.familia.app.core.model.TripLandscape
 import fr.familia.app.core.model.TripArrival
 import fr.familia.app.core.model.TripItem
@@ -83,6 +84,8 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
 
     override suspend fun saveTrip(trip: Trip, isNew: Boolean) {
         val ref = db.collection(TRIPS).document(trip.id)
+        // Récit 125: a ship only for a cruise, at most MAX_SHIP_NAME characters (the rules refuse the rest).
+        val ship = trip.shipName?.trim()?.take(MAX_SHIP_NAME)?.takeIf { it.isNotEmpty() && trip.kind == TripKind.Cruise }
         val fields = mapOf(
             "title" to trip.title,
             "startDate" to trip.startDate.toString(),
@@ -94,14 +97,18 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
         )
         if (isNew) {
             ref.set(
-                fields + (if (trip.kind == TripKind.Classic) emptyMap() else mapOf("kind" to trip.kind.key)) + mapOf(
+                fields + (if (trip.kind == TripKind.Classic) emptyMap() else mapOf("kind" to trip.kind.key)) +
+                    (ship?.let { mapOf("shipName" to it) } ?: emptyMap()) + mapOf(
                     "creatorId" to trip.creatorId,
                     "creatorName" to trip.creatorName,
                     "createdAt" to FieldValue.serverTimestamp(),
                 ),
             ).await()
         } else {
-            ref.update(fields + ("kind" to if (trip.kind == TripKind.Classic) FieldValue.delete() else trip.kind.key)).await()
+            ref.update(
+                fields + ("kind" to if (trip.kind == TripKind.Classic) FieldValue.delete() else trip.kind.key) +
+                    ("shipName" to (ship ?: FieldValue.delete())),
+            ).await()
         }
     }
 
@@ -305,6 +312,7 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
             landscape = TripLandscape.of(getString("landscape")),
             currency = getString("currency")?.takeIf { it.matches(CURRENCY_CODE) },
             kind = TripKind.of(getString("kind")),
+            shipName = getString("shipName")?.takeIf { it.isNotBlank() },
         )
     }
 
