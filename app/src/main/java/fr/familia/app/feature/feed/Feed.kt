@@ -95,9 +95,8 @@ class FeedNavigation(
     /** An album of an event or a trip, on one of its photos (fil voyage). */
     val onOpenAlbumPhoto: (MemoryAlbum, String) -> Unit = { _, _ -> },
     val onOpenWeeklyQuestion: () -> Unit = {},
-    /** Se souvenir en un seul lieu (récit 71): a capsule opened, the récap of the week, « Notre année ». */
+    /** Se souvenir en un seul lieu (récit 71): a capsule opened, « Notre année ». */
     val onOpenCapsule: (String) -> Unit = {},
-    val onOpenRecap: () -> Unit = {},
     val onOpenYear: (Int) -> Unit = {},
     /** A wish list (the card « Envies », récit 116). */
     val onOpenGiftList: (String) -> Unit = {},
@@ -163,14 +162,16 @@ fun feedDays(cards: List<FeedCard>): List<Pair<LocalDate, List<FeedCard>>> =
     cards.groupBy(::feedDay).toList()
 
 /**
- * « Aujourd'hui · mardi 24 novembre », « Hier · lundi 23 novembre », « Samedi 21 novembre » (the
- * prototype gives the whole date, today too), with the year when it is not this one.
+ * « Aujourd'hui · dim. 29 nov. », « Hier · sam. 28 nov. », « Samedi 21 novembre », with the year when
+ * it is not this one. Today and yesterday write the date short, so they hold on one line in their
+ * pill (retour du 29/11).
  */
 fun feedDayLabel(date: LocalDate, today: LocalDate, todayLabel: String, yesterdayLabel: String): String {
     val full = frenchDate(date, if (date.year == today.year) "EEEE d MMMM" else "EEEE d MMMM yyyy")
+    val short = frenchDate(date, "EEE d MMM")
     return when (date) {
-        today -> "$todayLabel · $full"
-        today.minusDays(1) -> "$yesterdayLabel · $full"
+        today -> "$todayLabel · $short"
+        today.minusDays(1) -> "$yesterdayLabel · $short"
         else -> full.replaceFirstChar { it.titlecase(Locale.FRANCE) }
     }
 }

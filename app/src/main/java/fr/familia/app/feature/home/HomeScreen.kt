@@ -47,7 +47,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import fr.familia.app.feature.discover.DiscoverModule
 import fr.familia.app.R
@@ -152,8 +151,6 @@ fun HomeRoute(
     onOpenMember: (String) -> Unit = {},
     /** An opened capsule, from its card of the fil (récit 71). */
     onOpenCapsule: (String) -> Unit = {},
-    /** « La semaine de la famille », from its card of the fil (récit 71). */
-    onOpenRecap: () -> Unit = {},
     /** The Accueil on the photo of the theme (récit 113): its header and its scroll; null: as before. */
     photo: PhotoHome? = null,
 ) {
@@ -206,21 +203,24 @@ fun HomeRoute(
     }
     // La gazette is for everyone, with no switch (l'admin, 25/11): the old newsFeed switch goes in lot 2.
     val feed = rememberFeedState(container, currentMember)
-    // La gazette is the Accueil (récit 115): the app always opens on it, « Ma journée » never opens alone.
-    var myDayOpen by rememberSaveable { mutableStateOf(false) }
+    // The banner « Ma journée » (piste B, 29/11): folded by default, as the member left it until the
+    // next day.
+    val bannerPrefs = remember(context) { MyDayBannerPreferences(context.applicationContext) }
+    var myDayOpen by remember(today) { mutableStateOf(bannerPrefs.isOpen(today)) }
+    val setMyDay: (Boolean) -> Unit = { open ->
+        myDayOpen = open
+        bannerPrefs.setOpen(open, today)
+    }
     // « La gazette » of Tout Familia brings the gazette back (récit 71).
     val feedAsked by FeedOpenRequest.asked.collectAsState()
     LaunchedEffect(feedAsked) {
-        if (feedAsked) {
-            myDayOpen = false
-            FeedOpenRequest.consume()
-        }
+        if (feedAsked) FeedOpenRequest.consume()
     }
-    // A « rejoins-moi » opens « Ma journée », where its tile is (l'admin, 20/11): the member asked for it.
+    // A « rejoins-moi » unfolds the banner, where its places are (l'admin, 20/11): the member asked for it.
     val todayAsked by TodayOpenRequest.asked.collectAsState()
     LaunchedEffect(todayAsked) {
         if (todayAsked) {
-            myDayOpen = true
+            setMyDay(true)
             TodayOpenRequest.consume()
         }
     }
@@ -236,7 +236,6 @@ fun HomeRoute(
             onOpenAlbumPhoto = actions.onOpenAlbumPhoto,
             onOpenWeeklyQuestion = onOpenWeeklyQuestion,
             onOpenCapsule = onOpenCapsule,
-            onOpenRecap = onOpenRecap,
             onOpenYear = onOpenYear,
             onOpenGiftList = actions.onOpenList,
             onOpenGoodDeal = actions.onOpenGoodDeal,
@@ -302,20 +301,21 @@ fun HomeRoute(
         mySurprises = mySurprises,
         surprisesToRate = surprisesToRate,
         myDayOpen = myDayOpen,
-        onMyDay = { myDayOpen = it },
-        helpCount = help?.todos?.size ?: 0,
+        onMyDay = setMyDay,
+        helpRequests = help?.todos?.map { it.request }.orEmpty(),
+        onOpenChallenge = if (hasChallenge) onOpenChallenges else null,
         feed = feed.let { f ->
-            { summary ->
+            { banner, pill ->
                 CompositionLocalProvider(LocalFeedNavigation provides feedNavigation) {
                     // « ＋ Publier » floats over the gazette (brief §3, récit 117); never in « Voir comme ».
                     val publish: (() -> Unit)? = if (f.context?.readOnly == false) onPublishPost else null
                     if (photo != null) {
-                        // The folded header (brief §3, fiche Y1): « Bonjour » and the line of « Ma
-                        // journée »; no title over the gazette (prototype, retour du 26/11).
-                        val top: @Composable () -> Unit = { photo.header(summary) }
-                        CompositionLocalProvider(LocalFeedGlass provides true) { FeedList(f, top = top, onPublish = publish) }
+                        // « Bonjour », the date, then the banner « Ma journée » (prototype v225); no
+                        // title over the gazette (prototype, retour du 26/11).
+                        val top: @Composable () -> Unit = { photo.header(banner) }
+                        CompositionLocalProvider(LocalFeedGlass provides true) { FeedList(f, top = top, onPublish = publish, pinned = pill) }
                     } else {
-                        FeedList(f, top = { summary() }, onPublish = publish)
+                        FeedList(f, top = { banner() }, onPublish = publish, pinned = pill)
                     }
                 }
             }
@@ -392,13 +392,13 @@ private val PHOTO_FREE_TOP = 170.dp
 class PhotoHome(
     val theme: FamiliaThemeId,
     val scroll: PhotoScroll,
-    /** The greeting; with the gazette, given the line that opens « Ma journée » in place of the date. */
+    /** The greeting; with the gazette, given the banner « Ma journée » to show under it. */
     val header: @Composable (summary: (@Composable () -> Unit)?) -> Unit,
 )
 
 /**
- * Asks the Accueil to open « Ma journée » over the gazette: the notification « rejoins-moi »
- * (MainActivity), whose place is at the top of the day. Kept until the Accueil reads it.
+ * Asks the Accueil to unfold the banner « Ma journée »: the notification « rejoins-moi »
+ * (MainActivity), whose places are in it. Kept until the Accueil reads it.
  */
 object TodayOpenRequest {
     private val state = kotlinx.coroutines.flow.MutableStateFlow(false)

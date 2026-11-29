@@ -1078,7 +1078,6 @@ fun FamiliaApp(
                             onOpenMyProfile = { navController.navigate(MemberProfileDestination(currentMember.id)) { launchSingleTop = true } },
                             onOpenMember = { id -> navController.navigate(MemberProfileDestination(id)) },
                             onOpenCapsule = { id -> navController.navigate(CapsuleDetailDestination(id)) },
-                            onOpenRecap = { navController.navigate(RecapDestination) { launchSingleTop = true } },
                             onOpenDiscover = { module ->
                                 when (module) {
                                     DiscoverModule.WeeklyQuestion -> navController.navigate(WeeklyQuestionDestination())

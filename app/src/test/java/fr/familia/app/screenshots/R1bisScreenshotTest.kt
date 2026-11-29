@@ -106,46 +106,43 @@ class R1bisScreenshotTest {
     @Config(qualifiers = "w960dp-h600dp-xhdpi")
     fun homeTablet() = capture("r1bis_accueil_tablette", content = home)
 
-    /** La gazette is the Accueil (récit 115): its header line, then « Ma journée » opened over it. */
-    private fun gazette(open: Boolean): @Composable () -> Unit = {
+    /** La gazette is the Accueil (récit 115): the banner « Ma journée » at its top (piste B, 29/11). */
+    private fun gazette(open: Boolean, pinned: Boolean = false): @Composable () -> Unit = {
         Surface {
             HomeR1bisScreen(
                 state, HomeActions(), HomeR1bisActions(),
-                feed = { summary ->
+                feed = { banner, pill ->
                     Column(Modifier.padding(16.dp)) {
-                        summary()
+                        if (pinned) pill?.invoke {} else banner()
                         Text("La gazette de la famille")
                     }
                 },
                 myDayOpen = open,
+                onOpenChallenge = {},
             )
         }
     }
 
     @Test
-    fun gazetteHome() = capture("gazette_accueil_ligne_ma_journee", content = gazette(open = false))
+    fun gazetteHome() = capture("gazette_ma_journee_repliee", content = gazette(open = false))
 
     @Test
-    fun gazetteMyDay() = capture("gazette_ma_journee_ouverte", content = gazette(open = true))
+    fun gazetteMyDay() = capture("gazette_ma_journee_depliee", content = gazette(open = true))
 
-    /** The carnet stays a light page on a photo theme too (brief §8). */
     @Test
-    fun gazetteMyDayOnPhoto() = capture("gazette_ma_journee_carnet_lac", theme = FamiliaThemeId.Lake, content = gazette(open = true))
+    fun gazetteMyDayOnPhoto() = capture("gazette_ma_journee_depliee_lac", theme = FamiliaThemeId.Lake, content = gazette(open = true))
 
-    /** And in the dark mode of the phone. */
+    /** The pill at the top while the gazette scrolls down, something waiting. */
     @Test
-    fun gazetteMyDayDark() {
-        val content = gazette(open = true)
-        captureRoboImage("build/outputs/roborazzi/gazette_ma_journee_carnet_sombre.png") { FamiliaTheme(darkTheme = true) { content() } }
-    }
+    fun gazettePill() = capture("gazette_ma_journee_pastille", content = gazette(open = false, pinned = true))
 
     @Test
     @Config(fontScale = 2f)
-    fun gazetteMyDayFontScale200() = capture("gazette_ma_journee_carnet_police_200", content = gazette(open = true))
+    fun gazetteMyDayFontScale200() = capture("gazette_ma_journee_depliee_police_200", content = gazette(open = true))
 
     @Test
     @Config(fontScale = 2f)
-    fun gazetteHomeFontScale200() = capture("gazette_accueil_police_200", content = gazette(open = false))
+    fun gazetteHomeFontScale200() = capture("gazette_ma_journee_repliee_police_200", content = gazette(open = false))
 
     @Test
     fun allFamilia() = capture("r1bis_tout_familia", content = all)

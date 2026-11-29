@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -53,26 +54,18 @@ fun PhotoHomeHeader(
     today: LocalDate,
     avatar: @Composable () -> Unit,
     modifier: Modifier = Modifier,
-    /** With the gazette (récit 115, fiche Y1): the line that opens « Ma journée », in place of the date. */
+    /** With the gazette: the banner « Ma journée » under the greeting (piste B, prototype v225). */
     summary: (@Composable () -> Unit)? = null,
 ) {
     if (summary != null) {
-        // With the gazette, the slider of the zipper hangs over the top: the greeting starts under it,
-        // at least 8 dp under its bottom, so it never hides the 👋 (retour du 26/11). The avatar stays at
-        // the top right, as high as on the other screens of the app (retour du 26/11).
-        Box(modifier.fillMaxWidth()) {
-            Row(
-                Modifier.fillMaxWidth().padding(top = 64.dp, end = 56.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-            ) {
-                HomeLogo()
-                Column(Modifier.weight(1f)) {
-                    Greeting(firstName)
-                    summary()
-                }
+        // The avatar at the top right, as high as on the other screens of the app (retour du 26/11),
+        // « Bonjour » and the date under it, then the banner across the whole width.
+        Column(modifier.fillMaxWidth()) {
+            Box(Modifier.fillMaxWidth()) {
+                Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp)) { avatar() }
+                GreetingRow(firstName, today, Modifier.padding(top = 48.dp, end = 56.dp))
             }
-            Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp)) { avatar() }
+            summary()
         }
         return
     }
@@ -81,17 +74,34 @@ fun PhotoHomeHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        HomeLogo()
-        Column(Modifier.weight(1f)) {
-            Greeting(firstName)
-            Text(
-                frenchDate(today, "EEEE d MMMM").replaceFirstChar { it.titlecase(Locale.FRANCE) },
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, shadow = PhotoTitleShadow),
-                fontWeight = FontWeight.Bold,
-                color = DateCream,
-            )
-        }
+        GreetingRowContent(firstName, today)
         avatar()
+    }
+}
+
+/** The olive tree, « Bonjour Camille 👋 » and the date. */
+@Composable
+private fun GreetingRow(firstName: String, today: LocalDate, modifier: Modifier = Modifier) {
+    Row(
+        modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        GreetingRowContent(firstName, today)
+    }
+}
+
+@Composable
+private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate) {
+    HomeLogo()
+    Column(Modifier.weight(1f)) {
+        Greeting(firstName)
+        Text(
+            frenchDate(today, "EEEE d MMMM").replaceFirstChar { it.titlecase(Locale.FRANCE) },
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, shadow = PhotoTitleShadow),
+            fontWeight = FontWeight.Bold,
+            color = DateCream,
+        )
     }
 }
 

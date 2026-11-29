@@ -24,6 +24,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -140,6 +143,11 @@ fun FeedList(
     top: (@Composable () -> Unit)? = null,
     /** « ＋ Publier » floating at the bottom (brief §3); null in « Voir comme ». */
     onPublish: (() -> Unit)? = null,
+    /**
+     * What stays at the top once [top] has scrolled away (the pill of « Ma journée », piste B), given
+     * the way back to the top of the gazette; null: nothing stays.
+     */
+    pinned: (@Composable (onTop: () -> Unit) -> Unit)? = null,
 ) {
     val cards = state.cards
     val context = state.context
@@ -179,6 +187,8 @@ fun FeedList(
     }
     val memberOf: (String) -> Member? = remember(context) { { id -> context.member(id) } }
     val fab = rememberFabScroll()
+    val scope = rememberCoroutineScope()
+    val topGone by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
     Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
     LazyColumn(
         state = listState,
@@ -228,6 +238,11 @@ fun FeedList(
                     Text(stringResource(R.string.feed_more), fontWeight = FontWeight.ExtraBold)
                 }
             }
+        }
+    }
+    if (pinned != null && top != null && topGone) {
+        Box(Modifier.align(Alignment.TopCenter).padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) {
+            pinned { scope.launch { listState.animateScrollToItem(0) } }
         }
     }
     if (onPublish != null) {

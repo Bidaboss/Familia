@@ -1,10 +1,8 @@
 package fr.familia.app.feature.feed
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -16,31 +14,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.data.CapsuleRepository
 import fr.familia.app.core.data.FAMILY_ZONE
-import fr.familia.app.core.data.GoodNewsRepository
-import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.model.Capsule
-import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
-import fr.familia.app.feature.recap.WeekRecap
 import fr.familia.app.feature.yearago.MemoryAlbum
 import fr.familia.app.feature.yearago.YearAgoMemory
 import fr.familia.app.feature.yearago.yearAgoTitle
 import fr.familia.app.feature.yearinreview.YEAR_IN_REVIEW_START
-import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
@@ -137,69 +127,6 @@ class YearAgoFeedCard(val memory: YearAgoMemory, day: LocalDate) : FeedCard {
                 }
             }
             OutlinedButton(onClick = open, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.feed_year_ago_again)) }
-        }
-    }
-}
-
-/**
- * « La semaine de la famille » (lilas), in place of the récap (récit 36): on Sundays only, the week
- * that ends, from the same parts as the récap screen. A week with nothing to tell makes no card.
- */
-class WeekFeedSource(
-    private val goodNews: GoodNewsRepository?,
-    private val trips: TripRepository?,
-    private val members: List<Member>,
-    private val meId: String,
-    private val today: LocalDate,
-    private val now: () -> Instant = Instant::now,
-) : FeedSource {
-    override fun cards(window: FeedWindow): Flow<List<FeedCard>> {
-        if (today.dayOfWeek != DayOfWeek.SUNDAY) return flowOf(emptyList())
-        val news = goodNews?.observeLatest(WEEK_NEWS)?.catch { emit(emptyList()) } ?: flowOf(emptyList())
-        val followed = trips?.observeFollowedTrips(meId)?.catch { emit(emptyList()) } ?: flowOf(emptyList())
-        return combine(news, followed) { n, t ->
-            val week = WeekRecap(
-                photos = WeekRecap.photos(n, meId, now()),
-                birthdays = WeekRecap.birthdays(members, today),
-                challenge = null,
-                trips = WeekRecap.tripsUnderWay(t, today),
-            )
-            if (week.isEmpty) emptyList() else listOf(WeekFeedCard(week, today))
-        }
-    }
-
-    private companion object {
-        /** As many good news as the récap reads for one week. */
-        const val WEEK_NEWS = 60
-    }
-}
-
-class WeekFeedCard(val week: WeekRecap, sunday: LocalDate) : FeedCard {
-    override val key: String = "week:$sunday"
-    override val at: Instant = sunday.atStartOfDay(FAMILY_ZONE).toInstant()
-    override val authorId: String? = null
-
-    @Composable
-    override fun Content(context: FeedContext) {
-        val navigation = LocalFeedNavigation.current
-        val tone = FeedTone.Lilac
-        FeedCardShell(tone = tone, onOpen = navigation.onOpenRecap) {
-            FeedLabel(stringResource(R.string.feed_label_week), tone)
-            val figures = listOfNotNull(
-                week.photos.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.feed_week_photos, it, it) },
-                week.birthdays.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.feed_week_birthdays, it, it) },
-                week.trips.size.takeIf { it > 0 }?.let { pluralStringResource(R.plurals.feed_week_trips, it, it) },
-            )
-            Text(figures.joinToString(" · "), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
-            if (week.photos.isNotEmpty()) {
-                Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    week.photos.forEach { photo ->
-                        StorageImage(photo.thumbnailPath, null, Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp)))
-                    }
-                    repeat(WeekRecap.PHOTOS - week.photos.size) { Box(Modifier.weight(1f)) }
-                }
-            }
-            OutlinedButton(onClick = navigation.onOpenRecap, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.feed_week_again)) }
         }
     }
 }
