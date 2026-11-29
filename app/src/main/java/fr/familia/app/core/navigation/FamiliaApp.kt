@@ -23,6 +23,18 @@ import fr.familia.app.feature.albums.FeedPhotosRoute
 import fr.familia.app.feature.all.AllFamiliaScreen
 import fr.familia.app.feature.all.AllModule
 import fr.familia.app.feature.all.ModuleSpec
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.tappableElement
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.NavigationBarDefaults
+import androidx.compose.ui.platform.LocalDensity
 import fr.familia.app.core.ui.FamiliaPicto
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.Picto
@@ -97,7 +109,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
@@ -935,7 +946,7 @@ fun FamiliaApp(
                 if (onTab && !useRail && !detailOpen) Box {
                 Column {
                 Spacer(Modifier.height(ALL_ROUND_RISE))
-                NavigationBar {
+                CompactNavigationBar {
                     tabs.forEachIndexed { index, destination ->
                         // « Tout Familia » takes the center: 2 tabs on each side (DESIGN-55, variante A).
                         if (index == tabs.size / 2) Box(Modifier.weight(1f))
@@ -2335,6 +2346,31 @@ private fun TabPicto(destination: TopLevelDestination) {
 }
 
 private val TAB_PICTO_HEIGHT = 32.dp
+
+/**
+ * The bottom bar of Material, shorter (retouche de l'admin 29/11, « moins d'espace blanc sous les
+ * pictos »): 64 dp instead of 80, the labels right under the pictos, and under them only 8 dp when the
+ * phone is swiped (gesture navigation lets the app be touched there). With the 3 buttons of Android,
+ * the bar stays above them ([WindowInsets.tappableElement]).
+ */
+@Composable
+private fun CompactNavigationBar(content: @Composable RowScope.() -> Unit) {
+    val density = LocalDensity.current
+    val buttons = with(density) { WindowInsets.tappableElement.getBottom(density).toDp() }
+    Surface(color = NavigationBarDefaults.containerColor, tonalElevation = NavigationBarDefaults.Elevation) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .windowInsetsPadding(WindowInsets.navigationBars.only(WindowInsetsSides.Horizontal))
+                .padding(bottom = maxOf(buttons, 8.dp))
+                .height(64.dp)
+                .selectableGroup(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+    }
+}
 
 
 /**
