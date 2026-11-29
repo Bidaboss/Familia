@@ -428,7 +428,7 @@ private fun Coming(
         }
         rows(R.string.trips_now, "now", plan.now, state.today, ground, onOpenTrip)
         // Retour du 29/11 : les voyages de « Ensuite » prennent la même grande carte que le premier.
-        rows(R.string.trips_then, "then", plan.next, state.today, ground, onOpenTrip, big = true, photos = photos)
+        rows(R.string.trips_then, "then", plan.next, state.today, ground, onOpenTrip, big = true)
         item(key = "sand") { Spacer(Modifier.fillMaxWidth().heightIn(min = 24.dp).background(ground)) }
     }
 }
@@ -442,7 +442,6 @@ private fun LazyListScope.rows(
     onOpenTrip: (String) -> Unit,
     /** The big photo card of the next trip, for each one (« Ensuite »); else a small line. */
     big: Boolean = false,
-    photos: PlacePhotos? = null,
 ) {
     if (trips.isEmpty()) return
     item(key = "title-$key") {
@@ -456,7 +455,7 @@ private fun LazyListScope.rows(
     }
     items(trips, key = { "$key-${it.trip.id}" }) { summary ->
         Box(Modifier.fillMaxWidth().background(ground).padding(horizontal = 16.dp, vertical = if (big) 8.dp else 6.dp)) {
-            if (big) HeroCard(summary, ongoing = false, today, onOpenTrip, photos) else TripRow(summary, today, onClick = { onOpenTrip(summary.trip.id) })
+            if (big) HeroCard(summary, ongoing = false, today, onOpenTrip) else TripRow(summary, today, onClick = { onOpenTrip(summary.trip.id) })
         }
     }
 }
