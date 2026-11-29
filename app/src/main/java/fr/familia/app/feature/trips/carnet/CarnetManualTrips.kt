@@ -43,7 +43,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -106,9 +105,10 @@ internal fun ManualTripCard(
                             )
                             val stops = if (trip.places.size > 1) trip.places.map { stringResource(R.string.carnet_manual_line, shownPlaceName(it.name), it.days) }.joinToString(", ") else null
                             val described = listOfNotNull(trip.title, line, stops, stringResource(R.string.carnet_hand_added)).joinToString(", ")
+                            // Read as one card (its places are in the description, the frieze is not read again).
                             Modifier
-                                .semantics { contentDescription = described }
                                 .clickable(role = Role.Button, onClickLabel = stringResource(R.string.carnet_open_from_souvenirs), onClick = onOpen)
+                                .clearAndSetSemantics { contentDescription = described; role = Role.Button }
                         }
                         else -> Modifier
                     },
