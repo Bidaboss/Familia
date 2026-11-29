@@ -4164,7 +4164,6 @@
 
     <!-- Fil d'actualité (récit 67) -->
     <string name="feed_day_today">Aujourd\'hui</string>
-    <string name="feed_day_open_planning">Ouvrir le Planning : %1$s</string>
     <string name="feed_day_yesterday">Hier</string>
     <string name="feed_empty">Rien de nouveau dans la famille ces deux dernières semaines.</string>
     <string name="feed_more">Voir plus ancien</string>

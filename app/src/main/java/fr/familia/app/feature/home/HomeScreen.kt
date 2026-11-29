@@ -241,11 +241,6 @@ fun HomeRoute(
             onOpenGoodDeal = actions.onOpenGoodDeal,
             onEditPost = onEditPost,
             onOpenWhoIsIt = onOpenWhoIsIt,
-            // A day pill opens the Planning on its day (l'admin, 29/11).
-            onOpenDay = { day ->
-                fr.familia.app.feature.planning.PlanningDayRequest.ask(day)
-                actions.onOpenPlanning()
-            },
         )
     }
     // On the photo (règles 2 et 13), without the gazette: the greeting and the free top of the photo,
