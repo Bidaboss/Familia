@@ -95,6 +95,8 @@ class FeedNavigation(
     /** An album of an event or a trip, on one of its photos (fil voyage). */
     val onOpenAlbumPhoto: (MemoryAlbum, String) -> Unit = { _, _ -> },
     val onOpenWeeklyQuestion: () -> Unit = {},
+    /** A day pill of the gazette: the Planning on that day (l'admin, 29/11); null: the pill is not a link. */
+    val onOpenDay: ((LocalDate) -> Unit)? = null,
     /** Se souvenir en un seul lieu (récit 71): a capsule opened, « Notre année ». */
     val onOpenCapsule: (String) -> Unit = {},
     val onOpenYear: (Int) -> Unit = {},

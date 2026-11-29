@@ -89,6 +89,11 @@ class NewVersionsAccessibilityTest {
     fun `the pill of Ma journée at the top of the gazette`() = check { MyDayPill(3, onClick = {}) }
 
     @Test
+    fun `the day pill of the gazette that opens the Planning`() = check {
+        fr.familia.app.feature.feed.FeedDayHeader("Aujourd'hui · dim. 29 nov.", "☀️", onOpen = {}, spoken = "Ouvrir le Planning : dimanche 29 novembre")
+    }
+
+    @Test
     fun `the fil d'actualité`() = check { FeedList(feed(readOnly = false)) }
 
     @Test

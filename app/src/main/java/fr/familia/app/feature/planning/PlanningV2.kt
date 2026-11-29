@@ -37,6 +37,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -114,6 +116,15 @@ fun PlanningV2(
 ) {
     var mode by rememberSaveable { mutableStateOf(initialMode) }
     var chosen by rememberSaveable { mutableLongStateOf(state.today.toEpochDay()) }
+    // A day pill of the gazette opens the Planning on its day, by week (l'admin, 29/11).
+    val askedDay by PlanningDayRequest.asked.collectAsState()
+    LaunchedEffect(askedDay) {
+        askedDay?.let { day ->
+            mode = PlanningMode.Week
+            chosen = day.toEpochDay()
+            PlanningDayRequest.consume()
+        }
+    }
     val chosenDate = LocalDate.ofEpochDay(chosen)
     val byDate = state.days.associateBy { it.date }
     val child = me != null && me.profile != MemberProfile.Adult
@@ -884,4 +895,21 @@ private fun PlanningV2WeekPreview() {
 private fun PlanningV2MonthPreview() {
     val me = Member("c", "Noé", null, null, "h1", MemberProfile.ChildWithApp, false, listOf("a"), null)
     FamiliaTheme { Surface { PlanningV2(previewPlanning(), me, {}, {}, null, initialMode = PlanningMode.Month) } }
+}
+
+/**
+ * Asks the Planning to show a day (its week, the day chosen): a day pill of the gazette (l'admin,
+ * 29/11). Kept until the Planning reads it.
+ */
+object PlanningDayRequest {
+    private val state = kotlinx.coroutines.flow.MutableStateFlow<LocalDate?>(null)
+    val asked: kotlinx.coroutines.flow.StateFlow<LocalDate?> = state
+
+    fun ask(day: LocalDate) {
+        state.value = day
+    }
+
+    fun consume() {
+        state.value = null
+    }
 }
