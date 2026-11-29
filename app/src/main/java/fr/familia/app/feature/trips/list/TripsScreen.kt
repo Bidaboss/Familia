@@ -57,12 +57,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.Alignment
-import java.util.Locale
 import androidx.compose.ui.unit.sp
 import fr.familia.app.core.power.BatterySavingBanner
 import fr.familia.app.core.power.rememberBatterySaving
 import fr.familia.app.feature.trips.map.GeoPoint
-import fr.familia.app.feature.trips.carnet.flagOf
 import fr.familia.app.core.model.TravelPlace
 import fr.familia.app.feature.trips.carnet.ManualTrip
 import fr.familia.app.feature.trips.carnet.manualGroups
@@ -663,7 +661,7 @@ internal fun MiniLandscape(landscape: TripLandscape, modifier: Modifier, pale: B
  * A card of « Souvenirs »: a past trip, or a trip added by hand to the carnet (règle 38), one card
  * for all its places (retour de l'admin du 29/11).
  */
-private sealed interface SouvenirItem {
+internal sealed interface SouvenirItem {
     val date: LocalDate
     val key: String
 
@@ -696,15 +694,18 @@ private fun Souvenirs(state: TripsUiState.Success, onOpenTrip: (String) -> Unit,
                 color = TripPathColors.InkSoft,
             )
         }
-        items(cards.chunked(columns), key = { row -> row.first().key }) { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                row.forEach { card ->
-                    when (card) {
-                        is SouvenirItem.Trip -> SouvenirCard(card.summary, Modifier.weight(1f)) { onOpenTrip(card.summary.trip.id) }
-                        is SouvenirItem.HandAdded -> HandAddedCard(card.trip, Modifier.weight(1f), onOpenCarnet)
+        items(souvenirRows(cards, columns), key = { row -> row.first().key }) { row ->
+            val only = row.singleOrNull()
+            if (only is SouvenirItem.HandAdded) {
+                // Retour du 29/11: a trip of the carnet has the same card here as in the carnet, the whole width.
+                fr.familia.app.feature.trips.carnet.ManualTripCard(only.trip, people = emptyList(), onEdit = null, onLeave = null, onOpen = onOpenCarnet)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    row.forEach { card ->
+                        if (card is SouvenirItem.Trip) SouvenirCard(card.summary, Modifier.weight(1f)) { onOpenTrip(card.summary.trip.id) }
                     }
+                    repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
                 }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -732,39 +733,24 @@ private fun SouvenirCard(summary: TripSummary, modifier: Modifier, onClick: () -
 }
 
 /**
- * A trip added by hand to the carnet (récit 107, règle 38): no photo, no path, so the flag of its
- * first place on a sand band, its name, its month and days, then its places (« La Samoure · 3 j,
- * Noé · 2 j »); a touch opens the carnet. One card for the whole trip (retour de l'admin du 29/11).
+ * The rows of « Souvenirs », in the order of [cards]: the trips of the app [columns] by row, a trip
+ * added by hand to the carnet alone on its row, the whole width (retour du 29/11).
  */
-@Composable
-private fun HandAddedCard(trip: ManualTrip, modifier: Modifier, onOpen: (() -> Unit)?) {
-    val place = trip.places.first()
-    val line = stringResource(
-        R.string.trips_dates_and_length,
-        trip.start.format(java.time.format.DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH)).replaceFirstChar { it.titlecase(Locale.FRANCE) },
-        pluralStringResource(R.plurals.trips_days, trip.days, trip.days),
-    )
-    val added = stringResource(R.string.carnet_hand_added)
-    val stops = if (trip.places.size > 1) trip.places.map { stringResource(R.string.carnet_manual_line, it.name, it.days) }.joinToString(", ") else null
-    val description = listOfNotNull(trip.title, line, stops, added).joinToString(", ")
-    Column(
-        modifier
-            .clip(RoundedCornerShape(24.dp))
-            .background(Color.White)
-            .then(if (onOpen != null) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier)
-            .clearAndSetSemantics { contentDescription = description },
-    ) {
-        Box(
-            Modifier.fillMaxWidth().aspectRatio(1.45f).background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFFF7D9C0), Color(0xFFEAD9C4)))),
-            contentAlignment = Alignment.Center,
-        ) { Text(place.countryCode?.let(::flagOf).orEmpty(), fontSize = 40.sp) }
-        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(trip.title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = TripPathColors.Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(line, style = MaterialTheme.typography.bodyMedium, color = TripPathColors.InkSoft)
-            stops?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = TripPathColors.Ink, maxLines = 3, overflow = TextOverflow.Ellipsis) }
-            Text(added, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = TripPathColors.InkSoft)
+internal fun souvenirRows(cards: List<SouvenirItem>, columns: Int): List<List<SouvenirItem>> {
+    val rows = mutableListOf<List<SouvenirItem>>()
+    var current = mutableListOf<SouvenirItem>()
+    cards.forEach { card ->
+        if (card is SouvenirItem.HandAdded) {
+            if (current.isNotEmpty()) rows += current
+            current = mutableListOf()
+            rows += listOf(card)
+        } else {
+            current += card
+            if (current.size == columns) { rows += current; current = mutableListOf() }
         }
     }
+    if (current.isNotEmpty()) rows += current
+    return rows
 }
 
 /** Fictional trips for previews and screenshots. */
