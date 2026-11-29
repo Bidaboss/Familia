@@ -15,15 +15,12 @@ import fr.familia.app.core.share.ShareButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.launch
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -53,18 +50,14 @@ import fr.familia.app.feature.trips.map.MapUnavailableNotice
 import fr.familia.app.feature.trips.map.TripSatelliteMap
 import fr.familia.app.feature.trips.list.animationsOff
 import fr.familia.app.feature.trips.list.talkBackOn
-import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.outlined.CardTravel
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -110,9 +103,7 @@ import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripSectionTitle
 import fr.familia.app.feature.trips.joinNames
-import fr.familia.app.feature.trips.headNames
 import androidx.compose.material3.IconButton
-import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.ui.semantics.contentDescription
 import fr.familia.app.feature.trips.stepTypeIcon
 import fr.familia.app.feature.trips.stepTypeLabel
@@ -122,6 +113,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
 import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /** One trip: its dates, who takes part, the steps and « bien arrivé ». Stateless. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -164,10 +158,8 @@ fun TripDetailScreen(
     onOpenDocuments: (() -> Unit)? = null,
     /** Public Mapbox token of this APK: with it the home is the satellite map and a sheet (récit 100); blank: the drawn path. */
     satelliteToken: String = "",
-    /** The home of a planned trip (règle 10): the image of the place, or several going by. */
+    /** The home of a planned trip (règle 10): the photo added for the trip, or its landscape. */
     cover: (@Composable (TripDetailUiState.Success) -> Unit)? = null,
-    /** « Crédits des photos », folded, at the very bottom of the trip (retour du 25/11 soir). */
-    credits: (@Composable (TripDetailUiState.Success) -> Unit)? = null,
     /** « Le trajet » (règle 16): open a step, − / + on the nights; null: open only. */
     timeline: TimelineActions? = null,
     /** « Ajout rapide » (récit 104, règle 35): during the trip, for those who go; null elsewhere. */
@@ -177,7 +169,9 @@ fun TripDetailScreen(
 ) {
     val success = state as? TripDetailUiState.Success
     val path = illustrated && success != null
+    val fab = rememberFabScroll()
     Scaffold(
+        modifier = Modifier.nestedScroll(fab.connection),
         // Fiche F1: on the path the map goes under the status bar and the top is drawn over it.
         contentWindowInsets = if (path) androidx.compose.foundation.layout.WindowInsets.navigationBars else androidx.compose.material3.ScaffoldDefaults.contentWindowInsets,
         topBar = {
@@ -209,12 +203,7 @@ fun TripDetailScreen(
                     // No big dark « + » at the bottom right (l'admin, 26/11): the « + » of the path adds at the end.
                     // DESIGN-99 A (E-10): on the path, steps are added by the « + » of « Le trajet »; no floating button over the cards.
                     if (!illustrated) {
-                        ExtendedFloatingActionButton(
-                            onClick = onAddStep,
-                            // The text of an extended button is hidden from TalkBack (Material 3): the icon says it.
-                            icon = { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.trip_add_step)) },
-                            text = { Text(stringResource(R.string.trip_add_step)) },
-                        )
+                        FamiliaFab(stringResource(R.string.trip_add_step), onClick = onAddStep, expanded = fab.expanded)
                     }
                 }
             }
@@ -242,7 +231,6 @@ fun TripDetailScreen(
                     PathContent(
                         state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, onOpenExpenses, onSeePhotos, packing, openAt, onOpenMap, onOpenWord, onOpenPacking, packingCount, satelliteToken, cover, timeline, onOpenDocuments, onOpenEnrich,
                         onBack = onBack,
-                        credits = credits,
                         onEditTrip = onEditTrip.takeIf { state.canManage },
                         onShare = onShare,
                     )
@@ -271,7 +259,7 @@ private fun Content(
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         // Room at the bottom so the add button never hides the last step.
-        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
     ) {
         item(key = "summary") { Summary(state) }
@@ -358,7 +346,6 @@ private fun PathContent(
     onOpenDocuments: (() -> Unit)? = null,
     onOpenEnrich: (() -> Unit)? = null,
     onBack: () -> Unit = {},
-    credits: (@Composable (TripDetailUiState.Success) -> Unit)? = null,
     onEditTrip: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null,
 ) {
@@ -475,7 +462,7 @@ private fun PathContent(
         modifier = Modifier.weight(1f),
         state = listState,
         // Room at the bottom so the add button never hides the last line.
-        contentPadding = PaddingValues(bottom = 96.dp),
+        contentPadding = PaddingValues(bottom = FamiliaFabDefaults.ListBottomSpace),
     ) {
         if (saving) {
             item(key = "battery") { BatterySavingBanner(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) }
@@ -550,7 +537,6 @@ private fun PathContent(
                 AlbumPhotosSection(photos, photoActions, stringResource(empty))
             }
         }
-        if (credits != null) item(key = "credits") { Box(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) { credits(state) } }
     }
     }
     }

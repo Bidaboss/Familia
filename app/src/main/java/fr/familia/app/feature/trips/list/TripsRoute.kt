@@ -38,5 +38,5 @@ fun TripsRoute(
             ?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
             ?: flowOf(emptyList())
     }.collectAsStateWithLifecycle(emptyList())
-    TripsScreen(state = state, onRetry = viewModel::retry, onOpenTrip = onOpenTrip, onAddTrip = onAddTrip, onBack = onBack, onOpenAlbums = onOpenAlbums, globeToken = globeToken, placePhotos = container?.placePhotos, onOpenCarnet = onOpenCarnet, handAdded = handAdded, account = currentMember, onAccount = onAccount)
+    TripsScreen(state = state, onRetry = viewModel::retry, onOpenTrip = onOpenTrip, onAddTrip = onAddTrip, onBack = onBack, onOpenAlbums = onOpenAlbums, globeToken = globeToken, onOpenCarnet = onOpenCarnet, handAdded = handAdded, account = currentMember, onAccount = onAccount)
 }

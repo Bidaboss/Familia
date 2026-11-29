@@ -14,11 +14,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -57,6 +55,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import fr.familia.app.core.model.RecipeCategory
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /**
  * The recipe book (R2) or the recipes a member noted (R3): a search field, the recipes grouped by
@@ -75,10 +77,11 @@ fun RecipesScreen(
     onMakeBook: (() -> Unit)? = null,
 ) {
     val member = (state as? RecipesUiState.Ready)?.memberName
+    val fab = rememberFabScroll()
     Scaffold(
         // The background of the theme, as on the redone screens (refonte lot 4).
         containerColor = Color.Transparent,
-        modifier = Modifier.themeBackground(),
+        modifier = Modifier.themeBackground().nestedScroll(fab.connection),
         topBar = {
             FamiliaTopBar(
                 title = { Text(if (member != null) stringResource(R.string.recipes_from_title, member) else stringResource(R.string.recipes_family_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
@@ -88,12 +91,7 @@ fun RecipesScreen(
         },
         floatingActionButton = {
             if (state is RecipesUiState.Ready && state.canAdd) {
-                ExtendedFloatingActionButton(
-                    onClick = onAdd,
-                    // The text of an extended button is hidden from TalkBack (Material 3): the icon says it.
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.recipes_add)) },
-                    text = { Text(stringResource(R.string.recipes_add)) },
-                )
+                FamiliaFab(stringResource(R.string.recipes_add), onClick = onAdd, expanded = fab.expanded)
             }
         },
     ) { padding ->
@@ -124,7 +122,7 @@ private fun RecipeList(state: RecipesUiState.Ready, onSearch: (String) -> Unit, 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         // Room at the bottom so the add button never hides the last recipe.
-        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = 96.dp),
+        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
     ) {
         item(key = "search") {

@@ -1,6 +1,7 @@
 package fr.familia.app.core.photo
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculatePan
@@ -23,6 +24,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -89,12 +91,39 @@ fun FullScreenPhotos(paths: List<String>, start: Int, onClose: () -> Unit) {
     }
 }
 
+/** Opens [FullScreenPhotos] from anywhere a photo shows: [open] with the photos and the one touched. */
+class FullScreenOpener internal constructor(
+    private val shown: MutableState<Pair<List<String>, Int>?>,
+    /** « Voir en plein écran », for TalkBack. */
+    internal val label: String,
+) {
+    fun open(paths: List<String>, start: Int = 0) {
+        if (paths.isNotEmpty()) shown.value = paths to start
+    }
+}
+
+/**
+ * Every photo, at a touch, the whole screen with its zoom (l'admin, 29/11: « toutes les photos, au
+ * clic, doivent pouvoir se voir en plein écran avec zoom possible »). Hosts the viewer here.
+ */
+@Composable
+fun rememberFullScreenPhotos(): FullScreenOpener {
+    val shown = remember { mutableStateOf<Pair<List<String>, Int>?>(null) }
+    shown.value?.let { (paths, start) -> FullScreenPhotos(paths, start, onClose = { shown.value = null }) }
+    val label = stringResource(R.string.feed_photo_open)
+    return remember(label) { FullScreenOpener(shown, label) }
+}
+
+/** A touch on this photo opens [paths] in full screen at [index], said « Voir en plein écran ». */
+fun Modifier.opensFullScreen(opener: FullScreenOpener, paths: List<String>, index: Int = 0): Modifier =
+    clickable(onClickLabel = opener.label) { opener.open(paths, index) }
+
 /**
  * One photo that zooms. One finger on a photo not zoomed is left to the pager, so a swipe still
  * goes to the next photo; two fingers, or one on a zoomed photo, move and zoom it.
  */
 @Composable
-private fun ZoomablePhoto(path: String) {
+fun ZoomablePhoto(path: String, contentDescription: String? = null) {
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     var area by remember { mutableStateOf(IntSize.Zero) }
@@ -141,7 +170,7 @@ private fun ZoomablePhoto(path: String) {
     ) {
         StorageImage(
             path,
-            stringResource(R.string.photo_full_screen),
+            contentDescription ?: stringResource(R.string.photo_full_screen),
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {

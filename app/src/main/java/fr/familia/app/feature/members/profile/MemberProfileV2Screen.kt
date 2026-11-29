@@ -1,5 +1,7 @@
 package fr.familia.app.feature.members.profile
 
+import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.photo.opensFullScreen
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.border
@@ -577,11 +579,13 @@ private fun NewsPart(data: ProfileV2State) {
     if (data.photos.isEmpty()) return
     FicheSection(stringResource(R.string.profile_v2_good_news)) {
         FlowRow(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            data.photos.forEach { news ->
+            val fullScreen = rememberFullScreenPhotos()
+            val paths = data.photos.map { it.photoPath(it.photoIds.first()) }
+            data.photos.forEachIndexed { index, news ->
                 StorageImage(
                     news.thumbnailPath(news.photoIds.first()),
                     stringResource(R.string.profile_v2_photo_news),
-                    Modifier.width(96.dp).aspectRatio(1f).clip(RoundedCornerShape(16.dp)),
+                    Modifier.width(96.dp).aspectRatio(1f).clip(RoundedCornerShape(16.dp)).opensFullScreen(fullScreen, paths, index),
                 )
             }
         }

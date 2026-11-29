@@ -24,15 +24,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -74,6 +71,10 @@ import fr.familia.app.core.ui.LoadingState
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.rememberFabScroll
 
 /**
  * The colors of the carnet (règle 36): « moins jaune », the cream, night blue and coral of the
@@ -109,21 +110,16 @@ fun CarnetScreen(
     /** The color of each member, for the initials of « avec … ». */
     colors: Map<String, Color> = emptyMap(),
 ) {
+    val fab = rememberFabScroll()
     Scaffold(
+        modifier = Modifier.nestedScroll(fab.connection),
         containerColor = CarnetColors.Page,
         contentColor = CarnetColors.Ink,
         snackbarHost = { SnackbarHost(snackbar) },
         topBar = { CarnetTopBar(onBack) },
         floatingActionButton = {
             if (onAdd != null && (state as? CarnetUiState.Ready)?.canAdd == true) {
-                ExtendedFloatingActionButton(
-                    onClick = onAdd,
-                    containerColor = CarnetColors.Ink,
-                    contentColor = Color.White,
-                    icon = { Icon(Icons.Outlined.Add, contentDescription = null) },
-                    text = { Text(stringResource(R.string.carnet_add), fontWeight = FontWeight.ExtraBold) },
-                    modifier = Modifier.heightIn(min = 56.dp),
-                )
+                FamiliaFab(stringResource(R.string.carnet_add), onClick = onAdd, expanded = fab.expanded)
             }
         },
     ) { padding ->
@@ -131,7 +127,7 @@ fun CarnetScreen(
             CarnetUiState.Loading -> LoadingState(Modifier.padding(padding))
             is CarnetUiState.Ready -> Column(
                 Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 110.dp),
+                    .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
                 verticalArrangement = Arrangement.spacedBy(14.dp),
             ) {
                 Hero(state.carnet)

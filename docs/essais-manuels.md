@@ -2955,3 +2955,11 @@ Sur un téléphone en Android 10 ou plus :
 3. Modifier le voyage, passer en 🚐 Road trip : le nom du navire disparaît, l'enregistrement passe. Le transport proposé par le « + » redevient « Voiture ».
 4. Road trip avec deux arrêts placés sur la carte et sans transport entre eux : « 🚗 105 km » s'affiche entre les deux. Le total compte dans « km parcourus » du carnet de baroudeur.
 5. Repasser en Classique : plus de « À bord » ni de km entre arrêts.
+
+## Voyages : la photo principale seulement ajoutée à la main (demande du 29/11 soir)
+
+**Publier Firebase : oui** (les règles n'acceptent plus que la photo ajoutée à la main), puis « APK de publication ».
+1. Un voyage sans photo ajoutée : en haut du voyage et sur sa tuile dans la liste, le paysage dessiné, jamais une photo trouvée sur internet (même pour « Les Cyclades »).
+2. Avec le créateur, l'admin ou un chef de famille qui part : le bouton photo, en haut à droite, ouvre « Photo du voyage » : « Choisir dans la galerie », puis « Retirer la photo envoyée » une fois qu'il y en a une. La photo s'affiche en haut et sur la tuile pour tous ceux qui suivent le voyage.
+3. Avec un autre participant : pas de bouton. « Autre photo » et « Crédits des photos » ont disparu.
+4. Les photos des lieux (tuiles des destinations dans « Le trajet », pages des lieux) gardent leur photo trouvée.

@@ -1,5 +1,6 @@
 package fr.familia.app.core.album
 
+import fr.familia.app.core.photo.ZoomablePhoto
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -45,7 +46,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -236,13 +236,8 @@ fun PhotoViewer(state: AlbumPhotosUiState, startId: String, onRemove: (AlbumPhot
                 // The photos on either side load too, so swiping on a weak network shows them at once.
                 HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { photos[it].id }, beyondViewportPageCount = 1) { page ->
                     val photo = photos[page]
-                    StorageImage(
-                        path = photo.photoPath,
-                        contentDescription = stringResource(R.string.album_photo_by, photo.authorName),
-                        modifier = Modifier.fillMaxSize(),
-                        contentScale = ContentScale.Fit,
-                        showLoading = true,
-                    )
+                    // Pinch, double touch, move once zoomed, as in the gazette (l'admin, 29/11).
+                    ZoomablePhoto(photo.photoPath, stringResource(R.string.album_photo_by, photo.authorName))
                 }
                 Text(
                     stringResource(R.string.album_photo_position, pager.currentPage + 1, photos.size),

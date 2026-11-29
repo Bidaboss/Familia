@@ -174,35 +174,23 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
         ).await()
     }
 
-    override fun observeCovers(tripId: String): Flow<Map<String, fr.familia.app.core.place.PlacePhoto>> = callbackFlow {
-        val registration = db.collection(TRIPS).document(tripId).collection(COVERS).addSnapshotListener { snapshot, error ->
+    override fun observeOwnCover(tripId: String): Flow<fr.familia.app.core.place.PlacePhoto?> = callbackFlow {
+        val registration = db.collection(TRIPS).document(tripId).collection(COVERS).document(OWN_COVER).addSnapshotListener { snapshot, error ->
             when {
-                // No longer followed, or rules not yet published: the photos found by the app stay.
+                // No longer followed, or rules not yet published: the drawn landscape.
                 error != null -> {
-                    trySend(emptyMap())
+                    trySend(null)
                     close()
                 }
                 snapshot != null -> trySend(
-                    snapshot.documents.mapNotNull { d ->
-                        // Récit 124 b: the photo of their own is a file of Storage, by its path.
-                        val url = d.getString("url") ?: d.getString("photo")?.let(fr.familia.app.core.photo.SinglePhoto::photoPath) ?: return@mapNotNull null
-                        d.id to fr.familia.app.core.place.PlacePhoto(url, d.getString("credit") ?: fr.familia.app.core.place.DEFAULT_CREDIT)
-                    }.toMap(),
+                    // Récit 124 b: a file of Storage, by its path.
+                    snapshot.getString("photo")?.let { base ->
+                        fr.familia.app.core.place.PlacePhoto(fr.familia.app.core.photo.SinglePhoto.photoPath(base), snapshot.getString("credit").orEmpty())
+                    },
                 )
             }
         }
         awaitClose { registration.remove() }
-    }
-
-    override suspend fun chooseCover(tripId: String, stepId: String, photo: fr.familia.app.core.place.PlacePhoto, me: Member) {
-        db.collection(TRIPS).document(tripId).collection(COVERS).document(stepId).set(
-            mapOf(
-                "url" to photo.url,
-                "credit" to photo.credit.take(200),
-                "byId" to me.id,
-                "updatedAt" to FieldValue.serverTimestamp(),
-            ),
-        ).await()
     }
 
     override suspend fun chooseOwnCover(tripId: String, base: String, me: Member) {

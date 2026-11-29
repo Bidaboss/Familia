@@ -1,5 +1,7 @@
 package fr.familia.app.feature.goodnews
 
+import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.photo.opensFullScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -165,8 +167,12 @@ private fun Photos(item: GoodNewsItem, full: Boolean) {
     val shape = RoundedCornerShape(16.dp)
     when {
         news.photoIds.isEmpty() -> Unit // « Défi réussi » (récit 35), « Joyeux anniversaire » (récit 36).
-        full -> news.photoIds.forEach { id ->
-            StorageImage(news.photoPath(id), description, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(shape))
+        full -> {
+            val fullScreen = rememberFullScreenPhotos()
+            val paths = news.photoIds.map(news::photoPath)
+            news.photoIds.forEachIndexed { index, id ->
+                StorageImage(news.photoPath(id), description, Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(shape).opensFullScreen(fullScreen, paths, index))
+            }
         }
         // One photo: the photo itself, the thumbnail would look blurred at this width.
         news.photoIds.size == 1 ->
