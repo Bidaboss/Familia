@@ -40,6 +40,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -201,7 +202,12 @@ fun TripCoverCarousel(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(Modifier.size(8.dp).clip(CircleShape).background(Color.White))
+            // « Type de voyage » (demande du 29/11): its picture in place of the dot, its name after the phase.
+            if (trip.kind == fr.familia.app.core.model.TripKind.Classic) {
+                Box(Modifier.size(8.dp).clip(CircleShape).background(Color.White))
+            } else {
+                Text(fr.familia.app.feature.trips.edit.tripKindEmoji(trip.kind), fontSize = 13.sp, modifier = Modifier.clearAndSetSemantics {})
+            }
             Text(tripPill(stringResource(phase), trip.kind), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
         }
         Column(

@@ -96,3 +96,10 @@ fun tripKindLabel(kind: TripKind): Int = when (kind) {
     TripKind.Cruise -> fr.familia.app.R.string.trip_kind_cruise
     TripKind.RoadTrip -> fr.familia.app.R.string.trip_kind_roadtrip
 }
+
+/** The picture of a kind of trip, before its name in the pills and on the photo of the trip. */
+fun tripKindEmoji(kind: TripKind): String = when (kind) {
+    TripKind.Classic -> "🧳"
+    TripKind.Cruise -> "🛳️"
+    TripKind.RoadTrip -> "🚐"
+}

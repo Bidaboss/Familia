@@ -26,5 +26,6 @@ class TripKindTest {
     @Test
     fun `each kind has its own name in the form`() {
         assertEquals(TripKind.entries.size, TripKind.entries.map(::tripKindLabel).toSet().size)
+        assertEquals(TripKind.entries.size, TripKind.entries.map(::tripKindEmoji).toSet().size)
     }
 }
