@@ -2919,3 +2919,11 @@ Sur un téléphone en Android 10 ou plus :
 1. Le carnet a un voyage ajouté à la main avec plusieurs lieux. Dans « Au compteur », « km parcourus » additionne les distances à vol d'oiseau d'un lieu au suivant, dans l'ordre du voyage. Le nombre de tours de la Terre et le trophée « 10 000 km » en tiennent compte.
 2. Un voyage d'un seul lieu ajouté à la main ne compte aucun km.
 3. Sous le compteur, une phrase explique que les km d'un voyage ajouté à la main vont d'un lieu à l'autre et que les photos viennent des voyages de l'appli. Elle n'apparaît que si le carnet a un voyage ajouté à la main.
+
+## Voyage, « Le trajet » : la phrase des nuits seulement quand elle est vraie (retour du 29/11)
+
+**Publier Firebase : non.**
+1. Ouvrir un voyage dont toutes les nuits sont prises, jusqu'au retour, avec 4 destinations. Le « + » de chaque destination est grisé. Sous les trois premières, aucune phrase n'apparaît.
+2. Sous la dernière destination seulement : « Dernière étape : pour une nuit de plus, recule la date de retour. »
+3. Ouvrir la page d'une destination du milieu et choisir un départ trop tard : « Toutes les nuits sont prises : enlève-en une ailleurs. » Pour la dernière destination, c'est la phrase de l'étape 2.
+4. Retirer une nuit à une destination : le « + » des autres redevient actif, et la phrase disparaît.
