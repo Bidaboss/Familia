@@ -79,6 +79,7 @@ import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.feature.home.DayTone
@@ -119,7 +120,7 @@ fun PlanningV2(
     val cards = PlanningCards(me?.id, child, state.today, state.days, onOpenEvent, onOpenTrip, onShareBirthday)
     val dots: (LocalDate) -> List<PlanningKind> = { date -> dayKinds(byDate[date], date in state.tripDays) }
     // Room at the bottom so that « ＋ Ajouter » never hides the last card (88 dp, spec du bouton).
-    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = 88.dp)) {
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = FamiliaFabDefaults.ListBottomSpace)) {
         top?.let { card ->
             item(key = "v2-polls") {
                 Box(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) { card() }
