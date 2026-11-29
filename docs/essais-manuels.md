@@ -2919,3 +2919,13 @@ Sur un téléphone en Android 10 ou plus :
 1. Le carnet a un voyage ajouté à la main avec plusieurs lieux. Dans « Au compteur », « km parcourus » additionne les distances à vol d'oiseau d'un lieu au suivant, dans l'ordre du voyage. Le nombre de tours de la Terre et le trophée « 10 000 km » en tiennent compte.
 2. Un voyage d'un seul lieu ajouté à la main ne compte aucun km.
 3. Sous le compteur, une phrase explique que les km d'un voyage ajouté à la main vont d'un lieu à l'autre et que les photos viennent des voyages de l'appli. Elle n'apparaît que si le carnet a un voyage ajouté à la main.
+
+## Voyages : types « Croisière » et « Road trip » (récit 125)
+
+**Publier Firebase : oui** (nouveaux champs `kind` et `shipName` du voyage, type d'étape `boat`), fait par la publication automatique après la fusion.
+1. Voyages, « + » : dans la tuile « Le voyage », sous le nom, « Type de voyage » propose trois ronds : 🧳 Classique (choisi par défaut), 🚢 Croisière, 🚗 Road trip.
+2. Choisir Croisière : le champ « Nom du navire (facultatif) » apparaît. Le remplir (« Belle Étoile »), créer le voyage.
+3. Dans « Le trajet », ajouter un transport avec le « + » : le type proposé est « Bateau ». Ajouter deux escales (destinations) : sous chacune, une tuile crème « À bord · Belle Étoile » avec ses nuits, tant qu'aucun hébergement n'y est ajouté. La page de l'escale la montre aussi.
+4. Modifier le voyage, passer en Road trip : le nom du navire disparaît, l'enregistrement passe. Le transport proposé par le « + » redevient « Voiture ».
+5. Road trip avec deux arrêts placés sur la carte et sans transport entre eux : « 🚗 105 km » s'affiche entre les deux. Le total est dans « km parcourus » du carnet de baroudeur.
+6. Repasser en Classique : plus de « À bord » ni de km entre arrêts. Un ancien voyage s'ouvre comme avant, en Classique.

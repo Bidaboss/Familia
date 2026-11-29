@@ -126,6 +126,24 @@ describe('creating a trip', () => {
     await storedTrip('l5', ADULT);
     await assertSucceeds(updateDoc(doc(db, 'trips/l5'), { landscape: 'neige', updatedAt: serverTimestamp() }));
   });
+
+  test('Croisière or Road trip (récit 125): optional, a ship only for a cruise, changed after creation', async () => {
+    const db = as(env, ADULT);
+    await assertSucceeds(setDoc(doc(db, 'trips/k1'), trip(ADULT, { kind: 'croisiere', shipName: 'Belle Étoile' })));
+    await assertSucceeds(setDoc(doc(db, 'trips/k2'), trip(ADULT, { kind: 'roadtrip' })));
+    await assertSucceeds(setDoc(doc(db, 'trips/k3'), trip(ADULT, { kind: 'croisiere' })));
+    await assertFails(setDoc(doc(db, 'trips/k4'), trip(ADULT, { kind: 'safari' })));
+    await assertFails(setDoc(doc(db, 'trips/k5'), trip(ADULT, { kind: 'roadtrip', shipName: 'Belle Étoile' })));
+    await assertFails(setDoc(doc(db, 'trips/k6'), trip(ADULT, { shipName: 'Belle Étoile' })));
+    await assertFails(setDoc(doc(db, 'trips/k7'), trip(ADULT, { kind: 'croisiere', shipName: '' })));
+    await assertFails(setDoc(doc(db, 'trips/k8'), trip(ADULT, { kind: 'croisiere', shipName: 'x'.repeat(61) })));
+    await storedTrip('k9', ADULT);
+    await assertSucceeds(updateDoc(doc(db, 'trips/k9'), { kind: 'croisiere', shipName: 'Belle Étoile', updatedAt: serverTimestamp() }));
+    // Back to a road trip: the ship goes with the cruise.
+    await assertFails(updateDoc(doc(db, 'trips/k9'), { kind: 'roadtrip', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'trips/k9'), { kind: 'roadtrip', shipName: deleteField(), updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'trips/k9'), { kind: deleteField(), updatedAt: serverTimestamp() }));
+  });
 });
 
 describe('who follows a trip (récit 12)', () => {
@@ -219,7 +237,9 @@ describe('steps (récit 11)', () => {
   test('the shape is checked, and nothing locates anyone', async () => {
     await storedTrip('t1', ADULT);
     const db = as(env, ADULT);
-    await assertFails(setDoc(doc(db, 'trips/t1/steps/a'), step({ type: 'boat' })));
+    await assertFails(setDoc(doc(db, 'trips/t1/steps/a'), step({ type: 'kayak' })));
+    // « Bateau » (récit 125), the transport of a cruise.
+    await assertSucceeds(setDoc(doc(db, 'trips/t1/steps/boat'), step({ type: 'boat' })));
     // « Bus » (récit 112, règle 46), reminded like a flight or a train.
     await assertSucceeds(setDoc(doc(db, 'trips/t1/steps/bus'), step({ type: 'bus' })));
     await assertFails(setDoc(doc(db, 'trips/t1/steps/b'), step({ place: '' })));

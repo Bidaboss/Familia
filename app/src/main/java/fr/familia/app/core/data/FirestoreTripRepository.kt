@@ -9,6 +9,8 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripLandscape
+import fr.familia.app.core.model.TripKind
+import fr.familia.app.core.model.MAX_SHIP_NAME
 import fr.familia.app.core.model.TripArrival
 import fr.familia.app.core.model.TripItem
 import fr.familia.app.core.model.TripStep
@@ -91,16 +93,23 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
             "landscape" to trip.landscape.key,
             "updatedAt" to FieldValue.serverTimestamp(),
         )
+        // Récit 125: only a cruise or a road trip writes its type; a ship only for a cruise.
+        val ship = trip.shipName?.trim()?.take(MAX_SHIP_NAME)?.takeIf { it.isNotEmpty() && trip.kind == TripKind.Cruise }
+        val kindFields: Map<String, Any> = if (isNew) {
+            listOfNotNull(trip.kind?.let { "kind" to it.key }, ship?.let { "shipName" to it }).toMap()
+        } else {
+            mapOf("kind" to (trip.kind?.key ?: FieldValue.delete()), "shipName" to (ship ?: FieldValue.delete()))
+        }
         if (isNew) {
             ref.set(
-                fields + mapOf(
+                fields + kindFields + mapOf(
                     "creatorId" to trip.creatorId,
                     "creatorName" to trip.creatorName,
                     "createdAt" to FieldValue.serverTimestamp(),
                 ),
             ).await()
         } else {
-            ref.update(fields).await()
+            ref.update(fields + kindFields).await()
         }
     }
 
@@ -315,6 +324,8 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
             creatorName = getString("creatorName").orEmpty(),
             landscape = TripLandscape.of(getString("landscape")),
             currency = getString("currency")?.takeIf { it.matches(CURRENCY_CODE) },
+            kind = TripKind.of(getString("kind")),
+            shipName = getString("shipName")?.takeIf { it.isNotBlank() },
         )
     }
 

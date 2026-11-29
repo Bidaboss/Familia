@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.edit
 
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.model.TripKind
 import fr.familia.app.core.model.TripLandscape
 import java.time.LocalDate
 
@@ -13,6 +14,10 @@ data class TripForm(
     val readerIds: Set<String> = emptySet(),
     /** The decor of the path (récit 81): dunes until another one is chosen. */
     val landscape: TripLandscape = TripLandscape.Dunes,
+    /** Croisière or Road trip (récit 125); null: a trip as before. Can be changed after creation. */
+    val kind: TripKind? = null,
+    /** A cruise: the ship, if given. */
+    val shipName: String = "",
 ) {
     /** Ticks or unticks a participant; a new participant also follows the trip. */
     fun withParticipant(id: String, taking: Boolean): TripForm =
@@ -46,6 +51,8 @@ data class TripForm(
             participantIds = trip.participantIds.toSet(),
             readerIds = trip.readerIds.toSet(),
             landscape = trip.landscape,
+            kind = trip.kind,
+            shipName = trip.shipName.orEmpty(),
         )
     }
 }

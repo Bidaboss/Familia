@@ -7,6 +7,7 @@ import fr.familia.app.core.share.share
 import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.model.Feature
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -255,6 +256,9 @@ fun TripDetailRoute(
             scope.launch { runCatching { voiceRepo?.delete(tripId, note) } }
         },
         placePhotos = container?.placePhotos,
+        aboard = shown?.trip?.takeIf { it.kind == fr.familia.app.core.model.TripKind.Cruise }?.let { cruise ->
+            cruise.shipName?.let { stringResource(R.string.trip_aboard_ship, it) } ?: stringResource(R.string.trip_aboard)
+        },
     )
     // Retour du 25/11 soir : the car and bus lines of « Le trajet » show their time by road.
     androidx.compose.runtime.CompositionLocalProvider(LocalRoadRoutes provides sharedRoadRoutes) {

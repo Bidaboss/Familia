@@ -885,6 +885,8 @@ Droits : tous les membres lisent les commentaires et en écrivent en leur nom. S
 | `readerIds` | liste de textes | Les membres qui suivent le voyage (1 à 40). Ils comprennent toujours les participants |
 | `creatorId`, `creatorName` | texte | Le créateur et son prénom à la création, qui ne changent jamais |
 | `currency` | texte, facultatif | « Monnaie » (récit 105, règle 42) : code ISO à 3 lettres majuscules (`THB`). Absent : l'euro. Changé seulement par le créateur ou l'admin principal, sans toucher au reste. Le taux du jour n'est pas stocké : l'appli le lit chez ExchangeRate-API (open.er-api.com, base EUR, seul l'euro est demandé) et le garde sur le téléphone avec sa date |
+| `kind` | texte, facultatif | Le type du voyage (récit 125) : `croisiere` ou `roadtrip`. Absent : un voyage classique (anciens voyages inchangés). Modifiable après la création |
+| `shipName` | texte, facultatif | Le nom du navire d'une croisière, de 1 à 60 caractères. Refusé si `kind` n'est pas `croisiere` : l'appli l'efface quand le type change |
 | `createdAt`, `updatedAt` | horodatage | Heure du serveur |
 
 Droits : seul un membre de `readerIds` lit le voyage. L'appli le cherche avec `readerIds array-contains <son id>`, car les règles refusent toute requête plus large. Par défaut, tous les membres proposés par `tripAudience()` sont cochés, et le créateur décoche qui ne doit pas le voir (récit 12). La liste est figée au moment où elle est enregistrée : un membre ajouté plus tard à la famille ne voit pas les anciens voyages, sauf si le créateur le coche. Seul un adulte crée un voyage (PRD rév. 131) : un enfant y participe quand un adulte l'ajoute, et il dit alors « bien arrivé » et remplit les étapes. Le créateur et l'admin principal le modifient et le suppriment. Le créateur peut ajouter comme participant n'importe quel membre de la famille, de tous les foyers, enfants compris, car plusieurs foyers partent souvent ensemble (PRD rév. 190). L'appli propose aussi « Ajouter toute la famille » et « Ajouter tout le foyer … ».
@@ -893,7 +895,7 @@ Droits : seul un membre de `readerIds` lit le voyage. L'appli le cherche avec `r
 
 | Champ | Type | Description |
 |---|---|---|
-| `type` | texte | `flight`, `train`, `bus` (récit 112), `car`, `lodging` ou `activity` |
+| `type` | texte | `flight`, `train`, `bus` (récit 112), `car`, `boat` (récit 125), `lodging` ou `activity` |
 | `place` | texte | Le lieu, de 1 à 120 caractères |
 | `departDate`, `departTime` | texte | Le départ, `AAAA-MM-JJ`, et son heure `HH:MM` ou `null` |
 | `arriveDate`, `arriveTime` | texte ou `null` | L'arrivée prévue, au plus tôt le jour du départ |

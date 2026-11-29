@@ -2,6 +2,7 @@ package fr.familia.app.feature.trips.detail
 
 import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.model.TripKind
 import fr.familia.app.core.model.TripStep
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -61,6 +62,19 @@ fun tripTimeline(trip: Trip, steps: List<TripStep>): TripTimeline {
 private fun distanceKm(from: TripStep?, to: TripStep): Int? {
     if (from == null || !from.hasPosition || !to.hasPosition) return null
     return flightKm(from.lat!!, from.lng!!, to.lat!!, to.lng!!).roundToInt()
+}
+
+/**
+ * A road trip (récit 125): the kilometres from a stop to the next one, by the index of the next
+ * one in [rows], when no transport sits between them and both are on the map. Empty for another trip.
+ */
+fun roadTripLegs(trip: Trip, rows: List<TimelineRow>): Map<Int, Int> {
+    if (trip.kind != TripKind.RoadTrip) return emptyMap()
+    return rows.indices.drop(1).mapNotNull { i ->
+        val before = rows[i - 1] as? TimelineRow.Destination ?: return@mapNotNull null
+        val here = rows[i] as? TimelineRow.Destination ?: return@mapNotNull null
+        distanceKm(before.step, here.step)?.let { i to it }
+    }.toMap()
 }
 
 /** Why a « + » or a « − » cannot be done. */
