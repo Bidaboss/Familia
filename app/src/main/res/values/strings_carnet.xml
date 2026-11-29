@@ -114,13 +114,21 @@
         <item quantity="one">Ajouter au carnet · %1$d jour</item>
         <item quantity="other">Ajouter au carnet · %1$d jours</item>
     </plurals>
-    <plurals name="carnet_manual_trip_line">
-        <item quantity="one">%1$s · %2$d j · %3$d lieu</item>
-        <item quantity="other">%1$s · %2$d j · %3$d lieux</item>
-    </plurals>
     <!-- « Avec qui ? » (récit 123 suite) -->
     <string name="carnet_add_with">Avec qui ? (facultatif)</string>
     <string name="carnet_add_with_hint">Le voyage apparaîtra aussi dans leur carnet, dès qu\'ils ont l\'appli.</string>
+    <plurals name="carnet_trip_days">
+        <item quantity="one">%1$d jour</item>
+        <item quantity="many">%1$d jours</item>
+        <item quantity="other">%1$d jours</item>
+    </plurals>
+    <plurals name="carnet_trip_places">
+        <item quantity="one">%1$d lieu</item>
+        <item quantity="many">%1$d lieux</item>
+        <item quantity="other">%1$d lieux</item>
+    </plurals>
+    <string name="carnet_manual_more">Voir les %1$d lieux</string>
+    <string name="carnet_manual_less">Réduire</string>
     <string name="carnet_shared_with">avec %1$s</string>
     <string name="carnet_leave_body">Il disparaît de ton carnet. Il reste dans celui de %1$s.</string>
 </resources>
