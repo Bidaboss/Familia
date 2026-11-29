@@ -188,11 +188,11 @@ class CarnetViewModelTest {
     }
 
     @Test
-    fun `« Avec qui ? » offers the members with the app, me aside`() = runTest {
+    fun `« Avec qui ? » offers every member, with the app or not, me aside`() = runTest {
         val vm = CarnetViewModel(FakeTrips(initial = emptyList()), null, FakePlaces(), FakeMembers(), FakeLocator(), "adult1", flowOf(today))
         val job = launch { vm.companions.collect {} }
         val family = vm.companions.first { it != null }!!
-        assertEquals(listOf("admin1", "adult2", "kid1"), family.members.map { it.id }.sorted())
+        assertEquals(listOf("admin1", "adult2", "kid1", "kid2"), family.members.map { it.id }.sorted())
         job.cancel()
     }
 
@@ -201,7 +201,7 @@ class CarnetViewModelTest {
         val vm = CarnetViewModel(FakeTrips(initial = emptyList()), null, FakePlaces(), FakeMembers(), FakeLocator(), "kid1", flowOf(today))
         val job = launch { vm.companions.collect {} }
         val family = vm.companions.first { it != null }!!
-        assertEquals(listOf("adult1"), family.members.map { it.id })
+        assertEquals(listOf("adult1", "kid2"), family.members.map { it.id }.sorted())
         job.cancel()
     }
 

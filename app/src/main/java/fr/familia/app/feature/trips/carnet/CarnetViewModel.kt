@@ -93,15 +93,16 @@ class CarnetViewModel(
 
     /**
      * « Avec qui ? » (récit 123 suite): the members who may come with me in the carnet, with the
-     * households to sort them. Only members with the app, me aside. A child's trip goes only to its
-     * parents or to other children (the server checks it again).
+     * households to sort them, me aside. Members without the app too (demande de l'admin du 29/11):
+     * their name shows on the trip, and the server copies it to them once they have the app. A
+     * child's trip goes only to its parents or to other children (the server checks it again).
      */
     val companions: StateFlow<Family?> = (members?.observeFamily()?.map { family ->
         val me = family.members.firstOrNull { it.id == memberId }
         val child = me != null && me.profile != MemberProfile.Adult
         family.copy(
             members = family.members.filter { m ->
-                m.id != memberId && m.uid != null && m.profile != MemberProfile.ChildWithoutApp && (!child || m.profile != MemberProfile.Adult || m.id in me!!.parentIds)
+                m.id != memberId && (!child || m.profile != MemberProfile.Adult || m.id in me!!.parentIds)
             },
         )
     }?.catch { e -> if (e is CancellationException) throw e else emit(Family(emptyList(), emptyList())) } ?: flowOf(null))

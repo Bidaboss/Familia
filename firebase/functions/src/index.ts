@@ -11,7 +11,7 @@ import {
   onDocumentUpdatedWithAuthContext, onDocumentWritten, onDocumentWrittenWithAuthContext,
 } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
-import { syncTravelPlaceCopies } from './travelPlaces';
+import { catchUpTravelPlaceCopies, syncTravelPlaceCopies } from './travelPlaces';
 import { sendDepartureReminders } from './departures';
 import { onRequest } from 'firebase-functions/v2/https';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
@@ -288,6 +288,14 @@ export const onTravelPlaceWritten = onDocumentWritten('members/{memberId}/travel
   const before = event.data?.before.data() ?? null;
   const after = event.data?.after.data() ?? null;
   await syncTravelPlaceCopies(getFirestore(), event.params.memberId, event.params.placeId, before, after);
+});
+
+// « Avec qui ? » (demande de l'admin du 29/11): a member listed on trips before they had the app
+// gets them in their carnet once they have it (account linked, or a child given the app).
+export const onMemberWrittenCarnet = onDocumentWritten('members/{memberId}', async (event) => {
+  const before = event.data?.before.data() ?? null;
+  const after = event.data?.after.data() ?? null;
+  await catchUpTravelPlaceCopies(getFirestore(), event.params.memberId, before, after);
 });
 
 export const onMemberDeleted = onDocumentDeleted('members/{memberId}', async (event) => {

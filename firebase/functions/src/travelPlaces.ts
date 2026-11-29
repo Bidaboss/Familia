@@ -9,6 +9,10 @@
 // Who may receive a copy: a member with the app, not the author. A child's trip goes only to its
 // parents (parentIds) or to other children, never to another adult. A copy never starts a copy: it
 // carries sharedById, and the trigger ignores it, so there is no loop. The trigger is idempotent.
+//
+// A member without the app may be listed too (demande de l'admin du 29/11): their name shows on the
+// trip of the author, and nothing is copied. Once they have the app (their account linked, or a child
+// given the app), onMemberWrittenCarnet copies to them the trips that list them.
 
 import { FieldValue, type DocumentData, type Firestore } from 'firebase-admin/firestore';
 
@@ -54,6 +58,33 @@ export function mayReceive(author: CarnetMember, companion: CarnetMember): boole
   if (companion.id === author.id || !companion.uid || companion.profile === 'childWithoutApp') return false;
   if (author.profile !== 'adult' && companion.profile === 'adult') return author.parentIds.includes(companion.id);
   return true;
+}
+
+/** May [data] (a member) have a carnet at all: an account, and not a child without the app. */
+export function hasCarnet(data: DocumentData | null | undefined): boolean {
+  return !!data && typeof data.uid === 'string' && data.uid.length > 0 && data.profile !== 'childWithoutApp';
+}
+
+/**
+ * The member [memberId] was written: when they get a carnet now (they had none), the trips that list
+ * them as a companion come into it, with the same checks as always (a child's trip, a trip they left).
+ * Returns how many copies were written.
+ */
+export async function catchUpTravelPlaceCopies(
+  db: Firestore,
+  memberId: string,
+  before: DocumentData | null,
+  after: DocumentData | null,
+): Promise<number> {
+  if (hasCarnet(before) || !hasCarnet(after)) return 0;
+  const listing = await db.collectionGroup('travelPlaces').where('companionIds', 'array-contains', memberId).get();
+  let written = 0;
+  for (const place of listing.docs) {
+    const authorId = place.ref.parent.parent?.id;
+    if (!authorId || authorId === memberId) continue;
+    written += (await syncTravelPlaceCopies(db, authorId, place.id, null, place.data())).written;
+  }
+  return written;
 }
 
 function toMember(id: string, data: DocumentData | undefined): CarnetMember | null {
