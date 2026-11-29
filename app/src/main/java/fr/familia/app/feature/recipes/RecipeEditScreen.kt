@@ -1,13 +1,13 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -266,27 +266,14 @@ private fun Form(
 /** « Annuler » and the one filled button, side by side, 56 dp, above the keyboard. */
 @Composable
 private fun ActionBar(text: String, onSave: () -> Unit, onCancel: () -> Unit, enabled: Boolean, busy: Boolean) {
-    val colors = MaterialTheme.colorScheme
     Row(
         Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        OutlinedButton(onClick = onCancel, shape = RoundedCornerShape(18.dp), modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+        OutlinedButton(onClick = onCancel, shape = FamiliaFabDefaults.Shape, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
             Text(stringResource(R.string.action_cancel), fontWeight = FontWeight.Bold)
         }
-        Button(
-            onClick = onSave,
-            enabled = enabled && !busy,
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = colors.inverseSurface, contentColor = colors.inverseOnSurface),
-            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-        ) {
-            if (busy) {
-                CircularProgressIndicator(Modifier.size(24.dp), color = colors.inverseOnSurface)
-            } else {
-                Text(text, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
-            }
-        }
+        FormSubmitButton(text, onClick = onSave, enabled = enabled, busy = busy, modifier = Modifier.weight(1f))
     }
 }
 

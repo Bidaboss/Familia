@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.item
 
+import fr.familia.app.core.ui.FormSubmitButton
 import android.content.ActivityNotFoundException
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
@@ -311,29 +312,18 @@ private fun FormContent(
                 modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
-        Button(
+        FormSubmitButton(
+            stringResource(
+                when {
+                    !state.isNew -> R.string.member_save
+                    wish && state.forMe && state.targetId == null -> R.string.wish_form_add_mine
+                    else -> R.string.gift_item_add
+                },
+            ),
             onClick = onSave,
-            enabled = !state.isSaving,
-            colors = ButtonDefaults.buttonColors(containerColor = WishLook.Dark, contentColor = Color.White),
-            // Full-width actions of Cadeaux: 48 dp (règle 57 of regles-cadeaux-themes-photo.md, l'admin 25/11).
-            modifier = Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(min = 48.dp),
-        ) {
-            if (state.isSaving) {
-                CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
-            } else {
-                Text(
-                    stringResource(
-                        when {
-                            !state.isNew -> R.string.member_save
-                            wish && state.forMe && state.targetId == null -> R.string.wish_form_add_mine
-                            else -> R.string.gift_item_add
-                        },
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
-        }
+            busy = state.isSaving,
+            modifier = Modifier.padding(top = 8.dp),
+        )
         OutlinedButton(
             onClick = onCancel,
             enabled = !state.isSaving,
