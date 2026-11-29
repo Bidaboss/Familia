@@ -78,6 +78,8 @@ import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.form.ChipGroup
+import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.PeopleRow
@@ -200,6 +202,21 @@ private fun FormContent(
             )
             val titleError = errorMessage(errors, TripFormError.TitleMissing, TripFormError.TitleTooLong)
             FormHint(titleError ?: stringResource(R.string.trip_title_hint), isError = titleError != null)
+            // « Type de voyage » (demande de l'admin du 29/11): the pills of the forms (DESIGN-50),
+            // 56 dp, one radio group for TalkBack, going to the line with large text.
+            FormLabel(stringResource(R.string.trip_field_kind))
+            ChipGroup {
+                fr.familia.app.core.model.TripKind.entries.forEach { kind ->
+                    val name = stringResource(tripKindLabel(kind))
+                    FormChip(
+                        label = "${tripKindEmoji(kind)} $name",
+                        selected = form.kind == kind,
+                        onClick = { onChange { it.copy(kind = kind) } },
+                        description = name,
+                    )
+                }
+            }
+            FormHint(stringResource(R.string.trip_kind_hint))
             DateBoxes(form, onChange)
             // A past trip: « Combien de jours ? » instead of searching the return in the calendar (règle 15).
             if (startsInPast(form, remember { java.time.LocalDate.now() })) PastDays(form, onChange)
@@ -484,6 +501,8 @@ internal fun previewTripEditState(isNew: Boolean = true, errors: Set<TripFormErr
             participantIds = setOf("a", "b"),
             readerIds = setOf("a", "b", "c"),
             landscape = TripLandscape.Sea,
+            // An edited trip shows « Croisière » chosen in the screenshots (demande du 29/11).
+            kind = if (isNew) fr.familia.app.core.model.TripKind.Classic else fr.familia.app.core.model.TripKind.Cruise,
         ),
         isNew = isNew,
         participants = people,

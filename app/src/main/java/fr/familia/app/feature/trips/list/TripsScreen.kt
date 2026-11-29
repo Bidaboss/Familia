@@ -550,7 +550,18 @@ private fun HeroCard(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            Box(Modifier.size(7.dp).clip(CircleShape).background(Color.White))
+            // « Type de voyage » (demande du 29/11): on the tile, its picture takes the place of the dot,
+            // the pill stays short beside « Dans 133 nuits »; the photo of the trip says its name.
+            if (trip.kind == fr.familia.app.core.model.TripKind.Classic) {
+                Box(Modifier.size(7.dp).clip(CircleShape).background(Color.White))
+            } else {
+                val kindName = stringResource(fr.familia.app.feature.trips.edit.tripKindLabel(trip.kind))
+                Text(
+                    fr.familia.app.feature.trips.edit.tripKindEmoji(trip.kind),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.semantics { contentDescription = kindName },
+                )
+            }
             Text(
                 stringResource(if (ongoing) R.string.trips_now_label else R.string.trip_cover_planned),
                 style = MaterialTheme.typography.labelLarge,
@@ -752,7 +763,7 @@ internal fun previewTrips(): TripsUiState.Success {
     return TripsUiState.Success(
         ongoing = emptyList(),
         upcoming = listOf(
-            TripSummary(trip("2", "La Samoure", LocalDate.of(2027, 4, 11), LocalDate.of(2027, 4, 16)), listOf("Camille", "Inès", "Noé"), isParticipant = true),
+            TripSummary(trip("2", "La Samoure", LocalDate.of(2027, 4, 11), LocalDate.of(2027, 4, 16)).copy(kind = fr.familia.app.core.model.TripKind.Cruise), listOf("Camille", "Inès", "Noé"), isParticipant = true),
             TripSummary(trip("4", "Annecy", LocalDate.of(2027, 7, 3), LocalDate.of(2027, 7, 10)), listOf("Inès", "Noé")),
         ),
         past = listOf(TripSummary(trip("3", "Ski à Morzine", LocalDate.of(2026, 2, 13), LocalDate.of(2026, 2, 20)), listOf("Inès"))),
