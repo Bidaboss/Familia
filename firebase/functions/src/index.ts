@@ -33,7 +33,7 @@ import { deleteEndedGoodDeals, sendGoodDealsSummary } from './goodDeals';
 import { deleteLoanOf, onLendLoanWritten, releaseLendItemsOf, sendLendReminders, type LendLoanData } from './lendItems';
 import { deleteJoinMeOf, JoinMeData, onJoinMeCreated } from './joinMe';
 import { AnnouncementData, deleteAnnouncementsOf, onAnnouncementCreated } from './announcements';
-import { closeDuePolls, closeEventPolls, deletePollVotes, deleteVotesOf, onPollClosed, onPollCreated, PollData } from './polls';
+import { closeDuePolls, closeEventPolls, deletePollVotes, deleteVotesOf, onPollClosed, onPollCreated, PollData, remapVotes } from './polls';
 import { cloudMonitoring } from './monitoring';
 import { deleteMemberNotebook, syncNotebookEntry, syncNotebookItem } from './notebook';
 import {
@@ -1123,6 +1123,8 @@ export const onPollUpdated = onDocumentUpdatedWithAuthContext('polls/{pollId}', 
   const after = event.data?.after.data() as PollData | undefined;
   if (!before || !after) return;
   const db = getFirestore();
+  // Modified (récit 127): the votes follow the options kept.
+  await remapVotes(db, event.params.pollId, before, after);
   const uid = actorUid(event);
   const actor = uid ? memberForUid(await loadMembers(db), uid) : null;
   await onPollClosed(db, send, event.params.pollId, before, after, actor?.id ?? null);

@@ -21,6 +21,7 @@ import java.time.Instant
 import java.time.ZoneId
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
+import fr.familia.app.core.model.answersAll
 import fr.familia.app.core.model.leaders
 import fr.familia.app.core.model.tally
 import java.time.Duration
@@ -131,7 +132,7 @@ internal fun todos(
 internal fun pollsToVote(me: Member, polls: List<Poll>, votes: Map<String, List<PollVote>>, now: Instant, today: LocalDate): List<HomeTodo.Vote> =
     polls
         .filter { it.isOpen(now) && me.id in it.askedIds }
-        .filterNot { poll -> votes[poll.id].orEmpty().any { it.memberId == me.id } }
+        .filterNot { poll -> votes[poll.id].orEmpty().any { it.memberId == me.id && it.answersAll(poll) } }
         .map { poll ->
             val first = if (poll.kind == Poll.Kind.Date) poll.options.mapNotNull { Poll.dateOption(it)?.first }.minOrNull() else null
             val ends = poll.closesAt?.atZone(ZoneId.of("Europe/Paris"))?.toLocalDate()

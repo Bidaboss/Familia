@@ -38,4 +38,10 @@ interface PollRepository {
     suspend fun chooseDate(pollId: String, index: Int, eventId: String)
 
     suspend fun delete(pollId: String)
+
+    /**
+     * « Modifier le sondage » (récit 127), while it is open: its question, options and end date. The
+     * server then moves the votes to the options kept; a date changed or removed loses its answers.
+     */
+    suspend fun modify(pollId: String, question: String, options: List<String>, closesAt: Instant?)
 }

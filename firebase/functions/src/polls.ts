@@ -23,7 +23,8 @@ export interface PollData {
 
 export interface VoteData {
   memberId: string;
-  answers?: ('yes' | 'maybe' | 'no')[];
+  /** One per option; null for an option added or changed since the vote (remapVotes). */
+  answers?: ('yes' | 'maybe' | 'no' | null)[];
   choices?: number[];
   votedBy: string;
 }
@@ -125,6 +126,51 @@ export async function onPollClosed(
     const to = audience([after.authorId]);
     if (to.length > 0) await notify(db, send, to, chooseDateNotice(pollId, after));
   }
+}
+
+/**
+ * A vote moved to the options of a poll modified (récit 127): each answer follows its option when
+ * it is kept, an option changed or new has no answer yet (null for a date, left out for a choice).
+ * Null when nothing of the vote is left, so that it is deleted.
+ */
+export function remapVote(kind: PollData['kind'], before: string[], after: string[], vote: VoteData): VoteData | null {
+  if (kind === 'date') {
+    const answers = after.map((option) => {
+      const i = before.indexOf(option);
+      return i >= 0 ? (vote.answers?.[i] ?? null) : null;
+    });
+    return answers.some((a) => a != null) ? { ...vote, answers } : null;
+  }
+  const choices = (vote.choices ?? [])
+    .map((c) => after.indexOf(before[c]))
+    .filter((i) => i >= 0);
+  return choices.length > 0 ? { ...vote, choices } : null;
+}
+
+const sameOptions = (a: string[], b: string[]) => a.length === b.length && a.every((o, i) => o === b[i]);
+
+/**
+ * A poll modified by its author (« Modifier le sondage », récit 127): when its options changed,
+ * every vote is moved to the new options, so that an answer stays on its date and a date changed
+ * or removed loses its answers. Returns how many votes were rewritten or deleted.
+ */
+export async function remapVotes(db: Firestore, pollId: string, before: PollData, after: PollData): Promise<number> {
+  if (after.closed || sameOptions(before.options, after.options)) return 0;
+  const votes = await db.collection('polls').doc(pollId).collection('votes').get();
+  // A vote given after the change already has the new options: it stays as it is.
+  const editedAt = (after as { updatedAt?: Timestamp }).updatedAt;
+  const batch = db.batch();
+  let count = 0;
+  for (const doc of votes.docs) {
+    const votedAt = doc.get('updatedAt') as Timestamp | undefined;
+    if (editedAt instanceof Timestamp && votedAt instanceof Timestamp && votedAt.toMillis() >= editedAt.toMillis()) continue;
+    count++;
+    const moved = remapVote(after.kind, before.options, after.options, doc.data() as VoteData);
+    if (moved == null) batch.delete(doc.ref);
+    else batch.set(doc.ref, moved);
+  }
+  await batch.commit();
+  return count;
 }
 
 /**

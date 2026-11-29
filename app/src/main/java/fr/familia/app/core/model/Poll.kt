@@ -64,7 +64,8 @@ enum class DateAnswer(val key: String) {
 /** One member's vote: for a date poll one answer per date, for a free poll the indexes chosen. */
 data class PollVote(
     val memberId: String,
-    val answers: List<DateAnswer> = emptyList(),
+    /** One per option, in order; null for a date added or changed since (récit 127). */
+    val answers: List<DateAnswer?> = emptyList(),
     val choices: List<Int> = emptyList(),
     val votedBy: String,
 )
@@ -96,7 +97,7 @@ fun leaders(poll: Poll, votes: List<PollVote>): Set<Int> {
 
 /** The members asked who have not answered yet. */
 fun notAnswered(poll: Poll, votes: List<PollVote>): List<String> {
-    val answered = votes.map { it.memberId }.toSet()
+    val answered = votes.filter { it.answersAll(poll) }.map { it.memberId }.toSet()
     return poll.askedIds.filter { it !in answered }
 }
 
@@ -108,4 +109,13 @@ fun pollViewers(authorId: String, askedIds: List<String>, members: List<Member>)
     val byId = members.associateBy { it.id }
     val parents = askedIds.flatMap { byId[it]?.parentIds.orEmpty() }
     return (listOf(authorId) + askedIds + parents).distinct()
+}
+
+/**
+ * A vote that answers the poll as it is now: every date (a date added or changed since has none,
+ * récit 127), or at least one choice. Otherwise its member still has to answer.
+ */
+fun PollVote.answersAll(poll: Poll): Boolean = when (poll.kind) {
+    Poll.Kind.Date -> answers.size == poll.options.size && answers.all { it != null }
+    Poll.Kind.Choice -> choices.isNotEmpty()
 }

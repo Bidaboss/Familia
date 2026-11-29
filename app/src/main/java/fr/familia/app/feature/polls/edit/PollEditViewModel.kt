@@ -13,7 +13,9 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.concerns
 import fr.familia.app.core.model.pollViewers
+import fr.familia.app.core.model.tally
 import fr.familia.app.feature.polls.canAskPoll
+import fr.familia.app.feature.polls.canManagePoll
 import fr.familia.app.feature.polls.closesAtFor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +24,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -41,6 +44,9 @@ class PollEditViewModel(
     private val events: EventRepository? = null,
     /** Keeps what is typed when Android stops the app in the background (appareil photo, WhatsApp…). */
     private val savedState: SavedStateHandle? = null,
+    /** « Modifier le sondage » (récit 127): the poll to modify; null for a new poll. */
+    private val pollId: String? = null,
+    private val now: () -> Instant = Instant::now,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<PollEditUiState>(PollEditUiState.Loading)
@@ -51,13 +57,19 @@ class PollEditViewModel(
     private var initialForm = PollForm()
     private var showErrors = false
 
+    /** The options of the poll being modified, as stored. */
+    private var kept: Set<String> = emptySet()
+
+    /** The draft of a new poll is kept across a stop of the app; a modification is read again. */
+    private val draftState: SavedStateHandle? get() = savedState.takeIf { pollId == null }
+
     init {
         viewModelScope.launch { load() }
     }
 
     private suspend fun load() {
         // Stopped by Android while the poll was leaving: it is in Firestore's queue, never asked twice.
-        if (savedState?.get<Boolean>(KEY_SENT) == true) {
+        if (draftState?.get<Boolean>(KEY_SENT) == true) {
             _uiState.value = PollEditUiState.Done
             return
         }
@@ -70,6 +82,7 @@ class PollEditViewModel(
             null
         } ?: return unavailable()
         val current = loaded.members.firstOrNull { it.id == currentMemberId } ?: return unavailable()
+        if (pollId != null) return loadModify(pollId, loaded, current)
         if (!canAskPoll(current)) return unavailable()
         family = loaded
         me = current
@@ -85,7 +98,7 @@ class PollEditViewModel(
                 .takeIf { it.isNotEmpty() }
                 ?.let { AskGroup(household.name, it) }
         }
-        val form = savedState?.let { restoreDraft(it) }?.let { draft -> draft.copy(askedIds = draft.askedIds.filter { it in everyone }.toSet()) } ?: initialForm
+        val form = draftState?.let { restoreDraft(it) }?.let { draft -> draft.copy(askedIds = draft.askedIds.filter { it in everyone }.toSet()) } ?: initialForm
         _uiState.value = PollEditUiState.Editing(
             form = form,
             hasChanges = form != initialForm,
@@ -93,6 +106,65 @@ class PollEditViewModel(
             shortcuts = listOf(AskShortcut(null, everyone)) + groups.map { g -> AskShortcut(g.name, g.members.map { it.id }.toSet()) },
             forEvent = event?.let { PollEvent(it.title, it.date) },
         )
+    }
+
+    /**
+     * « Modifier le sondage » (récit 127): its author or the admin principal, while it is open and
+     * its date not chosen. The form starts from the poll, with what was already answered.
+     */
+    private suspend fun loadModify(id: String, loaded: Family, current: Member) {
+        val repo = polls ?: return unavailable()
+        val read = try {
+            withTimeoutOrNull(writeTimeoutMillis) { repo.observePoll(id).first() to repo.observeVotes(id).first() }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        }
+        val (poll, allVotes) = read ?: return unavailable()
+        if (poll == null || !canManagePoll(poll, current, loaded) || !poll.isOpen(now()) || poll.chosen != null) return unavailable()
+        family = loaded
+        me = current
+        kept = poll.options.toSet()
+        val byId = loaded.members.associateBy { it.id }
+        val votes = allVotes.filter { it.memberId in poll.askedIds && it.memberId in byId }
+        val tallies = tally(poll, votes)
+        initialForm = formOf(poll)
+        _uiState.value = PollEditUiState.Editing(
+            form = initialForm,
+            groups = emptyList(),
+            shortcuts = emptyList(),
+            modify = PollModify(
+                answered = votes.size,
+                asked = poll.askedIds.count { it in byId },
+                counts = poll.options.mapIndexed { i, option -> option to OptionCount(tallies[i].yes.size, tallies[i].maybe.size) }.toMap(),
+            ),
+        )
+    }
+
+    /** « Supprimer le sondage », from « Modifier » once confirmed: its answers go with it. */
+    fun delete() {
+        val state = _uiState.value as? PollEditUiState.Editing ?: return
+        val repo = polls ?: return
+        val id = pollId ?: return
+        if (state.isSaving) return
+        _uiState.value = state.copy(isSaving = true, saveFailed = false)
+        viewModelScope.launch {
+            val done = try {
+                withTimeoutOrNull(writeTimeoutMillis) { repo.delete(id) }
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                false
+            }
+            if (done) {
+                _uiState.value = PollEditUiState.Deleted
+            } else {
+                val failed = _uiState.value as? PollEditUiState.Editing ?: return@launch
+                _uiState.value = failed.copy(isSaving = false, saveFailed = true)
+            }
+        }
     }
 
     /** The event the poll is asked from, or null outside an event or when it cannot be read. */
@@ -123,11 +195,14 @@ class PollEditViewModel(
 
     fun update(change: (PollForm) -> PollForm) {
         val state = _uiState.value as? PollEditUiState.Editing ?: return
-        val form = change(state.form)
-        savedState?.let { saveDraft(it, form) }
+        val form = change(state.form).let { changed ->
+            // Once someone answered, the question stays as it was asked (récit 127); the kind never changes.
+            if (state.modify == null) changed else changed.copy(kind = initialForm.kind, question = if (state.modify.locked) initialForm.question else changed.question)
+        }
+        draftState?.let { saveDraft(it, form) }
         _uiState.value = state.copy(
             form = form,
-            errors = if (showErrors) validate(form, today()) else emptySet(),
+            errors = if (showErrors) validate(form, today(), kept) else emptySet(),
             hasChanges = form != initialForm,
             saveFailed = false,
         )
@@ -175,15 +250,17 @@ class PollEditViewModel(
         if (state.isSaving) return
         showErrors = true
         val form = state.form
-        val errors = validate(form, today())
+        val errors = validate(form, today(), kept)
         if (errors.isNotEmpty()) {
             _uiState.value = state.copy(errors = errors)
             return
         }
+        val id = pollId
+        if (id != null) return modify(id, state, repo)
         // Only members still in the family are asked, in the family's order.
         val asked = members.map { it.id }.filter { it in form.askedIds }
         _uiState.value = state.copy(isSaving = true, saveFailed = false)
-        savedState?.set(KEY_SENT, true)
+        draftState?.set(KEY_SENT, true)
         viewModelScope.launch {
             val sent = try {
                 withTimeoutOrNull(writeTimeoutMillis) {
@@ -210,7 +287,31 @@ class PollEditViewModel(
             if (sent) {
                 _uiState.value = PollEditUiState.Done
             } else {
-                savedState?.set(KEY_SENT, false)
+                draftState?.set(KEY_SENT, false)
+                val failed = _uiState.value as? PollEditUiState.Editing ?: return@launch
+                _uiState.value = failed.copy(isSaving = false, saveFailed = true)
+            }
+        }
+    }
+
+    /** Saves the modification: the question (unless locked), the options and the end date. */
+    private fun modify(id: String, state: PollEditUiState.Editing, repo: PollRepository) {
+        val form = state.form
+        _uiState.value = state.copy(isSaving = true, saveFailed = false)
+        viewModelScope.launch {
+            val sent = try {
+                withTimeoutOrNull(writeTimeoutMillis) {
+                    repo.modify(id, form.question.trim(), form.options(), form.closesOn?.let(::closesAtFor))
+                }
+                true
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                false
+            }
+            if (sent) {
+                _uiState.value = PollEditUiState.Done
+            } else {
                 val failed = _uiState.value as? PollEditUiState.Editing ?: return@launch
                 _uiState.value = failed.copy(isSaving = false, saveFailed = true)
             }

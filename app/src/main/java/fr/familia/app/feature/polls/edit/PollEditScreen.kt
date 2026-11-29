@@ -96,6 +96,7 @@ import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
@@ -136,15 +137,18 @@ fun PollEditScreen(
     today: LocalDate = familyToday(),
     /** What the Planning already holds on the dates proposed (récit 127), to show under each. */
     planned: Map<LocalDate, List<Event>> = emptyMap(),
+    /** « Supprimer le sondage », once confirmed; only while modifying a poll (récit 127). */
+    onDelete: () -> Unit = {},
 ) {
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val hasChanges = (state as? PollEditUiState.Editing)?.hasChanges == true
+    val modifying = (state as? PollEditUiState.Editing)?.modify != null
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
         AlertDialog(
             onDismissRequest = { confirmLeave = false },
-            title = { Text(stringResource(R.string.poll_leave_title)) },
-            text = { Text(stringResource(R.string.poll_leave_body)) },
+            title = { Text(stringResource(if (modifying) R.string.poll_modify_leave_title else R.string.poll_leave_title)) },
+            text = { Text(stringResource(if (modifying) R.string.poll_modify_leave_body else R.string.poll_leave_body)) },
             confirmButton = {
                 TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.member_leave_keep)) }
             },
@@ -155,17 +159,17 @@ fun PollEditScreen(
     }
     // Sondages v2 (29/11, maquette design/sondages/sondages-v2.png): on the photo, in cream glass.
     GlassPage(
-        title = stringResource(R.string.poll_new_title),
+        title = stringResource(if (modifying) R.string.poll_modify_title else R.string.poll_new_title),
         onBack = { if (hasChanges) confirmLeave = true else onBack() },
         actions = { HelpButton(ScreenHelp.Polls) },
         // « Envoyer le sondage », style D at the bottom.
         bottomBar = {
-            (state as? PollEditUiState.Editing)?.let { StickyActionBar(stringResource(R.string.poll_send), onSave, busy = it.isSaving) }
+            (state as? PollEditUiState.Editing)?.let { StickyActionBar(stringResource(if (it.modify != null) R.string.poll_save_changes else R.string.poll_send), onSave, busy = it.isSaving) }
         },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                PollEditUiState.Loading, PollEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                PollEditUiState.Loading, PollEditUiState.Done, PollEditUiState.Deleted -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 PollEditUiState.Unavailable -> GlassInk {
                     EmptyState(
                         icon = Icons.Outlined.Poll,
@@ -174,7 +178,7 @@ fun PollEditScreen(
                         modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
                     )
                 }
-                is PollEditUiState.Editing -> FormContent(state, today, planned, onChange, onAsked, onShortcut, onAddOption, onRemoveOption)
+                is PollEditUiState.Editing -> FormContent(state, today, planned, onChange, onAsked, onShortcut, onAddOption, onRemoveOption, onDelete)
             }
         }
     }
@@ -191,9 +195,12 @@ private fun FormContent(
     onShortcut: (AskShortcut) -> Unit,
     onAddOption: () -> Unit,
     onRemoveOption: (Int) -> Unit,
+    onDelete: () -> Unit,
 ) {
     val form = state.form
     val errors = state.errors
+    val modify = state.modify
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
     // The screen goes to the first tile with an error (plan de refonte du 21/11).
     val tiles = remember { PollTile.entries.associateWith { BringIntoViewRequester() } }
     LaunchedEffect(errors) { errors.mapNotNull(::tileOf).minOrNull()?.let { tiles.getValue(it).bringIntoView() } }
@@ -206,8 +213,11 @@ private fun FormContent(
             .padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        if (modify != null && modify.answered > 0) AnsweredBanner(modify)
         val event = state.forEvent
-        if (event != null) {
+        if (modify != null) {
+            // Modified: the kind stays as it was asked.
+        } else if (event != null) {
             // Asked from an event (retour du 18/11): about it only, the event never changes here.
             EventHeader(event, today)
             GlassSection(stringResource(R.string.poll_motive)) {
@@ -238,6 +248,11 @@ private fun FormContent(
             }
         }
 
+        val lockedHint: (@Composable () -> Unit)? = if (modify?.locked == true) {
+            { Text(stringResource(R.string.poll_question_locked)) }
+        } else {
+            null
+        }
         GlassSection(stringResource(R.string.poll_tile_question), Modifier.tile(PollTile.Question)) {
             OutlinedTextField(
                 value = form.question,
@@ -250,7 +265,9 @@ private fun FormContent(
                     )
                 },
                 isError = PollFormError.QuestionMissing in errors || PollFormError.QuestionTooLong in errors,
-                supportingText = errorText(errors, PollFormError.QuestionMissing, PollFormError.QuestionTooLong),
+                // Once someone answered, the question stays as it was asked (récit 127).
+                enabled = modify?.locked != true,
+                supportingText = errorText(errors, PollFormError.QuestionMissing, PollFormError.QuestionTooLong) ?: lockedHint,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
@@ -259,14 +276,15 @@ private fun FormContent(
 
         if (form.kind == Poll.Kind.Date) {
             GlassSection(stringResource(R.string.poll_dates), Modifier.tile(PollTile.Options)) {
-                DatesSection(form, errors, today, planned, onChange, onRemoveOption)
+                DatesSection(form, errors, today, planned, modify, onChange, onRemoveOption)
                 AddOptionRow(form, R.string.poll_add_date, Poll.MAX_DATES, form.dates.size, onAddOption)
             }
         } else {
             GlassSection(stringResource(R.string.poll_choices), Modifier.tile(PollTile.Options)) {
                 ChoicesSection(form, errors, onChange, onRemoveOption)
                 AddOptionRow(form, R.string.poll_add_choice, Poll.MAX_CHOICES, form.choices.size, onAddOption)
-                Row(
+                // Modified: one or several answers stays as it was asked.
+                if (modify == null) Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
@@ -279,8 +297,11 @@ private fun FormContent(
             }
         }
 
-        GlassSection(stringResource(R.string.poll_asked), Modifier.tile(PollTile.Asked)) {
-            AskedSection(state, onAsked, onShortcut)
+        // Modified: who answers stays as it was asked.
+        if (modify == null) {
+            GlassSection(stringResource(R.string.poll_asked), Modifier.tile(PollTile.Asked)) {
+                AskedSection(state, onAsked, onShortcut)
+            }
         }
         GlassSection(stringResource(R.string.poll_closes), Modifier.tile(PollTile.Closes)) {
             ClosesSection(form, errors, today, onChange)
@@ -299,7 +320,49 @@ private fun FormContent(
                     .semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
+        if (modify != null) {
+            // « Supprimer le sondage », apart at the bottom (maquette, page 2).
+            GlassButton(
+                stringResource(R.string.poll_delete),
+                onClick = { confirmDelete = true },
+                enabled = !state.isSaving,
+                danger = true,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),
+            )
+        }
     }
+    if (confirmDelete) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.poll_delete_title)) },
+            text = { Text(stringResource(R.string.poll_delete_body)) },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; onDelete() }, modifier = Modifier.heightIn(min = 56.dp)) {
+                    Text(stringResource(R.string.poll_delete_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+}
+
+/** The post-it of « Modifier le sondage »: « 📌 3 sur 5 ont déjà répondu. Changer une date efface les réponses à cette date. » */
+@Composable
+private fun AnsweredBanner(modify: PollModify) {
+    Text(
+        "📌 " + stringResource(R.string.poll_modify_answered, modify.answered, modify.asked),
+        color = GlassColors.Brown,
+        fontWeight = FontWeight.Bold,
+        fontSize = 15.sp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(GlassColors.PostIt)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+    )
 }
 
 /** The tiles the screen can scroll to, in their order. */
@@ -393,6 +456,7 @@ private fun DatesSection(
     errors: Set<PollFormError>,
     today: LocalDate,
     planned: Map<LocalDate, List<Event>>,
+    modify: PollModify?,
     onChange: ((PollForm) -> PollForm) -> Unit,
     onRemoveOption: (Int) -> Unit,
 ) {
@@ -408,6 +472,8 @@ private fun DatesSection(
             choice = choice,
             today = today,
             planned = choice.day?.let { planned[it] },
+            // Modified: the yes and maybe a date kept already has (« 7 oui, 1 peut-être »).
+            answers = choice.day?.let { modify?.counts?.get(Poll.dateOptionKey(it, choice.time)) }?.let { countsText(it) },
             canRemove = form.canRemoveOption,
             onDay = { dayPicker = index },
             onTime = { timePicker = index },
@@ -462,6 +528,7 @@ private fun DateCard(
     choice: DateChoice,
     today: LocalDate,
     planned: List<Event>?,
+    answers: String?,
     canRemove: Boolean,
     onDay: () -> Unit,
     onTime: () -> Unit,
@@ -536,7 +603,11 @@ private fun DateCard(
                 }
             }
         }
-        if (choice.day != null && planned != null) PlannedLine(planned, Modifier.padding(start = 4.dp))
+        if (choice.day != null && planned != null) {
+            PlannedLine(planned, Modifier.padding(start = 4.dp), extra = answers)
+        } else if (answers != null) {
+            Text(answers, color = GlassColors.Soft, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, modifier = Modifier.padding(start = 4.dp))
+        }
     }
 }
 
@@ -562,6 +633,11 @@ internal fun plannedText(planned: List<Event>, free: String): String {
     val more = if (planned.size > 1) " +${planned.size - 1}" else ""
     return "⚠ " + listOfNotNull(first.title, hour).joinToString(" · ") + more
 }
+
+/** « 7 oui, 1 peut-être », what a date kept already has. */
+@Composable
+private fun countsText(count: OptionCount): String =
+    stringResource(R.string.poll_count_yes, count.yes) + ", " + stringResource(R.string.poll_count_maybe, count.maybe)
 
 /** « Sam. 19 déc. », the short day of a proposed date. */
 internal fun shortDayLabel(day: LocalDate): String =

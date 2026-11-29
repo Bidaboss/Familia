@@ -24,8 +24,28 @@ sealed interface PollEditUiState {
         val saveFailed: Boolean = false,
         /** Asked from this event: « Pour : <titre> · <date> » and the motives of the event. */
         val forEvent: PollEvent? = null,
+        /** « Modifier le sondage » (récit 127): what was already answered; null for a new poll. */
+        val modify: PollModify? = null,
     ) : PollEditUiState
 
     /** Sent (or queued until the network is back): the screen closes. */
     data object Done : PollEditUiState
+
+    /** « Supprimer le sondage » from « Modifier »: the screen and the poll's page close. */
+    data object Deleted : PollEditUiState
 }
+
+/**
+ * A poll being modified: how many of those asked already answered, and for each option kept (its
+ * stored text) its yes and maybe. Once someone answered, [locked]: the question no longer changes.
+ */
+data class PollModify(
+    val answered: Int,
+    val asked: Int,
+    val counts: Map<String, OptionCount> = emptyMap(),
+) {
+    val locked: Boolean get() = answered > 0
+}
+
+/** The yes and maybe of one option (for a free poll, its votes in [yes]). */
+data class OptionCount(val yes: Int, val maybe: Int = 0)

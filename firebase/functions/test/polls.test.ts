@@ -7,7 +7,7 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { formatTime, Notice } from '../src/logic';
 import {
   closeDuePolls, closeEventPolls, deletePollVotes, deleteVotesOf, formatOption, newPollNotice, onPollClosed, onPollCreated, PollData,
-  resultNotice, VoteData, winners,
+  remapVote, remapVotes, resultNotice, VoteData, winners,
 } from '../src/polls';
 import { Sender } from '../src/store';
 
@@ -39,6 +39,25 @@ describe('texts and result', () => {
     assert.equal(resultNotice('p1', p, [vote('a', [1]), vote('b', [1, 2])]).body, '« Barbecue ou raclette ? » : Raclette l\'emporte (2 voix).');
     assert.match(resultNotice('p1', p, [vote('a', [0]), vote('b', [2])]).body, /égalité entre Barbecue et Crêpes \(1 voix chacun\)/);
     assert.match(resultNotice('p1', p, []).body, /^Personne n'a voté/);
+  });
+});
+
+describe('a poll modified (récit 127)', () => {
+  const dates = (memberId: string, answers: VoteData['answers']): VoteData => ({ memberId, answers, votedBy: memberId });
+
+  test('an answer follows its date; a date changed or new has none', () => {
+    const before = ['2026-12-19', '2026-12-20 12:30', '2026-12-24'];
+    const after = ['2026-12-19', '2026-12-24', '2026-12-26'];
+    assert.deepEqual(remapVote('date', before, after, dates('ines', ['yes', 'maybe', 'no']))?.answers, ['yes', 'no', null]);
+  });
+
+  test('a vote with nothing left is deleted', () => {
+    assert.equal(remapVote('date', ['2026-12-19', '2026-12-20'], ['2026-12-26', '2026-12-27'], dates('ines', ['yes', 'no'])), null);
+    assert.equal(remapVote('choice', ['Barbecue', 'Raclette'], ['Crêpes', 'Raclette'], vote('ines', [0])), null);
+  });
+
+  test('a choice follows its text', () => {
+    assert.deepEqual(remapVote('choice', ['Barbecue', 'Raclette', 'Crêpes'], ['Crêpes', 'Barbecue'], vote('ines', [0, 2]))?.choices, [1, 0]);
   });
 });
 
@@ -167,5 +186,32 @@ describe('against the emulator', () => {
     assert.equal((await db.collection('polls/p1/votes').get()).size, 0);
     await deleteVotesOf(db, 'ines');
     assert.deepEqual((await db.collection('polls/p2/votes').get()).docs.map((d) => d.id), ['noe']);
+  });
+});
+
+describe('a poll modified, against the emulator (récit 127)', () => {
+  const app = initializeApp({ projectId: 'demo-familia' }, 'polls-remap-test');
+  const db = getFirestore(app);
+  after(() => deleteApp(app));
+
+  test('the votes move to the options kept, once', async () => {
+    await db.recursiveDelete(db.collection('polls'));
+    const before = poll({ kind: 'date', options: ['2026-12-19', '2026-12-20'] });
+    const changed = { ...before, options: ['2026-12-20', '2026-12-26'] };
+    await db.doc('polls/p1/votes/ines').set({ memberId: 'ines', answers: ['yes', 'maybe'], votedBy: 'ines' });
+    await db.doc('polls/p1/votes/noe').set({ memberId: 'noe', answers: ['yes', 'no'], votedBy: 'camille' });
+    await db.doc('polls/p1/votes/lou').set({ memberId: 'lou', answers: ['no', null], votedBy: 'lou' });
+    assert.equal(await remapVotes(db, 'p1', before, changed), 3);
+    assert.deepEqual((await db.doc('polls/p1/votes/ines').get()).get('answers'), ['maybe', null]);
+    assert.deepEqual((await db.doc('polls/p1/votes/noe').get()).get('answers'), ['no', null]);
+    assert.equal((await db.doc('polls/p1/votes/noe').get()).get('votedBy'), 'camille');
+    assert.equal((await db.doc('polls/p1/votes/lou').get()).exists, false);
+    assert.equal(await remapVotes(db, 'p1', changed, { ...changed, question: 'Autre' }), 0);
+    // A vote given after the change already has the new options.
+    const editedAt = Timestamp.fromDate(new Date('2026-11-29T10:00:00Z'));
+    await db.doc('polls/p1/votes/jules').set({ memberId: 'jules', answers: ['yes', 'yes'], votedBy: 'jules', updatedAt: Timestamp.fromDate(new Date('2026-11-29T10:00:05Z')) });
+    await remapVotes(db, 'p1', before, { ...changed, updatedAt: editedAt } as PollData);
+    assert.deepEqual((await db.doc('polls/p1/votes/jules').get()).get('answers'), ['yes', 'yes']);
+    assert.equal(await remapVotes(db, 'p1', changed, { ...changed, options: ['2026-12-27', '2026-12-28'], closed: true }), 0);
   });
 });

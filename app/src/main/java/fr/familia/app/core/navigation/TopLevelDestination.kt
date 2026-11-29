@@ -112,6 +112,10 @@ data class PollDetailDestination(val pollId: String)
 @Serializable
 data object PollEditDestination
 
+/** « Modifier le sondage » (récit 127), from its page, by its author or the admin principal. */
+@Serializable
+data class PollModifyDestination(val pollId: String)
+
 /** « Lancer un sondage » from the page of an event (récit 2 quater): its guests are asked. */
 @Serializable
 data class EventPollEditDestination(val eventId: String)

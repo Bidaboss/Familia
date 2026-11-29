@@ -8,7 +8,9 @@ import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.feature.polls.detail.PollDetailScreen
 import fr.familia.app.feature.polls.detail.PollDetailUiState
 import fr.familia.app.feature.polls.detail.previewPollDetail
+import fr.familia.app.feature.polls.edit.OptionCount
 import fr.familia.app.feature.polls.edit.PollEditScreen
+import fr.familia.app.feature.polls.edit.PollModify
 import fr.familia.app.feature.polls.edit.previewPlanned
 import fr.familia.app.feature.polls.edit.previewPollEdit
 import fr.familia.app.feature.polls.list.PollsScreen
@@ -32,6 +34,20 @@ class PollScreenshotTest {
     private val form: @Composable () -> Unit = { Surface { PollEditScreen(previewPollEdit(), {}, {}, {}, {}, {}, {}, {}, today = today, planned = previewPlanned()) } }
     private val formChoice: @Composable () -> Unit = {
         Surface { PollEditScreen(previewPollEdit(Poll.Kind.Choice), {}, {}, {}, {}, {}, {}, {}, today = today) }
+    }
+    private val modify: @Composable () -> Unit = {
+        Surface {
+            PollEditScreen(
+                previewPollEdit().copy(
+                    modify = PollModify(
+                        answered = 3,
+                        asked = 5,
+                        counts = mapOf("2026-12-19 12:30" to OptionCount(2, 1), "2026-12-20" to OptionCount(1, 0)),
+                    ),
+                ),
+                {}, {}, {}, {}, {}, {}, {}, today = today, planned = previewPlanned(),
+            )
+        }
     }
     private val date: @Composable () -> Unit = { Surface { detail(previewPollDetail()) } }
     private val author: @Composable () -> Unit = {
@@ -63,6 +79,13 @@ class PollScreenshotTest {
     @Test
     @Config(qualifiers = "+night")
     fun pollFormDark() = capture("sondage_nouveau_sombre", darkTheme = true, content = form)
+
+    @Test
+    fun pollModifyLight() = capture("sondage_modifier_clair", content = modify)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun pollModifyFontScale200() = capture("sondage_modifier_police_200", content = modify)
 
     @Test
     fun pollDateLight() = capture("sondage_date_clair", content = date)

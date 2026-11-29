@@ -106,6 +106,8 @@ fun PollDetailScreen(
     today: LocalDate = familyToday(),
     /** « Partager » vers une messagerie (PRD, récit 31); hidden when null. */
     onShare: (() -> Unit)? = null,
+    /** « Modifier le sondage » (récit 127), for its author or the admin principal while it is open. */
+    onModify: () -> Unit = {},
 ) {
     GlassPage(
         title = stringResource(R.string.poll_detail_title),
@@ -133,7 +135,7 @@ fun PollDetailScreen(
                         modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
                     )
                 }
-                is PollDetailUiState.Success -> Content(state, today, onAnswer, onToggleChoice, onSend, onClose, onChooseDate, onDelete, onOpenEvent)
+                is PollDetailUiState.Success -> Content(state, today, onAnswer, onToggleChoice, onSend, onClose, onChooseDate, onDelete, onOpenEvent, onModify)
             }
         }
     }
@@ -157,6 +159,7 @@ private fun Content(
     onChooseDate: (Int, String) -> Unit,
     onDelete: () -> Unit,
     onOpenEvent: (String) -> Unit,
+    onModify: () -> Unit,
 ) {
     val poll = state.poll
     var confirmClose by rememberSaveable { mutableStateOf(false) }
@@ -174,8 +177,13 @@ private fun Content(
         }
         val canClose = state.canManage && state.isOpen
         val chooseLeader = state.canChooseDate && leader != null
+        // Modified while it is open and its date not chosen (récit 127); « Supprimer » is there.
+        val canModify = canClose && poll.chosen == null
         if (canClose || chooseLeader) {
             GlassSection(stringResource(R.string.poll_for_author)) {
+                if (canModify) {
+                    GlassButton(stringResource(R.string.poll_modify_title), onClick = onModify, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth())
+                }
                 if (chooseLeader) Text(stringResource(R.string.poll_author_hint), fontWeight = FontWeight.SemiBold)
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (canClose) {
@@ -203,7 +211,7 @@ private fun Content(
         if (state.table.isNotEmpty() && state.results.any { it.yesNames.isNotEmpty() || it.maybeNames.isNotEmpty() }) {
             AnswersTable(poll, state.table)
         }
-        if (state.canManage) {
+        if (state.canManage && !canModify) {
             GlassButton(
                 stringResource(R.string.poll_delete),
                 onClick = { confirmDelete = true },

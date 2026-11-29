@@ -26,6 +26,8 @@ fun PollDetailRoute(
     pollId: String,
     onOpenEvent: (String) -> Unit,
     onBack: () -> Unit,
+    /** « Modifier le sondage » (récit 127). */
+    onModify: (String) -> Unit = {},
 ) {
     val viewModel: PollDetailViewModel = viewModel(
         factory = viewModelFactory {
@@ -55,5 +57,6 @@ fun PollDetailRoute(
         onOpenEvent = onOpenEvent,
         onDismissError = viewModel::dismissError,
         onBack = onBack,
+        onModify = { onModify(pollId) },
     )
 }

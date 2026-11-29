@@ -87,7 +87,7 @@ class FirestorePollRepository(private val db: FirebaseFirestore) : PollRepositor
             "votedBy" to vote.votedBy,
             "updatedAt" to FieldValue.serverTimestamp(),
         )
-        if (poll.kind == Poll.Kind.Date) data["answers"] = vote.answers.map { it.key } else data["choices"] = vote.choices
+        if (poll.kind == Poll.Kind.Date) data["answers"] = vote.answers.map { it?.key } else data["choices"] = vote.choices
         polls.document(pollId).collection("votes").document(vote.memberId).set(data).await()
     }
 
@@ -98,6 +98,17 @@ class FirestorePollRepository(private val db: FirebaseFirestore) : PollRepositor
     override suspend fun chooseDate(pollId: String, index: Int, eventId: String) {
         polls.document(pollId).update(
             mapOf("closed" to true, "chosen" to index, "createdEventId" to eventId, "updatedAt" to FieldValue.serverTimestamp()),
+        ).await()
+    }
+
+    override suspend fun modify(pollId: String, question: String, options: List<String>, closesAt: Instant?) {
+        polls.document(pollId).update(
+            mapOf(
+                "question" to question,
+                "options" to options,
+                "closesAt" to closesAt?.let { Timestamp(it.epochSecond, it.nano) },
+                "updatedAt" to FieldValue.serverTimestamp(),
+            ),
         ).await()
     }
 
@@ -130,7 +141,8 @@ class FirestorePollRepository(private val db: FirebaseFirestore) : PollRepositor
 
     private fun DocumentSnapshot.toVote(): PollVote? = PollVote(
         memberId = getString("memberId") ?: id,
-        answers = (get("answers") as? List<*>)?.mapNotNull { a -> DateAnswer.entries.firstOrNull { it.key == a } }.orEmpty(),
+        // Kept in place: a date added since the vote has no answer yet (null), récit 127.
+        answers = (get("answers") as? List<*>)?.map { a -> DateAnswer.entries.firstOrNull { it.key == a } }.orEmpty(),
         choices = (get("choices") as? List<*>)?.mapNotNull { (it as? Number)?.toInt() }.orEmpty(),
         votedBy = getString("votedBy").orEmpty(),
     )

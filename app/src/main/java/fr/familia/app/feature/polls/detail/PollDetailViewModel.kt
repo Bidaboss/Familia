@@ -114,7 +114,8 @@ class PollDetailViewModel(
                     firstName = member.firstName,
                     isMe = member.id == me.id,
                     draft = draft,
-                    isSaved = saved != null && saved == draft,
+                    // A date added since the vote (récit 127) still waits for its answer.
+                    isSaved = saved != null && saved == draft && isComplete(poll, draft),
                     incomplete = member.id in missing && !isComplete(poll, draft),
                 )
             }

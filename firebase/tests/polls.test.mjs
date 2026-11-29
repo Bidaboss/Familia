@@ -136,7 +136,7 @@ test('the votes are named: everyone who sees the poll reads them', async () => {
 
 test('the author closes the poll or chooses the date, and nothing else changes', async () => {
   const db = as(env, ADULT);
-  await assertFails(updateDoc(doc(db, 'polls/p1'), { question: 'Autre chose', updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(db, 'polls/p1'), { kind: 'choice', updatedAt: serverTimestamp() }));
   await assertFails(updateDoc(doc(as(env, OTHER_ADULT), 'polls/p1'), { closed: true, updatedAt: serverTimestamp() }));
   await env.withSecurityRulesDisabled(async (ctx) => {
     await setDoc(doc(ctx.firestore(), 'events/mine'), { title: 'Repas de Noël', authorId: ADULT.memberId });
@@ -156,4 +156,25 @@ test('the author and the admin principal delete a poll', async () => {
   await assertFails(deleteDoc(doc(as(env, OTHER_ADULT), 'polls/p1')));
   await assertSucceeds(deleteDoc(doc(as(env, ADMIN), 'polls/p1')));
   await assertSucceeds(deleteDoc(doc(as(env, ADULT), 'polls/p2')));
+});
+
+test('the author or the admin principal modifies an open poll: question, options, end date, nothing else (récit 127)', async () => {
+  const db = as(env, ADULT);
+  const later = Timestamp.fromDate(new Date(Date.now() + 7 * 24 * 3600 * 1000));
+  await assertSucceeds(updateDoc(doc(db, 'polls/p1'), {
+    question: 'Repas de fin d\'année', options: ['2026-12-19', '2026-12-26'], closesAt: later, updatedAt: serverTimestamp(),
+  }));
+  await assertSucceeds(updateDoc(doc(as(env, ADMIN), 'polls/p2'), { options: ['Barbecue', 'Crêpes'], updatedAt: serverTimestamp() }));
+  // Someone else, a shape the poll cannot take, who is asked, the kind, or an end date already past.
+  await assertFails(updateDoc(doc(as(env, OTHER_ADULT), 'polls/p1'), { question: 'Autre chose', updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(db, 'polls/p1'), { options: ['2026-12-19'], updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(db, 'polls/p1'), { options: ['2026-12-19', 'pas une date'], updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(db, 'polls/p1'), { askedIds: [OTHER_ADULT.memberId], updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(db, 'polls/p1'), { multiple: true, updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(db, 'polls/p1'), { closesAt: Timestamp.fromDate(new Date('2020-01-01')), updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(db, 'polls/p1'), { question: 'Sans date de mise à jour' }));
+  // No longer once it is closed, past its end date, or its date chosen.
+  await assertFails(updateDoc(doc(db, 'polls/old'), { question: 'Trop tard', updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(db, 'polls/p2'), { closed: true, updatedAt: serverTimestamp() }));
+  await assertFails(updateDoc(doc(db, 'polls/p2'), { question: 'Trop tard', updatedAt: serverTimestamp() }));
 });
