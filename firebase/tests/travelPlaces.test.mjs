@@ -101,3 +101,44 @@ describe('hand-added destinations of the carnet (récit 107)', () => {
     await assertFails(setDoc(doc(db, `${PATH}/t6`), place({ tripId: null })));
   });
 });
+
+describe('the companions of a trip (récit 123 suite)', () => {
+  test('the member lists up to 12 companions, never themselves', async () => {
+    const db = as(env, ADULT);
+    await assertSucceeds(addDoc(collection(db, PATH), place({ tripId: 't1', companionIds: [OTHER_ADULT.memberId] })));
+    await assertSucceeds(addDoc(collection(db, PATH), place({ companionIds: [] })));
+    const many = Array.from({ length: 13 }, (_, i) => `m${i}`);
+    await assertFails(addDoc(collection(db, PATH), place({ companionIds: many })));
+    await assertFails(addDoc(collection(db, PATH), place({ companionIds: [ADULT.memberId] })));
+    await assertFails(addDoc(collection(db, PATH), place({ companionIds: 'adult2' })));
+  });
+
+  test('a member never writes a copy (sharedById), in their carnet or in another', async () => {
+    const mine = as(env, ADULT);
+    await assertFails(addDoc(collection(mine, PATH), place({ sharedById: OTHER_ADULT.memberId, sharedByName: 'Jules' })));
+    await assertFails(setDoc(doc(mine, `members/${OTHER_ADULT.memberId}/travelPlaces/x`), place()));
+  });
+
+  test('a companion reads and removes the copy in their own carnet only', async () => {
+    const copy = `members/${OTHER_ADULT.memberId}/travelPlaces/${ADULT.memberId}_p1`;
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), copy), { ...place(), createdAt: Timestamp.fromMillis(0), sharedById: ADULT.memberId, sharedByName: 'Camille' });
+    });
+    await assertFails(getDoc(doc(as(env, ADMIN), copy)));
+    await assertFails(updateDoc(doc(as(env, OTHER_ADULT), copy), { days: 9 }));
+    await assertSucceeds(getDoc(doc(as(env, OTHER_ADULT), copy)));
+    await assertSucceeds(deleteDoc(doc(as(env, OTHER_ADULT), copy)));
+  });
+
+  test('« retiré de mon carnet » is a private mark of its member', async () => {
+    const path = `members/${OTHER_ADULT.memberId}/travelPlaceLeft/${ADULT.memberId}_t1`;
+    const theirs = as(env, OTHER_ADULT);
+    await assertSucceeds(setDoc(doc(theirs, path), { createdAt: serverTimestamp() }));
+    await assertSucceeds(getDoc(doc(theirs, path)));
+    await assertFails(setDoc(doc(theirs, path), { createdAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(theirs, `members/${OTHER_ADULT.memberId}/travelPlaceLeft/x2`), { createdAt: serverTimestamp(), who: 'a' }));
+    await assertFails(getDoc(doc(as(env, ADULT), path)));
+    await assertFails(setDoc(doc(as(env, ADULT), `members/${OTHER_ADULT.memberId}/travelPlaceLeft/y`), { createdAt: serverTimestamp() }));
+    await assertSucceeds(deleteDoc(doc(theirs, path)));
+  });
+});

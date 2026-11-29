@@ -32,6 +32,11 @@ data class ManualTrip(val name: String?, val places: List<fr.familia.app.core.mo
     val end: LocalDate get() = places.maxOf { it.date.plusDays(it.days.coerceAtLeast(1) - 1L) }
     val days: Int get() = java.time.temporal.ChronoUnit.DAYS.between(start, end).toInt() + 1
     val title: String get() = name ?: places.first().name
+    /** Shared by another member (récit 123 suite): their first name; null for a trip of this carnet's member. */
+    val sharedByName: String? get() = places.first().sharedByName
+    val isShared: Boolean get() = places.first().isShared
+    /** « Avec qui ? » of the author's own trip. */
+    val companionIds: List<String> get() = places.flatMap { it.companionIds }.distinct()
 }
 
 /**

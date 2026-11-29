@@ -7,6 +7,8 @@ import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.TravelPlaceRepository
 import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.data.currentDayFlow
+import fr.familia.app.core.model.Family
+import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.TravelPlace
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.place.Place
@@ -89,6 +91,22 @@ class CarnetViewModel(
         CarnetUiState.Ready(carnetOf(all, point), added, now, canAdd = places != null) as CarnetUiState
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CarnetUiState.Loading)
 
+    /**
+     * « Avec qui ? » (récit 123 suite): the members who may come with me in the carnet, with the
+     * households to sort them. Only members with the app, me aside. A child's trip goes only to its
+     * parents or to other children (the server checks it again).
+     */
+    val companions: StateFlow<Family?> = (members?.observeFamily()?.map { family ->
+        val me = family.members.firstOrNull { it.id == memberId }
+        val child = me != null && me.profile != MemberProfile.Adult
+        family.copy(
+            members = family.members.filter { m ->
+                m.id != memberId && m.uid != null && m.profile != MemberProfile.ChildWithoutApp && (!child || m.profile != MemberProfile.Adult || m.id in me!!.parentIds)
+            },
+        )
+    }?.catch { e -> if (e is CancellationException) throw e else emit(Family(emptyList(), emptyList())) } ?: flowOf(null))
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     private val _adding = MutableStateFlow(AddState.Idle)
     val adding: StateFlow<AddState> = _adding.asStateFlow()
 
@@ -132,7 +150,7 @@ class CarnetViewModel(
      * with its days, as one trip named [name]. A single place without a name is saved as before.
      * « Modifier le voyage » (demande de l'admin du 26/11): the places of [replacing] give way to them.
      */
-    fun addTrip(name: String?, date: LocalDate, stops: List<Pair<Place, Int>>, replacing: ManualTrip? = null) {
+    fun addTrip(name: String?, date: LocalDate, stops: List<Pair<Place, Int>>, replacing: ManualTrip? = null, companionIds: Set<String> = emptySet()) {
         val repo = places ?: return
         if (stops.isEmpty()) return
         _adding.value = AddState.Saving
@@ -151,14 +169,16 @@ class CarnetViewModel(
                         lng = place.lng,
                         date = start,
                         days = days,
+                        companionIds = companionIds.filter { it != memberId }.sorted(),
                     )
                 }
                 val title = name?.trim()?.ifEmpty { null }
                 // Offline, Firestore keeps the write and sends it later: the carnet shows it at once.
                 withTimeoutOrNull(SAVE_WAIT_MS) {
                     when {
-                        replacing != null -> repo.replaceTrip(memberId, replacing.places.map { it.id }, made, title)
-                        made.size == 1 && title == null -> repo.addPlace(memberId, made.single())
+                        replacing != null -> repo.replaceTrip(memberId, replacing.places.map { it.id }, made, title, replacing.places.firstNotNullOfOrNull { it.tripId })
+                        // With companions, one place is a trip too: they all share its id.
+                        made.size == 1 && title == null && companionIds.isEmpty() -> repo.addPlace(memberId, made.single())
                         else -> repo.addTrip(memberId, made, title)
                     }
                 }
@@ -171,12 +191,20 @@ class CarnetViewModel(
         }
     }
 
-    /** « Retirer » on a hand-added trip: all its places. */
+    /**
+     * « Retirer » on a hand-added trip: all its places. A trip shared by another member (récit 123
+     * suite) leaves this carnet only, and is not copied back; the author keeps it.
+     */
     fun removeTrip(trip: ManualTrip) {
         val repo = places ?: return
         viewModelScope.launch {
             try {
-                repo.deletePlaces(memberId, trip.places.map { it.id })
+                val key = trip.places.firstNotNullOfOrNull { it.tripId }
+                if (trip.isShared && key != null) {
+                    repo.leaveShared(memberId, key, trip.places.map { it.id })
+                } else {
+                    repo.deletePlaces(memberId, trip.places.map { it.id })
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

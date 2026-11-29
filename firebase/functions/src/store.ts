@@ -9,6 +9,7 @@ import {
 import { CARPOOL, loadRides, rideLines } from './carpool';
 import { topUpSeries } from './series';
 import { deliver, noticeTime } from './prefs';
+import { deleteTravelPlaceCopiesOf } from './travelPlaces';
 
 /** Sends one notification to one phone. "unregistered" means the app was uninstalled. */
 export type Sender = (token: string, notice: Notice) => Promise<'ok' | 'unregistered' | 'error'>;
@@ -167,8 +168,12 @@ export async function deleteMemberData(db: Firestore, memberId: string): Promise
   await db.recursiveDelete(member.collection('settings'));
   // « Me le rappeler » (récit 56): private reminders go with the member.
   await db.recursiveDelete(member.collection('reminders'));
-  // « Carnet de baroudeur » (récit 107): the places added by hand are private too.
+  // « Carnet de baroudeur » (récit 107): the places added by hand are private too. The copies of
+  // their trips in the carnets of their companions go first (récit 123 suite), and the marks of the
+  // trips they took out of their own carnet.
+  await deleteTravelPlaceCopiesOf(db, memberId);
   await db.recursiveDelete(member.collection('travelPlaces'));
+  await db.recursiveDelete(member.collection('travelPlaceLeft'));
   // « Mes notes » (récit 114, lot A4): their notes about the others, and the notes of the others
   // about them, which nobody can read any more.
   await db.recursiveDelete(member.collection('notes'));

@@ -51,6 +51,11 @@ class CarnetViewModelTest {
         override suspend fun deletePlace(memberId: String, placeId: String) {
             places.value = places.value.mapValues { (_, list) -> list.filterNot { it.id == placeId } }
         }
+        val left = mutableListOf<String>()
+        override suspend fun leaveShared(memberId: String, tripKey: String, placeIds: List<String>) {
+            left += tripKey
+            deletePlaces(memberId, placeIds)
+        }
     }
 
     private fun past(id: String, participants: List<String>) =
@@ -179,6 +184,41 @@ class CarnetViewModelTest {
         assertEquals(1, ready.carnet.trips)
         assertEquals(6, ready.carnet.days)
         assertEquals(listOf("FR", "MA", "PT"), ready.carnet.stamps.map { it.code })
+        job.cancel()
+    }
+
+    @Test
+    fun `« Avec qui ? » offers the members with the app, me aside`() = runTest {
+        val vm = CarnetViewModel(FakeTrips(initial = emptyList()), null, FakePlaces(), FakeMembers(), FakeLocator(), "adult1", flowOf(today))
+        val job = launch { vm.companions.collect {} }
+        val family = vm.companions.first { it != null }!!
+        assertEquals(listOf("admin1", "adult2", "kid1"), family.members.map { it.id }.sorted())
+        job.cancel()
+    }
+
+    @Test
+    fun `a child may only pick its parents and other children`() = runTest {
+        val vm = CarnetViewModel(FakeTrips(initial = emptyList()), null, FakePlaces(), FakeMembers(), FakeLocator(), "kid1", flowOf(today))
+        val job = launch { vm.companions.collect {} }
+        val family = vm.companions.first { it != null }!!
+        assertEquals(listOf("adult1"), family.members.map { it.id })
+        job.cancel()
+    }
+
+    @Test
+    fun `the companions go on the places of the trip, and a shared trip leaves my carnet only`() = runTest {
+        val places = FakePlaces()
+        val vm = CarnetViewModel(FakeTrips(initial = emptyList()), null, places, FakeMembers(), FakeLocator(), "adult1", flowOf(today))
+        val job = launch { vm.uiState.collect {} }
+        vm.addTrip(null, LocalDate.of(2019, 4, 2), listOf(Place(31.63, -8.0, address = "Marrakech, Maroc") to 5), companionIds = setOf("adult2", "adult1"))
+        vm.adding.first { it == AddState.Saved }
+        assertEquals(listOf("adult2"), places.places.value["adult1"].orEmpty().single().companionIds)
+        val shared = TravelPlace("c1", "Rome", "Italie", "IT", 41.9, 12.5, LocalDate.of(2023, 4, 10), 3, tripId = "adult2_t1", sharedById = "adult2", sharedByName = "Adult2")
+        places.places.value = places.places.value + ("adult1" to (places.places.value["adult1"].orEmpty() + shared))
+        val trip = manualGroups(listOf(shared)).single()
+        vm.removeTrip(trip)
+        places.places.first { list -> list["adult1"].orEmpty().none { it.id == "c1" } }
+        assertEquals(listOf("adult2_t1"), places.left)
         job.cancel()
     }
 }

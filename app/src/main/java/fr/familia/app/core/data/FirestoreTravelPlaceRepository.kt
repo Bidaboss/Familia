@@ -47,15 +47,23 @@ class FirestoreTravelPlaceRepository(private val db: FirebaseFirestore) : Travel
         batch.commit().await()
     }
 
-    override suspend fun replaceTrip(memberId: String, oldIds: List<String>, places: List<TravelPlace>, name: String?) {
+    override suspend fun replaceTrip(memberId: String, oldIds: List<String>, places: List<TravelPlace>, name: String?, keepTripId: String?) {
         if (places.isEmpty()) return
         val refs = places.map { places(memberId).document() }
-        val tripId = refs.first().id
+        // The trip keeps its id (récit 123 suite): a companion who took it out of their carnet does not get it back.
+        val tripId = keepTripId ?: refs.first().id
         val tripName = name?.trim()?.take(TravelPlace.MAX_NAME)?.ifEmpty { null }
         // The old places go and the new ones come in the same batch: the carnet never shows both or none.
         val batch = db.batch()
         oldIds.forEach { batch.delete(places(memberId).document(it)) }
         places.zip(refs).forEach { (place, ref) -> batch.set(ref, dataOf(place.copy(tripId = tripId, tripName = tripName))) }
+        batch.commit().await()
+    }
+
+    override suspend fun leaveShared(memberId: String, tripKey: String, placeIds: List<String>) {
+        val batch = db.batch()
+        placeIds.forEach { batch.delete(places(memberId).document(it)) }
+        batch.set(db.collection("members").document(memberId).collection("travelPlaceLeft").document(tripKey), mapOf("createdAt" to FieldValue.serverTimestamp()))
         batch.commit().await()
     }
 
@@ -80,6 +88,8 @@ class FirestoreTravelPlaceRepository(private val db: FirebaseFirestore) : Travel
         // Only for a trip of several places: a place alone stays as older versions write it.
         place.tripId?.let { data["tripId"] = it }
         place.tripName?.let { data["tripName"] = it }
+        // « Avec qui ? » (récit 123 suite): the server copies the place into their carnets.
+        place.companionIds.distinct().filter { it.isNotBlank() }.take(MAX_COMPANIONS).takeIf { it.isNotEmpty() }?.let { data["companionIds"] = it }
         return data
     }
 
@@ -105,5 +115,11 @@ internal fun DocumentSnapshot.toTravelPlace(): TravelPlace? {
         days = getLong("days")?.toInt() ?: 1,
         tripId = getString("tripId")?.takeIf { it.isNotBlank() },
         tripName = getString("tripName")?.takeIf { it.isNotBlank() },
+        companionIds = (get("companionIds") as? List<*>)?.filterIsInstance<String>().orEmpty(),
+        sharedById = getString("sharedById")?.takeIf { it.isNotBlank() },
+        sharedByName = getString("sharedByName")?.takeIf { it.isNotBlank() },
     )
 }
+
+/** At most this many companions for one trip (rules). */
+const val MAX_COMPANIONS = 12

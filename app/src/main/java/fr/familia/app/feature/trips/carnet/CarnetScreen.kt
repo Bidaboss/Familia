@@ -107,6 +107,8 @@ fun CarnetScreen(
     onRemove: (ManualTrip) -> Unit,
     snackbar: SnackbarHostState = remember { SnackbarHostState() },
     onEdit: (ManualTrip) -> Unit = {},
+    /** « Avec qui ? » (récit 123 suite): the first names of the members, by id, for « avec … ». */
+    names: Map<String, String> = emptyMap(),
 ) {
     Scaffold(
         containerColor = CarnetColors.Page,
@@ -139,7 +141,7 @@ fun CarnetScreen(
                 Counter(state.carnet)
                 state.carnet.farthest?.let { Farthest(it) }
                 Trophies(state.carnet)
-                if (state.manual.isNotEmpty()) Manual(state.manual, onRemove = if (onAdd != null) onRemove else null, onEdit = if (onAdd != null) onEdit else null)
+                if (state.manual.isNotEmpty()) Manual(state.manual, onRemove = if (onAdd != null) onRemove else null, onEdit = if (onAdd != null) onEdit else null, names = names)
             }
         }
     }
@@ -533,16 +535,19 @@ private fun TrophyCell(trophy: Trophy, won: Boolean, modifier: Modifier) {
  * du 26/11). [onRemove] and [onEdit] null in « Voir comme ».
  */
 @Composable
-private fun Manual(places: List<TravelPlace>, onRemove: ((ManualTrip) -> Unit)?, onEdit: ((ManualTrip) -> Unit)?) {
+private fun Manual(places: List<TravelPlace>, onRemove: ((ManualTrip) -> Unit)?, onEdit: ((ManualTrip) -> Unit)?, names: Map<String, String> = emptyMap()) {
     var asking by rememberSaveable { mutableStateOf<String?>(null) }
     val trips = manualGroups(places)
     CarnetPart(stringResource(R.string.carnet_manual)) {
         trips.forEach { trip ->
             val first = trip.places.first()
             val editDescribed = stringResource(R.string.carnet_edit_described, trip.title)
+            // A trip shared by another member is theirs to change (récit 123 suite): here it can only leave.
+            val edit = onEdit.takeUnless { trip.isShared }
+            val companionsLine = trip.sharedByName ?: trip.companionIds.mapNotNull { names[it] }.takeIf { it.isNotEmpty() }?.joinToString(", ")
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                    .then(if (onEdit != null) Modifier.clickable(role = Role.Button, onClickLabel = editDescribed) { onEdit(trip) } else Modifier),
+                    .then(if (edit != null) Modifier.clickable(role = Role.Button, onClickLabel = editDescribed) { edit(trip) } else Modifier),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(first.countryCode?.let(::flagOf).orEmpty(), fontSize = 22.sp, modifier = Modifier.padding(end = 8.dp))
@@ -553,9 +558,10 @@ private fun Manual(places: List<TravelPlace>, onRemove: ((ManualTrip) -> Unit)?,
                         style = MaterialTheme.typography.bodyMedium,
                         color = CarnetColors.Soft,
                     )
+                    if (companionsLine != null) Text(stringResource(R.string.carnet_shared_with, companionsLine), style = MaterialTheme.typography.bodyMedium, color = CarnetColors.Soft)
                 }
-                if (onEdit != null) {
-                    androidx.compose.material3.IconButton(onClick = { onEdit(trip) }, modifier = Modifier.size(56.dp)) {
+                if (edit != null) {
+                    androidx.compose.material3.IconButton(onClick = { edit(trip) }, modifier = Modifier.size(56.dp)) {
                         Icon(Icons.Outlined.Edit, contentDescription = editDescribed, tint = CarnetColors.Ink)
                     }
                 }
@@ -580,7 +586,7 @@ private fun Manual(places: List<TravelPlace>, onRemove: ((ManualTrip) -> Unit)?,
         AlertDialog(
             onDismissRequest = { asking = null },
             title = { Text(stringResource(R.string.carnet_remove_title, target.title)) },
-            text = { Text(stringResource(R.string.carnet_remove_body)) },
+            text = { Text(target.sharedByName?.let { stringResource(R.string.carnet_leave_body, it) } ?: stringResource(R.string.carnet_remove_body)) },
             confirmButton = { TextButton(onClick = { asking = null; onRemove(target) }) { Text(stringResource(R.string.carnet_remove), color = MaterialTheme.colorScheme.error) } },
             dismissButton = { TextButton(onClick = { asking = null }) { Text(stringResource(R.string.action_cancel)) } },
         )

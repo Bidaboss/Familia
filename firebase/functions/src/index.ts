@@ -11,6 +11,7 @@ import {
   onDocumentUpdatedWithAuthContext, onDocumentWritten, onDocumentWrittenWithAuthContext,
 } from 'firebase-functions/v2/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { syncTravelPlaceCopies } from './travelPlaces';
 import { sendDepartureReminders } from './departures';
 import { onRequest } from 'firebase-functions/v2/https';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
@@ -279,6 +280,14 @@ export const onEventPhotoDeleted = onDocumentDeleted('events/{eventId}/photos/{p
 
 export const onTripPhotoDeleted = onDocumentDeleted('trips/{tripId}/photos/{photoId}', async (event) => {
   await removeAlbumPhoto('trips', event.params.tripId, event.params.photoId, event.data?.data() as AlbumPhotoData | undefined);
+});
+
+// « Carnet de baroudeur », the companions of a trip (récit 123 suite): the copies in their carnets
+// follow each place of the author. A copy carries sharedById and starts nothing (no loop).
+export const onTravelPlaceWritten = onDocumentWritten('members/{memberId}/travelPlaces/{placeId}', async (event) => {
+  const before = event.data?.before.data() ?? null;
+  const after = event.data?.after.data() ?? null;
+  await syncTravelPlaceCopies(getFirestore(), event.params.memberId, event.params.placeId, before, after);
 });
 
 export const onMemberDeleted = onDocumentDeleted('members/{memberId}', async (event) => {

@@ -119,6 +119,9 @@ test('removing a member deletes their answers, bags, alerts, trip documents, voi
   await db.doc('members/ines/reminders/meal').set({ eventId: 'meal', offsets: ['h1'] });
   await db.doc('members/noe/reminders/meal').set({ eventId: 'meal', offsets: ['h1'] });
   await db.doc('members/ines/travelPlaces/lisbonne').set({ name: 'Lisbonne', lat: 38.7, lng: -9.1, date: '2024-05-02', days: 4 });
+  await db.doc('members/ines/travelPlaces/porto').set({ name: 'Porto', lat: 41.1, lng: -8.6, date: '2024-05-06', days: 2, companionIds: ['noe'] });
+  await db.doc('members/noe/travelPlaces/ines_porto').set({ name: 'Porto', lat: 41.1, lng: -8.6, date: '2024-05-06', days: 2, sharedById: 'ines' });
+  await db.doc('members/ines/travelPlaceLeft/noe_rome').set({ createdAt: new Date() });
   await db.doc('members/noe/travelPlaces/rome').set({ name: 'Rome', lat: 41.9, lng: 12.5, date: '2023-04-10', days: 3 });
   await db.doc('usage/ines/days/2026-11-20').set({ day: '2026-11-20', opens: 2, seconds: { home: 60 } });
   await db.doc('usage/noe/days/2026-11-20').set({ day: '2026-11-20', opens: 1, seconds: { home: 30 } });
@@ -143,6 +146,8 @@ test('removing a member deletes their answers, bags, alerts, trip documents, voi
   assert.equal((await db.collection('members/ines/reminders').get()).size, 0);
   assert.equal((await db.doc('members/noe/reminders/meal').get()).exists, true);
   assert.equal((await db.collection('members/ines/travelPlaces').get()).size, 0);
+  assert.equal((await db.doc('members/noe/travelPlaces/ines_porto').get()).exists, false);
+  assert.equal((await db.collection('members/ines/travelPlaceLeft').get()).size, 0);
   assert.equal((await db.doc('members/noe/travelPlaces/rome').get()).exists, true);
   assert.equal((await db.collection('usage/ines/days').get()).size, 0);
   assert.equal((await db.doc('usage/noe/days/2026-11-20').get()).exists, true);
