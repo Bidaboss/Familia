@@ -30,11 +30,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -591,13 +593,14 @@ private fun DayCell(
 private fun countOf(day: PlanningDay?): Int = day?.let { it.birthdays.size + it.trips.size + it.items.size } ?: 0
 
 /**
- * The kinds of things the planning shows, each with its color (maquette): a birthday framboise, a
+ * The kinds of things the planning shows, each with its color (maquette; the inks a bit darker for a
+ * contrast of 4.5 on their tile): a birthday framboise, a
  * party or an outing orange, a trip green, every other event lilac. The events have no type (the admin
  * wants none), so the party is found by its title, as in the frise of the Accueil.
  */
 internal enum class PlanningKind(val tint: Tint) {
-    Birthday(Tint(Color(0xFFF8E1EE), Color(0xFFB03A78), Color(0xFFB03A78))),
-    Party(Tint(Color(0xFFFBE6D6), Color(0xFFB5541C), Color(0xFFB5541C))),
+    Birthday(Tint(Color(0xFFF8E1EE), Color(0xFF9E3069), Color(0xFFB03A78))),
+    Party(Tint(Color(0xFFFBE6D6), Color(0xFF9A4413), Color(0xFFB5541C))),
     Trip(Tint(Color(0xFFDDEFE4), Color(0xFF1F5C3C), Color(0xFF1F5C3C))),
     Family(Tint(Color(0xFFECE6FA), Color(0xFF5A45B5), Color(0xFF6B55C9))),
 }
@@ -683,8 +686,10 @@ private fun CardRow(onClick: (() -> Unit)?, onClickLabel: String?, content: @Com
             .then(if (onClick != null) Modifier.clickable(onClickLabel = onClickLabel, role = Role.Button, onClick = onClick) else Modifier)
             .semantics(mergeDescendants = true) { }
             .padding(10.dp),
-        content = content,
-    )
+    ) {
+        // The glass is always cream: its icons (« Partager ») take the brown, even in a dark theme.
+        CompositionLocalProvider(LocalContentColor provides Brown) { content() }
+    }
 }
 
 @Composable
