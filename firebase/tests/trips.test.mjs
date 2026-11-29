@@ -151,6 +151,19 @@ describe('who follows a trip (récit 12)', () => {
     await assertFails(getDoc(doc(as(env, STRANGER), 'trips/t1')));
   });
 
+  test('the admin principal reads a trip they do not follow, to see the app as a member (« Voir comme »)', async () => {
+    await storedTrip('t1', ADULT, { readerIds: ['adult1', 'adult3'] });
+    await storedStep('t1', 's1');
+    const db = as(env, ADMIN);
+    await assertSucceeds(getDoc(doc(db, 'trips/t1')));
+    await assertSucceeds(getDoc(doc(db, 'trips/t1/steps/s1')));
+    const asMember = await assertSucceeds(getDocs(query(collection(db, 'trips'), where('readerIds', 'array-contains', 'adult3'))));
+    if (asMember.size !== 1) throw new Error(`expected 1 trip, got ${asMember.size}`);
+    // Only the admin: another adult still reads nothing of it, and nothing is writable by that read.
+    await assertFails(getDoc(doc(as(env, OTHER_ADULT), 'trips/t1')));
+    await assertFails(updateDoc(doc(as(env, OTHER_ADULT), 'trips/t1'), { title: 'x' }));
+  });
+
   test('the planning lists the trips a member follows, and only those', async () => {
     await storedTrip('t1', ADULT);
     await storedTrip('t2', ADULT, { readerIds: ['adult1', 'adult3'] });
