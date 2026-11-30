@@ -55,18 +55,30 @@ class AudienceTest {
         assertFalse(concerns(EventTarget.ForMembers(listOf("adult2")), me, family))
     }
 
+    private fun event(target: EventTarget, author: String = "adult2") =
+        Event("e", "Repas", java.time.LocalDate.of(2026, 12, 24), null, null, null, target, author, author)
+
     @Test
-    fun `an event is seen only by those it concerns, whatever the list (l'admin, 30-11)`() {
+    fun `an event is seen only by those it concerns and its author, whatever the list (l'admin, 30-11)`() {
         val help = EventTarget.ForMembers(listOf("adult2"))
-        assertFalse(canSee(help, me, family))
+        assertFalse(canSee(event(help), me, family))
         // The admin principal too: only those concerned.
-        assertFalse(canSee(help, TestFamily.admin, family))
-        assertTrue(canSee(EventTarget.ForMembers(listOf("kid1")), me, family))
-        assertFalse(canSee(help, null, family))
-        assertTrue(canSee(EventTarget.ForFamily, me, family))
-        // The event of another household stays in that household.
-        assertFalse(canSee(EventTarget.ForHousehold("h2"), me, family))
-        assertTrue(canSee(EventTarget.ForHousehold("h1"), me, family))
-        assertFalse(canSee(EventTarget.ForSelf("adult2"), me, family))
+        assertFalse(canSee(event(help), TestFamily.admin, family))
+        assertTrue(canSee(event(EventTarget.ForMembers(listOf("kid1"))), me, family))
+        assertFalse(canSee(event(help), null, family))
+        assertTrue(canSee(event(EventTarget.ForFamily), me, family))
+        // The event of another household stays in that household...
+        assertFalse(canSee(event(EventTarget.ForHousehold("h2")), me, family))
+        assertTrue(canSee(event(EventTarget.ForHousehold("h1")), me, family))
+        assertFalse(canSee(event(EventTarget.ForSelf("adult2")), me, family))
+        // ...but its author still finds it, to change or delete it.
+        assertTrue(canSee(event(EventTarget.ForHousehold("h2"), author = "adult1"), me, family))
+    }
+
+    @Test
+    fun `an event for a child named also concerns the chef de famille of the child's household`() {
+        // admin1 is chef of h1, where kid1 lives; the parent of kid1 is adult1.
+        assertTrue(concerns(EventTarget.ForMembers(listOf("kid1")), TestFamily.admin, family))
+        assertFalse(concerns(EventTarget.ForMembers(listOf("kid2")), TestFamily.admin, family))
     }
 }

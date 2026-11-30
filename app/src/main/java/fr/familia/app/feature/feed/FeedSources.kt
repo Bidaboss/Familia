@@ -4,7 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Family
-import fr.familia.app.core.model.concerns
+import fr.familia.app.core.model.canSee
 import fr.familia.app.core.model.Member
 import fr.familia.app.feature.yearago.rememberYearAgoMemory
 import fr.familia.app.feature.yearinreview.openableReviewYear
@@ -27,7 +27,7 @@ fun rememberFeedSources(container: AppContainer?, me: Member, family: Family?, t
             // Planning (fil principal): the events put in the Planning, with « J'y vais » and their last comment.
             container?.eventRepository?.let { events ->
                 add(EventFeedSource(events, container.rsvpRepository, container.eventCommentRepository, me.id) { event ->
-                    family == null || concerns(event.target, me, family)
+                    family == null || canSee(event, me, family)
                 })
             }
             // Anniversaires du jour (fil principal).

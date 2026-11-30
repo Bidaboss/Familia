@@ -149,7 +149,7 @@ class PlanningViewModel(
         val memberIds = family.members.map { it.id }.toSet()
         // An event only shows to those it concerns, in « Famille » as in « Mon foyer » (l'admin, 30/11);
         // every birthday stays (PRD, carte AVIS-8).
-        val shown = list.filter { canSee(it.target, me, family) }
+        val shown = list.filter { canSee(it, me, family) }
         val eventsByDay = shown.groupBy { it.date }
         val birthdaysByDay = upcomingBirthdays(family.members, today).groupBy { it.date }
         // A trip shows on its first day, or today while it is ongoing; the month view marks every day.
