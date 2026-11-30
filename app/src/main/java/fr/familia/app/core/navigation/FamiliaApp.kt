@@ -1755,7 +1755,11 @@ fun FamiliaApp(
                                 HelpRequestsRoute(
                                     container = container,
                                     currentMember = currentMember,
-                                    onAsk = { navController.navigate(HelpRequestEditDestination()) },
+                                    // « Demander » is now a sondage « Demander un coup de main » (récit 129 bis);
+                                    // a child, who does not ask sondages, keeps the form of before.
+                                    onAsk = {
+                                        if (canAskPoll(currentMember)) navController.navigate(PollNewDestination(fr.familia.app.core.model.Poll.Kind.Help.key)) else navController.navigate(HelpRequestEditDestination())
+                                    },
                                     onOpenRequest = { id -> navController.navigate(HelpRequestDetailDestination(id)) },
                                     showTitle = false,
                                 )
@@ -1828,7 +1832,14 @@ fun FamiliaApp(
                             currentMember = currentMember,
                             requestId = requestId,
                             onEdit = { navController.navigate(HelpRequestEditDestination(requestId = requestId)) },
-                            onDuplicate = { navController.navigate(HelpRequestEditDestination(duplicateOf = requestId)) },
+                            // « Redemander » asks again by sondage too (récit 129 bis), the form of before for a child.
+                            onDuplicate = {
+                                if (canAskPoll(currentMember)) {
+                                    navController.navigate(PollNewDestination(fr.familia.app.core.model.Poll.Kind.Help.key))
+                                } else {
+                                    navController.navigate(HelpRequestEditDestination(duplicateOf = requestId))
+                                }
+                            },
                             onBack = { navController.popBackStack() },
                         )
                     }
