@@ -6,6 +6,69 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // --- Short forms of what the rules check most (30/11) -----------------------------------------
+    // Google refuses rules past a hidden size (« Publier Firebase », 29/11 and 30/11): each pattern
+    // repeated dozens of times lives here once. scripts/taille-regles.mjs counts the size in CI.
+
+    // The fields an update changes are all among keys.
+    function changedOnly(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(keys);
+    }
+
+    function changedAny(keys) {
+      return request.resource.data.diff(resource.data).affectedKeys().hasAny(keys);
+    }
+
+    // The document written has no field outside keys.
+    function onlyKeys(keys) {
+      return request.resource.data.keys().hasOnly(keys);
+    }
+
+    // The document written has every field of keys and no other.
+    function exactKeys(keys) {
+      return request.resource.data.keys().hasAll(keys) && request.resource.data.keys().hasOnly(keys);
+    }
+
+    // The map m has every field of keys and no other.
+    function hasExactly(m, keys) {
+      return m.keys().hasAll(keys) && m.keys().hasOnly(keys);
+    }
+
+    // The document written has every field of keys.
+    function allKeys(keys) {
+      return request.resource.data.keys().hasAll(keys);
+    }
+
+    // The field written is the time of the request (a server timestamp).
+    function isNow(field) {
+      return request.resource.data[field] == request.time;
+    }
+
+    // The field keeps its value.
+    function same(field) {
+      return request.resource.data[field] == resource.data[field];
+    }
+
+    // The field written names the member who writes.
+    function byMe(field) {
+      return request.resource.data[field] == myMemberId();
+    }
+
+    // The field written is the first name of the member who writes.
+    function myName(field) {
+      return request.resource.data[field] == me().firstName;
+    }
+
+    // The field of the document as it was names the member who writes.
+    function wasByMe(field) {
+      return resource.data[field] == myMemberId();
+    }
+
+    // The document as it will be once written.
+    function nd() {
+      return request.resource.data;
+    }
+
     // --- Who is calling -------------------------------------------------------------------------
 
     function hasVerifiedEmail() {
@@ -136,8 +199,8 @@ service cloud.firestore {
     match /memberEmails/{email} {
       allow read: if hasVerifiedEmail() && (email == myEmail() || isMember());
       allow create: if isMember()
-        && request.resource.data.keys().hasOnly(['memberId'])
-        && getAfter(memberPath(request.resource.data.memberId)).data.email == email
+        && onlyKeys(['memberId'])
+        && getAfter(memberPath(nd().memberId)).data.email == email
         // Récit 114 (C2): adding a member and their invitation is for the admin principal only.
         && isOwner();
       // Removing a member or changing their address must drop the old entry, otherwise the
@@ -157,47 +220,47 @@ service cloud.firestore {
       allow update: if isMember()
         && myMemberId() == memberId
         && resource.data.get('uid', null) == null
-        && request.resource.data.uid == request.auth.uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['uid']);
+        && nd().uid == request.auth.uid
+        && changedOnly(['uid']);
 
       // Coordonnées (récit 66): an adult sets or removes their own phone. Récit 114: anyone with the
       // app sets or removes their own surnom (« Mamie »). Nothing else of their own card: first
       // name, birth date, profile, household and parents are the admin principal's.
       allow update: if isMember()
         && myMemberId() == memberId
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['phone', 'nickname'])
-        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['phone'])
+        && changedOnly(['phone', 'nickname'])
+        && (!changedAny(['phone'])
             || (resource.data.profile == 'adult'
-                && (!('phone' in request.resource.data) || isPhone(request.resource.data.phone))))
-        && (!('nickname' in request.resource.data) || isNickname(request.resource.data.nickname));
+                && (!('phone' in nd()) || isPhone(nd().phone))))
+        && (!('nickname' in nd()) || isNickname(nd().nickname));
 
       // Récit 114 (l'admin, 25/11 19 h 52): whoever looks after a child sets or removes its surnom.
       // Its first name, birth date, profile, household and parents stay the admin principal's.
       allow update: if caresFor(memberId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['nickname'])
-        && (!('nickname' in request.resource.data) || isNickname(request.resource.data.nickname));
+        && changedOnly(['nickname'])
+        && (!('nickname' in nd()) || isNickname(nd().nickname));
 
       // Only the admin principal adds a member (the family rarely grows, so the chefs have no
       // button for it). No linked account yet.
       allow create: if isOwner()
-        && isValidMember(request.resource.data)
-        && request.resource.data.uid == null
-        && emailIndexMatches(memberId, request.resource.data.email);
+        && isValidMember(nd())
+        && nd().uid == null
+        && emailIndexMatches(memberId, nd().email);
 
       // Only the admin principal edits a member and names the chefs (récit 114, C2: a chef de
       // famille no longer edits the members of their household, children included; they only
       // rename it). Nobody changes the linked account.
       allow update: if isOwner()
-        && isValidMember(request.resource.data)
-        && request.resource.data.uid == resource.data.uid
+        && isValidMember(nd())
+        && same('uid')
         // Coordonnées (récit 66): the phone is the member's own. Whoever edits the rest of the
         // member leaves it as it was; it only goes when the member stops being an adult.
-        && (request.resource.data.get('phone', null) == resource.data.get('phone', null)
-            || (request.resource.data.profile != 'adult' && !('phone' in request.resource.data)))
+        && (nd().get('phone', null) == resource.data.get('phone', null)
+            || (nd().profile != 'adult' && !('phone' in nd())))
         // A member who already signed in keeps an address: removing it would lock them out.
-        && (resource.data.uid == null || request.resource.data.email != null)
-        && emailIndexMatches(memberId, request.resource.data.email)
-        && (resource.data.email == null || resource.data.email == request.resource.data.email
+        && (resource.data.uid == null || nd().email != null)
+        && emailIndexMatches(memberId, nd().email)
+        && (resource.data.email == null || resource.data.email == nd().email
             || !existsAfter(emailIndexPath(resource.data.email)));
 
       // Only the admin principal removes a member (a separation, for example; récit 114, C2),
@@ -230,10 +293,10 @@ service cloud.firestore {
     // only renames their own (récit 114, C2).
     match /households/{householdId} {
       allow read: if isMember();
-      allow create: if isOwner() && isValidHousehold(request.resource.data);
-      allow update: if isValidHousehold(request.resource.data)
+      allow create: if isOwner() && isValidHousehold(nd());
+      allow update: if isValidHousehold(nd())
         && (isOwner()
-            || (isChefOf(householdId) && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name'])));
+            || (isChefOf(householdId) && changedOnly(['name'])));
       allow delete: if isOwner();
     }
 
@@ -347,27 +410,27 @@ service cloud.firestore {
       allow read: if isMember();
 
       allow create: if isMember()
-        && isValidEvent(request.resource.data, [])
-        && isValidCover(eventId, request.resource.data, null)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time
-        && canTarget(request.resource.data);
+        && isValidEvent(nd(), [])
+        && isValidCover(eventId, nd(), null)
+        && byMe('authorId')
+        && myName('authorName')
+        && isNow('createdAt')
+        && canTarget(nd());
 
       // The author and creation time never change; a new target must be one the editor may choose.
       allow update: if isMember()
         && canManage(resource.data)
-        && isValidEvent(request.resource.data, ['seriesId', 'occurrence', 'detached', 'bySeries'])
-        && isValidCover(eventId, request.resource.data, resource.data)
-        && request.resource.data.authorId == resource.data.authorId
-        && request.resource.data.authorName == resource.data.authorName
-        && request.resource.data.createdAt == resource.data.createdAt
-        && seriesFieldsKept(request.resource.data, resource.data)
-        && (canTarget(request.resource.data)
-            || (request.resource.data.targetType == resource.data.targetType
-                && request.resource.data.targetMemberId == resource.data.targetMemberId
-                && request.resource.data.householdId == resource.data.householdId
-                && request.resource.data.get('memberIds', null) == resource.data.get('memberIds', null)));
+        && isValidEvent(nd(), ['seriesId', 'occurrence', 'detached', 'bySeries'])
+        && isValidCover(eventId, nd(), resource.data)
+        && same('authorId')
+        && same('authorName')
+        && same('createdAt')
+        && seriesFieldsKept(nd(), resource.data)
+        && (canTarget(nd())
+            || (same('targetType')
+                && same('targetMemberId')
+                && same('householdId')
+                && nd().get('memberIds', null) == resource.data.get('memberIds', null)));
 
       allow delete: if isMember() && canManage(resource.data);
     }
@@ -395,8 +458,7 @@ service cloud.firestore {
 
     function isValidRule(r) {
       return r is map
-        && r.keys().hasAll(['freq', 'interval', 'monthlyBy', 'start', 'until', 'count'])
-        && r.keys().hasOnly(['freq', 'interval', 'monthlyBy', 'start', 'until', 'count'])
+        && hasExactly(r, ['freq', 'interval', 'monthlyBy', 'start', 'until', 'count'])
         && r.freq in ['weekly', 'monthly', 'yearly']
         && (r.interval == 1 || (r.interval == 2 && r.freq == 'weekly'))
         && ((r.freq == 'monthly' && r.monthlyBy in ['date', 'weekday']) || (r.freq != 'monthly' && r.monthlyBy == null))
@@ -423,25 +485,25 @@ service cloud.firestore {
       allow read: if isMember();
 
       allow create: if isMember()
-        && isValidSeries(request.resource.data)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.exdates.size() == 0
-        && canTarget(request.resource.data);
+        && isValidSeries(nd())
+        && byMe('authorId')
+        && myName('authorName')
+        && isNow('createdAt')
+        && nd().exdates.size() == 0
+        && canTarget(nd());
 
       // Same rights as an event of the series: its author, the admin principal, a chef, a parent.
       allow update: if isMember()
         && canManage(resource.data)
-        && isValidSeries(request.resource.data)
-        && request.resource.data.authorId == resource.data.authorId
-        && request.resource.data.authorName == resource.data.authorName
-        && request.resource.data.createdAt == resource.data.createdAt
-        && (canTarget(request.resource.data)
-            || (request.resource.data.targetType == resource.data.targetType
-                && request.resource.data.targetMemberId == resource.data.targetMemberId
-                && request.resource.data.householdId == resource.data.householdId
-                && request.resource.data.get('memberIds', null) == resource.data.get('memberIds', null)));
+        && isValidSeries(nd())
+        && same('authorId')
+        && same('authorName')
+        && same('createdAt')
+        && (canTarget(nd())
+            || (same('targetType')
+                && same('targetMemberId')
+                && same('householdId')
+                && nd().get('memberIds', null) == resource.data.get('memberIds', null)));
 
       allow delete: if isMember() && canManage(resource.data);
     }
@@ -454,8 +516,7 @@ service cloud.firestore {
     }
 
     function isValidRsvp(r) {
-      return r.keys().hasAll(['status', 'answeredBy', 'updatedAt'])
-        && r.keys().hasOnly(['status', 'answeredBy', 'updatedAt'])
+      return hasExactly(r, ['status', 'answeredBy', 'updatedAt'])
         && r.status in ['yes', 'maybe', 'no']
         && r.answeredBy == myMemberId()
         && r.updatedAt == request.time;
@@ -470,7 +531,7 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/events/$(eventId))
         && exists(memberPath(memberId))
         && canAnswerFor(memberId)
-        && isValidRsvp(request.resource.data);
+        && isValidRsvp(nd());
       allow delete: if isMember() && canAnswerFor(memberId);
     }
 
@@ -504,26 +565,26 @@ service cloud.firestore {
 
       allow create: if isMember()
         && exists(eventPath(eventId))
-        && isValidBring(request.resource.data)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.createdAt == request.time
-        && isBringTaker(request.resource.data);
+        && isValidBring(nd())
+        && byMe('authorId')
+        && isNow('createdAt')
+        && isBringTaker(nd());
 
       // Take a free line, or let go of one: the taker, the line's author or those who manage the event.
       allow update: if isMember()
-        && isValidBring(request.resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['takerId', 'takerName', 'updatedAt'])
+        && isValidBring(nd())
+        && changedOnly(['takerId', 'takerName', 'updatedAt'])
         && ((resource.data.takerId == null
-             && request.resource.data.takerId == myMemberId()
-             && request.resource.data.takerName == me().firstName)
+             && byMe('takerId')
+             && myName('takerName'))
             || (resource.data.takerId != null
-                && request.resource.data.takerId == null && request.resource.data.takerName == null
-                && (resource.data.takerId == myMemberId()
-                    || resource.data.authorId == myMemberId()
+                && nd().takerId == null && nd().takerName == null
+                && (wasByMe('takerId')
+                    || wasByMe('authorId')
                     || canManage(get(eventPath(eventId)).data))));
 
       allow delete: if isMember()
-        && (resource.data.authorId == myMemberId() || canManage(get(eventPath(eventId)).data));
+        && (wasByMe('authorId') || canManage(get(eventPath(eventId)).data));
     }
 
     // --- On y va ensemble (PRD, récit 52) ----------------------------------------------------------
@@ -534,8 +595,7 @@ service cloud.firestore {
     // The driver changes the rest and lets anyone out. « Je ne viens plus » clears it on the server.
 
     function isValidRide(r) {
-      return r.keys().hasAll(['seats', 'from', 'leaveAt', 'passengers', 'createdAt', 'updatedAt'])
-        && r.keys().hasOnly(['seats', 'from', 'leaveAt', 'passengers', 'createdAt', 'updatedAt'])
+      return hasExactly(r, ['seats', 'from', 'leaveAt', 'passengers', 'createdAt', 'updatedAt'])
         && r.seats is int && r.seats >= 1 && r.seats <= 8
         && (r.from == null || (r.from is string && r.from.trim().size() > 0 && r.from.size() <= 40))
         && (r.leaveAt == null || (r.leaveAt is string && r.leaveAt.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')))
@@ -559,24 +619,24 @@ service cloud.firestore {
         && me().profile == 'adult'
         && exists(eventPath(eventId))
         && saidComing(eventId)
-        && isValidRide(request.resource.data)
-        && request.resource.data.passengers.size() == 0
-        && request.resource.data.createdAt == request.time;
+        && isValidRide(nd())
+        && nd().passengers.size() == 0
+        && isNow('createdAt');
 
       allow update: if isMember()
-        && isValidRide(request.resource.data)
-        && request.resource.data.createdAt == resource.data.createdAt
+        && isValidRide(nd())
+        && same('createdAt')
         && (
           // The driver: seats, town, time, and lets anyone out (or takes a child of theirs in).
           (driverId == myMemberId()
-            && rideAddedOk(driverId, request.resource.data.passengers.removeAll(resource.data.passengers)))
+            && rideAddedOk(driverId, nd().passengers.removeAll(resource.data.passengers)))
           // Anyone else: one member in or out, themselves or a child they answer for.
-          || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['passengers', 'updatedAt'])
-            && (request.resource.data.passengers.removeAll(resource.data.passengers).size()
-                + resource.data.passengers.removeAll(request.resource.data.passengers).size()) == 1
-            && rideAddedOk(driverId, request.resource.data.passengers.removeAll(resource.data.passengers))
-            && (resource.data.passengers.removeAll(request.resource.data.passengers).size() == 0
-                || canAnswerFor(resource.data.passengers.removeAll(request.resource.data.passengers)[0])))
+          || (changedOnly(['passengers', 'updatedAt'])
+            && (nd().passengers.removeAll(resource.data.passengers).size()
+                + resource.data.passengers.removeAll(nd().passengers).size()) == 1
+            && rideAddedOk(driverId, nd().passengers.removeAll(resource.data.passengers))
+            && (resource.data.passengers.removeAll(nd().passengers).size() == 0
+                || canAnswerFor(resource.data.passengers.removeAll(nd().passengers)[0])))
         );
 
       allow delete: if isMember() && (driverId == myMemberId() || canManage(get(eventPath(eventId)).data));
@@ -589,9 +649,9 @@ service cloud.firestore {
         && exists(eventPath(eventId))
         && exists(memberPath(memberId))
         && canAnswerFor(memberId)
-        && request.resource.data.keys().hasOnly(['askedBy', 'updatedAt'])
-        && request.resource.data.askedBy == myMemberId()
-        && request.resource.data.updatedAt == request.time;
+        && onlyKeys(['askedBy', 'updatedAt'])
+        && byMe('askedBy')
+        && isNow('updatedAt');
       allow delete: if isMember() && (canAnswerFor(memberId) || canManage(get(eventPath(eventId)).data));
     }
 
@@ -616,7 +676,7 @@ service cloud.firestore {
       allow create: if isMember()
         && albumIsOpen(eventId)
         && saidComing(eventId)
-        && isValidAlbumPhoto(request.resource.data, photoId, []);
+        && isValidAlbumPhoto(nd(), photoId, []);
       allow delete: if isAlbumPhotoRemover(resource.data);
     }
 
@@ -659,21 +719,21 @@ service cloud.firestore {
       allow read: if isMember();
       allow create: if isMember()
         && exists(/databases/$(database)/documents/events/$(eventId))
-        && request.resource.data.keys().hasAll(['text', 'authorId', 'authorName', 'createdAt', 'expireAt'])
-        && request.resource.data.keys().hasOnly(['text', 'authorId', 'authorName', 'createdAt', 'expireAt', 'mentionIds'])
-        && isCommentText(request.resource.data.text)
-        && hasCommentMentions(request.resource.data)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.expireAt is timestamp
-        && request.resource.data.expireAt > request.time + duration.value(360, 'd')
-        && request.resource.data.expireAt < request.time + duration.value(370, 'd');
+        && allKeys(['text', 'authorId', 'authorName', 'createdAt', 'expireAt'])
+        && onlyKeys(['text', 'authorId', 'authorName', 'createdAt', 'expireAt', 'mentionIds'])
+        && isCommentText(nd().text)
+        && hasCommentMentions(nd())
+        && byMe('authorId')
+        && myName('authorName')
+        && isNow('createdAt')
+        && nd().expireAt is timestamp
+        && nd().expireAt > request.time + duration.value(360, 'd')
+        && nd().expireAt < request.time + duration.value(370, 'd');
       allow update: if isMember()
-        && resource.data.authorId == myMemberId()
-        && isCommentEdit(request.resource.data, resource.data);
+        && wasByMe('authorId')
+        && isCommentEdit(nd(), resource.data);
       allow delete: if isMember()
-        && (resource.data.authorId == myMemberId()
+        && (wasByMe('authorId')
             || isOwner()
             || (exists(memberPath(resource.data.authorId)) && isChefOf(get(memberPath(resource.data.authorId)).data.householdId)));
     }
@@ -684,8 +744,8 @@ service cloud.firestore {
       allow read: if isMember() && memberId == myMemberId();
       allow create: if isMember()
         && memberId == myMemberId()
-        && request.resource.data.keys().hasOnly(['mutedAt'])
-        && request.resource.data.mutedAt == request.time;
+        && onlyKeys(['mutedAt'])
+        && isNow('mutedAt');
       allow delete: if isMember() && memberId == myMemberId();
     }
 
@@ -705,8 +765,8 @@ service cloud.firestore {
       allow create, update: if isMember()
         && myMemberId() == memberId
         && token.size() <= 4096
-        && request.resource.data.keys().hasOnly(['updatedAt'])
-        && request.resource.data.updatedAt == request.time;
+        && onlyKeys(['updatedAt'])
+        && isNow('updatedAt');
     }
 
     // members/{memberId}/settings/notifications: the member's own choices (PRD, récit 6 bis: the
@@ -742,13 +802,13 @@ service cloud.firestore {
       allow read, delete: if isMember() && myMemberId() == memberId;
       allow create, update: if isMember()
         && myMemberId() == memberId
-        && isReminderOffsets(request.resource.data.offsets)
-        && request.resource.data.updatedAt == request.time
-        && ((request.resource.data.keys().hasOnly(['eventId', 'offsets', 'updatedAt'])
-              && request.resource.data.eventId == reminderId)
-          || (request.resource.data.keys().hasOnly(['seriesId', 'offsets', 'updatedAt'])
-              && request.resource.data.seriesId is string
-              && reminderId == 'series-' + request.resource.data.seriesId));
+        && isReminderOffsets(nd().offsets)
+        && isNow('updatedAt')
+        && ((onlyKeys(['eventId', 'offsets', 'updatedAt'])
+              && nd().eventId == reminderId)
+          || (onlyKeys(['seriesId', 'offsets', 'updatedAt'])
+              && nd().seriesId is string
+              && reminderId == 'series-' + nd().seriesId));
     }
 
     // « Mes notes » (récit 114, lot A4): members/{memberId}/notes/{aboutId}, a private notepad of
@@ -762,20 +822,19 @@ service cloud.firestore {
         && myMemberId() == memberId
         && aboutId != memberId
         && exists(memberPath(aboutId))
-        && request.resource.data.keys().hasOnly(['text', 'updatedAt'])
-        && request.resource.data.keys().hasAll(['text', 'updatedAt'])
-        && request.resource.data.text is string
-        && request.resource.data.text.size() <= 2000
-        && request.resource.data.updatedAt == request.time;
+        && exactKeys(['text', 'updatedAt'])
+        && nd().text is string
+        && nd().text.size() <= 2000
+        && isNow('updatedAt');
     }
 
     match /members/{memberId}/settings/{settingId} {
       allow read: if isMember() && myMemberId() == memberId;
       allow create, update: if isMember()
         && myMemberId() == memberId
-        && ((settingId == 'packing' && isValidPackingTemplate(request.resource.data))
-            || (settingId == 'notifications' && isValidNotificationSettings(request.resource.data))
-            || (settingId == 'recipes' && isValidRecipeFavorites(request.resource.data)));
+        && ((settingId == 'packing' && isValidPackingTemplate(nd()))
+            || (settingId == 'notifications' && isValidNotificationSettings(nd()))
+            || (settingId == 'recipes' && isValidRecipeFavorites(nd())));
     }
 
     // « ♥ Favorites » of the recipe book (liste v2, 30/11): the ids of the recipes a member marked,
@@ -852,11 +911,11 @@ service cloud.firestore {
     match /challengeRotation/{rotationId} {
       allow read: if isMember();
       allow write: if isOwner() && rotationId == 'current'
-        && request.resource.data.keys().hasOnly(['householdIds', 'startMonth', 'updatedAt'])
-        && request.resource.data.householdIds is list
-        && request.resource.data.householdIds.size() >= 1 && request.resource.data.householdIds.size() <= 20
-        && isMonthId(request.resource.data.startMonth)
-        && request.resource.data.updatedAt == request.time;
+        && onlyKeys(['householdIds', 'startMonth', 'updatedAt'])
+        && nd().householdIds is list
+        && nd().householdIds.size() >= 1 && nd().householdIds.size() <= 20
+        && isMonthId(nd().startMonth)
+        && isNow('updatedAt');
     }
 
     // The foyer whose turn [month] is.
@@ -896,8 +955,8 @@ service cloud.firestore {
       allow create, update: if isMember() && isMonthId(month) && isNowOrNext(month)
         && month >= get(/databases/$(database)/documents/challengeRotation/current).data.startMonth
         && (resource == null || resource.data.status == 'draft')
-        && isValidHostedChallenge(request.resource.data, month)
-        && (request.resource.data.status == 'draft' || me().profile == 'adult');
+        && isValidHostedChallenge(nd(), month)
+        && (nd().status == 'draft' || me().profile == 'adult');
       allow delete: if false;
     }
 
@@ -907,11 +966,11 @@ service cloud.firestore {
       allow read: if isOwner();
       allow create, update: if isOwner()
         && month.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$')
-        && request.resource.data.keys().hasOnly(['choiceId', 'pickedAt'])
-        && request.resource.data.choiceId in ['goodNewsStart', 'winterPhotos', 'springSigns', 'springNews',
+        && onlyKeys(['choiceId', 'pickedAt'])
+        && nd().choiceId in ['goodNewsStart', 'winterPhotos', 'springSigns', 'springNews',
           'outdoorPhotos', 'summerNews', 'holidayPhotos', 'postcards', 'backToSchool', 'autumnColours',
           'littleJoys', 'christmasPhotos', 'kitchen', 'pets', 'proudOf', 'together']
-        && request.resource.data.pickedAt == request.time;
+        && isNow('pickedAt');
       allow delete: if false;
     }
 
@@ -1008,40 +1067,40 @@ service cloud.firestore {
     }
 
     function helpChanges(fields) {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(fields.concat(['updatedAt']))
-        && request.resource.data.updatedAt == request.time;
+      return changedOnly(fields.concat(['updatedAt']))
+        && isNow('updatedAt');
     }
 
     // « Je m'en occupe »: an adult who was warned takes an open request, never their own. The app
     // writes it in a transaction, so of two volunteers at once only the first one wins.
     function isHelpTake() {
       return resource.data.status == 'open'
-        && request.resource.data.status == 'taken'
+        && nd().status == 'taken'
         && helpChanges(['status', 'volunteerId', 'volunteerName', 'volunteerNote'])
-        && request.resource.data.volunteerId == myMemberId()
+        && byMe('volunteerId')
         && myMemberId() in resource.data.notifyIds
         && me().profile == 'adult'
-        && request.resource.data.volunteerName == me().firstName
-        && isVolunteerNote(request.resource.data.get('volunteerNote', null));
+        && myName('volunteerName')
+        && isVolunteerNote(nd().get('volunteerNote', null));
     }
 
     // The volunteer withdraws: the request is open again.
     function isHelpWithdraw() {
       return resource.data.status == 'taken'
-        && request.resource.data.status == 'open'
+        && nd().status == 'open'
         && helpChanges(['status', 'volunteerId', 'volunteerName', 'volunteerNote'])
-        && resource.data.volunteerId == myMemberId()
-        && request.resource.data.volunteerId == null
-        && request.resource.data.volunteerName == null
-        && request.resource.data.get('volunteerNote', null) == null;
+        && wasByMe('volunteerId')
+        && nd().volunteerId == null
+        && nd().volunteerName == null
+        && nd().get('volunteerNote', null) == null;
     }
 
     // The volunteer writes, changes or clears their word later, and nothing else.
     function isHelpNote() {
       return resource.data.status == 'taken'
-        && resource.data.volunteerId == myMemberId()
+        && wasByMe('volunteerId')
         && helpChanges(['volunteerNote'])
-        && isVolunteerNote(request.resource.data.get('volunteerNote', null));
+        && isVolunteerNote(nd().get('volunteerNote', null));
     }
 
     // « Je ne peux pas » (carte PRODUIT-22): only when the request was sent to one person.
@@ -1051,14 +1110,14 @@ service cloud.firestore {
         && resource.data.notifyIds.size() == 1
         && helpChanges(['declinedBy'])
         && resource.data.notifyIds[0] == myMemberId()
-        && request.resource.data.declinedBy == myMemberId();
+        && byMe('declinedBy');
     }
 
     // « Pas dispo » (présentation R1 bis) when others were warned too: someone warned adds their
     // own id, once, and the request stays open for the others. Nobody is told.
     function isHelpUnavailable() {
       let before = resource.data.get('unavailableIds', []);
-      let after = request.resource.data.get('unavailableIds', []);
+      let after = nd().get('unavailableIds', []);
       return resource.data.status == 'open'
         && resource.data.notifyIds.size() > 1
         && helpChanges(['unavailableIds'])
@@ -1074,7 +1133,7 @@ service cloud.firestore {
       return resource.data.status == 'taken'
         && resource.data.thankedAt == null
         && helpChanges(['thankedAt'])
-        && request.resource.data.thankedAt == request.time
+        && isNow('thankedAt')
         && canManageHelp(resource.data);
     }
 
@@ -1084,16 +1143,16 @@ service cloud.firestore {
     // cancelled request stays cancelled.
     function isHelpEdit(requestId) {
       return resource.data.status != 'cancelled'
-        && request.resource.data.status in [resource.data.status, 'cancelled']
-        && !request.resource.data.diff(resource.data).affectedKeys()
+        && nd().status in [resource.data.status, 'cancelled']
+        && !nd().diff(resource.data).affectedKeys()
               .hasAny(['authorId', 'authorName', 'forMemberId', 'volunteerId', 'volunteerName', 'volunteerNote', 'thankedAt', 'createdAt'])
-        && request.resource.data.declinedBy in [resource.data.declinedBy, null]
-        && request.resource.data.get('unavailableIds', []) in [resource.data.get('unavailableIds', []), []]
-        && (resource.data.volunteerId == null || resource.data.volunteerId in request.resource.data.notifyIds)
-        && (request.resource.data.date == resource.data.date || isHelpDayAhead(request.resource.data.date))
+        && nd().declinedBy in [resource.data.declinedBy, null]
+        && nd().get('unavailableIds', []) in [resource.data.get('unavailableIds', []), []]
+        && (resource.data.volunteerId == null || resource.data.volunteerId in nd().notifyIds)
+        && (same('date') || isHelpDayAhead(nd().date))
         && canManageHelp(resource.data)
-        && isValidHelpRequest(request.resource.data)
-        && isValidHelpPhoto(requestId, request.resource.data, resource.data);
+        && isValidHelpRequest(nd())
+        && isValidHelpPhoto(requestId, nd(), resource.data);
     }
 
     // helpRequests/{requestId}. One update rule; each case starts with the cheap checks that tell
@@ -1104,20 +1163,20 @@ service cloud.firestore {
       allow read: if isMember() && (myMemberId() in resource.data.viewerIds || isOwner());
 
       allow create: if isMember()
-        && isValidHelpRequest(request.resource.data)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && canAskFor(request.resource.data.forMemberId)
-        && isHelpDayAhead(request.resource.data.date)
-        && request.resource.data.status == 'open'
-        && request.resource.data.volunteerId == null
-        && request.resource.data.volunteerName == null
-        && request.resource.data.declinedBy == null
-        && request.resource.data.get('unavailableIds', []).size() == 0
-        && request.resource.data.thankedAt == null
-        && request.resource.data.get('volunteerNote', null) == null
-        && isValidHelpPhoto(requestId, request.resource.data, null)
-        && request.resource.data.createdAt == request.time;
+        && isValidHelpRequest(nd())
+        && byMe('authorId')
+        && myName('authorName')
+        && canAskFor(nd().forMemberId)
+        && isHelpDayAhead(nd().date)
+        && nd().status == 'open'
+        && nd().volunteerId == null
+        && nd().volunteerName == null
+        && nd().declinedBy == null
+        && nd().get('unavailableIds', []).size() == 0
+        && nd().thankedAt == null
+        && nd().get('volunteerNote', null) == null
+        && isValidHelpPhoto(requestId, nd(), null)
+        && isNow('createdAt');
 
       allow update: if isMember()
         && (isHelpTake() || isHelpWithdraw() || isHelpNote() || isHelpDecline() || isHelpUnavailable() || isHelpThanks() || isHelpEdit(requestId));
@@ -1186,43 +1245,43 @@ service cloud.firestore {
     // React: a member sets, changes or removes their own reaction, and nothing else. It does not
     // touch updatedAt, which the app shows as « modifiée ».
     function isGoodNewsReaction() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
-        && request.resource.data.reactions.diff(resource.data.reactions).affectedKeys().hasOnly([myMemberId()])
-        && (!(myMemberId() in request.resource.data.reactions)
-            || request.resource.data.reactions[myMemberId()] in goodNewsReactions());
+      return changedOnly(['reactions'])
+        && nd().reactions.diff(resource.data.reactions).affectedKeys().hasOnly([myMemberId()])
+        && (!(myMemberId() in nd().reactions)
+            || nd().reactions[myMemberId()] in goodNewsReactions());
     }
 
     // « Masquer pour moi » (PRD rév. 158) : the member it is for, or a member named, adds or takes
     // back their own id in hiddenByIds, and nothing else. The others still see the post.
     function isGoodNewsHide() {
-      return (resource.data.forMemberId == myMemberId() || myMemberId() in resource.data.mentionIds)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hiddenByIds'])
-        && request.resource.data.hiddenByIds is list
-        && request.resource.data.hiddenByIds.size() <= 21
-        && request.resource.data.hiddenByIds.toSet().difference(resource.data.hiddenByIds.toSet()).hasOnly([myMemberId()])
-        && resource.data.hiddenByIds.toSet().difference(request.resource.data.hiddenByIds.toSet()).hasOnly([myMemberId()]);
+      return (wasByMe('forMemberId') || myMemberId() in resource.data.mentionIds)
+        && changedOnly(['hiddenByIds'])
+        && nd().hiddenByIds is list
+        && nd().hiddenByIds.size() <= 21
+        && nd().hiddenByIds.toSet().difference(resource.data.hiddenByIds.toSet()).hasOnly([myMemberId()])
+        && resource.data.hiddenByIds.toSet().difference(nd().hiddenByIds.toSet()).hasOnly([myMemberId()]);
     }
 
     // Modify: the author changes the text, the photos and the members named.
     function isGoodNewsEdit() {
-      return resource.data.authorId == myMemberId()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'photoIds', 'mentionIds', 'updatedAt'])
-        && isValidGoodNews(request.resource.data);
+      return wasByMe('authorId')
+        && changedOnly(['text', 'photoIds', 'mentionIds', 'updatedAt'])
+        && isValidGoodNews(nd());
     }
 
     match /goodNews/{postId} {
       allow read: if isMember();
 
       allow create: if isMember()
-        && isValidGoodNews(request.resource.data)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && canPostFor(request.resource.data.forMemberId)
-        && request.resource.data.reactions.size() == 0
-        && request.resource.data.hiddenByIds.size() == 0
+        && isValidGoodNews(nd())
+        && byMe('authorId')
+        && myName('authorName')
+        && canPostFor(nd().forMemberId)
+        && nd().reactions.size() == 0
+        && nd().hiddenByIds.size() == 0
         // commentCount is kept by the server alone (récit 67).
-        && !('commentCount' in request.resource.data)
-        && request.resource.data.createdAt == request.time;
+        && !('commentCount' in nd())
+        && isNow('createdAt');
 
       allow update: if isMember() && (isGoodNewsReaction() || isGoodNewsHide() || isGoodNewsEdit());
 
@@ -1243,12 +1302,12 @@ service cloud.firestore {
       allow read: if isMember();
       allow create: if isMember()
         && exists(/databases/$(database)/documents/goodNews/$(postId))
-        && isMyNewComment(request.resource.data);
+        && isMyNewComment(nd());
       allow update: if isMember()
-        && resource.data.authorId == myMemberId()
-        && isCommentEdit(request.resource.data, resource.data);
+        && wasByMe('authorId')
+        && isCommentEdit(nd(), resource.data);
       allow delete: if isMember()
-        && (resource.data.authorId == myMemberId()
+        && (wasByMe('authorId')
             || isParentOf(resource.data.authorId)
             || newsOf(postId).get('authorId', '') == myMemberId()
             || managesHousehold(newsOf(postId).get('householdId', '')));
@@ -1259,8 +1318,8 @@ service cloud.firestore {
       allow read: if isMember() && memberId == myMemberId();
       allow create: if isMember()
         && memberId == myMemberId()
-        && request.resource.data.keys().hasOnly(['mutedAt'])
-        && request.resource.data.mutedAt == request.time;
+        && onlyKeys(['mutedAt'])
+        && isNow('mutedAt');
       allow delete: if isMember() && memberId == myMemberId();
     }
 
@@ -1344,14 +1403,14 @@ service cloud.firestore {
       allow read: if isMember() && seesThread(threadId);
       allow create: if isMember()
         && seesThread(threadId)
-        && request.resource.data.keys().hasOnly(['reactions'])
-        && request.resource.data.reactions is map
-        && isMyReaction({}, request.resource.data.reactions);
+        && onlyKeys(['reactions'])
+        && nd().reactions is map
+        && isMyReaction({}, nd().reactions);
       allow update: if isMember()
         && seesThread(threadId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['reactions'])
-        && request.resource.data.reactions is map
-        && isMyReaction(resource.data.get('reactions', {}), request.resource.data.reactions);
+        && changedOnly(['reactions'])
+        && nd().reactions is map
+        && isMyReaction(resource.data.get('reactions', {}), nd().reactions);
     }
 
     match /gazetteThreads/{threadId}/comments/{commentId} {
@@ -1359,13 +1418,13 @@ service cloud.firestore {
       allow create: if isMember()
         && seesThread(threadId)
         && takesComments(threadId)
-        && isMyNewComment(request.resource.data);
+        && isMyNewComment(nd());
       allow update: if isMember()
         && seesThread(threadId)
-        && resource.data.authorId == myMemberId()
-        && isCommentEdit(request.resource.data, resource.data);
+        && wasByMe('authorId')
+        && isCommentEdit(nd(), resource.data);
       allow delete: if isMember()
-        && (resource.data.authorId == myMemberId()
+        && (wasByMe('authorId')
             || caresFor(resource.data.authorId)
             || isOwner());
     }
@@ -1417,35 +1476,35 @@ service cloud.firestore {
     // author, an adult who looks after its child author and the admin principal stop it.
     function isPostPlaceStop() {
       return 'loc' in resource.data
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['loc', 'locLive'])
-        && request.resource.data.loc.keys().hasOnly(['label'])
-        && request.resource.data.loc.label == resource.data.loc.label
-        && !('locLive' in request.resource.data)
-        && (resource.data.authorId == myMemberId() || caresFor(resource.data.authorId) || isOwner());
+        && changedOnly(['loc', 'locLive'])
+        && nd().loc.keys().hasOnly(['label'])
+        && nd().loc.label == resource.data.loc.label
+        && !('locLive' in nd())
+        && (wasByMe('authorId') || caresFor(resource.data.authorId) || isOwner());
     }
 
     match /gazettePosts/{postId} {
       allow read: if isMember();
       allow create: if isMember()
         && postId.matches('^[A-Za-z0-9]{1,40}$')
-        && isGazettePost(request.resource.data)
-        && !('editedAt' in request.resource.data)
+        && isGazettePost(nd())
+        && !('editedAt' in nd())
         // A place is shared from the start, never added later; locLive goes only with a place.
-        && (('loc' in request.resource.data) == ('locLive' in request.resource.data))
-        && (!('loc' in request.resource.data) || isPostPlaceShared(request.resource.data))
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time;
+        && (('loc' in nd()) == ('locLive' in nd()))
+        && (!('loc' in nd()) || isPostPlaceShared(nd()))
+        && byMe('authorId')
+        && myName('authorName')
+        && isNow('createdAt');
       allow update: if isMember() && (isPostPlaceStop() || (
-        resource.data.authorId == myMemberId()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'mentionIds', 'editedAt'])
-        && isGazettePost(request.resource.data)
-        && request.resource.data.editedAt == request.time));
+        wasByMe('authorId')
+        && changedOnly(['text', 'mentionIds', 'editedAt'])
+        && isGazettePost(nd())
+        && isNow('editedAt')));
       // Récit 121, as for the photos of an album (règle du 25/11): its author, an adult who looks
       // after its child author (caresFor: a responsible adult or a chef of its household), the
       // admin principal.
       allow delete: if isMember()
-        && (resource.data.authorId == myMemberId()
+        && (wasByMe('authorId')
             || caresFor(resource.data.authorId)
             || isOwner());
     }
@@ -1488,10 +1547,8 @@ service cloud.firestore {
     }
 
     function isValidGoodDeal(dealId, d, before) {
-      return d.keys().hasAll(['kind', 'title', 'text', 'link', 'place', 'phone', 'category', 'endsAt', 'photo',
+      return hasExactly(d, ['kind', 'title', 'text', 'link', 'place', 'phone', 'category', 'endsAt', 'photo',
                               'interestedIds', 'recommendedIds', 'authorId', 'authorName', 'createdAt', 'updatedAt'])
-        && d.keys().hasOnly(['kind', 'title', 'text', 'link', 'place', 'phone', 'category', 'endsAt', 'photo',
-                             'interestedIds', 'recommendedIds', 'authorId', 'authorName', 'createdAt', 'updatedAt'])
         && isGoodDealText(d.title, 1, 80)
         && isGoodDealText(d.text, 0, 500)
         && isGoodDealLink(d.link)
@@ -1512,8 +1569,8 @@ service cloud.firestore {
     // The caller adds or removes their own id in [field], and nothing else changes.
     function isOwnGoodDealMark(field) {
       let before = resource.data[field];
-      let after = request.resource.data[field];
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly([field])
+      let after = nd()[field];
+      return changedOnly([field])
         && after is list && after.size() <= 100
         && ((after.toSet() == before.toSet().union([myMemberId()].toSet()) && after.size() == before.size() + 1)
             || (after.toSet() == before.toSet().difference([myMemberId()].toSet()) && after.size() == before.size() - 1));
@@ -1521,8 +1578,8 @@ service cloud.firestore {
 
     function isGoodDealEdit(dealId) {
       return canManageGoodDeal(resource.data)
-        && isValidGoodDeal(dealId, request.resource.data, resource.data)
-        && request.resource.data.diff(resource.data).unchangedKeys()
+        && isValidGoodDeal(dealId, nd(), resource.data)
+        && nd().diff(resource.data).unchangedKeys()
              .hasAll(['kind', 'authorId', 'authorName', 'createdAt', 'interestedIds', 'recommendedIds']);
     }
 
@@ -1531,12 +1588,12 @@ service cloud.firestore {
 
       allow create: if isMember()
         && me().profile == 'adult'
-        && isValidGoodDeal(dealId, request.resource.data, null)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.interestedIds.size() == 0
-        && request.resource.data.recommendedIds.size() == 0
-        && request.resource.data.createdAt == request.time;
+        && isValidGoodDeal(dealId, nd(), null)
+        && byMe('authorId')
+        && myName('authorName')
+        && nd().interestedIds.size() == 0
+        && nd().recommendedIds.size() == 0
+        && isNow('createdAt');
 
       allow update: if isMember()
         && (isGoodDealEdit(dealId)
@@ -1583,8 +1640,7 @@ service cloud.firestore {
     }
 
     function isValidLendItem(itemId, d, before) {
-      return d.keys().hasAll(['name', 'note', 'category', 'photo', 'ownerId', 'ownerName', 'lent', 'createdAt', 'updatedAt'])
-        && d.keys().hasOnly(['name', 'note', 'category', 'photo', 'ownerId', 'ownerName', 'lent', 'createdAt', 'updatedAt'])
+      return hasExactly(d, ['name', 'note', 'category', 'photo', 'ownerId', 'ownerName', 'lent', 'createdAt', 'updatedAt'])
         && isLendText(d.name, 1, 60)
         && isLendText(d.note, 0, 300)
         && d.category in ['kitchen', 'diy', 'baby', 'sport', 'travel', 'other']
@@ -1604,16 +1660,16 @@ service cloud.firestore {
 
     // Only `lent` and the time change.
     function isLendFlip(from, to) {
-      return resource.data.lent == from && request.resource.data.lent == to
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['lent', 'updatedAt'])
-        && request.resource.data.updatedAt == request.time;
+      return resource.data.lent == from && nd().lent == to
+        && changedOnly(['lent', 'updatedAt'])
+        && isNow('updatedAt');
     }
 
     // The owner edits the thing itself; `lent` stays as it is.
     function isLendEdit(itemId) {
-      return (resource.data.ownerId == myMemberId() || isOwner())
-        && isValidLendItem(itemId, request.resource.data, resource.data)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'note', 'category', 'photo', 'updatedAt']);
+      return (wasByMe('ownerId') || isOwner())
+        && isValidLendItem(itemId, nd(), resource.data)
+        && changedOnly(['name', 'note', 'category', 'photo', 'updatedAt']);
     }
 
     // The thing taken by an ask, created in the same batch in the caller's name.
@@ -1628,7 +1684,7 @@ service cloud.firestore {
     function isLendFreed(itemId) {
       return isLendFlip(true, false)
         && !existsAfter(lendLoanPath(itemId))
-        && (resource.data.ownerId == myMemberId()
+        && (wasByMe('ownerId')
             || (exists(lendLoanPath(itemId)) && get(lendLoanPath(itemId)).data.borrowerId == myMemberId()));
     }
 
@@ -1637,25 +1693,23 @@ service cloud.firestore {
 
       allow create: if isMember()
         && me().profile == 'adult'
-        && isValidLendItem(itemId, request.resource.data, null)
-        && request.resource.data.lent == false
-        && request.resource.data.ownerId == myMemberId()
-        && request.resource.data.ownerName == me().firstName
-        && request.resource.data.createdAt == request.time;
+        && isValidLendItem(itemId, nd(), null)
+        && nd().lent == false
+        && byMe('ownerId')
+        && myName('ownerName')
+        && isNow('createdAt');
 
       allow update: if isMember() && (isLendEdit(itemId) || isLendTaken(itemId) || isLendFreed(itemId));
 
-      allow delete: if isMember() && (resource.data.ownerId == myMemberId() || isOwner());
+      allow delete: if isMember() && (wasByMe('ownerId') || isOwner());
     }
 
     // lendLoans/{itemId}: the ask, then the loan, of one thing. `parties` is [ownerId, borrowerId],
     // for the app to read its own with one query.
     function isValidLendAsk(itemId, d) {
       let item = get(lendItemPath(itemId)).data;
-      return d.keys().hasAll(['ownerId', 'parties', 'status', 'borrowerId', 'borrowerName', 'from', 'until',
+      return hasExactly(d, ['ownerId', 'parties', 'status', 'borrowerId', 'borrowerName', 'from', 'until',
                               'askedAt', 'lentAt', 'remindedAt', 'updatedAt'])
-        && d.keys().hasOnly(['ownerId', 'parties', 'status', 'borrowerId', 'borrowerName', 'from', 'until',
-                             'askedAt', 'lentAt', 'remindedAt', 'updatedAt'])
         && me().profile == 'adult'
         && item.lent == false
         && getAfter(lendItemPath(itemId)).data.lent == true
@@ -1675,22 +1729,22 @@ service cloud.firestore {
       allow read: if isMember() && (myMemberId() in resource.data.parties || isOwner());
 
       // « Je voudrais l'emprunter », with the thing taken in the same batch.
-      allow create: if isMember() && exists(lendItemPath(itemId)) && isValidLendAsk(itemId, request.resource.data);
+      allow create: if isMember() && exists(lendItemPath(itemId)) && isValidLendAsk(itemId, nd());
 
       // « D'accord »: the owner lends to the one who asked, with their dates.
       allow update: if isMember()
         && resource.data.status == 'asked'
-        && resource.data.ownerId == myMemberId()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'lentAt', 'updatedAt'])
-        && request.resource.data.status == 'lent'
-        && request.resource.data.lentAt == request.time
-        && request.resource.data.updatedAt == request.time;
+        && wasByMe('ownerId')
+        && changedOnly(['status', 'lentAt', 'updatedAt'])
+        && nd().status == 'lent'
+        && isNow('lentAt')
+        && isNow('updatedAt');
 
       // « Pas cette fois », a dropped ask or « Rendu », with the thing freed in the same batch. A
       // loan already gone (a thing left « Prêté » with none) deletes as nothing, so the owner can
       // still free the thing: isLendFreed lets them.
       allow delete: if isMember()
-        && (resource == null || resource.data.ownerId == myMemberId() || resource.data.borrowerId == myMemberId())
+        && (resource == null || wasByMe('ownerId') || wasByMe('borrowerId'))
         && existsAfter(lendItemPath(itemId))
         && getAfter(lendItemPath(itemId)).data.lent == false;
     }
@@ -1726,26 +1780,25 @@ service cloud.firestore {
       allow read: if isMember();
 
       allow create: if isMember()
-        && request.resource.data.keys().hasOnly(['forMemberId', 'authorId', 'authorName', 'text', 'year', 'createdAt', 'updatedAt'])
-        && request.resource.data.keys().hasAll(['forMemberId', 'authorId', 'authorName', 'text', 'year', 'createdAt', 'updatedAt'])
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.forMemberId is string
-        && request.resource.data.forMemberId != myMemberId()
-        && request.resource.data.year is int
-        && cardId == string(request.resource.data.year) + '-' + request.resource.data.forMemberId + '-' + myMemberId()
-        && isBirthdayToday(request.resource.data.year, request.resource.data.forMemberId)
-        && isBirthdayCardText(request.resource.data.text)
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.updatedAt == request.time;
+        && exactKeys(['forMemberId', 'authorId', 'authorName', 'text', 'year', 'createdAt', 'updatedAt'])
+        && byMe('authorId')
+        && myName('authorName')
+        && nd().forMemberId is string
+        && nd().forMemberId != myMemberId()
+        && nd().year is int
+        && cardId == string(nd().year) + '-' + nd().forMemberId + '-' + myMemberId()
+        && isBirthdayToday(nd().year, nd().forMemberId)
+        && isBirthdayCardText(nd().text)
+        && isNow('createdAt')
+        && isNow('updatedAt');
 
       allow update: if isMember()
-        && resource.data.authorId == myMemberId()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'updatedAt'])
-        && isBirthdayCardText(request.resource.data.text)
-        && request.resource.data.updatedAt == request.time;
+        && wasByMe('authorId')
+        && changedOnly(['text', 'updatedAt'])
+        && isBirthdayCardText(nd().text)
+        && isNow('updatedAt');
 
-      allow delete: if isMember() && resource.data.authorId == myMemberId();
+      allow delete: if isMember() && wasByMe('authorId');
     }
 
     // --- Pensez à moi (PRD, récit 43), retiré (PRODUIT-136, 19/11) --------------------------------
@@ -1756,18 +1809,18 @@ service cloud.firestore {
     match /moments/{momentId} {
       allow read: if isMember()
         && (resource.data.status == 'accepted'
-            || resource.data.forMemberId == myMemberId()
-            || resource.data.authorId == myMemberId()
+            || wasByMe('forMemberId')
+            || wasByMe('authorId')
             || isParentOf(resource.data.forMemberId));
 
       allow delete: if isMember()
-        && (resource.data.forMemberId == myMemberId() || resource.data.authorId == myMemberId());
+        && (wasByMe('forMemberId') || wasByMe('authorId'));
     }
 
     match /momentCheers/{cheerId} {
       allow read: if isMember();
 
-      allow delete: if isMember() && resource.data.authorId == myMemberId();
+      allow delete: if isMember() && wasByMe('authorId');
     }
 
     // --- Sondages (PRD, récits 2 bis et 2 ter) ---------------------------------------------------
@@ -1842,15 +1895,15 @@ service cloud.firestore {
     // principal, and only those fields. Choosing a date links the event the app has just created
     // for it (createdEventId, by the same member); the server then signs up those who said yes.
     function isPollClose() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['closed', 'chosen', 'createdEventId', 'updatedAt'])
-        && request.resource.data.closed == true
-        && ((request.resource.data.chosen == resource.data.chosen
-             && request.resource.data.createdEventId == resource.data.createdEventId)
+      return changedOnly(['closed', 'chosen', 'createdEventId', 'updatedAt'])
+        && nd().closed == true
+        && ((same('chosen')
+             && same('createdEventId'))
             || (resource.data.kind == 'date' && resource.data.chosen == null
-                && request.resource.data.chosen != null
-                && request.resource.data.createdEventId is string
-                && get(/databases/$(database)/documents/events/$(request.resource.data.createdEventId)).data.authorId == myMemberId()))
-        && isValidPoll(request.resource.data);
+                && nd().chosen != null
+                && nd().createdEventId is string
+                && get(/databases/$(database)/documents/events/$(nd().createdEventId)).data.authorId == myMemberId()))
+        && isValidPoll(nd());
     }
 
     // « Modifier le sondage » (récit 127): while it is open and its date not chosen, the author or
@@ -1858,12 +1911,12 @@ service cloud.firestore {
     // the kind nor who is asked). The server then moves each vote to the options kept, and an
     // option changed or removed loses its answers (onPollUpdated, polls.ts remapVotes).
     function isPollEdit() {
-      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['question', 'options', 'closesAt', 'updatedAt'])
+      return changedOnly(['question', 'options', 'closesAt', 'updatedAt'])
         && pollIsOpen(resource.data)
         && resource.data.chosen == null
         && resource.data.kind != 'help'
-        && (request.resource.data.closesAt == null || request.resource.data.closesAt > request.time)
-        && isValidPoll(request.resource.data);
+        && (nd().closesAt == null || nd().closesAt > request.time)
+        && isValidPoll(nd());
     }
 
     match /polls/{pollId} {
@@ -1874,22 +1927,22 @@ service cloud.firestore {
       allow create: if isMember()
         && (me().profile == 'adult'
             || (me().profile == 'childWithApp'
-                && request.resource.data.kind == 'help'
-                && request.resource.data.viewerIds.hasAll(me().get('parentIds', []))))
-        && isValidPoll(request.resource.data)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.closed == false
-        && request.resource.data.chosen == null
-        && request.resource.data.createdEventId == null
-        && request.resource.data.createdAt == request.time;
+                && nd().kind == 'help'
+                && nd().viewerIds.hasAll(me().get('parentIds', []))))
+        && isValidPoll(nd())
+        && byMe('authorId')
+        && myName('authorName')
+        && nd().closed == false
+        && nd().chosen == null
+        && nd().createdEventId == null
+        && isNow('createdAt');
 
       allow update: if isMember()
-        && (resource.data.authorId == myMemberId() || isOwner())
+        && (wasByMe('authorId') || isOwner())
         && (isPollClose() || isPollEdit());
 
       allow delete: if isMember()
-        && (resource.data.authorId == myMemberId() || isOwner()
+        && (wasByMe('authorId') || isOwner()
             || isParentOfChild(resource.data.authorId));
     }
 
@@ -1941,7 +1994,7 @@ service cloud.firestore {
         && canAnswerFor(memberId)
         && memberId in get(pollPath(pollId)).data.askedIds
         && pollIsOpen(get(pollPath(pollId)).data)
-        && isValidVote(request.resource.data, memberId, get(pollPath(pollId)).data);
+        && isValidVote(nd(), memberId, get(pollPath(pollId)).data);
       // « Je ne peux plus » (récit 129 bis): once a coup de main is complete, a yes may still become
       // a no; the server takes them out of its event and tells the one who asked.
       allow update: if isMember()
@@ -1950,8 +2003,8 @@ service cloud.firestore {
         && get(pollPath(pollId)).data.closed == true
         && get(pollPath(pollId)).data.chosen != null
         && resource.data.answers == ['yes']
-        && request.resource.data.answers == ['no']
-        && isValidVote(request.resource.data, memberId, get(pollPath(pollId)).data);
+        && nd().answers == ['no']
+        && isValidVote(nd(), memberId, get(pollPath(pollId)).data);
       allow delete: if isMember()
         && canAnswerFor(memberId)
         && pollIsOpen(get(pollPath(pollId)).data);
@@ -2107,32 +2160,32 @@ service cloud.firestore {
 
       // Only an adult starts a surprise (PRODUIT, 25/11), for someone else who exists.
       allow create: if isMember()
-        && isValidSurprise(request.resource.data)
-        && request.resource.data.creatorId == myMemberId()
-        && request.resource.data.creatorName == me().firstName
+        && isValidSurprise(nd())
+        && byMe('creatorId')
+        && myName('creatorName')
         && me().profile == 'adult'
-        && request.resource.data.beneficiaryId != myMemberId()
-        && exists(memberPath(request.resource.data.beneficiaryId))
-        && request.resource.data.createdAt == request.time;
+        && nd().beneficiaryId != myMemberId()
+        && exists(memberPath(nd().beneficiaryId))
+        && isNow('createdAt');
 
       // The creator changes the settings and who sees it; the beneficiary and the creator never change.
       // Anyone else with the app adds only themselves (« Rejoindre »), without reading it first.
       // Offered, nothing changes any more (only the admin principal will cancel, plan PR 6).
       allow update: if isMember()
         && resource.data.status == 'preparing'
-        && isValidSurprise(request.resource.data)
-        && request.resource.data.beneficiaryId == resource.data.beneficiaryId
-        && request.resource.data.creatorId == resource.data.creatorId
-        && request.resource.data.creatorName == resource.data.creatorName
-        && request.resource.data.createdAt == resource.data.createdAt
-        && (resource.data.creatorId == myMemberId()
+        && isValidSurprise(nd())
+        && same('beneficiaryId')
+        && same('creatorId')
+        && same('creatorName')
+        && same('createdAt')
+        && (wasByMe('creatorId')
             || (resource.data.beneficiaryId != myMemberId()
                 && !(myMemberId() in resource.data.memberIds)
                 && canJoinSurprise(myMemberId())
-                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['memberIds', 'updatedAt'])
-                && request.resource.data.memberIds.size() == resource.data.memberIds.size() + 1
-                && request.resource.data.memberIds.hasAll(resource.data.memberIds)
-                && myMemberId() in request.resource.data.memberIds));
+                && changedOnly(['memberIds', 'updatedAt'])
+                && nd().memberIds.size() == resource.data.memberIds.size() + 1
+                && nd().memberIds.hasAll(resource.data.memberIds)
+                && myMemberId() in nd().memberIds));
 
       // « C'est offert » (brief § 5): one member who takes part confirms it for all, from the day
       // itself (Paris), once. The server does the rest (surprises.ts); offeredHandledAt is its own.
@@ -2141,14 +2194,14 @@ service cloud.firestore {
         && myMemberId() in resource.data.memberIds
         && !hasDeclinedSurprise(surpriseId)
         && request.time >= surpriseDay(resource.data.date) - duration.value(2, 'h')
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'offeredAt', 'offeredBy', 'updatedAt'])
-        && request.resource.data.status == 'offered'
-        && request.resource.data.offeredAt == request.time
-        && request.resource.data.offeredBy == myMemberId()
-        && request.resource.data.updatedAt == request.time;
+        && changedOnly(['status', 'offeredAt', 'offeredBy', 'updatedAt'])
+        && nd().status == 'offered'
+        && isNow('offeredAt')
+        && byMe('offeredBy')
+        && isNow('updatedAt');
 
       // Offered, it stays: the admin principal's cancel within 30 days needs it (C2 renfort #624).
-      allow delete: if isMember() && resource.data.creatorId == myMemberId()
+      allow delete: if isMember() && wasByMe('creatorId')
         && resource.data.status == 'preparing';
     }
 
@@ -2193,13 +2246,13 @@ service cloud.firestore {
       allow create, update: if readsSurprise(surpriseId)
         && memberId == myMemberId()
         && surpriseOf(surpriseId).status == 'preparing'
-        && request.resource.data.keys().hasOnly(['validated', 'declined', 'muted', 'updatedAt'])
-        && request.resource.data.get('validated', false) is bool
-        && request.resource.data.get('declined', false) is bool
-        && request.resource.data.get('muted', false) is bool
+        && onlyKeys(['validated', 'declined', 'muted', 'updatedAt'])
+        && nd().get('validated', false) is bool
+        && nd().get('declined', false) is bool
+        && nd().get('muted', false) is bool
         && (resource == null || resource.data.get('declined', false) == false
-            || request.resource.data.get('declined', false) == true)
-        && request.resource.data.updatedAt == request.time;
+            || nd().get('declined', false) == true)
+        && isNow('updatedAt');
 
       allow delete: if readsSurprise(surpriseId) && surpriseOf(surpriseId).creatorId == myMemberId();
     }
@@ -2248,36 +2301,36 @@ service cloud.firestore {
 
       // A wish is written with its first rating (set with merge, in the same batch), without a date.
       allow create: if actsInSurprise(surpriseId)
-        && request.resource.data.get('removed', false) == false
-        && !('ratingSum' in request.resource.data) && !('ratingCount' in request.resource.data)
-        && (isWishProposal(request.resource.data)
-            || (isIdeaProposal(request.resource.data) && request.resource.data.createdAt == request.time));
+        && nd().get('removed', false) == false
+        && !('ratingSum' in nd()) && !('ratingCount' in nd())
+        && (isWishProposal(nd())
+            || (isIdeaProposal(nd()) && isNow('createdAt')));
 
       // The ✕ of Résultats: any member takes it out or puts it back, nothing else. A wish follows its
       // live title and price (set merge at the next rating). The author changes their idea.
       allow update: if actsInSurprise(surpriseId)
-        && request.resource.data.kind == resource.data.kind
-        && request.resource.data.authorId == resource.data.authorId
-        && request.resource.data.get('createdAt', null) == resource.data.get('createdAt', null)
-        && request.resource.data.get('ratingSum', null) == resource.data.get('ratingSum', null)
-        && request.resource.data.get('ratingCount', 0) == resource.data.get('ratingCount', 0)
+        && same('kind')
+        && same('authorId')
+        && nd().get('createdAt', null) == resource.data.get('createdAt', null)
+        && nd().get('ratingSum', null) == resource.data.get('ratingSum', null)
+        && nd().get('ratingCount', 0) == resource.data.get('ratingCount', 0)
         // Taken, it stays in (C4 renfort #624): the owner releases it first.
-        && (request.resource.data.get('removed', false) == false
+        && (nd().get('removed', false) == false
             || !exists(/databases/$(database)/documents/surprises/$(surpriseId)/takes/$(proposalId)))
-        && (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['removed'])
+        && (changedOnly(['removed'])
             || (resource.data.kind == 'wish'
-                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'price', 'url', 'authorName'])
-                && isWishProposal(request.resource.data))
+                && changedOnly(['title', 'price', 'url', 'authorName'])
+                && isWishProposal(nd()))
             || (resource.data.kind == 'idea'
-                && resource.data.authorId == myMemberId()
-                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['title', 'price', 'url'])
-                && isIdeaProposal(request.resource.data)))
-        && request.resource.data.get('removed', false) is bool;
+                && wasByMe('authorId')
+                && changedOnly(['title', 'price', 'url'])
+                && isIdeaProposal(nd())))
+        && nd().get('removed', false) is bool;
 
       // Back to « Privée »: its author takes their idea back while nobody took it.
       allow delete: if actsInSurprise(surpriseId)
         && resource.data.kind == 'idea'
-        && resource.data.authorId == myMemberId()
+        && wasByMe('authorId')
         && !exists(/databases/$(database)/documents/surprises/$(surpriseId)/takes/$(proposalId));
     }
 
@@ -2290,10 +2343,10 @@ service cloud.firestore {
         && memberId == myMemberId()
         // In the same batch as the wish it rates, the first time.
         && existsAfter(/databases/$(database)/documents/surprises/$(surpriseId)/proposals/$(proposalId))
-        && request.resource.data.keys().hasOnly(['stars', 'updatedAt'])
-        && request.resource.data.stars is int
-        && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
-        && request.resource.data.updatedAt == request.time;
+        && onlyKeys(['stars', 'updatedAt'])
+        && nd().stars is int
+        && nd().stars >= 1 && nd().stars <= 5
+        && isNow('updatedAt');
 
       allow delete: if readsSurprise(surpriseId) && memberId == myMemberId();
     }
@@ -2311,30 +2364,30 @@ service cloud.firestore {
       allow create: if actsInSurprise(surpriseId)
         && existsAfter(/databases/$(database)/documents/surprises/$(surpriseId)/proposals/$(proposalId))
         && proposal().get('removed', false) == false
-        && request.resource.data.keys().hasOnly(['kind', 'ownerId', 'boughtBy', 'goal', 'createdAt', 'updatedAt'])
-        && request.resource.data.ownerId == myMemberId()
-        && request.resource.data.boughtBy == null
-        && ((request.resource.data.kind == 'solo' && request.resource.data.goal == null)
-            || (request.resource.data.kind == 'shared' && me().profile == 'adult'
-                && request.resource.data.goal is int && request.resource.data.goal >= 1 && request.resource.data.goal <= 10000))
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.updatedAt == request.time;
+        && onlyKeys(['kind', 'ownerId', 'boughtBy', 'goal', 'createdAt', 'updatedAt'])
+        && byMe('ownerId')
+        && nd().boughtBy == null
+        && ((nd().kind == 'solo' && nd().goal == null)
+            || (nd().kind == 'shared' && me().profile == 'adult'
+                && nd().goal is int && nd().goal >= 1 && nd().goal <= 10000))
+        && isNow('createdAt')
+        && isNow('updatedAt');
 
       // « Acheté par »: a member who takes part says they bought it; only that buyer or the owner of
       // the take clears it (C1 renfort #624). The owner changes the goal of their joint gift.
       allow update: if actsInSurprise(surpriseId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['boughtBy', 'goal', 'updatedAt'])
-        && (request.resource.data.boughtBy == resource.data.boughtBy
-            || (request.resource.data.boughtBy == null
-                && (resource.data.boughtBy == myMemberId() || resource.data.ownerId == myMemberId()))
-            || request.resource.data.boughtBy == myMemberId())
-        && (request.resource.data.goal == resource.data.goal
-            || (resource.data.ownerId == myMemberId() && resource.data.kind == 'shared'
-                && request.resource.data.goal is int && request.resource.data.goal >= 1 && request.resource.data.goal <= 10000))
-        && request.resource.data.updatedAt == request.time;
+        && changedOnly(['boughtBy', 'goal', 'updatedAt'])
+        && (same('boughtBy')
+            || (nd().boughtBy == null
+                && (wasByMe('boughtBy') || wasByMe('ownerId')))
+            || byMe('boughtBy'))
+        && (same('goal')
+            || (wasByMe('ownerId') && resource.data.kind == 'shared'
+                && nd().goal is int && nd().goal >= 1 && nd().goal <= 10000))
+        && isNow('updatedAt');
 
       // Released by its owner; the parts go on the server.
-      allow delete: if actsInSurprise(surpriseId) && resource.data.ownerId == myMemberId();
+      allow delete: if actsInSurprise(surpriseId) && wasByMe('ownerId');
     }
 
     // …/takes/{pid}/shares/{memberId}: my part of a joint gift, in whole euros. Read by me and by the
@@ -2350,10 +2403,10 @@ service cloud.firestore {
         && memberId == myMemberId()
         && me().profile == 'adult'
         && take().kind == 'shared'
-        && request.resource.data.keys().hasOnly(['amount', 'updatedAt'])
-        && request.resource.data.amount is int
-        && request.resource.data.amount >= 1 && request.resource.data.amount <= 10000
-        && request.resource.data.updatedAt == request.time;
+        && onlyKeys(['amount', 'updatedAt'])
+        && nd().amount is int
+        && nd().amount >= 1 && nd().amount <= 10000
+        && isNow('updatedAt');
 
       // Offered, the parts stay as they were (C4 renfort #624).
       allow delete: if readsSurprise(surpriseId) && memberId == myMemberId()
@@ -2371,9 +2424,9 @@ service cloud.firestore {
       allow update: if isOwner()
         && resource.data.beneficiaryId != myMemberId()
         && resource.data.cancelAsked == false
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancelAsked', 'cancelAskedAt'])
-        && request.resource.data.cancelAsked == true
-        && request.resource.data.cancelAskedAt == request.time;
+        && changedOnly(['cancelAsked', 'cancelAskedAt'])
+        && nd().cancelAsked == true
+        && isNow('cancelAskedAt');
     }
 
     // giftHistory/{beneficiaryId}/items: « Déjà offert à X », written by the server. The whole family
@@ -2388,7 +2441,7 @@ service cloud.firestore {
       allow read: if isMember() && resource.data.beneficiaryId != myMemberId();
       allow create, update: if isMember()
         && getAfter(surprisePath(surpriseId)).data.creatorId == myMemberId()
-        && isValidOpenSurprise(request.resource.data, surpriseId);
+        && isValidOpenSurprise(nd(), surpriseId);
       allow delete: if isMember()
         && exists(surprisePath(surpriseId))
         && get(surprisePath(surpriseId)).data.creatorId == myMemberId()
@@ -2400,34 +2453,34 @@ service cloud.firestore {
       allow read: if isMember() && canSeeList(resource.data);
 
       allow create: if isMember()
-        && isValidGiftList(request.resource.data)
-        && request.resource.data.creatorId == myMemberId()
-        && request.resource.data.creatorName == me().firstName
-        && request.resource.data.revealed == false
-        && request.resource.data.createdAt == request.time
-        && (request.resource.data.kind == 'surprise'
+        && isValidGiftList(nd())
+        && byMe('creatorId')
+        && myName('creatorName')
+        && nd().revealed == false
+        && isNow('createdAt')
+        && (nd().kind == 'surprise'
             // The ideas of the family: by anyone but the person, at its one id.
-            || (request.resource.data.kind == 'ideas'
-                && request.resource.data.beneficiaryId != myMemberId()
-                && listId == 'ideas-' + request.resource.data.beneficiaryId)
-            || (request.resource.data.kind != 'ideas'
-                && keepsListsOf(request.resource.data.beneficiaryId)
-                && (request.resource.data.kind != 'wishes'
-                    || listId == 'wishes-' + request.resource.data.beneficiaryId)));
+            || (nd().kind == 'ideas'
+                && nd().beneficiaryId != myMemberId()
+                && listId == 'ideas-' + nd().beneficiaryId)
+            || (nd().kind != 'ideas'
+                && keepsListsOf(nd().beneficiaryId)
+                && (nd().kind != 'wishes'
+                    || listId == 'wishes-' + nd().beneficiaryId)));
 
       // The kind, the beneficiary, the creator and the reveal never change from the app, and a
       // revealed list is archived: read-only.
       allow update: if isMember()
         && resource.data.revealed == false
         && canManageList(resource.data)
-        && isValidGiftList(request.resource.data)
-        && request.resource.data.kind == resource.data.kind
-        && request.resource.data.beneficiaryId == resource.data.beneficiaryId
-        && request.resource.data.creatorId == resource.data.creatorId
-        && request.resource.data.creatorName == resource.data.creatorName
-        && request.resource.data.revealed == resource.data.revealed
-        && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.get('coBeneficiaryIds', []).hasAll(resource.data.get('coBeneficiaryIds', []));
+        && isValidGiftList(nd())
+        && same('kind')
+        && same('beneficiaryId')
+        && same('creatorId')
+        && same('creatorName')
+        && same('revealed')
+        && same('createdAt')
+        && nd().get('coBeneficiaryIds', []).hasAll(resource.data.get('coBeneficiaryIds', []));
 
       // « Mes envies » is permanent. Items, reservations and shares are removed on the server.
       allow delete: if isMember() && !isPermanentList(resource.data.kind) && canManageList(resource.data);
@@ -2510,38 +2563,38 @@ service cloud.firestore {
         && exists(giftListPath(listId))
         && canSeeList(list())
         && list().revealed == false
-        && isValidGiftItem(request.resource.data)
-        && isValidItemPhoto(listId, request.resource.data, null)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time
-        && isValidAlreadyBought(request.resource.data)
-        && isValidCoBeneficiary(request.resource.data)
-        && !('contributedTotal' in request.resource.data)
-        && request.resource.data.visibleToBeneficiary
+        && isValidGiftItem(nd())
+        && isValidItemPhoto(listId, nd(), null)
+        && byMe('authorId')
+        && myName('authorName')
+        && isNow('createdAt')
+        && isValidAlreadyBought(nd())
+        && isValidCoBeneficiary(nd())
+        && !('contributedTotal' in nd())
+        && nd().visibleToBeneficiary
              == (!(list().kind in ['surprise', 'ideas']) && keepsListsOf(list().beneficiaryId));
 
       // The author edits or removes their item until it is reserved. The beneficiary's side may
       // always do it: refusing would tell them that the item is reserved. The Cloud Function then
       // warns whoever had reserved it.
       allow update: if isMember()
-        && resource.data.authorId == myMemberId()
+        && wasByMe('authorId')
         && list().revealed == false
         && (resource.data.visibleToBeneficiary == true || !exists(claimPath()))
-        && isValidGiftItem(request.resource.data)
-        && isValidItemPhoto(listId, request.resource.data, resource.data)
-        && request.resource.data.authorId == resource.data.authorId
-        && request.resource.data.authorName == resource.data.authorName
-        && request.resource.data.visibleToBeneficiary == resource.data.visibleToBeneficiary
-        && request.resource.data.createdAt == resource.data.createdAt
+        && isValidGiftItem(nd())
+        && isValidItemPhoto(listId, nd(), resource.data)
+        && same('authorId')
+        && same('authorName')
+        && same('visibleToBeneficiary')
+        && same('createdAt')
         // The total belongs to those who take part; « Déjà acheté » stays while someone does.
-        && request.resource.data.get('contributedTotal', 0) == resource.data.get('contributedTotal', 0)
-        && isValidAlreadyBought(request.resource.data)
-        && isValidCoBeneficiary(request.resource.data)
+        && nd().get('contributedTotal', 0) == resource.data.get('contributedTotal', 0)
+        && isValidAlreadyBought(nd())
+        && isValidCoBeneficiary(nd())
         // Once shared, a wish stays shared with the same member: otherwise they would read its reservation.
         && (resource.data.get('coBeneficiaryId', null) == null
-            || request.resource.data.get('coBeneficiaryId', null) == resource.data.coBeneficiaryId)
-        && (request.resource.data.get('alreadyBought', false) == true
+            || nd().get('coBeneficiaryId', null) == resource.data.coBeneficiaryId)
+        && (nd().get('alreadyBought', false) == true
             || resource.data.get('contributedTotal', 0) == 0);
 
       // Récit 114 (l'admin, 25/11 19 h 52): whoever looks after a child (caresFor) edits a wish of its
@@ -2552,16 +2605,16 @@ service cloud.firestore {
         && list().revealed == false
         && resource.data.visibleToBeneficiary == true
         && caresFor(list().beneficiaryId)
-        && isValidGiftItem(request.resource.data)
-        && isValidItemPhoto(listId, request.resource.data, resource.data)
-        && request.resource.data.authorId == resource.data.authorId
-        && request.resource.data.authorName == resource.data.authorName
-        && request.resource.data.visibleToBeneficiary == true
-        && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.get('coBeneficiaryId', null) == resource.data.get('coBeneficiaryId', null)
-        && request.resource.data.get('contributedTotal', 0) == resource.data.get('contributedTotal', 0)
-        && isValidAlreadyBought(request.resource.data)
-        && (request.resource.data.get('alreadyBought', false) == true
+        && isValidGiftItem(nd())
+        && isValidItemPhoto(listId, nd(), resource.data)
+        && same('authorId')
+        && same('authorName')
+        && nd().visibleToBeneficiary == true
+        && same('createdAt')
+        && nd().get('coBeneficiaryId', null) == resource.data.get('coBeneficiaryId', null)
+        && nd().get('contributedTotal', 0) == resource.data.get('contributedTotal', 0)
+        && isValidAlreadyBought(nd())
+        && (nd().get('alreadyBought', false) == true
             || resource.data.get('contributedTotal', 0) == 0);
 
       // Récit 73: whoever shares the wish, or keeps the lists of a child who does, edits it too, as its
@@ -2571,31 +2624,31 @@ service cloud.firestore {
         && list().revealed == false
         && resource.data.get('coBeneficiaryId', null) != null
         && keepsListsOf(resource.data.coBeneficiaryId)
-        && isValidGiftItem(request.resource.data)
-        && isValidItemPhoto(listId, request.resource.data, resource.data)
-        && request.resource.data.coBeneficiaryId == resource.data.coBeneficiaryId
-        && request.resource.data.authorId == resource.data.authorId
-        && request.resource.data.authorName == resource.data.authorName
-        && request.resource.data.visibleToBeneficiary == resource.data.visibleToBeneficiary
-        && request.resource.data.createdAt == resource.data.createdAt
-        && request.resource.data.get('contributedTotal', 0) == resource.data.get('contributedTotal', 0)
-        && isValidAlreadyBought(request.resource.data)
-        && (request.resource.data.get('alreadyBought', false) == true
+        && isValidGiftItem(nd())
+        && isValidItemPhoto(listId, nd(), resource.data)
+        && same('coBeneficiaryId')
+        && same('authorId')
+        && same('authorName')
+        && same('visibleToBeneficiary')
+        && same('createdAt')
+        && nd().get('contributedTotal', 0) == resource.data.get('contributedTotal', 0)
+        && isValidAlreadyBought(nd())
+        && (nd().get('alreadyBought', false) == true
             || resource.data.get('contributedTotal', 0) == 0);
 
       // Récit 68: whoever takes part changes the total by their own part, in the same write as it.
       allow update: if isMember()
         && list().kind == 'wishes'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['contributedTotal'])
-        && request.resource.data.contributedTotal is int
-        && request.resource.data.contributedTotal
+        && changedOnly(['contributedTotal'])
+        && nd().contributedTotal is int
+        && nd().contributedTotal
              == resource.data.get('contributedTotal', 0)
                 - (exists(myContributionPath()) ? get(myContributionPath()).data.amount : 0)
                 + (existsAfter(myContributionPath()) ? getAfter(myContributionPath()).data.amount : 0);
 
       // A revealed list is archived: nothing leaves it any more.
       allow delete: if isMember()
-        && resource.data.authorId == myMemberId()
+        && wasByMe('authorId')
         && list().revealed == false
         && (resource.data.visibleToBeneficiary == true || !exists(claimPath()));
 
@@ -2633,13 +2686,12 @@ service cloud.firestore {
         && list().beneficiaryId != myMemberId()
         && !sharesWish(listId, itemId)
         && exists(/databases/$(database)/documents/giftLists/$(listId)/items/$(itemId))
-        && request.resource.data.keys().hasAll(['type', 'holderId', 'holderName', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['type', 'holderId', 'holderName', 'createdAt'])
-        && request.resource.data.type in ['solo', 'shared']
-        && request.resource.data.holderId == myMemberId()
-        && request.resource.data.holderName == me().firstName
-        && request.resource.data.createdAt == request.time
-        && (request.resource.data.type == 'solo' || me().profile == 'adult')
+        && exactKeys(['type', 'holderId', 'holderName', 'createdAt'])
+        && nd().type in ['solo', 'shared']
+        && byMe('holderId')
+        && myName('holderName')
+        && isNow('createdAt')
+        && (nd().type == 'solo' || me().profile == 'adult')
         // Récit 68: a wish already bought is never reserved, one only takes part in it.
         && get(/databases/$(database)/documents/giftLists/$(listId)/items/$(itemId)).data.get('alreadyBought', false) != true;
 
@@ -2648,19 +2700,18 @@ service cloud.firestore {
       // Without a choice, the server takes whichever comes first.
       allow update: if false
         && isMember()
-        && resource.data.holderId == myMemberId()
+        && wasByMe('holderId')
         && isPermanentList(list().kind)
         && list().revealed == false
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['occasion'])
-        && request.resource.data.occasion in ['birthday', 'christmas'];
+        && changedOnly(['occasion'])
+        && nd().occasion in ['birthday', 'christmas'];
 
       // The holder releases the item; the shares of a joint gift are removed on the server.
-      allow delete: if isMember() && resource.data.holderId == myMemberId() && list().revealed == false;
+      allow delete: if isMember() && wasByMe('holderId') && list().revealed == false;
     }
 
     function isValidShare(s) {
-      return s.keys().hasAll(['amount', 'memberName', 'received', 'updatedAt'])
-        && s.keys().hasOnly(['amount', 'memberName', 'received', 'updatedAt'])
+      return hasExactly(s, ['amount', 'memberName', 'received', 'updatedAt'])
         && s.amount is number && s.amount > 0 && s.amount <= 10000
         && s.memberName is string && s.memberName.size() > 0 && s.memberName.size() <= 40
         && s.received is bool
@@ -2694,19 +2745,19 @@ service cloud.firestore {
         && list().beneficiaryId != myMemberId()
         && !sharesWish(listId, itemId)
         && claim().type == 'shared'
-        && isValidShare(request.resource.data)
-        && request.resource.data.memberName == me().firstName
-        && request.resource.data.received == false;
+        && isValidShare(nd())
+        && myName('memberName')
+        && nd().received == false;
 
       // The member changes their amount; the responsible marks the share received or not.
       allow update: if false
         && isMember()
         && list().revealed == false
-        && isValidShare(request.resource.data)
+        && isValidShare(nd())
         && ((memberId == myMemberId()
-             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['amount', 'updatedAt']))
+             && changedOnly(['amount', 'updatedAt']))
             || (claim().holderId == myMemberId()
-                && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['received', 'updatedAt'])));
+                && changedOnly(['received', 'updatedAt'])));
 
       allow delete: if isMember() && (memberId == myMemberId() || claim().holderId == myMemberId());
     }
@@ -2749,13 +2800,12 @@ service cloud.firestore {
         && !keepsListsOf(list().beneficiaryId)
         && get(itemPath()).data.get('coBeneficiaryId', null) != myMemberId()
         && get(itemPath()).data.get('alreadyBought', false) == true
-        && request.resource.data.keys().hasAll(['amount', 'memberName', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['amount', 'memberName', 'updatedAt'])
-        && request.resource.data.amount is int
-        && request.resource.data.amount > 0 && request.resource.data.amount <= 10000
-        && request.resource.data.memberName == me().firstName
-        && request.resource.data.updatedAt == request.time
-        && totalAfter() == totalBefore() - (resource == null ? 0 : resource.data.amount) + request.resource.data.amount;
+        && exactKeys(['amount', 'memberName', 'updatedAt'])
+        && nd().amount is int
+        && nd().amount > 0 && nd().amount <= 10000
+        && myName('memberName')
+        && isNow('updatedAt')
+        && totalAfter() == totalBefore() - (resource == null ? 0 : resource.data.amount) + nd().amount;
 
       // Taking one's part back lowers the total by as much.
       allow delete: if isMember()
@@ -2788,10 +2838,9 @@ service cloud.firestore {
         && list().kind == 'wishes'
         && !keepsListsOf(list().beneficiaryId)
         && existsAfter(partPath())
-        && request.resource.data.keys().hasAll(['memberName', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['memberName', 'updatedAt'])
-        && request.resource.data.memberName == me().firstName
-        && request.resource.data.updatedAt == request.time;
+        && exactKeys(['memberName', 'updatedAt'])
+        && myName('memberName')
+        && isNow('updatedAt');
 
       // Taking one's part back takes the name away in the same batch.
       allow delete: if isMember()
@@ -2803,10 +2852,8 @@ service cloud.firestore {
     // the day after an occasion, written by the Cloud Function only. Its owner and the adults who
     // keep their lists read it; the owner may only say thank you.
     function isSelfReceived(r, item) {
-      return r.keys().hasOnly(['title', 'url', 'imageUrl', 'giverIds', 'givers', 'joint', 'occasion', 'year',
+      return hasExactly(r, ['title', 'url', 'imageUrl', 'giverIds', 'givers', 'joint', 'occasion', 'year',
                                'thanked', 'revealedAt', 'self'])
-        && r.keys().hasAll(['title', 'url', 'imageUrl', 'giverIds', 'givers', 'joint', 'occasion', 'year',
-                            'thanked', 'revealedAt', 'self'])
         && r.title == item.title
         && r.url == item.get('url', null)
         && r.imageUrl == item.get('imageUrl', null)
@@ -2831,14 +2878,14 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/giftLists/$(listId)/items/$(itemId))
         && get(/databases/$(database)/documents/giftLists/$(listId)/items/$(itemId)).data.visibleToBeneficiary == true
         && !existsAfter(/databases/$(database)/documents/giftLists/$(listId)/items/$(itemId))
-        && isSelfReceived(request.resource.data,
+        && isSelfReceived(nd(),
                           get(/databases/$(database)/documents/giftLists/$(listId)/items/$(itemId)).data);
 
       allow update: if isMember()
         && list().beneficiaryId == myMemberId()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['thanked', 'thankedAt'])
-        && request.resource.data.thanked == true
-        && request.resource.data.thankedAt == request.time;
+        && changedOnly(['thanked', 'thankedAt'])
+        && nd().thanked == true
+        && isNow('thankedAt');
     }
 
     // --- Mon carnet de cadeaux (PRD, récit 9 bis) ----------------------------------------------
@@ -2887,16 +2934,16 @@ service cloud.firestore {
       allow read: if isNotebookOwner(memberId);
 
       allow create: if isNotebookOwner(memberId)
-        && isValidNotebookIdea(request.resource.data, memberId)
-        && request.resource.data.createdAt == request.time;
+        && isValidNotebookIdea(nd(), memberId)
+        && isNow('createdAt');
 
       allow update: if isNotebookOwner(memberId)
-        && request.resource.data.source == resource.data.source
-        && request.resource.data.createdAt == resource.data.createdAt
-        && ((resource.data.source == 'idea' && isValidNotebookIdea(request.resource.data, memberId))
+        && same('source')
+        && same('createdAt')
+        && ((resource.data.source == 'idea' && isValidNotebookIdea(nd(), memberId))
             || (resource.data.source != 'idea'
-                && isValidNotebookFollowUp(request.resource.data)
-                && request.resource.data.diff(resource.data).affectedKeys()
+                && isValidNotebookFollowUp(nd())
+                && nd().diff(resource.data).affectedKeys()
                      .hasOnly(['status', 'occasion', 'year', 'note', 'updatedAt'])));
 
       // A reservation leaves the notebook when it is released, on the server.
@@ -2919,20 +2966,20 @@ service cloud.firestore {
       allow read: if isNotebookOwner(memberId);
 
       allow create, update: if isNotebookOwner(memberId)
-        && request.resource.data.keys().hasAll(['personId', 'personName', 'occasion', 'year', 'amount', 'updatedAt'])
-        && request.resource.data.keys().hasOnly(['personId', 'personName', 'occasion', 'year', 'amount', 'updatedAt', 'total'])
-        && (isTotalBudget(request.resource.data, budgetId)
-            || (request.resource.data.get('total', false) == false
-                && (request.resource.data.personId == null || request.resource.data.personId is string)
-                && request.resource.data.personName is string
-                && request.resource.data.personName.size() > 0 && request.resource.data.personName.size() <= 40))
-        && (request.resource.data.occasion == null
-            || request.resource.data.occasion in ['christmas', 'birthday', 'birth', 'other'])
-        && (request.resource.data.year == null
-            || (request.resource.data.year is int && request.resource.data.year >= 2020 && request.resource.data.year <= 2100))
-        && request.resource.data.amount is number
-        && request.resource.data.amount > 0 && request.resource.data.amount <= 100000
-        && request.resource.data.updatedAt == request.time;
+        && allKeys(['personId', 'personName', 'occasion', 'year', 'amount', 'updatedAt'])
+        && onlyKeys(['personId', 'personName', 'occasion', 'year', 'amount', 'updatedAt', 'total'])
+        && (isTotalBudget(nd(), budgetId)
+            || (nd().get('total', false) == false
+                && (nd().personId == null || nd().personId is string)
+                && nd().personName is string
+                && nd().personName.size() > 0 && nd().personName.size() <= 40))
+        && (nd().occasion == null
+            || nd().occasion in ['christmas', 'birthday', 'birth', 'other'])
+        && (nd().year == null
+            || (nd().year is int && nd().year >= 2020 && nd().year <= 2100))
+        && nd().amount is number
+        && nd().amount > 0 && nd().amount <= 100000
+        && isNow('updatedAt');
 
       allow delete: if isNotebookOwner(memberId);
     }
@@ -2960,11 +3007,11 @@ service cloud.firestore {
       allow read: if isMember();
       allow create, update: if canChangePhoto(memberId)
         && exists(memberPath(memberId))
-        && request.resource.data.keys().hasOnly(['jpeg', 'updatedAt'])
-        && request.resource.data.jpeg is bytes
-        && request.resource.data.jpeg.size() > 0
-        && request.resource.data.jpeg.size() <= 150000
-        && request.resource.data.updatedAt == request.time;
+        && onlyKeys(['jpeg', 'updatedAt'])
+        && nd().jpeg is bytes
+        && nd().jpeg.size() > 0
+        && nd().jpeg.size() <= 150000
+        && isNow('updatedAt');
       // Also when the member is removed, in the same batch, so no photo outlives its member.
       allow delete: if canChangePhoto(memberId) || (isMember() && !existsAfter(memberPath(memberId)));
     }
@@ -2989,21 +3036,21 @@ service cloud.firestore {
       allow read: if isMember();
       allow create, update: if canChangePhoto(memberId)
         && exists(memberPath(memberId))
-        && request.resource.data.keys().hasOnly(['tastes', 'hobbies', 'top', 'bottom', 'shoes', 'ring', 'allergies', 'diet',
+        && onlyKeys(['tastes', 'hobbies', 'top', 'bottom', 'shoes', 'ring', 'allergies', 'diet',
                                                  'avoid', 'now', 'updatedBy', 'updatedAt'])
-        && request.resource.data.keys().hasAll(['tastes', 'updatedBy', 'updatedAt'])
-        && isCardText(request.resource.data.tastes)
-        && isCardText(request.resource.data.get('hobbies', ''))
-        && isCardSize(request.resource.data.get('top', ''))
-        && isCardSize(request.resource.data.get('bottom', ''))
-        && isCardSize(request.resource.data.get('shoes', ''))
-        && isCardSize(request.resource.data.get('ring', ''))
-        && isCardText(request.resource.data.get('allergies', ''))
-        && isCardText(request.resource.data.get('diet', ''))
-        && isCardText(request.resource.data.get('avoid', ''))
-        && request.resource.data.get('now', '') is string && request.resource.data.get('now', '').size() <= 80
-        && request.resource.data.updatedBy == myMemberId()
-        && request.resource.data.updatedAt == request.time;
+        && allKeys(['tastes', 'updatedBy', 'updatedAt'])
+        && isCardText(nd().tastes)
+        && isCardText(nd().get('hobbies', ''))
+        && isCardSize(nd().get('top', ''))
+        && isCardSize(nd().get('bottom', ''))
+        && isCardSize(nd().get('shoes', ''))
+        && isCardSize(nd().get('ring', ''))
+        && isCardText(nd().get('allergies', ''))
+        && isCardText(nd().get('diet', ''))
+        && isCardText(nd().get('avoid', ''))
+        && nd().get('now', '') is string && nd().get('now', '').size() <= 80
+        && byMe('updatedBy')
+        && isNow('updatedAt');
       allow delete: if canChangePhoto(memberId);
     }
 
@@ -3061,17 +3108,17 @@ service cloud.firestore {
       allow read: if isMember();
 
       allow create: if isMember()
-        && isValidRecipe(request.resource.data, null)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time;
+        && isValidRecipe(nd(), null)
+        && byMe('authorId')
+        && myName('authorName')
+        && isNow('createdAt');
 
       allow update: if isMember()
         && canManageRecipe(resource.data)
-        && isValidRecipe(request.resource.data, resource.data)
-        && request.resource.data.authorId == resource.data.authorId
-        && request.resource.data.authorName == resource.data.authorName
-        && request.resource.data.createdAt == resource.data.createdAt;
+        && isValidRecipe(nd(), resource.data)
+        && same('authorId')
+        && same('authorName')
+        && same('createdAt');
 
       allow delete: if isMember() && canManageRecipe(resource.data);
     }
@@ -3088,10 +3135,10 @@ service cloud.firestore {
       allow read: if isMember();
       allow create: if isMember()
         && canManageRecipe(recipeOf(recipeId))
-        && isValidAlbumPhoto(request.resource.data, photoId, [])
-        && request.resource.data.slot <= 3;
+        && isValidAlbumPhoto(nd(), photoId, [])
+        && nd().slot <= 3;
       allow delete: if isMember()
-        && (resource.data.authorId == myMemberId() || canManageRecipe(recipeOf(recipeId)));
+        && (wasByMe('authorId') || canManageRecipe(recipeOf(recipeId)));
     }
 
     // recipes/{recipeId}/comments/{commentId} (récit 38): every member reads and writes comments in
@@ -3101,9 +3148,9 @@ service cloud.firestore {
       allow read: if isMember();
       allow create: if isMember()
         && exists(/databases/$(database)/documents/recipes/$(recipeId))
-        && isMyNewComment(request.resource.data);
+        && isMyNewComment(nd());
       allow delete: if isMember()
-        && (resource.data.authorId == myMemberId() || canManageRecipe(recipeOf(recipeId)));
+        && (wasByMe('authorId') || canManageRecipe(recipeOf(recipeId)));
     }
 
     // --- Trips (V3, récits 11 à 15) ----------------------------------------------------------------
@@ -3168,18 +3215,18 @@ service cloud.firestore {
       allow read: if isMember() && (isOwner() || myMemberId() in resource.data.readerIds);
 
       allow create: if isMember()
-        && isValidTrip(request.resource.data)
-        && request.resource.data.creatorId == myMemberId()
-        && request.resource.data.creatorName == me().firstName
+        && isValidTrip(nd())
+        && byMe('creatorId')
+        && myName('creatorName')
         && me().profile == 'adult'
-        && request.resource.data.createdAt == request.time;
+        && isNow('createdAt');
 
       allow update: if isMember()
         && canManageTrip(resource.data)
-        && isValidTrip(request.resource.data)
-        && request.resource.data.creatorId == resource.data.creatorId
-        && request.resource.data.creatorName == resource.data.creatorName
-        && request.resource.data.createdAt == resource.data.createdAt;
+        && isValidTrip(nd())
+        && same('creatorId')
+        && same('creatorName')
+        && same('createdAt');
 
       allow delete: if isMember() && canManageTrip(resource.data);
     }
@@ -3231,17 +3278,17 @@ service cloud.firestore {
 
       allow create: if isMember()
         && isParticipantOf(tripId)
-        && isValidStep(request.resource.data)
-        && (request.resource.data.arrivedAt == null || isMyArrivalNow(request.resource.data));
+        && isValidStep(nd())
+        && (nd().arrivedAt == null || isMyArrivalNow(nd()));
 
       allow update: if isMember()
         && isParticipantOf(tripId)
-        && isValidStep(request.resource.data)
-        && (request.resource.data.arrivedAt == null
-            || isMyArrivalNow(request.resource.data)
-            || (request.resource.data.arrivedAt == resource.data.arrivedAt
-                && request.resource.data.arrivedBy == resource.data.arrivedBy
-                && request.resource.data.arrivedByName == resource.data.arrivedByName));
+        && isValidStep(nd())
+        && (nd().arrivedAt == null
+            || isMyArrivalNow(nd())
+            || (same('arrivedAt')
+                && same('arrivedBy')
+                && same('arrivedByName')));
 
       allow delete: if isMember() && (isParticipantOf(tripId) || isOwner());
     }
@@ -3251,8 +3298,7 @@ service cloud.firestore {
     // reads it in the app, and no position is in it. A new one only 10 minutes after the last, so a
     // tap repeated in panic does not ring the family ten times.
     function isValidAlert(a) {
-      return a.keys().hasAll(['authorId', 'authorName', 'createdAt'])
-        && a.keys().hasOnly(['authorId', 'authorName', 'createdAt'])
+      return hasExactly(a, ['authorId', 'authorName', 'createdAt'])
         && a.authorId == myMemberId()
         && a.authorName == me().firstName
         && a.createdAt == request.time;
@@ -3274,8 +3320,7 @@ service cloud.firestore {
     }
 
     function isValidTripDocument(d, docId, tripId) {
-      return d.keys().hasAll(['ownerId', 'ownerName', 'title', 'kind', 'file', 'contentType', 'size', 'sharedWith', 'createdAt'])
-        && d.keys().hasOnly(['ownerId', 'ownerName', 'title', 'kind', 'file', 'contentType', 'size', 'sharedWith', 'createdAt'])
+      return hasExactly(d, ['ownerId', 'ownerName', 'title', 'kind', 'file', 'contentType', 'size', 'sharedWith', 'createdAt'])
         && d.ownerId == myMemberId()
         && d.ownerName == me().firstName
         && d.title is string && d.title.size() > 0 && d.title.size() <= 80
@@ -3290,30 +3335,29 @@ service cloud.firestore {
 
     match /trips/{tripId}/documents/{docId} {
       allow read: if isMember() && myMemberId() in resource.data.sharedWith && isParticipantOf(tripId);
-      allow create: if isMember() && isParticipantOf(tripId) && isValidTripDocument(request.resource.data, docId, tripId);
+      allow create: if isMember() && isParticipantOf(tripId) && isValidTripDocument(nd(), docId, tripId);
       // « Partager… »: the owner, still going, changes who reads it, and nothing else.
       allow update: if isMember()
-        && resource.data.ownerId == myMemberId()
+        && wasByMe('ownerId')
         && isParticipantOf(tripId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['sharedWith'])
-        && isValidSharedWith(request.resource.data.sharedWith, tripId, resource.data.ownerId);
+        && changedOnly(['sharedWith'])
+        && isValidSharedWith(nd().sharedWith, tripId, resource.data.ownerId);
       allow delete: if isMember()
-        && (resource.data.ownerId == myMemberId() || tripOf(tripId).creatorId == myMemberId() || isOwner());
+        && (wasByMe('ownerId') || tripOf(tripId).creatorId == myMemberId() || isOwner());
     }
 
     match /trips/{tripId}/alerts/{memberId} {
       allow create: if isMember() && memberId == myMemberId() && isParticipantOf(tripId)
-        && isValidAlert(request.resource.data);
+        && isValidAlert(nd());
       allow update: if isMember() && memberId == myMemberId() && isParticipantOf(tripId)
-        && isValidAlert(request.resource.data)
+        && isValidAlert(nd())
         && request.time > resource.data.createdAt + duration.value(10, 'm');
     }
 
     // Shape of a line of the checklist (récit 13). The person in charge, if any, takes part in the
     // trip; their first name is kept so the line stays readable if they leave it.
     function isValidItem(i, tripId) {
-      return i.keys().hasAll(['label', 'assigneeId', 'assigneeName', 'done', 'updatedAt'])
-        && i.keys().hasOnly(['label', 'assigneeId', 'assigneeName', 'done', 'updatedAt'])
+      return hasExactly(i, ['label', 'assigneeId', 'assigneeName', 'done', 'updatedAt'])
         && i.label is string && i.label.size() > 0 && i.label.size() <= 80
         && i.done is bool
         && i.updatedAt == request.time
@@ -3327,7 +3371,7 @@ service cloud.firestore {
     // delete its lines. Deleting the trip deletes them on the server.
     match /trips/{tripId}/items/{itemId} {
       allow read: if isMember() && isParticipantOf(tripId);
-      allow create, update: if isMember() && isParticipantOf(tripId) && isValidItem(request.resource.data, tripId);
+      allow create, update: if isMember() && isParticipantOf(tripId) && isValidItem(nd(), tripId);
       allow delete: if isMember() && (isParticipantOf(tripId) || isOwner());
     }
 
@@ -3351,30 +3395,29 @@ service cloud.firestore {
       allow create: if isMember()
         && isParticipantOf(tripId)
         && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(stepId))
-        && request.resource.data.keys().hasOnly(['text', 'photoIds', 'authorId', 'authorName', 'hearts', 'createdAt', 'updatedAt'])
-        && request.resource.data.keys().hasAll(['text', 'photoIds', 'authorId', 'authorName', 'hearts', 'createdAt', 'updatedAt'])
-        && isWordText(request.resource.data.text)
-        && isValidWordPhotos(request.resource.data.photoIds)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.hearts is map
-        && request.resource.data.hearts.size() == 0
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.updatedAt == request.time;
+        && exactKeys(['text', 'photoIds', 'authorId', 'authorName', 'hearts', 'createdAt', 'updatedAt'])
+        && isWordText(nd().text)
+        && isValidWordPhotos(nd().photoIds)
+        && byMe('authorId')
+        && myName('authorName')
+        && nd().hearts is map
+        && nd().hearts.size() == 0
+        && isNow('createdAt')
+        && isNow('updatedAt');
 
       allow update: if isMember() && (
-        (resource.data.authorId == myMemberId()
+        (wasByMe('authorId')
           && isParticipantOf(tripId)
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'photoIds', 'updatedAt'])
-          && isWordText(request.resource.data.text)
-          && isValidWordPhotos(request.resource.data.photoIds)
-          && request.resource.data.updatedAt == request.time)
+          && changedOnly(['text', 'photoIds', 'updatedAt'])
+          && isWordText(nd().text)
+          && isValidWordPhotos(nd().photoIds)
+          && isNow('updatedAt'))
         || (myMemberId() in tripOf(tripId).readerIds
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['hearts'])
-          && request.resource.data.hearts.diff(resource.data.hearts).affectedKeys().hasOnly([myMemberId()])
-          && (!(myMemberId() in request.resource.data.hearts) || request.resource.data.hearts[myMemberId()] == true)));
+          && changedOnly(['hearts'])
+          && nd().hearts.diff(resource.data.hearts).affectedKeys().hasOnly([myMemberId()])
+          && (!(myMemberId() in nd().hearts) || nd().hearts[myMemberId()] == true)));
 
-      allow delete: if isMember() && (resource.data.authorId == myMemberId() || isOwner());
+      allow delete: if isMember() && (wasByMe('authorId') || isOwner());
 
       // The comments under a word: every follower reads and writes their own (1 to 500 characters,
       // with « @Prénom »), as under a good news. They go with the word.
@@ -3383,12 +3426,12 @@ service cloud.firestore {
         allow create: if isMember()
           && myMemberId() in tripOf(tripId).readerIds
           && exists(/databases/$(database)/documents/trips/$(tripId)/words/$(stepId))
-          && isMyNewComment(request.resource.data);
+          && isMyNewComment(nd());
         allow update: if isMember()
-          && resource.data.authorId == myMemberId()
-          && isCommentEdit(request.resource.data, resource.data);
+          && wasByMe('authorId')
+          && isCommentEdit(nd(), resource.data);
         allow delete: if isMember()
-          && (resource.data.authorId == myMemberId()
+          && (wasByMe('authorId')
               || isOwner()
               || get(/databases/$(database)/documents/trips/$(tripId)/words/$(stepId)).data.authorId == myMemberId());
       }
@@ -3398,8 +3441,8 @@ service cloud.firestore {
         allow read: if isMember() && memberId == myMemberId();
         allow create: if isMember()
           && memberId == myMemberId()
-          && request.resource.data.keys().hasOnly(['mutedAt'])
-          && request.resource.data.mutedAt == request.time;
+          && onlyKeys(['mutedAt'])
+          && isNow('mutedAt');
         allow delete: if isMember() && memberId == myMemberId();
       }
     }
@@ -3443,13 +3486,13 @@ service cloud.firestore {
 
       allow create: if isMember()
         && isParticipantOf(tripId)
-        && isValidTripPlace(request.resource.data)
-        && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(request.resource.data.stepId));
+        && isValidTripPlace(nd())
+        && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(nd().stepId));
 
       allow update: if isMember()
         && isParticipantOf(tripId)
-        && isValidTripPlace(request.resource.data)
-        && request.resource.data.stepId == resource.data.stepId;
+        && isValidTripPlace(nd())
+        && same('stepId');
 
       allow delete: if isMember() && (isParticipantOf(tripId) || isOwner());
     }
@@ -3465,8 +3508,7 @@ service cloud.firestore {
     }
 
     function isValidTripOwnCover(tripId, c) {
-      return c.keys().hasAll(['photo', 'credit', 'byId', 'updatedAt'])
-        && c.keys().hasOnly(['photo', 'credit', 'byId', 'updatedAt'])
+      return hasExactly(c, ['photo', 'credit', 'byId', 'updatedAt'])
         && c.photo is string
         && c.photo.matches('^trips/' + tripId + '/cover/' + myMemberId() + '/[A-Za-z0-9]{1,40}$')
         && c.credit == 'Photo de ' + me().firstName
@@ -3483,7 +3525,7 @@ service cloud.firestore {
       allow create, update: if isMember()
         && stepId == '_own'
         && canSendTripCover(tripId)
-        && isValidTripOwnCover(tripId, request.resource.data);
+        && isValidTripOwnCover(tripId, nd());
 
       allow delete: if isMember()
         && (isOwner() || (stepId == '_own' ? canSendTripCover(tripId) : isParticipantOf(tripId)));
@@ -3494,8 +3536,7 @@ service cloud.firestore {
     // read by anyone else. `items` holds { label, done } maps, written whole each time. Deleting the
     // trip deletes the bags on the server.
     function isValidBag(b) {
-      return b.keys().hasAll(['items', 'updatedAt', 'updatedBy'])
-        && b.keys().hasOnly(['items', 'updatedAt', 'updatedBy'])
+      return hasExactly(b, ['items', 'updatedAt', 'updatedBy'])
         && b.items is list && b.items.size() <= 80
         && b.updatedAt == request.time
         && b.updatedBy == myMemberId();
@@ -3506,7 +3547,7 @@ service cloud.firestore {
       allow create, update: if isMember()
         && canAnswerFor(memberId)
         && memberId in tripOf(tripId).participantIds
-        && isValidBag(request.resource.data);
+        && isValidBag(nd());
     }
 
     // Shape of a photo of the trip (récit 15). Each participant has 30 places, numbered 1 to 30:
@@ -3600,7 +3641,7 @@ service cloud.firestore {
     // deletes the photos and their files on the server.
     match /trips/{tripId}/photos/{photoId} {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
-      allow create: if isMember() && isParticipantOf(tripId) && isValidTripPhoto(request.resource.data, photoId, tripId);
+      allow create: if isMember() && isParticipantOf(tripId) && isValidTripPhoto(nd(), photoId, tripId);
       allow delete: if isAlbumPhotoRemover(resource.data);
     }
 
@@ -3615,18 +3656,17 @@ service cloud.firestore {
       allow create: if isMember()
         && isParticipantOf(tripId)
         && noteId.matches('^[A-Za-z0-9]{1,40}$')
-        && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'stepId', 'seconds', 'createdAt'])
-        && request.resource.data.keys().hasAll(['authorId', 'authorName', 'stepId', 'seconds', 'createdAt'])
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.stepId is string
-        && request.resource.data.stepId.matches('^[A-Za-z0-9_-]{1,64}$')
-        && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(request.resource.data.stepId))
-        && request.resource.data.seconds is int
-        && request.resource.data.seconds >= 1 && request.resource.data.seconds <= 120
-        && request.resource.data.createdAt == request.time;
+        && exactKeys(['authorId', 'authorName', 'stepId', 'seconds', 'createdAt'])
+        && byMe('authorId')
+        && myName('authorName')
+        && nd().stepId is string
+        && nd().stepId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(nd().stepId))
+        && nd().seconds is int
+        && nd().seconds >= 1 && nd().seconds <= 120
+        && isNow('createdAt');
       allow delete: if isMember()
-        && (resource.data.authorId == myMemberId() || canManageTrip(tripOf(tripId)));
+        && (wasByMe('authorId') || canManageTrip(tripOf(tripId)));
     }
 
     // Film de la journée (récit 108, règle 32, PRD 156 et 157): trips/{tripId}/films/{filmId}, one
@@ -3639,24 +3679,23 @@ service cloud.firestore {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
       allow create: if isMember()
         && isParticipantOf(tripId)
-        && request.resource.data.keys().hasOnly(['authorId', 'authorName', 'stepId', 'day', 'seconds', 'photoCount', 'createdAt'])
-        && request.resource.data.keys().hasAll(['authorId', 'authorName', 'stepId', 'day', 'seconds', 'photoCount', 'createdAt'])
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.stepId is string
-        && request.resource.data.stepId.matches('^[A-Za-z0-9_-]{1,64}$')
-        && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(request.resource.data.stepId))
-        && isDay(request.resource.data.day)
-        && request.resource.data.day >= tripOf(tripId).startDate
-        && request.resource.data.day <= tripOf(tripId).endDate
-        && filmId == request.resource.data.stepId + '_' + request.resource.data.day.replace('-', '')
-        && request.resource.data.seconds is int
-        && request.resource.data.seconds >= 1 && request.resource.data.seconds <= 300
-        && request.resource.data.photoCount is int
-        && request.resource.data.photoCount >= 2 && request.resource.data.photoCount <= 300
-        && request.resource.data.createdAt == request.time;
+        && exactKeys(['authorId', 'authorName', 'stepId', 'day', 'seconds', 'photoCount', 'createdAt'])
+        && byMe('authorId')
+        && myName('authorName')
+        && nd().stepId is string
+        && nd().stepId.matches('^[A-Za-z0-9_-]{1,64}$')
+        && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(nd().stepId))
+        && isDay(nd().day)
+        && nd().day >= tripOf(tripId).startDate
+        && nd().day <= tripOf(tripId).endDate
+        && filmId == nd().stepId + '_' + nd().day.replace('-', '')
+        && nd().seconds is int
+        && nd().seconds >= 1 && nd().seconds <= 300
+        && nd().photoCount is int
+        && nd().photoCount >= 2 && nd().photoCount <= 300
+        && isNow('createdAt');
       allow delete: if isMember()
-        && (resource.data.authorId == myMemberId() || canManageTrip(tripOf(tripId)));
+        && (wasByMe('authorId') || canManageTrip(tripOf(tripId)));
     }
 
     // tripPhotoBursts/{tripId} (récit 104, règle 34): the photos of a trip waiting to be told as one
@@ -3701,7 +3740,7 @@ service cloud.firestore {
 
     match /members/{memberId}/travelPlaces/{placeId} {
       allow read, delete: if isMember() && myMemberId() == memberId;
-      allow create: if isMember() && myMemberId() == memberId && isValidTravelPlace(request.resource.data, memberId);
+      allow create: if isMember() && myMemberId() == memberId && isValidTravelPlace(nd(), memberId);
       allow update: if false;
     }
 
@@ -3711,8 +3750,8 @@ service cloud.firestore {
       allow read, delete: if isMember() && myMemberId() == memberId;
       allow create: if isMember() && myMemberId() == memberId
         && tripKey.matches('^[A-Za-z0-9_-]{1,160}$')
-        && request.resource.data.keys().hasOnly(['createdAt'])
-        && request.resource.data.createdAt == request.time;
+        && onlyKeys(['createdAt'])
+        && isNow('createdAt');
       allow update: if false;
     }
 
@@ -3734,8 +3773,7 @@ service cloud.firestore {
     }
 
     function isValidCapsule(c) {
-      return c.keys().hasAll(['text', 'photoCount', 'recipientIds', 'openAt', 'openedFor', 'authorId', 'authorName', 'createdAt'])
-        && c.keys().hasOnly(['text', 'photoCount', 'recipientIds', 'openAt', 'openedFor', 'authorId', 'authorName', 'createdAt'])
+      return hasExactly(c, ['text', 'photoCount', 'recipientIds', 'openAt', 'openedFor', 'authorId', 'authorName', 'createdAt'])
         && c.text is string && c.text.size() > 0 && c.text.size() <= 4000
         && c.photoCount is int && c.photoCount >= 0 && c.photoCount <= 3
         && isIdList(c.recipientIds, 1, 13)
@@ -3750,10 +3788,10 @@ service cloud.firestore {
 
     match /capsules/{capsuleId} {
       allow read: if isMember()
-        && (resource.data.authorId == myMemberId() || myMemberId() in resource.data.openedFor);
-      allow create: if isMember() && isValidCapsule(request.resource.data);
+        && (wasByMe('authorId') || myMemberId() in resource.data.openedFor);
+      allow create: if isMember() && isValidCapsule(nd());
       // Only while sealed (PRD rév. 187): once opened, it is a keepsake of its recipients.
-      allow delete: if isMember() && resource.data.authorId == myMemberId() && resource.data.openedFor == [];
+      allow delete: if isMember() && wasByMe('authorId') && resource.data.openedFor == [];
     }
 
     // capsuleLeftovers/{memberId}: written by the server when an author leaves the family, with how
@@ -3762,8 +3800,8 @@ service cloud.firestore {
     match /capsuleLeftovers/{memberId} {
       allow read: if isOwner();
       allow update: if isOwner()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['deleteAsked'])
-        && request.resource.data.deleteAsked == true;
+        && changedOnly(['deleteAsked'])
+        && nd().deleteAsked == true;
     }
 
     // --- Comptes (récit 16 bis) -------------------------------------------------------------------
@@ -3829,23 +3867,21 @@ service cloud.firestore {
     // everything, to change the shares of each household and to close the accounts.
     match /expenseBooks/{bookId} {
       allow read: if isMember() && (resource == null || canUseBook(resource.data));
-      allow create: if canUseAccounts(request.resource.data.containerType, request.resource.data.containerId)
-        && isValidBook(request.resource.data, bookId)
-        && request.resource.data.creatorId == containerCreator(request.resource.data.containerType, request.resource.data.containerId)
-        && request.resource.data.closed == false
-        && request.resource.data.createdAt == request.time;
+      allow create: if canUseAccounts(nd().containerType, nd().containerId)
+        && isValidBook(nd(), bookId)
+        && nd().creatorId == containerCreator(nd().containerType, nd().containerId)
+        && nd().closed == false
+        && isNow('createdAt');
       allow update: if canUseBook(resource.data)
-        && (resource.data.creatorId == myMemberId() || isOwner())
-        && isValidBook(request.resource.data, bookId)
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['shares', 'memberShares', 'closed', 'updatedAt'])
+        && (wasByMe('creatorId') || isOwner())
+        && isValidBook(nd(), bookId)
+        && changedOnly(['shares', 'memberShares', 'closed', 'updatedAt'])
         && (resource.data.closed == false
-          || request.resource.data.diff(resource.data).affectedKeys().hasOnly(['closed', 'updatedAt']));
+          || changedOnly(['closed', 'updatedAt']));
     }
 
     function isValidExpense(e, book) {
-      return e.keys().hasAll(['title', 'amountCents', 'date', 'payerId', 'payerHouseholdId', 'category', 'mode',
-          'householdIds', 'amounts', 'currency', 'originalCents', 'rate', 'authorId', 'authorName', 'createdAt', 'updatedAt'])
-        && e.keys().hasOnly(['title', 'amountCents', 'date', 'payerId', 'payerHouseholdId', 'category', 'mode',
+      return hasExactly(e, ['title', 'amountCents', 'date', 'payerId', 'payerHouseholdId', 'category', 'mode',
           'householdIds', 'amounts', 'currency', 'originalCents', 'rate', 'authorId', 'authorName', 'createdAt', 'updatedAt'])
         && e.title is string && e.title.size() >= 1 && e.title.size() <= 80
         && e.amountCents is int && e.amountCents > 0 && e.amountCents <= 10000000
@@ -3871,20 +3907,20 @@ service cloud.firestore {
       allow read: if canUseBook(bookOf(bookId));
       allow create: if canUseBook(bookOf(bookId))
         && bookOf(bookId).closed == false
-        && isValidExpense(request.resource.data, bookOf(bookId))
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time;
+        && isValidExpense(nd(), bookOf(bookId))
+        && byMe('authorId')
+        && myName('authorName')
+        && isNow('createdAt');
       allow update: if canUseBook(bookOf(bookId))
         && bookOf(bookId).closed == false
-        && (resource.data.authorId == myMemberId() || bookOf(bookId).creatorId == myMemberId())
-        && isValidExpense(request.resource.data, bookOf(bookId))
-        && request.resource.data.authorId == resource.data.authorId
-        && request.resource.data.authorName == resource.data.authorName
-        && request.resource.data.createdAt == resource.data.createdAt;
+        && (wasByMe('authorId') || bookOf(bookId).creatorId == myMemberId())
+        && isValidExpense(nd(), bookOf(bookId))
+        && same('authorId')
+        && same('authorName')
+        && same('createdAt');
       allow delete: if canUseBook(bookOf(bookId))
         && bookOf(bookId).closed == false
-        && (resource.data.authorId == myMemberId() || bookOf(bookId).creatorId == myMemberId());
+        && (wasByMe('authorId') || bookOf(bookId).creatorId == myMemberId());
     }
 
     // The history of an expense, written by the server on each change.
@@ -3898,19 +3934,18 @@ service cloud.firestore {
       allow read: if canUseBook(bookOf(bookId));
       allow create: if canUseBook(bookOf(bookId))
         && bookOf(bookId).closed == false
-        && request.resource.data.keys().hasAll(['fromHouseholdId', 'toHouseholdId', 'amountCents', 'confirmedBy', 'confirmedByName', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['fromHouseholdId', 'toHouseholdId', 'amountCents', 'confirmedBy', 'confirmedByName', 'createdAt'])
-        && request.resource.data.confirmedBy == myMemberId()
-        && request.resource.data.confirmedByName == me().firstName
-        && request.resource.data.toHouseholdId == me().householdId
-        && request.resource.data.fromHouseholdId != request.resource.data.toHouseholdId
-        && bookOf(bookId).shares.keys().hasAll([request.resource.data.fromHouseholdId, request.resource.data.toHouseholdId])
-        && request.resource.data.amountCents is int && request.resource.data.amountCents > 0
-        && request.resource.data.amountCents <= 10000000
-        && request.resource.data.createdAt == request.time;
+        && exactKeys(['fromHouseholdId', 'toHouseholdId', 'amountCents', 'confirmedBy', 'confirmedByName', 'createdAt'])
+        && byMe('confirmedBy')
+        && myName('confirmedByName')
+        && nd().toHouseholdId == me().householdId
+        && nd().fromHouseholdId != nd().toHouseholdId
+        && bookOf(bookId).shares.keys().hasAll([nd().fromHouseholdId, nd().toHouseholdId])
+        && nd().amountCents is int && nd().amountCents > 0
+        && nd().amountCents <= 10000000
+        && isNow('createdAt');
       allow delete: if canUseBook(bookOf(bookId))
         && bookOf(bookId).closed == false
-        && resource.data.confirmedBy == myMemberId();
+        && wasByMe('confirmedBy');
     }
 
     // --- Arbre généalogique (PRD, récit 40) ------------------------------------------------------
@@ -3955,11 +3990,11 @@ service cloud.firestore {
 
     match /kin/{kinId} {
       allow read: if isMember();
-      allow create: if isMember() && isValidKin(request.resource.data)
-        && managesHousehold(request.resource.data.householdId);
-      allow update: if isMember() && isValidKin(request.resource.data)
+      allow create: if isMember() && isValidKin(nd())
+        && managesHousehold(nd().householdId);
+      allow update: if isMember() && isValidKin(nd())
         && managesHousehold(resource.data.householdId)
-        && managesHousehold(request.resource.data.householdId);
+        && managesHousehold(nd().householdId);
       allow delete: if isMember() && managesHousehold(resource.data.householdId);
     }
 
@@ -3975,19 +4010,18 @@ service cloud.firestore {
     match /kinPhotos/{kinId} {
       allow read: if isMember();
       allow create, update: if canChangeKinPhoto(kinId)
-        && request.resource.data.keys().hasOnly(['jpeg', 'updatedAt'])
-        && request.resource.data.jpeg is bytes
-        && request.resource.data.jpeg.size() > 0
-        && request.resource.data.jpeg.size() <= 150000
-        && request.resource.data.updatedAt == request.time;
+        && onlyKeys(['jpeg', 'updatedAt'])
+        && nd().jpeg is bytes
+        && nd().jpeg.size() > 0
+        && nd().jpeg.size() <= 150000
+        && isNow('updatedAt');
       allow delete: if canChangeKinPhoto(kinId);
     }
 
     // One document per link, named after it, so the same link is never there twice. Two partners
     // are written in alphabetical order. A link never changes: it is removed, then made again.
     function isValidKinLink(l, linkId) {
-      return l.keys().hasOnly(['kind', 'aId', 'bId', 'updatedBy', 'updatedAt'])
-        && l.keys().hasAll(['kind', 'aId', 'bId', 'updatedBy', 'updatedAt'])
+      return hasExactly(l, ['kind', 'aId', 'bId', 'updatedBy', 'updatedAt'])
         && l.kind in ['parent', 'partner']
         && l.aId is string && l.aId.matches('^[A-Za-z0-9]{1,40}$')
         && l.bId is string && l.bId.matches('^[A-Za-z0-9]{1,40}$')
@@ -4010,16 +4044,16 @@ service cloud.firestore {
 
     match /kinLinks/{linkId} {
       allow read: if isMember();
-      allow create: if isMember() && isValidKinLink(request.resource.data, linkId) && managesLink(request.resource.data);
+      allow create: if isMember() && isValidKinLink(nd(), linkId) && managesLink(nd());
       allow delete: if isMember() && managesLink(resource.data);
     }
 
     match /kinWords/{memberId} {
       allow read, delete: if isMember() && memberId == myMemberId();
       allow create, update: if isMember() && memberId == myMemberId()
-        && request.resource.data.keys().hasOnly(['words', 'updatedAt'])
-        && request.resource.data.words is map && request.resource.data.words.size() <= 60
-        && request.resource.data.updatedAt == request.time;
+        && onlyKeys(['words', 'updatedAt'])
+        && nd().words is map && nd().words.size() <= 60
+        && isNow('updatedAt');
     }
 
     // --- App updates (lot 10) ---------------------------------------------------------------------
@@ -4064,7 +4098,7 @@ service cloud.firestore {
       allow create, update: if isMember()
         && memberId == myMemberId()
         && exists(weeklyQuestionPath(weekId))
-        && isValidAnswer(request.resource.data, memberId);
+        && isValidAnswer(nd(), memberId);
 
       allow delete: if isMember() && memberId == myMemberId();
     }
@@ -4079,8 +4113,7 @@ service cloud.firestore {
     }
 
     function isValidUsageDay(d, day) {
-      return d.keys().hasAll(['day', 'opens', 'seconds', 'expireAt'])
-        && d.keys().hasOnly(['day', 'opens', 'seconds', 'expireAt'])
+      return hasExactly(d, ['day', 'opens', 'seconds', 'expireAt'])
         && isDay(day) && d.day == day
         && d.opens is int && d.opens >= 0 && d.opens <= 500
         && d.seconds is map
@@ -4098,7 +4131,7 @@ service cloud.firestore {
         && (isOwner() || myMemberId() in get(memberPath(memberId)).data.parentIds);
       allow create, update: if isMember()
         && memberId == myMemberId()
-        && isValidUsageDay(request.resource.data, day);
+        && isValidUsageDay(nd(), day);
       allow delete: if false;
     }
 
@@ -4111,8 +4144,7 @@ service cloud.firestore {
     // recipients read it.
 
     function isValidJoinMe(d) {
-      return d.keys().hasOnly(['authorId', 'authorName', 'recipientIds', 'name', 'address', 'lat', 'lng', 'note', 'createdAt', 'expireAt'])
-        && d.keys().hasAll(['authorId', 'authorName', 'recipientIds', 'name', 'address', 'lat', 'lng', 'note', 'createdAt', 'expireAt'])
+      return hasExactly(d, ['authorId', 'authorName', 'recipientIds', 'name', 'address', 'lat', 'lng', 'note', 'createdAt', 'expireAt'])
         && d.recipientIds is list && d.recipientIds.size() >= 1 && d.recipientIds.size() <= 30
         && !(d.authorId in d.recipientIds)
         && (d.name == null || (d.name is string && d.name.size() >= 1 && d.name.size() <= 60))
@@ -4124,18 +4156,18 @@ service cloud.firestore {
 
     match /joinMe/{shareId} {
       allow read: if isMember()
-        && (resource.data.authorId == myMemberId() || myMemberId() in resource.data.recipientIds);
+        && (wasByMe('authorId') || myMemberId() in resource.data.recipientIds);
       allow create: if isMember()
-        && isValidJoinMe(request.resource.data)
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time
+        && isValidJoinMe(nd())
+        && byMe('authorId')
+        && myName('authorName')
+        && nd().createdAt == request.time
         // The phone writes « now + 2 h » from its own clock: an hour of drift is let through.
-        && request.resource.data.expireAt is timestamp
-        && request.resource.data.expireAt > request.time + duration.value(1, 'h')
-        && request.resource.data.expireAt < request.time + duration.value(3, 'h');
+        && nd().expireAt is timestamp
+        && nd().expireAt > request.time + duration.value(1, 'h')
+        && nd().expireAt < request.time + duration.value(3, 'h');
       allow update: if false;
-      allow delete: if isMember() && resource.data.authorId == myMemberId();
+      allow delete: if isMember() && wasByMe('authorId');
     }
 
     // announcements/{announcementId}: Annonces de l'admin (PRD, récit 69). Only the admin principal
@@ -4146,18 +4178,17 @@ service cloud.firestore {
     match /announcements/{announcementId} {
       allow read: if isMember() && (isOwner() || myMemberId() in resource.data.recipientIds);
       allow create: if isOwner()
-        && request.resource.data.keys().hasOnly(['title', 'text', 'urgent', 'recipientIds', 'authorId', 'authorName', 'createdAt'])
-        && request.resource.data.keys().hasAll(['title', 'text', 'urgent', 'recipientIds', 'authorId', 'authorName', 'createdAt'])
-        && request.resource.data.title is string
-        && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 60
-        && request.resource.data.text is string
-        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 300
-        && request.resource.data.urgent is bool
-        && request.resource.data.recipientIds is list
-        && request.resource.data.recipientIds.size() > 0 && request.resource.data.recipientIds.size() <= 60
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time;
+        && exactKeys(['title', 'text', 'urgent', 'recipientIds', 'authorId', 'authorName', 'createdAt'])
+        && nd().title is string
+        && nd().title.size() > 0 && nd().title.size() <= 60
+        && nd().text is string
+        && nd().text.size() > 0 && nd().text.size() <= 300
+        && nd().urgent is bool
+        && nd().recipientIds is list
+        && nd().recipientIds.size() > 0 && nd().recipientIds.size() <= 60
+        && byMe('authorId')
+        && myName('authorName')
+        && isNow('createdAt');
       allow update, delete: if false;
     }
 
@@ -4173,32 +4204,32 @@ service cloud.firestore {
     }
 
     match /feedback/{feedbackId} {
-      allow read: if isMember() && (resource.data.authorId == myMemberId() || isOwner());
+      allow read: if isMember() && (wasByMe('authorId') || isOwner());
       allow create: if isMember()
-        && request.resource.data.keys().hasAll(['kind', 'text', 'authorId', 'authorName', 'appVersion', 'android', 'device', 'screen', 'createdAt', 'status', 'note', 'statusAt'])
-        && request.resource.data.keys().hasOnly(['kind', 'text', 'authorId', 'authorName', 'appVersion', 'android', 'device', 'screen', 'createdAt', 'status', 'note', 'statusAt', 'screenshot'])
+        && allKeys(['kind', 'text', 'authorId', 'authorName', 'appVersion', 'android', 'device', 'screen', 'createdAt', 'status', 'note', 'statusAt'])
+        && onlyKeys(['kind', 'text', 'authorId', 'authorName', 'appVersion', 'android', 'device', 'screen', 'createdAt', 'status', 'note', 'statusAt', 'screenshot'])
         // The optional screenshot, sent to Storage just before, at the one place of this request.
-        && (!('screenshot' in request.resource.data)
-            || request.resource.data.screenshot == 'feedback/' + myMemberId() + '/' + feedbackId + '.jpg')
-        && request.resource.data.kind in ['idea', 'problem']
-        && request.resource.data.text is string
-        && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
-        && request.resource.data.appVersion is string && request.resource.data.appVersion.size() <= 40
-        && request.resource.data.android is string && request.resource.data.android.size() <= 20
-        && request.resource.data.device is string && request.resource.data.device.size() <= 80
-        && request.resource.data.screen in ['family', 'help']
-        && request.resource.data.authorId == myMemberId()
-        && request.resource.data.authorName == me().firstName
-        && request.resource.data.createdAt == request.time
-        && request.resource.data.status == 'new'
-        && request.resource.data.note == null
-        && request.resource.data.statusAt == null;
+        && (!('screenshot' in nd())
+            || nd().screenshot == 'feedback/' + myMemberId() + '/' + feedbackId + '.jpg')
+        && nd().kind in ['idea', 'problem']
+        && nd().text is string
+        && nd().text.size() > 0 && nd().text.size() <= 1000
+        && nd().appVersion is string && nd().appVersion.size() <= 40
+        && nd().android is string && nd().android.size() <= 20
+        && nd().device is string && nd().device.size() <= 80
+        && nd().screen in ['family', 'help']
+        && byMe('authorId')
+        && myName('authorName')
+        && isNow('createdAt')
+        && nd().status == 'new'
+        && nd().note == null
+        && nd().statusAt == null;
       allow update: if isOwner()
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'note', 'statusAt'])
-        && request.resource.data.status in ['new', 'planned', 'done', 'declined']
-        && isFeedbackNote(request.resource.data.note)
-        && request.resource.data.statusAt == request.time;
-      allow delete: if isMember() && (resource.data.authorId == myMemberId() || isOwner());
+        && changedOnly(['status', 'note', 'statusAt'])
+        && nd().status in ['new', 'planned', 'done', 'declined']
+        && isFeedbackNote(nd().note)
+        && isNow('statusAt');
+      allow delete: if isMember() && (wasByMe('authorId') || isOwner());
     }
 
     // --- « Plantages » (récit 6 sexies, rév. 220) ----------------------------------------------------
@@ -4211,19 +4242,18 @@ service cloud.firestore {
       allow read, delete: if isOwner();
       allow create: if isMember()
         && reportId.size() <= 64
-        && request.resource.data.keys().hasAll(['memberId', 'appVersion', 'versionCode', 'android', 'device', 'screen', 'trace', 'signature', 'crashedAt', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['memberId', 'appVersion', 'versionCode', 'android', 'device', 'screen', 'trace', 'signature', 'crashedAt', 'createdAt'])
-        && request.resource.data.memberId == myMemberId()
-        && request.resource.data.appVersion is string && request.resource.data.appVersion.size() <= 40
-        && request.resource.data.versionCode is int
-        && request.resource.data.android is string && request.resource.data.android.size() <= 20
-        && request.resource.data.device is string && request.resource.data.device.size() <= 80
-        && request.resource.data.screen is string && request.resource.data.screen.size() <= 80
-        && request.resource.data.trace is string
-        && request.resource.data.trace.size() > 0 && request.resource.data.trace.size() <= 8000
-        && request.resource.data.signature is string && request.resource.data.signature.matches('^[0-9a-f]{16}$')
-        && request.resource.data.crashedAt is timestamp && request.resource.data.crashedAt <= request.time
-        && request.resource.data.createdAt == request.time;
+        && exactKeys(['memberId', 'appVersion', 'versionCode', 'android', 'device', 'screen', 'trace', 'signature', 'crashedAt', 'createdAt'])
+        && byMe('memberId')
+        && nd().appVersion is string && nd().appVersion.size() <= 40
+        && nd().versionCode is int
+        && nd().android is string && nd().android.size() <= 20
+        && nd().device is string && nd().device.size() <= 80
+        && nd().screen is string && nd().screen.size() <= 80
+        && nd().trace is string
+        && nd().trace.size() > 0 && nd().trace.size() <= 8000
+        && nd().signature is string && nd().signature.matches('^[0-9a-f]{16}$')
+        && nd().crashedAt is timestamp && nd().crashedAt <= request.time
+        && isNow('createdAt');
     }
 
     // --- « Qui est-ce ? » (récit 43) -----------------------------------------------------------------
@@ -4232,8 +4262,7 @@ service cloud.firestore {
     // the answer before guessing. No score. Its author or the admin principal removes it; the
     // server then removes the answer, the guesses and the files (onWhoIsItDeleted).
     function isValidWhoIsIt(p) {
-      return p.keys().hasAll(['authorId', 'authorName', 'hint', 'createdAt'])
-        && p.keys().hasOnly(['authorId', 'authorName', 'hint', 'createdAt'])
+      return hasExactly(p, ['authorId', 'authorName', 'hint', 'createdAt'])
         && p.hint is string && p.hint.size() <= 140
         && p.authorId == myMemberId()
         && p.authorName == me().firstName
@@ -4260,8 +4289,8 @@ service cloud.firestore {
 
     match /whoIsIt/{postId} {
       allow read: if isMember();
-      allow create: if isMember() && postId.matches('^[A-Za-z0-9]{1,40}$') && isValidWhoIsIt(request.resource.data);
-      allow delete: if isMember() && (resource.data.authorId == myMemberId() || isOwner());
+      allow create: if isMember() && postId.matches('^[A-Za-z0-9]{1,40}$') && isValidWhoIsIt(nd());
+      allow delete: if isMember() && (wasByMe('authorId') || isOwner());
     }
 
     // whoIsIt/{postId}/answer/main: who is on it and the year, written by the author with the
@@ -4272,13 +4301,13 @@ service cloud.firestore {
       allow create, update: if isMember()
         && docId == 'main'
         && whoIsItAfter(postId).authorId == myMemberId()
-        && request.resource.data.keys().hasAll(['who', 'year'])
-        && request.resource.data.keys().hasOnly(['who', 'year', 'personId'])
-        && request.resource.data.who is string
-        && request.resource.data.who.size() > 0 && request.resource.data.who.size() <= 80
-        && isWhoIsItYear(request.resource.data.year)
-        && (!('personId' in request.resource.data.keys())
-            || (request.resource.data.personId is string && request.resource.data.personId.size() <= 64));
+        && allKeys(['who', 'year'])
+        && onlyKeys(['who', 'year', 'personId'])
+        && nd().who is string
+        && nd().who.size() > 0 && nd().who.size() <= 80
+        && isWhoIsItYear(nd().year)
+        && (!('personId' in nd().keys())
+            || (nd().personId is string && nd().personId.size() <= 64));
       allow delete: if false;
     }
 
@@ -4290,12 +4319,11 @@ service cloud.firestore {
       allow create: if isMember()
         && memberId == myMemberId()
         && whoIsItOf(postId).authorId != myMemberId()
-        && request.resource.data.keys().hasAll(['who', 'year', 'name', 'createdAt'])
-        && request.resource.data.keys().hasOnly(['who', 'year', 'name', 'createdAt'])
-        && request.resource.data.who is string && request.resource.data.who.size() <= 80
-        && isWhoIsItYear(request.resource.data.year)
-        && request.resource.data.name == me().firstName
-        && request.resource.data.createdAt == request.time;
+        && exactKeys(['who', 'year', 'name', 'createdAt'])
+        && nd().who is string && nd().who.size() <= 80
+        && isWhoIsItYear(nd().year)
+        && myName('name')
+        && isNow('createdAt');
       allow update, delete: if false;
     }
 
@@ -4318,10 +4346,10 @@ service cloud.firestore {
       allow read: if isMember() && memberId == myMemberId();
       allow create, update: if isMember() && memberId == myMemberId()
         && me().profile == 'adult'
-        && request.resource.data.keys().hasOnly(['token', 'updatedAt'])
-        && request.resource.data.token is string
-        && request.resource.data.token.matches('^[A-Za-z0-9_-]{43}$')
-        && request.resource.data.updatedAt == request.time;
+        && onlyKeys(['token', 'updatedAt'])
+        && nd().token is string
+        && nd().token.matches('^[A-Za-z0-9_-]{43}$')
+        && isNow('updatedAt');
       allow delete: if isMember() && (memberId == myMemberId() || isOwner());
     }
 
@@ -4331,11 +4359,11 @@ service cloud.firestore {
       // keys, 20 at most). memoriesHidden (récit 36): the souvenirs of « Il y a N ans » the admin
       // principal took away for everyone, 300 at most.
       allow update: if docId == 'app'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['discoverOrder', 'memoriesHidden'])
-        && (!('discoverOrder' in request.resource.data)
-            || (request.resource.data.discoverOrder is list && request.resource.data.discoverOrder.size() <= 20))
-        && (!('memoriesHidden' in request.resource.data)
-            || (request.resource.data.memoriesHidden is list && request.resource.data.memoriesHidden.size() <= 300))
+        && changedOnly(['discoverOrder', 'memoriesHidden'])
+        && (!('discoverOrder' in nd())
+            || (nd().discoverOrder is list && nd().discoverOrder.size() <= 20))
+        && (!('memoriesHidden' in nd())
+            || (nd().memoriesHidden is list && nd().memoriesHidden.size() <= 300))
         && isOwner();
       // config/presentation: the Mode présentation (récit 48) was removed on 18/11 (PRODUIT-132).
       // The document may stay, ignored; nobody reads or writes it any more.

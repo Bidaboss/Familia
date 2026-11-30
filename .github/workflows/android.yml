@@ -46,6 +46,7 @@ jobs:
             case "$f" in
               .github/*) android=true; firebase=true ;;
               firebase/*) firebase=true ;;
+              scripts/compacter-regles.mjs|scripts/taille-regles.mjs) firebase=true ;;
               docs/*|*.md) ;;
               *) android=true ;;
             esac
@@ -200,6 +201,17 @@ jobs:
             firebase/functions/package-lock.json
 
       - run: npm ci
+
+      # Google refuses rules past a hidden size (409 at « Publier Firebase », 29/11 and 30/11/2026):
+      # last accepted 37 776 tokens, first refused 37 913. The PR fails here first, with a margin.
+      - name: Size of the Firestore rules
+        run: node ../scripts/taille-regles.mjs firestore.rules 36000
+
+      # The tests run on the rules exactly as published: without comments nor indentation.
+      - name: Compact the rules as « Publier Firebase » does
+        run: |
+          node ../scripts/compacter-regles.mjs firestore.rules firestore.rules
+          node ../scripts/compacter-regles.mjs storage.rules storage.rules
 
       - name: Run the rules tests against the Firestore emulator
         run: npm run test:emulator
