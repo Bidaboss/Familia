@@ -56,6 +56,8 @@ fun GlassPage(
     modifier: Modifier = Modifier,
     actions: @Composable RowScope.() -> Unit = {},
     bottomBar: @Composable () -> Unit = {},
+    /** In place of « ← » (« ✕ » of a selection); null keeps « ← ». */
+    navigationIcon: (@Composable () -> Unit)? = null,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val photo = LocalPhotoTheme.current
@@ -76,7 +78,7 @@ fun GlassPage(
                                 style = if (photo != null) LocalTextStyle.current.copy(shadow = PhotoTitleShadow) else LocalTextStyle.current,
                             )
                         },
-                        navigationIcon = { BackButton(onClick = onBack) },
+                        navigationIcon = navigationIcon ?: { BackButton(onClick = onBack) },
                         actions = actions,
                         contentColor = if (photo != null) Color.White else Color.Unspecified,
                     )
