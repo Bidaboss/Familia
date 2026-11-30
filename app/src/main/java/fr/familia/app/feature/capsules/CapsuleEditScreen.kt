@@ -1,11 +1,10 @@
 package fr.familia.app.feature.capsules
 
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,18 +25,15 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddAPhoto
-import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.HourglassEmpty
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,7 +43,6 @@ import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -55,11 +50,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -67,23 +60,24 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import fr.familia.app.R
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalClayColors
-import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.form.FormHint
-import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.PeopleRow
 import fr.familia.app.core.ui.form.PersonChoice
 import fr.familia.app.core.ui.form.StickyActionBar
@@ -104,30 +98,40 @@ data class CapsuleEditActions(
     val onOpenAt: (LocalDate) -> Unit = {},
     val onAddPhotos: (List<String>) -> Unit = {},
     val onRemovePhoto: (String) -> Unit = {},
+    /** « Suivant : le jour ». */
+    val onNext: () -> Unit = {},
+    /** « ← » on the day: back to the message. */
+    val onPrevious: () -> Unit = {},
+    val onShortcut: (CapsuleShortcut) -> Unit = {},
+    /** « Sceller la capsule »: asks « Sceller pour le … ? ». */
+    val onAskSeal: () -> Unit = {},
+    val onCancelSeal: () -> Unit = {},
+    /** « Sceller », in the sheet: it cannot be undone. */
     val onSeal: () -> Unit = {},
 )
 
-/** « Nouvelle capsule »: the message, its photos, who it is for, and when it opens. Stateless. */
+/**
+ * « Nouvelle capsule » in two steps (récit 132, maquette capsule-v1.png), in the glass of the
+ * Planning v2: the message, its photos and for whom; then the day, with « Noël prochain »,
+ * « Dans 1 an », « Dans 5 ans » or « Choisir un jour », and the time left in words. « Sceller »
+ * asks first, in a sheet. Stateless.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CapsuleEditScreen(state: CapsuleEditUiState, actions: CapsuleEditActions, onBack: () -> Unit) {
     val editing = state as? CapsuleEditUiState.Editing
-    Scaffold(
-        containerColor = Color.Transparent,
-        modifier = Modifier.themeBackground(),
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.capsules_add), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-                actions = { HelpButton(ScreenHelp.Capsules) },
-            )
-        },
-        // The single black button at the bottom (refonte, recette commune n° 7).
+    val onDay = editing?.step == CapsuleStep.Day
+    // On the day, « ← » goes back to the message, which is kept.
+    BackHandler(enabled = onDay && editing?.isSaving == false) { actions.onPrevious() }
+    GlassPage(
+        title = stringResource(R.string.capsules_add),
+        onBack = { if (onDay) actions.onPrevious() else onBack() },
+        actions = { HelpButton(ScreenHelp.Capsules) },
         bottomBar = {
             if (editing != null) {
                 StickyActionBar(
-                    text = stringResource(R.string.capsule_edit_seal),
-                    onClick = actions.onSeal,
+                    text = stringResource(if (onDay) R.string.capsule_edit_seal else R.string.capsule_edit_next),
+                    onClick = if (onDay) actions.onAskSeal else actions.onNext,
                     enabled = !editing.isSaving,
                     busy = editing.isSaving,
                 )
@@ -137,76 +141,38 @@ fun CapsuleEditScreen(state: CapsuleEditUiState, actions: CapsuleEditActions, on
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 CapsuleEditUiState.Loading, is CapsuleEditUiState.Done -> LoadingState(Modifier.align(Alignment.Center))
-                CapsuleEditUiState.Unavailable -> EmptyState(
-                    icon = Icons.Outlined.HourglassEmpty,
-                    title = stringResource(R.string.capsules_error_title),
-                    body = stringResource(R.string.capsules_error_body),
-                )
+                CapsuleEditUiState.Unavailable -> GlassInk {
+                    EmptyState(
+                        icon = Icons.Outlined.HourglassEmpty,
+                        title = stringResource(R.string.capsules_error_title),
+                        body = stringResource(R.string.capsules_error_body),
+                        modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
+                    )
+                }
                 is CapsuleEditUiState.Editing -> Form(state, actions)
             }
         }
     }
+    val day = editing?.form?.openAt
+    if (editing != null && editing.confirming && day != null) SealSheet(day, actions)
 }
 
-/** The capsule in tiles (refonte lot 4): the message, the photos, for whom, when it opens. */
 @Composable
 private fun Form(state: CapsuleEditUiState.Editing, actions: CapsuleEditActions) {
-    val form = state.form
-    val enabled = !state.isSaving
     val scroll = rememberScrollState()
-    // Where each tile starts, to bring the first one in error into view (recette commune n° 3).
-    val tops = remember { mutableStateMapOf<CapsuleTile, Int>() }
-    LaunchedEffect(state.errors) {
-        val first = CapsuleTile.entries.firstOrNull { tile -> state.errors.any { it.tile == tile } } ?: return@LaunchedEffect
-        tops[first]?.let { scroll.animateScrollTo(it) }
-    }
-    fun Modifier.top(tile: CapsuleTile) = onGloballyPositioned { tops[tile] = it.positionInParent().y.toInt() }
+    // A new step starts at its top.
+    LaunchedEffect(state.step) { scroll.scrollTo(0) }
     Column(
-        modifier = Modifier.fillMaxSize().verticalScroll(scroll).imePadding().padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp),
+        modifier = Modifier.fillMaxSize().verticalScroll(scroll).imePadding().padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        FormTile(Icons.Outlined.EditNote, stringResource(R.string.capsule_edit_text), Modifier.top(CapsuleTile.Text)) {
-            val label = stringResource(R.string.capsule_edit_text)
-            val missing = CapsuleFormError.TextMissing in state.errors
-            OutlinedTextField(
-                value = form.text,
-                onValueChange = actions.onText,
-                isError = missing,
-                minLines = 5,
-                enabled = enabled,
-                shape = RoundedCornerShape(16.dp),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
-            )
-            FormHint(stringResource(R.string.capsule_edit_count, form.text.length, Capsule.MAX_TEXT), isError = missing)
-            // The photos go with the message: no title of their own.
-            Photos(state, actions)
-        }
-        FormTile(Icons.Outlined.Groups, stringResource(R.string.capsule_edit_who), Modifier.top(CapsuleTile.Who)) {
-            val toggle: (String) -> Unit = { id -> if (enabled) actions.onToggleRecipient(id) }
-            if (state.groups.isNotEmpty()) {
-                // By household (règle de l'admin, 17/11): the household box ticks all of it.
-                Faces(state.groups, form.recipientIds, enabled, actions.onRecipients)
-            } else {
-                PeopleRow(
-                    choices = state.members.map { PersonChoice(it.id, it.firstName, selected = it.id in form.recipientIds, memberId = it.id) },
-                    multiple = true,
-                    onToggle = toggle,
-                )
-            }
-            if (CapsuleFormError.NoRecipient in state.errors) FormHint(stringResource(R.string.capsule_edit_no_recipient), isError = true)
-        }
-        FormTile(Icons.Outlined.Event, stringResource(R.string.capsule_edit_when), Modifier.top(CapsuleTile.When)) {
-            val first = Capsule.earliestOpening(state.today)
-            val last = Capsule.latestOpening(state.today)
-            val wrong = CapsuleFormError.DateMissing in state.errors || CapsuleFormError.DateOutOfRange in state.errors
-            OpenDayBox(form.openAt, first, last, enabled, wrong, actions.onOpenAt)
-            if (wrong) FormHint(stringResource(R.string.capsule_edit_no_date), isError = true)
-            FormHint(stringResource(R.string.capsule_edit_when_hint, capsuleDay(first), capsuleDay(last)))
-            FormHint(stringResource(R.string.capsule_edit_sealed_note))
+        StepLine(state.step)
+        when (state.step) {
+            CapsuleStep.Message -> MessageStep(state, actions)
+            CapsuleStep.Day -> DayStep(state, actions)
         }
         state.failure?.let { failure ->
-            Surface(shape = RoundedCornerShape(16.dp), color = LocalClayColors.current.card) {
+            GlassSection(title = null) {
                 FormHint(
                     stringResource(
                         when (failure) {
@@ -216,30 +182,152 @@ private fun Form(state: CapsuleEditUiState.Editing, actions: CapsuleEditActions)
                         },
                     ),
                     isError = true,
-                    modifier = Modifier.padding(14.dp),
                 )
             }
         }
         state.sendingPhoto?.let { n ->
             // Text only: a moving bar would freeze the screenshots.
-            Text(
-                if (n == 0) stringResource(R.string.capsule_edit_sealing) else stringResource(R.string.capsule_edit_sending_photo, n, form.photos.size),
-                style = MaterialTheme.typography.bodyLarge,
-            )
+            GlassSection(title = null) {
+                Text(
+                    if (n == 0) stringResource(R.string.capsule_edit_sealing) else stringResource(R.string.capsule_edit_sending_photo, n, state.form.photos.size),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
         }
         Spacer(Modifier.height(8.dp))
     }
 }
 
-/** The tiles that can hold an error, top to bottom. */
-private enum class CapsuleTile { Text, Who, When }
-
-private val CapsuleFormError.tile: CapsuleTile
-    get() = when (this) {
-        CapsuleFormError.TextMissing -> CapsuleTile.Text
-        CapsuleFormError.NoRecipient -> CapsuleTile.Who
-        CapsuleFormError.DateMissing, CapsuleFormError.DateOutOfRange -> CapsuleTile.When
+/** « Étape 1 sur 2 », on a small cream glass, readable on every photo. */
+@Composable
+private fun StepLine(step: CapsuleStep) {
+    GlassInk {
+        Text(
+            stringResource(R.string.capsule_edit_step, step.ordinal + 1),
+            color = GlassColors.Brown,
+            fontWeight = FontWeight.ExtraBold,
+            modifier = Modifier.creamGlass(16.dp).padding(horizontal = 14.dp, vertical = 8.dp),
+        )
     }
+}
+
+/** Step 1: the message and its photos, then for whom. */
+@Composable
+private fun MessageStep(state: CapsuleEditUiState.Editing, actions: CapsuleEditActions) {
+    val form = state.form
+    val enabled = !state.isSaving
+    GlassSection(stringResource(R.string.capsule_edit_message_title)) {
+        val label = stringResource(R.string.capsule_edit_text)
+        val missing = CapsuleFormError.TextMissing in state.errors
+        OutlinedTextField(
+            value = form.text,
+            onValueChange = actions.onText,
+            isError = missing,
+            minLines = 5,
+            enabled = enabled,
+            shape = RoundedCornerShape(16.dp),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+        )
+        FormHint(stringResource(R.string.capsule_edit_count, form.text.length, Capsule.MAX_TEXT), isError = missing)
+        Photos(state, actions)
+    }
+    GlassSection(stringResource(R.string.capsule_edit_who)) {
+        if (state.groups.isNotEmpty()) {
+            // By household (règle de l'admin, 17/11): the household box ticks all of it.
+            Faces(state.groups, form.recipientIds, enabled, actions.onRecipients)
+        } else {
+            PeopleRow(
+                choices = state.members.map { PersonChoice(it.id, it.firstName, selected = it.id in form.recipientIds, memberId = it.id) },
+                multiple = true,
+                onToggle = { id -> if (enabled) actions.onToggleRecipient(id) },
+            )
+        }
+        if (CapsuleFormError.NoRecipient in state.errors) FormHint(stringResource(R.string.capsule_edit_no_recipient), isError = true)
+    }
+}
+
+/** Step 2: the day, by a shortcut or the calendar, and the time left in words. */
+@Composable
+private fun DayStep(state: CapsuleEditUiState.Editing, actions: CapsuleEditActions) {
+    val day = state.form.openAt
+    val enabled = !state.isSaving
+    val first = Capsule.earliestOpening(state.today)
+    val last = Capsule.latestOpening(state.today)
+    GlassSection(stringResource(R.string.capsule_edit_when)) {
+        val shortcuts = CapsuleShortcut.entries.associateWith { shortcutDay(it, state.today) }
+        shortcuts.forEach { (shortcut, shortcutDay) ->
+            GlassButton(
+                stringResource(
+                    when (shortcut) {
+                        CapsuleShortcut.NextChristmas -> R.string.capsule_shortcut_christmas
+                        CapsuleShortcut.InOneYear -> R.string.capsule_shortcut_one_year
+                        CapsuleShortcut.InFiveYears -> R.string.capsule_shortcut_five_years
+                    },
+                ),
+                onClick = { actions.onShortcut(shortcut) },
+                enabled = enabled,
+                strong = day == shortcutDay,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        OpenDayButton(day, first, last, enabled, chosen = day != null && day !in shortcuts.values, onPick = actions.onOpenAt)
+        val wrong = CapsuleFormError.DateMissing in state.errors || CapsuleFormError.DateOutOfRange in state.errors
+        if (wrong) FormHint(stringResource(R.string.capsule_edit_no_date), isError = true)
+        if (day != null) {
+            Text(
+                stringResource(R.string.capsule_opens_on, capsuleDay(day)),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+            )
+            timeUntil(state.today, day)?.let { (years, months) -> Text(remainingWords(years, months), style = MaterialTheme.typography.bodyLarge) }
+        }
+        FormHint(stringResource(R.string.capsule_edit_when_hint, capsuleDay(first), capsuleDay(last)))
+        FormHint(stringResource(R.string.capsule_edit_sealed_note))
+    }
+}
+
+/** « Elle s'ouvrira dans 1 an et 3 mois. » */
+@Composable
+private fun remainingWords(years: Int, months: Int): String {
+    val y = pluralStringResource(R.plurals.capsule_years, years, years)
+    val m = pluralStringResource(R.plurals.capsule_months, months, months)
+    return when {
+        years == 0 -> stringResource(R.string.capsule_remaining_one, m)
+        months == 0 -> stringResource(R.string.capsule_remaining_one, y)
+        else -> stringResource(R.string.capsule_remaining_two, y, m)
+    }
+}
+
+/** « Sceller pour le 25 décembre 2027 ? »: sealing cannot be undone. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SealSheet(day: LocalDate, actions: CapsuleEditActions) {
+    ModalBottomSheet(onDismissRequest = actions.onCancelSeal, containerColor = GlassColors.Cream) {
+        SealChoices(day, actions)
+    }
+}
+
+/** What the sheet of « Sceller » holds. */
+@Composable
+internal fun SealChoices(day: LocalDate, actions: CapsuleEditActions) {
+    GlassInk {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(
+                stringResource(R.string.capsule_seal_confirm_title, capsuleDay(day)),
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(stringResource(R.string.capsule_edit_sealed_note), style = MaterialTheme.typography.bodyLarge, color = GlassColors.Soft)
+            GlassButton(stringResource(R.string.capsule_seal_confirm), onClick = actions.onSeal, strong = true, modifier = Modifier.fillMaxWidth())
+            GlassButton(stringResource(R.string.action_cancel), onClick = actions.onCancelSeal, modifier = Modifier.fillMaxWidth())
+        }
+    }
+}
 
 /** Each household: its box, which ticks all of it, then a round per member. */
 @Composable
@@ -308,32 +396,12 @@ private fun Photos(state: CapsuleEditUiState.Editing, actions: CapsuleEditAction
     }
 }
 
-/** Opens a calendar where only the days the rules accept can be picked. */
+/** « 📅 Choisir un jour »: a calendar where only the days the rules accept can be picked. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun OpenDayBox(day: LocalDate?, first: LocalDate, last: LocalDate, enabled: Boolean, isError: Boolean, onPick: (LocalDate) -> Unit) {
+private fun OpenDayButton(day: LocalDate?, first: LocalDate, last: LocalDate, enabled: Boolean, chosen: Boolean, onPick: (LocalDate) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
-    val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(16.dp)
-    // A box like the other days of the forms (refonte lot 4), not a « Choisir » button.
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clip(shape)
-            .background(colors.surface)
-            .border(1.5.dp, if (isError) colors.error else if (day != null) colors.outline else colors.outlineVariant, shape)
-            .clickable(enabled = enabled, role = Role.Button, onClick = { open = true })
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        contentAlignment = Alignment.CenterStart,
-    ) {
-        Text(
-            day?.let { stringResource(R.string.capsule_opens_on, capsuleDay(it)) } ?: stringResource(R.string.capsule_edit_pick_day),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.Bold,
-            color = if (day != null) colors.onSurface else colors.onSurfaceVariant,
-        )
-    }
+    GlassButton(stringResource(R.string.capsule_shortcut_pick), onClick = { open = true }, enabled = enabled, strong = chosen, modifier = Modifier.fillMaxWidth())
     if (open) {
         val firstMillis = first.toUtcMillis()
         val lastMillis = last.toUtcMillis()
@@ -370,8 +438,17 @@ internal fun previewCapsuleEdit(): CapsuleEditUiState.Editing = CapsuleEditUiSta
     members = listOf(RecipientChoice("a", "Camille"), RecipientChoice("b", "Inès"), RecipientChoice("c", "Noé"), RecipientChoice("d", "Lou")),
 )
 
+/** The same capsule at its second step: a day chosen in the calendar. */
+internal fun previewCapsuleEditDay(): CapsuleEditUiState.Editing = previewCapsuleEdit().copy(step = CapsuleStep.Day)
+
 @FamiliaPreviews
 @Composable
 private fun CapsuleEditPreview() {
     FamiliaTheme { Surface { CapsuleEditScreen(previewCapsuleEdit(), CapsuleEditActions(), {}) } }
+}
+
+@FamiliaPreviews
+@Composable
+private fun CapsuleEditDayPreview() {
+    FamiliaTheme { Surface { CapsuleEditScreen(previewCapsuleEditDay(), CapsuleEditActions(), {}) } }
 }

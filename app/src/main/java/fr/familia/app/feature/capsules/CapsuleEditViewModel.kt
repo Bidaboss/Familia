@@ -45,6 +45,35 @@ fun validate(form: CapsuleForm, today: LocalDate): Set<CapsuleFormError> = build
     }
 }
 
+/** The two steps of « Nouvelle capsule » (récit 132): the message and for whom, then the day. */
+enum class CapsuleStep { Message, Day }
+
+/** The errors of the first step: the day is chosen at the second. */
+private val MessageErrors = setOf(CapsuleFormError.TextMissing, CapsuleFormError.NoRecipient)
+
+/** The quick days of the second step (maquette capsule-v1). */
+enum class CapsuleShortcut { NextChristmas, InOneYear, InFiveYears }
+
+/**
+ * The day of each shortcut, written on [today]: always between one month and five years, as the
+ * rules want. « Noël prochain » is the next 25 December at least a month away.
+ */
+fun shortcutDay(shortcut: CapsuleShortcut, today: LocalDate): LocalDate = when (shortcut) {
+    CapsuleShortcut.NextChristmas -> LocalDate.of(today.year, 12, 25).let { if (it < Capsule.earliestOpening(today)) it.plusYears(1) else it }
+    CapsuleShortcut.InOneYear -> today.plusYears(1)
+    CapsuleShortcut.InFiveYears -> Capsule.latestOpening(today)
+}
+
+/**
+ * The time left until [day], in whole years and months (« 1 an et 3 mois »), or null when [day] is
+ * outside one month to five years: never « 6 ans et 7 mois ».
+ */
+fun timeUntil(today: LocalDate, day: LocalDate): Pair<Int, Int>? {
+    if (day < Capsule.earliestOpening(today) || day > Capsule.latestOpening(today)) return null
+    val period = java.time.Period.between(today, day)
+    return period.years to period.months
+}
+
 /** A member who may receive the capsule: anyone of the family, oneself included. */
 data class RecipientChoice(val id: String, val firstName: String)
 
@@ -64,6 +93,9 @@ sealed interface CapsuleEditUiState {
         /** null: not sending; 0: writing the capsule; n: sending photo n. */
         val sendingPhoto: Int? = null,
         val failure: CapsuleSaveFailure? = null,
+        val step: CapsuleStep = CapsuleStep.Message,
+        /** « Sceller pour le … ? » is asked, in a sheet: sealing cannot be undone. */
+        val confirming: Boolean = false,
     ) : CapsuleEditUiState {
         val isSaving: Boolean get() = sendingPhoto != null
         val canAddPhotos: Boolean get() = form.photos.size < Capsule.MAX_PHOTOS
@@ -112,7 +144,8 @@ class CapsuleEditViewModel(
             photos = savedState.get<ArrayList<String>>(PHOTOS).orEmpty().take(Capsule.MAX_PHOTOS),
         )
         val choices = family.members.sortedBy { it.firstName.lowercase() }.map { RecipientChoice(it.id, it.firstName) }
-        return CapsuleEditUiState.Editing(form, today(), choices, groups = pickGroups(family.members, family, me?.householdId))
+        val step = savedState.get<String>(STEP)?.let { name -> CapsuleStep.entries.firstOrNull { it.name == name } } ?: CapsuleStep.Message
+        return CapsuleEditUiState.Editing(form, today(), choices, groups = pickGroups(family.members, family, me?.householdId), step = step)
     }
 
     private fun edit(change: (CapsuleForm) -> CapsuleForm) {
@@ -123,8 +156,64 @@ class CapsuleEditViewModel(
             savedState[RECIPIENTS] = ArrayList(form.recipientIds)
             savedState[OPEN_AT] = form.openAt?.toString()
             savedState[PHOTOS] = ArrayList(form.photos)
-            current.copy(form = form, errors = if (showErrors) validate(form, current.today) else emptySet(), failure = null)
+            current.copy(form = form, errors = if (showErrors) errorsOf(current.step, form, current.today) else emptySet(), failure = null)
         }
+    }
+
+    private fun errorsOf(step: CapsuleStep, form: CapsuleForm, today: LocalDate): Set<CapsuleFormError> =
+        validate(form, today).let { all -> if (step == CapsuleStep.Message) all intersect MessageErrors else all }
+
+    private fun goTo(current: CapsuleEditUiState.Editing, step: CapsuleStep) {
+        showErrors = false
+        savedState[STEP] = step.name
+        state.value = current.copy(step = step, errors = emptySet(), confirming = false)
+    }
+
+    /** « Suivant : le jour », once there is a message and someone to give it to. */
+    fun next() {
+        val current = state.value as? CapsuleEditUiState.Editing ?: return
+        if (current.isSaving || current.step != CapsuleStep.Message) return
+        val errors = errorsOf(CapsuleStep.Message, current.form, current.today)
+        if (errors.isNotEmpty()) {
+            showErrors = true
+            state.value = current.copy(errors = errors)
+            return
+        }
+        goTo(current, CapsuleStep.Day)
+    }
+
+    /** Back to the message from the day; false on the first step, where « ← » leaves. */
+    fun previous(): Boolean {
+        val current = state.value as? CapsuleEditUiState.Editing ?: return false
+        if (current.isSaving || current.step == CapsuleStep.Message) return false
+        goTo(current, CapsuleStep.Message)
+        return true
+    }
+
+    fun setShortcut(shortcut: CapsuleShortcut) {
+        val current = state.value as? CapsuleEditUiState.Editing ?: return
+        setOpenAt(shortcutDay(shortcut, current.today))
+    }
+
+    /** « Sceller la capsule »: asks « Sceller pour le … ? » once the capsule is complete. */
+    fun askSeal() {
+        val current = state.value as? CapsuleEditUiState.Editing ?: return
+        if (current.isSaving) return
+        val errors = validate(current.form, current.today)
+        if (errors.isNotEmpty()) {
+            showErrors = true
+            // A message or a recipient missing (a draft brought back): back to the first step.
+            val step = if (errors.any { it in MessageErrors }) CapsuleStep.Message else current.step
+            savedState[STEP] = step.name
+            state.value = current.copy(step = step, errors = errorsOf(step, current.form, current.today), confirming = false)
+            return
+        }
+        state.value = current.copy(confirming = true, failure = null)
+    }
+
+    /** « Annuler » in the sheet: nothing is sealed. */
+    fun cancelSeal() {
+        state.update { if (it is CapsuleEditUiState.Editing) it.copy(confirming = false) else it }
     }
 
     fun setText(text: String) = edit { it.copy(text = text.take(Capsule.MAX_TEXT)) }
@@ -136,7 +225,7 @@ class CapsuleEditViewModel(
     fun addPhotos(uris: List<String>) = edit { it.copy(photos = (it.photos + uris).distinct().take(Capsule.MAX_PHOTOS)) }
     fun removePhoto(uri: String) = edit { it.copy(photos = it.photos - uri) }
 
-    /** Seals the capsule: photos first, then the document. */
+    /** Seals the capsule, once « Sceller » is confirmed: photos first, then the document. */
     fun seal() {
         val current = state.value as? CapsuleEditUiState.Editing ?: return
         if (current.isSaving) return
@@ -146,7 +235,7 @@ class CapsuleEditViewModel(
             state.value = current.copy(errors = errors)
             return
         }
-        viewModelScope.launch { state.value = write(current) }
+        viewModelScope.launch { state.value = write(current.copy(confirming = false)) }
     }
 
     private suspend fun write(s: CapsuleEditUiState.Editing): CapsuleEditUiState {
@@ -178,7 +267,7 @@ class CapsuleEditViewModel(
             state.value = s.copy(sendingPhoto = 0, failure = null)
             // Without photos, the write reaches the local cache at once and goes later when offline.
             withTimeoutOrNull(writeTimeoutMillis) { repo.createCapsule(capsule) }
-            listOf(TEXT, RECIPIENTS, OPEN_AT, PHOTOS).forEach { savedState.remove<Any>(it) }
+            listOf(TEXT, RECIPIENTS, OPEN_AT, PHOTOS, STEP).forEach { savedState.remove<Any>(it) }
             CapsuleEditUiState.Done(capsule.id)
         } catch (e: CancellationException) {
             throw e
@@ -214,5 +303,6 @@ class CapsuleEditViewModel(
         const val RECIPIENTS = "capsule_recipients"
         const val OPEN_AT = "capsule_open_at"
         const val PHOTOS = "capsule_photos"
+        const val STEP = "capsule_step"
     }
 }

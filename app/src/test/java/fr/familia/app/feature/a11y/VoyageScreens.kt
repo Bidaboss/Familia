@@ -48,6 +48,7 @@ import fr.familia.app.feature.capsules.CapsuleEditScreen
 import fr.familia.app.feature.capsules.CapsulesScreen
 import fr.familia.app.feature.capsules.previewCapsuleDetail
 import fr.familia.app.feature.capsules.previewCapsuleEdit
+import fr.familia.app.feature.capsules.previewCapsuleEditDay
 import fr.familia.app.feature.capsules.previewCapsulesState
 import fr.familia.app.feature.events.comments.EventCommentRow
 import fr.familia.app.feature.events.comments.EventCommentsContent
@@ -386,6 +387,7 @@ internal object VoyageScreens {
         screen("the capsules") { CapsulesScreen(previewCapsulesState(), {}, onOpen = {}, onAdd = {}) },
         screen("a capsule") { CapsuleDetailScreen(previewCapsuleDetail(), {}, {}) },
         screen("write a capsule") { CapsuleEditScreen(previewCapsuleEdit(), CapsuleEditActions(), {}) },
+        screen("write a capsule, the day") { CapsuleEditScreen(previewCapsuleEditDay(), CapsuleEditActions(), {}) },
         screen("the tree") {
             val jeanne = Kin("jeanne", "Jeanne", "Martin", living = false, born = "1921", died = "1999", note = "Elle faisait les meilleures crêpes.", householdId = "h1")
             val tree = GenealogyTree(

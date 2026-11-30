@@ -93,6 +93,11 @@ fun CapsuleEditRoute(container: AppContainer?, currentMember: Member, onSealed: 
         onOpenAt = viewModel::setOpenAt,
         onAddPhotos = viewModel::addPhotos,
         onRemovePhoto = viewModel::removePhoto,
+        onNext = viewModel::next,
+        onPrevious = { viewModel.previous() },
+        onShortcut = viewModel::setShortcut,
+        onAskSeal = viewModel::askSeal,
+        onCancelSeal = viewModel::cancelSeal,
         onSeal = viewModel::seal,
     )
     CapsuleEditScreen(state, actions, onBack)

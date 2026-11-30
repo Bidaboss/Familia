@@ -3525,7 +3525,28 @@
     <string name="capsule_edit_failed">La capsule n\'a pas été scellée. Vérifie ta connexion, puis réessaie.</string>
     <string name="capsule_edit_sending_photo">Envoi de la photo %1$d sur %2$d…</string>
     <string name="capsule_edit_sealing">Scellement de la capsule…</string>
-    <string name="capsule_edit_seal">Sceller la capsule</string>
+    <string name="capsule_edit_seal">🔏 Sceller la capsule</string>
+    <string name="capsule_edit_step">Étape %1$d sur 2</string>
+    <string name="capsule_edit_message_title">✍️ Ton message</string>
+    <string name="capsule_edit_next">Suivant : le jour</string>
+    <string name="capsule_shortcut_christmas">🎄 Noël prochain</string>
+    <string name="capsule_shortcut_one_year">Dans 1 an</string>
+    <string name="capsule_shortcut_five_years">Dans 5 ans</string>
+    <string name="capsule_shortcut_pick">📅 Choisir un jour</string>
+    <plurals name="capsule_years">
+        <item quantity="one">%1$d an</item>
+        <item quantity="many">%1$d ans</item>
+        <item quantity="other">%1$d ans</item>
+    </plurals>
+    <plurals name="capsule_months">
+        <item quantity="one">%1$d mois</item>
+        <item quantity="many">%1$d mois</item>
+        <item quantity="other">%1$d mois</item>
+    </plurals>
+    <string name="capsule_remaining_one">Elle s\'ouvrira dans %1$s.</string>
+    <string name="capsule_remaining_two">Elle s\'ouvrira dans %1$s et %2$s.</string>
+    <string name="capsule_seal_confirm_title">Sceller pour le %1$s ?</string>
+    <string name="capsule_seal_confirm">🔏 Sceller</string>
     <!-- Administration : capsules d'un membre retiré (PRD rév. 184) -->
     <string name="capsule_leftovers_title">Capsules d\'anciens membres</string>
     <string name="capsule_leftovers_help">Elles s\'ouvriront à leur date pour leurs destinataires. Tu ne peux pas les lire, mais tu peux les supprimer.</string>
