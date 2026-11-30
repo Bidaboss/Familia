@@ -16,6 +16,7 @@ import fr.familia.app.core.model.pollViewers
 import fr.familia.app.core.model.tally
 import fr.familia.app.feature.polls.canAskPoll
 import fr.familia.app.feature.polls.canManagePoll
+import fr.familia.app.feature.polls.pollKinds
 import fr.familia.app.feature.polls.closesAtFor
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -92,7 +93,8 @@ class PollEditViewModel(
         val event = loadEvent()
         val myHousehold = loaded.households.firstOrNull { it.id == current.householdId }
         initialForm = PollForm(
-            kind = initialKind?.takeIf { event == null } ?: PollForm().kind,
+            // A child with the app asks only a coup de main (PRODUIT, 30/11).
+            kind = pollKinds(current).singleOrNull() ?: initialKind?.takeIf { event == null } ?: PollForm().kind,
             askedIds = eventGuests(loaded, event) ?: everyone,
             // « Où » starts at my household (maquette coup-de-main-sondage, page 2).
             help = HelpForm(place = myHousehold?.name.orEmpty(), placeHouseholdId = myHousehold?.id),
@@ -114,6 +116,7 @@ class PollEditViewModel(
             shortcuts = listOf(AskShortcut(null, everyone)) + groups.map { g -> AskShortcut(g.name, g.members.map { it.id }.toSet()) },
             forEvent = event?.let { PollEvent(it.title, it.date) },
             households = loaded.households.sortedWith(compareBy({ it.id != current.householdId }, { it.name.lowercase() })),
+            kinds = pollKinds(current),
         )
     }
 

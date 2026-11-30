@@ -225,7 +225,7 @@ private fun Content(
         if (state.table.isNotEmpty() && state.results.any { it.yesNames.isNotEmpty() || it.maybeNames.isNotEmpty() }) {
             AnswersTable(poll, state.table)
         }
-        if (state.canManage && !canModify) {
+        if (state.canDelete && !canModify) {
             GlassButton(
                 stringResource(R.string.poll_delete),
                 onClick = { confirmDelete = true },
@@ -363,7 +363,8 @@ private fun HelpContent(
                 GlassButton(stringResource(R.string.poll_close_confirm), onClick = { confirmClose = true }, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth())
             }
         }
-        if (state.canManage && !state.isOpen) {
+        // A responsible adult of the child who asked may take it down at once (PRODUIT, 30/11).
+        if (state.canDelete && (!state.isOpen || !state.canManage)) {
             GlassButton(
                 stringResource(R.string.poll_delete),
                 onClick = { confirmDelete = true },

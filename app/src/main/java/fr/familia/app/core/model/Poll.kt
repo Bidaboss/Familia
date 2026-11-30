@@ -140,11 +140,12 @@ fun notAnswered(poll: Poll, votes: List<PollVote>): List<String> {
 
 /**
  * Who can see a poll asking [askedIds]: the author first (the rules check it), the members asked,
- * then the responsible adults of the children asked, who answer for them.
+ * then the responsible adults of the children asked, who answer for them, and those of a child who
+ * asks (a coup de main, PRODUIT 30/11): they see what their child asked.
  */
 fun pollViewers(authorId: String, askedIds: List<String>, members: List<Member>): List<String> {
     val byId = members.associateBy { it.id }
-    val parents = askedIds.flatMap { byId[it]?.parentIds.orEmpty() }
+    val parents = (askedIds + authorId).flatMap { byId[it]?.parentIds.orEmpty() }
     return (listOf(authorId) + askedIds + parents).distinct()
 }
 
