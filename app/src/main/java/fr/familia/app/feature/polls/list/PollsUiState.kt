@@ -12,11 +12,16 @@ data class PollRow(
     val meToAnswer: Boolean,
     /** My children asked who have no answer yet. */
     val childrenToAnswer: List<String>,
+    /** I am asked myself (« Ta réponse est envoyée » once answered). */
+    val meAsked: Boolean = false,
     val answeredCount: Int,
     val askedCount: Int,
     /** The options in the lead, once it is closed. */
     val leaders: List<Int>,
-)
+) {
+    /** Someone of mine has still to answer: in « À répondre ». */
+    val needsAnswer: Boolean get() = isOpen && (meToAnswer || childrenToAnswer.isNotEmpty())
+}
 
 sealed interface PollsUiState {
     data object Loading : PollsUiState
@@ -29,5 +34,11 @@ sealed interface PollsUiState {
         val canAsk: Boolean,
     ) : PollsUiState {
         val isEmpty: Boolean get() = open.isEmpty() && closed.isEmpty()
+
+        /** « À répondre » (maquette liste-sondages, 30/11): the open ones still waiting for me or my children. */
+        val toAnswer: List<PollRow> get() = open.filter { it.needsAnswer }
+
+        /** « En cours »: the open ones where all of mine have answered. */
+        val ongoing: List<PollRow> get() = open.filterNot { it.needsAnswer }
     }
 }

@@ -79,6 +79,7 @@ class PollsViewModel(
                 isOpen = isOpen,
                 meToAnswer = waiting.any { it.id == me.id },
                 childrenToAnswer = waiting.filter { it.id != me.id }.map { it.firstName },
+                meAsked = me.id in poll.askedIds,
                 answeredCount = answered.size,
                 askedCount = poll.askedIds.count { it in memberIds },
                 leaders = if (isOpen) emptyList() else leaders(poll, counted).sorted(),

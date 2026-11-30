@@ -70,6 +70,11 @@ class PollViewModelsTest {
         assertFalse(state.open[0].meToAnswer)
         assertEquals(2, state.open[1].answeredCount)
         assertEquals(listOf("old"), state.closed.map { it.poll.id })
+        // The 3 sections of the list (30/11): « À répondre », « En cours », « Terminés ».
+        assertEquals(listOf("todo"), state.toAnswer.map { it.poll.id })
+        assertEquals(listOf("done"), state.ongoing.map { it.poll.id })
+        assertTrue(state.ongoing.single().meAsked)
+        assertFalse(state.toAnswer.single().meAsked)
         assertTrue(state.canAsk)
     }
 
