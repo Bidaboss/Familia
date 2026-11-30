@@ -5,6 +5,11 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.style.TextOverflow
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
@@ -167,8 +172,23 @@ class AlbumFeedCard(
     }
 }
 
-/** The name of the event or of the trip, as the text of a publication. */
+/**
+ * « Album · Anniversaire », the name of the event or of the trip as the text of a publication, said to
+ * be an album (retour d'essai du 30/11): « Album » in bold, on the same line, so the card does not grow.
+ */
 @Composable
 private fun AlbumCaption(title: String) {
-    Text(title, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    val label = stringResource(R.string.feed_album_label)
+    Text(
+        buildAnnotatedString {
+            withStyle(SpanStyle(fontWeight = FontWeight.ExtraBold)) { append(label) }
+            append(albumCaptionSeparator(title))
+        },
+        style = MaterialTheme.typography.bodyLarge,
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
+
+/** What follows « Album »: « · » and the title, or nothing for an album without a name. */
+internal fun albumCaptionSeparator(title: String): String = title.trim().takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty()
