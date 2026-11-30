@@ -45,7 +45,7 @@ private val NEWS_INK = Color(0xFF1B1B1B)
  * reads « Tout Familia, 3 nouveautés ».
  */
 @Composable
-fun AllFamiliaRound(news: Int, onClick: () -> Unit, modifier: Modifier = Modifier, ring: Color = MaterialTheme.colorScheme.surfaceContainer) {
+fun AllFamiliaRound(news: Int = 0, onClick: () -> Unit, modifier: Modifier = Modifier, ring: Color = MaterialTheme.colorScheme.surfaceContainer) {
     val title = stringResource(R.string.home_r1_all)
     val spoken = if (news > 0) "$title, ${pluralStringResource(R.plurals.home_r1_all_news, news, news)}" else title
     val dark = MaterialTheme.colorScheme.inverseSurface

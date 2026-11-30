@@ -8,43 +8,32 @@ class AllFamiliaTest {
 
     private fun module(key: String) = AllModule(ModuleSpec.entries.first { it.key == key }) {}
 
-    private val modules = listOf(module("polls") to "Sondages", module("recipes") to "Recettes", module("lending") to "On se prête")
+    private val modules = listOf(module("polls") to "Sondages", module("recipes") to "Recettes", module("yearInReview") to "Notre année")
 
     @Test
     fun `a blank search shows every module`() {
-        assertEquals(listOf("polls", "recipes", "lending"), filterModules(modules, "  ").map { it.key })
+        assertEquals(listOf("polls", "recipes", "yearInReview"), filterModules(modules, "  ").map { it.key })
     }
 
     @Test
     fun `the search forgets accents and capitals`() {
-        assertEquals(listOf("lending"), filterModules(modules, "ON SE PRETE").map { it.key })
+        assertEquals(listOf("yearInReview"), filterModules(modules, "NOTRE ANNEE").map { it.key })
         assertEquals(listOf("recipes"), filterModules(modules, "RECET").map { it.key })
         assertEquals(emptyList<String>(), filterModules(modules, "zzz").map { it.key })
     }
 
     @Test
-    fun `the sub-tabs of Entraide are found by a word of their name (PRODUIT-118)`() {
-        val entraide = listOf(
-            module("help") to "Entraide",
-            module("goodDeals") to "Bons plans",
-            module("lending") to "On se prête",
-        )
-        assertEquals(listOf("lending"), filterModules(entraide, "prêt").map { it.key })
-        assertEquals(listOf("goodDeals"), filterModules(entraide, "plan").map { it.key })
-    }
-
-    @Test
-    fun `the menu holds 13 modules, in the order of the brief, without the gazette nor « Où je suis » (récits 117 et 120)`() {
+    fun `the menu holds 10 modules, in the order of the brief, without the gazette, « Où je suis » nor Entraide (récits 117, 120 et 129 bis)`() {
         assertEquals(
             listOf(
-                "planning", "help", "goodDeals", "lending", "polls",
+                "planning", "polls",
                 "gifts", "trips", "recipes", "challenges",
                 "albums", "capsule", "yearInReview", "whoIsIt",
             ),
             ModuleSpec.entries.map { it.key },
         )
         val keys = ModuleSpec.entries.map { it.key }
-        assertTrue(keys.none { it in listOf("feed", "goodNews", "souvenirs", "where") })
+        assertTrue(keys.none { it in listOf("feed", "goodNews", "souvenirs", "where", "help", "goodDeals", "lending") })
     }
 
     @Test
@@ -52,7 +41,7 @@ class AllFamiliaTest {
         assertEquals(ModuleFamily.Remember, ModuleSpec.WhoIsIt.family)
         assertEquals(ModuleSpec.WhoIsIt, ModuleSpec.entries.last())
         assertEquals(
-            listOf(5, 4, 4),
+            listOf(2, 4, 4),
             ModuleFamily.entries.map { family -> ModuleSpec.entries.count { it.family == family } },
         )
     }

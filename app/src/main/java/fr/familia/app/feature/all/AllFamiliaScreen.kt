@@ -93,9 +93,7 @@ enum class ModuleSpec(
     val double: Boolean = false,
 ) {
     Planning("planning", R.string.all_planning, "📅", ModuleFamily.Organise),
-    Help("help", R.string.all_help, "🤝", ModuleFamily.Organise),
-    GoodDeals("goodDeals", R.string.entraide_tab_good_deals, "🏷️", ModuleFamily.Organise),
-    Lending("lending", R.string.entraide_tab_lending, "📦", ModuleFamily.Organise),
+    // Entraide, Bons plans and On se prête are gone (récit 129 bis): a coup de main is a sondage.
     Polls("polls", R.string.all_polls, "📊", ModuleFamily.Organise),
     /** Until « Dire où je suis » of the gazette (récit 117): then it leaves the menu. */
     Gifts("gifts", R.string.all_gifts, "🎁", ModuleFamily.Treat, double = true),

@@ -26,15 +26,11 @@ data object GiftsRoute
 @Serializable
 data object MembersRoute
 
-/** The « Coups de main » tab, labelled « Entraide » in the bar (DESIGN-4). */
-@Serializable
-data object HelpRequestsRoute
-
-/** One « coup de main », opened from the Entraide tab. */
+/** One « coup de main » already published, opened from its card (Entraide is gone, récit 129 bis). */
 @Serializable
 data class HelpRequestDetailDestination(val requestId: String)
 
-/** The request form: a new request when [requestId] is null, prefilled from [duplicateOf] for « Dupliquer ». */
+/** The request form, to change a request already published (a new one is a sondage, récit 129 bis). */
 @Serializable
 data class HelpRequestEditDestination(val requestId: String? = null, val duplicateOf: String? = null)
 
@@ -252,8 +248,7 @@ enum class TopLevelDestination(
     Home(HomeRoute, R.string.nav_home, "🏡"),
     Planning(PlanningRoute, R.string.nav_planning, "📅"),
     Gifts(GiftsRoute, R.string.nav_gifts, "🎁", double = true),
-    HelpRequests(HelpRequestsRoute, R.string.nav_help_requests, "🤝"),
-    /** The Voyages tab: it takes the place of Entraide in the bar (l'admin 22/11). */
+    /** The Voyages tab (l'admin 22/11). */
     Trips(TripsDestination, R.string.nav_trips, "🧳", double = true),
     /** The family picto of the prototype (👪), as in its bottom bar (l'admin, 26/11). */
     Members(MembersRoute, R.string.nav_members, "👪"),
@@ -270,10 +265,9 @@ enum class TopLevelDestination(
 
         /**
          * The tabs of the bar. The Planning is a page of the Accueil since DESIGN-55 (récit 82), opened
-         * by « Tout le planning » or Tout Familia; Voyages takes the place of Entraide, which then opens
-         * from Tout Familia.
+         * by « Tout le planning » or Tout Familia. Entraide is gone (récit 129 bis).
          */
-        val TABS: List<TopLevelDestination> = entries.filter { it != Planning && it != HelpRequests }
+        val TABS: List<TopLevelDestination> = entries.filter { it != Planning }
 
         /** A tab out of the bar is a page of the Accueil: its title bar has a round « Retour ». */
         fun isPage(tab: TopLevelDestination): Boolean = tab !in TABS

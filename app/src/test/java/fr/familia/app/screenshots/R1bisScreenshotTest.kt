@@ -71,7 +71,7 @@ class R1bisScreenshotTest {
             AllFamiliaScreen(
                 listOf(
                     AllModule(ModuleSpec.Planning) {},
-                    AllModule(ModuleSpec.Help, badge = 2) {},
+                    AllModule(ModuleSpec.Polls, badge = 2) {},
                     AllModule(ModuleSpec.Gifts) {},
                     AllModule(ModuleSpec.Albums) {},
                 ),
