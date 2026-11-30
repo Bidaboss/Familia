@@ -54,4 +54,15 @@ class AudienceTest {
         assertFalse(concerns(EventTarget.ForMembers(listOf("admin1")), me, family))
         assertFalse(concerns(EventTarget.ForMembers(listOf("adult2")), me, family))
     }
+
+    @Test
+    fun `an event for a few members is seen only by them, their adults and the admin principal`() {
+        val help = EventTarget.ForMembers(listOf("adult2"))
+        assertFalse(canSee(help, me, family))
+        assertTrue(canSee(help, TestFamily.admin, family))
+        assertTrue(canSee(EventTarget.ForMembers(listOf("kid1")), me, family))
+        assertFalse(canSee(help, null, family))
+        assertTrue(canSee(EventTarget.ForFamily, me, family))
+        assertTrue(canSee(EventTarget.ForHousehold("h2"), me, family))
+    }
 }
