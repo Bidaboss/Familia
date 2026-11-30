@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
 import fr.familia.app.R
+import fr.familia.app.core.model.WeeklyQuestion
 import fr.familia.app.core.model.HelpRequest
 import fr.familia.app.core.model.Surprise
 import fr.familia.app.core.model.surprisesToConfirm
@@ -338,6 +339,8 @@ internal fun myDayLines(
     actions: HomeActions,
     r1: HomeR1bisActions,
     onOpenChallenge: (() -> Unit)?,
+    weeklyToAnswer: WeeklyQuestion? = null,
+    onOpenWeeklyQuestion: () -> Unit = {},
 ): MyDayLines {
     val today = ready.today
     val reply = stringResource(R.string.home_banner_reply)
@@ -392,6 +395,11 @@ internal fun myDayLines(
                     },
                 )
             }
+        }
+        // The question of the week (l'admin, 30/11): last of the answers, so it leads the folded
+        // banner only when nothing else waits; it leaves once I answered or passed.
+        weeklyToAnswer?.let { question ->
+            add(MyDayLine("weekly-${question.id}", "💭", stringResource(R.string.feed_label_weekly), question.text, reply, onOpenWeeklyQuestion))
         }
     }
     val todayItems = days.firstOrNull { it.date == today }?.items.orEmpty()
