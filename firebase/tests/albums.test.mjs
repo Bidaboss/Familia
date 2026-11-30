@@ -3,7 +3,7 @@
 // famille of h1), adult1 and adult2 in h1, adult3 in h2, kid1 a child of adult2 in h1.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { collection, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where } from 'firebase/firestore';
 import { ADMIN, ADULT, NEIGHBOUR, OTHER_ADULT, SECOND_ADMIN, adultDoc, as, createEnv, seed } from './helpers.mjs';
 
 const KID = { memberId: 'kid1', email: 'kid1@example.com', uid: 'uid-kid1' };
@@ -128,5 +128,45 @@ describe('J\'aime of one photo of an album (récit 130)', () => {
     await assertSucceeds(setDoc(doc(as(env, ADMIN), 'gazetteThreads/photo:events:help1:adult3_2'), { reactions: { admin1: '💛' } }));
     await assertFails(setDoc(doc(as(env, ADULT), 'gazetteThreads/photo:events:help1:adult3_3'), { reactions: { adult1: '💛' } }));
     await assertFails(setDoc(doc(as(env, ADULT), 'gazetteThreads/photo:events:nope:adult3_1'), { reactions: { adult1: '💛' } }));
+  });
+});
+
+describe('removing a photo of Moments (Q4)', () => {
+  test('who may remove it takes its line out, only for a photo of a publication', async () => {
+    await assertFails(deleteDoc(doc(as(env, ADULT), 'albumPhotos/post~p1~a')));
+    await assertSucceeds(deleteDoc(doc(as(env, OTHER_ADULT), 'albumPhotos/post~p1~a')));
+    // The photo of a child: its responsible adult.
+    await assertSucceeds(deleteDoc(doc(as(env, OTHER_ADULT), 'albumPhotos/post~p2~a')));
+    // A photo of a trip goes with its own record, never by its line.
+    await assertFails(deleteDoc(doc(as(env, NEIGHBOUR), 'albumPhotos/trip~t1~adult3_1')));
+  });
+});
+
+describe('« ＋ Nouvel album » (Q3)', () => {
+  const album = (by, overrides = {}) => ({
+    kind: 'custom', refId: 'a2', title: 'Pique-nique', date: '2026-11-30', month: '2026-11', photoCount: 0,
+    visibility: 'family', movable: true, creatorId: by.memberId, createdAt: serverTimestamp(), ...overrides,
+  });
+
+  test('any member makes one for the whole family, signed, empty', async () => {
+    await assertSucceeds(setDoc(doc(as(env, KID), 'albums/custom:a2'), album(KID)));
+    await assertFails(setDoc(doc(as(env, ADULT), 'albums/custom:a3'), album(ADULT)));
+    await assertFails(setDoc(doc(as(env, ADULT), 'albums/custom:a2'), album(OTHER_ADULT)));
+    await assertFails(setDoc(doc(as(env, ADULT), 'albums/custom:a2'), album(ADULT, { photoCount: 3 })));
+    await assertFails(setDoc(doc(as(env, ADULT), 'albums/custom:a2'), album(ADULT, { visibility: 'trip' })));
+    await assertFails(setDoc(doc(as(env, ADULT), 'albums/custom:a2'), album(ADULT, { title: ' ' })));
+    await assertFails(setDoc(doc(as(env, ADULT), 'albums/custom:a2'), album(ADULT, { month: '2026-10' })));
+    await assertFails(setDoc(doc(as(env, ADULT), 'albums/events:e1'), album(ADULT, { refId: 'e1' })));
+  });
+
+  test('its creator renames it, its creator or the admin principal removes it', async () => {
+    await assertSucceeds(setDoc(doc(as(env, ADULT), 'albums/custom:a2'), album(ADULT)));
+    await assertSucceeds(updateDoc(doc(as(env, ADULT), 'albums/custom:a2'), { title: 'Pique-nique au lac' }));
+    await assertFails(updateDoc(doc(as(env, ADULT), 'albums/custom:a2'), { photoCount: 5 }));
+    await assertFails(updateDoc(doc(as(env, OTHER_ADULT), 'albums/custom:a2'), { title: 'Autre' }));
+    await assertFails(deleteDoc(doc(as(env, OTHER_ADULT), 'albums/custom:a2')));
+    await assertSucceeds(deleteDoc(doc(as(env, ADMIN), 'albums/custom:a2')));
+    // Never an album the server makes.
+    await assertFails(deleteDoc(doc(as(env, ADMIN), 'albums/moments:2026-11')));
   });
 });

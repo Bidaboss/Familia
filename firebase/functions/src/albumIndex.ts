@@ -411,3 +411,37 @@ export async function indexExistingPhotosOnce(db: Firestore, now: Date): Promise
   console.log(`albumIndex: ${added} photos indexed`);
   return added;
 }
+
+/**
+ * A photo of Moments taken out of Albums by a phone (Q4 de PRODUIT, 30/11): the line [before] was
+ * deleted, so the photo leaves its publication too, with its two files. A publication left with no
+ * photo and no text goes (its own trigger takes its thread). Nothing when the publication is
+ * already gone (the lines left with it) or no longer has this photo.
+ * Returns what went: 'none', 'photo' or 'post'.
+ */
+export async function removePostPhoto(
+  db: Firestore,
+  remove: (paths: string[]) => Promise<void>,
+  before: Record<string, unknown>,
+): Promise<'none' | 'photo' | 'post'> {
+  if (before.source !== 'post') return 'none';
+  const [collection, postId] = text(before.sourcePath).split('/');
+  const photoId = text(before.path).split('/').pop()?.replace(/\.jpg$/, '') ?? '';
+  if (collection !== 'gazettePosts' || !SAFE_ID.test(postId ?? '') || photoId === '') return 'none';
+  const ref = db.collection('gazettePosts').doc(postId);
+  const outcome = await db.runTransaction(async (tx) => {
+    const post = await tx.get(ref);
+    const ids = post.get('photoIds');
+    if (!post.exists || !Array.isArray(ids) || !ids.includes(photoId)) return 'none' as const;
+    const left = ids.filter((id) => id !== photoId);
+    if (left.length === 0 && text(post.get('text')).trim() === '') {
+      tx.delete(ref);
+      return 'post' as const;
+    }
+    tx.update(ref, { photoIds: left });
+    return 'photo' as const;
+  });
+  // A removed publication takes all its files itself (onGazettePostDeleted).
+  if (outcome === 'photo') await remove([text(before.path), text(before.thumbPath)].filter((p) => p.startsWith(`gazettePosts/`)));
+  return outcome;
+}
