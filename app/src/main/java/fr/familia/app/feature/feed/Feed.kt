@@ -178,6 +178,13 @@ fun feedDayLabel(date: LocalDate, today: LocalDate, todayLabel: String, yesterda
     }
 }
 
+/**
+ * The date alone and short, « lun. 30 nov. », for a pill where [feedDayLabel] does not fit on one
+ * line (retour du 30/11), with the year when it is not this one.
+ */
+fun feedDayShortLabel(date: LocalDate, today: LocalDate): String =
+    frenchDate(date, if (date.year == today.year) "EEE d MMM" else "EEE d MMM yyyy")
+
 /** The emoji in the round of a day mark: ☀️ today, 🌙 yesterday, 🗓️ before. */
 fun feedDayEmoji(date: LocalDate, today: LocalDate): String = when (date) {
     today -> "☀️"

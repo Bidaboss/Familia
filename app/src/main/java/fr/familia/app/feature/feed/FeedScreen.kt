@@ -219,6 +219,7 @@ fun FeedList(
                     feedDayEmoji(day, context.today),
                     onOpen = openDay?.let { open -> { open(day) } },
                     spoken = stringResource(R.string.feed_day_open_planning, fr.familia.app.core.ui.frenchDate(day, "EEEE d MMMM")),
+                    fallback = feedDayShortLabel(day, context.today),
                 )
             }
             items(onDay, key = { it.key }) { card ->

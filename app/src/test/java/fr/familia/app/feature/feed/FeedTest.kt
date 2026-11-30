@@ -76,6 +76,19 @@ class FeedTest {
     }
 
     @Test
+    fun `a day pill too narrow falls back on the short date then a smaller letter`() {
+        val today = LocalDate.of(2026, 11, 30)
+        assertEquals("lun. 30 nov.", feedDayShortLabel(today, today))
+        assertEquals("dim. 30 nov. 2025", feedDayShortLabel(LocalDate.of(2025, 11, 30), today))
+        val label = "Aujourd'hui · lun. 30 nov."
+        assertEquals(DayLabelFit(label, 16), dayLabelFit(0, label, "lun. 30 nov."))
+        assertEquals(DayLabelFit("lun. 30 nov.", 16), dayLabelFit(1, label, "lun. 30 nov."))
+        assertEquals(DayLabelFit("lun. 30 nov.", 14), dayLabelFit(2, label, "lun. 30 nov."))
+        assertEquals(DayLabelFit("lun. 30 nov.", 13), dayLabelFit(DAY_LABEL_LAST_STEP, label, "lun. 30 nov."))
+        assertEquals(DayLabelFit(label, 14), dayLabelFit(2, label, null))
+    }
+
+    @Test
     fun `the badge counts the cards of the others since I looked`() {
         val cards = listOf(
             Card("a", "2026-11-18T10:00:00Z"),
