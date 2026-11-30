@@ -40,6 +40,7 @@ beforeEach(async () => {
     await setDoc(doc(db, 'trips/t1'), { readerIds: ['adult1', 'adult2'], participantIds: ['adult1'] });
     await setDoc(doc(db, 'helpRequests/r1'), { viewerIds: ['adult1', 'adult2'], authorId: 'adult1' });
     await setDoc(doc(db, 'polls/k1'), { kind: 'help', viewerIds: ['adult1', 'adult2'], authorId: 'adult1' });
+    await setDoc(doc(db, 'polls/k2'), { kind: 'date', viewerIds: ['adult1', 'adult2'], authorId: 'adult1' });
     await setDoc(doc(db, 'gazettePosts/p1'), { authorId: 'adult2', authorName: 'adult2', text: 'Coucou', photoIds: [], mentionIds: [], createdAt: Timestamp.fromMillis(0) });
     await setDoc(doc(db, 'whoIsIt/w1'), { authorId: 'adult2', authorName: 'adult2', hint: '', createdAt: Timestamp.fromMillis(0) });
   });
@@ -81,6 +82,8 @@ describe('who reads a thread: who sees its card', () => {
     await assertFails(setDoc(comment(as(env, NEIGHBOUR), 'poll:k1'), newComment(NEIGHBOUR)));
     await assertSucceeds(setDoc(comment(as(env, OTHER_ADULT), 'poll:k1'), newComment(OTHER_ADULT)));
     await assertFails(getDoc(thread(as(env, ADULT), 'poll:gone')));
+    // Only a coup de main has a card: a date poll has no thread.
+    await assertFails(setDoc(thread(as(env, ADULT), 'poll:k2'), { reactions: { adult1: '💛' } }));
   });
 
   test('the envies of a member: never that member (67 quater)', async () => {

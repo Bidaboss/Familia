@@ -1310,9 +1310,10 @@ service cloud.firestore {
         || (kind == 'help' && threadPart(threadId, 1) != ''
             && exists(/databases/$(database)/documents/helpRequests/$(threadPart(threadId, 1)))
             && (myMemberId() in get(/databases/$(database)/documents/helpRequests/$(threadPart(threadId, 1))).data.viewerIds || isOwner()))
-        // A coup de main asked by sondage (récit 129 bis): who sees the poll, and the admin principal.
+        // A coup de main asked by sondage (récit 129 bis), and no other kind of poll: who sees it, and the admin principal.
         || (kind == 'poll' && threadPart(threadId, 1) != ''
             && exists(/databases/$(database)/documents/polls/$(threadPart(threadId, 1)))
+            && get(/databases/$(database)/documents/polls/$(threadPart(threadId, 1))).data.kind == 'help'
             && (myMemberId() in get(/databases/$(database)/documents/polls/$(threadPart(threadId, 1))).data.viewerIds || isOwner()));
     }
 
