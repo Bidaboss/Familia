@@ -16,6 +16,8 @@ import fr.familia.app.feature.recipes.previewRecipeDetail
 import fr.familia.app.feature.recipes.previewRecipeEdit
 import fr.familia.app.feature.recipes.previewMemberEmptyState
 import fr.familia.app.feature.recipes.previewRecipesState
+import fr.familia.app.feature.recipes.previewRecipesFilteredState
+import fr.familia.app.feature.recipes.previewEmptyBookState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -30,6 +32,8 @@ class RecipeScreenshotTest {
 
     private val list: @Composable () -> Unit = { Surface { RecipesScreen(previewRecipesState(), {}, {}, {}, {}, onMakeBook = {}) } }
     private val memberEmpty: @Composable () -> Unit = { Surface { RecipesScreen(previewMemberEmptyState(), {}, {}, {}, {}, onMakeBook = {}) } }
+    private val filtered: @Composable () -> Unit = { Surface { RecipesScreen(previewRecipesFilteredState(), {}, {}, {}, {}) } }
+    private val emptyBook: @Composable () -> Unit = { Surface { RecipesScreen(previewEmptyBookState(), {}, {}, {}, {}) } }
     private val detail: @Composable () -> Unit = {
         Surface {
             RecipeDetailScreen(
@@ -57,6 +61,12 @@ class RecipeScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun recipesFontScale200() = capture("recettes_police_200", content = list)
+
+    @Test
+    fun recipesFiltered() = capture("recettes_filtres_clair", content = filtered)
+
+    @Test
+    fun recipesEmptyBook() = capture("recettes_carnet_vide", content = emptyBook)
 
     @Test
     fun recipesMemberEmpty() = capture("recettes_membre_vide", content = memberEmpty)

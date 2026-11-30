@@ -1892,8 +1892,6 @@
     <string name="recipe_picker_no_match">Aucune recette ne porte ce titre.</string>
     <string name="recipe_picker_failed">Les recettes ne s\'affichent pas. Vérifie ta connexion, puis réessaie.</string>
     <string name="recipes_add">Nouvelle recette</string>
-    <string name="recipes_search">Recette, ingrédient ou prénom</string>
-    <string name="recipes_none_found">Aucune recette ne correspond.</string>
     <string name="recipes_open">Voir la recette</string>
     <string name="recipes_empty_title">Le carnet attend sa première recette</string>
     <string name="recipes_empty_body">Le gâteau dont tout le monde parle, la sauce de toujours… Touche « Nouvelle recette » pour la garder et la partager.</string>
@@ -1977,6 +1975,34 @@
     <string name="recipe_chapter_sauce">Sauces</string>
     <string name="recipe_chapter_divers">Divers</string>
     <string name="recipes_search_member">Recette ou ingrédient</string>
+    <!-- Liste des recettes v2 (30/11, design/recettes/v2/) -->
+    <string name="recipes_search_hint">Chercher une recette…</string>
+    <string name="recipes_clear">Tout effacer</string>
+    <string name="recipes_all">Toutes</string>
+    <string name="recipe_pill_aperitif">Apéros</string>
+    <string name="recipes_who">Qui</string>
+    <string name="recipes_who_count">Qui · %1$d</string>
+    <string name="recipes_who_description">Choisir de qui sont les recettes</string>
+    <string name="recipes_who_title">Recettes de qui ?</string>
+    <string name="recipes_who_none">pas de recette</string>
+    <string name="recipes_added_by">Ajoutée par %1$s</string>
+    <string name="recipes_nothing_else">Rien d\'autre ne correspond. Touche ✕ pour tout revoir.</string>
+    <string name="recipes_none_found_clear">Aucune recette ne correspond. Touche ✕ pour tout revoir.</string>
+    <plurals name="recipes_found">
+        <item quantity="one">%1$d recette trouvée</item>
+        <item quantity="many">%1$d recettes trouvées</item>
+        <item quantity="other">%1$d recettes trouvées</item>
+    </plurals>
+    <plurals name="recipes_who_see">
+        <item quantity="one">Voir %1$d recette</item>
+        <item quantity="many">Voir %1$d recettes</item>
+        <item quantity="other">Voir %1$d recettes</item>
+    </plurals>
+    <plurals name="recipes_who_member">
+        <item quantity="one">%1$s · %2$d recette</item>
+        <item quantity="many">%1$s · %2$d recettes</item>
+        <item quantity="other">%1$s · %2$d recettes</item>
+    </plurals>
     <string name="recipes_member_empty_title">%1$s n\'a pas encore noté de recette</string>
     <string name="recipes_member_empty_body">Ses recettes apparaîtront ici dès qu\'elle ou il en notera une.</string>
     <string name="recipes_mine_empty_title">Tu n\'as pas encore noté de recette</string>

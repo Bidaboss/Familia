@@ -3,6 +3,10 @@ package fr.familia.app.feature.recipes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -43,7 +47,24 @@ fun RecipesRoute(
     // Also on a member's list, as in the prototype (R3): the book always offers the whole carnet.
     // Not in « Voir comme »: the book would leave with the photo rights of the member looked at.
     val bookOn = LocalFeatureFlags.current.isOn(Feature.RecipeBook) && LocalViewAs.current.viewed == null
-    RecipesScreen(state, viewModel::search, onOpen, onAdd, onBack, onMakeBook = if (bookOn) onMakeBook else null)
+    val photos = container?.albumPhotoRepository
+    val photoOf = remember(photos) {
+        { recipeId: String ->
+            photos?.observePhotos(recipePhotoFolder(recipeId))?.map { it.firstOrNull() }?.catch { emit(null) } ?: flowOf(null)
+        }
+    }
+    RecipesScreen(
+        state,
+        viewModel::search,
+        onOpen,
+        onAdd,
+        onBack,
+        onMakeBook = if (bookOn) onMakeBook else null,
+        onCategory = viewModel::pickCategory,
+        onAuthors = viewModel::pickAuthors,
+        onClear = viewModel::clearFilters,
+        photoOf = photoOf,
+    )
 }
 
 /** A removed recipe closes its page. */
