@@ -160,7 +160,7 @@ class AlbumGridViewModel(
 
 /**
  * An album (maquette albums-v2 écran 2): « ✨ Moments · 14 photos » and nothing else for Moments
- * (Kévin 30/11 15 h 57), its link to the event or the trip otherwise, then the grid of thumbnails,
+ * (l'admin, 30/11), its link to the event or the trip otherwise, then the grid of thumbnails,
  * never the photos themselves. A touch opens the photo full screen. An event or a trip shows
  * « ＋ Ajouter des photos », which opens its album where photos are sent. Stateless.
  */

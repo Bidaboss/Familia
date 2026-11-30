@@ -178,7 +178,7 @@ private fun AlbumSearchField(query: String, onQuery: (String) -> Unit) {
         leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
         trailingIcon = if (query.isNotEmpty()) {
             {
-                IconButton(onClick = { onQuery("") }, modifier = Modifier.size(48.dp)) {
+                IconButton(onClick = { onQuery("") }, modifier = Modifier.size(56.dp)) {
                     Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.albums_search_clear))
                 }
             }
@@ -194,7 +194,7 @@ private fun AlbumSearchField(query: String, onQuery: (String) -> Unit) {
 
 /**
  * Tout / Événements / Voyages / Moments: thin tags of the color of their type, as in the gazette
- * (30 dp seen, 12 sp, a touch zone of 48 dp around), the one chosen full, the others pale.
+ * (30 dp seen, 12 sp, a touch zone of 56 dp around), the one chosen full, the others pale.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -208,8 +208,8 @@ private fun AlbumFilterTags(selected: AlbumFilter, onFilter: (AlbumFilter) -> Un
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .heightIn(min = 48.dp)
-                    .widthIn(min = 48.dp)
+                    .heightIn(min = 56.dp)
+                    .widthIn(min = 56.dp)
                     .selectable(selected = active, role = Role.Tab, onClick = { onFilter(filter) }),
             ) {
                 Text(
