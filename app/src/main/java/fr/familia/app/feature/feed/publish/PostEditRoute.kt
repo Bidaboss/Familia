@@ -49,6 +49,8 @@ fun PostEditSheet(
     currentMember: Member,
     postId: String?,
     onClose: () -> Unit,
+    /** « 📊 Sondage »: the sheet goes, then « Nouveau sondage » opens; null for who cannot ask one. */
+    onNewPoll: (() -> Unit)? = null,
 ) {
     val online = (LocalContext.current.applicationContext as? FamiliaApplication)?.networkMonitor?.isOnline ?: flowOf(true)
     val viewModel: PostEditViewModel = viewModel(
@@ -69,6 +71,8 @@ fun PostEditSheet(
     }
     val locator = container?.placeLocator
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    // « 📊 Sondage » with something written: what was written goes only once the member says so.
+    var leaveForPoll by rememberSaveable { mutableStateOf(false) }
     val keep by rememberUpdatedState(hasChanges(state) || (state as? PostEditUiState.Editing)?.isSaving == true)
     val saving by rememberUpdatedState((state as? PostEditUiState.Editing)?.isSaving == true)
     val sheet = rememberModalBottomSheetState(
@@ -109,20 +113,43 @@ fun PostEditSheet(
                     { if (place.hasPermission()) viewModel.locate() else permission.launch(AndroidPlaceLocator.PERMISSIONS) }
                 },
                 onRemovePlace = viewModel::removePlace,
+                onPoll = onNewPoll?.let { open ->
+                    {
+                        if (hasChanges(state)) {
+                            leaveForPoll = true
+                            confirmLeave = true
+                        } else {
+                            scope.launch { sheet.hide() }.invokeOnCompletion { onClose(); open() }
+                        }
+                    }
+                },
             )
         }
     }
     if (confirmLeave) {
         AlertDialog(
-            onDismissRequest = { confirmLeave = false },
+            onDismissRequest = {
+                confirmLeave = false
+                leaveForPoll = false
+            },
             title = { Text(stringResource(R.string.gazette_post_leave_title)) },
-            confirmButton = { TextButton(onClick = { confirmLeave = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.member_leave_keep)) } },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        confirmLeave = false
+                        leaveForPoll = false
+                    },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                ) { Text(stringResource(R.string.member_leave_keep)) }
+            },
             dismissButton = {
                 TextButton(
                     onClick = {
                         confirmLeave = false
-                        // Leaving: what was written goes, the sheet closes.
+                        // Leaving: what was written goes, the sheet closes (then « Nouveau sondage » when asked).
                         onClose()
+                        if (leaveForPoll) onNewPoll?.invoke()
+                        leaveForPoll = false
                     },
                     modifier = Modifier.heightIn(min = 56.dp),
                 ) { Text(stringResource(R.string.member_leave_discard)) }

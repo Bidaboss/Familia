@@ -802,6 +802,8 @@ fun FamiliaApp(
                 currentMember = currentMember,
                 postId = which.takeIf { it != PostSheetNew },
                 onClose = { postSheet = null },
+                // « 📊 Sondage » (l'admin, 30/11): the polls come in by « Publier ».
+                onNewPoll = if (canAskPoll(currentMember)) ({ navController.navigate(PollEditDestination) }) else null,
             )
         }
         if (accountOpen) {
