@@ -17,6 +17,8 @@ export const DIGEST_HOUR = 18;
 export type DigestItem =
   | { kind: 'souvenir'; key: string }
   | { kind: 'challengeDone'; month: string }
+  // The 15th, those who have not taken part in the défi of the month yet (récit 35 ter).
+  | { kind: 'defiReminder'; month: string }
   | { kind: 'weekly'; weekId: string }
   // The day after an event, those who came are invited to add their photos (récit 41).
   | { kind: 'album'; eventId: string };
@@ -26,6 +28,7 @@ export async function queueDigest(db: Firestore, memberIds: string[], item: Dige
   const fields: Record<string, unknown> =
     item.kind === 'souvenir' ? { souvenirs: FieldValue.arrayUnion(item.key) }
       : item.kind === 'challengeDone' ? { challengeDone: item.month }
+      : item.kind === 'defiReminder' ? { defiReminder: item.month }
         : item.kind === 'album' ? { albums: FieldValue.arrayUnion(item.eventId) }
           : { weekly: item.weekId };
   for (let i = 0; i < memberIds.length; i += 400) {
@@ -61,7 +64,7 @@ export async function familyNews(db: Firestore, now: Date): Promise<FamilyNews> 
  * with it, so that the family never gets a notification for the gauge alone. Null when nothing waits.
  */
 export function digestNotice(
-  waiting: { souvenirs: string[]; challengeDone: boolean; weekly: string | null; albums?: string[] },
+  waiting: { souvenirs: string[]; challengeDone: boolean; weekly: string | null; albums?: string[]; defiReminder?: boolean },
   news: FamilyNews,
   newLeaves: number,
 ): Notice | null {
@@ -72,6 +75,7 @@ export function digestNotice(
   if (waiting.souvenirs.length === 1) parts.push('nouveau souvenir');
   if (waiting.souvenirs.length > 1) parts.push(`${waiting.souvenirs.length} nouveaux souvenirs`);
   if (waiting.challengeDone) parts.push('défi réussi, l\'arbre fleurit');
+  if (waiting.defiReminder && !waiting.challengeDone) parts.push('le défi du mois t\'attend');
   if (waiting.weekly) parts.push('question de la semaine');
   if (parts.length === 0) return null;
   if (!waiting.challengeDone && news.challengePercent !== null) parts.push(`défi à ${news.challengePercent} %`);
@@ -103,7 +107,7 @@ export async function sendDigests(db: Firestore, send: Sender, now: Date): Promi
       const d = await t.get(doc.ref);
       if (!d.get('pending') || d.get('sentDay') === today) return null;
       t.set(doc.ref, {
-        pending: false, sentDay: today, souvenirs: [], challengeDone: null, weekly: null, albums: [],
+        pending: false, sentDay: today, souvenirs: [], challengeDone: null, defiReminder: null, weekly: null, albums: [],
         leavesSeen: news.leaves, updatedAt: now,
       }, { merge: true });
       return d;
@@ -113,6 +117,7 @@ export async function sendDigests(db: Firestore, send: Sender, now: Date): Promi
     const notice = digestNotice({
       souvenirs: (taken.get('souvenirs') as string[] | undefined) ?? [],
       challengeDone: Boolean(taken.get('challengeDone')),
+      defiReminder: Boolean(taken.get('defiReminder')),
       weekly: (taken.get('weekly') as string | null | undefined) ?? null,
       albums: (taken.get('albums') as string[] | undefined) ?? [],
     }, news, typeof seen === 'number' ? Math.max(0, news.leaves - seen) : 0);
