@@ -17,7 +17,7 @@ jobs:
   deploy:
     name: Publish rules and Cloud Functions
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 50
     defaults:
       run:
         working-directory: firebase
@@ -64,18 +64,27 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s' "$FIREBASE_SECRET_ACCOUNT" > "$key"
           # --force: functions with a retry policy (onOfferedSurpriseUpdated, #632) are refused
-          # without it in non-interactive mode. Up to 3 tries, 60 s apart: Google answers 409, 429
-          # or 503 now and then when two publications follow each other closely.
-          for try in 1 2 3; do
+          # without it in non-interactive mode. Up to 6 tries, 2 min apart: Google answers 503 when
+          # compiling the rules under load (30/11 evening: the same rules failed, then passed 20 min
+          # later), and 429 on the functions quota (mutations and Cloud Run reads per minute).
+          only=firestore:rules,firestore:indexes,storage,functions,hosting
+          for try in 1 2 3 4 5 6; do
             if GOOGLE_APPLICATION_CREDENTIALS="$key" npx firebase deploy \
-              --only firestore:rules,firestore:indexes,storage,functions,hosting \
+              --only "$only" \
               --non-interactive --force; then
               exit 0
             fi
-            echo "::warning::Publication refusée (essai $try sur 3)."
+            echo "::warning::Publication refusée (essai $try sur 6)."
             # The CLI hides the answer of Google to the release of the rules behind a 409 (its log
-            # file is not even kept then): ask Google once more and show its real answer.
-            GOOGLE_APPLICATION_CREDENTIALS="$key" node ../scripts/diagnostic-release.mjs familia-93286 || true
-            [ "$try" -lt 3 ] && sleep 60
+            # file is not even kept then): ask Google once more and show its real answer. Once the
+            # rules of this main are live (exit code 10), the next tries leave them out: 30/11, a
+            # refused release of the rules also stopped the functions behind it.
+            rc=0
+            GOOGLE_APPLICATION_CREDENTIALS="$key" node ../scripts/diagnostic-release.mjs familia-93286 firestore.rules || rc=$?
+            if [ "$rc" -eq 10 ]; then
+              only=firestore:indexes,storage,functions,hosting
+              echo "Règles Firestore en ligne : les essais suivants publient le reste sans elles."
+            fi
+            [ "$try" -lt 6 ] && sleep 120
           done
           exit 1
