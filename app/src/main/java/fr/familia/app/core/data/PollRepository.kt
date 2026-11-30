@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.model.HelpAsk
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
 import kotlinx.coroutines.flow.Flow
@@ -27,6 +28,8 @@ interface PollRepository {
         authorName: String,
         /** The event it is asked from (récit 2 quater), or null. */
         eventId: String? = null,
+        /** For a « coup de main » (récit 129 bis): how many, the details, until when, where. */
+        help: HelpAsk? = null,
     ): String
 
     /** The vote of [memberId], written by [votedBy] (themselves or one of their adults). */

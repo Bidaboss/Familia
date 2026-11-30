@@ -47,6 +47,8 @@ class PollEditViewModel(
     /** « Modifier le sondage » (récit 127): the poll to modify; null for a new poll. */
     private val pollId: String? = null,
     private val now: () -> Instant = Instant::now,
+    /** The kind tile chosen at first: « Demander un coup de main » from « Publier » (récit 129 bis). */
+    private val initialKind: Poll.Kind? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<PollEditUiState>(PollEditUiState.Loading)
@@ -88,7 +90,13 @@ class PollEditViewModel(
         me = current
         val everyone = loaded.members.map { it.id }.toSet()
         val event = loadEvent()
-        initialForm = PollForm(askedIds = eventGuests(loaded, event) ?: everyone)
+        val myHousehold = loaded.households.firstOrNull { it.id == current.householdId }
+        initialForm = PollForm(
+            kind = initialKind?.takeIf { event == null } ?: PollForm().kind,
+            askedIds = eventGuests(loaded, event) ?: everyone,
+            // « Où » starts at my household (maquette coup-de-main-sondage, page 2).
+            help = HelpForm(place = myHousehold?.name.orEmpty(), placeHouseholdId = myHousehold?.id),
+        )
         // My household first, then the others; in each, the adults then the children.
         val households = loaded.households.sortedWith(compareBy({ it.id != current.householdId }, { it.name.lowercase() }))
         val groups = households.mapNotNull { household ->
@@ -105,6 +113,7 @@ class PollEditViewModel(
             groups = groups,
             shortcuts = listOf(AskShortcut(null, everyone)) + groups.map { g -> AskShortcut(g.name, g.members.map { it.id }.toSet()) },
             forEvent = event?.let { PollEvent(it.title, it.date) },
+            households = loaded.households.sortedWith(compareBy({ it.id != current.householdId }, { it.name.lowercase() })),
         )
     }
 
@@ -227,6 +236,7 @@ class PollEditViewModel(
             when (form.kind) {
                 Poll.Kind.Date -> form.copy(dates = form.dates + DateChoice())
                 Poll.Kind.Choice -> form.copy(choices = form.choices + "")
+                Poll.Kind.Help -> form
             }
         }
     }
@@ -238,6 +248,7 @@ class PollEditViewModel(
             when (form.kind) {
                 Poll.Kind.Date -> form.copy(dates = form.dates.filterIndexed { i, _ -> i != index })
                 Poll.Kind.Choice -> form.copy(choices = form.choices.filterIndexed { i, _ -> i != index })
+                Poll.Kind.Help -> form
             }
         }
     }
@@ -271,10 +282,11 @@ class PollEditViewModel(
                         multiple = form.kind == Poll.Kind.Choice && form.multiple,
                         askedIds = asked,
                         viewerIds = pollViewers(author.id, asked, members),
-                        closesAt = form.closesOn?.let(::closesAtFor),
+                        closesAt = closesAtOf(form),
                         authorId = author.id,
                         authorName = author.firstName,
                         eventId = eventId,
+                        help = form.help.ask().takeIf { form.kind == Poll.Kind.Help },
                     )
                 }
                 // Still pending after the timeout: queued offline, sent when the network is back.
@@ -319,6 +331,15 @@ class PollEditViewModel(
     }
 }
 
+/**
+ * When answers stop: the end date chosen; for a « coup de main » on a day (récit 129 bis), the end
+ * of that day, so an old request does not stay open.
+ */
+internal fun closesAtOf(form: PollForm): java.time.Instant? {
+    val helpDay = form.help.day.takeIf { form.kind == Poll.Kind.Help && !form.help.anyDay }
+    return (helpDay ?: form.closesOn)?.let(::closesAtFor)
+}
+
 private const val KEY_SENT = "pollDraft.sent"
 private const val KEY_DRAFT = "pollDraft."
 
@@ -332,6 +353,11 @@ internal fun saveDraft(handle: SavedStateHandle, form: PollForm) {
     handle[KEY_DRAFT + "asked"] = ArrayList(form.askedIds)
     handle[KEY_DRAFT + "closesOn"] = form.closesOn?.toString()
     handle[KEY_DRAFT + "motive"] = form.motive?.name
+    val help = form.help
+    handle[KEY_DRAFT + "help"] = arrayListOf(
+        help.details, help.day?.toString().orEmpty(), help.anyDay.toString(), help.start?.toString().orEmpty(),
+        help.end?.toString().orEmpty(), help.placeKind.name, help.place, help.placeHouseholdId.orEmpty(), help.wanted.toString(),
+    )
 }
 
 /** The form kept before Android stopped the app, or null when nothing was typed yet. */
@@ -351,5 +377,18 @@ internal fun restoreDraft(handle: SavedStateHandle): PollForm? {
         askedIds = handle.get<ArrayList<String>>(KEY_DRAFT + "asked").orEmpty().toSet(),
         closesOn = handle.get<String>(KEY_DRAFT + "closesOn")?.let(day),
         motive = PollMotive.entries.firstOrNull { it.name == handle.get<String>(KEY_DRAFT + "motive") },
+        help = handle.get<ArrayList<String>>(KEY_DRAFT + "help")?.takeIf { it.size == 9 }?.let { h ->
+            HelpForm(
+                details = h[0],
+                day = day(h[1]),
+                anyDay = h[2] == "true",
+                start = time(h[3]),
+                end = time(h[4]),
+                placeKind = fr.familia.app.core.model.PlaceKind.entries.firstOrNull { it.name == h[5] } ?: defaults.help.placeKind,
+                place = h[6],
+                placeHouseholdId = h[7].ifEmpty { null },
+                wanted = h[8].toIntOrNull() ?: 1,
+            )
+        } ?: defaults.help,
     )
 }

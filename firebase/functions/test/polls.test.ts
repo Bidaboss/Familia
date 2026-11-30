@@ -6,6 +6,7 @@ import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { formatTime, Notice } from '../src/logic';
 import {
+  completeHelp, helpCompleteNotice, helpEvent, helpYes, namesList, onHelpVoteWritten,
   chosenGuests, chosenNotice, closeDuePolls, closeEventPolls, deletePollVotes, deleteVotesOf, formatOption, newPollNotice, onPollClosed,
   onPollCreated, PollData, pollOfEvent, remapVote, remapVotes, resultNotice, VoteData, winners,
 } from '../src/polls';
@@ -269,3 +270,136 @@ describe('the date chosen, against the emulator (récit 127)', () => {
     assert.equal(sends.length, count);
   });
 });
+
+describe('« Demander un coup de main » (récit 129 bis)', () => {
+  const help = (overrides: Partial<PollData> = {}): PollData => poll({
+    kind: 'help', question: 'Qui peut garder Noé vendredi soir ?', options: ['2026-12-04 19:00'],
+    help: { wanted: 2, details: 'Il dîne à 19 h 30.', endTime: '23:00', place: 'Foyer Martin', placeKind: 'household', placeHouseholdId: 'h1' },
+    ...overrides,
+  });
+  const yesNo = (memberId: string, answer: 'yes' | 'no', votedBy = memberId): VoteData => ({ memberId, answers: [answer], votedBy });
+
+  test('a new one says who asks', () => {
+    assert.equal(newPollNotice('p1', help()).body, 'Camille demande : « Qui peut garder Noé vendredi soir ? »');
+  });
+
+  test('the yes of those asked count, in order', () => {
+    assert.deepEqual(helpYes(help(), [yesNo('ines', 'yes'), yesNo('noe', 'no'), yesNo('lou', 'yes')]), ['ines']);
+  });
+
+  test('its event is for the one who asked and the yes, on its day, with its place; none for « Peu importe »', () => {
+    const event = helpEvent(help(), ['ines', 'camille']);
+    assert.equal(event?.date, '2026-12-04');
+    assert.equal(event?.time, '19:00');
+    assert.equal(event?.targetType, 'members');
+    assert.deepEqual(event?.memberIds, ['camille', 'ines']);
+    assert.equal(event?.placeKind, 'household');
+    assert.equal(event?.note, `Jusqu'à ${formatTime('23:00')}.\nIl dîne à 19 h 30.`);
+    assert.equal(helpEvent(help({ options: ['any'] }), ['ines']), null);
+    const other = helpEvent(help({ help: { wanted: 1, details: null, endTime: null, place: 'Au parc', placeKind: null, placeHouseholdId: null } }), []);
+    assert.equal(other?.placeKind, undefined);
+    assert.equal(other?.note, null);
+  });
+
+  test('the notice names the helpers', () => {
+    assert.equal(namesList(['Inès', 'Noé', 'Lou']), 'Inès, Noé et Lou');
+    assert.equal(helpCompleteNotice('p1', help(), ['Inès', 'Noé'], 'poll-p1').body, "« Qui peut garder Noé vendredi soir ? » Avec Inès et Noé. C'est dans le Planning.");
+    assert.equal(helpCompleteNotice('p1', help(), ['Inès'], null).body, '« Qui peut garder Noé vendredi soir ? » Avec Inès.');
+  });
+});
+
+describe('« Demander un coup de main », against the emulator (récit 129 bis)', () => {
+  const app = initializeApp({ projectId: 'demo-familia' }, 'polls-help-test');
+  const db = getFirestore(app);
+  after(() => deleteApp(app));
+  const help = (overrides: Record<string, unknown> = {}) => ({
+    ...poll({ kind: 'help', question: 'Qui peut aider au déménagement ?', options: ['2026-12-05 09:00'] }),
+    askedIds: ['camille', 'ines', 'noe', 'lou'], viewerIds: ['camille', 'ines', 'noe', 'lou'],
+    help: { wanted: 2, details: null, endTime: null, place: null, placeKind: null, placeHouseholdId: null },
+    ...overrides,
+  });
+  const recorder = () => {
+    const sent: string[] = [];
+    const send: Sender = async (token) => {
+      sent.push(token);
+      return 'ok';
+    };
+    return { sent, send };
+  };
+
+  beforeEach(async () => {
+    for (const c of ['polls', 'events', 'remindersSent', 'members']) await db.recursiveDelete(db.collection(c));
+    await db.doc('members/camille').set({ firstName: 'Camille', profile: 'adult', parentIds: [] });
+    await db.doc('members/ines').set({ firstName: 'Inès', profile: 'adult', parentIds: [] });
+    await db.doc('members/lou').set({ firstName: 'Lou', profile: 'adult', parentIds: [] });
+    await db.doc('members/noe').set({ firstName: 'Noé', profile: 'childWithoutApp', parentIds: ['camille'] });
+    for (const id of ['camille', 'ines', 'lou']) await db.doc(`members/${id}/devices/token-${id}`).set({ updatedAt: new Date() });
+  });
+
+  test('one yes is not enough; the second completes it once, with its event for them only', async () => {
+    await db.doc('polls/h1').set(help());
+    const { sent, send } = recorder();
+    await db.doc('polls/h1/votes/ines').set(yesNoDoc('ines', 'yes'));
+    await onHelpVoteWritten(db, send, 'h1', 'ines', null, yesNoDoc('ines', 'yes'));
+    assert.equal((await db.doc('polls/h1').get()).get('closed'), false);
+    await db.doc('polls/h1/votes/lou').set(yesNoDoc('lou', 'no'));
+    await db.doc('polls/h1/votes/noe').set(yesNoDoc('noe', 'yes', 'camille'));
+    await onHelpVoteWritten(db, send, 'h1', 'noe', null, yesNoDoc('noe', 'yes', 'camille'));
+    const done = (await db.doc('polls/h1').get()).data();
+    assert.equal(done?.closed, true);
+    assert.equal(done?.chosen, 0);
+    assert.equal(done?.createdEventId, 'poll-h1');
+    const event = (await db.doc('events/poll-h1').get()).data();
+    assert.deepEqual(event?.memberIds, ['camille', 'ines', 'noe']);
+    assert.equal(event?.targetType, 'members');
+    assert.equal((await db.doc('events/poll-h1/rsvps/noe').get()).get('answeredBy'), 'camille');
+    assert.equal((await db.doc('events/poll-h1/rsvps/lou').get()).exists, false);
+    // Camille (who asked, and for Noé) and Inès are told, Lou who said no is not.
+    assert.deepEqual([...sent].sort(), ['token-camille', 'token-ines']);
+    // Run again: nothing more.
+    await onHelpVoteWritten(db, send, 'h1', 'noe', null, yesNoDoc('noe', 'yes', 'camille'));
+    assert.equal(sent.length, 2);
+  });
+
+  test('« Je ne peux plus » once complete: out of the event, and only the one who asked is told', async () => {
+    await db.doc('polls/h1').set(help({ closed: true, chosen: 0, createdEventId: 'poll-h1' }));
+    await db.doc('events/poll-h1').set({ title: 'Déménagement', memberIds: ['camille', 'ines', 'lou'], targetType: 'members' });
+    await db.doc('events/poll-h1/rsvps/ines').set({ status: 'yes', answeredBy: 'ines' });
+    const { sent, send } = recorder();
+    await onHelpVoteWritten(db, send, 'h1', 'ines', yesNoDoc('ines', 'yes'), yesNoDoc('ines', 'no'));
+    assert.deepEqual((await db.doc('events/poll-h1').get()).get('memberIds'), ['camille', 'lou']);
+    assert.equal((await db.doc('events/poll-h1/rsvps/ines').get()).exists, false);
+    assert.deepEqual(sent, ['token-camille']);
+  });
+
+  test('ended by its author: made with those found; « Peu importe »: told, no event', async () => {
+    await db.doc('polls/h1').set(help({ closed: true }));
+    await db.doc('polls/h1/votes/ines').set(yesNoDoc('ines', 'yes'));
+    const { sent, send } = recorder();
+    await onPollClosed(db, send, 'h1', help() as PollData, help({ closed: true }) as PollData, 'camille');
+    assert.deepEqual((await db.doc('events/poll-h1').get()).get('memberIds'), ['camille', 'ines']);
+    assert.deepEqual(sent, ['token-ines']);
+
+    await db.doc('polls/h2').set(help({ options: ['any'], closed: true }));
+    await db.doc('polls/h2/votes/lou').set(yesNoDoc('lou', 'yes'));
+    assert.equal(await completeHelp(db, send, 'h2', true, 'camille'), null);
+    assert.equal((await db.doc('polls/h2').get()).get('chosen'), 0);
+    assert.equal((await db.doc('events/poll-h2').get()).exists, false);
+    assert.ok(sent.includes('token-lou'));
+  });
+
+  test('closed by its end date, or by hand with nobody: nothing is made', async () => {
+    await db.doc('polls/h1').set(help({ closed: true }));
+    await db.doc('polls/h1/votes/ines').set(yesNoDoc('ines', 'yes'));
+    const { sent, send } = recorder();
+    await onPollClosed(db, send, 'h1', help() as PollData, help({ closed: true }) as PollData, null);
+    assert.equal((await db.doc('polls/h1').get()).get('chosen'), null);
+    await db.doc('polls/h2').set(help({ closed: true }));
+    assert.equal(await completeHelp(db, send, 'h2', true, 'camille'), null);
+    assert.equal(sent.length, 0);
+  });
+});
+
+function yesNoDoc(memberId: string, answer: 'yes' | 'no', votedBy = memberId): VoteData {
+  return { memberId, answers: [answer], votedBy };
+}

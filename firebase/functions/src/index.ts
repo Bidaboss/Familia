@@ -33,7 +33,7 @@ import { deleteEndedGoodDeals, sendGoodDealsSummary } from './goodDeals';
 import { deleteLoanOf, onLendLoanWritten, releaseLendItemsOf, sendLendReminders, type LendLoanData } from './lendItems';
 import { deleteJoinMeOf, JoinMeData, onJoinMeCreated } from './joinMe';
 import { AnnouncementData, deleteAnnouncementsOf, onAnnouncementCreated } from './announcements';
-import { closeDuePolls, closeEventPolls, deletePollVotes, deleteVotesOf, onPollClosed, onPollCreated, PollData, pollOfEvent, remapVotes } from './polls';
+import { closeDuePolls, closeEventPolls, deletePollVotes, deleteVotesOf, onHelpVoteWritten, onPollClosed, onPollCreated, PollData, pollOfEvent, remapVotes, VoteData } from './polls';
 import { cloudMonitoring } from './monitoring';
 import { deleteMemberNotebook, syncNotebookEntry, syncNotebookItem } from './notebook';
 import {
@@ -1114,6 +1114,13 @@ export const onPollUpdated = onDocumentUpdatedWithAuthContext('polls/{pollId}', 
 
 export const onPollDeleted = onDocumentDeleted('polls/{pollId}', async (event) => {
   await deletePollVotes(getFirestore(), event.params.pollId);
+});
+
+// « Demander un coup de main » (récit 129 bis): enough yes complete it; a yes withdrawn once complete leaves its event.
+export const onPollVoteWritten = onDocumentWritten('polls/{pollId}/votes/{memberId}', async (event) => {
+  const before = (event.data?.before.data() ?? null) as VoteData | null;
+  const after = (event.data?.after.data() ?? null) as VoteData | null;
+  await onHelpVoteWritten(getFirestore(), send, event.params.pollId, event.params.memberId, before, after);
 });
 
 // --- « Rejoignez-moi » (récit 33) -----------------------------------------------------------------

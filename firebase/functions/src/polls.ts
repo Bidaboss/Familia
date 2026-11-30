@@ -5,8 +5,20 @@ import { Firestore, Timestamp } from 'firebase-admin/firestore';
 import { formatDay, formatTime, Notice } from './logic';
 import { loadMembers, notify, Sender } from './store';
 
+/** What a « coup de main » asks besides its question (récit 129 bis). */
+export interface HelpData {
+  wanted: number;
+  details: string | null;
+  endTime: string | null;
+  place: string | null;
+  placeKind: 'address' | 'household' | null;
+  placeHouseholdId: string | null;
+}
+
 export interface PollData {
-  kind: 'date' | 'choice';
+  kind: 'date' | 'choice' | 'help';
+  /** For a « coup de main » only. */
+  help?: HelpData;
   question: string;
   options: string[];
   multiple: boolean;
@@ -36,6 +48,9 @@ export function formatOption(option: string): string {
 }
 
 export function newPollNotice(pollId: string, poll: PollData): Notice {
+  if (poll.kind === 'help') {
+    return { channel: 'events', title: 'Un coup de main ?', body: `${poll.authorName} demande : « ${poll.question} »`, pollId };
+  }
   const body = poll.kind === 'date'
     ? `${poll.authorName} propose des dates pour « ${poll.question} ». Dis quand tu es disponible.`
     : `${poll.authorName} te demande ton avis : « ${poll.question} »`;
@@ -118,6 +133,12 @@ async function votesOf(db: Firestore, pollId: string): Promise<VoteData[]> {
 export async function onPollClosed(
   db: Firestore, send: Sender, pollId: string, before: PollData, after: PollData, actorId: string | null,
 ): Promise<void> {
+  if (after.kind === 'help') {
+    // Ended by its author before it was complete: the event is made with those found (récit 129 bis).
+    // Closed by its end date (actorId null): the day has passed, nothing is made.
+    if (!before.closed && after.closed && after.chosen == null && actorId) await completeHelp(db, send, pollId, true, actorId);
+    return;
+  }
   if (after.kind === 'date' && before.chosen == null && after.chosen != null && after.createdEventId) {
     const eventId = after.createdEventId;
     const guests = chosenGuests(after.chosen, await votesOf(db, pollId));
@@ -235,4 +256,163 @@ export async function deletePollVotes(db: Firestore, pollId: string): Promise<vo
 export async function deleteVotesOf(db: Firestore, memberId: string): Promise<void> {
   const votes = await db.collectionGroup('votes').where('memberId', '==', memberId).get();
   for (const v of votes.docs) await v.ref.delete();
+}
+
+// --- « Demander un coup de main » (récit 129 bis) ---------------------------------------------
+
+/** The one option of a « coup de main » for « Peu importe »: no day, no time, never an event. */
+export const HELP_ANY_DAY = 'any';
+
+/** Those who said « Je peux », among those asked, in the order of the votes. */
+export function helpYes(poll: PollData, votes: VoteData[]): string[] {
+  return votes.filter((v) => poll.askedIds.includes(v.memberId) && v.answers?.[0] === 'yes').map((v) => v.memberId);
+}
+
+/** « Camille », « Camille et Inès », « Camille, Inès et Noé ». */
+export function namesList(names: string[]): string {
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`;
+}
+
+/**
+ * The event of a « coup de main » complete: on its day and hour, for the one who asked and those
+ * who said yes only (targetType 'members'), with its place; the end hour and the details in the
+ * note. Null for « Peu importe »: no day, no event.
+ */
+export function helpEvent(poll: PollData, yes: string[]): Record<string, unknown> | null {
+  const option = poll.options[0];
+  if (!option || option === HELP_ANY_DAY) return null;
+  const [date, time] = option.split(' ');
+  const help = poll.help;
+  const until = help?.endTime ? `Jusqu'à ${formatTime(help.endTime)}.` : null;
+  const note = [until, help?.details ?? null].filter((t): t is string => !!t).join('\n').slice(0, 1000) || null;
+  const place = help?.placeKind === 'household' || help?.placeKind === 'address'
+    ? { placeKind: help.placeKind, placeHouseholdId: help.placeKind === 'household' ? help.placeHouseholdId : null }
+    : {};
+  return {
+    title: poll.question.trim().slice(0, 80),
+    date,
+    time: time ?? null,
+    place: help?.place ?? null,
+    ...place,
+    note,
+    targetType: 'members',
+    targetMemberId: null,
+    householdId: null,
+    memberIds: [...new Set([poll.authorId, ...yes])].slice(0, 30),
+    authorId: poll.authorId,
+    authorName: poll.authorName,
+  };
+}
+
+/** The one notice of a « coup de main » complete, to the one who asked and those who said yes. */
+export function helpCompleteNotice(pollId: string, poll: PollData, helperNames: string[], eventId: string | null): Notice {
+  const who = helperNames.length > 0 ? ` Avec ${namesList(helperNames)}.` : '';
+  const planning = eventId ? " C'est dans le Planning." : '';
+  return {
+    channel: 'events',
+    title: "Coup de main : c'est complet",
+    body: `« ${poll.question} »${who}${planning}`,
+    pollId,
+    ...(eventId ? { eventId } : {}),
+  };
+}
+
+/** « Inès ne peut plus », to the one who asked only. */
+export function helpWithdrawnNotice(pollId: string, poll: PollData, name: string, eventId: string | null): Notice {
+  return {
+    channel: 'events',
+    title: 'Coup de main',
+    body: `${name} ne peut plus pour « ${poll.question} ».`,
+    pollId,
+    ...(eventId ? { eventId } : {}),
+  };
+}
+
+/**
+ * A « coup de main » is complete: enough said yes, or its author ended it ([manual]). Once only (a
+ * transaction marks it chosen): the poll is closed with its event, the event is made for the one who
+ * asked and those who said yes, with their « Je viens », and they are told once, except [actorId].
+ * Ended by hand with nobody: it stays closed, nobody is told. Returns the event id, or null.
+ */
+export async function completeHelp(
+  db: Firestore, send: Sender, pollId: string, manual: boolean, actorId: string | null,
+): Promise<string | null> {
+  const ref = db.collection('polls').doc(pollId);
+  const votes = await votesOf(db, pollId);
+  const done = await db.runTransaction(async (tx) => {
+    const poll = (await tx.get(ref)).data() as PollData | undefined;
+    if (!poll || poll.kind !== 'help' || poll.chosen != null) return null;
+    const yes = helpYes(poll, votes);
+    if (!manual && (poll.closed || yes.length < (poll.help?.wanted ?? 1))) return null;
+    if (yes.length === 0) return null;
+    const event = helpEvent(poll, yes);
+    const eventId = event ? `${POLL_EVENT_PREFIX}${pollId}` : null;
+    tx.update(ref, { closed: true, chosen: 0, createdEventId: eventId, updatedAt: Timestamp.now() });
+    return { poll, yes, event, eventId };
+  });
+  if (!done) return null;
+  const { poll, yes, event, eventId } = done;
+  if (event && eventId) {
+    const eventRef = db.collection('events').doc(eventId);
+    try {
+      await eventRef.create({ ...event, createdAt: Timestamp.now(), updatedAt: Timestamp.now() });
+    } catch {
+      // Made by an earlier run of this trigger.
+    }
+    const batch = db.batch();
+    for (const id of event.memberIds as string[]) {
+      const vote = votes.find((v) => v.memberId === id);
+      batch.set(eventRef.collection('rsvps').doc(id), { status: 'yes', answeredBy: vote?.votedBy ?? id, updatedAt: Timestamp.now() });
+    }
+    await batch.commit();
+  }
+  const members = await loadMembers(db);
+  const byId = new Map(members.map((m) => [m.id, m]));
+  const withApp = new Set(members.filter((m) => m.profile !== 'childWithoutApp').map((m) => m.id));
+  // A child without the app is told through their responsible adults, who answered for them.
+  const told = [...new Set([poll.authorId, ...yes].flatMap((id) => (withApp.has(id) ? [id] : byId.get(id)?.parentIds ?? [])))];
+  const to = told.filter((id) => id !== actorId);
+  if (to.length === 0) return eventId;
+  try {
+    await db.collection('remindersSent').doc(`helpComplete_${pollId}`).create({
+      expireAt: Timestamp.fromMillis(Date.now() + 3 * 24 * 60 * 60 * 1000),
+    });
+  } catch {
+    return eventId; // Already told by an earlier run.
+  }
+  const names = yes.map((id) => byId.get(id)?.firstName).filter((n): n is string => !!n);
+  await notify(db, send, to, helpCompleteNotice(pollId, poll, names, eventId));
+  return eventId;
+}
+
+/**
+ * A vote of a « coup de main » written. While it is open, enough yes complete it. Once complete, a
+ * yes turned no (« Je ne peux plus ») leaves the event, and only the one who asked is told.
+ */
+export async function onHelpVoteWritten(
+  db: Firestore, send: Sender, pollId: string, memberId: string, before: VoteData | null, after: VoteData | null,
+): Promise<void> {
+  const poll = (await db.collection('polls').doc(pollId).get()).data() as PollData | undefined;
+  if (!poll || poll.kind !== 'help') return;
+  if (poll.chosen == null) {
+    if (!poll.closed && after?.answers?.[0] === 'yes') await completeHelp(db, send, pollId, false, null);
+    return;
+  }
+  if (before?.answers?.[0] !== 'yes' || after?.answers?.[0] === 'yes') return;
+  const eventId = poll.createdEventId;
+  if (eventId) {
+    const eventRef = db.collection('events').doc(eventId);
+    const event = await eventRef.get();
+    const ids = (event.get('memberIds') as string[] | undefined) ?? [];
+    // The one who asked always stays: the rules want one member at least.
+    if (event.exists && ids.includes(memberId) && memberId !== poll.authorId) {
+      await eventRef.update({ memberIds: ids.filter((id) => id !== memberId), updatedAt: Timestamp.now() });
+    }
+    await eventRef.collection('rsvps').doc(memberId).delete();
+  }
+  const members = await loadMembers(db);
+  const name = members.find((m) => m.id === memberId)?.firstName;
+  const to = [poll.authorId].filter((id) => id !== after?.votedBy);
+  if (name && to.length > 0) await notify(db, send, to, helpWithdrawnNotice(pollId, poll, name, eventId));
 }

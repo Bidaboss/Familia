@@ -31,6 +31,7 @@ fun kindLabel(kind: Poll.Kind): String = stringResource(
     when (kind) {
         Poll.Kind.Date -> R.string.poll_kind_date
         Poll.Kind.Choice -> R.string.poll_kind_choice
+        Poll.Kind.Help -> R.string.poll_kind_help
     },
 )
 

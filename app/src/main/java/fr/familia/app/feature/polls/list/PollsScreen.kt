@@ -282,7 +282,7 @@ private fun PollStatus(row: PollRow) {
     when {
         row.meToAnswer -> Badge(stringResource(R.string.polls_you_did_not_answer), GlassColors.Danger, Color.White)
         row.needsAnswer -> Badge(stringResource(R.string.poll_to_answer_for, row.childrenToAnswer.joinToString(", ")), GlassColors.Danger, Color.White)
-        row.poll.chosen != null && row.poll.kind == Poll.Kind.Date -> Badge(stringResource(R.string.polls_in_planning), GlassColors.GreenPale, GlassColors.Green)
+        row.poll.chosen != null && (row.poll.kind == Poll.Kind.Date || row.poll.createdEventId != null) -> Badge(stringResource(R.string.polls_in_planning), GlassColors.GreenPale, GlassColors.Green)
         row.isOpen && row.meAsked -> Badge(stringResource(R.string.polls_answer_sent), GlassColors.GreenPale, GlassColors.Green)
     }
 }

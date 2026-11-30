@@ -1144,6 +1144,15 @@ fun FamiliaApp(
                     composable<PollEditDestination> {
                         PollEditRoute(container = container, currentMember = currentMember, onDone = { navController.popBackStack() })
                     }
+                    composable<PollNewDestination> { entry ->
+                        val key = entry.toRoute<PollNewDestination>().kind
+                        PollEditRoute(
+                            container = container,
+                            currentMember = currentMember,
+                            onDone = { navController.popBackStack() },
+                            initialKind = fr.familia.app.core.model.Poll.Kind.entries.firstOrNull { it.key == key },
+                        )
+                    }
                     composable<EventPollEditDestination> { entry ->
                         PollEditRoute(
                             container = container,

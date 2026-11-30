@@ -178,3 +178,64 @@ test('the author or the admin principal modifies an open poll: question, options
   await assertSucceeds(updateDoc(doc(db, 'polls/p2'), { closed: true, updatedAt: serverTimestamp() }));
   await assertFails(updateDoc(doc(db, 'polls/p2'), { question: 'Trop tard', updatedAt: serverTimestamp() }));
 });
+
+// « Demander un coup de main » (récit 129 bis).
+const helpPoll = (overrides = {}) => poll({
+  kind: 'help',
+  question: 'Qui peut garder Noé vendredi soir ?',
+  options: ['2026-12-04 19:00'],
+  help: { wanted: 2, details: 'Il dîne à 19 h 30.', endTime: '23:00', place: 'Foyer 1', placeKind: 'household', placeHouseholdId: 'h1' },
+  ...overrides,
+});
+const anyDayHelp = { wanted: 1, details: null, endTime: null, place: null, placeKind: null, placeHouseholdId: null };
+
+test('an adult asks a coup de main on one day, or « Peu importe »; its shape is checked', async () => {
+  const db = as(env, ADULT);
+  await assertSucceeds(setDoc(doc(db, 'polls/h1'), helpPoll()));
+  await assertSucceeds(setDoc(doc(db, 'polls/h2'), helpPoll({ options: ['any'], help: anyDayHelp })));
+  const bad = [
+    helpPoll({ options: ['2026-12-04', '2026-12-05'] }),
+    helpPoll({ options: ['soon'] }),
+    helpPoll({ help: undefined }),
+    helpPoll({ help: { ...anyDayHelp, wanted: 0 } }),
+    helpPoll({ help: { ...anyDayHelp, wanted: 21 } }),
+    helpPoll({ help: { ...anyDayHelp, endTime: '25:00' } }),
+    helpPoll({ help: { ...anyDayHelp, placeKind: 'household', place: 'Foyer 9', placeHouseholdId: 'h9' } }),
+    helpPoll({ help: { ...anyDayHelp, extra: true } }),
+    poll({ help: anyDayHelp }),
+    helpPoll({ multiple: true }),
+  ];
+  for (const [i, p] of bad.entries()) {
+    const { help, ...rest } = p;
+    await assertFails(setDoc(doc(db, `polls/bad${i}`), help === undefined ? rest : p));
+  }
+});
+
+test('a coup de main is answered yes or no, never maybe; it is never modified', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'polls/h1'), helpPoll({ createdAt: Timestamp.now(), updatedAt: Timestamp.now() }));
+  });
+  const db = as(env, OTHER_ADULT);
+  await assertSucceeds(setDoc(doc(db, 'polls/h1/votes/adult2'), vote('adult2', ['yes'])));
+  await assertSucceeds(setDoc(doc(db, 'polls/h1/votes/adult2'), vote('adult2', ['no'])));
+  await assertFails(setDoc(doc(db, 'polls/h1/votes/adult2'), vote('adult2', ['maybe'])));
+  await assertFails(setDoc(doc(db, 'polls/h1/votes/adult2'), vote('adult2', ['yes', 'no'])));
+  await assertFails(updateDoc(doc(as(env, ADULT), 'polls/h1'), { question: 'Autre', updatedAt: serverTimestamp() }));
+  await assertSucceeds(updateDoc(doc(as(env, ADULT), 'polls/h1'), { closed: true, updatedAt: serverTimestamp() }));
+});
+
+test('once complete, a yes may only become a no (« Je ne peux plus »)', async () => {
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'polls/h1'), helpPoll({ closed: true, chosen: 0, createdEventId: 'poll-h1', createdAt: Timestamp.now(), updatedAt: Timestamp.now() }));
+    await setDoc(doc(db, 'polls/h1/votes/adult2'), { memberId: 'adult2', answers: ['yes'], votedBy: 'adult2', updatedAt: Timestamp.now() });
+    await setDoc(doc(db, 'polls/h1/votes/child1'), { memberId: 'child1', answers: ['no'], votedBy: 'adult1', updatedAt: Timestamp.now() });
+    await setDoc(doc(db, 'polls/h2'), helpPoll({ closed: true, createdAt: Timestamp.now(), updatedAt: Timestamp.now() }));
+    await setDoc(doc(db, 'polls/h2/votes/adult2'), { memberId: 'adult2', answers: ['yes'], votedBy: 'adult2', updatedAt: Timestamp.now() });
+  });
+  await assertFails(setDoc(doc(as(env, ADULT), 'polls/h1/votes/child1'), vote('child1', ['yes'], 'adult1')));
+  await assertFails(setDoc(doc(as(env, NEIGHBOUR), 'polls/h1/votes/adult2'), vote('adult2', ['no'], NEIGHBOUR.memberId)));
+  await assertSucceeds(setDoc(doc(as(env, OTHER_ADULT), 'polls/h1/votes/adult2'), vote('adult2', ['no'])));
+  // Closed by hand before it was complete: no change.
+  await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'polls/h2/votes/adult2'), vote('adult2', ['no'])));
+});

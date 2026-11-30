@@ -61,5 +61,10 @@ sealed interface PollDetailUiState {
         /** « 9 sur 12 ont répondu »: the members asked who answered, and all those asked. */
         val answeredCount: Int = 0,
         val askedCount: Int = 0,
+        /**
+         * A « coup de main » complete (récit 129 bis): me and my children who said « Je peux », who
+         * may still withdraw (« Je ne peux plus »); the one who asked is then told.
+         */
+        val withdrawable: List<AnswerCard> = emptyList(),
     ) : PollDetailUiState
 }

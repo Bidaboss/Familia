@@ -25,9 +25,11 @@ fun PollEditRoute(
     eventId: String? = null,
     pollId: String? = null,
     onDeleted: () -> Unit = onDone,
+    /** The kind chosen at first: « Demander un coup de main » from « Publier » (récit 129 bis). */
+    initialKind: fr.familia.app.core.model.Poll.Kind? = null,
 ) {
     val viewModel: PollEditViewModel = viewModel(
-        key = "pollEdit-$eventId-$pollId",
+        key = "pollEdit-$eventId-$pollId-${initialKind?.key}",
         factory = viewModelFactory {
             initializer {
                 PollEditViewModel(
@@ -35,6 +37,7 @@ fun PollEditRoute(
                     eventId = eventId, events = container?.eventRepository,
                     savedState = createSavedStateHandle(),
                     pollId = pollId,
+                    initialKind = initialKind,
                 )
             }
         },
@@ -44,7 +47,13 @@ fun PollEditRoute(
         if (state == PollEditUiState.Done) onDone()
         if (state == PollEditUiState.Deleted) onDeleted()
     }
-    val days = (state as? PollEditUiState.Editing)?.form?.dates?.mapNotNull { it.day }?.distinct().orEmpty()
+    val form = (state as? PollEditUiState.Editing)?.form
+    // A « coup de main » checks its one day (récit 129 bis), a date poll each date proposed.
+    val days = if (form?.kind == fr.familia.app.core.model.Poll.Kind.Help) {
+        listOfNotNull(form.help.day.takeIf { !form.help.anyDay })
+    } else {
+        form?.dates?.mapNotNull { it.day }?.distinct().orEmpty()
+    }
     val planned = rememberPlanned(container, currentMember.id, days)
     PollEditScreen(
         state = state,

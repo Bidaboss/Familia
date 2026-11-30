@@ -109,6 +109,8 @@ fun PollDetailScreen(
     onShare: (() -> Unit)? = null,
     /** « Modifier le sondage » (récit 127), for its author or the admin principal while it is open. */
     onModify: () -> Unit = {},
+    /** « Je peux », « Je ne peux pas », « Je ne peux plus » of a « coup de main » (récit 129 bis), sent at once. */
+    onAnswerHelp: (memberId: String, answer: DateAnswer) -> Unit = { _, _ -> },
 ) {
     GlassPage(
         title = stringResource(R.string.poll_detail_title),
@@ -120,7 +122,7 @@ fun PollDetailScreen(
         bottomBar = {
             val success = state as? PollDetailUiState.Success
             val mine = success?.answers?.firstOrNull { it.isMe }
-            if (success != null && mine != null && !mine.isSaved) {
+            if (success != null && mine != null && !mine.isSaved && success.poll.kind != Poll.Kind.Help) {
                 StickyActionBar(stringResource(R.string.poll_answer_send), onClick = { onSend(mine.memberId) }, enabled = !success.isBusy)
             }
         },
@@ -136,7 +138,11 @@ fun PollDetailScreen(
                         modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
                     )
                 }
-                is PollDetailUiState.Success -> Content(state, today, onAnswer, onToggleChoice, onSend, onClose, onChooseDate, onDelete, onOpenEvent, onModify)
+                is PollDetailUiState.Success -> if (state.poll.kind == Poll.Kind.Help) {
+                    HelpContent(state, today, onAnswerHelp, onClose, onDelete, onOpenEvent)
+                } else {
+                    Content(state, today, onAnswer, onToggleChoice, onSend, onClose, onChooseDate, onDelete, onOpenEvent, onModify)
+                }
             }
         }
     }
@@ -274,6 +280,136 @@ private fun Content(
     }
 }
 
+/**
+ * A « coup de main » (récit 129 bis): the header, when, where and the details, « 1 sur 2 trouvée »
+ * with the names and its bar, then « Je peux » / « Je ne peux pas » for me and each child I answer
+ * for, sent at once. Once complete, « Je ne peux plus » for those who said yes. Its author ends it
+ * (« Terminer »: the server then makes the event with those found) or deletes it once ended.
+ */
+@Composable
+private fun HelpContent(
+    state: PollDetailUiState.Success,
+    today: LocalDate,
+    onAnswerHelp: (String, DateAnswer) -> Unit,
+    onClose: () -> Unit,
+    onDelete: () -> Unit,
+    onOpenEvent: (String) -> Unit,
+) {
+    val poll = state.poll
+    val help = poll.help
+    var confirmClose by rememberSaveable { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    val found = state.results.firstOrNull()?.yesNames.orEmpty()
+    val wanted = help?.wanted ?: 1
+    Column(
+        modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Header(state, today, onOpenEvent)
+        GlassSection(stringResource(R.string.poll_help_section_ask)) {
+            Text(helpWhen(poll, today), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            help?.place?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.poll_help_place_at, it), fontWeight = FontWeight.Bold) }
+            help?.details?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            val fraction = (found.size.toFloat() / wanted).coerceIn(0f, 1f)
+            Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(GlassColors.Line).clearAndSetSemantics { }) {
+                Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(GlassColors.Green))
+            }
+            val count = pluralStringResource(R.plurals.poll_help_found, found.size, found.size, wanted)
+            Text(
+                listOfNotNull(count, found.takeIf { it.isNotEmpty() }?.joinToString(", ")).joinToString(" · "),
+                fontWeight = FontWeight.Bold,
+                color = GlassColors.Green,
+            )
+        }
+        state.answers.sortedByDescending { it.isMe }.forEach { card ->
+            GlassSection(if (card.isMe) stringResource(R.string.poll_my_answer) else stringResource(R.string.poll_answer_for, card.firstName)) {
+                val answer = card.draft.answers.firstOrNull()
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    AnswerButton(
+                        stringResource(R.string.poll_help_can),
+                        selected = answer == DateAnswer.Yes && card.isSaved,
+                        onClick = { if (!state.isBusy) onAnswerHelp(card.memberId, DateAnswer.Yes) },
+                        modifier = Modifier.weight(1f),
+                    )
+                    AnswerButton(
+                        stringResource(R.string.poll_help_cannot),
+                        selected = answer == DateAnswer.No && card.isSaved,
+                        onClick = { if (!state.isBusy) onAnswerHelp(card.memberId, DateAnswer.No) },
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if (card.isSaved) {
+                    FormHint(stringResource(if (answer == DateAnswer.Yes) R.string.poll_help_said_yes else R.string.poll_help_said_no))
+                }
+            }
+        }
+        if (state.withdrawable.isNotEmpty()) {
+            GlassSection(stringResource(R.string.poll_help_section_withdraw)) {
+                Text(stringResource(R.string.poll_help_withdraw_hint), fontWeight = FontWeight.SemiBold)
+                state.withdrawable.forEach { card ->
+                    GlassButton(
+                        if (card.isMe) stringResource(R.string.poll_help_withdraw) else stringResource(R.string.poll_help_withdraw_for, card.firstName),
+                        onClick = { onAnswerHelp(card.memberId, DateAnswer.No) },
+                        enabled = !state.isBusy,
+                        danger = true,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+        }
+        if (state.canManage && state.isOpen) {
+            GlassSection(stringResource(R.string.poll_for_author)) {
+                Text(stringResource(R.string.poll_help_close_hint), fontWeight = FontWeight.SemiBold)
+                GlassButton(stringResource(R.string.poll_close_confirm), onClick = { confirmClose = true }, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth())
+            }
+        }
+        if (state.canManage && !state.isOpen) {
+            GlassButton(
+                stringResource(R.string.poll_delete),
+                onClick = { confirmDelete = true },
+                enabled = !state.isBusy,
+                danger = true,
+                modifier = Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp),
+            )
+        }
+    }
+    if (confirmClose) {
+        Confirm(
+            title = stringResource(R.string.poll_close_title),
+            body = stringResource(R.string.poll_help_close_body),
+            confirm = stringResource(R.string.poll_close_confirm),
+            onConfirm = { confirmClose = false; onClose() },
+            onDismiss = { confirmClose = false },
+        )
+    }
+    if (confirmDelete) {
+        Confirm(
+            title = stringResource(R.string.poll_delete_title),
+            body = stringResource(R.string.poll_delete_body),
+            confirm = stringResource(R.string.poll_delete_confirm),
+            onConfirm = { confirmDelete = false; onDelete() },
+            onDismiss = { confirmDelete = false },
+        )
+    }
+}
+
+/** « Ven. 4 décembre, 19 h – 23 h », or « Pas de date ni heure » for « Peu importe ». */
+@Composable
+internal fun helpWhen(poll: Poll, today: LocalDate): String {
+    val (day, time) = poll.helpDay ?: return stringResource(R.string.poll_help_any_day)
+    val dayLabel = optionLabel(poll.copy(kind = Poll.Kind.Date, options = listOf(Poll.dateOptionKey(day, null))), 0, today)
+    val end = poll.help?.endTime
+    return when {
+        time != null && end != null -> stringResource(R.string.poll_help_when_range, dayLabel, frenchTime(time), frenchTime(end))
+        time != null -> stringResource(R.string.poll_help_when_from, dayLabel, frenchTime(time))
+        else -> dayLabel
+    }
+}
+
+/** « 19 h », « 19 h 30 ». */
+internal fun frenchTime(time: java.time.LocalTime): String =
+    if (time.minute == 0) "${time.hour} h" else "${time.hour} h ${"%02d".format(time.minute)}"
+
 /** « sam. 19 », the day of « 📅 Choisir le sam. 19 ». */
 internal fun leaderDayLabel(poll: Poll, index: Int): String {
     val day = Poll.dateOption(poll.options.getOrNull(index).orEmpty())?.first ?: return ""
@@ -302,6 +438,9 @@ private fun Header(state: PollDetailUiState.Success, today: LocalDate, onOpenEve
             modifier = Modifier.semantics { heading() },
         )
         val status = when {
+            poll.kind == Poll.Kind.Help && poll.isComplete -> stringResource(R.string.poll_help_complete)
+            poll.kind == Poll.Kind.Help && !state.isOpen -> stringResource(R.string.poll_closed)
+            poll.kind == Poll.Kind.Help -> null
             poll.chosen != null -> stringResource(R.string.poll_chosen_date, optionLabel(poll, poll.chosen, today))
             !state.isOpen -> stringResource(R.string.poll_closed)
             poll.closesAt != null -> stringResource(R.string.poll_until, closingDayLabel(lastDayOf(poll.closesAt)))
@@ -606,6 +745,27 @@ private fun Confirm(title: String, body: String, confirm: String, onConfirm: () 
 }
 
 /** Fictional data for previews and screenshots. */
+/** A « coup de main » with one helper found out of two (récit 129 bis), for previews and screenshots. */
+internal fun previewHelpDetail(): PollDetailUiState.Success {
+    val base = previewPollDetail()
+    return base.copy(
+        poll = base.poll.copy(
+            kind = Poll.Kind.Help,
+            question = "Qui peut garder Noé vendredi soir ?",
+            options = listOf("2026-12-04 19:00"),
+            closesAt = Instant.parse("2026-12-04T23:00:00Z"),
+            help = fr.familia.app.core.model.HelpAsk(2, "Il dîne à 19 h 30. Merci !", java.time.LocalTime.of(23, 0), "Foyer Petit"),
+        ),
+        answers = listOf(
+            AnswerCard("me", "Camille", isMe = true, draft = Draft(listOf(DateAnswer.Yes)), isSaved = true),
+            AnswerCard("noe", "Noé", isMe = false, draft = Draft(listOf(null)), isSaved = false),
+        ),
+        results = listOf(OptionResult(0, listOf("Camille"), emptyList(), isLeader = false, isChosen = false)),
+        table = emptyList(),
+        answeredCount = 2,
+    )
+}
+
 internal fun previewPollDetail(kind: Poll.Kind = Poll.Kind.Date): PollDetailUiState.Success {
     val poll = Poll(
         id = "p1",

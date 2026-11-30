@@ -12,6 +12,7 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
+import fr.familia.app.core.model.helpers
 import fr.familia.app.core.model.leaders
 import fr.familia.app.core.model.notAnswered
 import fr.familia.app.core.model.tally
@@ -150,7 +151,28 @@ class PollDetailViewModel(
             error = act.error,
             answeredCount = counted.size,
             askedCount = poll.askedIds.count { it in byId },
+            withdrawable = if (!poll.isComplete) {
+                emptyList()
+            } else {
+                val yes = helpers(poll, counted).toSet()
+                pollAnswerers(poll, me, family).filter { it.id in yes }.map { member ->
+                    AnswerCard(member.id, member.firstName, isMe = member.id == me.id, draft = Draft(listOf(DateAnswer.Yes)), isSaved = true)
+                }
+            },
         )
+    }
+
+    /**
+     * « Je peux » or « Je ne peux pas » for [memberId] (récit 129 bis), sent at once. Once the
+     * « coup de main » is complete, « Je ne peux plus » (No) is the only change the rules take.
+     */
+    fun answerHelp(memberId: String, answer: DateAnswer) {
+        val loaded = latest ?: return
+        val repo = polls ?: return
+        if (loaded.poll.kind != Poll.Kind.Help || memberId !in loaded.poll.askedIds) return
+        incomplete.update { it - memberId }
+        val vote = PollVote(memberId = memberId, answers = listOf(answer), votedBy = currentMemberId)
+        write(onSuccess = { drafts.update { it - memberId } }) { repo.vote(pollId, vote) }
     }
 
     /** One date answer of [memberId]. */
@@ -276,17 +298,17 @@ class PollDetailViewModel(
 }
 
 internal fun emptyDraft(poll: Poll): Draft =
-    if (poll.kind == Poll.Kind.Date) Draft(answers = poll.options.map { null }) else Draft()
+    if (poll.kind != Poll.Kind.Choice) Draft(answers = poll.options.map { null }) else Draft()
 
 internal fun draftOf(poll: Poll, vote: PollVote): Draft =
-    if (poll.kind == Poll.Kind.Date) {
+    if (poll.kind != Poll.Kind.Choice) {
         Draft(answers = poll.options.indices.map { vote.answers.getOrNull(it) })
     } else {
         Draft(choices = vote.choices.toSet())
     }
 
 internal fun isComplete(poll: Poll, draft: Draft): Boolean =
-    if (poll.kind == Poll.Kind.Date) {
+    if (poll.kind != Poll.Kind.Choice) {
         draft.answers.size == poll.options.size && draft.answers.all { it != null }
     } else {
         draft.choices.isNotEmpty()

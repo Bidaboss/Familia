@@ -7,10 +7,12 @@ import fr.familia.app.core.model.Poll
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.feature.polls.detail.PollDetailScreen
 import fr.familia.app.feature.polls.detail.PollDetailUiState
+import fr.familia.app.feature.polls.detail.previewHelpDetail
 import fr.familia.app.feature.polls.detail.previewPollDetail
 import fr.familia.app.feature.polls.edit.OptionCount
 import fr.familia.app.feature.polls.edit.PollEditScreen
 import fr.familia.app.feature.polls.edit.PollModify
+import fr.familia.app.feature.polls.edit.previewHelpEdit
 import fr.familia.app.feature.polls.edit.previewPlanned
 import fr.familia.app.feature.polls.edit.previewPollEdit
 import fr.familia.app.feature.polls.list.PollsScreen
@@ -57,6 +59,10 @@ class PollScreenshotTest {
     private val author: @Composable () -> Unit = {
         Surface { detail(previewPollDetail().copy(isMine = true, canManage = true, canChooseDate = true)) }
     }
+    private val helpForm: @Composable () -> Unit = {
+        Surface { PollEditScreen(previewHelpEdit(), {}, {}, {}, {}, {}, {}, {}, today = today, planned = previewPlanned()) }
+    }
+    private val help: @Composable () -> Unit = { Surface { detail(previewHelpDetail()) } }
     private val choice: @Composable () -> Unit = { Surface { detail(previewPollDetail(Poll.Kind.Choice)) } }
 
     @Composable
@@ -111,6 +117,20 @@ class PollScreenshotTest {
 
     @Test
     fun pollDateAuthorLight() = capture("sondage_date_auteur_clair", content = author)
+
+    @Test
+    fun helpFormLight() = capture("sondage_coup_de_main_nouveau_clair", content = helpForm)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun helpFormFontScale200() = capture("sondage_coup_de_main_nouveau_police_200", content = helpForm)
+
+    @Test
+    fun helpLight() = capture("sondage_coup_de_main_clair", content = help)
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun helpDark() = capture("sondage_coup_de_main_sombre", darkTheme = true, content = help)
 
     @Test
     fun pollChoiceLight() = capture("sondage_choix_clair", content = choice)

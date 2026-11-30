@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls.edit
 
+import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 
 /** A group to tick at once: the whole family (null label), or one household. */
@@ -26,6 +27,8 @@ sealed interface PollEditUiState {
         val forEvent: PollEvent? = null,
         /** « Modifier le sondage » (récit 127): what was already answered; null for a new poll. */
         val modify: PollModify? = null,
+        /** « Chez un foyer » of a « coup de main » (récit 129 bis): mine first. */
+        val households: List<Household> = emptyList(),
     ) : PollEditUiState
 
     /** Sent (or queued until the network is back): the screen closes. */

@@ -1768,20 +1768,39 @@ service cloud.firestore {
     function isPollOption(kind, options, i) {
       return options.size() <= i
         || (options[i] is string
-            && ((kind == 'date' && options[i].matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}( ([01][0-9]|2[0-3]):[0-5][0-9])?$'))
+            && (((kind == 'date' || kind == 'help') && options[i].matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}( ([01][0-9]|2[0-3]):[0-5][0-9])?$'))
+                || (kind == 'help' && options[i] == 'any')
                 || (kind == 'choice' && options[i].trim().size() > 0 && options[i].size() <= 80)));
     }
 
-    // The 15 fields exactly. createdEventId is the event made from the date chosen (isPollClose).
+    // « Demander un coup de main » (récit 129 bis): how many helpers, the details, until when, and
+    // where, the three ways of an event (isValidPlace): left out for « Autre », an address, a household.
+    function isValidHelp(h) {
+      return h is map
+        && h.keys().hasAll(['wanted', 'details', 'endTime', 'place', 'placeKind', 'placeHouseholdId'])
+        && h.keys().size() == 6
+        && h.wanted is int && h.wanted >= 1 && h.wanted <= 20
+        && (h.details == null || (h.details is string && h.details.size() <= 500))
+        && (h.endTime == null || (h.endTime is string && h.endTime.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$')))
+        && (h.place == null || (h.place is string && h.place.size() <= 120))
+        && ((h.placeKind == null && h.placeHouseholdId == null)
+            || (h.placeKind == 'address' && h.placeHouseholdId == null && h.place is string && h.place.size() > 0)
+            || (h.placeKind == 'household' && h.placeHouseholdId is string && h.place is string && h.place.size() > 0
+                && exists(/databases/$(database)/documents/households/$(h.placeHouseholdId))));
+    }
+
+    // The 15 fields exactly, and « help » for a coup de main. createdEventId is the event made from
+    // the date chosen (isPollClose), or by the server once a coup de main is complete.
     function isValidPoll(p) {
       return p.keys().hasAll(['kind', 'question', 'options', 'multiple', 'askedIds', 'viewerIds', 'eventId',
                               'closesAt', 'closed', 'chosen', 'createdEventId', 'authorId', 'authorName',
                               'createdAt', 'updatedAt'])
-        && p.keys().size() == 15
-        && p.kind in ['date', 'choice']
+        && p.keys().size() == (p.kind == 'help' ? 16 : 15)
+        && p.kind in ['date', 'choice', 'help']
+        && (p.kind != 'help' || isValidHelp(p.help))
         && p.question is string && p.question.trim().size() > 0 && p.question.size() <= 120
-        && p.options is list && p.options.size() >= 2
-        && p.options.size() <= (p.kind == 'date' ? 5 : 6)
+        && p.options is list && p.options.size() >= (p.kind == 'help' ? 1 : 2)
+        && p.options.size() <= (p.kind == 'date' ? 5 : (p.kind == 'help' ? 1 : 6))
         && isPollOption(p.kind, p.options, 0) && isPollOption(p.kind, p.options, 1)
         && isPollOption(p.kind, p.options, 2) && isPollOption(p.kind, p.options, 3)
         && isPollOption(p.kind, p.options, 4) && isPollOption(p.kind, p.options, 5)
@@ -1829,6 +1848,7 @@ service cloud.firestore {
       return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['question', 'options', 'closesAt', 'updatedAt'])
         && pollIsOpen(resource.data)
         && resource.data.chosen == null
+        && resource.data.kind != 'help'
         && (request.resource.data.closesAt == null || request.resource.data.closesAt > request.time)
         && isValidPoll(request.resource.data);
     }
@@ -1874,6 +1894,9 @@ service cloud.firestore {
              && v.answers is list && v.answers.size() == poll.options.size()
              && isDateAnswer(v.answers, 0) && isDateAnswer(v.answers, 1) && isDateAnswer(v.answers, 2)
              && isDateAnswer(v.answers, 3) && isDateAnswer(v.answers, 4))
+            || (poll.kind == 'help'
+                && v.keys().hasAll(['memberId', 'answers', 'votedBy', 'updatedAt'])
+                && v.answers is list && v.answers.size() == 1 && v.answers[0] in ['yes', 'no'])
             || (poll.kind == 'choice'
                 && v.keys().hasAll(['memberId', 'choices', 'votedBy', 'updatedAt'])
                 && v.choices is list && v.choices.size() >= 1
@@ -1893,6 +1916,16 @@ service cloud.firestore {
         && canAnswerFor(memberId)
         && memberId in get(pollPath(pollId)).data.askedIds
         && pollIsOpen(get(pollPath(pollId)).data)
+        && isValidVote(request.resource.data, memberId, get(pollPath(pollId)).data);
+      // « Je ne peux plus » (récit 129 bis): once a coup de main is complete, a yes may still become
+      // a no; the server takes them out of its event and tells the one who asked.
+      allow update: if isMember()
+        && canAnswerFor(memberId)
+        && get(pollPath(pollId)).data.kind == 'help'
+        && get(pollPath(pollId)).data.closed == true
+        && get(pollPath(pollId)).data.chosen != null
+        && resource.data.answers == ['yes']
+        && request.resource.data.answers == ['no']
         && isValidVote(request.resource.data, memberId, get(pollPath(pollId)).data);
       allow delete: if isMember()
         && canAnswerFor(memberId)
