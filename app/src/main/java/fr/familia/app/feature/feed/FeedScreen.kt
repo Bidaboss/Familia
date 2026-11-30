@@ -318,8 +318,12 @@ private const val FEED_TOP_KEY = "top"
 private const val FEED_EMPTY_KEY = "empty"
 private const val FEED_MORE_KEY = "more"
 
-/** How long the gazette waits for the card it was on before following the scroll again. */
-private const val ANCHOR_WAIT_MS = 5_000L
+/**
+ * How long the gazette waits for the card it was on before following the scroll again. 15 s, not 5
+ * (retour du 30/11 sur une carte Envies): the wishes come last, once every wish list has sent its
+ * items, and the gazette came back at the top. A finger on the list stops the wait at once anyway.
+ */
+internal const val ANCHOR_WAIT_MS = 15_000L
 
 internal fun feedDayKey(day: java.time.LocalDate): String = "day-$day"
 
