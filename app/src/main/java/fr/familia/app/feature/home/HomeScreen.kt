@@ -2,7 +2,6 @@ package fr.familia.app.feature.home
 
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.feature.firststeps.rememberFirstSteps
-import fr.familia.app.feature.gooddeals.GoodDealHomeCard
 import fr.familia.app.feature.joinme.JoinMeHomeContent
 import fr.familia.app.feature.joinme.rememberJoinMeHome
 import fr.familia.app.feature.tree.challenges.rememberHasChallenge
@@ -337,7 +336,6 @@ fun HomeRoute(
             null
         },
         yearInReview = { YearInReviewHomeChip(today, onOpenYear) },
-        goodDeal = { GoodDealHomeCard(container, currentMember.id, onOpenGoodDeal) },
         actions = actions,
         r1 = HomeR1bisActions(onAnswer = viewModel::answer, onOpenAll = onOpenAll),
         goodNews = { modifier, compact -> GoodNewsHomeCard(container, currentMember, onOpenGoodNewsFeed, onOpenGoodNews, onPublishGoodNews, modifier, compact) },

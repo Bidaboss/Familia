@@ -92,22 +92,6 @@ export async function countGesture(
   return given;
 }
 
-/**
- * Coups de main rendus: once the day of a taken request is past, its volunteer counts one. Run by
- * the daily task of 18 h, for [day]'s requests; souvenirMarks/{requestId} keeps each one counted once.
- */
-export async function countHelpGiven(db: Firestore, send: Sender, day: string, now: Date): Promise<number> {
-  const taken = await db.collection('helpRequests').where('date', '==', day).where('status', '==', 'taken').get();
-  let counted = 0;
-  for (const request of taken.docs) {
-    const volunteerId = request.get('volunteerId') as string | null;
-    if (!volunteerId) continue;
-    await countGesture(db, send, volunteerId, 'helpGiven', `help-${request.id}`, now);
-    counted++;
-  }
-  return counted;
-}
-
 /** Un an dans Familia: a year after the member document was created. Run once a day. */
 export async function giveYearSouvenirs(db: Firestore, send: Sender, now: Date): Promise<string[]> {
   const members = await db.collection('members').get();
@@ -157,10 +141,4 @@ export async function deleteSouvenirsOf(db: Firestore, memberId: string): Promis
 /** The souvenirs of the existing triggers, so no new function is needed for them. */
 export const souvenirMark = {
   reaction: (postId: string, memberId: string) => `reaction-${postId}-${memberId}`,
-  weeklyAnswer: (weekId: string, memberId: string) => `weekly-${weekId}-${memberId}`,
 };
-
-/** A real answer (not « Passer ») that was not one before. */
-export function isNewWeeklyAnswer(before: { skipped?: boolean } | undefined, after: { skipped?: boolean } | undefined): boolean {
-  return after !== undefined && after.skipped === false && (before === undefined || before.skipped !== false);
-}

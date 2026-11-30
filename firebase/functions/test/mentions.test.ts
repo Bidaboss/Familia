@@ -1,10 +1,9 @@
 // « @Prénom » dans une description (l'admin, 19/11): who is newly named, the event notice against the
-// Firestore emulator, and the coup de main messages. Fictional data only.
+// Firestore emulator. Fictional data only.
 import { after, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import { HelpMember, helpMessages, HelpRequestData, withHelpMentions } from '../src/helpRequests';
 import { EventData, Member, Notice } from '../src/logic';
 import { namedIn, newlyNamed, notePreview, noteMentionTitle, notifyEventMentions } from '../src/mentions';
 import { differs, occurrenceContent, SeriesData } from '../src/series';
@@ -46,45 +45,6 @@ describe('a series', () => {
     assert.equal(differs(series, { ...day }), false);
     assert.equal(differs(series, { ...day, mentionIds: [] }), true);
     assert.equal(differs({ ...series, mentionIds: undefined }, { ...day, mentionIds: [] }), false);
-  });
-});
-
-describe('a coup de main', () => {
-  const members: HelpMember[] = [
-    { id: 'camille', firstName: 'Camille', profile: 'adult', parentIds: [] },
-    { id: 'ines', firstName: 'Inès', profile: 'adult', parentIds: [] },
-    { id: 'jules', firstName: 'Jules', profile: 'adult', parentIds: [] },
-  ];
-  function request(overrides: Partial<HelpRequestData> = {}): HelpRequestData {
-    return {
-      kind: 'other', title: 'Porter un meuble', date: '2026-12-02', startTime: null, endTime: null, place: null,
-      authorId: 'camille', authorName: 'Camille', forMemberId: 'camille', notifyIds: ['ines', 'jules'],
-      status: 'open', volunteerId: null, volunteerName: null, declinedBy: null, thankedAt: null,
-      note: '@Inès tu as la camionnette ?', mentionIds: ['ines'], ...overrides,
-    };
-  }
-  const run = (before: HelpRequestData | undefined, now: HelpRequestData) =>
-    withHelpMentions('r1', before, now, 'camille', members, helpMessages('r1', before, now, 'camille', members, '2026-11-30'));
-
-  test('who is named hears « t\'a nommé » first, and not the usual notice too', () => {
-    const messages = run(undefined, request());
-    assert.deepEqual(messages[0].recipientIds, ['ines']);
-    assert.equal(messages[0].notice.title, 'Camille t\'a nommé dans « Porter un meuble »');
-    assert.equal(messages[0].notice.direct, true);
-    assert.equal(messages[0].notice.helpRequestId, 'r1');
-    assert.deepEqual(messages.slice(1).flatMap((m) => m.recipientIds), ['jules']);
-  });
-
-  test('nobody new named, nothing more; a cancelled request names nobody', () => {
-    const same = run(request(), request({ title: 'Porter une armoire' }));
-    assert.ok(same.every((m) => !m.notice.title.includes('t\'a nommé')));
-    const cancelled = run(request({ mentionIds: [] }), request({ status: 'cancelled' }));
-    assert.ok(cancelled.every((m) => !m.notice.title.includes('t\'a nommé')));
-  });
-
-  test('only someone warned can be named', () => {
-    const messages = run(undefined, request({ notifyIds: ['jules'], mentionIds: ['ines'] }));
-    assert.ok(messages.every((m) => !m.recipientIds.includes('ines')));
   });
 });
 
