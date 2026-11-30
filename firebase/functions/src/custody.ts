@@ -240,7 +240,10 @@ export class CustodyReadError extends Error {}
 
 export type IcsFetcher = (url: string) => Promise<string>;
 
-/** Reads the calendar at [url]: 15 s and 5 Mo at most, no cookie, nothing of the family sent. */
+/** 2 Mo: years of a calendar of custody, far from the limit of the function. */
+export const MAX_ICS_BYTES = 2_000_000;
+
+/** Reads the calendar at [url]: 15 s and 2 Mo at most, no cookie, nothing of the family sent. */
 export const fetchIcs: IcsFetcher = async (url) => {
   let res: Response;
   try {
@@ -253,9 +256,24 @@ export const fetchIcs: IcsFetcher = async (url) => {
   }
   if (!res.ok) throw new CustodyReadError(`Google n'a pas répondu (erreur ${res.status}). Nouvel essai dans 30 minutes.`);
   const length = Number(res.headers.get('content-length') ?? 0);
-  if (length > 5_000_000) throw new CustodyReadError('Cet agenda est trop gros pour être lu.');
-  const text = await res.text();
-  if (text.length > 5_000_000) throw new CustodyReadError('Cet agenda est trop gros pour être lu.');
+  if (length > MAX_ICS_BYTES) throw new CustodyReadError('Cet agenda est trop gros pour être lu.');
+  // Read piece by piece and stop past the limit, whatever the headers said.
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = res.body?.getReader();
+  if (reader) {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_ICS_BYTES) {
+        await reader.cancel();
+        throw new CustodyReadError('Cet agenda est trop gros pour être lu.');
+      }
+      chunks.push(value);
+    }
+  }
+  const text = Buffer.concat(chunks).toString('utf8');
   return text;
 };
 

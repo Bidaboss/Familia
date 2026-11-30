@@ -4,8 +4,10 @@ import { after, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import {
-  CUSTODY_CONFIG, CUSTODY_DAYS, CUSTODY_SECRET, CustodyReadError, custodyDays, custodyNeedsRead, isCustodyUrl, occurrences, readCustody,
+  CUSTODY_CONFIG, CUSTODY_DAYS, CUSTODY_SECRET, CustodyReadError, custodyDays, custodyNeedsRead, fetchIcs, isCustodyUrl, MAX_ICS_BYTES, occurrences, readCustody,
 } from '../src/custody';
 
 const TITLE = 'Enfants Noé';
@@ -102,6 +104,31 @@ test('a new address, a new title or « Lire maintenant » reads again; nothing e
   assert.equal(custodyNeedsRead('config', { title: 'A', word: 'x' }, { title: 'A', word: 'y' }), false);
   assert.equal(custodyNeedsRead('days', undefined, { days: [] }), false);
   assert.equal(custodyNeedsRead('override', undefined, { place: 'with' }), false);
+});
+
+test('the calendar is read up to 2 Mo, never more, even without a size announced', async () => {
+  const server = createServer((req, res) => {
+    if (req.url === '/big') {
+      // No content-length: sent in pieces past the limit.
+      res.writeHead(200, { 'Content-Type': 'text/calendar' });
+      const piece = 'X'.repeat(100_000);
+      for (let i = 0; i * 100_000 <= MAX_ICS_BYTES; i++) res.write(piece);
+      res.end();
+    } else if (req.url === '/gone') {
+      res.writeHead(404).end();
+    } else {
+      res.writeHead(200, { 'Content-Type': 'text/calendar' }).end('BEGIN:VCALENDAR\r\nEND:VCALENDAR');
+    }
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  try {
+    assert.equal(await fetchIcs(`${base}/small`), 'BEGIN:VCALENDAR\r\nEND:VCALENDAR');
+    await assert.rejects(fetchIcs(`${base}/big`), (e: Error) => e instanceof CustodyReadError && /trop gros/.test(e.message));
+    await assert.rejects(fetchIcs(`${base}/gone`), (e: Error) => e instanceof CustodyReadError && /ne trouve pas/.test(e.message));
+  } finally {
+    server.close();
+  }
 });
 
 describe('readCustody', () => {
