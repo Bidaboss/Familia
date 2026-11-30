@@ -242,18 +242,18 @@ private fun RecipeList(
     }
 }
 
-/** « 🔍 Chercher une recette… », 52 dp, and ✕ to see everything again. */
+/** « 🔍 Chercher une recette… », 56 dp (the touch rule of the app), and ✕ to see everything again. */
 @Composable
 private fun SearchField(state: RecipesUiState.Ready, onSearch: (String) -> Unit, onClear: () -> Unit, modifier: Modifier = Modifier) {
     val focus = LocalFocusManager.current
     val hint = stringResource(if (state.isMemberList) R.string.recipes_search_member else R.string.recipes_search_hint)
     Row(
         modifier = modifier
-            .heightIn(min = 52.dp)
-            .shadow(4.dp, RoundedCornerShape(26.dp), clip = false)
-            .clip(RoundedCornerShape(26.dp))
+            .heightIn(min = 56.dp)
+            .shadow(4.dp, RoundedCornerShape(28.dp), clip = false)
+            .clip(RoundedCornerShape(28.dp))
             .background(GlassColors.Cream)
-            .padding(start = 16.dp, end = 4.dp),
+            .padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Outlined.Search, contentDescription = null, tint = GlassColors.Soft, modifier = Modifier.size(22.dp))
@@ -274,11 +274,11 @@ private fun SearchField(state: RecipesUiState.Ready, onSearch: (String) -> Unit,
         }
         if (state.isFiltered) {
             val clear = stringResource(R.string.recipes_clear)
-            IconButton(onClick = { onClear(); focus.clearFocus() }, modifier = Modifier.size(48.dp)) {
+            IconButton(onClick = { onClear(); focus.clearFocus() }, modifier = Modifier.size(56.dp)) {
                 Icon(Icons.Outlined.Close, contentDescription = clear, tint = GlassColors.Brown)
             }
         } else {
-            Box(Modifier.size(48.dp))
+            Box(Modifier.size(56.dp))
         }
     }
 }
@@ -291,10 +291,10 @@ private fun WhoButton(count: Int, onClick: () -> Unit) {
     val description = stringResource(R.string.recipes_who_description)
     Column(
         modifier = Modifier
-            .heightIn(min = 52.dp)
+            .heightIn(min = 56.dp)
             .widthIn(min = 56.dp)
-            .shadow(4.dp, RoundedCornerShape(26.dp), clip = false)
-            .clip(RoundedCornerShape(26.dp))
+            .shadow(4.dp, RoundedCornerShape(28.dp), clip = false)
+            .clip(RoundedCornerShape(28.dp))
             .background(if (on) GlassColors.Brown else GlassColors.Cream)
             .clickable(role = Role.Button, onClickLabel = description, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = "$description, $label" }
@@ -324,11 +324,11 @@ private val RecipeCategory.pillRes: Int
 
 @Composable
 private fun Pill(text: String, on: Boolean, onClick: () -> Unit) {
-    // 44 dp drawn as on the mock-up, in a touch area of 48 dp (the floor of the accessibility tests).
+    // 44 dp drawn as on the mock-up, in a touch area of 56 dp (the rule of the app).
     Box(
         modifier = Modifier
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(28.dp))
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { selected = on },
         contentAlignment = Alignment.Center,
