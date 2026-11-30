@@ -82,11 +82,11 @@ private fun actionsOf(viewModel: WhoIsItPostViewModel) = WhoIsItActions(
 )
 
 @Composable
-fun WhoIsItListRoute(container: AppContainer?, onOpen: (String) -> Unit, onAdd: () -> Unit, onBack: () -> Unit) {
+fun WhoIsItListRoute(container: AppContainer?, onOpen: (String) -> Unit, onAdd: () -> Unit, onBack: () -> Unit, meId: String = "") {
     val viewModel: WhoIsItListViewModel = viewModel(factory = viewModelFactory { initializer { WhoIsItListViewModel(container?.whoIsItRepository) } })
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val viewingAs = LocalViewAs.current.viewed != null
-    WhoIsItListScreen(state, onOpen, onAdd = if (viewingAs) null else onAdd, onBack = onBack)
+    WhoIsItListScreen(state, onOpen, onAdd = if (viewingAs) null else onAdd, onBack = onBack, meId = meId)
 }
 
 /** A removed photo closes its page. */

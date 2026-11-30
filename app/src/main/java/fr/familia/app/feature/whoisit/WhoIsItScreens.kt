@@ -27,17 +27,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material.icons.outlined.PhotoAlbum
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,12 +54,9 @@ import coil.compose.AsyncImage
 import fr.familia.app.R
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material.icons.outlined.Person
 import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormOutlineButton
-import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.core.ui.form.scrollToFirstError
 import fr.familia.app.core.model.WhoIsItAnswer
@@ -73,8 +67,6 @@ import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.theme.ClayTint
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
@@ -95,6 +87,26 @@ import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.feed.whoIsItStatus
+import androidx.compose.foundation.clickable
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.LocalPhotoTheme
+import fr.familia.app.core.theme.PhotoTitleShadow
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassSection
+import fr.familia.app.core.ui.KinAvatar
+import fr.familia.app.core.ui.creamGlass
+import java.util.Locale
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
@@ -266,34 +278,154 @@ private fun myGuessLine(guess: WhoIsItGuess): String = when {
     else -> stringResource(R.string.who_is_it_my_answer, guess.who)
 }
 
-/** The page of one photo, with « Retirer » for its author or the admin principal. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The page of one photo (maquette qui-est-ce-v2, écrans 2 à 4): on the photo of the theme, the old
+ * photo with its light sepia, then blocks of cream glass. Before the reveal: where it stands, my
+ * answer, who answered; after: the answer and everyone's. « Retirer » for who may remove it.
+ */
 @Composable
 fun WhoIsItPostScreen(state: WhoIsItPostUiState, actions: WhoIsItActions, onDelete: () -> Unit, onBack: () -> Unit) {
-    Scaffold(
-        topBar = { FamiliaTopBar(title = { Text(stringResource(R.string.feature_who_is_it), maxLines = 2, overflow = TextOverflow.Ellipsis) }, navigationIcon = { BackButton(onClick = onBack) }) },
-    ) { padding ->
+    GlassPage(title = stringResource(R.string.feature_who_is_it), onBack = onBack) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 WhoIsItPostUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                WhoIsItPostUiState.Missing -> EmptyState(
-                    icon = Icons.Outlined.PhotoAlbum,
-                    title = stringResource(R.string.who_is_it_missing_title),
-                    body = stringResource(R.string.who_is_it_missing_body),
-                )
+                WhoIsItPostUiState.Missing -> GlassInk {
+                    EmptyState(
+                        icon = Icons.Outlined.PhotoAlbum,
+                        title = stringResource(R.string.who_is_it_missing_title),
+                        body = stringResource(R.string.who_is_it_missing_body),
+                        modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
+                    )
+                }
                 is WhoIsItPostUiState.Ready -> Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = ClaySpacing.screen, vertical = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).imePadding().padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    ClayCard(Modifier.fillMaxWidth(), emphasis = true) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { WhoIsItPostContent(state, actions) }
-                    }
-                    if (state.canDelete) RemoveButton(onDelete)
+                    PostSections(state, actions)
+                    if (state.canDelete) GlassInk { RemoveButton(onDelete) }
                 }
             }
         }
     }
 }
+
+/** The blocks of the page of a photo, in the order of the maquette. */
+@Composable
+private fun ColumnScope.PostSections(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
+    val fullScreen = rememberFullScreenPhotos()
+    StorageImage(
+        path = state.post.photoPath,
+        contentDescription = stringResource(R.string.who_is_it_photo),
+        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(20.dp)).opensFullScreen(fullScreen, listOf(state.post.photoPath)),
+        contentScale = ContentScale.Crop,
+        showLoading = true,
+        colorFilter = OldPhotoSepia,
+    )
+    GlassSection(null) {
+        Text(state.post.hint.ifBlank { stringResource(R.string.feature_who_is_it) }, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+        Text(stringResource(R.string.who_is_it_by, state.post.authorName), color = GlassColors.Soft, fontSize = 14.sp)
+        RevealBanner(state)
+        if (!state.revealed && state.isAuthor) WhoIsItAnswered(state.answered, state.players)
+    }
+    when {
+        state.revealed -> {
+            state.answer?.let { answer ->
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(GlassColors.GreenPale).padding(16.dp),
+                ) {
+                    Text(stringResource(R.string.who_is_it_answer).uppercase(Locale.FRANCE), color = GlassColors.Green, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    Text(
+                        answer.year?.let { stringResource(R.string.who_is_it_answer_year, answer.who, it) } ?: answer.who,
+                        color = GlassColors.Brown,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 20.sp,
+                    )
+                }
+            }
+            GlassSection(stringResource(R.string.who_is_it_section_everyone, state.guesses.size)) {
+                if (state.guesses.isEmpty()) {
+                    Text(stringResource(R.string.who_is_it_no_guess_yet), color = GlassColors.Soft)
+                } else {
+                    state.guesses.forEach { guess ->
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            KinAvatar(guess.memberId, guess.name, size = 40.dp)
+                            Column(Modifier.weight(1f)) {
+                                Text(guess.name, fontWeight = FontWeight.ExtraBold)
+                                Text(guessText(guess), color = GlassColors.Soft, fontSize = 14.sp)
+                            }
+                        }
+                        WhoIsItBadges(guess, state.answer)
+                    }
+                    Text(stringResource(R.string.who_is_it_no_score), color = GlassColors.Soft, fontSize = 13.sp)
+                }
+            }
+        }
+        state.isAuthor -> {
+            state.answer?.let {
+                GlassSection(stringResource(R.string.who_is_it_my_solution)) {
+                    Text(it.year?.let { y -> stringResource(R.string.who_is_it_answer_year, it.who, y) } ?: it.who, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                }
+            }
+            if (state.canMoveReveal) GlassSection(stringResource(R.string.who_is_it_tile_reveal)) { AuthorReveal(state, actions) }
+        }
+        else -> {
+            GlassSection(stringResource(if (state.myGuess == null) R.string.who_is_it_section_guess else R.string.who_is_it_section_my_answer)) {
+                if (state.editing) {
+                    GuessForm(state, actions)
+                } else {
+                    state.myGuess?.let { Text(myGuessLine(it), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp) }
+                    Text(stringResource(R.string.who_is_it_change_until), color = GlassColors.Soft, fontSize = 14.sp)
+                    if (state.canGuess) GlassButton(stringResource(R.string.who_is_it_change_answer), actions.onEdit)
+                }
+            }
+            GlassSection(stringResource(R.string.who_is_it_section_answered, state.answered.size, maxOf(state.players, state.answered.size))) {
+                WhoIsItAnswered(state.answered, state.players)
+                Text(stringResource(R.string.who_is_it_secret), color = GlassColors.Soft, fontSize = 14.sp)
+            }
+        }
+    }
+}
+
+/** « 🔒 Dévoilé dans 3 jours » on the yellow of the wait, « ✅ Dévoilé ! » on the green. */
+@Composable
+private fun RevealBanner(state: WhoIsItPostUiState.Ready) {
+    val text = if (state.revealed) stringResource(R.string.who_is_it_revealed) else whoIsItStatus(state.post, Instant.now())
+    Text(
+        text,
+        color = if (state.revealed) GlassColors.Green else GlassColors.Warning,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 15.sp,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(if (state.revealed) GlassColors.GreenPale else WaitYellow)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+    )
+}
+
+/** « Mamie Jeanne, 1962 », « Je ne sais pas ». */
+@Composable
+private fun guessText(guess: WhoIsItGuess): String = when {
+    guess.who.isBlank() -> stringResource(R.string.who_is_it_badge_dont_know)
+    guess.year != null -> stringResource(R.string.who_is_it_answer_year, guess.who, guess.year)
+    else -> guess.who
+}
+
+/** The pale yellow of « on attend le dévoilement ». */
+private val WaitYellow = Color(0xFFFFF3C4)
+
+/** A light sepia, for the display only (spec du 30/11): the old photo keeps its file as it is. */
+internal val OldPhotoSepia: ColorFilter = ColorFilter.colorMatrix(
+    ColorMatrix(
+        floatArrayOf(
+            0.75f + 0.25f * 0.393f, 0.25f * 0.769f, 0.25f * 0.189f, 0f, 0f,
+            0.25f * 0.349f, 0.75f + 0.25f * 0.686f, 0.25f * 0.168f, 0f, 0f,
+            0.25f * 0.272f, 0.25f * 0.534f, 0.75f + 0.25f * 0.131f, 0f, 0f,
+            0f, 0f, 0f, 1f, 0f,
+        ),
+    ),
+)
 
 @Composable
 private fun RemoveButton(onDelete: () -> Unit) {
@@ -316,66 +448,121 @@ private fun RemoveButton(onDelete: () -> Unit) {
     }
 }
 
-/** Every photo, newest first, with « Publier une photo ». */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Every photo (maquette, écran 1): « À deviner » first, then « Déjà dévoilés », on the photo of the
+ * theme in cream glass, with « ＋ Ajouter une photo » floating (style D). [meId] says « Tu as répondu ✓ ».
+ */
 @Composable
-fun WhoIsItListScreen(state: WhoIsItListUiState, onOpen: (String) -> Unit, onAdd: (() -> Unit)?, onBack: () -> Unit) {
+fun WhoIsItListScreen(state: WhoIsItListUiState, onOpen: (String) -> Unit, onAdd: (() -> Unit)?, onBack: () -> Unit, meId: String = "") {
     val fab = rememberFabScroll()
-    Scaffold(
-        modifier = Modifier.nestedScroll(fab.connection),
-        topBar = { FamiliaTopBar(title = { Text(stringResource(R.string.feature_who_is_it), maxLines = 2, overflow = TextOverflow.Ellipsis) }, navigationIcon = { BackButton(onClick = onBack) }) },
-        floatingActionButton = {
-            if (onAdd != null) {
-                FamiliaFab(stringResource(R.string.who_is_it_add), onClick = onAdd, expanded = fab.expanded)
-            }
-        },
-    ) { padding ->
+    GlassPage(title = stringResource(R.string.feature_who_is_it), onBack = onBack) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 WhoIsItListUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                WhoIsItListUiState.Error -> EmptyState(
-                    icon = Icons.Outlined.PhotoAlbum,
-                    title = stringResource(R.string.who_is_it_error_title),
-                    body = stringResource(R.string.who_is_it_error_body),
-                )
-                is WhoIsItListUiState.Ready -> if (state.posts.isEmpty()) {
+                WhoIsItListUiState.Error -> GlassInk {
                     EmptyState(
                         icon = Icons.Outlined.PhotoAlbum,
-                        title = stringResource(R.string.who_is_it_empty_title),
-                        body = stringResource(R.string.who_is_it_empty_body),
+                        title = stringResource(R.string.who_is_it_error_title),
+                        body = stringResource(R.string.who_is_it_error_body),
+                        modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
                     )
+                }
+                is WhoIsItListUiState.Ready -> if (state.posts.isEmpty()) {
+                    GlassInk {
+                        EmptyState(
+                            icon = Icons.Outlined.PhotoAlbum,
+                            title = stringResource(R.string.who_is_it_empty_title),
+                            body = stringResource(R.string.who_is_it_empty_body),
+                            modifier = Modifier.padding(ClaySpacing.screen).creamGlass(),
+                        )
+                    }
                 } else {
+                    val now = remember(state) { Instant.now() }
+                    val (toGuess, revealed) = state.posts.partition { !it.isRevealed(now) }
                     LazyColumn(
-                        modifier = Modifier.fillMaxSize(),
+                        modifier = Modifier.fillMaxSize().nestedScroll(fab.connection),
                         contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
-                        verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
                     ) {
-                        items(state.posts, key = { it.id }) { post -> PostRow(post) { onOpen(post.id) } }
+                        if (toGuess.isNotEmpty()) {
+                            item(key = "toGuess") { SectionTitle(stringResource(R.string.who_is_it_section_to_guess)) }
+                            items(toGuess, key = { it.id }) { post -> PostRow(post, meId, now) { onOpen(post.id) } }
+                        }
+                        if (revealed.isNotEmpty()) {
+                            item(key = "revealed") { SectionTitle(stringResource(R.string.who_is_it_section_revealed)) }
+                            items(revealed, key = { it.id }) { post -> PostRow(post, meId, now) { onOpen(post.id) } }
+                        }
                     }
                 }
+            }
+            if (onAdd != null) {
+                FamiliaFab(
+                    stringResource(R.string.who_is_it_add),
+                    onClick = onAdd,
+                    expanded = fab.expanded,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin),
+                )
             }
         }
     }
 }
 
+/** A white title on the photo, with its shadow; the ink of the theme without a photo. */
 @Composable
-private fun PostRow(post: WhoIsItPost, onClick: () -> Unit) {
-    ClayCard(Modifier.fillMaxWidth(), onClick = onClick, onClickLabel = stringResource(R.string.who_is_it_open)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            StorageImage(post.thumbPath, null, Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
+private fun SectionTitle(text: String) {
+    val photo = LocalPhotoTheme.current != null
+    Text(
+        text,
+        color = if (photo) Color.White else MaterialTheme.colorScheme.onBackground,
+        fontWeight = FontWeight.ExtraBold,
+        fontSize = 16.sp,
+        style = if (photo) LocalTextStyle.current.copy(shadow = PhotoTitleShadow) else LocalTextStyle.current,
+        modifier = Modifier.padding(start = 4.dp, top = 10.dp).semantics { heading() },
+    )
+}
+
+/** One photo: its thumbnail in sepia, the tag, its hint, by whom, then where it stands. */
+@Composable
+private fun PostRow(post: WhoIsItPost, meId: String, now: Instant, onClick: () -> Unit) {
+    val revealed = post.isRevealed(now)
+    val status = when {
+        revealed -> stringResource(R.string.who_is_it_row_revealed, pluralStringResource(R.plurals.who_is_it_answers, post.guessers.size, post.guessers.size))
+        else -> whoIsItStatus(post, now) + " · " + stringResource(
+            when {
+                post.authorId == meId -> R.string.who_is_it_row_mine
+                meId in post.guessers -> R.string.who_is_it_row_answered
+                else -> R.string.who_is_it_row_not_answered
+            },
+        )
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .creamGlass(22.dp)
+            .clickable(onClickLabel = stringResource(R.string.who_is_it_open), onClick = onClick)
+            .padding(10.dp),
+    ) {
+        StorageImage(post.thumbPath, null, Modifier.size(80.dp).clip(RoundedCornerShape(16.dp)), colorFilter = OldPhotoSepia)
+        Spacer(Modifier.width(12.dp))
+        GlassInk {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    stringResource(R.string.who_is_it_tag),
+                    color = GlassColors.Orange,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(GlassColors.Line).padding(horizontal = 8.dp, vertical = 2.dp),
+                )
                 Text(
                     post.hint.ifBlank { stringResource(R.string.feature_who_is_it) },
-                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 17.sp,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    stringResource(R.string.who_is_it_by, post.authorName),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = FamiliaClay.colors.onTintVariant(ClayTint.Plain),
-                )
+                Text(stringResource(R.string.who_is_it_by, post.authorName), color = GlassColors.Soft, fontSize = 14.sp)
+                Text(status, color = if (revealed) GlassColors.Green else GlassColors.Warning, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             }
         }
     }
@@ -421,35 +608,35 @@ fun WhoIsItEditScreen(
         else -> null
     }
     val tileTop = scrollToFirstError(scroll, state.errors, firstError)
-    Scaffold(
-        topBar = { FamiliaTopBar(title = { Text(stringResource(R.string.who_is_it_add), maxLines = 2, overflow = TextOverflow.Ellipsis) }, navigationIcon = { BackButton(onClick = onBack) }) },
+    GlassPage(
+        title = stringResource(R.string.who_is_it_add),
+        onBack = onBack,
         bottomBar = { StickyActionBar(stringResource(R.string.who_is_it_publish), actions.onPublish, enabled = !state.sending, busy = state.sending) },
     ) { padding ->
         Column(
-            Modifier.padding(padding).fillMaxSize().verticalScroll(scroll).imePadding().padding(horizontal = ClaySpacing.screen, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
+            Modifier.padding(padding).fillMaxSize().verticalScroll(scroll).imePadding().padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.who_is_it_edit_intro), style = MaterialTheme.typography.bodyLarge)
-            FormTile(Icons.Outlined.PhotoAlbum, stringResource(R.string.who_is_it_tile_photo), tileTop(WhoIsItTile.Photo)) {
+            GlassSection(null) { Text(stringResource(R.string.who_is_it_edit_intro), fontSize = 16.sp) }
+            GlassSection(stringResource(R.string.who_is_it_tile_photo), tileTop(WhoIsItTile.Photo)) {
                 state.form.photo?.let {
                     AsyncImage(
                         model = it,
                         contentDescription = stringResource(R.string.who_is_it_photo),
                         contentScale = ContentScale.Fit,
-                        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                        colorFilter = OldPhotoSepia,
+                        modifier = Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(16.dp)).background(GlassColors.Line),
                     )
-                    Spacer(Modifier.height(12.dp))
                 }
-                FormOutlineButton(
+                GlassButton(
                     stringResource(if (state.form.photo == null) R.string.who_is_it_pick_photo else R.string.who_is_it_change_photo),
                     { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    Modifier.fillMaxWidth(),
                     enabled = !state.sending,
-                    icon = Icons.Outlined.AddAPhoto,
+                    strong = state.form.photo == null,
                 )
                 if (WhoIsItFormError.PhotoMissing in state.errors) FormHint(stringResource(R.string.who_is_it_photo_missing), isError = true)
             }
-            FormTile(Icons.Outlined.Lightbulb, stringResource(R.string.who_is_it_tile_hint)) {
+            GlassSection(stringResource(R.string.who_is_it_tile_hint)) {
                 OutlinedTextField(
                     value = state.form.hint,
                     onValueChange = actions.onHint,
@@ -460,7 +647,7 @@ fun WhoIsItEditScreen(
                 )
                 FormHint(stringResource(R.string.who_is_it_hint_help))
             }
-            FormTile(Icons.Outlined.Person, stringResource(R.string.who_is_it_answer), tileTop(WhoIsItTile.Answer)) {
+            GlassSection(stringResource(R.string.who_is_it_tile_answer_secret), tileTop(WhoIsItTile.Answer)) {
                 OutlinedTextField(
                     value = state.form.who,
                     onValueChange = actions.onWho,
@@ -472,7 +659,6 @@ fun WhoIsItEditScreen(
                     modifier = Modifier.fillMaxWidth(),
                 )
                 FormHint(stringResource(R.string.who_is_it_answer_who_help), isError = WhoIsItFormError.WhoMissing in state.errors)
-                Spacer(Modifier.height(12.dp))
                 OutlinedTextField(
                     value = state.form.year,
                     onValueChange = actions.onYear,
@@ -486,19 +672,21 @@ fun WhoIsItEditScreen(
                 val yearInvalid = WhoIsItFormError.YearInvalid in state.errors
                 FormHint(stringResource(if (yearInvalid) R.string.who_is_it_year_invalid else R.string.who_is_it_year_help), isError = yearInvalid)
             }
-            FormTile(Icons.Outlined.Event, stringResource(R.string.who_is_it_tile_reveal), tileTop(WhoIsItTile.Reveal)) {
+            GlassSection(stringResource(R.string.who_is_it_tile_reveal), tileTop(WhoIsItTile.Reveal)) {
                 RevealChoice(state, actions, revealDay, revealDays)
             }
             state.failure?.let {
-                ErrorText(
-                    stringResource(
-                        when (it) {
-                            WhoIsItSaveFailure.NeedsNetwork -> R.string.who_is_it_needs_network
-                            WhoIsItSaveFailure.PhotoUnreadable -> R.string.who_is_it_photo_unreadable
-                            WhoIsItSaveFailure.Failed -> R.string.who_is_it_failed
-                        },
-                    ),
-                )
+                GlassSection(null) {
+                    ErrorText(
+                        stringResource(
+                            when (it) {
+                                WhoIsItSaveFailure.NeedsNetwork -> R.string.who_is_it_needs_network
+                                WhoIsItSaveFailure.PhotoUnreadable -> R.string.who_is_it_photo_unreadable
+                                WhoIsItSaveFailure.Failed -> R.string.who_is_it_failed
+                            },
+                        ),
+                    )
+                }
             }
         }
     }

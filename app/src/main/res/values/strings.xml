@@ -3658,6 +3658,25 @@
     <string name="who_is_it_reveal_date">Choisir une date</string>
     <string name="who_is_it_reveal_on">Dévoilé %1$s à 18 h</string>
     <string name="who_is_it_reveal_day_missing">Choisis une date, dans les 30 jours.</string>
+    <!-- « Qui est-ce ? » v2, refonte des écrans (maquette qui-est-ce-v2). -->
+    <string name="who_is_it_tag">🧐 Qui est-ce ?</string>
+    <string name="who_is_it_section_to_guess">À deviner</string>
+    <string name="who_is_it_section_revealed">Déjà dévoilés</string>
+    <string name="who_is_it_row_not_answered">Pas encore répondu</string>
+    <string name="who_is_it_row_answered">Tu as répondu ✓</string>
+    <string name="who_is_it_row_mine">Ta photo</string>
+    <string name="who_is_it_row_revealed">✅ Dévoilé · %1$s</string>
+    <plurals name="who_is_it_answers">
+        <item quantity="one">%1$d réponse</item>
+        <item quantity="other">%1$d réponses</item>
+    </plurals>
+    <string name="who_is_it_section_guess">Ta réponse ?</string>
+    <string name="who_is_it_section_my_answer">Ta réponse</string>
+    <string name="who_is_it_change_until">Tu peux la changer jusqu\'au dévoilement.</string>
+    <string name="who_is_it_section_answered">Ont répondu · %1$d sur %2$d</string>
+    <string name="who_is_it_section_everyone">Les réponses de chacun · %1$d</string>
+    <string name="who_is_it_no_score">Pas de score ni de classement : on rigole ensemble.</string>
+    <string name="who_is_it_tile_answer_secret">La réponse (seulement pour toi)</string>
     <string name="who_is_it_missing_title">Photo introuvable</string>
     <string name="who_is_it_missing_body">Elle a peut-être été retirée.</string>
     <string name="who_is_it_error_title">Les photos ne s\'affichent pas</string>

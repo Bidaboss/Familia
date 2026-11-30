@@ -1496,6 +1496,7 @@ fun FamiliaApp(
                     composable<WhoIsItDestination> {
                         WhoIsItListRoute(
                             container = container,
+                            meId = currentMember.id,
                             onOpen = { id -> navController.navigate(WhoIsItPostDestination(id)) },
                             onAdd = { navController.navigate(WhoIsItEditDestination) },
                             onBack = { navController.popBackStack() },
