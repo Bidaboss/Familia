@@ -9,6 +9,7 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.PackingBag
 import fr.familia.app.core.model.PackingLine
+import fr.familia.app.core.model.caresFor
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.householdGroups
 import kotlinx.coroutines.CancellationException
@@ -137,8 +138,8 @@ class PackingViewModel(
 }
 
 /**
- * My bag when I take part, then the bags of the children who take part and whose adult I am (an
- * adult only), in the order of the households.
+ * My bag when I take part, then the bags of the children who take part and whom I look after: a
+ * responsible adult, or the chef de famille of their household (caresFor; an adult only), in the order of the households.
  */
 fun owners(trip: Trip?, family: Family, memberId: String): List<BagOwner> {
     trip ?: return emptyList()
@@ -146,7 +147,7 @@ fun owners(trip: Trip?, family: Family, memberId: String): List<BagOwner> {
     val mine = listOfNotNull(BagOwner(me.id, me.firstName, isMe = true).takeIf { me.id in trip.participantIds })
     if (me.profile != MemberProfile.Adult) return mine
     val children = householdGroups(family).flatMap { it.members }
-        .filter { it.id != me.id && it.profile != MemberProfile.Adult && me.id in it.parentIds && it.id in trip.participantIds }
+        .filter { caresFor(me, it) && it.id in trip.participantIds }
         .map { BagOwner(it.id, it.firstName, isMe = false) }
     return mine + children
 }

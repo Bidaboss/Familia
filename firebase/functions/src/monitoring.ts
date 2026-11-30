@@ -33,6 +33,13 @@ async function get(path: string, params: Record<string, string>): Promise<Record
   return (await response.json()) as Record<string, unknown>;
 }
 
+export const METRIC_PREFIXES = ['firestore.googleapis.com/', 'storage.googleapis.com/'] as const;
+
+/** The filter of one family of metrics: a single metric.type test, never joined by « OR ». */
+export function descriptorFilter(prefix: string): string {
+  return `metric.type = starts_with("${prefix}")`;
+}
+
 interface Point {
   value?: { int64Value?: string; doubleValue?: number };
 }
@@ -40,15 +47,19 @@ interface Point {
 export const cloudMonitoring: MonitoringReader = {
   async metricTypes() {
     const types: string[] = [];
-    let pageToken = '';
-    do {
-      const page = await get('metricDescriptors', {
-        filter: 'metric.type = starts_with("firestore.googleapis.com/") OR metric.type = starts_with("storage.googleapis.com/")',
-        ...(pageToken ? { pageToken } : {}),
-      });
-      for (const d of (page.metricDescriptors as { type: string }[] | undefined) ?? []) types.push(d.type);
-      pageToken = (page.nextPageToken as string | undefined) ?? '';
-    } while (pageToken);
+    // One question per prefix: Google refuses an « OR » between two metric.type tests (retour du 30/11,
+    // « Monitoring 400 (metricDescriptors) : OR can only be used to connect a list of labels »).
+    for (const prefix of METRIC_PREFIXES) {
+      let pageToken = '';
+      do {
+        const page = await get('metricDescriptors', {
+          filter: descriptorFilter(prefix),
+          ...(pageToken ? { pageToken } : {}),
+        });
+        for (const d of (page.metricDescriptors as { type: string }[] | undefined) ?? []) types.push(d.type);
+        pageToken = (page.nextPageToken as string | undefined) ?? '';
+      } while (pageToken);
+    }
     return types;
   },
 

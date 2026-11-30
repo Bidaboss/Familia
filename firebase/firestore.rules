@@ -3533,7 +3533,7 @@ service cloud.firestore {
 
     // « Ma valise » (récit 62, module packingList): trips/{tripId}/bags/{memberId}, one private list
     // per participant, ticked by them or by one of their responsible adults (a child's bag), never
-    // read by anyone else. `items` holds { label, done } maps, written whole each time. Deleting the
+    // read by anyone else than the child's carers (caresFor, 30/11: the chef de famille of its household too). `items` holds { label, done } maps, written whole each time. Deleting the
     // trip deletes the bags on the server.
     function isValidBag(b) {
       return hasExactly(b, ['items', 'updatedAt', 'updatedBy'])
@@ -3543,9 +3543,10 @@ service cloud.firestore {
     }
 
     match /trips/{tripId}/bags/{memberId} {
-      allow read, delete: if isMember() && canAnswerFor(memberId);
+      // Who looks after a child: a responsible adult or the chef de famille of its household (caresFor).
+      allow read, delete: if isMember() && (canAnswerFor(memberId) || caresFor(memberId));
       allow create, update: if isMember()
-        && canAnswerFor(memberId)
+        && (canAnswerFor(memberId) || caresFor(memberId))
         && memberId in tripOf(tripId).participantIds
         && isValidBag(nd());
     }

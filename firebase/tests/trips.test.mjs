@@ -612,7 +612,9 @@ describe('trips/{tripId}/bags', () => {
     await assertSucceeds(setDoc(doc(as(env, ADULT), 'trips/t1/bags/kid1'), bag(ADULT)));
     await assertSucceeds(getDoc(doc(as(env, KID), 'trips/t1/bags/kid1')));
     await assertFails(getDoc(doc(as(env, NEIGHBOUR), 'trips/t1/bags/kid1')));
-    await assertFails(getDoc(doc(as(env, ADMIN), 'trips/t1/bags/kid1')));
+    // The chef de famille of the child's household looks after the bag too (caresFor, 30/11).
+    await assertSucceeds(setDoc(doc(as(env, SECOND_ADMIN), 'trips/t1/bags/kid1'), bag(SECOND_ADMIN)));
+    await assertSucceeds(getDoc(doc(as(env, SECOND_ADMIN), 'trips/t1/bags/kid1')));
     await assertFails(setDoc(doc(as(env, NEIGHBOUR), 'trips/t1/bags/adult1'), bag(NEIGHBOUR)));
     await assertFails(getDoc(doc(as(env, STRANGER), 'trips/t1/bags/adult3')));
   });
