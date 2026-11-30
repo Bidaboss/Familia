@@ -155,7 +155,8 @@ fun AlbumPhotoViewer(
                     Modifier
                         .align(Alignment.BottomCenter)
                         .fillMaxWidth()
-                        .background(Color.Black.copy(alpha = 0.55f))
+                        // Dark enough for white text on any photo (contrast 4.5:1).
+                        .background(Color.Black.copy(alpha = 0.75f))
                         .safeDrawingPadding()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -164,7 +165,7 @@ fun AlbumPhotoViewer(
                         Text(photo.authorName, color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyLarge)
                         photo.shotAt?.let {
                             Spacer(Modifier.size(8.dp))
-                            Text(frenchDate(it, "d MMMM yyyy"), color = Color.White.copy(alpha = 0.8f), style = MaterialTheme.typography.bodyLarge)
+                            Text(frenchDate(it, "d MMMM yyyy"), color = Color.White, style = MaterialTheme.typography.bodyLarge)
                         }
                     }
                     if (social != null && photo.threadId.isNotEmpty()) {
