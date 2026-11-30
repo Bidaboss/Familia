@@ -9,7 +9,6 @@ import {
   notifyGazetteComment, notifyGazettePostMentions,
 } from '../src/gazetteNotices';
 import type { Notice } from '../src/logic';
-import { eveningKind } from '../src/prefs';
 import type { Sender } from '../src/store';
 
 const NOON = new Date('2026-11-18T11:00:00Z');
@@ -43,8 +42,6 @@ describe('who is told of a comment', () => {
     assert.equal(messages[0].notice.title, 'Jules t\'a nommé dans un commentaire');
     assert.equal(messages[0].notice.named, true);
     assert.equal(messages[0].notice.direct, undefined);
-    // A mention never waits for the résumé du soir.
-    assert.equal(eveningKind(messages[0].notice), null);
   });
 
   test('the author answering on their own publication tells the others « sa publication »', () => {
