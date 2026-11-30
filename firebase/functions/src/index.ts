@@ -23,6 +23,7 @@ import {
 import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess, revealOldWhoIsItOnce } from './whoIsItReveal';
 import { purgeWeeklyQuestionsOnce } from './weeklyQuestionPurge';
 import { purgeEntraideOnce } from './entraidePurge';
+import { custodyNeedsRead, fetchIcs, readCustody } from './custody';
 import { ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
 import { clearRidesOf, clearRidesOfMember, onRideChanged, type RideData } from './carpool';
 import {
@@ -1045,6 +1046,15 @@ export const onPresentationWritten = onDocumentWritten('config/presentation', as
   // Nothing: config/presentation is ignored.
 });
 
+/**
+ * Récit 135: a new iCal address, a new title or « Lire maintenant » (requestedAt) reads the
+ * calendar at once; « Retirer l'adresse » clears the days. custody/days and override read nothing.
+ */
+export const onCustodyWritten = onDocumentWritten('custody/{docId}', async (event) => {
+  if (!custodyNeedsRead(event.params.docId, event.data?.before.data(), event.data?.after.data())) return;
+  await readCustody(getFirestore(), fetchIcs, new Date());
+});
+
 export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZone: 'Europe/Paris' }, async () => {
   // « Dire où je suis » (récit 117): the point of a position goes once its 2 h are over.
   try {
@@ -1090,6 +1100,13 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
     await purgeEntraideOnce(getFirestore(), removeStoragePrefix, new Date());
   } catch (e) {
     console.error('entraidePurge', e);
+  }
+  // Où est l'admin (récit 135): the calendar of custody, read again every 30 minutes. A failure
+  // is written for Administration › Données and never stops the rest.
+  try {
+    await readCustody(getFirestore(), fetchIcs, new Date());
+  } catch (e) {
+    console.error('custody', e);
   }
   // Récit 114 (lot A3): the souvenirs given while private become public « Réussites », once.
   try {
