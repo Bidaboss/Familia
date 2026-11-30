@@ -37,7 +37,8 @@ fun YearInReviewRoute(container: AppContainer?, currentMember: Member, year: Int
                     events = container?.eventRepository,
                     helps = container?.helpRequestRepository,
                     trips = container?.tripRepository,
-                    questions = container?.weeklyQuestionRepository,
+                    // No question of the week any more (l'admin, 30/11).
+                    questions = null,
                     currentMemberId = currentMember.id,
                     year = year,
                     today = familyToday(),

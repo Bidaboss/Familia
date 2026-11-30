@@ -55,7 +55,7 @@ import {
   addTripPhotoToBurst, AlertData, deleteStepFilms, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteTripContents, isNewAlert, isNewArrival, notifyAlert, notifyArrival, sendArrivalReminders, StepData,
   sendTripPhotoDigests, TripDocumentData, tripDocumentFile, voiceNoteFile,
 } from './trips';
-import { countAnswers, deleteAnswersOf, publishWeeklyQuestion, removeOldAnswerPhoto } from './weeklyQuestion';
+import { countAnswers, deleteAnswersOf, removeOldAnswerPhoto } from './weeklyQuestion';
 import {
   countGesture, countHelpGiven, deleteSouvenirsOf, giveSouvenir, giveYearSouvenirs, isNewWeeklyAnswer, makeSouvenirsPublicOnce, souvenirMark,
 } from './souvenirs';
@@ -1122,8 +1122,7 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
   } catch (e) {
     console.error('packing', e);
   }
-  // Also the question of the week, on Monday from 9 h (récit 37): one task less to pay for.
-  await publishWeeklyQuestion(getFirestore(), send, new Date());
+  // No question of the week any more (l'admin, 30/11): nothing is published on Monday.
   // And the consumption of the day before, once from 8 h (récit 1 sexies).
   await checkConsumptionIfDue(getFirestore(), cloudMonitoring, send, new Date());
   // And the time capsules whose day has come (récit 39).

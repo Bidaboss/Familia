@@ -61,6 +61,13 @@ class SouvenirsTest {
     }
 
     @Test
+    fun `the souvenirs of the question of the week are never offered as next, it is gone`() {
+        val shared = earned + Souvenir("reactions10", at, shown = false)
+        assertTrue(nextSouvenirs(shared).none { it.retired })
+        assertTrue(SouvenirKind.FirstWeeklyAnswer.retired && SouvenirKind.WeeklyAnswers10.retired)
+    }
+
+    @Test
     fun `on my page every souvenir`() = runTest {
         val repo = FakeSouvenirs(earned, SouvenirCounters(reactions = 4))
         val vm = MemberProfileViewModel(FakeMembers(), repo, "adult1", "adult1")

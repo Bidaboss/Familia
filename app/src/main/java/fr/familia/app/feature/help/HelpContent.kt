@@ -68,7 +68,6 @@ enum class HelpTopic(
     Updates(R.string.help_topic_updates_title, R.string.help_topic_updates_body),
     Appearance(R.string.help_topic_appearance_title, R.string.help_topic_appearance_body),
     Trips(R.string.help_topic_trips_title, R.string.help_topic_trips_body),
-    WeeklyQuestion(R.string.help_topic_weekly_title, R.string.help_topic_weekly_body),
     Souvenirs(R.string.help_topic_souvenirs_title, R.string.help_topic_souvenirs_body),
     Tree(R.string.help_topic_tree_title, R.string.help_topic_tree_body),
     /** « Voir comme » (PRD, rôles): the family knows the admin principal may look, without changing anything. */

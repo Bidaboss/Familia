@@ -35,8 +35,7 @@ fun rememberFeedSources(container: AppContainer?, me: Member, family: Family?, t
             container?.helpRequestRepository?.let { add(HelpFeedSource(it, me.id)) }
             // Coups de main demandés par sondage (récit 129 bis): « Je peux » / « Je ne peux pas ».
             container?.pollRepository?.let { add(HelpPollFeedSource(it, me.id)) }
-            // Question de la semaine (fil coups de main).
-            container?.weeklyQuestionRepository?.let { add(WeeklyFeedSource(it, me.id)) }
+            // No question of the week any more (l'admin, 30/11).
             // Photos des albums des événements et des voyages (fil voyage): never a surprise trip.
             val events = container?.eventRepository
             val albums = container?.albumPhotoRepository

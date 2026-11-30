@@ -151,8 +151,6 @@ import fr.familia.app.feature.members.profile.ProfileGiftActions
 import fr.familia.app.feature.gifts.surprise.SurprisePickRoute
 import fr.familia.app.feature.gifts.surprise.SurpriseEditRoute
 import fr.familia.app.feature.gifts.surprise.SurpriseRoute
-import fr.familia.app.feature.weeklyquestion.WeeklyArchiveRoute
-import fr.familia.app.feature.weeklyquestion.WeeklyQuestionRoute
 import fr.familia.app.feature.help.LocalOpenHelp
 import fr.familia.app.feature.help.ScreenHelp
 import androidx.compose.runtime.LaunchedEffect
@@ -567,9 +565,10 @@ fun FamiliaApp(
             onSouvenirOpened()
         }
     }
+    // The question of the week is gone (l'admin, 30/11): an old notice opens the Accueil.
     LaunchedEffect(openWeeklyQuestionId) {
         if (openWeeklyQuestionId != null) {
-            navController.navigate(WeeklyQuestionDestination(openWeeklyQuestionId))
+            navController.navigateToTab(TopLevelDestination.Home)
             onWeeklyQuestionOpened()
         }
     }
@@ -958,7 +957,6 @@ fun FamiliaApp(
                             onPublishGoodNews = { navController.navigate(GoodNewsEditDestination()) },
                             onPublishPost = { postSheet = PostSheetNew },
                             onEditPost = { id -> postSheet = id },
-                            onOpenWeeklyQuestion = { navController.navigate(WeeklyQuestionDestination()) },
                             onOpenWhoIsIt = { id -> navController.navigate(WhoIsItPostDestination(id)) },
                             onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
                             onJoinMe = { navController.navigate(JoinMeDestination) { launchSingleTop = true } },
@@ -976,7 +974,6 @@ fun FamiliaApp(
                             onOpenCapsule = { id -> navController.navigate(CapsuleDetailDestination(id)) },
                             onOpenDiscover = { module ->
                                 when (module) {
-                                    DiscoverModule.WeeklyQuestion -> navController.navigate(WeeklyQuestionDestination())
                                     DiscoverModule.Polls -> navController.navigate(PollsDestination) { launchSingleTop = true }
                                     DiscoverModule.Recipes -> navController.navigate(RecipesDestination())
                                     DiscoverModule.Trips -> navController.navigate(TripsDestination) { launchSingleTop = true }
@@ -1057,7 +1054,6 @@ fun FamiliaApp(
                             onPrepareChallenge = { month ->
                                 navController.navigate(HostChallengeDestination(month.year, month.monthValue)) { launchSingleTop = true }
                             },
-                            onOpenWeekly = { navController.navigate(WeeklyQuestionDestination()) },
                             onShareGoodNews = ({ navController.navigate(GoodNewsEditDestination()) }),
                         )
                     }
@@ -1810,16 +1806,6 @@ fun FamiliaApp(
                             onBack = { navController.popBackStack() },
                         )
                     }
-                    composable<WeeklyQuestionDestination> { entry ->
-                        WeeklyQuestionRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            questionId = entry.toRoute<WeeklyQuestionDestination>().questionId,
-                            onBack = { navController.popBackStack() },
-                            onArchive = { navController.navigate(WeeklyArchiveDestination) { launchSingleTop = true } },
-                            onShareGoodNews = ({ navController.navigate(GoodNewsEditDestination()) }),
-                        )
-                    }
                     composable<MemberProfileDestination> { entry ->
                         val route = entry.toRoute<MemberProfileDestination>()
                         val memberId = route.memberId
@@ -1841,14 +1827,6 @@ fun FamiliaApp(
                                 onMakeIdea = { id, note -> navController.navigate(NotebookIdeaDestination(personId = id, note = note)) },
                             ),
                             onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
-                        )
-                    }
-                    composable<WeeklyArchiveDestination> {
-                        WeeklyArchiveRoute(
-                            container = container,
-                            onOpen = { id -> navController.navigate(WeeklyQuestionDestination(id)) },
-                            onBack = { navController.popBackStack() },
-                            onShareGoodNews = ({ navController.navigate(GoodNewsEditDestination()) }),
                         )
                     }
                     composable<GoodNewsEditDestination> { entry ->
@@ -2279,7 +2257,8 @@ private fun NavHostController.openWhatsNew(target: WhatsNewTarget) {
         WhatsNewTarget.Polls -> navigate(PollsDestination) { launchSingleTop = true }
         WhatsNewTarget.Capsules -> navigate(CapsulesDestination) { launchSingleTop = true }
         WhatsNewTarget.Genealogy -> navigate(GenealogyDestination) { launchSingleTop = true }
-        WhatsNewTarget.WeeklyQuestion -> navigate(WeeklyQuestionDestination())
+        // The question of the week is gone (l'admin, 30/11).
+        WhatsNewTarget.WeeklyQuestion -> navigateToTab(TopLevelDestination.Home)
         WhatsNewTarget.GoodNews -> navigate(GoodNewsFeedDestination) { launchSingleTop = true }
         WhatsNewTarget.JoinMe -> navigate(JoinMeDestination) { launchSingleTop = true }
         WhatsNewTarget.Appearance -> navigate(AppearanceDestination) { launchSingleTop = true }

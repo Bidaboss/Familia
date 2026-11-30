@@ -11,30 +11,31 @@ class DiscoverTest {
     private fun day(month: Int, day: Int, year: Int = 2026) = LocalDate.of(year, month, day)
 
     @Test
-    fun `nothing before Monday 30 November, then the question of the week all that week`() {
+    fun `nothing before Monday 30 November, then the sondages all that week`() {
         assertNull(Discover.moduleOfTheWeek(day(11, 29)))
-        assertEquals(DiscoverModule.WeeklyQuestion, Discover.moduleOfTheWeek(day(11, 30)))
-        assertEquals(DiscoverModule.WeeklyQuestion, Discover.moduleOfTheWeek(day(12, 6)))
-        assertEquals(DiscoverModule.Polls, Discover.moduleOfTheWeek(day(12, 7)))
+        assertEquals(DiscoverModule.Polls, Discover.moduleOfTheWeek(day(11, 30)))
+        assertEquals(DiscoverModule.Polls, Discover.moduleOfTheWeek(day(12, 6)))
+        assertEquals(DiscoverModule.Recipes, Discover.moduleOfTheWeek(day(12, 7)))
     }
 
     @Test
-    fun `Entraide is gone, the weeks stay the same (récit 129 bis)`() {
-        assertTrue(DiscoverModule.entries.none { it.key == "helpRequests" })
+    fun `Entraide and the question of the week are gone (récit 129 bis, 30 novembre)`() {
+        assertTrue(DiscoverModule.entries.none { it.key == "helpRequests" || it.key == "weeklyQuestion" })
         assertEquals(emptySet<DiscoverModule>(), Discover.IN_TUTORIAL)
-        assertEquals(DiscoverModule.Genealogy, Discover.moduleOfTheWeek(day(1, 4, 2027)))
-        assertNull(Discover.moduleOfTheWeek(day(1, 11, 2027)))
+        assertEquals(DiscoverModule.Genealogy, Discover.moduleOfTheWeek(day(12, 28)))
+        assertNull(Discover.moduleOfTheWeek(day(1, 4, 2027)))
     }
 
     @Test
     fun `a module of the tutorial is left out and the next one moves up`() {
         val tutorial = setOf(DiscoverModule.Polls)
-        assertEquals(DiscoverModule.Recipes, Discover.moduleOfTheWeek(day(12, 7), inTutorial = tutorial))
+        assertEquals(DiscoverModule.Recipes, Discover.moduleOfTheWeek(day(11, 30), inTutorial = tutorial))
+        assertEquals(DiscoverModule.Trips, Discover.moduleOfTheWeek(day(12, 7), inTutorial = tutorial))
     }
 
     @Test
     fun `opened or put off, the card stays away`() {
-        assertNull(Discover.moduleOfTheWeek(day(11, 30), dismissed = setOf("weeklyQuestion")))
+        assertNull(Discover.moduleOfTheWeek(day(11, 30), dismissed = setOf("polls")))
         assertEquals(
             DiscoverModule.Recipes,
             Discover.moduleOfTheWeek(day(11, 30), dismissed = setOf("polls"), order = listOf(DiscoverModule.Recipes)),
@@ -53,8 +54,8 @@ class DiscoverTest {
 
     @Test
     fun `each module of the order gets its Monday, except those of the tutorial`() {
-        // « helpRequests », left in config/app from before récit 129 bis, is skipped.
-        val order = Discover.order(listOf("helpRequests", "polls", "recipes"))
+        // « helpRequests » and « weeklyQuestion », left in config/app from before, are skipped.
+        val order = Discover.order(listOf("helpRequests", "weeklyQuestion", "polls", "recipes"))
         val mondays = Discover.mondays(order, inTutorial = setOf(DiscoverModule.Polls))
         assertNull(mondays[DiscoverModule.Polls])
         assertEquals(day(11, 30), mondays[DiscoverModule.Recipes])

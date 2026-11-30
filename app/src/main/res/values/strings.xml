@@ -1531,7 +1531,7 @@
     <string name="channel_comments">Commentaires et réactions</string>
     <string name="channel_comments_description">Quand la famille réagit à ce que tu as partagé, ou commente un événement que tu suis.</string>
     <string name="channel_weekly">Rendez-vous de la semaine</string>
-    <string name="channel_weekly_description">La question de la semaine, chaque lundi.</string>
+    <string name="channel_weekly_description">Souvenirs, défis, récap du dimanche et vœux.</string>
     <string name="channel_admin">Administration</string>
     <string name="channel_admin_description">Les messages de l\'admin principal à la famille, et pour l\'admin les alertes de limite gratuite de Firebase.</string>
     <string name="channel_souvenirs">Souvenirs</string>
@@ -2669,7 +2669,7 @@
     <string name="help_topic_weekly_title">Répondre à la question de la semaine</string>
     <string name="help_topic_weekly_body">Chaque lundi à 9 h, une question arrive pour toute la famille, sur l\'Accueil. Réponds en quelques mots, ou touche « Passer ». Tu vois les réponses des autres dès que tu as répondu ou passé, et tout le monde les voit le mercredi vers 9 h. Tu peux modifier ou retirer ta réponse. « Nos réponses » garde les questions des semaines passées. Pour ne plus être prévenu le lundi, va dans les réglages des notifications.</string>
     <string name="help_topic_souvenirs_title">Mes souvenirs</string>
-    <string name="help_topic_souvenirs_body">Familia te donne un souvenir pour certains gestes : ta première actualité, 10 réactions, 5 coups de main rendus, ton premier « bien arrivé » en voyage, tes réponses à la question de la semaine, et ta première année dans Familia. Tu les trouves sur ta fiche : touche ta photo en haut à droite, puis « Ma fiche ». Ils sont privés : touche « Montrer sur ma fiche » pour que la famille voie ceux que tu choisis. Il n\'y a ni classement ni score. Pour ne plus être prévenu d\'un nouveau souvenir, va dans les réglages des notifications.</string>
+    <string name="help_topic_souvenirs_body">Familia te donne un souvenir pour certains gestes : ta première actualité, 10 réactions, 5 coups de main rendus, ton premier « bien arrivé » en voyage, et ta première année dans Familia. Tu les trouves sur ta fiche : touche ta photo en haut à droite, puis « Ma fiche ». Ils sont privés : touche « Montrer sur ma fiche » pour que la famille voie ceux que tu choisis. Il n\'y a ni classement ni score. Pour ne plus être prévenu d\'un nouveau souvenir, va dans les réglages des notifications.</string>
     <!-- Accueil (PRD, récit 29, « Tableau de bord d'accueil ») -->
     <string name="nav_home">Accueil</string>
     <string name="home_empty_title">Rien de prévu pour l\'instant</string>
@@ -3594,7 +3594,7 @@
     <string name="notifications_family_trips">Voyages</string>
     <string name="notifications_family_trips_help">Les étapes et les arrivées des voyages de la famille.</string>
     <string name="notifications_family_weekly">Rendez-vous de la semaine</string>
-    <string name="notifications_family_weekly_help">Question de la semaine, souvenirs, défi, récap du dimanche et vœux.</string>
+    <string name="notifications_family_weekly_help">Souvenirs, défi, récap du dimanche et vœux.</string>
     <string name="notifications_quiet_hours">Calme la nuit</string>
     <string name="notifications_quiet_hours_help">Entre 22 h et 8 h, rien ne sonne. Ce qui arrive la nuit t\'attend à 8 h, regroupé. Ce qui te concerne directement arrive toujours.</string>
     <string name="notifications_details_title">Précisions</string>

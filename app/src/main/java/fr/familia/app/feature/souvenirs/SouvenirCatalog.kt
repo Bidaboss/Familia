@@ -41,11 +41,13 @@ enum class SouvenirKind(
     @StringRes val hint: Int? = null,
     val counter: ((SouvenirCounters) -> Int)? = null,
     val threshold: Int = 1,
+    /** No longer earnable (its module is gone): kept for those who have it, never offered as « next ». */
+    val retired: Boolean = false,
 ) {
     FirstGoodNews("firstGoodNews", SouvenirFamily.Share, Icons.Rounded.Campaign, R.string.souvenir_badge_first, R.string.souvenir_first_good_news, hint = R.string.souvenir_hint_first_good_news),
     Reactions10("reactions10", SouvenirFamily.Share, Icons.Rounded.Favorite, R.string.souvenir_badge_10, R.string.souvenir_reactions_10, leftPlural = R.plurals.souvenir_left_reactions, counter = { it.reactions }, threshold = 10),
-    FirstWeeklyAnswer("firstWeeklyAnswer", SouvenirFamily.Share, Icons.Rounded.ChatBubble, R.string.souvenir_badge_first, R.string.souvenir_first_weekly_answer, hint = R.string.souvenir_hint_first_weekly_answer),
-    WeeklyAnswers10("weeklyAnswers10", SouvenirFamily.Share, Icons.Rounded.Forum, R.string.souvenir_badge_10, R.string.souvenir_weekly_answers_10, leftPlural = R.plurals.souvenir_left_weekly_answers, counter = { it.weeklyAnswers }, threshold = 10),
+    FirstWeeklyAnswer("firstWeeklyAnswer", SouvenirFamily.Share, Icons.Rounded.ChatBubble, R.string.souvenir_badge_first, R.string.souvenir_first_weekly_answer, hint = R.string.souvenir_hint_first_weekly_answer, retired = true),
+    WeeklyAnswers10("weeklyAnswers10", SouvenirFamily.Share, Icons.Rounded.Forum, R.string.souvenir_badge_10, R.string.souvenir_weekly_answers_10, leftPlural = R.plurals.souvenir_left_weekly_answers, counter = { it.weeklyAnswers }, threshold = 10, retired = true),
     HelpGiven5("helpGiven5", SouvenirFamily.Help, Icons.Rounded.VolunteerActivism, R.string.souvenir_badge_5, R.string.souvenir_help_given_5, leftPlural = R.plurals.souvenir_left_help, counter = { it.helpGiven }, threshold = 5),
     FirstArrival("firstArrival", SouvenirFamily.Trips, Icons.Rounded.WhereToVote, R.string.souvenir_badge_first, R.string.souvenir_first_arrival, hint = R.string.souvenir_hint_first_arrival),
     OneYear("oneYear", SouvenirFamily.Loyalty, Icons.Rounded.Cake, R.string.souvenir_badge_year, R.string.souvenir_one_year, hint = R.string.souvenir_hint_one_year),
@@ -65,5 +67,5 @@ enum class SouvenirKind(
  */
 fun nextSouvenirs(earned: List<Souvenir>): List<SouvenirKind> {
     val have = earned.map { it.key }.toSet()
-    return SouvenirFamily.entries.mapNotNull { family -> SouvenirKind.entries.firstOrNull { it.family == family && it.key !in have } }
+    return SouvenirFamily.entries.mapNotNull { family -> SouvenirKind.entries.firstOrNull { it.family == family && !it.retired && it.key !in have } }
 }

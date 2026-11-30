@@ -9,7 +9,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.feature.tree.TreeViewModel
-import fr.familia.app.feature.weeklyquestion.WeeklyQuestionViewModel
 import kotlinx.coroutines.flow.flowOf
 import java.time.LocalDate
 import java.time.YearMonth
@@ -23,7 +22,6 @@ fun ChallengesRoute(
     onBack: () -> Unit,
     onJoinChallenge: () -> Unit,
     onPrepareChallenge: (YearMonth) -> Unit,
-    onOpenWeekly: () -> Unit,
     onShareGoodNews: (() -> Unit)? = null,
 ) {
     val today = LocalDate.now(ZoneId.of("Europe/Paris"))
@@ -31,21 +29,15 @@ fun ChallengesRoute(
         key = "challenges-tree-$today-${currentMember.householdId}",
         factory = viewModelFactory { initializer { TreeViewModel(container?.treeRepository, today, currentMember.householdId) } },
     )
-    val weeklyModel: WeeklyQuestionViewModel = viewModel(
-        key = "challenges-weekly",
-        factory = viewModelFactory {
-            initializer { WeeklyQuestionViewModel(container?.weeklyQuestionRepository, container?.memberRepository, currentMember.id, null) }
-        },
-    )
     val tree by treeModel.uiState.collectAsStateWithLifecycle()
-    val weekly by weeklyModel.uiState.collectAsStateWithLifecycle()
     ChallengesScreen(
         tree = tree,
-        weekly = weekly,
+        // The question of the week is gone (l'admin, 30/11): no card.
+        weekly = null,
         onBack = onBack,
         onJoinChallenge = onJoinChallenge,
         onPrepareChallenge = onPrepareChallenge,
-        onOpenWeekly = onOpenWeekly,
+        onOpenWeekly = {},
         onShareGoodNews = onShareGoodNews,
         // Récit 65: « Comment ça marche », read for the whole family (off, even the admin keeps the screen of before).
         details = true,
