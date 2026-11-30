@@ -12,7 +12,9 @@ import com.google.firebase.firestore.firestoreSettings
 import com.google.firebase.firestore.persistentCacheSettings
 import com.google.firebase.messaging.FirebaseMessaging
 import com.google.firebase.storage.FirebaseStorage
+import fr.familia.app.core.album.AlbumIndexRepository
 import fr.familia.app.core.album.AlbumPhotoRepository
+import fr.familia.app.core.album.FirestoreAlbumIndexRepository
 import fr.familia.app.core.album.FirestoreAlbumPhotoRepository
 import fr.familia.app.core.photo.FirebasePhotoStorage
 import fr.familia.app.core.photo.PhotoEncoder
@@ -161,6 +163,9 @@ interface AppContainer {
     /** The coups de main [memberId] already saw, for the badge of the Entraide tab (retour [BUG] du 18/11). */
     fun seenHelpRequests(memberId: String): SeenHelpRequests? = null
     val albumPhotoRepository: AlbumPhotoRepository?
+
+    /** Albums v2 (récit 130): the albums and the photos the server indexes, read only. */
+    val albumIndexRepository: AlbumIndexRepository? get() = null
     val filmMaker: PhotoFilmMaker
     val appConfigRepository: AppConfigRepository?
     val giftRepository: GiftRepository?
@@ -334,6 +339,7 @@ class FirebaseAppContainer(context: Context) : AppContainer {
 
     /** The photo records of the albums: the trips, and later the events. */
     override val albumPhotoRepository: AlbumPhotoRepository? by lazy { firestore?.let { FirestoreAlbumPhotoRepository(it) } }
+    override val albumIndexRepository: AlbumIndexRepository? by lazy { firestore?.let { FirestoreAlbumIndexRepository(it) } }
 
     /** The films of the albums (récit 16), made on the phone with Media3. */
     override val filmMaker: PhotoFilmMaker by lazy { Media3PhotoFilmMaker(appContext) }

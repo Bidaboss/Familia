@@ -1738,6 +1738,25 @@
     <string name="albums_feed_empty">Pas encore de photo ce mois-ci</string>
     <string name="albums_feed_open">ouvrir l\'actualité</string>
     <string name="albums_feed_photo">Photo de %1$s</string>
+    <!-- Albums v2 (récit 130). -->
+    <string name="albums_search">Chercher un album ou une personne</string>
+    <string name="albums_search_clear">Effacer la recherche</string>
+    <string name="albums_search_none">Aucun album trouvé.</string>
+    <string name="albums_filter_all">Tout</string>
+    <string name="albums_filter_events">Événements</string>
+    <string name="albums_filter_trips">Voyages</string>
+    <string name="albums_filter_moments">Moments</string>
+    <string name="albums_kind_event">Événement</string>
+    <string name="albums_kind_trip">Voyage</string>
+    <string name="albums_kind_moments">Moments</string>
+    <string name="albums_kind_custom">Album</string>
+    <string name="albums_moments_title">Photos de %1$s</string>
+    <string name="album_grid_add">Ajouter des photos</string>
+    <string name="album_grid_open_event">Voir l\'événement</string>
+    <string name="album_grid_open_trip">Voir le voyage</string>
+    <string name="album_grid_empty">Pas encore de photo dans cet album.</string>
+    <string name="album_grid_gone_title">Cet album n\'existe plus</string>
+    <string name="album_grid_gone_body">Ses photos ont été retirées ou rangées ailleurs.</string>
     <string name="album_photo_position">%1$d sur %2$d</string>
     <string name="album_photo_remove">Supprimer</string>
     <string name="album_photo_more">Plus d\'actions sur la photo</string>
