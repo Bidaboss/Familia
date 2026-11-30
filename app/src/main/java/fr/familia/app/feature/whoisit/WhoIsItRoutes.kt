@@ -54,14 +54,32 @@ private fun postViewModel(container: AppContainer?, currentMember: Member, postI
         key = "whoIsIt-$postId-${currentMember.id}-$viewingAs",
         factory = viewModelFactory {
             initializer {
-                WhoIsItPostViewModel(container?.whoIsItRepository, currentMember.id, currentMember.firstName, postId, isOwner, canWrite = !viewingAs, memory = memory)
+                WhoIsItPostViewModel(
+                    container?.whoIsItRepository,
+                    currentMember.id,
+                    currentMember.firstName,
+                    postId,
+                    isOwner,
+                    canWrite = !viewingAs,
+                    memory = memory,
+                    family = container?.memberRepository?.observeFamily() ?: flowOf(null),
+                )
             }
         },
     )
 }
 
-private fun actionsOf(viewModel: WhoIsItPostViewModel) =
-    WhoIsItActions(onWho = viewModel::setWho, onYear = viewModel::setYear, onGuess = viewModel::guess, onDontKnow = viewModel::dontKnow)
+private fun actionsOf(viewModel: WhoIsItPostViewModel) = WhoIsItActions(
+    onWho = viewModel::setWho,
+    onYear = viewModel::setYear,
+    onGuess = viewModel::guess,
+    onDontKnow = viewModel::dontKnow,
+    onEdit = viewModel::editGuess,
+    onCancelEdit = viewModel::cancelEdit,
+    onRevealNow = viewModel::revealNow,
+    onPostpone = viewModel::postpone,
+    onRevealEarly = viewModel::setRevealEarly,
+)
 
 @Composable
 fun WhoIsItListRoute(container: AppContainer?, onOpen: (String) -> Unit, onAdd: () -> Unit, onBack: () -> Unit) {
@@ -111,9 +129,12 @@ fun WhoIsItEditRoute(container: AppContainer?, currentMember: Member, onPublishe
         onHint = viewModel::setHint,
         onWho = viewModel::setWho,
         onYear = viewModel::setYear,
+        onReveal = viewModel::setReveal,
+        onRevealDay = viewModel::setRevealDay,
+        onRevealEarly = viewModel::setRevealEarly,
         onPublish = viewModel::publish,
     )
-    WhoIsItEditScreen(editing, actions, onBack)
+    WhoIsItEditScreen(editing, actions, onBack, revealDay = viewModel.revealDay(editing.form), revealDays = viewModel.revealDays())
 }
 
 // --- The Accueil (DESIGN-11: a chip that opens its card under the row) ----------------------------

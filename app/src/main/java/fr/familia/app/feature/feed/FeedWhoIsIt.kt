@@ -7,13 +7,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.familia.app.core.ui.LocalIsOwner
-import fr.familia.app.core.model.WhoIsItGuess
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flowOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -23,22 +22,27 @@ import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.WhoIsItRepository
 import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.model.WhoIsItPost
+import fr.familia.app.core.model.whoIsItDaysLeft
+import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.ui.formatTime
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.Duration
 import java.time.Instant
 
 /*
  * « Qui est-ce ? » dans la gazette (l'admin, 29/11 : « Il faut que le "Qui est-ce ?" apparaisse sur
  * la Gazette »). Les règles de publication ne le prévoyaient pas : le plus simple, une carte quand
- * une nouvelle photo à deviner est posée. La photo en grand, l'indice, « Deviner » ; un toucher ouvre
- * le jeu. J'aime et commentaires comme les autres cartes, sur son fil « whoisit:id ».
+ * une nouvelle photo à deviner est posée. La photo en grand, l'indice, « 🔒 Dévoilé dans n jours »
+ * puis « ✅ Dévoilé ! » (récit 131), « Deviner » ; un toucher ouvre le jeu. J'aime et commentaires
+ * comme les autres cartes, sur son fil « whoisit:id ».
  */
 
 /** The photos to guess posted in the window, newest first. */
 class WhoIsItFeedSource(private val posts: WhoIsItRepository) : FeedSource {
     override fun cards(window: FeedWindow): Flow<List<FeedCard>> =
-        posts.observeLatest(window.limit).map { list -> whoIsItForFeed(list, window.since).map { WhoIsItFeedCard(it, WhoIsItCommentsGate(posts, it)) } }
+        posts.observeLatest(window.limit).map { list -> whoIsItForFeed(list, window.since).map { WhoIsItFeedCard(it) } }
 }
 
 /** The photos of the gazette: posted since [since]; one just sent, with no server time yet, waits for it. */
@@ -46,29 +50,59 @@ fun whoIsItForFeed(list: List<WhoIsItPost>, since: Instant): List<WhoIsItPost> =
     list.filter { it.createdAt?.isBefore(since) == false }
 
 /**
- * The comments of a photo to guess open once I answered, and always to its author and the admin
- * (PRODUIT, 29/11): before, a comment could give the answer away. Shown only: the rules let the
- * family read the thread (a comfort, not a strong secret).
+ * The comments of a photo to guess open at the reveal, and always to its author and the admin
+ * (récit 131): before, a comment could give the answer away. Shown only: the rules let the family
+ * read the thread (a comfort, not a strong secret).
  */
-class WhoIsItCommentsGate(private val posts: WhoIsItRepository?, private val post: WhoIsItPost) : FeedCommentsGate {
+class WhoIsItCommentsGate(private val post: WhoIsItPost) : FeedCommentsGate {
     @Composable
     override fun isOpen(env: FeedSocialEnv): Boolean {
-        val me = env.me.id
-        if (post.authorId == me || LocalIsOwner.current) return true
-        val flow = remember(post.id, posts) { posts?.observeGuesses(post.id)?.catch { emit(emptyList()) } ?: flowOf(emptyList()) }
-        val guesses by flow.collectAsStateWithLifecycle(initialValue = emptyList())
-        return whoIsItAnswered(guesses, me)
+        if (post.authorId == env.me.id || LocalIsOwner.current) return true
+        return post.isRevealed(rememberNow(post))
     }
 }
 
-/** Whether [memberId] gave a guess (« Je ne sais pas » counts): the guesses are read only after one's own. */
-fun whoIsItAnswered(guesses: List<WhoIsItGuess>, memberId: String): Boolean = guesses.any { it.memberId == memberId }
+/** The time, again at the reveal of [post], so that a card left open changes on its own. */
+@Composable
+private fun rememberNow(post: WhoIsItPost): Instant {
+    var now by remember(post.revealAt) { mutableStateOf(Instant.now()) }
+    LaunchedEffect(post.revealAt) {
+        val wait = post.revealAt?.let { Duration.between(Instant.now(), it).toMillis() } ?: 0L
+        if (wait > 0) {
+            delay(wait + 1_000)
+            now = Instant.now()
+        }
+    }
+    return now
+}
 
-class WhoIsItFeedCard(val post: WhoIsItPost, private val gate: FeedCommentsGate? = null) : FeedCard {
+/** « 🔒 Dévoilé dans 3 jours », « 🔒 Dévoilé demain à 18 h », then « ✅ Dévoilé ! ». */
+@Composable
+fun whoIsItStatus(post: WhoIsItPost, now: Instant): String {
+    val at = post.revealAt
+    if (at == null || post.isRevealed(now)) return stringResource(R.string.who_is_it_revealed)
+    val time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime())
+    return when (val days = whoIsItDaysLeft(at, now, FAMILY_ZONE)) {
+        0L -> stringResource(R.string.who_is_it_locked_today, time)
+        1L -> stringResource(R.string.who_is_it_locked_tomorrow, time)
+        else -> pluralStringResource(R.plurals.who_is_it_locked_days, days.toInt(), days.toInt())
+    }
+}
+
+/** What the button of the card says: guess, see my answer before the reveal, see them all after. */
+enum class WhoIsItCardAction { Guess, Mine, See }
+
+fun whoIsItCardAction(post: WhoIsItPost, meId: String, now: Instant): WhoIsItCardAction = when {
+    post.isRevealed(now) -> WhoIsItCardAction.See
+    post.authorId == meId || meId in post.guessers -> WhoIsItCardAction.Mine
+    else -> WhoIsItCardAction.Guess
+}
+
+class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
     override val key: String = "whoisit:${post.id}"
 
     /** J'aime and comments on its thread, like every card. */
-    override val social: FeedSocial = FeedSocial(gazetteThreadId(key), title = R.string.feed_detail_who_is_it, commentsGate = gate)
+    override val social: FeedSocial = FeedSocial(gazetteThreadId(key), title = R.string.feed_detail_who_is_it, commentsGate = WhoIsItCommentsGate(post))
     override val at: Instant = post.createdAt ?: Instant.EPOCH
     override val authorId: String = post.authorId
 
@@ -76,6 +110,7 @@ class WhoIsItFeedCard(val post: WhoIsItPost, private val gate: FeedCommentsGate?
     override fun Content(context: FeedContext) {
         val navigation = LocalFeedNavigation.current
         val open = { navigation.onOpenWhoIsIt(post.id) }
+        val now = rememberNow(post)
         FeedCardShell(
             tag = FeedTag.WhoIsIt,
             tone = FeedTone.Peach,
@@ -94,9 +129,16 @@ class WhoIsItFeedCard(val post: WhoIsItPost, private val gate: FeedCommentsGate?
                 Text(post.hint, style = MaterialTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
             }
             FeedPhotos(listOf(post.photoPath))
-            if (!context.readOnly) {
+            Text(whoIsItStatus(post, now), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            val action = whoIsItCardAction(post, context.me.id, now)
+            if (!context.readOnly || action == WhoIsItCardAction.See) {
+                val label = when (action) {
+                    WhoIsItCardAction.Guess -> R.string.feed_who_is_it_guess
+                    WhoIsItCardAction.Mine -> R.string.feed_who_is_it_mine
+                    WhoIsItCardAction.See -> R.string.feed_who_is_it_see
+                }
                 FilledTonalButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.feed_who_is_it_guess), fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(label), fontWeight = FontWeight.ExtraBold)
                 }
             }
         }

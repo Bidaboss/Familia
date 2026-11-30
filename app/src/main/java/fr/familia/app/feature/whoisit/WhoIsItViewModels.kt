@@ -5,7 +5,14 @@ import androidx.core.content.edit
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.WhoIsItRepository
+import fr.familia.app.core.model.Family
+import fr.familia.app.core.model.caresFor
+import fr.familia.app.core.model.WhoIsItRevealChoice
+import fr.familia.app.core.model.whoIsItRevealAt
+import fr.familia.app.core.model.whoIsItRevealDay
+import fr.familia.app.core.model.whoIsItRevealDays
 import fr.familia.app.core.model.WhoIsItAnswer
 import fr.familia.app.core.model.WhoIsItGuess
 import fr.familia.app.core.model.WhoIsItPost
@@ -20,7 +27,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -30,11 +40,15 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
 import java.time.Year
 
 /*
- * « Qui est-ce ? » (PRD, récit 43): an old photo, the family guesses who and the year, and the
- * answer shows once one has guessed. No score, nobody is « right ».
+ * « Qui est-ce ? » (PRD, récits 43 et 131): an old photo, the family guesses who and the year, and
+ * everything shows at the date its author chose. Before, one sees who answered, never what. No
+ * score, nobody is « right ».
  */
 
 /** What this phone remembers for a member: the photos set aside, and those already guessed here. */
@@ -52,7 +66,10 @@ class WhoIsItPreferences(context: Context) : WhoIsItMemory {
 const val DISMISSED = "dismissed"
 const val GUESSED = "guessed"
 
-// --- One photo: guess, then the answer ------------------------------------------------------------
+// --- One photo: guess, then the reveal -----------------------------------------------------------
+
+/** A member in the pastilles of « qui a répondu ». */
+data class WhoIsItPlayer(val id: String, val name: String)
 
 sealed interface WhoIsItPostUiState {
     data object Loading : WhoIsItPostUiState
@@ -60,21 +77,32 @@ sealed interface WhoIsItPostUiState {
 
     data class Ready(
         val post: WhoIsItPost,
-        /** Shown once guessed (or to the author); null before. */
+        /** At its date, or without one (a photo from before v2): the answer and every guess show. */
+        val revealed: Boolean,
+        /** Read by its author at any time, by the others once revealed; null before. */
         val answer: WhoIsItAnswer?,
+        /** Everyone's guesses, once revealed. */
         val guesses: List<WhoIsItGuess>,
         val isAuthor: Boolean,
         val canDelete: Boolean,
-        /** False in « Voir comme »: one reads, one never guesses. */
+        /** Until the reveal, never its author, never in « Voir comme ». */
         val canGuess: Boolean,
+        /** My guess, kept and changed until the reveal. */
+        val myGuess: WhoIsItGuess? = null,
+        /** Who answered, in the order of the server (pastilles, never their answer). */
+        val answered: List<WhoIsItPlayer> = emptyList(),
+        /** The members with the app, its author left out: « 3 sur 12 ont répondu ». */
+        val players: Int = 0,
+        /** Its author, until revealed: « Dévoiler maintenant », « Repousser ». */
+        val canMoveReveal: Boolean = false,
+        /** The guess form is open: no guess yet, or « Modifier ma réponse ». */
+        val editing: Boolean = false,
         val who: String = "",
         val year: String = "",
         val yearInvalid: Boolean = false,
         val sending: Boolean = false,
         val failed: Boolean = false,
-    ) : WhoIsItPostUiState {
-        val revealed: Boolean get() = answer != null || isAuthor
-    }
+    ) : WhoIsItPostUiState
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -88,36 +116,70 @@ class WhoIsItPostViewModel(
     private val memory: WhoIsItMemory? = null,
     private val thisYear: Int = Year.now().value,
     private val writeTimeoutMillis: Long = 4_000,
+    family: Flow<Family?> = flowOf(null),
+    private val clock: () -> Instant = Instant::now,
 ) : ViewModel() {
 
     private val draft = MutableStateFlow(Draft())
 
-    /**
-     * Bumped once one has guessed. Before that, the rules refuse the answer and the guesses, and
-     * Firestore closes a refused listener for good: they are listened to again after the guess.
-     */
-    private val readable = MutableStateFlow(0)
+    private data class Draft(
+        val editing: Boolean = false,
+        val who: String = "",
+        val year: String = "",
+        val yearInvalid: Boolean = false,
+        val sending: Boolean = false,
+        val failed: Boolean = false,
+    )
 
-    private data class Draft(val who: String = "", val year: String = "", val yearInvalid: Boolean = false, val sending: Boolean = false, val failed: Boolean = false)
+    /** The photo, and whether it is revealed: true at its date, even before the server writes anything. */
+    private val postAndReveal: Flow<Pair<WhoIsItPost?, Boolean>> = (repo?.observePost(postId) ?: flowOf(null)).flatMapLatest { post ->
+        flow {
+            val now = clock()
+            val at = post?.revealAt
+            if (post == null || at == null || post.isRevealed(now)) {
+                emit(post to true)
+            } else {
+                emit(post to false)
+                delay(Duration.between(now, at).toMillis() + REVEAL_MARGIN_MILLIS)
+                emit(post to true)
+            }
+        }
+    }
+
+    /**
+     * The answer to its author at once, to the others once revealed; the guesses once revealed.
+     * Firestore closes a refused listener for good: they are listened to again at the reveal.
+     */
+    private val readable: Flow<Pair<Boolean, Boolean>> = postAndReveal
+        .map { (post, revealed) -> (revealed || post?.authorId == memberId) to revealed }
+        .distinctUntilChanged()
 
     val uiState: StateFlow<WhoIsItPostUiState> = if (repo == null) {
         MutableStateFlow(WhoIsItPostUiState.Missing)
     } else {
         combine(
-            repo.observePost(postId),
-            readable.flatMapLatest { repo.observeAnswer(postId) },
-            readable.flatMapLatest { repo.observeGuesses(postId) },
+            postAndReveal,
+            readable.flatMapLatest { (answer, _) -> if (answer) repo.observeAnswer(postId) else flowOf(null) },
+            readable.flatMapLatest { (_, guesses) -> if (guesses) repo.observeGuesses(postId) else flowOf(emptyList()) },
+            combine(repo.observeMyGuess(postId, memberId).catch { emit(null) }, family.catch { emit(null) }) { mine, f -> mine to f },
             draft,
-        ) { post, answer, guesses, d ->
+        ) { (post, revealed), answer, guesses, (mine, f), d ->
             if (post == null) return@combine WhoIsItPostUiState.Missing
             val isAuthor = post.authorId == memberId
+            val canGuess = canWrite && !isAuthor && !revealed
             WhoIsItPostUiState.Ready(
                 post = post,
+                revealed = revealed,
                 answer = answer,
                 guesses = guesses,
                 isAuthor = isAuthor,
-                canDelete = canWrite && (isAuthor || isOwner),
-                canGuess = canWrite && !isAuthor,
+                canDelete = canWrite && (isAuthor || isOwner || canCare(f, post.authorId)),
+                canGuess = canGuess,
+                myGuess = mine,
+                answered = post.guessers.map { id -> WhoIsItPlayer(id, f?.members?.firstOrNull { it.id == id }?.firstName ?: guesses.firstOrNull { it.memberId == id }?.name.orEmpty()) },
+                players = f?.members?.count { it.id != post.authorId && !it.uid.isNullOrBlank() } ?: 0,
+                canMoveReveal = canWrite && isAuthor && !revealed && post.revealAt != null,
+                editing = canGuess && (mine == null || d.editing),
                 who = d.who,
                 year = d.year,
                 yearInvalid = d.yearInvalid,
@@ -132,10 +194,27 @@ class WhoIsItPostViewModel(
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WhoIsItPostUiState.Loading)
     }
 
+    private fun canCare(family: Family?, authorId: String): Boolean {
+        val me = family?.members?.firstOrNull { it.id == memberId } ?: return false
+        val author = family.members.firstOrNull { it.id == authorId } ?: return false
+        return caresFor(me, author)
+    }
+
     fun setWho(text: String) = draft.update { it.copy(who = text.take(WhoIsItPost.MAX_WHO), failed = false) }
     fun setYear(text: String) = draft.update { it.copy(year = text.filter(Char::isDigit).take(4), yearInvalid = false, failed = false) }
 
-    /** « Deviner »: the name and maybe the year. */
+    /** « Modifier ma réponse »: the form opens with what I said. */
+    fun editGuess() {
+        val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
+        if (!ready.canGuess) return
+        val mine = ready.myGuess
+        draft.value = Draft(editing = true, who = mine?.who.orEmpty(), year = mine?.year?.toString().orEmpty())
+    }
+
+    /** « Annuler »: my answer stays as it was. */
+    fun cancelEdit() = draft.update { Draft() }
+
+    /** « Envoyer »: the name and maybe the year. */
     fun guess() {
         val d = draft.value
         val year = parseWhoIsItYear(d.year, thisYear).getOrElse {
@@ -145,28 +224,57 @@ class WhoIsItPostViewModel(
         send(d.who.trim(), year)
     }
 
-    /** « Je ne sais pas »: the answer shows all the same. */
+    /** « Je ne sais pas »: an answer too, it counts in « tout le monde a répondu ». */
     fun dontKnow() = send("", null)
 
     private fun send(who: String, year: Int?) {
         val r = repo ?: return
         val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
-        if (!ready.canGuess || ready.revealed || draft.value.sending) return
+        if (!ready.canGuess || draft.value.sending) return
         draft.update { it.copy(sending = true, failed = false) }
         viewModelScope.launch {
-            val ok = try {
-                withTimeoutOrNull(writeTimeoutMillis) { r.guess(postId, WhoIsItGuess(memberId, memberName, who, year)) } != null
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                false
-            }
-            if (ok) {
-                memory?.let { it.save(memberId, GUESSED, it.load(memberId, GUESSED) + postId) }
-                readable.update { it + 1 }
-            }
+            val ok = attempt { r.guess(postId, WhoIsItGuess(memberId, memberName, who, year)) }
+            if (ok) memory?.let { it.save(memberId, GUESSED, it.load(memberId, GUESSED) + postId) }
             draft.update { if (ok) Draft() else it.copy(sending = false, failed = true) }
         }
+    }
+
+    /** « Dévoiler maintenant », its author only: the server time, then the family is told. */
+    fun revealNow() = moveReveal(null)
+
+    /** « Repousser »: 18 h on [day], within the 30 days. */
+    fun postpone(day: LocalDate) {
+        if (day !in whoIsItRevealDays(clock(), FAMILY_ZONE)) return
+        moveReveal(whoIsItRevealAt(day, FAMILY_ZONE))
+    }
+
+    private fun moveReveal(at: Instant?) {
+        val r = repo ?: return
+        val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
+        if (!ready.canMoveReveal || draft.value.sending) return
+        draft.update { it.copy(sending = true, failed = false) }
+        viewModelScope.launch {
+            val ok = attempt { r.setRevealAt(postId, at) }
+            draft.update { it.copy(sending = false, failed = !ok) }
+        }
+    }
+
+    /** « Dévoiler plus tôt si tout le monde a répondu », its author only, until revealed. */
+    fun setRevealEarly(early: Boolean) {
+        val r = repo ?: return
+        val ready = uiState.value as? WhoIsItPostUiState.Ready ?: return
+        if (!ready.canMoveReveal) return
+        viewModelScope.launch {
+            if (!attempt { r.setRevealEarly(postId, early) }) draft.update { it.copy(failed = true) }
+        }
+    }
+
+    private suspend fun attempt(write: suspend () -> Unit): Boolean = try {
+        withTimeoutOrNull(writeTimeoutMillis) { write() } != null
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        false
     }
 
     fun delete() {
@@ -182,6 +290,11 @@ class WhoIsItPostViewModel(
                 draft.update { it.copy(failed = true) }
             }
         }
+    }
+
+    private companion object {
+        /** The rules compare with the server's clock: a second later, the reads are open. */
+        const val REVEAL_MARGIN_MILLIS = 1_000L
     }
 }
 
@@ -203,7 +316,7 @@ class WhoIsItHomeViewModel(
     private var shown: String? = null
 
     val postId: StateFlow<String?> = combine(repo?.observeLatest(RECENT) ?: flowOf(emptyList()), dismissed) { posts, gone ->
-        val candidates = posts.filter { it.authorId != memberId && it.id !in gone }
+        val candidates = posts.filter { it.authorId != memberId && it.id !in gone && memberId !in it.guessers }
         val kept = shown?.takeIf { id -> candidates.any { it.id == id } }
         (kept ?: candidates.firstOrNull { it.id !in guessedBefore }?.id).also { shown = it }
     }
@@ -247,9 +360,20 @@ class WhoIsItListViewModel(repo: WhoIsItRepository?) : ViewModel() {
     }
 }
 
-data class WhoIsItForm(val photo: String? = null, val hint: String = "", val who: String = "", val year: String = "")
+data class WhoIsItForm(
+    val photo: String? = null,
+    val hint: String = "",
+    val who: String = "",
+    val year: String = "",
+    /** « Dans 3 jours » by default (récit 131). */
+    val reveal: WhoIsItRevealChoice = WhoIsItRevealChoice.InThreeDays,
+    /** The day picked with « Choisir une date ». */
+    val revealDay: LocalDate? = null,
+    /** « Dévoiler plus tôt si tout le monde a répondu », ticked by default. */
+    val revealEarly: Boolean = true,
+)
 
-enum class WhoIsItFormError { PhotoMissing, WhoMissing, YearInvalid }
+enum class WhoIsItFormError { PhotoMissing, WhoMissing, YearInvalid, RevealDayMissing }
 
 enum class WhoIsItSaveFailure { NeedsNetwork, PhotoUnreadable, Failed }
 
@@ -278,11 +402,28 @@ class WhoIsItEditViewModel(
     private val storage: PhotoStorage? = null,
     private val thisYear: Int = Year.now().value,
     private val writeTimeoutMillis: Long = 10_000,
+    private val clock: () -> Instant = Instant::now,
 ) : ViewModel() {
 
     private val state = MutableStateFlow<WhoIsItEditUiState>(
-        WhoIsItEditUiState.Editing(WhoIsItForm(hint = savedState[HINT] ?: "", who = savedState[WHO] ?: "", year = savedState[YEAR] ?: "", photo = savedState[PHOTO])),
+        WhoIsItEditUiState.Editing(
+            WhoIsItForm(
+                hint = savedState[HINT] ?: "",
+                who = savedState[WHO] ?: "",
+                year = savedState[YEAR] ?: "",
+                photo = savedState[PHOTO],
+                reveal = WhoIsItRevealChoice.fromKey(savedState[REVEAL]),
+                revealDay = savedState.get<String>(REVEAL_DAY)?.let { runCatching { LocalDate.parse(it) }.getOrNull() },
+                revealEarly = savedState[REVEAL_EARLY] ?: true,
+            ),
+        ),
     )
+
+    /** The days « Choisir une date » offers. */
+    fun revealDays(): ClosedRange<LocalDate> = whoIsItRevealDays(clock(), FAMILY_ZONE)
+
+    /** The day of the reveal as the form stands; null while « Choisir une date » has none. */
+    fun revealDay(form: WhoIsItForm): LocalDate? = whoIsItRevealDay(form.reveal, form.revealDay, clock(), FAMILY_ZONE)
     val uiState: StateFlow<WhoIsItEditUiState> = state.asStateFlow()
     private var showErrors = false
 
@@ -290,6 +431,7 @@ class WhoIsItEditViewModel(
         if (form.photo == null) add(WhoIsItFormError.PhotoMissing)
         if (form.who.isBlank()) add(WhoIsItFormError.WhoMissing)
         if (parseWhoIsItYear(form.year, thisYear).isFailure) add(WhoIsItFormError.YearInvalid)
+        if (revealDay(form) == null) add(WhoIsItFormError.RevealDayMissing)
     }
 
     private fun edit(change: (WhoIsItForm) -> WhoIsItForm) = state.update { current ->
@@ -299,6 +441,9 @@ class WhoIsItEditViewModel(
         savedState[WHO] = form.who
         savedState[YEAR] = form.year
         savedState[PHOTO] = form.photo
+        savedState[REVEAL] = form.reveal.key
+        savedState[REVEAL_DAY] = form.revealDay?.toString()
+        savedState[REVEAL_EARLY] = form.revealEarly
         current.copy(form = form, errors = if (showErrors) validate(form) else emptySet(), failure = null)
     }
 
@@ -306,6 +451,9 @@ class WhoIsItEditViewModel(
     fun setHint(text: String) = edit { it.copy(hint = text.take(WhoIsItPost.MAX_HINT)) }
     fun setWho(text: String) = edit { it.copy(who = text.take(WhoIsItPost.MAX_WHO)) }
     fun setYear(text: String) = edit { it.copy(year = text.filter(Char::isDigit).take(4)) }
+    fun setReveal(choice: WhoIsItRevealChoice) = edit { it.copy(reveal = choice) }
+    fun setRevealDay(day: LocalDate) = edit { it.copy(reveal = WhoIsItRevealChoice.OnDate, revealDay = day) }
+    fun setRevealEarly(early: Boolean) = edit { it.copy(revealEarly = early) }
 
     fun publish() {
         val current = state.value as? WhoIsItEditUiState.Editing ?: return
@@ -324,13 +472,22 @@ class WhoIsItEditViewModel(
         val upload = uploader
         val photo = s.form.photo ?: return s
         if (upload == null || !isOnline.first()) return s.copy(failure = WhoIsItSaveFailure.NeedsNetwork)
-        val post = WhoIsItPost(r.newPostId(), memberId, memberName, s.form.hint.trim(), null)
+        val day = revealDay(s.form) ?: return s.copy(errors = setOf(WhoIsItFormError.RevealDayMissing))
+        val post = WhoIsItPost(
+            r.newPostId(),
+            memberId,
+            memberName,
+            s.form.hint.trim(),
+            null,
+            revealAt = whoIsItRevealAt(day, FAMILY_ZONE),
+            revealEarly = s.form.revealEarly,
+        )
         val answer = WhoIsItAnswer(s.form.who.trim(), parseWhoIsItYear(s.form.year, thisYear).getOrNull())
         state.value = s.copy(sending = true, failure = null)
         return try {
             upload.upload(photo, post.photoPath, post.thumbPath)
             withTimeoutOrNull(writeTimeoutMillis) { r.publish(post, answer) } ?: throw IOException("timeout")
-            listOf(HINT, WHO, YEAR, PHOTO).forEach { savedState.remove<Any>(it) }
+            listOf(HINT, WHO, YEAR, PHOTO, REVEAL, REVEAL_DAY, REVEAL_EARLY).forEach { savedState.remove<Any>(it) }
             WhoIsItEditUiState.Done(post.id)
         } catch (e: CancellationException) {
             throw e
@@ -364,5 +521,8 @@ class WhoIsItEditViewModel(
         const val WHO = "whoIsIt_who"
         const val YEAR = "whoIsIt_year"
         const val PHOTO = "whoIsIt_photo"
+        const val REVEAL = "whoIsIt_reveal"
+        const val REVEAL_DAY = "whoIsIt_revealDay"
+        const val REVEAL_EARLY = "whoIsIt_revealEarly"
     }
 }

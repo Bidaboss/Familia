@@ -3547,8 +3547,8 @@
     <string name="who_is_it_guess_year">En quelle année ? (facultatif)</string>
     <string name="who_is_it_year_help">Par exemple 1962. Laisse vide si tu ne sais pas.</string>
     <string name="who_is_it_year_invalid">Écris une année entre 1850 et aujourd\'hui.</string>
-    <string name="who_is_it_guess">Deviner</string>
-    <string name="who_is_it_dont_know">Je ne sais pas, montre la réponse</string>
+    <string name="who_is_it_guess">Envoyer ma réponse</string>
+    <string name="who_is_it_dont_know">Je ne sais pas</string>
     <string name="who_is_it_guess_failed">Ta réponse n\'est pas partie. Vérifie le réseau et réessaie.</string>
     <string name="who_is_it_answer">La réponse</string>
     <string name="who_is_it_answer_year">%1$s, en %2$d</string>
@@ -3561,6 +3561,43 @@
     <string name="who_is_it_remove">Retirer la photo</string>
     <string name="who_is_it_remove_title">Retirer cette photo ?</string>
     <string name="who_is_it_remove_body">La photo, sa réponse et ce que la famille a deviné disparaissent pour tout le monde.</string>
+    <!-- « Qui est-ce ? » v2 (récit 131) : dévoilement à date fixe, à 18 h. -->
+    <plurals name="who_is_it_locked_days">
+        <item quantity="one">🔒 Dévoilé dans %1$d jour</item>
+        <item quantity="other">🔒 Dévoilé dans %1$d jours</item>
+    </plurals>
+    <string name="who_is_it_locked_today">🔒 Dévoilé aujourd\'hui à %1$s</string>
+    <string name="who_is_it_locked_tomorrow">🔒 Dévoilé demain à %1$s</string>
+    <string name="who_is_it_revealed">✅ Dévoilé !</string>
+    <plurals name="who_is_it_answered_count">
+        <item quantity="one">%1$d sur %2$d a répondu</item>
+        <item quantity="other">%1$d sur %2$d ont répondu</item>
+    </plurals>
+    <string name="who_is_it_nobody_yet">Personne n\'a encore répondu.</string>
+    <string name="who_is_it_secret">Les réponses restent secrètes jusqu\'au dévoilement, même pour toi.</string>
+    <string name="who_is_it_secret_author">Les réponses restent secrètes jusqu\'au dévoilement, même pour toi qui as posé la photo.</string>
+    <string name="who_is_it_my_answer">Ta réponse : %1$s</string>
+    <string name="who_is_it_my_answer_year">Ta réponse : %1$s, vers %2$d</string>
+    <string name="who_is_it_my_answer_none">Ta réponse : je ne sais pas</string>
+    <string name="who_is_it_change_answer">Modifier ma réponse</string>
+    <string name="who_is_it_cancel_change">Garder ma réponse</string>
+    <string name="who_is_it_my_solution">Ta réponse, cachée jusqu\'au dévoilement</string>
+    <string name="who_is_it_reveal_now">Dévoiler maintenant</string>
+    <string name="who_is_it_reveal_now_title">Dévoiler maintenant ?</string>
+    <string name="who_is_it_reveal_now_body">La réponse et ce que chacun a dit apparaissent pour tout le monde, et la famille est prévenue.</string>
+    <string name="who_is_it_postpone">Repousser le dévoilement</string>
+    <string name="who_is_it_reveal_failed">Ça n\'a pas marché. Vérifie le réseau et réessaie.</string>
+    <string name="who_is_it_reveal_early">Dévoiler plus tôt si tout le monde a répondu</string>
+    <string name="who_is_it_reveal_early_help">Compte les membres qui ont l\'appli.</string>
+    <string name="who_is_it_badge_found">✓ Trouvé</string>
+    <string name="who_is_it_badge_year">🎯 Bonne année</string>
+    <string name="who_is_it_badge_dont_know">Ne sait pas</string>
+    <string name="who_is_it_tile_reveal">Quand dévoiler ?</string>
+    <string name="who_is_it_reveal_3days">Dans 3 jours</string>
+    <string name="who_is_it_reveal_sunday">Dimanche prochain</string>
+    <string name="who_is_it_reveal_date">Choisir une date</string>
+    <string name="who_is_it_reveal_on">Dévoilé %1$s à 18 h</string>
+    <string name="who_is_it_reveal_day_missing">Choisis une date, dans les 30 jours.</string>
     <string name="who_is_it_missing_title">Photo introuvable</string>
     <string name="who_is_it_missing_body">Elle a peut-être été retirée.</string>
     <string name="who_is_it_error_title">Les photos ne s\'affichent pas</string>
@@ -3569,7 +3606,7 @@
     <string name="who_is_it_empty_body">Scanne une vieille photo de famille : les autres devineront qui est dessus.</string>
     <string name="who_is_it_open">Ouvrir la photo</string>
     <string name="who_is_it_add">Publier une photo</string>
-    <string name="who_is_it_edit_intro">Choisis une vieille photo. La famille devinera qui est dessus et en quelle année, puis verra ta réponse. Il n\'y a pas de score.</string>
+    <string name="who_is_it_edit_intro">Choisis une vieille photo. La famille devinera qui est dessus et en quelle année. Tout se dévoile à la date que tu choisis, à 18 h. Il n\'y a pas de score.</string>
     <string name="who_is_it_pick_photo">Choisir la photo</string>
     <string name="who_is_it_change_photo">Changer de photo</string>
     <string name="who_is_it_photo_missing">Choisis d\'abord une photo.</string>
@@ -3578,7 +3615,7 @@
     <string name="who_is_it_hint">Un indice (facultatif)</string>
     <string name="who_is_it_hint_help">Par exemple : un mariage, au printemps.</string>
     <string name="who_is_it_answer_who">Qui est dessus ?</string>
-    <string name="who_is_it_answer_who_help">La famille ne le verra qu\'après avoir deviné.</string>
+    <string name="who_is_it_answer_who_help">La famille ne le verra qu\'au dévoilement.</string>
     <string name="who_is_it_answer_year_label">En quelle année ? (facultatif)</string>
     <string name="who_is_it_needs_network">Il faut du réseau pour envoyer la photo.</string>
     <string name="who_is_it_photo_unreadable">Cette photo n\'a pas pu être lue. Choisis-en une autre.</string>
@@ -4513,6 +4550,8 @@
     <!-- « Qui est-ce ? » dans la gazette (retour du 29/11). -->
     <string name="feed_detail_who_is_it">Qui est-ce ?</string>
     <string name="feed_action_who_is_it">a posé une photo à deviner</string>
-    <string name="feed_comments_after_answer">Les commentaires s\'ouvrent après ta réponse</string>
+    <string name="feed_comments_after_answer">Les commentaires s\'ouvrent au dévoilement</string>
     <string name="feed_who_is_it_guess">Deviner qui c\'est</string>
+    <string name="feed_who_is_it_see">Voir les réponses</string>
+    <string name="feed_who_is_it_mine">Voir ma réponse</string>
 </resources>

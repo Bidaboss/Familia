@@ -154,8 +154,8 @@ class FeedSocial(
 )
 
 /**
- * Comments closed until something is done: « Qui est-ce ? » shows its comments only to those who
- * answered, its author and the admin (PRODUIT, 29/11), so a comment never gives the answer away.
+ * Comments closed until something happens: « Qui est-ce ? » shows its comments once revealed, and
+ * always to its author and the admin (récit 131), so a comment never gives the answer away.
  */
 interface FeedCommentsGate {
     @Composable
@@ -166,7 +166,7 @@ interface FeedCommentsGate {
 @Composable
 internal fun commentsOpen(social: FeedSocial, env: FeedSocialEnv): Boolean = social.commentsGate?.isOpen(env) ?: true
 
-/** « Les commentaires s'ouvrent après ta réponse », in place of the comments while they are closed. */
+/** « Les commentaires s'ouvrent au dévoilement », in place of the comments while they are closed. */
 @Composable
 internal fun FeedCommentsClosed(modifier: Modifier = Modifier) {
     Text(
