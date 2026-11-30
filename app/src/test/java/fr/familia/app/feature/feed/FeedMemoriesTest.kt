@@ -25,19 +25,30 @@ class FeedMemoriesTest {
     )
 
     @Test
-    fun `the capsules opened in the window, newest first, never one still sealed`() {
+    fun `a capsule comes into the fil the day it opens only, never one still sealed`() {
+        val today = LocalDate.of(2026, 11, 1)
         val kept = openedCapsules(
             listOf(
-                capsule("a", "2026-11-10T06:00:00Z"),
-                capsule("b", "2026-11-17T06:00:00Z"),
-                capsule("old", "2026-10-01T06:00:00Z"),
+                capsule("a", "2026-11-01T05:00:00Z"),
+                capsule("b", "2026-11-01T06:00:00Z"),
+                capsule("yesterday", "2026-10-31T06:00:00Z").copy(openAt = LocalDate.of(2026, 10, 31)),
                 capsule("sealed", null),
             ),
-            Instant.parse("2026-11-04T00:00:00Z"),
+            today,
             10,
         )
         assertEquals(listOf("b", "a"), kept.map { it.id })
-        assertEquals(listOf("b"), openedCapsules(kept, Instant.EPOCH, 1).map { it.id })
+        assertEquals(listOf("b"), openedCapsules(kept, today, 1).map { it.id })
+        assertTrue(openedCapsules(kept, today.plusDays(1), 10).isEmpty())
+    }
+
+    @Test
+    fun `the card says how long ago the capsule was written, at least a month`() {
+        val today = LocalDate.of(2026, 11, 1)
+        val written = capsule("a", "2026-11-01T05:00:00Z").copy(createdAt = Instant.parse("2025-08-20T10:00:00Z"))
+        assertEquals(14L, capsuleMonthsAgo(written, today))
+        assertEquals(1L, capsuleMonthsAgo(written.copy(createdAt = Instant.parse("2026-10-20T10:00:00Z")), today))
+        assertEquals(null, capsuleMonthsAgo(capsule("b", null), today))
     }
 
     @Test
