@@ -74,7 +74,7 @@ class HelpPollTest {
     }
 
     @Test
-    fun `what is stored: no end without a start, no place kind without a place`() {
+    fun `what is stored, no end without a start, no place kind without a place`() {
         val ask = HelpForm(day = friday, end = LocalTime.of(23, 0), placeKind = PlaceKind.Household, place = " ", placeHouseholdId = "h1", wanted = 40).ask()
         assertNull(ask.endTime)
         assertEquals(PlaceKind.Other, ask.placeKind)
