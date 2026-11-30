@@ -68,6 +68,8 @@ fun PlanningScreen(
     /** The day to open on, shown once (then [onStartShown]); null: today. */
     startDay: LocalDate? = null,
     onStartShown: () -> Unit = {},
+    /** Récit 135: the days of custody, in the Planning of the household concerned only. */
+    custody: PlanningCustody? = null,
 ) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     val fab = rememberFabScroll()
@@ -91,6 +93,7 @@ fun PlanningScreen(
                     initialMode = initialMode,
                     startDay = startDay,
                     onStartShown = onStartShown,
+                    custody = custody,
                     top = pollsCard.takeIf { onOpenPolls != null && polls.open > 0 },
                 )
             }

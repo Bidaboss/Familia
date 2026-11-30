@@ -1,6 +1,8 @@
 package fr.familia.app.feature.members.admin
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import fr.familia.app.feature.custody.rememberCustody
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -106,8 +108,23 @@ fun AdministrationRoute(
         discoverOrder = Discover.order(discoverKeys),
         discoverInTutorial = Discover.IN_TUTORIAL,
         onSaveDiscoverOrder = viewModel::saveDiscoverOrder,
-        calendarLinks = calendarLinksCard(container, family),
+        calendarLinks = dataCards(container, currentMember, family),
     )
+}
+
+/**
+ * The cards of « Données » before the backup: « Agenda de garde des enfants » (récit 135), then
+ * « Liens d'agenda ».
+ */
+private fun dataCards(container: AppContainer?, me: Member, family: Family?): (@Composable () -> Unit)? {
+    val links = calendarLinksCard(container, family)
+    val custody = container?.custodyRepository ?: return links
+    return {
+        Column {
+            CustodyAdminSection(rememberCustody(container), me, family, custody)
+            links?.invoke()
+        }
+    }
 }
 
 /** « Liens d'agenda »: cut an adult's calendar link. */

@@ -3,7 +3,12 @@ package fr.familia.app.feature.a11y
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.test.junit4.createComposeRule
 import fr.familia.app.core.model.Birthday
+import fr.familia.app.core.model.Custody
+import fr.familia.app.core.model.CustodyConfig
+import fr.familia.app.core.model.CustodyDays
 import fr.familia.app.core.model.Event
+import fr.familia.app.feature.custody.CustodyFicheContent
+import fr.familia.app.feature.planning.PlanningCustody
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Household
@@ -71,6 +76,27 @@ class NewVersionsAccessibilityTest {
 
     @Test
     fun `the new Planning of a child`() = check { PlanningV2(previewPlanning(), child, {}, {}, onShareBirthday = null) }
+
+    // Récit 135: the golden days and the band of custody, then the page seen from another household.
+    private val custody = Custody(
+        CustodyConfig("Enfants Camille", "L'Honor-de-Cos", "Lyon", "papa", "h1", "a"),
+        CustodyDays((16..20).map { LocalDate.of(2026, 12, it) }.toSet(), hasUrl = true, readAt = Instant.EPOCH, found = 2, error = null),
+    )
+
+    @Test
+    fun `the Planning with the days of custody`() = check {
+        PlanningV2(previewPlanning(), adult, {}, {}, onShareBirthday = null, custody = PlanningCustody(custody, family))
+    }
+
+    @Test
+    fun `the place on the page, seen from another household`() = check {
+        CustodyFicheContent(custody, family, LocalDate.of(2026, 12, 19), isMe = false, otherHousehold = true)
+    }
+
+    @Test
+    fun `the place on my own page`() = check {
+        CustodyFicheContent(custody, family, LocalDate.of(2026, 12, 19), isMe = true, otherHousehold = false)
+    }
 
     private val bannerAnswers = listOf(MyDayLine("a", "🤝", "Une cousine cherche un coup de main", "Garder les enfants samedi", "Répondre") {})
     private val bannerOthers = listOf(MyDayLine("e", "📅", "Judo · 18 h", "Demain", "Ouvrir") {})

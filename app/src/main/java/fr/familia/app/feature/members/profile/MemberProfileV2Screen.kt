@@ -120,6 +120,8 @@ data class ProfileV2Ui(
     /** « + Nouveau foyer » and « Retirer de Familia », the admin principal's (F9, F11). */
     val onAddHousehold: (String) -> Unit = {},
     val onRemove: () -> Unit = {},
+    /** Récit 135: the pill 📍 and « Je suis à… » or « Voir ses jours », on the page of the member of the calendar of custody only. */
+    val custody: (@Composable () -> Unit)? = null,
 )
 
 /**
@@ -154,6 +156,7 @@ internal fun ContentV2(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Header(state, today, onSavePhoto = v2.onSavePhoto?.takeIf { mayFill }, onRemovePhoto = v2.onRemovePhoto)
+        if (edit == null) v2.custody?.invoke()
         if (edit != null) {
             // « Modifier » in place (F10): the same tiles, only their fields open.
             IdentityEdit(member, edit, hasCard = card != null, v2.onDraft)

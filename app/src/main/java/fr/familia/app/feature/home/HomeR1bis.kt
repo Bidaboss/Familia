@@ -155,6 +155,8 @@ fun HomeR1bisScreen(
     /** The question of the week I have not answered yet: a line of « Ma journée » until I do. */
     weeklyToAnswer: fr.familia.app.core.model.WeeklyQuestion? = null,
     onOpenWeeklyQuestion: () -> Unit = {},
+    /** « 📍 À Lyon · Changer » in « Ma journée » (récit 135). */
+    custodyLine: MyDayLine? = null,
 ) {
     val onPhoto = top != null
     val ready = state as? HomeUiState.Ready ?: return
@@ -216,7 +218,7 @@ fun HomeR1bisScreen(
     if (feed != null) {
         // La gazette est l'Accueil (récit 115) and « Ma journée » is its banner (piste B, 29/11): no
         // zipper, no screen of its own.
-        val lines = myDayLines(ready, days, helpRequests, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, weeklyToAnswer, onOpenWeeklyQuestion)
+        val lines = myDayLines(ready, days, helpRequests, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, weeklyToAnswer, onOpenWeeklyQuestion, custodyLine)
         val waiting = lines.answers.size
         val banner: @Composable () -> Unit = {
             MyDayBanner(

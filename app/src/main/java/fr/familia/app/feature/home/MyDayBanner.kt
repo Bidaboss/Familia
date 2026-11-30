@@ -341,6 +341,8 @@ internal fun myDayLines(
     onOpenChallenge: (() -> Unit)?,
     weeklyToAnswer: WeeklyQuestion? = null,
     onOpenWeeklyQuestion: () -> Unit = {},
+    /** « 📍 À Lyon · Changer » (récit 135), for the member of the calendar of custody only. */
+    custodyLine: MyDayLine? = null,
 ): MyDayLines {
     val today = ready.today
     val reply = stringResource(R.string.home_banner_reply)
@@ -405,6 +407,7 @@ internal fun myDayLines(
     val todayItems = days.firstOrNull { it.date == today }?.items.orEmpty()
     val next = nextOfTheDay(days, today)
     val others = buildList {
+        custodyLine?.let { add(it) }
         if (todayItems.size >= 2) {
             // « 2 choses aujourd'hui · Prochaine : Dentiste à 17 h 30 » (prototype v225): the Planning tells the rest.
             val first = todayItems.first()
