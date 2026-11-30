@@ -1,16 +1,10 @@
 package fr.familia.app.feature.members.admin
 
-import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import fr.familia.app.core.theme.dayHeaderTextStyle
-import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.ClayCard
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,41 +14,25 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
-import androidx.compose.material.icons.outlined.BugReport
-import androidx.compose.material.icons.outlined.Campaign
-import androidx.compose.material.icons.outlined.CardGiftcard
-import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material.icons.outlined.QueryStats
-import androidx.compose.material.icons.outlined.SaveAlt
-import androidx.compose.material.icons.outlined.Savings
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Badge
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,39 +40,43 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
-import fr.familia.app.core.model.ChallengeRotation
-import fr.familia.app.feature.members.RenameHouseholdDialog
 import fr.familia.app.core.model.CapsuleLeftover
-import fr.familia.app.feature.discover.DiscoverModule
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.rememberFabScroll
+import fr.familia.app.feature.discover.DiscoverModule
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
-import fr.familia.app.core.ui.EmptyState
-import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.feature.members.MembersViewModel.Companion.MAX_HOUSEHOLD_NAME
+import fr.familia.app.feature.members.RenameHouseholdDialog
 import fr.familia.app.feature.tree.MonthPick
 import java.time.YearMonth
-import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.LoadingState
 
-/** The Administration menu of the admin principal (PRD, récit 1 ter). Stateless. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * The Administration menu of the admin principal (PRD, récit 1 ter), v2 (spec
+ * design/administration/spec-administration-v2.md, l'admin 30/11 : « un menu plus intuitif »): a
+ * home with « Chercher un réglage », the yellow « À traiter » card and 8 tiles, then one glass screen
+ * per tile. Only the navigation changed: every section inside is the one of before. Stateless but
+ * for the open screen and the search.
+ */
 @Composable
 fun AdministrationScreen(
     state: AdministrationUiState,
@@ -119,9 +101,6 @@ fun AdministrationScreen(
     /** Sealed capsules of members who left (PRD rév. 184); hidden when empty. */
     capsuleLeftovers: List<CapsuleLeftover> = emptyList(),
     onDeleteCapsuleLeftovers: (String) -> Unit = {},
-    /** « Ordre des foyers » (récit 35 bis); hidden when [onSaveRotation] is null. */
-    rotation: ChallengeRotation.Schedule? = null,
-    onSaveRotation: ((YearMonth, List<String>) -> Unit)? = null,
     /** « Voir comme » (PRD, rôles): the members to look through the eyes of; hidden when [onViewAs] is null. */
     viewAsMembers: List<Member> = emptyList(),
     onViewAs: ((Member) -> Unit)? = null,
@@ -143,18 +122,30 @@ fun AdministrationScreen(
     onSaveDiscoverOrder: ((List<DiscoverModule>) -> Unit)? = null,
     /** « Liens d'agenda » (audit du 17/11): cut an adult's calendar link; hidden when null. */
     calendarLinks: (@Composable () -> Unit)? = null,
+    /** The screen open at first (screenshots of a tile). */
+    initialPage: String = AdminPage.Home.name,
 ) {
-    Scaffold(
-        modifier = modifier.themeBackground(),
-        containerColor = Color.Transparent,
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.administration_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-                // One help sentence on the screen at most (DESIGN-11): the others are in the « ? ».
-                actions = { HelpButton(ScreenHelp.Administration) },
-            )
-        },
+    var pageName by rememberSaveable { mutableStateOf(initialPage) }
+    val page = AdminPage.entries.firstOrNull { it.name == pageName } ?: AdminPage.Home
+    var query by rememberSaveable { mutableStateOf("") }
+    var choosingViewAs by rememberSaveable { mutableStateOf(false) }
+    var adding by rememberSaveable { mutableStateOf(false) }
+    // « ← » and the back gesture of the phone come back to the home of Administration first.
+    BackHandler(enabled = page != AdminPage.Home) { pageName = AdminPage.Home.name }
+    val ready = state as? AdministrationUiState.Ready
+    val links = AdminLinks(
+        onOpenExport, onOpenUsage, consumption, challenges, onPickChallenge, capsuleLeftovers, onDeleteCapsuleLeftovers,
+        viewAsMembers.takeIf { onViewAs != null && it.isNotEmpty() }?.let { { choosingViewAs = true } },
+        onShareApp, onOpenFeedback, feedbackUnseen, onOpenCrashes, crashCount, onOpenAnnouncements, onOpenOfferedSurprises,
+        discoverOrder, discoverInTutorial, onSaveDiscoverOrder, calendarLinks,
+    )
+    val fab = rememberFabScroll()
+    GlassPage(
+        title = stringResource(page.title),
+        onBack = { if (page == AdminPage.Home) onBack() else pageName = AdminPage.Home.name },
+        modifier = modifier,
+        // One help sentence on the screen at most (DESIGN-11): the others are in the « ? ».
+        actions = { HelpButton(ScreenHelp.Administration) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
@@ -174,16 +165,51 @@ fun AdministrationScreen(
                     title = stringResource(R.string.administration_not_allowed_title),
                     body = stringResource(R.string.administration_not_allowed_body),
                 )
-                is AdministrationUiState.Ready ->
-                    ReadyContent(
-                        state, onSetChef, onAddHousehold, onDeleteHousehold, onOpenExport, onRenameHousehold,
-                        onOpenUsage, consumption, challenges, onPickChallenge, capsuleLeftovers, onDeleteCapsuleLeftovers,
-                        rotation, onSaveRotation, viewAsMembers, onViewAs, onShareApp, onOpenFeedback, feedbackUnseen,
-                        onOpenCrashes, crashCount, onOpenAnnouncements, onOpenOfferedSurprises,
-                        discoverOrder, discoverInTutorial, onSaveDiscoverOrder, calendarLinks,
-                    )
+                is AdministrationUiState.Ready -> Column(
+                    Modifier
+                        .fillMaxSize()
+                        .nestedScroll(fab.connection)
+                        .verticalScroll(rememberScrollState())
+                        .padding(
+                            start = ClaySpacing.screen,
+                            end = ClaySpacing.screen,
+                            top = 8.dp,
+                            bottom = if (page == AdminPage.Family) FamiliaFabDefaults.ListBottomSpace else 24.dp,
+                        ),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    when (page) {
+                        AdminPage.Home -> HomePage(query, { query = it }, links) { target -> query = ""; openTile(target, links) { pageName = it.name } }
+                        AdminPage.Family -> FamilyPage(state, onSetChef, onRenameHousehold, onDeleteHousehold, onShareApp)
+                        AdminPage.Challenges -> ChallengesPage(challenges, onPickChallenge)
+                        AdminPage.Announcements -> AnnouncementsPage(links)
+                        AdminPage.Feedback -> FeedbackPage(links)
+                        AdminPage.Follow -> FollowPage(onOpenUsage, consumption)
+                        AdminPage.Data -> DataPage(links)
+                        // Opened straight from their tile: never a screen of their own.
+                        AdminPage.Surprises, AdminPage.ViewAs -> Unit
+                    }
+                }
+            }
+            if (ready != null && page == AdminPage.Family) {
+                FamiliaFab(
+                    stringResource(R.string.administration_household_add),
+                    onClick = { adding = true },
+                    expanded = fab.expanded,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin),
+                )
             }
         }
+    }
+    if (choosingViewAs && onViewAs != null) {
+        ViewAsDialog(
+            members = viewAsMembers,
+            onPick = { member -> choosingViewAs = false; onViewAs(member) },
+            onDismiss = { choosingViewAs = false },
+        )
+    }
+    if (adding) {
+        NewHouseholdDialog(onConfirm = { name -> onAddHousehold(name); adding = false }, onDismiss = { adding = false })
     }
     if (actionFailed) {
         AlertDialog(
@@ -199,321 +225,129 @@ fun AdministrationScreen(
     }
 }
 
+/** Everything a tile can open, gathered so the screens and the search share it. */
+private class AdminLinks(
+    val onOpenExport: () -> Unit,
+    val onOpenUsage: (() -> Unit)?,
+    val consumption: ConsumptionCard?,
+    val challenges: List<MonthPick>,
+    val onPickChallenge: ((YearMonth, String) -> Unit)?,
+    val capsuleLeftovers: List<CapsuleLeftover>,
+    val onDeleteCapsuleLeftovers: (String) -> Unit,
+    val onViewAs: (() -> Unit)?,
+    val onShareApp: (() -> Unit)?,
+    val onOpenFeedback: (() -> Unit)?,
+    val feedbackUnseen: Int,
+    val onOpenCrashes: (() -> Unit)?,
+    val crashCount: Int,
+    val onOpenAnnouncements: (() -> Unit)?,
+    val onOpenOfferedSurprises: (() -> Unit)?,
+    val discoverOrder: List<DiscoverModule>,
+    val discoverInTutorial: Set<DiscoverModule>,
+    val onSaveDiscoverOrder: ((List<DiscoverModule>) -> Unit)?,
+    val calendarLinks: (@Composable () -> Unit)?,
+) {
+    /** The tiles of the home, in the order of the maquette; a tile with nothing behind it is not shown. */
+    fun tiles(): List<AdminPage> = AdminPage.entries.filter { page ->
+        when (page) {
+            AdminPage.Home -> false
+            AdminPage.Announcements -> onOpenAnnouncements != null || onSaveDiscoverOrder != null
+            AdminPage.Surprises -> onOpenOfferedSurprises != null
+            AdminPage.Feedback -> onOpenFeedback != null || onOpenCrashes != null
+            AdminPage.ViewAs -> onViewAs != null
+            else -> true
+        }
+    }
+
+    /** What waits behind the « Retours et plantages » tile: the new retours and the plantages. */
+    val feedbackBadge: Int
+        get() = (if (onOpenFeedback != null) feedbackUnseen else 0) + (if (onOpenCrashes != null) crashCount else 0)
+}
+
+/** Opens [page]: its screen, or straight the screen or dialog it is the only door to. */
+private fun openTile(page: AdminPage, links: AdminLinks, show: (AdminPage) -> Unit) {
+    when (page) {
+        AdminPage.Surprises -> links.onOpenOfferedSurprises?.invoke()
+        AdminPage.ViewAs -> links.onViewAs?.invoke()
+        else -> show(page)
+    }
+}
+
 @Composable
-private fun ReadyContent(
+private fun HomePage(query: String, onQuery: (String) -> Unit, links: AdminLinks, onOpen: (AdminPage) -> Unit) {
+    AdminSearchField(query, onQuery)
+    if (query.isNotBlank()) {
+        AdminSearchResults(query, searchEntries(links, onOpen))
+        return
+    }
+    AdminTodoCard(links.feedbackUnseen, links.onOpenFeedback, links.crashCount, links.onOpenCrashes)
+    AdminTileGrid(links.tiles(), mapOf(AdminPage.Feedback to links.feedbackBadge), onOpen)
+}
+
+/**
+ * Every line of every screen, for « Chercher un réglage » (spec § 3): touching one opens its screen,
+ * or straight what it opens. The keywords are the words the admin may type besides the name.
+ */
+@Composable
+private fun searchEntries(links: AdminLinks, onOpen: (AdminPage) -> Unit): List<AdminSearchEntry> {
+    val uri = LocalUriHandler.current
+    val entries = mutableListOf(
+        AdminSearchEntry("👤", stringResource(R.string.administration_chefs_title), AdminPage.Family, listOf("chef", "droits", "admin", "parent"), LineEnd.Screen) { onOpen(AdminPage.Family) },
+        AdminSearchEntry("🏠", stringResource(R.string.administration_households_title), AdminPage.Family, listOf("foyer", "maison", "renommer", "supprimer", "ajouter"), LineEnd.Screen) { onOpen(AdminPage.Family) },
+        AdminSearchEntry("🏆", stringResource(R.string.administration_challenge_title), AdminPage.Challenges, listOf("defi", "jauge", "mois", "liste"), LineEnd.Screen) { onOpen(AdminPage.Challenges) },
+        AdminSearchEntry("📈", stringResource(R.string.administration_usage_line), AdminPage.Follow, listOf("utilisation", "temps", "statistiques", "usage"), LineEnd.Screen) { onOpen(AdminPage.Follow) },
+        AdminSearchEntry("🔥", stringResource(R.string.administration_consumption_title), AdminPage.Follow, listOf("cout", "budget", "lectures", "ecritures", "photos", "stockage"), LineEnd.Screen) { onOpen(AdminPage.Follow) },
+        AdminSearchEntry("💶", stringResource(R.string.administration_firebase_budget), AdminPage.Follow, listOf("budget", "cout", "facture", "alerte", "console", "prix"), LineEnd.Site) { uri.openUri(FIREBASE_BUDGET_URL) },
+        AdminSearchEntry("📦", stringResource(R.string.export_title), AdminPage.Data, listOf("export", "sauvegarde", "copie", "telecharger"), LineEnd.Screen, links.onOpenExport),
+    )
+    links.onShareApp?.let { entries += AdminSearchEntry("📲", stringResource(R.string.administration_invite_title), AdminPage.Family, listOf("partager", "lien", "installer", "inviter", "whatsapp", "sms"), LineEnd.Screen, it) }
+    links.onOpenAnnouncements?.let { entries += AdminSearchEntry("📣", stringResource(R.string.announcements_title), AdminPage.Announcements, listOf("annonce", "message", "notification", "prevenir"), LineEnd.Screen, it) }
+    if (links.onSaveDiscoverOrder != null) {
+        entries += AdminSearchEntry("🧭", stringResource(R.string.administration_discover_title), AdminPage.Announcements, listOf("decouvrir", "ordre", "semaine", "tuto"), LineEnd.Screen) { onOpen(AdminPage.Announcements) }
+    }
+    links.onOpenOfferedSurprises?.let { entries += AdminSearchEntry("🎁", stringResource(R.string.offered_surprises_title), AdminPage.Surprises, listOf("cadeau", "surprise", "offert", "annuler"), LineEnd.Screen, it) }
+    links.onOpenFeedback?.let { entries += AdminSearchEntry("💬", stringResource(R.string.feedback_list_title), AdminPage.Feedback, listOf("idee", "souci", "probleme", "bug", "avis"), LineEnd.Screen, it) }
+    links.onOpenCrashes?.let { entries += AdminSearchEntry("⚠️", stringResource(R.string.crashes_title), AdminPage.Feedback, listOf("crash", "erreur", "bug", "plante"), LineEnd.Screen, it) }
+    if (links.calendarLinks != null) {
+        entries += AdminSearchEntry("📅", stringResource(R.string.calendar_links_title), AdminPage.Data, listOf("agenda", "calendrier", "google", "lien", "couper"), LineEnd.Screen) { onOpen(AdminPage.Data) }
+    }
+    if (links.capsuleLeftovers.isNotEmpty()) {
+        entries += AdminSearchEntry("💌", stringResource(R.string.capsule_leftovers_title), AdminPage.Data, listOf("capsule", "ancien", "parti"), LineEnd.Screen) { onOpen(AdminPage.Data) }
+    }
+    links.onViewAs?.let { entries += AdminSearchEntry("🎭", stringResource(R.string.view_as_title), AdminPage.ViewAs, listOf("demo", "membre", "essayer", "aider"), LineEnd.Screen, it) }
+    return entries
+}
+
+/** 👨‍👩‍👧 Famille: the chefs de famille, the foyers, and the invitation to install the app. */
+@Composable
+private fun FamilyPage(
     state: AdministrationUiState.Ready,
     onSetChef: (Member, Boolean) -> Unit,
-    onAddHousehold: (String) -> Unit,
-    onDeleteHousehold: (Household) -> Unit,
-    onOpenExport: () -> Unit,
     onRenameHousehold: ((Household, String) -> Unit)?,
-    onOpenUsage: (() -> Unit)?,
-    consumption: ConsumptionCard?,
-    challenges: List<MonthPick>,
-    onPickChallenge: ((YearMonth, String) -> Unit)?,
-    capsuleLeftovers: List<CapsuleLeftover>,
-    onDeleteCapsuleLeftovers: (String) -> Unit,
-    rotation: ChallengeRotation.Schedule?,
-    onSaveRotation: ((YearMonth, List<String>) -> Unit)?,
-    viewAsMembers: List<Member>,
-    onViewAs: ((Member) -> Unit)?,
+    onDeleteHousehold: (Household) -> Unit,
     onShareApp: (() -> Unit)?,
-    onOpenFeedback: (() -> Unit)?,
-    feedbackUnseen: Int,
-    onOpenCrashes: (() -> Unit)?,
-    crashCount: Int,
-    onOpenAnnouncements: (() -> Unit)?,
-    onOpenOfferedSurprises: (() -> Unit)?,
-    discoverOrder: List<DiscoverModule>,
-    discoverInTutorial: Set<DiscoverModule>,
-    onSaveDiscoverOrder: ((List<DiscoverModule>) -> Unit)?,
-    calendarLinks: (@Composable () -> Unit)?,
 ) {
-    var adding by rememberSaveable { mutableStateOf(false) }
-    var choosingViewAs by rememberSaveable { mutableStateOf(false) }
     var renaming by rememberSaveable { mutableStateOf<String?>(null) }
     var deleting by rememberSaveable { mutableStateOf<String?>(null) }
-    // Retour de l'admin, 17/11 : « l'onglet administration est trop grand ». Everything is grouped
-    // under a few headers, all closed at first: one touch opens a group.
-    var open by rememberSaveable { mutableStateOf(listOf<String>()) }
-    fun toggle(key: String) {
-        open = if (key in open) open - key else open + key
+    AdminBlock(stringResource(R.string.administration_chefs_title)) {
+        state.adults.forEachIndexed { i, row ->
+            if (i > 0) AdminDivider()
+            AdultSwitchRow(row, onSetChef)
+        }
     }
-    LazyColumn(
-        Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        if (onViewAs != null && viewAsMembers.isNotEmpty()) {
-            adminGroup("demo", R.string.administration_group_demo, R.string.administration_group_demo_help, open, ::toggle) {
-                if (onViewAs != null && viewAsMembers.isNotEmpty()) {
-                    Column {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(onClick = { choosingViewAs = true })
-                                .heightIn(min = 56.dp)
-                                .padding(horizontal = ClaySpacing.screen, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(Icons.Outlined.Visibility, contentDescription = null)
-                            Spacer(Modifier.width(16.dp))
-                            Column {
-                                Text(stringResource(R.string.view_as_title), style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    stringResource(R.string.view_as_help),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                }
-            }
+    AdminBlock(stringResource(R.string.administration_households_title)) {
+        state.households.forEachIndexed { i, row ->
+            if (i > 0) AdminDivider()
+            HouseholdLine(
+                row,
+                onRename = onRenameHousehold?.let { { renaming = row.household.id } },
+                onDelete = { deleting = row.household.id },
+            )
         }
-        if (onOpenOfferedSurprises != null) {
-            item(key = "offeredSurprises") {
-                ClayCard(onClick = onOpenOfferedSurprises, contentPadding = PaddingValues(0.dp), modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .padding(horizontal = ClaySpacing.screen, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(stringResource(R.string.offered_surprises_title), style = dayHeaderTextStyle())
-                            Text(
-                                stringResource(R.string.offered_surprises_entry_help),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Icon(Icons.Outlined.CardGiftcard, contentDescription = null)
-                    }
-                }
-            }
-        }
-        if (onOpenAnnouncements != null) {
-            item(key = "announcements") {
-                ClayCard(onClick = onOpenAnnouncements, contentPadding = PaddingValues(0.dp), modifier = Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .padding(horizontal = ClaySpacing.screen, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(stringResource(R.string.announcements_title), style = dayHeaderTextStyle())
-                            Text(
-                                stringResource(R.string.announcements_entry_help),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        Spacer(Modifier.width(8.dp))
-                        Icon(Icons.Outlined.Campaign, contentDescription = null)
-                    }
-                }
-            }
-        }
-        if (onOpenFeedback != null || onOpenCrashes != null) {
-            adminGroup(
-                "feedback", R.string.administration_group_feedback, R.string.administration_group_feedback_help, open, ::toggle,
-                badge = (if (onOpenFeedback != null) feedbackUnseen else 0) + (if (onOpenCrashes != null) crashCount else 0),
-            ) {
-                if (onOpenFeedback != null) {
-                    Column {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(onClick = onOpenFeedback)
-                                .heightIn(min = 56.dp)
-                                .padding(horizontal = ClaySpacing.screen, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(Icons.Outlined.Lightbulb, contentDescription = null)
-                            Spacer(Modifier.width(16.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.feedback_list_title), style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    stringResource(R.string.feedback_list_help),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            if (feedbackUnseen > 0) {
-                                Spacer(Modifier.width(8.dp))
-                                Badge { Text(stringResource(R.string.feedback_list_count, feedbackUnseen)) }
-                            }
-                        }
-                    }
-                }
-                if (onOpenCrashes != null) {
-                    Column {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(onClick = onOpenCrashes)
-                                .heightIn(min = 56.dp)
-                                .padding(horizontal = ClaySpacing.screen, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(Icons.Outlined.BugReport, contentDescription = null)
-                            Spacer(Modifier.width(16.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(stringResource(R.string.crashes_title), style = MaterialTheme.typography.titleMedium)
-                                Text(
-                                    stringResource(R.string.crashes_help),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            if (crashCount > 0) {
-                                Spacer(Modifier.width(8.dp))
-                                Badge { Text(stringResource(R.string.crashes_count, crashCount)) }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        adminGroup("family", R.string.administration_group_family, R.string.administration_group_family_help, open, ::toggle) {
-            Column {
-                SectionTitle(R.string.administration_chefs_title)
-            }
-            state.adults.forEach { row -> AdultSwitchRow(row, onSetChef) }
-            Column {
-                SectionTitle(R.string.administration_households_title)
-            }
-            state.households.forEach { row ->
-                HouseholdLine(
-                    row,
-                    onRename = onRenameHousehold?.let { { renaming = row.household.id } },
-                    onDelete = { deleting = row.household.id },
-                )
-            }
-            Column {
-                OutlinedButton(
-                    onClick = { adding = true },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = ClaySpacing.screen, vertical = 8.dp).heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.administration_household_add)) }
-            }
-            if (onShareApp != null) {
-                Column {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable(onClick = onShareApp)
-                            .heightIn(min = 56.dp)
-                            .padding(horizontal = ClaySpacing.screen, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Outlined.Share, contentDescription = null)
-                        Spacer(Modifier.width(16.dp))
-                        Column {
-                            Text(stringResource(R.string.share_app_title), style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                stringResource(R.string.share_app_help),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        if ((onPickChallenge != null && challenges.isNotEmpty()) || capsuleLeftovers.isNotEmpty() ||
-            (onSaveRotation != null && rotation != null && rotation.households.isNotEmpty()) || onSaveDiscoverOrder != null
-        ) {
-            adminGroup("life", R.string.administration_group_life, R.string.administration_group_life_help, open, ::toggle) {
-                if (onPickChallenge != null && challenges.isNotEmpty()) {
-                    Column {
-                        SectionTitle(R.string.administration_challenge_title)
-                    }
-                    Column { ChallengePickSection(challenges, onPickChallenge) }
-                }
-                if (capsuleLeftovers.isNotEmpty()) {
-                    Column { CapsuleLeftoversSection(capsuleLeftovers, onDeleteCapsuleLeftovers) }
-                }
-                if (onSaveRotation != null && rotation != null && rotation.households.isNotEmpty()) {
-                    Column {
-                        SectionTitle(R.string.administration_rotation_title)
-                    }
-                    Column { ChallengeRotationSection(rotation, onSaveRotation) }
-                }
-                if (onSaveDiscoverOrder != null) {
-                    Column {
-                        SectionTitle(R.string.administration_discover_title)
-                    }
-                    Column { DiscoverOrderSection(discoverOrder, discoverInTutorial, onSaveDiscoverOrder) }
-                }
-            }
-        }
-        if (onOpenUsage != null || consumption != null) {
-            adminGroup("follow", R.string.administration_group_follow, R.string.administration_group_follow_help, open, ::toggle) {
-                if (onOpenUsage != null) {
-                    Column {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable(onClick = onOpenUsage)
-                                .heightIn(min = 56.dp)
-                                .padding(horizontal = ClaySpacing.screen, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Icon(Icons.Outlined.QueryStats, contentDescription = null)
-                            Spacer(Modifier.width(16.dp))
-                            Text(stringResource(R.string.usage_title), style = MaterialTheme.typography.titleMedium)
-                        }
-                    }
-                }
-                if (consumption != null) {
-                    Column { ConsumptionSection(consumption) }
-                }
-                // L'admin le 18/11 : le budget Firebase en un geste, depuis Administration.
-                Column {
-                    val uri = LocalUriHandler.current
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { uri.openUri(FIREBASE_BUDGET_URL) }
-                            .heightIn(min = 56.dp)
-                            .padding(horizontal = ClaySpacing.screen, vertical = 12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Icon(Icons.Outlined.Savings, contentDescription = null)
-                        Spacer(Modifier.width(16.dp))
-                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            Text(stringResource(R.string.administration_firebase_budget), style = MaterialTheme.typography.titleMedium)
-                            Text(
-                                stringResource(R.string.administration_firebase_budget_help),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        adminGroup("data", R.string.administration_group_data, R.string.administration_group_data_help, open, ::toggle) {
-            if (calendarLinks != null) Column { calendarLinks() }
-            Column {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable(onClick = onOpenExport)
-                        .heightIn(min = 56.dp)
-                        .padding(horizontal = ClaySpacing.screen, vertical = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Outlined.SaveAlt, contentDescription = null)
-                    Spacer(Modifier.width(16.dp))
-                    Text(stringResource(R.string.export_title), style = MaterialTheme.typography.titleMedium)
-                }
-            }
+    }
+    if (onShareApp != null) {
+        AdminBlock(null) {
+            AdminLine("📲", stringResource(R.string.administration_invite_title), onShareApp, subtitle = stringResource(R.string.share_app_help))
         }
     }
     val toRename = state.households.firstOrNull { it.household.id == renaming }?.household
@@ -523,16 +357,6 @@ private fun ReadyContent(
             onConfirm = { name -> onRenameHousehold(toRename, name); renaming = null },
             onDismiss = { renaming = null },
         )
-    }
-    if (choosingViewAs && onViewAs != null) {
-        ViewAsDialog(
-            members = viewAsMembers,
-            onPick = { member -> choosingViewAs = false; onViewAs(member) },
-            onDismiss = { choosingViewAs = false },
-        )
-    }
-    if (adding) {
-        NewHouseholdDialog(onConfirm = { name -> onAddHousehold(name); adding = false }, onDismiss = { adding = false })
     }
     val toDelete = state.households.firstOrNull { it.household.id == deleting && it.memberCount == 0 }?.household
     if (toDelete != null) {
@@ -555,72 +379,76 @@ private fun ReadyContent(
     }
 }
 
-/**
- * A group of Administration, in its own card (refonte, lot 3): a header of 56 dp that opens or
- * closes it, then, open, its lines in the card. [badge] shows on the header what waits inside (new
- * retours, plantages), even closed.
- */
-private fun LazyListScope.adminGroup(
-    key: String,
-    titleRes: Int,
-    helpRes: Int,
-    open: List<String>,
-    onToggle: (String) -> Unit,
-    badge: Int = 0,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val expanded = key in open
-    item(key = "group-$key") {
-        val state = stringResource(if (expanded) R.string.administration_group_open else R.string.administration_group_closed)
-        ClayCard(contentPadding = PaddingValues(vertical = 4.dp), modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClickLabel = state) { onToggle(key) }
-                    .heightIn(min = 56.dp)
-                    .padding(horizontal = ClaySpacing.screen, vertical = 12.dp)
-                    .semantics {
-                        heading()
-                        stateDescription = state
-                    },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(stringResource(titleRes), style = dayHeaderTextStyle())
-                    Text(
-                        stringResource(helpRes),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-                if (badge > 0) {
-                    Spacer(Modifier.width(8.dp))
-                    Badge { Text(badge.toString()) }
-                }
-                Spacer(Modifier.width(8.dp))
-                Icon(if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
-            }
-            if (expanded) content()
+/** 🏆 Défis: the challenge of this month and the next, until the list of the défis takes its place. */
+@Composable
+private fun ChallengesPage(challenges: List<MonthPick>, onPickChallenge: ((YearMonth, String) -> Unit)?) {
+    if (onPickChallenge != null && challenges.isNotEmpty()) {
+        AdminBlock(stringResource(R.string.administration_challenge_title)) { ChallengePickSection(challenges, onPickChallenge) }
+    } else {
+        AdminNote(stringResource(R.string.administration_challenges_empty))
+    }
+}
+
+/** 📣 Annonces: send a notification to the family, and the order of « À découvrir ». */
+@Composable
+private fun AnnouncementsPage(links: AdminLinks) {
+    links.onOpenAnnouncements?.let {
+        AdminBlock(null) { AdminLine("📣", stringResource(R.string.announcements_title), it, subtitle = stringResource(R.string.announcements_entry_help)) }
+    }
+    if (links.onSaveDiscoverOrder != null) {
+        AdminBlock(stringResource(R.string.administration_discover_title)) {
+            DiscoverOrderSection(links.discoverOrder, links.discoverInTutorial, links.onSaveDiscoverOrder)
         }
     }
 }
 
+/** 💬 Retours et plantages: the two lists, each with what is new. */
 @Composable
-private fun SectionTitle(titleRes: Int, helpRes: Int? = null) {
-    Column(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            stringResource(titleRes),
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier.semantics { heading() },
-        )
-        if (helpRes != null) {
-            Text(
-                stringResource(helpRes),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+private fun FeedbackPage(links: AdminLinks) {
+    AdminBlock(null) {
+        links.onOpenFeedback?.let {
+            AdminLine("💬", stringResource(R.string.feedback_list_title), it, subtitle = stringResource(R.string.feedback_list_help), badge = links.feedbackUnseen)
         }
+        if (links.onOpenFeedback != null && links.onOpenCrashes != null) AdminDivider()
+        links.onOpenCrashes?.let {
+            AdminLine("⚠️", stringResource(R.string.crashes_title), it, subtitle = stringResource(R.string.crashes_help), badge = links.crashCount)
+        }
+    }
+}
+
+/** 📊 Suivi et coûts: the time spent in the app, what Firebase uses, and its budget (a site). */
+@Composable
+private fun FollowPage(onOpenUsage: (() -> Unit)?, consumption: ConsumptionCard?) {
+    val uri = LocalUriHandler.current
+    AdminBlock(null) {
+        if (onOpenUsage != null) {
+            AdminLine("📈", stringResource(R.string.administration_usage_line), onOpenUsage, subtitle = stringResource(R.string.administration_usage_line_help))
+            AdminDivider()
+        }
+        // L'admin le 18/11 : le budget Firebase en un geste, depuis Administration.
+        AdminLine(
+            "💶",
+            stringResource(R.string.administration_firebase_budget),
+            { uri.openUri(FIREBASE_BUDGET_URL) },
+            subtitle = stringResource(R.string.administration_firebase_budget_help),
+            end = LineEnd.Site,
+        )
+    }
+    if (consumption != null) {
+        AdminBlock(stringResource(R.string.administration_consumption_title)) { ConsumptionSection(consumption) }
+    }
+    AdminNote(stringResource(R.string.administration_budget_note))
+}
+
+/** 💾 Données: the calendar links, the backup, and the capsules of members who left. */
+@Composable
+private fun DataPage(links: AdminLinks) {
+    AdminBlock(null) {
+        AdminLine("📦", stringResource(R.string.export_title), links.onOpenExport, subtitle = stringResource(R.string.administration_export_help))
+    }
+    links.calendarLinks?.let { AdminBlock(null) { it() } }
+    if (links.capsuleLeftovers.isNotEmpty()) {
+        AdminBlock(null) { CapsuleLeftoversSection(links.capsuleLeftovers, links.onDeleteCapsuleLeftovers) }
     }
 }
 
