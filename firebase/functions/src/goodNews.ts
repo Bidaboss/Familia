@@ -31,7 +31,7 @@ export interface GoodNewsNotice {
   goodNewsId: string;
   /** The post of a child, to their responsible adults (AVIS-12): never muted (récit 6 quinquies). */
   direct?: boolean;
-  /** Grouped reactions (they may wait for the résumé du soir). */
+  /** Grouped reactions. */
   reaction?: boolean;
 }
 
