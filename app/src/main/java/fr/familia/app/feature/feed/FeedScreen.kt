@@ -47,6 +47,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.onEach
 import androidx.compose.runtime.mutableStateMapOf
@@ -203,14 +204,22 @@ fun FeedList(
     LaunchedEffect(itemKeys, restoring) {
         if (!restoring) return@LaunchedEffect
         anchorIndex(itemKeys, anchorKey)?.let { index ->
-            listState.scrollToItem(index, anchorOffset)
+            // Done first: this scroll is not a gesture of the member, and nothing cancels it.
             restoring = false
+            scope.launch { listState.scrollToItem(index, anchorOffset) }
         }
     }
     // A card gone in the meantime: the gazette stays where it is, and follows the scroll again.
     LaunchedEffect(restoring) {
         if (restoring) {
             delay(ANCHOR_WAIT_MS)
+            restoring = false
+        }
+    }
+    // The member scrolls while the card is awaited: the gazette follows the finger, it never jumps back.
+    LaunchedEffect(listState, restoring) {
+        if (restoring) {
+            snapshotFlow { listState.isScrollInProgress }.first { it }
             restoring = false
         }
     }

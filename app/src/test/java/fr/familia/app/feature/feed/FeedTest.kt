@@ -107,6 +107,13 @@ class FeedTest {
     }
 
     @Test
+    fun `an album card says it is an album before its title`() {
+        assertEquals(" · Mariage de Lina", albumCaptionSeparator("Mariage de Lina"))
+        assertEquals(" · Été au lac", albumCaptionSeparator("  Été au lac "))
+        assertEquals("", albumCaptionSeparator(" "))
+    }
+
+    @Test
     fun `the badge counts the cards of the others since I looked`() {
         val cards = listOf(
             Card("a", "2026-11-18T10:00:00Z"),

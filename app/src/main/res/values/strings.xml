@@ -1394,6 +1394,7 @@
     <string name="feed_social_send">Envoyer le commentaire</string>
     <string name="feed_detail_title">Publication</string>
     <string name="feed_detail_photos">Photos</string>
+    <string name="feed_album_label">Album</string>
     <string name="feed_detail_film">Film</string>
     <string name="feed_detail_birthday">Anniversaire</string>
     <string name="feed_detail_help">Coup de main</string>
