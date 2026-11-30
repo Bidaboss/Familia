@@ -88,6 +88,8 @@ class FeedNavigation(
     val onOpenMember: (String) -> Unit = {},
     val onOpenGoodNews: (String) -> Unit = {},
     val onOpenHelpRequest: (String) -> Unit = {},
+    /** The page of a poll: a « coup de main » asked by sondage (récit 129 bis). */
+    val onOpenPoll: (String) -> Unit = {},
     val onOpenTrip: (String) -> Unit = {},
     /** The page of the word of a step: the trip, then the step (récit 88). */
     val onOpenWord: (String, String) -> Unit = { _, _ -> },

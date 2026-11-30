@@ -122,9 +122,10 @@ export async function gazetteThreadViewers(db: Firestore, threadId: string, with
       return first === '' ? new Set() : among((await db.collection('trips').doc(first).get()).get('readerIds'));
     case 'wishes':
       return first === '' ? new Set() : new Set([...all].filter((id) => id !== first));
-    case 'help': {
+    case 'help': case 'poll': {
       if (first === '') return new Set();
-      const request = await db.collection('helpRequests').doc(first).get();
+      // « help »: a coup de main of before; « poll »: one asked by sondage (récit 129 bis).
+      const request = await db.collection(kind === 'help' ? 'helpRequests' : 'polls').doc(first).get();
       if (!request.exists) return new Set();
       const owner = (await db.doc('config/family').get()).get('ownerMemberId');
       const viewers = among(request.get('viewerIds'));

@@ -1114,6 +1114,8 @@ export const onPollUpdated = onDocumentUpdatedWithAuthContext('polls/{pollId}', 
 
 export const onPollDeleted = onDocumentDeleted('polls/{pollId}', async (event) => {
   await deletePollVotes(getFirestore(), event.params.pollId);
+  // The card of a coup de main in la gazette goes with its J'aime and comments (récit 129 bis).
+  await deleteGazetteThreadsOfThing(getFirestore(), { poll: event.params.pollId });
 });
 
 // « Demander un coup de main » (récit 129 bis): enough yes complete it; a yes withdrawn once complete leaves its event.

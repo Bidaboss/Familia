@@ -33,6 +33,8 @@ fun rememberFeedSources(container: AppContainer?, me: Member, family: Family?, t
             container?.goodNewsRepository?.let { add(GoodNewsFeedSource(it, container.goodNewsCommentRepository, me.id)) }
             // Coups de main demandés ou pris, as Entraide shows them to me (fil coups de main).
             container?.helpRequestRepository?.let { add(HelpFeedSource(it, me.id)) }
+            // Coups de main demandés par sondage (récit 129 bis): « Je peux » / « Je ne peux pas ».
+            container?.pollRepository?.let { add(HelpPollFeedSource(it, me.id)) }
             // Question de la semaine (fil coups de main).
             container?.weeklyQuestionRepository?.let { add(WeeklyFeedSource(it, me.id)) }
             // Photos des albums des événements et des voyages (fil voyage): never a surprise trip.
