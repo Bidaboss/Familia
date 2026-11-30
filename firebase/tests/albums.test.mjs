@@ -32,6 +32,7 @@ beforeEach(async () => {
     await setDoc(doc(db, `memberEmails/${KID.email}`), { memberId: KID.memberId });
     await setDoc(doc(db, `members/${KID.memberId}`), adultDoc(KID, { profile: 'childWithApp', parentIds: ['adult2'] }));
     await setDoc(doc(db, 'events/e1'), { title: 'Repas', date: '2026-11-21', authorId: 'adult1' });
+    await setDoc(doc(db, 'events/help1'), { title: 'Déménagement', date: '2026-11-22', authorId: 'adult3', targetType: 'members', memberIds: ['adult3', 'adult2'] });
     await setDoc(doc(db, 'albumPhotos/post~p1~a'), line('moments:2026-11', 'adult2'));
     await setDoc(doc(db, 'albumPhotos/post~p2~a'), line('moments:2026-11', 'kid1'));
     await setDoc(doc(db, 'albumPhotos/trip~t1~adult3_1'), line('trips:t1', 'adult3', {
@@ -94,6 +95,8 @@ describe('moving a photo (récit 130, DEV-ALBUMS-2)', () => {
     const db = as(env, OTHER_ADULT);
     await assertFails(updateDoc(doc(db, 'albumPhotos/post~p1~a'), move('trips:t1', OTHER_ADULT)));
     await assertFails(updateDoc(doc(db, 'albumPhotos/post~p1~a'), move('events:nope', OTHER_ADULT)));
+    // A coup de main (récit 129 bis): its album stays with those named.
+    await assertFails(updateDoc(doc(db, 'albumPhotos/post~p1~a'), move('events:help1', OTHER_ADULT)));
     await assertFails(updateDoc(doc(db, 'albumPhotos/post~p1~a'), move('custom:nope', OTHER_ADULT)));
     await assertFails(updateDoc(doc(db, 'albumPhotos/post~p1~a'), move('moments:2026-13', OTHER_ADULT)));
     await assertFails(updateDoc(doc(db, 'albumPhotos/post~p1~a'), move('other:x', OTHER_ADULT)));
@@ -118,5 +121,12 @@ describe('J\'aime of one photo of an album (récit 130)', () => {
     await assertSucceeds(setDoc(doc(as(env, ADULT), 'gazetteThreads/photo:trips:t1:adult3_1'), { reactions: { adult1: '💛' } }));
     await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'gazetteThreads/photo:trips:t1:adult3_2'), { reactions: { adult2: '💛' } }));
     await assertFails(setDoc(doc(as(env, ADULT), 'gazetteThreads/photo:events:e1'), { reactions: { adult1: '💛' } }));
+  });
+
+  test('a photo of a coup de main: those named and the admin principal, never the others', async () => {
+    await assertSucceeds(setDoc(doc(as(env, NEIGHBOUR), 'gazetteThreads/photo:events:help1:adult3_1'), { reactions: { adult3: '💛' } }));
+    await assertSucceeds(setDoc(doc(as(env, ADMIN), 'gazetteThreads/photo:events:help1:adult3_2'), { reactions: { admin1: '💛' } }));
+    await assertFails(setDoc(doc(as(env, ADULT), 'gazetteThreads/photo:events:help1:adult3_3'), { reactions: { adult1: '💛' } }));
+    await assertFails(setDoc(doc(as(env, ADULT), 'gazetteThreads/photo:events:nope:adult3_1'), { reactions: { adult1: '💛' } }));
   });
 });

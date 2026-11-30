@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import {
-  addLine, albumAccess, albumRecordLine, ALBUM_INDEX_MARKER, indexExistingPhotosOnce, momentsKey, onLineWritten, onTripChangedForAlbums,
+  addLine, albumAccess, albumRecordLine, ALBUM_INDEX_MARKER, indexExistingPhotosOnce, momentsKey, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums,
   parseAlbumKey, postLines, refreshAlbum, removeLinesOf, revealOldWhoIsIt, revealThreshold, revealWhoIsItIfDue, sendBackMovedPhotos, whoIsItLine,
   wholeFamily,
 } from '../src/albumIndex';
@@ -150,6 +150,48 @@ describe('the index and the albums', () => {
     const album = (await db.doc('albums/trips:t1').get()).data()!;
     assert.equal(album.title, 'Corse du Sud');
     assert.deepEqual(album.readerIds, ['lou']);
+  });
+
+  test('the album of a coup de main: those named, the responsible adults of a child named, the admin principal', async () => {
+    await family(['lou', 'sam', 'noe', 'max']);
+    await db.doc('members/noe').set({ firstName: 'noe', uid: 'uid-noe', parentIds: ['sam'] });
+    await db.doc('config/family').set({ ownerMemberId: 'max' });
+    await db.doc('events/h1').set({ title: 'Déménagement', date: '2026-11-21', targetType: 'members', memberIds: ['lou', 'noe'] });
+    await addLine(db, albumRecordLine('events', 'h1', 'lou_1', { authorId: 'lou', slot: 1, createdAt: NOV })!);
+    await settle();
+    const row = (await db.doc('albumPhotos/event~h1~lou_1').get()).data()!;
+    assert.equal(row.visibility, 'trip');
+    assert.deepEqual(row.readerIds, ['lou', 'max', 'noe', 'sam']);
+    assert.equal(row.movable, false);
+    const album = (await db.doc('albums/events:h1').get()).data()!;
+    assert.equal(album.visibility, 'trip');
+    assert.deepEqual(album.readerIds, ['lou', 'max', 'noe', 'sam']);
+
+    // Someone named no longer comes (#763): the photos and the album follow.
+    await db.doc('events/h1').update({ memberIds: ['lou'] });
+    await onAlbumAccessChanged(db, 'events:h1');
+    assert.deepEqual((await db.doc('albumPhotos/event~h1~lou_1').get()).get('readerIds'), ['lou', 'max']);
+    assert.deepEqual((await db.doc('albums/events:h1').get()).get('readerIds'), ['lou', 'max']);
+  });
+
+  test('a trip become a surprise takes back its photos moved out, and gives back those moved in', async () => {
+    await family(['lou', 'sam']);
+    await db.doc('trips/t1').set({ title: 'Corse', startDate: '2026-11-10', readerIds: ['lou', 'sam'] });
+    await addLine(db, { ...albumRecordLine('trips', 't1', 'lou_1', { authorId: 'lou', slot: 1, createdAt: NOV })!, albumKey: 'moments:2026-11' });
+    await addLine(db, { ...postLines('p1', { authorId: 'lou', photoIds: ['a'], createdAt: NOV })[0], albumKey: 'trips:t1' });
+    await settle();
+    assert.equal((await db.doc('albumPhotos/trip~t1~lou_1').get()).get('visibility'), 'family');
+
+    await db.doc('trips/t1').update({ readerIds: ['lou'] });
+    await onTripChangedForAlbums(db, 't1');
+    await settle();
+    const own = (await db.doc('albumPhotos/trip~t1~lou_1').get()).data()!;
+    assert.equal(own.albumKey, 'trips:t1');
+    assert.equal(own.visibility, 'trip');
+    assert.deepEqual(own.readerIds, ['lou']);
+    const post = (await db.doc('albumPhotos/post~p1~a').get()).data()!;
+    assert.equal(post.albumKey, 'moments:2026-11');
+    assert.equal(post.visibility, 'family');
   });
 
   test('an album that goes sends the photos moved into it back where they came from', async () => {

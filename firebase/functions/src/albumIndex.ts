@@ -201,14 +201,37 @@ export function wholeFamily(readerIds: string[], memberIds: string[]): boolean {
   return memberIds.length > 0 && memberIds.every((id) => readerIds.includes(id));
 }
 
-/** Who sees the album [albumKey], and whether photos move in and out of it. */
+/**
+ * Who sees the album [albumKey], and whether photos move in and out of it. A trip: those who
+ * follow it, movable only when that is the whole family. An event « pour quelques membres » (a
+ * coup de main, récit 129 bis): those named, the responsible adults of a child named and the
+ * admin principal, as canSee in the app, never movable. visibility 'trip' means « only readerIds ».
+ */
 export async function albumAccess(db: Firestore, albumKey: string): Promise<AlbumAccess> {
   const parsed = parseAlbumKey(albumKey);
+  if (parsed?.kind === 'events') {
+    const event = await db.collection('events').doc(parsed.id).get();
+    if (event.get('targetType') !== 'members') return { visibility: 'family', readerIds: null, movable: true };
+    return { visibility: 'trip', readerIds: await fewMembersReaders(db, event.get('memberIds')), movable: false };
+  }
   if (parsed?.kind !== 'trips') return { visibility: 'family', readerIds: null, movable: parsed !== null };
   const trip = await db.collection('trips').doc(parsed.id).get();
   const readerIds = (trip.get('readerIds') as string[] | undefined) ?? [];
   const members = (await db.collection('members').select().get()).docs.map((d) => d.id);
   return { visibility: 'trip', readerIds, movable: trip.exists && wholeFamily(readerIds, members) };
+}
+
+/** Those named, the responsible adults of each of them (parentIds), the admin principal: sorted, once each. */
+async function fewMembersReaders(db: Firestore, memberIds: unknown): Promise<string[]> {
+  const named = Array.isArray(memberIds) ? memberIds.filter((id): id is string => typeof id === 'string' && id !== '') : [];
+  const readers = new Set(named);
+  for (const id of named) {
+    const parents = (await db.collection('members').doc(id).get()).get('parentIds');
+    if (Array.isArray(parents)) parents.filter((p) => typeof p === 'string' && p !== '').forEach((p) => readers.add(p));
+  }
+  const owner = (await db.doc('config/family').get()).get('ownerMemberId');
+  if (typeof owner === 'string' && owner !== '') readers.add(owner);
+  return [...readers].sort();
 }
 
 function sameAccess(row: Record<string, unknown>, access: AlbumAccess): boolean {
@@ -317,15 +340,31 @@ export async function sendBackMovedPhotos(db: Firestore, albumKey: string): Prom
   return moved;
 }
 
-/** A trip changed: its title or who follows it. Its lines and its album follow. */
-export async function onTripChangedForAlbums(db: Firestore, tripId: string): Promise<void> {
-  const albumKey = `trips:${tripId}`;
+/**
+ * Who sees an album changed (a trip: its readers; an event: its target or its memberIds), or its
+ * title or day: its lines and its document follow.
+ */
+export async function onAlbumAccessChanged(db: Firestore, albumKey: string): Promise<void> {
   const access = await albumAccess(db, albumKey);
+  if (!access.movable) {
+    // It no longer takes moves (a trip become a surprise, an event become « quelques membres »):
+    // what was moved in goes back, and its own photos moved elsewhere come back to it.
+    await sendBackMovedPhotos(db, albumKey);
+    const away = await db.collection(ALBUM_PHOTOS).where('originKey', '==', albumKey).get();
+    for (const d of away.docs) {
+      if (text(d.get('albumKey')) !== albumKey) await d.ref.update({ albumKey });
+    }
+  }
   const lines = await db.collection(ALBUM_PHOTOS).where('albumKey', '==', albumKey).get();
   for (const d of lines.docs) {
     if (!sameAccess(d.data(), access)) await d.ref.update(accessFields(access));
   }
   await refreshAlbum(db, albumKey);
+}
+
+/** A trip changed: its title or who follows it. Its lines and its album follow. */
+export async function onTripChangedForAlbums(db: Firestore, tripId: string): Promise<void> {
+  await onAlbumAccessChanged(db, `trips:${tripId}`);
 }
 
 /** How many members with the app, its author left out, have to guess before the photo is revealed. */

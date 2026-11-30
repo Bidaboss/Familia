@@ -1306,7 +1306,12 @@ service cloud.firestore {
             && exists(/databases/$(database)/documents/whoIsIt/$(threadPart(threadId, 1))))
         || (kind == 'album' && threadPart(threadId, 1) == 'trips' && seesTripOf(threadPart(threadId, 2)))
         // One photo of an album (Albums v2, récit 130): « photo:events:e1:m1_3 », « photo:trips:t1:m1_3 ».
-        || (kind == 'photo' && threadPart(threadId, 1) == 'events' && threadPart(threadId, 3) != '')
+        // An event « pour quelques membres » (récit 129 bis): those named and the admin principal.
+        || (kind == 'photo' && threadPart(threadId, 1) == 'events' && threadPart(threadId, 3) != ''
+            && exists(/databases/$(database)/documents/events/$(threadPart(threadId, 2)))
+            && (get(/databases/$(database)/documents/events/$(threadPart(threadId, 2))).data.get('targetType', null) != 'members'
+                || myMemberId() in get(/databases/$(database)/documents/events/$(threadPart(threadId, 2))).data.memberIds
+                || isOwner()))
         || (kind == 'photo' && threadPart(threadId, 1) == 'trips' && threadPart(threadId, 3) != '' && seesTripOf(threadPart(threadId, 2)))
         || (kind == 'film' && seesTripOf(threadPart(threadId, 1)))
         || (kind == 'wishes' && threadPart(threadId, 1) != '' && threadPart(threadId, 1) != myMemberId())
@@ -3542,7 +3547,9 @@ service cloud.firestore {
     // A phone reads them; a phone only moves a photo, by changing albumKey, signed movedBy and
     // movedAt, when it may remove that photo (isAlbumPhotoRemover: its author, a responsible
     // adult of the child who added it, the admin principal; DEV-ALBUMS-2), towards Moments of a
-    // month, an event, or an album that may take photos. The server then sets who sees the line.
+    // month, an event (not one « pour quelques membres »), or an album that may take photos. The
+    // server then sets who sees the line. visibility 'trip' means « only readerIds »: a trip, or an
+    // event « pour quelques membres » (those named, their responsible adults, the admin principal).
     function seesAlbumLine(d) {
       return d.visibility == 'family' || (d.visibility == 'trip' && myMemberId() in d.readerIds);
     }
@@ -3552,7 +3559,9 @@ service cloud.firestore {
       let id = key.split(':').size() == 2 ? key.split(':')[1] : '';
       return key.matches('^moments:[0-9]{4}-(0[1-9]|1[0-2])$')
         || (kind == 'events' && id.matches('^[A-Za-z0-9_-]{1,64}$')
-            && exists(/databases/$(database)/documents/events/$(id)))
+            && exists(/databases/$(database)/documents/events/$(id))
+            // Never into a coup de main (récit 129 bis): its album is kept to those named.
+            && get(/databases/$(database)/documents/events/$(id)).data.get('targetType', null) != 'members')
         || ((kind == 'trips' || kind == 'custom') && id.matches('^[A-Za-z0-9_-]{1,64}$')
             && exists(/databases/$(database)/documents/albums/$(key))
             && get(/databases/$(database)/documents/albums/$(key)).data.movable == true);

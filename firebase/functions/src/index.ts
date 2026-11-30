@@ -17,7 +17,7 @@ import { onRequest } from 'firebase-functions/v2/https';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
 import {
-  addLine, albumRecordLine, indexExistingPhotosOnce, onLineWritten, onTripChangedForAlbums, postLines, refreshAlbum,
+  addLine, albumRecordLine, indexExistingPhotosOnce, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums, postLines,
   removeLinesOf, revealOldWhoIsIt, revealWhoIsItIfDue, sendBackMovedPhotos,
 } from './albumIndex';
 import { ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
@@ -968,8 +968,12 @@ export const onWhoIsItGuessed = onDocumentCreated('whoIsIt/{postId}/guesses/{mem
 export const onEventChangedForAlbums = onDocumentUpdated('events/{eventId}', async (event) => {
   const before = event.data?.before.data();
   const after = event.data?.after.data();
-  if (!before || !after || (before.title === after.title && before.date === after.date)) return;
-  await refreshAlbum(getFirestore(), `events:${event.params.eventId}`);
+  if (!before || !after) return;
+  const same = before.title === after.title && before.date === after.date
+    && before.targetType === after.targetType
+    && JSON.stringify(before.memberIds ?? null) === JSON.stringify(after.memberIds ?? null);
+  // A coup de main (récit 129 bis): who sees its album follows those named, lines included.
+  if (!same) await onAlbumAccessChanged(getFirestore(), `events:${event.params.eventId}`);
 });
 
 // Albums v2 (récit 130): the album of a trip follows its title, its days and who follows it.
