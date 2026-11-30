@@ -1,0 +1,194 @@
+package fr.familia.app.feature.albums
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import fr.familia.app.R
+import fr.familia.app.core.album.IndexedPhoto
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.photo.ZoomablePhoto
+import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.feature.feed.FeedSocial
+import fr.familia.app.feature.feed.FeedSocialBar
+import fr.familia.app.feature.feed.FeedSocialEnv
+import fr.familia.app.feature.feed.LocalFeedDetailDark
+import fr.familia.app.feature.feed.LocalFeedMember
+import kotlinx.coroutines.launch
+
+/**
+ * A photo of an album, the whole screen on black (spec Albums v2, « Photo en plein écran » and
+ * « Parcourir l'album », maquette écran 5): ✕ on the left, « 3 / 14 » on the right, the photo the
+ * whole width. A swipe goes to the next or the previous photo of the album, never round; the
+ * chevrons ‹ › of 56 dp do the same for who does not swipe. Pinch or double touch to zoom; a zoomed
+ * photo moves instead of changing. A swipe down closes. Under it, who added it and when, then
+ * « ♡ 8 J'aime » and « Qui a aimé ? », the very ones of the gazette on the same thread
+ * (gazetteThreads): one J'aime per photo, wherever it is seen.
+ *
+ * [photos] are those loaded so far; [total] counts the whole album, and [onLoadMore] is asked for
+ * the next page when the last photo loaded is near.
+ */
+@Composable
+fun AlbumPhotoViewer(
+    photos: List<IndexedPhoto>,
+    start: Int,
+    total: Int,
+    onLoadMore: () -> Unit,
+    onClose: () -> Unit,
+    /** The J'aime of the gazette; null without Firebase (previews): no bar. */
+    social: FeedSocialEnv? = null,
+    /** A member of the family, for « Qui a aimé ? ». */
+    memberOf: (String) -> Member? = { null },
+) {
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        val pager = rememberPagerState(initialPage = start.coerceIn(0, (photos.size - 1).coerceAtLeast(0))) { photos.size }
+        val scope = rememberCoroutineScope()
+        val page = pager.currentPage
+        LaunchedEffect(page, photos.size) { if (page >= photos.size - 3) onLoadMore() }
+        // Swipe down to close: the photo follows the finger, and goes back if it was not far enough.
+        var pulled by remember { mutableFloatStateOf(0f) }
+        val closeAt = with(LocalDensity.current) { 120.dp.toPx() }
+        val photo = photos.getOrNull(page)
+        Box(
+            Modifier
+                .fillMaxSize()
+                .background(Color.Black)
+                .draggable(
+                    state = rememberDraggableState { delta -> pulled = (pulled + delta).coerceAtLeast(0f) },
+                    orientation = Orientation.Vertical,
+                    onDragStopped = { if (pulled > closeAt) onClose() else pulled = 0f },
+                ),
+        ) {
+            HorizontalPager(
+                pager,
+                Modifier.fillMaxSize().graphicsLayer { translationY = pulled },
+                key = { photos[it].key },
+                // The photo before and the one after load too (spec, Performance n° 4).
+                beyondViewportPageCount = 1,
+            ) { index ->
+                ZoomablePhoto(photos[index].path, stringResource(R.string.album_photo_by, photos[index].authorName))
+            }
+            ViewerButton(
+                onClick = onClose,
+                label = stringResource(R.string.photo_viewer_close),
+                modifier = Modifier.align(Alignment.TopStart),
+                icon = Icons.Outlined.Close,
+            )
+            Text(
+                "${page + 1} / ${maxOf(total, photos.size)}",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .safeDrawingPadding()
+                    .padding(top = 20.dp, end = 16.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color.Black.copy(alpha = 0.55f))
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+            )
+            // The chevrons: the visible twin of the swipe, never past the first nor the last.
+            if (page > 0) {
+                ViewerButton(
+                    onClick = { scope.launch { pager.animateScrollToPage(page - 1) } },
+                    label = stringResource(R.string.album_photo_previous),
+                    modifier = Modifier.align(Alignment.CenterStart),
+                    icon = Icons.AutoMirrored.Outlined.KeyboardArrowLeft,
+                )
+            }
+            if (page < photos.size - 1) {
+                ViewerButton(
+                    onClick = { scope.launch { pager.animateScrollToPage(page + 1) } },
+                    label = stringResource(R.string.album_photo_next),
+                    modifier = Modifier.align(Alignment.CenterEnd),
+                    icon = Icons.AutoMirrored.Outlined.KeyboardArrowRight,
+                )
+            }
+            if (photo != null) {
+                Column(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        // Dark enough for white text on any photo (contrast 4.5:1).
+                        .background(Color.Black.copy(alpha = 0.75f))
+                        .safeDrawingPadding()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    Row {
+                        Text(photo.authorName, color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyLarge)
+                        photo.shotAt?.let {
+                            Spacer(Modifier.size(8.dp))
+                            Text(frenchDate(it, "d MMMM yyyy"), color = Color.White, style = MaterialTheme.typography.bodyLarge)
+                        }
+                    }
+                    if (social != null && photo.threadId.isNotEmpty()) {
+                        CompositionLocalProvider(LocalFeedMember provides memberOf, LocalFeedDetailDark provides true) {
+                            FeedSocialBar(FeedSocial(photo.threadId, commentable = false, dark = true), social, onOpen = null, inDetail = true)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A round button of 56 dp, white on a dark veil, so it reads on any photo. */
+@Composable
+private fun ViewerButton(onClick: () -> Unit, label: String, modifier: Modifier, icon: ImageVector) {
+    IconButton(
+        onClick = onClick,
+        colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.55f), contentColor = Color.White),
+        modifier = modifier
+            .safeDrawingPadding()
+            .padding(8.dp)
+            .size(56.dp)
+            .clip(CircleShape),
+    ) { Icon(icon, contentDescription = label) }
+}

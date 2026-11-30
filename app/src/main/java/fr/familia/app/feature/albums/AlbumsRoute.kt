@@ -2,6 +2,7 @@ package fr.familia.app.feature.albums
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -11,6 +12,10 @@ import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.feature.feed.FeedSocialEnv
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.Serializable
 import java.time.YearMonth
 
@@ -58,6 +63,14 @@ fun AlbumGridRoute(
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // The J'aime of each photo (gazetteThreads); read only in « Voir comme » (récit 67).
+    val readOnly = LocalViewAs.current.viewed != null
+    val social = remember(container, currentMember, readOnly) {
+        container?.gazetteThreadRepository?.let { FeedSocialEnv(it, container.gazetteCommentRepository, currentMember, readOnly, container) }
+    }
+    val familyFlow = remember(container) { container?.memberRepository?.observeFamily()?.catch { } ?: flowOf(null) }
+    val family by familyFlow.collectAsStateWithLifecycle(initialValue = null)
+    val memberOf: (String) -> Member? = { id -> family?.members?.firstOrNull { it.id == id } }
     val album = state.album
     val fromAlbum = album?.takeIf { it.kind == AlbumKind.Event || it.kind == AlbumKind.Trip }
     AlbumGridScreen(
@@ -66,5 +79,7 @@ fun AlbumGridRoute(
         onLoadMore = viewModel::loadMore,
         onOpenRef = fromAlbum?.let { { onOpenRef(it) } },
         onAdd = fromAlbum?.let { { onAdd(it) } },
+        social = social,
+        memberOf = memberOf,
     )
 }

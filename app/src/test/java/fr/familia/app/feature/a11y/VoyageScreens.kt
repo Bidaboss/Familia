@@ -27,6 +27,7 @@ import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.feature.albums.AlbumEntry
 import fr.familia.app.feature.albums.AlbumGridScreen
+import fr.familia.app.feature.albums.AlbumPhotoViewer
 import fr.familia.app.feature.albums.AlbumGridUiState
 import fr.familia.app.feature.albums.AlbumListUiState
 import fr.familia.app.feature.albums.AlbumsByMonthScreen
@@ -326,6 +327,10 @@ internal object VoyageScreens {
             val album = IndexedAlbum("events:e1", AlbumKind.Event, "e1", "Pique-nique au lac", LocalDate.of(2026, 11, 4), YearMonth.of(2026, 11), 4)
             val photos = (1..4).map { IndexedPhoto("event~e1~a_$it", album.key, "events/e1/a/$it.jpg", "events/e1/a/$it-thumb.jpg", "a", "Camille", null, "photo:events:e1:a_$it") }
             AlbumGridScreen(AlbumGridUiState(loading = false, album = album, photos = photos), {}, {}, onOpenRef = {}, onAdd = {})
+        },
+        screen("an album v2, a photo full screen") {
+            val photos = (1..4).map { IndexedPhoto("event~e1~a_$it", "events:e1", "events/e1/a/$it.jpg", "events/e1/a/$it-thumb.jpg", "a", "Camille", Instant.parse("2026-11-04T10:00:00Z"), "photo:events:e1:a_$it") }
+            AlbumPhotoViewer(photos, start = 1, total = 12, onLoadMore = {}, onClose = {})
         },
         screen("an album") { AlbumScreen("Photos", previewAlbumPhotos(), PhotoActions(), {}) },
         screen("the viewer of a photo") {

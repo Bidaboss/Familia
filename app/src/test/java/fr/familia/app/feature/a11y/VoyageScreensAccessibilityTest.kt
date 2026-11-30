@@ -85,6 +85,9 @@ class VoyageScreensAccessibilityTest {
     fun `an album v2, its grid`() = compose.checkAccessibility(VoyageScreens.screen("an album v2, its grid"))
 
     @Test
+    fun `an album v2, a photo full screen`() = compose.checkAccessibility(VoyageScreens.screen("an album v2, a photo full screen"))
+
+    @Test
     fun `the viewer of a photo`() = compose.checkAccessibility(VoyageScreens.screen("the viewer of a photo"))
 
     @Test
