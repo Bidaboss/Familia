@@ -767,8 +767,10 @@ fun FamiliaApp(
             PostEditSheet(
                 container = container,
                 currentMember = currentMember,
-                postId = which.takeIf { it != PostSheetNew },
+                postId = which.takeIf { it != PostSheetNew && it != PostSheetDefi },
                 onClose = { postSheet = null },
+                // « Partager … » of the défi of the month (récit 35 ter): its chip on from the start.
+                withDefi = which == PostSheetDefi,
                 // « 📊 Sondage » (l'admin, 30/11): the polls come in by « Publier ».
                 onNewPoll = if (canAskPoll(currentMember)) ({ navController.navigate(PollEditDestination) }) else null,
             )
@@ -951,7 +953,7 @@ fun FamiliaApp(
                             onOpenWhoIsIt = { id -> navController.navigate(WhoIsItPostDestination(id)) },
                             onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
                             onJoinMe = { navController.navigate(JoinMeDestination) { launchSingleTop = true } },
-                            onJoinChallenge = { navController.navigate(GoodNewsEditDestination(forChallenge = true)) },
+                            onJoinChallenge = { postSheet = PostSheetDefi },
                             onPrepareChallenge = { month ->
                                 navController.navigate(HostChallengeDestination(month.year, month.monthValue)) { launchSingleTop = true }
                             },
@@ -1040,7 +1042,7 @@ fun FamiliaApp(
                             container = container,
                             currentMember = currentMember,
                             onBack = { navController.popBackStack() },
-                            onJoinChallenge = { navController.navigate(GoodNewsEditDestination(forChallenge = true)) },
+                            onJoinChallenge = { postSheet = PostSheetDefi },
                             onPrepareChallenge = { month ->
                                 navController.navigate(HostChallengeDestination(month.year, month.monthValue)) { launchSingleTop = true }
                             },
@@ -2226,3 +2228,6 @@ internal fun NavDestination.isPhotoPage(): Boolean =
 
 /** The sheet of a new publication (an id is never empty). */
 private const val PostSheetNew = ""
+
+/** A new publication for the défi of the month: not an id (ids are letters and digits only). */
+private const val PostSheetDefi = "#defi"

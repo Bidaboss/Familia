@@ -224,4 +224,50 @@ class GazettePostTest {
         assertEquals("p2", (cardOfThread(cards, "post:p2") as PostFeedCard).post.id)
         assertEquals(null, cardOfThread(cards, "post:gone"))
     }
+
+    private class OneDefi(private val defi: fr.familia.app.core.model.MonthDefi?) : fr.familia.app.core.data.DefiRepository {
+        override fun observeList(): Flow<List<fr.familia.app.core.model.DefiItem>> = MutableStateFlow(emptyList())
+        override suspend fun add(draft: fr.familia.app.core.model.DefiDraft, rank: Int) = Unit
+        override suspend fun update(id: String, draft: fr.familia.app.core.model.DefiDraft) = Unit
+        override suspend fun delete(id: String) = Unit
+        override suspend fun setRanks(ranks: Map<String, Int>) = Unit
+        override suspend fun putBack(ranks: Map<String, Int>) = Unit
+        override fun observeDefi(month: java.time.YearMonth): Flow<fr.familia.app.core.model.MonthDefi?> = MutableStateFlow(defi)
+    }
+
+    private val december = java.time.YearMonth.of(2026, 12)
+    private val noel = fr.familia.app.core.model.MonthDefi(december, fr.familia.app.core.model.DefiDraft("🎄", "Le mois de Noël", "", "Partager Noël chez moi"))
+
+    @Test
+    fun `from the card of the défi the chip is on, and the publication carries the month (récit 35 ter)`() = runTest {
+        val posts = FakePosts()
+        val vm = PostEditViewModel(posts, FakeMembers(), FakeUploader(), "adult1", null, defis = OneDefi(noel), withDefi = true, month = december)
+        advanceUntilIdle()
+        val editing = vm.uiState.value as PostEditUiState.Editing
+        assertEquals(december, editing.form.defi)
+        assertEquals("🏆 Défi · Le mois de Noël", editing.defiOffer?.chipLabel)
+        vm.setText("Notre sapin")
+        vm.save()
+        advanceUntilIdle()
+        assertEquals("2026-12", posts.published.single().defi)
+    }
+
+    @Test
+    fun `from Publier the chip is off, it turns on and off, and a défi over is not offered`() = runTest {
+        val posts = FakePosts()
+        val vm = PostEditViewModel(posts, FakeMembers(), FakeUploader(), "adult1", null, defis = OneDefi(noel), month = december)
+        advanceUntilIdle()
+        assertEquals(null, (vm.uiState.value as PostEditUiState.Editing).form.defi)
+        vm.toggleDefi()
+        assertEquals(december, (vm.uiState.value as PostEditUiState.Editing).form.defi)
+        vm.toggleDefi()
+        vm.setText("Rien à voir")
+        vm.save()
+        advanceUntilIdle()
+        assertEquals(null, posts.published.single().defi)
+        val over = PostEditViewModel(FakePosts(), FakeMembers(), FakeUploader(), "adult1", null, defis = OneDefi(noel.copy(ended = true)), withDefi = true, month = december)
+        advanceUntilIdle()
+        assertEquals(null, (over.uiState.value as PostEditUiState.Editing).defiOffer)
+        assertEquals(null, (over.uiState.value as PostEditUiState.Editing).form.defi)
+    }
 }

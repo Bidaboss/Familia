@@ -38,6 +38,8 @@ data class GazettePost(
     val pending: Boolean = false,
     /** « Dire où je suis », or null. */
     val place: PostPlace? = null,
+    /** The défi of the month it was shared for (« 🏆 Défi », récit 35 ter), AAAA-MM, or null. */
+    val defi: String? = null,
 ) {
     val isEdited: Boolean get() = editedAt != null
 

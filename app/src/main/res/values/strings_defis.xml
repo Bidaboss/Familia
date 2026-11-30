@@ -48,4 +48,23 @@
     <string name="defis_color_rust">Rouille</string>
     <string name="defis_color_teal">Lagon</string>
     <string name="defis_color_cocoa">Cacao</string>
+    <string name="feed_tag_defi">Défi</string>
+    <string name="defi_card_new">NOUVEAU DÉFI !</string>
+    <string name="defi_card_of_month">Défi %1$s</string>
+    <string name="defi_card_took">%1$d / %2$d ont participé</string>
+    <string name="defi_card_last_day">dernier jour</string>
+    <plurals name="defi_card_days_left">
+        <item quantity="one">encore %1$d jour</item>
+        <item quantity="many">encore %1$d jours</item>
+        <item quantity="other">encore %1$d jours</item>
+    </plurals>
+    <plurals name="defi_card_my_shares">
+        <item quantity="one">✓ Tu as partagé %1$d chose · merci !</item>
+        <item quantity="many">✓ Tu as partagé %1$d choses · merci !</item>
+        <item quantity="other">✓ Tu as partagé %1$d choses · merci !</item>
+    </plurals>
+    <string name="defi_card_share_another">En partager une autre</string>
+    <string name="defi_myday_line">Défi du mois : %1$s</string>
+    <string name="defi_myday_detail">%1$d / %2$d · %3$s</string>
+    <string name="defi_myday_share">Partager</string>
 </resources>

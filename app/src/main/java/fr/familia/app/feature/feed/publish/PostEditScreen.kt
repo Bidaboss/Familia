@@ -1,5 +1,8 @@
 package fr.familia.app.feature.feed.publish
 
+import fr.familia.app.core.model.MonthDefi
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import fr.familia.app.core.ui.FormSubmitButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -116,6 +119,8 @@ fun PostEditScreen(
     onRemovePlace: () -> Unit = {},
     /** « 📊 Sondage » (l'admin, 30/11): leaves the sheet for « Nouveau sondage »; null: not offered. */
     onPoll: (() -> Unit)? = null,
+    /** « 🏆 Défi · … » (récit 35 ter): on or off. */
+    onToggleDefi: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val editing = state as? PostEditUiState.Editing
@@ -146,7 +151,7 @@ fun PostEditScreen(
                     title = stringResource(R.string.gazette_post_missing_title),
                     body = stringResource(R.string.gazette_post_missing_body),
                 )
-                is PostEditUiState.Editing -> Form(state, onText, onAddPhotos, onRemovePhoto, onMentions, onCancelSending, onLocate, onRemovePlace, onPoll)
+                is PostEditUiState.Editing -> Form(state, onText, onAddPhotos, onRemovePhoto, onMentions, onCancelSending, onLocate, onRemovePlace, onPoll, onToggleDefi)
             }
         }
         editing?.let {
@@ -193,6 +198,25 @@ private fun SheetPill(text: String, onClick: () -> Unit) {
     }
 }
 
+/** The chip of the défi of the month: a toggle, in the color of its ticket when on. */
+@Composable
+private fun DefiPill(offer: MonthDefi, on: Boolean, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        shape = RoundedCornerShape(28.dp),
+        border = BorderStroke(2.dp, if (on) offer.draft.color.bottom else SheetLine),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (on) offer.draft.color.top else Color.White,
+            contentColor = if (on) Color.White else SheetBrown,
+        ),
+        modifier = Modifier
+            .heightIn(min = 56.dp)
+            .semantics { toggleableState = if (on) ToggleableState.On else ToggleableState.Off },
+    ) {
+        Text((if (on) "✓ " else "") + offer.chipLabel, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Form(
@@ -205,6 +229,7 @@ private fun Form(
     onLocate: (() -> Unit)?,
     onRemovePlace: () -> Unit,
     onPoll: (() -> Unit)?,
+    onToggleDefi: () -> Unit,
 ) {
     val form = state.form
     Column(
@@ -275,6 +300,9 @@ private fun Form(
 
         if (!state.isSaving) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // « 🏆 Défi · Le mois de Noël » (récit 35 ter): first, filled with the color of the month when on.
+                val offer = state.defiOffer
+                if (state.isNew && offer != null) DefiPill(offer, on = form.defi == offer.month, onClick = onToggleDefi)
                 if (state.canAddPhotos) {
                     val context = LocalContext.current
                     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(GazettePost.PHOTOS_MAX)) { uris ->

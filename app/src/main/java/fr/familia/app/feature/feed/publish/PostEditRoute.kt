@@ -51,15 +51,19 @@ fun PostEditSheet(
     onClose: () -> Unit,
     /** « 📊 Sondage »: the sheet goes, then « Nouveau sondage » opens; null for who cannot ask one. */
     onNewPoll: (() -> Unit)? = null,
+    /** Opened by « Partager … » of the défi of the month: its chip is on from the start (récit 35 ter). */
+    withDefi: Boolean = false,
 ) {
     val online = (LocalContext.current.applicationContext as? FamiliaApplication)?.networkMonitor?.isOnline ?: flowOf(true)
     val viewModel: PostEditViewModel = viewModel(
-        key = "gazettePost-$postId",
+        key = "gazettePost-$postId-$withDefi",
         factory = viewModelFactory {
             initializer {
                 PostEditViewModel(
                     container?.gazettePostRepository, container?.memberRepository, container?.photoUploader, currentMember.id, postId, online,
                     locator = container?.placeLocator,
+                    defis = container?.defiRepository,
+                    withDefi = withDefi,
                 )
             }
         },
@@ -113,6 +117,7 @@ fun PostEditSheet(
                     { if (place.hasPermission()) viewModel.locate() else permission.launch(AndroidPlaceLocator.PERMISSIONS) }
                 },
                 onRemovePlace = viewModel::removePlace,
+                onToggleDefi = viewModel::toggleDefi,
                 onPoll = onNewPoll?.let { open ->
                     {
                         if (hasChanges(state)) {

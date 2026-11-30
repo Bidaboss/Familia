@@ -173,6 +173,8 @@ private fun PlainOrGlassCard(
  */
 enum class FeedTag(val emoji: String, @StringRes val word: Int, val background: Color, val ink: Color) {
     Event("📅", R.string.feed_tag_event, Color(0xFFE3DDF5), Color(0xFF4A3A94)),
+    /** A publication shared for the défi of the month (récit 35 ter). */
+    Defi("🏆", R.string.feed_tag_defi, Color(0xFFFFF0C2), Color(0xFF7A5A00)),
     Poll("📊", R.string.feed_tag_poll, Color(0xFFDCE8F5), Color(0xFF1F5E96)),
     WhoIsIt("🕵️", R.string.feed_tag_whoisit, Color(0xFFFBE3D6), Color(0xFFA8421C)),
     Photos("📷", R.string.feed_tag_photos, Color(0xFFE7DDF3), Color(0xFF6B4FA0)),

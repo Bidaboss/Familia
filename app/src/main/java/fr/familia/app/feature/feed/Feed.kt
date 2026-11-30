@@ -108,6 +108,10 @@ class FeedNavigation(
     val onEditPost: (String) -> Unit = {},
     /** One photo of « Qui est-ce ? », to guess (l'admin, 29/11). */
     val onOpenWhoIsIt: (String) -> Unit = {},
+    /** The page Défis (récit 35 ter); null until it exists. */
+    val onOpenDefi: (() -> Unit)? = null,
+    /** « Partager … » of the défi of the month: Publier, its chip on. */
+    val onShareDefi: () -> Unit = {},
 )
 
 val LocalFeedNavigation = staticCompositionLocalOf { FeedNavigation() }

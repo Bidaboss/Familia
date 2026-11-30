@@ -2,6 +2,7 @@ package fr.familia.app.feature.feed.publish
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.familia.app.core.data.DefiRepository
 import fr.familia.app.core.data.GazettePostRepository
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.model.GazettePost
@@ -25,6 +26,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
+import java.time.YearMonth
+import java.time.ZoneId
 
 /**
  * « Publier dans la gazette » (récit 117, fiche M1), or « Modifier le texte » of one's own
@@ -39,6 +42,11 @@ class PostEditViewModel(
     private val postId: String?,
     private val isOnline: Flow<Boolean> = flowOf(true),
     private val locator: PlaceLocator? = null,
+    /** Les défis du mois (récit 35 ter): the chip « 🏆 Défi » of a new publication. */
+    private val defis: DefiRepository? = null,
+    /** Opened from the card of the défi: the chip is on from the start. */
+    private val withDefi: Boolean = false,
+    private val month: YearMonth = YearMonth.now(ZoneId.of("Europe/Paris")),
 ) : ViewModel() {
 
     private val state = MutableStateFlow<PostEditUiState>(PostEditUiState.Loading)
@@ -64,7 +72,13 @@ class PostEditViewModel(
         val me = family.members.firstOrNull { it.id == currentMemberId } ?: return PostEditUiState.Unavailable
         val candidates = gazetteMentionCandidates(me, family)
         val groups = pickGroups(candidates, family, me.householdId)
-        if (postId == null) return PostEditUiState.Editing(PostForm(), null, me, candidates, groups)
+        if (postId == null) {
+            // The défi of the month, if the server launched it and it is not over: read once, from the cache at worst.
+            val offer = defis?.let { repo -> withTimeoutOrNull(DEFI_READ_MS) { runCatching { repo.observeDefi(month).first() }.getOrNull() } }
+                ?.takeIf { !it.ended }
+            val form = PostForm(defi = offer?.month?.takeIf { withDefi })
+            return PostEditUiState.Editing(form, null, me, candidates, groups, defiOffer = offer)
+        }
         val post = posts?.observePost(postId)?.first()
         if (post == null || post.authorId != me.id) return PostEditUiState.Unavailable
         val form = PostForm(text = post.text, mentionIds = post.mentionIds.toSet())
@@ -84,6 +98,12 @@ class PostEditViewModel(
     fun setMentions(ids: Set<String>) = edit { it.copy(form = it.form.copy(mentionIds = ids)) }
 
     fun dismissFailure() = edit { it.copy(failure = null) }
+
+    /** « 🏆 Défi · … »: on or off, for a new publication while a défi is in progress. */
+    fun toggleDefi() = edit { s ->
+        val offer = s.defiOffer
+        if (!s.isNew || offer == null) s else s.copy(form = s.form.copy(defi = if (s.form.defi == null) offer.month else null))
+    }
 
     private var locating: Job? = null
 
@@ -198,6 +218,7 @@ class PostEditViewModel(
             photoIds = s.form.photos.map { uri -> sentPhotos[uri] ?: repo.newId() },
             mentionIds = mentionsOf(s),
             place = s.form.place,
+            defi = s.form.defi?.takeIf { it == s.defiOffer?.month }?.toString(),
         )
         val total = s.form.photos.size
         return try {
@@ -238,6 +259,7 @@ class PostEditViewModel(
 
     private companion object {
         const val WRITE_TIMEOUT_MS = 10_000L
+        const val DEFI_READ_MS = 3_000L
         const val ONLINE_RETRIES = 2
         const val RETRY_DELAY_MS = 3_000L
     }

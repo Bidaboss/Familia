@@ -341,6 +341,7 @@ internal fun myDayLines(
     onOpenChallenge: (() -> Unit)?,
     weeklyToAnswer: WeeklyQuestion? = null,
     onOpenWeeklyQuestion: () -> Unit = {},
+    defiLine: fr.familia.app.feature.defis.DefiDayLine? = null,
 ): MyDayLines {
     val today = ready.today
     val reply = stringResource(R.string.home_banner_reply)
@@ -420,7 +421,14 @@ internal fun myDayLines(
             val day = dayShortLabel(date, today)
             add(MyDayLine("day", dayItemEmoji(item), dayItemWhat(item), item.time?.let { "$day · ${formatTime(it)}" } ?: day, openLabel) { openDayItem(item, actions) })
         }
-        onOpenChallenge?.let { add(MyDayLine("challenge", "🏆", stringResource(R.string.home_banner_challenge), null, stringResource(R.string.home_banner_see), it)) }
+        // Le défi du mois (récit 35 ter): « Défi du mois : Le mois de Noël · 3 / 9 · encore 21 jours · Partager ›», all the month.
+        onOpenChallenge?.let {
+            if (defiLine != null) {
+                add(MyDayLine("challenge", "🏆", defiLine.title, defiLine.detail, stringResource(R.string.defi_myday_share), it))
+            } else {
+                add(MyDayLine("challenge", "🏆", stringResource(R.string.home_banner_challenge), null, stringResource(R.string.home_banner_see), it))
+            }
+        }
     }
     val calm = next?.let { (date, item) ->
         stringResource(R.string.home_banner_calm_next, "${dayItemWhat(item)}, ${dayShortLabel(date, today).lowercase(Locale.FRANCE)}")

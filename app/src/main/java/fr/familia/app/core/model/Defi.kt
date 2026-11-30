@@ -101,3 +101,37 @@ private val monthFormat = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH
 
 /** « Janvier 2027 ». */
 fun YearMonth.defiLabel(): String = format(monthFormat).replaceFirstChar { it.titlecase(Locale.FRENCH) }
+
+/**
+ * The défi of a month (defis/{AAAA-MM}), written by the server: what the list said when it was
+ * launched, who took part (each once) and how many publications. Never a count per person.
+ */
+data class MonthDefi(
+    val month: YearMonth,
+    val draft: DefiDraft,
+    val participantIds: Set<String> = emptySet(),
+    val posts: Int = 0,
+    val bloomed: Boolean = false,
+    val ended: Boolean = false,
+    val startedAt: java.time.Instant? = null,
+) {
+    /** The days left, today included (1 on the last day); 0 once the month is over. */
+    fun daysLeft(today: java.time.LocalDate): Int =
+        if (YearMonth.from(today) == month) month.lengthOfMonth() - today.dayOfMonth + 1 else 0
+
+    /** « 3 / 9 »: among [withApp] (the members with the app), those who took part. */
+    fun took(withApp: List<Member>): Int = withApp.count { it.id in participantIds }
+
+    /** The chip of Publier and the label of a publication: « 🏆 Défi · Le mois de Noël ». */
+    val chipLabel: String get() = "🏆 Défi · ${draft.title}"
+
+    /** « NOUVEAU DÉFI ! » the first 3 days, then « Défi de décembre ». */
+    fun isNew(today: java.time.LocalDate): Boolean = YearMonth.from(today) == month && today.dayOfMonth <= NEW_DAYS
+
+    companion object {
+        const val NEW_DAYS = 3
+    }
+}
+
+/** Those who count for a défi: every member but a child without the app. */
+fun defiMembers(family: Family): List<Member> = family.members.filter { it.profile != MemberProfile.ChildWithoutApp }
