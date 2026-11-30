@@ -77,6 +77,7 @@ class WhoIsItFeedCard(val post: WhoIsItPost, private val gate: FeedCommentsGate?
         val navigation = LocalFeedNavigation.current
         val open = { navigation.onOpenWhoIsIt(post.id) }
         FeedCardShell(
+            tag = FeedTag.WhoIsIt,
             tone = FeedTone.Peach,
             onOpen = open,
             header = {

@@ -99,6 +99,7 @@ class FilmFeedCard(
         val tone = FeedTone.Green
         val author = context.member(film.authorId)
         FeedCardShell(
+            tag = FeedTag.Trip,
             tone = tone,
             // The step, where the film plays (StepFilm).
             onOpen = { navigation.onOpenWord(tripId, film.stepId) },

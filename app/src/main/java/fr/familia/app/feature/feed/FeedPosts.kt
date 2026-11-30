@@ -136,6 +136,7 @@ class PostFeedCard(val post: GazettePost, private val posts: GazettePostReposito
         }
         val dark = LocalFeedDetailDark.current
         FeedCardShell(
+            tag = postTag(post),
             tone = FeedTone.Green,
             onOpen = LocalFeedCardDetail.current,
             // On the black of the detail the photo comes first, then who (prototype, fiche D1).
@@ -176,6 +177,13 @@ class PostFeedCard(val post: GazettePost, private val posts: GazettePostReposito
             )
         }
     }
+}
+
+/** The type of a publication: « Photos » with photos, « Où je suis » with a place, else « Publication ». */
+fun postTag(post: GazettePost): FeedTag = when {
+    post.photoIds.isNotEmpty() -> FeedTag.Photos
+    post.place != null -> FeedTag.Place
+    else -> FeedTag.Post
 }
 
 /** « Supprimer cette publication ? »: the photos, the J'aime and the comments go with it (récit 121). */

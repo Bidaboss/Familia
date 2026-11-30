@@ -150,6 +150,7 @@ class EventFeedCard(
         val scope = rememberCoroutineScope()
         val author = context.member(event.authorId)
         FeedCardShell(
+            tag = FeedTag.Event,
             tone = tone,
             onOpen = { navigation.onOpenEvent(event.id) },
             // The same top as the other cards (prototype): « **Alix** a planifié Repas », « 📅 7 h 40 ».

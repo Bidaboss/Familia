@@ -120,6 +120,7 @@ class WordFeedCard(
         val tone = FeedTone.Green
         val author = context.member(word.authorId)
         FeedCardShell(
+            tag = FeedTag.Trip,
             tone = tone,
             onOpen = { navigation.onOpenWord(tripId, word.stepId) },
             header = {
