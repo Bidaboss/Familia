@@ -44,7 +44,9 @@ Google refuse d'activer des règles trop grosses, sans le dire : « Publier Fire
 - La CI mesure la taille (`scripts/taille-regles.mjs`) et échoue au-delà de 36 000 jetons.
 - Avant d'ajouter des règles, réutiliser les formes courtes en tête de `firestore.rules` : `nd()`, `onlyKeys`, `allKeys`, `exactKeys`, `hasExactly`, `changedOnly`, `isNow`, `same`, `byMe`, `wasByMe`, `myName`. Si la limite approche, factoriser un motif répété dans une fonction.
 - La publication compacte les règles (sans commentaires ni indentation, `scripts/compacter-regles.mjs`), et la CI les teste sous cette forme.
-- Si la publication échoue encore, le journal affiche la vraie réponse de Google (`scripts/diagnostic-release.mjs`). Attention : ce script redemande vraiment l'activation. Si Google accepte, les règles que la publication vient de créer (moins de 15 minutes) entrent en service. Un ruleset plus ancien n'est jamais activé.
+- Si la publication échoue encore, le journal affiche la vraie réponse de Google (`scripts/diagnostic-release.mjs`). Attention : ce script redemande vraiment l'activation, mais seulement pour un ruleset identique aux règles compactées de ce main. Quand ces règles sont en ligne, les essais suivants publient le reste (index, storage, fonctions, hébergement) sans elles.
+- Google refuse aussi par intermittence (503 sur les règles, 429 de quota sur les fonctions, 30/11/2026) : la publication fait 6 essais espacés de 2 minutes.
+- **Un run rouge peut laisser les nouvelles règles en ligne avec les anciennes fonctions.** Pour régler ça, relance « Publier Firebase » depuis main (onglet Actions, « Run workflow ») une fois Google calmé, par exemple 15 minutes plus tard.
 
 ## La page des liens partagés (récit 31)
 
