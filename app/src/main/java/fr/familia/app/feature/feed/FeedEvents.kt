@@ -33,6 +33,7 @@ import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.EventRepository
 import fr.familia.app.core.data.RsvpRepository
 import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.model.nextBirthday
 import fr.familia.app.core.ui.dayShortLabel
@@ -70,7 +71,7 @@ class EventFeedSource(
         return combine(events.observeCreatedSince(window.since, window.limit), soon) { created, coming ->
             (created + coming).distinctBy { it.id }
         }
-            .map(::newEvents)
+            .map { list -> newEvents(list).filter { isForMe(it, meId) } }
             .flatMapLatest { list ->
                 val answers = rsvps?.observeAnswersOf(meId, list.map { it.id })?.catch { emit(emptyMap()) } ?: flowOf(null)
                 answers.map { answered ->
@@ -110,6 +111,10 @@ fun feedEventAt(event: Event, now: Instant): Instant {
 
 /** The events of the fil: with their creation time, and not one of a series. */
 fun newEvents(events: List<Event>): List<Event> = events.filter { it.createdAt != null && it.seriesId == null }
+
+/** An event for a few members (a « coup de main », récit 129 bis) only reaches those named in la gazette. */
+fun isForMe(event: Event, meId: String): Boolean =
+    event.target !is EventTarget.ForMembers || meId in (event.target as EventTarget.ForMembers).memberIds
 
 /**
  * The day the card shows. An event dated more than a year ago is an anniversary typed with its first

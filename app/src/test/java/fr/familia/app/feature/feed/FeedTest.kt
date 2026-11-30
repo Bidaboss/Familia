@@ -6,6 +6,8 @@ import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
@@ -102,6 +104,14 @@ class FeedTest {
         )
         val kept = newEvents(listOf(e("a", "2026-11-18T08:00:00Z"), e("b", null), e("c", "2026-11-18T08:00:00Z", series = "s1")))
         assertEquals(listOf("a"), kept.map { it.id })
+    }
+
+    @Test
+    fun `a coup de main in the Planning only reaches those named in la gazette`() {
+        val help = Event("a", "Déménagement", LocalDate.of(2026, 11, 21), null, null, null, EventTarget.ForMembers(listOf("ines", "noe")), "ines", "Inès")
+        assertTrue(isForMe(help, "noe"))
+        assertFalse(isForMe(help, "lou"))
+        assertTrue(isForMe(help.copy(target = EventTarget.ForFamily), "lou"))
     }
 
     @Test

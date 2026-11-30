@@ -123,7 +123,10 @@ class FirestoreEventRepository(private val db: FirebaseFirestore) : EventReposit
             val detached = if (event.seriesId != null) mapOf("detached" to true) else emptyMap()
             val place = placeFields(event.placeKind, event.placeHouseholdId).mapValues { (_, v) -> v ?: FieldValue.delete() }
             val mentions = "mentionIds" to (event.mentionIds.takeIf { it.isNotEmpty() } ?: FieldValue.delete())
-            ref.update(fields + detached + place + mentions + ("coverPhoto" to (event.coverPhoto ?: FieldValue.delete()))).await()
+            // Only the server makes an event for a few members (récit 129 bis); an edit keeps them, or
+            // drops the list when another target is chosen.
+            val members = "memberIds" to ((event.target as? EventTarget.ForMembers)?.memberIds ?: FieldValue.delete())
+            ref.update(fields + detached + place + mentions + members + ("coverPhoto" to (event.coverPhoto ?: FieldValue.delete()))).await()
         }
     }
 
@@ -169,6 +172,7 @@ internal fun EventTarget.type() = when (this) {
     is EventTarget.ForChild -> "child"
     is EventTarget.ForHousehold -> "household"
     EventTarget.ForFamily -> "family"
+    is EventTarget.ForMembers -> "members"
 }
 
 internal fun EventTarget.targetMemberId(): String? = when (this) {
@@ -186,6 +190,7 @@ internal fun DocumentSnapshot.readTarget(): EventTarget? {
         "child" -> memberId?.let { EventTarget.ForChild(it) }
         "household" -> getString("householdId")?.let { EventTarget.ForHousehold(it) }
         "family" -> EventTarget.ForFamily
+        "members" -> (get("memberIds") as? List<*>)?.filterIsInstance<String>()?.takeIf { it.isNotEmpty() }?.let { EventTarget.ForMembers(it) }
         else -> null
     }
 }

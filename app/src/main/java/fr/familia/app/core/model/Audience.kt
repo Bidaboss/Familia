@@ -14,7 +14,20 @@ fun concerns(target: EventTarget, me: Member, family: Family): Boolean = when (t
     is EventTarget.ForHousehold -> target.householdId == me.householdId
     is EventTarget.ForSelf -> isInMyScope(target.memberId, me, family)
     is EventTarget.ForChild -> isInMyScope(target.memberId, me, family)
+    // Only those named, and the responsible adults of a child named: not their whole household.
+    is EventTarget.ForMembers -> target.memberIds.any { id ->
+        id == me.id || family.members.firstOrNull { it.id == id }?.parentIds?.contains(me.id) == true
+    }
 }
+
+/**
+ * Whether [me] may see an event in a list that shows everything (the « Famille » view of the
+ * planning, la gazette). Every member reads every event in Firestore, but an event for a few
+ * members (a « coup de main », récit 129 bis) stays with them, their responsible adults and the
+ * admin principal.
+ */
+fun canSee(target: EventTarget, me: Member?, family: Family): Boolean =
+    target !is EventTarget.ForMembers || (me != null && (family.isOwner(me) || concerns(target, me, family)))
 
 private fun isInMyScope(memberId: String, me: Member, family: Family): Boolean {
     if (memberId == me.id) return true

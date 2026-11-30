@@ -105,7 +105,8 @@ Une personne connectée mais absente de la famille peut lire uniquement sa propr
 | `placeHouseholdId` | `householdId` ou null, facultatif | Le foyer de « Chez un foyer », qui doit exister ; null sinon. Ce n'est pas le destinataire : on peut fêter chez un autre foyer. L'adresse vient de la fiche du foyer (« Adresse du foyer », récit 66) ; sans elle, pas d'« Itinéraire » |
 | `note` | texte (1 000 au plus) ou null | Note facultative |
 | `mentionIds` | liste de `memberId`, facultative, 20 au plus | Les membres nommés « @Prénom » dans la note (l'admin, 19/11). Chacun nouvellement nommé reçoit « X t'a nommé dans « Titre » », directement, sans la notification habituelle en plus. Une série la copie sur chaque jour |
-| `targetType` | `self` \| `child` \| `household` \| `family` | Pour qui : moi, un enfant, un foyer, toute la famille |
+| `targetType` | `self` \| `child` \| `household` \| `family` \| `members` | Pour qui : moi, un enfant, un foyer, toute la famille, ou quelques membres (`members`, récit 129 bis) |
+| `memberIds` | liste de `memberId` (1 à 30), seulement pour `members` | Les membres à qui il est destiné : le demandeur d'un « coup de main » et ceux qui ont dit oui. Seul le serveur crée un tel événement ; l'appli le modifie sans changer la liste, ou l'ouvre à un autre destinataire (la liste part alors). Il concerne ces membres et les adultes responsables d'un enfant nommé, pas leur foyer |
 | `targetMemberId` | `memberId` ou null | L'auteur pour `self`, l'enfant pour `child`, sinon null |
 | `householdId` | `householdId` ou null | Le foyer pour `household`, sinon null |
 | `authorId` | `memberId` | L'auteur, jamais modifié |

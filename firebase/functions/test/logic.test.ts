@@ -74,6 +74,16 @@ test('the scope never includes a member who left, nor an unknown target', () => 
   assert.equal(concerns({ targetType: 'household', targetMemberId: null, householdId: 'h1' }, { ...me, householdId: null }, members), false);
 });
 
+test('an event for a few members (récit 129 bis) concerns them and the parents of a child named, not their household', () => {
+  const forFew = (ids: string[]) => ({ targetType: 'members', targetMemberId: null, householdId: null, memberIds: ids });
+  const [camille, ines, sam] = members;
+  assert.equal(concerns(forFew(['camille', 'ines']), ines, members), true);
+  assert.equal(concerns(forFew(['camille']), sam, members), false); // same household, not named
+  assert.equal(concerns(forFew(['noe']), sam, members), true); // a parent of the child named
+  assert.equal(concerns(forFew(['noe']), ines, members), false);
+  assert.equal(concerns({ targetType: 'members', targetMemberId: null, householdId: null }, camille, members), false);
+});
+
 test('a past event notifies nobody', () => {
   assert.deepEqual(changeRecipients(members, 'camille', event, '2026-12-20'), []);
   assert.equal(changeRecipients(members, 'camille', event, '2026-12-19').length, 3); // today still counts
