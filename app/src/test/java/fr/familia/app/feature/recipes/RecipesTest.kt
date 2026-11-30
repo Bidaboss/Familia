@@ -113,6 +113,52 @@ class RecipesTest {
     }
 
     @Test
+    fun `liste v2, the type of dish, the words and « Qui » add up, and ✕ clears them all`() = runTest {
+        val tart = recipe("r3", "Tarte aux pommes").copy(category = RecipeCategory.Dessert, authorId = "adult2", authorName = "Adult2")
+        val all = listOf(soup.copy(category = RecipeCategory.Entree), apple.copy(category = RecipeCategory.Dessert), tart)
+        val vm = RecipesViewModel(FakeRecipes(all), FakeMembers(), currentMemberId = "adult1")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        fun ready() = vm.uiState.value as RecipesUiState.Ready
+
+        assertFalse(ready().isFiltered)
+        assertEquals("Adult1", ready().rows.first().addedBy)
+        assertEquals(mapOf("adult1" to 2, "adult2" to 1), ready().recipeCounts)
+        assertTrue(ready().people.flatMap { it.members }.any { it.id == "adult2" })
+
+        vm.pickCategory(RecipeCategory.Dessert)
+        assertEquals(setOf("r1", "r3"), ready().rows.map { it.recipe.id }.toSet())
+
+        vm.search("pommes")
+        vm.pickAuthors(setOf("adult2"))
+        assertEquals(listOf("r3"), ready().rows.map { it.recipe.id })
+        assertTrue(ready().isFiltered)
+        // The window of « Qui » counts with the other filters, before its own choice.
+        assertEquals(2, ready().countFor(emptySet()))
+        assertEquals(1, ready().countFor(setOf("adult1")))
+        assertEquals(3, ready().total)
+
+        vm.clearFilters()
+        assertEquals(3, ready().rows.size)
+        assertFalse(ready().isFiltered)
+    }
+
+    @Test
+    fun `liste v2, the pills are the six of the mock-up, then Accompagnements and Divers only when used`() {
+        assertEquals(PILL_CATEGORIES, pillCategories(listOf(apple.copy(category = RecipeCategory.Dessert))))
+        assertEquals(PILL_CATEGORIES + RecipeCategory.Divers, pillCategories(listOf(apple)))
+    }
+
+    @Test
+    fun `liste v2, a member's list has no « Qui »`() = runTest {
+        val vm = RecipesViewModel(FakeRecipes(listOf(apple)), FakeMembers(), memberId = "adult1", currentMemberId = "adult1")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.pickAuthors(setOf("adult2"))
+        val ready = vm.uiState.value as RecipesUiState.Ready
+        assertTrue(ready.people.isEmpty())
+        assertEquals(listOf("r1"), ready.rows.map { it.recipe.id })
+    }
+
+    @Test
     fun `the categories keep the order of the book, an empty one has no group, and the old recipes are in Divers`() {
         val rows = listOf(
             RecipeRow(recipe("a", "Sirop"), null),
