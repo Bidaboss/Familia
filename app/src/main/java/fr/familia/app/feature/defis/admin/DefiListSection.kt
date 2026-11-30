@@ -367,7 +367,7 @@ private fun DefiRow(
         if (handle != null) {
             val label = stringResource(R.string.defis_admin_drag_handle, item.draft.title)
             Box(
-                handle.size(width = 32.dp, height = 56.dp).semantics { contentDescription = label },
+                handle.size(56.dp).semantics { contentDescription = label },
                 contentAlignment = Alignment.Center,
             ) { Text("⋮⋮", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold) }
         }
