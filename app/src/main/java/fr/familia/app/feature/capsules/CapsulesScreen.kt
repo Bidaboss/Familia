@@ -221,7 +221,7 @@ private fun CapsuleListCard(row: CapsuleRow, look: CapsuleLook, today: LocalDate
                 Text(title, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(capsuleListLine(row, today), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                 if (look == CapsuleLook.ToRead) {
-                    Text(stringResource(R.string.capsule_new), color = GlassColors.Orange, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text(stringResource(R.string.capsule_new), color = GlassColors.Warning, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                 }
             }
             Text("›", fontSize = 22.sp, color = GlassColors.Soft, modifier = Modifier.clearAndSetSemantics {})
