@@ -1,0 +1,254 @@
+// Albums v2 (récit 130, PR 1): the index of the photos and the documents of the albums. Runs
+// against the Firestore emulator (npm run test:functions in firebase/). Fictional data only.
+import { after, beforeEach, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { deleteApp, initializeApp } from 'firebase-admin/app';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+import {
+  addLine, albumAccess, albumRecordLine, ALBUM_INDEX_MARKER, indexExistingPhotosOnce, momentsKey, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums,
+  parseAlbumKey, postLines, refreshAlbum, removeLinesOf, revealOldWhoIsIt, revealThreshold, revealWhoIsItIfDue, sendBackMovedPhotos, whoIsItLine,
+  wholeFamily,
+} from '../src/albumIndex';
+
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Start these tests with the emulator: npm run test:functions');
+
+const app = initializeApp({ projectId: 'demo-familia' }, 'album-index-test');
+const db = getFirestore(app);
+
+after(() => deleteApp(app));
+
+/** 20/11/2026 at 10 h in Paris, and 30/11/2026 at 23 h 30 UTC (already 1/12 in Paris). */
+const NOV = Timestamp.fromDate(new Date('2026-11-20T09:00:00Z'));
+const LATE_NOV = Timestamp.fromDate(new Date('2026-11-30T23:30:00Z'));
+const NOW = new Date('2026-12-01T12:00:00Z');
+
+async function clear() {
+  for (const c of ['albumPhotos', 'albums', 'events', 'trips', 'gazettePosts', 'whoIsIt', 'members', 'config']) {
+    await db.recursiveDelete(db.collection(c));
+  }
+}
+
+/** Runs the trigger of the index for every line, as Cloud Functions would, until nothing changes. */
+async function settle() {
+  for (let round = 0; round < 3; round++) {
+    for (const d of (await db.collection('albumPhotos').get()).docs) await onLineWritten(db, d.id, undefined, d.data());
+  }
+}
+
+describe('keys and lines', () => {
+  test('album keys', () => {
+    assert.deepEqual(parseAlbumKey('events:e1'), { kind: 'events', id: 'e1' });
+    assert.deepEqual(parseAlbumKey('moments:2026-11'), { kind: 'moments', id: '2026-11' });
+    assert.equal(parseAlbumKey('moments:2026-13'), null);
+    assert.equal(parseAlbumKey('trips:a/b'), null);
+    assert.equal(parseAlbumKey('other:x'), null);
+    // Moments are by month in Paris: 23 h 30 UTC on 30/11 is December there, 22 h 30 UTC still November.
+    assert.equal(momentsKey(LATE_NOV.toDate()), 'moments:2026-12');
+    assert.equal(momentsKey(new Date('2026-11-30T22:30:00Z')), 'moments:2026-11');
+  });
+
+  test('a photo of an event, of a trip, of a publication, of a « Qui est-ce ? »', () => {
+    const e = albumRecordLine('events', 'e1', 'lou_3', { authorId: 'lou', authorName: 'Lou', slot: 3, createdAt: NOV });
+    assert.equal(e?.albumKey, 'events:e1');
+    assert.equal(e?.path, 'events/e1/lou/3.jpg');
+    assert.equal(e?.thumbPath, 'events/e1/lou/3-thumb.jpg');
+    assert.equal(e?.threadId, 'photo:events:e1:lou_3');
+    const taken = Timestamp.fromDate(new Date('2026-08-01T10:00:00Z'));
+    assert.deepEqual(albumRecordLine('trips', 't1', 'lou_1', { authorId: 'lou', slot: 1, createdAt: NOV, takenAt: taken })?.shotAt, taken);
+    assert.equal(albumRecordLine('events', 'e1', 'lou_31', { authorId: 'lou', slot: 31, createdAt: NOV }), null);
+    assert.equal(albumRecordLine('events', 'e1', 'lou_1', { authorId: 'lou', slot: 1 }), null);
+    const p = postLines('p1', { authorId: 'sam', authorName: 'Sam', photoIds: ['a1', 'b2'], createdAt: NOV });
+    assert.deepEqual(p.map((l) => [l.albumKey, l.path, l.threadId]), [
+      ['moments:2026-11', 'gazettePosts/sam/p1/a1.jpg', 'post:p1'],
+      ['moments:2026-11', 'gazettePosts/sam/p1/b2.jpg', 'post:p1'],
+    ]);
+    assert.deepEqual(postLines('p1', { authorId: 'sam', photoIds: [], createdAt: NOV }), []);
+    assert.equal(whoIsItLine('w1', { authorId: 'ines', createdAt: NOV })?.path, 'whoIsIt/ines/w1/photo.jpg');
+  });
+
+  test('a trip is a surprise when someone does not follow it; half of the members with the app reveal', () => {
+    assert.equal(wholeFamily(['a', 'b'], ['a', 'b']), true);
+    assert.equal(wholeFamily(['a'], ['a', 'b']), false);
+    assert.equal(revealThreshold(5), 3);
+    assert.equal(revealThreshold(4), 2);
+    assert.equal(revealThreshold(0), 1);
+  });
+});
+
+describe('the index and the albums', () => {
+  beforeEach(clear);
+
+  async function family(ids: string[]) {
+    for (const id of ids) await db.doc(`members/${id}`).set({ firstName: id, uid: `uid-${id}` });
+  }
+
+  test('a photo goes in once; the album counts it and shows the newest as cover', async () => {
+    await family(['lou', 'sam']);
+    await db.doc('events/e1').set({ title: 'Repas', date: '2026-11-21' });
+    const one = albumRecordLine('events', 'e1', 'lou_1', { authorId: 'lou', authorName: 'Lou', slot: 1, createdAt: NOV })!;
+    const two = albumRecordLine('events', 'e1', 'sam_1', { authorId: 'sam', authorName: 'Sam', slot: 1, createdAt: LATE_NOV })!;
+    assert.equal(await addLine(db, one), true);
+    assert.equal(await addLine(db, one), false);
+    await addLine(db, two);
+    await settle();
+    const album = (await db.doc('albums/events:e1').get()).data()!;
+    assert.equal(album.photoCount, 2);
+    assert.equal(album.title, 'Repas');
+    assert.equal(album.month, '2026-11');
+    assert.equal(album.visibility, 'family');
+    assert.deepEqual(album.cover, { thumbPath: 'events/e1/sam/1-thumb.jpg', authorName: 'Sam' });
+
+    await removeLinesOf(db, 'events/e1/photos/sam_1');
+    await refreshAlbum(db, 'events:e1');
+    assert.equal((await db.doc('albums/events:e1').get()).get('photoCount'), 1);
+    await removeLinesOf(db, 'events/e1/photos/lou_1');
+    await refreshAlbum(db, 'events:e1');
+    assert.equal((await db.doc('albums/events:e1').get()).exists, false);
+  });
+
+  test('a moved photo keeps its album when its record is seen again, and gets who sees its new album', async () => {
+    await family(['lou', 'sam']);
+    await db.doc('trips/t1').set({ title: 'Corse', startDate: '2026-11-10', readerIds: ['lou', 'sam'] });
+    await db.doc('trips/t2').set({ title: 'Surprise', startDate: '2026-11-10', readerIds: ['lou'] });
+    const line = postLines('p1', { authorId: 'lou', authorName: 'Lou', photoIds: ['a'], createdAt: NOV })[0];
+    await addLine(db, line);
+    await settle();
+    assert.equal((await db.doc('albums/moments:2026-11').get()).get('photoCount'), 1);
+
+    // Moved into the trip, from the phone.
+    const ref = db.doc('albumPhotos/post~p1~a');
+    const before = (await ref.get()).data();
+    await ref.update({ albumKey: 'trips:t1' });
+    await onLineWritten(db, ref.id, before, (await ref.get()).data());
+    await settle();
+    const moved = (await ref.get()).data()!;
+    assert.equal(moved.visibility, 'trip');
+    assert.deepEqual(moved.readerIds, ['lou', 'sam']);
+    assert.equal(moved.movable, true);
+    assert.equal((await db.doc('albums/moments:2026-11').get()).exists, false);
+    assert.equal((await db.doc('albums/trips:t1').get()).get('photoCount'), 1);
+    assert.equal((await db.doc('albums/trips:t1').get()).get('movable'), true);
+
+    // Seen again (the index built a second time): it stays in the trip.
+    assert.equal(await addLine(db, line), false);
+    assert.equal((await ref.get()).get('albumKey'), 'trips:t1');
+
+    // A trip not the whole family follows takes nothing, and lets nothing out.
+    assert.deepEqual(await albumAccess(db, 'trips:t2'), { visibility: 'trip', readerIds: ['lou'], movable: false });
+  });
+
+  test('who follows a trip changes: its photos and its album follow', async () => {
+    await family(['lou', 'sam']);
+    await db.doc('trips/t1').set({ title: 'Corse', startDate: '2026-11-10', readerIds: ['lou', 'sam'] });
+    await addLine(db, albumRecordLine('trips', 't1', 'lou_1', { authorId: 'lou', slot: 1, createdAt: NOV })!);
+    await settle();
+    await db.doc('trips/t1').update({ readerIds: ['lou'], title: 'Corse du Sud' });
+    await onTripChangedForAlbums(db, 't1');
+    const row = (await db.doc('albumPhotos/trip~t1~lou_1').get()).data()!;
+    assert.deepEqual(row.readerIds, ['lou']);
+    assert.equal(row.movable, false);
+    const album = (await db.doc('albums/trips:t1').get()).data()!;
+    assert.equal(album.title, 'Corse du Sud');
+    assert.deepEqual(album.readerIds, ['lou']);
+  });
+
+  test('the album of a coup de main: those named, the responsible adults of a child named, the admin principal', async () => {
+    await family(['lou', 'sam', 'noe', 'max']);
+    await db.doc('members/noe').set({ firstName: 'noe', uid: 'uid-noe', parentIds: ['sam'] });
+    await db.doc('config/family').set({ ownerMemberId: 'max' });
+    await db.doc('events/h1').set({ title: 'Déménagement', date: '2026-11-21', targetType: 'members', memberIds: ['lou', 'noe'] });
+    await addLine(db, albumRecordLine('events', 'h1', 'lou_1', { authorId: 'lou', slot: 1, createdAt: NOV })!);
+    await settle();
+    const row = (await db.doc('albumPhotos/event~h1~lou_1').get()).data()!;
+    assert.equal(row.visibility, 'trip');
+    assert.deepEqual(row.readerIds, ['lou', 'max', 'noe', 'sam']);
+    assert.equal(row.movable, false);
+    const album = (await db.doc('albums/events:h1').get()).data()!;
+    assert.equal(album.visibility, 'trip');
+    assert.deepEqual(album.readerIds, ['lou', 'max', 'noe', 'sam']);
+
+    // Someone named no longer comes (#763): the photos and the album follow.
+    await db.doc('events/h1').update({ memberIds: ['lou'] });
+    await onAlbumAccessChanged(db, 'events:h1');
+    assert.deepEqual((await db.doc('albumPhotos/event~h1~lou_1').get()).get('readerIds'), ['lou', 'max']);
+    assert.deepEqual((await db.doc('albums/events:h1').get()).get('readerIds'), ['lou', 'max']);
+  });
+
+  test('a trip become a surprise takes back its photos moved out, and gives back those moved in', async () => {
+    await family(['lou', 'sam']);
+    await db.doc('trips/t1').set({ title: 'Corse', startDate: '2026-11-10', readerIds: ['lou', 'sam'] });
+    await addLine(db, { ...albumRecordLine('trips', 't1', 'lou_1', { authorId: 'lou', slot: 1, createdAt: NOV })!, albumKey: 'moments:2026-11' });
+    await addLine(db, { ...postLines('p1', { authorId: 'lou', photoIds: ['a'], createdAt: NOV })[0], albumKey: 'trips:t1' });
+    await settle();
+    assert.equal((await db.doc('albumPhotos/trip~t1~lou_1').get()).get('visibility'), 'family');
+
+    await db.doc('trips/t1').update({ readerIds: ['lou'] });
+    await onTripChangedForAlbums(db, 't1');
+    await settle();
+    const own = (await db.doc('albumPhotos/trip~t1~lou_1').get()).data()!;
+    assert.equal(own.albumKey, 'trips:t1');
+    assert.equal(own.visibility, 'trip');
+    assert.deepEqual(own.readerIds, ['lou']);
+    const post = (await db.doc('albumPhotos/post~p1~a').get()).data()!;
+    assert.equal(post.albumKey, 'moments:2026-11');
+    assert.equal(post.visibility, 'family');
+  });
+
+  test('an album that goes sends the photos moved into it back where they came from', async () => {
+    await family(['lou']);
+    await db.doc('events/e1').set({ title: 'Repas', date: '2026-11-21' });
+    await addLine(db, albumRecordLine('events', 'e1', 'lou_1', { authorId: 'lou', slot: 1, createdAt: NOV })!);
+    await addLine(db, { ...postLines('p1', { authorId: 'lou', photoIds: ['a'], createdAt: NOV })[0], albumKey: 'events:e1' });
+    assert.equal(await sendBackMovedPhotos(db, 'events:e1'), 1);
+    assert.equal((await db.doc('albumPhotos/post~p1~a').get()).get('albumKey'), 'moments:2026-11');
+    assert.equal((await db.doc('albumPhotos/event~e1~lou_1').get()).get('albumKey'), 'events:e1');
+  });
+});
+
+describe('« Qui est-ce ? » in Moments (Q2)', () => {
+  beforeEach(clear);
+
+  test('once half of the members with the app, its author left out, have guessed', async () => {
+    for (const id of ['ines', 'lou', 'sam', 'noe', 'max']) await db.doc(`members/${id}`).set({ firstName: id, uid: `uid-${id}` });
+    await db.doc('members/bebe').set({ firstName: 'Bébé', uid: null });
+    await db.doc('whoIsIt/w1').set({ authorId: 'ines', authorName: 'Inès', hint: '', createdAt: Timestamp.fromDate(new Date('2026-11-30T09:00:00Z')) });
+    await db.doc('whoIsIt/w1/guesses/lou').set({ who: 'Papi' });
+    assert.equal(await revealWhoIsItIfDue(db, 'w1', NOW), false);
+    await db.doc('whoIsIt/w1/guesses/sam').set({ who: 'Papi' });
+    assert.equal(await revealWhoIsItIfDue(db, 'w1', NOW), true);
+    assert.equal((await db.doc('albumPhotos/whoisit~w1~photo').get()).get('albumKey'), 'moments:2026-11');
+  });
+
+  test('or 7 days after it was published, by the run of every 30 minutes', async () => {
+    await db.doc('members/lou').set({ firstName: 'Lou', uid: 'uid-lou' });
+    await db.doc('whoIsIt/old').set({ authorId: 'ines', authorName: 'Inès', hint: '', createdAt: NOV });
+    await db.doc('whoIsIt/new').set({ authorId: 'ines', authorName: 'Inès', hint: '', createdAt: Timestamp.fromDate(new Date('2026-11-30T09:00:00Z')) });
+    assert.equal(await revealOldWhoIsIt(db, NOW), 1);
+    assert.equal(await revealOldWhoIsIt(db, NOW), 0);
+    assert.equal((await db.doc('albumPhotos/whoisit~new~photo').get()).exists, false);
+  });
+});
+
+describe('the photos from before Albums v2', () => {
+  beforeEach(clear);
+
+  test('go into the index once, and a second run adds nothing', async () => {
+    await db.doc('members/lou').set({ firstName: 'Lou', uid: 'uid-lou' });
+    await db.doc('events/e1').set({ title: 'Repas', date: '2026-11-21' });
+    await db.doc('events/e1/photos/lou_1').set({ authorId: 'lou', authorName: 'Lou', slot: 1, createdAt: NOV });
+    await db.doc('trips/t1').set({ title: 'Corse', startDate: '2026-11-10', readerIds: ['lou'] });
+    await db.doc('trips/t1/photos/lou_2').set({ authorId: 'lou', authorName: 'Lou', slot: 2, createdAt: NOV });
+    await db.doc('gazettePosts/p1').set({ authorId: 'lou', authorName: 'Lou', photoIds: ['a', 'b'], text: '', createdAt: NOV });
+    await db.doc('gazettePosts/p2').set({ authorId: 'lou', authorName: 'Lou', photoIds: [], text: 'Coucou', createdAt: NOV });
+    await db.doc('whoIsIt/w1').set({ authorId: 'lou', authorName: 'Lou', hint: '', createdAt: NOV });
+
+    assert.equal(await indexExistingPhotosOnce(db, NOW), 5);
+    assert.equal(await indexExistingPhotosOnce(db, NOW), null);
+    // Relaunched by hand (marker deleted): nothing twice.
+    await db.doc(ALBUM_INDEX_MARKER).delete();
+    assert.equal(await indexExistingPhotosOnce(db, NOW), 0);
+    assert.deepEqual((await db.collection('albumPhotos').get()).docs.map((d) => d.id).sort(), [
+      'event~e1~lou_1', 'post~p1~a', 'post~p1~b', 'trip~t1~lou_2', 'whoisit~w1~photo',
+    ]);
+  });
+});
