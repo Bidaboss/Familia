@@ -139,23 +139,38 @@ class WikimediaPlacePhotos(
         }
     }.getOrNull()
 
+    /**
+     * One answer of Wikimedia. Retour du 30/11 (« refusé 429 commons.wikimedia.org », 9 times on 2 phones):
+     * a screen of trips asks for many photos at once and Wikimedia throttles. So at most [MAX_AT_ONCE]
+     * questions run together on the phone (the others wait), and a 429 gets one more try after the
+     * pause the server asks for, before it counts as a refusal.
+     */
     private fun read(address: String): String? {
-        val connection = URL(address).openConnection() as HttpURLConnection
-        return try {
-            connection.connectTimeout = 5_000
-            connection.readTimeout = 5_000
-            connection.setRequestProperty("User-Agent", USER_AGENT)
-            connection.setRequestProperty("Accept", "application/json")
-            val code = connection.responseCode
-            if (code != 200) {
-                // A 404 is a page that does not exist, not a refusal: the next way is tried.
-                if (code != 404) onRefused(photoRefusalLine(code, connection.url.host))
-                null
-            } else {
-                connection.inputStream.bufferedReader().readText()
+        if (!AT_ONCE.tryAcquire(WAIT_FOR_TURN_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) return null
+        try {
+            repeat(2) { attempt ->
+                val connection = URL(address).openConnection() as HttpURLConnection
+                try {
+                    connection.connectTimeout = 5_000
+                    connection.readTimeout = 5_000
+                    connection.setRequestProperty("User-Agent", USER_AGENT)
+                    connection.setRequestProperty("Accept", "application/json")
+                    val code = connection.responseCode
+                    if (code == 200) return connection.inputStream.bufferedReader().readText()
+                    if (code == 429 && attempt == 0) {
+                        Thread.sleep(retryPauseMs(connection.getHeaderField("Retry-After")))
+                    } else {
+                        // A 404 is a page that does not exist, not a refusal: the next way is tried.
+                        if (code != 404) onRefused(photoRefusalLine(code, connection.url.host))
+                        return null
+                    }
+                } finally {
+                    connection.disconnect()
+                }
             }
+            return null
         } finally {
-            connection.disconnect()
+            AT_ONCE.release()
         }
     }
 
@@ -164,8 +179,15 @@ class WikimediaPlacePhotos(
         private const val TIMEOUT_MS = 8_000L
         private const val WIKIDATA_TIMEOUT_MS = 14_000L
         private const val MAX_TITLE = 100
+        private const val MAX_AT_ONCE = 2
+        private const val WAIT_FOR_TURN_MS = 6_000L
+        private val AT_ONCE = java.util.concurrent.Semaphore(MAX_AT_ONCE)
     }
 }
+
+/** The pause before asking again after a 429: what the server asks (in seconds), between 0.5 and 2 s. */
+fun retryPauseMs(retryAfter: String?): Long =
+    ((retryAfter?.trim()?.toLongOrNull() ?: 1L) * 1_000L).coerceIn(500L, 2_000L)
 
 /** The line of « Plantages » for an answer other than 200: the code and the site, never the place. */
 fun photoRefusalLine(code: Int, host: String?): String = "refusé $code ${host.orEmpty()}".trim().take(60)
