@@ -2,6 +2,7 @@ package fr.familia.app.feature.polls.edit
 
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.Poll
 
 /** A group to tick at once: the whole family (null label), or one household. */
 data class AskShortcut(val label: String?, val memberIds: Set<String>)
@@ -29,6 +30,8 @@ sealed interface PollEditUiState {
         val modify: PollModify? = null,
         /** « Chez un foyer » of a « coup de main » (récit 129 bis): mine first. */
         val households: List<Household> = emptyList(),
+        /** The kinds I may ask: a child with the app only has the coup de main (PRODUIT, 30/11). */
+        val kinds: List<Poll.Kind> = Poll.Kind.entries,
     ) : PollEditUiState
 
     /** Sent (or queued until the network is back): the screen closes. */

@@ -15,8 +15,19 @@ import java.time.ZoneId
  * is never the only protection.
  */
 
-/** A child with the app answers but does not ask (PRD, droits d'un enfant). */
-fun canAskPoll(me: Member): Boolean = me.profile == MemberProfile.Adult
+/** An adult asks any poll; a child with the app only a coup de main (PRODUIT, 30/11). */
+fun canAskPoll(me: Member): Boolean = pollKinds(me).isNotEmpty()
+
+/** The kinds of poll [me] may ask: all for an adult, the coup de main for a child with the app. */
+fun pollKinds(me: Member): List<Poll.Kind> = when (me.profile) {
+    MemberProfile.Adult -> Poll.Kind.entries
+    MemberProfile.ChildWithApp -> listOf(Poll.Kind.Help)
+    MemberProfile.ChildWithoutApp -> emptyList()
+}
+
+/** Delete: who manages it, or a responsible adult of the child who asked it (PRODUIT, 30/11). */
+fun canRemovePoll(poll: Poll, me: Member, family: Family): Boolean =
+    canManagePoll(poll, me, family) || family.members.firstOrNull { it.id == poll.authorId }?.parentIds?.contains(me.id) == true
 
 /** Close, choose the date or delete: the author, or the admin principal. */
 fun canManagePoll(poll: Poll, me: Member, family: Family): Boolean = poll.authorId == me.id || family.isOwner(me)

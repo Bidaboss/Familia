@@ -1860,9 +1860,13 @@ service cloud.firestore {
     match /polls/{pollId} {
       allow read: if isMember() && (myMemberId() in resource.data.viewerIds || isOwner());
 
-      // A child with the app votes but does not ask (PRD, droits d'un enfant).
+      // A child with the app votes, and asks only for a coup de main (PRODUIT, 30/11): their
+      // responsible adults see it (in viewerIds) and may take it down.
       allow create: if isMember()
-        && me().profile == 'adult'
+        && (me().profile == 'adult'
+            || (me().profile == 'childWithApp'
+                && request.resource.data.kind == 'help'
+                && request.resource.data.viewerIds.hasAll(me().get('parentIds', []))))
         && isValidPoll(request.resource.data)
         && request.resource.data.authorId == myMemberId()
         && request.resource.data.authorName == me().firstName
@@ -1875,7 +1879,9 @@ service cloud.firestore {
         && (resource.data.authorId == myMemberId() || isOwner())
         && (isPollClose() || isPollEdit());
 
-      allow delete: if isMember() && (resource.data.authorId == myMemberId() || isOwner());
+      allow delete: if isMember()
+        && (resource.data.authorId == myMemberId() || isOwner()
+            || myMemberId() in get(memberPath(resource.data.authorId)).data.get('parentIds', []));
     }
 
     function isDateAnswer(answers, i) {

@@ -173,8 +173,8 @@ class PollViewModelsTest {
     }
 
     @Test
-    fun `a child cannot open the form`() = runTest {
-        val viewModel = PollEditViewModel(FakePolls(), FakeMembers(), "kid1", today = { today })
+    fun `a child without the app cannot open the form`() = runTest {
+        val viewModel = PollEditViewModel(FakePolls(), FakeMembers(), "kid2", today = { today })
         assertEquals(PollEditUiState.Unavailable, viewModel.uiState.value)
     }
 
