@@ -1987,6 +1987,15 @@
     <string name="recipes_who_none">pas de recette</string>
     <string name="recipes_added_by">Ajoutée par %1$s</string>
     <string name="recipes_nothing_else">Rien d\'autre ne correspond. Touche ✕ pour tout revoir.</string>
+    <string name="recipes_favorites">♥ Favorites</string>
+    <string name="recipes_favorites_empty">Pas encore de favorite. Touche ♥ en haut d\'une recette pour la retrouver ici.</string>
+    <string name="recipe_favorite">Favorite</string>
+    <string name="recipe_field_minutes">Durée</string>
+    <string name="recipe_minutes_less">Moins de temps</string>
+    <string name="recipe_minutes_more">Plus de temps</string>
+    <string name="recipe_minutes">%1$d min</string>
+    <string name="recipe_hours">%1$d h</string>
+    <string name="recipe_hours_minutes">%1$d h %2$02d</string>
     <string name="recipes_none_found_clear">Aucune recette ne correspond. Touche ✕ pour tout revoir.</string>
     <plurals name="recipes_found">
         <item quantity="one">%1$d recette trouvée</item>

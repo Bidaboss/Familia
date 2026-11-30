@@ -850,11 +850,16 @@ Droits : l'admin principal lit la fiche, jamais les capsules, et ne peut que pas
 | `steps` | texte | Une étape par ligne, de 1 à 6 000 caractères |
 | `tags` | liste de textes | 6 au plus (« dessert », « Noël ») |
 | `story` | texte, facultatif | Sa petite histoire pour le livre de recettes (récit 47), 600 caractères au plus |
+| `minutes` | entier, facultatif | Le temps qu'elle prend, de 1 à 1 440 minutes (liste v2, 30/11/2026), affiché « 45 min » ou « 1 h 30 » |
 | `childInPhotos` | booléen, facultatif | Ancien champ « Un enfant est sur une des photos », retiré de l'appli le 17/11/2026 : plus écrit ni lu, les règles l'acceptent encore pour les anciennes recettes |
 | `authorId`, `authorName` | texte | Le membre qui l'a écrite et son prénom, qui ne changent jamais |
 | `createdAt`, `updatedAt` | horodatage | Heure du serveur |
 
 Droits : tous les membres lisent toutes les recettes, et chacun écrit les siennes. L'auteur et l'admin principal les modifient et les retirent. Le module se montre avec l'interrupteur « Carnet de recettes ». Le partage envoie la recette en texte, sans photo. Depuis la fiche d'un membre, « Voir ses recettes » montre celles dont il est l'origine. Une étiquette est un texte de 1 à 24 caractères. Si le membre nommé dans `originMemberId` quitte la famille, la recette garde son id et reste modifiable.
+
+### `members/{memberId}/settings/recipes` (liste v2)
+
+Les « ♥ Favorites » du membre : `favoriteIds` (liste d'ids de recettes, 500 au plus) et `updatedAt` (heure du serveur). Seul le membre lit et écrit ce document. L'id d'une recette retirée peut y rester : l'appli l'ignore.
 
 ### `recipes/{recipeId}/photos/{authorId}_{slot}`
 

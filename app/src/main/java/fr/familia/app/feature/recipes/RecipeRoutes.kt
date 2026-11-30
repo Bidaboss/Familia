@@ -61,6 +61,7 @@ fun RecipesRoute(
         onBack,
         onMakeBook = if (bookOn) onMakeBook else null,
         onCategory = viewModel::pickCategory,
+        onFavorites = viewModel::pickFavorites,
         onAuthors = viewModel::pickAuthors,
         onClear = viewModel::clearFilters,
         photoOf = photoOf,
@@ -137,6 +138,7 @@ fun RecipeDetailRoute(container: AppContainer?, currentMember: Member, recipeId:
             (state as? RecipeDetailUiState.Ready)?.let { ready -> shareText(context, recipeShareText(ready.recipe, ready.origin, labels), chooser) }
         },
         bookOn = LocalFeatureFlags.current.isOn(Feature.RecipeBook),
+        onFavorite = viewModel::toggleFavorite,
     )
 }
 

@@ -1,5 +1,10 @@
 package fr.familia.app.feature.recipes
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.filled.Favorite
 import fr.familia.app.core.ui.form.FormTile
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.automirrored.outlined.Article
@@ -87,6 +92,8 @@ fun RecipeDetailScreen(
     onShare: () -> Unit = {},
     /** The switch recipeBook (récit 47): the little story. */
     bookOn: Boolean = false,
+    /** « ♥ » in the bar (liste v2): marks the recipe for the pill « ♥ Favorites ». */
+    onFavorite: () -> Unit = {},
 ) {
     Scaffold(
         // The background of the theme, as on the redone screens (refonte lot 4).
@@ -96,7 +103,11 @@ fun RecipeDetailScreen(
             FamiliaTopBar(
                 title = { Text(stringResource(R.string.recipe_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { BackButton(onClick = onBack) },
-                actions = { HelpButton(ScreenHelp.Recipes) },
+                actions = {
+                    val favorite = (state as? RecipeDetailUiState.Ready)?.isFavorite
+                    if (favorite != null) FavoriteButton(favorite, onFavorite)
+                    HelpButton(ScreenHelp.Recipes)
+                },
             )
         },
     ) { padding ->
@@ -111,6 +122,18 @@ fun RecipeDetailScreen(
                 is RecipeDetailUiState.Ready -> Content(state, onEdit, onRemove, onShare, photos, comments, bookOn)
             }
         }
+    }
+}
+
+/** « ♥ »: a toggle read « Favorite, on/off » by TalkBack, red when marked. */
+@Composable
+private fun FavoriteButton(on: Boolean, onClick: () -> Unit) {
+    IconToggleButton(checked = on, onCheckedChange = { onClick() }, modifier = Modifier.size(56.dp)) {
+        Icon(
+            if (on) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+            contentDescription = stringResource(R.string.recipe_favorite),
+            tint = if (on) MaterialTheme.colorScheme.error else LocalContentColor.current,
+        )
     }
 }
 
@@ -135,7 +158,8 @@ private fun Content(
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(recipe.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
                 val servings = recipe.servings?.let { pluralStringResource(R.plurals.recipe_servings, it, it) }
-                val line = listOfNotNull(state.origin?.let { stringResource(R.string.recipe_from, it) }, servings).joinToString(" · ")
+                val minutes = recipe.minutes?.let { recipeDuration(it) }
+                val line = listOfNotNull(state.origin?.let { stringResource(R.string.recipe_from, it) }, servings, minutes).joinToString(" · ")
                 if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.bodyLarge, color = muted)
                 RecipeChips(recipe)
                 if (bookOn && recipe.story.isNotBlank()) {

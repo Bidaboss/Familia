@@ -112,6 +112,8 @@ fun RecipesScreen(
     /** « Faire le livre de recettes », with the switch recipeBook (récit 47); null hides it. */
     onMakeBook: (() -> Unit)? = null,
     onCategory: (RecipeCategory?) -> Unit = {},
+    /** « ♥ Favorites »: true shows only the recipes I marked. */
+    onFavorites: (Boolean) -> Unit = {},
     onAuthors: (Set<String>) -> Unit = {},
     onClear: () -> Unit = {},
     /** The first photo of the dish, for its card; none shows the emoji of its type. */
@@ -140,7 +142,7 @@ fun RecipesScreen(
                 is RecipesUiState.Ready -> if (state.total == 0 && !state.isMemberList) {
                     EmptyBook(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
                 } else {
-                    RecipeList(state, onSearch, onOpen, onMakeBook, onCategory, onAuthors, onClear, photoOf)
+                    RecipeList(state, onSearch, onOpen, onMakeBook, onCategory, onFavorites, onAuthors, onClear, photoOf)
                 }
             }
             if (ready != null && ready.canAdd) {
@@ -192,6 +194,7 @@ private fun RecipeList(
     onOpen: (String) -> Unit,
     onMakeBook: (() -> Unit)?,
     onCategory: (RecipeCategory?) -> Unit,
+    onFavorites: (Boolean) -> Unit,
     onAuthors: (Set<String>) -> Unit,
     onClear: () -> Unit,
     photoOf: (String) -> Flow<AlbumPhoto?>,
@@ -210,7 +213,7 @@ private fun RecipeList(
                 if (state.people.isNotEmpty()) WhoButton(state.authorIds.size) { picking = true }
             }
         }
-        item(key = "pills") { CategoryPills(state.categories, state.category, onCategory) }
+        item(key = "pills") { CategoryPills(state.categories, state.category, state.favorites, onCategory, onFavorites) }
         if (state.isFiltered && state.total > 0) {
             item(key = "count") {
                 // White and shadowed on the photo, as the title; the usual ink on a plain theme.
@@ -230,7 +233,12 @@ private fun RecipeList(
         items(rows, key = { it.recipe.id }) { row -> RecipeCard(row, photoOf) { onOpen(row.recipe.id) } }
         if (state.isFiltered && state.total > 0) {
             item(key = "none") {
-                Note(stringResource(if (rows.isEmpty()) R.string.recipes_none_found_clear else R.string.recipes_nothing_else))
+                val note = when {
+                    rows.isNotEmpty() -> R.string.recipes_nothing_else
+                    state.favorites && state.query.isBlank() && state.authorIds.isEmpty() -> R.string.recipes_favorites_empty
+                    else -> R.string.recipes_none_found_clear
+                }
+                Note(stringResource(note))
             }
         }
         if (onMakeBook != null && state.total > 0) {
@@ -309,12 +317,19 @@ private fun WhoButton(count: Int, onClick: () -> Unit) {
 
 /** « Toutes », then one pill per type of dish (44 dp, side by side); the one chosen is brown. */
 @Composable
-private fun CategoryPills(categories: List<RecipeCategory>, chosen: RecipeCategory?, onCategory: (RecipeCategory?) -> Unit) {
+private fun CategoryPills(
+    categories: List<RecipeCategory>,
+    chosen: RecipeCategory?,
+    favorites: Boolean,
+    onCategory: (RecipeCategory?) -> Unit,
+    onFavorites: (Boolean) -> Unit,
+) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(vertical = 2.dp)) {
-        item(key = "all") { Pill(stringResource(R.string.recipes_all), chosen == null) { onCategory(null) } }
+        item(key = "all") { Pill(stringResource(R.string.recipes_all), chosen == null && !favorites) { onCategory(null) } }
         items(categories, key = { it.key }) { category ->
             Pill(stringResource(category.pillRes), chosen == category) { onCategory(if (chosen == category) null else category) }
         }
+        item(key = "favorites") { Pill(stringResource(R.string.recipes_favorites), favorites) { onFavorites(!favorites) } }
     }
 }
 
@@ -353,7 +368,8 @@ private fun RecipeCard(row: RecipeRow, photoOf: (String) -> Flow<AlbumPhoto?>, o
     val photoFlow = remember(recipe.id, photoOf) { photoOf(recipe.id) }
     val photo by photoFlow.collectAsStateWithLifecycle(initialValue = null)
     val servings = recipe.servings?.let { pluralStringResource(R.plurals.recipe_servings, it, it) }
-    val details = listOfNotNull(servings).plus(recipe.tags).joinToString(" · ")
+    val minutes = recipe.minutes?.let { recipeDuration(it) }
+    val details = listOfNotNull(servings, minutes).plus(recipe.tags).joinToString(" · ")
     GlassInk {
         Row(
             modifier = Modifier
@@ -491,9 +507,9 @@ private val DishTile = Color(0xFFF0D9B8)
 
 /** Fictional recipes for previews and screenshots. */
 internal fun previewRecipes(): List<Recipe> = listOf(
-    Recipe("1", "Gâteau aux pommes", "Mamie Jeanne", null, 6, "4 pommes\n150 g de farine\n3 œufs\n100 g de sucre", "Préchauffer le four à 180 °C.\nCouper les pommes en lamelles.\nMélanger la farine, les œufs et le sucre.\nAjouter les pommes et cuire 40 minutes.", listOf("dessert", "goûter"), "a", "Camille", null, category = RecipeCategory.Dessert),
+    Recipe("1", "Gâteau aux pommes", "Mamie Jeanne", null, 6, "4 pommes\n150 g de farine\n3 œufs\n100 g de sucre", "Préchauffer le four à 180 °C.\nCouper les pommes en lamelles.\nMélanger la farine, les œufs et le sucre.\nAjouter les pommes et cuire 40 minutes.", listOf("dessert", "goûter"), "a", "Camille", null, category = RecipeCategory.Dessert, minutes = 45),
     Recipe("2", "Soupe de potiron", "", null, 4, "1 potiron\n2 pommes de terre\n1 oignon", "Couper les légumes.\nCuire 30 minutes.\nMixer.", listOf("hiver"), "b", "Inès", null, category = RecipeCategory.Entree),
-    Recipe("3", "Crêpes de la Chandeleur", "", null, null, "250 g de farine\n4 œufs\n50 cl de lait", "Mélanger.\nLaisser reposer une heure.\nCuire à la poêle.", emptyList(), "a", "Camille", null, category = RecipeCategory.Dessert),
+    Recipe("3", "Crêpes de la Chandeleur", "", null, null, "250 g de farine\n4 œufs\n50 cl de lait", "Mélanger.\nLaisser reposer une heure.\nCuire à la poêle.", emptyList(), "a", "Camille", null, category = RecipeCategory.Dessert, minutes = 45),
     Recipe("4", "Gratin dauphinois", "", null, 6, "1 kg de pommes de terre\n50 cl de crème", "Trancher.\nCuire 1 h.", listOf("dimanche"), "c", "Noé", null, category = RecipeCategory.Plat),
 )
 
