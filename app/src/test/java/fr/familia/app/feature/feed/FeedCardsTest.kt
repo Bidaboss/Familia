@@ -50,6 +50,18 @@ class FeedCardsTest {
     }
 
     @Test
+    fun `a coup de main whose day is past leaves the gazette, Entraide being gone (récit 129 bis)`() {
+        val base = helpRequest("h1", TestFamily.adult, listOf("adult2")).copy(createdAt = Instant.parse("2026-11-18T08:00:00Z"))
+        val past = base.copy(id = "past", date = java.time.LocalDate.of(2026, 11, 22))
+        val today = base.copy(id = "today", date = java.time.LocalDate.of(2026, 11, 23))
+        val later = base.copy(id = "later", date = java.time.LocalDate.of(2026, 11, 30))
+        // 23/11 at 0 h 30 in Paris is still 22/11 in UTC: the day of the family counts.
+        val now = Instant.parse("2026-11-22T23:30:00Z")
+        assertEquals(setOf("today", "later"), helpForFeed(listOf(past, today, later), since, 10, now).map { it.id }.toSet())
+        assertEquals(3, helpForFeed(listOf(past, today, later), since, 10).size)
+    }
+
+    @Test
     fun `the questions published in the window`() {
         fun question(id: String, at: String) = WeeklyQuestion(id, "Ton plus beau souvenir ?", null, Instant.parse(at), Instant.parse(at).plusSeconds(172_800), 3)
         val shown = weeklyForFeed(listOf(question("2026-11-16", "2026-11-16T08:00:00Z"), question("2026-11-02", "2026-11-02T08:00:00Z")), since)
