@@ -24,6 +24,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Color
@@ -73,10 +75,16 @@ fun FeedCardShell(
     onOpen: (() -> Unit)?,
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
+    /** A card of its own color with a strip on the left (« Question de la semaine », version B). */
+    cream: FeedCream? = null,
     content: @Composable () -> Unit,
 ) {
     if (LocalFeedDetailDark.current) {
         DarkDetailCard(modifier, header, content)
+        return
+    }
+    if (cream != null) {
+        CreamCard(cream, onOpen, modifier, header, content)
         return
     }
     if (LocalFeedGlass.current) {
@@ -167,6 +175,60 @@ private fun GlassCard(
 }
 
 private val GLASS_CORNER = 24.dp
+
+/**
+ * The colors of a card of its own (spec « Question de la semaine », version B, 30/11): the cream
+ * glass of the card, the strip of 8 dp on its left, and the pills of J'aime and Commenter.
+ */
+data class FeedCream(val background: Color, val strip: Color, val pill: Color)
+
+/** The pill drawn behind J'aime and Commenter in a [FeedCream] card; null elsewhere. */
+val LocalFeedBarPill = staticCompositionLocalOf<Color?> { null }
+
+private val CREAM_STRIP = 8.dp
+
+/**
+ * A [FeedCream] card: radius 24, its cream glass on the photo as on the plain background, the strip
+ * on the left, the dark ink of the glass in light and dark mode alike (it sits on its own cream).
+ */
+@Composable
+private fun CreamCard(
+    cream: FeedCream,
+    onOpen: (() -> Unit)?,
+    modifier: Modifier,
+    header: (@Composable () -> Unit)?,
+    content: @Composable () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme.copy(
+        onSurface = GlassInk,
+        onSurfaceVariant = GlassSoftInk,
+        onBackground = GlassInk,
+        outlineVariant = Color(0x33000000),
+    )
+    val shape = RoundedCornerShape(GLASS_CORNER)
+    MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+        CompositionLocalProvider(
+            androidx.compose.material3.LocalContentColor provides GlassInk,
+            LocalFeedBarPill provides cream.pill,
+        ) {
+            Column(
+                modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(cream.background)
+                    .border(1.dp, Color.White.copy(alpha = 0.5f), shape)
+                    .drawBehind { drawRect(cream.strip, size = Size(CREAM_STRIP.toPx(), size.height)) }
+                    .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
+                    .padding(start = CREAM_STRIP + CARD_SIDE, end = CARD_SIDE, top = 12.dp, bottom = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                header?.invoke()
+                content()
+                FeedCardSocial(onOpen)
+            }
+        }
+    }
+}
 
 /**
  * The detail of a photo or a film is on black (fiche D1, retour du 26/11): no white tile there, the
