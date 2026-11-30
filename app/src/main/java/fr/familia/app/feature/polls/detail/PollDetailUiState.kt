@@ -54,6 +54,8 @@ sealed interface PollDetailUiState {
         val table: List<TableGroup>,
         val notAnsweredNames: List<String>,
         val canManage: Boolean,
+        /** Delete: who manages it, or a responsible adult of the child who asked (PRODUIT, 30/11). */
+        val canDelete: Boolean = canManage,
         /** A date poll still without its date, for its author or the admin principal. */
         val canChooseDate: Boolean,
         val isBusy: Boolean = false,

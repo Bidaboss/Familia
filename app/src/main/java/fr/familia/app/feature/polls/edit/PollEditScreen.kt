@@ -247,9 +247,12 @@ private fun FormContent(
             }
         } else {
             GlassSection(stringResource(R.string.poll_kind)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                    listOf(Poll.Kind.Date, Poll.Kind.Choice).forEach { kind ->
-                        KindTile(kind, selected = form.kind == kind, modifier = Modifier.weight(1f).fillMaxHeight()) { onChange { it.copy(kind = kind) } }
+                val pair = listOf(Poll.Kind.Date, Poll.Kind.Choice).filter { it in state.kinds }
+                if (pair.isNotEmpty()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                        pair.forEach { kind ->
+                            KindTile(kind, selected = form.kind == kind, modifier = Modifier.weight(1f).fillMaxHeight()) { onChange { it.copy(kind = kind) } }
+                        }
                     }
                 }
                 // The 3rd kind across the width (récit 129 bis, maquette coup-de-main-sondage).
