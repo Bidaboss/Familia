@@ -8,17 +8,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -55,17 +52,20 @@ import fr.familia.app.core.model.DefiDraft
 import fr.familia.app.core.model.DefiItem
 import fr.familia.app.core.model.DefiSections
 import fr.familia.app.core.model.defiLabel
-import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.creamGlass
+import androidx.compose.foundation.layout.ColumnScope
 import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.SectionLabel
 import java.time.YearMonth
 import kotlin.math.roundToInt
 
 /**
  * Administration > Défis (récit 35 ter, maquette design/accueil/defis/defis-v1.png, écrans 4 à 8):
- * the one list of the défis of the month. Self-contained, with its own ViewModel: the menu
- * Administration puts it in its tile « Défis ». It scrolls itself and needs a bounded height.
+ * the one list of the défis of the month. Self-contained, with its own ViewModel, in the scrolling
+ * page of the tile « Défis » (it does not scroll itself): « ＋ Nouveau défi » leads it, as the page
+ * has no room for a floating button.
  */
 @Composable
 fun DefiListSection(modifier: Modifier = Modifier) {
@@ -117,17 +117,12 @@ internal fun DefiListContent(
 ) {
     var sheetKey by rememberSaveable { mutableStateOf<String?>(null) }
     val sheet = sheetKey?.let(::sheetOf)
-    Box(modifier.fillMaxSize()) {
+    Column(modifier.fillMaxWidth()) {
         when (state) {
             DefiListUiState.Loading -> Message(stringResource(R.string.defis_admin_loading))
             DefiListUiState.Unavailable -> Message(stringResource(R.string.defis_admin_unavailable))
             is DefiListUiState.Ready -> {
-                Lists(state.sections, failed, actions, onMenu = { sheetKey = "menu:$it" })
-                FamiliaFab(
-                    label = stringResource(R.string.defis_admin_new),
-                    onClick = { sheetKey = "edit:" },
-                    modifier = Modifier.align(Alignment.BottomEnd).padding(ClaySpacing.screen),
-                )
+                Lists(state.sections, failed, actions, onMenu = { sheetKey = "menu:$it" }, onNew = { sheetKey = "edit:" })
                 val all = listOfNotNull(state.sections.current) + state.sections.upcoming.map { it.first } + state.sections.done
                 val waiting = state.sections.upcoming.map { it.first.id }
                 when (sheet) {
@@ -182,15 +177,12 @@ private fun Message(text: String) {
 }
 
 @Composable
-private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActions, onMenu: (String) -> Unit) {
+private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActions, onMenu: (String) -> Unit, onNew: () -> Unit) {
     Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = ClaySpacing.screen, vertical = 12.dp)
-            .padding(bottom = 96.dp),
-        verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        FormSubmitButton(text = "＋ " + stringResource(R.string.defis_admin_new), onClick = onNew, modifier = Modifier.fillMaxWidth())
         if (failed) {
             LaunchedEffect(Unit) {
                 kotlinx.coroutines.delay(8_000)
@@ -203,7 +195,7 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
             Banner(stringResource(R.string.defis_admin_exhausted, from.defiLabel().lowercase()))
         }
         sections.current?.let { current ->
-            ClayCard(Modifier.fillMaxWidth()) {
+            Block {
                 SectionLabel(stringResource(R.string.defis_admin_current))
                 Spacer(Modifier.height(8.dp))
                 DefiRow(
@@ -215,7 +207,7 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
             }
         }
         if (sections.upcoming.isNotEmpty()) {
-            ClayCard(Modifier.fillMaxWidth()) {
+            Block {
                 SectionLabel(stringResource(R.string.defis_admin_upcoming))
                 Spacer(Modifier.height(8.dp))
                 Upcoming(sections.upcoming, actions.onReorder, onMenu)
@@ -227,7 +219,7 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
                 )
             }
         } else {
-            ClayCard(Modifier.fillMaxWidth()) {
+            Block {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text("🏆", fontSize = 44.sp)
                     Text(
@@ -251,7 +243,7 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
             }
         }
         if (sections.done.isNotEmpty()) {
-            ClayCard(Modifier.fillMaxWidth().alpha(0.7f)) {
+            Block(Modifier.alpha(0.7f)) {
                 SectionLabel(stringResource(R.string.defis_admin_done))
                 Spacer(Modifier.height(8.dp))
                 sections.done.forEach { item ->
@@ -275,6 +267,14 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
                 }
             }
         }
+    }
+}
+
+/** A block on the cream glass of the Administration, its ink brown whatever the theme. */
+@Composable
+private fun Block(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().creamGlass().padding(16.dp)) {
+        GlassInk { Column(content = content) }
     }
 }
 
