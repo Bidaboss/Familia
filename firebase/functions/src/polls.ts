@@ -372,8 +372,7 @@ export async function completeHelp(
   const withApp = new Set(members.filter((m) => m.profile !== 'childWithoutApp').map((m) => m.id));
   // A child without the app is told through their responsible adults, who answered for them.
   const told = [...new Set([poll.authorId, ...yes].flatMap((id) => (withApp.has(id) ? [id] : byId.get(id)?.parentIds ?? [])))];
-  const audience = await pollAudience(db);
-  const to = audience(told.filter((id) => id !== actorId));
+  const to = told.filter((id) => id !== actorId);
   if (to.length === 0) return eventId;
   try {
     await db.collection('remindersSent').doc(`helpComplete_${pollId}`).create({
@@ -414,7 +413,6 @@ export async function onHelpVoteWritten(
   }
   const members = await loadMembers(db);
   const name = members.find((m) => m.id === memberId)?.firstName;
-  const audience = await pollAudience(db);
-  const to = audience([poll.authorId].filter((id) => id !== after?.votedBy));
+  const to = [poll.authorId].filter((id) => id !== after?.votedBy);
   if (name && to.length > 0) await notify(db, send, to, helpWithdrawnNotice(pollId, poll, name, eventId));
 }

@@ -329,7 +329,6 @@ describe('« Demander un coup de main », against the emulator (récit 129 bis)'
 
   beforeEach(async () => {
     for (const c of ['polls', 'events', 'remindersSent', 'members']) await db.recursiveDelete(db.collection(c));
-    await db.doc('config/app').set({ features: { polls: true } });
     await db.doc('members/camille').set({ firstName: 'Camille', profile: 'adult', parentIds: [] });
     await db.doc('members/ines').set({ firstName: 'Inès', profile: 'adult', parentIds: [] });
     await db.doc('members/lou').set({ firstName: 'Lou', profile: 'adult', parentIds: [] });
