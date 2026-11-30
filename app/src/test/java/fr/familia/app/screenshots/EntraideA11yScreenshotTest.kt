@@ -18,10 +18,6 @@ import fr.familia.app.feature.firststeps.FirstStep
 import fr.familia.app.feature.firststeps.FirstStepLine
 import fr.familia.app.feature.firststeps.FirstStepsCard
 import fr.familia.app.feature.firststeps.FirstStepsCardContent
-import fr.familia.app.feature.gooddeals.list.GoodDealsScreen
-import fr.familia.app.feature.gooddeals.list.previewGoodDeals
-import fr.familia.app.feature.lending.list.LendItemsScreen
-import fr.familia.app.feature.lending.list.previewLendItems
 import fr.familia.app.feature.wishes.BirthdayCardsContent
 import fr.familia.app.feature.wishes.BirthdayCardsState
 import fr.familia.app.feature.yearinreview.ReviewPage
@@ -46,16 +42,6 @@ import java.time.LocalDate
 class EntraideA11yScreenshotTest {
 
     private val today = LocalDate.of(2026, 11, 20)
-
-    @Test
-    fun goodDealsFontScale200() = capture("bons_plans_police_200") {
-        Surface { GoodDealsScreen(previewGoodDeals(), today, {}, {}, {}) }
-    }
-
-    @Test
-    fun lendItemsFontScale200() = capture("on_se_prete_police_200") {
-        Surface { LendItemsScreen(previewLendItems(), {}, {}, {}) }
-    }
 
     @Test
     fun yearQuestionFontScale200() = capture("notre_annee_question_police_200") {

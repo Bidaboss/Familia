@@ -64,7 +64,7 @@ import fr.familia.app.feature.helprequests.entraideAccent
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.formatDay
 import fr.familia.app.feature.lending.lendCategoryLabel
-import fr.familia.app.feature.lending.list.lendWhereLabel
+import fr.familia.app.feature.lending.lendWhereLabel
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId

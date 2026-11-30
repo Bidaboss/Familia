@@ -16,9 +16,6 @@ import fr.familia.app.feature.lending.detail.LendLost
 import fr.familia.app.feature.lending.edit.LendFormError
 import fr.familia.app.feature.lending.edit.LendItemEditUiState
 import fr.familia.app.feature.lending.edit.LendItemEditViewModel
-import fr.familia.app.feature.lending.list.LendItemsUiState
-import fr.familia.app.feature.lending.list.LendItemsViewModel
-import fr.familia.app.feature.lending.list.matchesLendItem
 import fr.familia.app.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -88,72 +85,12 @@ class LendingTest {
     )
 
     @Test
-    fun `the list shows every thing by name, and who has it`() = runTest {
-        val viewModel = LendItemsViewModel(FakeLendItems(family), FakeMembers(), "adult1")
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        val state = viewModel.uiState.value as LendItemsUiState.Success
-        assertEquals(listOf("i1", "i2", "i3"), state.items.map { it.item.id })
-        assertTrue(state.items[0].isMine)
-        assertTrue(state.items[1].iHaveIt)
-        assertTrue(state.canAdd)
-    }
-
-    @Test
-    fun `the rest of the family sees only Prete, with no name and no date`() = runTest {
-        val viewModel = LendItemsViewModel(FakeLendItems(family), FakeMembers(), "admin1")
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        val items = (viewModel.uiState.value as LendItemsUiState.Success).items.map { it.item }
-        // Lent by adult2 to adult1, and asked by adult2 of adult1: both only « Prêté » here.
-        for (item in items.filter { it.id in setOf("i2", "i3") }) {
-            assertEquals(LendStatus.Lent, item.status)
-            assertNull(item.borrowerId)
-            assertNull(item.borrowerName)
-            assertNull(item.lentAt)
-        }
-        assertFalse(canAskLendItem(items.first { it.id == "i3" }, TestFamily.admin))
-        val owner = detail(FakeLendItems(family), "adult1", "i3")
-        assertEquals("adult2", owner.ready().item.borrowerName)
-    }
-
-    @Test
-    fun `search by name without accents, a category and the free things only`() = runTest {
-        val viewModel = LendItemsViewModel(FakeLendItems(family), FakeMembers(), "adult1")
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        viewModel.search("APPAREIL a")
-        assertEquals(listOf("i1"), (viewModel.uiState.value as LendItemsUiState.Success).items.map { it.item.id })
-        viewModel.search("")
-        viewModel.pickCategory(LendCategory.Baby)
-        assertEquals(listOf("i2"), (viewModel.uiState.value as LendItemsUiState.Success).items.map { it.item.id })
-        viewModel.pickCategory(LendCategory.Baby)
-        viewModel.toggleAvailableOnly()
-        val state = viewModel.uiState.value as LendItemsUiState.Success
-        assertEquals(listOf("i1"), state.items.map { it.item.id })
-        assertTrue(state.hasItems)
-    }
-
-    @Test
-    fun `a child sees the list but adds nothing and never asks`() = runTest {
-        val viewModel = LendItemsViewModel(FakeLendItems(family), FakeMembers(), "kid1")
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        val state = viewModel.uiState.value as LendItemsUiState.Success
-        assertEquals(3, state.items.size)
-        assertFalse(state.canAdd)
-        assertFalse(canAskLendItem(family[0], TestFamily.kid))
-    }
-
-    @Test
     fun `only an adult who is not the owner asks, and only a free thing`() {
         assertTrue(canAskLendItem(family[0], TestFamily.otherAdult))
         assertFalse(canAskLendItem(family[0], TestFamily.adult))
         assertFalse(canAskLendItem(family[2], TestFamily.admin))
         assertTrue(canManageLendItem(family[0], TestFamily.admin, TestFamily.family))
         assertFalse(canManageLendItem(family[0], TestFamily.otherAdult, TestFamily.family))
-    }
-
-    @Test
-    fun `every word of the search must be in the name`() {
-        assertTrue(matchesLendItem(family[0], "raclette appareil"))
-        assertFalse(matchesLendItem(family[0], "raclette four"))
     }
 
     // --- The form --------------------------------------------------------------------------------

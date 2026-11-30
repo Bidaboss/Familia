@@ -23,8 +23,6 @@ import fr.familia.app.feature.gooddeals.detail.GoodDealDetailViewModel
 import fr.familia.app.feature.gooddeals.edit.GoodDealEditScreen
 import fr.familia.app.feature.gooddeals.edit.GoodDealEditUiState
 import fr.familia.app.feature.gooddeals.edit.GoodDealEditViewModel
-import fr.familia.app.feature.gooddeals.list.GoodDealsScreen
-import fr.familia.app.feature.gooddeals.list.GoodDealsViewModel
 import java.time.LocalDate
 
 /** The day in Paris, kept up to date past midnight. */
@@ -33,24 +31,6 @@ private fun parisToday(): LocalDate {
     val flow = remember { currentDayFlow({ LocalDate.now(PARIS) }) }
     val today by flow.collectAsStateWithLifecycle(LocalDate.now(PARIS))
     return today
-}
-
-/** The « Bons plans » of Entraide (récit 45), shown under its tab. */
-@Composable
-fun GoodDealsRoute(
-    container: AppContainer?,
-    currentMember: Member,
-    onPublish: ((GoodDealKind) -> Unit)?,
-    onOpenDeal: ((String) -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-    val viewModel: GoodDealsViewModel = viewModel(
-        factory = viewModelFactory {
-            initializer { GoodDealsViewModel(container?.goodDealRepository, container?.memberRepository, currentMember.id) }
-        },
-    )
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    GoodDealsScreen(state, parisToday(), onPublish, onOpenDeal, viewModel::retry, modifier, viewModel::pickCategory, viewModel::search)
 }
 
 @Composable

@@ -4,8 +4,6 @@ import fr.familia.app.core.model.HelpStatus
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.feature.events.TestFamily
 import fr.familia.app.feature.helprequests.detail.HelpActionError
-import fr.familia.app.feature.helprequests.list.HelpRequestsUiState
-import fr.familia.app.feature.helprequests.list.HelpRequestsViewModel
 import fr.familia.app.feature.helprequests.todo.HelpRequestTodosViewModel
 import fr.familia.app.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -102,32 +100,5 @@ class HelpRequestTodosTest {
         assertEquals(2, badgeCount(repo.requests.value, TestFamily.otherAdult, today))
         // The others warned still see it: « late », and « notMe » asked of them only.
         assertEquals(2, badgeCount(repo.requests.value, TestFamily.admin, today))
-    }
-
-    @Test
-    fun `Entraide puts what waits for me first, then my requests, the taken ones and my no`() = runTest {
-        val repo = requests()
-        repo.markUnavailable("late", "adult2")
-        val viewModel = HelpRequestsViewModel(repo, FakeMembers(), "adult2", today = flowOf(today))
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        val state = viewModel.uiState.value as HelpRequestsUiState.Success
-        assertEquals(listOf("soon", "only"), state.forMe.map { it.request.id })
-        assertTrue(state.mine.isEmpty())
-        assertEquals(listOf("taken"), state.taken.map { it.request.id })
-        assertEquals("admin1", state.taken.single().volunteer?.id)
-        assertEquals(listOf("late"), state.saidNo.map { it.request.id })
-    }
-
-    @Test
-    fun `« Je m'en occupe » from Entraide takes the request`() = runTest {
-        val repo = requests()
-        val viewModel = HelpRequestsViewModel(repo, FakeMembers(), "adult2", today = flowOf(today))
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        val state = viewModel.uiState.value as HelpRequestsUiState.Success
-        viewModel.take(state.forMe.first().request)
-        val after = viewModel.uiState.value as HelpRequestsUiState.Success
-        assertEquals(listOf("only", "late"), after.forMe.map { it.request.id })
-        assertTrue(after.taken.any { it.request.id == "soon" && it.iAmVolunteer })
-        assertNull(viewModel.error.value)
     }
 }

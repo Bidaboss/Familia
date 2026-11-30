@@ -22,8 +22,6 @@ import fr.familia.app.feature.lending.detail.LendItemDetailViewModel
 import fr.familia.app.feature.lending.edit.LendItemEditScreen
 import fr.familia.app.feature.lending.edit.LendItemEditUiState
 import fr.familia.app.feature.lending.edit.LendItemEditViewModel
-import fr.familia.app.feature.lending.list.LendItemsScreen
-import fr.familia.app.feature.lending.list.LendItemsViewModel
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -34,24 +32,6 @@ private fun parisToday(): LocalDate {
     val flow = remember { currentDayFlow({ LocalDate.now(zone) }) }
     val today by flow.collectAsStateWithLifecycle(LocalDate.now(zone))
     return today
-}
-
-/** « On se prête » in Entraide (récit 51), shown under its tab. */
-@Composable
-fun LendItemsRoute(
-    container: AppContainer?,
-    currentMember: Member,
-    onAdd: (() -> Unit)?,
-    onOpen: ((String) -> Unit)?,
-    modifier: Modifier = Modifier,
-) {
-    val viewModel: LendItemsViewModel = viewModel(
-        factory = viewModelFactory {
-            initializer { LendItemsViewModel(container?.lendItemRepository, container?.memberRepository, currentMember.id) }
-        },
-    )
-    val state by viewModel.uiState.collectAsStateWithLifecycle()
-    LendItemsScreen(state, onAdd, onOpen, viewModel::retry, modifier, viewModel::search, viewModel::pickCategory, viewModel::toggleAvailableOnly)
 }
 
 @Composable
