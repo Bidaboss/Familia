@@ -61,4 +61,13 @@ class PlacePhotosTest {
         ]}}"""
         assertEquals("Plage.jpg", parseNearbyImage(pages)!!.file)
     }
+
+    @Test
+    fun aThrottledAnswerWaitsWhatTheServerAsksWithinLimits() {
+        assertEquals(1_000L, retryPauseMs(null))
+        assertEquals(2_000L, retryPauseMs("2"))
+        assertEquals(2_000L, retryPauseMs("120"))
+        assertEquals(500L, retryPauseMs("0"))
+        assertEquals(1_000L, retryPauseMs("tout à l'heure"))
+    }
 }
