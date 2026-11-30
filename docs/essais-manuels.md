@@ -2989,3 +2989,14 @@ Sur un téléphone en Android 10 ou plus :
 5. Sous « Mes capsules scellées » (rond jaune 🔏, rappel « toi seul peux les lire ») : la première ligne de son message, « S'ouvre le … · pour Noé ». L'ouvrir : « 🔏 Scellée jusqu'au … », « Pour Noé · de toi », le bandeau jaune « Encore scellée… », « ✍️ Ton message », puis « Supprimer la capsule » en rouge. Il demande confirmation ; « Garder » ne supprime rien.
 6. Accueil, le jour où une capsule s'ouvre pour soi : une carte pêche « Capsule temporelle », « La capsule de Camille s'ouvre aujourd'hui », « Écrite il y a N mois · pour toi » et « Ouvrir ». Le lendemain, la carte n'est plus dans le fil : la capsule reste dans « Capsules temporelles ».
 7. En grand texte (200 %) : l'enveloppe, la liste et les boutons restent lisibles, tous de 56 dp au moins.
+
+## Capsule temporelle, refonte 2 : écrire en deux temps, confirmer avant de sceller (récit 132)
+
+**Publier Firebase : non.** Les règles du récit 39 ne changent pas : un mois à cinq ans, 4000 caractères, 3 photos.
+1. Capsules, « ＋ Nouvelle capsule » : fond photo du thème, « Étape 1 sur 2 », puis « ✍️ Ton message » (texte, compteur, photos) et « Pour qui ? » par foyer.
+2. « Suivant : le jour » sans message ni destinataire : les deux manques sont signalés, on reste à l'étape 1. Avec les deux : « Étape 2 sur 2 ».
+3. « Quand l'ouvrir ? » : « 🎄 Noël prochain », « Dans 1 an », « Dans 5 ans », « 📅 Choisir un jour ». Le bouton choisi a le bord brun. Dessous : « S'ouvre le … » et « Elle s'ouvrira dans 1 an et 1 mois. » (jamais plus de 5 ans).
+4. Après le 25 novembre, « Noël prochain » choisit le Noël de l'an prochain : celui de cette année est à moins d'un mois.
+5. « ← » (ou le retour d'Android) à l'étape 2 ramène au message, intact ; à l'étape 1, il quitte.
+6. « 🔏 Sceller la capsule » sans jour : le manque est signalé. Avec un jour : une feuille « Sceller pour le … ? ». « Annuler » ne scelle rien ; « 🔏 Sceller » envoie les photos, scelle et ouvre la capsule.
+7. Arrêter l'appli à l'étape 2 puis la rouvrir : le brouillon revient à la même étape.

@@ -8,8 +8,10 @@ import fr.familia.app.feature.capsules.CapsuleDetailScreen
 import fr.familia.app.feature.capsules.CapsuleEditActions
 import fr.familia.app.feature.capsules.CapsuleEditScreen
 import fr.familia.app.feature.capsules.CapsulesScreen
+import fr.familia.app.feature.capsules.SealChoices
 import fr.familia.app.feature.capsules.previewCapsuleDetail
 import fr.familia.app.feature.capsules.previewCapsuleEdit
+import fr.familia.app.feature.capsules.previewCapsuleEditDay
 import fr.familia.app.feature.capsules.previewCapsuleEnvelope
 import fr.familia.app.feature.capsules.previewCapsulesState
 import org.junit.Test
@@ -28,6 +30,8 @@ class CapsuleScreenshotTest {
     private val today = LocalDate.of(2026, 11, 2)
     private val list: @Composable () -> Unit = { Surface { CapsulesScreen(previewCapsulesState(), {}, onOpen = {}, onAdd = {}, today = today) } }
     private val edit: @Composable () -> Unit = { Surface { CapsuleEditScreen(previewCapsuleEdit(), CapsuleEditActions(), {}) } }
+    private val editDay: @Composable () -> Unit = { Surface { CapsuleEditScreen(previewCapsuleEditDay(), CapsuleEditActions(), {}) } }
+    private val seal: @Composable () -> Unit = { Surface { SealChoices(LocalDate.of(2027, 12, 24), CapsuleEditActions()) } }
     private val detail: @Composable () -> Unit = { Surface { CapsuleDetailScreen(previewCapsuleDetail(), {}, {}, today = today) } }
     private val envelope: @Composable () -> Unit = { Surface { CapsuleDetailScreen(previewCapsuleEnvelope(), {}, {}, today = today) } }
     private val opened: @Composable () -> Unit = { Surface { CapsuleDetailScreen(previewCapsuleEnvelope(envelope = false), {}, {}, today = today) } }
@@ -70,6 +74,16 @@ class CapsuleScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun capsuleEditFontScale200() = capture("capsule_nouvelle_police_200", content = edit)
+
+    @Test
+    fun capsuleEditDayLight() = capture("capsule_nouvelle_jour_clair", content = editDay)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun capsuleEditDayFontScale200() = capture("capsule_nouvelle_jour_police_200", content = editDay)
+
+    @Test
+    fun capsuleSealLight() = capture("capsule_sceller_clair", content = seal)
 
     private fun capture(name: String, darkTheme: Boolean = false, content: @Composable () -> Unit) {
         captureRoboImage("build/outputs/roborazzi/$name.png") {

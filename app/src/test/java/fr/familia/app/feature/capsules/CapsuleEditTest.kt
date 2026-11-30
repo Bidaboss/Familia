@@ -10,6 +10,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -42,6 +44,73 @@ class CapsuleEditTest {
         assertEquals(setOf(CapsuleFormError.DateOutOfRange), validate(form.copy(openAt = today.plusYears(5).plusDays(1)), today))
         assertTrue(validate(form.copy(openAt = today.plusMonths(1)), today).isEmpty())
         assertEquals(setOf(CapsuleFormError.TextMissing, CapsuleFormError.NoRecipient), validate(CapsuleForm(openAt = today.plusYears(1)), today))
+    }
+
+    @Test
+    fun `the day comes second, once there is a message and someone to give it to`() = runTest {
+        val vm = vm(FakeCapsules())
+        vm.next()
+        // Only the errors of the first step: the day is not asked yet.
+        assertEquals(setOf(CapsuleFormError.TextMissing, CapsuleFormError.NoRecipient), editing(vm).errors)
+        assertEquals(CapsuleStep.Message, editing(vm).step)
+
+        vm.setText("Coucou")
+        vm.toggleRecipient("kid1")
+        vm.next()
+        assertEquals(CapsuleStep.Day, editing(vm).step)
+        assertTrue(editing(vm).errors.isEmpty())
+
+        // « ← » on the day goes back to the message, kept; on the message it leaves.
+        assertTrue(vm.previous())
+        assertEquals(CapsuleStep.Message, editing(vm).step)
+        assertEquals("Coucou", editing(vm).form.text)
+        assertFalse(vm.previous())
+    }
+
+    @Test
+    fun `« Sceller » asks first, and « Annuler » seals nothing`() = runTest {
+        val repo = FakeCapsules()
+        val vm = vm(repo)
+        vm.setText("Coucou")
+        vm.toggleRecipient("kid1")
+        vm.next()
+
+        vm.askSeal()
+        assertFalse(editing(vm).confirming)
+        assertEquals(setOf(CapsuleFormError.DateMissing), editing(vm).errors)
+
+        vm.setShortcut(CapsuleShortcut.InOneYear)
+        vm.askSeal()
+        assertTrue(editing(vm).confirming)
+        vm.cancelSeal()
+        assertFalse(editing(vm).confirming)
+        assertTrue(repo.capsules.value.isEmpty())
+
+        vm.askSeal()
+        vm.seal()
+        assertEquals(LocalDate.of(2027, 11, 16), repo.capsules.value.single().openAt)
+    }
+
+    @Test
+    fun `the shortcuts always fall between one month and five years`() {
+        // On the 16th of November, Christmas is more than a month away: this year.
+        assertEquals(LocalDate.of(2026, 12, 25), shortcutDay(CapsuleShortcut.NextChristmas, today))
+        // On the 30th of November it is not: next year.
+        assertEquals(LocalDate.of(2027, 12, 25), shortcutDay(CapsuleShortcut.NextChristmas, LocalDate.of(2026, 11, 30)))
+        assertEquals(LocalDate.of(2027, 11, 16), shortcutDay(CapsuleShortcut.InOneYear, today))
+        assertEquals(LocalDate.of(2031, 11, 16), shortcutDay(CapsuleShortcut.InFiveYears, today))
+        for (day in generateSequence(LocalDate.of(2026, 1, 1)) { it.plusDays(1) }.take(366 * 2)) {
+            CapsuleShortcut.entries.forEach { assertTrue(validate(CapsuleForm("a", setOf("kid1"), shortcutDay(it, day)), day).isEmpty()) }
+        }
+    }
+
+    @Test
+    fun `the time left is in years and months, never beyond five years`() {
+        assertEquals(1 to 1, timeUntil(today, LocalDate.of(2027, 12, 24)))
+        assertEquals(0 to 1, timeUntil(today, today.plusMonths(1)))
+        assertEquals(5 to 0, timeUntil(today, today.plusYears(5)))
+        assertNull(timeUntil(today, LocalDate.of(2033, 6, 16)))
+        assertNull(timeUntil(today, today.plusDays(20)))
     }
 
     @Test
