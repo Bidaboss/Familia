@@ -161,6 +161,29 @@ class EventEditSeriesTest {
     }
 
     @Test
+    fun `« Une seule fois » from a day on ends the series and keeps that day as an event of its own`() {
+        val day = start.plusWeeks(3)
+        val events = FakeEvents(listOf(occurrence(day)))
+        val series = FakeSeries(listOf(weekly))
+        val viewModel = vm(events, series, eventId = "s1_$day")
+        assertTrue(viewModel.editing().isOccurrence)
+        viewModel.update { it.copy(repeat = RepeatChoice.None) }
+        viewModel.save(SeriesScope.ThisAndFollowing)
+        assertEquals(EventEditUiState.Done(Confirmation.Saved), viewModel.uiState.value)
+        val (alone, isNew) = events.saved.single()
+        assertTrue(isNew)
+        assertNull(alone.seriesId)
+        assertEquals(day, alone.date)
+        assertEquals(day.minusDays(1), series.saved.single().first.rule.until)
+        // From its first day: the series goes.
+        val first = FakeSeries(listOf(weekly))
+        val fromStart = vm(FakeEvents(listOf(occurrence(start))), first, eventId = "s1_$start")
+        fromStart.update { it.copy(repeat = RepeatChoice.None) }
+        fromStart.save(SeriesScope.ThisAndFollowing)
+        assertEquals(listOf("s1"), first.deleted)
+    }
+
+    @Test
     fun `deleting « Cette fois seulement » takes the day out of the series`() {
         val day = start.plusWeeks(2)
         val events = FakeEvents(listOf(occurrence(day)))
