@@ -22,6 +22,7 @@ import {
 } from './albumIndex';
 import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess, revealOldWhoIsItOnce } from './whoIsItReveal';
 import { purgeWeeklyQuestionsOnce } from './weeklyQuestionPurge';
+import { purgeEntraideOnce } from './entraidePurge';
 import { ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
 import { clearRidesOf, clearRidesOfMember, onRideChanged, type RideData } from './carpool';
 import {
@@ -1083,6 +1084,12 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
     await purgeWeeklyQuestionsOnce(getFirestore(), removeStoragePrefix, new Date());
   } catch (e) {
     console.error('weeklyPurge', e);
+  }
+  // Entraide is gone (coups de main by sondage, 30/11): its data goes, once (accord de l'admin, 30/11 21 h 57).
+  try {
+    await purgeEntraideOnce(getFirestore(), removeStoragePrefix, new Date());
+  } catch (e) {
+    console.error('entraidePurge', e);
   }
   // Récit 114 (lot A3): the souvenirs given while private become public « Réussites », once.
   try {

@@ -262,7 +262,7 @@ class EventEditViewModel(
         val event = original ?: return
         val day = event.occurrence ?: return
         val form = state.form
-        val rule = form.rule() ?: return
+        val rule = form.rule() ?: return saveAsOneOff(state, ofSeries, event, day)
         val sameRhythm = form.date == day && rule.copy(start = ofSeries.rule.start) == ofSeries.rule
         _uiState.value = state.copy(isSaving = true, saveFailed = false)
         viewModelScope.launch {
@@ -281,6 +281,29 @@ class EventEditViewModel(
                         repo.saveSeries(form.toSeries(repo.newSeriesId(), author.id, author.firstName, rule), isNew = true)
                         repo.saveSeries(ofSeries.endingBefore(day), isNew = false)
                     }
+                }
+            }
+            if (sent != null) _uiState.value = EventEditUiState.Done(sent.or(Confirmation.Saved)) else markFailed()
+        }
+    }
+
+    /**
+     * « Une seule fois » and « Celui-ci et les suivants » (l'admin, 30/11): the series ends the day
+     * before (or goes when nothing of it comes before), and this day becomes an event of its own.
+     */
+    private fun saveAsOneOff(state: EventEditUiState.Editing, ofSeries: EventSeries, event: Event, day: LocalDate) {
+        val seriesRepo = series ?: return
+        val eventRepo = events ?: return
+        _uiState.value = state.copy(isSaving = true, saveFailed = false)
+        viewModelScope.launch {
+            savedState?.set(KEY_SENT, SENT_SAVED)
+            val sent = write {
+                // A new event: the cover of the occurrence stays with the series it was sent for.
+                eventRepo.saveEvent(state.form.toEvent(eventRepo.newEventId(), event.authorId, event.authorName), isNew = true)
+                if (ofSeries.rule.days(day.minusDays(1)).isEmpty()) {
+                    seriesRepo.deleteSeries(ofSeries.id)
+                } else {
+                    seriesRepo.saveSeries(ofSeries.endingBefore(day), isNew = false)
                 }
             }
             if (sent != null) _uiState.value = EventEditUiState.Done(sent.or(Confirmation.Saved)) else markFailed()

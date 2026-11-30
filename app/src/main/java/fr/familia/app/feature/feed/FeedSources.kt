@@ -34,8 +34,7 @@ fun rememberFeedSources(container: AppContainer?, me: Member, family: Family?, t
             if (family != null) add(BirthdayFeedSource(family.members, today, true))
             // Bonnes nouvelles, with their comments (fil coups de main).
             container?.goodNewsRepository?.let { add(GoodNewsFeedSource(it, container.goodNewsCommentRepository, me.id)) }
-            // Coups de main demandés ou pris, as Entraide shows them to me (fil coups de main).
-            container?.helpRequestRepository?.let { add(HelpFeedSource(it, me.id)) }
+            // No coups de main nor bons plans of Entraide any more (l'admin, 30/11): their data is gone.
             // Coups de main demandés par sondage (récit 129 bis): « Je peux » / « Je ne peux pas ».
             container?.pollRepository?.let { add(HelpPollFeedSource(it, me.id)) }
             // No question of the week any more (l'admin, 30/11).
@@ -53,8 +52,6 @@ fun rememberFeedSources(container: AppContainer?, me: Member, family: Family?, t
             container?.recipeRepository?.let { add(RecipeFeedSource(it, container.albumPhotoRepository)) }
             // Envies (récit 116): one card per person and per day, never the person's own.
             container?.giftRepository?.let { add(WishesFeedSource(it, me.id)) }
-            // Bons plans et bonnes adresses d'Entraide (récit 116).
-            container?.goodDealRepository?.let { add(DealFeedSource(it)) }
             // Capsule ouverte, Il y a un an, Notre année (récit 71). « La semaine de la famille » n'a plus de carte (retour du 29/11).
             container?.capsuleRepository?.let { add(CapsuleFeedSource(it, me.id)) }
             yearAgo?.let { add(YearAgoFeedSource(it, today)) }

@@ -3,9 +3,6 @@ package fr.familia.app.feature.home
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.feature.firststeps.rememberFirstSteps
 import fr.familia.app.feature.gooddeals.GoodDealHomeCard
-import fr.familia.app.feature.helprequests.todo.rememberHelpRequestTodos
-import fr.familia.app.feature.helprequests.todo.helpActionErrorText
-import fr.familia.app.feature.helprequests.todo.HelpRequestTodoCard
 import fr.familia.app.feature.joinme.JoinMeHomeContent
 import fr.familia.app.feature.joinme.rememberJoinMeHome
 import fr.familia.app.feature.tree.challenges.rememberHasChallenge
@@ -161,7 +158,8 @@ fun HomeRoute(
                     events = container?.eventRepository,
                     currentMemberId = currentMember.id,
                     rsvps = container?.rsvpRepository,
-                    helpRequests = container?.helpRequestRepository,
+                    // No coups de main of Entraide any more (l'admin, 30/11).
+                    helpRequests = null,
                     trips = container?.tripRepository,
                     polls = container?.pollRepository,
                 )
@@ -181,20 +179,8 @@ fun HomeRoute(
     val hasChallenge = rememberHasChallenge(container, currentMember)
     // « Rejoignez-moi » (récit 33): lost with the old Accueil (#397), back at the top (l'admin, 20/11).
     val joinMe = rememberJoinMeHome(container, currentMember)?.takeIf { it.hasShares }
-    // The coups de main answer right on their card (help-requests thread, #210).
-    val help = rememberHelpRequestTodos(container, currentMember)
-    val helpError = help?.let { helpActionErrorText(it.error) }
-    LaunchedEffect(helpError) {
-        if (helpError != null && help != null) {
-            Toast.makeText(context, helpError, Toast.LENGTH_LONG).show()
-            help.onDismissError()
-        }
-    }
-    val shownState = if (help != null) {
-        (state as? HomeUiState.Ready)?.let { ready -> ready.copy(todos = ready.todos.filterNot { it is HomeTodo.Help }) } ?: state
-    } else {
-        state
-    }
+    // No coups de main of Entraide any more (l'admin, 30/11): their data is gone, nothing is read.
+    val shownState = state
     // La gazette is for everyone, with no switch (l'admin, 25/11): the old newsFeed switch goes in lot 2.
     val feed = rememberFeedState(container, currentMember)
     // The banner « Ma journée » (piste B, 29/11): folded by default, as the member left it until the
@@ -297,7 +283,6 @@ fun HomeRoute(
         surprisesToRate = surprisesToRate,
         myDayOpen = myDayOpen,
         onMyDay = setMyDay,
-        helpRequests = help?.todos?.map { it.request }.orEmpty(),
         onOpenChallenge = if (hasChallenge) onOpenChallenges else null,
         feed = feed.let { f ->
             { banner, pill ->
@@ -332,18 +317,6 @@ fun HomeRoute(
         },
         yearInReview = { YearInReviewHomeChip(today, onOpenYear) },
         goodDeal = { GoodDealHomeCard(container, currentMember.id, onOpenGoodDeal) },
-        helpTodos = help?.todos?.takeIf { it.isNotEmpty() }?.let { todos ->
-            {
-                todos.forEach { todo ->
-                    HelpRequestTodoCard(
-                        todo,
-                        onTake = { help.onTake(todo.request) },
-                        onDecline = { help.onDecline(todo.request) },
-                        onOpen = { actions.onOpenHelpRequest(todo.request.id) },
-                    )
-                }
-            }
-        },
         actions = actions,
         r1 = HomeR1bisActions(onAnswer = viewModel::answer, onOpenAll = onOpenAll),
         goodNews = { modifier, compact -> GoodNewsHomeCard(container, currentMember, onOpenGoodNewsFeed, onOpenGoodNews, onPublishGoodNews, modifier, compact) },
