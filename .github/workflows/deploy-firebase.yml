@@ -73,11 +73,9 @@ jobs:
               exit 0
             fi
             echo "::warning::Publication refusée (essai $try sur 3)."
-            # The CLI hides the answer of Google to the release of the rules behind a 409: show the
-            # rules calls of its log (never the bodies sent, nor the key).
-            if [ -f firebase-debug.log ]; then
-              grep -E 'firebaserules|\[rules\]' firebase-debug.log | grep -v '>>> \[apiv2\]\[body\]' | cut -c1-600 | tail -n 20 || true
-            fi
+            # The CLI hides the answer of Google to the release of the rules behind a 409 (its log
+            # file is not even kept then): ask Google once more and show its real answer.
+            GOOGLE_APPLICATION_CREDENTIALS="$key" node ../scripts/diagnostic-release.mjs familia-93286 || true
             [ "$try" -lt 3 ] && sleep 60
           done
           exit 1

@@ -37,6 +37,15 @@ Ces étapes ont été faites pour le projet `familia-93286` le 14/11/2026. Il fa
 - Les fonctions tournent en **Europe (europe-west1)**. C'est réglé dans le code (`functions/src/index.ts`).
 - Au premier déploiement, Firebase active lui-même les services nécessaires (Cloud Functions, Cloud Build, Cloud Scheduler pour le rappel de 18 h). S'il échoue en signalant une API pas encore activée, attends 2 minutes et relance.
 
+## Taille des règles Firestore
+
+Google refuse d'activer des règles trop grosses, sans le dire : « Publier Firebase » échoue alors avec un faux « 409, Release … cloud.firestore already exists » (29 et 30/11/2026). Le seuil n'est pas publié. Mesuré en jetons de code, commentaires exclus : 37 776 passaient, 37 913 étaient refusés. Les fonctions ne comptent qu'une fois.
+
+- La CI mesure la taille (`scripts/taille-regles.mjs`) et échoue au-delà de 36 000 jetons.
+- Avant d'ajouter des règles, réutiliser les formes courtes en tête de `firestore.rules` : `nd()`, `onlyKeys`, `allKeys`, `exactKeys`, `hasExactly`, `changedOnly`, `isNow`, `same`, `byMe`, `wasByMe`, `myName`. Si la limite approche, factoriser un motif répété dans une fonction.
+- La publication compacte les règles (sans commentaires ni indentation, `scripts/compacter-regles.mjs`), et la CI les teste sous cette forme.
+- Si la publication échoue encore, le journal affiche la vraie réponse de Google (`scripts/diagnostic-release.mjs`).
+
 ## La page des liens partagés (récit 31)
 
 « Publier Firebase » publie aussi le dossier `firebase/hosting` sur Firebase Hosting, à l'adresse `https://familia-93286.web.app`. Cette page ne contient aucune donnée de la famille : elle lit seulement le type d'élément dans le lien (« Un événement de la famille ») et propose d'ouvrir l'appli. Hosting est gratuit jusqu'à 10 Go par mois, et la page pèse quelques ko.
