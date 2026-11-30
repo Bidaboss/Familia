@@ -23,6 +23,7 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -62,6 +63,8 @@ fun StorageImage(
     onFailed: () -> Unit = {},
     /** Told when the photo shows, even after a failure (the network came back). */
     onLoaded: () -> Unit = {},
+    /** Shown only, the file never changes: the light sepia of the old photos (récit 131). */
+    colorFilter: ColorFilter? = null,
 ) {
     val storage = LocalPhotoStorage.current
     val online = LocalOnline.current
@@ -121,6 +124,7 @@ fun StorageImage(
                 contentDescription = null,
                 modifier = Modifier.matchParentSize(),
                 contentScale = contentScale,
+                colorFilter = colorFilter,
                 onError = { failed = true },
                 onSuccess = {
                     failed = false
