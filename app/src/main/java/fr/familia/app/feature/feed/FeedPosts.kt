@@ -7,6 +7,10 @@ import android.net.Uri
 import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.layout.ContentScale
@@ -333,6 +337,12 @@ private fun openOnMap(context: Context, lat: Double, lng: Double, label: String)
 internal fun FeedPhotos(paths: List<String>) {
     val pager = rememberPagerState { paths.size }
     val dark = LocalFeedDetailDark.current
+    // In the gazette, several photos are a mosaic of 2 to 4 tiles, no carousel to swipe (l'admin,
+    // 30/11): a touch opens the publication, where they show large.
+    if (!dark && mosaicLayout(paths.size) != null) {
+        FeedMosaic(paths)
+        return
+    }
     val scope = rememberCoroutineScope()
     val count = paths.size
     // A touch on a photo of the detail shows it alone, the whole screen, to zoom (retour du 29/11).
@@ -378,20 +388,24 @@ internal fun FeedPhotos(paths: List<String>) {
                 )
             }
         }
-        if (dark && count in 2..MAX_DOTS) {
-            // The dots: the photo shown is a longer white one.
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(top = 10.dp).clearAndSetSemantics { },
+        if (dark && count > 1) {
+            // The strip of thumbnails of the publication (spec-mosaique-v1): a touch shows that photo.
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                contentPadding = PaddingValues(horizontal = 12.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
             ) {
-                repeat(count) { index ->
+                items(count) { index ->
                     val on = index == pager.currentPage
-                    Box(
+                    StorageImage(
+                        paths[index],
+                        stringResource(R.string.gazette_post_photo, index + 1, count),
                         Modifier
-                            .size(width = if (on) 20.dp else 8.dp, height = 8.dp)
-                            .clip(RoundedCornerShape(4.dp))
-                            .background(if (on) Color.White else Color.White.copy(alpha = 0.35f)),
+                            .size(64.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .then(if (on) Modifier.border(2.dp, Color.White, RoundedCornerShape(12.dp)) else Modifier)
+                            .clickable { scope.launch { pager.animateScrollToPage(index) } },
+                        contentScale = ContentScale.Crop,
                     )
                 }
             }
@@ -399,8 +413,6 @@ internal fun FeedPhotos(paths: List<String>) {
     }
 }
 
-/** Beyond this many photos (an album), « 3 / 24 » says where one is, without dots. */
-private const val MAX_DOTS = 10
 
 /** A round white arrow of 56 dp on the edge of a photo of the detail. */
 @Composable

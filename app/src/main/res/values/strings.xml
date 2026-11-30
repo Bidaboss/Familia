@@ -4345,6 +4345,16 @@
     <string name="feed_action_planned">a planifié %1$s</string>
     <string name="feed_action_deal">a partagé un bon plan</string>
     <string name="feed_action_address">a partagé une bonne adresse</string>
+    <plurals name="feed_mosaic_photos">
+        <item quantity="one">%1$d photo</item>
+        <item quantity="many">%1$d photos</item>
+        <item quantity="other">%1$d photos</item>
+    </plurals>
+    <plurals name="feed_album_open_all">
+        <item quantity="one">🖼 Voir l\'album complet (%1$d photo)</item>
+        <item quantity="many">🖼 Voir l\'album complet (%1$d photos)</item>
+        <item quantity="other">🖼 Voir l\'album complet (%1$d photos)</item>
+    </plurals>
     <plurals name="feed_action_album_one">
         <item quantity="one">a ajouté %1$d photo</item>
         <item quantity="many">a ajouté %1$d photos</item>
