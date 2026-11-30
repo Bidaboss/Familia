@@ -4188,12 +4188,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // config/app: the latest version and the HTTPS link of its APK (docs/mise-a-jour.md), and
-    // the module switches `features` (PRD rév. 120). config/family: { ownerMemberId }, the admin
-    // principal. Every member reads them. The workflow « APK de publication » writes the version
-    // fields of config/app and the workflow « Créer le premier admin » writes config/family,
-    // neither bound by these rules. From the app, only the admin principal changes `features`,
-    // and nothing else.
+    // config/app: the latest version and the HTTPS link of its APK (docs/mise-a-jour.md).
+    // config/family: { ownerMemberId }, the admin principal. Every member reads them. The workflow
+    // « APK de publication » writes the version fields of config/app and the workflow « Créer le
+    // premier admin » writes config/family, neither bound by these rules. The module switches
+    // (`features`) left the app on 30/11: nobody writes them any more.
     // « Voir dans mon agenda » (récit 49): the secret token of my calendar link. Only I read it and
     // write it (a new one cuts the old link), never a child; the admin principal may cut it.
     match /calendarFeeds/{memberId} {
@@ -4209,15 +4208,11 @@ service cloud.firestore {
 
     match /config/{docId} {
       allow read: if isMember() && docId in ['app', 'family'];
-      // The admin principal switches modules (features) and orders « À découvrir » (discoverOrder,
-      // AVIS-19 partie 2: the module keys, 20 at most). `features` is never removed once there:
-      // it may only be missing on a config/app that never had it. memoriesHidden (récit 36): the
-      // souvenirs of « Il y a N ans » the admin principal took away for everyone, 300 at most.
+      // The admin principal orders « À découvrir » (discoverOrder, AVIS-19 partie 2: the module
+      // keys, 20 at most). memoriesHidden (récit 36): the souvenirs of « Il y a N ans » the admin
+      // principal took away for everyone, 300 at most.
       allow update: if docId == 'app'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['features', 'discoverOrder', 'memoriesHidden'])
-        && (('features' in request.resource.data
-                && request.resource.data.features is map && request.resource.data.features.size() <= 150)
-            || (!('features' in request.resource.data) && !('features' in resource.data)))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['discoverOrder', 'memoriesHidden'])
         && (!('discoverOrder' in request.resource.data)
             || (request.resource.data.discoverOrder is list && request.resource.data.discoverOrder.size() <= 20))
         && (!('memoriesHidden' in request.resource.data)

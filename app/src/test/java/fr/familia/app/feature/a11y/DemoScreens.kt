@@ -52,8 +52,6 @@ internal object DemoScreens {
                 onDeleteHousehold = {},
                 onOpenExport = {},
                 onOpenUsage = {},
-                features = mapOf("gifts" to true),
-                onSetFeature = { _, _ -> },
                 onRenameHousehold = { _, _ -> },
             )
         },

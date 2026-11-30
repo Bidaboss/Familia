@@ -31,12 +31,6 @@ class FirestoreAppConfigRepository(private val db: FirebaseFirestore) : AppConfi
         if (e.code == FirebaseFirestoreException.Code.UNAVAILABLE) throw AppConfigOfflineException(e) else throw e
     }
 
-    override suspend fun setFeature(key: String, enabled: Boolean) {
-        db.collection("config").document("app")
-            .set(mapOf("features" to mapOf(key to enabled)), SetOptions.merge())
-            .await()
-    }
-
     override suspend fun setDiscoverOrder(keys: List<String>) {
         db.collection("config").document("app").set(mapOf("discoverOrder" to keys), SetOptions.merge()).await()
     }
@@ -51,9 +45,6 @@ class FirestoreAppConfigRepository(private val db: FirebaseFirestore) : AppConfi
         apkFileId = snapshot?.getString("apkFileId"),
         apkSize = snapshot?.getLong("apkSize"),
         apkSha256 = snapshot?.getString("apkSha256"),
-        features = (snapshot?.get("features") as? Map<*, *>).orEmpty()
-            .mapNotNull { (k, v) -> (k as? String)?.let { key -> (v as? Boolean)?.let { key to it } } }
-            .toMap(),
         whatsNew = WhatsNew.parse(snapshot?.get("whatsNew")),
         discoverOrder = (snapshot?.get("discoverOrder") as? List<*>).orEmpty().filterIsInstance<String>(),
         memoriesHidden = (snapshot?.get("memoriesHidden") as? List<*>).orEmpty().filterIsInstance<String>(),

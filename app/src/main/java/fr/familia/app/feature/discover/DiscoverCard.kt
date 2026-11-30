@@ -27,7 +27,6 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayCardTitle
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.viewas.LocalViewAs
 import java.time.LocalDate
 
@@ -46,12 +45,10 @@ fun rememberDiscoverHome(currentMember: Member, onOpen: (DiscoverModule) -> Unit
     val context = LocalContext.current
     val store = remember(context) { DiscoverPreferences(context.applicationContext) }
     val viewingAs = LocalViewAs.current.viewed != null
-    val flags = LocalFeatureFlags.current
     var dismissed by remember(currentMember.id) { mutableStateOf(store.load(currentMember.id)) }
     val module = Discover.moduleOfTheWeek(
         today = LocalDate.now(Discover.ZONE),
-        isOn = flags::isOn,
-        inTutorial = Discover.inTutorial(flags::isOn),
+        inTutorial = Discover.IN_TUTORIAL,
         dismissed = dismissed,
         order = LocalDiscoverOrder.current,
     ) ?: return null

@@ -223,7 +223,6 @@ class YearAgoTest {
         val config = MutableStateFlow(AppConfig(null, null, memoriesHidden = hidden))
         override fun observeAppConfig(): Flow<AppConfig> = config
         override suspend fun fetchAppConfig(): AppConfig = config.value
-        override suspend fun setFeature(key: String, enabled: Boolean) = Unit
         override suspend fun setDiscoverOrder(keys: List<String>) = Unit
         override suspend fun hideMemory(key: String) {
             if (refuse) throw IllegalStateException("rules")

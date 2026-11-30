@@ -9,13 +9,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
-import fr.familia.app.core.model.Feature
-import fr.familia.app.core.model.FeatureFlags
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.SouvenirCounters
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.feature.members.profile.MemberProfileScreen
 import fr.familia.app.feature.members.profile.MemberProfileUiState
 import fr.familia.app.feature.settings.NotificationSettingsScreen
@@ -80,20 +77,18 @@ class SouvenirScreenshotTest {
         Surface { BravoContent(SouvenirKind.HelpGiven5, previewSouvenirs().last().copy(key = "helpGiven5"), {}, {}) }
     }
 
-    // The Notifications settings with the module switched on, so the « Souvenirs » switch shows.
+    // The Notifications settings, with the « Souvenirs » switch.
     private val settings: @Composable () -> Unit = {
-        CompositionLocalProvider(LocalFeatureFlags provides FeatureFlags(mapOf(Feature.Souvenirs.key to true))) {
-            Surface {
-                NotificationSettingsScreen(
-                    state = NotificationSettingsUiState.Ready(dayBeforeReminder = true, souvenirs = false),
-                    notificationsAllowed = true,
-                    onAllowNotifications = {},
-                    onDayBeforeReminderChange = {},
-                    onOpenSystemSettings = {},
-                    onRetry = {},
-                    onBack = {},
-                )
-            }
+        Surface {
+            NotificationSettingsScreen(
+                state = NotificationSettingsUiState.Ready(dayBeforeReminder = true, souvenirs = false),
+                notificationsAllowed = true,
+                onAllowNotifications = {},
+                onDayBeforeReminderChange = {},
+                onOpenSystemSettings = {},
+                onRetry = {},
+                onBack = {},
+            )
         }
     }
 

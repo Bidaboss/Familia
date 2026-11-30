@@ -76,8 +76,6 @@ import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.FormOutlineButton
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
-import fr.familia.app.core.model.Feature
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.HostedChallenge
 import fr.familia.app.core.model.HostedIllustration
@@ -104,7 +102,7 @@ fun HostChallengeRoute(container: AppContainer?, currentMember: Member, month: Y
     HostChallengeScreen(
         state = state,
         // Récit 65: the word of the foyer, under the switch challengeDetails.
-        noteOn = LocalFeatureFlags.current.isOnForFamily(Feature.ChallengeDetails),
+        noteOn = true,
         onBack = { if (state.step > 1) viewModel.back() else onClose(null) },
         actions = HostGuideActions(
             chooseKind = viewModel::chooseKind,

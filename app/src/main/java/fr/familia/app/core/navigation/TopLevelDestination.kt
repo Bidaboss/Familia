@@ -5,15 +5,13 @@ import fr.familia.app.R
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import kotlinx.serialization.Serializable
-import fr.familia.app.core.model.FeatureFlags
-import fr.familia.app.core.model.Feature
 import fr.familia.app.feature.trips.TripsDestination
 
 /** Type-safe routes of the tabs. */
 @Serializable
 data object PlanningRoute
 
-/** The Accueil tab (PRD, récit 29): first in the bar once its module is switched on. */
+/** The Accueil tab (PRD, récit 29): first in the bar. */
 @Serializable
 data object HomeRoute
 
@@ -241,17 +239,15 @@ enum class TopLevelDestination(
     @StringRes val labelRes: Int,
     /** Its picto in the bar, an emoji in color (récit 120): the same whether the tab is on or not. */
     val emoji: String,
-    /** The module that hides the tab while it is switched off (null: always shown). */
-    val feature: Feature? = null,
     /** The same emoji twice, a small one behind (Cadeaux, Voyages): ModuleEmoji. */
     val double: Boolean = false,
 ) {
-    Home(HomeRoute, R.string.nav_home, "🏡", Feature.Home),
+    Home(HomeRoute, R.string.nav_home, "🏡"),
     Planning(PlanningRoute, R.string.nav_planning, "📅"),
-    Gifts(GiftsRoute, R.string.nav_gifts, "🎁", Feature.Gifts, double = true),
-    HelpRequests(HelpRequestsRoute, R.string.nav_help_requests, "🤝", Feature.HelpRequests),
-    /** The Voyages tab: it takes the place of Entraide in the bar while its module is on (l'admin 22/11). */
-    Trips(TripsDestination, R.string.nav_trips, "🧳", Feature.Trips, double = true),
+    Gifts(GiftsRoute, R.string.nav_gifts, "🎁", double = true),
+    HelpRequests(HelpRequestsRoute, R.string.nav_help_requests, "🤝"),
+    /** The Voyages tab: it takes the place of Entraide in the bar (l'admin 22/11). */
+    Trips(TripsDestination, R.string.nav_trips, "🧳", double = true),
     /** The family picto of the prototype (👪), as in its bottom bar (l'admin, 26/11). */
     Members(MembersRoute, R.string.nav_members, "👪"),
     ;
@@ -266,15 +262,14 @@ enum class TopLevelDestination(
         val START: TopLevelDestination = Home
 
         /**
-         * The tabs of the bar: those of the modules switched off stay hidden, and the Planning is a
-         * page of the Accueil since DESIGN-55 (récit 82), opened by « Tout le planning » or Tout Familia.
-         * Voyages takes the place of Entraide while its module is on; Entraide then opens from Tout Familia.
+         * The tabs of the bar. The Planning is a page of the Accueil since DESIGN-55 (récit 82), opened
+         * by « Tout le planning » or Tout Familia; Voyages takes the place of Entraide, which then opens
+         * from Tout Familia.
          */
-        fun visible(flags: FeatureFlags): List<TopLevelDestination> =
-            entries.filter { it != Planning && (it.feature?.let(flags::isOn) ?: true) && !(it == HelpRequests && flags.isOn(Feature.Trips)) }
+        val TABS: List<TopLevelDestination> = entries.filter { it != Planning && it != HelpRequests }
 
         /** A tab out of the bar is a page of the Accueil: its title bar has a round « Retour ». */
-        fun isPage(tab: TopLevelDestination, flags: FeatureFlags): Boolean = tab !in visible(flags)
+        fun isPage(tab: TopLevelDestination): Boolean = tab !in TABS
     }
 }
 

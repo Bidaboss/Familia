@@ -10,10 +10,8 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.viewas.LocalViewAs
 import androidx.compose.ui.platform.LocalContext
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.share.share
 import fr.familia.app.core.share.wishesShare
-import fr.familia.app.core.ui.LocalFeatureFlags
 import androidx.compose.runtime.remember
 import fr.familia.app.core.model.GiftStatus
 import fr.familia.app.core.model.NotebookEntry
@@ -51,14 +49,13 @@ fun GiftListRoute(
     // « Voir comme »: the admin principal still reads with their own account.
     val readerId = LocalViewAs.current.readerId ?: currentMember.id
     // « Déjà acheté » (récit 68): for the whole family or nobody, not the admin principal first.
-    val alreadyBought = LocalFeatureFlags.current.isOnForFamily(Feature.AlreadyBought)
     val viewModel: GiftListViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
                 GiftListViewModel(
                     container?.giftRepository, container?.memberRepository, currentMember.id, listId,
                     readerId = readerId,
-                    alreadyBought = alreadyBought,
+                    alreadyBought = true,
                     surprises = container?.surpriseRepository,
                     surprisesOnly = true,
                 )
@@ -68,7 +65,7 @@ fun GiftListRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     // « Voir comme »: the admin principal never sends a list out under someone else's name.
-    val shareOn = LocalFeatureFlags.current.isOn(Feature.Share) && readerId == currentMember.id
+    val shareOn = readerId == currentMember.id
     val shown = state as? GiftListUiState.Success
     // « Mes idées » (correctif E4): my private ideas for the person, from my notebook; never in « Voir comme ».
     val ideasOn = onAddIdea != null && readerId == currentMember.id && LocalViewAs.current.viewed == null

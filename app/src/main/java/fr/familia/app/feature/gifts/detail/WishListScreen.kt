@@ -63,7 +63,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.ClaimType
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.GiftItem
 import fr.familia.app.core.model.NotebookEntry
 import fr.familia.app.core.photo.CoverThumbnail
@@ -76,7 +75,6 @@ import fr.familia.app.core.theme.PhotoSectionText
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.feature.gifts.PictureOver
 import fr.familia.app.feature.gifts.formatEuros
 import fr.familia.app.feature.gifts.rememberLinkImage
@@ -429,7 +427,7 @@ private fun Vignette(seed: String, size: Int, content: @Composable () -> Unit) {
 /** The photo of its author (récit 44), else the picture of its shop page, else a gift. */
 @Composable
 private fun WishPicture(item: GiftItem) {
-    val photo = item.photo?.takeIf { LocalFeatureFlags.current.isOn(Feature.MorePhotos) }
+    val photo = item.photo
     if (photo != null) {
         CoverThumbnail(photo, size = 52.dp)
     } else {

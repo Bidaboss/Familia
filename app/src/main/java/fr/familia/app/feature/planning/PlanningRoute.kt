@@ -10,11 +10,9 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.feature.polls.PollsSummary
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.share.birthdayShare
 import fr.familia.app.core.share.share
-import fr.familia.app.core.ui.LocalFeatureFlags
 
 /** Connects the Planning tab to its ViewModel. */
 @Composable
@@ -33,9 +31,8 @@ fun PlanningRoute(
     onStartShown: () -> Unit = {},
 ) {
     // Trips show in the planning once their module is switched on (PRD rév. 120).
-    val tripsOn = LocalFeatureFlags.current.isOn(Feature.Trips)
     val viewModel: PlanningViewModel = viewModel(
-        key = "planning-trips-$tripsOn",
+        key = "planning-trips",
         factory = viewModelFactory {
             initializer { PlanningViewModel(
                     container?.eventRepository,
@@ -44,20 +41,19 @@ fun PlanningRoute(
                     rsvps = container?.rsvpRepository,
                     // Always the whole family: no filter by household in the Planning (l'admin le 18/11, 22 h 39).
                     initialScope = PlanningScope.Family,
-                    trips = if (tripsOn) container?.tripRepository else null,
+                    trips = container?.tripRepository,
                 ) }
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val screenContext = LocalContext.current
-    val shareOn = LocalFeatureFlags.current.isOn(Feature.Share)
     PlanningScreen(
         state = state,
         onRetry = viewModel::retry,
         me = currentMember,
         onOpenEvent = onOpenEvent,
         onOpenTrip = onOpenTrip,
-        onShareBirthday = if (shareOn) ({ birthday -> share(screenContext, birthdayShare(screenContext, birthday, familyToday())) }) else null,
+        onShareBirthday = ({ birthday -> share(screenContext, birthdayShare(screenContext, birthday, familyToday())) }),
         onAddEvent = onAddEvent,
         onAddPoll = onAddPoll,
         onOpenPolls = onOpenPolls,

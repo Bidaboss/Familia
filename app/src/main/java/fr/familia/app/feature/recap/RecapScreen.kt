@@ -37,7 +37,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Birthday
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.photo.StorageImage
@@ -45,7 +44,6 @@ import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.ClayTint
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayCard
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.feature.tree.ChallengeGauge
@@ -62,8 +60,7 @@ fun RecapRoute(
     onOpenGoodNews: (String) -> Unit,
     onOpenTrip: (String) -> Unit,
 ) {
-    val flags = LocalFeatureFlags.current
-    val parts = RecapParts(goodNews = flags.isOn(Feature.GoodNews), trips = flags.isOn(Feature.Trips), tree = flags.isOn(Feature.Tree))
+    val parts = RecapParts(goodNews = true, trips = true, tree = true)
     val today = LocalDate.now(ZoneId.of("Europe/Paris"))
     val viewModel: RecapViewModel = viewModel(
         key = "recap-$today-$parts",

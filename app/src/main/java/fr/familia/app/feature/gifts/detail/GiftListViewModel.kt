@@ -180,7 +180,7 @@ class GiftListViewModel(
     private val today: Flow<LocalDate> = currentDayFlow(),
     /** Who really reads: the admin principal in « Voir comme », else the member themselves. */
     private val readerId: String = currentMemberId,
-    /** The switch « Déjà acheté » (récit 68), read with isOnForFamily. */
+    /** « Déjà acheté » (récit 68). */
     private val alreadyBought: Boolean = false,
     /** The surprises, for « Offrir cette envie » and the state of each wish in them. */
     private val surprises: SurpriseRepository? = null,

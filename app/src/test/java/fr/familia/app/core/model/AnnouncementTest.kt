@@ -64,9 +64,4 @@ class AnnouncementTest {
         assertEquals(listOf("sending", "new", "old"), order.map { it.id })
     }
 
-    @Test
-    fun `the module is read for the family, even for the admin principal`() {
-        assertFalse(FeatureFlags(isOwner = true).isOnForFamily(Feature.AdminAnnouncements))
-        assertTrue(FeatureFlags(mapOf("adminAnnouncements" to true)).isOnForFamily(Feature.AdminAnnouncements))
-    }
 }

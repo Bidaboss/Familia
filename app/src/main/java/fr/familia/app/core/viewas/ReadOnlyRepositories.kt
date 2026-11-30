@@ -63,7 +63,6 @@ import fr.familia.app.core.model.ExpenseContainer
 import fr.familia.app.core.model.ExpenseHistoryEntry
 import fr.familia.app.core.model.ExpenseSettlement
 import fr.familia.app.core.model.Family
-import fr.familia.app.core.model.EveningKind
 import fr.familia.app.core.model.NotificationFamily
 import fr.familia.app.core.model.NotificationPrefs
 import fr.familia.app.core.model.FamilyTree
@@ -422,7 +421,6 @@ class ReadOnlyAlbumPhotoRepository(private val inner: AlbumPhotoRepository, priv
 class ReadOnlyAppConfigRepository(private val inner: AppConfigRepository, private val guard: ViewAsGuard) : AppConfigRepository {
     override fun observeAppConfig(): Flow<AppConfig> = inner.observeAppConfig()
     override suspend fun fetchAppConfig(): AppConfig = inner.fetchAppConfig()
-    override suspend fun setFeature(key: String, enabled: Boolean) = guard.refuse()
     override suspend fun setDiscoverOrder(keys: List<String>) = guard.refuse()
     override suspend fun hideMemory(key: String) = guard.refuse()
 }
@@ -556,7 +554,6 @@ class ReadOnlyNotificationRepository(private val inner: NotificationRepository, 
     override fun observePrefs(memberId: String): Flow<NotificationPrefs> = inner.observePrefs(memberId)
     override suspend fun setFamilies(memberId: String, families: Map<NotificationFamily, Boolean>) = guard.refuse()
     override suspend fun setQuietHours(memberId: String, enabled: Boolean) = guard.refuse()
-    override suspend fun setEvening(memberId: String, kind: EveningKind, inSummary: Boolean) = guard.refuse()
 }
 
 class ReadOnlyExpenseRepository(private val inner: ExpenseRepository, private val guard: ViewAsGuard) : ExpenseRepository {

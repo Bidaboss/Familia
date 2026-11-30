@@ -1,5 +1,5 @@
 // Lot 10 rules: config/app holds the latest version and the link of its APK. Every member reads
-// it; from the app only the admin principal switches modules on or off (features).
+// it; the module switches (features) left the app on 30/11: nobody writes them any more.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { arrayUnion, deleteDoc, deleteField, doc, getDoc, setDoc, updateDoc } from 'firebase/firestore';
@@ -32,17 +32,10 @@ describe('config/app', () => {
     await assertFails(deleteDoc(doc(db, 'config/app')));
   });
 
-  test('the admin principal switches a module on or off, and nothing else', async () => {
-    const db = as(env, ADMIN);
-    await assertSucceeds(setDoc(doc(db, 'config/app'), { features: { gifts: true } }, { merge: true }));
-    await assertSucceeds(setDoc(doc(db, 'config/app'), { features: { gifts: false, trips: true } }, { merge: true }));
-    await assertFails(updateDoc(doc(db, 'config/app'), { features: { gifts: true }, latestVersionCode: 99 }));
-    await assertFails(updateDoc(doc(db, 'config/app'), { features: 'all' }));
-    // Room for 150 modules (relevé de 60 à 150 le 18/11 : 64 interrupteurs, le 61e était refusé).
-    const room = Object.fromEntries(Array.from({ length: 150 }, (_, i) => [`m${i}`, true]));
-    await assertSucceeds(updateDoc(doc(db, 'config/app'), { features: room }));
-    const many = Object.fromEntries(Array.from({ length: 151 }, (_, i) => [`m${i}`, true]));
-    await assertFails(updateDoc(doc(db, 'config/app'), { features: many }));
+  test('nobody switches a module any more, not even the admin principal', async () => {
+    await assertFails(setDoc(doc(as(env, ADMIN), 'config/app'), { features: { gifts: true } }, { merge: true }));
+    await assertFails(setDoc(doc(as(env, SECOND_ADMIN), 'config/app'), { features: { gifts: true } }, { merge: true }));
+    await assertFails(setDoc(doc(as(env, ADULT), 'config/app'), { features: { gifts: true } }, { merge: true }));
   });
 
   test('the admin principal orders « À découvrir », a short list only', async () => {
@@ -68,18 +61,11 @@ describe('config/app', () => {
     await assertSucceeds(getDoc(doc(as(env, ADULT), 'config/app')));
   });
 
-  test('the switches are never removed, nor emptied of their kind', async () => {
+  test('the switches already written stay, and the order of « À découvrir » still saves beside them', async () => {
+    await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), 'config/app'), { features: { gifts: true } }, { merge: true }));
     const db = as(env, ADMIN);
-    await assertSucceeds(setDoc(doc(db, 'config/app'), { features: { gifts: true } }, { merge: true }));
     await assertFails(updateDoc(doc(db, 'config/app'), { features: deleteField() }));
-    await assertFails(updateDoc(doc(db, 'config/app'), { features: null }));
-    await assertFails(updateDoc(doc(db, 'config/app'), { features: deleteField(), discoverOrder: ['recipes'] }));
     await assertSucceeds(updateDoc(doc(db, 'config/app'), { discoverOrder: ['recipes'] }));
-  });
-
-  test('a chef de famille or another member never switches a module', async () => {
-    await assertFails(setDoc(doc(as(env, SECOND_ADMIN), 'config/app'), { features: { gifts: true } }, { merge: true }));
-    await assertFails(setDoc(doc(as(env, ADULT), 'config/app'), { features: { gifts: true } }, { merge: true }));
   });
 
   test('config/family never changes from the app', async () => {

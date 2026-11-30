@@ -9,7 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import fr.familia.app.core.ui.LocalFeatureFlags
+import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.model.WhoIsItGuess
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
@@ -54,7 +54,7 @@ class WhoIsItCommentsGate(private val posts: WhoIsItRepository?, private val pos
     @Composable
     override fun isOpen(env: FeedSocialEnv): Boolean {
         val me = env.me.id
-        if (post.authorId == me || LocalFeatureFlags.current.isOwner) return true
+        if (post.authorId == me || LocalIsOwner.current) return true
         val flow = remember(post.id, posts) { posts?.observeGuesses(post.id)?.catch { emit(emptyList()) } ?: flowOf(emptyList()) }
         val guesses by flow.collectAsStateWithLifecycle(initialValue = emptyList())
         return whoIsItAnswered(guesses, me)

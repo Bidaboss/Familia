@@ -18,11 +18,9 @@ import fr.familia.app.R
 import fr.familia.app.core.calendar.CalendarEntry
 import fr.familia.app.core.calendar.addToCalendar
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.share.eventShare
 import fr.familia.app.core.share.share
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.photo.CoverBanner
 import fr.familia.app.feature.events.album.EventAlbumSection
 import fr.familia.app.feature.events.bring.BringSection
@@ -71,33 +69,30 @@ fun EventDetailRoute(
         if (state == EventDetailUiState.Missing && wasShown) onBack()
     }
     val context = LocalContext.current
-    val calendarOn = LocalFeatureFlags.current.isOn(Feature.Calendar)
-    val shareOn = LocalFeatureFlags.current.isOn(Feature.Share)
-    val expensesOn = LocalFeatureFlags.current.isOn(Feature.Expenses)
     val shown = state as? EventDetailUiState.Success
     EventDetailScreen(
         state = state,
-        onAddToCalendar = shown?.takeIf { calendarOn }?.let { success ->
+        onAddToCalendar = shown?.let { success ->
             { addToCalendar(context, CalendarEntry.forEvent(success.event, context.getString(R.string.calendar_created_from))) }
         },
-        onShare = shown?.takeIf { shareOn }?.let { success ->
+        onShare = shown?.let { success ->
             { share(context, eventShare(context, success.event, success.today)) }
         },
-        onOpenExpenses = onOpenExpenses?.takeIf { expensesOn && shown != null && canOpenExpenses(shown, currentMember) },
+        onOpenExpenses = onOpenExpenses?.takeIf { shown != null && canOpenExpenses(shown, currentMember) },
         onAnswer = viewModel::answer,
         onRetry = viewModel::retry,
         onEdit = onEdit,
         onBack = onBack,
         header = {
             val cover = (state as? EventDetailUiState.Success)?.event?.coverPhoto
-            if (cover != null && LocalFeatureFlags.current.isOn(Feature.MorePhotos)) {
+            if (cover != null) {
                 CoverBanner(cover, Modifier.padding(bottom = 8.dp))
             }
         },
         album = {
             val success = state as? EventDetailUiState.Success
             // « Me le rappeler » (récit 56), private, right under « Je viens ».
-            if (success != null && LocalFeatureFlags.current.isOn(Feature.MyReminders) && container?.eventReminderRepository != null) {
+            if (success != null && container?.eventReminderRepository != null) {
                 EventSectionTile {
                     EventRemindersSection(
                         container, currentMember, success.event,
@@ -106,7 +101,7 @@ fun EventDetailRoute(
                 }
             }
             // « On y va ensemble » (récit 52), right under « Je viens »: me and the children I answer for.
-            if (success != null && LocalFeatureFlags.current.isOn(Feature.Carpool)) {
+            if (success != null) {
                 EventSectionTile {
                     CarpoolSection(
                         container, currentMember, eventId,
@@ -116,24 +111,24 @@ fun EventDetailRoute(
                 }
             }
             // « Qui apporte quoi » (récit 4 bis), before the album.
-            if (success != null && LocalFeatureFlags.current.isOn(Feature.Bring)) {
+            if (success != null) {
                 EventSectionTile {
                     BringSection(container, currentMember, eventId, success.canManage, onOpenRecipe = onOpenRecipe)
                 }
             }
-            if (success != null && LocalFeatureFlags.current.isOn(Feature.EventAlbums)) {
+            if (success != null) {
                 EventSectionTile {
                     EventAlbumSection(container, currentMember, eventId, isAlbumOpen(success.event, success.today), onOpenAlbum)
                 }
             }
             // Its polls (récit 2 quater): a date, a menu, a place, asked to its guests.
-            if (success != null && LocalFeatureFlags.current.isOn(Feature.Polls)) {
+            if (success != null) {
                 EventPollsSection(container, currentMember, eventId, success.today, onNewPoll, onOpenPoll, tile = { content ->
                     EventSectionTile { content() }
                 })
             }
             // The comments (récit 28), last: they can grow long.
-            if (success != null && LocalFeatureFlags.current.isOn(Feature.Comments)) {
+            if (success != null) {
                 EventSectionTile {
                     EventCommentsSection(container, currentMember, eventId)
                 }

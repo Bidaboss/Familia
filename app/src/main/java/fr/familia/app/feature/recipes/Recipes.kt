@@ -14,7 +14,7 @@ import java.text.Normalizer
 /*
  * The recipe book (PRD, récit 38): every member reads every recipe and writes their own. Only
  * its author edits and removes it (récit 114); the rules check the same
- * (firestore.rules, « Carnet de recettes »). Hidden behind Feature.Recipes.
+ * (firestore.rules, « Carnet de recettes »).
  */
 
 /** [memberId] set: only the recipes this member noted, from their profile (DESIGN-171). */

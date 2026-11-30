@@ -9,9 +9,6 @@ import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.TreeRepository
 import fr.familia.app.core.model.CapsuleLeftover
 import fr.familia.app.core.model.ChallengeRotation
-import fr.familia.app.core.model.Feature
-import fr.familia.app.core.model.FeatureTier
-import fr.familia.app.core.model.tier
 import fr.familia.app.feature.discover.DiscoverModule
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Household
@@ -80,30 +77,6 @@ class AdministrationViewModel(
 
     /** True when the server refused a change: the screen says so once. */
     val actionFailed: StateFlow<Boolean> = _actionFailed.asStateFlow()
-
-    /** The module switches of config/app, live (PRD rév. 120: hidden until ready). */
-    val features: StateFlow<Map<String, Boolean>> = (appConfig?.observeAppConfig()?.map { it.features } ?: emptyFlow())
-        .catch { e -> if (e is CancellationException) throw e }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-
-    init {
-        // « La base » has no switch any more (l'admin le 18/11, 20 h 39). The server still reads
-        // config/app for some of them (comments, bring, vœux…): the admin principal's first visit
-        // writes them on, once. Refused (Voir comme, rules not yet published): tried again next time.
-        appConfig?.let { repo ->
-            viewModelScope.launch {
-                try {
-                    val switched = repo.observeAppConfig().first().features
-                    Feature.entries
-                        .filter { it.tier == FeatureTier.Base && switched[it.key] != true }
-                        .forEach { repo.setFeature(it.key, true) }
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                }
-            }
-        }
-    }
 
     /** The order of « À découvrir » saved in config/app (AVIS-19 partie 2); empty: the default. */
     val discoverOrder: StateFlow<List<String>> = (appConfig?.observeAppConfig()?.map { it.discoverOrder } ?: emptyFlow())
@@ -205,20 +178,6 @@ class AdministrationViewModel(
         viewModelScope.launch {
             try {
                 repo.pick(month, choiceId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _actionFailed.value = true
-            }
-        }
-    }
-
-    /** Switches [feature] on or off for the family; the admin principal always sees it. */
-    fun setFeature(feature: Feature, on: Boolean) {
-        val repo = appConfig ?: return
-        viewModelScope.launch {
-            try {
-                repo.setFeature(feature.key, on)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

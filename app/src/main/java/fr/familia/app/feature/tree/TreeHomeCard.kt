@@ -49,7 +49,7 @@ import java.time.ZoneId
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** The card of l'arbre de la famille (récit 35) on the Accueil, behind Feature.Tree. */
+/** The card of l'arbre de la famille (récit 35) on the Accueil. */
 @Composable
 fun TreeHomeCard(
     container: AppContainer?,

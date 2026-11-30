@@ -19,7 +19,7 @@ import java.time.temporal.TemporalAdjusters
  * The slideshow of the month (PRD, récit 42): the photos of the month, the birthdays, and a video
  * made with the film of the trips (PRODUIT-33). It shows on the Accueil from the last Sunday of the
  * month. Each member only sees what they already saw: the trips they follow, and the events that
- * concern them (the shared function concerns). Hidden behind Feature.MonthSlideshow.
+ * concern them (the shared function concerns).
  */
 
 /** The last Sunday of [month], when the slideshow comes to the Accueil. */

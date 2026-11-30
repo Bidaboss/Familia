@@ -8,9 +8,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.familyToday
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.feature.yearinreview.YearInReviewAgainButton
 import fr.familia.app.feature.yearinreview.openableReviewYear
 
@@ -47,7 +45,7 @@ fun GoodNewsFeedRoute(
         onRetry = viewModel::retry,
         onDismissError = viewModel::dismissError,
         onBack = onBack,
-        littleOnesOn = LocalFeatureFlags.current.isOn(Feature.LittleOnes),
+        littleOnesOn = true,
         onLittleOnesOnly = viewModel::showLittleOnesOnly,
         yearAgain = yearAgain,
     )

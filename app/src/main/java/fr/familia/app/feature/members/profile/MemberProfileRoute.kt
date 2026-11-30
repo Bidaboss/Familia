@@ -13,9 +13,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.model.wishesListId
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.wishes.BirthdayCardsSection
@@ -59,28 +57,22 @@ fun MemberProfileRoute(
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val flags = LocalFeatureFlags.current
-    val wishesOn = flags.isOn(Feature.BirthdayWishes)
-    val cardOn = flags.isOn(Feature.MemberCard)
-    val giftsOn = flags.isOn(Feature.Gifts)
-    val genealogyOn = flags.isOn(Feature.Genealogy)
-    val goodNewsOn = flags.isOn(Feature.GoodNews)
     val recipesOn = onOpenRecipes != null
     val v2Model: MemberProfileV2ViewModel = viewModel(
-        key = "profile-v2-$memberId-$genealogyOn-$goodNewsOn-$cardOn-$giftsOn-$recipesOn",
+        key = "profile-v2-$memberId-$recipesOn",
         factory = viewModelFactory {
             initializer {
                 MemberProfileV2ViewModel(
                     container?.memberRepository,
-                    container?.genealogyRepository?.takeIf { genealogyOn },
+                    container?.genealogyRepository,
                     container?.eventRepository,
                     container?.rsvpRepository,
-                    container?.goodNewsRepository?.takeIf { goodNewsOn },
+                    container?.goodNewsRepository,
                     readerId = currentMember.id,
                     memberId = memberId,
                     today = LocalDate.now(ZoneId.of("Europe/Paris")),
-                    memberCards = container?.memberCardRepository?.takeIf { cardOn },
-                    gifts = container?.giftRepository?.takeIf { giftsOn },
+                    memberCards = container?.memberCardRepository,
+                    gifts = container?.giftRepository,
                     recipes = container?.recipeRepository?.takeIf { recipesOn },
                     photos = container?.memberPhotoRepository,
                     notes = container?.memberNoteRepository,
@@ -118,7 +110,7 @@ fun MemberProfileRoute(
         onBack = onBack,
         onEdit = v2Model::startEdit,
         onDismissBravo = viewModel::dismissBravo,
-        wishes = if (wishesOn) ({ person -> BirthdayCardsSection(container, currentMember, person) }) else null,
+        wishes = ({ person -> BirthdayCardsSection(container, currentMember, person) }),
         v2 = ProfileV2Ui(
             v2State,
             onOpenEvent = onOpenEvent,
@@ -127,13 +119,13 @@ fun MemberProfileRoute(
             onSavePhoto = v2Model::savePhoto,
             onRemovePhoto = v2Model::removePhoto,
             onSaveCard = v2Model::saveCard,
-            onOpenWishes = if (giftsOn) ({ giftActions.onOpenList(wishesListId(memberId)) }) else null,
-            onPrepareSurprise = if (giftsOn && !viewingAs && memberId != currentMember.id) ({ giftActions.onPrepareSurprise(memberId) }) else null,
+            onOpenWishes = ({ giftActions.onOpenList(wishesListId(memberId)) }),
+            onPrepareSurprise = if (!viewingAs && memberId != currentMember.id) ({ giftActions.onPrepareSurprise(memberId) }) else null,
             onOpenRecipes = onOpenRecipes,
             onAddRecipe = onAddRecipe?.takeIf { memberId == currentMember.id },
             onRenameHousehold = v2Model::renameHousehold,
             onEditNote = v2Model::editNote,
-            onMakeIdea = if (giftsOn && !viewingAs) ({ note -> giftActions.onMakeIdea(memberId, note) }) else null,
+            onMakeIdea = if (!viewingAs) ({ note -> giftActions.onMakeIdea(memberId, note) }) else null,
             edit = edit?.takeIf { mayEdit },
             onStartEdit = if (mayEdit) v2Model::startEdit else null,
             onDraft = v2Model::updateDraft,

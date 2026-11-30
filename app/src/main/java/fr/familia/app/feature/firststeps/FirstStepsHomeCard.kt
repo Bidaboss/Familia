@@ -34,7 +34,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.ClayTint
 import fr.familia.app.core.theme.FamiliaClay
@@ -43,12 +42,11 @@ import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.members.photo.MemberPhotoEditor
 
 /**
- * « Mes premiers pas » on the Accueil (récit 61), behind Feature.FirstSteps switched on for the family:
+ * « Mes premiers pas » on the Accueil (récit 61):
  * the card to place, or null when there is nothing to show, or in « Voir comme ». [onOpenTastes] opens
  * my profile, where « Goûts et passions » is filled; [onOpenGoodNews] the feed of the good news.
  */
@@ -59,19 +57,15 @@ fun rememberFirstSteps(
     onOpenTastes: () -> Unit,
     onOpenGoodNews: () -> Unit,
 ): (@Composable () -> Unit)? {
-    val flags = LocalFeatureFlags.current
-    // Switched on for the family, the admin principal included: an exception to the rule where the
-    // admin sees every module first, so nothing new shows on their Accueil while it is off (PRD rév. 261).
-    if (!flags.isOnForFamily(Feature.FirstSteps) || LocalViewAs.current.viewed != null) return null
+    if (LocalViewAs.current.viewed != null) return null
     val context = LocalContext.current.applicationContext
-    val tastesOn = flags.isOn(Feature.MemberCard)
     val viewModel: FirstStepsViewModel = viewModel(
-        key = "firstSteps-${currentMember.id}-$tastesOn",
+        key = "firstSteps-${currentMember.id}",
         factory = viewModelFactory {
             initializer {
                 FirstStepsViewModel(
                     container?.memberPhotoRepository, container?.memberCardRepository, container?.goodNewsRepository,
-                    FirstStepsPreferences(context), currentMember.id, tastesOn,
+                    FirstStepsPreferences(context), currentMember.id, tastesOn = true,
                 )
             }
         },

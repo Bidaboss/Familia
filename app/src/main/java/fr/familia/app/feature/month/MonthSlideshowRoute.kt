@@ -30,7 +30,6 @@ import fr.familia.app.core.album.FilmState
 import fr.familia.app.core.album.PhotoActions
 import fr.familia.app.core.album.previewAlbumPhotos
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MonthChallenge
 import fr.familia.app.core.theme.ClayTint
@@ -41,7 +40,6 @@ import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
@@ -58,9 +56,8 @@ fun monthName(month: YearMonth): String =
 /** The slideshow of [month]: its photos, its birthdays, and the video to watch or share. */
 @Composable
 fun MonthSlideshowRoute(container: AppContainer?, currentMember: Member, month: YearMonth, onBack: () -> Unit) {
-    val treeOn = LocalFeatureFlags.current.isOn(Feature.Tree)
     val viewModel: MonthSlideshowViewModel = viewModel(
-        key = "month-$month-$treeOn",
+        key = "month-$month",
         factory = viewModelFactory {
             initializer {
                 MonthSlideshowViewModel(
@@ -70,7 +67,7 @@ fun MonthSlideshowRoute(container: AppContainer?, currentMember: Member, month: 
                     members = container?.memberRepository,
                     currentMemberId = currentMember.id,
                     month = month,
-                    tree = if (treeOn) container?.treeRepository else null,
+                    tree = container?.treeRepository,
                 )
             }
         },

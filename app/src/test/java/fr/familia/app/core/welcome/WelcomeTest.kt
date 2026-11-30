@@ -1,6 +1,5 @@
 package fr.familia.app.core.welcome
 
-import fr.familia.app.core.data.AppConfig
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
@@ -10,7 +9,6 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -25,8 +23,6 @@ class WelcomeTest {
     private val sam = member("m3", "Sam", "h2")
     private val noe = member("m4", "Noé", "h1")
     private val family = Family(listOf(Household("h1", "Foyer Un"), Household("h2", "Foyer Deux")), listOf(camille, ines, sam, noe), ownerId = "m1")
-
-    private fun config(on: Boolean) = AppConfig(null, null, features = if (on) mapOf("openingAnimation" to true) else emptyMap())
 
     @Test
     fun `there is one fruit per member, my household first`() {
@@ -63,36 +59,23 @@ class WelcomeTest {
     }
 
     @Test
-    fun `the welcome plays when its module is on for the family`() = runTest {
-        val choice = chooseWelcome(flowOf(family), flowOf(config(on = true)), ines)
-        assertTrue(choice is WelcomeChoice.Play)
-    }
-
-    @Test
-    fun `the welcome is in the base, it plays for everyone whatever config app says`() = runTest {
-        // « La base » has no switch any more (l'admin le 18/11, 20 h 39).
-        assertNotNull(chooseWelcome(flowOf(family), flowOf(config(on = false)), ines) as? WelcomeChoice.Play)
-        assertNotNull(chooseWelcome(flowOf(family), flowOf(config(on = false)), camille) as? WelcomeChoice.Play)
+    fun `the welcome plays for everyone in the family`() = runTest {
+        assertTrue(chooseWelcome(flowOf(family), ines) is WelcomeChoice.Play)
+        assertTrue(chooseWelcome(flowOf(family), camille) is WelcomeChoice.Play)
     }
 
     @Test
     fun `offline the app goes on, and the welcome waits for the next opening`() = runTest {
-        val never = flow<AppConfig> { awaitCancellation() }
-        assertEquals(WelcomeChoice.Skip, chooseWelcome(flowOf(family), never, ines))
+        val never = flow<Family> { awaitCancellation() }
+        val started = testScheduler.currentTime
+        assertEquals(WelcomeChoice.Skip, chooseWelcome(never, ines))
+        assertEquals(WELCOME_WAIT_MILLIS, testScheduler.currentTime - started)
     }
 
     @Test
     fun `a family read that fails does not block the opening`() = runTest {
         val broken = flow<Family> { throw IllegalStateException("hors ligne") }
-        assertEquals(WelcomeChoice.Skip, chooseWelcome(broken, flowOf(config(on = true)), ines))
-    }
-
-    @Test
-    fun `once seen off, the opening waits half a second at most for the modules`() = runTest {
-        val never = flow<AppConfig> { awaitCancellation() }
-        val started = testScheduler.currentTime
-        assertEquals(WelcomeChoice.Skip, chooseWelcome(flowOf(family), never, ines, WELCOME_OFF_WAIT_MILLIS))
-        assertEquals(WELCOME_OFF_WAIT_MILLIS, testScheduler.currentTime - started)
+        assertEquals(WelcomeChoice.Skip, chooseWelcome(broken, ines))
     }
 
     @Test

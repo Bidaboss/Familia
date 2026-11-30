@@ -15,12 +15,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.BirthdayCard
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.share.goodNewsShare
 import fr.familia.app.core.share.share
 import fr.familia.app.core.share.sharePhoto
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.R
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.events.comments.CommentsSection
@@ -46,9 +44,6 @@ fun GoodNewsDetailRoute(
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val wishesOn = LocalFeatureFlags.current.isOn(Feature.BirthdayWishes)
-    val shareOn = LocalFeatureFlags.current.isOn(Feature.Share)
-    val commentsOn = LocalFeatureFlags.current.isOn(Feature.NewsFeed)
     val readOnly = LocalViewAs.current.viewed != null
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -66,24 +61,20 @@ fun GoodNewsDetailRoute(
         onHide = viewModel::setHidden,
         onDismissError = viewModel::dismissError,
         onBack = onBack,
-        comments = if (commentsOn) {
-            { news ->
-                CommentsSection(
-                    repository = container?.goodNewsCommentRepository,
-                    container = container,
-                    currentMember = currentMember,
-                    key = "goodNews-comments-$postId",
-                    parentId = postId,
-                    readOnly = readOnly,
-                    canRemove = { family, comment, me -> canRemoveGoodNewsComment(news, comment, me, family) },
-                    empty = R.string.goodnews_comments_empty,
-                )
-            }
-        } else {
-            null
+        comments = { news ->
+            CommentsSection(
+                repository = container?.goodNewsCommentRepository,
+                container = container,
+                currentMember = currentMember,
+                key = "goodNews-comments-$postId",
+                parentId = postId,
+                readOnly = readOnly,
+                canRemove = { family, comment, me -> canRemoveGoodNewsComment(news, comment, me, family) },
+                empty = R.string.goodnews_comments_empty,
+            )
         },
-        wishes = if (wishesOn) ({ person -> BirthdayCardsSection(container, currentMember, person, BirthdayCard.yearOfNews(postId)) }) else null,
-        onShare = (state as? GoodNewsDetailUiState.Success)?.takeIf { shareOn }?.let { shown ->
+        wishes = ({ person -> BirthdayCardsSection(container, currentMember, person, BirthdayCard.yearOfNews(postId)) }),
+        onShare = (state as? GoodNewsDetailUiState.Success)?.let { shown ->
             {
                 // One share at a time: the photo takes a moment to come.
                 if (!sharing) {

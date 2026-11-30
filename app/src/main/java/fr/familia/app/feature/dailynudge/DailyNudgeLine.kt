@@ -18,18 +18,15 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.LocalFeatureFlags
 
-/** The gesture of the day for the Accueil, behind Feature.DailyNudge; null when there is nothing to say. */
+/** The gesture of the day for the Accueil; null when there is nothing to say. */
 @Composable
 fun rememberDailyNudge(container: AppContainer?, currentMember: Member): DailyNudge? {
-    if (!LocalFeatureFlags.current.isOn(Feature.DailyNudge)) return null
     val viewModel: DailyNudgeViewModel = viewModel(
         key = "dailyNudge-${currentMember.id}",
         factory = viewModelFactory {

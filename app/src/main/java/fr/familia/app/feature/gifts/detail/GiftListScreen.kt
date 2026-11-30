@@ -9,8 +9,6 @@ import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.photo.CoverBanner
 import fr.familia.app.core.photo.CoverThumbnail
-import fr.familia.app.core.model.Feature
-import fr.familia.app.core.ui.LocalFeatureFlags
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -363,7 +361,7 @@ private fun ItemCard(row: ItemRow, state: GiftListUiState.Success, onOpen: () ->
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 // The photo of its author (récit 44), small: the sheet shows it wide.
-                item.photo?.takeIf { LocalFeatureFlags.current.isOn(Feature.MorePhotos) }?.let { photo ->
+                item.photo?.let { photo ->
                     CoverThumbnail(photo, Modifier.padding(end = 12.dp))
                 }
                 ClayCardTitle(item.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -493,7 +491,7 @@ internal fun ItemSheetContent(row: ItemRow, state: GiftListUiState.Success, acti
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp).navigationBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        val photo = item.photo?.takeIf { LocalFeatureFlags.current.isOn(Feature.MorePhotos) }
+        val photo = item.photo
         // The photo of its author (récit 44) comes before the picture of the shop page.
         if (photo != null) CoverBanner(photo)
         rememberLinkImage(item)?.takeIf { photo == null }?.let { image ->
