@@ -191,7 +191,7 @@ class WhoIsItViewModelsTest {
         assertEquals("Mamie Jeanne", ready.answer?.who)
         assertFalse(ready.canGuess)
         assertTrue(ready.canDelete)
-        assertEquals(0, ready.players)
+        assertEquals(1, ready.players) // The parent has the app, the child author is left out.
     }
 
     @Test
