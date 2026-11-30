@@ -79,11 +79,12 @@ class PollViewModelsTest {
     }
 
     @Test
-    fun `a child answers but does not ask`() = runTest {
+    fun `a child answers, and asks a coup de main`() = runTest {
         val viewModel = PollsViewModel(FakePolls(listOf(poll("p"))), FakeMembers(), "kid1", now = { now }, today = flowOf(today))
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         val state = viewModel.uiState.value as PollsUiState.Success
-        assertFalse(state.canAsk)
+        // Only a coup de main (PRODUIT, 30/11): the form opens on it.
+        assertTrue(state.canAsk)
         assertTrue(state.open.single().meToAnswer)
     }
 
