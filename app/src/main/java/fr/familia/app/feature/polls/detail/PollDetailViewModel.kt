@@ -230,7 +230,16 @@ class PollDetailViewModel(
             authorName = me.firstName,
         )
         write {
-            if (eventRepo.getEvent(event.id) == null) eventRepo.saveEvent(event, isNew = true)
+            // Offline, a new event is not in the cache and the read fails: it is then made (relecture
+            // de la #753, B1). A retry finds the write still pending in the cache and does not redo it.
+            val made = try {
+                eventRepo.getEvent(event.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            if (made == null) eventRepo.saveEvent(event, isNew = true)
             pollRepo.chooseDate(pollId, index, event.id)
         }
     }

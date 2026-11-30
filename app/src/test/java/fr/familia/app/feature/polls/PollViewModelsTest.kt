@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls
 
+import fr.familia.app.core.data.EventRepository
 import fr.familia.app.core.model.DateAnswer
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
@@ -268,6 +269,22 @@ class PollViewModelsTest {
         viewModel.chooseDate(1, "Repas")
         assertTrue(events.saved.isEmpty())
         assertEquals(Triple("p", 1, "poll-p"), repo.chosen.single())
+    }
+
+    @Test
+    fun `offline, the read of the new event fails and the event is made all the same`() = runTest {
+        val repo = FakePolls(listOf(poll("p")))
+        val fake = FakeEvents()
+        // Offline, a new event is not in the cache: Firestore's get() throws (relecture de la #753, B1).
+        val offline = object : EventRepository by fake {
+            override suspend fun getEvent(id: String): Event? = throw IllegalStateException("offline")
+        }
+        val viewModel = PollDetailViewModel(repo, FakeMembers(), offline, "adult1", "p", now = { now })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        viewModel.chooseDate(1, "Repas")
+        assertEquals("poll-p", fake.saved.single().first.id)
+        assertEquals(Triple("p", 1, "poll-p"), repo.chosen.single())
+        assertNull((viewModel.uiState.value as PollDetailUiState.Success).error)
     }
 
     @Test
