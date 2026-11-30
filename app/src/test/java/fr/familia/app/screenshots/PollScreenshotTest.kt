@@ -14,6 +14,7 @@ import fr.familia.app.feature.polls.edit.PollModify
 import fr.familia.app.feature.polls.edit.previewPlanned
 import fr.familia.app.feature.polls.edit.previewPollEdit
 import fr.familia.app.feature.polls.list.PollsScreen
+import fr.familia.app.feature.polls.list.PollsUiState
 import fr.familia.app.feature.polls.list.previewPolls
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,6 +32,9 @@ class PollScreenshotTest {
     private val today = LocalDate.of(2026, 11, 20)
 
     private val list: @Composable () -> Unit = { Surface { PollsScreen(previewPolls(), {}, {}, {}, {}, today = today) } }
+    private val empty: @Composable () -> Unit = {
+        Surface { PollsScreen(PollsUiState.Success(open = emptyList(), closed = emptyList(), canAsk = true), {}, {}, {}, {}, today = today) }
+    }
     private val form: @Composable () -> Unit = { Surface { PollEditScreen(previewPollEdit(), {}, {}, {}, {}, {}, {}, {}, today = today, planned = previewPlanned()) } }
     private val formChoice: @Composable () -> Unit = {
         Surface { PollEditScreen(previewPollEdit(Poll.Kind.Choice), {}, {}, {}, {}, {}, {}, {}, today = today) }
@@ -69,6 +73,13 @@ class PollScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun pollsFontScale200() = capture("sondages_liste_police_200", content = list)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun pollsFontScale130() = capture("sondages_liste_police_130", content = list)
+
+    @Test
+    fun pollsEmptyLight() = capture("sondages_liste_vide_clair", content = empty)
 
     @Test
     fun pollFormLight() = capture("sondage_nouveau_clair", content = form)
