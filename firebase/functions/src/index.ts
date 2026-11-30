@@ -1078,7 +1078,7 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
   } catch (e) {
     console.error('whoIsItReveal', e);
   }
-  // The question of the week is gone (l'admin, 30/11): its data goes, once (accord de Kévin, 21 h 56).
+  // The question of the week is gone (l'admin, 30/11): its data goes, once (accord de l'admin, 30/11 21 h 56).
   try {
     await purgeWeeklyQuestionsOnce(getFirestore(), removeStoragePrefix, new Date());
   } catch (e) {
@@ -1158,7 +1158,6 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
   }
 });
 
-/** The files under a prefix of the default bucket, with their date and size. */
 /** Every file under [prefix] in Storage goes; returns how many. */
 const removeStoragePrefix = async (prefix: string): Promise<number> => {
   const [files] = await getStorage().bucket().getFiles({ prefix });
@@ -1166,6 +1165,7 @@ const removeStoragePrefix = async (prefix: string): Promise<number> => {
   return files.length;
 };
 
+/** The files under a prefix of the default bucket, with their date and size. */
 const listStoredFiles = async (prefix: string): Promise<StoredFile[]> => {
   const [files] = await getStorage().bucket().getFiles({ prefix });
   return files.map((f) => ({

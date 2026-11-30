@@ -1,5 +1,5 @@
 // La question de la semaine est retirée (l'admin, 30/11) : ses données partent, une seule fois.
-// Kévin a donné son accord le 30/11 à 21 h 56 et 21 h 57, sans sauvegarde ni liste : « rien n'a été utilisé ».
+// L'admin a donné son accord le 30/11 à 21 h 56 et 21 h 57, sans sauvegarde ni liste : « rien n'a été utilisé ».
 // La purge passe par arrivalReminder, jamais par l'appli. Un repère dans config la rend idempotente.
 // Restent les souvenirs déjà gagnés et les feuilles de l'arbre : l'arbre ne rétrécit jamais.
 import { FieldValue, Firestore } from 'firebase-admin/firestore';
