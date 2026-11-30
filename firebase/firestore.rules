@@ -144,6 +144,11 @@ service cloud.firestore {
       return value is string && value.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
     }
 
+    // A text that is not blank, of [max] characters at most.
+    function isText(value, max) {
+      return value is string && value.trim().size() > 0 && value.size() <= max;
+    }
+
     // A missing member makes getAfter fail, which refuses the write. One call per parent keeps
     // the rules under the limit of 10 document reads of a single write.
     function isAdultMember(memberId) {
@@ -530,9 +535,9 @@ service cloud.firestore {
       allow create, update: if isMember()
         && exists(/databases/$(database)/documents/events/$(eventId))
         && exists(memberPath(memberId))
-        && canAnswerFor(memberId)
+        && (canAnswerFor(memberId) || caresFor(memberId))
         && isValidRsvp(nd());
-      allow delete: if isMember() && canAnswerFor(memberId);
+      allow delete: if isMember() && (canAnswerFor(memberId) || caresFor(memberId));
     }
 
     // --- Qui apporte quoi (PRD, récit 4 bis) -------------------------------------------------------
@@ -974,216 +979,6 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // --- Coups de main (PRD, récits 13 à 18) ---------------------------------------------------------
-
-    // A day AAAA-MM-JJ as a timestamp at midnight UTC.
-    function helpDay(d) {
-      return timestamp.date(int(d[0:4]), int(d[5:7]), int(d[8:10]));
-    }
-
-    // Not in the past. One day of slack covers the gap between Paris and UTC.
-    function isHelpDayAhead(d) {
-      return helpDay(d) > request.time - duration.value(1, 'd');
-    }
-
-    function isHelpTime(t) {
-      return t == null || (t is string && t.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$'));
-    }
-
-    // Who the request is for: the author, or one of their children for an adult. The admin
-    // principal asks for anyone.
-    function canAskFor(memberId) {
-      return memberId == myMemberId()
-        || isOwner()
-        || (me().profile == 'adult' && isParentOf(memberId));
-    }
-
-    // Only the author, the people warned and the responsible adults of a helped child see a
-    // request (carte PRODUIT-8). viewerIds is the author followed by notifyIds, so the app can
-    // query it with array-contains. The responsible adults of a child are always in notifyIds (récit 14), except
-    // the author.
-    function hasValidAudience(r) {
-      return r.notifyIds is list
-        && r.notifyIds.size() > 0 && r.notifyIds.size() <= 30
-        && !(r.authorId in r.notifyIds)
-        && r.viewerIds == [r.authorId].concat(r.notifyIds)
-        && (get(memberPath(r.forMemberId)).data.profile == 'adult'
-            || r.viewerIds.hasAll(get(memberPath(r.forMemberId)).data.parentIds));
-    }
-
-    // The volunteer's short word (récit 16, spec rév. 8): optional, 200 characters at most.
-    function isVolunteerNote(v) {
-      return v == null || (v is string && v.size() <= 200);
-    }
-
-    // The 19 fields, plus volunteerNote, photo and unavailableIds when there are some (older
-    // requests have 19).
-    function isValidHelpRequest(r) {
-      return r.keys().hasAll(['kind', 'title', 'date', 'startTime', 'endTime', 'place', 'note', 'authorId',
-                              'authorName', 'forMemberId', 'notifyIds', 'viewerIds', 'status', 'volunteerId',
-                              'volunteerName', 'declinedBy', 'thankedAt', 'createdAt', 'updatedAt'])
-        && r.keys().hasOnly(['kind', 'title', 'date', 'startTime', 'endTime', 'place', 'note', 'authorId',
-                             'authorName', 'forMemberId', 'notifyIds', 'viewerIds', 'status', 'volunteerId',
-                             'volunteerName', 'declinedBy', 'thankedAt', 'createdAt', 'updatedAt',
-                             'volunteerNote', 'photo', 'unavailableIds', 'mentionIds', 'placeKind', 'placeHouseholdId'])
-        && isVolunteerNote(r.get('volunteerNote', null))
-        && r.get('unavailableIds', []) is list && r.get('unavailableIds', []).size() <= 20
-        && r.kind in ['childcare', 'ride', 'other']
-        && r.title is string && r.title.size() > 0 && r.title.size() <= 80
-        && isDay(r.date)
-        && isHelpTime(r.startTime) && isHelpTime(r.endTime)
-        && (r.startTime == null || r.endTime == null || r.startTime < r.endTime)
-        && (r.place == null || (r.place is string && r.place.size() <= 120))
-        // « Où » like the events (récit 74, l'admin 20/11): autre, une adresse, or chez un foyer.
-        && isValidPlace(r)
-        && (r.note == null || (r.note is string && r.note.size() <= 1000))
-        // « @Prénom » in the note names only people who are warned (l'admin, 19/11).
-        && hasCommentMentions(r) && r.notifyIds.hasAll(r.get('mentionIds', []))
-        && r.authorName is string && r.authorName.size() > 0 && r.authorName.size() <= 40
-        && r.forMemberId is string && exists(memberPath(r.forMemberId))
-        && r.status in ['open', 'taken', 'cancelled']
-        && (r.declinedBy == null || r.declinedBy is string)
-        && r.updatedAt == request.time
-        && hasValidAudience(r);
-    }
-
-    // The image of a request (l'admin 16/11, a QR code): optional, the base of a photo sent beforehand
-    // to helpRequests/{requestId}/{memberId}/{photoId} (storage.rules). Whoever writes the request
-    // adds, changes or removes it, but only names a photo of their own folder.
-    function isValidHelpPhoto(requestId, r, before) {
-      return r.get('photo', null) == null
-        || (before != null && r.photo == before.get('photo', null))
-        || (r.photo is string
-            && r.photo.matches('^helpRequests/' + requestId + '/[A-Za-z0-9]{1,40}/[A-Za-z0-9]{1,40}$')
-            && r.photo.split('/')[2] == myMemberId());
-    }
-
-    // Modify or cancel (Règles et droits): the admin principal all requests, anyone their own, an
-    // adult those for or by their children.
-    function canManageHelp(r) {
-      return isOwner()
-        || r.authorId == myMemberId()
-        || (me().profile == 'adult' && (isParentOf(r.authorId) || isParentOf(r.forMemberId)));
-    }
-
-    function helpChanges(fields) {
-      return changedOnly(fields.concat(['updatedAt']))
-        && isNow('updatedAt');
-    }
-
-    // « Je m'en occupe »: an adult who was warned takes an open request, never their own. The app
-    // writes it in a transaction, so of two volunteers at once only the first one wins.
-    function isHelpTake() {
-      return resource.data.status == 'open'
-        && nd().status == 'taken'
-        && helpChanges(['status', 'volunteerId', 'volunteerName', 'volunteerNote'])
-        && byMe('volunteerId')
-        && myMemberId() in resource.data.notifyIds
-        && me().profile == 'adult'
-        && myName('volunteerName')
-        && isVolunteerNote(nd().get('volunteerNote', null));
-    }
-
-    // The volunteer withdraws: the request is open again.
-    function isHelpWithdraw() {
-      return resource.data.status == 'taken'
-        && nd().status == 'open'
-        && helpChanges(['status', 'volunteerId', 'volunteerName', 'volunteerNote'])
-        && wasByMe('volunteerId')
-        && nd().volunteerId == null
-        && nd().volunteerName == null
-        && nd().get('volunteerNote', null) == null;
-    }
-
-    // The volunteer writes, changes or clears their word later, and nothing else.
-    function isHelpNote() {
-      return resource.data.status == 'taken'
-        && wasByMe('volunteerId')
-        && helpChanges(['volunteerNote'])
-        && isVolunteerNote(nd().get('volunteerNote', null));
-    }
-
-    // « Je ne peux pas » (carte PRODUIT-22): only when the request was sent to one person.
-    function isHelpDecline() {
-      return resource.data.status == 'open'
-        && resource.data.declinedBy == null
-        && resource.data.notifyIds.size() == 1
-        && helpChanges(['declinedBy'])
-        && resource.data.notifyIds[0] == myMemberId()
-        && byMe('declinedBy');
-    }
-
-    // « Pas dispo » (présentation R1 bis) when others were warned too: someone warned adds their
-    // own id, once, and the request stays open for the others. Nobody is told.
-    function isHelpUnavailable() {
-      let before = resource.data.get('unavailableIds', []);
-      let after = nd().get('unavailableIds', []);
-      return resource.data.status == 'open'
-        && resource.data.notifyIds.size() > 1
-        && helpChanges(['unavailableIds'])
-        && myMemberId() in resource.data.notifyIds
-        && !(myMemberId() in before)
-        && after is list
-        && after.size() == before.size() + 1
-        && after.toSet() == before.toSet().union([myMemberId()].toSet());
-    }
-
-    // « Merci », once, by whoever manages a request that was taken.
-    function isHelpThanks() {
-      return resource.data.status == 'taken'
-        && resource.data.thankedAt == null
-        && helpChanges(['thankedAt'])
-        && isNow('thankedAt')
-        && canManageHelp(resource.data);
-    }
-
-    // Modify, widen to other people or cancel. The author, the person helped, the volunteer and
-    // the creation time never change; the volunteer stays among the people warned; a new date is
-    // not in the past; widening clears a « Je ne peux pas », and may clear the « Pas dispo ». A
-    // cancelled request stays cancelled.
-    function isHelpEdit(requestId) {
-      return resource.data.status != 'cancelled'
-        && nd().status in [resource.data.status, 'cancelled']
-        && !nd().diff(resource.data).affectedKeys()
-              .hasAny(['authorId', 'authorName', 'forMemberId', 'volunteerId', 'volunteerName', 'volunteerNote', 'thankedAt', 'createdAt'])
-        && nd().declinedBy in [resource.data.declinedBy, null]
-        && nd().get('unavailableIds', []) in [resource.data.get('unavailableIds', []), []]
-        && (resource.data.volunteerId == null || resource.data.volunteerId in nd().notifyIds)
-        && (same('date') || isHelpDayAhead(nd().date))
-        && canManageHelp(resource.data)
-        && isValidHelpRequest(nd())
-        && isValidHelpPhoto(requestId, nd(), resource.data);
-    }
-
-    // helpRequests/{requestId}. One update rule; each case starts with the cheap checks that tell
-    // the cases apart, which keeps a write far from the limit of 1000 expressions per request.
-    match /helpRequests/{requestId} {
-      // The admin principal reads them all (backup, and « Modifier : toutes »); the tab only lists
-      // the requests where one is in viewerIds.
-      allow read: if isMember() && (myMemberId() in resource.data.viewerIds || isOwner());
-
-      allow create: if isMember()
-        && isValidHelpRequest(nd())
-        && byMe('authorId')
-        && myName('authorName')
-        && canAskFor(nd().forMemberId)
-        && isHelpDayAhead(nd().date)
-        && nd().status == 'open'
-        && nd().volunteerId == null
-        && nd().volunteerName == null
-        && nd().declinedBy == null
-        && nd().get('unavailableIds', []).size() == 0
-        && nd().thankedAt == null
-        && nd().get('volunteerNote', null) == null
-        && isValidHelpPhoto(requestId, nd(), null)
-        && isNow('createdAt');
-
-      allow update: if isMember()
-        && (isHelpTake() || isHelpWithdraw() || isHelpNote() || isHelpDecline() || isHelpUnavailable() || isHelpThanks() || isHelpEdit(requestId));
-
-      allow delete: if isMember() && canManageHelp(resource.data);
-    }
-
     // --- Bonnes nouvelles (PRD, récit 32) ----------------------------------------------------------
     //
     // goodNews/{postId}: a short text, one to three photos in Storage (goodNews/{authorId}/{postId}/,
@@ -1519,246 +1314,6 @@ service cloud.firestore {
         && (wasByMe('authorId')
             || caresFor(resource.data.authorId)
             || isOwner());
-    }
-
-    // --- Bons plans et bonnes adresses (PRD, récit 45, PRODUIT-60) ------------------------------
-    //
-    // goodDeals/{dealId}: kind 'deal' (a bon plan: it leaves the list at endsAt, and the server
-    // deletes it 30 days later) or 'address' (a bonne adresse: lasting, in a category). The adults
-    // publish; the author and the admin principal change or remove. Every member reads them and
-    // adds or removes only their own id: interestedIds on a deal (« Ça m'intéresse », children
-    // too), recommendedIds on an address (« Je recommande aussi », adults but its author). The
-    // photo of a deal is in Storage at goodDeals/{dealId}/{authorId}/; the server removes it with
-    // the post. The audience is the whole family today (the circles change the read rule here).
-
-    function isGoodDealText(t, min, max) {
-      return t is string && t.trim().size() >= min && t.size() <= max;
-    }
-
-    function isGoodDealLink(l) {
-      return l == null || (l is string && l.size() <= 500 && l.matches('^https?://[^ ]+$'));
-    }
-
-    function isGoodDealPhone(p) {
-      return p == null || (p is string && p.matches('^[+]?[0-9 .()-]{4,20}$'));
-    }
-
-    // The photo of a deal: none, unchanged, or one the caller sent to their own folder of this deal.
-    function isGoodDealPhoto(dealId, d, before) {
-      return d.photo == null
-        || (before != null && d.photo == before.photo)
-        || (d.photo is string
-            && d.photo.matches('^goodDeals/' + dealId + '/[A-Za-z0-9]{1,40}/[A-Za-z0-9]{1,40}$')
-            && d.photo.split('/')[2] == myMemberId());
-    }
-
-    // A deal ends after now and within 3 months (92 days); an end left unchanged may have passed.
-    function isGoodDealEnd(d, before) {
-      return (before != null && d.endsAt == before.endsAt)
-        || (d.endsAt is timestamp && d.endsAt > request.time && d.endsAt <= request.time + duration.value(92, 'd'));
-    }
-
-    function isValidGoodDeal(dealId, d, before) {
-      return hasExactly(d, ['kind', 'title', 'text', 'link', 'place', 'phone', 'category', 'endsAt', 'photo',
-                              'interestedIds', 'recommendedIds', 'authorId', 'authorName', 'createdAt', 'updatedAt'])
-        && isGoodDealText(d.title, 1, 80)
-        && isGoodDealText(d.text, 0, 500)
-        && isGoodDealLink(d.link)
-        && (d.place == null || isGoodDealText(d.place, 1, 80))
-        && d.interestedIds is list && d.recommendedIds is list
-        && d.authorName is string && d.authorName.size() > 0 && d.authorName.size() <= 40
-        && d.updatedAt == request.time
-        && ((d.kind == 'deal' && d.category == null && d.phone == null
-             && isGoodDealEnd(d, before) && isGoodDealPhoto(dealId, d, before))
-            || (d.kind == 'address' && d.endsAt == null && d.photo == null && isGoodDealPhone(d.phone)
-                && d.category in ['health', 'home', 'car', 'kids', 'outings', 'other']));
-    }
-
-    function canManageGoodDeal(d) {
-      return d.authorId == myMemberId() || isOwner();
-    }
-
-    // The caller adds or removes their own id in [field], and nothing else changes.
-    function isOwnGoodDealMark(field) {
-      let before = resource.data[field];
-      let after = nd()[field];
-      return changedOnly([field])
-        && after is list && after.size() <= 100
-        && ((after.toSet() == before.toSet().union([myMemberId()].toSet()) && after.size() == before.size() + 1)
-            || (after.toSet() == before.toSet().difference([myMemberId()].toSet()) && after.size() == before.size() - 1));
-    }
-
-    function isGoodDealEdit(dealId) {
-      return canManageGoodDeal(resource.data)
-        && isValidGoodDeal(dealId, nd(), resource.data)
-        && nd().diff(resource.data).unchangedKeys()
-             .hasAll(['kind', 'authorId', 'authorName', 'createdAt', 'interestedIds', 'recommendedIds']);
-    }
-
-    match /goodDeals/{dealId} {
-      allow read: if isMember();
-
-      allow create: if isMember()
-        && me().profile == 'adult'
-        && isValidGoodDeal(dealId, nd(), null)
-        && byMe('authorId')
-        && myName('authorName')
-        && nd().interestedIds.size() == 0
-        && nd().recommendedIds.size() == 0
-        && isNow('createdAt');
-
-      allow update: if isMember()
-        && (isGoodDealEdit(dealId)
-            || (resource.data.kind == 'deal' && isOwnGoodDealMark('interestedIds'))
-            || (resource.data.kind == 'address' && resource.data.authorId != myMemberId()
-                && me().profile == 'adult' && isOwnGoodDealMark('recommendedIds')));
-
-      allow delete: if isMember() && canManageGoodDeal(resource.data);
-    }
-
-    // --- On se prête (PRD, récit 51) ------------------------------------------------------------
-    //
-    // lendItems/{itemId}: a thing an adult is happy to lend (« l'appareil à raclette »), in a
-    // category, with an optional photo in Storage at lendItems/{itemId}/{ownerId}/. Every member
-    // reads them; the adults add theirs; the owner and the admin principal change or remove one.
-    // Everyone sees only `lent`: who asked or has it, and since when, live apart in
-    // lendLoans/{itemId}, which only the owner, the borrower and the admin principal (for the
-    // export) read (EXPERT-9, PRD rév. 268). The loan: an adult who is not the owner asks, in their
-    // own name, with optional dates (the loan created and `lent` set to true, in one batch); the
-    // owner says « D'accord » ('asked' to 'lent'); « Pas cette fois » (the owner), a dropped ask
-    // (the borrower) or « Rendu » (either) remove the loan and set `lent` back to false, in one
-    // batch. A child reads, never asks. No money anywhere. remindedAt is the server's (the one
-    // reminder 3 days after « until »). The server removes the loan of a thing removed.
-
-    function isLendText(t, min, max) {
-      return t is string && t.trim().size() >= min && t.size() <= max;
-    }
-
-    function lendItemPath(itemId) {
-      return /databases/$(database)/documents/lendItems/$(itemId);
-    }
-
-    function lendLoanPath(itemId) {
-      return /databases/$(database)/documents/lendLoans/$(itemId);
-    }
-
-    // The photo: none, unchanged, or one the caller sent to their own folder of this item.
-    function isLendPhoto(itemId, d, before) {
-      return d.photo == null
-        || (before != null && d.photo == before.photo)
-        || (d.photo is string
-            && d.photo.matches('^lendItems/' + itemId + '/[A-Za-z0-9]{1,40}/[A-Za-z0-9]{1,40}$')
-            && d.photo.split('/')[2] == myMemberId());
-    }
-
-    function isValidLendItem(itemId, d, before) {
-      return hasExactly(d, ['name', 'note', 'category', 'photo', 'ownerId', 'ownerName', 'lent', 'createdAt', 'updatedAt'])
-        && isLendText(d.name, 1, 60)
-        && isLendText(d.note, 0, 300)
-        && d.category in ['kitchen', 'diy', 'baby', 'sport', 'travel', 'other']
-        && isLendPhoto(itemId, d, before)
-        && d.ownerName is string && d.ownerName.size() > 0 && d.ownerName.size() <= 40
-        && d.lent is bool
-        && d.updatedAt == request.time;
-    }
-
-    // The optional dates of an ask: none, or within a year, and the return not before the start.
-    function isLendDates(d) {
-      return (d.from == null || (d.from is timestamp && d.from <= request.time + duration.value(366, 'd')))
-        && (d.until == null || (d.until is timestamp && d.until > request.time - duration.value(1, 'd')
-                                && d.until <= request.time + duration.value(366, 'd')))
-        && (d.from == null || d.until == null || d.until >= d.from);
-    }
-
-    // Only `lent` and the time change.
-    function isLendFlip(from, to) {
-      return resource.data.lent == from && nd().lent == to
-        && changedOnly(['lent', 'updatedAt'])
-        && isNow('updatedAt');
-    }
-
-    // The owner edits the thing itself; `lent` stays as it is.
-    function isLendEdit(itemId) {
-      return (wasByMe('ownerId') || isOwner())
-        && isValidLendItem(itemId, nd(), resource.data)
-        && changedOnly(['name', 'note', 'category', 'photo', 'updatedAt']);
-    }
-
-    // The thing taken by an ask, created in the same batch in the caller's name.
-    function isLendTaken(itemId) {
-      return isLendFlip(false, true)
-        && !exists(lendLoanPath(itemId))
-        && existsAfter(lendLoanPath(itemId))
-        && getAfter(lendLoanPath(itemId)).data.borrowerId == myMemberId();
-    }
-
-    // The thing free again, its loan removed in the same batch, by the owner or the borrower.
-    function isLendFreed(itemId) {
-      return isLendFlip(true, false)
-        && !existsAfter(lendLoanPath(itemId))
-        && (wasByMe('ownerId')
-            || (exists(lendLoanPath(itemId)) && get(lendLoanPath(itemId)).data.borrowerId == myMemberId()));
-    }
-
-    match /lendItems/{itemId} {
-      allow read: if isMember();
-
-      allow create: if isMember()
-        && me().profile == 'adult'
-        && isValidLendItem(itemId, nd(), null)
-        && nd().lent == false
-        && byMe('ownerId')
-        && myName('ownerName')
-        && isNow('createdAt');
-
-      allow update: if isMember() && (isLendEdit(itemId) || isLendTaken(itemId) || isLendFreed(itemId));
-
-      allow delete: if isMember() && (wasByMe('ownerId') || isOwner());
-    }
-
-    // lendLoans/{itemId}: the ask, then the loan, of one thing. `parties` is [ownerId, borrowerId],
-    // for the app to read its own with one query.
-    function isValidLendAsk(itemId, d) {
-      let item = get(lendItemPath(itemId)).data;
-      return hasExactly(d, ['ownerId', 'parties', 'status', 'borrowerId', 'borrowerName', 'from', 'until',
-                              'askedAt', 'lentAt', 'remindedAt', 'updatedAt'])
-        && me().profile == 'adult'
-        && item.lent == false
-        && getAfter(lendItemPath(itemId)).data.lent == true
-        && item.ownerId != myMemberId()
-        && d.ownerId == item.ownerId
-        && d.borrowerId == myMemberId()
-        && d.borrowerName == me().firstName
-        && d.parties == [item.ownerId, myMemberId()]
-        && d.status == 'asked'
-        && isLendDates(d)
-        && d.askedAt == request.time
-        && d.lentAt == null && d.remindedAt == null
-        && d.updatedAt == request.time;
-    }
-
-    match /lendLoans/{itemId} {
-      allow read: if isMember() && (myMemberId() in resource.data.parties || isOwner());
-
-      // « Je voudrais l'emprunter », with the thing taken in the same batch.
-      allow create: if isMember() && exists(lendItemPath(itemId)) && isValidLendAsk(itemId, nd());
-
-      // « D'accord »: the owner lends to the one who asked, with their dates.
-      allow update: if isMember()
-        && resource.data.status == 'asked'
-        && wasByMe('ownerId')
-        && changedOnly(['status', 'lentAt', 'updatedAt'])
-        && nd().status == 'lent'
-        && isNow('lentAt')
-        && isNow('updatedAt');
-
-      // « Pas cette fois », a dropped ask or « Rendu », with the thing freed in the same batch. A
-      // loan already gone (a thing left « Prêté » with none) deletes as nothing, so the owner can
-      // still free the thing: isLendFreed lets them.
-      allow delete: if isMember()
-        && (resource == null || wasByMe('ownerId') || wasByMe('borrowerId'))
-        && existsAfter(lendItemPath(itemId))
-        && getAfter(lendItemPath(itemId)).data.lent == false;
     }
 
     // --- À qui le tour ? (PRD, récit 58), supprimé le 20/11 ---------------------------------------
@@ -4100,51 +3655,6 @@ service cloud.firestore {
 
     // --- App updates (lot 10) ---------------------------------------------------------------------
 
-    // --- Question de la semaine (récit 37) ------------------------------------------------------
-    //
-    // The server publishes weeklyQuestions/{weekId} each Monday at 9 h and keeps its answerCount:
-    // nothing writes a question from the app. An answer is weeklyQuestions/{weekId}/answers/{memberId},
-    // written by that member only, children with the app included. Before revealAt (48 h after the
-    // question), the answers of the others are read only once one has answered or passed, so
-    // nobody copies (PRD rév. 148, avis [EXPERT] n° 8). Data model: docs/data-model.md.
-
-    function weeklyQuestionPath(weekId) {
-      return /databases/$(database)/documents/weeklyQuestions/$(weekId);
-    }
-
-    // The 5 fields, and an optional photoId. « Passer » is skipped with no text and no photo; an
-    // answer is a short text, with at most one photo in Storage (weeklyQuestions/{weekId}/{memberId}/).
-    function isValidAnswer(a, memberId) {
-      return a.keys().hasAll(['memberId', 'memberName', 'text', 'skipped', 'updatedAt'])
-        && a.keys().hasOnly(['memberId', 'memberName', 'text', 'skipped', 'updatedAt', 'photoId'])
-        && (!('photoId' in a) || a.photoId == null
-            || (!a.skipped && a.photoId is string && a.photoId.matches('^[A-Za-z0-9]{1,40}$')))
-        && a.memberId == memberId
-        && a.memberName == me().firstName
-        && a.skipped is bool
-        && (a.skipped ? a.text == null : (a.text is string && a.text.trim().size() > 0 && a.text.size() <= 500))
-        && a.updatedAt == request.time;
-    }
-
-    match /weeklyQuestions/{weekId} {
-      allow read: if isMember();
-      allow write: if false;
-    }
-
-    match /weeklyQuestions/{weekId}/answers/{memberId} {
-      allow read: if isMember()
-        && (memberId == myMemberId()
-            || exists(/databases/$(database)/documents/weeklyQuestions/$(weekId)/answers/$(myMemberId()))
-            || request.time >= get(weeklyQuestionPath(weekId)).data.revealAt);
-
-      allow create, update: if isMember()
-        && memberId == myMemberId()
-        && exists(weeklyQuestionPath(weekId))
-        && isValidAnswer(nd(), memberId);
-
-      allow delete: if isMember() && memberId == myMemberId();
-    }
-
     // usage/{memberId}/days/{day}: the time spent in the app, counted on the phone and sent once
     // a day (PRD, récit 1 nonies): the openings and the seconds per part of the app, never what
     // was read or written. Each member writes their own days only. The admin principal reads
@@ -4427,6 +3937,35 @@ service cloud.firestore {
         && nd().token.matches('^[A-Za-z0-9_-]{43}$')
         && isNow('updatedAt');
       allow delete: if isMember() && (memberId == myMemberId() || isOwner());
+    }
+
+    // Où est l'admin (récit 135, functions/src/custody.ts): one configuration for the family, set by
+    // the admin principal in Administration › Données. config: what to read and how to say it;
+    // secret: the iCal address, which only the server reads; days: what the server read; override:
+    // « Je suis à… » of the member concerned, for one day.
+    function isCustodyMember() {
+      return get(/databases/$(database)/documents/custody/config).data.memberId == myMemberId();
+    }
+
+    match /custody/{docId} {
+      allow read: if isMember() && docId in ['config', 'days', 'override'];
+      allow create, update: if docId == 'config' && isOwner() && isNow('updatedAt')
+        && onlyKeys(['title', 'placeWith', 'placeWithout', 'word', 'householdId', 'memberId', 'requestedAt', 'updatedAt'])
+        && isText(nd().title, 80) && isText(nd().placeWith, 60) && isText(nd().placeWithout, 60) && isText(nd().word, 30)
+        && exists(/databases/$(database)/documents/households/$(nd().householdId))
+        && exists(memberPath(nd().memberId))
+        && (!('requestedAt' in nd()) || nd().requestedAt == request.time
+            || (resource != null && same('requestedAt')));
+      allow create, update: if docId == 'secret' && isOwner() && exactKeys(['url', 'updatedAt']) && isNow('updatedAt')
+        && nd().url is string && nd().url.size() <= 600
+        && nd().url.matches('^https://calendar[.]google[.]com/calendar/ical/[^ ]+[.]ics$');
+      allow create, update: if docId == 'override' && isMember()
+        && isCustodyMember()
+        && exactKeys(['place', 'day', 'updatedAt']) && isNow('updatedAt')
+        && nd().place in ['with', 'without'] && isDay(nd().day);
+      allow delete: if (docId == 'secret' && isOwner())
+        || (docId == 'override' && isMember()
+            && (isOwner() || isCustodyMember()));
     }
 
     match /config/{docId} {

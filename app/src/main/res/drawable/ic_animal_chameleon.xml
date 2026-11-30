@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Défis du mois : animal « chameleon » (design/accueil/defis/animaux.js, boîte 48 × 48). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:pathData="M10 34 C2 34 0 44 8 45 C14 45 14 38 9 38 C6 38 6 42 9 42" android:strokeColor="#5FA84A" android:strokeWidth="3.4" android:strokeLineCap="round" />
+    <path android:pathData="M9,31 a15,10 0 1,0 30,0 a15,10 0 1,0 -30,0 Z" android:fillColor="#6BBB52" />
+    <path android:pathData="M12 24 q12 -6 24 0" android:strokeColor="#4E9440" android:strokeWidth="2" />
+    <path android:pathData="M17.4,30 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0 Z" android:fillColor="#F2C94C" />
+    <path android:pathData="M24.4,33 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0 Z" android:fillColor="#F28A3A" />
+    <path android:pathData="M28.4,29 a1.6,1.6 0 1,0 3.2,0 a1.6,1.6 0 1,0 -3.2,0 Z" android:fillColor="#F2C94C" />
+    <path android:pathData="M36 26 C42 22 44 28 42 33 C40 36 36 36 34 34 Z" android:fillColor="#7CCB62" />
+    <path android:pathData="M34 20 L40 14 L42 22 Z" android:fillColor="#4E9440" />
+    <path android:pathData="M35.2,26 a4.8,4.8 0 1,0 9.6,0 a4.8,4.8 0 1,0 -9.6,0 Z" android:fillColor="#EAF5C8" />
+    <path android:pathData="M38.2,26 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0 Z" android:fillColor="#1E1B18" />
+    <path android:pathData="M42 33 q3 1 4 -1" android:strokeColor="#3E7A34" android:strokeWidth="1.4" />
+    <path android:pathData="M18 40 v5 M31 40 v5" android:strokeColor="#4E9440" android:strokeWidth="3" android:strokeLineCap="round" />
+</vector>

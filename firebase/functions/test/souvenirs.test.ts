@@ -5,7 +5,7 @@ import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { Notice } from '../src/logic';
 import {
-  countGesture, countHelpGiven, deleteSouvenirsOf, giveSouvenir, giveYearSouvenirs, isNewWeeklyAnswer, makeSouvenirsPublicOnce, SOUVENIRS, SOUVENIRS_PUBLIC, souvenirMark,
+  countGesture, deleteSouvenirsOf, giveSouvenir, giveYearSouvenirs, makeSouvenirsPublicOnce, SOUVENIRS, SOUVENIRS_PUBLIC, souvenirMark,
 } from '../src/souvenirs';
 import { Sender } from '../src/store';
 
@@ -13,14 +13,6 @@ describe('the list', () => {
   test('keys are unique, and a counted souvenir has its threshold', () => {
     assert.equal(new Set(SOUVENIRS.map((s) => s.key)).size, SOUVENIRS.length);
     assert.ok(SOUVENIRS.every((s) => (s.counter === undefined) === (s.threshold === undefined)));
-  });
-
-  test('a real answer counts once: not « Passer », not an edit', () => {
-    assert.equal(isNewWeeklyAnswer(undefined, { skipped: false }), true);
-    assert.equal(isNewWeeklyAnswer({ skipped: true }, { skipped: false }), true);
-    assert.equal(isNewWeeklyAnswer({ skipped: false }, { skipped: false }), false);
-    assert.equal(isNewWeeklyAnswer(undefined, { skipped: true }), false);
-    assert.equal(isNewWeeklyAnswer({ skipped: false }, undefined), false);
   });
 });
 
@@ -90,25 +82,6 @@ describe('against the emulator', () => {
     assert.equal((await db.doc('members/camille/souvenirs/reactions10').get()).exists, false);
     assert.deepEqual(await countGesture(db, send, 'camille', 'reactions', souvenirMark.reaction('n10', 'camille'), now), ['reactions10']);
     assert.equal((await db.doc('souvenirCounters/camille').get()).get('reactions'), 10);
-  });
-
-  test('the first real answer gives its souvenir at once', async () => {
-    const { send } = fakeSender();
-    assert.deepEqual(
-      await countGesture(db, send, 'camille', 'weeklyAnswers', souvenirMark.weeklyAnswer('2026-11-30', 'camille'), now),
-      ['firstWeeklyAnswer'],
-    );
-  });
-
-  test('a coup de main counts for its volunteer the day after, once', async () => {
-    const { send } = fakeSender();
-    const base = { title: 'Garder Lou', authorId: 'ines', volunteerId: 'camille', date: '2026-11-30' };
-    await db.doc('helpRequests/r1').set({ ...base, status: 'taken' });
-    await db.doc('helpRequests/r2').set({ ...base, status: 'open', volunteerId: null });
-    await db.doc('helpRequests/r3').set({ ...base, status: 'taken', date: '2026-12-01' });
-    assert.equal(await countHelpGiven(db, send, '2026-11-30', now), 1);
-    assert.equal(await countHelpGiven(db, send, '2026-11-30', now), 1); // Counted again: the mark stops it.
-    assert.equal((await db.doc('souvenirCounters/camille').get()).get('helpGiven'), 1);
   });
 
   test('a year after the member was added, « Un an dans Familia »', async () => {

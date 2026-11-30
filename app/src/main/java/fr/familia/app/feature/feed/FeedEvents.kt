@@ -62,6 +62,8 @@ class EventFeedSource(
     private val rsvps: RsvpRepository?,
     private val comments: EventCommentRepository?,
     private val meId: String,
+    /** Whether an event concerns me (l'admin, 30/11): an event only shows to those it concerns. */
+    private val concernsMe: (Event) -> Boolean = { true },
 ) : FeedSource {
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun cards(window: FeedWindow): Flow<List<FeedCard>> {
@@ -71,7 +73,7 @@ class EventFeedSource(
         return combine(events.observeCreatedSince(window.since, window.limit), soon) { created, coming ->
             (created + coming).distinctBy { it.id }
         }
-            .map { list -> newEvents(list).filter { isForMe(it, meId) } }
+            .map { list -> newEvents(list).filter { isForMe(it, meId) && concernsMe(it) } }
             .flatMapLatest { list ->
                 val answers = rsvps?.observeAnswersOf(meId, list.map { it.id })?.catch { emit(emptyMap()) } ?: flowOf(null)
                 answers.map { answered ->

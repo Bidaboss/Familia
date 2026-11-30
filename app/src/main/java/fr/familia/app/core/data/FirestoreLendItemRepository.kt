@@ -29,14 +29,15 @@ class FirestoreLendItemRepository(
 
     private fun things(): Flow<List<DocumentSnapshot>> = callbackFlow {
         val registration = db.collection(LEND_ITEMS).addSnapshotListener { snapshot, error ->
-            if (error != null) close(error) else if (snapshot != null) trySend(snapshot.documents)
+            // Entraide is gone (30/11), and its rules: a refused read is empty, never a crash.
+            if (error != null) trySend(emptyList()) else if (snapshot != null) trySend(snapshot.documents)
         }
         awaitClose { registration.remove() }
     }
 
     private fun thing(id: String): Flow<DocumentSnapshot?> = callbackFlow {
         val registration = db.collection(LEND_ITEMS).document(id).addSnapshotListener { snapshot, error ->
-            if (error != null) close(error) else trySend(snapshot?.takeIf { it.exists() })
+            if (error != null) trySend(null) else trySend(snapshot?.takeIf { it.exists() })
         }
         awaitClose { registration.remove() }
     }
@@ -45,7 +46,7 @@ class FirestoreLendItemRepository(
     private fun loansOf(readerId: String): Flow<Map<String, DocumentSnapshot>> = callbackFlow {
         val registration = db.collection(LEND_LOANS).whereArrayContains("parties", readerId)
             .addSnapshotListener { snapshot, error ->
-                if (error != null) close(error) else if (snapshot != null) trySend(snapshot.documents.associateBy { it.id })
+                if (error != null) trySend(emptyMap()) else if (snapshot != null) trySend(snapshot.documents.associateBy { it.id })
             }
         awaitClose { registration.remove() }
     }

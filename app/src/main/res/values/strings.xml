@@ -4107,9 +4107,6 @@
     <string name="gift_contributors_title">Qui participe</string>
     <string name="gift_contributors_none">Personne n\'a encore participé.</string>
     <string name="planning_v2_week_range">Du %1$s au %2$s</string>
-    <string name="planning_v2_scope_family">toute la famille</string>
-    <string name="planning_v2_scope_household">mon foyer</string>
-    <string name="planning_v2_scope_house">mon foyer</string>
     <string name="planning_v2_previous">Précédent</string>
     <string name="planning_v2_next">Suivant</string>
     <string name="planning_v2_trip_day">JOUR</string>

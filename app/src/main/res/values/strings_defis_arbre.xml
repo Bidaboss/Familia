@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arbre et animaux des défis du mois (design/accueil/defis/arbres-defis-v2). A file of its own. -->
+<resources>
+    <string name="defi_tree_olive">L’olivier</string>
+    <string name="defi_tree_oak">Le chêne</string>
+    <string name="defi_tree_cherry">Le cerisier</string>
+    <string name="defi_tree_maple">L’érable</string>
+    <string name="defi_tree_apple">Le pommier</string>
+    <string name="defi_tree_description">%1$s de la famille, étape %2$d sur 12.</string>
+    <string name="defi_tree_guests">Ses locataires : %1$s.</string>
+
+    <string name="defi_animal_bird">Un oiseau curieux</string>
+    <string name="defi_animal_nest">Il a fait son nid</string>
+    <string name="defi_animal_squirrel">L’écureuil, qui cache ses noisettes partout</string>
+    <string name="defi_animal_owl">Le hibou, qui veille la nuit</string>
+    <string name="defi_animal_parrot">Le perroquet (il s’est trompé de pays)</string>
+    <string name="defi_animal_sloth">Le paresseux, très lent à monter</string>
+    <string name="defi_animal_monkey">Le singe, qui fait le malin</string>
+    <string name="defi_animal_flamingo">Le flamant rose (sur une patte)</string>
+    <string name="defi_animal_koala">Le koala, toujours en pleine sieste</string>
+    <string name="defi_animal_penguin">Un pingouin ?! Il s’est perdu</string>
+    <string name="defi_animal_chameleon">Le caméléon (invisible, ou presque)</string>
+    <string name="defi_animal_panda">Le panda, grand final</string>
+</resources>

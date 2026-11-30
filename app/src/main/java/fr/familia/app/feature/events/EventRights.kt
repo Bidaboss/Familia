@@ -5,6 +5,7 @@ import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.model.caresFor
 import fr.familia.app.core.model.isOwner
 
 /*
@@ -57,11 +58,13 @@ fun canManage(event: Event, me: Member, family: Family): Boolean =
 
 /**
  * Whose answer [me] may give to "qui vient" (PRD, récit 4): themselves first, then, for an adult,
- * each child they are a responsible adult of. The admin principal and chefs have no more rights here: an answer is personal.
+ * each child they look after ([caresFor]): a responsible adult, or the chef de famille of the child's
+ * household, with or without the app (l'admin, 30/11). The admin principal has no more rights here:
+ * an answer is personal.
  */
 fun answerableMembers(me: Member, family: Family): List<Member> =
     listOf(me) + if (me.profile == MemberProfile.Adult) {
-        family.members.filter { me.id in it.parentIds }.sortedBy { it.firstName.lowercase() }
+        family.members.filter { caresFor(me, it) }.sortedBy { it.firstName.lowercase() }
     } else {
         emptyList()
     }

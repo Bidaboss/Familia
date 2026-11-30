@@ -22,7 +22,8 @@ class FirestoreWeeklyQuestionRepository(private val db: FirebaseFirestore) : Wee
             .orderBy("weekId", Query.Direction.DESCENDING)
             .limit(count.toLong())
             .addSnapshotListener { snapshot, error ->
-                if (error != null) close(error) else if (snapshot != null) trySend(snapshot.documents.mapNotNull { it.toQuestion() })
+                // The question of the week is gone (30/11), and its rules: a refused read is an empty list, never a crash.
+                if (error != null) trySend(emptyList()) else if (snapshot != null) trySend(snapshot.documents.mapNotNull { it.toQuestion() })
             }
         awaitClose { registration.remove() }
     }
