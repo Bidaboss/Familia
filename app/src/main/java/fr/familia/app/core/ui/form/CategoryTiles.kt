@@ -32,7 +32,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import fr.familia.app.core.theme.LocalClayColors
 
 private val CategoryTileShape = RoundedCornerShape(18.dp)
 
@@ -76,7 +75,7 @@ fun <T> CategoryTiles(
                     .weight(1f)
                     .heightIn(min = 84.dp)
                     .clip(CategoryTileShape)
-                    .background(if (isSelected) selectedColor else LocalClayColors.current.card)
+                    .background(if (isSelected) selectedColor else MaterialTheme.colorScheme.surface)
                     .border(
                         width = if (isSelected) selectedEdge else 1.5.dp,
                         color = if (isSelected) selectedContentColor else edgeColor ?: MaterialTheme.colorScheme.outlineVariant,
