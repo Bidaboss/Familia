@@ -1,6 +1,8 @@
 package fr.familia.app.core.photo
 
 import android.net.Uri
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import java.time.Instant
 
 /**
@@ -27,8 +29,13 @@ class StoragePhotoUploader(private val encoder: PhotoEncoder, private val storag
         val (photo, thumbnail) = encoder.encodeForUpload(Uri.parse(source))
         // The photo and its thumbnail count by their size, so the bar moves evenly.
         val total = (photo.size + thumbnail.size).coerceAtLeast(1).toFloat()
-        storage.upload(photoPath, photo) { done -> onProgress(done * photo.size / total) }
-        storage.upload(thumbnailPath, thumbnail) { done -> onProgress((photo.size + done * thumbnail.size) / total) }
+        // The two files go together: the thumbnail is small, the photo is not made to wait for it.
+        var photoDone = 0f
+        var thumbnailDone = 0f
+        coroutineScope {
+            launch { storage.upload(photoPath, photo) { done -> photoDone = done; onProgress((photoDone * photo.size + thumbnailDone * thumbnail.size) / total) } }
+            launch { storage.upload(thumbnailPath, thumbnail) { done -> thumbnailDone = done; onProgress((photoDone * photo.size + thumbnailDone * thumbnail.size) / total) } }
+        }
     }
 
     override suspend fun takenAt(source: String): Instant? = encoder.takenAt(Uri.parse(source))

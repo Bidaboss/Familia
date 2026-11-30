@@ -21,6 +21,8 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -202,7 +204,10 @@ class AlbumPhotosViewModel(
         sends.setProblem(folder, if (chosen.size < sources.size) PhotoProblem.TooMany else null)
         // Not on the screen's scope: leaving the album never stops the photos (the evening of a party).
         sends.launch {
-            for ((source, slot) in chosen) {
+            // Three photos at a time: while one is sent, the next ones are reduced (l'envoi un par un
+            // laissait le réseau et le processeur à tour de rôle au repos).
+            val atOnce = Semaphore(PHOTOS_AT_ONCE)
+            for ((source, slot) in chosen) launch { atOnce.withPermit {
                 val photo = AlbumPhoto(folder, member.id, member.firstName, slot, createdAt = null)
                 try {
                     val takenAt = upload.takenAt(source)
@@ -228,7 +233,7 @@ class AlbumPhotosViewModel(
                     queueSteps = queueSteps - source
                     sends.finish(folder, slot)
                 }
-            }
+            } }
         }
     }
 
@@ -276,3 +281,6 @@ fun rememberPhotoActions(viewModel: AlbumPhotosViewModel, onSeeAll: () -> Unit =
             onDismissProblem = viewModel::dismissProblem,
         )
     }
+
+/** How many photos of one choice are reduced and sent together. */
+private const val PHOTOS_AT_ONCE = 3
