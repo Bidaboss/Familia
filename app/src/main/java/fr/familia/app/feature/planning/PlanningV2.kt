@@ -62,7 +62,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -153,8 +152,6 @@ fun PlanningV2(
                 mode = mode,
                 chosen = chosenDate,
                 today = state.today,
-                scope = state.scope,
-                child = child,
                 onMode = { mode = it },
                 onMove = { forward -> chosen = planningMove(mode, chosenDate, state.today, forward).toEpochDay() },
             ) {
@@ -391,15 +388,13 @@ private fun NextRow(day: PlanningDay, cards: PlanningCards) {
 
 /**
  * The whole top in one card of glass (maquette): the round arrows of 40 dp around « Du 23 au 29
- * novembre » and « Toute la famille » in orange, « Semaine | Mois » in two segments, then [days].
+ * novembre » (no « Toute la famille » line any more: only what concerns me shows, l'admin 30/11), « Semaine | Mois » in two segments, then [days].
  */
 @Composable
 private fun PlanningHeaderCard(
     mode: PlanningMode,
     chosen: LocalDate,
     today: LocalDate,
-    scope: PlanningScope,
-    child: Boolean,
     onMode: (PlanningMode) -> Unit,
     onMove: (forward: Boolean) -> Unit,
     days: @Composable ColumnScope.() -> Unit,
@@ -410,13 +405,6 @@ private fun PlanningHeaderCard(
         val (from, to) = weekRange(weekStart(chosen))
         stringResource(R.string.planning_v2_week_range, from, to)
     }
-    val who = stringResource(
-        when {
-            scope == PlanningScope.Family -> R.string.planning_v2_scope_family
-            child -> R.string.planning_v2_scope_house
-            else -> R.string.planning_v2_scope_household
-        },
-    ).replaceFirstChar { it.titlecase(Locale.FRANCE) }
     Column(
         verticalArrangement = Arrangement.spacedBy(8.dp),
         modifier = Modifier
@@ -441,14 +429,6 @@ private fun PlanningHeaderCard(
                     lineHeight = 21.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
-                )
-                Text(
-                    who,
-                    color = Orange,
-                    fontWeight = FontWeight.ExtraBold,
-                    fontSize = 13.sp,
-                    textDecoration = TextDecoration.Underline,
-                    textAlign = TextAlign.Center,
                 )
             }
             RoundArrow(
@@ -874,10 +854,9 @@ private fun TripCard(item: PlanningTrip, date: LocalDate, onClick: () -> Unit) {
 /** From this text size the boxes grow to 56 dp and the week scrolls sideways (spec). */
 private const val LARGE_TEXT = 1.3f
 
-/** The colors of the maquette: the brown of the gazette, its coral, the orange link, the soft ink. */
+/** The colors of the maquette: the brown of the gazette, its coral, the soft ink. */
 private val Brown = Color(0xFF3A2A1A)
 private val Coral = Color(0xFFE8A98C)
-private val Orange = Color(0xFFB5481F)
 private val SoftInk = Color(0xFF4F5D66)
 private val ChosenSoft = Color(0xFFE8CDB9)
 private val GlassCream = Color(0xFFFFF8EC)

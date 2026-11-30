@@ -4,7 +4,7 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore';
-import { ADMIN, ADULT, OTHER_ADULT, STRANGER, adultDoc, as, createEnv, seed } from './helpers.mjs';
+import { ADMIN, ADULT, OTHER_ADULT, SECOND_ADMIN, STRANGER, adultDoc, as, createEnv, seed } from './helpers.mjs';
 
 let env;
 before(async () => { env = await createEnv(); });
@@ -78,6 +78,15 @@ describe('answering for someone else', () => {
     const db = as(env, ADULT);
     await assertFails(setDoc(rsvp(db, 'adult2'), answer(ADULT)));
     await assertFails(setDoc(rsvp(db, 'kid2'), answer(ADULT)));
+  });
+
+  test('the chef de famille answers for a child of their household, with or without the app, but not for an adult', async () => {
+    // admin2 is a chef de famille of h1, where kid1 and kid2 live (l'admin, 30/11).
+    const db = as(env, SECOND_ADMIN);
+    await assertSucceeds(setDoc(rsvp(db, 'kid1'), answer(SECOND_ADMIN)));
+    await assertSucceeds(setDoc(rsvp(db, 'kid2'), answer(SECOND_ADMIN, 'maybe')));
+    await assertSucceeds(deleteDoc(rsvp(db, 'kid2')));
+    await assertFails(setDoc(rsvp(db, 'adult1'), answer(SECOND_ADMIN)));
   });
 
   test('an admin does not answer for others either', async () => {

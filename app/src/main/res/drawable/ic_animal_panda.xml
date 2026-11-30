@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Défis du mois : animal « panda » (design/accueil/defis/animaux.js, boîte 48 × 48). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:pathData="M7.5,42 a6.5,5 0 1,0 13,0 a6.5,5 0 1,0 -13,0 Z" android:fillColor="#26282E" />
+    <path android:pathData="M27.5,42 a6.5,5 0 1,0 13,0 a6.5,5 0 1,0 -13,0 Z" android:fillColor="#26282E" />
+    <path android:pathData="M10,32 a14,12 0 1,0 28,0 a14,12 0 1,0 -28,0 Z" android:fillColor="#F7F3EA" />
+    <group android:rotation="14" android:pivotX="11" android:pivotY="32">
+        <path android:pathData="M6,32 a5,8 0 1,0 10,0 a5,8 0 1,0 -10,0 Z" android:fillColor="#26282E" />
+    </group>
+    <group android:rotation="-14" android:pivotX="37" android:pivotY="32">
+        <path android:pathData="M32,32 a5,8 0 1,0 10,0 a5,8 0 1,0 -10,0 Z" android:fillColor="#26282E" />
+    </group>
+    <path android:pathData="M6.6,9 a5.4,5.4 0 1,0 10.8,0 a5.4,5.4 0 1,0 -10.8,0 Z" android:fillColor="#26282E" />
+    <path android:pathData="M30.6,9 a5.4,5.4 0 1,0 10.8,0 a5.4,5.4 0 1,0 -10.8,0 Z" android:fillColor="#26282E" />
+    <path android:pathData="M11.5,17 a12.5,12.5 0 1,0 25,0 a12.5,12.5 0 1,0 -25,0 Z" android:fillColor="#FBF8F0" />
+    <group android:rotation="20" android:pivotX="18" android:pivotY="16">
+        <path android:pathData="M14.4,16 a3.6,4.6 0 1,0 7.2,0 a3.6,4.6 0 1,0 -7.2,0 Z" android:fillColor="#26282E" />
+    </group>
+    <group android:rotation="-20" android:pivotX="30" android:pivotY="16">
+        <path android:pathData="M26.4,16 a3.6,4.6 0 1,0 7.2,0 a3.6,4.6 0 1,0 -7.2,0 Z" android:fillColor="#26282E" />
+    </group>
+    <path android:pathData="M16.9,16 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0 Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M28.3,16 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0 Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M21.4,21.5 a2.6,1.9 0 1,0 5.2,0 a2.6,1.9 0 1,0 -5.2,0 Z" android:fillColor="#26282E" />
+    <path android:pathData="M21 24.5 q3 2.5 6 0" android:strokeColor="#26282E" android:strokeWidth="1.4" android:strokeLineCap="round" />
+</vector>

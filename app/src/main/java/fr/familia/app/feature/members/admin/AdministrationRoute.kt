@@ -59,7 +59,6 @@ fun AdministrationRoute(
     val consumption by viewModel.consumption.collectAsStateWithLifecycle()
     val challenges by viewModel.challenges.collectAsStateWithLifecycle()
     val leftovers by viewModel.capsuleLeftovers.collectAsStateWithLifecycle()
-    val rotation by viewModel.rotation.collectAsStateWithLifecycle()
     val discoverKeys by viewModel.discoverOrder.collectAsStateWithLifecycle()
     // « Voir comme » (PRD, rôles): every other member, by first name.
     val startViewAs = LocalViewAs.current.start
@@ -93,8 +92,6 @@ fun AdministrationRoute(
         onPickChallenge = viewModel::pickChallenge,
         capsuleLeftovers = leftovers,
         onDeleteCapsuleLeftovers = viewModel::deleteCapsuleLeftovers,
-        rotation = rotation,
-        onSaveRotation = viewModel::saveRotation,
         viewAsMembers = viewAsMembers,
         onViewAs = startViewAs,
         // Only the admin principal opens Administration: the name in the message is their own.

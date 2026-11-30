@@ -56,7 +56,7 @@ class PlanningViewModelTest {
         val events = FakeEvents(
             listOf(
                 TestFamily.event("mine", TestFamily.adult, EventTarget.ForSelf("adult1")),
-                TestFamily.event("theirs", TestFamily.otherAdult, EventTarget.ForHousehold("h2")),
+                TestFamily.event("theirs", TestFamily.otherAdult, EventTarget.ForFamily),
             ),
         )
         val vm = PlanningViewModel(events, FakeMembers(), "adult1", today = flowOf(today))
@@ -65,7 +65,6 @@ class PlanningViewModelTest {
         assertTrue(items.getValue("mine").canManage)
         assertEquals(null, items.getValue("mine").target.name) // "Moi"
         assertFalse(items.getValue("theirs").canManage)
-        assertEquals("Foyer Deux", items.getValue("theirs").target.name)
         assertEquals("Adult2", items.getValue("theirs").authorName)
     }
 
@@ -213,7 +212,7 @@ class PlanningViewModelTest {
     }
 
     @Test
-    fun `mon foyer keeps what concerns me and every birthday, and the choice is saved`() = runTest {
+    fun `an event only shows to those it concerns, in Famille as in Mon foyer, and the choice is saved`() = runTest {
         val family = TestFamily.family.copy(
             members = TestFamily.family.members.map { if (it.id == "kid2") it.copy(birthDate = LocalDate.of(2016, 12, 24)) else it },
         )
@@ -229,7 +228,8 @@ class PlanningViewModelTest {
         val saved = mutableListOf<PlanningScope>()
         val vm = PlanningViewModel(events, FakeMembers(family), "adult1", today = flowOf(today), saveScope = { saved += it })
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
-        assertEquals(5, (vm.uiState.value as PlanningUiState.Success).days.single().items.size)
+        // Famille too: the event of another household or of its child is not mine to see (l'admin, 30/11).
+        assertEquals(setOf("family", "mine", "kid"), (vm.uiState.value as PlanningUiState.Success).days.single().items.map { it.event.id }.toSet())
 
         vm.setScope(PlanningScope.Household)
         val state = vm.uiState.value as PlanningUiState.Success
