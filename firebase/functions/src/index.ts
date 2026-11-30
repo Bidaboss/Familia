@@ -36,8 +36,6 @@ import { notifyEventMentions } from './mentions';
 import { checkConsumptionIfDue } from './consumption';
 import { CrashData, onCrashReported } from './crashes';
 import { FeedbackData, onFeedbackChanged, onFeedbackCreated, screenshotToDelete } from './feedback';
-import { deleteEndedGoodDeals, sendGoodDealsSummary } from './goodDeals';
-import { deleteLoanOf, onLendLoanWritten, releaseLendItemsOf, sendLendReminders, type LendLoanData } from './lendItems';
 import { deleteJoinMeOf, JoinMeData, onJoinMeCreated } from './joinMe';
 import { AnnouncementData, deleteAnnouncementsOf, onAnnouncementCreated } from './announcements';
 import { closeDuePolls, closeEventPolls, deletePollVotes, deleteVotesOf, onHelpVoteWritten, onPollClosed, onPollCreated, PollData, pollOfEvent, remapVotes, VoteData } from './polls';
@@ -47,19 +45,15 @@ import {
   deleteReactionDigest, FileRemover, GoodNewsData, GoodNewsNotice, GoodNewsSender, onGoodNewsEdited, onGoodNewsPublished,
   newReactorIds, onGoodNewsReacted, onGoodNewsRemoved, sendReactionDigests,
 } from './goodNews';
-import {
-  HelpNotice, HelpRequestData, HelpSender, onHelpRequestWritten, reopenRequestsOf, sendStillOpenReminders,
-} from './helpRequests';
-import { actorUid, addDays, changeNotice, EventData, hasVisibleChange, Member, Notice, parisDay } from './logic';
+import { actorUid, changeNotice, EventData, hasVisibleChange, Member, Notice, parisDay } from './logic';
 import { comingMembers, deleteEventAnswers, loadMembers, deleteMemberData, memberForUid, notify, notifyChange, releaseBringOf, Sender, sendDayBeforeReminders } from './store';
 import { deleteExpenseBook, ExpenseData, historyEntry, sendExpenseNotices, writeExpenseHistory } from './expenses';
 import {
   addTripPhotoToBurst, AlertData, deleteStepFilms, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteTripContents, isNewAlert, isNewArrival, notifyAlert, notifyArrival, sendArrivalReminders, StepData,
   sendTripPhotoDigests, TripDocumentData, tripDocumentFile, voiceNoteFile,
 } from './trips';
-import { countAnswers, deleteAnswersOf, removeOldAnswerPhoto } from './weeklyQuestion';
 import {
-  countGesture, countHelpGiven, deleteSouvenirsOf, giveSouvenir, giveYearSouvenirs, isNewWeeklyAnswer, makeSouvenirsPublicOnce, souvenirMark,
+  countGesture, deleteSouvenirsOf, giveSouvenir, giveYearSouvenirs, makeSouvenirsPublicOnce, souvenirMark,
 } from './souvenirs';
 import { queueAlbumInvitations } from './albumInvites';
 import { deleteDigestOf, sendDigests } from './digest';
@@ -362,44 +356,10 @@ export const dayBeforeReminder = onSchedule({ schedule: '0 18 * * *', timeZone: 
   await sendDayBeforeReminders(getFirestore(), send, new Date());
 });
 
-// --- Coups de main (PRD, récits 13 à 18) -----------------------------------------------------------
-
-// A tap on the notification opens the request (helpRequestId), not an event.
-const sendHelp: HelpSender = async (token: string, notice: HelpNotice) => {
-  try {
-    await getMessaging().send({
-      token,
-      notification: { title: notice.title, body: notice.body },
-      data: { helpRequestId: notice.helpRequestId },
-      android: { notification: { channelId: notice.channel } },
-    });
-    return 'ok';
-  } catch (e) {
-    const code = (e as { code?: string }).code ?? '';
-    return UNREGISTERED.has(code) ? 'unregistered' : 'error';
-  }
-};
-
-export const onHelpRequestWrite = onDocumentWrittenWithAuthContext('helpRequests/{requestId}', async (event) => {
-  const before = event.data?.before.data() as HelpRequestData | undefined;
-  const after = event.data?.after.data() as HelpRequestData | undefined;
-  // Deleted: its image goes too (l'admin 16/11, a QR code), even if the notices below fail.
-  if (before && !after) await getStorage().bucket().deleteFiles({ prefix: `helpRequests/${event.params.requestId}/` });
-  // And its card in la gazette, with its comments (renfort sur #685, C2).
-  if (before && !after) await deleteGazetteThreadsOfThing(getFirestore(), { help: event.params.requestId });
-  await onHelpRequestWritten(getFirestore(), sendHelp, event.params.requestId, before, after, actorUid(event), new Date());
-  if (after?.status === 'taken' && before?.status !== 'taken' && after.volunteerId) {
-    const volunteerId = after.volunteerId;
-    await grow('help', () => addLeaf(getFirestore(), volunteerId, treeMark.help(event.params.requestId), new Date()));
-  }
-});
-
-// Récit 18: at 18 h, the requests of tomorrow still without a volunteer.
-// Also the souvenirs of the day (récit 34): yesterday's coups de main rendus, and a year in Familia.
+// At 18 h (kept under its old name, from the coups de main of Entraide, removed on 30/11): the
+// souvenirs of the day (récit 34), the challenge of the month, the recap of Sunday.
 export const helpRequestStillOpen = onSchedule({ schedule: '0 18 * * *', timeZone: 'Europe/Paris' }, async () => {
   const now = new Date();
-  await sendStillOpenReminders(getFirestore(), sendHelp, now);
-  await countHelpGiven(getFirestore(), send, addDays(parisDay(now), -1), now);
   await giveYearSouvenirs(getFirestore(), send, now);
   await grow('challenge', () => ensureChallenge(getFirestore(), parisMonth(now), now));
   // And, 7 days before a month, the foyer whose turn it is to launch its challenge (récit 35 bis).
@@ -410,19 +370,6 @@ export const helpRequestStillOpen = onSchedule({ schedule: '0 18 * * *', timeZon
   } catch (e) {
     console.error('weekly recap', e);
   }
-  // Bons plans (récit 45): the summary of the day, then the bons plans ended 30 days ago.
-  try {
-    await sendGoodDealsSummary(getFirestore(), send, now);
-    await deleteEndedGoodDeals(getFirestore(), now);
-  } catch (e) {
-    console.error('good deals', e);
-  }
-  // On se prête (récit 51): the one reminder, 3 days after the return date.
-  try {
-    await sendLendReminders(getFirestore(), send, now);
-  } catch (e) {
-    console.error('lend reminders', e);
-  }
   // À qui le tour ? is removed: its data goes once, if Administration did not do it first.
   try {
     await eraseTurns(getFirestore(), now);
@@ -431,23 +378,18 @@ export const helpRequestStillOpen = onSchedule({ schedule: '0 18 * * *', timeZon
   }
 });
 
-// A bon plan removed (by its author, the admin principal or the cleanup) takes its photo with it.
-export const onGoodDealDeleted = onDocumentDeleted('goodDeals/{dealId}', async (event) => {
-  await getStorage().bucket().deleteFiles({ prefix: `goodDeals/${event.params.dealId}/` });
-  await deleteGazetteThreadsOfThing(getFirestore(), { deal: event.params.dealId });
-});
-
-// On se prête (récit 51): an ask to the owner, the answer to the one who asked. The loan lives
-// apart from the thing (lendLoans), read by the owner and the borrower only (EXPERT-9).
-export const onLendLoanChanged = onDocumentWrittenWithAuthContext('lendLoans/{itemId}', async (event) => {
-  const before = event.data?.before.data() as LendLoanData | undefined;
-  const after = event.data?.after.data() as LendLoanData | undefined;
-  await onLendLoanWritten(getFirestore(), send, event.params.itemId, before, after, actorUid(event), new Date());
-});
-
-// Kept, empty, under its old name: the deploy runs --non-interactive and would stop rather than
-// delete a function that left the code (same trigger kept too). The notices of a loan moved to onLendLoanChanged.
+// --- Entraide et question de la semaine, supprimées le 30/11 ---------------------------------
+//
+// Their data is purged (entraidePurge.ts, weeklyQuestionPurge.ts). The triggers stay, empty, under
+// their names: the deploy runs --non-interactive and would rather stop than delete a function that
+// left the code (same as onTurnChanged below).
+export const onHelpRequestWrite = onDocumentWrittenWithAuthContext('helpRequests/{requestId}', async () => {});
+export const onGoodDealDeleted = onDocumentDeleted('goodDeals/{dealId}', async () => {});
+export const onLendLoanChanged = onDocumentWrittenWithAuthContext('lendLoans/{itemId}', async () => {});
 export const onLendItemChanged = onDocumentUpdatedWithAuthContext('lendItems/{itemId}', async () => {});
+export const onLendItemDeleted = onDocumentDeleted('lendItems/{itemId}', async () => {});
+export const onMemberDeletedHelp = onDocumentDeleted('members/{memberId}', async () => {});
+export const onWeeklyAnswerWritten = onDocumentWritten('weeklyQuestions/{weekId}/answers/{memberId}', async () => {});
 
 // --- À qui le tour ? (récit 58), supprimé le 20/11 ------------------------------------------
 
@@ -459,19 +401,6 @@ export const onTurnChanged = onDocumentWrittenWithAuthContext('turns/{turnId}', 
 // the deploy (any switch), or else by the task of 18 h. migrations/turnsErased keeps it to once.
 export const onTurnsErase = onDocumentWritten({ document: 'config/app', timeoutSeconds: 300 }, async () => {
   await eraseTurns(getFirestore(), new Date());
-});
-
-// A thing removed takes its loan and its photo with it.
-export const onLendItemDeleted = onDocumentDeleted('lendItems/{itemId}', async (event) => {
-  await deleteLoanOf(getFirestore(), event.params.itemId);
-  await getStorage().bucket().deleteFiles({ prefix: `lendItems/${event.params.itemId}/` });
-});
-
-// Spec, cas limites: a volunteer removed from the family frees their upcoming requests.
-export const onMemberDeletedHelp = onDocumentDeleted('members/{memberId}', async (event) => {
-  await reopenRequestsOf(getFirestore(), event.params.memberId, new Date());
-  // On se prête (récit 51): their things go, and what they asked for or had is free again.
-  await releaseLendItemsOf(getFirestore(), event.params.memberId);
 });
 
 // --- Listes et cadeaux (V2) --------------------------------------------------------------------
@@ -1028,11 +957,10 @@ export const onWhoIsItDeleted = onDocumentDeleted('whoIsIt/{postId}', async (eve
 });
 
 /** A notice held during the quiet hours goes out with the sender it was made for. */
-const sendHeld = async (token: string, notice: Notice & { goodNewsId?: string; helpRequestId?: string }) => {
+const sendHeld = async (token: string, notice: Notice & { goodNewsId?: string }) => {
   if (notice.goodNewsId && (notice.channel === 'goodNews' || notice.channel === 'comments')) {
     return sendGoodNews(token, { channel: notice.channel, title: notice.title, body: notice.body, goodNewsId: notice.goodNewsId });
   }
-  if (notice.helpRequestId) return sendHelp(token, { channel: notice.channel, title: notice.title, body: notice.body, helpRequestId: notice.helpRequestId });
   return send(token, notice);
 };
 
@@ -1182,19 +1110,7 @@ const listStoredFiles = async (prefix: string): Promise<StoredFile[]> => {
   }));
 };
 
-// --- Question de la semaine (récit 37) --------------------------------------------------------
-
-export const onWeeklyAnswerWritten = onDocumentWritten('weeklyQuestions/{weekId}/answers/{memberId}', async (event) => {
-  const { weekId, memberId } = event.params;
-  await countAnswers(getFirestore(), weekId);
-  await removeOldAnswerPhoto(removeFiles, weekId, memberId, event.data?.before.data(), event.data?.after.data());
-  if (isNewWeeklyAnswer(event.data?.before.data(), event.data?.after.data())) {
-    await countGesture(getFirestore(), send, memberId, 'weeklyAnswers', souvenirMark.weeklyAnswer(weekId, memberId), new Date());
-  }
-});
-
 export const onMemberDeletedAnswers = onDocumentDeleted('members/{memberId}', async (event) => {
-  await deleteAnswersOf(getFirestore(), event.params.memberId);
   await deleteVotesOf(getFirestore(), event.params.memberId);
   await deleteQuietQueueOf(getFirestore(), event.params.memberId);
   await deleteSouvenirsOf(getFirestore(), event.params.memberId);
