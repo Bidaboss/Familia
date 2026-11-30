@@ -40,7 +40,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -215,7 +217,7 @@ private fun Modifier.planningGlass(radius: Dp = 24.dp): Modifier {
     }
 }
 
-/** « Aujourd'hui · dim. 29 nov. » or « Jeudi 26 novembre »: one line in a brown pill with a coral edge. */
+/** « Aujourd'hui · dim. 29 nov. » or « Jeudi 26 novembre »: always one line in a brown pill with a coral edge. */
 @Composable
 private fun DayPill(date: LocalDate, today: LocalDate) {
     val label = dayPillLabel(date, today)
@@ -238,7 +240,20 @@ private fun DayPill(date: LocalDate, today: LocalDate) {
             ) {
                 Text(if (date == today) "☀️" else "📅", fontSize = 15.sp)
             }
-            Text(label, color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, lineHeight = 19.sp)
+            // Always one line (retour du 30/11, grande police) : the date alone, then a smaller letter.
+            var step by remember(label) { mutableIntStateOf(0) }
+            val fit = fr.familia.app.feature.feed.dayLabelFit(step, label, date.format(SHORT_DAY))
+            Text(
+                fit.text,
+                color = Color.White,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = (fit.size - 1).sp,
+                lineHeight = 19.sp,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                onTextLayout = { if (it.hasVisualOverflow && step < fr.familia.app.feature.feed.DAY_LABEL_LAST_STEP) step++ },
+            )
         }
     }
 }

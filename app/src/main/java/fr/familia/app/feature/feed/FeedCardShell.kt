@@ -49,6 +49,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.theme.photoCard
@@ -437,9 +441,18 @@ private val DayBrown = Color(0xE63A2A1A)
  * « ── (☀️) Aujourd'hui · mar. 24 nov. › ── » (prototype, .fnew.fd): a pill outlined in orange,
  * centered, the emoji of the day in an orange round, a short white line on each side. With [onOpen],
  * a touch opens the Planning on the day, said [spoken] (l'admin, 29/11), and « › » shows it.
+ * The date always holds on one line (retour du 30/11, grande police) : when [label] does not fit, the
+ * pill shows [fallback], then a smaller letter, never a word cut in two.
  */
 @Composable
-fun FeedDayHeader(label: String, emoji: String, modifier: Modifier = Modifier, onOpen: (() -> Unit)? = null, spoken: String? = null) {
+fun FeedDayHeader(
+    label: String,
+    emoji: String,
+    modifier: Modifier = Modifier,
+    onOpen: (() -> Unit)? = null,
+    spoken: String? = null,
+    fallback: String? = null,
+) {
     val glass = LocalFeedGlass.current
     val line = if (glass) Color.White else MaterialTheme.colorScheme.outlineVariant
     Row(
@@ -476,13 +489,17 @@ fun FeedDayHeader(label: String, emoji: String, modifier: Modifier = Modifier, o
                 Text(emoji, fontSize = 16.sp, modifier = Modifier.clearAndSetSemantics { })
             }
             Spacer(Modifier.width(10.dp))
+            var step by remember(label, fallback) { mutableIntStateOf(0) }
+            val fit = dayLabelFit(step, label, fallback)
             Text(
-                label,
+                fit.text,
                 color = Color.White,
-                fontSize = 16.sp,
+                fontSize = fit.size.sp,
                 fontWeight = FontWeight.ExtraBold,
-                maxLines = 2,
+                maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis,
+                onTextLayout = { if (it.hasVisualOverflow && step < DAY_LABEL_LAST_STEP) step++ },
                 modifier = Modifier.weight(1f, fill = false),
             )
             if (onOpen != null) {
@@ -492,5 +509,22 @@ fun FeedDayHeader(label: String, emoji: String, modifier: Modifier = Modifier, o
         }
         Spacer(Modifier.width(12.dp))
         Box(Modifier.width(32.dp).height(2.dp).clip(RoundedCornerShape(1.dp)).background(line))
+    }
+}
+
+/** What a day pill writes at a step of [FeedDayHeader]: its text and its size in sp. */
+data class DayLabelFit(val text: String, val size: Int)
+
+/** The last step of [dayLabelFit]: past it, the pill ends with « … » rather than going to the line. */
+const val DAY_LABEL_LAST_STEP = 3
+
+/** Step 0 is the whole label, then the [fallback] (or the label) at 16, 14 and 13 sp. */
+fun dayLabelFit(step: Int, label: String, fallback: String?): DayLabelFit {
+    val short = fallback ?: label
+    return when (step) {
+        0 -> DayLabelFit(label, 16)
+        1 -> DayLabelFit(short, 16)
+        2 -> DayLabelFit(short, 14)
+        else -> DayLabelFit(short, 13)
     }
 }
