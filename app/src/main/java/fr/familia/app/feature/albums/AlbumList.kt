@@ -1,0 +1,150 @@
+package fr.familia.app.feature.albums
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import fr.familia.app.core.album.AlbumIndexRepository
+import fr.familia.app.core.album.AlbumKind
+import fr.familia.app.core.album.IndexedAlbum
+import fr.familia.app.core.data.FAMILY_ZONE
+import fr.familia.app.core.data.GoodNewsRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
+import java.text.Normalizer
+import java.time.Instant
+import java.time.LocalDate
+import java.time.YearMonth
+import java.util.Locale
+
+/** The thin tags on top of Albums (spec Albums v2, « comme dans la gazette »). */
+enum class AlbumFilter { All, Events, Trips, Moments }
+
+/** A tile of the list: an album the server keeps, or the « Photos de la gazette » of a month (Bonnes nouvelles). */
+sealed interface AlbumListTile {
+    val key: String
+
+    data class Indexed(val album: IndexedAlbum) : AlbumListTile {
+        override val key: String get() = album.key
+    }
+
+    data class Feed(val album: FeedPhotoAlbum) : AlbumListTile {
+        override val key: String get() = "feed-${album.month}"
+    }
+}
+
+/** One month of Albums, its tiles in a grid of 2. */
+data class AlbumListSection(val month: YearMonth, val tiles: List<AlbumListTile>)
+
+data class AlbumListUiState(
+    val loading: Boolean = true,
+    val albums: List<IndexedAlbum> = emptyList(),
+    /** The photos of the Bonnes nouvelles of each month (récit 71), which the index does not hold. */
+    val feed: List<FeedPhotoAlbum> = emptyList(),
+    val filter: AlbumFilter = AlbumFilter.All,
+    val query: String = "",
+) {
+    val isEmpty: Boolean get() = albums.none { it.photoCount > 0 } && feed.isEmpty()
+
+    /** The month of the diaporama: the current one if it has an album of an event or a trip, else the newest. */
+    fun slideshowMonth(today: LocalDate): YearMonth? {
+        val months = albums.filter { it.kind == AlbumKind.Event || it.kind == AlbumKind.Trip }.map { it.month }.distinct().sortedDescending()
+        return months.firstOrNull { it == YearMonth.from(today) } ?: months.firstOrNull()
+    }
+}
+
+/** Lower case, without accents: « Été » finds « ete ». */
+fun searchable(text: String): String =
+    Normalizer.normalize(text.trim().lowercase(Locale.FRENCH), Normalizer.Form.NFD).replace(Regex("\\p{M}+"), "")
+
+/**
+ * The albums and the « Photos de la gazette » by month, newest month first, kept by [filter] and
+ * [query] (an album's name, the month of a Moments, who added its newest photo or published in
+ * the gazette). In a month: Moments, the photos of the gazette, then the albums from the newest day.
+ * An album without any photo is left out, but an album made by hand (still empty) shows.
+ */
+fun albumListSections(
+    albums: List<IndexedAlbum>,
+    feed: List<FeedPhotoAlbum>,
+    filter: AlbumFilter,
+    query: String,
+    /** « novembre 2026 », as the screen names a month. */
+    monthLabel: (YearMonth) -> String,
+): List<AlbumListSection> {
+    val words = searchable(query).split(' ').filter { it.isNotEmpty() }
+    fun found(vararg texts: String?): Boolean {
+        val hay = searchable(texts.filterNotNull().joinToString(" "))
+        return words.all { it in hay }
+    }
+    val kept = albums
+        .filter { it.photoCount > 0 || it.kind == AlbumKind.Custom }
+        .filter {
+            when (filter) {
+                AlbumFilter.All -> true
+                AlbumFilter.Events -> it.kind == AlbumKind.Event
+                AlbumFilter.Trips -> it.kind == AlbumKind.Trip
+                AlbumFilter.Moments -> it.kind == AlbumKind.Moments
+            }
+        }
+        .filter { found(it.title, monthLabel(it.month), it.coverAuthor) }
+    val keptFeed = feed
+        .filter { filter == AlbumFilter.All || filter == AlbumFilter.Moments }
+        .filter { found(monthLabel(it.month), *it.authorNames.toTypedArray()) }
+    val byMonth = kept.groupBy { it.month }
+    val feedByMonth = keptFeed.associateBy { it.month }
+    val order = compareBy<IndexedAlbum> { if (it.kind == AlbumKind.Moments) 0 else 1 }
+        .thenByDescending { it.date }
+        .thenBy { it.title.lowercase(Locale.FRENCH) }
+    return (byMonth.keys + feedByMonth.keys).distinct().sortedDescending().map { month ->
+        val albumsOfMonth = byMonth[month].orEmpty().sortedWith(order)
+        val moments = albumsOfMonth.filter { it.kind == AlbumKind.Moments }.map { AlbumListTile.Indexed(it) }
+        val others = albumsOfMonth.filter { it.kind != AlbumKind.Moments }.map { AlbumListTile.Indexed(it) }
+        AlbumListSection(month, moments + listOfNotNull(feedByMonth[month]?.let { AlbumListTile.Feed(it) }) + others)
+    }
+}
+
+/** « Albums » v2 (récit 130): the albums the server keeps, read live, a cover and a count each. */
+class AlbumListViewModel(
+    index: AlbumIndexRepository?,
+    goodNews: GoodNewsRepository?,
+    memberId: String,
+    today: LocalDate,
+    now: Instant = Instant.now(),
+) : ViewModel() {
+    private val filter = MutableStateFlow(AlbumFilter.All)
+    private val query = MutableStateFlow("")
+
+    val uiState: StateFlow<AlbumListUiState> = if (index == null) {
+        MutableStateFlow(AlbumListUiState(loading = false)) // Firebase not configured (previews).
+    } else {
+        val albums = index.observeAlbums(memberId)
+            .catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
+        val fromFeed = goodNews?.observeBetween(
+            today.minusMonths(FEED_MONTHS_BACK).withDayOfMonth(1).atStartOfDay(FAMILY_ZONE).toInstant(),
+            now.plusSeconds(DAY_SECONDS),
+        )?.map { feedPhotoAlbums(it, memberId) }
+            ?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
+            ?: flowOf(emptyList())
+        combine(albums, fromFeed, filter, query) { a, f, fi, q -> AlbumListUiState(false, a, f, fi, q) }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AlbumListUiState())
+    }
+
+    fun setFilter(value: AlbumFilter) {
+        filter.value = value
+    }
+
+    fun setQuery(value: String) {
+        query.value = value
+    }
+
+    private companion object {
+        /** A photo dated a little ahead by the server clock still shows. */
+        const val DAY_SECONDS = 86_400L
+        const val FEED_MONTHS_BACK = 12L
+    }
+}

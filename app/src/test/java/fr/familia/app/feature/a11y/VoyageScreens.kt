@@ -22,7 +22,14 @@ import fr.familia.app.core.model.PackingLine
 import fr.familia.app.core.model.Recipe
 import fr.familia.app.core.model.RecipeComment
 import fr.familia.app.core.model.WhoIsItPost
+import fr.familia.app.core.album.AlbumKind
+import fr.familia.app.core.album.IndexedAlbum
+import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.feature.albums.AlbumEntry
+import fr.familia.app.feature.albums.AlbumGridScreen
+import fr.familia.app.feature.albums.AlbumGridUiState
+import fr.familia.app.feature.albums.AlbumListUiState
+import fr.familia.app.feature.albums.AlbumsByMonthScreen
 import fr.familia.app.feature.albums.AlbumsScreen
 import fr.familia.app.feature.albums.AlbumsUiState
 import fr.familia.app.feature.capsules.CapsuleDetailScreen
@@ -306,6 +313,19 @@ internal object VoyageScreens {
                 AlbumEntry(AlbumEntry.Kind.Trip, "t1", "Corse", LocalDate.of(2026, 8, 2), photoCount = 40),
             )
             AlbumsScreen(AlbumsUiState(loading = false, albums = albums, months = albums.map { YearMonth.from(it.date) }), {}, {}, {})
+        },
+        screen("the albums v2, by month") {
+            val albums = listOf(
+                IndexedAlbum("moments:2026-11", AlbumKind.Moments, "2026-11", "", LocalDate.of(2026, 11, 1), YearMonth.of(2026, 11), 14, coverAuthor = "Camille"),
+                IndexedAlbum("events:e1", AlbumKind.Event, "e1", "Pique-nique au lac", LocalDate.of(2026, 11, 4), YearMonth.of(2026, 11), 12, coverAuthor = "Noé"),
+                IndexedAlbum("trips:t1", AlbumKind.Trip, "t1", "Corse", LocalDate.of(2026, 8, 2), YearMonth.of(2026, 8), 40, restricted = true),
+            )
+            AlbumsByMonthScreen(AlbumListUiState(loading = false, albums = albums), LocalDate.of(2026, 11, 20), {}, {}, {}, {}, {}, {})
+        },
+        screen("an album v2, its grid") {
+            val album = IndexedAlbum("events:e1", AlbumKind.Event, "e1", "Pique-nique au lac", LocalDate.of(2026, 11, 4), YearMonth.of(2026, 11), 4)
+            val photos = (1..4).map { IndexedPhoto("event~e1~a_$it", album.key, "events/e1/a/$it.jpg", "events/e1/a/$it-thumb.jpg", "a", "Camille", null, "photo:events:e1:a_$it") }
+            AlbumGridScreen(AlbumGridUiState(loading = false, album = album, photos = photos), {}, {}, onOpenRef = {}, onAdd = {})
         },
         screen("an album") { AlbumScreen("Photos", previewAlbumPhotos(), PhotoActions(), {}) },
         screen("the viewer of a photo") {

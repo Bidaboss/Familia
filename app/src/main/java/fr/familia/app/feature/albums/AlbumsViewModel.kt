@@ -1,34 +1,12 @@
 package fr.familia.app.feature.albums
 
-import androidx.lifecycle.ViewModel
-import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.album.AlbumPhoto
-import fr.familia.app.core.album.AlbumPhotoRepository
-import fr.familia.app.core.data.EventRepository
-import fr.familia.app.core.data.FAMILY_ZONE
-import fr.familia.app.core.data.GoodNewsRepository
-import fr.familia.app.core.data.MemberRepository
-import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.concerns
 import fr.familia.app.feature.events.album.eventAlbumFolder
 import fr.familia.app.feature.trips.photos.tripAlbumFolder
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.SharingStarted
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.flatMapLatest
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.stateIn
-import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 
@@ -59,9 +37,6 @@ data class AlbumsUiState(
     /** Se souvenir en un seul lieu (récit 71): the « Photos du fil » of each month, newest first. */
     val feedAlbums: List<FeedPhotoAlbum> = emptyList(),
 ) {
-    /** The grid by month of the maquette SF2. */
-    val sections: List<AlbumMonthSection> get() = albumSections(albums, feedAlbums)
-
     val isEmpty: Boolean get() = albums.isEmpty() && feedAlbums.isEmpty()
 }
 
@@ -103,59 +78,4 @@ fun albumsState(candidates: List<AlbumEntry>, photos: List<List<AlbumPhoto>>): A
         albums = albums,
         months = albums.map { YearMonth.from(it.date) }.distinct().sortedDescending(),
     )
-}
-
-/**
- * « Albums » (R1 bis, Tout Familia): every album with photos, then the months. Read only: photos
- * are added and removed in each album. [tripsOn] and [eventsOn] follow the switches of the modules.
- */
-@OptIn(ExperimentalCoroutinesApi::class)
-class AlbumsViewModel(
-    trips: TripRepository?,
-    events: EventRepository?,
-    albums: AlbumPhotoRepository?,
-    members: MemberRepository?,
-    memberId: String,
-    today: LocalDate,
-    tripsOn: Boolean,
-    eventsOn: Boolean,
-    /** Se souvenir en un seul lieu (récit 71): with the fil on, the « Photos du fil » of each month too. */
-    goodNews: GoodNewsRepository? = null,
-    memoriesInFeed: Boolean = false,
-    now: Instant = Instant.now(),
-) : ViewModel() {
-
-    val uiState: StateFlow<AlbumsUiState> =
-        if (trips == null || events == null || albums == null || members == null) {
-            MutableStateFlow(AlbumsUiState(loading = false)) // Firebase not configured (previews).
-        } else {
-            val followed = if (tripsOn) trips.observeFollowedTrips(memberId) else flowOf(emptyList())
-            val recent = if (eventsOn) events.observeUpcoming(today.minusMonths(ALBUMS_MONTHS_BACK)) else flowOf(emptyList())
-            val fromFeed = if (memoriesInFeed && goodNews != null) {
-                goodNews.observeBetween(today.minusMonths(ALBUMS_MONTHS_BACK).withDayOfMonth(1).atStartOfDay(FAMILY_ZONE).toInstant(), now.plusSeconds(DAY_SECONDS))
-                    .map { feedPhotoAlbums(it, memberId) }
-                    .catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
-            } else {
-                flowOf(emptyList())
-            }
-            combine(followed, recent, members.observeFamily()) { trs, evts, family -> albumCandidates(trs, evts, family, memberId, today, hideSurprises = memoriesInFeed) }
-                .distinctUntilChanged()
-                .flatMapLatest { candidates -> photosOf(albums, candidates).map { albumsState(candidates, it) } }
-                .combine(fromFeed) { state, feed -> state.copy(feedAlbums = feed) }
-                .catch { e -> if (e is CancellationException) throw e else emit(AlbumsUiState(loading = false)) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AlbumsUiState())
-        }
-
-    private companion object {
-        /** A photo dated a little ahead by the server clock still shows. */
-        const val DAY_SECONDS = 86_400L
-    }
-
-    /** An album that cannot be read counts as empty, so it is left out rather than breaking the list. */
-    private fun photosOf(albums: AlbumPhotoRepository, candidates: List<AlbumEntry>): Flow<List<List<AlbumPhoto>>> =
-        if (candidates.isEmpty()) {
-            flowOf(emptyList())
-        } else {
-            combine(candidates.map { entry -> albums.observePhotos(entry.folder).catch { e -> if (e is CancellationException) throw e else emit(emptyList()) } }) { it.toList() }
-        }
 }

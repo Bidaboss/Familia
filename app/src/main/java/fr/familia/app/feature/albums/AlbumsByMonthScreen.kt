@@ -4,6 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -13,23 +15,33 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CardTravel
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Slideshow
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -41,37 +53,48 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.album.AlbumKind
+import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.feature.feed.FeedTag
 import fr.familia.app.feature.feed.FeedTone
 import fr.familia.app.feature.month.monthName
 import java.time.LocalDate
 import java.time.YearMonth
+import java.util.Locale
 
 /**
- * « Albums » with the fil on (récit 71, maquette SF2): « Toutes les photos de la famille, rangées
- * toutes seules. », the black « Diaporama de <mois> », then each month in a grid of 2, the « Photos
- * du fil » of the month first. Stateless.
+ * « Albums » v2 (récit 130, maquette albums-v2 écran 1): the search, the thin tags Tout /
+ * Événements / Voyages / Moments, the black « Diaporama de <mois> », then each month in a grid of
+ * 2. Every album is one document of the server: a cover and a count, never its photos. Stateless.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AlbumsByMonthScreen(
-    state: AlbumsUiState,
+    state: AlbumListUiState,
     today: LocalDate,
     onBack: () -> Unit,
-    onOpenAlbum: (AlbumEntry) -> Unit,
+    onFilter: (AlbumFilter) -> Unit,
+    onQuery: (String) -> Unit,
+    onOpenAlbum: (IndexedAlbum) -> Unit,
     onOpenMonth: (YearMonth) -> Unit,
     onOpenFeedPhotos: (YearMonth) -> Unit,
     onOpenTrips: (() -> Unit)? = null,
 ) {
     // Two a line, one at a very large font size so the titles stay whole.
     val perLine = if (LocalDensity.current.fontScale >= 1.8f) 1 else 2
+    val monthLabel = monthLabeler()
+    val sections = remember(state, monthLabel) { albumListSections(state.albums, state.feed, state.filter, state.query, monthLabel) }
     Scaffold(
         topBar = {
             FamiliaTopBar(
@@ -97,18 +120,23 @@ fun AlbumsByMonthScreen(
                     contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 4.dp, bottom = 24.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
-                    item(key = "subtitle") {
-                        Text(
-                            stringResource(R.string.albums_subtitle),
-                            style = MaterialTheme.typography.bodyLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                    item(key = "search") { AlbumSearchField(state.query, onQuery) }
+                    item(key = "filters") { AlbumFilterTags(state.filter, onFilter) }
                     // The diaporama reads the albums of the events and the trips: the newest month that has one.
-                    (state.months.firstOrNull { it == YearMonth.from(today) } ?: state.months.firstOrNull())?.let { month ->
+                    state.slideshowMonth(today)?.takeIf { state.query.isBlank() }?.let { month ->
                         item(key = "slideshow") { SlideshowButton(month) { onOpenMonth(month) } }
                     }
-                    state.sections.forEach { section ->
+                    if (sections.isEmpty()) {
+                        item(key = "none") {
+                            Text(
+                                stringResource(R.string.albums_search_none),
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 16.dp),
+                            )
+                        }
+                    }
+                    sections.forEach { section ->
                         item(key = "month-${section.month}") {
                             Text(
                                 stringResource(R.string.albums_month, monthName(section.month), section.month.year),
@@ -122,8 +150,8 @@ fun AlbumsByMonthScreen(
                                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth()) {
                                     row.forEach { tile ->
                                         when (tile) {
-                                            is AlbumTile.Album -> AlbumTileView(tile.entry, Modifier.weight(1f)) { onOpenAlbum(tile.entry) }
-                                            is AlbumTile.Feed -> FeedTileView(tile.album, Modifier.weight(1f)) { onOpenFeedPhotos(tile.album.month) }
+                                            is AlbumListTile.Indexed -> AlbumTileView(tile.album, Modifier.weight(1f)) { onOpenAlbum(tile.album) }
+                                            is AlbumListTile.Feed -> FeedTileView(tile.album, Modifier.weight(1f)) { onOpenFeedPhotos(tile.album.month) }
                                         }
                                     }
                                     repeat(perLine - row.size) { Spacer(Modifier.weight(1f)) }
@@ -136,6 +164,115 @@ fun AlbumsByMonthScreen(
         }
     }
 }
+
+/** « novembre 2026 », as the search finds a month. */
+@Composable
+private fun monthLabeler(): (YearMonth) -> String = remember<(YearMonth) -> String> { { month -> "${monthName(month)} ${month.year}" } }
+
+@Composable
+private fun AlbumSearchField(query: String, onQuery: (String) -> Unit) {
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQuery,
+        placeholder = { Text(stringResource(R.string.albums_search)) },
+        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+        trailingIcon = if (query.isNotEmpty()) {
+            {
+                IconButton(onClick = { onQuery("") }, modifier = Modifier.size(48.dp)) {
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.albums_search_clear))
+                }
+            }
+        } else {
+            null
+        },
+        singleLine = true,
+        shape = RoundedCornerShape(28.dp),
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+    )
+}
+
+/**
+ * Tout / Événements / Voyages / Moments: thin tags of the color of their type, as in the gazette
+ * (30 dp seen, 12 sp, a touch zone of 48 dp around), the one chosen full, the others pale.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AlbumFilterTags(selected: AlbumFilter, onFilter: (AlbumFilter) -> Unit) {
+    // One line at the usual size; at a very large font the tags go on to a second line rather than being cut.
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth().selectableGroup()) {
+        AlbumFilter.entries.forEach { filter ->
+            val tone = filterTone(filter)
+            val active = filter == selected
+            val shape = RoundedCornerShape(15.dp)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .widthIn(min = 48.dp)
+                    .selectable(selected = active, role = Role.Tab, onClick = { onFilter(filter) }),
+            ) {
+                Text(
+                    stringResource(filterWord(filter)),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    color = if (active) Color.White else tone.ink,
+                    modifier = Modifier
+                        .clip(shape)
+                        .background(if (active) tone.ink else tone.pale)
+                        .heightIn(min = 30.dp)
+                        .wrapContentHeight(Alignment.CenterVertically)
+                        .padding(horizontal = 12.dp),
+                )
+            }
+        }
+    }
+}
+
+private fun filterWord(filter: AlbumFilter): Int = when (filter) {
+    AlbumFilter.All -> R.string.albums_filter_all
+    AlbumFilter.Events -> R.string.albums_filter_events
+    AlbumFilter.Trips -> R.string.albums_filter_trips
+    AlbumFilter.Moments -> R.string.albums_filter_moments
+}
+
+/** The colors of a type of album: violet, turquoise, amber, and brown for « Tout » and an album made by hand. */
+internal data class AlbumTone(val pale: Color, val ink: Color)
+
+private val EventTone = AlbumTone(FeedTag.Event.background, FeedTag.Event.ink)
+private val TripTone = AlbumTone(FeedTag.Trip.background, FeedTag.Trip.ink)
+private val MomentsTone = AlbumTone(Color(0xFFFFF0C2), Color(0xFF7A5A00))
+private val BrownTone = AlbumTone(Color(0xFFEEE6DA), Color(0xFF5A4630))
+
+private fun filterTone(filter: AlbumFilter): AlbumTone = when (filter) {
+    AlbumFilter.All -> BrownTone
+    AlbumFilter.Events -> EventTone
+    AlbumFilter.Trips -> TripTone
+    AlbumFilter.Moments -> MomentsTone
+}
+
+internal fun kindTone(kind: AlbumKind): AlbumTone = when (kind) {
+    AlbumKind.Event -> EventTone
+    AlbumKind.Trip -> TripTone
+    AlbumKind.Moments -> MomentsTone
+    AlbumKind.Custom -> BrownTone
+}
+
+/** « 📅 Événement », « 🧳 Voyage », « ✨ Moments », « 📁 Album »: the pill on a cover. */
+@Composable
+internal fun kindLabel(kind: AlbumKind): String = when (kind) {
+    AlbumKind.Event -> "📅 " + stringResource(R.string.albums_kind_event)
+    AlbumKind.Trip -> "🧳 " + stringResource(R.string.albums_kind_trip)
+    AlbumKind.Moments -> "✨ " + stringResource(R.string.albums_kind_moments)
+    AlbumKind.Custom -> "📁 " + stringResource(R.string.albums_kind_custom)
+}
+
+/** The name of an album: its own, or « Photos de novembre » for Moments. */
+@Composable
+internal fun albumTitle(album: IndexedAlbum): String =
+    if (album.kind == AlbumKind.Moments) stringResource(R.string.albums_moments_title, monthName(album.month).lowercase(Locale.FRENCH))
+    else album.title
 
 /** « Diaporama de novembre », black, the whole width (DESIGN-18: Albums and Diaporama together). */
 @Composable
@@ -156,14 +293,16 @@ private fun SlideshowButton(month: YearMonth, onClick: () -> Unit) {
 private val COVER = RoundedCornerShape(20.dp)
 
 @Composable
-private fun AlbumTileView(album: AlbumEntry, modifier: Modifier, onClick: () -> Unit) {
+private fun AlbumTileView(album: IndexedAlbum, modifier: Modifier, onClick: () -> Unit) {
     val count = pluralStringResource(R.plurals.trip_photo_count, album.photoCount, album.photoCount)
+    val tone = kindTone(album.kind)
     Tile(
         cover = album.coverThumb,
-        placeholder = { Icon(if (album.kind == AlbumEntry.Kind.Trip) Icons.Outlined.CardTravel else Icons.Outlined.Event, contentDescription = null) },
-        title = album.title,
+        placeholder = { Icon(if (album.kind == AlbumKind.Trip) Icons.Outlined.CardTravel else Icons.Outlined.Event, contentDescription = null) },
+        title = albumTitle(album),
         detail = album.coverAuthor?.let { stringResource(R.string.albums_tile_detail, count, it) } ?: count,
-        pill = null,
+        pill = kindLabel(album.kind),
+        pillColors = tone.pale to tone.ink,
         modifier = modifier,
         onClick = onClick,
     )
@@ -180,6 +319,7 @@ private fun FeedTileView(album: FeedPhotoAlbum, modifier: Modifier, onClick: () 
         title = stringResource(R.string.albums_feed_title),
         detail = stringResource(R.string.albums_tile_detail, count, who),
         pill = stringResource(R.string.albums_feed_pill),
+        pillColors = FeedTone.Green.labelBackground to FeedTone.Green.label,
         modifier = modifier,
         onClick = onClick,
     )
@@ -193,6 +333,7 @@ private fun Tile(
     title: String,
     detail: String,
     pill: String?,
+    pillColors: Pair<Color, Color>,
     modifier: Modifier,
     onClick: () -> Unit,
 ) {
@@ -214,12 +355,12 @@ private fun Tile(
                     it,
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.ExtraBold,
-                    color = FeedTone.Green.label,
+                    color = pillColors.second,
                     modifier = Modifier
                         .align(Alignment.TopStart)
                         .padding(8.dp)
                         .clip(RoundedCornerShape(50))
-                        .background(FeedTone.Green.labelBackground)
+                        .background(pillColors.first)
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }

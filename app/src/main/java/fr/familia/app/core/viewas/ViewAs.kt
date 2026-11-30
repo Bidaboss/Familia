@@ -90,6 +90,9 @@ class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminI
     override val photoStorage = base.photoStorage?.let { ReadOnlyPhotoStorage(it, guard) }
     override val photoUploader = base.photoUploader?.let { ReadOnlyPhotoUploader(guard) }
     override val albumPhotoRepository = base.albumPhotoRepository?.let { ReadOnlyAlbumPhotoRepository(it, guard) }
+
+    // Read only already: a phone never writes the index but to move a photo (PR 4 of Albums v2).
+    override val albumIndexRepository = base.albumIndexRepository
     override val filmMaker = base.filmMaker
     override val appConfigRepository = base.appConfigRepository?.let { ReadOnlyAppConfigRepository(it, guard) }
     override val giftRepository = base.giftRepository?.let { ReadOnlyGiftRepository(it, guard, adminId, viewedId) }

@@ -219,8 +219,10 @@ import fr.familia.app.feature.feedback.MyFeedbackRoute
 import fr.familia.app.core.model.FeedbackOrigin
 import fr.familia.app.feature.tree.HostChallengeRoute
 import fr.familia.app.feature.tree.challenges.ChallengesRoute
-import fr.familia.app.feature.albums.AlbumEntry
 import fr.familia.app.feature.albums.AlbumsDestination
+import fr.familia.app.feature.albums.AlbumGridDestination
+import fr.familia.app.feature.albums.AlbumGridRoute
+import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.feature.albums.AlbumsRoute
 import fr.familia.app.feature.settings.appearance.AppearanceScreen
 import fr.familia.app.core.welcome.OpeningStyle
@@ -1054,15 +1056,31 @@ fun FamiliaApp(
                             container = container,
                             currentMember = currentMember,
                             onBack = { navController.popBackStack() },
-                            onOpenAlbum = { album ->
-                                when (album.kind) {
-                                    AlbumEntry.Kind.Trip -> navController.navigate(TripPhotosDestination(album.id))
-                                    AlbumEntry.Kind.Event -> navController.navigate(EventAlbumDestination(album.id))
-                                }
-                            },
+                            onOpenAlbum = { album -> navController.navigate(AlbumGridDestination(album.key)) },
                             onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
                             onOpenTrips = ({ navController.navigate(TripsDestination) { launchSingleTop = true } }),
                             onOpenFeedPhotos = { month -> navController.navigate(FeedPhotosDestination(month.year, month.monthValue)) },
+                        )
+                    }
+                    composable<AlbumGridDestination> { entry ->
+                        AlbumGridRoute(
+                            container = container,
+                            currentMember = currentMember,
+                            albumKey = entry.toRoute<AlbumGridDestination>().albumKey,
+                            onBack = { navController.popBackStack() },
+                            onOpenRef = { album ->
+                                when (album.kind) {
+                                    AlbumKind.Trip -> navController.navigate(TripDetailDestination(album.refId))
+                                    else -> navController.navigate(EventDetailDestination(album.refId))
+                                }
+                            },
+                            // Photos are still sent from the album of the event or the trip (récits 15 et 41).
+                            onAdd = { album ->
+                                when (album.kind) {
+                                    AlbumKind.Trip -> navController.navigate(TripPhotosDestination(album.refId))
+                                    else -> navController.navigate(EventAlbumDestination(album.refId))
+                                }
+                            },
                         )
                     }
                     composable<FeedPhotosDestination> { entry ->
