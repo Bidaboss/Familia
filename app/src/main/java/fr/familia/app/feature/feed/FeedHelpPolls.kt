@@ -44,13 +44,11 @@ import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.PollRepository
 import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.model.DateAnswer
-import fr.familia.app.core.model.PlaceKind
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
 import fr.familia.app.core.model.helpers
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.formatTime
-import fr.familia.app.feature.events.placeView
 import fr.familia.app.feature.polls.detail.frenchTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -123,7 +121,7 @@ class HelpPollFeedCard(val poll: Poll, private val polls: PollRepository?) : Fee
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(poll.question, fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                HelpWhenWhere(poll, context)
+                HelpWhen(poll)
                 HelpFound(found.size, wanted, names)
                 if (poll.isComplete) {
                     Text(
@@ -148,19 +146,12 @@ private val HelpGreenSoft = Color(0xFFE3F2E8)
 private val HelpTrack = Color(0x1F3A2A1A)
 private val DayShort = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 
-/** « VEN 4 | 19 h – 23 h · chez … »; « Peu importe » shows only where, when there is a place. */
+/** « VEN 4 | 19 h – 23 h »; nothing for « Peu importe ». No place any more (Kévin, 30/11). */
 @Composable
-private fun HelpWhenWhere(poll: Poll, context: FeedContext) {
+private fun HelpWhen(poll: Poll) {
     val help = poll.help
-    val place = help?.let { placeView(it.placeKind, it.place, it.placeHouseholdId, context.family.households, placesOn = false)?.text }
-    // « chez Alix et Sam » for a household, as on the maquette; an address or a free place as typed.
-    val where = place?.let { if (help?.placeKind == PlaceKind.Household) stringResource(R.string.feed_help_poll_at_household, it) else it }
     val day = poll.helpDay
-    if (day == null) {
-        if (where != null) Text(stringResource(R.string.poll_help_place_at, where), fontWeight = FontWeight.Bold, color = HelpBrown)
-        return
-    }
-    val (date, start) = day
+    val (date, start) = day ?: return
     val end = help?.endTime
     val time = when {
         start != null && end != null -> "${frenchTime(start)} – ${frenchTime(end)}"
@@ -178,7 +169,6 @@ private fun HelpWhenWhere(poll: Poll, context: FeedContext) {
         }
         Column(Modifier.weight(1f)) {
             Text(time ?: date.format(LongDay), fontWeight = FontWeight.Bold, color = HelpBrown, fontSize = 16.sp)
-            where?.let { Text(it, color = HelpBrown.copy(alpha = 0.75f), fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis) }
         }
     }
 }

@@ -38,8 +38,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.Event
-import fr.familia.app.core.model.Household
-import fr.familia.app.core.model.PlaceKind
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
@@ -71,8 +69,8 @@ internal fun HelpDetailsField(form: PollForm, errors: Set<PollFormError>, onChan
 
 /**
  * The tiles of a « coup de main » (maquette coup-de-main-sondage, page 2): « Quand » (one day and
- * its hours, or « Peu importe »: no day nor time), « Où » (a household, an address or another
- * place) and « De combien de personnes as-tu besoin ? ».
+ * its hours, or « Peu importe »: no day nor time) and « De combien de personnes as-tu besoin ? ».
+ * No « Où » (Kévin, 30/11).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -81,7 +79,6 @@ internal fun HelpSections(
     errors: Set<PollFormError>,
     today: LocalDate,
     planned: Map<LocalDate, List<Event>>,
-    households: List<Household>,
     modifier: Modifier,
     onChange: ((PollForm) -> PollForm) -> Unit,
 ) {
@@ -126,41 +123,6 @@ internal fun HelpSections(
             planned[help.day]?.let { PlannedLine(it) }
         }
         errorText(errors, PollFormError.HelpDayMissing, PollFormError.DatePast, PollFormError.HelpEndBeforeStart)?.invoke()
-    }
-
-    GlassSection(stringResource(R.string.poll_help_where)) {
-        ChipGroup {
-            FormChip(stringResource(R.string.event_place_household), selected = help.placeKind == PlaceKind.Household, onClick = {
-                val first = households.firstOrNull()
-                set { it.copy(placeKind = PlaceKind.Household, place = first?.name.orEmpty(), placeHouseholdId = first?.id) }
-            })
-            FormChip(stringResource(R.string.form_place_address), selected = help.placeKind == PlaceKind.Address, onClick = {
-                set { it.copy(placeKind = PlaceKind.Address, place = "", placeHouseholdId = null) }
-            })
-            FormChip(stringResource(R.string.event_place_other), selected = help.placeKind == PlaceKind.Other, onClick = {
-                set { it.copy(placeKind = PlaceKind.Other, place = "", placeHouseholdId = null) }
-            })
-        }
-        if (help.placeKind == PlaceKind.Household) {
-            ChipGroup {
-                households.forEach { household ->
-                    FormChip(household.name, selected = help.placeHouseholdId == household.id, onClick = {
-                        set { it.copy(place = household.name, placeHouseholdId = household.id) }
-                    })
-                }
-            }
-        } else {
-            OutlinedTextField(
-                value = help.place,
-                onValueChange = { value -> set { it.copy(place = value) } },
-                label = { Text(stringResource(if (help.placeKind == PlaceKind.Address) R.string.form_place_address else R.string.poll_help_where)) },
-                isError = PollFormError.HelpPlaceTooLong in errors,
-                supportingText = errorText(errors, PollFormError.HelpPlaceTooLong),
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth(),
-            )
-        }
     }
 
     GlassSection(stringResource(R.string.poll_help_how_many)) {

@@ -1,7 +1,6 @@
 package fr.familia.app.feature.polls.edit
 
 import fr.familia.app.core.model.HelpAsk
-import fr.familia.app.core.model.PlaceKind
 import fr.familia.app.core.model.Poll
 import fr.familia.app.feature.polls.lastDayOf
 import java.time.LocalDate
@@ -69,19 +68,13 @@ data class HelpForm(
     val anyDay: Boolean = false,
     val start: LocalTime? = null,
     val end: LocalTime? = null,
-    val placeKind: PlaceKind = PlaceKind.Household,
-    val place: String = "",
-    val placeHouseholdId: String? = null,
     val wanted: Int = 1,
 ) {
-    /** What is stored with the poll; the times and the place are dropped for « Peu importe » times. */
+    /** What is stored with the poll: no place any more (Kévin, 30/11 : « Enlève le bloc Où »). */
     fun ask(): HelpAsk = HelpAsk(
         wanted = wanted.coerceIn(1, Poll.MAX_HELPERS),
         details = details.trim().ifEmpty { null },
         endTime = end.takeIf { !anyDay && start != null },
-        place = place.trim().ifEmpty { null },
-        placeKind = if (place.isBlank()) PlaceKind.Other else placeKind,
-        placeHouseholdId = placeHouseholdId.takeIf { placeKind == PlaceKind.Household && place.isNotBlank() },
     )
 }
 
@@ -100,7 +93,6 @@ enum class PollFormError {
     /** A « coup de main »: it ends before it starts. */
     HelpEndBeforeStart,
     HelpDetailsTooLong,
-    HelpPlaceTooLong,
 }
 
 /** [kept]: the options of a poll being modified, whose dates may have passed meanwhile (récit 127). */
@@ -114,7 +106,6 @@ fun validate(form: PollForm, today: LocalDate, kept: Set<String> = emptySet()): 
         if (!help.anyDay && help.day != null && help.day < today) add(PollFormError.DatePast)
         if (!help.anyDay && help.start != null && help.end != null && help.end <= help.start) add(PollFormError.HelpEndBeforeStart)
         if (help.details.trim().length > Poll.MAX_DETAILS) add(PollFormError.HelpDetailsTooLong)
-        if (help.place.trim().length > Poll.MAX_PLACE) add(PollFormError.HelpPlaceTooLong)
     } else if (form.options().size < Poll.MIN_OPTIONS) {
         add(PollFormError.TooFewOptions)
     }

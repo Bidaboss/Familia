@@ -75,9 +75,10 @@ class HelpPollTest {
     }
 
     @Test
-    fun `what is stored, no end without a start, no place kind without a place`() {
-        val ask = HelpForm(day = friday, end = LocalTime.of(23, 0), placeKind = PlaceKind.Household, place = " ", placeHouseholdId = "h1", wanted = 40).ask()
+    fun `what is stored, no end without a start, and never a place`() {
+        val ask = HelpForm(day = friday, end = LocalTime.of(23, 0), wanted = 40).ask()
         assertNull(ask.endTime)
+        assertNull(ask.place)
         assertEquals(PlaceKind.Other, ask.placeKind)
         assertNull(ask.placeHouseholdId)
         assertEquals(Poll.MAX_HELPERS, ask.wanted)
@@ -89,9 +90,6 @@ class HelpPollTest {
         val viewModel = PollEditViewModel(repo, FakeMembers(), "adult1", today = { today }, initialKind = Poll.Kind.Help)
         val editing = viewModel.uiState.value as PollEditUiState.Editing
         assertEquals(Poll.Kind.Help, editing.form.kind)
-        // « Où » starts at my household.
-        assertEquals("h1", editing.form.help.placeHouseholdId)
-        assertEquals("h1", editing.households.first().id)
         viewModel.update {
             it.copy(question = "Qui peut aider au déménagement ?", help = it.help.copy(day = friday, start = LocalTime.of(9, 0), wanted = 3))
         }
@@ -102,8 +100,8 @@ class HelpPollTest {
         assertEquals(listOf("2026-12-04 09:00"), created.options)
         assertEquals(closesAtFor(friday), created.closesAt)
         assertEquals(3, created.help?.wanted)
-        assertEquals("Foyer Un", created.help?.place)
-        assertEquals(PlaceKind.Household, created.help?.placeKind)
+        // No « Où » any more (Kévin, 30/11).
+        assertNull(created.help?.place)
     }
 
     @Test

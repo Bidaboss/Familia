@@ -1,6 +1,5 @@
 package fr.familia.app.feature.polls.edit
 
-import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Poll
 
@@ -28,8 +27,6 @@ sealed interface PollEditUiState {
         val forEvent: PollEvent? = null,
         /** « Modifier le sondage » (récit 127): what was already answered; null for a new poll. */
         val modify: PollModify? = null,
-        /** « Chez un foyer » of a « coup de main » (récit 129 bis): mine first. */
-        val households: List<Household> = emptyList(),
         /** The kinds I may ask: a child with the app only has the coup de main (PRODUIT, 30/11). */
         val kinds: List<Poll.Kind> = Poll.Kind.entries,
     ) : PollEditUiState

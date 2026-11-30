@@ -287,17 +287,19 @@ describe('« Demander un coup de main » (récit 129 bis)', () => {
     assert.deepEqual(helpYes(help(), [yesNo('ines', 'yes'), yesNo('noe', 'no'), yesNo('lou', 'yes')]), ['ines']);
   });
 
-  test('its event is for the one who asked and the yes, on its day, with its place; none for « Peu importe »', () => {
+  test('its event is for the one who asked and the yes, on its day, without a place; none for « Peu importe »', () => {
     const event = helpEvent(help(), ['ines', 'camille']);
     assert.equal(event?.date, '2026-12-04');
     assert.equal(event?.time, '19:00');
     assert.equal(event?.targetType, 'members');
     assert.deepEqual(event?.memberIds, ['camille', 'ines']);
-    assert.equal(event?.placeKind, 'household');
+    // An older poll with a place: its event has none (Kévin, 30/11).
+    assert.equal(event?.place, null);
+    assert.equal(event?.placeKind, undefined);
     assert.equal(event?.note, `Jusqu'à ${formatTime('23:00')}.\nIl dîne à 19 h 30.`);
     assert.equal(helpEvent(help({ options: ['any'] }), ['ines']), null);
     const other = helpEvent(help({ help: { wanted: 1, details: null, endTime: null, place: 'Au parc', placeKind: null, placeHouseholdId: null } }), []);
-    assert.equal(other?.placeKind, undefined);
+    assert.equal(other?.place, null);
     assert.equal(other?.note, null);
   });
 
