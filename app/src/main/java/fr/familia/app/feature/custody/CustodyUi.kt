@@ -74,7 +74,7 @@ private val PillGreenInk = Color(0xFF236B40)
 private val PillLilac = Color(0xFFECE6FA)
 private val PillLilacInk = Color(0xFF4B2F8A)
 
-/** « 📍 À L'Honor-de-Cos » and « d'après l'agenda », the pill under the name of the member (fiche, screen 2). */
+/** « 📍 À Port-Joie » and « d'après l'agenda », the pill under the name of the member (fiche, screen 2). */
 @Composable
 fun CustodyPill(custody: Custody, where: CustodyWhere, modifier: Modifier = Modifier) {
     val with = where.place == CustodyPlace.With

@@ -53,7 +53,7 @@ class CustodyScreenshotTest {
         ),
     )
     private val custody = Custody(
-        CustodyConfig("Enfants Camille", "L'Honor-de-Cos", "Lyon", "papa", "h1", "a"),
+        CustodyConfig("Enfants Camille", "Le Val-de-Brume", "Port-Joie", "papa", "h1", "a"),
         CustodyDays((16..20).map { LocalDate.of(2026, 12, it) }.toSet(), hasUrl = true, readAt = Instant.parse("2026-12-19T06:02:00Z"), found = 2, error = null),
     )
 

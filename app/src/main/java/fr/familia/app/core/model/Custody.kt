@@ -119,8 +119,8 @@ fun custodyChildren(config: CustodyConfig, family: Family): List<Member> =
         .sortedWith(compareBy<Member, LocalDate?>(nullsLast()) { it.birthDate }.thenBy { it.firstName })
 
 /**
- * The short name under a day of the Planning: « L'Honor-de-Cos » gives « Honor », « Saint-Malo »
- * gives « Saint », « Lyon » stays « Lyon ». At most 7 letters, so it fits a day box.
+ * The short name under a day of the Planning: « Le Val-de-Brume » gives « Val », « Port-Joie »
+ * gives « Port », « Brume » stays « Brume ». At most 7 letters, so it fits a day box.
  */
 fun custodyShortName(place: String): String {
     val trimmed = place.trim()

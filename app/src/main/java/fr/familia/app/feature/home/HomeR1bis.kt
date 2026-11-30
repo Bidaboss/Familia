@@ -155,7 +155,7 @@ fun HomeR1bisScreen(
     /** The question of the week I have not answered yet: a line of « Ma journée » until I do. */
     weeklyToAnswer: fr.familia.app.core.model.WeeklyQuestion? = null,
     onOpenWeeklyQuestion: () -> Unit = {},
-    /** « 📍 À Lyon · Changer » in « Ma journée » (récit 135). */
+    /** « 📍 À Port-Joie · Changer » in « Ma journée » (récit 135). */
     custodyLine: MyDayLine? = null,
 ) {
     val onPhoto = top != null

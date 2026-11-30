@@ -12,7 +12,7 @@ import java.time.LocalDate
 /** Récit 135: where the member of the calendar of custody is. Fictional names and places. */
 class CustodyTest {
 
-    private val config = CustodyConfig("Enfants Camille", "Port-Joie", "Lyon", "papa", "h1", "camille")
+    private val config = CustodyConfig("Enfants Camille", "Port-Joie", "Bourg-Clair", "papa", "h1", "camille")
     private val wed = LocalDate.of(2026, 12, 2)
     private val thu = wed.plusDays(1)
     private val fri = wed.plusDays(2)
@@ -78,10 +78,11 @@ class CustodyTest {
 
     @Test
     fun `the short name drops the article and keeps the first word`() {
-        assertEquals("Honor", custodyShortName("L'Honor-de-Cos"))
-        assertEquals("Lyon", custodyShortName("Lyon"))
-        assertEquals("Rochell", custodyShortName("La Rochelle"))
-        assertEquals("Saint", custodyShortName("Saint-Malo"))
+        assertEquals("Val", custodyShortName("Le Val-de-Brume"))
+        assertEquals("Brume", custodyShortName("Brume"))
+        assertEquals("Fontain", custodyShortName("La Fontaine"))
+        assertEquals("Port", custodyShortName("Port-Joie"))
+        assertEquals("Orme", custodyShortName("L'Orme-Haut"))
     }
 
     @Test

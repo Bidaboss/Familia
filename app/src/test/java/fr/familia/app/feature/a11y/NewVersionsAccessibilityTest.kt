@@ -79,7 +79,7 @@ class NewVersionsAccessibilityTest {
 
     // Récit 135: the golden days and the band of custody, then the page seen from another household.
     private val custody = Custody(
-        CustodyConfig("Enfants Camille", "L'Honor-de-Cos", "Lyon", "papa", "h1", "a"),
+        CustodyConfig("Enfants Camille", "Le Val-de-Brume", "Port-Joie", "papa", "h1", "a"),
         CustodyDays((16..20).map { LocalDate.of(2026, 12, it) }.toSet(), hasUrl = true, readAt = Instant.EPOCH, found = 2, error = null),
     )
 

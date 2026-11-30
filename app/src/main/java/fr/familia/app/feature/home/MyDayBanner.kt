@@ -341,7 +341,7 @@ internal fun myDayLines(
     onOpenChallenge: (() -> Unit)?,
     weeklyToAnswer: WeeklyQuestion? = null,
     onOpenWeeklyQuestion: () -> Unit = {},
-    /** « 📍 À Lyon · Changer » (récit 135), for the member of the calendar of custody only. */
+    /** « 📍 À Port-Joie · Changer » (récit 135), for the member of the calendar of custody only. */
     custodyLine: MyDayLine? = null,
 ): MyDayLines {
     val today = ready.today
