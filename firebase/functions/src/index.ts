@@ -21,6 +21,7 @@ import {
   removeLinesOf, sendBackMovedPhotos,
 } from './albumIndex';
 import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess, revealOldWhoIsItOnce } from './whoIsItReveal';
+import { purgeWeeklyQuestionsOnce } from './weeklyQuestionPurge';
 import { ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
 import { clearRidesOf, clearRidesOfMember, onRideChanged, type RideData } from './carpool';
 import {
@@ -1077,6 +1078,12 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
   } catch (e) {
     console.error('whoIsItReveal', e);
   }
+  // The question of the week is gone (l'admin, 30/11): its data goes, once (accord de Kévin, 21 h 56).
+  try {
+    await purgeWeeklyQuestionsOnce(getFirestore(), removeStoragePrefix, new Date());
+  } catch (e) {
+    console.error('weeklyPurge', e);
+  }
   // Récit 114 (lot A3): the souvenirs given while private become public « Réussites », once.
   try {
     await makeSouvenirsPublicOnce(getFirestore(), new Date());
@@ -1152,6 +1159,13 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
 });
 
 /** The files under a prefix of the default bucket, with their date and size. */
+/** Every file under [prefix] in Storage goes; returns how many. */
+const removeStoragePrefix = async (prefix: string): Promise<number> => {
+  const [files] = await getStorage().bucket().getFiles({ prefix });
+  await Promise.all(files.map((f) => f.delete({ ignoreNotFound: true })));
+  return files.length;
+};
+
 const listStoredFiles = async (prefix: string): Promise<StoredFile[]> => {
   const [files] = await getStorage().bucket().getFiles({ prefix });
   return files.map((f) => ({
