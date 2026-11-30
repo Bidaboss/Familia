@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Défis du mois : animal « parrot » (design/accueil/defis/animaux.js, boîte 48 × 48). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:pathData="M18 36 C14 44 16 48 22 47 C20 42 22 40 24 38 Z" android:fillColor="#2E6FD0" />
+    <path android:pathData="M12,27 a12,16 0 1,0 24,0 a12,16 0 1,0 -24,0 Z" android:fillColor="#E24A3A" />
+    <group android:rotation="10" android:pivotX="29" android:pivotY="30">
+        <path android:pathData="M23,30 a6,11 0 1,0 12,0 a6,11 0 1,0 -12,0 Z" android:fillColor="#2E6FD0" />
+    </group>
+    <group android:rotation="10" android:pivotX="30" android:pivotY="26">
+        <path android:pathData="M27,26 a3,8 0 1,0 6,0 a3,8 0 1,0 -6,0 Z" android:fillColor="#F2C94C" />
+    </group>
+    <path android:pathData="M12,12 a9,9 0 1,0 18,0 a9,9 0 1,0 -18,0 Z" android:fillColor="#E24A3A" />
+    <path android:pathData="M10,13 a6,5.5 0 1,0 12,0 a6,5.5 0 1,0 -12,0 Z" android:fillColor="#F7EFE0" />
+    <path android:pathData="M14.6,11 a2.4,2.4 0 1,0 4.8,0 a2.4,2.4 0 1,0 -4.8,0 Z" android:fillColor="#FFFFFF" />
+    <path android:pathData="M15.9,11.2 a1.4,1.4 0 1,0 2.8,0 a1.4,1.4 0 1,0 -2.8,0 Z" android:fillColor="#1E1B18" />
+    <path android:pathData="M10 9 C5 9 4 17 10 19 C8 15 9 12 12 11 Z" android:fillColor="#F0E4CC" />
+    <path android:pathData="M20 43 v4 M26 43 v4" android:strokeColor="#6B6B6B" android:strokeWidth="2" android:strokeLineCap="round" />
+</vector>
