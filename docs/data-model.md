@@ -1294,7 +1294,7 @@ Droits :
 - **Lire** : ceux de `viewerIds`, et l'admin principal.
 - **Répondre** : le membre interrogé ou un de ses adultes responsables, tant que le sondage est ouvert. On peut changer sa réponse.
 - **Modifier** (récit 127) : l'auteur ou l'admin principal, tant qu'il est ouvert et sa date pas choisie : `question`, `options` et `closesAt` seulement (jamais `kind`, `multiple` ni `askedIds`). L'appli fige la question dès qu'une réponse existe. Le serveur (`onPollUpdated`, `remapVotes`) déplace chaque vote sur les options gardées : une date changée ou retirée perd ses réponses, un vote sans plus rien est effacé.
-- **Terminer, choisir la date, supprimer** : l'auteur ou l'admin principal. Choisir la date le termine aussi. L'appli crée d'abord l'événement (au nom de celui qui choisit), puis écrit `chosen` et `createdEventId` ; la règle vérifie que cet événement existe et qu'il est bien de lui.
+- **Terminer, choisir la date, supprimer** : l'auteur ou l'admin principal. Choisir la date le termine aussi. L'appli crée d'abord l'événement (au nom de celui qui choisit), puis écrit `chosen` et `createdEventId` ; la règle vérifie que cet événement existe et qu'il est bien de lui. Depuis le récit 127, l'événement a pour id `poll-<pollId>` (réessayer reprend le même) ; le serveur inscrit ceux qui ont dit oui ou peut-être à cette date (`rsvps`, avec leur réponse), envoie UNE notification « Date retenue » à ceux d'entre eux qui ont l'appli (sauf celui qui choisit, une seule fois grâce à `remindersSent/pollChosen_<pollId>`), et ne prévient pas de « nouvel événement » pour lui.
 
 Cloud Functions (`functions/src/polls.ts`) :
 

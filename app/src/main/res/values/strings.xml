@@ -3086,6 +3086,11 @@
     <string name="poll_answered_count">%1$d sur %2$d ont répondu</string>
     <string name="poll_for_author">Pour l\'auteur</string>
     <string name="poll_author_hint">Choisir la date crée l\'événement dans le Planning.</string>
+    <plurals name="poll_author_hint_count">
+        <item quantity="one">Choisir la date crée l\'événement dans le Planning et prévient la personne qui a dit oui ou peut-être.</item>
+        <item quantity="many">Choisir la date crée l\'événement dans le Planning et prévient les %d personnes qui ont dit oui ou peut-être.</item>
+        <item quantity="other">Choisir la date crée l\'événement dans le Planning et prévient les %d personnes qui ont dit oui ou peut-être.</item>
+    </plurals>
     <string name="poll_choose_leader">📅 Choisir le %1$s</string>
     <string name="poll_my_answer">Ma réponse</string>
     <string name="poll_answer_for">Réponse de %1$s</string>
@@ -3110,7 +3115,7 @@
     <string name="poll_by_household">Par foyer</string>
     <string name="poll_choose_date">Choisir cette date</string>
     <string name="poll_choose_title">Retenir le %1$s ?</string>
-    <string name="poll_choose_body">Le sondage se termine et l\'événement s\'ajoute au planning. Ceux qui ont dit oui y sont inscrits : ils sont prévenus.</string>
+    <string name="poll_choose_body">Le sondage se termine et l\'événement s\'ajoute au planning. Ceux qui ont dit oui ou peut-être y sont inscrits avec leur réponse, et prévenus une fois.</string>
     <string name="poll_choose_event_title">Nom de l\'événement</string>
     <string name="poll_choose_confirm">Ajouter au planning</string>
     <string name="poll_close">Terminer le sondage</string>

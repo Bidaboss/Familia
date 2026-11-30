@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -184,7 +185,14 @@ private fun Content(
                 if (canModify) {
                     GlassButton(stringResource(R.string.poll_modify_title), onClick = onModify, enabled = !state.isBusy, modifier = Modifier.fillMaxWidth())
                 }
-                if (chooseLeader) Text(stringResource(R.string.poll_author_hint), fontWeight = FontWeight.SemiBold)
+                if (chooseLeader) {
+                    // « … et prévient les 8 personnes qui ont dit oui ou peut-être » (récit 127).
+                    val told = state.results.firstOrNull { it.index == leader }?.let { it.yesNames.size + it.maybeNames.size } ?: 0
+                    Text(
+                        if (told > 0) pluralStringResource(R.plurals.poll_author_hint_count, told, told) else stringResource(R.string.poll_author_hint),
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (canClose) {
                         GlassButton(stringResource(R.string.poll_close_confirm), onClick = { confirmClose = true }, enabled = !state.isBusy, modifier = Modifier.weight(1f))

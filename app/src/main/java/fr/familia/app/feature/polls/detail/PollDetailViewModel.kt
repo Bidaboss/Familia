@@ -200,7 +200,9 @@ class PollDetailViewModel(
 
     /**
      * « Choisir cette date »: the event is written first, by me, so the rules can check it, then the
-     * poll is closed on it; the server signs up those who said yes. Both writes go in order, even offline.
+     * poll is closed on it; the server signs up those who said yes or maybe and tells them once
+     * (récit 127). Both writes go in order, even offline. The event's id comes from the poll
+     * (« poll-<id> »): tried again after a failure, the same event is used, never a second one.
      */
     fun chooseDate(index: Int, title: String) {
         val loaded = latest ?: return
@@ -217,7 +219,7 @@ class PollDetailViewModel(
             EventTarget.ForFamily
         }
         val event = Event(
-            id = eventRepo.newEventId(),
+            id = pollEventId(pollId),
             title = eventTitle,
             date = day,
             time = time,
@@ -228,7 +230,16 @@ class PollDetailViewModel(
             authorName = me.firstName,
         )
         write {
-            eventRepo.saveEvent(event, isNew = true)
+            // Offline, a new event is not in the cache and the read fails: it is then made (relecture
+            // de la #753, B1). A retry finds the write still pending in the cache and does not redo it.
+            val made = try {
+                eventRepo.getEvent(event.id)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            if (made == null) eventRepo.saveEvent(event, isNew = true)
             pollRepo.chooseDate(pollId, index, event.id)
         }
     }
@@ -280,3 +291,6 @@ internal fun isComplete(poll: Poll, draft: Draft): Boolean =
     } else {
         draft.choices.isNotEmpty()
     }
+
+/** The event made from the date chosen in [pollId] (récit 127); the server knows it by this prefix (polls.ts). */
+internal fun pollEventId(pollId: String): String = "poll-$pollId"

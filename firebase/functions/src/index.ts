@@ -33,7 +33,7 @@ import { deleteEndedGoodDeals, sendGoodDealsSummary } from './goodDeals';
 import { deleteLoanOf, onLendLoanWritten, releaseLendItemsOf, sendLendReminders, type LendLoanData } from './lendItems';
 import { deleteJoinMeOf, JoinMeData, onJoinMeCreated } from './joinMe';
 import { AnnouncementData, deleteAnnouncementsOf, onAnnouncementCreated } from './announcements';
-import { closeDuePolls, closeEventPolls, deletePollVotes, deleteVotesOf, onPollClosed, onPollCreated, PollData, remapVotes } from './polls';
+import { closeDuePolls, closeEventPolls, deletePollVotes, deleteVotesOf, onPollClosed, onPollCreated, PollData, pollOfEvent, remapVotes } from './polls';
 import { cloudMonitoring } from './monitoring';
 import { deleteMemberNotebook, syncNotebookEntry, syncNotebookItem } from './notebook';
 import {
@@ -148,6 +148,10 @@ export const onEventCreated = onDocumentCreatedWithAuthContext('events/{eventId}
   const now = new Date();
   // Who is named « @Prénom » in the note (l'admin, 19/11) hears it once, as « t'a nommé ».
   const named = await notifyEventMentions(db, send, event.params.eventId, undefined, data, actorUid(event), await loadMembers(db), now);
+  // Made from the date chosen in a poll (récit 127): those signed up get one notice when the poll
+  // closes (onPollUpdated), not a second « nouvel événement » now.
+  const poll = pollOfEvent(event.params.eventId);
+  if (poll && (await db.collection('polls').doc(poll).get()).exists) return;
   await notifyChange(db, send, 'added', event.params.eventId, data, actorUid(event), now, new Set(), undefined, '', (ids) => ids.filter((id) => !named.includes(id)));
 });
 
