@@ -4258,15 +4258,27 @@ service cloud.firestore {
 
     // --- « Qui est-ce ? » (récit 43) -----------------------------------------------------------------
     // whoIsIt/{postId}: an old photo scanned by a member, file in Storage at
-    // whoIsIt/{authorId}/{postId}/photo.jpg. Every member sees the photo and its hint; nobody sees
-    // the answer before guessing. No score. Its author or the admin principal removes it; the
-    // server then removes the answer, the guesses and the files (onWhoIsItDeleted).
+    // whoIsIt/{authorId}/{postId}/photo.jpg. Every member sees the photo, its hint and who answered
+    // (guessers, kept by the server). « Qui est-ce ? » v2 (récit 131): the author picks [revealAt]
+    // (at most 31 days ahead); before it nobody reads the answer nor the guesses of the others,
+    // the author included. A photo without revealAt (published before v2) counts as revealed.
+    // [revealEarly]: revealed as soon as every member with the app has answered (the server).
+    // The author may reveal now or push the date back until it is revealed. No score. Removed as a
+    // publication; the server then removes the answer, the guesses and the files (onWhoIsItDeleted). [guessers] and [revealedAt] are written by the server only.
     function isValidWhoIsIt(p) {
-      return hasExactly(p, ['authorId', 'authorName', 'hint', 'createdAt'])
+      return p.keys().hasAll(['authorId', 'authorName', 'hint', 'createdAt'])
+        && p.keys().hasOnly(['authorId', 'authorName', 'hint', 'createdAt', 'revealAt', 'revealEarly'])
         && p.hint is string && p.hint.size() <= 140
         && p.authorId == myMemberId()
         && p.authorName == me().firstName
-        && p.createdAt == request.time;
+        && p.createdAt == request.time
+        && (!('revealAt' in p) || isWhoIsItRevealDate(p.revealAt))
+        && (!('revealEarly' in p) || p.revealEarly is bool);
+    }
+
+    // Now (« Dévoiler maintenant ») or later, 31 days at most (the app offers 30, at 18 h).
+    function isWhoIsItRevealDate(t) {
+      return t is timestamp && t >= request.time && t <= request.time + duration.value(31, 'd');
     }
 
     function whoIsItOf(postId) {
@@ -4279,8 +4291,9 @@ service cloud.firestore {
       return getAfter(/databases/$(database)/documents/whoIsIt/$(postId)).data;
     }
 
-    function guessedWhoIsIt(postId) {
-      return exists(/databases/$(database)/documents/whoIsIt/$(postId)/guesses/$(myMemberId()));
+    // Revealed: no date (published before v2) or its date passed.
+    function isWhoIsItRevealed(p) {
+      return !('revealAt' in p) || p.revealAt <= request.time;
     }
 
     function isWhoIsItYear(y) {
@@ -4290,14 +4303,24 @@ service cloud.firestore {
     match /whoIsIt/{postId} {
       allow read: if isMember();
       allow create: if isMember() && postId.matches('^[A-Za-z0-9]{1,40}$') && isValidWhoIsIt(nd());
-      allow delete: if isMember() && (wasByMe('authorId') || isOwner());
+      // Its author, until it is revealed: another date (now, or later) and the early reveal.
+      allow update: if isMember()
+        && wasByMe('authorId')
+        && 'revealAt' in resource.data
+        && !isWhoIsItRevealed(resource.data)
+        && nd().diff(resource.data).affectedKeys().hasOnly(['revealAt', 'revealEarly'])
+        && isWhoIsItRevealDate(nd().revealAt)
+        && nd().get('revealEarly', true) is bool;
+      // As a publication (récit 131, point 10): its author, an adult who looks after its child
+      // author (caresFor), the admin principal.
+      allow delete: if isMember() && (wasByMe('authorId') || caresFor(resource.data.authorId) || isOwner());
     }
 
     // whoIsIt/{postId}/answer/main: who is on it and the year, written by the author with the
     // photo; [personId] points to someone of the tree (a member or a relative, récit 40). Read by
-    // the author and by those who already guessed.
+    // the author, and by everyone once revealed.
     match /whoIsIt/{postId}/answer/{docId} {
-      allow read: if isMember() && (whoIsItOf(postId).authorId == myMemberId() || guessedWhoIsIt(postId));
+      allow read: if isMember() && (whoIsItOf(postId).authorId == myMemberId() || isWhoIsItRevealed(whoIsItOf(postId)));
       allow create, update: if isMember()
         && docId == 'main'
         && whoIsItAfter(postId).authorId == myMemberId()
@@ -4311,20 +4334,31 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // whoIsIt/{postId}/guesses/{memberId}: one guess per member, in their own name, never changed:
-    // a name (or nothing, « Je ne sais pas ») and maybe a year. The author does not guess their
-    // own photo. The guesses show once one has guessed, like the answer.
+    // whoIsIt/{postId}/guesses/{memberId}: one guess per member, in their own name: a name (or
+    // nothing, « Je ne sais pas ») and maybe a year. The author does not guess their own photo.
+    // One reads one's own guess and changes it until the reveal; the others' once revealed. A
+    // photo from before v2 (no date) keeps its guesses as they were: given once, never changed.
     match /whoIsIt/{postId}/guesses/{memberId} {
-      allow read: if isMember() && (whoIsItOf(postId).authorId == myMemberId() || guessedWhoIsIt(postId));
+      allow read: if isMember() && (memberId == myMemberId() || isWhoIsItRevealed(whoIsItOf(postId)));
       allow create: if isMember()
         && memberId == myMemberId()
         && whoIsItOf(postId).authorId != myMemberId()
-        && exactKeys(['who', 'year', 'name', 'createdAt'])
+        && (!('revealAt' in whoIsItOf(postId)) || !isWhoIsItRevealed(whoIsItOf(postId)))
+        && isValidWhoIsItGuess();
+      allow update: if isMember()
+        && memberId == myMemberId()
+        && 'revealAt' in whoIsItOf(postId)
+        && !isWhoIsItRevealed(whoIsItOf(postId))
+        && isValidWhoIsItGuess();
+      allow delete: if false;
+    }
+
+    function isValidWhoIsItGuess() {
+      return exactKeys(['who', 'year', 'name', 'createdAt'])
         && nd().who is string && nd().who.size() <= 80
         && isWhoIsItYear(nd().year)
         && myName('name')
         && isNow('createdAt');
-      allow update, delete: if false;
     }
 
     // consumption/{day}: the use of the database each day, read from Cloud Monitoring by the

@@ -18,8 +18,9 @@ import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
 import {
   addLine, albumRecordLine, indexExistingPhotosOnce, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums, postLines,
-  removeLinesOf, revealOldWhoIsIt, revealWhoIsItIfDue, sendBackMovedPhotos,
+  removeLinesOf, sendBackMovedPhotos,
 } from './albumIndex';
+import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess, revealOldWhoIsItOnce } from './whoIsItReveal';
 import { ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
 import { clearRidesOf, clearRidesOfMember, onRideChanged, type RideData } from './carpool';
 import {
@@ -959,9 +960,20 @@ export const onAlbumPhotoWritten = onDocumentWritten('albumPhotos/{key}', async 
   await onLineWritten(getFirestore(), event.params.key, event.data?.before.data(), event.data?.after.data());
 });
 
-// « Qui est-ce ? » in Albums (récit 130, Q2): once half of the members with the app have guessed.
-export const onWhoIsItGuessed = onDocumentCreated('whoIsIt/{postId}/guesses/{memberId}', async (event) => {
-  await revealWhoIsItIfDue(getFirestore(), event.params.postId, new Date());
+// « Qui est-ce ? » v2 (récit 131): a guess given or changed. Who answered (never what), the early
+// reveal once every member with the app answered, then the notice of the reveal.
+export const onWhoIsItGuessWritten = onDocumentWritten('whoIsIt/{postId}/guesses/{memberId}', async (event) => {
+  await onWhoIsItGuess(getFirestore(), send, event.params.postId, new Date());
+});
+
+// « Qui est-ce ? » v2 (récit 131): its author revealed it now (« Dévoiler maintenant »), or the
+// early reveal set its date: the family is told once (whoIsItReveal.ts).
+export const onWhoIsItUpdated = onDocumentUpdated('whoIsIt/{postId}', async (event) => {
+  const after = event.data?.after.data();
+  if (!after?.revealAt || after.revealedAt) return;
+  const now = new Date();
+  if (after.revealAt.toMillis() > now.getTime()) return;
+  await announceWhoIsItIfRevealed(getFirestore(), send, event.params.postId, now);
 });
 
 // Albums v2 (récit 130): the album of an event shows its title and its day.
@@ -1041,13 +1053,19 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
   } catch (e) {
     console.error('recipeCategories', e);
   }
-  // Albums v2 (récit 130): the photos from before go into the index, once; then the « Qui est-ce ? »
-  // of more than 7 days go into Moments.
+  // Albums v2 (récit 130): the photos from before go into the index, once.
   try {
     await indexExistingPhotosOnce(getFirestore(), new Date());
-    await revealOldWhoIsIt(getFirestore(), new Date());
   } catch (e) {
     console.error('albumIndex', e);
+  }
+  // « Qui est-ce ? » v2 (récit 131): the photos from before v2 go into Moments, once; then the
+  // photos whose date passed (18 h) are revealed to the family, one notice each.
+  try {
+    await revealOldWhoIsItOnce(getFirestore(), new Date());
+    await announceDueWhoIsIt(getFirestore(), send, new Date());
+  } catch (e) {
+    console.error('whoIsItReveal', e);
   }
   // Récit 114 (lot A3): the souvenirs given while private become public « Réussites », once.
   try {

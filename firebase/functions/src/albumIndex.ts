@@ -11,8 +11,8 @@
 // - trip: trips/{tripId}/photos/{authorId}_{slot}, files trips/{tripId}/{authorId}/{slot}.jpg;
 // - post: a photo of a publication of the gazette, gazettePosts/{postId}, files
 //   gazettePosts/{authorId}/{postId}/{photoId}.jpg: into Moments of its month;
-// - whoisit: the photo of a « Qui est-ce ? », once revealed (half of the members with the app,
-//   its author left out, have guessed, or 7 days have passed: PRODUIT, Q2): into Moments too.
+// - whoisit: the photo of a « Qui est-ce ? », once revealed (its date passed, or none: récit 131,
+//   which replaces Q2): into Moments too.
 // Moving a photo (PR 4) changes only albumKey, from the phone; the server then sets who sees the
 // line (the album it went into) and updates the two albums. The photo keeps its record of origin:
 // the steps, the words, the films and the cards of the gazette still read it there.
@@ -57,8 +57,6 @@ export const ALBUM_PHOTOS = 'albumPhotos';
 export const ALBUMS = 'albums';
 /** Written once the photos that existed before Albums v2 are in the index (relaunch: delete it). */
 export const ALBUM_INDEX_MARKER = 'config/albumIndexV1';
-/** « Qui est-ce ? » (Q2): in Albums 7 days after it was published, at the latest. */
-export const WHO_IS_IT_REVEAL_MS = 7 * 24 * 60 * 60 * 1000;
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const MONTH = /^[0-9]{4}-(0[1-9]|1[0-2])$/;
@@ -367,40 +365,22 @@ export async function onTripChangedForAlbums(db: Firestore, tripId: string): Pro
   await onAlbumAccessChanged(db, `trips:${tripId}`);
 }
 
-/** How many members with the app, its author left out, have to guess before the photo is revealed. */
-export function revealThreshold(membersWithApp: number): number {
-  return Math.max(1, Math.ceil(membersWithApp / 2));
+/**
+ * « Qui est-ce ? » v2 (récit 131): revealed when it has no date (published before v2) or once its
+ * date [revealAt] passed. Before, nothing of its answers shows, so it is not in Moments either.
+ */
+export function isWhoIsItRevealed(data: Record<string, unknown> | undefined, now: Date): boolean {
+  if (data?.revealAt === undefined || data?.revealAt === null) return true;
+  const at = toTimestamp(data.revealAt);
+  return at !== null && at.toMillis() <= now.getTime();
 }
 
-/**
- * « Qui est-ce ? » (Q2): the photo goes into Moments once half of the members with the app, its
- * author left out, have guessed, or 7 days after it was published. Returns true when it went.
- */
+/** The photo of a « Qui est-ce ? » goes into Moments once it is revealed. Returns true when it went. */
 export async function revealWhoIsItIfDue(db: Firestore, postId: string, now: Date): Promise<boolean> {
   const post = await db.collection('whoIsIt').doc(postId).get();
-  if (!post.exists) return false;
+  if (!post.exists || !isWhoIsItRevealed(post.data(), now)) return false;
   const line = whoIsItLine(postId, post.data());
-  if (!line) return false;
-  const old = now.getTime() - line.createdAt.toMillis() >= WHO_IS_IT_REVEAL_MS;
-  if (!old) {
-    const members = await db.collection('members').get();
-    const withApp = members.docs.filter((m) => m.id !== line.authorId && typeof m.get('uid') === 'string' && m.get('uid') !== '').length;
-    const guesses = (await post.ref.collection('guesses').count().get()).data().count;
-    if (guesses < revealThreshold(withApp)) return false;
-  }
-  return addLine(db, line);
-}
-
-/** The « Qui est-ce ? » of more than 7 days that are not in Albums yet (every 30 minutes). */
-export async function revealOldWhoIsIt(db: Firestore, now: Date): Promise<number> {
-  const before = Timestamp.fromMillis(now.getTime() - WHO_IS_IT_REVEAL_MS);
-  const old = await db.collection('whoIsIt').where('createdAt', '<=', before).select('authorId', 'authorName', 'createdAt').get();
-  let added = 0;
-  for (const d of old.docs) {
-    const line = whoIsItLine(d.id, d.data());
-    if (line && (await addLine(db, line))) added++;
-  }
-  return added;
+  return line ? addLine(db, line) : false;
 }
 
 /**

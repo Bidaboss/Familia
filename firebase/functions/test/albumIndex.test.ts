@@ -6,7 +6,7 @@ import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import {
   addLine, albumAccess, albumRecordLine, ALBUM_INDEX_MARKER, indexExistingPhotosOnce, momentsKey, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums,
-  parseAlbumKey, postLines, refreshAlbum, removeLinesOf, revealOldWhoIsIt, revealThreshold, revealWhoIsItIfDue, sendBackMovedPhotos, whoIsItLine,
+  parseAlbumKey, postLines, refreshAlbum, isWhoIsItRevealed, removeLinesOf, revealWhoIsItIfDue, sendBackMovedPhotos, whoIsItLine,
   wholeFamily,
 } from '../src/albumIndex';
 
@@ -66,12 +66,12 @@ describe('keys and lines', () => {
     assert.equal(whoIsItLine('w1', { authorId: 'ines', createdAt: NOV })?.path, 'whoIsIt/ines/w1/photo.jpg');
   });
 
-  test('a trip is a surprise when someone does not follow it; half of the members with the app reveal', () => {
+  test('a trip is a surprise when someone does not follow it; a « Qui est-ce ? » is revealed at its date, or without one', () => {
     assert.equal(wholeFamily(['a', 'b'], ['a', 'b']), true);
     assert.equal(wholeFamily(['a'], ['a', 'b']), false);
-    assert.equal(revealThreshold(5), 3);
-    assert.equal(revealThreshold(4), 2);
-    assert.equal(revealThreshold(0), 1);
+    assert.equal(isWhoIsItRevealed({ authorId: 'ines' }, NOW), true);
+    assert.equal(isWhoIsItRevealed({ revealAt: Timestamp.fromDate(NOW) }, NOW), true);
+    assert.equal(isWhoIsItRevealed({ revealAt: Timestamp.fromMillis(NOW.getTime() + 1) }, NOW), false);
   });
 });
 
@@ -205,27 +205,22 @@ describe('the index and the albums', () => {
   });
 });
 
-describe('« Qui est-ce ? » in Moments (Q2)', () => {
+describe('« Qui est-ce ? » in Moments (récit 131, replaces Q2)', () => {
   beforeEach(clear);
 
-  test('once half of the members with the app, its author left out, have guessed', async () => {
-    for (const id of ['ines', 'lou', 'sam', 'noe', 'max']) await db.doc(`members/${id}`).set({ firstName: id, uid: `uid-${id}` });
-    await db.doc('members/bebe').set({ firstName: 'Bébé', uid: null });
-    await db.doc('whoIsIt/w1').set({ authorId: 'ines', authorName: 'Inès', hint: '', createdAt: Timestamp.fromDate(new Date('2026-11-30T09:00:00Z')) });
+  test('once revealed: at its date, whoever answered', async () => {
+    const created = Timestamp.fromDate(new Date('2026-11-30T09:00:00Z'));
+    await db.doc('whoIsIt/w1').set({ authorId: 'ines', authorName: 'Inès', hint: '', createdAt: created, revealAt: Timestamp.fromDate(new Date('2026-12-03T17:00:00Z')) });
     await db.doc('whoIsIt/w1/guesses/lou').set({ who: 'Papi' });
     assert.equal(await revealWhoIsItIfDue(db, 'w1', NOW), false);
-    await db.doc('whoIsIt/w1/guesses/sam').set({ who: 'Papi' });
-    assert.equal(await revealWhoIsItIfDue(db, 'w1', NOW), true);
+    assert.equal(await revealWhoIsItIfDue(db, 'w1', new Date('2026-12-03T17:00:00Z')), true);
     assert.equal((await db.doc('albumPhotos/whoisit~w1~photo').get()).get('albumKey'), 'moments:2026-11');
   });
 
-  test('or 7 days after it was published, by the run of every 30 minutes', async () => {
-    await db.doc('members/lou').set({ firstName: 'Lou', uid: 'uid-lou' });
+  test('a photo from before v2 (no date) at once', async () => {
     await db.doc('whoIsIt/old').set({ authorId: 'ines', authorName: 'Inès', hint: '', createdAt: NOV });
-    await db.doc('whoIsIt/new').set({ authorId: 'ines', authorName: 'Inès', hint: '', createdAt: Timestamp.fromDate(new Date('2026-11-30T09:00:00Z')) });
-    assert.equal(await revealOldWhoIsIt(db, NOW), 1);
-    assert.equal(await revealOldWhoIsIt(db, NOW), 0);
-    assert.equal((await db.doc('albumPhotos/whoisit~new~photo').get()).exists, false);
+    assert.equal(await revealWhoIsItIfDue(db, 'old', NOW), true);
+    assert.equal(await revealWhoIsItIfDue(db, 'old', NOW), false);
   });
 });
 

@@ -1056,7 +1056,7 @@ Les albums regroupent les photos sans jamais copier un fichier. Le serveur (`fun
 - Clé d'une ligne : `event~{eventId}~{photoId}`, `trip~{tripId}~{photoId}`, `post~{postId}~{photoId}`, `whoisit~{postId}~photo`.
 - Ligne : `albumKey` (l'album d'aujourd'hui), `originKey` (l'album de départ, où elle revient si l'album où on l'a déplacée disparaît), `source` (event, trip, post, whoisit), `sourcePath` (le document d'origine), `path` et `thumbPath` (les fichiers), `authorId`, `authorName`, `shotAt` (prise de vue, sinon ajout : l'ordre de la grille), `createdAt`, `threadId` (J'aime et commentaires : `photo:events:e1:m1_3` pour une photo d'événement ou de voyage, le fil de la publication ou du « Qui est-ce ? » sinon), et, écrits par le serveur, `visibility` (`family`, ou `trip` avec `readerIds` : « seulement ces lecteurs », pour un voyage et pour un événement « pour quelques membres », un coup de main, où ce sont les membres nommés, les adultes responsables d'un enfant nommé et l'admin principal) et `movable`. Un album qui ne prend plus de déplacement (voyage devenu surprise, événement devenu « quelques membres ») rend les photos déplacées chez lui et reprend les siennes.
 - Album : `kind`, `refId`, `title`, `date`, `month`, `photoCount`, `cover` (`thumbPath`, `authorName`), `lastShotAt`, `visibility`, `readerIds`, `movable`. La liste des albums lit ces documents seulement, jamais les photos.
-- Entrées : chaque photo d'album d'événement ou de voyage à sa création ; les photos d'une publication de la gazette, dans Moments de son mois ; la photo d'un « Qui est-ce ? » quand la moitié des membres ayant l'appli (son auteur à part) ont deviné, ou 7 jours après (tâche des 30 minutes). Les photos d'avant Albums v2 entrent une fois, à la première tâche des 30 minutes après Publier Firebase (marque `config/albumIndexV1`, relançable : la supprimer, rien n'est ajouté deux fois).
+- Entrées : chaque photo d'album d'événement ou de voyage à sa création ; les photos d'une publication de la gazette, dans Moments de son mois ; la photo d'un « Qui est-ce ? » à son dévoilement (récit 131 : sa date passée, ou aucune date pour une photo d'avant la v2, qui entre une fois, marque `config/whoIsItRevealV2`). Les photos d'avant Albums v2 entrent une fois, à la première tâche des 30 minutes après Publier Firebase (marque `config/albumIndexV1`, relançable : la supprimer, rien n'est ajouté deux fois).
 - Sorties : la ligne part avec son document d'origine (photo, publication, « Qui est-ce ? »). Un événement ou un voyage supprimé renvoie les photos qu'on y avait déplacées dans leur album de départ ; ses propres photos partent avec lui, même déplacées ailleurs.
 - Déplacer (PR 4) : le téléphone change `albumKey` (signé `movedBy`, `movedAt`), s'il peut retirer cette photo (son auteur, un adulte responsable de l'enfant auteur, l'admin principal ; DEV-ALBUMS-2), vers Moments d'un mois, un événement, ou un album qui accepte des photos. Jamais dans ou hors d'un voyage que toute la famille ne suit pas (`movable` faux). Une photo sortie d'un voyage vient donc d'un voyage suivi par tous, dont chacun lit déjà les fichiers.
 - Tests : `firebase/tests/albums.test.mjs`, `functions/test/albumIndex.test.ts`.
@@ -1524,23 +1524,27 @@ Les données restent en base, sans effacement : `moments/{id}` (`forMemberId`, `
 
 À la première connexion d'un membre (son `uid` passe de vide à rempli, `onMemberSignedIn`), si le module `welcome` est allumé, la famille qui a l'appli reçoit « Camille vient d'arriver », « Dis-lui bonjour ! » (canal `welcome`, donnée `welcomeOf` : l'appli ouvre la fiche). Rien ne part pour un membre sans foyer, ni pour un membre du foyer de test (`households/{id}.isTest == true`, lu par `functions/src/testHousehold.ts`). Si le module est éteint, rien n'est marqué : la bienvenue n'est pas perdue, mais elle ne partira qu'à une nouvelle première connexion. Quand un membre est supprimé, `onMemberDeleted` supprime aussi son `welcomes/{memberId}`.
 
-## « Qui est-ce ? » (PRD, récit 43)
+## « Qui est-ce ? » (PRD, récits 43 et 131)
 
-Module `whoIsIt`. Un membre publie une vieille photo scannée ; la famille devine qui est dessus et en quelle année, puis la réponse s'affiche. Pas de score. « Ne plus me montrer » se garde sur le téléphone, comme pour « Il y a un an ».
+Module `whoIsIt`. Un membre publie une vieille photo scannée ; la famille devine qui est dessus et en quelle année. v2 (récit 131) : tout se dévoile à une date choisie par l'auteur, à 18 h. Avant, personne ne voit la réponse ni les devinettes des autres, auteur compris : seulement qui a répondu. Pas de score. « Ne plus me montrer » se garde sur le téléphone, comme pour « Il y a un an ».
 
 ### `whoIsIt/{postId}`
 
-`authorId`, `authorName`, `hint` (0 à 140 caractères, par exemple « Un mariage, au printemps »), `createdAt` (heure du serveur). Lu par toute la famille, jamais modifié. Son auteur ou l'admin principal le supprime ; `onWhoIsItDeleted` supprime alors la réponse, les devinettes et les fichiers.
+`authorId`, `authorName`, `hint` (0 à 140 caractères, par exemple « Un mariage, au printemps »), `createdAt` (heure du serveur), `revealAt` (la date du dévoilement : maintenant ou plus tard, 31 jours au plus ; l'appli propose 18 h), `revealEarly` (booléen, vrai par défaut : dévoilé dès que tous les membres ayant l'appli, auteur à part, ont répondu). Écrits par le serveur seulement : `guessers` (les membres qui ont répondu, triés, jamais ce qu'ils ont répondu) et `revealedAt` (la famille a été prévenue). Une photo sans `revealAt` (publiée avant la v2) compte comme dévoilée.
+
+Lu par toute la famille. Son auteur change seulement `revealAt` (« Dévoiler maintenant » : l'heure du serveur ; repousser : 31 jours au plus) et `revealEarly`, tant qu'elle n'est pas dévoilée. Supprimé comme une publication : son auteur, un adulte qui s'occupe de l'enfant auteur (adulte responsable ou chef de son foyer), l'admin principal ; `onWhoIsItDeleted` supprime alors la réponse, les devinettes et les fichiers.
+
+Au dévoilement, une seule notification à toute la famille, auteur compris (« Les réponses de la photo de Lou sont là », canal `souvenirs`, donnée `gazetteThreadId` = `whoisit:{postId}`), avec les réglages et le calme de la nuit (22 h à 8 h : elle part à 8 h). Trois chemins, une seule notification (`revealedAt`, `functions/src/whoIsItReveal.ts`) : la date passée (tâche `arrivalReminder` des 30 minutes, pas de tâche planifiée à elle), « Dévoiler maintenant » (`onWhoIsItUpdated`), la dernière réponse attendue (`onWhoIsItGuessWritten`, qui tient aussi `guessers`). Une photo d'avant la v2 ne prévient personne.
 
 La photo est dans Storage à `whoIsIt/{authorId}/{postId}/photo.jpg` (512 Ko au plus) avec `photo-thumb.jpg` (64 Ko). L'auteur l'envoie avant la publication ; un dossier ne peut jamais servir au billet de quelqu'un d'autre.
 
 ### `whoIsIt/{postId}/answer/main`
 
-`who` (1 à 80 caractères), `year` (entier de 1850 à 2100, ou null si on ne sait pas), `personId` facultatif : une personne de l'arbre (un membre ou un proche, récit 40). Écrit par l'auteur. Lu par l'auteur et par ceux qui ont déjà deviné : personne ne voit la réponse avant.
+`who` (1 à 80 caractères), `year` (entier de 1850 à 2100, ou null si on ne sait pas), `personId` facultatif : une personne de l'arbre (un membre ou un proche, récit 40). Écrit par l'auteur. Lu par l'auteur, et par toute la famille une fois dévoilé.
 
 ### `whoIsIt/{postId}/guesses/{memberId}`
 
-`who` (0 à 80 caractères, vide pour « Je ne sais pas »), `year` (entier ou null), `name` (le prénom de celui qui devine), `createdAt`. Une seule par membre, à son nom, jamais modifiée ; l'auteur ne devine pas sa propre photo. Lues, comme la réponse, une fois qu'on a deviné.
+`who` (0 à 80 caractères, vide pour « Je ne sais pas »), `year` (entier ou null), `name` (le prénom de celui qui devine), `createdAt` (l'heure de la dernière écriture). Une par membre, à son nom ; l'auteur ne devine pas sa propre photo. Chacun lit la sienne et la change jusqu'au dévoilement ; celles des autres se lisent une fois dévoilé. Après, plus de nouvelle devinette. Une photo d'avant la v2 garde l'ancienne règle : une devinette, jamais changée.
 
 ## Le planning dans mon agenda (PRD, récit 49)
 
