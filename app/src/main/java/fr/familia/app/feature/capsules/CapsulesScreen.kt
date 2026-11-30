@@ -18,8 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.HourglassEmpty
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -43,8 +41,6 @@ import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalPhotoTheme
-import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaFab
@@ -148,15 +144,17 @@ private fun Section(
     }
 }
 
-/** A white title on the photo, with its shadow; the ink of the theme without a photo. */
+/**
+ * The title of a section on a small cream glass: white letters straight on the photo were not
+ * readable on the light themes (Lac, 2.3:1).
+ */
 @Composable
 private fun SectionTitle(text: String, hint: String?) {
-    val photo = LocalPhotoTheme.current != null
-    val color = if (photo) Color.White else MaterialTheme.colorScheme.onBackground
-    val style = if (photo) LocalTextStyle.current.copy(shadow = PhotoTitleShadow) else LocalTextStyle.current
-    Column(Modifier.padding(start = 4.dp, top = 10.dp)) {
-        Text(text, color = color, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, style = style, modifier = Modifier.semantics { heading() })
-        if (hint != null) Text(hint, color = color, fontWeight = FontWeight.Bold, fontSize = 13.sp, style = style)
+    GlassInk {
+        Column(Modifier.padding(top = 10.dp).creamGlass(16.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
+            Text(text, color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.semantics { heading() })
+            if (hint != null) Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        }
     }
 }
 

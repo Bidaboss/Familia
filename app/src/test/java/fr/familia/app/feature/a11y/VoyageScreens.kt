@@ -345,6 +345,7 @@ internal object VoyageScreens {
                 onBack = {},
             )
         },
+        screen("the capsules") { CapsulesScreen(previewCapsulesState(), {}, onOpen = {}, onAdd = {}) },
         screen("a capsule") { CapsuleDetailScreen(previewCapsuleDetail(), {}, {}) },
         screen("write a capsule") { CapsuleEditScreen(previewCapsuleEdit(), CapsuleEditActions(), {}) },
         screen("the tree") {
@@ -401,9 +402,6 @@ internal object VoyageScreens {
         screen("Qui est-ce ?, the list") { WhoIsItListScreen(WhoIsItListUiState.Ready(listOf(WhoIsItPost("w1", "a", "Camille", "Un mariage, au printemps", null))), {}, onAdd = {}, onBack = {}) },
         screen("Qui est-ce ?, a photo to guess") { WhoIsItPostScreen(previewWhoIsIt(revealed = false), WhoIsItActions(), {}, {}) },
         screen("Qui est-ce ?, the answer") { WhoIsItPostScreen(previewWhoIsIt(revealed = true), WhoIsItActions(), {}, {}) },
-        // Last, like the Planning with « + Ajouter » in DemoScreens: on the photo themes, its titles
-        // stayed in the tree of the next screen and were measured over that screen's pixels.
-        screen("the capsules") { CapsulesScreen(previewCapsulesState(), {}, onOpen = {}, onAdd = {}) },
     )
 
     fun screen(name: String): @Composable () -> Unit = all.first { it.first == name }.second
