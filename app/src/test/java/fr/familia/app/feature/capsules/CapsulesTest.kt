@@ -1,5 +1,6 @@
 package fr.familia.app.feature.capsules
 
+import fr.familia.app.core.data.CapsuleReadMarks
 import fr.familia.app.core.data.CapsuleRepository
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.feature.events.FakeMembers
@@ -33,6 +34,14 @@ class FakeCapsules(initial: List<Capsule> = emptyList()) : CapsuleRepository {
     }
 }
 
+/** What one opened from its envelope, kept in memory instead of the phone's preferences. */
+class FakeReadMarks(initial: Set<String> = emptySet()) : CapsuleReadMarks {
+    override val read = MutableStateFlow(initial)
+    override fun markRead(capsuleId: String) {
+        read.value = read.value + capsuleId
+    }
+}
+
 /** Fictional capsules of the test family (see TestFamily). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class CapsulesTest {
@@ -62,6 +71,37 @@ class CapsulesTest {
         assertEquals("Kid1 et Adult2", ready.sealed[1].recipients)
         assertFalse(ready.opened[0].isMine)
         assertTrue(ready.sealed.all { it.isMine })
+    }
+
+    @Test
+    fun `a capsule opened for one is to read until its envelope is opened, then goes with the others`() = runTest {
+        val repo = FakeCapsules(listOf(forMeOpened, forMeSealed, mineLater, mineSooner, mineForMeOpened))
+        val marks = FakeReadMarks()
+        val list = CapsulesViewModel(repo, FakeMembers(), "adult1", marks)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { list.uiState.collect {} }
+        val detail = CapsuleDetailViewModel(repo, FakeMembers(), "adult1", "k1", readMarks = marks)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { detail.uiState.collect {} }
+
+        // Written by someone else for me: « À lire », and the envelope first. Mine for myself: never.
+        val before = list.uiState.value as CapsulesUiState.Ready
+        assertEquals(listOf("k1"), before.toRead.map { it.capsule.id })
+        assertEquals(listOf("k5"), before.opened.map { it.capsule.id })
+        assertTrue((detail.uiState.value as CapsuleDetailUiState.Ready).envelope)
+
+        detail.openEnvelope()
+
+        val after = list.uiState.value as CapsulesUiState.Ready
+        assertTrue(after.toRead.isEmpty())
+        assertEquals(listOf("k1", "k5"), after.opened.map { it.capsule.id })
+        assertFalse((detail.uiState.value as CapsuleDetailUiState.Ready).envelope)
+    }
+
+    @Test
+    fun `the author never gets an envelope, even for a capsule opened`() = runTest {
+        val repo = FakeCapsules(listOf(forMeOpened))
+        val vm = CapsuleDetailViewModel(repo, FakeMembers(), "adult2", "k1", readMarks = FakeReadMarks())
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertFalse((vm.uiState.value as CapsuleDetailUiState.Ready).envelope)
     }
 
     @Test

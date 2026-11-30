@@ -3,6 +3,7 @@ package fr.familia.app.feature.capsules
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
@@ -11,6 +12,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.FamiliaApplication
 import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.data.CapsuleReadMarks
+import fr.familia.app.core.data.PrefsCapsuleReadMarks
 import fr.familia.app.core.model.Member
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.Serializable
@@ -32,8 +35,9 @@ data object CapsuleEditDestination
 
 @Composable
 fun CapsulesRoute(container: AppContainer?, currentMember: Member, onOpen: (String) -> Unit, onBack: () -> Unit, onAdd: (() -> Unit)? = null) {
+    val marks = rememberReadMarks(container, currentMember)
     val viewModel: CapsulesViewModel = viewModel(
-        factory = viewModelFactory { initializer { CapsulesViewModel(container?.capsuleRepository, container?.memberRepository, currentMember.id) } },
+        factory = viewModelFactory { initializer { CapsulesViewModel(container?.capsuleRepository, container?.memberRepository, currentMember.id, marks) } },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     CapsulesScreen(state, onBack, onOpen = onOpen, onAdd = onAdd)
@@ -42,15 +46,23 @@ fun CapsulesRoute(container: AppContainer?, currentMember: Member, onOpen: (Stri
 /** A removed capsule closes its page. */
 @Composable
 fun CapsuleDetailRoute(container: AppContainer?, currentMember: Member, capsuleId: String, onBack: () -> Unit) {
+    val marks = rememberReadMarks(container, currentMember)
     val viewModel: CapsuleDetailViewModel = viewModel(
         key = "capsule-$capsuleId",
         factory = viewModelFactory {
-            initializer { CapsuleDetailViewModel(container?.capsuleRepository, container?.memberRepository, currentMember.id, capsuleId) }
+            initializer { CapsuleDetailViewModel(container?.capsuleRepository, container?.memberRepository, currentMember.id, capsuleId, readMarks = marks) }
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state) { if (state == CapsuleDetailUiState.Removed) onBack() }
-    CapsuleDetailScreen(state, viewModel::remove, onBack)
+    CapsuleDetailScreen(state, viewModel::remove, onBack, onOpenEnvelope = viewModel::openEnvelope)
+}
+
+/** What one opened from its envelope (récit 132), on this phone; none without Firebase (previews). */
+@Composable
+private fun rememberReadMarks(container: AppContainer?, member: Member): CapsuleReadMarks? {
+    val context = LocalContext.current
+    return remember(container, member.id) { container?.let { PrefsCapsuleReadMarks(context, member.id) } }
 }
 
 /** A sealed capsule opens at once; it can never be changed afterwards. */

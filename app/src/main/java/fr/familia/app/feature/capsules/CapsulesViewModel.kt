@@ -2,6 +2,7 @@ package fr.familia.app.feature.capsules
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.familia.app.core.data.CapsuleReadMarks
 import fr.familia.app.core.data.CapsuleRepository
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.openedCapsuleOrder
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -27,28 +29,50 @@ sealed interface CapsulesUiState {
     data object Loading : CapsulesUiState
     data object Failed : CapsulesUiState
 
-    /** [opened]: opened for me, or written by me and opened; [sealed]: mine, still closed. */
-    data class Ready(val opened: List<CapsuleRow>, val sealed: List<CapsuleRow>) : CapsulesUiState {
-        val isEmpty: Boolean get() = opened.isEmpty() && sealed.isEmpty()
+    /**
+     * [toRead]: opened for me and not opened from its envelope yet (récit 132); [sealed]: mine, still
+     * closed; [opened]: the others opened for me, or written by me and opened.
+     */
+    data class Ready(val opened: List<CapsuleRow>, val sealed: List<CapsuleRow>, val toRead: List<CapsuleRow> = emptyList()) : CapsulesUiState {
+        val isEmpty: Boolean get() = opened.isEmpty() && sealed.isEmpty() && toRead.isEmpty()
     }
 }
+
+/** Opened for me by someone else, and not opened from its envelope on this phone ([read] null: all read). */
+internal fun isToRead(capsule: Capsule, me: String, read: Set<String>?): Boolean =
+    read != null && capsule.authorId != me && me in capsule.openedFor && capsule.id !in read
 
 internal fun capsuleRow(capsule: Capsule, family: Family, me: String) =
     CapsuleRow(capsule, joinNames(firstNames(capsule.recipientIds, family)), capsule.authorId == me)
 
-/** « Mes capsules » (PRD, récit 39): those opened for me, then mine still sealed. */
-class CapsulesViewModel(capsules: CapsuleRepository?, members: MemberRepository?, currentMemberId: String) : ViewModel() {
+/**
+ * « Capsules temporelles » (PRD, récits 39 et 132): « À lire », mine still sealed, then « Déjà
+ * ouvertes ». Without [readMarks] (tests, previews), every opened capsule counts as read.
+ */
+class CapsulesViewModel(
+    capsules: CapsuleRepository?,
+    members: MemberRepository?,
+    currentMemberId: String,
+    readMarks: CapsuleReadMarks? = null,
+) : ViewModel() {
 
     val uiState: StateFlow<CapsulesUiState> =
         if (capsules == null || members == null) {
             MutableStateFlow(CapsulesUiState.Ready(emptyList(), emptyList())) // Firebase not configured (previews).
         } else {
-            combine(capsules.observeWrittenBy(currentMemberId), capsules.observeOpenedFor(currentMemberId), members.observeFamily()) { mine, forMe, family ->
+            combine(
+                capsules.observeWrittenBy(currentMemberId),
+                capsules.observeOpenedFor(currentMemberId),
+                members.observeFamily(),
+                readMarks?.read ?: flowOf(null),
+            ) { mine, forMe, family, read ->
                 // A capsule one wrote for oneself shows once.
                 val opened = (forMe + mine.filter { it.isOpened }).distinctBy { it.id }.sortedWith(openedCapsuleOrder)
+                val (toRead, seen) = opened.partition { isToRead(it, currentMemberId, read) }
                 val ready: CapsulesUiState = CapsulesUiState.Ready(
-                    opened = opened.map { capsuleRow(it, family, currentMemberId) },
+                    opened = seen.map { capsuleRow(it, family, currentMemberId) },
                     sealed = mine.filterNot { it.isOpened }.sortedWith(sealedCapsuleOrder).map { capsuleRow(it, family, currentMemberId) },
+                    toRead = toRead.map { capsuleRow(it, family, currentMemberId) },
                 )
                 ready
             }
@@ -63,7 +87,8 @@ sealed interface CapsuleDetailUiState {
     /** Removed meanwhile, or not readable (still sealed for someone else). */
     data object Missing : CapsuleDetailUiState
 
-    data class Ready(val row: CapsuleRow, val removeFailed: Boolean = false) : CapsuleDetailUiState
+    /** [envelope]: opened for me, not opened from its envelope yet (récit 132): the envelope shows first. */
+    data class Ready(val row: CapsuleRow, val removeFailed: Boolean = false, val envelope: Boolean = false) : CapsuleDetailUiState
 
     data object Removed : CapsuleDetailUiState
 }
@@ -75,6 +100,7 @@ class CapsuleDetailViewModel(
     private val currentMemberId: String,
     private val capsuleId: String,
     private val writeTimeoutMillis: Long = 4_000,
+    private val readMarks: CapsuleReadMarks? = null,
 ) : ViewModel() {
 
     private val removal = MutableStateFlow<Boolean?>(null) // null: nothing asked; true: removed; false: failed.
@@ -83,19 +109,24 @@ class CapsuleDetailViewModel(
         if (capsules == null || members == null) {
             MutableStateFlow(CapsuleDetailUiState.Missing)
         } else {
-            combine(capsules.observeCapsule(capsuleId), members.observeFamily(), removal) { capsule, family, removed ->
+            combine(capsules.observeCapsule(capsuleId), members.observeFamily(), removal, readMarks?.read ?: flowOf(null)) { capsule, family, removed, read ->
                 val state: CapsuleDetailUiState = when {
                     removed == true -> CapsuleDetailUiState.Removed
                     capsule == null -> CapsuleDetailUiState.Missing
                     // The rules already hide it; this keeps a sealed one closed if a cache still holds it.
                     capsule.authorId != currentMemberId && currentMemberId !in capsule.openedFor -> CapsuleDetailUiState.Missing
-                    else -> CapsuleDetailUiState.Ready(capsuleRow(capsule, family, currentMemberId), removed == false)
+                    else -> CapsuleDetailUiState.Ready(capsuleRow(capsule, family, currentMemberId), removed == false, envelope = isToRead(capsule, currentMemberId, read))
                 }
                 state
             }
                 .catch { e -> if (e is CancellationException) throw e else emit(CapsuleDetailUiState.Missing) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CapsuleDetailUiState.Loading)
         }
+
+    /** « Ouvrir la capsule »: the envelope opens, and the capsule leaves « À lire ». */
+    fun openEnvelope() {
+        readMarks?.markRead(capsuleId)
+    }
 
     /** Removes the capsule and its photos, after the screen asked for confirmation. Its author only, while sealed. */
     fun remove() {

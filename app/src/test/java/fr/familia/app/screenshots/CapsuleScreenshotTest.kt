@@ -10,22 +10,27 @@ import fr.familia.app.feature.capsules.CapsuleEditScreen
 import fr.familia.app.feature.capsules.CapsulesScreen
 import fr.familia.app.feature.capsules.previewCapsuleDetail
 import fr.familia.app.feature.capsules.previewCapsuleEdit
+import fr.familia.app.feature.capsules.previewCapsuleEnvelope
 import fr.familia.app.feature.capsules.previewCapsulesState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import java.time.LocalDate
 
-/** The time capsules (récit 39) in light, dark and at 200 % font size. Fictional data, no loading state. */
+/** The time capsules (récits 39 et 132) in light, dark and at 200 % font size. Fictional data, no loading state. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
 class CapsuleScreenshotTest {
 
-    private val list: @Composable () -> Unit = { Surface { CapsulesScreen(previewCapsulesState(), {}, onOpen = {}, onAdd = {}) } }
+    private val today = LocalDate.of(2026, 11, 2)
+    private val list: @Composable () -> Unit = { Surface { CapsulesScreen(previewCapsulesState(), {}, onOpen = {}, onAdd = {}, today = today) } }
     private val edit: @Composable () -> Unit = { Surface { CapsuleEditScreen(previewCapsuleEdit(), CapsuleEditActions(), {}) } }
-    private val detail: @Composable () -> Unit = { Surface { CapsuleDetailScreen(previewCapsuleDetail(), {}, {}) } }
+    private val detail: @Composable () -> Unit = { Surface { CapsuleDetailScreen(previewCapsuleDetail(), {}, {}, today = today) } }
+    private val envelope: @Composable () -> Unit = { Surface { CapsuleDetailScreen(previewCapsuleEnvelope(), {}, {}, today = today) } }
+    private val opened: @Composable () -> Unit = { Surface { CapsuleDetailScreen(previewCapsuleEnvelope(envelope = false), {}, {}, today = today) } }
 
     @Test
     fun capsulesLight() = capture("capsules_clair", content = list)
@@ -44,6 +49,20 @@ class CapsuleScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun capsuleFontScale200() = capture("capsule_police_200", content = detail)
+
+    @Test
+    fun capsuleEnvelopeLight() = capture("capsule_enveloppe_clair", content = envelope)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun capsuleEnvelopeFontScale200() = capture("capsule_enveloppe_police_200", content = envelope)
+
+    @Test
+    fun capsuleOpenedLight() = capture("capsule_ouverte_clair", content = opened)
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun capsuleOpenedDark() = capture("capsule_ouverte_sombre", darkTheme = true, content = opened)
 
     @Test
     fun capsuleEditLight() = capture("capsule_nouvelle_clair", content = edit)

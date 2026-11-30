@@ -3373,9 +3373,10 @@
     <string name="capsules_title">Capsules temporelles</string>
     <string name="capsules_add">Nouvelle capsule</string>
     <string name="capsules_open">Lire la capsule</string>
-    <string name="capsules_opened">Ouvertes</string>
+    <string name="capsules_opened">Déjà ouvertes</string>
+    <string name="capsules_to_read">À lire</string>
     <string name="capsules_sealed">Mes capsules scellées</string>
-    <string name="capsules_sealed_hint">Scellée : toi seul peux la lire jusqu\'à ce jour-là.</string>
+    <string name="capsules_sealed_hint">🔏 Scellées : toi seul peux les lire jusqu\'à leur jour.</string>
     <string name="capsules_empty_title">Écris à la famille de demain</string>
     <string name="capsules_empty_body">Un mot pour un anniversaire, des souhaits pour dans dix ans… Touche « Nouvelle capsule » : elle restera scellée jusqu\'au jour que tu choisis.</string>
     <string name="capsules_error_title">Les capsules ne s\'affichent pas</string>
@@ -3386,6 +3387,19 @@
     <string name="capsule_for_nobody">personne de la famille</string>
     <string name="capsule_opened_on">Ouverte le %1$s</string>
     <string name="capsule_opens_on">S\'ouvre le %1$s</string>
+    <string name="capsule_opened_today">Ouverte aujourd\'hui</string>
+    <string name="capsule_for_you">pour toi</string>
+    <string name="capsule_for_lower">pour %1$s</string>
+    <string name="capsule_new">✨ Nouvelle</string>
+    <string name="capsule_sealed_until">🔏 Scellée jusqu\'au %1$s</string>
+    <string name="capsule_for_from_you">Pour %1$s · de toi</string>
+    <string name="capsule_your_message">✍️ Ton message</string>
+    <string name="capsule_envelope_title">Une capsule pour toi</string>
+    <string name="capsule_envelope_from">De %1$s · écrite le %2$s</string>
+    <string name="capsule_envelope_open">Ouvrir la capsule</string>
+    <string name="capsule_opened_header">📬 De %1$s</string>
+    <string name="capsule_opened_meta">Écrite le %1$s · ouverte le %2$s</string>
+    <string name="capsule_opened_meta_today">Écrite le %1$s · ouverte aujourd\'hui</string>
     <!-- Lieu et « Rejoignez-moi » (récit 33) -->
     <string name="place_position">Position partagée</string>
     <string name="place_directions">Itinéraire</string>
@@ -4258,8 +4272,18 @@
         <item quantity="other">❤️ %1$d</item>
     </plurals>
     <!-- Se souvenir en un seul lieu (récit 71) -->
-    <string name="feed_label_capsule">Capsule</string>
-    <string name="feed_capsule_opened">La capsule de %1$s s\'est ouverte</string>
+    <string name="feed_label_capsule">Capsule temporelle</string>
+    <string name="feed_capsule_opened">La capsule de %1$s s\'ouvre aujourd\'hui</string>
+    <plurals name="feed_capsule_written_months">
+        <item quantity="one">Écrite il y a %1$d mois · pour toi</item>
+        <item quantity="many">Écrite il y a %1$d mois · pour toi</item>
+        <item quantity="other">Écrite il y a %1$d mois · pour toi</item>
+    </plurals>
+    <plurals name="feed_capsule_written_years">
+        <item quantity="one">Écrite il y a %1$d an · pour toi</item>
+        <item quantity="many">Écrite il y a %1$d ans · pour toi</item>
+        <item quantity="other">Écrite il y a %1$d ans · pour toi</item>
+    </plurals>
     <string name="feed_capsule_open">Ouvrir</string>
     <string name="feed_year_ago_again">Revoir l\'album</string>
     <string name="feed_label_year">Notre année</string>

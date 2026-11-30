@@ -2978,3 +2978,14 @@ Sur un téléphone en Android 10 ou plus :
 
 **Publier Firebase : non.**
 1. Rien de neuf à l'écran : l'appli se construit de nouveau. Sous « Ensuite », chaque voyage a toujours la grande carte du premier, avec sa photo ajoutée à la main ou son paysage dessiné.
+
+## Capsule temporelle, refonte 1 : liste, enveloppe du jour J, capsule scellée, carte de gazette (récit 132)
+
+**Publier Firebase : non.** Aucune donnée ni règle nouvelle. L'état « À lire » est gardé sur le téléphone : une capsule ouverte sur un téléphone reste « à lire » sur un autre.
+1. Tout Familia, « Capsule » : fond photo du thème, cartes en verre crème, « ＋ Nouvelle capsule » flottant en bas à droite. Sans capsule : le sablier et « Écris à la famille de demain ».
+2. Avec une capsule reçue le jour même : elle est en tête, sous « À lire », rond pêche 💌, « Ouverte aujourd'hui · pour toi » et « ✨ Nouvelle ».
+3. La toucher : une enveloppe fermée, « Une capsule pour toi », « De Camille · écrite le … ». « Ouvrir la capsule » montre « 📬 De Camille », « Écrite le … · ouverte aujourd'hui », le message sur une feuille claire et les photos en sépia léger. Toucher une photo l'ouvre en plein écran.
+4. Revenir : la capsule est passée dans « Déjà ouvertes » (rond bleu 📬). La rouvrir montre directement la feuille, sans enveloppe.
+5. Sous « Mes capsules scellées » (rond jaune 🔏, rappel « toi seul peux les lire ») : la première ligne de son message, « S'ouvre le … · pour Noé ». L'ouvrir : « 🔏 Scellée jusqu'au … », « Pour Noé · de toi », le bandeau jaune « Encore scellée… », « ✍️ Ton message », puis « Supprimer la capsule » en rouge. Il demande confirmation ; « Garder » ne supprime rien.
+6. Accueil, le jour où une capsule s'ouvre pour soi : une carte pêche « Capsule temporelle », « La capsule de Camille s'ouvre aujourd'hui », « Écrite il y a N mois · pour toi » et « Ouvrir ». Le lendemain, la carte n'est plus dans le fil : la capsule reste dans « Capsules temporelles ».
+7. En grand texte (200 %) : l'enveloppe, la liste et les boutons restent lisibles, tous de 56 dp au moins.
