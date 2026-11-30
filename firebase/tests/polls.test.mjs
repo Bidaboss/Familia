@@ -239,3 +239,25 @@ test('once complete, a yes may only become a no (« Je ne peux plus »)', async 
   // Closed by hand before it was complete: no change.
   await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'polls/h2/votes/adult2'), vote('adult2', ['no'])));
 });
+
+test('a child with the app asks a coup de main only, seen by their parents, who may take it down', async () => {
+  const child = (overrides = {}) => helpPoll({
+    authorId: CHILD.memberId, authorName: CHILD.memberId,
+    askedIds: [OTHER_ADULT.memberId], viewerIds: [CHILD.memberId, OTHER_ADULT.memberId, ADULT.memberId], ...overrides,
+  });
+  const db = as(env, CHILD);
+  await assertSucceeds(setDoc(doc(db, 'polls/c1'), child()));
+  // Their responsible adults must see it; the other kinds stay for the adults.
+  await assertFails(setDoc(doc(db, 'polls/c2'), child({ viewerIds: [CHILD.memberId, OTHER_ADULT.memberId] })));
+  await assertFails(setDoc(doc(db, 'polls/c3'), poll({ authorId: CHILD.memberId, authorName: CHILD.memberId, askedIds: [OTHER_ADULT.memberId], viewerIds: [CHILD.memberId, OTHER_ADULT.memberId, ADULT.memberId] })));
+  await assertSucceeds(getDoc(doc(as(env, ADULT), 'polls/c1')));
+  // Another adult asked may not delete it; their parent may.
+  await assertFails(deleteDoc(doc(as(env, OTHER_ADULT), 'polls/c1')));
+  await assertSucceeds(deleteDoc(doc(as(env, ADULT), 'polls/c1')));
+  // The parent of an adult (the tree) may not delete that adult's polls.
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), `members/${OTHER_ADULT.memberId}`), adultDoc(OTHER_ADULT, { parentIds: [ADULT.memberId] }));
+    await setDoc(doc(ctx.firestore(), 'polls/a1'), poll({ authorId: OTHER_ADULT.memberId, authorName: OTHER_ADULT.memberId, viewerIds: [OTHER_ADULT.memberId, ADULT.memberId, CHILD.memberId] }));
+  });
+  await assertFails(deleteDoc(doc(as(env, ADULT), 'polls/a1')));
+});

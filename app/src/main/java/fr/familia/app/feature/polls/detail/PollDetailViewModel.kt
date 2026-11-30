@@ -17,6 +17,7 @@ import fr.familia.app.core.model.leaders
 import fr.familia.app.core.model.notAnswered
 import fr.familia.app.core.model.tally
 import fr.familia.app.feature.polls.canManagePoll
+import fr.familia.app.feature.polls.canRemovePoll
 import fr.familia.app.feature.polls.pollAnswerers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -146,6 +147,7 @@ class PollDetailViewModel(
             table = table,
             notAnsweredNames = notAnswered(poll, counted).mapNotNull(::name),
             canManage = canManage,
+            canDelete = canRemovePoll(poll, me, family),
             canChooseDate = canManage && poll.kind == Poll.Kind.Date && poll.chosen == null,
             isBusy = act.busy,
             error = act.error,

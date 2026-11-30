@@ -7,6 +7,7 @@ import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
 import fr.familia.app.core.model.answersAll
 import fr.familia.app.core.model.helpers
+import fr.familia.app.core.model.pollViewers
 import fr.familia.app.feature.events.FakeEvents
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.feature.polls.detail.PollDetailUiState
@@ -139,5 +140,27 @@ class HelpPollTest {
         assertEquals(listOf("adult1", "kid1"), state.withdrawable.map { it.memberId })
         viewModel.answerHelp("kid1", DateAnswer.No)
         assertEquals(listOf(DateAnswer.No), repo.votes.value.getValue("p").first { it.memberId == "kid1" }.answers)
+    }
+
+    @Test
+    fun `a child with the app asks a coup de main only, and their parents see it and may take it down`() = runTest {
+        val family = fr.familia.app.feature.events.TestFamily
+        assertEquals(listOf(Poll.Kind.Help), pollKinds(family.kid))
+        assertEquals(Poll.Kind.entries, pollKinds(family.adult))
+        assertTrue(pollKinds(family.otherKid).isEmpty())
+        // The form opens on the coup de main, with no other tile, whatever was asked.
+        val viewModel = PollEditViewModel(FakePolls(), FakeMembers(), "kid1", today = { today }, initialKind = Poll.Kind.Date)
+        val editing = viewModel.uiState.value as PollEditUiState.Editing
+        assertEquals(Poll.Kind.Help, editing.form.kind)
+        assertEquals(listOf(Poll.Kind.Help), editing.kinds)
+        // Their responsible adult sees it, and may delete it; another adult asked may not.
+        val asked = poll("c", authorId = "kid1", kind = Poll.Kind.Help, options = listOf(Poll.HELP_ANY_DAY)).copy(askedIds = listOf("adult2"))
+        assertEquals(listOf("kid1", "adult2", "adult1"), pollViewers("kid1", listOf("adult2"), family.family.members))
+        assertTrue(canRemovePoll(asked, family.adult, family.family))
+        assertFalse(canRemovePoll(asked, family.otherAdult, family.family))
+        assertTrue(canRemovePoll(asked, family.admin, family.family))
+        // Never the parent of an adult (the tree).
+        val grown = family.family.copy(members = family.family.members.map { if (it.id == "adult2") it.copy(parentIds = listOf("adult1")) else it })
+        assertFalse(canRemovePoll(poll("a", authorId = "adult2"), family.adult, grown))
     }
 }
