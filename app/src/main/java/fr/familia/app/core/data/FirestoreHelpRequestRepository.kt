@@ -37,8 +37,9 @@ class FirestoreHelpRequestRepository(
             .whereArrayContains("viewerIds", memberId)
             // Told again once a write made offline reaches the server, for « En attente du réseau ».
             .addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+                // Entraide is gone (30/11), and its rules: a refused read is an empty list, never a crash.
                 if (error != null) {
-                    close(error)
+                    trySend(emptyList())
                 } else if (snapshot != null) {
                     trySend(snapshot.documents.mapNotNull { it.toRequest() })
                 }

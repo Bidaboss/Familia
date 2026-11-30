@@ -124,32 +124,6 @@ describe('gazettePosts folder (récits 117 et 119 b)', () => {
   });
 });
 
-describe('weeklyQuestions folder (récit 37)', () => {
-  let week = 0;
-  beforeEach(() => { week += 1; });
-  const photo = (member, name = 'p1.jpg') => `weeklyQuestions/2026-11-${String(week).padStart(2, '0')}/${member}/${name}`;
-
-  test('a member sends the photo of their answer and its thumbnail, and the family reads them', async () => {
-    const storage = storageAs(ADULT);
-    await assertSucceeds(uploadString(ref(storage, photo('adult1')), 'x'.repeat(300 * 1024), 'raw', jpeg));
-    await assertSucceeds(uploadString(ref(storage, photo('adult1', 'p1-thumb.jpg')), 'x'.repeat(30 * 1024), 'raw', jpeg));
-    await assertSucceeds(getBytes(ref(storageAs(OTHER_ADULT), photo('adult1'))));
-    await assertFails(getBytes(ref(storageAs(STRANGER), photo('adult1'))));
-  });
-
-  test('only in one\'s own folder, a JPEG not too big, never replaced, deleted by its member', async () => {
-    const storage = storageAs(ADULT);
-    await assertFails(uploadString(ref(storageAs(OTHER_ADULT), photo('adult1')), 'x', 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, photo('adult1')), 'x'.repeat(513 * 1024), 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, photo('adult1', 'p1.png')), 'x', 'raw', { contentType: 'image/png' }));
-    await assertFails(uploadString(ref(storage, 'weeklyQuestions/semaine/adult1/p1.jpg'), 'x', 'raw', jpeg));
-    await assertSucceeds(uploadString(ref(storage, photo('adult1')), 'x', 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, photo('adult1')), 'y', 'raw', jpeg));
-    await assertFails(deleteObject(ref(storageAs(OTHER_ADULT), photo('adult1'))));
-    await assertSucceeds(deleteObject(ref(storage, photo('adult1'))));
-  });
-});
-
 describe('trips folder (récit 15)', () => {
   // ADULT created the trip and takes part with adult3; adult2 does not follow it.
   beforeEach(async () => {
@@ -522,91 +496,6 @@ describe('feedback folder (récit 6 sexies)', () => {
   });
 });
 
-describe('image of a coup de main (l’admin 16/11)', () => {
-  // Each test has a request of its own by adult1, seen by adult2 only, naming the image h1 of adult1.
-  let n = 0;
-  const image = (author, name) => `helpRequests/h${n}/${author}/${name}`;
-  beforeEach(async () => {
-    n += 1;
-    await env.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), `helpRequests/h${n}`), {
-        title: 'Colis', authorId: 'adult1', notifyIds: ['adult2'], viewerIds: ['adult1', 'adult2'], photo: `helpRequests/h${n}/adult1/h1`,
-      });
-    });
-  });
-
-  test('the sender sends it to their own folder; only those who see the request read it', async () => {
-    const storage = storageAs(ADULT);
-    await assertSucceeds(uploadString(ref(storage, image('adult1', 'h1.jpg')), 'x'.repeat(300 * 1024), 'raw', jpeg));
-    await assertSucceeds(uploadString(ref(storage, image('adult1', 'h1-thumb.jpg')), 'x'.repeat(30 * 1024), 'raw', jpeg));
-    await assertSucceeds(getBytes(ref(storage, image('adult1', 'h1.jpg'))));
-    await assertSucceeds(getBytes(ref(storageAs(OTHER_ADULT), image('adult1', 'h1.jpg'))));
-    await assertFails(getBytes(ref(storageAs(NEIGHBOUR), image('adult1', 'h1.jpg'))));
-    await assertFails(getBytes(ref(storageAs(STRANGER), image('adult1', 'h1.jpg'))));
-  });
-
-  test('never into another folder, never replaced, a JPEG of the right size only', async () => {
-    await assertFails(uploadString(ref(storageAs(OTHER_ADULT), image('adult1', 'h2.jpg')), 'x', 'raw', jpeg));
-    await assertFails(uploadString(ref(storageAs(STRANGER), image('stranger', 'h2.jpg')), 'x', 'raw', jpeg));
-    const storage = storageAs(ADULT);
-    await assertSucceeds(uploadString(ref(storage, image('adult1', 'h2.jpg')), 'x', 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, image('adult1', 'h2.jpg')), 'y', 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, image('adult1', 'h3.jpg')), 'x'.repeat(513 * 1024), 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, image('adult1', 'h3-thumb.jpg')), 'x'.repeat(65 * 1024), 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, image('adult1', 'h3.png')), 'x', 'raw', { contentType: 'image/png' }));
-  });
-
-  test('its sender removes it; the others only an image the request no longer names', async () => {
-    const storage = storageAs(ADULT);
-    for (const name of ['h1.jpg', 'h1-thumb.jpg', 'old.jpg']) await uploadString(ref(storage, image('adult1', name)), 'x', 'raw', jpeg);
-    await assertFails(deleteObject(ref(storageAs(OTHER_ADULT), image('adult1', 'h1.jpg'))));
-    await assertFails(deleteObject(ref(storageAs(OTHER_ADULT), image('adult1', 'h1-thumb.jpg'))));
-    await assertSucceeds(deleteObject(ref(storageAs(OTHER_ADULT), image('adult1', 'old.jpg'))));
-    await assertSucceeds(deleteObject(ref(storage, image('adult1', 'h1.jpg'))));
-  });
-});
-
-describe('photo of a bon plan (récit 45)', () => {
-  // Each test has a deal of its own, written by adult1, whose photo is p1 of adult1.
-  let n = 0;
-  const photo = (author, name) => `goodDeals/d${n}/${author}/${name}`;
-  beforeEach(async () => {
-    n += 1;
-    await env.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), `goodDeals/d${n}`), { kind: 'deal', authorId: 'adult1', photo: `goodDeals/d${n}/adult1/p1` });
-    });
-  });
-
-  test('a member sends a photo and its thumbnail to their own folder, and the family sees it', async () => {
-    const storage = storageAs(ADULT);
-    await assertSucceeds(uploadString(ref(storage, photo('adult1', 'p1.jpg')), 'x'.repeat(300 * 1024), 'raw', jpeg));
-    await assertSucceeds(uploadString(ref(storage, photo('adult1', 'p1-thumb.jpg')), 'x'.repeat(30 * 1024), 'raw', jpeg));
-    await assertSucceeds(getBytes(ref(storageAs(NEIGHBOUR), photo('adult1', 'p1.jpg'))));
-    await assertFails(getBytes(ref(storageAs(STRANGER), photo('adult1', 'p1.jpg'))));
-  });
-
-  test('never to the folder of someone else, never replaced, only a small JPEG', async () => {
-    const storage = storageAs(ADULT);
-    await assertFails(uploadString(ref(storageAs(OTHER_ADULT), photo('adult1', 'p2.jpg')), 'x', 'raw', jpeg));
-    await assertSucceeds(uploadString(ref(storage, photo('adult1', 'p2.jpg')), 'x', 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, photo('adult1', 'p2.jpg')), 'y', 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, photo('adult1', 'p3.jpg')), 'x'.repeat(513 * 1024), 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, photo('adult1', 'p3-thumb.jpg')), 'x'.repeat(65 * 1024), 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, photo('adult1', 'p3.png')), 'x', 'raw', { contentType: 'image/png' }));
-  });
-
-  test('its sender removes it; the others only a photo the deal no longer names', async () => {
-    const storage = storageAs(ADULT);
-    for (const name of ['p1.jpg', 'p1-thumb.jpg', 'p0.jpg']) {
-      await uploadString(ref(storage, photo('adult1', name)), 'x', 'raw', jpeg);
-    }
-    await assertFails(deleteObject(ref(storageAs(OTHER_ADULT), photo('adult1', 'p1.jpg'))));
-    await assertFails(deleteObject(ref(storageAs(OTHER_ADULT), photo('adult1', 'p1-thumb.jpg'))));
-    await assertSucceeds(deleteObject(ref(storageAs(OTHER_ADULT), photo('adult1', 'p0.jpg'))));
-    await assertSucceeds(deleteObject(ref(storage, photo('adult1', 'p1.jpg'))));
-  });
-});
-
 describe('photo of an idea of the notebook (correctif E11)', () => {
   const photo = (member, name) => `notebooks/${member}/photos/${name}`;
 
@@ -629,46 +518,6 @@ describe('photo of an idea of the notebook (correctif E11)', () => {
     await assertFails(uploadString(ref(storage, photo('adult1', 'p3.jpg')), 'x'.repeat(513 * 1024), 'raw', jpeg));
     await assertFails(uploadString(ref(storage, photo('adult1', 'p3-thumb.jpg')), 'x'.repeat(65 * 1024), 'raw', jpeg));
     await assertFails(uploadString(ref(storage, photo('adult1', 'p3.png')), 'x', 'raw', { contentType: 'image/png' }));
-  });
-});
-
-describe('photo of a thing to lend (récit 51)', () => {
-  // Each test has an item of its own, owned by adult1, whose photo is p1 of adult1.
-  let n = 0;
-  const photo = (author, name) => `lendItems/i${n}/${author}/${name}`;
-  beforeEach(async () => {
-    n += 1;
-    await env.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), `lendItems/i${n}`), { ownerId: 'adult1', photo: `lendItems/i${n}/adult1/p1` });
-    });
-  });
-
-  test('a member sends a photo and its thumbnail to their own folder, and the family sees it', async () => {
-    const storage = storageAs(ADULT);
-    await assertSucceeds(uploadString(ref(storage, photo('adult1', 'p1.jpg')), 'x'.repeat(300 * 1024), 'raw', jpeg));
-    await assertSucceeds(uploadString(ref(storage, photo('adult1', 'p1-thumb.jpg')), 'x'.repeat(30 * 1024), 'raw', jpeg));
-    await assertSucceeds(getBytes(ref(storageAs(NEIGHBOUR), photo('adult1', 'p1.jpg'))));
-    await assertFails(getBytes(ref(storageAs(STRANGER), photo('adult1', 'p1.jpg'))));
-  });
-
-  test('never to the folder of someone else, never replaced, only a small JPEG', async () => {
-    const storage = storageAs(ADULT);
-    await assertFails(uploadString(ref(storageAs(OTHER_ADULT), photo('adult1', 'p2.jpg')), 'x', 'raw', jpeg));
-    await assertSucceeds(uploadString(ref(storage, photo('adult1', 'p2.jpg')), 'x', 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, photo('adult1', 'p2.jpg')), 'y', 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, photo('adult1', 'p3.jpg')), 'x'.repeat(513 * 1024), 'raw', jpeg));
-    await assertFails(uploadString(ref(storage, photo('adult1', 'p3.png')), 'x', 'raw', { contentType: 'image/png' }));
-  });
-
-  test('its sender removes it; the others only a photo the item no longer names', async () => {
-    const storage = storageAs(ADULT);
-    for (const name of ['p1.jpg', 'p1-thumb.jpg', 'p0.jpg']) {
-      await uploadString(ref(storage, photo('adult1', name)), 'x', 'raw', jpeg);
-    }
-    await assertFails(deleteObject(ref(storageAs(OTHER_ADULT), photo('adult1', 'p1.jpg'))));
-    await assertFails(deleteObject(ref(storageAs(OTHER_ADULT), photo('adult1', 'p1-thumb.jpg'))));
-    await assertSucceeds(deleteObject(ref(storageAs(OTHER_ADULT), photo('adult1', 'p0.jpg'))));
-    await assertSucceeds(deleteObject(ref(storage, photo('adult1', 'p1.jpg'))));
   });
 });
 

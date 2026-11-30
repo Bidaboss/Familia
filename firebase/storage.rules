@@ -88,21 +88,6 @@ service firebase.storage {
       allow delete: if isMember() && authorId == myMemberId();
     }
 
-    // Question de la semaine (PRD, récit 37): one optional photo per answer,
-    // weeklyQuestions/{weekId}/{memberId}/{photoId}.jpg and its {photoId}-thumb.jpg, sent by the
-    // member before the answer that names it. The Cloud Function deletes a photo once its answer
-    // drops it or is removed.
-    match /weeklyQuestions/{weekId}/{memberId}/{fileName} {
-      allow read: if isMember();
-      allow create: if isMember()
-        && resource == null
-        && memberId == myMemberId()
-        && weekId.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
-        && ((fileName.matches('^[A-Za-z0-9]{1,40}[.]jpg$') && isJpegUnder(512 * 1024))
-            || (fileName.matches('^[A-Za-z0-9]{1,40}-thumb[.]jpg$') && isJpegUnder(64 * 1024)));
-      allow delete: if isMember() && memberId == myMemberId();
-    }
-
     // Voyages (PRD, récit 15): trips/{tripId}/{authorId}/{slot}.jpg, about 300 KB, and its thumbnail
     // {slot}-thumb.jpg, about 30 KB, with a slot from 1 to 30 (30 photos per participant, see the
     // document trips/{tripId}/photos/{authorId}_{slot} in firestore.rules). The followers of the trip
@@ -273,49 +258,6 @@ service firebase.storage {
                 != 'events/' + eventId + '/cover/' + authorId + '/' + fileName.split('[-.]')[0]);
     }
 
-    // The image of a coup de main (récit 13, l'admin 16/11: the QR code of a parcel to pick up),
-    // helpRequests/{requestId}/{authorId}/{photoId}.jpg and {photoId}-thumb.jpg. Sent to the
-    // sender's own folder before its name goes in the field photo of the request, where
-    // firestore.rules checks that they may write it. Only those who see the request (viewerIds,
-    // PRODUIT-8) read it: the request is the one document read besides the caller (LIMIT above),
-    // so not even the admin principal reads it outside them. Never replaced; its sender removes
-    // it, and anyone removes an image the request no longer names. The server removes them with
-    // the request.
-    function helpRequestData(requestId) {
-      return firestore.get(docPath('helpRequests/' + requestId)).data;
-    }
-
-    match /helpRequests/{requestId}/{authorId}/{fileName} {
-      allow read: if isMember() && myMemberId() in helpRequestData(requestId).viewerIds;
-      allow create: if isMember()
-        && resource == null
-        && authorId == myMemberId()
-        && ((fileName.matches('^[A-Za-z0-9]{1,40}[.]jpg$') && isJpegUnder(512 * 1024))
-            || (fileName.matches('^[A-Za-z0-9]{1,40}-thumb[.]jpg$') && isJpegUnder(64 * 1024)));
-      allow delete: if isMember()
-        && (authorId == myMemberId()
-            || helpRequestData(requestId).get('photo', null)
-                != 'helpRequests/' + requestId + '/' + authorId + '/' + fileName.split('[-.]')[0]);
-    }
-
-    // The photo of a bon plan (récit 45): goodDeals/{dealId}/{authorId}/{photoId}.jpg and its
-    // {photoId}-thumb.jpg, sent to the sender's own folder before its name goes in the field photo
-    // of the deal, where firestore.rules checks that they may write it. Every member reads it, as
-    // the deal. Never replaced; its sender removes it, and anyone removes a photo the deal no longer
-    // names. The server removes them with the deal.
-    match /goodDeals/{dealId}/{authorId}/{fileName} {
-      allow read: if isMember();
-      allow create: if isMember()
-        && resource == null
-        && authorId == myMemberId()
-        && ((fileName.matches('^[A-Za-z0-9]{1,40}[.]jpg$') && isJpegUnder(512 * 1024))
-            || (fileName.matches('^[A-Za-z0-9]{1,40}-thumb[.]jpg$') && isJpegUnder(64 * 1024)));
-      allow delete: if isMember()
-        && (authorId == myMemberId()
-            || firestore.get(docPath('goodDeals/' + dealId)).data.get('photo', null)
-                != 'goodDeals/' + dealId + '/' + authorId + '/' + fileName.split('[-.]')[0]);
-    }
-
     // The photo of a private idea of the notebook (correctif E11): notebooks/{memberId}/photos/{photoId}.jpg
     // and its {photoId}-thumb.jpg. Private as the notebook itself: only its owner sends, reads and
     // removes it, the idea names it (isValidNotebookIdea in firestore.rules), and the server removes
@@ -328,24 +270,6 @@ service firebase.storage {
         && ((fileName.matches('^[A-Za-z0-9]{1,40}[.]jpg$') && isJpegUnder(512 * 1024))
             || (fileName.matches('^[A-Za-z0-9]{1,40}-thumb[.]jpg$') && isJpegUnder(64 * 1024)));
       allow delete: if isMember() && memberId == myMemberId();
-    }
-
-    // The photo of a thing to lend (récit 51): lendItems/{itemId}/{authorId}/{photoId}.jpg and its
-    // {photoId}-thumb.jpg, as the photo of a bon plan above: sent to the sender's own folder before
-    // its name goes in the field photo of the item (checked by firestore.rules), read by every
-    // member, removed by its sender or once the item no longer names it, and by the server with
-    // the item.
-    match /lendItems/{itemId}/{authorId}/{fileName} {
-      allow read: if isMember();
-      allow create: if isMember()
-        && resource == null
-        && authorId == myMemberId()
-        && ((fileName.matches('^[A-Za-z0-9]{1,40}[.]jpg$') && isJpegUnder(512 * 1024))
-            || (fileName.matches('^[A-Za-z0-9]{1,40}-thumb[.]jpg$') && isJpegUnder(64 * 1024)));
-      allow delete: if isMember()
-        && (authorId == myMemberId()
-            || firestore.get(docPath('lendItems/' + itemId)).data.get('photo', null)
-                != 'lendItems/' + itemId + '/' + authorId + '/' + fileName.split('[-.]')[0]);
     }
 
     // Plus de photos (PRD, récit 44): the photo of a wish or an idea,

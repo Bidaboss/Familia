@@ -22,8 +22,9 @@ class FirestoreGoodDealRepository(
 
     override fun observeAll(): Flow<List<GoodDeal>> = callbackFlow {
         val registration = db.collection(GOOD_DEALS).addSnapshotListener { snapshot, error ->
+            // Entraide is gone (30/11), and its rules: a refused read is an empty list, never a crash.
             if (error != null) {
-                close(error)
+                trySend(emptyList())
             } else if (snapshot != null) {
                 trySend(snapshot.documents.mapNotNull { it.toGoodDeal() })
             }
@@ -33,7 +34,7 @@ class FirestoreGoodDealRepository(
 
     override fun observe(id: String): Flow<GoodDeal?> = callbackFlow {
         val registration = db.collection(GOOD_DEALS).document(id).addSnapshotListener { snapshot, error ->
-            if (error != null) close(error) else trySend(snapshot?.takeIf { it.exists() }?.toGoodDeal())
+            if (error != null) trySend(null) else trySend(snapshot?.takeIf { it.exists() }?.toGoodDeal())
         }
         awaitClose { registration.remove() }
     }
