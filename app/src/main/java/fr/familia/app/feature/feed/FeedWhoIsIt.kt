@@ -7,7 +7,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -62,12 +65,12 @@ class WhoIsItCommentsGate(private val post: WhoIsItPost) : FeedCommentsGate {
 /** The time, again at the reveal of [post], so that a card left open changes on its own. */
 @Composable
 private fun rememberNow(post: WhoIsItPost): Instant {
-    val now by produceState(Instant.now(), post.revealAt) {
-        value = Instant.now()
-        val wait = post.revealAt?.let { Duration.between(value, it).toMillis() } ?: 0L
+    var now by remember(post.revealAt) { mutableStateOf(Instant.now()) }
+    LaunchedEffect(post.revealAt) {
+        val wait = post.revealAt?.let { Duration.between(Instant.now(), it).toMillis() } ?: 0L
         if (wait > 0) {
             delay(wait + 1_000)
-            value = Instant.now()
+            now = Instant.now()
         }
     }
     return now
