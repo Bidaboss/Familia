@@ -1269,7 +1269,7 @@ service cloud.firestore {
     // gazetteThreads/{threadId}: the J'aime of one card of the gazette, and its comments under it.
     // threadId is the key of the card with « / » turned into « : » (« help:r1 », « wishes:m3:2026-11-25 »,
     // « album:trips:t1:2026-11-20 »). Who reads a thread is who sees its card: every member, except
-    // a coup de main (its viewerIds), the photos and the films of a trip (its readerIds), and the
+    // a coup de main and a coup de main asked by sondage (their viewerIds), the photos and the films of a trip (its readerIds), and the
     // envies of a member, never shown to that member (PRD 67 quater). Unknown kinds are refused.
     //
     // reactions is a map memberId -> one of 💛 🎉 👏 🔥 (PRD 119 f): each member sets or removes only
@@ -1309,7 +1309,11 @@ service cloud.firestore {
         || (kind == 'wishes' && threadPart(threadId, 1) != '' && threadPart(threadId, 1) != myMemberId())
         || (kind == 'help' && threadPart(threadId, 1) != ''
             && exists(/databases/$(database)/documents/helpRequests/$(threadPart(threadId, 1)))
-            && (myMemberId() in get(/databases/$(database)/documents/helpRequests/$(threadPart(threadId, 1))).data.viewerIds || isOwner()));
+            && (myMemberId() in get(/databases/$(database)/documents/helpRequests/$(threadPart(threadId, 1))).data.viewerIds || isOwner()))
+        // A coup de main asked by sondage (récit 129 bis): who sees the poll, and the admin principal.
+        || (kind == 'poll' && threadPart(threadId, 1) != ''
+            && exists(/databases/$(database)/documents/polls/$(threadPart(threadId, 1)))
+            && (myMemberId() in get(/databases/$(database)/documents/polls/$(threadPart(threadId, 1))).data.viewerIds || isOwner()));
     }
 
     function takesComments(threadId) {

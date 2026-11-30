@@ -78,12 +78,12 @@ export async function deleteGazetteThreadsFrom(db: Firestore, prefix: string): P
 
 /**
  * The cards that go when their thing goes (relecture du renfort sur #685, C2): a removed event,
- * recipe, coup de main, bon plan, trip, film, publication (récit 121) or « Qui est-ce ? » photo takes the thread of its card with it, so its
+ * recipe, coup de main (asked by sondage too), bon plan, trip, film, publication (récit 121) or « Qui est-ce ? » photo takes the thread of its card with it, so its
  * comments do not stay readable by the family.
  */
 export async function deleteGazetteThreadsOfThing(
   db: Firestore,
-  thing: { event: string } | { recipe: string } | { help: string } | { deal: string } | { trip: string } | { film: string; trip: string } | { post: string } | { whoIsIt: string },
+  thing: { event: string } | { recipe: string } | { help: string } | { poll: string } | { deal: string } | { trip: string } | { film: string; trip: string } | { post: string } | { whoIsIt: string },
 ): Promise<void> {
   if ('whoIsIt' in thing) {
     await deleteGazetteThread(db, `whoisit:${thing.whoIsIt}`);
@@ -101,6 +101,8 @@ export async function deleteGazetteThreadsOfThing(
     await deleteGazetteThread(db, `recipe:${thing.recipe}`);
   } else if ('help' in thing) {
     await deleteGazetteThread(db, `help:${thing.help}`);
+  } else if ('poll' in thing) {
+    await deleteGazetteThread(db, `poll:${thing.poll}`);
   } else {
     await deleteGazetteThread(db, `deal:${thing.deal}`);
   }

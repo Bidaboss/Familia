@@ -4189,6 +4189,12 @@
     <string name="feed_action_film">a fait le film du jour</string>
     <string name="feed_action_good_news">a partagé une actualité</string>
     <string name="feed_action_help">demande un coup de main</string>
+    <string name="feed_help_poll_from">À partir de %1$s</string>
+    <string name="feed_help_poll_at_household">chez %1$s</string>
+    <string name="feed_help_poll_said_yes">✓ Tu as dit oui</string>
+    <string name="feed_help_poll_change">Tu peux changer d\'avis tant que ce n\'est pas complet.</string>
+    <string name="feed_help_poll_complete">✓ Complet</string>
+    <string name="feed_help_poll_complete_event">✓ Complet · événement créé</string>
     <plurals name="feed_action_wishes">
         <item quantity="one">a ajouté %1$d envie</item>
         <item quantity="many">a ajouté %1$d envies</item>

@@ -103,7 +103,7 @@ describe('against the emulator', () => {
   }
 
   beforeEach(async () => {
-    for (const c of ['members', 'gazettePosts', 'gazetteThreads', 'trips', 'helpRequests', 'quietQueue', 'whoIsIt']) await db.recursiveDelete(db.collection(c));
+    for (const c of ['members', 'gazettePosts', 'gazetteThreads', 'trips', 'helpRequests', 'quietQueue', 'whoIsIt', 'polls']) await db.recursiveDelete(db.collection(c));
     for (const id of people) {
       await db.doc(`members/${id}`).set({ firstName: id, profile: 'adult', householdId: 'h1', parentIds: [] });
       await db.doc(`members/${id}/devices/phone-${id}`).set({});
@@ -116,6 +116,7 @@ describe('against the emulator', () => {
     await db.doc('trips/t1').set({ readerIds: ['camille', 'jules'] });
     await db.doc('whoIsIt/w1').set({ authorId: 'camille', photoPath: 'whoIsIt/camille/w1/photo.jpg' });
     await db.doc('helpRequests/r1').set({ viewerIds: ['ines', 'jules', 'nina'] });
+    await db.doc('polls/k1').set({ kind: 'help', viewerIds: ['jules', 'noe', 'nina'] });
   });
 
   test('who sees a card, as the rules say', async () => {
@@ -130,6 +131,8 @@ describe('against the emulator', () => {
     assert.deepEqual(await sorted('wishes:noe:2026-11-25'), ['camille', 'ines', 'jules']);
     assert.deepEqual(await sorted('help:r1'), ['camille', 'ines', 'jules']);
     assert.deepEqual(await sorted('help:gone'), []);
+    assert.deepEqual(await sorted('poll:k1'), ['camille', 'jules', 'noe']);
+    assert.deepEqual(await sorted('poll:gone'), []);
     assert.deepEqual(await sorted('event:e1'), withApp.slice().sort());
     assert.deepEqual(await sorted('mystery:x'), []);
   });

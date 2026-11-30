@@ -224,6 +224,7 @@ fun HomeRoute(
             onOpenMember = onOpenMember,
             onOpenGoodNews = onOpenGoodNews,
             onOpenHelpRequest = actions.onOpenHelpRequest,
+            onOpenPoll = actions.onOpenPoll,
             onOpenTrip = actions.onOpenTrip,
             onOpenWord = actions.onOpenWord,
             onOpenRecipe = onOpenRecipe,
