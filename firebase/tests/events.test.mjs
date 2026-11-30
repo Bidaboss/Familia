@@ -261,3 +261,37 @@ describe('place (récit 74)', () => {
     }));
   });
 });
+
+describe('for a few members (récit 129 bis)', () => {
+  const forMembers = (...ids) => ({ targetType: 'members', memberIds: ids });
+
+  test('the app never makes one, nor sneaks memberIds onto another target', async () => {
+    const db = as(env, ADULT);
+    await assertFails(setDoc(doc(db, 'events/m1'), event(ADULT, forMembers('adult1', 'adult3'))));
+    await assertFails(setDoc(doc(as(env, ADMIN), 'events/m2'), event(ADMIN, forMembers('admin1'))));
+    await assertFails(setDoc(doc(db, 'events/m3'), event(ADULT, { memberIds: ['adult1'] })));
+  });
+
+  test('its author edits it and keeps the members; changing them is refused', async () => {
+    await stored('m1', ADULT, forMembers('adult1', 'adult3'));
+    const db = as(env, ADULT);
+    await assertSucceeds(updateDoc(doc(db, 'events/m1'), { title: 'Déménagement', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'events/m1'), { memberIds: ['adult1', 'adult2'], updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'events/m1'), { memberIds: [], updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'events/m1'), { memberIds: deleteField(), updatedAt: serverTimestamp() }));
+  });
+
+  test('its author may open it to the family, the list then goes', async () => {
+    await stored('m1', ADULT, forMembers('adult1', 'adult3'));
+    const db = as(env, ADULT);
+    await assertFails(updateDoc(doc(db, 'events/m1'), { targetType: 'family', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'events/m1'), {
+      targetType: 'family', memberIds: deleteField(), updatedAt: serverTimestamp(),
+    }));
+  });
+
+  test('every member reads it, like the rest of the planning', async () => {
+    await stored('m1', ADULT, forMembers('adult1', 'adult3'));
+    await assertSucceeds(getDoc(doc(as(env, OTHER_ADULT), 'events/m1')));
+  });
+});

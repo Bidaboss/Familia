@@ -369,6 +369,7 @@ internal fun encodeTarget(target: EventTarget): String = when (target) {
     is EventTarget.ForHousehold -> "household:${target.householdId}"
     is EventTarget.ForSelf -> "self:${target.memberId}"
     is EventTarget.ForChild -> "child:${target.memberId}"
+    is EventTarget.ForMembers -> "members:" + target.memberIds.joinToString(",")
 }
 
 internal fun decodeTarget(value: String): EventTarget? {
@@ -378,6 +379,7 @@ internal fun decodeTarget(value: String): EventTarget? {
         "household" -> id?.let { EventTarget.ForHousehold(it) }
         "self" -> id?.let { EventTarget.ForSelf(it) }
         "child" -> id?.let { EventTarget.ForChild(it) }
+        "members" -> id?.split(",")?.filter { it.isNotEmpty() }?.takeIf { it.isNotEmpty() }?.let { EventTarget.ForMembers(it) }
         else -> null
     }
 }

@@ -45,4 +45,13 @@ class AudienceTest {
     fun `a member who left the family is in nobody's scope but their own`() {
         assertFalse(concerns(EventTarget.ForSelf("ghost"), me, family))
     }
+
+    @Test
+    fun `an event for a few members concerns them and the parents of a child named, not their household`() {
+        assertTrue(concerns(EventTarget.ForMembers(listOf("adult1", "adult2")), me, family))
+        assertTrue(concerns(EventTarget.ForMembers(listOf("kid1")), me, family))
+        // admin1 is in my household, but it is for them alone.
+        assertFalse(concerns(EventTarget.ForMembers(listOf("admin1")), me, family))
+        assertFalse(concerns(EventTarget.ForMembers(listOf("adult2")), me, family))
+    }
 }

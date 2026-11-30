@@ -259,7 +259,7 @@ service cloud.firestore {
                               'householdId', 'authorId', 'authorName', 'createdAt', 'updatedAt'])
         && e.keys().hasOnly(['title', 'date', 'time', 'place', 'note', 'targetType', 'targetMemberId',
                              'householdId', 'authorId', 'authorName', 'createdAt', 'updatedAt', 'coverPhoto',
-                             'placeKind', 'placeHouseholdId', 'mentionIds'].concat(extra))
+                             'placeKind', 'placeHouseholdId', 'mentionIds', 'memberIds'].concat(extra))
         && isDay(e.date)
         && e.updatedAt == request.time
         && isValidEventContent(e);
@@ -280,7 +280,19 @@ service cloud.firestore {
                 && get(memberPath(e.targetMemberId)).data.profile != 'adult')
             || (e.targetType == 'household' && e.targetMemberId == null && e.householdId is string
                 && exists(/databases/$(database)/documents/households/$(e.householdId)))
-            || (e.targetType == 'family' && e.targetMemberId == null && e.householdId == null));
+            || (e.targetType == 'family' && e.targetMemberId == null && e.householdId == null)
+            || (e.targetType == 'members' && e.targetMemberId == null && e.householdId == null))
+        && isValidMemberIds(e);
+    }
+
+    // « Pour quelques membres » (récit 129 bis): only the server makes such an event, for the one
+    // who asked a « coup de main » and those who said yes; canTarget never allows it, so the app
+    // only keeps it on an edit. Any other target has no memberIds.
+    function isValidMemberIds(e) {
+      let ids = e.get('memberIds', null);
+      return e.targetType == 'members'
+        ? (ids is list && ids.size() >= 1 && ids.size() <= 30)
+        : ids == null;
     }
 
     // Where it takes place (récit 74). place stays the text every screen shows; placeKind says what it
@@ -310,12 +322,13 @@ service cloud.firestore {
     // for themselves, one of their children, their household or the whole family; a child with the
     // app for themselves only.
     function canTarget(e) {
-      return isOwner()
+      return e.targetType != 'members'
+        && (isOwner()
         || e.targetType == 'self'
         || (me().profile == 'adult'
             && (e.targetType == 'family'
                 || (e.targetType == 'household' && e.householdId == me().householdId)
-                || (e.targetType == 'child' && isParentOf(e.targetMemberId))));
+                || (e.targetType == 'child' && isParentOf(e.targetMemberId)))));
     }
 
     // PRD "Droits par profil" and récit 5, edit and delete: the admin principal all events; anyone
@@ -353,7 +366,8 @@ service cloud.firestore {
         && (canTarget(request.resource.data)
             || (request.resource.data.targetType == resource.data.targetType
                 && request.resource.data.targetMemberId == resource.data.targetMemberId
-                && request.resource.data.householdId == resource.data.householdId));
+                && request.resource.data.householdId == resource.data.householdId
+                && request.resource.data.get('memberIds', null) == resource.data.get('memberIds', null)));
 
       allow delete: if isMember() && canManage(resource.data);
     }
@@ -426,7 +440,8 @@ service cloud.firestore {
         && (canTarget(request.resource.data)
             || (request.resource.data.targetType == resource.data.targetType
                 && request.resource.data.targetMemberId == resource.data.targetMemberId
-                && request.resource.data.householdId == resource.data.householdId));
+                && request.resource.data.householdId == resource.data.householdId
+                && request.resource.data.get('memberIds', null) == resource.data.get('memberIds', null)));
 
       allow delete: if isMember() && canManage(resource.data);
     }

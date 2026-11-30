@@ -14,6 +14,10 @@ fun concerns(target: EventTarget, me: Member, family: Family): Boolean = when (t
     is EventTarget.ForHousehold -> target.householdId == me.householdId
     is EventTarget.ForSelf -> isInMyScope(target.memberId, me, family)
     is EventTarget.ForChild -> isInMyScope(target.memberId, me, family)
+    // Only those named, and the responsible adults of a child named: not their whole household.
+    is EventTarget.ForMembers -> target.memberIds.any { id ->
+        id == me.id || family.members.firstOrNull { it.id == id }?.parentIds?.contains(me.id) == true
+    }
 }
 
 private fun isInMyScope(memberId: String, me: Member, family: Family): Boolean {

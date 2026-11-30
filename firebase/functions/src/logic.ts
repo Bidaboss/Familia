@@ -31,6 +31,8 @@ export interface EventData {
   placeHouseholdId?: string | null;
   /** The members named « @Prénom » in the note (l'admin, 19/11). */
   mentionIds?: string[];
+  /** For targetType 'members' (récit 129 bis): the few members it is for. */
+  memberIds?: string[];
 }
 
 export type RsvpStatus = 'yes' | 'maybe' | 'no';
@@ -137,7 +139,7 @@ export function hasVisibleChange(before: EventData, after: EventData): boolean {
  * household itself, or a child I am a responsible adult for (even in another household).
  */
 export function concerns(
-  event: Pick<EventData, 'targetType' | 'targetMemberId' | 'householdId'>, me: Member, members: Member[],
+  event: Pick<EventData, 'targetType' | 'targetMemberId' | 'householdId' | 'memberIds'>, me: Member, members: Member[],
 ): boolean {
   switch (event.targetType) {
     case 'family':
@@ -152,6 +154,10 @@ export function concerns(
       if (!target) return false;
       return (!!me.householdId && target.householdId === me.householdId) || target.parentIds.includes(me.id);
     }
+    case 'members':
+      // Only those named, and the responsible adults of a child named (récit 129 bis).
+      return (event.memberIds ?? []).some((id) =>
+        id === me.id || (members.find((m) => m.id === id)?.parentIds.includes(me.id) ?? false));
     default:
       return false;
   }

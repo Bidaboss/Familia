@@ -9,6 +9,12 @@ sealed interface EventTarget {
     data class ForChild(val memberId: String) : EventTarget
     data class ForHousehold(val householdId: String) : EventTarget
     data object ForFamily : EventTarget
+
+    /**
+     * A few members only (récit 129 bis): the event made by the server when a « coup de main » is
+     * complete, for the one who asked and those who said yes. Never chosen in the event form.
+     */
+    data class ForMembers(val memberIds: List<String>) : EventTarget
 }
 
 /**

@@ -76,4 +76,8 @@ fun targetName(target: EventTarget, family: Family): String? = when (target) {
     is EventTarget.ForChild -> family.members.firstOrNull { it.id == target.memberId }?.firstName
     is EventTarget.ForSelf -> family.members.firstOrNull { it.id == target.memberId }?.firstName
     EventTarget.ForFamily -> null
+    is EventTarget.ForMembers -> target.memberIds
+        .mapNotNull { id -> family.members.firstOrNull { it.id == id }?.firstName }
+        .joinToString(", ")
+        .ifEmpty { null }
 }

@@ -272,6 +272,7 @@ private fun EventTarget.key(): String = when (this) {
     is EventTarget.ForHousehold -> "household:$householdId"
     is EventTarget.ForSelf -> "self:$memberId"
     is EventTarget.ForChild -> "child:$memberId"
+    is EventTarget.ForMembers -> "members:" + memberIds.joinToString(",")
 }
 
 @Composable
@@ -283,6 +284,7 @@ private fun personChoice(choice: TargetChoice, selected: Boolean): PersonChoice 
         is EventTarget.ForHousehold -> PersonChoice(target.key(), label, selected, icon = Icons.Outlined.Home, tint = clay.household)
         is EventTarget.ForSelf -> PersonChoice(target.key(), label, selected, memberId = target.memberId)
         is EventTarget.ForChild -> PersonChoice(target.key(), label, selected, memberId = target.memberId)
+        is EventTarget.ForMembers -> PersonChoice(target.key(), label, selected, icon = Icons.Outlined.Groups, tint = clay.family)
     }
 }
 
@@ -359,6 +361,7 @@ fun targetLabel(choice: TargetChoice): String = when (choice.target) {
     is EventTarget.ForHousehold -> choice.name ?: stringResource(R.string.event_for_household)
     is EventTarget.ForSelf -> choice.name ?: stringResource(R.string.event_for_me)
     is EventTarget.ForChild -> choice.name ?: stringResource(R.string.event_for_child)
+    is EventTarget.ForMembers -> choice.name ?: stringResource(R.string.event_for_members)
 }
 
 @Composable
