@@ -317,6 +317,8 @@ class ReadOnlyRecipeRepository(private val inner: RecipeRepository, private val 
     override fun observeComments(recipeId: String): Flow<List<RecipeComment>> = inner.observeComments(recipeId)
     override suspend fun addComment(recipeId: String, text: String, me: Member, mentionIds: List<String>) = guard.refuse()
     override suspend fun deleteComment(recipeId: String, commentId: String) = guard.refuse()
+    override fun observeFavorites(memberId: String): Flow<Set<String>> = inner.observeFavorites(memberId)
+    override suspend fun setFavorite(memberId: String, recipeId: String, favorite: Boolean) = guard.refuse()
 }
 
 class ReadOnlyCapsuleRepository(private val inner: CapsuleRepository, private val guard: ViewAsGuard) : CapsuleRepository {

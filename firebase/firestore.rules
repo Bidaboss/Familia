@@ -759,7 +759,16 @@ service cloud.firestore {
       allow create, update: if isMember()
         && myMemberId() == memberId
         && ((settingId == 'packing' && isValidPackingTemplate(request.resource.data))
-            || (settingId == 'notifications' && isValidNotificationSettings(request.resource.data)));
+            || (settingId == 'notifications' && isValidNotificationSettings(request.resource.data))
+            || (settingId == 'recipes' && isValidRecipeFavorites(request.resource.data)));
+    }
+
+    // « ♥ Favorites » of the recipe book (liste v2, 30/11): the ids of the recipes a member marked,
+    // read by them only. An id of a removed recipe may stay; the app ignores it.
+    function isValidRecipeFavorites(f) {
+      return f.keys().hasOnly(['favoriteIds', 'updatedAt'])
+        && f.favoriteIds is list && f.favoriteIds.size() <= 500
+        && f.updatedAt == request.time;
     }
 
     // « Ma valise » (récit 62): the list each one starts a bag from, changed as they like.
@@ -2945,7 +2954,8 @@ service cloud.firestore {
       return r.keys().hasAll(['title', 'origin', 'originMemberId', 'servings', 'ingredients', 'steps', 'tags',
                               'authorId', 'authorName', 'createdAt', 'updatedAt'])
         && r.keys().hasOnly(['title', 'origin', 'originMemberId', 'servings', 'ingredients', 'steps', 'tags',
-                             'authorId', 'authorName', 'createdAt', 'updatedAt', 'story', 'childInPhotos', 'category'])
+                             'authorId', 'authorName', 'createdAt', 'updatedAt', 'story', 'childInPhotos', 'category',
+                             'minutes'])
         && (!('category' in r) || r.category in ['aperitif', 'entree', 'plat', 'accompagnement', 'dessert',
                                                  'boisson', 'sauce', 'divers'])
         && r.title is string && r.title.size() > 0 && r.title.size() <= 80
@@ -2965,6 +2975,8 @@ service cloud.firestore {
         // photos », which makes the book follow carte EXPERT-2 for its photos.
         && (!('story' in r) || (r.story is string && r.story.size() <= 600))
         && (!('childInPhotos' in r) || r.childInPhotos is bool)
+        // Liste v2 (30/11): how long it takes, a day at most; optional, an older app leaves it out.
+        && (!('minutes' in r) || (r.minutes is int && r.minutes >= 1 && r.minutes <= 1440))
         && r.updatedAt == request.time;
     }
 

@@ -217,6 +217,7 @@ private fun Form(
                 placeholder = R.string.recipe_field_origin_example,
             )
             Servings(form.servings, isError = RecipeFormError.ServingsInvalid in errors) { v -> onChange { it.copy(servings = v) } }
+            Minutes(form.minutes) { v -> onChange { it.copy(minutes = v) } }
             Field(form.tags, { v -> onChange { it.copy(tags = v) } }, R.string.recipe_field_tags, errors, help = R.string.recipe_field_tags_help)
         }
 
@@ -442,6 +443,34 @@ private fun Servings(value: String, isError: Boolean, onValue: (String) -> Unit)
         ) { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.recipe_servings_more)) }
     }
     if (isError) FormHint(stringResource(R.string.error_recipe_servings), isError = true)
+}
+
+/**
+ * « Durée » with « − » and « + » (liste v2), like « Parts »: optional, « — » until « + »; the steps
+ * of [RECIPE_MINUTE_STEPS], so no keyboard is needed.
+ */
+@Composable
+private fun Minutes(value: Int?, onValue: (Int?) -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FormLabel(stringResource(R.string.recipe_field_minutes), Modifier.weight(1f))
+        OutlinedIconButton(
+            onClick = { onValue(lessMinutes(value)) },
+            enabled = value != null,
+            modifier = Modifier.size(56.dp),
+        ) { Icon(Icons.Outlined.Remove, contentDescription = stringResource(R.string.recipe_minutes_less)) }
+        Text(
+            value?.let { recipeDuration(it) } ?: "—",
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.widthIn(min = 72.dp),
+            textAlign = TextAlign.Center,
+        )
+        OutlinedIconButton(
+            onClick = { onValue(moreMinutes(value)) },
+            enabled = (value ?: 0) < Recipe.MAX_MINUTES,
+            modifier = Modifier.size(56.dp),
+        ) { Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.recipe_minutes_more)) }
+    }
 }
 
 /** What the photos of a new recipe do. */

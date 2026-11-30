@@ -57,12 +57,34 @@ class FirestoreRecipeRepository(private val db: FirebaseFirestore) : RecipeRepos
         // Its little story (récit 47) only when there is one: rules older than the field accept
         // the recipe as long as it does not name it.
         val story = recipe.story.takeIf { it.isNotEmpty() }
+        // Its time (liste v2) the same way: only named when there is one.
+        val minutes = recipe.minutes?.toLong()
         if (isNew) {
-            ref.set(fields + ("createdAt" to FieldValue.serverTimestamp()) + listOfNotNull(story?.let { "story" to it })).await()
+            val optional = listOfNotNull(story?.let { "story" to it }, minutes?.let { "minutes" to it })
+            ref.set(fields + ("createdAt" to FieldValue.serverTimestamp()) + optional).await()
         } else {
-            ref.set(fields + ("story" to (story ?: FieldValue.delete())), SetOptions.merge()).await()
+            ref.set(fields + ("story" to (story ?: FieldValue.delete())) + ("minutes" to (minutes ?: FieldValue.delete())), SetOptions.merge()).await()
         }
     }
+
+    override fun observeFavorites(memberId: String): Flow<Set<String>> = callbackFlow {
+        val registration = favorites(memberId).addSnapshotListener { snapshot, error ->
+            if (error != null) {
+                close(error)
+                return@addSnapshotListener
+            }
+            val ids = (snapshot?.get("favoriteIds") as? List<*>)?.filterIsInstance<String>().orEmpty()
+            trySend(ids.toSet())
+        }
+        awaitClose { registration.remove() }
+    }
+
+    override suspend fun setFavorite(memberId: String, recipeId: String, favorite: Boolean) {
+        val change = if (favorite) FieldValue.arrayUnion(recipeId) else FieldValue.arrayRemove(recipeId)
+        favorites(memberId).set(mapOf("favoriteIds" to change, "updatedAt" to FieldValue.serverTimestamp()), SetOptions.merge()).await()
+    }
+
+    private fun favorites(memberId: String) = db.collection("members").document(memberId).collection("settings").document("recipes")
 
     override suspend fun deleteRecipe(id: String) {
         db.collection(RECIPES).document(id).delete().await()
@@ -124,6 +146,7 @@ class FirestoreRecipeRepository(private val db: FirebaseFirestore) : RecipeRepos
             createdAt = getTimestamp("createdAt")?.toDate()?.toInstant(),
             story = getString("story").orEmpty(),
             category = RecipeCategory.fromKey(getString("category")),
+            minutes = getLong("minutes")?.toInt(),
         )
     }
 
