@@ -240,16 +240,32 @@ export class CustodyReadError extends Error {}
 
 export type IcsFetcher = (url: string) => Promise<string>;
 
+/** https on google.com or googleusercontent.com, where Google may send a calendar. */
+export function isGoogleHost(url: URL): boolean {
+  const h = url.hostname;
+  return url.protocol === 'https:' && (h === 'google.com' || h.endsWith('.google.com') || h.endsWith('.googleusercontent.com'));
+}
+
 /** 2 Mo: years of a calendar of custody, far from the limit of the function. */
 export const MAX_ICS_BYTES = 2_000_000;
 
 /** Reads the calendar at [url]: 15 s and 2 Mo at most, no cookie, nothing of the family sent. */
 export const fetchIcs: IcsFetcher = async (url) => {
   let res: Response;
-  try {
-    res = await fetch(url, { signal: AbortSignal.timeout(15_000), headers: { 'User-Agent': 'Familia/1.0 (application familiale)' } });
-  } catch {
-    throw new CustodyReadError('Google ne répond pas. Nouvel essai dans 30 minutes.');
+  let current = url;
+  const signal = AbortSignal.timeout(15_000);
+  // A redirection is followed only towards Google, 3 times at most: the host stays fixed.
+  for (let hop = 0; ; hop++) {
+    try {
+      res = await fetch(current, { signal, redirect: 'manual', headers: { 'User-Agent': 'Familia/1.0 (application familiale)' } });
+    } catch {
+      throw new CustodyReadError('Google ne répond pas. Nouvel essai dans 30 minutes.');
+    }
+    if (res.status < 300 || res.status >= 400) break;
+    const location = res.headers.get('location');
+    const next = location ? new URL(location, current) : null;
+    if (!next || hop >= 3 || !isGoogleHost(next)) throw new CustodyReadError("Google renvoie ailleurs que vers l'agenda. Vérifie l'adresse secrète.");
+    current = next.href;
   }
   if (res.status === 404 || res.status === 401 || res.status === 403) {
     throw new CustodyReadError("Google ne trouve pas cet agenda. Vérifie l'adresse secrète, ou colle la nouvelle si tu l'as changée.");

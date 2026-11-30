@@ -7,7 +7,7 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
-  CUSTODY_CONFIG, CUSTODY_DAYS, CUSTODY_SECRET, CustodyReadError, custodyDays, custodyNeedsRead, fetchIcs, isCustodyUrl, MAX_ICS_BYTES, occurrences, readCustody,
+  CUSTODY_CONFIG, CUSTODY_DAYS, CUSTODY_SECRET, CustodyReadError, custodyDays, custodyNeedsRead, fetchIcs, isCustodyUrl, isGoogleHost, MAX_ICS_BYTES, occurrences, readCustody,
 } from '../src/custody';
 
 const TITLE = 'Enfants Noé';
@@ -93,6 +93,14 @@ test('the address must be a secret address of Google Agenda', () => {
   assert.equal(isCustodyUrl('https://calendar.google.com/calendar/ical/a b/basic.ics'), false);
 });
 
+test('a redirection is followed only towards Google', () => {
+  assert.equal(isGoogleHost(new globalThis.URL('https://calendar.google.com/x.ics')), true);
+  assert.equal(isGoogleHost(new globalThis.URL('https://doc-0s-calendar.googleusercontent.com/x')), true);
+  assert.equal(isGoogleHost(new globalThis.URL('http://calendar.google.com/x.ics')), false);
+  assert.equal(isGoogleHost(new globalThis.URL('https://google.com.evil.example/x')), false);
+  assert.equal(isGoogleHost(new globalThis.URL('https://evilgoogle.com/x')), false);
+});
+
 test('a new address, a new title or « Lire maintenant » reads again; nothing else does', () => {
   const t1 = Timestamp.fromMillis(1), t2 = Timestamp.fromMillis(2);
   assert.equal(custodyNeedsRead('secret', undefined, { url: URL }), true);
@@ -114,6 +122,8 @@ test('the calendar is read up to 2 Mo, never more, even without a size announced
       const piece = 'X'.repeat(100_000);
       for (let i = 0; i * 100_000 <= MAX_ICS_BYTES; i++) res.write(piece);
       res.end();
+    } else if (req.url === '/away') {
+      res.writeHead(302, { Location: 'https://evil.example/basic.ics' }).end();
     } else if (req.url === '/gone') {
       res.writeHead(404).end();
     } else {
@@ -125,6 +135,7 @@ test('the calendar is read up to 2 Mo, never more, even without a size announced
   try {
     assert.equal(await fetchIcs(`${base}/small`), 'BEGIN:VCALENDAR\r\nEND:VCALENDAR');
     await assert.rejects(fetchIcs(`${base}/big`), (e: Error) => e instanceof CustodyReadError && /trop gros/.test(e.message));
+    await assert.rejects(fetchIcs(`${base}/away`), (e: Error) => e instanceof CustodyReadError && /ailleurs/.test(e.message));
     await assert.rejects(fetchIcs(`${base}/gone`), (e: Error) => e instanceof CustodyReadError && /ne trouve pas/.test(e.message));
   } finally {
     server.close();
