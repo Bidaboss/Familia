@@ -74,6 +74,7 @@ class RecipeFeedCard(
         }
         val photo by photoFlow.collectAsStateWithLifecycle(initialValue = null)
         FeedCardShell(
+            tag = FeedTag.Recipe,
             tone = tone,
             onOpen = { navigation.onOpenRecipe(recipe.id) },
             header = {

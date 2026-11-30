@@ -107,6 +107,7 @@ class GoodNewsFeedCard(
         val lastComment by last.collectAsStateWithLifecycle(initialValue = null)
         val author = context.member(news.authorId)
         FeedCardShell(
+            tag = FeedTag.Post,
             tone = tone,
             onOpen = open,
             header = {

@@ -1,6 +1,8 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.model.GazettePost
 import fr.familia.app.core.model.HelpStatus
+import fr.familia.app.core.model.PostPlace
 import fr.familia.app.core.model.Reaction
 import fr.familia.app.core.model.WeeklyQuestion
 import fr.familia.app.core.model.WeeklyAnswer
@@ -69,5 +71,13 @@ class FeedCardsTest {
         assertEquals(listOf("c", "a"), preview.answerers.map { it.memberId })
         assertEquals("c", preview.last?.memberId)
         assertEquals(null, weeklyPreview(emptyList()).last)
+    }
+
+    @Test
+    fun `a publication says photos, a place or a word`() {
+        val word = GazettePost("p1", "a", "Camille", "Bonjour")
+        assertEquals(FeedTag.Post, postTag(word))
+        assertEquals(FeedTag.Photos, postTag(word.copy(photoIds = listOf("x"), place = PostPlace("Annecy"))))
+        assertEquals(FeedTag.Place, postTag(word.copy(place = PostPlace("Annecy"))))
     }
 }

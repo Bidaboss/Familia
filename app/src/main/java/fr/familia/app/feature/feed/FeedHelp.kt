@@ -75,7 +75,7 @@ class HelpFeedCard(val request: HelpRequest, private val requests: HelpRequestRe
         val volunteer = request.volunteerName
         if (request.status == HelpStatus.Taken && volunteer != null) {
             // Taken: one line, « Lucas s'en occupe : monter l'armoire · samedi ✓ ».
-            FeedCardShell(tone = tone, onOpen = open) {
+            FeedCardShell(tone = tone, onOpen = open, tag = FeedTag.Help) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     context.member(request.volunteerId)?.let { MemberAvatar(it, size = 30.dp) }
                     Text(
@@ -94,6 +94,7 @@ class HelpFeedCard(val request: HelpRequest, private val requests: HelpRequestRe
         var busy by remember(request.id) { mutableStateOf(false) }
         var error by remember(request.id) { mutableStateOf<HelpActionError?>(null) }
         FeedCardShell(
+            tag = FeedTag.Help,
             tone = tone,
             onOpen = open,
             header = {

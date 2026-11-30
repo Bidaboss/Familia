@@ -1468,6 +1468,19 @@
     <string name="feed_help_no">Pas dispo</string>
     <string name="feed_help_already_taken">Quelqu\'un l\'a pris juste avant toi.</string>
     <string name="feed_help_failed">Pas de réseau : réessaie dans un moment.</string>
+    <!-- Tags de type des tuiles de la gazette (spec du 30/11) -->
+    <string name="feed_tag_event">Événement</string>
+    <string name="feed_tag_poll">Sondage</string>
+    <string name="feed_tag_whoisit">Qui est-ce ?</string>
+    <string name="feed_tag_photos">Photos</string>
+    <string name="feed_tag_trip">Voyage</string>
+    <string name="feed_tag_recipe">Recette</string>
+    <string name="feed_tag_help">Coup de main</string>
+    <string name="feed_tag_question">Question</string>
+    <string name="feed_tag_wishes">Envies</string>
+    <string name="feed_tag_deal">Bon plan</string>
+    <string name="feed_tag_post">Publication</string>
+    <string name="feed_tag_place">Où je suis</string>
     <string name="feed_label_weekly">Question de la semaine</string>
     <string name="feed_weekly_answer">Répondre</string>
     <string name="goodnews_comments_empty">Pas encore de commentaire. Un bravo, un souvenir, une question ?</string>
