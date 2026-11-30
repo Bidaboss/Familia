@@ -30,7 +30,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material.icons.outlined.PhotoAlbum
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -86,6 +85,19 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.rememberFabScroll
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.ui.text.font.FontWeight
+import fr.familia.app.core.data.FAMILY_ZONE
+import fr.familia.app.core.model.WhoIsItRevealChoice
+import fr.familia.app.core.model.whoIsItRevealDays
+import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.form.ChipGroup
+import fr.familia.app.core.ui.form.FormChip
+import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.feature.feed.whoIsItStatus
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
 
 /** What one can do on a photo. */
 data class WhoIsItActions(
@@ -93,11 +105,18 @@ data class WhoIsItActions(
     val onYear: (String) -> Unit = {},
     val onGuess: () -> Unit = {},
     val onDontKnow: () -> Unit = {},
+    val onEdit: () -> Unit = {},
+    val onCancelEdit: () -> Unit = {},
+    val onRevealNow: () -> Unit = {},
+    val onPostpone: (LocalDate) -> Unit = {},
+    val onRevealEarly: (Boolean) -> Unit = {},
 )
 
 /**
- * The photo, its hint, then either the guess (name and year) or, once guessed, the answer and
- * everyone's guesses. Used by the Accueil card and by the page of a photo. No score anywhere.
+ * The photo, its hint and where the reveal stands. Before it: who answered (never what), my answer
+ * to give or to change, and for its author « Dévoiler maintenant » and « Repousser ». After: the
+ * answer and everyone's guesses with their soft badges. Used by the Accueil card and the page of a
+ * photo. No score anywhere.
  */
 @Composable
 fun ColumnScope.WhoIsItPostContent(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
@@ -112,44 +131,113 @@ fun ColumnScope.WhoIsItPostContent(state: WhoIsItPostUiState.Ready, actions: Who
     )
     if (state.post.hint.isNotBlank()) Text(state.post.hint, style = MaterialTheme.typography.bodyLarge)
     Text(stringResource(R.string.who_is_it_by, state.post.authorName), style = MaterialTheme.typography.bodyMedium, color = muted)
+    // « 🔒 Dévoilé dans 3 jours », then « ✅ Dévoilé ! ».
+    Text(
+        if (state.revealed) stringResource(R.string.who_is_it_revealed) else whoIsItStatus(state.post, Instant.now()),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+    )
     if (state.revealed) {
         state.answer?.let { Answer(it) }
         if (state.guesses.isNotEmpty()) {
             Text(stringResource(R.string.who_is_it_guesses), style = MaterialTheme.typography.titleSmall)
-            state.guesses.forEach { Text(guessLine(it), style = MaterialTheme.typography.bodyMedium) }
-        } else if (state.isAuthor) {
+            state.guesses.forEach { guess ->
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(guessLine(guess), style = MaterialTheme.typography.bodyMedium)
+                    WhoIsItBadges(guess, state.answer)
+                }
+            }
+        } else {
             Text(stringResource(R.string.who_is_it_no_guess_yet), style = MaterialTheme.typography.bodyMedium, color = muted)
         }
-    } else if (state.canGuess) {
-        OutlinedTextField(
-            value = state.who,
-            onValueChange = actions.onWho,
-            label = { Text(stringResource(R.string.who_is_it_guess_who)) },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-            enabled = !state.sending,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        OutlinedTextField(
-            value = state.year,
-            onValueChange = actions.onYear,
-            label = { Text(stringResource(R.string.who_is_it_guess_year)) },
-            singleLine = true,
-            isError = state.yearInvalid,
-            supportingText = { Text(stringResource(if (state.yearInvalid) R.string.who_is_it_year_invalid else R.string.who_is_it_year_help)) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            enabled = !state.sending,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        if (state.failed) {
-            Text(stringResource(R.string.who_is_it_guess_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+        return
+    }
+    WhoIsItAnswered(state.answered, state.players)
+    Text(
+        stringResource(if (state.isAuthor) R.string.who_is_it_secret_author else R.string.who_is_it_secret),
+        style = MaterialTheme.typography.bodyMedium,
+        color = muted,
+    )
+    if (state.isAuthor) {
+        state.answer?.let {
+            ClayCardTitle(stringResource(R.string.who_is_it_my_solution), style = MaterialTheme.typography.titleSmall)
+            Text(it.year?.let { y -> stringResource(R.string.who_is_it_answer_year, it.who, y) } ?: it.who, style = MaterialTheme.typography.bodyLarge)
         }
-        Button(
-            onClick = actions.onGuess,
-            enabled = !state.sending && state.who.isNotBlank(),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) { Text(stringResource(R.string.who_is_it_guess)) }
-        ClayLink(stringResource(R.string.who_is_it_dont_know), onClick = actions.onDontKnow)
+        if (state.canMoveReveal) AuthorReveal(state, actions)
+        return
+    }
+    if (state.editing) {
+        GuessForm(state, actions)
+    } else {
+        state.myGuess?.let { Text(myGuessLine(it), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold) }
+        if (state.canGuess) ClayLink(stringResource(R.string.who_is_it_change_answer), onClick = actions.onEdit)
+    }
+}
+
+/** The name and the year, « Envoyer ma réponse », « Je ne sais pas » (an answer too). */
+@Composable
+private fun GuessForm(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
+    OutlinedTextField(
+        value = state.who,
+        onValueChange = actions.onWho,
+        label = { Text(stringResource(R.string.who_is_it_guess_who)) },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+        enabled = !state.sending,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    OutlinedTextField(
+        value = state.year,
+        onValueChange = actions.onYear,
+        label = { Text(stringResource(R.string.who_is_it_guess_year)) },
+        singleLine = true,
+        isError = state.yearInvalid,
+        supportingText = { Text(stringResource(if (state.yearInvalid) R.string.who_is_it_year_invalid else R.string.who_is_it_year_help)) },
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        enabled = !state.sending,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    if (state.failed) {
+        Text(stringResource(R.string.who_is_it_guess_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+    }
+    FormSubmitButton(
+        text = stringResource(R.string.who_is_it_guess),
+        onClick = actions.onGuess,
+        enabled = !state.sending && state.who.isNotBlank(),
+    )
+    ClayLink(stringResource(R.string.who_is_it_dont_know), onClick = actions.onDontKnow)
+    if (state.myGuess != null) ClayLink(stringResource(R.string.who_is_it_cancel_change), onClick = actions.onCancelEdit)
+}
+
+/** Its author, until revealed: « Dévoiler maintenant », « Repousser », the early reveal. */
+@Composable
+private fun AuthorReveal(state: WhoIsItPostUiState.Ready, actions: WhoIsItActions) {
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    if (state.failed) {
+        Text(stringResource(R.string.who_is_it_reveal_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+    }
+    FormSubmitButton(text = stringResource(R.string.who_is_it_reveal_now), onClick = { confirm = true }, enabled = !state.sending)
+    FormOutlineButton(stringResource(R.string.who_is_it_postpone), { picking = true }, Modifier.fillMaxWidth(), enabled = !state.sending, icon = Icons.Outlined.Event)
+    WhoIsItRevealEarlyRow(state.post.revealEarly, actions.onRevealEarly, enabled = !state.sending)
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(stringResource(R.string.who_is_it_reveal_now_title)) },
+            text = { Text(stringResource(R.string.who_is_it_reveal_now_body)) },
+            confirmButton = {
+                TextButton(onClick = { confirm = false; actions.onRevealNow() }, modifier = Modifier.heightIn(min = 56.dp)) {
+                    Text(stringResource(R.string.who_is_it_reveal_now))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
+            },
+        )
+    }
+    if (picking) {
+        val days = whoIsItRevealDays(Instant.now(), FAMILY_ZONE)
+        WhoIsItRevealDayDialog(days, state.post.revealAt?.atZone(FAMILY_ZONE)?.toLocalDate(), actions.onPostpone) { picking = false }
     }
 }
 
@@ -168,6 +256,14 @@ private fun guessLine(guess: WhoIsItGuess): String = when {
     guess.who.isBlank() -> stringResource(R.string.who_is_it_guess_none, guess.name)
     guess.year != null -> stringResource(R.string.who_is_it_guess_line_year, guess.name, guess.who, guess.year)
     else -> stringResource(R.string.who_is_it_guess_line, guess.name, guess.who)
+}
+
+/** « Ta réponse : Mamie Jeanne, vers 1962 ». */
+@Composable
+private fun myGuessLine(guess: WhoIsItGuess): String = when {
+    guess.who.isBlank() -> stringResource(R.string.who_is_it_my_answer_none)
+    guess.year != null -> stringResource(R.string.who_is_it_my_answer_year, guess.who, guess.year)
+    else -> stringResource(R.string.who_is_it_my_answer, guess.who)
 }
 
 /** The page of one photo, with « Retirer » for its author or the admin principal. */
@@ -290,13 +386,25 @@ data class WhoIsItEditActions(
     val onHint: (String) -> Unit = {},
     val onWho: (String) -> Unit = {},
     val onYear: (String) -> Unit = {},
+    val onReveal: (WhoIsItRevealChoice) -> Unit = {},
+    val onRevealDay: (LocalDate) -> Unit = {},
+    val onRevealEarly: (Boolean) -> Unit = {},
     val onPublish: () -> Unit = {},
 )
 
-/** « Publier une photo »: the photo, a hint, and the answer the family will see after guessing. */
+/**
+ * « Publier une photo »: the photo, a hint, the answer the family will see at the reveal, and when
+ * to reveal (récit 131). [revealDay] is the day the form gives now; [revealDays] what the picker offers.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WhoIsItEditScreen(state: WhoIsItEditUiState.Editing, actions: WhoIsItEditActions, onBack: () -> Unit) {
+fun WhoIsItEditScreen(
+    state: WhoIsItEditUiState.Editing,
+    actions: WhoIsItEditActions,
+    onBack: () -> Unit,
+    revealDay: LocalDate? = null,
+    revealDays: ClosedRange<LocalDate> = whoIsItRevealDays(Instant.now(), FAMILY_ZONE),
+) {
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri?.let {
@@ -309,6 +417,7 @@ fun WhoIsItEditScreen(state: WhoIsItEditUiState.Editing, actions: WhoIsItEditAct
     val firstError = when {
         WhoIsItFormError.PhotoMissing in state.errors -> WhoIsItTile.Photo
         WhoIsItFormError.WhoMissing in state.errors || WhoIsItFormError.YearInvalid in state.errors -> WhoIsItTile.Answer
+        WhoIsItFormError.RevealDayMissing in state.errors -> WhoIsItTile.Reveal
         else -> null
     }
     val tileTop = scrollToFirstError(scroll, state.errors, firstError)
@@ -377,6 +486,9 @@ fun WhoIsItEditScreen(state: WhoIsItEditUiState.Editing, actions: WhoIsItEditAct
                 val yearInvalid = WhoIsItFormError.YearInvalid in state.errors
                 FormHint(stringResource(if (yearInvalid) R.string.who_is_it_year_invalid else R.string.who_is_it_year_help), isError = yearInvalid)
             }
+            FormTile(Icons.Outlined.Event, stringResource(R.string.who_is_it_tile_reveal), tileTop(WhoIsItTile.Reveal)) {
+                RevealChoice(state, actions, revealDay, revealDays)
+            }
             state.failure?.let {
                 ErrorText(
                     stringResource(
@@ -392,7 +504,28 @@ fun WhoIsItEditScreen(state: WhoIsItEditUiState.Editing, actions: WhoIsItEditAct
     }
 }
 
-private enum class WhoIsItTile { Photo, Answer }
+private enum class WhoIsItTile { Photo, Answer, Reveal }
+
+/** « Dans 3 jours », « Dimanche prochain », « Choisir une date », the day it gives, the early reveal. */
+@Composable
+private fun RevealChoice(state: WhoIsItEditUiState.Editing, actions: WhoIsItEditActions, revealDay: LocalDate?, revealDays: ClosedRange<LocalDate>) {
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val form = state.form
+    ChipGroup {
+        FormChip(stringResource(R.string.who_is_it_reveal_3days), form.reveal == WhoIsItRevealChoice.InThreeDays, { actions.onReveal(WhoIsItRevealChoice.InThreeDays) }, enabled = !state.sending)
+        FormChip(stringResource(R.string.who_is_it_reveal_sunday), form.reveal == WhoIsItRevealChoice.NextSunday, { actions.onReveal(WhoIsItRevealChoice.NextSunday) }, enabled = !state.sending)
+        FormChip(stringResource(R.string.who_is_it_reveal_date), form.reveal == WhoIsItRevealChoice.OnDate, { picking = true }, enabled = !state.sending)
+    }
+    Spacer(Modifier.height(8.dp))
+    val missing = WhoIsItFormError.RevealDayMissing in state.errors
+    when {
+        revealDay != null -> FormHint(stringResource(R.string.who_is_it_reveal_on, frenchDate(revealDay, "EEEE d MMMM")))
+        missing || form.reveal == WhoIsItRevealChoice.OnDate -> FormHint(stringResource(R.string.who_is_it_reveal_day_missing), isError = missing)
+    }
+    WhoIsItRevealEarlyRow(form.revealEarly, actions.onRevealEarly, enabled = !state.sending)
+    FormHint(stringResource(R.string.who_is_it_reveal_early_help))
+    if (picking) WhoIsItRevealDayDialog(revealDays, form.revealDay, actions.onRevealDay) { picking = false }
+}
 
 @Composable
 private fun ErrorText(text: String) {
@@ -401,12 +534,20 @@ private fun ErrorText(text: String) {
 
 /** Fictional data for previews and screenshots: no real first name. */
 internal fun previewWhoIsIt(revealed: Boolean) = WhoIsItPostUiState.Ready(
-    post = WhoIsItPost("w1", "a", "Camille", "Un mariage, au printemps", null),
+    post = WhoIsItPost(
+        "w1", "a", "Camille", "Un mariage, au printemps", null,
+        revealAt = if (revealed) null else Instant.now().plus(Duration.ofDays(3)),
+        guessers = listOf("b", "c"),
+    ),
+    revealed = revealed,
     answer = if (revealed) WhoIsItAnswer("Mamie Jeanne et Papi Louis", 1961) else null,
-    guesses = if (revealed) listOf(WhoIsItGuess("b", "Inès", "Mamie Jeanne", 1965), WhoIsItGuess("c", "Noé", "", null)) else emptyList(),
+    guesses = if (revealed) listOf(WhoIsItGuess("b", "Inès", "Mamie Jeanne", 1961), WhoIsItGuess("c", "Noé", "", null)) else emptyList(),
     isAuthor = false,
     canDelete = false,
-    canGuess = true,
+    canGuess = !revealed,
+    answered = listOf(WhoIsItPlayer("b", "Inès"), WhoIsItPlayer("c", "Noé")),
+    players = 12,
+    editing = !revealed,
 )
 
 @FamiliaPreviews

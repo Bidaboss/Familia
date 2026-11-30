@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -12,10 +13,13 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
+import java.time.Instant
+import java.util.Date
 
 /**
- * `whoIsIt/{postId}`, with `answer/main` and `guesses/{memberId}` that the rules open only to the
- * author and to those who guessed: a refusal there means « not yet », never an error.
+ * `whoIsIt/{postId}`, with `answer/main` and `guesses/{memberId}` that the rules open at the reveal
+ * (the answer to its author too, one's own guess at any time): a refusal there means « not yet »,
+ * never an error.
  */
 class FirestoreWhoIsItRepository(private val db: FirebaseFirestore) : WhoIsItRepository {
 
@@ -43,7 +47,7 @@ class FirestoreWhoIsItRepository(private val db: FirebaseFirestore) : WhoIsItRep
     override fun observeAnswer(id: String): Flow<WhoIsItAnswer?> = callbackFlow {
         val registration = post(id).collection(ANSWER).document(MAIN).addSnapshotListener { snapshot, error ->
             when {
-                // Not guessed yet: the answer stays hidden. The guess reopens the listener.
+                // Not revealed yet: the answer stays hidden. The reveal reopens the listener.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(null)
                 error != null -> close(error)
                 else -> trySend(snapshot?.takeIf { it.exists() }?.let { doc ->
@@ -59,11 +63,18 @@ class FirestoreWhoIsItRepository(private val db: FirebaseFirestore) : WhoIsItRep
             when {
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(emptyList())
                 error != null -> close(error)
-                snapshot != null -> trySend(
-                    snapshot.documents.map { doc ->
-                        WhoIsItGuess(doc.id, doc.getString("name").orEmpty(), doc.getString("who").orEmpty(), doc.getLong("year")?.toInt())
-                    }.sortedBy { it.name.lowercase() },
-                )
+                snapshot != null -> trySend(snapshot.documents.map { it.toGuess() }.sortedBy { it.name.lowercase() })
+            }
+        }
+        awaitClose { registration.remove() }
+    }
+
+    override fun observeMyGuess(id: String, memberId: String): Flow<WhoIsItGuess?> = callbackFlow {
+        val registration = post(id).collection(GUESSES).document(memberId).addSnapshotListener { snapshot, error ->
+            when {
+                error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(null)
+                error != null -> close(error)
+                else -> trySend(snapshot?.takeIf { it.exists() }?.toGuess())
             }
         }
         awaitClose { registration.remove() }
@@ -75,7 +86,16 @@ class FirestoreWhoIsItRepository(private val db: FirebaseFirestore) : WhoIsItRep
         val batch = db.batch()
         batch.set(
             post(post.id),
-            mapOf("authorId" to post.authorId, "authorName" to post.authorName, "hint" to post.hint, "createdAt" to FieldValue.serverTimestamp()),
+            buildMap {
+                put("authorId", post.authorId)
+                put("authorName", post.authorName)
+                put("hint", post.hint)
+                put("createdAt", FieldValue.serverTimestamp())
+                post.revealAt?.let {
+                    put("revealAt", Timestamp(Date.from(it)))
+                    put("revealEarly", post.revealEarly)
+                }
+            },
         )
         batch.set(post(post.id).collection(ANSWER).document(MAIN), answer.toMap())
         batch.commit().await()
@@ -91,6 +111,14 @@ class FirestoreWhoIsItRepository(private val db: FirebaseFirestore) : WhoIsItRep
         ).await()
     }
 
+    override suspend fun setRevealAt(id: String, at: Instant?) {
+        post(id).update("revealAt", at?.let { Timestamp(Date.from(it)) } ?: FieldValue.serverTimestamp()).await()
+    }
+
+    override suspend fun setRevealEarly(id: String, early: Boolean) {
+        post(id).update("revealEarly", early).await()
+    }
+
     override suspend fun delete(id: String) {
         post(id).delete().await()
     }
@@ -103,8 +131,20 @@ class FirestoreWhoIsItRepository(private val db: FirebaseFirestore) : WhoIsItRep
 
     private fun DocumentSnapshot.toPost(): WhoIsItPost? {
         val authorId = getString("authorId") ?: return null
-        return WhoIsItPost(id, authorId, getString("authorName").orEmpty(), getString("hint").orEmpty(), getTimestamp("createdAt")?.toDate()?.toInstant())
+        return WhoIsItPost(
+            id,
+            authorId,
+            getString("authorName").orEmpty(),
+            getString("hint").orEmpty(),
+            getTimestamp("createdAt")?.toDate()?.toInstant(),
+            revealAt = getTimestamp("revealAt")?.toDate()?.toInstant(),
+            revealEarly = getBoolean("revealEarly") ?: true,
+            guessers = (get("guessers") as? List<*>).orEmpty().filterIsInstance<String>(),
+        )
     }
+
+    private fun DocumentSnapshot.toGuess(): WhoIsItGuess =
+        WhoIsItGuess(id, getString("name").orEmpty(), getString("who").orEmpty(), getLong("year")?.toInt())
 
     private companion object {
         const val WHO_IS_IT = "whoIsIt"

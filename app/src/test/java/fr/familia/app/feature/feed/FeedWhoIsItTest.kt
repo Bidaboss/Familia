@@ -1,14 +1,11 @@
 package fr.familia.app.feature.feed
 
-import fr.familia.app.core.model.WhoIsItGuess
 import fr.familia.app.core.model.WhoIsItPost
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
-/** « Qui est-ce ? » dans la gazette (retour du 29/11) : une carte par photo posée dans la fenêtre. */
+/** « Qui est-ce ? » dans la gazette (retour du 29/11, récit 131) : une carte par photo posée dans la fenêtre. */
 class FeedWhoIsItTest {
 
     private val since = Instant.parse("2026-11-15T00:00:00Z")
@@ -32,11 +29,14 @@ class FeedWhoIsItTest {
     }
 
     @Test
-    fun `the comments open once I guessed, even with Je ne sais pas`() {
-        val guesses = listOf(WhoIsItGuess("b", "Noé", "", null), WhoIsItGuess("c", "Inès", "Mamie", 1960))
-        assertTrue(whoIsItAnswered(guesses, "b"))
-        assertTrue(whoIsItAnswered(guesses, "c"))
-        assertFalse(whoIsItAnswered(guesses, "d"))
-        assertFalse(whoIsItAnswered(emptyList(), "b"))
+    fun `its button guesses, then shows my answer, then every answer once revealed`() {
+        val reveal = Instant.parse("2026-12-04T17:00:00Z")
+        val before = Instant.parse("2026-12-01T12:00:00Z")
+        val p = WhoIsItPost("w1", "a", "Camille", "", since, revealAt = reveal, guessers = listOf("b"))
+        assertEquals(WhoIsItCardAction.Guess, whoIsItCardAction(p, "c", before))
+        assertEquals(WhoIsItCardAction.Mine, whoIsItCardAction(p, "b", before))
+        assertEquals(WhoIsItCardAction.Mine, whoIsItCardAction(p, "a", before))
+        assertEquals(WhoIsItCardAction.See, whoIsItCardAction(p, "c", reveal))
+        assertEquals(WhoIsItCardAction.See, whoIsItCardAction(post("old", since), "c", before))
     }
 }

@@ -4,8 +4,9 @@ import fr.familia.app.core.model.WhoIsItAnswer
 import fr.familia.app.core.model.WhoIsItGuess
 import fr.familia.app.core.model.WhoIsItPost
 import kotlinx.coroutines.flow.Flow
+import java.time.Instant
 
-/** « Qui est-ce ? » (PRD, récit 43). See docs/data-model.md. */
+/** « Qui est-ce ? » (PRD, récits 43 et 131). See docs/data-model.md. */
 interface WhoIsItRepository {
     /** The latest photos, newest first, updated live. */
     fun observeLatest(count: Int): Flow<List<WhoIsItPost>>
@@ -13,11 +14,17 @@ interface WhoIsItRepository {
     /** One photo; null once removed. */
     fun observePost(id: String): Flow<WhoIsItPost?>
 
-    /** The answer; null while it cannot be read yet (not guessed) or not written. */
+    /** The answer; null while it cannot be read yet (not revealed, unless one is its author) or not written. */
     fun observeAnswer(id: String): Flow<WhoIsItAnswer?>
 
-    /** Every guess, once one may read them (the author, or after guessing); else empty. */
+    /**
+     * Every guess, once revealed; else empty. A listener refused before the reveal stays closed:
+     * listen again once revealed.
+     */
     fun observeGuesses(id: String): Flow<List<WhoIsItGuess>>
+
+    /** My own guess, readable at any time; null before I answer. */
+    fun observeMyGuess(id: String, memberId: String): Flow<WhoIsItGuess?>
 
     fun newPostId(): String
 
@@ -27,8 +34,14 @@ interface WhoIsItRepository {
     /** The author changes the answer, for example to link someone of the tree. */
     suspend fun setAnswer(id: String, answer: WhoIsItAnswer)
 
-    /** One guess of [guess.memberId], never changed afterwards. */
+    /** The guess of [guess.memberId], given or changed until the reveal. */
     suspend fun guess(id: String, guess: WhoIsItGuess)
+
+    /** Its author moves the reveal, until it is revealed: [at], or now (server time) when null. */
+    suspend fun setRevealAt(id: String, at: Instant?)
+
+    /** Its author ticks or unticks « Dévoiler plus tôt si tout le monde a répondu ». */
+    suspend fun setRevealEarly(id: String, early: Boolean)
 
     suspend fun delete(id: String)
 }
