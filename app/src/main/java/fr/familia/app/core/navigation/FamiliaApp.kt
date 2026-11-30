@@ -136,14 +136,10 @@ import fr.familia.app.core.album.book.PhotoBookDestination
 import fr.familia.app.feature.albums.book.PhotoBookRoute
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.HelpRoute
-import fr.familia.app.feature.gooddeals.EntraideTab
-import fr.familia.app.feature.gooddeals.EntraideTabs
 import fr.familia.app.feature.gooddeals.GoodDealDetailRoute
 import fr.familia.app.feature.gooddeals.GoodDealEditRoute
-import fr.familia.app.feature.gooddeals.GoodDealsRoute
 import fr.familia.app.feature.lending.LendItemDetailRoute
 import fr.familia.app.feature.lending.LendItemEditRoute
-import fr.familia.app.feature.lending.LendItemsRoute
 import fr.familia.app.feature.goodnews.detail.GoodNewsDetailRoute
 import fr.familia.app.feature.goodnews.edit.GoodNewsEditRoute
 import fr.familia.app.feature.feed.FeedOpenRequest
@@ -275,15 +271,8 @@ import fr.familia.app.feature.gifts.notebook.NotebookIdeaRoute
 import fr.familia.app.feature.gifts.notebook.NotebookRoute
 import fr.familia.app.feature.gifts.notebook.ProposeIdeaRoute
 import fr.familia.app.feature.events.answerableMembers
-import fr.familia.app.core.data.currentDayFlow
-import fr.familia.app.feature.helprequests.badgeCount
-import fr.familia.app.feature.helprequests.seenToForget
 import fr.familia.app.feature.helprequests.detail.HelpRequestDetailRoute
 import fr.familia.app.feature.helprequests.edit.HelpRequestEditRoute
-import fr.familia.app.feature.helprequests.list.HelpRequestsRoute
-import androidx.compose.material3.Badge
-import androidx.compose.material3.BadgedBox
-import kotlinx.coroutines.flow.combine
 import fr.familia.app.feature.events.album.EventAlbumDestination
 import fr.familia.app.feature.events.album.EventAlbumRoute
 import fr.familia.app.feature.month.MonthSlideshowDestination
@@ -407,7 +396,7 @@ fun FamiliaApp(
     /** « Une idée ? Un souci ? » of a tapped notification: "list" (Retours) or "mine" (récit 6 sexies). */
     openFeedback: String? = null,
     onFeedbackOpened: () -> Unit = {},
-    /** The summary of the new bons plans was touched: Entraide, on its Bons plans (récit 45). */
+    /** The summary of the new bons plans was touched: the gazette, where their cards are (Entraide is gone, récit 129 bis). */
     openGoodDeals: Boolean = false,
     onGoodDealsOpened: () -> Unit = {},
     /** A thing to lend whose ask, answer or reminder was touched (récit 51). */
@@ -480,6 +469,7 @@ fun FamiliaApp(
         OnboardingRoute(
             answersForChildren = answersForChildren,
             gifts = true,
+            // Its page already tells « ＋ Publier », then « 📊 Sondage » (récit 129 bis).
             helpRequests = true,
             // Switched on for the family, not just seen by the admin principal: only then is time counted.
             usage = true,
@@ -647,14 +637,11 @@ fun FamiliaApp(
         }
         if (openFeedback != null) onFeedbackOpened()
     }
-    // The bons plans of the day (récit 45): Entraide, turned to its Bons plans.
-    var entraideOnGoodDeals by remember { mutableStateOf(0) }
-    // A sub-tab of Entraide asked from « Tout Familia » (PRODUIT-118), spent once Entraide shows it.
-    var entraideTab by remember { mutableStateOf<EntraideTab?>(null) }
+    // The bons plans of the day (récit 45): their cards in the gazette, Entraide being gone (récit 129 bis).
     LaunchedEffect(openGoodDeals) {
         if (openGoodDeals) {
-            entraideOnGoodDeals++
-            navController.navigateToTab(TopLevelDestination.HelpRequests)
+            navController.navigateToTab(TopLevelDestination.Home)
+            FeedOpenRequest.ask()
             onGoodDealsOpened()
         }
     }
@@ -692,20 +679,6 @@ fun FamiliaApp(
     val updatePrefs = remember(updateContext) { UpdatePreferences(updateContext) }
     var updateSheetSeen by remember(updatePrefs) { mutableStateOf(updatePrefs.sheetSeen) }
 
-    // Récit 15: the Entraide tab counts the open requests where I was warned and can still help,
-    // and that I have not seen yet in the « Coups de main » tab (retour [BUG] du 18/11).
-    val helpBadges = remember(container, currentMember) {
-        val seen = container?.seenHelpRequests(currentMember.id)
-        container?.helpRequestRepository?.observeMine(currentMember.id)
-            ?.combine(currentDayFlow()) { requests, today -> requests to today }
-            ?.combine(seen?.seen ?: flowOf(emptySet<String>())) { (requests, today), seenIds ->
-                seen?.forget(seenToForget(requests, currentMember, today, seenIds))
-                badgeCount(requests, currentMember, today, seenIds)
-            }
-            ?.catch { emit(0) }
-            ?: flowOf(0)
-    }
-    val helpBadge by helpBadges.collectAsStateWithLifecycle(initialValue = 0)
 
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentDestination = backStackEntry?.destination
@@ -869,7 +842,7 @@ fun FamiliaApp(
                         onPhoto = giftsPhoto != null,
                         onAccount = { accountOpen = true },
                         greeting = if (tab == TopLevelDestination.Home) stringResource(R.string.home_r1_greeting, currentMember.firstName) else null,
-                        // The Planning is a page (récit 82), and Entraide once Voyages is in the bar: the round « Retour » goes back to the Accueil.
+                        // The Planning is a page (récit 82): the round « Retour » goes back to the Accueil.
                         onBack = if (TopLevelDestination.isPage(tab)) ({ if (!navController.popBackStack()) navController.navigateToTab(TopLevelDestination.Home) }) else null,
                     )
                 }
@@ -892,20 +865,14 @@ fun FamiliaApp(
                             onClick = { navController.navigateToTab(destination) },
                             // R1 bis: the tab on shows in a yellow pill, its icon dark on it.
                             colors = NavigationBarItemDefaults.colors(indicatorColor = LocalClayStyle.current.tabPill, selectedIconColor = Color(0xFF1B1B1B)),
-                            icon = {
-                                val badge = if (destination == TopLevelDestination.HelpRequests) helpBadge else 0
-                                BadgedBox(badge = { if (badge > 0) Badge { Text(badge.toString()) } }) {
-                                    // The label below already names the tab: the picto is decorative.
-                                    TabPicto(destination)
-                                }
-                            },
+                            // The label below already names the tab: the picto is decorative.
+                            icon = { TabPicto(destination) },
                             label = { TabLabel(stringResource(destination.labelFor(currentMember))) },
                         )
                     }
                 }
                 }
                 AllFamiliaRound(
-                    news = helpBadge,
                     onClick = { navController.navigate(AllFamiliaDestination) { launchSingleTop = true } },
                     modifier = Modifier.align(Alignment.TopCenter),
                 )
@@ -925,18 +892,13 @@ fun FamiliaApp(
                             selected = selected,
                             onClick = { navController.navigateToTab(destination) },
                             colors = NavigationRailItemDefaults.colors(indicatorColor = LocalClayStyle.current.tabPill, selectedIconColor = Color(0xFF1B1B1B)),
-                            icon = {
-                                val badge = if (destination == TopLevelDestination.HelpRequests) helpBadge else 0
-                                BadgedBox(badge = { if (badge > 0) Badge { Text(badge.toString()) } }) {
-                                    // The label below already names the tab: the emoji is decorative.
-                                    TabEmoji(destination)
-                                }
-                            },
+                            // The label below already names the tab: the emoji is decorative.
+                            icon = { TabEmoji(destination) },
                             label = { TabLabel(stringResource(destination.labelFor(currentMember))) },
                         )
                     }
                     Spacer(Modifier.height(12.dp))
-                    AllFamiliaRound(news = helpBadge, onClick = { navController.navigate(AllFamiliaDestination) { launchSingleTop = true } })
+                    AllFamiliaRound(onClick = { navController.navigate(AllFamiliaDestination) { launchSingleTop = true } })
                 }
             }
             Column(Modifier.weight(1f)) {
@@ -1006,7 +968,6 @@ fun FamiliaApp(
                             },
                             onOpenRecipe = { id -> navController.navigate(RecipeDetailDestination(id)) },
                             onOpenAll = { navController.navigate(AllFamiliaDestination) { launchSingleTop = true } },
-                            allBadge = helpBadge,
                             onOpenChallenges = { navController.navigate(ChallengesDestination) { launchSingleTop = true } },
                             onOpenGoodDeal = { id -> navController.navigate(GoodDealDetailDestination(id)) },
                             onOpenYear = { year -> navController.navigate(YearInReviewDestination(year)) { launchSingleTop = true } },
@@ -1016,7 +977,6 @@ fun FamiliaApp(
                             onOpenDiscover = { module ->
                                 when (module) {
                                     DiscoverModule.WeeklyQuestion -> navController.navigate(WeeklyQuestionDestination())
-                                    DiscoverModule.HelpRequests -> navController.navigateToTab(TopLevelDestination.HelpRequests)
                                     DiscoverModule.Polls -> navController.navigate(PollsDestination) { launchSingleTop = true }
                                     DiscoverModule.Recipes -> navController.navigate(RecipesDestination())
                                     DiscoverModule.Trips -> navController.navigate(TripsDestination) { launchSingleTop = true }
@@ -1031,13 +991,8 @@ fun FamiliaApp(
                         // No green note about the memories that moved (l'admin le 18/11, 23 h 47).
                         AllFamiliaScreen(
                             modules = allModules(
-                                helpBadge,
                                 navController,
                                 reviewYear = openableReviewYear(LocalDate.now(), forCard = true),
-                                onEntraideTab = { tab ->
-                                    entraideTab = tab
-                                    navController.leaveAllFamiliaFor(TopLevelDestination.HelpRequests)
-                                },
                             ),
                             onBack = { navController.popBackStack() },
                         )
@@ -1765,47 +1720,7 @@ fun FamiliaApp(
                             onDone = { navController.popBackStack() },
                         )
                     }
-                    // --- Coups de main ---
-                    composable<HelpRequestsRoute> {
-                        // Récit 45: the « Bons plans » beside the coups de main, behind their switch.
-                        EntraideTabs(
-                            goodDealsOn = true,
-                            help = {
-                                HelpRequestsRoute(
-                                    container = container,
-                                    currentMember = currentMember,
-                                    // « Demander » is now a sondage « Demander un coup de main » (récit 129 bis);
-                                    // a child, who does not ask sondages, keeps the form of before.
-                                    onAsk = {
-                                        if (canAskPoll(currentMember)) navController.navigate(PollNewDestination(fr.familia.app.core.model.Poll.Kind.Help.key)) else navController.navigate(HelpRequestEditDestination())
-                                    },
-                                    onOpenRequest = { id -> navController.navigate(HelpRequestDetailDestination(id)) },
-                                    showTitle = false,
-                                )
-                            },
-                            goodDeals = {
-                                GoodDealsRoute(
-                                    container = container,
-                                    currentMember = currentMember,
-                                    onPublish = { kind -> navController.navigate(GoodDealEditDestination(kind = kind.firestoreValue)) },
-                                    onOpenDeal = { id -> navController.navigate(GoodDealDetailDestination(id)) },
-                                )
-                            },
-                            showGoodDeals = entraideOnGoodDeals,
-                            open = entraideTab,
-                            onOpened = { entraideTab = null },
-                            // Récit 51: « On se prête », behind its switch. The form and the sheet come next.
-                            lendingOn = true,
-                            lending = {
-                                LendItemsRoute(
-                                    container = container,
-                                    currentMember = currentMember,
-                                    onAdd = { navController.navigate(LendItemEditDestination()) },
-                                    onOpen = { id -> navController.navigate(LendItemDetailDestination(id)) },
-                                )
-                            },
-                        )
-                    }
+                    // --- Coups de main, bons plans, on se prête: the cards already published stay readable (récit 129 bis) ---
                     composable<GoodDealDetailDestination> { entry ->
                         val dealId = entry.toRoute<GoodDealDetailDestination>().dealId
                         GoodDealDetailRoute(
@@ -1851,14 +1766,8 @@ fun FamiliaApp(
                             currentMember = currentMember,
                             requestId = requestId,
                             onEdit = { navController.navigate(HelpRequestEditDestination(requestId = requestId)) },
-                            // « Redemander » asks again by sondage too (récit 129 bis), the form of before for a child.
-                            onDuplicate = {
-                                if (canAskPoll(currentMember)) {
-                                    navController.navigate(PollNewDestination(fr.familia.app.core.model.Poll.Kind.Help.key))
-                                } else {
-                                    navController.navigate(HelpRequestEditDestination(duplicateOf = requestId))
-                                }
-                            },
+                            // « Redemander » asks again by sondage (récit 129 bis), a child with the app too (#766).
+                            onDuplicate = { navController.navigate(PollNewDestination(fr.familia.app.core.model.Poll.Kind.Help.key)) },
                             onBack = { navController.popBackStack() },
                         )
                     }
@@ -2198,7 +2107,6 @@ private fun TabTopBar(
             scrolledContainerColor = if (onPhoto) Color.Transparent else MaterialTheme.colorScheme.surface,
             titleContentColor = if (overPhoto) Color.White else FamiliaClay.style.titleColor ?: MaterialTheme.colorScheme.onSurface,
         ),
-        // The Entraide tab keeps the full name « Coups de main » as its title (DESIGN-4).
         title = {
             // 26 sp for the titles of the 5 tabs (DESIGN-11), scaled like titleLarge for a wide font.
             val base = MaterialTheme.typography.titleLarge
@@ -2209,7 +2117,7 @@ private fun TabTopBar(
                     Spacer(Modifier.width(8.dp))
                 }
                 Text(
-                    greeting ?: stringResource(if (tab == TopLevelDestination.HelpRequests) R.string.helprequest_screen_title else tab.labelFor(member)),
+                    greeting ?: stringResource(tab.labelFor(member)),
                     style = base.copy(
                         fontSize = base.fontSize * TAB_TITLE_SCALE,
                         lineHeight = base.lineHeight * TAB_TITLE_SCALE,
@@ -2223,7 +2131,6 @@ private fun TabTopBar(
                 TopLevelDestination.Planning -> HelpButton(ScreenHelp.Planning)
                 TopLevelDestination.Home -> HelpButton(ScreenHelp.Home)
                 TopLevelDestination.Members -> HelpButton(ScreenHelp.Family)
-                TopLevelDestination.HelpRequests -> HelpButton(ScreenHelp.HelpRequests)
                 TopLevelDestination.Trips -> HelpButton(ScreenHelp.Trips)
                 TopLevelDestination.Gifts -> HelpButton(ScreenHelp.Gifts)
             }
@@ -2307,16 +2214,13 @@ private fun CompactNavigationBar(content: @Composable RowScope.() -> Unit) {
 
 
 /**
- * The modules of « Tout Familia » (récit 120). Comptes stays out
- * for the 21 (DESIGN); the Entraide badge is the one of its tab.
+ * The modules of « Tout Familia » (récit 120). Comptes stays out for the 21 (DESIGN); Entraide, Bons
+ * plans and On se prête are gone (récit 129 bis): a coup de main is asked by sondage.
  */
 private fun allModules(
-    helpBadge: Int,
     navController: NavHostController,
     /** « Notre année », findable all year long under « Se souvenir » (PRD rév. 259); null: not yet. */
     reviewYear: Int? = null,
-    /** Bons plans, On se prête: Entraide, turned to that sub-tab (PRODUIT-118). */
-    onEntraideTab: (EntraideTab) -> Unit = {},
 ): List<AllModule> = buildList {
     // Récit 120: one screen, in the order of ModuleSpec. Gone from the menu: La gazette (the Accueil),
     // Actualités, Souvenirs (it only opened my own page); « Qui est-ce ? » stays in « Se souvenir ».
@@ -2325,16 +2229,6 @@ private fun allModules(
     }
     module(ModuleSpec.Planning) {
         navController.leaveAllFamiliaFor(TopLevelDestination.Planning)
-    }
-    module(ModuleSpec.Help, helpBadge) {
-        navController.leaveAllFamiliaFor(TopLevelDestination.HelpRequests)
-    }
-    // Each sub-tab of Entraide also by itself (PRODUIT-118).
-    module(ModuleSpec.GoodDeals) {
-        onEntraideTab(EntraideTab.GoodDeals)
-    }
-    module(ModuleSpec.Lending) {
-        onEntraideTab(EntraideTab.Lending)
     }
     module(ModuleSpec.Polls) {
         navController.navigate(PollsDestination) { launchSingleTop = true }
@@ -2377,7 +2271,8 @@ private fun NavHostController.openWhatsNew(target: WhatsNewTarget) {
         WhatsNewTarget.Home -> navigateToTab(TopLevelDestination.Home)
         WhatsNewTarget.Planning -> navigateToTab(TopLevelDestination.Planning)
         WhatsNewTarget.Gifts -> navigateToTab(TopLevelDestination.Gifts)
-        WhatsNewTarget.HelpRequests -> navigateToTab(TopLevelDestination.HelpRequests)
+        // Entraide is gone (récit 129 bis): a coup de main is a sondage.
+        WhatsNewTarget.HelpRequests -> navigate(PollsDestination) { launchSingleTop = true }
         WhatsNewTarget.Members -> navigateToTab(TopLevelDestination.Members)
         WhatsNewTarget.Recipes -> navigate(RecipesDestination())
         WhatsNewTarget.Trips -> navigate(TripsDestination) { launchSingleTop = true }

@@ -11,7 +11,8 @@ import java.time.temporal.ChronoUnit
 
 /**
  * A module that « À découvrir » shows for one week on the Accueil (AVIS-19, PRD récit 29), in this
- * default order. A child reads [childTitleRes] and [childBodyRes] where they are set: no accounts, no offer of help.
+ * default order. A child reads [childTitleRes] and [childBodyRes] where they are set: no accounts.
+ * Entraide is gone (récit 129 bis): its key « helpRequests » left in config/app is skipped.
  */
 enum class DiscoverModule(
     val key: String,
@@ -21,12 +22,6 @@ enum class DiscoverModule(
     @StringRes val childBodyRes: Int = bodyRes,
 ) {
     WeeklyQuestion("weeklyQuestion", R.string.discover_weekly_question_title, R.string.discover_weekly_question_body),
-    HelpRequests(
-        "helpRequests",
-        R.string.discover_help_requests_title,
-        R.string.discover_help_requests_body,
-        childBodyRes = R.string.discover_help_requests_body_child,
-    ),
 
     /** Les sondages, and « Qui apporte quoi » that comes with an event. */
     Polls("polls", R.string.discover_polls_title, R.string.discover_polls_body),
@@ -79,8 +74,8 @@ object Discover {
     fun mondays(order: List<DiscoverModule>, inTutorial: Set<DiscoverModule>): Map<DiscoverModule, LocalDate> =
         order.filterNot { it in inTutorial }.mapIndexed { i, module -> module to FIRST_MONDAY.plusWeeks(i.toLong()) }.toMap()
 
-    /** The modules the tutorial already shows (AVIS-18): Entraide. */
-    val IN_TUTORIAL: Set<DiscoverModule> = setOf(DiscoverModule.HelpRequests)
+    /** The modules the tutorial already shows (AVIS-18): none since Entraide is gone (récit 129 bis). */
+    val IN_TUTORIAL: Set<DiscoverModule> = emptySet()
 }
 
 /** The order of « À découvrir » from config/app, provided by FamiliaApp; the default elsewhere. */

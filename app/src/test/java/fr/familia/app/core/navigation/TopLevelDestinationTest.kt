@@ -8,9 +8,9 @@ import org.junit.Test
 class TopLevelDestinationTest {
 
     @Test
-    fun `tabs are listed accueil, planning, gifts, entraide, voyages and family in that order`() {
+    fun `tabs are listed accueil, planning, gifts, voyages and family in that order, Entraide gone (récit 129 bis)`() {
         assertEquals(
-            listOf(TopLevelDestination.Home, TopLevelDestination.Planning, TopLevelDestination.Gifts, TopLevelDestination.HelpRequests, TopLevelDestination.Trips, TopLevelDestination.Members),
+            listOf(TopLevelDestination.Home, TopLevelDestination.Planning, TopLevelDestination.Gifts, TopLevelDestination.Trips, TopLevelDestination.Members),
             TopLevelDestination.entries.toList(),
         )
     }
@@ -27,14 +27,13 @@ class TopLevelDestinationTest {
     }
 
     @Test
-    fun `the bar holds 4 tabs around Tout Familia, Voyages in place of Entraide, the planning being a page`() {
+    fun `the bar holds 4 tabs around Tout Familia, the planning being a page`() {
         val bar = listOf(TopLevelDestination.Home, TopLevelDestination.Gifts, TopLevelDestination.Trips, TopLevelDestination.Members)
         assertEquals(bar, TopLevelDestination.TABS)
     }
 
     @Test
-    fun `Planning and Entraide are pages of the Accueil, out of the bar`() {
-        assertTrue(TopLevelDestination.isPage(TopLevelDestination.HelpRequests))
+    fun `the Planning is a page of the Accueil, out of the bar`() {
         assertTrue(TopLevelDestination.isPage(TopLevelDestination.Planning))
         assertFalse(TopLevelDestination.isPage(TopLevelDestination.Trips))
         assertFalse(TopLevelDestination.isPage(TopLevelDestination.Home))
