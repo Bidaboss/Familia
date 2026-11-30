@@ -535,9 +535,9 @@ service cloud.firestore {
       allow create, update: if isMember()
         && exists(/databases/$(database)/documents/events/$(eventId))
         && exists(memberPath(memberId))
-        && canAnswerFor(memberId)
+        && (canAnswerFor(memberId) || caresFor(memberId))
         && isValidRsvp(nd());
-      allow delete: if isMember() && canAnswerFor(memberId);
+      allow delete: if isMember() && (canAnswerFor(memberId) || caresFor(memberId));
     }
 
     // --- Qui apporte quoi (PRD, récit 4 bis) -------------------------------------------------------

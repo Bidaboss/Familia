@@ -106,7 +106,7 @@ class WikimediaPlacePhotos(
                     val items = OVERPASS_SERVERS.firstNotNullOfOrNull { server ->
                         readQuietly(server + "?data=" + java.net.URLEncoder.encode(query, "UTF-8"))?.let { parseWikidataItems(it, lat, lng, place) }
                     } ?: return@runCatching null
-                    items.firstNotNullOfOrNull { item ->
+                    items.take(WIKIDATA_ITEMS_TRIED).firstNotNullOfOrNull { item ->
                         val file = read(wikidataImageUrl(item))?.let(::parseWikidataImage) ?: return@firstNotNullOfOrNull null
                         read(commonsPhotoUrl(file))?.let(::parseCommonsPhoto)
                     }
@@ -146,6 +146,9 @@ class WikimediaPlacePhotos(
      * pause the server asks for, before it counts as a refusal.
      */
     private fun read(address: String): String? {
+        // Wikimedia asked to slow down a moment ago: no new question until the pause is over, so the
+        // phone stops adding to the throttle (retour du 30/11, « refusé 429 www.wikidata.org »).
+        if (System.currentTimeMillis() < coolDownUntil) return null
         if (!AT_ONCE.tryAcquire(WAIT_FOR_TURN_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) return null
         try {
             repeat(2) { attempt ->
@@ -160,8 +163,8 @@ class WikimediaPlacePhotos(
                     if (code == 429 && attempt == 0) {
                         Thread.sleep(retryPauseMs(connection.getHeaderField("Retry-After")))
                     } else {
-                        // A 404 is a page that does not exist, not a refusal: the next way is tried.
-                        if (code != 404) onRefused(photoRefusalLine(code, connection.url.host))
+                        if (code == 429) coolDownUntil = System.currentTimeMillis() + COOL_DOWN_MS
+                        if (reportsRefusal(code)) onRefused(photoRefusalLine(code, connection.url.host))
                         return null
                     }
                 } finally {
@@ -180,14 +183,26 @@ class WikimediaPlacePhotos(
         private const val WIKIDATA_TIMEOUT_MS = 14_000L
         private const val MAX_TITLE = 100
         private const val MAX_AT_ONCE = 2
+        /** At most this many items of OpenStreetMap are asked to Wikidata for one place. */
+        private const val WIKIDATA_ITEMS_TRIED = 4
         private const val WAIT_FOR_TURN_MS = 6_000L
         private val AT_ONCE = java.util.concurrent.Semaphore(MAX_AT_ONCE)
+
+        /** After a 429 that stayed, Wikimedia is left alone for this long, for every screen. */
+        private const val COOL_DOWN_MS = 30_000L
+        @Volatile private var coolDownUntil = 0L
     }
 }
 
 /** The pause before asking again after a 429: what the server asks (in seconds), between 0.5 and 2 s. */
 fun retryPauseMs(retryAfter: String?): Long =
     ((retryAfter?.trim()?.toLongOrNull() ?: 1L) * 1_000L).coerceIn(500L, 2_000L)
+
+/**
+ * Whether an answer other than 200 goes to « Plantages »: not a 404 (a page that does not exist, the
+ * next way is tried) nor a 429 (Wikimedia slowing down: the photo comes next time, nothing to fix).
+ */
+fun reportsRefusal(code: Int): Boolean = code != 404 && code != 429
 
 /** The line of « Plantages » for an answer other than 200: the code and the site, never the place. */
 fun photoRefusalLine(code: Int, host: String?): String = "refusé $code ${host.orEmpty()}".trim().take(60)

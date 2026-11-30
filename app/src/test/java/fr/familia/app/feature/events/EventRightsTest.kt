@@ -91,8 +91,13 @@ class EventRightsTest {
     }
 
     @Test
-    fun `a child answers for themselves only, and an admin gets no extra answers`() {
+    fun `a child answers for themselves only`() {
         assertEquals(listOf("kid1"), answerableMembers(kid, family).map { it.id })
-        assertEquals(listOf("admin1"), answerableMembers(admin, family).map { it.id })
+    }
+
+    @Test
+    fun `a chef de famille also answers for the children of their household, not for those of another`() {
+        // admin1 is chef of h1, where kid1 lives; kid2 lives in h2 (l'admin, 30/11).
+        assertEquals(listOf("admin1", "kid1"), answerableMembers(admin, family).map { it.id })
     }
 }

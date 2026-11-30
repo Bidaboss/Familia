@@ -70,4 +70,12 @@ class PlacePhotosTest {
         assertEquals(500L, retryPauseMs("0"))
         assertEquals(1_000L, retryPauseMs("tout à l'heure"))
     }
+
+    @Test
+    fun aThrottledAnswerOrAMissingPageIsNotAPlantage() {
+        assertEquals(false, reportsRefusal(429))
+        assertEquals(false, reportsRefusal(404))
+        assertEquals(true, reportsRefusal(403))
+        assertEquals(true, reportsRefusal(503))
+    }
 }
