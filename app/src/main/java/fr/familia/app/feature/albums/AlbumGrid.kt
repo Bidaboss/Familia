@@ -1,7 +1,10 @@
 package fr.familia.app.feature.albums
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,21 +12,36 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Check
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -35,9 +53,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -49,6 +71,7 @@ import fr.familia.app.core.album.AlbumIndexRepository
 import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.album.IndexedPhoto
+import fr.familia.app.core.album.PhotoSource
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.ui.BackButton
@@ -58,18 +81,27 @@ import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.WriteSent
 import fr.familia.app.core.ui.rememberFabScroll
+import fr.familia.app.core.ui.sendWrite
 import fr.familia.app.feature.feed.FeedSocialEnv
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
+import java.time.LocalDate
 
 /** One album of Albums v2, any kind (récit 130): its photos in a grid, 30 at a time. */
 @Serializable
@@ -133,6 +165,88 @@ class AlbumGridViewModel(
         load(album)
     }
 
+    private val events = Channel<AlbumGridEvent>(Channel.BUFFERED)
+
+    /** What the screen tells once a write is done: « 3 photos déplacées vers … · Annuler », a failure. */
+    val messages: Flow<AlbumGridEvent> = events.receiveAsFlow()
+
+    /** Every album I see, for « Déplacer N photos ». */
+    val albums: StateFlow<List<IndexedAlbum>> = (
+        index?.observeAlbums(memberId)?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) } ?: flowOf(emptyList())
+        ).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /**
+     * Moves [photos] to [choice] in one write, making the album first when it is a new one;
+     * [title] names it in the message, which offers to put them back.
+     */
+    fun move(photos: List<IndexedPhoto>, choice: MoveChoice, title: String, today: LocalDate) {
+        val repository = index ?: return
+        val from = state.value.album ?: return
+        if (photos.isEmpty()) return
+        viewModelScope.launch {
+            val sent = sendWrite(WRITE_TIMEOUT_MILLIS) {
+                val to = when (choice) {
+                    is MoveChoice.To -> choice.album.key
+                    is MoveChoice.New -> repository.createAlbum(choice.title, memberId, today)
+                }
+                events.trySend(AlbumGridEvent.Target(to))
+                repository.movePhotos(photos.associate { it.key to to }, memberId)
+            }
+            events.send(
+                when (sent) {
+                    null -> AlbumGridEvent.Failed
+                    WriteSent.Queued -> AlbumGridEvent.Queued
+                    WriteSent.Accepted -> AlbumGridEvent.Moved(photos.size, title, photos.associate { it.key to from.key })
+                },
+            )
+        }
+    }
+
+    /** « Annuler »: each photo goes back to the album it left. */
+    fun undo(back: Map<String, String>) {
+        val repository = index ?: return
+        viewModelScope.launch {
+            if (sendWrite(WRITE_TIMEOUT_MILLIS) { repository.movePhotos(back, memberId) } == null) events.send(AlbumGridEvent.Failed)
+        }
+    }
+
+    /** Removes [photos] in one write (a publication's photo leaves the publication too). */
+    fun delete(photos: List<IndexedPhoto>) {
+        val repository = index ?: return
+        if (photos.isEmpty()) return
+        viewModelScope.launch {
+            val sent = sendWrite(WRITE_TIMEOUT_MILLIS) { repository.deletePhotos(photos) }
+            events.send(
+                when (sent) {
+                    null -> AlbumGridEvent.Failed
+                    WriteSent.Queued -> AlbumGridEvent.Queued
+                    WriteSent.Accepted -> AlbumGridEvent.Deleted(photos.size)
+                },
+            )
+        }
+    }
+
+    /** « Renommer l'album » of an album made by hand. */
+    fun rename(title: String) {
+        val repository = index ?: return
+        val album = state.value.album ?: return
+        viewModelScope.launch {
+            if (sendWrite(WRITE_TIMEOUT_MILLIS) { repository.renameAlbum(album.key, title) } == null) events.send(AlbumGridEvent.Failed)
+        }
+    }
+
+    /** « Supprimer l'album » made by hand: its photos go back where they came from (the server). */
+    fun deleteAlbum() {
+        val repository = index ?: return
+        val album = state.value.album ?: return
+        viewModelScope.launch {
+            when (sendWrite(WRITE_TIMEOUT_MILLIS) { repository.deleteAlbum(album.key) }) {
+                null -> events.send(AlbumGridEvent.Failed)
+                else -> events.send(AlbumGridEvent.AlbumDeleted)
+            }
+        }
+    }
+
     private fun load(album: IndexedAlbum) {
         val repository = index ?: return
         state.update { it.copy(loadingMore = true) }
@@ -157,13 +271,55 @@ class AlbumGridViewModel(
             }
         }
     }
+
+    private companion object {
+        /** Offline, a write waits in the queue: told « envoyé dès le retour du réseau » after this. */
+        const val WRITE_TIMEOUT_MILLIS = 5_000L
+    }
 }
+
+/** What the grid tells after a write. */
+sealed interface AlbumGridEvent {
+    /** The album the photos go to, to remember among « Derniers albums utilisés ». */
+    data class Target(val albumKey: String) : AlbumGridEvent
+
+    /** « 3 photos déplacées vers [title] · Annuler »; [back] puts each one back. */
+    data class Moved(val count: Int, val title: String, val back: Map<String, String>) : AlbumGridEvent
+
+    data class Deleted(val count: Int) : AlbumGridEvent
+
+    data object AlbumDeleted : AlbumGridEvent
+
+    data object Queued : AlbumGridEvent
+
+    data object Failed : AlbumGridEvent
+}
+
+/** What the grid offers to do with photos, and who may (spec Albums v2, Droits). */
+data class AlbumGridActions(
+    val rights: (IndexedPhoto) -> AlbumPhotoRights = { AlbumPhotoRights.None },
+    /** Albums a photo may go to, for « Déplacer N photos ». */
+    val targets: List<IndexedAlbum> = emptyList(),
+    val recent: List<String> = emptyList(),
+    val today: LocalDate = LocalDate.now(),
+    val onMove: (List<IndexedPhoto>, MoveChoice, String) -> Unit = { _, _, _ -> },
+    val onDelete: (List<IndexedPhoto>) -> Unit = {},
+    /** « Renommer » an album made by hand: its creator only. */
+    val onRename: ((String) -> Unit)? = null,
+    /** « Supprimer l'album » made by hand: its creator or the admin principal. */
+    val onDeleteAlbum: (() -> Unit)? = null,
+)
 
 /**
  * An album (maquette albums-v2 écran 2): « ✨ Moments · 14 photos » and nothing else for Moments
  * (l'admin, 30/11), its link to the event or the trip otherwise, then the grid of thumbnails,
  * never the photos themselves. A touch opens the photo full screen. An event or a trip shows
- * « ＋ Ajouter des photos », which opens its album where photos are sent. Stateless.
+ * « ＋ Ajouter des photos », which opens its album where photos are sent.
+ *
+ * A long touch on a photo I may move or remove starts the selection (spec, « Sélection multiple et
+ * déplacement »): a touch then ticks or unticks, the bar says « N sélectionnées » and « Tout », the
+ * photos of other adults turn grey with a padlock, and « 📁 Déplacer vers un autre album » and
+ * « 🗑 Supprimer » show when every photo ticked allows them. Stateless but for the selection.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -178,22 +334,87 @@ fun AlbumGridScreen(
     /** The J'aime of the gazette, under a photo opened full screen; null without Firebase. */
     social: FeedSocialEnv? = null,
     memberOf: (String) -> Member? = { null },
+    actions: AlbumGridActions = AlbumGridActions(),
+    /** The photos ticked at first (previews and tests); none on the phone. */
+    initialSelection: List<String> = emptyList(),
 ) {
     val album = state.album
     var opened by rememberSaveable { mutableStateOf<Int?>(null) }
+    var selectedKeys by rememberSaveable { mutableStateOf(initialSelection) }
+    // The photos the sheets act on: the selection, or the one of the full screen.
+    var moving by remember { mutableStateOf<List<IndexedPhoto>?>(null) }
+    var deleting by remember { mutableStateOf<List<IndexedPhoto>?>(null) }
+    var renaming by rememberSaveable { mutableStateOf(false) }
+    var removingAlbum by rememberSaveable { mutableStateOf(false) }
+    val selected = remember(selectedKeys, state.photos) { state.photos.filter { it.key in selectedKeys } }
+    val selecting = selectedKeys.isNotEmpty()
     val grid = rememberLazyGridState()
     val fab = rememberFabScroll()
     val nearEnd by remember { derivedStateOf { (grid.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) >= grid.layoutInfo.totalItemsCount - 10 } }
     LaunchedEffect(nearEnd, state.photos.size, state.more) { if (nearEnd && state.more) onLoadMore() }
+    // A photo gone meanwhile (moved, removed) leaves the selection; the last one ends it.
+    LaunchedEffect(state.photos) {
+        if (state.photos.isNotEmpty() || !state.loadingMore) selectedKeys = selectedKeys.filter { key -> state.photos.any { it.key == key } }
+    }
+    BackHandler(enabled = selecting) { selectedKeys = emptyList() }
+    fun toggle(photo: IndexedPhoto) {
+        selectedKeys = if (photo.key in selectedKeys) selectedKeys - photo.key else selectedKeys + photo.key
+    }
+    val canMoveAll = selected.isNotEmpty() && selected.all { actions.rights(it).move }
+    val canDeleteAll = selected.isNotEmpty() && selected.all { actions.rights(it).remove }
     Scaffold(
         topBar = {
-            FamiliaTopBar(
-                title = { Text(album?.let { albumTitle(it) } ?: stringResource(R.string.albums_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-            )
+            if (selecting) {
+                FamiliaTopBar(
+                    title = { Text(pluralStringResource(R.plurals.album_selected, selected.size, selected.size)) },
+                    navigationIcon = {
+                        IconButton(onClick = { selectedKeys = emptyList() }, modifier = Modifier.size(56.dp)) {
+                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.album_selection_end))
+                        }
+                    },
+                    actions = {
+                        TextButton(
+                            onClick = { selectedKeys = state.photos.filter { actions.rights(it).any }.map { it.key } },
+                            modifier = Modifier.heightIn(min = 56.dp),
+                        ) { Text(stringResource(R.string.album_select_all)) }
+                    },
+                )
+            } else {
+                FamiliaTopBar(
+                    title = { Text(album?.let { albumTitle(it) } ?: stringResource(R.string.albums_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
+                    navigationIcon = { BackButton(onClick = onBack) },
+                    actions = {
+                        if (album != null && (actions.onRename != null || actions.onDeleteAlbum != null)) {
+                            AlbumMenu(onRename = actions.onRename?.let { { renaming = true } }, onDelete = actions.onDeleteAlbum?.let { { removingAlbum = true } })
+                        }
+                    },
+                )
+            }
         },
         floatingActionButton = {
-            if (album != null && onAdd != null) FamiliaFab(stringResource(R.string.album_grid_add), onAdd, expanded = fab.expanded)
+            if (!selecting && album != null && onAdd != null) FamiliaFab(stringResource(R.string.album_grid_add), onAdd, expanded = fab.expanded)
+        },
+        bottomBar = {
+            if (selecting && (canMoveAll || canDeleteAll)) {
+                Column(
+                    Modifier
+                        .background(MaterialTheme.colorScheme.surface)
+                        .navigationBarsPadding()
+                        .padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (canMoveAll) {
+                        Button(onClick = { moving = selected }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                            Text("📁 " + stringResource(R.string.album_move_selection))
+                        }
+                    }
+                    if (canDeleteAll) {
+                        OutlinedButton(onClick = { deleting = selected }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                            Text("🗑 " + stringResource(R.string.album_photo_remove), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+            }
         },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
@@ -220,13 +441,19 @@ fun AlbumGridScreen(
                 ) {
                     item(key = "head", span = { GridItemSpan(maxLineSpan) }) { AlbumHead(album, onOpenRef) }
                     itemsIndexed(state.photos, key = { _, photo -> photo.key }) { index, photo ->
-                        StorageImage(
-                            path = photo.thumbPath,
-                            contentDescription = stringResource(R.string.album_photo_by, photo.authorName),
-                            modifier = Modifier
-                                .aspectRatio(1f)
-                                .clip(RoundedCornerShape(6.dp))
-                                .clickable(onClickLabel = stringResource(R.string.album_photo_open)) { opened = index },
+                        val mine = actions.rights(photo).any
+                        GridPhoto(
+                            photo = photo,
+                            selecting = selecting,
+                            selected = photo.key in selectedKeys,
+                            allowed = mine,
+                            onClick = {
+                                when {
+                                    !selecting -> opened = index
+                                    mine -> toggle(photo)
+                                }
+                            },
+                            onLongClick = if (mine) ({ toggle(photo) }) else null,
                         )
                     }
                 }
@@ -244,7 +471,157 @@ fun AlbumGridScreen(
                 onClose = { opened = null },
                 social = social,
                 memberOf = memberOf,
+                rights = actions.rights,
+                onMove = { photo ->
+                    opened = null
+                    moving = listOf(photo)
+                },
+                onDelete = { photo ->
+                    opened = null
+                    deleting = listOf(photo)
+                },
             )
+        }
+    }
+    moving?.let { photos ->
+        val titles = actions.targets.associate { it.key to albumTitle(it) }
+        MovePhotosSheet(
+            count = photos.size,
+            targets = actions.targets,
+            recent = actions.recent,
+            month = momentsMonth(photos.firstOrNull(), actions.today),
+            onDismiss = { moving = null },
+            onMove = { choice ->
+                val title = when (choice) {
+                    is MoveChoice.To -> titles[choice.album.key].orEmpty()
+                    is MoveChoice.New -> choice.title
+                }
+                actions.onMove(photos, choice, title)
+                moving = null
+                selectedKeys = emptyList()
+            },
+        )
+    }
+    deleting?.let { photos ->
+        DeletePhotosSheet(
+            count = photos.size,
+            fromPosts = photos.any { it.source == PhotoSource.Post },
+            onDismiss = { deleting = null },
+            onDelete = {
+                actions.onDelete(photos)
+                deleting = null
+                selectedKeys = emptyList()
+            },
+        )
+    }
+    if (renaming && album != null) {
+        AlbumNameDialog(
+            title = stringResource(R.string.album_rename),
+            initial = album.title,
+            confirm = stringResource(R.string.album_rename_go),
+            onDismiss = { renaming = false },
+            onConfirm = { title ->
+                renaming = false
+                actions.onRename?.invoke(title)
+            },
+        )
+    }
+    if (removingAlbum) {
+        DeleteAlbumDialog(
+            onDismiss = { removingAlbum = false },
+            onDelete = {
+                removingAlbum = false
+                actions.onDeleteAlbum?.invoke()
+            },
+        )
+    }
+}
+
+/** A thumbnail of the grid; in a selection, ticked (✓ on brown, a white frame) or grey with a padlock. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun GridPhoto(
+    photo: IndexedPhoto,
+    selecting: Boolean,
+    selected: Boolean,
+    allowed: Boolean,
+    onClick: () -> Unit,
+    onLongClick: (() -> Unit)?,
+) {
+    val description = stringResource(R.string.album_photo_by, photo.authorName)
+    val stateText = when {
+        !selecting -> null
+        selected -> stringResource(R.string.album_photo_selected)
+        !allowed -> stringResource(R.string.album_photo_locked)
+        else -> stringResource(R.string.album_photo_not_selected)
+    }
+    Box(
+        Modifier
+            .aspectRatio(1f)
+            .clip(RoundedCornerShape(6.dp))
+            .then(if (selected) Modifier.border(3.dp, Color.White, RoundedCornerShape(6.dp)) else Modifier)
+            .combinedClickable(
+                onClickLabel = stringResource(if (selecting) R.string.album_photo_toggle else R.string.album_photo_open),
+                onLongClickLabel = onLongClick?.let { stringResource(R.string.album_photo_select) },
+                onLongClick = onLongClick,
+                onClick = onClick,
+            )
+            .semantics { stateText?.let { stateDescription = it } },
+    ) {
+        StorageImage(
+            path = photo.thumbPath,
+            contentDescription = description,
+            modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (selecting && !allowed) 0.4f else 1f },
+        )
+        if (selecting && selected) {
+            Box(
+                Modifier.align(Alignment.TopStart).padding(6.dp).size(24.dp).clip(CircleShape).background(SelectionBrown),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Outlined.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp)) }
+        }
+        if (selecting && !allowed) {
+            Icon(
+                Icons.Outlined.Lock,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.align(Alignment.Center).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)).padding(6.dp),
+            )
+        }
+    }
+}
+
+/** The brown of « Argile », for the tick of a selected photo. */
+private val SelectionBrown = Color(0xFF5A4630)
+
+/** ⋯ of an album made by hand: « Renommer », « Supprimer l'album ». */
+@Composable
+private fun AlbumMenu(onRename: (() -> Unit)?, onDelete: (() -> Unit)?) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(56.dp)) {
+            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.album_more))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            onRename?.let {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.album_rename)) },
+                    onClick = {
+                        open = false
+                        it()
+                    },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
+            onDelete?.let {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.album_delete_album), color = MaterialTheme.colorScheme.error) },
+                    onClick = {
+                        open = false
+                        it()
+                    },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
         }
     }
 }

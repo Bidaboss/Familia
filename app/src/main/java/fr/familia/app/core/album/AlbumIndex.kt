@@ -41,6 +41,8 @@ data class IndexedAlbum(
     val restricted: Boolean = false,
     /** False for a trip that is a surprise for someone, or a coup de main: no photo moves in or out. */
     val movable: Boolean = true,
+    /** Who made an album by hand (« ＋ Nouvel album »): they rename and remove it. Null otherwise. */
+    val creatorId: String? = null,
 )
 
 /** One photo of an album, as the server indexed it. */
@@ -57,7 +59,28 @@ data class IndexedPhoto(
     val shotAt: Instant?,
     /** The thread of its J'aime and comments (gazetteThreads). */
     val threadId: String,
+    val source: PhotoSource = PhotoSource.Event,
+    /** Its record of origin: « events/e1/photos/m1_3 », « gazettePosts/p1 », « whoIsIt/w1 ». */
+    val sourcePath: String = "",
+    /** False in or from an album only some see: it never moves. */
+    val movable: Boolean = true,
 )
+
+/** Where a photo of an album was sent from. */
+enum class PhotoSource(val code: String) {
+    Event("event"),
+    Trip("trip"),
+    Post("post"),
+    WhoIsIt("whoisit"),
+    ;
+
+    /** Removed from Albums: an event's or a trip's with its record, a publication's by its line; never a devinette's. */
+    val removable: Boolean get() = this != WhoIsIt
+
+    companion object {
+        fun of(code: String?): PhotoSource = entries.firstOrNull { it.code == code } ?: Event
+    }
+}
 
 /** A page of photos, and where the next one starts (null: it was the last). */
 data class AlbumPhotoPage(val photos: List<IndexedPhoto>, val next: Any?)
@@ -77,4 +100,27 @@ interface AlbumIndexRepository {
      * album only some see is read with [memberId], as the rules ask.
      */
     suspend fun photoPage(album: IndexedAlbum, memberId: String, after: Any?, size: Int = ALBUM_PAGE_SIZE): AlbumPhotoPage
+
+    /**
+     * Moves each photo of [moves] (its key → the album it goes to) in one write (spec, Performance
+     * n° 7), signed by [memberId]: only the album of each line changes, never a file.
+     */
+    suspend fun movePhotos(moves: Map<String, String>, memberId: String)
+
+    /**
+     * « ＋ Nouvel album » named [title] (Q3), dated [today]; returns its key at once, the album
+     * already in the phone's copy (offline it waits in the queue, before the moves that follow).
+     */
+    suspend fun createAlbum(title: String, memberId: String, today: LocalDate): String
+
+    suspend fun renameAlbum(albumKey: String, title: String)
+
+    suspend fun deleteAlbum(albumKey: String)
+
+    /**
+     * Removes [photos] in one write: a photo of an event or a trip with its record (the server then
+     * removes its files), a photo of a publication by its line (Q4: the server takes it out of the
+     * publication). A photo of « Qui est-ce ? » is never removed here.
+     */
+    suspend fun deletePhotos(photos: List<IndexedPhoto>)
 }

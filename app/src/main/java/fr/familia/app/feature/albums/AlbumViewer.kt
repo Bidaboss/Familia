@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -22,6 +23,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -32,6 +36,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -82,6 +87,12 @@ fun AlbumPhotoViewer(
     social: FeedSocialEnv? = null,
     /** A member of the family, for « Qui a aimé ? ». */
     memberOf: (String) -> Member? = { null },
+    /** What I may do with each photo: the ⋯ shows only what is allowed (spec Albums v2, Droits). */
+    rights: (IndexedPhoto) -> AlbumPhotoRights = { AlbumPhotoRights.None },
+    /** ⋯ « Ranger cette photo »: the sheet « Déplacer ». */
+    onMove: (IndexedPhoto) -> Unit = {},
+    /** ⋯ « Supprimer »: the confirmation first. */
+    onDelete: (IndexedPhoto) -> Unit = {},
 ) {
     Dialog(
         onDismissRequest = onClose,
@@ -120,19 +131,24 @@ fun AlbumPhotoViewer(
                 modifier = Modifier.align(Alignment.TopStart),
                 icon = Icons.Outlined.Close,
             )
-            Text(
-                "${page + 1} / ${maxOf(total, photos.size)}",
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .safeDrawingPadding()
-                    .padding(top = 20.dp, end = 16.dp)
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(Color.Black.copy(alpha = 0.55f))
-                    .padding(horizontal = 12.dp, vertical = 4.dp),
-            )
+            val allowed = photo?.let(rights) ?: AlbumPhotoRights.None
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(top = 8.dp, end = 8.dp),
+            ) {
+                Text(
+                    "${page + 1} / ${maxOf(total, photos.size)}",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = Color.White,
+                    modifier = Modifier
+                        .padding(end = 8.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Color.Black.copy(alpha = 0.55f))
+                        .padding(horizontal = 12.dp, vertical = 4.dp),
+                )
+                if (photo != null && allowed.any) PhotoMenu(allowed, onMove = { onMove(photo) }, onDelete = { onDelete(photo) })
+            }
             // The chevrons: the visible twin of the swipe, never past the first nor the last.
             if (page > 0) {
                 ViewerButton(
@@ -174,6 +190,41 @@ fun AlbumPhotoViewer(
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** ⋯ of a photo: « Ranger cette photo », « Supprimer », each only for who may. */
+@Composable
+private fun PhotoMenu(allowed: AlbumPhotoRights, onMove: () -> Unit, onDelete: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        IconButton(
+            onClick = { open = true },
+            colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.55f), contentColor = Color.White),
+            modifier = Modifier.size(56.dp).clip(CircleShape),
+        ) { Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.album_photo_more)) }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (allowed.move) {
+                DropdownMenuItem(
+                    text = { Text("📁 " + stringResource(R.string.album_photo_move)) },
+                    onClick = {
+                        open = false
+                        onMove()
+                    },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
+            if (allowed.remove) {
+                DropdownMenuItem(
+                    text = { Text("🗑 " + stringResource(R.string.album_photo_delete), color = MaterialTheme.colorScheme.error) },
+                    onClick = {
+                        open = false
+                        onDelete()
+                    },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
             }
         }
     }

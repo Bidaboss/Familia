@@ -1,6 +1,7 @@
 package fr.familia.app.core.album
 
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.Query
@@ -52,6 +53,62 @@ class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIn
         return AlbumPhotoPage(docs.mapNotNull { it.toPhoto() }, docs.lastOrNull()?.takeIf { docs.size >= size })
     }
 
+    override suspend fun movePhotos(moves: Map<String, String>, memberId: String) {
+        if (moves.isEmpty()) return
+        // Firestore takes 500 writes at most in one batch; a selection stays far below.
+        moves.entries.chunked(BATCH_MAX).forEach { chunk ->
+            val batch = db.batch()
+            chunk.forEach { (key, albumKey) ->
+                batch.update(
+                    db.collection(ALBUM_PHOTOS).document(key),
+                    mapOf(ALBUM_KEY to albumKey, "movedBy" to memberId, "movedAt" to FieldValue.serverTimestamp()),
+                )
+            }
+            batch.commit().await()
+        }
+    }
+
+    override suspend fun createAlbum(title: String, memberId: String, today: LocalDate): String {
+        val ref = db.collection(ALBUMS).document("custom:" + db.collection(ALBUMS).document().id)
+        val day = today.toString()
+        // Not awaited: offline it waits in the queue, and the photos moved into it right after
+        // follow it there, in the same order, so the rules find the album first.
+        ref.set(
+            mapOf(
+                "kind" to "custom",
+                "refId" to ref.id.substringAfter(':'),
+                "title" to title.trim(),
+                "date" to day,
+                MONTH to day.take(7),
+                "photoCount" to 0,
+                VISIBILITY to FAMILY,
+                "movable" to true,
+                "creatorId" to memberId,
+                "createdAt" to FieldValue.serverTimestamp(),
+            ),
+        )
+        return ref.id
+    }
+
+    override suspend fun renameAlbum(albumKey: String, title: String) {
+        db.collection(ALBUMS).document(albumKey).update("title", title.trim()).await()
+    }
+
+    override suspend fun deleteAlbum(albumKey: String) {
+        db.collection(ALBUMS).document(albumKey).delete().await()
+    }
+
+    override suspend fun deletePhotos(photos: List<IndexedPhoto>) {
+        photos.filter { it.source.removable }.chunked(BATCH_MAX).forEach { chunk ->
+            val batch = db.batch()
+            chunk.forEach { photo ->
+                val ref = if (photo.source == PhotoSource.Post) db.collection(ALBUM_PHOTOS).document(photo.key) else db.document(photo.sourcePath)
+                batch.delete(ref)
+            }
+            batch.commit().await()
+        }
+    }
+
     private fun listen(query: Query): Flow<List<IndexedAlbum>> = callbackFlow {
         val registration = query.addSnapshotListener { snapshot, error ->
             when {
@@ -79,6 +136,7 @@ class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIn
             coverAuthor = (cover?.get("authorName") as? String)?.takeIf { it.isNotBlank() },
             restricted = getString(VISIBILITY) != FAMILY,
             movable = getBoolean("movable") ?: false,
+            creatorId = getString("creatorId"),
         )
     }
 
@@ -94,6 +152,9 @@ class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIn
             authorName = getString("authorName").orEmpty(),
             shotAt = getTimestamp(SHOT_AT)?.toDate()?.toInstant(),
             threadId = getString("threadId").orEmpty(),
+            source = PhotoSource.of(getString("source")),
+            sourcePath = getString("sourcePath").orEmpty(),
+            movable = getBoolean("movable") ?: false,
         )
     }
 
@@ -106,6 +167,7 @@ class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIn
         const val MONTH = "month"
         const val SHOT_AT = "shotAt"
         const val FAMILY = "family"
+        const val BATCH_MAX = 400
 
         /** « Only its readers »: a trip, an event « pour quelques membres ». */
         const val READERS = "trip"

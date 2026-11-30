@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import java.text.Normalizer
 import java.time.Instant
 import java.time.LocalDate
@@ -49,7 +50,7 @@ data class AlbumListUiState(
     val filter: AlbumFilter = AlbumFilter.All,
     val query: String = "",
 ) {
-    val isEmpty: Boolean get() = albums.none { it.photoCount > 0 } && feed.isEmpty()
+    val isEmpty: Boolean get() = albums.none { it.photoCount > 0 || it.kind == AlbumKind.Custom } && feed.isEmpty()
 
     /** The month of the diaporama: the current one if it has an album of an event or a trip, else the newest. */
     fun slideshowMonth(today: LocalDate): YearMonth? {
@@ -110,10 +111,10 @@ fun albumListSections(
 
 /** « Albums » v2 (récit 130): the albums the server keeps, read live, a cover and a count each. */
 class AlbumListViewModel(
-    index: AlbumIndexRepository?,
+    private val index: AlbumIndexRepository?,
     goodNews: GoodNewsRepository?,
-    memberId: String,
-    today: LocalDate,
+    private val memberId: String,
+    private val today: LocalDate,
     now: Instant = Instant.now(),
 ) : ViewModel() {
     private val filter = MutableStateFlow(AlbumFilter.All)
@@ -140,6 +141,24 @@ class AlbumListViewModel(
 
     fun setQuery(value: String) {
         query.value = value
+    }
+
+    /**
+     * « ＋ Nouvel album » named [title] (Q3 de PRODUIT): seen by the whole family, empty at first.
+     * [onCreated] opens it at once, even offline (the album then waits in the queue).
+     */
+    fun createAlbum(title: String, onCreated: (String) -> Unit, onFailed: () -> Unit) {
+        val repository = index ?: return
+        viewModelScope.launch {
+            val key = try {
+                repository.createAlbum(title, memberId, today)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                null
+            }
+            if (key != null) onCreated(key) else onFailed()
+        }
     }
 
     private companion object {

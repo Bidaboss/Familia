@@ -4,9 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,11 +41,16 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -65,7 +70,10 @@ import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.feed.FeedTag
 import fr.familia.app.feature.feed.FeedTone
 import fr.familia.app.feature.month.monthName
@@ -90,7 +98,11 @@ fun AlbumsByMonthScreen(
     onOpenMonth: (YearMonth) -> Unit,
     onOpenFeedPhotos: (YearMonth) -> Unit,
     onOpenTrips: (() -> Unit)? = null,
+    /** « ＋ Nouvel album » (Q3 de PRODUIT): its name, then it opens; null in « Voir comme ». */
+    onNewAlbum: ((String) -> Unit)? = null,
 ) {
+    var naming by rememberSaveable { mutableStateOf(false) }
+    val fab = rememberFabScroll()
     // Two a line, one at a very large font size so the titles stay whole.
     val perLine = if (LocalDensity.current.fontScale >= 1.8f) 1 else 2
     val monthLabel = monthLabeler()
@@ -102,7 +114,22 @@ fun AlbumsByMonthScreen(
                 navigationIcon = { BackButton(onClick = onBack) },
             )
         },
+        floatingActionButton = {
+            if (onNewAlbum != null && !state.loading) FamiliaFab(stringResource(R.string.album_new), { naming = true }, expanded = fab.expanded)
+        },
     ) { padding ->
+        if (naming && onNewAlbum != null) {
+            AlbumNameDialog(
+                title = stringResource(R.string.album_new_title),
+                initial = "",
+                confirm = stringResource(R.string.album_new_go),
+                onDismiss = { naming = false },
+                onConfirm = { title ->
+                    naming = false
+                    onNewAlbum(title)
+                },
+            )
+        }
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
                 state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
@@ -116,8 +143,13 @@ fun AlbumsByMonthScreen(
                     },
                 )
                 else -> LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 4.dp, bottom = 24.dp),
+                    modifier = Modifier.fillMaxSize().nestedScroll(fab.connection),
+                    contentPadding = PaddingValues(
+                        start = ClaySpacing.screen,
+                        end = ClaySpacing.screen,
+                        top = 4.dp,
+                        bottom = if (onNewAlbum != null) FamiliaFabDefaults.ListBottomSpace else 24.dp,
+                    ),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     item(key = "search") { AlbumSearchField(state.query, onQuery) }

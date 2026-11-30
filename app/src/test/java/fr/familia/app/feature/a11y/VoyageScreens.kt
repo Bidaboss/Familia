@@ -1,16 +1,24 @@
 package fr.familia.app.feature.a11y
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import fr.familia.app.R
+import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.album.AlbumScreen
 import fr.familia.app.core.album.FilmActions
 import fr.familia.app.core.album.FilmState
+import fr.familia.app.core.album.IndexedAlbum
+import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.album.PhotoActions
+import fr.familia.app.core.album.PhotoSource
 import fr.familia.app.core.album.PhotoViewer
 import fr.familia.app.core.album.previewAlbumPhotos
+import fr.familia.app.core.model.EventComment
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.GenealogyTree
 import fr.familia.app.core.model.Household
@@ -21,15 +29,16 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.PackingLine
 import fr.familia.app.core.model.Recipe
 import fr.familia.app.core.model.RecipeComment
+import fr.familia.app.core.model.TripPlaceKind
+import fr.familia.app.core.model.TripWord
 import fr.familia.app.core.model.WhoIsItPost
-import fr.familia.app.core.album.AlbumKind
-import fr.familia.app.core.album.IndexedAlbum
-import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.feature.albums.AlbumEntry
+import fr.familia.app.feature.albums.AlbumGridActions
 import fr.familia.app.feature.albums.AlbumGridScreen
-import fr.familia.app.feature.albums.AlbumPhotoViewer
 import fr.familia.app.feature.albums.AlbumGridUiState
 import fr.familia.app.feature.albums.AlbumListUiState
+import fr.familia.app.feature.albums.AlbumPhotoRights
+import fr.familia.app.feature.albums.AlbumPhotoViewer
 import fr.familia.app.feature.albums.AlbumsByMonthScreen
 import fr.familia.app.feature.albums.AlbumsScreen
 import fr.familia.app.feature.albums.AlbumsUiState
@@ -40,12 +49,14 @@ import fr.familia.app.feature.capsules.CapsulesScreen
 import fr.familia.app.feature.capsules.previewCapsuleDetail
 import fr.familia.app.feature.capsules.previewCapsuleEdit
 import fr.familia.app.feature.capsules.previewCapsulesState
+import fr.familia.app.feature.events.comments.EventCommentRow
+import fr.familia.app.feature.events.comments.EventCommentsContent
+import fr.familia.app.feature.events.comments.EventCommentsUiState
 import fr.familia.app.feature.feed.AlbumFeedCard
 import fr.familia.app.feature.feed.FeedAlbum
 import fr.familia.app.feature.feed.FeedContext
 import fr.familia.app.feature.feed.RecipeFeedCard
 import fr.familia.app.feature.feed.WordFeedCard
-import fr.familia.app.core.model.TripWord
 import fr.familia.app.feature.genealogy.GenealogyScreen
 import fr.familia.app.feature.genealogy.GenealogyUiState
 import fr.familia.app.feature.month.MonthSlideshowScreen
@@ -61,42 +72,34 @@ import fr.familia.app.feature.recipes.previewRecipeDetail
 import fr.familia.app.feature.recipes.previewRecipes
 import fr.familia.app.feature.recipes.previewRecipesState
 import fr.familia.app.feature.trips.detail.TripDetailScreen
-import fr.familia.app.feature.trips.detail.previewTripDetail
-import fr.familia.app.feature.trips.edit.TripEditScreen
-import androidx.compose.ui.Modifier
-import androidx.compose.foundation.background
 import fr.familia.app.feature.trips.detail.TripPathColors
+import fr.familia.app.feature.trips.detail.previewTripDetail
 import fr.familia.app.feature.trips.edit.DestinationSearch
-import fr.familia.app.feature.trips.edit.TripDestinationScreen
 import fr.familia.app.feature.trips.edit.TripDatesScreen
+import fr.familia.app.feature.trips.edit.TripDestinationScreen
+import fr.familia.app.feature.trips.edit.TripEditScreen
 import fr.familia.app.feature.trips.edit.TripFormError
 import fr.familia.app.feature.trips.edit.previewTripEditState
 import fr.familia.app.feature.trips.list.TripsScreen
-import fr.familia.app.feature.trips.map.TripMapScreen
-import fr.familia.app.R
-import fr.familia.app.core.model.EventComment
-import fr.familia.app.feature.events.comments.EventCommentRow
-import fr.familia.app.feature.events.comments.EventCommentsContent
-import fr.familia.app.feature.events.comments.EventCommentsUiState
-import fr.familia.app.feature.trips.word.StepWordActions
-import fr.familia.app.feature.trips.word.StepWordScreen
-import fr.familia.app.feature.trips.word.previewStepWord
-import fr.familia.app.feature.trips.step.StepEditScreen
-import fr.familia.app.feature.trips.place.PlaceEditScreen
-import fr.familia.app.feature.trips.place.PlaceSearchResults
-import fr.familia.app.feature.trips.place.PlaceSearchScreen
-import fr.familia.app.feature.trips.place.previewPlaceSearchState
-import fr.familia.app.feature.trips.place.PlaceFormError
-import fr.familia.app.feature.trips.place.previewPlaceEditState
-import fr.familia.app.core.model.TripPlaceKind
-import fr.familia.app.feature.trips.step.StepFormError
-import fr.familia.app.feature.trips.step.previewStepEditState
 import fr.familia.app.feature.trips.list.previewTrips
+import fr.familia.app.feature.trips.map.TripMapScreen
 import fr.familia.app.feature.trips.packing.BagOwner
 import fr.familia.app.feature.trips.packing.BagUiState
 import fr.familia.app.feature.trips.packing.PackingActions
 import fr.familia.app.feature.trips.packing.PackingBags
 import fr.familia.app.feature.trips.packing.PackingUiState
+import fr.familia.app.feature.trips.place.PlaceEditScreen
+import fr.familia.app.feature.trips.place.PlaceFormError
+import fr.familia.app.feature.trips.place.PlaceSearchResults
+import fr.familia.app.feature.trips.place.PlaceSearchScreen
+import fr.familia.app.feature.trips.place.previewPlaceEditState
+import fr.familia.app.feature.trips.place.previewPlaceSearchState
+import fr.familia.app.feature.trips.step.StepEditScreen
+import fr.familia.app.feature.trips.step.StepFormError
+import fr.familia.app.feature.trips.step.previewStepEditState
+import fr.familia.app.feature.trips.word.StepWordActions
+import fr.familia.app.feature.trips.word.StepWordScreen
+import fr.familia.app.feature.trips.word.previewStepWord
 import fr.familia.app.feature.whoisit.WhoIsItActions
 import fr.familia.app.feature.whoisit.WhoIsItListScreen
 import fr.familia.app.feature.whoisit.WhoIsItListUiState
@@ -321,16 +324,46 @@ internal object VoyageScreens {
                 IndexedAlbum("events:e1", AlbumKind.Event, "e1", "Pique-nique au lac", LocalDate.of(2026, 11, 4), YearMonth.of(2026, 11), 12, coverAuthor = "Noé"),
                 IndexedAlbum("trips:t1", AlbumKind.Trip, "t1", "Corse", LocalDate.of(2026, 8, 2), YearMonth.of(2026, 8), 40, restricted = true),
             )
-            AlbumsByMonthScreen(AlbumListUiState(loading = false, albums = albums), LocalDate.of(2026, 11, 20), {}, {}, {}, {}, {}, {})
+            AlbumsByMonthScreen(AlbumListUiState(loading = false, albums = albums), LocalDate.of(2026, 11, 20), {}, {}, {}, {}, {}, {}, onNewAlbum = {})
         },
         screen("an album v2, its grid") {
             val album = IndexedAlbum("events:e1", AlbumKind.Event, "e1", "Pique-nique au lac", LocalDate.of(2026, 11, 4), YearMonth.of(2026, 11), 4)
             val photos = (1..4).map { IndexedPhoto("event~e1~a_$it", album.key, "events/e1/a/$it.jpg", "events/e1/a/$it-thumb.jpg", "a", "Camille", null, "photo:events:e1:a_$it") }
             AlbumGridScreen(AlbumGridUiState(loading = false, album = album, photos = photos), {}, {}, onOpenRef = {}, onAdd = {})
         },
+        screen("an album v2, photos selected, one of another adult locked") {
+            val album = IndexedAlbum("moments:2026-11", AlbumKind.Moments, "2026-11", "", LocalDate.of(2026, 11, 1), YearMonth.of(2026, 11), 4)
+            val photos = (1..4).map {
+                IndexedPhoto("post~p$it", album.key, "gazette/p$it.jpg", "gazette/p$it-thumb.jpg", if (it == 4) "b" else "a", "Camille", null, "photo:gazettePosts:p$it", PhotoSource.Post)
+            }
+            AlbumGridScreen(
+                AlbumGridUiState(loading = false, album = album, photos = photos),
+                {},
+                {},
+                onOpenRef = null,
+                onAdd = null,
+                actions = AlbumGridActions(rights = { AlbumPhotoRights.of(it.authorId == "a", album, it) }),
+                initialSelection = listOf("post~p1", "post~p2"),
+            )
+        },
+        screen("an album made by hand, its menu") {
+            val album = IndexedAlbum("custom:a1", AlbumKind.Custom, "a1", "Les cousins", LocalDate.of(2026, 11, 30), YearMonth.of(2026, 11), 0, creatorId = "a")
+            AlbumGridScreen(
+                AlbumGridUiState(loading = false, album = album),
+                {},
+                {},
+                onOpenRef = null,
+                onAdd = null,
+                actions = AlbumGridActions(onRename = {}, onDeleteAlbum = {}),
+            )
+        },
         screen("an album v2, a photo full screen") {
             val photos = (1..4).map { IndexedPhoto("event~e1~a_$it", "events:e1", "events/e1/a/$it.jpg", "events/e1/a/$it-thumb.jpg", "a", "Camille", Instant.parse("2026-11-04T10:00:00Z"), "photo:events:e1:a_$it") }
             AlbumPhotoViewer(photos, start = 1, total = 12, onLoadMore = {}, onClose = {})
+        },
+        screen("an album v2, a photo full screen with its menu") {
+            val photos = (1..2).map { IndexedPhoto("event~e1~a_$it", "events:e1", "events/e1/a/$it.jpg", "events/e1/a/$it-thumb.jpg", "a", "Camille", null, "photo:events:e1:a_$it") }
+            AlbumPhotoViewer(photos, start = 0, total = 2, onLoadMore = {}, onClose = {}, rights = { AlbumPhotoRights(move = true, remove = true) })
         },
         screen("an album") { AlbumScreen("Photos", previewAlbumPhotos(), PhotoActions(), {}) },
         screen("the viewer of a photo") {

@@ -1757,6 +1757,66 @@
     <string name="album_grid_empty">Pas encore de photo dans cet album.</string>
     <string name="album_grid_gone_title">Cet album n\'existe plus</string>
     <string name="album_grid_gone_body">Ses photos ont été retirées ou rangées ailleurs.</string>
+    <!-- Albums v2, PR 4b : sélection, Déplacer, Supprimer, Nouvel album. -->
+    <plurals name="album_selected">
+        <item quantity="one">%d sélectionnée</item>
+        <item quantity="many">%d sélectionnées</item>
+        <item quantity="other">%d sélectionnées</item>
+    </plurals>
+    <string name="album_selection_end">Quitter la sélection</string>
+    <string name="album_select_all">Tout</string>
+    <string name="album_move_selection">Déplacer vers un autre album</string>
+    <string name="album_photo_selected">Cochée</string>
+    <string name="album_photo_not_selected">Pas cochée</string>
+    <string name="album_photo_locked">Photo d\'un autre adulte : tu ne peux pas la déplacer</string>
+    <string name="album_photo_toggle">cocher ou décocher</string>
+    <string name="album_photo_select">sélectionner</string>
+    <string name="album_photo_move">Ranger cette photo</string>
+    <string name="album_photo_delete">Supprimer la photo</string>
+    <plurals name="album_move_title">
+        <item quantity="one">Déplacer %d photo</item>
+        <item quantity="many">Déplacer %d photos</item>
+        <item quantity="other">Déplacer %d photos</item>
+    </plurals>
+    <string name="album_move_search">Chercher un album…</string>
+    <string name="album_move_recent">Derniers albums utilisés</string>
+    <string name="album_move_moments">Photos de %1$s %2$d</string>
+    <string name="album_move_go">Déplacer</string>
+    <string name="album_sheet_close">Fermer</string>
+    <plurals name="album_moved">
+        <item quantity="one">%1$d photo déplacée vers %2$s</item>
+        <item quantity="many">%1$d photos déplacées vers %2$s</item>
+        <item quantity="other">%1$d photos déplacées vers %2$s</item>
+    </plurals>
+    <string name="album_undo">Annuler</string>
+    <plurals name="album_delete_title">
+        <item quantity="one">Supprimer cette photo ?</item>
+        <item quantity="many">Supprimer ces %d photos ?</item>
+        <item quantity="other">Supprimer ces %d photos ?</item>
+    </plurals>
+    <plurals name="album_delete_body">
+        <item quantity="one">Elle disparaît définitivement, pour tout le monde.</item>
+        <item quantity="many">Elles disparaissent définitivement, pour tout le monde.</item>
+        <item quantity="other">Elles disparaissent définitivement, pour tout le monde.</item>
+    </plurals>
+    <string name="album_delete_from_post">La photo sera aussi retirée de la publication.</string>
+    <plurals name="album_deleted">
+        <item quantity="one">%d photo supprimée</item>
+        <item quantity="many">%d photos supprimées</item>
+        <item quantity="other">%d photos supprimées</item>
+    </plurals>
+    <string name="album_cancel">Annuler</string>
+    <string name="album_write_failed">Ça n\'a pas marché. Vérifie ta connexion, puis réessaie.</string>
+    <string name="album_new">Nouvel album</string>
+    <string name="album_new_title">Nouvel album</string>
+    <string name="album_new_go">Créer</string>
+    <string name="album_name">Nom de l\'album</string>
+    <string name="album_more">Plus d\'actions sur l\'album</string>
+    <string name="album_rename">Renommer l\'album</string>
+    <string name="album_rename_go">Renommer</string>
+    <string name="album_delete_album">Supprimer l\'album</string>
+    <string name="album_delete_album_title">Supprimer cet album ?</string>
+    <string name="album_delete_album_body">Les photos rangées dedans retournent d\'où elles viennent : rien n\'est perdu.</string>
     <string name="album_photo_previous">Photo précédente</string>
     <string name="album_photo_next">Photo suivante</string>
     <string name="album_photo_position">%1$d sur %2$d</string>
