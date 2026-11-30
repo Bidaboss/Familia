@@ -3019,6 +3019,19 @@
     <string name="polls_open">Ouvrir les sondages</string>
     <string name="polls_new">Nouveau sondage</string>
     <string name="polls_section_open">En cours</string>
+    <string name="polls_section_to_answer">À répondre</string>
+    <string name="polls_by_you">Par toi</string>
+    <plurals name="polls_answered_of">
+        <item quantity="one">%1$d sur %2$d a répondu</item>
+        <item quantity="many">%1$d sur %2$d ont répondu</item>
+        <item quantity="other">%1$d sur %2$d ont répondu</item>
+    </plurals>
+    <string name="polls_chosen_day">Date choisie : %1$s</string>
+    <string name="polls_you_did_not_answer">Tu n\'as pas répondu</string>
+    <string name="polls_answer_sent">Ta réponse est envoyée</string>
+    <string name="polls_in_planning">✓ Au Planning</string>
+    <string name="polls_action_answer">Répondre</string>
+    <string name="polls_action_see">Voir</string>
     <string name="polls_section_closed">Terminés</string>
     <string name="polls_empty_title">Aucun sondage</string>
     <string name="polls_empty_body">Pour trouver une date qui arrange tout le monde, ou faire choisir la famille, lance un sondage.</string>
