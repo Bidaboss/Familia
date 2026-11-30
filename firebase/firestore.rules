@@ -1364,6 +1364,14 @@ service cloud.firestore {
         || (kind == 'whoisit' && threadPart(threadId, 1) != ''
             && exists(/databases/$(database)/documents/whoIsIt/$(threadPart(threadId, 1))))
         || (kind == 'album' && threadPart(threadId, 1) == 'trips' && seesTripOf(threadPart(threadId, 2)))
+        // One photo of an album (Albums v2, récit 130): « photo:events:e1:m1_3 », « photo:trips:t1:m1_3 ».
+        // An event « pour quelques membres » (récit 129 bis): those named and the admin principal.
+        || (kind == 'photo' && threadPart(threadId, 1) == 'events' && threadPart(threadId, 3) != ''
+            && exists(/databases/$(database)/documents/events/$(threadPart(threadId, 2)))
+            && (get(/databases/$(database)/documents/events/$(threadPart(threadId, 2))).data.get('targetType', null) != 'members'
+                || myMemberId() in get(/databases/$(database)/documents/events/$(threadPart(threadId, 2))).data.memberIds
+                || isOwner()))
+        || (kind == 'photo' && threadPart(threadId, 1) == 'trips' && threadPart(threadId, 3) != '' && seesTripOf(threadPart(threadId, 2)))
         || (kind == 'film' && seesTripOf(threadPart(threadId, 1)))
         || (kind == 'wishes' && threadPart(threadId, 1) != '' && threadPart(threadId, 1) != myMemberId())
         || (kind == 'help' && threadPart(threadId, 1) != ''
@@ -3580,6 +3588,52 @@ service cloud.firestore {
     function isAlbumPhotoRemover(photo) {
       return isMember()
         && (photo.authorId == myMemberId() || isOwner() || caresFor(photo.authorId));
+    }
+
+    // --- Albums v2 (récit 130) -----------------------------------------------------------------
+    //
+    // albumPhotos/{key}: one line per photo shown in Albums, written by the server (albumIndex.ts):
+    // the album it is in (albumKey: « events:e1 », « trips:t1 », « moments:2026-11 », « custom:a1 »),
+    // its files, its author, who sees it (visibility « family », or « trip » with readerIds) and
+    // whether it may move (movable: never in or out of a trip the whole family does not follow).
+    // albums/{albumKey}: one document per album, its count and its cover, written by the server.
+    // A phone reads them; a phone only moves a photo, by changing albumKey, signed movedBy and
+    // movedAt, when it may remove that photo (isAlbumPhotoRemover: its author, a responsible
+    // adult of the child who added it, the admin principal; DEV-ALBUMS-2), towards Moments of a
+    // month, an event (not one « pour quelques membres »), or an album that may take photos. The
+    // server then sets who sees the line. visibility 'trip' means « only readerIds »: a trip, or an
+    // event « pour quelques membres » (those named, their responsible adults, the admin principal).
+    function seesAlbumLine(d) {
+      return d.visibility == 'family' || (d.visibility == 'trip' && myMemberId() in d.readerIds);
+    }
+
+    function isAlbumMoveTarget(key) {
+      let kind = key.split(':')[0];
+      let id = key.split(':').size() == 2 ? key.split(':')[1] : '';
+      return key.matches('^moments:[0-9]{4}-(0[1-9]|1[0-2])$')
+        || (kind == 'events' && id.matches('^[A-Za-z0-9_-]{1,64}$')
+            && exists(/databases/$(database)/documents/events/$(id))
+            // Never into a coup de main (récit 129 bis): its album is kept to those named.
+            && get(/databases/$(database)/documents/events/$(id)).data.get('targetType', null) != 'members')
+        || ((kind == 'trips' || kind == 'custom') && id.matches('^[A-Za-z0-9_-]{1,64}$')
+            && exists(/databases/$(database)/documents/albums/$(key))
+            && get(/databases/$(database)/documents/albums/$(key)).data.movable == true);
+    }
+
+    match /albumPhotos/{key} {
+      allow read: if isMember() && seesAlbumLine(resource.data);
+      allow update: if isAlbumPhotoRemover(resource.data)
+        && resource.data.movable == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['albumKey', 'movedBy', 'movedAt'])
+        && request.resource.data.albumKey is string
+        && request.resource.data.albumKey != resource.data.albumKey
+        && isAlbumMoveTarget(request.resource.data.albumKey)
+        && request.resource.data.movedBy == myMemberId()
+        && request.resource.data.movedAt == request.time;
+    }
+
+    match /albums/{albumKey} {
+      allow read: if isMember() && seesAlbumLine(resource.data);
     }
 
     // trips/{tripId}/photos/{photoId}. The followers see the photos; each participant adds their own.

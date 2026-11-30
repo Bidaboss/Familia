@@ -16,6 +16,10 @@ import { sendDepartureReminders } from './departures';
 import { onRequest } from 'firebase-functions/v2/https';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
+import {
+  addLine, albumRecordLine, indexExistingPhotosOnce, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums, postLines,
+  removeLinesOf, revealOldWhoIsIt, revealWhoIsItIfDue, sendBackMovedPhotos,
+} from './albumIndex';
 import { ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
 import { clearRidesOf, clearRidesOfMember, onRideChanged, type RideData } from './carpool';
 import {
@@ -189,6 +193,8 @@ export const onEventDeleted = onDocumentDeletedWithAuthContext('events/{eventId}
     // Each one is tried even if another fails: answers, the album (récit 41), records and files, comments (récit 28),
     // and its polls closed (récit 2 quater).
     const results = await Promise.allSettled([
+      // Albums v2 (récit 130): the photos moved into its album go back where they came from.
+      sendBackMovedPhotos(db, `events:${event.params.eventId}`),
       deleteEventAnswers(db, event.params.eventId),
       db.recursiveDelete(db.collection('events').doc(event.params.eventId).collection('photos')),
       deleteEventComments(db, event.params.eventId),
@@ -260,6 +266,9 @@ export const onRideWritten = onDocumentWrittenWithAuthContext('events/{eventId}/
 export const onEventPhotoCreated = onDocumentCreated('events/{eventId}/photos/{photoId}', async (event) => {
   const authorId = event.data?.get('authorId');
   if (typeof authorId !== 'string' || authorId === '') return;
+  // Albums v2 (récit 130): its line in the index, in the album of the event.
+  const line = albumRecordLine('events', event.params.eventId, event.params.photoId, event.data?.data());
+  if (line) await addLine(getFirestore(), line);
   await grow('albumPhoto', () => addLeaf(getFirestore(), authorId, treeMark.albumPhoto(event.params.eventId, event.params.photoId), new Date()));
 });
 
@@ -269,6 +278,8 @@ export const onEventPhotoCreated = onDocumentCreated('events/{eventId}/photos/{p
 async function removeAlbumPhoto(kind: AlbumKind, albumId: string, photoId: string, data: AlbumPhotoData | undefined): Promise<void> {
   const bucket = getStorage().bucket();
   await Promise.all(albumPhotoFiles(kind, albumId, data).map((path) => bucket.file(path).delete({ ignoreNotFound: true })));
+  // Albums v2 (récit 130): its line in the index, wherever it was moved.
+  await removeLinesOf(getFirestore(), `${kind}/${albumId}/photos/${photoId}`);
   await cleanAfterAlbumPhoto(getFirestore(), kind, albumId, photoId, data);
 }
 
@@ -721,10 +732,14 @@ export const onGoodNewsDeleted = onDocumentDeleted('goodNews/{postId}', async (e
 // La gazette, les publications (récit 121): a removed one takes its photos and its thread with it.
 export const onGazettePostDeleted = onDocumentDeleted('gazettePosts/{postId}', async (event) => {
   await onGazettePostRemoved(getFirestore(), removeFiles, event.params.postId, event.data?.data() as GazettePostData | undefined);
+  // Albums v2 (récit 130): its photos leave Albums, wherever they were moved.
+  await removeLinesOf(getFirestore(), `gazettePosts/${event.params.postId}`);
 });
 
 // A publication tells the members it names; an edit, only those it newly names (PR 7 du brief).
 export const onGazettePostCreated = onDocumentCreated('gazettePosts/{postId}', async (event) => {
+  // Albums v2 (récit 130): its photos go into Moments of the month.
+  for (const line of postLines(event.params.postId, event.data?.data())) await addLine(getFirestore(), line);
   await notifyGazettePostMentions(getFirestore(), send, event.params.postId, undefined, event.data?.data() as GazettePostNoticeData | undefined);
 });
 
@@ -800,6 +815,9 @@ export const onTripDocumentDeleted = onDocumentDeleted('trips/{tripId}/documents
 
 // Photos d'un voyage (récit 104, règle 34): never a notice per photo, a burst told later.
 export const onTripPhotoCreated = onDocumentCreated('trips/{tripId}/photos/{photoId}', async (event) => {
+  // Albums v2 (récit 130): its line in the index, in the album of the trip.
+  const line = albumRecordLine('trips', event.params.tripId, event.params.photoId, event.data?.data());
+  if (line) await addLine(getFirestore(), line);
   await addTripPhotoToBurst(getFirestore(), event.params.tripId, event.data?.get('authorId'), new Date());
 });
 
@@ -834,6 +852,8 @@ export const onTripFilmDeleted = onDocumentDeleted('trips/{tripId}/films/{filmId
 });
 
 export const onTripDeleted = onDocumentDeleted('trips/{tripId}', async (event) => {
+  // Albums v2 (récit 130): the photos moved into its album go back where they came from.
+  await sendBackMovedPhotos(getFirestore(), `trips:${event.params.tripId}`);
   await deleteTripContents(getFirestore(), event.params.tripId);
   // The photos of the trip and their thumbnails (récit 15), all under trips/{tripId}/.
   await getStorage().bucket().deleteFiles({ prefix: `trips/${event.params.tripId}/` });
@@ -933,6 +953,39 @@ export const onRecipeWritten = onDocumentWritten('recipes/{recipeId}', async (ev
   await dropOriginMember(getFirestore(), after.ref, after.data());
 });
 
+// Albums v2 (récit 130): a line of the index added, moved or removed. It gets who sees the album
+// it is in now, and the albums it left and joined are counted again.
+export const onAlbumPhotoWritten = onDocumentWritten('albumPhotos/{key}', async (event) => {
+  await onLineWritten(getFirestore(), event.params.key, event.data?.before.data(), event.data?.after.data());
+});
+
+// « Qui est-ce ? » in Albums (récit 130, Q2): once half of the members with the app have guessed.
+export const onWhoIsItGuessed = onDocumentCreated('whoIsIt/{postId}/guesses/{memberId}', async (event) => {
+  await revealWhoIsItIfDue(getFirestore(), event.params.postId, new Date());
+});
+
+// Albums v2 (récit 130): the album of an event shows its title and its day.
+export const onEventChangedForAlbums = onDocumentUpdated('events/{eventId}', async (event) => {
+  const before = event.data?.before.data();
+  const after = event.data?.after.data();
+  if (!before || !after) return;
+  const same = before.title === after.title && before.date === after.date
+    && before.targetType === after.targetType
+    && JSON.stringify(before.memberIds ?? null) === JSON.stringify(after.memberIds ?? null);
+  // A coup de main (récit 129 bis): who sees its album follows those named, lines included.
+  if (!same) await onAlbumAccessChanged(getFirestore(), `events:${event.params.eventId}`);
+});
+
+// Albums v2 (récit 130): the album of a trip follows its title, its days and who follows it.
+export const onTripChangedForAlbumsTrigger = onDocumentUpdated('trips/{tripId}', async (event) => {
+  const before = event.data?.before.data();
+  const after = event.data?.after.data();
+  if (!before || !after) return;
+  const same = before.title === after.title && before.startDate === after.startDate
+    && JSON.stringify(before.readerIds ?? []) === JSON.stringify(after.readerIds ?? []);
+  if (!same) await onTripChangedForAlbums(getFirestore(), event.params.tripId);
+});
+
 /** « Qui est-ce ? » (récit 43): a removed photo takes its answer, its guesses and its files with it. */
 export const onWhoIsItDeleted = onDocumentDeleted('whoIsIt/{postId}', async (event) => {
   const post = getFirestore().collection('whoIsIt').doc(event.params.postId);
@@ -943,6 +996,8 @@ export const onWhoIsItDeleted = onDocumentDeleted('whoIsIt/{postId}', async (eve
     ...(authorId ? [getStorage().bucket().deleteFiles({ prefix: `whoIsIt/${authorId}/${event.params.postId}/` })] : []),
     // Its card of the gazette (29/11): its J'aime and its comments go with it.
     deleteGazetteThreadsOfThing(getFirestore(), { whoIsIt: event.params.postId }),
+    // Albums v2 (récit 130): its photo leaves Moments.
+    removeLinesOf(getFirestore(), `whoIsIt/${event.params.postId}`),
   ]);
   const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
   if (failed) throw failed.reason;
@@ -985,6 +1040,14 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
     await migrateRecipesOnce(getFirestore(), new Date());
   } catch (e) {
     console.error('recipeCategories', e);
+  }
+  // Albums v2 (récit 130): the photos from before go into the index, once; then the « Qui est-ce ? »
+  // of more than 7 days go into Moments.
+  try {
+    await indexExistingPhotosOnce(getFirestore(), new Date());
+    await revealOldWhoIsIt(getFirestore(), new Date());
+  } catch (e) {
+    console.error('albumIndex', e);
   }
   // Récit 114 (lot A3): the souvenirs given while private become public « Réussites », once.
   try {
