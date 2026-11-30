@@ -1,10 +1,13 @@
-// Rules of « Qui est-ce ? » (PRD, récit 43): an old photo, the family guesses who and when, the
-// answer shows once one has guessed. Fictional family: admin1 (admin principal), adult1 and adult2
-// in h1, adult3 in h2.
+// Rules of « Qui est-ce ? » (PRD, récits 43 et 131): an old photo, the family guesses who and when.
+// v2: nothing of the answers shows before the date of the reveal; a photo without a date (from
+// before v2) counts as revealed. Fictional family: admin1 (admin principal), adult1 and adult2 in
+// h1, adult3 in h2, kid1 (child with the app, parent adult1).
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch } from 'firebase/firestore';
-import { ADMIN, ADULT, NEIGHBOUR, OTHER_ADULT, STRANGER, as, createEnv, seed } from './helpers.mjs';
+import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc, writeBatch } from 'firebase/firestore';
+import { ADMIN, ADULT, NEIGHBOUR, OTHER_ADULT, SECOND_ADMIN, STRANGER, adultDoc, as, createEnv, seed } from './helpers.mjs';
+
+const KID = { memberId: 'kid1', email: 'kid1@example.com', uid: 'uid-kid1' };
 
 let env;
 before(async () => { env = await createEnv(); });
@@ -12,17 +15,24 @@ after(async () => { await env.cleanup(); });
 beforeEach(async () => {
   await env.clearFirestore();
   await seed(env);
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), `memberEmails/${KID.email}`), { memberId: KID.memberId });
+    await setDoc(doc(ctx.firestore(), `members/${KID.memberId}`), adultDoc(KID, { profile: 'childWithApp', parentIds: ['adult1'] }));
+  });
 });
+
+const DAY = 24 * 60 * 60 * 1000;
+const inDays = (n) => Timestamp.fromMillis(Date.now() + n * DAY);
 
 const post = (author, overrides = {}) => ({
   authorId: author.memberId, authorName: author.memberId, hint: 'Un mariage, au printemps', createdAt: serverTimestamp(), ...overrides,
 });
 const guess = (who, overrides = {}) => ({ who: 'Mamie Jeanne', year: 1962, name: who.memberId, createdAt: serverTimestamp(), ...overrides });
 
-/** A post of adult1 with its answer, written without the rules. */
-async function stored() {
+/** A post of [author] with its answer, written without the rules; [extra] gives it a date (v2). */
+async function stored(extra = {}, author = ADULT) {
   await env.withSecurityRulesDisabled(async (ctx) => {
-    await setDoc(doc(ctx.firestore(), 'whoIsIt/w1'), { ...post(ADULT), createdAt: Timestamp.fromMillis(0) });
+    await setDoc(doc(ctx.firestore(), 'whoIsIt/w1'), { ...post(author), createdAt: Timestamp.fromMillis(0), ...extra });
     await setDoc(doc(ctx.firestore(), 'whoIsIt/w1/answer/main'), { who: 'Mamie Jeanne', year: 1961 });
   });
 }
@@ -61,18 +71,17 @@ describe('« Qui est-ce ? » (récit 43)', () => {
     await assertFails(updateDoc(doc(as(env, ADULT), 'whoIsIt/w1'), { hint: 'Autre' }));
   });
 
-  test('nobody reads the answer before guessing; after, the answer and the guesses show', async () => {
+  test('a photo from before v2 (no date) counts as revealed: the answer and the guesses show', async () => {
     await stored();
     const other = as(env, OTHER_ADULT);
-    await assertFails(getDoc(doc(other, 'whoIsIt/w1/answer/main')));
-    await assertSucceeds(getDoc(doc(as(env, ADULT), 'whoIsIt/w1/answer/main')));
-    await assertSucceeds(setDoc(doc(other, 'whoIsIt/w1/guesses/adult2'), guess(OTHER_ADULT)));
     await assertSucceeds(getDoc(doc(other, 'whoIsIt/w1/answer/main')));
-    await assertFails(getDoc(doc(as(env, NEIGHBOUR), 'whoIsIt/w1/guesses/adult2')));
+    await assertSucceeds(setDoc(doc(other, 'whoIsIt/w1/guesses/adult2'), guess(OTHER_ADULT)));
+    await assertSucceeds(getDocs(collection(as(env, NEIGHBOUR), 'whoIsIt/w1/guesses')));
     await assertSucceeds(getDoc(doc(as(env, ADULT), 'whoIsIt/w1/guesses/adult2')));
+    await assertFails(getDoc(doc(as(env, STRANGER), 'whoIsIt/w1/answer/main')));
   });
 
-  test('one guess in one\'s own name, « Je ne sais pas » allowed, never changed, not by the author', async () => {
+  test('before v2: one guess in one\'s own name, « Je ne sais pas » allowed, never changed, not by the author', async () => {
     await stored();
     const other = as(env, OTHER_ADULT);
     await assertFails(setDoc(doc(other, 'whoIsIt/w1/guesses/adult3'), guess(NEIGHBOUR)));
@@ -84,11 +93,92 @@ describe('« Qui est-ce ? » (récit 43)', () => {
     await assertFails(setDoc(doc(as(env, ADMIN), 'whoIsIt/w1/guesses/admin1'), guess(ADMIN, { year: 1800 })));
   });
 
-  test('the author or the admin principal removes a post, nobody else', async () => {
+  test('removed as a publication: its author, the admin principal, nobody else', async () => {
     await stored();
     await assertFails(deleteDoc(doc(as(env, OTHER_ADULT), 'whoIsIt/w1')));
     await assertSucceeds(deleteDoc(doc(as(env, ADMIN), 'whoIsIt/w1')));
     await stored();
     await assertSucceeds(deleteDoc(doc(as(env, ADULT), 'whoIsIt/w1')));
+  });
+
+  test('the photo of a child: also a responsible adult and the chef of its household (récit 131)', async () => {
+    await stored({}, KID);
+    await assertFails(deleteDoc(doc(as(env, OTHER_ADULT), 'whoIsIt/w1')));
+    await assertFails(deleteDoc(doc(as(env, NEIGHBOUR), 'whoIsIt/w1')));
+    await assertSucceeds(deleteDoc(doc(as(env, ADULT), 'whoIsIt/w1')));
+    await stored({}, KID);
+    await assertSucceeds(deleteDoc(doc(as(env, SECOND_ADMIN), 'whoIsIt/w1')));
+    await stored({}, KID);
+    await assertSucceeds(deleteDoc(doc(as(env, KID), 'whoIsIt/w1')));
+  });
+});
+
+describe('« Qui est-ce ? » v2: the reveal at a date (récit 131)', () => {
+  test('the author picks a date, now or within 31 days, and the early reveal', async () => {
+    const db = as(env, ADULT);
+    await assertSucceeds(setDoc(doc(db, 'whoIsIt/a'), post(ADULT, { revealAt: inDays(3), revealEarly: true })));
+    await assertSucceeds(setDoc(doc(db, 'whoIsIt/b'), post(ADULT, { revealAt: inDays(30), revealEarly: false })));
+    await assertFails(setDoc(doc(db, 'whoIsIt/c'), post(ADULT, { revealAt: inDays(32) })));
+    await assertFails(setDoc(doc(db, 'whoIsIt/d'), post(ADULT, { revealAt: inDays(-1) })));
+    await assertFails(setDoc(doc(db, 'whoIsIt/e'), post(ADULT, { revealAt: inDays(3), revealEarly: 'oui' })));
+    // What the server keeps is never written by the app.
+    await assertFails(setDoc(doc(db, 'whoIsIt/f'), post(ADULT, { revealAt: inDays(3), guessers: [] })));
+    await assertFails(setDoc(doc(db, 'whoIsIt/g'), post(ADULT, { revealAt: inDays(3), revealedAt: inDays(0) })));
+  });
+
+  test('before the date nobody reads the answer nor the guesses of the others, the author included', async () => {
+    await stored({ revealAt: inDays(3), revealEarly: true });
+    const other = as(env, OTHER_ADULT);
+    await assertSucceeds(setDoc(doc(other, 'whoIsIt/w1/guesses/adult2'), guess(OTHER_ADULT)));
+    await assertFails(getDoc(doc(other, 'whoIsIt/w1/answer/main')));
+    await assertSucceeds(getDoc(doc(other, 'whoIsIt/w1/guesses/adult2')));
+    await assertFails(getDocs(collection(other, 'whoIsIt/w1/guesses')));
+    await assertFails(getDoc(doc(as(env, NEIGHBOUR), 'whoIsIt/w1/guesses/adult2')));
+    await assertFails(getDoc(doc(as(env, ADULT), 'whoIsIt/w1/guesses/adult2')));
+    await assertFails(getDocs(collection(as(env, ADULT), 'whoIsIt/w1/guesses')));
+    // The author still reads and corrects the answer they wrote.
+    await assertSucceeds(getDoc(doc(as(env, ADULT), 'whoIsIt/w1/answer/main')));
+  });
+
+  test('one\'s own guess changes until the reveal, never by someone else, never deleted', async () => {
+    await stored({ revealAt: inDays(3) });
+    const other = as(env, OTHER_ADULT);
+    await assertSucceeds(setDoc(doc(other, 'whoIsIt/w1/guesses/adult2'), guess(OTHER_ADULT, { who: '', year: null })));
+    await assertSucceeds(setDoc(doc(other, 'whoIsIt/w1/guesses/adult2'), guess(OTHER_ADULT, { who: 'Papi Louis', year: 1958 })));
+    await assertFails(setDoc(doc(as(env, NEIGHBOUR), 'whoIsIt/w1/guesses/adult2'), guess(NEIGHBOUR)));
+    await assertFails(setDoc(doc(other, 'whoIsIt/w1/guesses/adult2'), guess(OTHER_ADULT, { year: 1700 })));
+    await assertFails(deleteDoc(doc(other, 'whoIsIt/w1/guesses/adult2')));
+    await assertFails(setDoc(doc(as(env, ADULT), 'whoIsIt/w1/guesses/adult1'), guess(ADULT)));
+  });
+
+  test('once the date passed, everything shows and the guesses are closed', async () => {
+    await stored({ revealAt: Timestamp.fromMillis(Date.now() - 1000) });
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'whoIsIt/w1/guesses/adult2'), guess(OTHER_ADULT, { createdAt: Timestamp.fromMillis(0) }));
+    });
+    await assertSucceeds(getDoc(doc(as(env, NEIGHBOUR), 'whoIsIt/w1/answer/main')));
+    await assertSucceeds(getDocs(collection(as(env, NEIGHBOUR), 'whoIsIt/w1/guesses')));
+    await assertSucceeds(getDocs(collection(as(env, ADULT), 'whoIsIt/w1/guesses')));
+    await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'whoIsIt/w1/guesses/adult2'), guess(OTHER_ADULT, { year: 1963 })));
+    await assertFails(setDoc(doc(as(env, NEIGHBOUR), 'whoIsIt/w1/guesses/adult3'), guess(NEIGHBOUR)));
+  });
+
+  test('the author reveals now or pushes the date back, until it is revealed; nothing else changes', async () => {
+    await stored({ revealAt: inDays(3), revealEarly: true });
+    const db = as(env, ADULT);
+    await assertSucceeds(updateDoc(doc(db, 'whoIsIt/w1'), { revealAt: inDays(10) }));
+    await assertSucceeds(updateDoc(doc(db, 'whoIsIt/w1'), { revealEarly: false }));
+    await assertFails(updateDoc(doc(db, 'whoIsIt/w1'), { revealAt: inDays(40) }));
+    await assertFails(updateDoc(doc(db, 'whoIsIt/w1'), { hint: 'Autre' }));
+    await assertFails(updateDoc(doc(db, 'whoIsIt/w1'), { guessers: ['adult1'] }));
+    await assertFails(updateDoc(doc(as(env, OTHER_ADULT), 'whoIsIt/w1'), { revealAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'whoIsIt/w1'), { revealAt: serverTimestamp() }));
+    // Revealed: its date no longer moves.
+    await assertFails(updateDoc(doc(db, 'whoIsIt/w1'), { revealAt: inDays(5) }));
+  });
+
+  test('a photo from before v2 gets no date afterwards', async () => {
+    await stored();
+    await assertFails(updateDoc(doc(as(env, ADULT), 'whoIsIt/w1'), { revealAt: inDays(3) }));
   });
 });
