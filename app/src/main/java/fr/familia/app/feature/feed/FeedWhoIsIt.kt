@@ -63,8 +63,8 @@ class WhoIsItCommentsGate(private val post: WhoIsItPost) : FeedCommentsGate {
 @Composable
 private fun rememberNow(post: WhoIsItPost): Instant {
     val now by produceState(Instant.now(), post.revealAt) {
-        val at = post.revealAt ?: return@produceState
-        val wait = Duration.between(Instant.now(), at).toMillis()
+        value = Instant.now()
+        val wait = post.revealAt?.let { Duration.between(value, it).toMillis() } ?: 0L
         if (wait > 0) {
             delay(wait + 1_000)
             value = Instant.now()
