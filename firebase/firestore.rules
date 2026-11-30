@@ -1882,7 +1882,13 @@ service cloud.firestore {
 
       allow delete: if isMember()
         && (resource.data.authorId == myMemberId() || isOwner()
-            || myMemberId() in get(memberPath(resource.data.authorId)).data.get('parentIds', []));
+            || isParentOfChild(resource.data.authorId));
+    }
+
+    // A responsible adult of a child (never of an adult, who may have parentIds in the tree): one read.
+    function isParentOfChild(memberId) {
+      let m = get(memberPath(memberId)).data;
+      return m.profile != 'adult' && myMemberId() in m.get('parentIds', []);
     }
 
     function isDateAnswer(answers, i) {

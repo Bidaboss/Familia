@@ -27,7 +27,8 @@ fun pollKinds(me: Member): List<Poll.Kind> = when (me.profile) {
 
 /** Delete: who manages it, or a responsible adult of the child who asked it (PRODUIT, 30/11). */
 fun canRemovePoll(poll: Poll, me: Member, family: Family): Boolean =
-    canManagePoll(poll, me, family) || family.members.firstOrNull { it.id == poll.authorId }?.parentIds?.contains(me.id) == true
+    canManagePoll(poll, me, family) ||
+        family.members.firstOrNull { it.id == poll.authorId }?.let { it.profile != MemberProfile.Adult && me.id in it.parentIds } == true
 
 /** Close, choose the date or delete: the author, or the admin principal. */
 fun canManagePoll(poll: Poll, me: Member, family: Family): Boolean = poll.authorId == me.id || family.isOwner(me)

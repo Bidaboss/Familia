@@ -254,4 +254,10 @@ test('a child with the app asks a coup de main only, seen by their parents, who 
   // Another adult asked may not delete it; their parent may.
   await assertFails(deleteDoc(doc(as(env, OTHER_ADULT), 'polls/c1')));
   await assertSucceeds(deleteDoc(doc(as(env, ADULT), 'polls/c1')));
+  // The parent of an adult (the tree) may not delete that adult's polls.
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), `members/${OTHER_ADULT.memberId}`), adultDoc(OTHER_ADULT, { parentIds: [ADULT.memberId] }));
+    await setDoc(doc(ctx.firestore(), 'polls/a1'), poll({ authorId: OTHER_ADULT.memberId, authorName: OTHER_ADULT.memberId, viewerIds: [OTHER_ADULT.memberId, ADULT.memberId, CHILD.memberId] }));
+  });
+  await assertFails(deleteDoc(doc(as(env, ADULT), 'polls/a1')));
 });

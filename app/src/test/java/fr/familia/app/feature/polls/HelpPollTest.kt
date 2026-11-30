@@ -159,5 +159,8 @@ class HelpPollTest {
         assertTrue(canRemovePoll(asked, family.adult, family.family))
         assertFalse(canRemovePoll(asked, family.otherAdult, family.family))
         assertTrue(canRemovePoll(asked, family.admin, family.family))
+        // Never the parent of an adult (the tree).
+        val grown = family.family.copy(members = family.family.members.map { if (it.id == "adult2") it.copy(parentIds = listOf("adult1")) else it })
+        assertFalse(canRemovePoll(poll("a", authorId = "adult2"), family.adult, grown))
     }
 }
