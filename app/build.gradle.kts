@@ -139,6 +139,11 @@ dependencies {
     implementation(libs.media3.transformer)
     implementation(libs.media3.effect)
     implementation(libs.media3.common)
+    // The videos (récit 120): played on a touch, in a sheet of the whole screen, one at a time.
+    implementation(libs.media3.exoplayer)
+    implementation(libs.media3.ui)
+    // A video is sent in the background, again from where it stopped after a cut (récit 120).
+    implementation(libs.androidx.work.runtime)
     // The globe of the trip (récit 94, essai du SDK): the map view of Mapbox, its public token in the release build only.
     implementation("com.mapbox.maps:android:11.35.2")
     debugImplementation(libs.androidx.compose.ui.tooling)

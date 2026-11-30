@@ -1,0 +1,171 @@
+package fr.familia.app.core.video
+
+import androidx.annotation.OptIn
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.media3.common.MediaItem
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import fr.familia.app.R
+import fr.familia.app.core.photo.LocalPhotoStorage
+import fr.familia.app.core.photo.StorageImage
+import kotlinx.coroutines.CancellationException
+
+/**
+ * The thumbnail of a video with a round ▶ of 56 dp (récit 120 b): a video never plays by itself,
+ * the member touches it and it opens in [VideoPlayerSheet]. [durationMs] adds « 1 min 30 » in a
+ * corner when it is known.
+ */
+@Composable
+fun VideoThumbnail(thumbnailPath: String, onPlay: () -> Unit, modifier: Modifier = Modifier, durationMs: Long? = null) {
+    val label = stringResource(R.string.video_play)
+    Box(
+        modifier
+            .clickable(onClickLabel = label, role = Role.Button, onClick = onPlay)
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        StorageImage(thumbnailPath, contentDescription = null, modifier = Modifier.matchParentSize())
+        Box(
+            Modifier.size(56.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
+        }
+        if (durationMs != null) {
+            Surface(
+                color = Color.Black.copy(alpha = 0.55f),
+                contentColor = Color.White,
+                shape = RoundedCornerShape(8.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp),
+            ) {
+                Text(
+                    videoDurationLabel(durationMs),
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+            }
+        }
+    }
+}
+
+/**
+ * The video of Storage at [videoPath], alone on black, the whole screen (choix du dev, récit 120):
+ * one player at a time, made when the sheet opens and released when it closes, the controls of
+ * Media3 to pause and move in it. The cross of 56 dp, the back arrow or the back gesture close it.
+ * A video still on its way says so instead of an error.
+ */
+@OptIn(UnstableApi::class)
+@Composable
+fun VideoPlayerSheet(videoPath: String, onClose: () -> Unit) {
+    Dialog(
+        onDismissRequest = onClose,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        val storage = LocalPhotoStorage.current
+        var url by remember(videoPath) { mutableStateOf<String?>(null) }
+        var missing by remember(videoPath) { mutableStateOf(false) }
+        LaunchedEffect(videoPath, storage) {
+            val photos = storage ?: return@LaunchedEffect
+            try {
+                url = photos.downloadUrl(videoPath)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                missing = true
+            }
+        }
+        Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
+            val shown = url
+            when {
+                shown != null && !LocalInspectionMode.current -> VideoSurface(shown)
+                missing -> Text(
+                    stringResource(R.string.video_not_yet),
+                    color = Color.White,
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(32.dp),
+                )
+                else -> CircularProgressIndicator(Modifier.size(40.dp), color = Color.White, strokeWidth = 3.dp)
+            }
+            IconButton(
+                onClick = onClose,
+                colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.55f), contentColor = Color.White),
+                modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(8.dp).size(56.dp).clip(CircleShape),
+            ) {
+                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.photo_viewer_close))
+            }
+        }
+    }
+}
+
+@OptIn(UnstableApi::class)
+@Composable
+private fun VideoSurface(url: String) {
+    val context = LocalContext.current
+    val player = remember(url) {
+        ExoPlayer.Builder(context).build().apply {
+            setMediaItem(MediaItem.fromUri(url))
+            // The member touched the video to see it: it starts, once.
+            playWhenReady = true
+            prepare()
+        }
+    }
+    DisposableEffect(player) { onDispose { player.release() } }
+    AndroidView(
+        factory = { viewContext ->
+            PlayerView(viewContext).apply {
+                this.player = player
+                useController = true
+                setShowNextButton(false)
+                setShowPreviousButton(false)
+                keepScreenOn = true
+            }
+        },
+        update = { it.player = player },
+        onRelease = { it.player = null },
+        modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+    )
+}

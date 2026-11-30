@@ -108,6 +108,20 @@ describe('gazettePosts folder (récits 117 et 119 b)', () => {
     await assertFails(uploadString(ref(storageAs(ADULT), photo('adult1')), 'y', 'raw', jpeg));
     await assertFails(deleteObject(ref(storageAs(OTHER_ADULT), photo('adult1'))));
   });
+
+  test('a video of 20 Mo at most and its thumbnail, by its author (récit 120)', async () => {
+    const mp4 = { contentType: 'video/mp4' };
+    const storage = storageAs(ADULT);
+    await assertSucceeds(uploadString(ref(storage, photo('adult1', 'v1.mp4')), 'x'.repeat(1024 * 1024), 'raw', mp4));
+    await assertSucceeds(uploadString(ref(storage, photo('adult1', 'v1-thumb.jpg')), 'x'.repeat(60 * 1024), 'raw', jpeg));
+    await assertSucceeds(getBytes(ref(storageAs(OTHER_ADULT), photo('adult1', 'v1.mp4'))));
+    await assertFails(uploadString(ref(storage, photo('adult1', 'v2.mp4')), 'x'.repeat(20 * 1024 * 1024 + 1), 'raw', mp4));
+    await assertFails(uploadString(ref(storage, photo('adult1', 'v3.mp4')), 'x', 'raw', jpeg));
+    await assertFails(uploadString(ref(storage, photo('adult1', 'v4.mov')), 'x', 'raw', { contentType: 'video/quicktime' }));
+    await assertFails(uploadString(ref(storageAs(OTHER_ADULT), photo('adult1', 'v5.mp4')), 'x', 'raw', mp4));
+    await assertFails(uploadString(ref(storage, photo('adult1', 'v1.mp4')), 'y', 'raw', mp4));
+    await assertSucceeds(deleteObject(ref(storage, photo('adult1', 'v1.mp4'))));
+  });
 });
 
 describe('weeklyQuestions folder (récit 37)', () => {
