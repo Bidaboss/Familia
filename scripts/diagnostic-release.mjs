@@ -1,6 +1,9 @@
 // After a refused « Publier Firebase »: firebase-tools hides why Google refused to activate the
 // Firestore rules (it swallows the error of the update, then its fallback answers 409 « already
 // exists »). This asks Google again, once, to activate the newest ruleset, and prints its answer.
+// Beware: it is not only a diagnostic. If Google accepts, that ruleset becomes the live rules,
+// which is what the publication wanted. Only a ruleset created in the last 15 minutes (by this
+// publication) is ever activated, never an older one.
 // Run from firebase/ with GOOGLE_APPLICATION_CREDENTIALS set. Never prints the key nor the token.
 import { createRequire } from 'node:module';
 
@@ -31,6 +34,10 @@ if (!newest) {
   process.exit(0);
 }
 console.log(`Ruleset Firestore le plus récent : ${newest.name} (${newest.createTime})`);
+if (Date.now() - Date.parse(newest.createTime) > 15 * 60 * 1000) {
+  console.log('::warning::Ce ruleset date de plus de 15 minutes : la publication a échoué avant de créer le sien, rien à demander.');
+  process.exit(0);
+}
 
 try {
   const res = await client.request({
