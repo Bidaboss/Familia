@@ -1,6 +1,7 @@
 package fr.familia.app.feature.events.edit
 
-import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.form.FormDeleteButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -36,7 +37,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -50,7 +50,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
@@ -68,7 +67,6 @@ import fr.familia.app.core.model.RepeatChoice
 import fr.familia.app.core.photo.PhotoField
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.LocalClayColors
-import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.form.DayChips
@@ -126,16 +124,11 @@ fun EventEditScreen(
         )
     }
     val editing = state as? EventEditUiState.Editing
-    Scaffold(
-        containerColor = Color.Transparent,
-        modifier = Modifier.themeBackground(),
-        topBar = {
-            FamiliaTopBar(
-                title = stringResource(if (editing?.isNew == false) R.string.event_edit_title else R.string.event_add_title),
-                onBack = back,
-                actions = { HelpButton(ScreenHelp.EventEdit) },
-            )
-        },
+    // The photo of the theme behind, the cream rounds « ← » and « ? » (maquette formulaire-evenement-v2, 30/11).
+    GlassPage(
+        title = stringResource(if (editing?.isNew == false) R.string.event_edit_title else R.string.event_add_title),
+        onBack = back,
+        actions = { HelpButton(ScreenHelp.EventEdit) },
         bottomBar = {
             if (editing != null) {
                 var askScope by rememberSaveable { mutableStateOf(false) }
@@ -329,8 +322,10 @@ private fun NoteField(
     if (!open && form.note.isEmpty()) {
         OutlinedButton(
             onClick = { open = true },
-            shape = RoundedCornerShape(18.dp),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = LocalClayColors.current.card, contentColor = MaterialTheme.colorScheme.onSurface),
+            // A cream pill on the photo (maquette formulaire-evenement-v2).
+            shape = RoundedCornerShape(28.dp),
+            border = BorderStroke(1.5.dp, GlassColors.Line),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = GlassColors.Cream, contentColor = GlassColors.Brown),
             modifier = Modifier.heightIn(min = 56.dp),
         ) {
             Icon(Icons.Outlined.Add, contentDescription = null)
