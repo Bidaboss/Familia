@@ -1610,3 +1610,19 @@ Une publication de « ＋ Publier » : `authorId`, `authorName`, `text` (1 000 c
 - Notifications (PR 7 du brief, `gazetteNotices.ts`) : une publication prévient les membres qu'elle nomme, une modification seulement ceux qu'elle nomme en plus (`onGazettePostCreated`, `onGazettePostUpdated`). Un commentaire d'une carte (`onGazetteCommentWritten`) prévient les membres nommés (« t'a nommé dans un commentaire »), l'auteur de la publication (« a commenté ta publication ») et ceux qui avaient déjà commenté (« a aussi commenté »). Jamais l'auteur du commentaire, jamais un enfant sans l'appli, jamais quelqu'un qui ne voit pas la carte (`gazetteThreadViewers`, le pendant de `seesThread`). Canal `comments`, étiquette `gazette:{fil}` (une notification remplace la précédente de la même carte), donnée `gazetteThreadId` (le toucher ouvre le détail de la carte). `deliver` garde la nuit de 22 h à 8 h, mentions comprises (`named`, récit 119), et 3 sonneries par heure au plus.
 - Confidentialité (à reprendre le jour où l'appli aura une page dédiée) : « La ville de " Dire où je suis " est trouvée par le géocodeur du téléphone, qui reçoit ta position à ce moment. Le point reste visible 2 h, puis Familia n'en garde que le nom de la ville. »
 - Tests : `firebase/tests/gazettePosts.test.mjs`, `firebase/tests/storage.test.mjs`, `firebase/functions/test/gazettePosts.test.ts`, `firebase/functions/test/gazetteNotices.test.ts`.
+
+## Où est l'admin : lieu « avec les enfants » ou autre lieu (PRD, récit 135)
+
+Une seule configuration pour la famille, réglée par l'admin principal dans Administration › Données. Le serveur (`functions/src/custody.ts`) lit l'agenda Google de garde toutes les 30 minutes (`arrivalReminder`) et aussitôt après un changement d'adresse, de titre ou un « Lire maintenant ». Un jour couvert par un événement « journée entière » du titre choisi = lieu `placeWith`, tout autre jour = `placeWithout`. Rien d'autre de l'agenda n'est gardé.
+
+### `custody/config`
+Lu par tous les membres, écrit par l'admin principal. `title` (titre des événements, 80 max), `placeWith` et `placeWithout` (60 max), `word` (mot de la bande du Planning, 30 max), `householdId` (foyer qui voit la bande d'office), `memberId` (le membre concerné), `requestedAt` (facultatif, `request.time` : « Lire maintenant »), `updatedAt` (`request.time`). Les enfants de la bande : profil enfant du foyer `householdId` dont `parentIds` contient `memberId`.
+
+### `custody/secret`
+`{ url, updatedAt }` exactement. L'adresse secrète iCal (`https://calendar.google.com/calendar/ical/….ics`). Écrite et supprimée par l'admin principal (« Retirer l'adresse »), lue par personne : seul le serveur la lit.
+
+### `custody/days`
+Écrit par le serveur seul, lu par tous les membres (les autres foyers le consultent sur la fiche). `days` (AAAA-MM-JJ de J-7 à J+180, jours `placeWith`), `hasUrl`, `readAt` (dernière lecture réussie, ou null), `found` (jours trouvés à partir d'aujourd'hui), `error` (phrase pour l'Administration, ou null ; les jours déjà lus restent en cas d'échec).
+
+### `custody/override`
+« Je suis à… » : `{ place: 'with' | 'without', day, updatedAt }` exactement, écrit par le seul membre `memberId`, supprimé par lui ou l'admin principal (« Revenir à l'agenda »). Ne vaut que si `day` est aujourd'hui à Paris ; à minuit l'agenda reprend.

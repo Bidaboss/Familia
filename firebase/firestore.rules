@@ -144,6 +144,11 @@ service cloud.firestore {
       return value is string && value.matches('^[0-9]{4}-(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$');
     }
 
+    // A text that is not blank, of [max] characters at most.
+    function isText(value, max) {
+      return value is string && value.trim().size() > 0 && value.size() <= max;
+    }
+
     // A missing member makes getAfter fail, which refuses the write. One call per parent keeps
     // the rules under the limit of 10 document reads of a single write.
     function isAdultMember(memberId) {
@@ -3932,6 +3937,35 @@ service cloud.firestore {
         && nd().token.matches('^[A-Za-z0-9_-]{43}$')
         && isNow('updatedAt');
       allow delete: if isMember() && (memberId == myMemberId() || isOwner());
+    }
+
+    // Où est l'admin (récit 135, functions/src/custody.ts): one configuration for the family, set by
+    // the admin principal in Administration › Données. config: what to read and how to say it;
+    // secret: the iCal address, which only the server reads; days: what the server read; override:
+    // « Je suis à… » of the member concerned, for one day.
+    function isCustodyMember() {
+      return get(/databases/$(database)/documents/custody/config).data.memberId == myMemberId();
+    }
+
+    match /custody/{docId} {
+      allow read: if isMember() && docId in ['config', 'days', 'override'];
+      allow create, update: if docId == 'config' && isOwner() && isNow('updatedAt')
+        && onlyKeys(['title', 'placeWith', 'placeWithout', 'word', 'householdId', 'memberId', 'requestedAt', 'updatedAt'])
+        && isText(nd().title, 80) && isText(nd().placeWith, 60) && isText(nd().placeWithout, 60) && isText(nd().word, 30)
+        && exists(/databases/$(database)/documents/households/$(nd().householdId))
+        && exists(memberPath(nd().memberId))
+        && (!('requestedAt' in nd()) || nd().requestedAt == request.time
+            || (resource != null && same('requestedAt')));
+      allow create, update: if docId == 'secret' && isOwner() && exactKeys(['url', 'updatedAt']) && isNow('updatedAt')
+        && nd().url is string && nd().url.size() <= 600
+        && nd().url.matches('^https://calendar[.]google[.]com/calendar/ical/[^ ]+[.]ics$');
+      allow create, update: if docId == 'override' && isMember()
+        && isCustodyMember()
+        && exactKeys(['place', 'day', 'updatedAt']) && isNow('updatedAt')
+        && nd().place in ['with', 'without'] && isDay(nd().day);
+      allow delete: if (docId == 'secret' && isOwner())
+        || (docId == 'override' && isMember()
+            && (isOwner() || isCustodyMember()));
     }
 
     match /config/{docId} {
