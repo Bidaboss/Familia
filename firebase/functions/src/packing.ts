@@ -9,9 +9,7 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { Timestamp } from 'firebase-admin/firestore';
 import { addDays, parisDay, type Member, type Notice } from './logic';
 import { deliver, type AnySender } from './prefs';
-import { featureAudience, loadMembers } from './store';
-
-export const PACKING_LIST = 'packingList';
+import { loadMembers } from './store';
 
 /** From this hour in Paris, the day before the departure. */
 export const PACKING_HOUR = 18;
@@ -63,7 +61,6 @@ export async function sendPackingReminders(db: Firestore, send: AnySender<Notice
   const tomorrow = addDays(parisDay(now), 1);
   const trips = await db.collection('trips').where('startDate', '==', tomorrow).get();
   if (trips.empty) return 0;
-  const only = await featureAudience(db, PACKING_LIST);
   const members = await loadMembers(db);
   let sent = 0;
   for (const trip of trips.docs) {
@@ -71,7 +68,6 @@ export async function sendPackingReminders(db: Firestore, send: AnySender<Notice
     const bags = await trip.ref.collection('bags').get();
     const left = new Map(bags.docs.map((b) => [b.id, leftIn(b.get('items'))]));
     for (const { recipientId, notice } of packingMessages(trip.id, String(trip.get('title') ?? ''), participantIds, left, members)) {
-      if (only([recipientId]).length === 0) continue;
       const settings = await db.doc(`members/${recipientId}/settings/notifications`).get();
       if (settings.get('packingReminder') === false) continue;
       try {

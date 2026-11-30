@@ -5,7 +5,7 @@
 
 import { Firestore } from 'firebase-admin/firestore';
 import { Notice } from './logic';
-import { featureOn, notify, Sender } from './store';
+import { notify, Sender } from './store';
 
 export interface JoinMeData {
   authorId: string;
@@ -25,16 +25,9 @@ export function joinMeNotice(shareId: string, share: JoinMeData): Notice {
   return { channel: 'joinMe', title: `${share.authorName} : rejoins-moi`, body, joinMeId: shareId };
 }
 
-/**
- * Who is told. Once the module is switched on for the family (config/app.features.places), every
- * recipient; before that, the admin principal only, so a try never reaches the family.
- */
+/** Who is told: every recipient but the author. */
 export async function onJoinMeCreated(db: Firestore, send: Sender, shareId: string, share: JoinMeData): Promise<number> {
-  let to = share.recipientIds.filter((id) => id !== share.authorId);
-  if (!(await featureOn(db, 'places'))) {
-    const owner = (await db.doc('config/family').get()).get('ownerMemberId');
-    to = to.filter((id) => typeof owner === 'string' && id === owner);
-  }
+  const to = share.recipientIds.filter((id) => id !== share.authorId);
   return to.length === 0 ? 0 : notify(db, send, to, joinMeNotice(shareId, share));
 }
 

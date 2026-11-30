@@ -152,6 +152,7 @@ class AlbumFeedCard(
         // Like a publication of photos (retour du 26/11, §11): the photo edge to edge in the card and
         // the black detail on a touch; there, a touch on the photo opens the album.
         FeedCardShell(
+            tag = FeedTag.Photos,
             tone = tone,
             onOpen = if (dark) openAlbum else LocalFeedCardDetail.current ?: openAlbum,
             header = if (dark) null else header,

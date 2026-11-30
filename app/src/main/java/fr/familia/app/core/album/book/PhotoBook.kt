@@ -9,7 +9,7 @@ import java.time.ZoneId
 import java.util.Locale
 
 /*
- * Le livre photo d'un album (PRD rév. 253, récit 59), behind Feature.PhotoBook: from the album of
+ * Le livre photo d'un album (PRD rév. 253, récit 59): from the album of
  * a trip or an event, the member picks the photos, their order and the ones shown big; the phone
  * makes a PDF (A4 landscape or square) with the engine of récits 47 and 53, and the share sheet opens.
  * Every photo of the album goes in, as the family already sees them (PRD rév. 254); only the

@@ -14,7 +14,7 @@ import java.text.Normalizer
 /*
  * The recipe book (PRD, récit 38): every member reads every recipe and writes their own. Only
  * its author edits and removes it (récit 114); the rules check the same
- * (firestore.rules, « Carnet de recettes »). Hidden behind Feature.Recipes.
+ * (firestore.rules, « Carnet de recettes »).
  */
 
 /** [memberId] set: only the recipes this member noted, from their profile (DESIGN-171). */
@@ -105,3 +105,19 @@ fun parseTags(text: String): List<String> = text.split(',')
     .filter { it.isNotEmpty() }
     .distinctBy { searchKey(it) }
     .take(Recipe.MAX_TAGS)
+
+/**
+ * The steps of « Durée » in the form (liste v2): 5 minutes up to an hour, then a quarter of an hour
+ * up to 3 h, half an hour up to 8 h, an hour up to a day ([Recipe.MAX_MINUTES]).
+ */
+val RECIPE_MINUTE_STEPS: List<Int> =
+    (5..60 step 5) + (75..180 step 15) + (210..480 step 30) + (540..Recipe.MAX_MINUTES step 60)
+
+/** « + »: the next step, from nothing to 5 minutes; a typed-in time goes to the step after it. */
+fun moreMinutes(minutes: Int?): Int = RECIPE_MINUTE_STEPS.firstOrNull { it > (minutes ?: 0) } ?: Recipe.MAX_MINUTES
+
+/** « − »: the step before, and nothing again below 5 minutes (the time stays optional). */
+fun lessMinutes(minutes: Int?): Int? = minutes?.let { m -> RECIPE_MINUTE_STEPS.lastOrNull { it < m } }
+
+/** 45 → (0, 45), 90 → (1, 30): the hours and minutes the screens write « 1 h 30 ». */
+fun hoursAndMinutes(minutes: Int): Pair<Int, Int> = minutes / 60 to minutes % 60

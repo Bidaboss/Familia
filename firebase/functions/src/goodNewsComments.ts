@@ -2,15 +2,12 @@
 // comment tells the author of the news, the member it is for and those who already commented, never
 // the one who wrote it, nor those who chose « Ne plus être prévenu »
 // (goodNews/{postId}/commentMutes/{memberId}) or hid the news for themselves. Sent by deliver on the
-// channel comments, like the reactions. Until the
-// fil d'actualité is switched on for the family (config/app.features.newsFeed), only the admin
-// principal is told. The news keeps its count of comments (commentCount) for the cards of the fil.
+// channel comments, like the reactions. The news keeps its count of comments (commentCount) for the cards of the fil.
 
 import type { Firestore } from 'firebase-admin/firestore';
 import { GoodNewsNotice, GoodNewsSender, preview } from './goodNews';
 import { mentionTitle, namedIn } from './mentions';
 import { deliver, noticeTime } from './prefs';
-import { featureAudience } from './store';
 
 export interface GoodNewsCommentData {
   text: string;
@@ -90,11 +87,9 @@ export async function onGoodNewsCommentCreated(
   const muted = new Set((await newsRef.collection('commentMutes').select().get()).docs.map((d) => d.id));
   const members = await db.collection('members').select('profile').get();
   const withApp = new Set(members.docs.filter((d) => d.get('profile') !== 'childWithoutApp').map((d) => d.id));
-  const audience = await featureAudience(db, 'newsFeed');
   let sent = 0;
   for (const { recipientIds, notice } of goodNewsCommentMessages(postId, news.data() as CommentedNews, comment, earlierIds, muted, withApp)) {
-    const to = audience(recipientIds);
-    if (to.length > 0) sent += await deliver(db, send, to, notice, now);
+    if (recipientIds.length > 0) sent += await deliver(db, send, recipientIds, notice, now);
   }
   return sent;
 }

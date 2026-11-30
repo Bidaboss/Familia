@@ -39,10 +39,8 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fredoka
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.detail.ChecklistActions
@@ -53,15 +51,15 @@ import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.checklistActions
 
 /** The number on the round « Valise »: what is left in my bag, plus the lines nobody has taken. */
-fun packingCount(items: List<fr.familia.app.core.model.TripItem>, bags: PackingUiState, packingOn: Boolean): Int =
-    items.count { it.assigneeId == null && !it.done } + if (packingOn) bags.bags.firstOrNull { it.owner.isMe }?.left ?: 0 else 0
+fun packingCount(items: List<fr.familia.app.core.model.TripItem>, bags: PackingUiState): Int =
+    items.count { it.assigneeId == null && !it.done } + (bags.bags.firstOrNull { it.owner.isMe }?.left ?: 0)
 
 /** The chip of the list shared by everyone, next to those of the bags. */
 const val PACKING_EVERYONE = "everyone"
 
 /**
  * « Valise » (récit 98): « Pour tout le monde », « Ma valise » and one chip per child who goes, one
- * list at a time. Only for those who go; with packingList off, only « À prévoir ».
+ * list at a time. Only for those who go.
  */
 @Composable
 fun TripPackingRoute(container: AppContainer?, currentMember: Member, tripId: String, open: String?, onBack: () -> Unit) {
@@ -74,11 +72,10 @@ fun TripPackingRoute(container: AppContainer?, currentMember: Member, tripId: St
     val packing = rememberPackingViewModel(container, currentMember, tripId)
     val state by detail.uiState.collectAsStateWithLifecycle()
     val bags by packing.uiState.collectAsStateWithLifecycle()
-    val packingOn = LocalFeatureFlags.current.isOn(Feature.PackingList)
     TripPackingScreen(
         state = state,
-        bags = if (packingOn) bags else PackingUiState(),
-        checklist = remember(detail, packingOn) { detail.checklistActions(currentMember.id, packingOn) },
+        bags = bags,
+        checklist = remember(detail) { detail.checklistActions(currentMember.id) },
         actions = packing.actions(),
         open = open,
         onBack = onBack,

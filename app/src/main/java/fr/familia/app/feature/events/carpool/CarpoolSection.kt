@@ -49,12 +49,10 @@ import fr.familia.app.R
 import fr.familia.app.core.ui.form.FormTileHeading
 import fr.familia.app.core.ui.form.FormOutlineButton
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Ride
 import fr.familia.app.core.place.DirectionsButton
 import fr.familia.app.core.place.directionsUri
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.trips.TripTimeButton
 import java.time.LocalTime
@@ -269,7 +267,7 @@ private fun CarCard(
             } else {
                 Text(stringResource(R.string.carpool_with, car.passengers.joinToString(", ") { it.firstName }), style = MaterialTheme.typography.bodyMedium)
             }
-            if (ride.from != null && LocalFeatureFlags.current.isOn(Feature.Places)) DirectionsButton(directionsUri(ride.from))
+            if (ride.from != null) DirectionsButton(directionsUri(ride.from))
             if (car.isMine) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(onClick = onEdit, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.carpool_edit)) }

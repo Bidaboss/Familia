@@ -35,3 +35,14 @@ fun groupByCategory(rows: List<RecipeRow>): List<RecipeGroup> {
     return RecipeCategory.entries.mapNotNull { category -> byCategory[category]?.let { RecipeGroup(category, it) } }
 }
 
+
+/** « 45 min », « 1 h », « 1 h 30 » (liste v2). */
+@androidx.compose.runtime.Composable
+fun recipeDuration(minutes: Int): String {
+    val (h, m) = hoursAndMinutes(minutes)
+    return when {
+        h == 0 -> androidx.compose.ui.res.stringResource(R.string.recipe_minutes, m)
+        m == 0 -> androidx.compose.ui.res.stringResource(R.string.recipe_hours, h)
+        else -> androidx.compose.ui.res.stringResource(R.string.recipe_hours_minutes, h, m)
+    }
+}

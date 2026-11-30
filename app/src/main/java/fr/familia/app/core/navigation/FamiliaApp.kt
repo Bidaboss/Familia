@@ -71,14 +71,12 @@ import fr.familia.app.feature.update.InAppUpdateDialogs
 import fr.familia.app.feature.update.LocalInAppUpdater
 import fr.familia.app.feature.update.rememberInAppUpdater
 import fr.familia.app.core.model.Family
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.memberInitials
 import fr.familia.app.core.model.GoodDealKind
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.notifications.NotificationChannels
-import fr.familia.app.core.model.FeatureFlags
 import fr.familia.app.core.model.UsageScreen
-import fr.familia.app.core.ui.LocalFeatureFlags
+import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.feature.update.UpdateCheckRoute
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
@@ -206,12 +204,10 @@ import fr.familia.app.feature.joinme.JoinMeRoute
 import fr.familia.app.feature.polls.edit.PollEditRoute
 import fr.familia.app.feature.polls.list.PollsRoute
 import fr.familia.app.feature.home.HomeActions
-import fr.familia.app.feature.home.HomePreferences
 import fr.familia.app.feature.settings.appearance.AppIconSwitcher
 import fr.familia.app.feature.gifts.share.SharedWish
 import fr.familia.app.feature.gifts.share.ShareEntry
 import fr.familia.app.feature.gifts.share.ShareTargetSwitch
-import fr.familia.app.feature.gifts.share.shareEntryFor
 import fr.familia.app.feature.usage.UsageRoute
 import fr.familia.app.feature.calendarfeed.CalendarFeedRoute
 import fr.familia.app.feature.feedback.FeedbackFormDestination
@@ -229,8 +225,6 @@ import fr.familia.app.feature.albums.AlbumsRoute
 import fr.familia.app.feature.settings.appearance.AppearanceScreen
 import fr.familia.app.core.welcome.OpeningStyle
 import fr.familia.app.core.welcome.WelcomeHost
-import fr.familia.app.core.welcome.WELCOME_OFF_WAIT_MILLIS
-import fr.familia.app.core.welcome.WELCOME_WAIT_MILLIS
 import fr.familia.app.core.welcome.WelcomePreferences
 import fr.familia.app.feature.settings.appearance.ThemePreferences
 import fr.familia.app.core.theme.FamiliaClay
@@ -396,15 +390,15 @@ fun FamiliaApp(
     onWeeklyQuestionOpened: () -> Unit = {},
     openSouvenir: Boolean = false,
     onSouvenirOpened: () -> Unit = {},
-    /** The poll of a tapped notification, to open once its module shows. */
+    /** The poll of a tapped notification, to open. */
     openPollId: String? = null,
     onPollOpened: () -> Unit = {},
     openJoinMe: Boolean = false,
     onJoinMeOpened: () -> Unit = {},
-    /** The time capsule of a tapped notification, to open once its module shows (récit 39). */
+    /** The time capsule of a tapped notification, to open (récit 39). */
     openCapsuleId: String? = null,
     onCapsuleOpened: () -> Unit = {},
-    /** « La semaine de la famille » of a tapped notification, to open once its module shows (récit 36). */
+    /** « La semaine de la famille » of a tapped notification, to open (récit 36). */
     /** The Sunday (AAAA-MM-JJ) of the recap notice that was touched, or null. */
     openRecap: String? = null,
     onRecapOpened: () -> Unit = {},
@@ -448,7 +442,6 @@ fun FamiliaApp(
     // last screen (spec « tuto et aide », récit 25).
     val context = LocalContext.current
     val onboarding = remember(context) { OnboardingPreferences(context.applicationContext) }
-    val homePrefs = remember(context) { HomePreferences(context.applicationContext) }
     val themePrefs = remember(context) { ThemePreferences(context.applicationContext) }
     var chosenTheme by remember { mutableStateOf(themePrefs.theme) }
     var highContrast by remember { mutableStateOf(themePrefs.highContrast) }
@@ -464,21 +457,14 @@ fun FamiliaApp(
     var showWelcome by rememberSaveable { mutableStateOf(welcome.style == OpeningStyle.Long) }
     if (showWelcome && !viewingAs) {
         val welcomeFamily = remember(container) { container?.memberRepository?.observeFamily() }
-        val welcomeConfig = remember(container) { container?.appConfigRepository?.observeAppConfig() }
         // The profile photos already on the phone go in the fruits; the others keep their letters.
         val welcomePhotos by rememberMemberPhotos(container?.memberPhotoRepository)
         WelcomeHost(
             family = welcomeFamily,
-            config = welcomeConfig,
             me = currentMember,
-            onPlayed = {
-                welcome.seen = true
-                welcome.knownOff = false
-            },
+            onPlayed = { welcome.seen = true },
             onDone = { showWelcome = false },
             photos = welcomePhotos,
-            waitMillis = if (welcome.knownOff) WELCOME_OFF_WAIT_MILLIS else WELCOME_WAIT_MILLIS,
-            onModuleOff = { welcome.knownOff = true },
         )
         return
     }
@@ -489,25 +475,12 @@ fun FamiliaApp(
         val familyFlow = remember(container) { container?.memberRepository?.observeFamily() ?: flowOf(null) }
         val family by familyFlow.collectAsStateWithLifecycle(initialValue = null)
         val answersForChildren = family?.let { answerableMembers(currentMember, it).size > 1 } ?: false
-        // Cadeaux and Entraide get a screen only while their module shows (AVIS-18).
-        val tutoConfigs = remember(container) {
-            container?.appConfigRepository?.observeAppConfig()?.catch { } ?: flowOf(null)
-        }
-        val tutoConfig by tutoConfigs.collectAsStateWithLifecycle(initialValue = null)
-        val tutoFlags = FeatureFlags(
-            tutoConfig?.features.orEmpty(),
-            isOwner = family?.ownerId != null && family?.ownerId == currentMember.id,
-        )
-        // Read during the tutorial, so a new phone opens on the Accueil right after it.
-        LaunchedEffect(tutoConfig, family) {
-            if (tutoConfig != null && family != null) homePrefs.homeOn = tutoFlags.isOn(Feature.Home)
-        }
         OnboardingRoute(
             answersForChildren = answersForChildren,
-            gifts = tutoFlags.isOn(Feature.Gifts),
-            helpRequests = tutoFlags.isOn(Feature.HelpRequests),
+            gifts = true,
+            helpRequests = true,
             // Switched on for the family, not just seen by the admin principal: only then is time counted.
-            usage = tutoFlags.isOnForFamily(Feature.Usage),
+            usage = true,
         ) {
             onboarding.markSeen()
             showOnboarding = false
@@ -535,131 +508,105 @@ fun FamiliaApp(
     val updater = rememberInAppUpdater()
     WhatsNewHost(appConfig, currentMember, BuildConfig.VERSION_CODE.toLong(), freshInstall, onOpen = navController::openWhatsNew)
 
-    // Modules still in test are shown to the admin principal only, until switched on in
-    // Administration (config/app.features). The owner is read from the live family.
+    // The family is read live, for the dialog of an update.
     val liveFamilyFlow = remember(container) {
         container?.memberRepository?.observeFamily()?.catch { emit(Family(emptyList(), emptyList())) } ?: flowOf(null)
     }
     val liveFamily by liveFamilyFlow.collectAsStateWithLifecycle(initialValue = null)
     // While the update downloads, the family turns around the tree (DESIGN, 18/11).
     InAppUpdateDialogs(updater, update, liveFamily, currentMember, container?.memberPhotoRepository)
-    val ownerId = liveFamily?.ownerId
-    val features = FeatureFlags(appConfig?.features.orEmpty(), isOwner = ownerId != null && ownerId == currentMember.id)
+    // The owner of the family (admin principal), for what only they may do.
+    val isOwner = liveFamily?.ownerId?.let { it == currentMember.id } == true
 
-    // « Partager » to Familia (récits 8 bis and 50): in the share menu only with its module, and a
-    // shared link opens a new wish once the modules are known. Module off: the link is dropped.
-    val shareEntry = shareEntryFor(
-        gifts = features.isOn(Feature.Gifts),
-        shareToWishes = features.isOn(Feature.ShareToWishes),
-        wishFromShare = features.isOn(Feature.WishFromShare),
-    )
+    // « Partager » to Familia (récits 8 bis and 50): « Ajouter à mes envies » in the share menu
+    // while someone is signed in, and a shared link opens a new wish.
     val shareSwitch = remember(context) { ShareTargetSwitch(context.applicationContext) }
-    LaunchedEffect(appConfig, ownerId) {
-        if (appConfig != null && ownerId != null) shareSwitch.set(shareEntry)
-    }
-    LaunchedEffect(sharedWish, appConfig, ownerId) {
-        if (sharedWish != null && appConfig != null && ownerId != null) {
-            if (shareEntry != null) {
-                navController.navigate(
-                    GiftItemEditDestination(
-                        wishesListId(currentMember.id),
-                        sharedUrl = sharedWish.url,
-                        sharedTitle = sharedWish.title,
-                        fromShare = shareEntry == ShareEntry.AddToWishes,
-                    ),
-                )
-            }
+    LaunchedEffect(shareSwitch) { shareSwitch.set(ShareEntry.AddToWishes) }
+    LaunchedEffect(sharedWish) {
+        if (sharedWish != null) {
+            navController.navigate(
+                GiftItemEditDestination(
+                    wishesListId(currentMember.id),
+                    sharedUrl = sharedWish.url,
+                    sharedTitle = sharedWish.title,
+                    fromShare = true,
+                ),
+            )
             onSharedWishOpened()
         }
     }
 
-    // The Accueil (récit 29) is the first tab and the start screen once its module shows. The start
-    // is read from the phone at once, and kept for this opening even if the module changes.
+    // The Accueil (récit 29) is the first tab and the start screen.
     val startTab = TopLevelDestination.START
-    LaunchedEffect(appConfig, ownerId) {
-        if (appConfig != null && ownerId != null) homePrefs.homeOn = features.isOn(Feature.Home)
-    }
 
-    // The Entraide tab and its entry points stay hidden while the module is off (PRD rév. 120).
-    val helpRequestsOn = features.isOn(Feature.HelpRequests)
     // The Planning is a page since DESIGN-55 (récit 82): the bar holds the others, « Tout Familia » at its center.
-    val tabs = TopLevelDestination.visible(features)
-    // A list or a trip opens only once its module shows (démo du 21: no trace of a module off).
-    val giftsOn = features.isOn(Feature.Gifts)
-    val tripsOn = features.isOn(Feature.Trips)
-    LaunchedEffect(openListId, giftsOn) {
-        if (openListId != null && giftsOn) {
+    val tabs = TopLevelDestination.TABS
+    // A list or a trip of a tapped notification.
+    LaunchedEffect(openListId) {
+        if (openListId != null) {
             navController.navigate(GiftListDestination(openListId))
             onListOpened()
         }
     }
-    LaunchedEffect(openTripId, tripsOn) {
-        if (openTripId != null && tripsOn) {
+    LaunchedEffect(openTripId) {
+        if (openTripId != null) {
             navController.navigate(TripDetailDestination(openTripId))
             onTripOpened()
         }
     }
-    // The notification channels of a module appear in the Android settings once it shows.
-    LaunchedEffect(features) { NotificationChannels.create(context.applicationContext, features) }
-    // A notification of a coup de main opens it only once the module shows; otherwise it is dropped.
-    LaunchedEffect(openHelpRequestId, helpRequestsOn) {
-        if (openHelpRequestId != null && helpRequestsOn) {
+    // A notification of a coup de main opens it.
+    LaunchedEffect(openHelpRequestId) {
+        if (openHelpRequestId != null) {
             navController.navigate(HelpRequestDetailDestination(openHelpRequestId))
             onHelpRequestOpened()
         }
     }
-    // Same for a good news (PRD, récit 32), while its module is off.
-    val goodNewsOn = features.isOn(Feature.GoodNews)
-    LaunchedEffect(openGoodNewsId, goodNewsOn) {
-        if (openGoodNewsId != null && goodNewsOn) {
+    // Same for a good news (PRD, récit 32).
+    LaunchedEffect(openGoodNewsId) {
+        if (openGoodNewsId != null) {
             navController.navigate(GoodNewsDetailDestination(openGoodNewsId))
             onGoodNewsOpened()
         }
     }
     // And for the question of the week (récit 37).
-    val weeklyOn = features.isOn(Feature.WeeklyQuestion)
-    val souvenirsOn = features.isOn(Feature.Souvenirs)
-    LaunchedEffect(openSouvenir, souvenirsOn) {
-        if (openSouvenir && souvenirsOn) {
+    LaunchedEffect(openSouvenir) {
+        if (openSouvenir) {
             navController.navigate(MemberProfileDestination(currentMember.id))
             onSouvenirOpened()
         }
     }
-    LaunchedEffect(openWeeklyQuestionId, weeklyOn) {
-        if (openWeeklyQuestionId != null && weeklyOn) {
+    LaunchedEffect(openWeeklyQuestionId) {
+        if (openWeeklyQuestionId != null) {
             navController.navigate(WeeklyQuestionDestination(openWeeklyQuestionId))
             onWeeklyQuestionOpened()
         }
     }
 
     // And for a poll (récits 2 bis et 2 ter).
-    val pollsOn = features.isOn(Feature.Polls)
     LaunchedEffect(openMemberId) {
         if (openMemberId != null) {
             navController.navigate(MemberProfileDestination(openMemberId))
             onMemberOpened()
         }
     }
-    LaunchedEffect(openPollId, pollsOn) {
-        if (openPollId != null && pollsOn) {
+    LaunchedEffect(openPollId) {
+        if (openPollId != null) {
             navController.navigate(PollDetailDestination(openPollId))
             onPollOpened()
         }
     }
 
     // And for a « Rejoignez-moi » (récit 33): its card is on the Accueil.
-    val placesOn = features.isOn(Feature.Places) && features.isOn(Feature.Home)
-    LaunchedEffect(openJoinMe, placesOn) {
-        if (openJoinMe && placesOn) {
+    LaunchedEffect(openJoinMe) {
+        if (openJoinMe) {
             navController.navigateToTab(TopLevelDestination.Home)
             onJoinMeOpened()
         }
     }
 
     // And for a time capsule that opened today (récit 39).
-    val capsulesOn = features.isOn(Feature.Capsules)
-    LaunchedEffect(openCapsuleId, capsulesOn) {
-        if (openCapsuleId != null && capsulesOn) {
+    LaunchedEffect(openCapsuleId) {
+        if (openCapsuleId != null) {
             navController.navigate(CapsuleDetailDestination(openCapsuleId))
             onCapsuleOpened()
         }
@@ -667,11 +614,9 @@ fun FamiliaApp(
 
     // And for « La semaine de la famille » (récit 36). The notice of the last Sunday of the month,
     // with the slideshow on, opens the slideshow of that month instead (récit 42), whenever touched.
-    val recapOn = features.isOn(Feature.Recap)
-    val slideshowOn = features.isOn(Feature.MonthSlideshow)
-    LaunchedEffect(openRecap, recapOn, slideshowOn) {
-        if (openRecap != null && recapOn) {
-            val month = if (slideshowOn) slideshowMonthOf(openRecap) else null
+    LaunchedEffect(openRecap) {
+        if (openRecap != null) {
+            val month = slideshowMonthOf(openRecap)
             if (month != null) {
                 navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) { launchSingleTop = true }
             } else {
@@ -700,31 +645,28 @@ fun FamiliaApp(
         }
         if (openFeedback != null) onFeedbackOpened()
     }
-    // The bons plans of the day (récit 45): Entraide, turned to its Bons plans, once the modules
-    // are known. Module off: Entraide alone, and the tap is spent either way, so switching the
-    // module on later does not jump to Bons plans.
+    // The bons plans of the day (récit 45): Entraide, turned to its Bons plans.
     var entraideOnGoodDeals by remember { mutableStateOf(0) }
     // A sub-tab of Entraide asked from « Tout Familia » (PRODUIT-118), spent once Entraide shows it.
     var entraideTab by remember { mutableStateOf<EntraideTab?>(null) }
-    val goodDealsSwitchOn = features.isOn(Feature.GoodDeals)
-    LaunchedEffect(openGoodDeals, appConfig, ownerId) {
-        if (openGoodDeals && appConfig != null && ownerId != null) {
-            if (goodDealsSwitchOn) entraideOnGoodDeals++
-            if (helpRequestsOn) navController.navigateToTab(TopLevelDestination.HelpRequests)
+    LaunchedEffect(openGoodDeals) {
+        if (openGoodDeals) {
+            entraideOnGoodDeals++
+            navController.navigateToTab(TopLevelDestination.HelpRequests)
             onGoodDealsOpened()
         }
     }
 
-    // On se prête (récit 51): the thing itself, once the modules are known; module off, the tap is spent.
-    LaunchedEffect(openLendItemId, appConfig, ownerId) {
-        if (openLendItemId != null && appConfig != null && ownerId != null) {
-            if (features.isOn(Feature.Lending)) navController.navigate(LendItemDetailDestination(openLendItemId))
+    // On se prête (récit 51): the thing itself.
+    LaunchedEffect(openLendItemId) {
+        if (openLendItemId != null) {
+            navController.navigate(LendItemDetailDestination(openLendItemId))
             onLendItemOpened()
         }
     }
 
 
-    // Annonces de l'admin (récit 69): the whole message, whatever the module says now (it was sent).
+    // Annonces de l'admin (récit 69): the whole message.
     LaunchedEffect(openAnnouncementId) {
         if (openAnnouncementId != null) {
             navController.navigate(AnnouncementDestination(openAnnouncementId)) { launchSingleTop = true }
@@ -792,10 +734,9 @@ fun FamiliaApp(
         }
     }
 
-    // Time spent in the app (PRD, récit 1 nonies): counted on this phone only once the module is on
-    // for the family, the admin principal included, then sent once a day.
+    // Time spent in the app (PRD, récit 1 nonies): counted on this phone, then sent once a day.
     val usageTracker = container?.usageTracker
-    if (usageTracker != null && features.isOnForFamily(Feature.Usage)) {
+    if (usageTracker != null) {
         val usageScreen = UsageScreen.forRoute(currentDestination?.route)
         LifecycleStartEffect(usageTracker, currentMember.id) {
             usageTracker.start(currentMember.id)
@@ -804,25 +745,18 @@ fun FamiliaApp(
         LaunchedEffect(usageTracker, usageScreen) { usageTracker.show(usageScreen) }
     }
 
-    // The theme chosen on this phone shows once the Thèmes module is on; before, Classique (DESIGN-7).
-    // « Selon la saison » is read again each day the app comes back (récit 113, règle 16).
-    val themesOn = features.isOn(Feature.Themes)
+    // The theme chosen on this phone. « Selon la saison » is read again each day the app comes back (récit 113, règle 16).
     var today by remember { mutableStateOf(LocalDate.now()) }
     LifecycleStartEffect(Unit) {
         today = LocalDate.now()
         onStopOrDispose { }
     }
-    // « Contraste fort » is an accessibility setting: it holds even with the Thèmes module off (C1 de #615).
-    val shownTheme = when {
-        highContrast -> FamiliaThemeId.HighContrast
-        !themesOn -> FamiliaThemeId.Classic
-        else -> chosenTheme.on(today)
-    }
+    val shownTheme = if (highContrast) FamiliaThemeId.HighContrast else chosenTheme.on(today)
     FamiliaTheme(
         theme = shownTheme,
         seeds = true,
-        titleFont = if (themesOn) chosenTitleFont else TitleFont.Round,
-        bodyFont = if (themesOn) chosenBodyFont else BodyFont.Normal,
+        titleFont = chosenTitleFont,
+        bodyFont = chosenBodyFont,
     ) {
     CompositionLocalProvider(
         LocalOpenHelp provides { navController.navigate(HelpDestination) { launchSingleTop = true } },
@@ -834,7 +768,7 @@ fun FamiliaApp(
         LocalMascotFruits provides remember(liveFamily, currentMember) {
             liveFamily?.let { welcomeFruits(it, currentMember) }.orEmpty()
         },
-        LocalFeatureFlags provides features,
+        LocalIsOwner provides isOwner,
         // « Économie de batterie » (récit 112, règle 46): one receiver for the whole app.
         LocalBatterySaving provides watchBatterySaving(),
         // « @Prénom » in the texts and comments (l'admin, 19/11).
@@ -868,6 +802,8 @@ fun FamiliaApp(
                 currentMember = currentMember,
                 postId = which.takeIf { it != PostSheetNew },
                 onClose = { postSheet = null },
+                // « 📊 Sondage » (l'admin, 30/11): the polls come in by « Publier ».
+                onNewPoll = if (canAskPoll(currentMember)) ({ navController.navigate(PollEditDestination) }) else null,
             )
         }
         if (accountOpen) {
@@ -877,8 +813,8 @@ fun FamiliaApp(
                 container = container,
                 member = currentMember,
                 actions = AccountActions(
-                    onOpenProfile = if (souvenirsOn) ({ navController.navigate(MemberProfileDestination(currentMember.id)) }) else null,
-                    onOpenAppearance = if (themesOn) ({ navController.navigate(AppearanceDestination) }) else null,
+                    onOpenProfile = ({ navController.navigate(MemberProfileDestination(currentMember.id)) }),
+                    onOpenAppearance = ({ navController.navigate(AppearanceDestination) }),
                     onOpenNotifications = { navController.navigate(NotificationSettingsDestination) },
                     onOpenHelp = { navController.navigate(HelpDestination) { launchSingleTop = true } },
                     onOpenWhatsNew = { navController.navigate(WhatsNewDestination) { launchSingleTop = true } },
@@ -886,16 +822,16 @@ fun FamiliaApp(
                     // Nothing leaves the app while the admin looks through a member's eyes.
                     onOpenFeedback = if (inViewAs) null else ({ navController.navigate(FeedbackFormDestination(FeedbackOrigin.Family.key)) }),
                     onShareApp = if (inViewAs) null else ({ owner -> shareApp(shareContext, owner) }),
-                    onOpenChildrenUsage = if (features.isOn(Feature.Usage)) ({ navController.navigate(UsageDestination) }) else null,
+                    onOpenChildrenUsage = ({ navController.navigate(UsageDestination) }),
                     onOpenAdministration = { navController.navigate(AdministrationDestination) },
-                    onOpenCalendarFeed = if (features.isOn(Feature.CalendarFeed) && !inViewAs) ({ navController.navigate(CalendarFeedDestination) }) else null,
+                    onOpenCalendarFeed = if (!inViewAs) ({ navController.navigate(CalendarFeedDestination) }) else null,
                 ),
                 onDismiss = { accountOpen = false },
             )
         }
         // Récit 113: with a photo theme, the Accueil lies on its photo, under the status bar too, and
         // draws its own header in place of the title bar (règles 2, 3, 9 à 11).
-        val photoTheme = LocalPhotoTheme.current?.takeIf { currentDestination.isOn(TopLevelDestination.Home) && features.isOn(Feature.Home) }
+        val photoTheme = LocalPhotoTheme.current?.takeIf { currentDestination.isOn(TopLevelDestination.Home) }
         val photoScroll = remember { PhotoScroll() }
         // The 8 photos into the cache once a photo shows, on Wi-Fi only (prefetchThemePhotos).
         val appContext = LocalContext.current.applicationContext
@@ -923,26 +859,16 @@ fun FamiliaApp(
             topBar = {
                 // The tabs get a title bar, with the « ? » of their screen (spec « tuto et aide », récit 26).
                 val tab = TopLevelDestination.entries.firstOrNull { currentDestination.isOn(it) }
-                // The Bonnes nouvelles, the question of the week and the trips have their card on the
-                // Accueil: the Planning bar keeps them only while the Accueil is off, so its title is
-                // never cut (audit DESIGN n°4).
-                val viaPlanning = !features.isOn(Feature.Home)
-                val onGoodNews = if (goodNewsOn && viaPlanning) ({ navController.navigate(GoodNewsFeedDestination) }) else null
-                val onWeekly = if (weeklyOn && viaPlanning) ({ navController.navigate(WeeklyQuestionDestination()) }) else null
-                val onTrips = if (features.isOn(Feature.Trips) && viaPlanning) ({ navController.navigate(TripsDestination) { launchSingleTop = true } }) else null
                 // The Voyages list draws its own sky-colored bar.
                 if (tab != null && tab != TopLevelDestination.Trips && photoTheme == null) {
                     TabTopBar(
                         tab, currentMember,
                         scrollBehavior = topBarScroll,
                         onPhoto = giftsPhoto != null,
-                        onOpenTrips = onTrips,
-                        onGoodNews = onGoodNews,
-                        onWeeklyQuestion = onWeekly,
                         onAccount = { accountOpen = true },
                         greeting = if (tab == TopLevelDestination.Home) stringResource(R.string.home_r1_greeting, currentMember.firstName) else null,
                         // The Planning is a page (récit 82), and Entraide once Voyages is in the bar: the round « Retour » goes back to the Accueil.
-                        onBack = if (TopLevelDestination.isPage(tab, features)) ({ if (!navController.popBackStack()) navController.navigateToTab(TopLevelDestination.Home) }) else null,
+                        onBack = if (TopLevelDestination.isPage(tab)) ({ if (!navController.popBackStack()) navController.navigateToTab(TopLevelDestination.Home) }) else null,
                     )
                 }
             },
@@ -1043,14 +969,10 @@ fun FamiliaApp(
                                 onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
                                 onOpenPlanning = { navController.navigateToTab(TopLevelDestination.Planning) },
                                 onOpenHelpRequest = { id -> navController.navigate(HelpRequestDetailDestination(id)) },
-                                onOpenWishes = if (features.isOn(Feature.Gifts)) {
-                                    { id -> navController.navigate(GiftListDestination(wishesListId(id))) }
-                                } else {
-                                    null
-                                },
+                                onOpenWishes = { id -> navController.navigate(GiftListDestination(wishesListId(id))) },
                                 onOpenList = { id -> navController.navigate(GiftListDestination(id)) },
                                 onOpenGoodDeal = { id -> navController.navigate(GoodDealDetailDestination(id)) },
-                                onOpenSurprise = if (features.isOnForFamily(Feature.SurpriseButton)) ({ id -> navController.navigate(SurpriseDestination(id)) }) else null,
+                                onOpenSurprise = ({ id -> navController.navigate(SurpriseDestination(id)) }),
                                 onOpenGifts = { navController.navigateToTab(TopLevelDestination.Gifts) },
                                 onOpenTrip = { id -> navController.navigate(TripDetailDestination(id)) },
                                 onOpenPacking = { id -> navController.navigate(TripPackingDestination(id)) },
@@ -1065,11 +987,7 @@ fun FamiliaApp(
                                 onOpenPolls = { navController.navigate(PollsDestination) { launchSingleTop = true } },
                                 onNewPoll = { navController.navigate(PollEditDestination) },
                                 onNewTrip = { navController.navigate(TripEditDestination()) },
-                                onOpenTrips = if (features.isOn(Feature.Trips)) {
-                                    { navController.navigate(TripsDestination) { launchSingleTop = true } }
-                                } else {
-                                    null
-                                },
+                                onOpenTrips = { navController.navigate(TripsDestination) { launchSingleTop = true } },
                             ),
                             onOpenGoodNewsFeed = { navController.navigate(GoodNewsFeedDestination) },
                             onOpenGoodNews = { id -> navController.navigate(GoodNewsDetailDestination(id)) },
@@ -1109,13 +1027,11 @@ fun FamiliaApp(
                     composable<AllFamiliaDestination> {
                         // Se souvenir en un seul lieu (récit 71): only with the fil on; off, nothing moves.
                         // No green note about the memories that moved (l'admin le 18/11, 23 h 47).
-                        val memoriesInFeed = features.isOnForFamily(Feature.NewsFeed)
                         AllFamiliaScreen(
                             modules = allModules(
-                                features,
                                 helpBadge,
                                 navController,
-                                reviewYear = openableReviewYear(LocalDate.now(), forCard = memoriesInFeed),
+                                reviewYear = openableReviewYear(LocalDate.now(), forCard = true),
                                 onEntraideTab = { tab ->
                                     entraideTab = tab
                                     navController.leaveAllFamiliaFor(TopLevelDestination.HelpRequests)
@@ -1145,7 +1061,7 @@ fun FamiliaApp(
                                 }
                             },
                             onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
-                            onOpenTrips = if (features.isOn(Feature.Trips)) ({ navController.navigate(TripsDestination) { launchSingleTop = true } }) else null,
+                            onOpenTrips = ({ navController.navigate(TripsDestination) { launchSingleTop = true } }),
                             onOpenFeedPhotos = { month -> navController.navigate(FeedPhotosDestination(month.year, month.monthValue)) },
                         )
                     }
@@ -1169,7 +1085,7 @@ fun FamiliaApp(
                                 navController.navigate(HostChallengeDestination(month.year, month.monthValue)) { launchSingleTop = true }
                             },
                             onOpenWeekly = { navController.navigate(WeeklyQuestionDestination()) },
-                            onShareGoodNews = if (goodNewsOn) ({ navController.navigate(GoodNewsEditDestination()) }) else null,
+                            onShareGoodNews = ({ navController.navigate(GoodNewsEditDestination()) }),
                         )
                     }
                     composable<HostChallengeDestination> { entry ->
@@ -1189,9 +1105,9 @@ fun FamiliaApp(
                             onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
                             onOpenTrip = { id -> navController.navigate(TripDetailDestination(id)) },
                             // « + Ajouter » and the card « Sondages » replace the buttons of the bar (récit 75).
-                            onAddPoll = if (pollsOn && canAskPoll(currentMember)) ({ navController.navigate(PollEditDestination) }) else null,
-                            onOpenPolls = if (pollsOn) ({ navController.navigate(PollsDestination) { launchSingleTop = true } }) else null,
-                            polls = if (pollsOn) rememberPollsSummary(container, currentMember.id) else PollsSummary(),
+                            onAddPoll = if (canAskPoll(currentMember)) ({ navController.navigate(PollEditDestination) }) else null,
+                            onOpenPolls = ({ navController.navigate(PollsDestination) { launchSingleTop = true } }),
+                            polls = rememberPollsSummary(container, currentMember.id),
                             startDay = planningStart?.let(LocalDate::ofEpochDay),
                             onStartShown = { planningStart = null },
                         )
@@ -1249,9 +1165,9 @@ fun FamiliaApp(
                             onAddTrip = { navController.navigate(TripEditDestination()) },
                             onOpenCarnet = { navController.navigate(TripCarnetDestination) { launchSingleTop = true } },
                             onAccount = { accountOpen = true },
-                            // A tab of the bar when its module is on: no « Retour » then.
+                            // A tab of the bar: no « Retour » then.
                             onBack = if (TopLevelDestination.Trips in tabs) null else ({ navController.popBackStack() }),
-                            onOpenAlbums = if (features.isOn(Feature.Trips) || features.isOn(Feature.EventAlbums)) ({ navController.navigate(AlbumsDestination) { launchSingleTop = true } }) else null,
+                            onOpenAlbums = { navController.navigate(AlbumsDestination) { launchSingleTop = true } },
                         )
                     }
                     composable<TripDetailDestination> { entry ->
@@ -1285,7 +1201,7 @@ fun FamiliaApp(
                             },
                             onBack = { navController.popBackStack() },
                             // The accounts are for the adults who take part (récit 16 bis); the trip view checks the participant.
-                            onOpenExpenses = if (features.isOn(Feature.Expenses) && currentMember.profile == MemberProfile.Adult) {
+                            onOpenExpenses = if (currentMember.profile == MemberProfile.Adult) {
                                 { navController.navigate(TripExpensesDestination(tripId)) }
                             } else {
                                 null
@@ -1431,7 +1347,7 @@ fun FamiliaApp(
                             tripId = tripId,
                             startPhotoId = route.photoId,
                             onBack = { navController.popBackStack() },
-                            onMakeBook = if (features.isOn(Feature.PhotoBook) && !viewingAs) {
+                            onMakeBook = if (!viewingAs) {
                                 { navController.navigate(PhotoBookDestination(PhotoBookDestination.TRIP, tripId)) }
                             } else {
                                 null
@@ -1491,7 +1407,7 @@ fun FamiliaApp(
                             eventId = eventId,
                             onEdit = { navController.navigate(EventEditDestination(eventId)) },
                             onOpenAlbum = { navController.navigate(EventAlbumDestination(eventId)) },
-                            onOpenRecipe = if (features.isOn(Feature.Recipes)) ({ id -> navController.navigate(RecipeDetailDestination(id)) }) else null,
+                            onOpenRecipe = ({ id -> navController.navigate(RecipeDetailDestination(id)) }),
                             onNewPoll = { navController.navigate(EventPollEditDestination(eventId)) },
                             onOpenPoll = { id -> navController.navigate(PollDetailDestination(id)) },
                             onBack = { navController.popBackStack() },
@@ -1579,7 +1495,7 @@ fun FamiliaApp(
                             container = container,
                             currentMember = currentMember,
                             onBack = { navController.popBackStack() },
-                            onOpenProfile = if (souvenirsOn) ({ id -> navController.navigate(MemberProfileDestination(id)) }) else null,
+                            onOpenProfile = ({ id -> navController.navigate(MemberProfileDestination(id)) }),
                         )
                     }
                     composable<PhotoBookDestination> { entry ->
@@ -1651,7 +1567,7 @@ fun FamiliaApp(
                             eventId = eventId,
                             startPhotoId = route.photoId,
                             onBack = { navController.popBackStack() },
-                            onMakeBook = if (features.isOn(Feature.PhotoBook) && !viewingAs) {
+                            onMakeBook = if (!viewingAs) {
                                 { navController.navigate(PhotoBookDestination(PhotoBookDestination.EVENT, eventId)) }
                             } else {
                                 null
@@ -1788,14 +1704,10 @@ fun FamiliaApp(
                             onOpenSurprise = { id -> navController.navigate(SurpriseDestination(id)) },
                             onPrepareSurprise = { id -> navController.navigate(SurpriseEditDestination(beneficiaryId = id)) },
                             // « Mes idées » of a list of wishes (correctif E4): my notebook, for that person.
-                            onAddIdea = if (features.isOn(Feature.GiftNotebook)) ({ id -> navController.navigate(NotebookIdeaDestination(personId = id)) }) else null,
+                            onAddIdea = ({ id -> navController.navigate(NotebookIdeaDestination(personId = id)) }),
                             onOpenIdea = { id -> navController.navigate(NotebookIdeaDestination(entryId = id)) },
-                            showClaimOccasion = features.isOn(Feature.WishesReveal),
-                            onOpenBeneficiary = if (features.isOn(Feature.MemberCard)) {
-                                { id -> navController.navigate(MemberProfileDestination(id)) }
-                            } else {
-                                null
-                            },
+                            showClaimOccasion = true,
+                            onOpenBeneficiary = { id -> navController.navigate(MemberProfileDestination(id)) },
                         )
                     }
                     composable<GiftListEditDestination> { entry ->
@@ -1828,17 +1740,15 @@ fun FamiliaApp(
                     // --- Coups de main ---
                     composable<HelpRequestsRoute> {
                         // Récit 45: the « Bons plans » beside the coups de main, behind their switch.
-                        val goodDealsOn = LocalFeatureFlags.current.isOn(Feature.GoodDeals)
-                        val lendingOn = LocalFeatureFlags.current.isOn(Feature.Lending)
                         EntraideTabs(
-                            goodDealsOn = goodDealsOn,
+                            goodDealsOn = true,
                             help = {
                                 HelpRequestsRoute(
                                     container = container,
                                     currentMember = currentMember,
                                     onAsk = { navController.navigate(HelpRequestEditDestination()) },
                                     onOpenRequest = { id -> navController.navigate(HelpRequestDetailDestination(id)) },
-                                    showTitle = !goodDealsOn && !lendingOn,
+                                    showTitle = false,
                                 )
                             },
                             goodDeals = {
@@ -1853,7 +1763,7 @@ fun FamiliaApp(
                             open = entraideTab,
                             onOpened = { entraideTab = null },
                             // Récit 51: « On se prête », behind its switch. The form and the sheet come next.
-                            lendingOn = lendingOn,
+                            lendingOn = true,
                             lending = {
                                 LendItemsRoute(
                                     container = container,
@@ -1959,7 +1869,7 @@ fun FamiliaApp(
                             questionId = entry.toRoute<WeeklyQuestionDestination>().questionId,
                             onBack = { navController.popBackStack() },
                             onArchive = { navController.navigate(WeeklyArchiveDestination) { launchSingleTop = true } },
-                            onShareGoodNews = if (goodNewsOn) ({ navController.navigate(GoodNewsEditDestination()) }) else null,
+                            onShareGoodNews = ({ navController.navigate(GoodNewsEditDestination()) }),
                         )
                     }
                     composable<MemberProfileDestination> { entry ->
@@ -1975,8 +1885,8 @@ fun FamiliaApp(
                                 navController.popBackStack()
                                 scope.launch { snackbar.showConfirmation(context.getString(R.string.profile_removed, name)) }
                             },
-                            onOpenRecipes = if (features.isOn(Feature.Recipes)) ({ navController.navigate(RecipesDestination(memberId)) }) else null,
-                            onAddRecipe = if (features.isOn(Feature.Recipes)) ({ navController.navigate(RecipeEditDestination()) }) else null,
+                            onOpenRecipes = ({ navController.navigate(RecipesDestination(memberId)) }),
+                            onAddRecipe = ({ navController.navigate(RecipeEditDestination()) }),
                             giftActions = ProfileGiftActions(
                                 onOpenList = { id -> navController.navigate(GiftListDestination(id)) },
                                 onPrepareSurprise = { id -> navController.navigate(SurpriseEditDestination(beneficiaryId = id)) },
@@ -1990,7 +1900,7 @@ fun FamiliaApp(
                             container = container,
                             onOpen = { id -> navController.navigate(WeeklyQuestionDestination(id)) },
                             onBack = { navController.popBackStack() },
-                            onShareGoodNews = if (goodNewsOn) ({ navController.navigate(GoodNewsEditDestination()) }) else null,
+                            onShareGoodNews = ({ navController.navigate(GoodNewsEditDestination()) }),
                         )
                     }
                     composable<GoodNewsEditDestination> { entry ->
@@ -2008,19 +1918,15 @@ fun FamiliaApp(
                             container = container,
                             currentMember = currentMember,
                             onEditMember = { id -> if (id == null) navController.navigate(MemberEditDestination()) else navController.navigate(MemberProfileDestination(id, edit = true)) },
-                            onOpenProfile = if (souvenirsOn) ({ id -> navController.navigate(MemberProfileDestination(id)) }) else null,
+                            onOpenProfile = ({ id -> navController.navigate(MemberProfileDestination(id)) }),
                             onManage = { navController.navigate(ManageFamilyDestination) { launchSingleTop = true } },
                             // Famille > Arbre (brief Famille-recettes, règle 1), while the module Arbre is on.
-                            tree = if (features.isOn(Feature.Genealogy)) {
-                                {
-                                    GenealogyTab(
-                                        container = container,
-                                        currentMember = currentMember,
-                                        onOpenProfile = if (souvenirsOn) ({ id -> navController.navigate(MemberProfileDestination(id)) }) else null,
-                                    )
-                                }
-                            } else {
-                                null
+                            tree = {
+                                GenealogyTab(
+                                    container = container,
+                                    currentMember = currentMember,
+                                    onOpenProfile = ({ id -> navController.navigate(MemberProfileDestination(id)) }),
+                                )
                             },
                         )
                     }
@@ -2050,13 +1956,6 @@ fun FamiliaApp(
                         CalendarFeedRoute(container = container, memberId = currentMember.id, onBack = { navController.popBackStack() })
                     }
                     composable<AdministrationDestination> {
-                        val nextEvents = remember(container) {
-                            container?.eventRepository?.observeUpcoming(familyToday())
-                                ?.map { nextEventId(it, LocalDateTime.now(FAMILY_ZONE)) }
-                                ?.catch { emit(null) }
-                                ?: flowOf(null)
-                        }
-                        val nextEventId by nextEvents.collectAsStateWithLifecycle(initialValue = null)
                         AdministrationRoute(
                             container = container,
                             currentMember = currentMember,
@@ -2067,7 +1966,6 @@ fun FamiliaApp(
                             onOpenCrashes = { navController.navigate(CrashesDestination) { launchSingleTop = true } },
                             onOpenAnnouncements = { navController.navigate(AnnouncementsDestination) { launchSingleTop = true } },
                             onOpenOfferedSurprises = { navController.navigate(OfferedSurprisesDestination) { launchSingleTop = true } },
-                            seeWhere = { feature -> navController.seeWhere(feature, currentMember.id, nextEventId) },
                         )
                     }
                     composable<OfferedSurprisesDestination> {
@@ -2226,9 +2124,6 @@ private fun TabTopBar(
     tab: TopLevelDestination,
     member: Member,
     scrollBehavior: TopAppBarScrollBehavior? = null,
-    onOpenTrips: (() -> Unit)? = null,
-    onGoodNews: (() -> Unit)? = null,
-    onWeeklyQuestion: (() -> Unit)? = null,
     /** My photo, last at the right, opens the sheet of my account and the settings (DESIGN-12). */
     onAccount: (() -> Unit)? = null,
     /** « Bonjour Camille » in place of the tab name, on the R1 bis Accueil. */
@@ -2286,27 +2181,7 @@ private fun TabTopBar(
         },
         actions = {
             when (tab) {
-                TopLevelDestination.Planning -> {
-                    if (onGoodNews != null) {
-                        IconButton(onClick = onGoodNews, modifier = Modifier.size(56.dp)) {
-                            Icon(Icons.Outlined.Celebration, contentDescription = stringResource(R.string.goodnews_open_feed))
-                        }
-                    }
-                    if (onWeeklyQuestion != null) {
-                        IconButton(onClick = onWeeklyQuestion, modifier = Modifier.size(56.dp)) {
-                            Icon(Icons.Outlined.QuestionAnswer, contentDescription = stringResource(R.string.weekly_open))
-                        }
-                    }
-                    // Trips have no tab (carte DESIGN-4): from here only while the Accueil is off.
-                    if (onOpenTrips != null) {
-                        TextButton(onClick = onOpenTrips, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Icon(Icons.Outlined.CardTravel, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(R.string.trips_title))
-                        }
-                    }
-                    HelpButton(ScreenHelp.Planning)
-                }
+                TopLevelDestination.Planning -> HelpButton(ScreenHelp.Planning)
                 TopLevelDestination.Home -> HelpButton(ScreenHelp.Home)
                 TopLevelDestination.Members -> HelpButton(ScreenHelp.Family)
                 TopLevelDestination.HelpRequests -> HelpButton(ScreenHelp.HelpRequests)
@@ -2393,11 +2268,10 @@ private fun CompactNavigationBar(content: @Composable RowScope.() -> Unit) {
 
 
 /**
- * The modules of « Tout Familia » (récit 120), each only while it is on for me. Comptes stays out
+ * The modules of « Tout Familia » (récit 120). Comptes stays out
  * for the 21 (DESIGN); the Entraide badge is the one of its tab.
  */
 private fun allModules(
-    features: FeatureFlags,
     helpBadge: Int,
     navController: NavHostController,
     /** « Notre année », findable all year long under « Se souvenir » (PRD rév. 259); null: not yet. */
@@ -2407,89 +2281,51 @@ private fun allModules(
 ): List<AllModule> = buildList {
     // Récit 120: one screen, in the order of ModuleSpec. Gone from the menu: La gazette (the Accueil),
     // Actualités, Souvenirs (it only opened my own page); « Qui est-ce ? » stays in « Se souvenir ».
-    fun module(on: Boolean, spec: ModuleSpec, badge: Int = 0, open: () -> Unit) {
-        if (on) this.add(AllModule(spec, badge, open))
+    fun module(spec: ModuleSpec, badge: Int = 0, open: () -> Unit) {
+        this.add(AllModule(spec, badge, open))
     }
-    module(true, ModuleSpec.Planning) {
+    module(ModuleSpec.Planning) {
         navController.leaveAllFamiliaFor(TopLevelDestination.Planning)
     }
-    module(features.isOn(Feature.HelpRequests), ModuleSpec.Help, helpBadge) {
+    module(ModuleSpec.Help, helpBadge) {
         navController.leaveAllFamiliaFor(TopLevelDestination.HelpRequests)
     }
-    // Each sub-tab of Entraide also by itself (PRODUIT-118), while its module and Entraide are on.
-    val entraideOn = features.isOn(Feature.HelpRequests)
-    module(entraideOn && features.isOn(Feature.GoodDeals), ModuleSpec.GoodDeals) {
+    // Each sub-tab of Entraide also by itself (PRODUIT-118).
+    module(ModuleSpec.GoodDeals) {
         onEntraideTab(EntraideTab.GoodDeals)
     }
-    module(entraideOn && features.isOn(Feature.Lending), ModuleSpec.Lending) {
+    module(ModuleSpec.Lending) {
         onEntraideTab(EntraideTab.Lending)
     }
-    module(features.isOn(Feature.Polls), ModuleSpec.Polls) {
+    module(ModuleSpec.Polls) {
         navController.navigate(PollsDestination) { launchSingleTop = true }
     }
-    module(features.isOn(Feature.Gifts), ModuleSpec.Gifts) {
+    module(ModuleSpec.Gifts) {
         navController.leaveAllFamiliaFor(TopLevelDestination.Gifts)
     }
-    module(features.isOn(Feature.Trips), ModuleSpec.Trips) {
+    module(ModuleSpec.Trips) {
         navController.leaveAllFamiliaFor(TopLevelDestination.Trips)
     }
-    module(features.isOn(Feature.Recipes), ModuleSpec.Recipes) {
+    module(ModuleSpec.Recipes) {
         navController.navigate(RecipesDestination()) { launchSingleTop = true }
     }
-    module(features.isOn(Feature.Tree), ModuleSpec.Challenges) {
+    module(ModuleSpec.Challenges) {
         navController.navigate(ChallengesDestination) { launchSingleTop = true }
     }
-    module(features.isOn(Feature.Trips) || features.isOn(Feature.EventAlbums), ModuleSpec.Albums) {
+    module(ModuleSpec.Albums) {
         navController.navigate(AlbumsDestination) { launchSingleTop = true }
     }
     // No « Arbre » here any more: the tree lives in Famille > Arbre (brief Famille-recettes, règle 15 bis).
-    module(features.isOn(Feature.Capsules), ModuleSpec.Capsule) {
+    module(ModuleSpec.Capsule) {
         navController.navigate(CapsulesDestination) { launchSingleTop = true }
     }
     reviewYear?.let { year ->
-        module(true, ModuleSpec.YearInReview) {
+        module(ModuleSpec.YearInReview) {
             navController.navigate(YearInReviewDestination(year)) { launchSingleTop = true }
         }
     }
-    module(features.isOn(Feature.WhoIsIt), ModuleSpec.WhoIsIt) {
+    module(ModuleSpec.WhoIsIt) {
         navController.navigate(WhoIsItDestination) { launchSingleTop = true }
-    }
-}
-
-/**
- * « Voir où » under a switch of Administration (PRODUIT, 17/11): the screen where [feature] shows,
- * or null for a module with no screen of its own (a notification, a share). A module shown on an
- * event opens [nextEventId], the next event to come, or the Planning when there is none.
- */
-private fun NavHostController.seeWhere(feature: Feature, meId: String, nextEventId: String?): (() -> Unit)? {
-    val lastMonth = YearMonth.now().minusMonths(1)
-    return when (feature) {
-        Feature.Home, Feature.YearAgo, Feature.BirthdayWishes, Feature.Discover, Feature.DailyNudge -> ({ navigateToTab(TopLevelDestination.Home) })
-        Feature.Gifts, Feature.GiftNotebook, Feature.WishesReveal, Feature.GiftBudget -> ({ navigateToTab(TopLevelDestination.Gifts) })
-        Feature.HelpRequests, Feature.GoodDeals, Feature.Lending -> ({ navigateToTab(TopLevelDestination.HelpRequests) })
-        Feature.Trips, Feature.Expenses, Feature.PackingList -> ({ navigate(TripsDestination) { launchSingleTop = true } })
-        Feature.GoodNews, Feature.LittleOnes -> ({ navigate(GoodNewsFeedDestination) { launchSingleTop = true } })
-        Feature.Themes -> ({ navigate(AppearanceDestination) { launchSingleTop = true } })
-        Feature.Usage -> ({ navigate(UsageDestination) { launchSingleTop = true } })
-        Feature.WeeklyQuestion -> ({ navigate(WeeklyQuestionDestination()) { launchSingleTop = true } })
-        Feature.EventAlbums, Feature.PhotoBook -> ({ navigate(AlbumsDestination) { launchSingleTop = true } })
-        Feature.Bring, Feature.Comments, Feature.Carpool, Feature.RecurringEvents, Feature.MyReminders -> when (nextEventId) {
-            null -> ({ navigateToTab(TopLevelDestination.Planning) })
-            else -> ({ navigate(EventDetailDestination(nextEventId)) { launchSingleTop = true } })
-        }
-        Feature.Calendar, Feature.MorePhotos -> ({ navigateToTab(TopLevelDestination.Planning) })
-        Feature.Souvenirs, Feature.MemberCard -> ({ navigate(MemberProfileDestination(meId)) { launchSingleTop = true } })
-        Feature.Tree -> ({ navigate(ChallengesDestination) { launchSingleTop = true } })
-        Feature.MonthSlideshow -> ({ navigate(MonthSlideshowDestination(lastMonth.year, lastMonth.monthValue)) { launchSingleTop = true } })
-        Feature.Polls -> ({ navigate(PollsDestination) { launchSingleTop = true } })
-        Feature.Recipes -> ({ navigate(RecipesDestination()) { launchSingleTop = true } })
-        Feature.Capsules -> ({ navigate(CapsulesDestination) { launchSingleTop = true } })
-        Feature.Genealogy, Feature.ArbreDeVie -> ({ navigate(GenealogyDestination) { launchSingleTop = true } })
-        Feature.Places -> ({ navigate(JoinMeDestination) { launchSingleTop = true } })
-        Feature.WhoIsIt -> ({ navigate(WhoIsItDestination) { launchSingleTop = true } })
-        Feature.RecipeBook -> ({ navigate(RecipeBookDestination) { launchSingleTop = true } })
-        Feature.CalendarFeed -> ({ navigate(CalendarFeedDestination) { launchSingleTop = true } })
-        else -> null
     }
 }
 

@@ -14,16 +14,12 @@ class PackingCountTest {
 
     @Test
     fun `free lines and what is left in my bag are counted`() {
-        assertEquals(2, packingCount(listOf(free, taken, finished), PackingUiState(listOf(mine, child)), packingOn = true))
+        assertEquals(2, packingCount(listOf(free, taken, finished), PackingUiState(listOf(mine, child))))
     }
 
     @Test
     fun `a child bag does not count`() {
-        assertEquals(0, packingCount(emptyList(), PackingUiState(listOf(child)), packingOn = true))
+        assertEquals(0, packingCount(emptyList(), PackingUiState(listOf(child))))
     }
 
-    @Test
-    fun `without packing only the checklist counts`() {
-        assertEquals(1, packingCount(listOf(free, taken), PackingUiState(listOf(mine)), packingOn = false))
-    }
 }

@@ -9,8 +9,6 @@ import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.feature.gifts.item.GiftItemEditUiState
 import fr.familia.app.feature.gifts.item.GiftItemEditViewModel
 import fr.familia.app.feature.gifts.item.GiftItemForm
-import fr.familia.app.feature.gifts.share.ShareEntry
-import fr.familia.app.feature.gifts.share.shareEntryFor
 import fr.familia.app.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
@@ -46,15 +44,6 @@ class WishFromShareTest {
 
     private suspend fun GiftItemEditViewModel.editing() =
         uiState.first { it is GiftItemEditUiState.Editing } as GiftItemEditUiState.Editing
-
-    @Test
-    fun `the share menu shows Familia only with its modules, récit 50 first`() {
-        assertNull(shareEntryFor(gifts = false, shareToWishes = true, wishFromShare = true))
-        assertNull(shareEntryFor(gifts = true, shareToWishes = false, wishFromShare = false))
-        assertEquals(ShareEntry.Wishes, shareEntryFor(gifts = true, shareToWishes = true, wishFromShare = false))
-        assertEquals(ShareEntry.AddToWishes, shareEntryFor(gifts = true, shareToWishes = true, wishFromShare = true))
-        assertEquals(ShareEntry.AddToWishes, shareEntryFor(gifts = true, shareToWishes = false, wishFromShare = true))
-    }
 
     @Test
     fun `an adult chooses « Pour moi » or an idea for anyone else`() = runTest {

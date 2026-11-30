@@ -12,8 +12,6 @@ class WhatsNewTest {
 
     private fun release(code: Long, vararg cards: WhatsNewCard) = WhatsNewRelease("r$code", code, "1.$code", cards.toList())
 
-    private val allOn: (String) -> Boolean = { true }
-
     private class FakeStore : WhatsNewStore {
         val seen = mutableMapOf<String, Set<String>>()
         val started = mutableSetOf<String>()
@@ -37,21 +35,14 @@ class WhatsNewTest {
             release(12, card("f"), card("g")),
             release(13, card("later")),
         )
-        val ids = WhatsNew.pending(releases, installedVersion = 12, seen = emptySet(), child = false, isOnForFamily = allOn).map { it.card.id }
+        val ids = WhatsNew.pending(releases, installedVersion = 12, seen = emptySet(), child = false).map { it.card.id }
         assertEquals(listOf("f", "g", "c", "d", "e"), ids)
-    }
-
-    @Test
-    fun `a card of a module switched off waits, then comes once the module is on`() {
-        val releases = listOf(release(10, card("recettes", feature = "recipes")))
-        assertTrue(WhatsNew.pending(releases, 10, emptySet(), false) { false }.isEmpty())
-        assertEquals(1, WhatsNew.pending(releases, 10, emptySet(), false) { it == "recipes" }.size)
     }
 
     @Test
     fun `a child never sees a card for adults, and reads the child sentence`() {
         val releases = listOf(release(10, card("comptes", adultsOnly = true), card("voyages", childBody = "Pour toi")))
-        val shown = WhatsNew.pending(releases, 10, emptySet(), child = true, isOnForFamily = allOn)
+        val shown = WhatsNew.pending(releases, 10, emptySet(), child = true)
         assertEquals(listOf("voyages"), shown.map { it.card.id })
         assertEquals("Pour toi", shown.single().card.bodyFor(child = true))
         assertEquals("Phrase voyages", shown.single().card.bodyFor(child = false))
@@ -62,19 +53,9 @@ class WhatsNewTest {
         val store = FakeStore()
         val decider = WhatsNewDecider(store)
         decider.noteFreshInstall("m1")
-        assertTrue(decider.cardsToShow("m1", listOf(release(10, card("a"))), 10, false, allOn).isEmpty())
+        assertTrue(decider.cardsToShow("m1", listOf(release(10, card("a"))), 10, false).isEmpty())
         val next = listOf(release(10, card("a")), release(11, card("b")))
-        assertEquals(listOf("b"), decider.cardsToShow("m1", next, 11, false, allOn).map { it.card.id })
-    }
-
-    @Test
-    fun `a new install keeps aside the card of a module still off, it comes when the admin switches it on`() {
-        val store = FakeStore()
-        val decider = WhatsNewDecider(store)
-        val releases = listOf(release(10, card("a"), card("recettes", feature = "recipes")))
-        decider.noteFreshInstall("m1")
-        assertTrue(decider.cardsToShow("m1", releases, 10, false) { false }.isEmpty())
-        assertEquals(listOf("recettes"), decider.cardsToShow("m1", releases, 10, false, allOn).map { it.card.id })
+        assertEquals(listOf("b"), decider.cardsToShow("m1", next, 11, false).map { it.card.id })
     }
 
     @Test
@@ -82,43 +63,43 @@ class WhatsNewTest {
         val store = FakeStore()
         val decider = WhatsNewDecider(store)
         val releases = listOf(release(10, card("a")))
-        val shown = decider.cardsToShow("m1", releases, 10, false, allOn)
+        val shown = decider.cardsToShow("m1", releases, 10, false)
         assertEquals(listOf("a"), shown.map { it.card.id })
         decider.markSeen("m1", shown)
-        assertTrue(decider.cardsToShow("m1", releases, 10, false, allOn).isEmpty())
+        assertTrue(decider.cardsToShow("m1", releases, 10, false).isEmpty())
     }
 
     @Test
     fun `each update shows its own cards, one after the other`() {
         val decider = WhatsNewDecider(FakeStore())
         val first = listOf(release(10, card("a")))
-        decider.markSeen("m1", decider.cardsToShow("m1", first, 10, false, allOn))
+        decider.markSeen("m1", decider.cardsToShow("m1", first, 10, false))
         // The next publication adds its file with its own number (retour du 19/11).
         val second = first + release(11, card("b"))
-        assertTrue(decider.cardsToShow("m1", second, 10, false, allOn).isEmpty())
-        val shown = decider.cardsToShow("m1", second, 11, false, allOn)
+        assertTrue(decider.cardsToShow("m1", second, 10, false).isEmpty())
+        val shown = decider.cardsToShow("m1", second, 11, false)
         assertEquals(listOf("b"), shown.map { it.card.id })
         assertEquals("1.11", shown.single().release.versionName)
         decider.markSeen("m1", shown)
         val third = second + release(12, card("c"))
-        assertEquals(listOf("c"), decider.cardsToShow("m1", third, 12, false, allOn).map { it.card.id })
+        assertEquals(listOf("c"), decider.cardsToShow("m1", third, 12, false).map { it.card.id })
     }
 
     @Test
     fun `plus tard shows the cards once more, at the next opening only`() {
         val decider = WhatsNewDecider(FakeStore())
         val releases = listOf(release(10, card("a")))
-        decider.postpone("m1", decider.cardsToShow("m1", releases, 10, false, allOn))
-        val again = decider.cardsToShow("m1", releases, 10, false, allOn)
+        decider.postpone("m1", decider.cardsToShow("m1", releases, 10, false))
+        val again = decider.cardsToShow("m1", releases, 10, false)
         assertEquals(listOf("a"), again.map { it.card.id })
         decider.postpone("m1", again)
-        assertTrue(decider.cardsToShow("m1", releases, 10, false, allOn).isEmpty())
+        assertTrue(decider.cardsToShow("m1", releases, 10, false).isEmpty())
     }
 
     @Test
     fun `the history keeps every version, newest first, and leaves out those with nothing for me`() {
         val releases = listOf(release(10, card("a")), release(11, card("comptes", adultsOnly = true)), release(12, card("b")))
-        val history = WhatsNew.history(releases, 12, child = true, isOnForFamily = allOn)
+        val history = WhatsNew.history(releases, 12, child = true)
         assertEquals(listOf(12L, 10L), history.map { it.first.versionCode })
     }
 
@@ -126,7 +107,7 @@ class WhatsNewTest {
     fun `the corrections come after the new features, even those of an older version`() {
         val fixes12 = WhatsNewCard("corrections-12", "Corrigé", "• Une ligne", fixes = true)
         val releases = listOf(release(11, card("a")), release(12, card("b"), fixes12))
-        val ids = WhatsNew.pending(releases, 12, emptySet(), child = false, isOnForFamily = allOn).map { it.card.id }
+        val ids = WhatsNew.pending(releases, 12, emptySet(), child = false).map { it.card.id }
         assertEquals(listOf("b", "a", "corrections-12"), ids)
     }
 

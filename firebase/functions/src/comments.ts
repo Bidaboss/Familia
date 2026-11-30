@@ -1,14 +1,12 @@
 // Commentaires d'un événement (PRD, récit 28): events/{eventId}/comments/{commentId}. A new comment
 // tells the author of the event, those who already commented and those who said « Je viens » or
 // « Peut-être », never the one who wrote it nor those who chose « Ne plus être prévenu »
-// (events/{eventId}/commentMutes/{memberId}). Until the module is switched on for the family
-// (config/app.features.comments), only the admin principal is told, so a try never reaches the
-// family. Data model: docs/data-model.md.
+// (events/{eventId}/commentMutes/{memberId}). Data model: docs/data-model.md.
 
 import { Firestore } from 'firebase-admin/firestore';
 import { Notice } from './logic';
 import { mentionTitle, namedIn } from './mentions';
-import { comingMembers, featureOn, loadMembers, notify, Sender } from './store';
+import { comingMembers, loadMembers, notify, Sender } from './store';
 
 export interface CommentData {
   text: string;
@@ -58,17 +56,11 @@ export async function commentRecipients(db: Firestore, eventId: string, commentI
 export async function onCommentCreated(
   db: Firestore, send: Sender, eventId: string, commentId: string, comment: CommentData,
 ): Promise<number> {
-  let to = await commentRecipients(db, eventId, commentId, comment);
+  const recipients = await commentRecipients(db, eventId, commentId, comment);
   const withApp = new Set((await loadMembers(db)).filter((m) => m.profile !== 'childWithoutApp').map((m) => m.id));
-  let named = namedIn(comment, withApp);
-  if (!(await featureOn(db, 'comments'))) {
-    const owner = (await db.doc('config/family').get()).get('ownerMemberId');
-    const only = (id: string) => typeof owner === 'string' && id === owner;
-    to = to.filter(only);
-    named = named.filter(only);
-  }
+  const named = namedIn(comment, withApp);
   // Who is named hears it once, as « t'a nommé ».
-  to = to.filter((id) => !named.includes(id));
+  const to = recipients.filter((id) => !named.includes(id));
   if (to.length === 0 && named.length === 0) return 0;
   const title = String((await db.collection('events').doc(eventId).get()).get('title') ?? '');
   let sent = 0;

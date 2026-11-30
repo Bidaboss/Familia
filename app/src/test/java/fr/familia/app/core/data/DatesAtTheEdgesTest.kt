@@ -4,7 +4,6 @@ import fr.familia.app.core.model.GoodNews
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.upcomingBirthdays
-import fr.familia.app.core.navigation.nextEventId
 import fr.familia.app.core.ui.formatDay
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.ui.frenchDateTime
@@ -76,19 +75,6 @@ class DatesAtTheEdgesTest {
         val allDay = TestFamily.event("allDay", me, date = day).copy(title = "Vide-grenier")
         val items = homeDays(me, day, listOf(allDay, morning, night), emptyList(), emptyList()).first().items
         assertEquals(listOf("Feu", "Marché", "Vide"), items.map { it.word })
-    }
-
-    @Test
-    fun `the next event, at 0 h 15, is the one of 0 h 30, then the one on the whole day until midnight`() {
-        val day = LocalDate.of(2026, 11, 22)
-        val night = TestFamily.event("night", me, date = day).copy(time = LocalTime.of(0, 30))
-        val allDay = TestFamily.event("allDay", me, date = day)
-        // A day without an hour comes before the hours of that day, as on the Planning.
-        assertEquals("allDay", nextEventId(listOf(night, allDay), LocalDateTime.of(day, LocalTime.of(0, 15))))
-        assertEquals("night", nextEventId(listOf(night), LocalDateTime.of(day, LocalTime.of(0, 15))))
-        assertNull(nextEventId(listOf(night), LocalDateTime.of(day, LocalTime.of(0, 31))))
-        assertEquals("allDay", nextEventId(listOf(night, allDay), LocalDateTime.of(day, LocalTime.of(23, 59))))
-        assertNull(nextEventId(listOf(night, allDay), LocalDateTime.of(day.plusDays(1), LocalTime.of(0, 0))))
     }
 
     // 29 February.

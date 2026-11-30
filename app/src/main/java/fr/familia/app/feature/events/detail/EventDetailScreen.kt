@@ -64,7 +64,6 @@ import fr.familia.app.R
 import fr.familia.app.core.mention.MentionText
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.RsvpStatus
@@ -77,7 +76,6 @@ import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.LoadingState
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.dayTitle
 import fr.familia.app.core.ui.form.ChipGroup
@@ -290,7 +288,7 @@ private fun HeaderTile(
             }
         }
         // Under the time (récit 74), with the route in Google Maps or Waze as soon as there is an address.
-        eventPlaceView(event, state.households, LocalFeatureFlags.current.isOn(Feature.Places))?.let { place ->
+        eventPlaceView(event, state.households, true)?.let { place ->
             FlowRow(
                 Modifier
                     .fillMaxWidth()

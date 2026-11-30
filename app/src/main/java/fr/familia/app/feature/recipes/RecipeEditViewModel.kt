@@ -30,6 +30,8 @@ data class RecipeForm(
     val category: RecipeCategory? = null,
     val origin: String = "",
     val servings: String = "",
+    /** « Durée » (liste v2), chosen with « − » and « + »; null when not said. */
+    val minutes: Int? = null,
     val ingredients: List<String> = EMPTY_LINES,
     val steps: List<String> = EMPTY_LINES,
     val tags: String = "",
@@ -48,6 +50,7 @@ data class RecipeForm(
             category = recipe.category,
             origin = recipe.origin.ifBlank { originName.orEmpty() },
             servings = recipe.servings?.toString().orEmpty(),
+            minutes = recipe.minutes,
             ingredients = atLeastTwo(recipe.ingredientLines),
             steps = atLeastTwo(recipe.stepLines),
             tags = recipe.tags.joinToString(", "),
@@ -217,6 +220,7 @@ class RecipeEditViewModel(
         savedState[DRAFT_CATEGORY] = form.category?.key.orEmpty()
         savedState[DRAFT_ORIGIN] = form.origin
         savedState[DRAFT_SERVINGS] = form.servings
+        savedState[DRAFT_MINUTES] = form.minutes ?: 0
         savedState[DRAFT_INGREDIENTS] = ArrayList(form.ingredients)
         savedState[DRAFT_STEPS] = ArrayList(form.steps)
         savedState[DRAFT_TAGS] = form.tags
@@ -230,6 +234,7 @@ class RecipeEditViewModel(
             category = savedState.get<String>(DRAFT_CATEGORY)?.takeIf { it.isNotEmpty() }?.let { RecipeCategory.fromKey(it) },
             origin = savedState.get<String>(DRAFT_ORIGIN).orEmpty(),
             servings = savedState.get<String>(DRAFT_SERVINGS).orEmpty(),
+            minutes = savedState.get<Int>(DRAFT_MINUTES)?.takeIf { it > 0 },
             ingredients = savedState.get<ArrayList<String>>(DRAFT_INGREDIENTS) ?: RecipeForm.EMPTY_LINES,
             steps = savedState.get<ArrayList<String>>(DRAFT_STEPS) ?: RecipeForm.EMPTY_LINES,
             tags = savedState.get<String>(DRAFT_TAGS).orEmpty(),
@@ -279,6 +284,7 @@ class RecipeEditViewModel(
             origin = form.origin.trim(),
             originMemberId = null,
             servings = form.servings.trim().toIntOrNull(),
+            minutes = form.minutes?.coerceIn(1, Recipe.MAX_MINUTES),
             ingredients = filledLines(form.ingredients).joinToString("\n"),
             steps = filledLines(form.steps).joinToString("\n"),
             tags = parseTags(form.tags),
@@ -312,6 +318,7 @@ class RecipeEditViewModel(
         const val DRAFT_CATEGORY = "recipe_draft_category"
         const val DRAFT_ORIGIN = "recipe_draft_origin"
         const val DRAFT_SERVINGS = "recipe_draft_servings"
+        const val DRAFT_MINUTES = "recipe_draft_minutes"
         const val DRAFT_INGREDIENTS = "recipe_draft_ingredients"
         const val DRAFT_STEPS = "recipe_draft_steps"
         const val DRAFT_TAGS = "recipe_draft_tags"

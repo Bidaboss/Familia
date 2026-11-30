@@ -86,12 +86,12 @@ fun WhatsNewHost(
         if (freshInstall) decider.noteFreshInstall(currentMember.id)
         if (appConfig == null || decided) return@LaunchedEffect
         decided = true
-        cards = decider.cardsToShow(currentMember.id, appConfig.whatsNew, installedVersion, child) { appConfig.features[it] == true }
+        cards = decider.cardsToShow(currentMember.id, appConfig.whatsNew, installedVersion, child)
     }
     if (cards.isEmpty()) return
     val close = { later: Boolean ->
         if (later) decider.postpone(currentMember.id, cards) else decider.markSeen(currentMember.id, cards)
-        val modules = DiscoverModule.entries.filter { m -> cards.any { it.card.feature == m.feature.key } }.map { it.key }
+        val modules = DiscoverModule.entries.filter { m -> cards.any { it.card.feature == m.key } }.map { it.key }
         if (modules.isNotEmpty()) discover.save(currentMember.id, discover.load(currentMember.id) + modules)
         cards = emptyList()
     }

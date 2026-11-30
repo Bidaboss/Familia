@@ -50,11 +50,11 @@ export function notePreview(note: string | null | undefined): string {
  */
 export async function notifyEventMentions(
   db: Firestore, send: Sender, eventId: string, before: EventData | undefined, after: EventData, actorUid: string | undefined,
-  members: Member[], now: Date, only: (ids: string[]) => string[] = (ids) => ids,
+  members: Member[], now: Date,
 ): Promise<string[]> {
   const actor = memberForUid(members, actorUid);
   const withApp = new Set(members.filter((m) => m.profile !== 'childWithoutApp').map((m) => m.id));
-  const named = only(newlyNamed(before, after, actor?.id ?? null, withApp));
+  const named = newlyNamed(before, after, actor?.id ?? null, withApp);
   if (named.length === 0) return [];
   const notice = {
     channel: 'events' as const, title: noteMentionTitle(actor?.firstName ?? 'Quelqu\'un', after.title), body: notePreview(after.note),

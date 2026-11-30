@@ -69,7 +69,6 @@ import fr.familia.app.R
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Trip
@@ -82,7 +81,6 @@ import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.feature.home.DayTone
 import fr.familia.app.feature.home.isFestive
 import java.time.LocalDate
@@ -720,7 +718,7 @@ private fun EventCard(item: PlanningItem, cards: PlanningCards, onClick: () -> U
                 Text(stringResource(R.string.planning_v2_added_by_you), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SoftInk)
             }
         }
-        val cover = event.coverPhoto?.takeIf { LocalFeatureFlags.current.isOn(Feature.MorePhotos) }
+        val cover = event.coverPhoto
         if (cover != null) CoverThumbnail(cover, size = 56.dp)
     }
 }

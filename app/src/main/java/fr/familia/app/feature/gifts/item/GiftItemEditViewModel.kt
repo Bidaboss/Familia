@@ -131,7 +131,7 @@ class GiftItemEditViewModel(
      * another member, hidden from them; a child adds only to their own wishes.
      */
     private val fromShare: Boolean = false,
-    /** The switch « Déjà acheté » (récit 68), read with isOnForFamily. */
+    /** « Déjà acheté » (récit 68). */
     private val alreadyBought: Boolean = false,
 ) : ViewModel() {
 

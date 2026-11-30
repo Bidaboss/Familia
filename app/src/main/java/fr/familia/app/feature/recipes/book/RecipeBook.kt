@@ -10,7 +10,7 @@ import fr.familia.app.core.share.photoAllowed
 import kotlinx.serialization.Serializable
 
 /*
- * The book of the family recipes (PRD, récit 47), behind Feature.RecipeBook: the member picks the
+ * The book of the family recipes (PRD, récit 47): the member picks the
  * recipes, the phone makes an A5 PDF (cover, contents by category, one recipe per page) and the
  * share sheet of Android opens. No server, so no cost.
  */

@@ -34,7 +34,7 @@ import java.time.Year
 
 /*
  * « Qui est-ce ? » (PRD, récit 43): an old photo, the family guesses who and the year, and the
- * answer shows once one has guessed. No score, nobody is « right ». Behind Feature.WhoIsIt.
+ * answer shows once one has guessed. No score, nobody is « right ».
  */
 
 /** What this phone remembers for a member: the photos set aside, and those already guessed here. */

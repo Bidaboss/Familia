@@ -49,6 +49,13 @@ class FakeRecipes(initial: List<Recipe> = emptyList()) : RecipeRepository {
     override suspend fun deleteComment(recipeId: String, commentId: String) {
         comments.value = comments.value.filterNot { it.id == commentId }
     }
+
+    val favorites = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
+    override fun observeFavorites(memberId: String): Flow<Set<String>> = favorites.map { it[memberId].orEmpty() }
+    override suspend fun setFavorite(memberId: String, recipeId: String, favorite: Boolean) {
+        val mine = favorites.value[memberId].orEmpty()
+        favorites.value = favorites.value + (memberId to if (favorite) mine + recipeId else mine - recipeId)
+    }
 }
 
 /** Fictional recipes of the test family (see TestFamily): adult1 wrote both. */
@@ -110,6 +117,97 @@ class RecipesTest {
         assertEquals(listOf("r2"), found.rows.map { it.recipe.id })
         assertEquals("Adult2", found.rows.single().origin)
         assertEquals(3, found.total)
+    }
+
+    @Test
+    fun `liste v2, the type of dish, the words and « Qui » add up, and ✕ clears them all`() = runTest {
+        val tart = recipe("r3", "Tarte aux pommes").copy(category = RecipeCategory.Dessert, authorId = "adult2", authorName = "Adult2")
+        val all = listOf(soup.copy(category = RecipeCategory.Entree), apple.copy(category = RecipeCategory.Dessert), tart)
+        val vm = RecipesViewModel(FakeRecipes(all), FakeMembers(), currentMemberId = "adult1")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        fun ready() = vm.uiState.value as RecipesUiState.Ready
+
+        assertFalse(ready().isFiltered)
+        assertEquals("Adult1", ready().rows.first().addedBy)
+        assertEquals(mapOf("adult1" to 2, "adult2" to 1), ready().recipeCounts)
+        assertTrue(ready().people.flatMap { it.members }.any { it.id == "adult2" })
+
+        vm.pickCategory(RecipeCategory.Dessert)
+        assertEquals(setOf("r1", "r3"), ready().rows.map { it.recipe.id }.toSet())
+
+        vm.search("pommes")
+        vm.pickAuthors(setOf("adult2"))
+        assertEquals(listOf("r3"), ready().rows.map { it.recipe.id })
+        assertTrue(ready().isFiltered)
+        // The window of « Qui » counts with the other filters, before its own choice.
+        assertEquals(2, ready().countFor(emptySet()))
+        assertEquals(1, ready().countFor(setOf("adult1")))
+        assertEquals(3, ready().total)
+
+        vm.clearFilters()
+        assertEquals(3, ready().rows.size)
+        assertFalse(ready().isFiltered)
+    }
+
+    @Test
+    fun `liste v2, the pills are the six of the mock-up, then Accompagnements and Divers only when used`() {
+        assertEquals(PILL_CATEGORIES, pillCategories(listOf(apple.copy(category = RecipeCategory.Dessert))))
+        assertEquals(PILL_CATEGORIES + RecipeCategory.Divers, pillCategories(listOf(apple)))
+    }
+
+    @Test
+    fun `liste v2, the heart of a recipe fills « ♥ Favorites », which takes the place of a type`() = runTest {
+        val repo = FakeRecipes(listOf(apple.copy(category = RecipeCategory.Dessert), soup.copy(category = RecipeCategory.Entree)))
+        val detail = RecipeDetailViewModel(repo, FakeMembers(), "adult1", "r2")
+        val list = RecipesViewModel(repo, FakeMembers(), currentMemberId = "adult1")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { detail.uiState.collect {} }
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { list.uiState.collect {} }
+        assertEquals(false, (detail.uiState.value as RecipeDetailUiState.Ready).isFavorite)
+
+        detail.toggleFavorite()
+        assertEquals(true, (detail.uiState.value as RecipeDetailUiState.Ready).isFavorite)
+        assertEquals(setOf("r2"), repo.favorites.value["adult1"])
+
+        list.pickCategory(RecipeCategory.Dessert)
+        list.pickFavorites(true)
+        val hearts = list.uiState.value as RecipesUiState.Ready
+        assertEquals(listOf("r2"), hearts.rows.map { it.recipe.id })
+        assertTrue(hearts.favorites && hearts.category == null && hearts.isFiltered)
+
+        // Choosing a type again leaves the hearts.
+        list.pickCategory(RecipeCategory.Dessert)
+        assertEquals(listOf("r1"), (list.uiState.value as RecipesUiState.Ready).rows.map { it.recipe.id })
+
+        detail.toggleFavorite()
+        assertEquals(emptySet<String>(), repo.favorites.value["adult1"])
+    }
+
+    @Test
+    fun `liste v2, the time goes by 5 minutes up to an hour, then by a quarter, half an hour and an hour`() {
+        assertEquals(5, moreMinutes(null))
+        assertEquals(60, moreMinutes(55))
+        assertEquals(75, moreMinutes(60))
+        assertEquals(210, moreMinutes(180))
+        assertEquals(540, moreMinutes(480))
+        assertEquals(Recipe.MAX_MINUTES, moreMinutes(Recipe.MAX_MINUTES))
+        assertEquals(null, lessMinutes(5))
+        assertEquals(45, lessMinutes(50))
+        assertEquals(60, lessMinutes(75))
+        assertEquals(null, lessMinutes(null))
+        assertEquals(1 to 30, hoursAndMinutes(90))
+        assertEquals(0 to 45, hoursAndMinutes(45))
+        assertTrue(RECIPE_MINUTE_STEPS.zipWithNext().all { (a, b) -> a < b })
+        assertEquals(45, RecipeForm.from(apple.copy(minutes = 45)).minutes)
+    }
+
+    @Test
+    fun `liste v2, a member's list has no « Qui »`() = runTest {
+        val vm = RecipesViewModel(FakeRecipes(listOf(apple)), FakeMembers(), memberId = "adult1", currentMemberId = "adult1")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.pickAuthors(setOf("adult2"))
+        val ready = vm.uiState.value as RecipesUiState.Ready
+        assertTrue(ready.people.isEmpty())
+        assertEquals(listOf("r1"), ready.rows.map { it.recipe.id })
     }
 
     @Test

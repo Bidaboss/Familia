@@ -8,7 +8,6 @@
 
 import type { DocumentReference, DocumentSnapshot, Firestore } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
-import { giftAudience } from './gifts';
 import { Notice, parisDay } from './logic';
 import { notify, Sender } from './store';
 
@@ -316,8 +315,7 @@ export async function onSurpriseOffered(db: Firestore, send: Sender, surpriseId:
     db.collection('members').doc(beneficiaryId).get(),
   ]);
   const others = (await activeMemberIds(db, surpriseId, surprise.get('memberIds'))).filter((id) => id !== byId && id !== beneficiaryId);
-  const audience = await giftAudience(db);
-  const recipients = audience(others);
+  const recipients = others;
   if (recipients.length > 0) {
     await notify(db, send, recipients, offeredNotice(surpriseId, String(by?.get('firstName') ?? 'Quelqu\'un'), String(beneficiary.get('firstName') ?? '')));
   }
@@ -405,7 +403,7 @@ export async function cancelSurpriseOffered(db: Firestore, send: Sender, surpris
   if (pass === 'again') return true;
   const owner = (await db.doc('config/family').get()).get('ownerMemberId');
   const others = (await activeMemberIds(db, surpriseId, surprise.get('memberIds'))).filter((id) => id !== owner && id !== beneficiaryId);
-  const recipients = (await giftAudience(db))(others);
+  const recipients = others;
   if (recipients.length > 0) await notify(db, send, recipients, cancelNotice(surpriseId, String(surprise.get('title') ?? '')));
   return true;
 }
@@ -449,7 +447,7 @@ async function tellOthers(db: Firestore, send: Sender, surprise: DocumentSnapsho
   const beneficiaryId = surprise.get('beneficiaryId');
   const ids = (await activeMemberIds(db, surprise.id, surprise.get('memberIds')))
     .filter((id) => id !== beneficiaryId && !skip.includes(id));
-  const recipients = (await giftAudience(db))(ids);
+  const recipients = ids;
   return recipients.length > 0 ? notify(db, send, recipients, notice) : 0;
 }
 
@@ -550,7 +548,6 @@ export async function sendSurpriseReminders(db: Firestore, send: Sender, now: Da
   const told = new Set<string>();
   const surprises = await db.collection('surprises').where('status', '==', 'preparing').get();
   if (surprises.empty) return told;
-  const audience = await giftAudience(db);
   for (const s of surprises.docs) {
     const date = s.get('date');
     if (typeof date !== 'string') continue;
@@ -564,7 +561,7 @@ export async function sendSurpriseReminders(db: Firestore, send: Sender, now: Da
       const validated = new Set(rows.docs.filter((d) => d.get('validated') === true).map((d) => d.id));
       ids = ids.filter((id) => !validated.has(id));
     }
-    const recipients = audience(ids);
+    const recipients = ids;
     if (recipients.length === 0) continue;
     await notify(db, send, recipients, surpriseReminderNotice(s.id, String(s.get('title') ?? ''), daysLeft), now);
     for (const id of recipients) told.add(id);

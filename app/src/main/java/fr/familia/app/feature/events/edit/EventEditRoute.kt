@@ -9,10 +9,8 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.SinglePhotoSaver
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.ui.Confirmation
 
 /**
@@ -28,8 +26,6 @@ fun EventEditRoute(
     onBack: () -> Unit,
     prefillTitle: String? = null,
 ) {
-    val morePhotos = LocalFeatureFlags.current.isOn(Feature.MorePhotos)
-    val recurring = LocalFeatureFlags.current.isOn(Feature.RecurringEvents)
     val viewModel: EventEditViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
@@ -39,9 +35,9 @@ fun EventEditRoute(
                     currentMember.id,
                     eventId,
                     savedState = createSavedStateHandle(),
-                    photos = if (morePhotos) photoSaver(container) else null,
+                    photos = photoSaver(container),
                     series = container?.eventSeriesRepository,
-                    recurring = recurring,
+                    recurring = true,
                     prefillTitle = prefillTitle,
                 )
             }

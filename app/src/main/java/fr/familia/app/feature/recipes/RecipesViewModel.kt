@@ -6,28 +6,40 @@ import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.RecipeRepository
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Recipe
+import fr.familia.app.core.model.RecipeCategory
+import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.pickGroups
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** A recipe of the list, with whose recipe it is (« De … »: its origin, or who noted it). */
-data class RecipeRow(val recipe: Recipe, val origin: String?)
+/**
+ * A recipe of the list, with whose recipe it is (« De … »: its origin, or who noted it) and
+ * [addedBy], who noted it by today's first name (« Ajoutée par … », liste v2).
+ */
+data class RecipeRow(val recipe: Recipe, val origin: String?, val addedBy: String? = null)
 
 sealed interface RecipesUiState {
     data object Loading : RecipesUiState
     data object Failed : RecipesUiState
 
     /**
-     * [groups] already filtered by [query], by category; [total] counts the whole book, or the
-     * recipes [memberName] noted when the list comes from the profile of a member. [isMine]: the
-     * list of my own recipes. [canAdd]: « Nouvelle recette », only on the book and on my own list
-     * (règle 19 du brief).
+     * [groups] already filtered by [query], [category] and [authorIds], by category; [total] counts
+     * the whole book, or the recipes [memberName] noted when the list comes from the profile of a
+     * member. [isMine]: the list of my own recipes. [canAdd]: « Nouvelle recette », only on the
+     * book and on my own list (règle 19 du brief).
+     *
+     * Liste v2 (30/11): [categories] are the pills after « Toutes »; [people], the members by
+     * household for « 👥 Qui » (empty on a member's list), with [recipeCounts] by member;
+     * [candidates], the recipes found before « Qui », so its window counts « Voir N recettes ».
      */
     data class Ready(
         val groups: List<RecipeGroup>,
@@ -36,11 +48,46 @@ sealed interface RecipesUiState {
         val memberName: String? = null,
         val isMine: Boolean = false,
         val canAdd: Boolean = true,
+        val category: RecipeCategory? = null,
+        val authorIds: Set<String> = emptySet(),
+        val categories: List<RecipeCategory> = PILL_CATEGORIES,
+        val people: List<PickGroup> = emptyList(),
+        val recipeCounts: Map<String, Int> = emptyMap(),
+        val candidates: List<RecipeRow>? = null,
+        /** « ♥ Favorites » chosen instead of a type: only the recipes I marked. */
+        val favorites: Boolean = false,
     ) : RecipesUiState {
         val rows: List<RecipeRow> get() = groups.flatMap { it.rows }
         val isMemberList: Boolean get() = memberName != null
+
+        /** Something narrows the list: a word, a type of dish or someone. */
+        val isFiltered: Boolean get() = query.isNotBlank() || category != null || favorites || authorIds.isNotEmpty()
+
+        /** How many recipes « Qui » would show with [ids] ticked. */
+        fun countFor(ids: Set<String>): Int = (candidates ?: rows).count { ids.isEmpty() || it.recipe.authorId in ids }
     }
 }
+
+/**
+ * The pills of the mock-up (Apéros, Entrées, Plats, Sauces, Desserts, Boissons); Accompagnements
+ * and Divers come after, only when the book has some, so no recipe is out of reach.
+ */
+val PILL_CATEGORIES: List<RecipeCategory> = listOf(
+    RecipeCategory.Aperitif, RecipeCategory.Entree, RecipeCategory.Plat,
+    RecipeCategory.Sauce, RecipeCategory.Dessert, RecipeCategory.Boisson,
+)
+
+fun pillCategories(book: List<Recipe>): List<RecipeCategory> {
+    val used = book.mapTo(HashSet()) { it.category }
+    return PILL_CATEGORIES + listOf(RecipeCategory.Accompagnement, RecipeCategory.Divers).filter { it in used }
+}
+
+/** What narrows the list, besides the words typed. */
+private data class RecipeFilters(
+    val category: RecipeCategory? = null,
+    val authorIds: Set<String> = emptySet(),
+    val favorites: Boolean = false,
+)
 
 /**
  * The recipe book, grouped by category and filtered as the member types (PRD, récit 38; récit 114),
@@ -55,16 +102,27 @@ class RecipesViewModel(
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
+    private val filters = MutableStateFlow(RecipeFilters())
 
     val uiState: StateFlow<RecipesUiState> =
         if (recipes == null || members == null) {
             MutableStateFlow(RecipesUiState.Ready(emptyList(), "", 0)) // Firebase not configured (previews).
         } else {
-            combine(recipes.observeRecipes(), members.observeFamily(), query) { all, family, q ->
+            // My hearts; none in « Voir comme » (the rules keep them to their owner) or when unknown.
+            val favorites = currentMemberId?.let { me -> recipes.observeFavorites(me).catch { e -> if (e is CancellationException) throw e else emit(emptySet()) } } ?: flowOf(emptySet())
+            combine(recipes.observeRecipes(), members.observeFamily(), query, filters, favorites) { all, family, q, f, hearts ->
                 val book = if (memberId == null) all else all.filter { it.authorId == memberId }
                 val memberName = memberId?.let { id -> family.members.firstOrNull { it.id == id }?.firstName ?: book.firstOrNull()?.authorName ?: "" }
                 val isMine = memberId != null && memberId == currentMemberId
-                val rows = book.filter { matches(it, q, family, withNames = memberId == null) }.map { RecipeRow(it, fromLabel(it, family)) }
+                // « Qui » is only on the whole book: a member's list is already one person.
+                val authorIds = if (memberId == null) f.authorIds else emptySet()
+                val candidates = book
+                    .filter { f.category == null || it.category == f.category }
+                    .filter { !f.favorites || it.id in hearts }
+                    .filter { matches(it, q, family, withNames = memberId == null) }
+                    .map { RecipeRow(it, fromLabel(it, family), authorLabel(it, family)) }
+                val rows = candidates.filter { authorIds.isEmpty() || it.recipe.authorId in authorIds }
+                val me = family.members.firstOrNull { it.id == currentMemberId }
                 val ready: RecipesUiState = RecipesUiState.Ready(
                     groups = groupByCategory(rows),
                     query = q,
@@ -72,6 +130,13 @@ class RecipesViewModel(
                     memberName = memberName,
                     isMine = isMine,
                     canAdd = memberId == null || isMine,
+                    category = f.category,
+                    authorIds = authorIds,
+                    categories = pillCategories(book),
+                    people = if (memberId == null) pickGroups(family.members, family, me?.householdId) else emptyList(),
+                    recipeCounts = book.groupingBy { it.authorId }.eachCount(),
+                    candidates = candidates,
+                    favorites = f.favorites,
                 )
                 ready
             }
@@ -81,6 +146,27 @@ class RecipesViewModel(
 
     fun search(text: String) {
         query.value = text
+    }
+
+    /** One type of dish, or null for « Toutes ». */
+    fun pickCategory(category: RecipeCategory?) {
+        filters.value = filters.value.copy(category = category, favorites = false)
+    }
+
+    /** « ♥ Favorites », a pill like the types: it takes their place, and again leaves « Toutes ». */
+    fun pickFavorites(on: Boolean) {
+        filters.value = filters.value.copy(category = null, favorites = on)
+    }
+
+    /** The members ticked in « Qui »: only their recipes; none, everyone's. */
+    fun pickAuthors(ids: Set<String>) {
+        filters.value = filters.value.copy(authorIds = ids)
+    }
+
+    /** The ✕ of the search field: the words, the type and « Qui », all at once. */
+    fun clearFilters() {
+        query.value = ""
+        filters.value = RecipeFilters()
     }
 }
 
@@ -97,6 +183,8 @@ sealed interface RecipeDetailUiState {
         val canManage: Boolean,
         val removeFailed: Boolean = false,
         val authorName: String? = null,
+        /** « ♥ » marked by me; null hides the heart (« Voir comme », or my hearts unreadable). */
+        val isFavorite: Boolean? = null,
     ) : RecipeDetailUiState
 
     data object Removed : RecipeDetailUiState
@@ -106,7 +194,7 @@ sealed interface RecipeDetailUiState {
 class RecipeDetailViewModel(
     private val recipes: RecipeRepository?,
     members: MemberRepository?,
-    currentMemberId: String,
+    private val currentMemberId: String,
     private val recipeId: String,
     private val writeTimeoutMillis: Long = 4_000,
 ) : ViewModel() {
@@ -117,7 +205,10 @@ class RecipeDetailViewModel(
         if (recipes == null || members == null) {
             MutableStateFlow(RecipeDetailUiState.Missing)
         } else {
-            combine(recipes.observeRecipe(recipeId), members.observeFamily(), removal) { recipe, family: Family, removed ->
+            val hearts = recipes.observeFavorites(currentMemberId)
+                .map<Set<String>, Set<String>?> { it }
+                .catch { e -> if (e is CancellationException) throw e else emit(null) }
+            combine(recipes.observeRecipe(recipeId), members.observeFamily(), removal, hearts) { recipe, family: Family, removed, favorites ->
                 val me = family.members.firstOrNull { it.id == currentMemberId }
                 val state: RecipeDetailUiState = when {
                     removed == true -> RecipeDetailUiState.Removed
@@ -128,6 +219,7 @@ class RecipeDetailViewModel(
                         canManageRecipe(recipe, me),
                         removed == false,
                         authorLabel(recipe, family),
+                        isFavorite = favorites?.let { recipeId in it },
                     )
                 }
                 state
@@ -135,6 +227,22 @@ class RecipeDetailViewModel(
                 .catch { e -> if (e is CancellationException) throw e else emit(RecipeDetailUiState.Missing) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecipeDetailUiState.Loading)
         }
+
+    /** « ♥ »: marks or unmarks the recipe; offline, Firestore sends it later and shows it at once. */
+    fun toggleFavorite() {
+        val repo = recipes ?: return
+        val ready = uiState.value as? RecipeDetailUiState.Ready ?: return
+        val now = ready.isFavorite ?: return
+        viewModelScope.launch {
+            try {
+                withTimeoutOrNull(writeTimeoutMillis) { repo.setFavorite(currentMemberId, recipeId, !now) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // Refused (« Voir comme »): the heart stays as the server has it.
+            }
+        }
+    }
 
     /** Removes the recipe, after the screen asked for confirmation. */
     fun remove() {

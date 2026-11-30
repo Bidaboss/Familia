@@ -65,7 +65,6 @@ describe('against the emulator', () => {
     // Nina has no phone: her parent Jules answers for her.
     await db.doc('members/nina').set({ firstName: 'Nina', profile: 'childWithoutApp', householdId: 'h1', parentIds: ['jules'], uid: null });
     await db.doc('events/e1').set({ title: 'Pique-nique', authorId: 'camille', authorName: 'Camille' });
-    await db.doc('config/app').set({ features: { comments: true } });
     await db.doc('config/family').set({ ownerMemberId: 'noe' });
   });
 
@@ -108,18 +107,6 @@ describe('against the emulator', () => {
     assert.equal(byToken.get('token-jules'), 'Inès t\'a nommé dans un commentaire');
     assert.equal(byToken.get('token-camille'), 'Inès a commenté « Pique-nique »');
     assert.equal(sent.length, 3);
-  });
-
-  test('module off: only the admin principal, when concerned', async () => {
-    await db.doc('config/app').set({ features: { comments: false } });
-    await db.doc('events/e1/rsvps/noe').set({ status: 'yes' });
-    const first = fakeSender();
-    await onCommentCreated(db, first.send, 'e1', 'c1', comment());
-    assert.deepEqual(first.sent.map((s) => s.token), ['token-noe']);
-    await db.doc('events/e1/rsvps/noe').delete();
-    const second = fakeSender();
-    await onCommentCreated(db, second.send, 'e1', 'c2', comment());
-    assert.equal(second.sent.length, 0);
   });
 
   test('a deleted event takes its comments and mutes', async () => {

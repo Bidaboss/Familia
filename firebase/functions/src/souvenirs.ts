@@ -6,7 +6,7 @@
 
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { Notice } from './logic';
-import { digestOn, queueDigest } from './digest';
+import { queueDigest } from './digest';
 import { notify, type Sender } from './store';
 
 /** The counted gestures, kept in souvenirCounters/{memberId}, which only the server reads. */
@@ -44,11 +44,6 @@ export function souvenirNotice(key: string): Notice {
   return { title: 'Nouveau souvenir', body: `${spec(key).title} : il t'attend sur ta fiche.`, channel: 'souvenirs', souvenirKey: key };
 }
 
-/** The module is on for the family: until then souvenirs are kept, but nobody is told. */
-async function moduleOn(db: Firestore): Promise<boolean> {
-  return (await db.doc('config/app').get()).get('features.souvenirs') === true;
-}
-
 /**
  * Gives [key] to [memberId] once: a second call does nothing (create fails on an existing
  * souvenir). Tells the member, unless the module is off, the member has no app or turned it off.
@@ -63,12 +58,12 @@ export async function giveSouvenir(db: Firestore, send: Sender, memberId: string
     if ((e as { code?: number }).code === 6) return false; // ALREADY_EXISTS: earned before.
     throw e;
   }
-  if (member.get('profile') === 'childWithoutApp' || !(await moduleOn(db))) return true;
+  if (member.get('profile') === 'childWithoutApp') return true;
   const settings = await member.ref.collection('settings').doc('notifications').get();
   if (settings.get('souvenirs') === false) return true;
   // The very first souvenir of a member is told at once; the next ones wait for the résumé (AVIS-14).
   const first = (await member.ref.collection('souvenirs').limit(2).get()).size === 1;
-  if (!first && (await digestOn(db))) await queueDigest(db, [memberId], { kind: 'souvenir', key }, now);
+  if (!first) await queueDigest(db, [memberId], { kind: 'souvenir', key }, now);
   else await notify(db, send, [memberId], souvenirNotice(key));
   return true;
 }

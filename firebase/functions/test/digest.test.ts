@@ -46,7 +46,6 @@ describe('the résumé of the day against the emulator', () => {
   beforeEach(async () => {
     for (const c of ['members', 'engagementDigests', 'familyTree', 'challenges']) await db.recursiveDelete(db.collection(c));
     const batch = db.batch();
-    batch.set(db.doc('config/app'), { features: { digest: true, souvenirs: true, tree: true } });
     batch.set(db.doc('members/camille'), { firstName: 'Camille', profile: 'adult', parentIds: [] });
     batch.set(db.doc('members/camille/devices/token-camille'), { updatedAt: evening });
     batch.set(db.doc('familyTree/current'), { leaves: 40 });

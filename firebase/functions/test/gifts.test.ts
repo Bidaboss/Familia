@@ -91,7 +91,6 @@ describe('functions', () => {
     batch.set(db.doc('giftLists/noel/claims/i1'), { type: 'shared', holderId: 'ines', holderName: 'Inès', createdAt: new Date() });
     batch.set(db.doc('giftLists/noel/claims/i1/shares/jade'), { amount: 5, memberName: 'Jade', received: false, updatedAt: new Date() });
     batch.set(db.doc('giftLists/wishes-camille'), list('camille', null, 'wishes'));
-    batch.set(db.doc('config/app'), { features: { gifts: true } });
     await batch.commit();
   });
 
@@ -123,10 +122,6 @@ describe('functions', () => {
   test('with the single list, the reminder speaks of an idea, never of a surprise list (récit 9 ter)', async () => {
     const { sent, send } = fakeSender();
     await sendBirthdayGiftReminders(db, send, new Date('2026-11-18T09:00:00Z'));
-    assert.match(sent[0].notice.body, /liste surprise/);
-    sent.length = 0;
-    await db.doc('config/app').set({ features: { gifts: true, singleList: true } });
-    await sendBirthdayGiftReminders(db, send, new Date('2026-11-18T09:00:00Z'));
     assert.equal(sent[0].notice.body.includes('surprise'), false);
     assert.match(sent[0].notice.body, /ajoute une idée pour Camille/);
   });
@@ -134,21 +129,6 @@ describe('functions', () => {
   test('a list of ideas has no date and is never revealed as a list', () => {
     assert.equal(isDueForReveal({ kind: 'ideas', date: null, revealed: false }, '2026-12-26'), false);
     assert.equal(isDueForReveal({ kind: 'ideas', date: '2026-12-25', revealed: false }, '2026-12-26'), false);
-  });
-
-  test('while the gifts module is switched off, only the admin principal is notified', async () => {
-    const { sent, send } = fakeSender();
-    await db.doc('config/app').set({ features: { gifts: false } });
-    await db.doc('config/family').delete();
-    assert.equal(await sendBirthdayGiftReminders(db, send, new Date('2026-11-18T09:00:00Z')), 0);
-    assert.equal(await revealGiftLists(db, send, new Date('2026-12-26T06:00:00Z')), 1); // Still revealed.
-    assert.equal(sent.length, 0);
-
-    await db.doc('config/app').delete();
-    await db.doc('config/family').set({ ownerMemberId: 'ines' });
-    await sendBirthdayGiftReminders(db, send, new Date('2026-11-18T09:00:00Z'));
-    assert.deepEqual(sent.map((s) => s.token), ['token-ines']);
-    await db.doc('config/family').delete();
   });
 
   test('the reservation keeps the total and the number of parts for the participants', async () => {

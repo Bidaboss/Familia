@@ -46,6 +46,7 @@ class DealFeedCard(val deal: GoodDeal) : FeedCard {
         val tone = FeedTone.Lilac
         val address = deal.kind == GoodDealKind.Address
         FeedCardShell(
+            tag = FeedTag.Deal,
             tone = tone,
             onOpen = { navigation.onOpenGoodDeal(deal.id) },
             header = {

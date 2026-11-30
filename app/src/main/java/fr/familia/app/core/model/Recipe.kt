@@ -24,6 +24,8 @@ data class Recipe(
     val story: String = "",
     /** One of 8 (DESIGN-170); an old recipe without one is « Divers ». */
     val category: RecipeCategory = RecipeCategory.Divers,
+    /** How long it takes, in minutes (« 45 min », liste v2 du 30/11); null when not said. */
+    val minutes: Int? = null,
 ) {
     val ingredientLines: List<String> get() = lines(ingredients)
     val stepLines: List<String> get() = lines(steps)
@@ -36,6 +38,9 @@ data class Recipe(
         const val MAX_TAGS = 6
         const val MAX_SERVINGS = 50
         const val MAX_STORY = 600
+
+        /** A day at most: a long simmering, a dough that rests overnight. */
+        const val MAX_MINUTES = 1_440
 
         fun lines(text: String): List<String> = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
     }

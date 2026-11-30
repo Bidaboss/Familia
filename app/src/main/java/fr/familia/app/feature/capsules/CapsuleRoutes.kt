@@ -18,7 +18,7 @@ import kotlinx.serialization.Serializable
 /*
  * La capsule temporelle (PRD, récit 39): a message sealed until a day, for chosen members. The
  * rules hide a sealed capsule from everyone but its author (firestore.rules, « Capsule
- * temporelle »), and the server opens it. Hidden behind Feature.Capsules.
+ * temporelle »), and the server opens it.
  */
 
 @Serializable

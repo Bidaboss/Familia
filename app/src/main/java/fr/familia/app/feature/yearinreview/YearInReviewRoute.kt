@@ -15,9 +15,8 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.familyToday
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.ui.LocalFeatureFlags
+import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.feature.home.HomeChip
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
@@ -57,9 +56,7 @@ fun YearInReviewRoute(container: AppContainer?, currentMember: Member, year: Int
  */
 @Composable
 fun openableReviewYear(today: LocalDate, forCard: Boolean): Int? {
-    val flags = LocalFeatureFlags.current
-    if (!flags.isOn(Feature.YearInReview)) return null
-    val simulate = flags.isOwner
+    val simulate = LocalIsOwner.current
     if (forCard && !reviewCardShows(today)) return null
     return reviewYear(today, simulate)
 }

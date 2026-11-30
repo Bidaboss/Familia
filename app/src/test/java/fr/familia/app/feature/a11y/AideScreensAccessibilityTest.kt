@@ -7,7 +7,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.junit4.createComposeRule
 import fr.familia.app.core.model.BirthdayCard
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.GoodDeal
 import fr.familia.app.core.model.GoodDealKind
 import fr.familia.app.core.model.LendCategory
@@ -200,7 +199,7 @@ class AideScreensAccessibilityTest {
     }
 
     @Test
-    fun `Administration, with every module`() = check {
+    fun `Administration`() = check {
         AdministrationScreen(
             previewAdministrationState(),
             onBack = {},
@@ -209,8 +208,6 @@ class AideScreensAccessibilityTest {
             onAddHousehold = {},
             onDeleteHousehold = {},
             onOpenExport = {},
-            features = Feature.entries.associate { it.key to true },
-            onSetFeature = { _, _ -> },
         )
     }
 }

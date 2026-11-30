@@ -27,6 +27,14 @@ interface RecipeRepository {
     suspend fun addComment(recipeId: String, text: String, me: Member, mentionIds: List<String> = emptyList())
 
     suspend fun deleteComment(recipeId: String, commentId: String)
+
+    /**
+     * The recipes [memberId] marked « ♥ » (liste v2, 30/11), in members/{memberId}/settings/recipes:
+     * theirs only, nobody else reads them. Ids of removed recipes may stay; the screens ignore them.
+     */
+    fun observeFavorites(memberId: String): Flow<Set<String>>
+
+    suspend fun setFavorite(memberId: String, recipeId: String, favorite: Boolean)
 }
 
 /** Oldest first; a comment just sent from this phone, with no server time yet, comes last. */

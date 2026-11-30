@@ -9,8 +9,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.model.Feature
-import fr.familia.app.core.ui.LocalFeatureFlags
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -33,19 +31,18 @@ fun GiftsRoute(
     onOpenSurprise: (String) -> Unit = {},
 ) {
     // For the whole family only (récit 63): off, the admin principal keeps the tab as it was.
-    val surpriseButton = LocalFeatureFlags.current.isOnForFamily(Feature.SurpriseButton)
     val viewedAs = LocalViewAs.current.viewed
     val context = LocalContext.current
     val visits = remember { GiftSeenPreferences(context.applicationContext) }
     val viewModel: GiftsViewModel = viewModel(
         // A new ViewModel when a switch moves: the lists shown change with it.
-        key = "gifts-$surpriseButton",
+        key = "gifts",
         factory = viewModelFactory {
             initializer {
                 GiftsViewModel(
                     container?.giftRepository, container?.memberRepository, currentMember.id,
                     seen = visits.seen,
-                    surpriseButton = surpriseButton,
+                    surpriseButton = true,
                 )
             }
         },

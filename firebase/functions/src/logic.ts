@@ -84,7 +84,7 @@ export interface Notice {
   tag?: string;
   /** La gazette (PR 7 du brief): the card to open, by its thread (« post:p1 »). */
   gazetteThreadId?: string;
-  /** A member named « @Prénom » (gazette): never waits for the résumé du soir, but sleeps at night. */
+  /** A member named « @Prénom » (gazette): sleeps at night like the rest. */
   named?: boolean;
 }
 

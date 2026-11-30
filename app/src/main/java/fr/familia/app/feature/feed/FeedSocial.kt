@@ -44,6 +44,10 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
@@ -264,7 +268,9 @@ fun FeedSocialBar(
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         // J'aime, Commenter and « Qui a aimé ? » on one line, the last one going under when it is narrow.
-        FlowRow(verticalArrangement = Arrangement.Center) {
+        // In a cream card (« Question de la semaine »), J'aime and Commenter are pills of 44 dp drawn in their 56 dp.
+        val pill = LocalFeedBarPill.current
+        FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(if (pill != null) 8.dp else 0.dp)) {
             val likeLabel = stringResource(R.string.feed_social_like)
             val count = thread.reactions.size
             val spoken = if (count > 0) pluralStringResource(R.plurals.feed_social_likes, count, count) else likeLabel
@@ -276,6 +282,7 @@ fun FeedSocialBar(
                         .heightIn(min = 56.dp)
                         .widthIn(min = 56.dp)
                         .clip(RoundedCornerShape(16.dp))
+                        .barPill(pill)
                         .then(
                             if (env.readOnly) {
                                 Modifier
@@ -328,6 +335,7 @@ fun FeedSocialBar(
                     modifier = Modifier
                         .heightIn(min = 56.dp)
                         .clip(RoundedCornerShape(16.dp))
+                        .barPill(pill)
                         .then(
                             when {
                                 // 💬 opens the field in the card (brief §4); without it, the card.
@@ -469,6 +477,19 @@ private fun DetailLikeButton(count: Int, mine: String?, readOnly: Boolean, onRea
 
 /** The ink and the size of the bar (prototype: 18 sp, 700, #3A2A1A). */
 private val BarInk = Color(0xFF3A2A1A)
+
+/** The height of a pill of the bar, drawn in the middle of its 56 dp of touch. */
+private val BAR_PILL = 44.dp
+
+/** A pill of [pill] (44 dp high, rounded) behind a button of the bar, with room on its sides. */
+private fun Modifier.barPill(pill: Color?): Modifier = if (pill == null) {
+    this
+} else {
+    drawBehind {
+        val h = BAR_PILL.toPx().coerceAtMost(size.height)
+        drawRoundRect(pill, topLeft = Offset(0f, (size.height - h) / 2), size = Size(size.width, h), cornerRadius = CornerRadius(h / 2))
+    }.padding(horizontal = 6.dp)
+}
 private val BarStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
 
 /** A member of the family, for « Qui a aimé ? »: their photo and first name; given by the gazette. */

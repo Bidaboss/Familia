@@ -1,6 +1,13 @@
 package fr.familia.app.feature.feed
 
 import androidx.compose.foundation.BorderStroke
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.unit.Dp
+import fr.familia.app.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -24,6 +31,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.Color
@@ -73,14 +82,58 @@ fun FeedCardShell(
     onOpen: (() -> Unit)?,
     modifier: Modifier = Modifier,
     header: (@Composable () -> Unit)? = null,
+    /** A card of its own color with a strip on the left (« Question de la semaine », version B). */
+    cream: FeedCream? = null,
+    /** The type of the card, as a label laid on its top edge, on the right (spec des tags, 30/11). */
+    tag: FeedTag? = null,
     content: @Composable () -> Unit,
 ) {
     if (LocalFeedDetailDark.current) {
         DarkDetailCard(modifier, header, content)
         return
     }
+    if (cream != null) {
+        CreamCard(cream, onOpen, modifier, header, content)
+        return
+    }
+    if (tag == null) {
+        PlainOrGlassCard(onOpen, modifier, header, 10.dp, content)
+        return
+    }
+    // The label takes no room in the top of the card: it lies on its edge, the card 18 dp lower.
+    Box(
+        modifier
+            .fillMaxWidth()
+            .padding(top = TAG_ROOM)
+            .semantics { isTraversalGroup = true },
+    ) {
+        PlainOrGlassCard(onOpen, Modifier, header, 16.dp, content)
+        FeedTagLabel(
+            tag,
+            Modifier
+                .align(Alignment.TopEnd)
+                .padding(end = 18.dp)
+                .offset(y = -TAG_LIFT)
+                // Read first: « Événement, Alix sera au… ».
+                .semantics { traversalIndex = -1f },
+        )
+    }
+}
+
+/** The room over a tagged card, and how far its label goes over the top edge. */
+private val TAG_ROOM = 18.dp
+private val TAG_LIFT = 12.dp
+
+@Composable
+private fun PlainOrGlassCard(
+    onOpen: (() -> Unit)?,
+    modifier: Modifier,
+    header: (@Composable () -> Unit)?,
+    top: Dp,
+    content: @Composable () -> Unit,
+) {
     if (LocalFeedGlass.current) {
-        GlassCard(onOpen, modifier, header, content)
+        GlassCard(onOpen, modifier, header, top, content)
         return
     }
     val shape = RoundedCornerShape(TILE_CORNER)
@@ -100,13 +153,55 @@ fun FeedCardShell(
             Modifier
                 .clip(shape)
                 .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
-                .padding(start = CARD_SIDE, end = CARD_SIDE, top = 10.dp, bottom = 4.dp),
+                .padding(start = CARD_SIDE, end = CARD_SIDE, top = top, bottom = 4.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             header?.invoke()
             content()
             FeedCardSocial(onOpen)
         }
+    }
+}
+
+/**
+ * The type of a card (spec des tags, 30/11): an emoji and a word, the same color everywhere. Only
+ * information, never touched.
+ */
+enum class FeedTag(val emoji: String, @StringRes val word: Int, val background: Color, val ink: Color) {
+    Event("📅", R.string.feed_tag_event, Color(0xFFE3DDF5), Color(0xFF4A3A94)),
+    Poll("📊", R.string.feed_tag_poll, Color(0xFFDCE8F5), Color(0xFF1F5E96)),
+    WhoIsIt("🕵️", R.string.feed_tag_whoisit, Color(0xFFFBE3D6), Color(0xFFA8421C)),
+    Photos("📷", R.string.feed_tag_photos, Color(0xFFE7DDF3), Color(0xFF6B4FA0)),
+    Trip("🧳", R.string.feed_tag_trip, Color(0xFFD5ECF0), Color(0xFF17606F)),
+    Recipe("🍳", R.string.feed_tag_recipe, Color(0xFFF6E3C8), Color(0xFF8A4A12)),
+    Help("🤝", R.string.feed_tag_help, Color(0xFFDDE9F5), Color(0xFF2E5E86)),
+    Question("💭", R.string.feed_tag_question, Color(0xFFFBE3D6), Color(0xFFA8421C)),
+    Wishes("🎁", R.string.feed_tag_wishes, Color(0xFFFFF0C2), Color(0xFF7A5A00)),
+    Deal("🏷️", R.string.feed_tag_deal, Color(0xFFE1EFD8), Color(0xFF3C6B22)),
+    Post("✍️", R.string.feed_tag_post, Color(0xFFEEE6DA), Color(0xFF5A4630)),
+    Place("📍", R.string.feed_tag_place, Color(0xFFE1EFD8), Color(0xFF3C6B22)),
+}
+
+/** The cream edge of a label, so that it reads on the card as on the photo. */
+private val TagEdge = Color(0xFFFFF8EC)
+
+/** « 📅 Événement »: 11,5 sp bold, radius 12, about 26 dp high, a cream edge of 2 dp and a soft shadow. */
+@Composable
+fun FeedTagLabel(tag: FeedTag, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(12.dp)
+    val word = stringResource(tag.word)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .shadow(elevation = 2.dp, shape = shape)
+            .clip(shape)
+            .background(tag.background)
+            .border(2.dp, TagEdge, shape)
+            .heightIn(min = 26.dp)
+            .padding(horizontal = 10.dp, vertical = 4.dp)
+            .clearAndSetSemantics { contentDescription = word },
+    ) {
+        Text("${tag.emoji} $word", color = tag.ink, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 
@@ -139,6 +234,7 @@ private fun GlassCard(
     onOpen: (() -> Unit)?,
     modifier: Modifier,
     header: (@Composable () -> Unit)?,
+    top: Dp,
     content: @Composable () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme.copy(
@@ -154,8 +250,8 @@ private fun GlassCard(
                     .fillMaxWidth()
                     .photoCard(GLASS_CORNER)
                     .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
-                    // The prototype (.fcard): 10 dp at the top, 14 on the sides, 4 at the bottom.
-                    .padding(start = CARD_SIDE, end = CARD_SIDE, top = 10.dp, bottom = 4.dp),
+                    // The prototype (.fcard): 10 dp at the top (16 under a label), 14 on the sides, 4 at the bottom.
+                    .padding(start = CARD_SIDE, end = CARD_SIDE, top = top, bottom = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 header?.invoke()
@@ -167,6 +263,60 @@ private fun GlassCard(
 }
 
 private val GLASS_CORNER = 24.dp
+
+/**
+ * The colors of a card of its own (spec « Question de la semaine », version B, 30/11): the cream
+ * glass of the card, the strip of 8 dp on its left, and the pills of J'aime and Commenter.
+ */
+data class FeedCream(val background: Color, val strip: Color, val pill: Color)
+
+/** The pill drawn behind J'aime and Commenter in a [FeedCream] card; null elsewhere. */
+val LocalFeedBarPill = staticCompositionLocalOf<Color?> { null }
+
+private val CREAM_STRIP = 8.dp
+
+/**
+ * A [FeedCream] card: radius 24, its cream glass on the photo as on the plain background, the strip
+ * on the left, the dark ink of the glass in light and dark mode alike (it sits on its own cream).
+ */
+@Composable
+private fun CreamCard(
+    cream: FeedCream,
+    onOpen: (() -> Unit)?,
+    modifier: Modifier,
+    header: (@Composable () -> Unit)?,
+    content: @Composable () -> Unit,
+) {
+    val scheme = MaterialTheme.colorScheme.copy(
+        onSurface = GlassInk,
+        onSurfaceVariant = GlassSoftInk,
+        onBackground = GlassInk,
+        outlineVariant = Color(0x33000000),
+    )
+    val shape = RoundedCornerShape(GLASS_CORNER)
+    MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+        CompositionLocalProvider(
+            androidx.compose.material3.LocalContentColor provides GlassInk,
+            LocalFeedBarPill provides cream.pill,
+        ) {
+            Column(
+                modifier
+                    .fillMaxWidth()
+                    .clip(shape)
+                    .background(cream.background)
+                    .border(1.dp, Color.White.copy(alpha = 0.5f), shape)
+                    .drawBehind { drawRect(cream.strip, size = Size(CREAM_STRIP.toPx(), size.height)) }
+                    .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier)
+                    .padding(start = CREAM_STRIP + CARD_SIDE, end = CARD_SIDE, top = 12.dp, bottom = 4.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
+                header?.invoke()
+                content()
+                FeedCardSocial(onOpen)
+            }
+        }
+    }
+}
 
 /**
  * The detail of a photo or a film is on black (fiche D1, retour du 26/11): no white tile there, the

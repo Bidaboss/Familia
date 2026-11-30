@@ -3,6 +3,10 @@ package fr.familia.app.feature.recipes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,10 +21,8 @@ import fr.familia.app.core.album.AlbumPhotosViewModel
 import fr.familia.app.core.album.AlbumSends
 import fr.familia.app.core.album.rememberPhotoActions
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.share.shareText
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.viewas.LocalViewAs
 
 @Composable
@@ -42,8 +44,26 @@ fun RecipesRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // Also on a member's list, as in the prototype (R3): the book always offers the whole carnet.
     // Not in « Voir comme »: the book would leave with the photo rights of the member looked at.
-    val bookOn = LocalFeatureFlags.current.isOn(Feature.RecipeBook) && LocalViewAs.current.viewed == null
-    RecipesScreen(state, viewModel::search, onOpen, onAdd, onBack, onMakeBook = if (bookOn) onMakeBook else null)
+    val bookOn = LocalViewAs.current.viewed == null
+    val photos = container?.albumPhotoRepository
+    val photoOf = remember(photos) {
+        { recipeId: String ->
+            photos?.observePhotos(recipePhotoFolder(recipeId))?.map { it.firstOrNull() }?.catch { emit(null) } ?: flowOf(null)
+        }
+    }
+    RecipesScreen(
+        state,
+        viewModel::search,
+        onOpen,
+        onAdd,
+        onBack,
+        onMakeBook = if (bookOn) onMakeBook else null,
+        onCategory = viewModel::pickCategory,
+        onFavorites = viewModel::pickFavorites,
+        onAuthors = viewModel::pickAuthors,
+        onClear = viewModel::clearFilters,
+        photoOf = photoOf,
+    )
 }
 
 /** A removed recipe closes its page. */
@@ -115,7 +135,8 @@ fun RecipeDetailRoute(container: AppContainer?, currentMember: Member, recipeId:
         onShare = {
             (state as? RecipeDetailUiState.Ready)?.let { ready -> shareText(context, recipeShareText(ready.recipe, ready.origin, labels), chooser) }
         },
-        bookOn = LocalFeatureFlags.current.isOn(Feature.RecipeBook),
+        bookOn = true,
+        onFavorite = viewModel::toggleFavorite,
     )
 }
 
@@ -144,7 +165,7 @@ fun RecipeEditRoute(container: AppContainer?, currentMember: Member, recipeId: S
         viewModel::update,
         viewModel::save,
         onBack,
-        showStory = LocalFeatureFlags.current.isOn(Feature.RecipeBook),
+        showStory = true,
         photos = RecipeEditPhotoActions(viewModel::addPhotos, viewModel::removePhoto),
     )
 }

@@ -54,7 +54,6 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.HelpKind
 import fr.familia.app.core.model.HelpRequest
 import fr.familia.app.core.model.Member
@@ -73,7 +72,6 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.feature.goodnews.home.GoodNewsHomeCard
 import fr.familia.app.feature.yearago.MemoryAlbum
 import fr.familia.app.feature.yearinreview.YearInReviewHomeChip
@@ -154,12 +152,8 @@ fun HomeRoute(
     /** The Accueil on the photo of the theme (récit 113): its header and its scroll; null: as before. */
     photo: PhotoHome? = null,
 ) {
-    val flags = LocalFeatureFlags.current
-    val helpOn = flags.isOn(Feature.HelpRequests)
-    val tripsOn = flags.isOn(Feature.Trips)
-    val pollsOn = flags.isOn(Feature.Polls)
     val viewModel: HomeViewModel = viewModel(
-        key = "home-$helpOn-$tripsOn-$pollsOn",
+        key = "home",
         factory = viewModelFactory {
             initializer {
                 HomeViewModel(
@@ -167,9 +161,9 @@ fun HomeRoute(
                     events = container?.eventRepository,
                     currentMemberId = currentMember.id,
                     rsvps = container?.rsvpRepository,
-                    helpRequests = if (helpOn) container?.helpRequestRepository else null,
-                    trips = if (tripsOn) container?.tripRepository else null,
-                    polls = if (pollsOn) container?.pollRepository else null,
+                    helpRequests = container?.helpRequestRepository,
+                    trips = container?.tripRepository,
+                    polls = container?.pollRepository,
                 )
             }
         },
@@ -186,9 +180,9 @@ fun HomeRoute(
     }
     val hasChallenge = rememberHasChallenge(container, currentMember)
     // « Rejoignez-moi » (récit 33): lost with the old Accueil (#397), back at the top (l'admin, 20/11).
-    val joinMe = if (flags.isOn(Feature.Places)) rememberJoinMeHome(container, currentMember)?.takeIf { it.hasShares } else null
+    val joinMe = rememberJoinMeHome(container, currentMember)?.takeIf { it.hasShares }
     // The coups de main answer right on their card (help-requests thread, #210).
-    val help = if (helpOn) rememberHelpRequestTodos(container, currentMember) else null
+    val help = rememberHelpRequestTodos(container, currentMember)
     val helpError = help?.let { helpActionErrorText(it.error) }
     LaunchedEffect(helpError) {
         if (helpError != null && help != null) {
@@ -296,10 +290,25 @@ fun HomeRoute(
         }
     }
     val surprisesToRate by toRateFlow.collectAsState(initial = emptyList())
+    // The question of the week waits in « Ma journée » until I answered or passed (l'admin, 30/11).
+    val weeklyFlow = remember(container, currentMember.id) {
+        val questions = container?.weeklyQuestionRepository
+        questions?.observeLatest(1)?.flatMapLatest { list ->
+            val question = list.firstOrNull()
+            if (question == null) {
+                flowOf(null)
+            } else {
+                questions.observeMyAnswer(question.id, currentMember.id).map { mine -> question.takeIf { mine == null } }
+            }
+        }?.catch { emit(null) } ?: flowOf(null)
+    }
+    val weeklyToAnswer by weeklyFlow.collectAsState(initial = null)
     HomeR1bisScreen(
         top = photoTop,
         mySurprises = mySurprises,
         surprisesToRate = surprisesToRate,
+        weeklyToAnswer = weeklyToAnswer,
+        onOpenWeeklyQuestion = onOpenWeeklyQuestion,
         myDayOpen = myDayOpen,
         onMyDay = setMyDay,
         helpRequests = help?.todos?.map { it.request }.orEmpty(),
@@ -335,16 +344,8 @@ fun HomeRoute(
         } else {
             null
         },
-        yearInReview = if (flags.isOn(Feature.YearInReview)) {
-            { YearInReviewHomeChip(today, onOpenYear) }
-        } else {
-            null
-        },
-        goodDeal = if (flags.isOn(Feature.GoodDeals)) {
-            { GoodDealHomeCard(container, currentMember.id, onOpenGoodDeal) }
-        } else {
-            null
-        },
+        yearInReview = { YearInReviewHomeChip(today, onOpenYear) },
+        goodDeal = { GoodDealHomeCard(container, currentMember.id, onOpenGoodDeal) },
         helpTodos = help?.todos?.takeIf { it.isNotEmpty() }?.let { todos ->
             {
                 todos.forEach { todo ->
@@ -359,21 +360,13 @@ fun HomeRoute(
         },
         actions = actions,
         r1 = HomeR1bisActions(onAnswer = viewModel::answer, onOpenAll = onOpenAll),
-        goodNews = if (flags.isOn(Feature.GoodNews)) {
-            { modifier, compact -> GoodNewsHomeCard(container, currentMember, onOpenGoodNewsFeed, onOpenGoodNews, onPublishGoodNews, modifier, compact) }
-        } else {
-            null
-        },
+        goodNews = { modifier, compact -> GoodNewsHomeCard(container, currentMember, onOpenGoodNewsFeed, onOpenGoodNews, onPublishGoodNews, modifier, compact) },
         // The day before and on the day, those who go see their departure; then « En ce moment ».
         nowTravelling = rememberTripDeparture(container, currentMember)?.let { departure ->
             {
                 TripDepartureCard(
                     departure,
-                    onPacking = if (flags.isOn(Feature.PackingList)) {
-                        { actions.onOpenPacking(departure.tripId) }
-                    } else {
-                        null
-                    },
+                    onPacking = { actions.onOpenPacking(departure.tripId) },
                     onOpen = { actions.onOpenTrip(departure.tripId) },
                 )
             }

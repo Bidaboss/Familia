@@ -47,19 +47,13 @@ export function goodDealsNotice(deals: NewDeal[]): Notice | null {
 }
 
 /**
- * Who may get the summary. Once the module is switched on for the family in Administration
- * (config/app.features.goodDeals), every member with the app; before that, the admin principal
- * only, the one member the app shows the module to. When the circles arrive, this is the one
+ * Who may get the summary: every member with the app. When the circles arrive, this is the one
  * place to plug the audience function.
  */
 async function goodDealsAudience(db: Firestore): Promise<string[]> {
-  const config = await db.doc('config/app').get();
-  const members = (await db.collection('members').get()).docs
+  return (await db.collection('members').get()).docs
     .filter((m) => m.get('profile') !== 'childWithoutApp')
     .map((m) => m.id);
-  if (config.get('features.goodDeals') === true) return members;
-  const owner = (await db.doc('config/family').get()).get('ownerMemberId');
-  return members.filter((id) => id === owner);
 }
 
 /**

@@ -774,7 +774,16 @@ service cloud.firestore {
       allow create, update: if isMember()
         && myMemberId() == memberId
         && ((settingId == 'packing' && isValidPackingTemplate(request.resource.data))
-            || (settingId == 'notifications' && isValidNotificationSettings(request.resource.data)));
+            || (settingId == 'notifications' && isValidNotificationSettings(request.resource.data))
+            || (settingId == 'recipes' && isValidRecipeFavorites(request.resource.data)));
+    }
+
+    // « ♥ Favorites » of the recipe book (liste v2, 30/11): the ids of the recipes a member marked,
+    // read by them only. An id of a removed recipe may stay; the app ignores it.
+    function isValidRecipeFavorites(f) {
+      return f.keys().hasOnly(['favoriteIds', 'updatedAt'])
+        && f.favoriteIds is list && f.favoriteIds.size() <= 500
+        && f.updatedAt == request.time;
     }
 
     // « Ma valise » (récit 62): the list each one starts a bag from, changed as they like.
@@ -2960,7 +2969,8 @@ service cloud.firestore {
       return r.keys().hasAll(['title', 'origin', 'originMemberId', 'servings', 'ingredients', 'steps', 'tags',
                               'authorId', 'authorName', 'createdAt', 'updatedAt'])
         && r.keys().hasOnly(['title', 'origin', 'originMemberId', 'servings', 'ingredients', 'steps', 'tags',
-                             'authorId', 'authorName', 'createdAt', 'updatedAt', 'story', 'childInPhotos', 'category'])
+                             'authorId', 'authorName', 'createdAt', 'updatedAt', 'story', 'childInPhotos', 'category',
+                             'minutes'])
         && (!('category' in r) || r.category in ['aperitif', 'entree', 'plat', 'accompagnement', 'dessert',
                                                  'boisson', 'sauce', 'divers'])
         && r.title is string && r.title.size() > 0 && r.title.size() <= 80
@@ -2980,6 +2990,8 @@ service cloud.firestore {
         // photos », which makes the book follow carte EXPERT-2 for its photos.
         && (!('story' in r) || (r.story is string && r.story.size() <= 600))
         && (!('childInPhotos' in r) || r.childInPhotos is bool)
+        // Liste v2 (30/11): how long it takes, a day at most; optional, an older app leaves it out.
+        && (!('minutes' in r) || (r.minutes is int && r.minutes >= 1 && r.minutes <= 1440))
         && r.updatedAt == request.time;
     }
 
@@ -4023,19 +4035,13 @@ service cloud.firestore {
     }
 
     // announcements/{announcementId}: Annonces de l'admin (PRD, récit 69). Only the admin principal
-    // writes one, with the module « Annonces de l'admin » on:
+    // writes one:
     // a title of 1 to 60 characters, a message of 1 to 300, « Urgent », and the members ticked. Each
     // member ticked reads it (the notification opens it), the admin principal reads them all. Never
     // changed by the app: the server writes back `delivery` (sent, morning, refused).
-    function announcementsOn() {
-      let app = /databases/$(database)/documents/config/app;
-      return exists(app) && get(app).data.get('features', {}).get('adminAnnouncements', false) == true;
-    }
-
     match /announcements/{announcementId} {
       allow read: if isMember() && (isOwner() || myMemberId() in resource.data.recipientIds);
       allow create: if isOwner()
-        && announcementsOn()
         && request.resource.data.keys().hasOnly(['title', 'text', 'urgent', 'recipientIds', 'authorId', 'authorName', 'createdAt'])
         && request.resource.data.keys().hasAll(['title', 'text', 'urgent', 'recipientIds', 'authorId', 'authorName', 'createdAt'])
         && request.resource.data.title is string
@@ -4197,12 +4203,11 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // config/app: the latest version and the HTTPS link of its APK (docs/mise-a-jour.md), and
-    // the module switches `features` (PRD rév. 120). config/family: { ownerMemberId }, the admin
-    // principal. Every member reads them. The workflow « APK de publication » writes the version
-    // fields of config/app and the workflow « Créer le premier admin » writes config/family,
-    // neither bound by these rules. From the app, only the admin principal changes `features`,
-    // and nothing else.
+    // config/app: the latest version and the HTTPS link of its APK (docs/mise-a-jour.md).
+    // config/family: { ownerMemberId }, the admin principal. Every member reads them. The workflow
+    // « APK de publication » writes the version fields of config/app and the workflow « Créer le
+    // premier admin » writes config/family, neither bound by these rules. The module switches
+    // (`features`) left the app on 30/11: nobody writes them any more.
     // « Voir dans mon agenda » (récit 49): the secret token of my calendar link. Only I read it and
     // write it (a new one cuts the old link), never a child; the admin principal may cut it.
     match /calendarFeeds/{memberId} {
@@ -4218,15 +4223,11 @@ service cloud.firestore {
 
     match /config/{docId} {
       allow read: if isMember() && docId in ['app', 'family'];
-      // The admin principal switches modules (features) and orders « À découvrir » (discoverOrder,
-      // AVIS-19 partie 2: the module keys, 20 at most). `features` is never removed once there:
-      // it may only be missing on a config/app that never had it. memoriesHidden (récit 36): the
-      // souvenirs of « Il y a N ans » the admin principal took away for everyone, 300 at most.
+      // The admin principal orders « À découvrir » (discoverOrder, AVIS-19 partie 2: the module
+      // keys, 20 at most). memoriesHidden (récit 36): the souvenirs of « Il y a N ans » the admin
+      // principal took away for everyone, 300 at most.
       allow update: if docId == 'app'
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['features', 'discoverOrder', 'memoriesHidden'])
-        && (('features' in request.resource.data
-                && request.resource.data.features is map && request.resource.data.features.size() <= 150)
-            || (!('features' in request.resource.data) && !('features' in resource.data)))
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['discoverOrder', 'memoriesHidden'])
         && (!('discoverOrder' in request.resource.data)
             || (request.resource.data.discoverOrder is list && request.resource.data.discoverOrder.size() <= 20))
         && (!('memoriesHidden' in request.resource.data)

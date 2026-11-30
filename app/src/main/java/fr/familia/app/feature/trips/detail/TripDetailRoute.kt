@@ -4,8 +4,6 @@ import fr.familia.app.feature.trips.list.TripPart
 
 import fr.familia.app.core.share.tripShare
 import fr.familia.app.core.share.share
-import fr.familia.app.core.ui.LocalFeatureFlags
-import fr.familia.app.core.model.Feature
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.runtime.Composable
@@ -84,12 +82,11 @@ fun TripDetailRoute(
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    // « À emporter » (récit 62): « Je m'en charge » and « Ma valise » only while packingList is on.
-    val packingOn = LocalFeatureFlags.current.isOn(Feature.PackingList)
-    val shownChecklist = remember(viewModel, packingOn) { viewModel.checklistActions(currentMember.id, packingOn) }
+    // « À emporter » (récit 62): « Je m'en charge » and « Ma valise ».
+    val shownChecklist = remember(viewModel) { viewModel.checklistActions(currentMember.id) }
     // The number on the round « Valise »: what is left in my bag, and the lines nobody has taken.
     val bags by rememberPackingViewModel(container, currentMember, tripId).uiState.collectAsStateWithLifecycle()
-    val packingCount = (state as? TripDetailUiState.Success)?.let { success -> packingCount(success.items, bags, packingOn) } ?: 0
+    val packingCount = (state as? TripDetailUiState.Success)?.let { success -> packingCount(success.items, bags) } ?: 0
     val album = rememberTripAlbum(container, currentMember, tripId)
     val context = LocalContext.current
     val photos by album.uiState.collectAsStateWithLifecycle()
@@ -101,7 +98,6 @@ fun TripDetailRoute(
         album.addPhotos(uris.map { it.toString() }, photoStep)
         photoStep = null
     }
-    val shareOn = LocalFeatureFlags.current.isOn(Feature.Share)
     val shown = state as? TripDetailUiState.Success
     // The photos by destination, from the day they were taken (récit 104, partie 1): nothing is written.
     val byStep = remember(shown?.trip, shown?.steps, photos.photos) {
@@ -300,7 +296,7 @@ fun TripDetailRoute(
                 onOwnPhoto = ownPhoto.takeIf { success.canSendCover && repo != null && ownSaver != null },
             )
         },
-        onShare = shown?.takeIf { shareOn && it.canShare }?.let { success -> { share(context, tripShare(context, success.trip, success.today)) } },
+        onShare = shown?.takeIf { it.canShare }?.let { success -> { share(context, tripShare(context, success.trip, success.today)) } },
     )
     }
     val recordAt = voiceStep
@@ -327,13 +323,9 @@ fun TripDetailRoute(
     }
 }
 
-/** The actions of « À prévoir »: « Je m'en charge » and « Je ne peux plus » only while packingList is on. */
-fun TripDetailViewModel.checklistActions(myId: String, packingOn: Boolean): ChecklistActions =
-    if (packingOn) {
-        ChecklistActions(this::addItem, this::editItem, this::setItemDone, this::deleteItem, this::takeItem, this::releaseItem, myId)
-    } else {
-        ChecklistActions(this::addItem, this::editItem, this::setItemDone, this::deleteItem)
-    }
+/** The actions of « À prévoir », « Je m'en charge » and « Je ne peux plus » included. */
+fun TripDetailViewModel.checklistActions(myId: String): ChecklistActions =
+    ChecklistActions(this::addItem, this::editItem, this::setItemDone, this::deleteItem, this::takeItem, this::releaseItem, myId)
 
 /** One for the whole app: the drives already asked are kept while it runs. */
 

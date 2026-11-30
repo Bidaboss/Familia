@@ -1,8 +1,11 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.model.GazettePost
 import fr.familia.app.core.model.HelpStatus
+import fr.familia.app.core.model.PostPlace
 import fr.familia.app.core.model.Reaction
 import fr.familia.app.core.model.WeeklyQuestion
+import fr.familia.app.core.model.WeeklyAnswer
 import fr.familia.app.feature.events.TestFamily
 import fr.familia.app.feature.goodnews.goodNews
 import fr.familia.app.feature.helprequests.helpRequest
@@ -51,5 +54,30 @@ class FeedCardsTest {
         fun question(id: String, at: String) = WeeklyQuestion(id, "Ton plus beau souvenir ?", null, Instant.parse(at), Instant.parse(at).plusSeconds(172_800), 3)
         val shown = weeklyForFeed(listOf(question("2026-11-16", "2026-11-16T08:00:00Z"), question("2026-11-02", "2026-11-02T08:00:00Z")), since)
         assertEquals(listOf("2026-11-16"), shown.map { it.id })
+    }
+
+    @Test
+    fun `the preview shows the latest real answer and never a pass`() {
+        fun answer(id: String, text: String?, at: String?, skipped: Boolean = false) =
+            WeeklyAnswer(id, "Prenom $id", text, skipped, at?.let { Instant.parse(it) })
+        val preview = weeklyPreview(
+            listOf(
+                answer("a", "La mer", "2026-11-16T09:00:00Z"),
+                answer("b", null, "2026-11-16T12:00:00Z", skipped = true),
+                answer("c", "Le gratin", "2026-11-16T10:00:00Z"),
+                answer("d", "  ", "2026-11-16T11:00:00Z"),
+            ),
+        )
+        assertEquals(listOf("c", "a"), preview.answerers.map { it.memberId })
+        assertEquals("c", preview.last?.memberId)
+        assertEquals(null, weeklyPreview(emptyList()).last)
+    }
+
+    @Test
+    fun `a publication says photos, a place or a word`() {
+        val word = GazettePost("p1", "a", "Camille", "Bonjour")
+        assertEquals(FeedTag.Post, postTag(word))
+        assertEquals(FeedTag.Photos, postTag(word.copy(photoIds = listOf("x"), place = PostPlace("Annecy"))))
+        assertEquals(FeedTag.Place, postTag(word.copy(place = PostPlace("Annecy"))))
     }
 }

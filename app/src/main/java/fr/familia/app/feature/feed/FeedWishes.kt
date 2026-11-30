@@ -92,6 +92,7 @@ class WishesFeedCard(val wishes: WishesDay) : FeedCard {
         val person = context.member(wishes.beneficiaryId)
         val name = person?.firstName ?: return
         FeedCardShell(
+            tag = FeedTag.Wishes,
             tone = tone,
             onOpen = { navigation.onOpenGiftList(wishes.listId) },
             header = {

@@ -49,13 +49,11 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.GiftItem
 import fr.familia.app.core.model.GiftOccasion
 import fr.familia.app.core.photo.CoverBanner
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.feature.gifts.PictureOver
 import fr.familia.app.feature.gifts.WishLook
 import fr.familia.app.feature.gifts.WishPill
@@ -190,7 +188,7 @@ private fun occasionLabel(occasion: GiftOccasion?): String = stringResource(
 /** The photo of its author first (récit 44), then the picture of its link, else a gift on a pastel. */
 @Composable
 private fun BigPicture(item: GiftItem) {
-    val photo = item.photo?.takeIf { LocalFeatureFlags.current.isOn(Feature.MorePhotos) }
+    val photo = item.photo
     Box(
         Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(28.dp)).background(WishLook.pastel(item.title)),
         contentAlignment = Alignment.Center,

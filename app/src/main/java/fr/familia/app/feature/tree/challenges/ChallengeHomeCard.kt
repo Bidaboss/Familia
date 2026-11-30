@@ -36,12 +36,10 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MonthChallenge
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.feature.tree.ChallengeCatalog
 import fr.familia.app.feature.tree.TreeUiState
 import fr.familia.app.feature.tree.TreeViewModel
@@ -81,7 +79,6 @@ private fun challengeHomeViewModel(container: AppContainer?, member: Member): Tr
 /** For the Accueil: true when the card has something to say. Always false while the tree is off. */
 @Composable
 fun rememberHasChallenge(container: AppContainer?, member: Member): Boolean {
-    if (!LocalFeatureFlags.current.isOn(Feature.Tree)) return false
     val state by challengeHomeViewModel(container, member).uiState.collectAsStateWithLifecycle()
     return state?.let { showsChallenge(it.challenge, it.month) } == true
 }
@@ -100,7 +97,6 @@ fun ChallengeHomeCard(
     onAddPhoto: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    if (!LocalFeatureFlags.current.isOn(Feature.Tree)) return
     val state by challengeHomeViewModel(container, member).uiState.collectAsStateWithLifecycle()
     val shown = state ?: return
     val members = container?.memberRepository

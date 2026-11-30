@@ -8,10 +8,9 @@
 
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { Notice } from './logic';
-import { featureOn, notify, type Sender } from './store';
+import { notify, type Sender } from './store';
 import { householdKindOf } from './testHousehold';
 
-export const WELCOME = 'welcome';
 /** The gRPC code Firestore gives when create() meets an existing document. */
 const ALREADY_EXISTS = 6;
 
@@ -28,11 +27,10 @@ export function welcomeNotice(firstName: string, memberId: string): Notice {
 
 /**
  * Tells the family (every member with the app but the newcomer) that [memberId] arrived. Returns
- * the phones reached, or null when nothing was to be sent: module off, a test or foyer-less
+ * the phones reached, or null when nothing was to be sent: a test or foyer-less
  * profile, or a welcome already given.
  */
 export async function welcomeMember(db: Firestore, send: Sender, memberId: string, now: Date): Promise<number | null> {
-  if (!(await featureOn(db, WELCOME))) return null;
   if ((await householdKindOf(db, memberId)) !== 'real') return null;
   try {
     await db.collection('welcomes').doc(memberId).create({ at: now });
@@ -92,7 +90,7 @@ export async function sendQueuedWelcomes(db: Firestore, send: Sender, now: Date)
     tx.set(ref, { lastSentAt: now, pending: [] });
     return ids;
   });
-  if (pending.length === 0 || !(await featureOn(db, WELCOME))) return 0;
+  if (pending.length === 0) return 0;
   const members = await db.collection('members').get();
   const byId = new Map(members.docs.map((m) => [m.id, m]));
   const newcomers = pending

@@ -9,9 +9,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import type { EventData, Member } from './logic';
 import { addDays, concerns, parisDay } from './logic';
-import { featureOn, loadMembers } from './store';
-
-export const CALENDAR_FEED = 'calendarFeed';
+import { loadMembers } from './store';
 
 /** A token as the app writes it: 32 random bytes in base64url. */
 export function isFeedToken(token: unknown): token is string {
@@ -106,10 +104,6 @@ export async function feedFor(db: Firestore, token: unknown, now: Date): Promise
   const members = await loadMembers(db);
   const me = members.find((m) => m.id === memberId);
   if (!me || me.profile !== 'adult') return null;
-  if (!(await featureOn(db, CALENDAR_FEED))) {
-    const owner = (await db.collection('config').doc('family').get()).get('ownerMemberId');
-    if (owner !== memberId) return null;
-  }
   const today = parisDay(now);
   const events = await db.collection('events')
     .where('date', '>=', addDays(today, -DAYS_BACK))

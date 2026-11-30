@@ -44,7 +44,6 @@ describe('against the emulator', () => {
     await db.recursiveDelete(db.collection('capsules'));
     await db.recursiveDelete(db.collection('capsuleLeftovers'));
     const batch = db.batch();
-    batch.set(db.doc('config/app'), { features: { capsules: true } });
     for (const id of ['camille', 'ines', 'noe']) {
       batch.set(db.doc(`members/${id}`), { firstName: id, profile: 'adult', parentIds: [] });
       batch.set(db.doc(`members/${id}/devices/token-${id}`), { updatedAt: new Date() });
@@ -75,13 +74,6 @@ describe('against the emulator', () => {
 
     assert.deepEqual(await openDueCapsules(db, send, morning), []);
     assert.equal(sent.length, 2);
-  });
-
-  test('with the module off, every capsule waits sealed', async () => {
-    await db.doc('config/app').set({ features: { capsules: false } });
-    const { sent, send } = fakeSender();
-    assert.deepEqual(await openDueCapsules(db, send, morning), []);
-    assert.equal(sent.length, 0);
   });
 
   test('an opened capsule is not read again at the next runs', async () => {

@@ -31,13 +31,11 @@ import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.data.currentDayFlow
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.placeName
 import fr.familia.app.feature.trips.detail.tripTimeline
@@ -109,13 +107,12 @@ fun observeTripDeparture(trips: TripRepository, memberId: String, today: Flow<Lo
             emit(null)
         }
 
-/** For the Accueil: the departure of tomorrow or today, or null when there is none or the trips are off. */
+/** For the Accueil: the departure of tomorrow or today, or null when there is none. */
 @Composable
 fun rememberTripDeparture(container: AppContainer?, member: Member): TripDeparture? {
-    val on = LocalFeatureFlags.current.isOn(Feature.Trips)
     val trips = container?.tripRepository
-    val flow = remember(on, trips, member.id) {
-        if (!on || trips == null) emptyFlow() else observeTripDeparture(trips, member.id)
+    val flow = remember(trips, member.id) {
+        if (trips == null) emptyFlow() else observeTripDeparture(trips, member.id)
     }
     val departure by flow.collectAsStateWithLifecycle(initialValue = null)
     return departure

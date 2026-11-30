@@ -64,7 +64,6 @@ describe('against the emulator', () => {
       await db.doc(`members/${id}/devices/token-${id}`).set({ updatedAt: new Date() });
     }
     await db.doc('members/lou').set({ firstName: 'Lou', profile: 'childWithoutApp' });
-    await db.doc('config/app').set({ features: { adminAnnouncements: true } });
     await db.doc('config/family').set({ ownerMemberId: 'camille' });
   });
 
@@ -123,11 +122,9 @@ describe('against the emulator', () => {
     assert.ok(sent.length > 0);
   });
 
-  test('module off, or written by someone else than the admin principal: nothing goes', async () => {
+  test('written by someone else than the admin principal: nothing goes', async () => {
     const { sent, send } = fakeSender();
     assert.equal(await onAnnouncementCreated(db, send, 'a1', announcement({ authorId: 'ines' }), DAY), 'refused');
-    await db.doc('config/app').set({ features: {} });
-    assert.equal(await onAnnouncementCreated(db, send, 'a2', announcement(), DAY), 'refused');
     assert.equal(sent.length, 0);
   });
 

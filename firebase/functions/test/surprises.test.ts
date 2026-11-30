@@ -82,7 +82,6 @@ describe('functions', () => {
       batch.set(db.doc(`members/${id}`), { ...m, email: null, householdId: 'h1', isAdmin: false, uid: null });
       batch.set(db.doc(`members/${id}/devices/token-${id}`), { updatedAt: new Date() });
     }
-    batch.set(db.doc('config/app'), { features: { gifts: true } });
     batch.set(db.doc('surprises/s1'), surprise);
     batch.set(db.doc('openSurprises/s1'), { beneficiaryId: 'camille', title: 'Noël de Camille' });
     batch.set(db.doc('surprises/s1/proposals/p1'), { kind: 'wish', title: 'Un livre', removed: false });

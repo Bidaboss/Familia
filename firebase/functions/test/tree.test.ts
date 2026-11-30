@@ -60,9 +60,8 @@ describe('the tree against the emulator', () => {
   const leaves = async () => Number((await db.doc('familyTree/current').get()).get('leaves') ?? 0);
 
   beforeEach(async () => {
-    for (const c of ['members', 'familyTree', 'challenges', 'challengePicks', 'treeMarks', 'treeDays', 'goodNews']) await db.recursiveDelete(db.collection(c));
+    for (const c of ['members', 'familyTree', 'challenges', 'challengePicks', 'treeMarks', 'treeDays', 'goodNews', 'engagementDigests']) await db.recursiveDelete(db.collection(c));
     const batch = db.batch();
-    batch.set(db.doc('config/app'), { features: { tree: true } });
     for (const [id, profile] of [['camille', 'adult'], ['ines', 'adult'], ['lou', 'childWithoutApp']]) {
       batch.set(db.doc(`members/${id}`), { firstName: id, profile, parentIds: [] });
       batch.set(db.doc(`members/${id}/devices/token-${id}`), { updatedAt: now });
@@ -126,25 +125,18 @@ describe('the tree against the emulator', () => {
     assert.equal((await db.doc('challenges/2027-01').get()).get('progress'), 0);
   });
 
-  test('a challenge achieved: one notice for each member with the app, one « Défi réussi », nobody named', async () => {
+  test('a challenge achieved: in the résumé of each member with the app, one « Défi réussi », nobody named', async () => {
     await db.doc('members/ines/settings/notifications').set({ tree: false });
     const { sent, send } = fakeSender();
     const c = { ...defaultChallenge('2026-12'), month: '2026-12' };
     assert.equal(await celebrateChallenge(db, send, c, now), true);
     assert.equal(await celebrateChallenge(db, send, c, now), false);
-    assert.deepEqual(sent.map((s) => s.token), ['token-camille']);
-    assert.equal(sent[0].notice.channel, 'tree');
+    assert.equal(sent.length, 0);
+    const waiting = await db.collection('engagementDigests').where('challengeDone', '==', '2026-12').get();
+    assert.deepEqual(waiting.docs.map((d) => d.id), ['camille']);
     const post = await db.doc('goodNews/challenge-2026-12').get();
     assert.equal(post.get('authorId'), 'familia');
     assert.deepEqual(post.get('mentionIds'), []);
-  });
-
-  test('module off: the tree grows quietly, nothing is told or posted', async () => {
-    await db.doc('config/app').set({ features: { tree: false } });
-    const { sent, send } = fakeSender();
-    assert.equal(await celebrateChallenge(db, send, { ...defaultChallenge('2026-12'), month: '2026-12' }, now), false);
-    assert.equal(sent.length, 0);
-    assert.equal((await db.doc('goodNews/challenge-2026-12').get()).exists, false);
   });
 
   test('a member removed takes their marks and day counts, the leaves stay (EXPERT-1)', async () => {

@@ -9,7 +9,6 @@ import {
   notifyGazetteComment, notifyGazettePostMentions,
 } from '../src/gazetteNotices';
 import type { Notice } from '../src/logic';
-import { eveningKind } from '../src/prefs';
 import type { Sender } from '../src/store';
 
 const NOON = new Date('2026-11-18T11:00:00Z');
@@ -43,8 +42,6 @@ describe('who is told of a comment', () => {
     assert.equal(messages[0].notice.title, 'Jules t\'a nommé dans un commentaire');
     assert.equal(messages[0].notice.named, true);
     assert.equal(messages[0].notice.direct, undefined);
-    // A mention never waits for the résumé du soir.
-    assert.equal(eveningKind(messages[0].notice), null);
   });
 
   test('the author answering on their own publication tells the others « sa publication »', () => {
@@ -114,7 +111,6 @@ describe('against the emulator', () => {
     await db.doc('members/nina').set({ firstName: 'Nina', profile: 'childWithoutApp', householdId: 'h1', parentIds: ['jules'] });
     await db.doc('members/nina/devices/phone-nina').set({});
     await db.doc('config/family').set({ ownerMemberId: 'camille' });
-    await db.doc('config/app').set({ features: {} });
     await db.doc('gazettePosts/p1').set({ authorId: 'camille', authorName: 'Camille', text: 'Au parc', photoIds: [], mentionIds: [] });
     await db.doc('gazetteThreads/post:p1/comments/c0').set(comment({ authorId: 'ines', authorName: 'Ines' }));
     await db.doc('trips/t1').set({ readerIds: ['camille', 'jules'] });

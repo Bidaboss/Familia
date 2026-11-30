@@ -6,7 +6,7 @@ import type { Firestore } from 'firebase-admin/firestore';
 import {
   changeNotice, changeRecipients, ChangeKind, EventData, Member, Notice, parisDay, addDays, reminders, RsvpStatus,
 } from './logic';
-import { CARPOOL, loadRides, rideLines } from './carpool';
+import { loadRides, rideLines } from './carpool';
 import { topUpSeries } from './series';
 import { deliver, noticeTime } from './prefs';
 import { deleteTravelPlaceCopiesOf } from './travelPlaces';
@@ -41,28 +41,6 @@ export async function notify(db: Firestore, send: Sender, memberIds: string[], n
   return deliver(db, send, memberIds, notice, now);
 }
 
-/** Whether a module is switched on for the family in config/app (Administration > Modules). */
-export async function featureOn(db: Firestore, key: string): Promise<boolean> {
-  const features = (await db.collection('config').doc('app').get()).get('features') as Record<string, boolean> | undefined;
-  return features?.[key] === true;
-}
-
-/**
- * Who may hear of a module (config/app.features[key]): everyone once it is switched on for the
- * family; before that, the admin principal only, the one member the app already shows it to, so a
- * try never reaches the family (démo du 21).
- */
-export async function featureAudience(db: Firestore, key: string): Promise<(ids: string[]) => string[]> {
-  if (await featureOn(db, key)) return (ids) => ids;
-  const owner = (await db.doc('config/family').get()).get('ownerMemberId');
-  return (ids) => ids.filter((id) => typeof owner === 'string' && id === owner);
-}
-
-/** Whether « Ajouter à mon agenda » (récit 30) is switched on for the family. */
-async function calendarOn(db: Firestore): Promise<boolean> {
-  return featureOn(db, 'calendar');
-}
-
 /**
  * PRD, récit 6: an event was added, edited or deleted by [actor]. [answered] holds the members who
  * said « Je viens » or « Peut-être »: read before a deletion removes the answers.
@@ -75,7 +53,7 @@ export async function notifyChange(
   const actor = memberForUid(members, actorUid);
   const recipients = only(changeRecipients(members, actor?.id ?? null, event, parisDay(now), answered));
   if (recipients.length === 0) return 0;
-  const calendarHint = kind !== 'added' && await calendarOn(db);
+  const calendarHint = kind !== 'added';
   return notify(db, send, recipients, changeNotice(kind, eventId, event, actor?.firstName ?? null, calendarHint, repeat));
 }
 
@@ -197,23 +175,19 @@ export async function sendDayBeforeReminders(db: Firestore, send: Sender, now: D
   if (events.empty) return 0;
   const members = await loadMembers(db);
   // « Qui apporte quoi » (récit 4 bis): the reminder says what each one brings.
-  const bringOn = await featureOn(db, 'bring');
-  const carpoolOn = await featureOn(db, CARPOOL);
   let sent = 0;
   for (const event of events.docs) {
     const answers = new Map<string, RsvpStatus>();
     const rsvps = await event.ref.collection('rsvps').get();
     rsvps.docs.forEach((r) => answers.set(r.id, r.get('status')));
     const bringing = new Map<string, string[]>();
-    if (bringOn) {
-      const items = await event.ref.collection('bring').get();
-      items.docs
-        .filter((i) => typeof i.get('takerId') === 'string')
-        .sort((a, b) => String(a.get('label')).localeCompare(String(b.get('label')), 'fr'))
-        .forEach((i) => bringing.set(i.get('takerId'), [...(bringing.get(i.get('takerId')) ?? []), i.get('label')]));
-    }
+    const items = await event.ref.collection('bring').get();
+    items.docs
+      .filter((i) => typeof i.get('takerId') === 'string')
+      .sort((a, b) => String(a.get('label')).localeCompare(String(b.get('label')), 'fr'))
+      .forEach((i) => bringing.set(i.get('takerId'), [...(bringing.get(i.get('takerId')) ?? []), i.get('label')]));
     // « On y va ensemble » (récit 52): who each one takes, or goes with.
-    const rides = carpoolOn ? rideLines(await loadRides(db, event.id), members) : new Map<string, string[]>();
+    const rides = rideLines(await loadRides(db, event.id), members);
     const all = reminders(members, event.id, event.data() as EventData, answers, new Set(), bringing, rides);
     const off = await remindersOff(db, all.map((r) => r.recipientId));
     for (const reminder of all) {

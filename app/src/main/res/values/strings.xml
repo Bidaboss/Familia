@@ -194,7 +194,6 @@
     <string name="administration_household_delete_title">Supprimer le foyer %1$s ?</string>
     <string name="administration_household_delete_body">Il n\'a plus de membres. Ses anciens événements restent dans le planning.</string>
     <string name="administration_household_delete_confirm">Supprimer</string>
-    <string name="administration_features_title">Modules</string>
     <string name="administration_group_demo">Démo</string>
     <string name="administration_group_demo_help">Voir l\'appli comme un autre membre.</string>
     <string name="administration_group_feedback">Retours et plantages</string>
@@ -209,14 +208,8 @@
     <string name="administration_group_data_help">Les liens d\'agenda et la sauvegarde des données.</string>
     <string name="administration_group_open">ouvert, toucher pour fermer</string>
     <string name="administration_group_closed">fermé, toucher pour ouvrir</string>
-    <string name="administration_features_help">Un module éteint est caché à la famille, mais toi tu le vois toujours.</string>
     <string name="administration_firebase_budget">Budget Firebase</string>
     <string name="administration_firebase_budget_help">Ouvre la console Firebase : utilisation, facturation et alerte de budget.</string>
-    <string name="administration_features_choice">Au choix</string>
-    <string name="administration_features_new">Nouvelles versions</string>
-    <string name="administration_features_new_help">À garder allumées une fois validées. Après le 21, l\'ancienne version et son interrupteur disparaîtront.</string>
-    <string name="administration_features_base">La base</string>
-    <string name="administration_features_base_help">Toujours allumés pour toute la famille, sans interrupteur : %1$s.</string>
     <string name="administration_challenge_title">Défi du mois</string>
     <string name="administration_challenge_change">Changer le défi de %1$s</string>
     <string name="administration_challenge_locked">La jauge a commencé : ce défi reste jusqu\'à la fin du mois.</string>
@@ -229,76 +222,7 @@
     <string name="administration_discover_title">Ordre d\'« À découvrir »</string>
     <string name="administration_discover_week">Semaine du %1$s</string>
     <string name="administration_discover_in_tutorial">Déjà dans le tuto, pas de semaine</string>
-    <string name="administration_feature_on">Visible par la famille</string>
-    <string name="administration_feature_off">Caché à la famille</string>
     <!-- Une phrase sous chaque interrupteur d'Administration, Modules : à quoi il sert et où il apparaît. -->
-    <string name="administration_feature_publish_first">Si tu n\'as pas lancé « Publier Firebase » depuis son arrivée, fais-le avant d\'allumer.</string>
-    <string name="administration_feature_see_where">Voir où</string>
-    <string name="administration_feature_see_where_label">voir où apparaît %1$s</string>
-    <string name="feature_help_home">L\'onglet Accueil : la semaine en frise, le jour choisi, ce que tu as à faire et les actualités.</string>
-    <string name="feature_help_gifts">L\'onglet Cadeaux : les envies de chacun, où l\'on réserve un cadeau sans que la personne le sache.</string>
-    <string name="feature_help_gift_notebook">Sur ta fiche, ton carnet privé : tes idées de cadeaux et ce que tu as déjà offert, pour chaque personne.</string>
-    <string name="feature_help_share_to_wishes">Depuis une autre appli, « Partager » puis Familia ajoute le lien à tes envies. Version simple.</string>
-    <string name="feature_help_wish_from_share">Remplace « Partager vers Mes envies » : depuis une boutique, crée une envie, ou une idée pour quelqu\'un d\'autre.</string>
-    <string name="feature_help_wishes_reveal">Le lendemain d\'une occasion, les envies offertes passent dans « On m\'a offert » de la personne fêtée.</string>
-    <string name="feature_help_gift_budget">Dans le carnet de Cadeaux, ton budget pour une occasion et ce qu\'il te reste. Privé, adultes seulement.</string>
-    <string name="feature_help_help_requests">L\'onglet Entraide : on demande un coup de main à la famille, chacun répond « J\'y vais » ou « Non ».</string>
-    <string name="feature_help_trips">Le carnet de voyage, dans Tout Familia : les étapes, qui part, et les photos du voyage.</string>
-    <string name="feature_help_good_news">Les actualités : une phrase et des photos pour toute la famille, sur l\'Accueil et dans la gazette.</string>
-    <string name="feature_help_themes">Les thèmes de couleurs : touche ta photo en haut, puis Apparence, pour choisir Olivier, Lavande, Nuit… et la police des titres et du texte.</string>
-    <string name="feature_help_usage">Compte le temps passé dans l\'appli, visible dans Administration. Préviens la famille avant de l\'allumer.</string>
-    <string name="feature_help_weekly_question">Chaque lundi, une question pour toute la famille sur l\'Accueil : on répond, puis on lit les autres.</string>
-    <string name="feature_help_event_albums">Sur la fiche d\'un événement, section Photos : l\'album où chacun ajoute les siennes, dès le jour même.</string>
-    <string name="feature_help_calendar">Sur un événement ou un anniversaire, « Ajouter à mon agenda » le copie dans l\'agenda du téléphone.</string>
-    <string name="feature_help_souvenirs">Des souvenirs offerts pour certains gestes, sur ta fiche : touche ta photo en haut, puis « Ma fiche ».</string>
-    <string name="feature_help_tree">Le défi du mois sur l\'Accueil : chaque photo partagée fait pousser l\'arbre (rien à voir avec l\'arbre généalogique).</string>
-    <string name="feature_help_digest">Les avis des souvenirs, du défi et de la question de la semaine partent en une notification à 18 h.</string>
-    <string name="feature_help_month_slideshow">Le diaporama du mois : les photos du mois passé, à regarder ou à partager en vidéo.</string>
-    <string name="feature_help_polls">Dans Tout Familia, Sondages : trouver une date qui va à tous, ou poser une question à choix.</string>
-    <string name="feature_help_recipes">Le carnet de recettes, dans Tout Familia : chacun ajoute les siennes, avec des photos.</string>
-    <string name="feature_help_capsules">La capsule temporelle, dans Tout Familia : un message ou des photos qui ne s\'ouvrent qu\'à une date choisie.</string>
-    <string name="feature_help_genealogy">L\'arbre généalogique, dans Famille &gt; Arbre : on peut y ajouter des parents ou grands-parents sans compte.</string>
-    <string name="feature_help_bring">Sur la fiche d\'un événement, « Qui apporte quoi » : chacun dit ce qu\'il apporte.</string>
-    <string name="feature_help_places">Un lieu avec itinéraire sur les événements, et « Dire où je suis » dans « + » pour envoyer où tu es.</string>
-    <string name="feature_help_share">« Partager » envoie un événement ou une actualité par WhatsApp ou SMS, avec un lien vers l\'appli.</string>
-    <string name="feature_help_comments">Sous la fiche d\'un événement, les commentaires de la famille.</string>
-    <string name="feature_help_expenses">Dans un voyage, les comptes : qui a payé quoi, et qui doit combien à qui.</string>
-    <string name="feature_help_recap">Chaque dimanche à 18 h, « La semaine de la famille » : ce qui s\'est passé et ce qui arrive.</string>
-    <string name="feature_help_year_ago">Sur l\'Accueil, une carte avec une photo prise ce jour-là une année passée, tirée des voyages et des albums.</string>
-    <string name="feature_help_birthday_wishes">Le jour d\'un anniversaire, chacun peut signer une carte de vœux pour la personne fêtée.</string>
-    <string name="feature_help_welcome">Quand un membre se connecte pour la première fois, la famille est prévenue de son arrivée.</string>
-    <string name="feature_help_member_card">Sur la fiche d\'un membre : ses goûts et ses passions, pour trouver le bon cadeau.</string>
-    <string name="feature_help_little_ones">Dans les actualités, l\'étiquette « Les petits » et son filtre, pour les nouvelles des enfants.</string>
-    <string name="feature_help_discover">Dès le lundi 30/11, une carte de l\'Accueil présente un module par semaine. L\'ordre se règle plus bas.</string>
-    <string name="feature_help_daily_nudge">Sur l\'Accueil, un « petit geste du jour » dans À faire, sans notification.</string>
-    <string name="feature_help_who_is_it">« Qui est-ce ? » sur l\'Accueil : une vieille photo, la famille devine qui c\'est et en quelle année.</string>
-    <string name="feature_help_surprise_button">Un bouton « Préparer une surprise » dans Cadeaux, et les surprises en préparation en haut. La personne fêtée ne voit rien.</string>
-    <string name="feature_help_more_photos">Une photo de couverture sur un événement, et une photo sur une envie.</string>
-    <string name="feature_help_recipe_book">Dans Recettes, « Faire le livre » : toutes les recettes dans un PDF à imprimer.</string>
-    <string name="feature_help_good_deals">Dans Entraide, les bons plans et les bonnes adresses de la famille.</string>
-    <string name="feature_help_calendar_feed">Le planning dans Google Agenda : touche ta photo en haut, puis « Voir dans mon agenda ».</string>
-    <string name="feature_help_lending">Dans Entraide, « On se prête » : les objets qu\'on peut emprunter, et qui les a en ce moment.</string>
-    <string name="feature_help_carpool">Sur la fiche d\'un événement, sous « Je viens » : on propose ses places en voiture, ou on en demande une.</string>
-    <string name="feature_help_recurring_events">En créant un événement, « Se répète » : chaque semaine, chaque mois… Les dates suivantes se créent seules.</string>
-    <string name="feature_help_arbre_de_vie">Montre l\'arbre de la famille dessiné comme un arbre de vie.</string>
-    <string name="feature_help_photo_book">Dans l\'album d\'un voyage ou d\'un événement, « Faire le livre photo » en PDF.</string>
-    <string name="feature_help_year_in_review">Le récit de l\'année : sur l\'Accueil du 26/12 au 10/01, et toute l\'année dans le tiroir, sous Se souvenir.</string>
-    <string name="feature_help_my_reminders">Sur la fiche d\'un événement, « Me le rappeler » : un rappel privé. Les rappels par défaut sont dans Notifications.</string>
-    <string name="feature_help_first_steps">Sur l\'Accueil, une carte propose à chacun 3 gestes pendant 14 jours : sa photo, ses goûts, une réaction.</string>
-    <string name="feature_help_packing_list">Dans un voyage, « À emporter » : la liste pour tout le monde, et « Ma valise ».</string>
-    <string name="feature_help_already_bought">Sur une envie déjà achetée, la famille ne la prend plus : chacun participe, avec une jauge du montant reçu.</string>
-    <string name="feature_help_news_feed">En haut de l\'Accueil, « Aujourd\'hui » ou « La gazette » : ce qui s\'est passé dans la famille, jour par jour.</string>
-    <string name="feature_help_admin_announcements">Dans Administration, « Envoyer une notification » : tu écris un message à toute la famille ou à quelques foyers. On ne peut pas y répondre.</string>
-    <string name="feature_help_challenge_details">Toucher le défi explique ce qui compte et ce qu\'on gagne ; le foyer qui le lance peut ajouter un mot. Éteint, tu gardes l\'écran actuel.</string>
-    <string name="feature_help_opening_animation">À chaque ouverture, les fruits de l\'arbre deviennent la famille. Dans Apparence, chacun choisit l\'animation longue, courte ou aucune.</string>
-    <string name="feature_home">Accueil</string>
-    <string name="feature_gifts">Listes et cadeaux</string>
-    <string name="feature_help_requests">Coups de main</string>
-    <string name="feature_gift_notebook">Carnet de cadeaux</string>
-    <string name="feature_gift_budget">Budget cadeaux</string>
-    <string name="feature_share_to_wishes">Partager vers « Mes envies »</string>
-    <string name="feature_wish_from_share">Ajouter une envie depuis une autre appli</string>
-    <string name="feature_wishes_reveal">Dévoiler les envies offertes</string>
     <string name="gift_list_beneficiary_card">Tailles et goûts de %1$s</string>
     <string name="share_to_wishes">Mes envies Familia</string>
     <string name="share_add_to_wishes">Ajouter à mes envies</string>
@@ -467,10 +391,6 @@
         <item quantity="one">%d photo</item>
         <item quantity="other">%d photos</item>
     </plurals>
-    <string name="feature_trips">Carnet de voyage</string>
-    <string name="feature_good_news">Actualités</string>
-    <string name="feature_themes">Thèmes au choix</string>
-    <string name="feature_usage">Utilisation (temps passé)</string>
     <string name="usage_title">Utilisation</string>
     <string name="usage_children_title">Temps de mes enfants</string>
     <string name="usage_children_empty">Aucun enfant avec l\'appli dont tu es responsable.</string>
@@ -508,20 +428,6 @@
     <string name="usage_screen_weekly_question">Question de la semaine</string>
     <string name="usage_screen_trips">Voyages</string>
     <string name="usage_screen_other">Autres écrans</string>
-    <string name="feature_weekly_question">Question de la semaine</string>
-    <string name="feature_calendar">Ajouter à mon agenda</string>
-    <string name="feature_polls">Sondages</string>
-    <string name="feature_bring">Qui apporte quoi</string>
-    <string name="feature_places">Lieux et « Rejoignez-moi »</string>
-    <string name="feature_event_albums">Albums des événements</string>
-    <string name="feature_souvenirs">Souvenirs</string>
-    <string name="feature_tree">Arbre de la famille</string>
-    <string name="feature_recap">La semaine de la famille</string>
-    <string name="feature_digest">Résumé du jour (souvenirs, défi, question)</string>
-    <string name="feature_month_slideshow">Diaporama du mois</string>
-    <string name="feature_recipes">Carnet de recettes</string>
-    <string name="feature_capsules">Capsule temporelle</string>
-    <string name="feature_genealogy">Arbre généalogique</string>
     <!-- Arbre généalogique (PRD, récit 40) -->
     <string name="genealogy_title">Arbre généalogique</string>
     <string name="genealogy_empty_title">L\'arbre de la famille prend racine ici</string>
@@ -1416,7 +1322,6 @@
 
     <!-- Bonnes nouvelles (PRD, récit 32) : fil [DEV] coups de main -->
     <string name="goodnews_title">Actualités</string>
-    <string name="goodnews_open_feed">Ouvrir les actualités</string>
     <string name="goodnews_detail_title">Actualité</string>
     <string name="goodnews_publish">Publier</string>
     <string name="goodnews_publish_title">Publier une actualité</string>
@@ -1508,6 +1413,7 @@
     <string name="gazette_post_add_photo">📷 Ajouter une photo</string>
     <string name="gazette_post_mention">＠ Mentionner</string>
     <string name="gazette_post_locate">📍 Dire où je suis</string>
+    <string name="gazette_post_poll">📊 Sondage</string>
     <string name="gazette_post_locating">Je cherche ta position…</string>
     <string name="gazette_post_place_hint">Ta position, partagée 2 h avec la famille</string>
     <string name="gazette_post_place_fixed">La position ne se modifie pas.</string>
@@ -1564,6 +1470,19 @@
     <string name="feed_help_no">Pas dispo</string>
     <string name="feed_help_already_taken">Quelqu\'un l\'a pris juste avant toi.</string>
     <string name="feed_help_failed">Pas de réseau : réessaie dans un moment.</string>
+    <!-- Tags de type des tuiles de la gazette (spec du 30/11) -->
+    <string name="feed_tag_event">Événement</string>
+    <string name="feed_tag_poll">Sondage</string>
+    <string name="feed_tag_whoisit">Qui est-ce ?</string>
+    <string name="feed_tag_photos">Photos</string>
+    <string name="feed_tag_trip">Voyage</string>
+    <string name="feed_tag_recipe">Recette</string>
+    <string name="feed_tag_help">Coup de main</string>
+    <string name="feed_tag_question">Question</string>
+    <string name="feed_tag_wishes">Envies</string>
+    <string name="feed_tag_deal">Bon plan</string>
+    <string name="feed_tag_post">Publication</string>
+    <string name="feed_tag_place">Où je suis</string>
     <string name="feed_label_weekly">Question de la semaine</string>
     <string name="feed_weekly_answer">Répondre</string>
     <string name="goodnews_comments_empty">Pas encore de commentaire. Un bravo, un souvenir, une question ?</string>
@@ -1893,8 +1812,6 @@
     <string name="recipe_picker_no_match">Aucune recette ne porte ce titre.</string>
     <string name="recipe_picker_failed">Les recettes ne s\'affichent pas. Vérifie ta connexion, puis réessaie.</string>
     <string name="recipes_add">Nouvelle recette</string>
-    <string name="recipes_search">Recette, ingrédient ou prénom</string>
-    <string name="recipes_none_found">Aucune recette ne correspond.</string>
     <string name="recipes_open">Voir la recette</string>
     <string name="recipes_empty_title">Le carnet attend sa première recette</string>
     <string name="recipes_empty_body">Le gâteau dont tout le monde parle, la sauce de toujours… Touche « Nouvelle recette » pour la garder et la partager.</string>
@@ -1978,6 +1895,43 @@
     <string name="recipe_chapter_sauce">Sauces</string>
     <string name="recipe_chapter_divers">Divers</string>
     <string name="recipes_search_member">Recette ou ingrédient</string>
+    <!-- Liste des recettes v2 (30/11, design/recettes/v2/) -->
+    <string name="recipes_search_hint">Chercher une recette…</string>
+    <string name="recipes_clear">Tout effacer</string>
+    <string name="recipes_all">Toutes</string>
+    <string name="recipe_pill_aperitif">Apéros</string>
+    <string name="recipes_who">Qui</string>
+    <string name="recipes_who_count">Qui · %1$d</string>
+    <string name="recipes_who_description">Choisir de qui sont les recettes</string>
+    <string name="recipes_who_title">Recettes de qui ?</string>
+    <string name="recipes_who_none">pas de recette</string>
+    <string name="recipes_added_by">Ajoutée par %1$s</string>
+    <string name="recipes_nothing_else">Rien d\'autre ne correspond. Touche ✕ pour tout revoir.</string>
+    <string name="recipes_favorites">♥ Favorites</string>
+    <string name="recipes_favorites_empty">Pas encore de favorite. Touche ♥ en haut d\'une recette pour la retrouver ici.</string>
+    <string name="recipe_favorite">Favorite</string>
+    <string name="recipe_field_minutes">Durée</string>
+    <string name="recipe_minutes_less">Moins de temps</string>
+    <string name="recipe_minutes_more">Plus de temps</string>
+    <string name="recipe_minutes">%1$d min</string>
+    <string name="recipe_hours">%1$d h</string>
+    <string name="recipe_hours_minutes">%1$d h %2$02d</string>
+    <string name="recipes_none_found_clear">Aucune recette ne correspond. Touche ✕ pour tout revoir.</string>
+    <plurals name="recipes_found">
+        <item quantity="one">%1$d recette trouvée</item>
+        <item quantity="many">%1$d recettes trouvées</item>
+        <item quantity="other">%1$d recettes trouvées</item>
+    </plurals>
+    <plurals name="recipes_who_see">
+        <item quantity="one">Voir %1$d recette</item>
+        <item quantity="many">Voir %1$d recettes</item>
+        <item quantity="other">Voir %1$d recettes</item>
+    </plurals>
+    <plurals name="recipes_who_member">
+        <item quantity="one">%1$s · %2$d recette</item>
+        <item quantity="many">%1$s · %2$d recettes</item>
+        <item quantity="other">%1$s · %2$d recettes</item>
+    </plurals>
     <string name="recipes_member_empty_title">%1$s n\'a pas encore noté de recette</string>
     <string name="recipes_member_empty_body">Ses recettes apparaîtront ici dès qu\'elle ou il en notera une.</string>
     <string name="recipes_mine_empty_title">Tu n\'as pas encore noté de recette</string>
@@ -2289,7 +2243,6 @@
     <string name="share_birthday_button">Partager l\'anniversaire de %1$s</string>
     <string name="share_birthday_text">Anniversaire de %1$s : %2$s le %3$s. On se retrouve dans Familia :</string>
     <string name="share_wishes_text">Les envies de %1$s sont dans Familia. Pour réserver, c\'est ici :</string>
-    <string name="feature_share">Partager vers une messagerie</string>
     <string name="help_topic_view_as_title">Si tu as besoin d\'aide</string>
     <string name="help_topic_view_as_body">L\'admin principal peut voir l\'appli comme toi, sans rien modifier, pour t\'aider. Il ne voit jamais ton carnet de cadeaux.</string>
     <string name="view_as_title">Voir comme…</string>
@@ -2300,8 +2253,6 @@
     <string name="view_as_quit">Quitter</string>
     <string name="view_as_back_hint">Pour sortir de « Voir comme », touche « Quitter » sur le bandeau.</string>
     <string name="view_as_read_only">Lecture seule en mode Voir comme</string>
-    <string name="feature_comments">Commentaires sous les événements</string>
-    <string name="feature_expenses">Comptes du voyage</string>
     <string name="expenses_title">Comptes du voyage</string>
     <string name="expenses_title_event">Comptes de l\'événement</string>
     <string name="expenses_title_of">Comptes · %1$s</string>
@@ -3279,18 +3230,11 @@
     <string name="notifications_recap">La semaine de la famille</string>
     <string name="notifications_recap_help">Le dimanche à 18 h : les photos, les anniversaires à venir, le défi et les voyages.</string>
     <string name="recap_title">La semaine de la famille</string>
-    <string name="feature_year_ago">Il y a un an</string>
-    <string name="feature_birthday_wishes">Vœux d\'anniversaire</string>
-    <string name="feature_member_card">Goûts et passions sur la fiche</string>
     <string name="channel_birthdays">Vœux d\'anniversaire</string>
-    <string name="feature_welcome">La bienvenue</string>
-    <string name="feature_surprise_button">Bouton surprise</string>
     <string name="gift_mark_received">Je l\'ai reçue</string>
     <string name="gift_mark_received_title">Tu l\'as déjà reçue ?</string>
     <string name="gift_mark_received_text">Elle sera rangée comme reçue.</string>
     <string name="gift_mark_received_confirm">Oui, reçue</string>
-    <string name="feature_more_photos">Plus de photos</string>
-    <string name="feature_recipe_book">Livre de recettes</string>
     <!-- Nouvel onglet Cadeaux (PRODUIT-119 et 120) -->
     <string name="gifts_v2_my_wishes_none">Aucune envie pour l\'instant</string>
     <plurals name="gifts_v2_my_wishes_line">
@@ -3324,12 +3268,9 @@
     <string name="feature_who_is_it">Qui est-ce ?</string>
     <string name="channel_welcome">Bienvenue</string>
     <string name="channel_welcome_description">Quand un membre de la famille arrive dans Familia</string>
-    <string name="feature_little_ones">Le coin des petits</string>
-    <string name="feature_discover">À découvrir</string>
     <string name="goodnews_little_ones_switch">Dans « Les petits » : un dessin ou une réussite à garder</string>
     <string name="goodnews_little_ones_label">Les petits</string>
     <string name="goodnews_little_ones_filter">Les petits</string>
-    <string name="feature_daily_nudge">Le petit geste du jour</string>
     <string name="daily_nudge_react">La photo de %1$s attend ta réaction</string>
     <string name="daily_nudge_react_action">Voir la photo</string>
     <string name="goodnews_little_ones_empty">Pas encore d\'actualité des petits par ici.</string>
@@ -3580,11 +3521,9 @@
     <string name="who_is_it_sending">Envoi en cours…</string>
     <string name="who_is_it_publish">Publier</string>
     <!-- Bons plans et bonnes adresses (PRD, récit 45) -->
-    <string name="feature_good_deals">Bons plans</string>
     <string name="entraide_tab_help">Coups de main</string>
     <string name="entraide_tab_good_deals">Bons plans</string>
     <string name="entraide_tab_lending">On se prête</string>
-    <string name="feature_lending">On se prête</string>
     <string name="lend_category_kitchen">Cuisine</string>
     <string name="lend_category_diy">Bricolage et jardin</string>
     <string name="lend_category_baby">Bébé et enfants</string>
@@ -3766,9 +3705,6 @@
     <string name="gooddeal_address_link_hint">Le lien de prise de rendez-vous, par exemple.</string>
     <string name="gooddeal_publish_family">Publier pour la famille</string>
     <!-- Récit 49 : le planning dans Google Agenda -->
-    <string name="feature_calendar_feed">Planning dans mon agenda</string>
-    <string name="feature_arbre_de_vie">Arbre de vie</string>
-    <string name="feature_photo_book">Livre photo</string>
     <string name="account_calendar_feed">Voir dans mon agenda</string>
     <string name="calendar_feed_title">Voir dans mon agenda</string>
     <string name="calendar_feed_what_title">Le planning dans ton agenda</string>
@@ -3810,8 +3746,6 @@
     <string name="calendar_feed_failed">Le lien n\'a pas pu être créé. Réessaie quand tu as du réseau.</string>
     <string name="calendar_feed_error">Ton lien ne s\'affiche pas. Vérifie ta connexion, puis réessaie.</string>
     <!-- Récit 52 : On y va ensemble -->
-    <string name="feature_carpool">Covoiturage</string>
-    <string name="feature_recurring_events">Événements qui reviennent</string>
     <string name="event_repeat">Se répète</string>
     <string name="event_repeat_none">Ne se répète pas</string>
     <string name="event_repeat_weekly">Chaque semaine, le %1$s</string>
@@ -3884,8 +3818,6 @@
     <string name="carpool_needs">Cherchent une place : %1$s</string>
     <string name="carpool_failed">Ça n\'a pas marché. Il n\'y a peut-être plus de place : regarde la fiche à nouveau.</string>
     <!-- Récit 55 : Notre année en famille -->
-    <string name="feature_year_in_review">Notre année</string>
-    <string name="feature_my_reminders">Mes rappels</string>
     <!-- « Me le rappeler » (PRD rév. 248, récit 56). -->
     <string name="reminder_h1">1 h avant</string>
     <string name="reminder_h3">3 h avant</string>
@@ -3903,7 +3835,6 @@
     <string name="reminders_failed">Le rappel n\'est pas enregistré. Vérifie ta connexion, puis réessaie.</string>
     <string name="reminders_defaults_title">Rappels quand je viens</string>
     <string name="reminders_defaults_help">Quand tu réponds « Je viens », Familia te le rappelle à ces moments-là, sauf si tu choisis autre chose sur l\'événement. C\'est privé.</string>
-    <string name="feature_first_steps">Mes premiers pas</string>
     <!-- Mes premiers pas (récit 61) -->
     <string name="first_steps_title">Mes premiers pas</string>
     <string name="first_steps_body">Trois petits gestes pour bien commencer dans Familia.</string>
@@ -3918,10 +3849,6 @@
     <string name="first_steps_bravo_body">La famille te reconnaît déjà. Bonne découverte de Familia !</string>
     <string name="first_steps_close">Fermer</string>
     <string name="first_steps_photo_failed">La photo n\'a pas pu être enregistrée. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
-    <string name="feature_packing_list">À emporter</string>
-    <string name="feature_opening_animation">Animation de bienvenue</string>
-    <string name="feature_challenge_details">Défis expliqués</string>
-    <string name="feature_already_bought">Déjà acheté</string>
     <string name="gift_item_already_bought_check">Je l\'ai déjà acheté, une participation me ferait plaisir</string>
     <string name="gift_item_already_bought_locked">Des proches participent déjà : la case reste cochée.</string>
     <string name="gift_already_bought_label">Déjà acheté, participation bienvenue</string>
@@ -3935,18 +3862,6 @@
     <string name="gift_my_contribution">Ta participation : %1$s</string>
     <string name="gift_contributors_title">Qui participe</string>
     <string name="gift_contributors_none">Personne n\'a encore participé.</string>
-    <string name="feature_admin_announcements">Annonces de l\'admin</string>
-    <string name="feature_news_feed">La gazette</string>
-    <string name="feature_evening_digest">Résumé du soir des notifications</string>
-    <string name="feature_help_evening_digest">Résumé du soir : les petites nouvelles arrivent groupées à 19 h.</string>
-    <string name="notifications_evening_title">Résumé du soir</string>
-    <string name="notifications_evening_help">Les petites nouvelles de la journée arrivent ensemble à 19 h. Coupe un interrupteur pour recevoir ce type tout de suite.</string>
-    <string name="notifications_evening_reactions">Réactions</string>
-    <string name="notifications_evening_comments">Commentaires</string>
-    <string name="notifications_evening_weekly">Question de la semaine</string>
-    <string name="notifications_evening_souvenirs">Souvenirs et récaps</string>
-    <string name="notifications_evening_in_summary">Dans le résumé de 19 h</string>
-    <string name="notifications_evening_immediate">Tout de suite</string>
     <string name="planning_v2_week_range">Du %1$s au %2$s</string>
     <string name="planning_v2_scope_family">toute la famille</string>
     <string name="planning_v2_scope_household">mon foyer</string>

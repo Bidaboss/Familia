@@ -2,7 +2,7 @@
 // adult2 in h1, adult3 in h2.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
+import { arrayRemove, arrayUnion, collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
 import { ADMIN, ADULT, NEIGHBOUR, OTHER_ADULT, STRANGER, as, createEnv, seed } from './helpers.mjs';
 
 let env;
@@ -101,6 +101,29 @@ describe('recipes (récit 38)', () => {
     await assertSucceeds(updateDoc(doc(db, 'recipes/r4'), child));
     await assertFails(updateDoc(doc(as(env, ADMIN), 'recipes/r4'), { childInPhotos: false, updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(db, 'recipes/r4'), { childInPhotos: 'oui', updatedAt: serverTimestamp() }));
+  });
+
+  test('a recipe may say how long it takes, a day at most (liste v2)', async () => {
+    const db = as(env, ADULT);
+    await assertSucceeds(setDoc(doc(db, 'recipes/r1'), recipe(ADULT, { minutes: 45 })));
+    await assertSucceeds(setDoc(doc(db, 'recipes/r2'), recipe(ADULT, { minutes: 1440 })));
+    await assertFails(setDoc(doc(db, 'recipes/r3'), recipe(ADULT, { minutes: 0 })));
+    await assertFails(setDoc(doc(db, 'recipes/r4'), recipe(ADULT, { minutes: 1441 })));
+    await assertFails(setDoc(doc(db, 'recipes/r5'), recipe(ADULT, { minutes: '45 min' })));
+    await assertFails(setDoc(doc(db, 'recipes/r6'), recipe(ADULT, { minutes: 4.5 })));
+  });
+
+  test('each member keeps their « ♥ Favorites », read and written by them only (liste v2)', async () => {
+    const mine = doc(as(env, ADULT), `members/${ADULT.memberId}/settings/recipes`);
+    await assertSucceeds(setDoc(mine, { favoriteIds: arrayUnion('r1'), updatedAt: serverTimestamp() }, { merge: true }));
+    await assertSucceeds(setDoc(mine, { favoriteIds: arrayRemove('r1'), updatedAt: serverTimestamp() }, { merge: true }));
+    await assertSucceeds(getDoc(mine));
+    await assertFails(getDoc(doc(as(env, OTHER_ADULT), `members/${ADULT.memberId}/settings/recipes`)));
+    await assertFails(getDoc(doc(as(env, ADMIN), `members/${ADULT.memberId}/settings/recipes`)));
+    await assertFails(setDoc(doc(as(env, OTHER_ADULT), `members/${ADULT.memberId}/settings/recipes`), { favoriteIds: ['r1'], updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(mine, { favoriteIds: ['r1'], updatedAt: serverTimestamp(), secret: true }));
+    await assertFails(setDoc(mine, { favoriteIds: 'r1', updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(mine, { favoriteIds: ['r1'], updatedAt: Timestamp.fromMillis(0) }));
   });
 
   test('every tag is a short text', async () => {

@@ -95,7 +95,7 @@ fun hasChanges(state: PostEditUiState): Boolean {
 /**
  * « Publier dans la gazette » (récit 117, fiche M1): the content of the sheet that rises over the
  * gazette (prototype, retour du 26/11: never a page of its own). Its title and ✕, a word, « 📷 Ajouter
- * une photo », « 📍 Dire où je suis », « ＠ Mentionner » (a « @ » typed in the text proposes the members
+ * une photo », « 📍 Dire où je suis », « ＠ Mentionner », « 📊 Sondage » (a « @ » typed in the text proposes the members
  * too), then « Publier » across the bottom, on as soon as there is a word or a photo. « Modifier le
  * texte » of one's own publication (fiche R4) is the same sheet, filled, its photos fixed. Stateless.
  */
@@ -114,6 +114,8 @@ fun PostEditScreen(
     /** « 📍 Dire où je suis » (récit 117); null: no position on this phone. */
     onLocate: (() -> Unit)? = null,
     onRemovePlace: () -> Unit = {},
+    /** « 📊 Sondage » (l'admin, 30/11): leaves the sheet for « Nouveau sondage »; null: not offered. */
+    onPoll: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
 ) {
     val editing = state as? PostEditUiState.Editing
@@ -144,7 +146,7 @@ fun PostEditScreen(
                     title = stringResource(R.string.gazette_post_missing_title),
                     body = stringResource(R.string.gazette_post_missing_body),
                 )
-                is PostEditUiState.Editing -> Form(state, onText, onAddPhotos, onRemovePhoto, onMentions, onCancelSending, onLocate, onRemovePlace)
+                is PostEditUiState.Editing -> Form(state, onText, onAddPhotos, onRemovePhoto, onMentions, onCancelSending, onLocate, onRemovePlace, onPoll)
             }
         }
         editing?.let {
@@ -202,6 +204,7 @@ private fun Form(
     onCancelSending: () -> Unit,
     onLocate: (() -> Unit)?,
     onRemovePlace: () -> Unit,
+    onPoll: (() -> Unit)?,
 ) {
     val form = state.form
     Column(
@@ -301,6 +304,10 @@ private fun Form(
                             }
                         },
                     )
+                }
+                // « 📊 Sondage »: a new publication only, never while a photo or a place is on it.
+                if (state.isNew && onPoll != null) {
+                    SheetPill(stringResource(R.string.gazette_post_poll), onClick = onPoll)
                 }
             }
         }
