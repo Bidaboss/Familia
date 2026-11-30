@@ -12,9 +12,6 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { Timestamp } from 'firebase-admin/firestore';
 import { addDays, formatTime, parisDay, type EventData } from './logic';
 import { deliver, isQuietHour, prefsFrom, type AnySender } from './prefs';
-import { featureAudience } from './store';
-
-export const MY_REMINDERS = 'myReminders';
 
 export type ReminderOffset = 'h1' | 'h3' | 'morning' | 'd2' | 'w1';
 export const OFFSETS: readonly ReminderOffset[] = ['h1', 'h3', 'morning', 'd2', 'w1'];
@@ -128,13 +125,8 @@ export async function sendMyReminders(db: Firestore, send: AnySender<ReminderNot
   if (events.empty) return 0;
 
   const members = await db.collection('members').get();
-  const only = await featureAudience(db, MY_REMINDERS);
-  // Switch off: only the admin principal is read, not the settings of the whole family.
-  const audience = new Set(only(members.docs.map((m) => m.id)));
-  if (audience.size === 0) return 0;
   const choices = new Map<string, Choice>();
   for (const m of members.docs) {
-    if (!audience.has(m.id)) continue;
     const settings = await m.ref.collection('settings').doc('notifications').get();
     const defaults = offsetsFrom(settings.get('defaultReminders'));
     choices.set(m.id, { byEvent: new Map(), bySeries: new Map(), defaults, quietHours: prefsFrom(settings.data()).quietHours });

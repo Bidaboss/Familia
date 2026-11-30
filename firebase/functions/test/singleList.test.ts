@@ -81,7 +81,6 @@ describe('the photo of an idea of the notebook (correctif E11)', () => {
 describe('single list migration', () => {
   beforeEach(async () => {
     for (const c of ['giftLists', 'notebooks', 'members', 'migrations']) await db.recursiveDelete(db.collection(c));
-    await db.doc('config/app').set({ features: { gifts: true, singleList: true } });
     await db.doc('members/ines').set({ firstName: 'Inès', profile: 'adult', householdId: 'h1', parentIds: [] });
     // Inès's own Christmas list: a wish she wrote, and a surprise idea Camille hid in it.
     await lists.doc('noel-ines').set(list('own', 'ines', 'christmas'));
@@ -102,7 +101,6 @@ describe('single list migration', () => {
   });
 
   test('with « Plus de photos », the photo is copied next to the new item first (rév. 237)', async () => {
-    await db.doc('config/app').set({ features: { gifts: true, singleList: true, morePhotos: true } });
     await lists.doc('surprise-ines').collection('items').doc('scarf').update({ photo: 'giftLists/surprise-ines/hidden/camille/p2' });
     const copies: [string, string][] = [];
     const copy = async (from: string, to: string) => { copies.push([from, to]); return !from.endsWith('p2'); };
@@ -129,7 +127,7 @@ describe('single list migration', () => {
     assert.equal(book.get('title'), 'Un livre');
     assert.equal(book.get('occasion'), 'christmas');
     assert.equal(book.get('visibleToBeneficiary'), true);
-    // « Plus de photos » off: the photo stays with the old list (récit 44).
+    // Without a copier: the photo stays with the old list (récit 44).
     assert.equal(book.get('photo'), undefined);
     const ideas = lists.doc('ideas-ines');
     assert.equal((await ideas.get()).get('kind'), 'ideas');
@@ -216,9 +214,6 @@ describe('single list migration', () => {
     const send: Sender = async () => 'ok';
     assert.equal(await revealGiftLists(db, send, new Date('2026-12-26T06:00:00Z')), 0);
     assert.equal((await lists.doc('noel-ines').get()).get('revealed'), false);
-    // Turned off again, the old lists are revealed as before.
-    await db.doc('config/app').set({ features: { gifts: true } });
-    assert.equal(await revealGiftLists(db, send, new Date('2026-12-26T06:00:00Z')), 2);
   });
 
   test('a list copied in part is not revealed by the old lists either', async () => {
@@ -244,26 +239,16 @@ describe('single list migration', () => {
     assert.equal(tent.get('title'), 'Une tente');
     // Not an old list: it never gets a mark, so the cleanup never reads it.
     assert.equal((await db.doc('migrations/singleList/lists/wishes-ines').get()).exists, false);
-    await db.doc('config/app').set({ features: { gifts: true, singleList: true } });
     await cleanupOldLists(db);
     assert.equal((await wishes.collection('items').doc('tent').get()).get('coBeneficiaryId'), 'jules');
   });
 
-  test('nothing while the switch is off', async () => {
-    await db.doc('config/app').set({ features: { gifts: true } });
-    assert.equal(await migrateToSingleList(db), 0);
-    assert.equal((await lists.doc('wishes-ines').get()).exists, false);
-    assert.equal((await db.collection('migrations').doc('singleList').collection('items').get()).size, 0);
-  });
-
   // PRODUIT-58: right after the copy, the old lists go, only when nothing would be lost.
-  const cleanupOn = { features: { gifts: true, singleList: true } };
 
   test('the old lists copied whole go, their copies and the revealed list stay', async () => {
     // Without a photo: one not copied keeps its list (next test).
     await lists.doc('noel-ines').collection('items').doc('book').set(item('Un livre', true));
     await migrateToSingleList(db);
-    await db.doc('config/app').set(cleanupOn);
     assert.deepEqual(await cleanupOldLists(db), { deleted: 2, kept: 0 });
     assert.equal((await lists.doc('noel-ines').get()).exists, false);
     assert.equal((await lists.doc('noel-ines').collection('items').get()).size, 0);
@@ -280,20 +265,14 @@ describe('single list migration', () => {
     assert.equal((await db.doc('migrations/singleList/lists/noel-ines').get()).get('status'), 'deleted');
   });
 
-  test('nothing goes without the migration, nor with « Liste unique » off', async () => {
-    await db.doc('config/app').set(cleanupOn);
+  test('nothing goes without the migration', async () => {
     // No migration yet: no list is marked « copied ».
     assert.deepEqual(await cleanupOldLists(db), { deleted: 0, kept: 0 });
-    await migrateToSingleList(db);
-    await db.doc('config/app').set({ features: { gifts: true, singleList: false } });
-    assert.deepEqual(await cleanupOldLists(db), { deleted: 0, kept: 0 });
     assert.equal((await lists.doc('noel-ines').get()).exists, true);
-    assert.equal((await lists.doc('surprise-ines').get()).exists, true);
   });
 
   test('a list with an item added after the copy, or a photo not copied, stays', async () => {
     await migrateToSingleList(db);
-    await db.doc('config/app').set(cleanupOn);
     await lists.doc('surprise-ines').collection('items').doc('late').set(item('Un pull', false, 'camille'));
     // « Plus de photos » was off at the copy: the photo of the book is only in the old list.
     assert.deepEqual(await cleanupOldLists(db), { deleted: 0, kept: 2 });
@@ -304,7 +283,6 @@ describe('single list migration', () => {
 
   test('a list skipped or copied in part is never deleted', async () => {
     await migrateToSingleList(db);
-    await db.doc('config/app').set(cleanupOn);
     await db.doc('migrations/singleList/lists/noel-ines').set({ status: 'partial' });
     await db.doc('migrations/singleList/lists/surprise-ines').set({ status: 'skipped' });
     assert.deepEqual(await cleanupOldLists(db), { deleted: 0, kept: 0 });

@@ -2,16 +2,15 @@
 // challenge, of the question of the week and of the leaves go out as one notification a day at
 // most, on the `weekly` channel: « Aujourd'hui dans Familia : nouveau souvenir, défi à 60 %,
 // question de la semaine ». The events, the Bonnes nouvelles, the birthday wishes and « Rejoignez-moi »
-// stay instant, and so does the very first souvenir of each member. While the module `digest` is
-// off, everything is sent at once, as before. With the résumé du soir on (récit 70), it leaves
-// from 19 h instead, with the small news of the day.
+// stay instant, and so does the very first souvenir of each member. With the résumé du soir on
+// (récit 70), it leaves from 19 h instead, with the small news of the day.
 //
 // engagementDigests/{memberId} holds what is waiting for one member; only the functions use it.
 
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import { parisDay, type Notice } from './logic';
 import { EVENING_HOUR, eveningDigestOn } from './prefs';
-import { featureOn, notify, type Sender } from './store';
+import { notify, type Sender } from './store';
 
 /** From this hour in Paris, the day's résumé leaves (run by the task of every 30 minutes). */
 export const DIGEST_HOUR = 18;
@@ -22,11 +21,6 @@ export type DigestItem =
   | { kind: 'weekly'; weekId: string }
   // The day after an event, those who came are invited to add their photos (récit 41).
   | { kind: 'album'; eventId: string };
-
-/** Whether the notices wait for the résumé (Administration > Modules > « Résumé du jour »). */
-export async function digestOn(db: Firestore): Promise<boolean> {
-  return featureOn(db, 'digest');
-}
 
 /** Puts [item] in the résumé of each of [memberIds]. The caller has checked their settings. */
 export async function queueDigest(db: Firestore, memberIds: string[], item: DigestItem, now: Date): Promise<void> {
@@ -52,17 +46,15 @@ export interface FamilyNews {
 }
 
 export async function familyNews(db: Firestore, now: Date): Promise<FamilyNews> {
-  const [config, tree, challenge] = await Promise.all([
-    db.doc('config/app').get(),
+  const [tree, challenge] = await Promise.all([
     db.doc('familyTree/current').get(),
     db.doc(`challenges/${parisDay(now).slice(0, 7)}`).get(),
   ]);
-  const treeOn = config.get('features.tree') === true;
   const target = Number(challenge.get('target') ?? 0);
-  const percent = treeOn && challenge.exists && !challenge.get('achievedAt') && target > 0
+  const percent = challenge.exists && !challenge.get('achievedAt') && target > 0
     ? Math.floor((100 * Number(challenge.get('progress') ?? 0)) / target)
     : null;
-  return { challengePercent: percent, leaves: treeOn ? Number(tree.get('leaves') ?? 0) : 0 };
+  return { challengePercent: percent, leaves: Number(tree.get('leaves') ?? 0) };
 }
 
 /**

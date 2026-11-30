@@ -54,7 +54,6 @@ describe('the birthday wishes against the emulator', () => {
   beforeEach(async () => {
     for (const c of ['members', 'goodNews', 'birthdayCards']) await db.recursiveDelete(db.collection(c));
     const batch = db.batch();
-    batch.set(db.doc('config/app'), { features: { birthdayWishes: true } });
     for (const [id, profile, birthDate] of [
       ['camille', 'adult', '1990-11-21'], ['ines', 'adult', '1985-06-01'], ['noe', 'adult', '1970-01-01'], ['lou', 'childWithoutApp', '2020-12-05'],
     ]) {
@@ -76,14 +75,6 @@ describe('the birthday wishes against the emulator', () => {
     assert.equal(sent[0].notice.title, 'C\'est l\'anniversaire de camille');
     assert.deepEqual(await startBirthdays(db, send, new Date('2026-11-21T15:00:00Z')), []);
     assert.equal(sent.length, 1);
-  });
-
-  test('module off: no Bonne nouvelle, no notice', async () => {
-    await db.doc('config/app').set({ features: { birthdayWishes: false } });
-    const { sent, send } = fakeSender();
-    assert.deepEqual(await startBirthdays(db, send, morning), []);
-    assert.equal((await db.doc('goodNews/birthday-2026-camille').get()).exists, false);
-    assert.equal(sent.length, 0);
   });
 
   test('each card tells the person, with the names of all who wrote that day', async () => {

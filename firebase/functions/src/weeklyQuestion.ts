@@ -4,10 +4,10 @@
 // EXPERT-3) and removes the answers of a member who leaves.
 
 import type { Firestore } from 'firebase-admin/firestore';
-import { addDays, Notice, parisDay } from './logic';
+import { addDays, parisDay } from './logic';
 import { BankQuestion, QUESTION_BANK } from './questionBank';
-import { digestOn, queueDigest } from './digest';
-import { notify, Sender } from './store';
+import { queueDigest } from './digest';
+import { Sender } from './store';
 
 /** The first question comes out on Monday 30 November 2026 (PRD rév. 174). */
 export const FIRST_DAY = '2026-11-30';
@@ -50,17 +50,7 @@ export function pickQuestion(bank: BankQuestion[], recent: Set<string>, day: str
   return pool[daySeed(day) % pool.length];
 }
 
-export function questionNotice(weekId: string, text: string): Notice {
-  return { channel: 'weekly', title: 'La question de la semaine', body: text, weeklyQuestionId: weekId };
-}
-
 // --- Firestore -----------------------------------------------------------------------------------
-
-/** Modules switched on in Administration (config/app.features). */
-async function isModuleOn(db: Firestore): Promise<boolean> {
-  const config = await db.doc('config/app').get();
-  return config.get('features.weeklyQuestion') === true;
-}
 
 /** Who is told: every member with the app, except those who turned it off. */
 async function audience(db: Firestore): Promise<string[]> {
@@ -83,14 +73,14 @@ export function parisWeekdayHour(now: Date): { weekday: number; hour: number } {
 /**
  * Monday from 9 h (the task of every 30 minutes calls it, to keep the scheduled tasks few):
  * publishes weeklyQuestions/{AAAA-MM-JJ} and tells the family. Does nothing before
- * [FIRST_DAY], while the module is off, or when this Monday already has its question. Returns
+ * [FIRST_DAY], or when this Monday already has its question. Returns
  * the id of the question published, or null.
  */
 export async function publishWeeklyQuestion(db: Firestore, send: Sender, now: Date): Promise<string | null> {
   const { weekday, hour } = parisWeekdayHour(now);
   if (weekday !== 1 || hour < 9) return null;
   const weekId = parisDay(now);
-  if (weekId < FIRST_DAY || !(await isModuleOn(db))) return null;
+  if (weekId < FIRST_DAY) return null;
   const ref = db.collection('weeklyQuestions').doc(weekId);
   if ((await ref.get()).exists) return null;
 
@@ -115,9 +105,8 @@ export async function publishWeeklyQuestion(db: Firestore, send: Sender, now: Da
   });
   if (!created) return null;
   const told = await audience(db);
-  // With the résumé of the day (AVIS-14), the question waits for it; otherwise it is told at once.
-  if (await digestOn(db)) await queueDigest(db, told, { kind: 'weekly', weekId }, now);
-  else await notify(db, send, told, questionNotice(weekId, question.text));
+  // With the résumé of the day (AVIS-14), the question waits for it.
+  await queueDigest(db, told, { kind: 'weekly', weekId }, now);
   return weekId;
 }
 

@@ -80,27 +80,7 @@ describe('against the emulator', () => {
     await db.recursiveDelete(db.collection('members'));
     await db.recursiveDelete(db.collection('events'));
     for (const id of ['camille', 'ines', 'noe']) await db.doc(`members/${id}/devices/token-${id}`).set({ updatedAt: new Date() });
-    await db.doc('config/app').set({ features: { polls: true } });
     await db.doc('config/family').set({ ownerMemberId: 'ines' });
-  });
-
-  test('module off: a new poll and its result reach the admin principal only', async () => {
-    await db.doc('config/app').set({ features: { polls: false } });
-    const created = fakeSender();
-    await onPollCreated(db, created.send, 'p1', poll());
-    assert.deepEqual(created.sent.map((s) => s.token), ['token-ines']);
-    const closed = fakeSender();
-    await onPollClosed(db, closed.send, 'p1', poll(), poll({ closed: true }), 'ines');
-    assert.equal(closed.sent.length, 0);
-  });
-
-  test('module off: nothing reaches the family when the admin principal is not asked', async () => {
-    await db.doc('config/app').delete();
-    const { sent, send } = fakeSender();
-    await onPollCreated(db, send, 'p1', poll({ askedIds: ['camille', 'noe'], viewerIds: ['camille', 'noe'] }));
-    const p = poll({ kind: 'date', options: ['2026-12-19', '2026-12-20'] });
-    await onPollClosed(db, send, 'p1', p, { ...p, closed: true }, null);
-    assert.equal(sent.length, 0);
   });
 
   test('a new poll reaches the members asked, not its author', async () => {
@@ -263,7 +243,6 @@ describe('the date chosen, against the emulator (récit 127)', () => {
     await db.recursiveDelete(db.collection('events'));
     await db.recursiveDelete(db.collection('remindersSent'));
     await db.recursiveDelete(db.collection('members'));
-    await db.doc('config/app').set({ features: { polls: true } });
     await db.doc('members/ines').set({ firstName: 'Inès', profile: 'adult', parentIds: [] });
     await db.doc('members/noe').set({ firstName: 'Noé', profile: 'childWithoutApp', parentIds: ['camille'] });
     await db.doc('members/camille').set({ firstName: 'Camille', profile: 'adult', parentIds: [] });

@@ -10,13 +10,11 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { queueDigest } from './digest';
 import { addDays, parisDay } from './logic';
-import { featureOn } from './store';
 
 const ALREADY_EXISTS = 6;
 
 /** Queues the invitations for yesterday's events, once a day. Returns how many members were queued. */
 export async function queueAlbumInvitations(db: Firestore, now: Date): Promise<number> {
-  if (!(await featureOn(db, 'eventAlbums')) || !(await featureOn(db, 'digest'))) return 0;
   const today = parisDay(now);
   const yesterday = addDays(today, -1);
   const claimed = await db.collection('albumInvites').doc(today).create({ day: yesterday, createdAt: now })

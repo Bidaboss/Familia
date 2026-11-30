@@ -93,7 +93,6 @@ describe('the calendar feed against the emulator', () => {
     batch.set(db.doc('members/noe'), { firstName: 'Noé', profile: 'childWithApp', parentIds: ['camille'] });
     batch.set(db.doc('members/admin'), { firstName: 'Sam', profile: 'adult', parentIds: [] });
     batch.set(db.doc('config/family'), { ownerMemberId: 'admin' });
-    batch.set(db.doc('config/app'), { features: { calendarFeed: true } });
     batch.set(db.doc('calendarFeeds/camille'), { token });
     batch.set(db.doc('events/soon'), event('Galette', '2026-12-24', '19:00'));
     batch.set(db.doc('events/old'), event('Pique-nique', '2026-06-01', null));
@@ -128,12 +127,8 @@ describe('the calendar feed against the emulator', () => {
     assert.equal(await feedFor(db, token, now), null);
   });
 
-  test('switched off, only the admin principal keeps a feed; a member gone loses theirs', async () => {
-    await db.doc('config/app').set({ features: { calendarFeed: false } });
-    assert.equal(await feedFor(db, token, now), null);
-    await db.doc('calendarFeeds/admin').set({ token: `${token.slice(0, 42)}z` });
-    assert.ok(await feedFor(db, `${token.slice(0, 42)}z`, now));
-    await db.doc('config/app').set({ features: { calendarFeed: true } });
+  test('a member gone loses their feed', async () => {
+    assert.ok(await feedFor(db, token, now));
     await db.doc('members/camille').delete();
     assert.equal(await feedFor(db, token, now), null);
   });

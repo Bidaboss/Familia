@@ -48,7 +48,6 @@ describe('against the emulator', () => {
     await db.recursiveDelete(db.collection('joinMe'));
     await db.recursiveDelete(db.collection('members'));
     for (const id of ['camille', 'ines', 'noe']) await db.doc(`members/${id}/devices/token-${id}`).set({ updatedAt: new Date() });
-    await db.doc('config/app').set({ features: { places: true } });
     await db.doc('config/family').set({ ownerMemberId: 'ines' });
   });
 
@@ -56,16 +55,6 @@ describe('against the emulator', () => {
     const { sent, send } = fakeSender();
     await onJoinMeCreated(db, send, 'j1', share({ recipientIds: ['ines', 'noe', 'camille'] }));
     assert.deepEqual(sent.map((s) => s.token).sort(), ['token-ines', 'token-noe']);
-  });
-
-  test('module off: only the admin principal, and only when ticked', async () => {
-    await db.doc('config/app').set({ features: { places: false } });
-    const first = fakeSender();
-    await onJoinMeCreated(db, first.send, 'j1', share());
-    assert.deepEqual(first.sent.map((s) => s.token), ['token-ines']);
-    const second = fakeSender();
-    await onJoinMeCreated(db, second.send, 'j2', share({ recipientIds: ['noe'] }));
-    assert.equal(second.sent.length, 0);
   });
 
   test('a member removed: the places they sent go, the others stay', async () => {

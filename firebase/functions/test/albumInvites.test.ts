@@ -29,7 +29,6 @@ describe('the invitation to yesterday\'s album against the emulator', () => {
   beforeEach(async () => {
     for (const c of ['members', 'events', 'engagementDigests', 'albumInvites']) await db.recursiveDelete(db.collection(c));
     const batch = db.batch();
-    batch.set(db.doc('config/app'), { features: { digest: true, eventAlbums: true } });
     for (const [id, profile] of [['camille', 'adult'], ['noe', 'adult'], ['lou', 'adult'], ['tim', 'childWithoutApp'], ['sam', 'adult']]) {
       batch.set(db.doc(`members/${id}`), { firstName: id, profile, parentIds: [] });
     }
@@ -49,12 +48,6 @@ describe('the invitation to yesterday\'s album against the emulator', () => {
     assert.deepEqual((await db.doc('engagementDigests/camille').get()).get('albums'), ['e1']);
     for (const id of ['noe', 'lou', 'tim', 'sam']) assert.equal((await db.doc(`engagementDigests/${id}`).get()).exists, false, id);
     assert.equal(await queueAlbumInvitations(db, new Date('2026-11-24T08:30:00Z')), 0);
-  });
-
-  test('nothing while the albums or the résumé are off', async () => {
-    await db.doc('config/app').set({ features: { digest: false, eventAlbums: true } });
-    assert.equal(await queueAlbumInvitations(db, morning), 0);
-    assert.equal((await db.doc('albumInvites/2026-11-24').get()).exists, false);
   });
 
   test('a failure after the mark takes it off, so the next run tries again', async () => {

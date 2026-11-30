@@ -101,7 +101,7 @@ describe('the accounts of a trip', () => {
     });
   });
 
-  test('once a day from 20 h, to the adult participants only, and to the admin alone while the module is off', async () => {
+  test('once a day from 20 h, to the adult participants only', async () => {
     const sent: { token: string; notice: Notice }[] = [];
     const send: Sender = async (token, notice) => { sent.push({ token, notice }); return 'ok'; };
     for (const c of ['members', 'expenseNotices', 'trips']) await db.recursiveDelete(db.collection(c));
@@ -110,7 +110,6 @@ describe('the accounts of a trip', () => {
     const evening = new Date('2027-07-12T19:00:00Z');
     const afternoon = new Date('2027-07-12T13:00:00Z');
     const batch = db.batch();
-    batch.set(db.doc('config/app'), { features: { expenses: false } });
     batch.set(db.doc('config/family'), { ownerMemberId: 'n-admin' });
     for (const [id, profile] of [['n-admin', 'adult'], ['n-adult', 'adult'], ['n-child', 'child'], ['n-away', 'adult']] as const) {
       batch.set(db.doc(`members/${id}`), { firstName: id, profile, parentIds: [] });
@@ -126,8 +125,7 @@ describe('the accounts of a trip', () => {
     assert.deepEqual(sent.map((s) => s.token), ['token-n-admin']);
     assert.equal(await sendExpenseNotices(db, send, new Date('2027-07-12T20:30:00Z')), 0); // Once a day.
 
-    // The next evening, with the module on: only what was added since, to every adult participant but its author.
-    await db.doc('config/app').set({ features: { expenses: true } });
+    // The next evening: only what was added since, to every adult participant but its author.
     await db.doc('expenseBooks/trip_tn1/expenses/e2').set({ authorId: 'n-admin', amountCents: 1500, createdAt: new Date('2027-07-13T10:00:00Z') });
     sent.length = 0;
     assert.equal(await sendExpenseNotices(db, send, new Date('2027-07-13T19:00:00Z')), 1);
@@ -142,7 +140,6 @@ describe('the accounts of a trip', () => {
     await db.recursiveDelete(db.collection('expenseBooks'));
     const evening = new Date('2027-07-12T19:00:00Z');
     const batch = db.batch();
-    batch.set(db.doc('config/app'), { features: { expenses: true } });
     for (const [id, profile] of [['v-author', 'adult'], ['v-yes', 'adult'], ['v-maybe', 'adult'], ['v-child', 'child'], ['v-payer', 'adult']] as const) {
       batch.set(db.doc(`members/${id}`), { firstName: id, profile, parentIds: [] });
       batch.set(db.doc(`members/${id}/devices/token-${id}`), { updatedAt: evening });

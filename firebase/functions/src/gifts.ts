@@ -57,7 +57,7 @@ export function birthdayRecipients(members: GiftMember[], birthdayId: string): s
 }
 
 export function birthdayNotice(
-  member: GiftMember, birthday: string, second: boolean, wishesListId: string | null, singleList = false,
+  member: GiftMember, birthday: string, second: boolean, wishesListId: string | null,
 ): Notice {
   return {
     channel: 'gifts',
@@ -65,13 +65,9 @@ export function birthdayNotice(
       ? `Anniversaire de ${member.firstName} dans 2 semaines`
       : `Anniversaire de ${member.firstName} dans 3 semaines`,
     // With the single list (récit 9 ter), no surprise list any more: the ideas of the family.
-    body: singleList
-      ? (second
-        ? `Rien n'est encore réservé pour le ${formatDay(birthday)}. Regarde ses envies, ou ajoute une idée pour ${member.firstName}.`
-        : `C'est le ${formatDay(birthday)}. Regarde ses envies, ou ajoute une idée pour ${member.firstName}.`)
-      : second
-      ? `Rien n'est encore réservé pour le ${formatDay(birthday)}. Regarde ses envies, ou prépare une liste surprise.`
-      : `C'est le ${formatDay(birthday)}. Regarde ses envies, ou prépare une liste surprise « Anniversaire de ${member.firstName} ».`,
+    body: second
+      ? `Rien n'est encore réservé pour le ${formatDay(birthday)}. Regarde ses envies, ou ajoute une idée pour ${member.firstName}.`
+      : `C'est le ${formatDay(birthday)}. Regarde ses envies, ou ajoute une idée pour ${member.firstName}.`,
     ...(wishesListId ? { listId: wishesListId } : {}),
   };
 }
@@ -140,40 +136,22 @@ export async function revealGiftLists(db: Firestore, send: Sender, now: Date): P
   const lists = await db.collection('giftLists').where('revealed', '==', false).get();
   // « Liste unique » (récit 9 ter): a list copied into « Mes envies » and the ideas is revealed
   // there, gift by gift; revealing it here too would tell its beneficiary twice.
-  const copied = (await db.doc('config/app').get()).get('features.singleList') === true
-    ? new Set((await db.collection('migrations/singleList/lists').where('status', 'in', ['copied', 'partial']).get()).docs.map((d) => d.id))
-    : new Set<string>();
+  const copied = new Set((await db.collection('migrations/singleList/lists').where('status', 'in', ['copied', 'partial']).get()).docs.map((d) => d.id));
   const due = lists.docs.filter((doc) => !copied.has(doc.id) && isDueForReveal(doc.data(), today));
   if (due.length === 0) return 0;
   const members = await loadGiftMembers(db);
-  const audience = await giftAudience(db);
   for (const list of due) {
     await list.ref.update({ revealed: true });
     const beneficiary = members.find((m) => m.id === list.get('beneficiaryId'));
-    if (beneficiary && beneficiary.profile !== 'childWithoutApp' && audience([beneficiary.id]).length > 0) {
+    if (beneficiary && beneficiary.profile !== 'childWithoutApp') {
       await notify(db, send, [beneficiary.id], revealNotice(list.id, String(list.get('title') ?? '')));
     }
   }
   return due.length;
 }
 
-/**
- * Who may get a gift notification. Once the module is switched on for the family in Administration
- * (config/app.features.gifts), everyone; before that, the admin principal only, the one member the
- * app already shows the module to (config/family.ownerMemberId).
- */
-export async function giftAudience(db: Firestore): Promise<(ids: string[]) => string[]> {
-  const config = await db.doc('config/app').get();
-  if (config.get('features.gifts') === true) return (ids) => ids;
-  const family = await db.doc('config/family').get();
-  const owner = family.get('ownerMemberId');
-  return (ids) => ids.filter((id) => typeof owner === 'string' && id === owner);
-}
-
 /** PRD, récit 10: at D-21 every adult but the birthday member is reminded; at D-14 again if nothing is reserved. */
 export async function sendBirthdayGiftReminders(db: Firestore, send: Sender, now: Date, alreadyTold: Set<string> = new Set()): Promise<number> {
-  const audience = await giftAudience(db);
-  const singleList = (await db.doc('config/app').get()).get('features.singleList') === true;
   const today = parisDay(now);
   const members = await loadGiftMembers(db);
   let sent = 0;
@@ -181,8 +159,8 @@ export async function sendBirthdayGiftReminders(db: Firestore, send: Sender, now
     for (const member of birthdaysIn(members, today, days)) {
       if (second && (await hasReservation(db, member.id))) continue;
       const wishes = await db.doc(`giftLists/wishes-${member.id}`).get();
-      const notice = birthdayNotice(member, addDays(today, days), second, wishes.exists ? wishes.id : null, singleList);
-      const recipients = audience(birthdayRecipients(members, member.id)).filter((id) => !alreadyTold.has(id));
+      const notice = birthdayNotice(member, addDays(today, days), second, wishes.exists ? wishes.id : null);
+      const recipients = birthdayRecipients(members, member.id).filter((id) => !alreadyTold.has(id));
       if (recipients.length > 0) sent += await notify(db, send, recipients, notice);
     }
   }
@@ -273,8 +251,7 @@ export async function onGiftItemChanged(
     const members = await loadGiftMembers(db);
     const name = members.find((m) => m.id === beneficiaryId)?.firstName ?? 'Le bénéficiaire';
     // Only the reservers learn it, never the beneficiary, nor the author of the change.
-    const audience = await giftAudience(db);
-    const recipients = audience(ids.filter((id) => id !== beneficiaryId && id !== before.authorId));
+    const recipients = ids.filter((id) => id !== beneficiaryId && id !== before.authorId);
     const title = (after ?? before).title;
     const kind = after ? 'edited' : (await wasMarkedReceived(db, listId, itemId)) ? 'received' : 'deleted';
     if (recipients.length > 0) sent = await notify(db, send, recipients, itemNotice(kind, listId, name, title));

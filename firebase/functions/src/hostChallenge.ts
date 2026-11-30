@@ -7,7 +7,7 @@
 
 import type { Firestore } from 'firebase-admin/firestore';
 import { addDays, parisDay, type Notice } from './logic';
-import { featureOn, notify, type Sender } from './store';
+import { notify, type Sender } from './store';
 import { hostedChallenge, parisMonth } from './tree';
 
 const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
@@ -52,7 +52,7 @@ export function hostNotice(month: string): Notice {
  */
 export async function remindHost(db: Firestore, send: Sender, now: Date): Promise<string | null> {
   const month = nextMonth(parisMonth(now));
-  if (parisDay(now) !== addDays(`${month}-01`, -7) || !(await featureOn(db, 'tree'))) return null;
+  if (parisDay(now) !== addDays(`${month}-01`, -7)) return null;
   const householdId = await hostOf(db, month);
   if (!householdId) return null;
   const prepared = await db.collection('householdChallenges').doc(month).get();
@@ -80,7 +80,7 @@ export async function remindHost(db: Firestore, send: Sender, now: Date): Promis
  * whether it is now the challenge.
  */
 export async function applyHostedChallenge(db: Firestore, month: string, now: Date): Promise<boolean> {
-  if (month !== parisMonth(now) || !(await featureOn(db, 'tree'))) return false;
+  if (month !== parisMonth(now)) return false;
   const hosted = await hostedChallenge(db, month);
   if (!hosted || (await db.collection('challengePicks').doc(month).get()).exists) return false;
   const ref = db.collection('challenges').doc(month);

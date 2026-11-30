@@ -44,7 +44,6 @@ describe('la bienvenue against the emulator', () => {
   beforeEach(async () => {
     for (const c of ['members', 'households', 'welcomes', 'welcomeQueue', 'presentationQueue']) await db.recursiveDelete(db.collection(c));
     const batch = db.batch();
-    batch.set(db.doc('config/app'), { features: { welcome: true } });
     batch.set(db.doc('households/h1'), { name: 'Foyer 1' });
     batch.set(db.doc('households/hTest'), { name: 'Foyer de test', isTest: true });
     const people: [string, string, string, string | null][] = [
@@ -99,14 +98,6 @@ describe('la bienvenue against the emulator', () => {
     // Sent once; the next arrival waits again for 30 min.
     assert.equal(await sendQueuedWelcomes(db, send, later), 0);
     assert.equal(await welcomeMember(db, send, 'sansfoyer', later), null);
-  });
-
-  test('module off: nothing is sent, and the welcome stays for later', async () => {
-    await db.doc('config/app').set({ features: { welcome: false } });
-    const { sent, send } = fakeSender();
-    assert.equal(await welcomeMember(db, send, 'noe', now), null);
-    assert.equal(sent.length, 0);
-    assert.equal((await db.doc('welcomes/noe').get()).exists, false);
   });
 
   test('a member removed takes their welcome with them', async () => {

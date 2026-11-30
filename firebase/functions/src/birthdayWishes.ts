@@ -8,7 +8,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { nextBirthday } from './gifts';
 import { parisDay, type Notice } from './logic';
-import { featureOn, notify, type Sender } from './store';
+import { notify, type Sender } from './store';
 
 export const BIRTHDAY_WISHES = 'birthdayWishes';
 
@@ -68,7 +68,6 @@ async function mutedOf(db: Firestore, ids: string[]): Promise<Set<string>> {
  * members celebrated.
  */
 export async function startBirthdays(db: Firestore, send: Sender, now: Date): Promise<string[]> {
-  if (!(await featureOn(db, BIRTHDAY_WISHES))) return [];
   const today = parisDay(now);
   const year = Number(today.slice(0, 4));
   const members = await db.collection('members').get();
@@ -98,7 +97,6 @@ export async function startBirthdays(db: Firestore, send: Sender, now: Date): Pr
 
 /** A new card: the person is told, with the names of all who wrote that day, in one notice. */
 export async function onBirthdayCardCreated(db: Firestore, send: Sender, card: BirthdayCard): Promise<boolean> {
-  if (!(await featureOn(db, BIRTHDAY_WISHES))) return false;
   const person = await db.doc(`members/${card.forMemberId}`).get();
   if (!person.exists || person.get('profile') === 'childWithoutApp') return false;
   if ((await mutedOf(db, [card.forMemberId])).has(card.forMemberId)) return false;

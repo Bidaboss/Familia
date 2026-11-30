@@ -4020,19 +4020,13 @@ service cloud.firestore {
     }
 
     // announcements/{announcementId}: Annonces de l'admin (PRD, récit 69). Only the admin principal
-    // writes one, with the module « Annonces de l'admin » on:
+    // writes one:
     // a title of 1 to 60 characters, a message of 1 to 300, « Urgent », and the members ticked. Each
     // member ticked reads it (the notification opens it), the admin principal reads them all. Never
     // changed by the app: the server writes back `delivery` (sent, morning, refused).
-    function announcementsOn() {
-      let app = /databases/$(database)/documents/config/app;
-      return exists(app) && get(app).data.get('features', {}).get('adminAnnouncements', false) == true;
-    }
-
     match /announcements/{announcementId} {
       allow read: if isMember() && (isOwner() || myMemberId() in resource.data.recipientIds);
       allow create: if isOwner()
-        && announcementsOn()
         && request.resource.data.keys().hasOnly(['title', 'text', 'urgent', 'recipientIds', 'authorId', 'authorName', 'createdAt'])
         && request.resource.data.keys().hasAll(['title', 'text', 'urgent', 'recipientIds', 'authorId', 'authorName', 'createdAt'])
         && request.resource.data.title is string

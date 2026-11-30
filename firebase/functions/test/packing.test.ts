@@ -58,7 +58,6 @@ describe('packing against the emulator', () => {
 
   beforeEach(async () => {
     for (const c of ['trips', 'members', 'remindersSent', 'config']) await db.recursiveDelete(db.collection(c));
-    await db.doc('config/app').set({ features: { packingList: true } });
     for (const m of MEMBERS) await db.doc(`members/${m.id}`).set({ firstName: m.firstName, profile: m.profile, parentIds: m.parentIds, householdId: 'h1' });
     await db.doc('trips/t1').set({ title: 'Corse', startDate: '2027-07-10', endDate: '2027-07-20', participantIds: ['camille', 'ines', 'noe'] });
     await db.doc('trips/t1/bags/camille').set({ items: [{ label: 'Chargeur', done: false }] });
@@ -76,14 +75,10 @@ describe('packing against the emulator', () => {
     assert.deepEqual(bodies, ['Corse : il reste 1 objet dans ta valise.']);
   });
 
-  test('not when turned off in the settings, nor while the module is off', async () => {
+  test('not when turned off in the settings', async () => {
     await db.doc('members/camille/devices/tok').set({ updatedAt: new Date() });
     await db.doc('members/camille/settings/notifications').set({ packingReminder: false });
     const bodies: string[] = [];
-    await sendPackingReminders(db, sender(bodies), evening);
-    assert.deepEqual(bodies, []);
-    await db.doc('members/camille/settings/notifications').delete();
-    await db.doc('config/app').set({ features: { packingList: false } });
     await sendPackingReminders(db, sender(bodies), evening);
     assert.deepEqual(bodies, []);
   });

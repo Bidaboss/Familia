@@ -64,7 +64,6 @@ describe('against the emulator', () => {
       await db.doc(`members/${id}/devices/token-${id}`).set({ updatedAt: new Date() });
     }
     await db.doc('members/lou').set({ firstName: 'lou', profile: 'childWithoutApp' });
-    await db.doc('config/app').set({ features: { goodDeals: true } });
     await db.doc('config/family').set({ ownerMemberId: 'ines' });
   });
 
@@ -86,14 +85,6 @@ describe('against the emulator', () => {
     const { sent, send } = fakeSender();
     assert.equal(await sendGoodDealsSummary(db, send, now), 0);
     assert.equal(sent.length, 0);
-  });
-
-  test('module off: only the admin principal hears of it', async () => {
-    await db.doc('config/app').set({ features: { goodDeals: false } });
-    await deal('d1', 'camille');
-    const { sent, send } = fakeSender();
-    await sendGoodDealsSummary(db, send, now);
-    assert.deepEqual(sent.map((s) => s.token), ['token-ines']);
   });
 
   test('a bon plan ended more than 30 days ago is deleted, the others stay', async () => {

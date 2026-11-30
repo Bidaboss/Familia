@@ -84,7 +84,6 @@ describe('against the emulator', () => {
     }
     await db.doc('members/nina').set({ firstName: 'Nina', profile: 'childWithoutApp', householdId: 'h1', parentIds: ['jules'] });
     await db.doc('config/family').set({ ownerMemberId: 'camille' });
-    await db.doc('config/app').set({ features: { newsFeed: true } });
     await db.doc('goodNews/n1').set({ text: 'Ceinture jaune', authorId: 'camille', authorName: 'Camille', forMemberId: 'noe', hiddenByIds: [] });
     await db.doc('goodNews/n1/comments/c0').set(comment({ authorId: 'ines', authorName: 'Ines' }));
     await db.doc('goodNews/n1/commentMutes/noe').set({ mutedAt: NOON });
@@ -104,13 +103,6 @@ describe('against the emulator', () => {
     await onGoodNewsCommentCreated(db, send, 'n1', 'c1', comment(), NOON);
     await onGoodNewsCommentCreated(db, send, 'n1', 'c1', comment(), NOON);
     assert.equal((await db.doc('goodNews/n1').get()).get('commentCount'), 2);
-  });
-
-  test('until the fil is switched on, only the admin principal is told', async () => {
-    await db.doc('config/app').set({ features: {} });
-    const { sent, send } = fakeSender();
-    await onGoodNewsCommentCreated(db, send, 'n1', 'c1', comment(), NOON);
-    assert.deepEqual(sent.map(([token]) => token), ['phone-camille']);
   });
 
   test('the count goes down, never below 0, even replayed, and never brings back a removed news', async () => {

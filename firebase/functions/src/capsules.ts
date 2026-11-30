@@ -32,20 +32,13 @@ export function capsuleNotice(capsuleId: string, authorName: string): Notice {
   };
 }
 
-/** Modules switched on in Administration (config/app.features). */
-async function isModuleOn(db: Firestore): Promise<boolean> {
-  const config = await db.doc('config/app').get();
-  return config.get('features.capsules') === true;
-}
-
 /**
  * Opens the capsules whose day has come, and returns their ids. A transaction marks each one, so
- * two close runs never tell the recipients twice. With the module off, capsules wait sealed.
+ * two close runs never tell the recipients twice.
  */
 export async function openDueCapsules(db: Firestore, send: Sender, now: Date): Promise<string[]> {
   // Never at 0 h 30: the capsule of the day opens from 8 h, when its notice may ring (rév. 266).
   if (isQuietHour(now)) return [];
-  if (!(await isModuleOn(db))) return [];
   const today = parisDay(now);
   // Only the sealed ones, by equality: no composite index, and the opened ones are not read again
   // at each run (relecture #104). The day is checked here.

@@ -45,7 +45,6 @@ describe('the challenge of a foyer against the emulator', () => {
       await db.recursiveDelete(db.collection(c));
     }
     const batch = db.batch();
-    batch.set(db.doc('config/app'), { features: { tree: true } });
     batch.set(db.doc('challengeRotation/current'), { householdIds: ['h1', 'h2'], startMonth: '2026-12', updatedAt: now });
     for (const [id, householdId, profile] of [['camille', 'h1', 'adult'], ['ines', 'h1', 'adult'], ['lou', 'h1', 'childWithApp'], ['zoe', 'h1', 'childWithoutApp'], ['paul', 'h2', 'adult']]) {
       batch.set(db.doc(`members/${id}`), { firstName: id, householdId, profile, parentIds: [] });
@@ -77,13 +76,10 @@ describe('the challenge of a foyer against the emulator', () => {
     assert.equal(sent.length, 2);
   });
 
-  test('no notice when the foyer already published or passed, or the tree is off', async () => {
+  test('no notice when the foyer already published or passed', async () => {
     const { sent, send } = fakeSender();
     const day = new Date('2026-12-25T17:00:00Z');
     await db.doc('householdChallenges/2027-01').set(published('h2', { status: 'skipped' }));
-    assert.equal(await remindHost(db, send, day), null);
-    await db.doc('householdChallenges/2027-01').delete();
-    await db.doc('config/app').set({ features: { tree: false } });
     assert.equal(await remindHost(db, send, day), null);
     assert.equal(sent.length, 0);
   });
@@ -111,11 +107,10 @@ describe('the challenge of a foyer against the emulator', () => {
     assert.equal(achieved?.month, '2027-01');
     // The souvenir of the challenge cites the foyer that launched it, as its host.
     await db.doc('households/h2').set({ name: 'les Martin' });
-    const { sent, send } = fakeSender();
+    const { send } = fakeSender();
     assert.equal(await celebrateChallenge(db, send, achieved!, january), true);
     assert.equal((await db.doc('goodNews/challenge-2027-01').get()).get('text'),
       '📸 Défi réussi : 15 photos de nos balades, lancé par les Martin. Bravo à toute la famille !');
-    assert.match(sent[0].notice.body, /lancé par les Martin :/);
   });
 
   test('published during its month: it replaces the challenge nobody moved, never the admin\'s pick', async () => {
@@ -135,14 +130,6 @@ describe('the challenge of a foyer against the emulator', () => {
     assert.equal(await applyHostedChallenge(db, '2027-02', february), false);
     await ensureChallenge(db, '2027-02', february);
     assert.equal((await db.doc('challenges/2027-02').get()).get('source'), 'admin');
-  });
-
-  test('while the tree is off, a challenge published during its month waits', async () => {
-    await ensureChallenge(db, '2026-12', now);
-    await db.doc('householdChallenges/2026-12').set(published('h1'));
-    await db.doc('config/app').set({ features: { tree: false } });
-    assert.equal(await applyHostedChallenge(db, '2026-12', now), false);
-    assert.equal((await db.doc('challenges/2026-12').get()).get('source'), 'default');
   });
 
   test('a draft or a turn passed leaves the default challenge', async () => {

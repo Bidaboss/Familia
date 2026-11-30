@@ -4,9 +4,9 @@
 // the archive « On m'a offert », with the first names of the givers and never their amounts. A
 // wish released before the day is not revealed; a wish nobody took stays as it is.
 //
-// Called by revealGifts (index.ts), after the lists. Behind the module switch config/app.features.wishesReveal, on top of the gifts module.
+// Called by revealGifts (index.ts), after the lists.
 //
-// « Idées de la famille » (récit 9 ter, behind config/app.features.singleList): the ideas taken
+// « Idées de la famille » (récit 9 ter): the ideas taken
 // for a member are revealed the same way, into the same « On m'a offert » of their « Mes envies »,
 // as received/idea-{itemId}. The idea list itself stays: it is permanent, like « Mes envies ».
 //
@@ -16,7 +16,7 @@
 import { deleteItemPhoto, PhotoCopier, receivedPhoto, storageCopier } from './itemPhoto';
 import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
-import { giftAudience, GiftMember, loadGiftMembers, nextBirthday } from './gifts';
+import { GiftMember, loadGiftMembers, nextBirthday } from './gifts';
 import { Notice, parisDay } from './logic';
 import { notify, Sender } from './store';
 import { notebookEntryId } from './notebook';
@@ -78,25 +78,15 @@ export function wishesRevealNotice(listId: string, count: number): Notice {
 }
 
 /**
- * Every morning: each reservation whose occasion was yesterday, or before (a day the switch was
- * off), is revealed. A gift meant for Christmas stays hidden after an earlier birthday. Returns
+ * Every morning: each reservation whose occasion was yesterday, or before (a day the task did
+ * not run), is revealed. A gift meant for Christmas stays hidden after an earlier birthday. Returns
  * the number revealed.
  */
 export async function revealWishes(db: Firestore, send: Sender, now: Date, copyPhoto: PhotoCopier = storageCopier): Promise<number> {
-  const config = await db.doc('config/app').get();
-  if (config.get('features.gifts') !== true) return 0;
-  // Behind « Plus de photos » (récit 44, rév. 237): the photo of the wish goes to « On m'a offert ».
-  const photos = config.get('features.morePhotos') === true ? copyPhoto : undefined;
-  const singleList = config.get('features.singleList') === true;
   // With the single list, the reveal is what tells the beneficiary: it goes with it.
-  const sources: RevealSource[] = [
-    ...(config.get('features.wishesReveal') === true || singleList ? ['wishes' as const] : []),
-    ...(singleList ? ['ideas' as const] : []),
-  ];
-  if (sources.length === 0) return 0;
+  const sources: RevealSource[] = ['wishes', 'ideas'];
   const today = parisDay(now);
   const members = await loadGiftMembers(db);
-  const audience = await giftAudience(db);
   let revealed = 0;
   for (const member of members) {
     // A child without the app: their adults already see everything.
@@ -104,16 +94,16 @@ export async function revealWishes(db: Firestore, send: Sender, now: Date, copyP
     let count = 0;
     const asks: GivenAsk[] = [];
     const shared: string[] = [];
-    for (const source of sources) count += await revealWishesOf(db, member, members, today, source, asks, photos, shared);
+    for (const source of sources) count += await revealWishesOf(db, member, members, today, source, asks, copyPhoto, shared);
     revealed += count;
-    if (count > 0 && audience([member.id]).length > 0) await notify(db, send, [member.id], wishesRevealNotice(`wishes-${member.id}`, count));
+    if (count > 0) await notify(db, send, [member.id], wishesRevealNotice(`wishes-${member.id}`, count));
     // Récit 73: whoever shared a wish just revealed is told too, once per wish.
     for (const coId of shared) {
-      if (audience([coId]).length > 0) await notify(db, send, [coId], wishesRevealNotice(`wishes-${coId}`, 1));
+      await notify(db, send, [coId], wishesRevealNotice(`wishes-${coId}`, 1));
     }
     // « Tu l'as offert ? » (récit 10 bis, rév. 232): the one who reserved says it in their notebook.
     for (const ask of asks) {
-      const to = audience([ask.holderId].filter((id) => id !== member.id));
+      const to = [ask.holderId].filter((id) => id !== member.id);
       if (to.length > 0) await notify(db, send, to, givenAskNotice(member.firstName, ask.title));
     }
   }
@@ -280,7 +270,7 @@ export async function thankGivers(
   const ids = (Array.isArray(after.giverIds) ? after.giverIds : []).filter(
     (id): id is string => typeof id === 'string' && id !== beneficiaryId && members.some((m) => m.id === id),
   );
-  const recipients = (await giftAudience(db))(ids);
+  const recipients = ids;
   if (recipients.length === 0) return 0;
   return notify(db, send, recipients, thankNotice(name, String(after.title ?? '')));
 }
@@ -312,7 +302,6 @@ export async function keepReceivedPhoto(
 ): Promise<boolean> {
   if (typeof photo !== 'string' || !photo.startsWith(`giftLists/${listId}/`)) return false;
   if (!(await wasMarkedReceived(db, listId, itemId))) return false;
-  if ((await db.doc('config/app').get()).get('features.morePhotos') !== true) return false;
   const target = receivedPhoto(listId, itemId);
   if (!(await copyPhoto(photo, target))) return false;
   try {
