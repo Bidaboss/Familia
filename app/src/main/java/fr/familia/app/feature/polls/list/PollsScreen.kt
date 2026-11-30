@@ -298,7 +298,7 @@ private fun Badge(text: String, background: Color, ink: Color) {
     )
 }
 
-/** « Répondre » or « Voir »: white with the brown edge, 48 dp high. */
+/** « Répondre » or « Voir »: white with the brown edge, 56 dp high like every button (48 dp is for Cadeaux only). */
 @Composable
 private fun CardButton(text: String, onClick: () -> Unit) {
     OutlinedButton(
@@ -307,7 +307,7 @@ private fun CardButton(text: String, onClick: () -> Unit) {
         border = BorderStroke(2.dp, GlassColors.Brown),
         colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = GlassColors.Brown),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        modifier = Modifier.heightIn(min = 48.dp),
+        modifier = Modifier.heightIn(min = 56.dp),
     ) {
         Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
     }
