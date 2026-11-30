@@ -57,6 +57,16 @@ class FeedAutoCardsTest {
     }
 
     @Test
+    fun `an ended bon plan leaves the gazette, a bonne adresse stays (récit 129 bis)`() {
+        val at = Instant.parse("2026-11-20T08:00:00Z")
+        val now = Instant.parse("2026-11-22T12:00:00Z")
+        val ended = GoodDeal("ended", GoodDealKind.Deal, "Fini", authorId = "noe", authorName = "Noé", createdAt = at, endsAt = Instant.parse("2026-11-21T22:59:00Z"))
+        val running = ended.copy(id = "running", endsAt = Instant.parse("2026-11-25T22:59:00Z"))
+        val address = GoodDeal("address", GoodDealKind.Address, "Adresse", authorId = "noe", authorName = "Noé", createdAt = at)
+        assertEquals(setOf("running", "address"), dealsForFeed(listOf(ended, running, address), since, 10, now).map { it.id }.toSet())
+    }
+
+    @Test
     fun `an event comes back up at 8 h three days before, the same card`() {
         val planned = Instant.parse("2026-10-01T10:00:00Z")
         val event = Event("e1", "Repas", LocalDate.of(2026, 11, 28), null, null, null, EventTarget.ForFamily, "noe", "Noé", createdAt = planned)

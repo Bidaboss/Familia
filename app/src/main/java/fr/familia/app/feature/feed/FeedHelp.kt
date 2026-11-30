@@ -49,12 +49,16 @@ import java.time.Instant
  */
 class HelpFeedSource(private val requests: HelpRequestRepository, private val meId: String) : FeedSource {
     override fun cards(window: FeedWindow): Flow<List<FeedCard>> =
-        requests.observeMine(meId).map { list -> helpForFeed(list, window.since, window.limit).map { HelpFeedCard(it, requests) } }
+        requests.observeMine(meId).map { list -> helpForFeed(list, window.since, window.limit, window.now).map { HelpFeedCard(it, requests) } }
 }
 
-/** The requests of the fil: created since [since], not cancelled, the newest [limit]. */
-fun helpForFeed(list: List<HelpRequest>, since: Instant, limit: Int): List<HelpRequest> = list
+/**
+ * The requests of the fil: created since [since], not cancelled, the newest [limit]. Entraide being
+ * gone (récit 129 bis), a request whose day is past at [now] leaves the gazette: shown only, nothing deleted.
+ */
+fun helpForFeed(list: List<HelpRequest>, since: Instant, limit: Int, now: Instant? = null): List<HelpRequest> = list
     .filter { r -> r.status != HelpStatus.Cancelled && r.createdAt?.isBefore(since) == false }
+    .filter { r -> now == null || !r.date.isBefore(now.atZone(FAMILY_ZONE).toLocalDate()) }
     .sortedByDescending { it.createdAt }
     .take(limit)
 

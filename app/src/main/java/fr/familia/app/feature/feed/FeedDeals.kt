@@ -23,15 +23,20 @@ import java.time.Instant
  * comes by itself, « titre, lieu, avis », and opens its page.
  */
 
-/** The bons plans and bonnes adresses shared since [since], newest first, [limit] at most. */
-fun dealsForFeed(deals: List<GoodDeal>, since: Instant, limit: Int): List<GoodDeal> = deals
+/**
+ * The bons plans and bonnes adresses shared since [since], newest first, [limit] at most. Entraide
+ * being gone (récit 129 bis), a bon plan ended at [now] leaves the gazette: shown only, nothing deleted.
+ * A bonne adresse has no end and stays, like any post of the window.
+ */
+fun dealsForFeed(deals: List<GoodDeal>, since: Instant, limit: Int, now: Instant? = null): List<GoodDeal> = deals
     .filter { it.createdAt?.isBefore(since) == false }
+    .filter { deal -> now == null || deal.isActive(now) }
     .sortedByDescending { it.createdAt }
     .take(limit)
 
 class DealFeedSource(private val deals: GoodDealRepository) : FeedSource {
     override fun cards(window: FeedWindow): Flow<List<FeedCard>> =
-        deals.observeAll().map { list -> dealsForFeed(list, window.since, window.limit).map(::DealFeedCard) }
+        deals.observeAll().map { list -> dealsForFeed(list, window.since, window.limit, window.now).map(::DealFeedCard) }
 }
 
 class DealFeedCard(val deal: GoodDeal) : FeedCard {
