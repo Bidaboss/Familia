@@ -28,7 +28,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -43,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -54,10 +54,15 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.feature.month.monthName
 import java.time.YearMonth
 import java.util.Locale
@@ -94,76 +99,79 @@ fun MovePhotosSheet(
     val shown = remember(targets, recent, month, query, titles) { moveSheetAlbums(targets, recent, month, query) { titles[it.key].orEmpty() } }
     val chosen = targets.firstOrNull { it.key == chosenKey }
     val maxHeight = (LocalConfiguration.current.screenHeightDp * 0.6f).dp
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
-        Column(Modifier.heightIn(max = maxHeight).navigationBarsPadding().padding(horizontal = 16.dp)) {
-            SheetHead(pluralStringResource(R.plurals.album_move_title, count, count), onDismiss)
-            OutlinedTextField(
-                value = query,
-                onValueChange = { query = it },
-                placeholder = { Text(stringResource(R.string.album_move_search)) },
-                leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                modifier = Modifier.fillMaxWidth(),
-            )
-            LazyColumn(Modifier.weight(1f, fill = false).selectableGroup()) {
-                if (query.isBlank()) {
-                    item(key = "label") {
-                        Text(
-                            stringResource(R.string.album_move_recent),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() },
-                        )
-                    }
-                }
-                if (shown.isEmpty()) {
-                    item(key = "none") {
-                        Text(stringResource(R.string.albums_search_none), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 16.dp))
-                    }
-                }
-                items(shown, key = { it.key }) { album ->
-                    MoveRow(album, titles[album.key].orEmpty(), selected = !creating && chosenKey == album.key) {
-                        chosenKey = album.key
-                        creating = false
-                    }
-                }
-                item(key = "new") {
-                    Column {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .heightIn(min = 56.dp)
-                                .selectable(selected = creating, role = Role.RadioButton) { creating = true },
-                        ) {
-                            RadioButton(selected = creating, onClick = null)
-                            Spacer(Modifier.size(12.dp))
-                            Text("＋ " + stringResource(R.string.album_new), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-                        }
-                        if (creating) {
-                            OutlinedTextField(
-                                value = newTitle,
-                                onValueChange = { newTitle = it.take(ALBUM_TITLE_MAX) },
-                                label = { Text(stringResource(R.string.album_name)) },
-                                singleLine = true,
-                                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
-                                modifier = Modifier.fillMaxWidth(),
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = GlassColors.Cream) {
+        GlassInk {
+            Column(Modifier.heightIn(max = maxHeight).navigationBarsPadding().padding(horizontal = 16.dp)) {
+                SheetHead(pluralStringResource(R.plurals.album_move_title, count, count), onDismiss)
+                OutlinedTextField(
+                    value = query,
+                    onValueChange = { query = it },
+                    placeholder = { Text(stringResource(R.string.album_move_search)) },
+                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                LazyColumn(Modifier.weight(1f, fill = false).selectableGroup()) {
+                    if (query.isBlank()) {
+                        item(key = "label") {
+                            Text(
+                                stringResource(R.string.album_move_recent),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = GlassColors.Soft,
+                                modifier = Modifier.padding(top = 12.dp, bottom = 4.dp).semantics { heading() },
                             )
                         }
                     }
+                    if (shown.isEmpty()) {
+                        item(key = "none") {
+                            Text(stringResource(R.string.albums_search_none), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 16.dp))
+                        }
+                    }
+                    items(shown, key = { it.key }) { album ->
+                        MoveRow(album, titles[album.key].orEmpty(), selected = !creating && chosenKey == album.key) {
+                            chosenKey = album.key
+                            creating = false
+                        }
+                    }
+                    item(key = "new") {
+                        Column {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 56.dp)
+                                    .selectable(selected = creating, role = Role.RadioButton) { creating = true },
+                            ) {
+                                RadioButton(selected = creating, onClick = null)
+                                Spacer(Modifier.size(12.dp))
+                                Text("＋ " + stringResource(R.string.album_new), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                            }
+                            if (creating) {
+                                OutlinedTextField(
+                                    value = newTitle,
+                                    onValueChange = { newTitle = it.take(ALBUM_TITLE_MAX) },
+                                    label = { Text(stringResource(R.string.album_name)) },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
+                                    modifier = Modifier.fillMaxWidth(),
+                                )
+                            }
+                        }
+                    }
                 }
+                val choice = when {
+                    creating -> newTitle.trim().takeIf { it.isNotEmpty() }?.let { MoveChoice.New(it) }
+                    chosen != null -> MoveChoice.To(chosen)
+                    else -> null
+                }
+                FormSubmitButton(
+                    stringResource(R.string.album_move_go),
+                    onClick = { choice?.let(onMove) },
+                    enabled = choice != null,
+                    modifier = Modifier.padding(vertical = 12.dp),
+                )
             }
-            val choice = when {
-                creating -> newTitle.trim().takeIf { it.isNotEmpty() }?.let { MoveChoice.New(it) }
-                chosen != null -> MoveChoice.To(chosen)
-                else -> null
-            }
-            Button(
-                onClick = { choice?.let(onMove) },
-                enabled = choice != null,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp).heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.album_move_go)) }
         }
     }
 }
@@ -195,7 +203,7 @@ private fun MoveRow(album: IndexedAlbum, title: String, selected: Boolean, onCli
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text("${kindLabel(album.kind)} · $count", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${kindLabel(album.kind)} · $count", style = MaterialTheme.typography.bodyMedium, color = GlassColors.Soft)
         }
     }
 }
@@ -223,18 +231,19 @@ private fun SheetHead(title: String, onClose: () -> Unit) {
 @Composable
 fun DeletePhotosSheet(count: Int, fromPosts: Boolean, onDismiss: () -> Unit, onDelete: () -> Unit) {
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
-        Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SheetHead(pluralStringResource(R.plurals.album_delete_title, count, count), onDismiss)
-            Text(pluralStringResource(R.plurals.album_delete_body, count), style = MaterialTheme.typography.bodyLarge)
-            if (fromPosts) Text(stringResource(R.string.album_delete_from_post), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
-            Button(
-                onClick = onDelete,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
-                modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.album_photo_remove)) }
-            OutlinedButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp).heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.album_cancel))
+    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet, containerColor = GlassColors.Cream) {
+        GlassInk {
+            Column(Modifier.navigationBarsPadding().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SheetHead(pluralStringResource(R.plurals.album_delete_title, count, count), onDismiss)
+                Text(pluralStringResource(R.plurals.album_delete_body, count), style = MaterialTheme.typography.bodyLarge)
+                if (fromPosts) Text(stringResource(R.string.album_delete_from_post), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
+                Button(
+                    onClick = onDelete,
+                    shape = RoundedCornerShape(28.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = GlassColors.Danger, contentColor = Color.White),
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 56.dp),
+                ) { Text(stringResource(R.string.album_photo_remove), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
+                GlassButton(stringResource(R.string.album_cancel), onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp))
             }
         }
     }

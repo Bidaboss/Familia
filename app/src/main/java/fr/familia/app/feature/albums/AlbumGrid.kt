@@ -8,8 +8,9 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +31,6 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -38,8 +38,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -61,7 +59,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
@@ -74,14 +71,18 @@ import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.album.PhotoSource
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
-import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
-import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.WriteSent
+import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.core.ui.sendWrite
 import fr.familia.app.feature.feed.FeedSocialEnv
@@ -362,56 +363,41 @@ fun AlbumGridScreen(
     }
     val canMoveAll = selected.isNotEmpty() && selected.all { actions.rights(it).move }
     val canDeleteAll = selected.isNotEmpty() && selected.all { actions.rights(it).remove }
-    Scaffold(
-        topBar = {
-            if (selecting) {
-                FamiliaTopBar(
-                    title = { Text(pluralStringResource(R.plurals.album_selected, selected.size, selected.size)) },
-                    navigationIcon = {
-                        IconButton(onClick = { selectedKeys = emptyList() }, modifier = Modifier.size(56.dp)) {
-                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.album_selection_end))
-                        }
-                    },
-                    actions = {
-                        TextButton(
-                            onClick = { selectedKeys = state.photos.filter { actions.rights(it).any }.map { it.key } },
-                            modifier = Modifier.heightIn(min = 56.dp),
-                        ) { Text(stringResource(R.string.album_select_all)) }
-                    },
-                )
-            } else {
-                FamiliaTopBar(
-                    title = { Text(album?.let { albumTitle(it) } ?: stringResource(R.string.albums_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                    navigationIcon = { BackButton(onClick = onBack) },
-                    actions = {
-                        if (album != null && (actions.onRename != null || actions.onDeleteAlbum != null)) {
-                            AlbumMenu(onRename = actions.onRename?.let { { renaming = true } }, onDelete = actions.onDeleteAlbum?.let { { removingAlbum = true } })
-                        }
-                    },
-                )
+    val selectionTitle = pluralStringResource(R.plurals.album_selected, selected.size, selected.size)
+    GlassPage(
+        title = if (selecting) selectionTitle else album?.let { albumTitle(it) } ?: stringResource(R.string.albums_title),
+        onBack = onBack,
+        modifier = Modifier.nestedScroll(fab.connection),
+        navigationIcon = if (selecting) {
+            {
+                IconButton(onClick = { selectedKeys = emptyList() }, modifier = Modifier.size(56.dp)) {
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.album_selection_end))
+                }
             }
+        } else {
+            null
         },
-        floatingActionButton = {
-            if (!selecting && album != null && onAdd != null) FamiliaFab(stringResource(R.string.album_grid_add), onAdd, expanded = fab.expanded)
+        actions = {
+            when {
+                selecting -> TextButton(
+                    onClick = { selectedKeys = state.photos.filter { actions.rights(it).any }.map { it.key } },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                ) { Text(stringResource(R.string.album_select_all), fontWeight = FontWeight.ExtraBold) }
+                album != null && (actions.onRename != null || actions.onDeleteAlbum != null) ->
+                    AlbumMenu(onRename = actions.onRename?.let { { renaming = true } }, onDelete = actions.onDeleteAlbum?.let { { removingAlbum = true } })
+            }
         },
         bottomBar = {
             if (selecting && (canMoveAll || canDeleteAll)) {
                 Column(
                     Modifier
-                        .background(MaterialTheme.colorScheme.surface)
                         .navigationBarsPadding()
                         .padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    if (canMoveAll) {
-                        Button(onClick = { moving = selected }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                            Text("📁 " + stringResource(R.string.album_move_selection))
-                        }
-                    }
+                    if (canMoveAll) FormSubmitButton("📁 " + stringResource(R.string.album_move_selection), onClick = { moving = selected })
                     if (canDeleteAll) {
-                        OutlinedButton(onClick = { deleting = selected }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                            Text("🗑 " + stringResource(R.string.album_photo_remove), color = MaterialTheme.colorScheme.error)
-                        }
+                        GlassButton("🗑 " + stringResource(R.string.album_photo_remove), onClick = { deleting = selected }, danger = true, modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -420,16 +406,19 @@ fun AlbumGridScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
                 state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                album == null -> EmptyState(
-                    icon = Icons.Outlined.PhotoLibrary,
-                    title = stringResource(R.string.album_grid_gone_title),
-                    body = stringResource(R.string.album_grid_gone_body),
-                    action = { ClayLink(stringResource(R.string.empty_go_back), onClick = onBack) },
-                )
+                album == null -> GlassInk {
+                    EmptyState(
+                        icon = Icons.Outlined.PhotoLibrary,
+                        title = stringResource(R.string.album_grid_gone_title),
+                        body = stringResource(R.string.album_grid_gone_body),
+                        action = { ClayLink(stringResource(R.string.empty_go_back), onClick = onBack) },
+                        modifier = Modifier.padding(16.dp).creamGlass(),
+                    )
+                }
                 else -> LazyVerticalGrid(
                     columns = GridCells.Adaptive(minSize = 104.dp),
                     state = grid,
-                    modifier = Modifier.fillMaxSize().nestedScroll(fab.connection),
+                    modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(
                         start = ClaySpacing.screen,
                         end = ClaySpacing.screen,
@@ -457,6 +446,14 @@ fun AlbumGridScreen(
                         )
                     }
                 }
+            }
+            if (!selecting && album != null && onAdd != null) {
+                FamiliaFab(
+                    stringResource(R.string.album_grid_add),
+                    onClick = onAdd,
+                    expanded = fab.expanded,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin),
+                )
             }
         }
     }
@@ -626,38 +623,47 @@ private fun AlbumMenu(onRename: (() -> Unit)?, onDelete: (() -> Unit)?) {
     }
 }
 
-/** « ✨ Moments · 14 photos », and the link to the event or the trip. */
+/** « ✨ Moments · 14 photos », and the link to the event or the trip, on a cream card. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AlbumHead(album: IndexedAlbum, onOpenRef: (() -> Unit)?) {
     val tone = kindTone(album.kind)
     val count = pluralStringResource(R.plurals.trip_photo_count, album.photoCount, album.photoCount)
-    Column {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.padding(bottom = 8.dp)) {
-            Text(
-                "${kindLabel(album.kind)} · $count",
-                color = tone.ink,
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                modifier = Modifier
-                    .clip(RoundedCornerShape(15.dp))
-                    .background(tone.pale)
-                    .heightIn(min = 30.dp)
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-            )
-            if (onOpenRef != null) {
-                ClayLink(
-                    stringResource(if (album.kind == AlbumKind.Trip) R.string.album_grid_open_trip else R.string.album_grid_open_event),
-                    onClick = onOpenRef,
+    GlassInk {
+        Column(Modifier.padding(bottom = 4.dp).fillMaxWidth().creamGlass(20.dp).padding(horizontal = 12.dp, vertical = 8.dp)) {
+            FlowRow(
+                verticalArrangement = Arrangement.Center,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                Text(
+                    "${kindLabel(album.kind)} · $count",
+                    color = tone.ink,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .align(Alignment.CenterVertically)
+                        .clip(RoundedCornerShape(15.dp))
+                        .background(tone.pale)
+                        .heightIn(min = 30.dp)
+                        .padding(horizontal = 12.dp, vertical = 6.dp),
+                )
+                if (onOpenRef != null) {
+                    ClayLink(
+                        stringResource(if (album.kind == AlbumKind.Trip) R.string.album_grid_open_trip else R.string.album_grid_open_event),
+                        onClick = onOpenRef,
+                    )
+                }
+            }
+            if (album.photoCount == 0) {
+                Text(
+                    stringResource(R.string.album_grid_empty),
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = GlassColors.Soft,
+                    modifier = Modifier.padding(vertical = 8.dp),
                 )
             }
-        }
-        if (album.photoCount == 0) {
-            Text(
-                stringResource(R.string.album_grid_empty),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
         }
     }
 }
