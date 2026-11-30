@@ -49,7 +49,7 @@ import fr.familia.app.core.album.AlbumIndexRepository
 import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.album.IndexedPhoto
-import fr.familia.app.core.photo.FullScreenPhotos
+import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayLink
@@ -59,6 +59,7 @@ import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.rememberFabScroll
+import fr.familia.app.feature.feed.FeedSocialEnv
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -174,6 +175,9 @@ fun AlbumGridScreen(
     onOpenRef: (() -> Unit)?,
     /** « ＋ Ajouter des photos »: null where photos are not sent from (Moments, an album made by hand). */
     onAdd: (() -> Unit)?,
+    /** The J'aime of the gazette, under a photo opened full screen; null without Firebase. */
+    social: FeedSocialEnv? = null,
+    memberOf: (String) -> Member? = { null },
 ) {
     val album = state.album
     var opened by rememberSaveable { mutableStateOf<Int?>(null) }
@@ -231,7 +235,17 @@ fun AlbumGridScreen(
     }
     opened?.let { start ->
         // Gone meanwhile (the album read again from the top): nothing is opened.
-        if (start < state.photos.size) FullScreenPhotos(state.photos.map { it.path }, start, onClose = { opened = null })
+        if (start < state.photos.size) {
+            AlbumPhotoViewer(
+                photos = state.photos,
+                start = start,
+                total = album?.photoCount ?: state.photos.size,
+                onLoadMore = onLoadMore,
+                onClose = { opened = null },
+                social = social,
+                memberOf = memberOf,
+            )
+        }
     }
 }
 

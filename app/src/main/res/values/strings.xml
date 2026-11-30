@@ -1757,6 +1757,8 @@
     <string name="album_grid_empty">Pas encore de photo dans cet album.</string>
     <string name="album_grid_gone_title">Cet album n\'existe plus</string>
     <string name="album_grid_gone_body">Ses photos ont été retirées ou rangées ailleurs.</string>
+    <string name="album_photo_previous">Photo précédente</string>
+    <string name="album_photo_next">Photo suivante</string>
     <string name="album_photo_position">%1$d sur %2$d</string>
     <string name="album_photo_remove">Supprimer</string>
     <string name="album_photo_more">Plus d\'actions sur la photo</string>
