@@ -1446,13 +1446,25 @@ service cloud.firestore {
         && isPhotoId(ids, 3) && isPhotoId(ids, 4) && isPhotoId(ids, 5);
     }
 
+    // Récit 120: 2 videos at most, each counted as a photo in the 6 of a publication. Their files
+    // (gazettePosts/{authorId}/{postId}/{videoId}.mp4 and -thumb.jpg) may arrive after the document.
+    function gazetteVideoIds(p) {
+      return p.get('videoIds', []);
+    }
+
+    function isGazetteVideoIds(ids) {
+      return ids is list && ids.size() <= 2 && isPhotoId(ids, 0) && isPhotoId(ids, 1);
+    }
+
     function isGazettePost(p) {
       return p.keys().hasAll(['authorId', 'authorName', 'text', 'photoIds', 'mentionIds', 'createdAt'])
-        && p.keys().hasOnly(['authorId', 'authorName', 'text', 'photoIds', 'mentionIds', 'createdAt', 'editedAt', 'loc', 'locLive'])
+        && p.keys().hasOnly(['authorId', 'authorName', 'text', 'photoIds', 'videoIds', 'mentionIds', 'createdAt', 'editedAt', 'loc', 'locLive'])
         && p.text is string && p.text.size() <= 1000
         && isGazettePhotoIds(p.photoIds)
-        // A word, a photo, a place, or several.
-        && (p.text.trim().size() > 0 || p.photoIds.size() > 0 || 'loc' in p)
+        && isGazetteVideoIds(gazetteVideoIds(p))
+        && p.photoIds.size() + gazetteVideoIds(p).size() <= 6
+        // A word, a photo, a video, a place, or several.
+        && (p.text.trim().size() > 0 || p.photoIds.size() > 0 || gazetteVideoIds(p).size() > 0 || 'loc' in p)
         && isIdList(p.mentionIds, 0, 20)
         && !(p.authorId in p.mentionIds)
         && (!('loc' in p) || isPostPlaceName(p.loc));

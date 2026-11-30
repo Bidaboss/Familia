@@ -1177,6 +1177,9 @@
     <string name="error_gift_note_too_long">500 caractères au plus.</string>
     <!-- Photo de profil (PRD, récit 3 bis) -->
     <string name="photo_viewer_close">Fermer</string>
+    <!-- Vidéos (récit 120) -->
+    <string name="video_play">Lire la vidéo</string>
+    <string name="video_not_yet">La vidéo arrive : elle est encore en cours d\'envoi.</string>
     <string name="photo_viewer_change">Changer la photo</string>
     <string name="photo_of">Photo de %1$s</string>
     <string name="photo_pick_gallery">Choisir dans la galerie</string>

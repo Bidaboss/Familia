@@ -71,6 +71,25 @@ describe('publish (récit 117)', () => {
   });
 });
 
+describe('videos (récit 120)', () => {
+  test('2 videos at most, each counted in the 6 of a publication', async () => {
+    const db = as(env, ADULT);
+    await assertSucceeds(setDoc(ref(db, 'v1'), post(ADULT, { text: '', photoIds: [], videoIds: ['v1'] })));
+    await assertSucceeds(setDoc(ref(db, 'v2'), post(ADULT, { photoIds: ['a1', 'a2', 'a3', 'a4'], videoIds: ['v1', 'v2'] })));
+    await assertFails(setDoc(ref(db, 'v3'), post(ADULT, { photoIds: [], videoIds: ['v1', 'v2', 'v3'] })));
+    await assertFails(setDoc(ref(db, 'v4'), post(ADULT, { photoIds: ['a1', 'a2', 'a3', 'a4', 'a5'], videoIds: ['v1', 'v2'] })));
+    await assertFails(setDoc(ref(db, 'v5'), post(ADULT, { videoIds: ['../x'] })));
+    await assertFails(setDoc(ref(db, 'v6'), post(ADULT, { videoIds: 'v1' })));
+  });
+
+  test('its author never changes its videos afterwards', async () => {
+    await stored(post(ADULT, { videoIds: ['v1'] }));
+    const db = as(env, ADULT);
+    await assertFails(updateDoc(ref(db), { videoIds: [], editedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(ref(db), { text: 'Autre chose', editedAt: serverTimestamp() }));
+  });
+});
+
 describe('modify (fiche R4)', () => {
   beforeEach(async () => { await stored(post(KID)); });
 

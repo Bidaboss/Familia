@@ -45,12 +45,22 @@ service firebase.storage {
         && request.resource.size <= maxBytes;
     }
 
+    // A video reduced by the app before it is sent (récit 120): H.264 720p and AAC in an MP4, about
+    // 17 Mo for 1 min 30, never more than 20 Mo. Its thumbnail is a JPEG ({videoId}-thumb.jpg).
+    function isMp4Under(maxBytes) {
+      return request.resource.contentType == 'video/mp4'
+        && request.resource.size > 0
+        && request.resource.size <= maxBytes;
+    }
+
     // --- Modules add their folder here, before the closing rule --------------------------------
 
     // La gazette (récits 117 et 119 b): gazettePosts/{authorId}/{postId}/{photoId}.jpg, 500 Ko at
     // most, and its thumbnail {photoId}-thumb.jpg. Six photos per publication, sent by its author
     // before the document gazettePosts/{postId}; a photo is never replaced. The Cloud Function
-    // deletes them with the publication, whoever removes it (récit 121).
+    // deletes them with the publication, whoever removes it (récit 121). A video (récit 120) is
+    // {videoId}.mp4, 20 Mo at most, with its thumbnail {videoId}-thumb.jpg; it may arrive after the
+    // document, sent again from where it stopped when the network comes back.
     match /gazettePosts/{authorId}/{postId}/{fileName} {
       allow read: if isMember();
       allow create: if isMember()
@@ -58,7 +68,8 @@ service firebase.storage {
         && authorId == myMemberId()
         && postId.matches('^[A-Za-z0-9]{1,40}$')
         && ((fileName.matches('^[A-Za-z0-9_]{1,40}[.]jpg$') && isJpegUnder(512 * 1024))
-            || (fileName.matches('^[A-Za-z0-9_]{1,40}-thumb[.]jpg$') && isJpegUnder(64 * 1024)));
+            || (fileName.matches('^[A-Za-z0-9_]{1,40}-thumb[.]jpg$') && isJpegUnder(64 * 1024))
+            || (fileName.matches('^[A-Za-z0-9_]{1,40}[.]mp4$') && isMp4Under(20 * 1024 * 1024)));
       allow delete: if isMember() && authorId == myMemberId();
     }
 

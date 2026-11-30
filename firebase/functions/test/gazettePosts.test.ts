@@ -3,7 +3,7 @@ import { after, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
-import { clearEndedPostPlaces, gazettePostPhotoPaths, onGazettePostRemoved } from '../src/gazettePosts';
+import { clearEndedPostPlaces, gazettePostPhotoPaths, gazettePostVideoPaths, onGazettePostRemoved } from '../src/gazettePosts';
 
 const app = initializeApp({ projectId: 'demo-familia' }, 'gazette-posts');
 const db = getFirestore(app);
@@ -18,6 +18,12 @@ describe('the files of a publication', () => {
     assert.deepEqual(gazettePostPhotoPaths('p1', 'camille', ['a', 'b']), [
       'gazettePosts/camille/p1/a.jpg', 'gazettePosts/camille/p1/a-thumb.jpg',
       'gazettePosts/camille/p1/b.jpg', 'gazettePosts/camille/p1/b-thumb.jpg',
+    ]);
+  });
+
+  test('each video and its thumbnail, in the same folder (récit 120)', () => {
+    assert.deepEqual(gazettePostVideoPaths('p1', 'camille', ['v']), [
+      'gazettePosts/camille/p1/v.mp4', 'gazettePosts/camille/p1/v-thumb.jpg',
     ]);
   });
 });
@@ -35,6 +41,15 @@ describe('a removed publication, against the emulator', () => {
     assert.equal((await db.doc('gazetteThreads/post:p1').get()).exists, false);
     assert.equal((await db.collection('gazetteThreads/post:p1/comments').get()).size, 0);
     assert.equal((await db.doc('gazetteThreads/post:p2').get()).exists, true);
+  });
+
+  test('its videos and their thumbnails go with its photos (récit 120)', async () => {
+    const removed: string[] = [];
+    await onGazettePostRemoved(db, async (paths) => { removed.push(...paths); }, 'p4', { authorId: 'sacha', photoIds: ['a'], videoIds: ['v'] });
+    assert.deepEqual(removed, [
+      'gazettePosts/sacha/p4/a.jpg', 'gazettePosts/sacha/p4/a-thumb.jpg',
+      'gazettePosts/sacha/p4/v.mp4', 'gazettePosts/sacha/p4/v-thumb.jpg',
+    ]);
   });
 
   test('a word without photo, or a failing Storage: the thread goes all the same, then the failure is raised', async () => {
