@@ -164,7 +164,14 @@ fun PollEditScreen(
         actions = { HelpButton(ScreenHelp.Polls) },
         // « Envoyer le sondage », style D at the bottom.
         bottomBar = {
-            (state as? PollEditUiState.Editing)?.let { StickyActionBar(stringResource(if (it.modify != null) R.string.poll_save_changes else R.string.poll_send), onSave, busy = it.isSaving) }
+            (state as? PollEditUiState.Editing)?.let {
+                val label = when {
+                    it.modify != null -> R.string.poll_save_changes
+                    it.form.kind == Poll.Kind.Help -> R.string.poll_help_send
+                    else -> R.string.poll_send
+                }
+                StickyActionBar(stringResource(label), onSave, busy = it.isSaving)
+            }
         },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
@@ -241,9 +248,13 @@ private fun FormContent(
         } else {
             GlassSection(stringResource(R.string.poll_kind)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-                    Poll.Kind.entries.forEach { kind ->
+                    listOf(Poll.Kind.Date, Poll.Kind.Choice).forEach { kind ->
                         KindTile(kind, selected = form.kind == kind, modifier = Modifier.weight(1f).fillMaxHeight()) { onChange { it.copy(kind = kind) } }
                     }
+                }
+                // The 3rd kind across the width (récit 129 bis, maquette coup-de-main-sondage).
+                KindTile(Poll.Kind.Help, selected = form.kind == Poll.Kind.Help, modifier = Modifier.fillMaxWidth()) {
+                    onChange { it.copy(kind = Poll.Kind.Help) }
                 }
             }
         }
@@ -261,7 +272,13 @@ private fun FormContent(
                 placeholder = {
                     Text(
                         event?.let { stringResource(R.string.poll_question_hint_event, it.title) }
-                            ?: stringResource(if (form.kind == Poll.Kind.Date) R.string.poll_question_hint_date else R.string.poll_question_hint_choice),
+                            ?: stringResource(
+                                when (form.kind) {
+                                    Poll.Kind.Date -> R.string.poll_question_hint_date
+                                    Poll.Kind.Choice -> R.string.poll_question_hint_choice
+                                    Poll.Kind.Help -> R.string.poll_help_question_hint
+                                },
+                            ),
                     )
                 },
                 isError = PollFormError.QuestionMissing in errors || PollFormError.QuestionTooLong in errors,
@@ -272,9 +289,12 @@ private fun FormContent(
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (form.kind == Poll.Kind.Help) HelpDetailsField(form, errors, onChange)
         }
 
-        if (form.kind == Poll.Kind.Date) {
+        if (form.kind == Poll.Kind.Help) {
+            HelpSections(form, errors, today, planned, state.households, Modifier.tile(PollTile.Options), onChange)
+        } else if (form.kind == Poll.Kind.Date) {
             GlassSection(stringResource(R.string.poll_dates), Modifier.tile(PollTile.Options)) {
                 DatesSection(form, errors, today, planned, modify, onChange, onRemoveOption)
                 AddOptionRow(form, R.string.poll_add_date, Poll.MAX_DATES, form.dates.size, onAddOption)
@@ -303,8 +323,11 @@ private fun FormContent(
                 AskedSection(state, onAsked, onShortcut)
             }
         }
-        GlassSection(stringResource(R.string.poll_closes), Modifier.tile(PollTile.Closes)) {
-            ClosesSection(form, errors, today, onChange)
+        // A « coup de main » on a day ends with that day; « Peu importe » keeps its end date.
+        if (form.kind != Poll.Kind.Help || form.help.anyDay) {
+            GlassSection(stringResource(R.string.poll_closes), Modifier.tile(PollTile.Closes)) {
+                ClosesSection(form, errors, today, onChange)
+            }
         }
 
         if (state.saveFailed) {
@@ -370,7 +393,9 @@ private enum class PollTile { Question, Options, Asked, Closes }
 
 private fun tileOf(error: PollFormError): PollTile = when (error) {
     PollFormError.QuestionMissing, PollFormError.QuestionTooLong -> PollTile.Question
-    PollFormError.TooFewOptions, PollFormError.OptionTooLong, PollFormError.DatePast -> PollTile.Options
+    PollFormError.TooFewOptions, PollFormError.OptionTooLong, PollFormError.DatePast,
+    PollFormError.HelpDayMissing, PollFormError.HelpEndBeforeStart, PollFormError.HelpPlaceTooLong -> PollTile.Options
+    PollFormError.HelpDetailsTooLong -> PollTile.Question
     PollFormError.NobodyAsked -> PollTile.Asked
     PollFormError.ClosesPast -> PollTile.Closes
 }
@@ -429,14 +454,24 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
             .padding(horizontal = 8.dp, vertical = 10.dp),
     ) {
         Text(
-            (if (kind == Poll.Kind.Date) "📅 " else "📋 ") + kindLabel(kind),
+            when (kind) {
+                Poll.Kind.Date -> "📅 "
+                Poll.Kind.Choice -> "📋 "
+                Poll.Kind.Help -> "🤝 "
+            } + kindLabel(kind),
             color = GlassColors.Brown,
             fontWeight = FontWeight.ExtraBold,
             fontSize = 16.sp,
             textAlign = TextAlign.Center,
         )
         Text(
-            stringResource(if (kind == Poll.Kind.Date) R.string.poll_kind_date_hint else R.string.poll_kind_choice_hint),
+            stringResource(
+                when (kind) {
+                    Poll.Kind.Date -> R.string.poll_kind_date_hint
+                    Poll.Kind.Choice -> R.string.poll_kind_choice_hint
+                    Poll.Kind.Help -> R.string.poll_kind_help_hint
+                },
+            ),
             color = GlassColors.Soft,
             fontWeight = FontWeight.Bold,
             fontSize = 13.sp,
@@ -791,7 +826,7 @@ private fun motiveQuestion(motive: PollMotive, title: String): String = when (mo
 }
 
 @Composable
-private fun errorText(errors: Set<PollFormError>, vararg kinds: PollFormError): (@Composable () -> Unit)? {
+internal fun errorText(errors: Set<PollFormError>, vararg kinds: PollFormError): (@Composable () -> Unit)? {
     val error = kinds.firstOrNull { it in errors } ?: return null
     val message = when (error) {
         PollFormError.QuestionMissing -> stringResource(R.string.poll_error_question_missing)
@@ -801,13 +836,17 @@ private fun errorText(errors: Set<PollFormError>, vararg kinds: PollFormError): 
         PollFormError.DatePast -> stringResource(R.string.poll_error_date_past)
         PollFormError.NobodyAsked -> stringResource(R.string.poll_error_nobody)
         PollFormError.ClosesPast -> stringResource(R.string.poll_error_closes_past)
+        PollFormError.HelpDayMissing -> stringResource(R.string.poll_help_error_day)
+        PollFormError.HelpEndBeforeStart -> stringResource(R.string.poll_help_error_end)
+        PollFormError.HelpDetailsTooLong -> stringResource(R.string.poll_help_error_details)
+        PollFormError.HelpPlaceTooLong -> stringResource(R.string.poll_help_error_place)
     }
     return { Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
 }
 
 // The date picker works in UTC milliseconds.
-private fun LocalDate.toUtcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
-private fun Long.toUtcDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
+internal fun LocalDate.toUtcMillis(): Long = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
+internal fun Long.toUtcDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
 
 /** Fictional data for previews and screenshots. */
 internal fun previewPollEdit(kind: Poll.Kind = Poll.Kind.Date, errors: Set<PollFormError> = emptySet()): PollEditUiState.Editing {
@@ -829,6 +868,26 @@ internal fun previewPollEdit(kind: Poll.Kind = Poll.Kind.Date, errors: Set<PollF
         groups = listOf(AskGroup("Foyer Martin", martin), AskGroup("Foyer Petit", petit)),
         shortcuts = listOf(AskShortcut(null, everyone), AskShortcut("Foyer Martin", martin.map { it.id }.toSet()), AskShortcut("Foyer Petit", petit.map { it.id }.toSet())),
         errors = errors,
+    )
+}
+
+/** A « coup de main » being written (récit 129 bis), for previews and screenshots. */
+internal fun previewHelpEdit(): PollEditUiState.Editing {
+    val base = previewPollEdit(Poll.Kind.Help)
+    return base.copy(
+        form = base.form.copy(
+            question = "Qui peut garder Noé vendredi soir ?",
+            help = HelpForm(
+                details = "Il dîne à 19 h 30. Merci !",
+                day = LocalDate.of(2026, 11, 21),
+                start = LocalTime.of(19, 0),
+                end = LocalTime.of(23, 0),
+                place = "Foyer Martin",
+                placeHouseholdId = "h1",
+                wanted = 2,
+            ),
+        ),
+        households = listOf(fr.familia.app.core.model.Household("h1", "Foyer Martin"), fr.familia.app.core.model.Household("h2", "Foyer Petit")),
     )
 }
 

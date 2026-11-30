@@ -1270,9 +1270,9 @@ Un adulte pose une question à toute la famille ou aux membres qu'il coche : « 
 
 | Champ | Type | Description |
 |---|---|---|
-| `kind` | `date` ou `choice` | Le type de sondage |
+| `kind` | `date`, `choice` ou `help` | Le type de sondage. `help` : « Demander un coup de main » (récit 129 bis) |
 | `question` | texte (1 à 120 caractères) | Ne change plus une fois posée |
-| `options` | liste (2 à 5 dates, 2 à 6 textes) | Une date s'écrit `AAAA-MM-JJ` ou `AAAA-MM-JJ HH:MM` ; un texte fait au plus 80 caractères. Ne change plus |
+| `options` | liste (2 à 5 dates, 2 à 6 textes ; pour `help`, une seule : la date, ou `any` pour « Peu importe ») | Une date s'écrit `AAAA-MM-JJ` ou `AAAA-MM-JJ HH:MM` ; un texte fait au plus 80 caractères. Ne change plus |
 | `multiple` | booléen | Plusieurs réponses permises (choix libre seulement) |
 | `askedIds` | liste de `memberId` (1 à 30) | Qui répond |
 | `viewerIds` | liste de `memberId` | L'auteur en premier, puis ceux qui répondent et les adultes responsables des enfants interrogés. L'appli lit ses sondages par `array-contains` |
@@ -1280,7 +1280,8 @@ Un adulte pose une question à toute la famille ou aux membres qu'il coche : « 
 | `closesAt` | horodatage ou null | Fin des réponses : minuit (heure de Paris) après le dernier jour choisi |
 | `closed` | booléen | Terminé par l'auteur, ou par le serveur à `closesAt` |
 | `chosen` | entier ou null | La date retenue (son rang dans `options`) |
-| `createdEventId` | `eventId` ou null | L'événement créé pour la date retenue, par le même membre |
+| `createdEventId` | `eventId` ou null | L'événement créé pour la date retenue, par le même membre ; pour `help`, par le serveur quand c'est complet |
+| `help` | map, seulement pour `help` | `wanted` (1 à 20 personnes voulues), `details` (500 au plus ou null), `endTime` (`HH:mm` ou null), `place` (120 au plus ou null), `placeKind` (`address`, `household` ou null pour « Autre ») et `placeHouseholdId` (le foyer de « Chez un foyer », qui doit exister), comme le lieu d'un événement (récit 74) |
 | `authorId`, `authorName` | `memberId`, texte | L'auteur et son prénom au moment de poser la question |
 | `createdAt`, `updatedAt` | horodatage serveur | |
 
@@ -1289,7 +1290,7 @@ Un adulte pose une question à toute la famille ou aux membres qu'il coche : « 
 | Champ | Type | Description |
 |---|---|---|
 | `memberId` | `memberId` | Qui répond (identique à l'id) |
-| `answers` | liste de `yes`, `maybe`, `no` (ou `null`) | Sondage de date : une réponse par date, dans l'ordre. `null` : date ajoutée ou changée depuis le vote (« Modifier le sondage », récit 127, écrit par le serveur seulement) |
+| `answers` | liste de `yes`, `maybe`, `no` (ou `null`) | Coup de main : une seule réponse, `yes` (« Je peux ») ou `no`. Sondage de date : une réponse par date, dans l'ordre. `null` : date ajoutée ou changée depuis le vote (« Modifier le sondage », récit 127, écrit par le serveur seulement) |
 | `choices` | liste d'entiers | Choix libre : les rangs choisis (un seul si `multiple` est faux) |
 | `votedBy` | `memberId` | Le membre lui-même, ou l'adulte qui répond pour son enfant |
 | `updatedAt` | horodatage serveur | |
@@ -1300,6 +1301,7 @@ Droits :
 - **Lire** : ceux de `viewerIds`, et l'admin principal.
 - **Répondre** : le membre interrogé ou un de ses adultes responsables, tant que le sondage est ouvert. On peut changer sa réponse.
 - **Modifier** (récit 127) : l'auteur ou l'admin principal, tant qu'il est ouvert et sa date pas choisie : `question`, `options` et `closesAt` seulement (jamais `kind`, `multiple` ni `askedIds`). L'appli fige la question dès qu'une réponse existe. Le serveur (`onPollUpdated`, `remapVotes`) déplace chaque vote sur les options gardées : une date changée ou retirée perd ses réponses, un vote sans plus rien est effacé.
+- **Coup de main** (récit 129 bis) : jamais modifié. Dès que `wanted` membres ont dit oui, le serveur (`onPollVoteWritten`) le termine (`closed`, `chosen: 0`, `createdEventId`, dans une transaction : une seule fois), crée l'événement `poll-<pollId>` pour le demandeur et ceux qui ont dit oui seulement (`targetType: 'members'`, `memberIds`), les inscrit « Je viens », et envoie UNE notification « c'est complet » (`remindersSent/helpComplete_<pollId>`). Terminé à la main par l'auteur : la même chose avec ceux trouvés (rien s'il n'y en a pas). « Peu importe » : pas d'événement, la notification seulement. Terminé par sa fin (`closesAt`, minuit après le jour demandé) : rien n'est créé. Une fois complet, un `yes` peut encore devenir `no` (« Je ne peux plus ») : le serveur le retire de l'événement et prévient le demandeur seul.
 - **Terminer, choisir la date, supprimer** : l'auteur ou l'admin principal. Choisir la date le termine aussi. L'appli crée d'abord l'événement (au nom de celui qui choisit), puis écrit `chosen` et `createdEventId` ; la règle vérifie que cet événement existe et qu'il est bien de lui. Depuis le récit 127, l'événement a pour id `poll-<pollId>` (réessayer reprend le même) ; le serveur inscrit ceux qui ont dit oui ou peut-être à cette date (`rsvps`, avec leur réponse), envoie UNE notification « Date retenue » à ceux d'entre eux qui ont l'appli (sauf celui qui choisit, une seule fois grâce à `remindersSent/pollChosen_<pollId>`), et ne prévient pas de « nouvel événement » pour lui.
 
 Cloud Functions (`functions/src/polls.ts`) :
@@ -1310,6 +1312,7 @@ Cloud Functions (`functions/src/polls.ts`) :
 | `onPollUpdated` | sondage terminé | Date choisie : ceux qui ont dit oui sont inscrits « Je viens » à l'événement créé. Choix libre terminé : le résultat part à tous ceux qui voient le sondage, sauf celui qui l'a terminé. Sondage de date terminé par sa fin : l'auteur est invité à choisir la date. |
 | `closeDuePolls`, appelée par `arrivalReminder` | toutes les 30 minutes | Termine les sondages dont `closesAt` est passé. Pas de tâche planifiée à part : Cloud Scheduler n'en offre que 3 gratuites. |
 | `onPollDeleted` | sondage supprimé | Supprime ses réponses. |
+| `onPollVoteWritten` | réponse écrite | Coup de main (récit 129 bis) : complet dès `wanted` oui ; « Je ne peux plus » une fois complet. |
 | `onMemberDeletedAnswers` | suppression d'un membre | Retire aussi ses réponses aux sondages (index `votes.memberId` en groupe de collections). |
 
 Plus tard : rattacher un sondage à un événement (`eventId`) et le rappel « À faire pour moi » sur l'Accueil.

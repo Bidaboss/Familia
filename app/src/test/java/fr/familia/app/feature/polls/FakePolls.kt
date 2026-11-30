@@ -53,9 +53,10 @@ class FakePolls(initial: List<Poll> = emptyList(), private val failWith: Excepti
         authorId: String,
         authorName: String,
         eventId: String?,
+        help: fr.familia.app.core.model.HelpAsk?,
     ): String {
         failWith?.let { throw it }
-        val poll = Poll("p-new", kind, question, options, multiple, askedIds, viewerIds, eventId, closesAt, false, null, null, authorId, authorName, null)
+        val poll = Poll("p-new", kind, question, options, multiple, askedIds, viewerIds, eventId, closesAt, false, null, null, authorId, authorName, null, help)
         created += poll
         polls.value = polls.value + poll
         return poll.id

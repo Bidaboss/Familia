@@ -110,6 +110,13 @@ data class PollDetailDestination(val pollId: String)
 @Serializable
 data object PollEditDestination
 
+/**
+ * « Nouveau sondage » with its kind tile already chosen ([kind] is Poll.Kind.key): « Demander un
+ * coup de main » from the « 📊 Sondage » of « Publier » (récit 129 bis).
+ */
+@Serializable
+data class PollNewDestination(val kind: String)
+
 /** « Modifier le sondage » (récit 127), from its page, by its author or the admin principal. */
 @Serializable
 data class PollModifyDestination(val pollId: String)

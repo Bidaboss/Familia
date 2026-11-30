@@ -509,6 +509,7 @@ class ReadOnlyPollRepository(private val inner: PollRepository, private val guar
         authorId: String,
         authorName: String,
         eventId: String?,
+        help: fr.familia.app.core.model.HelpAsk?,
     ): String = guard.refuse()
     override suspend fun vote(pollId: String, vote: PollVote) = guard.refuse()
     override suspend fun close(pollId: String) = guard.refuse()

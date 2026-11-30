@@ -6,8 +6,9 @@ import java.time.LocalTime
 
 /**
  * A poll (PRD, récits 2 bis et 2 ter): a date poll proposes 2 to 5 dates, each answered yes,
- * maybe or no; a free poll proposes 2 to 6 texts, one or several chosen. Its question and options
- * never change once asked.
+ * maybe or no; a free poll proposes 2 to 6 texts, one or several chosen. A « coup de main »
+ * (récit 129 bis) asks who can help on one day, or any day ([HELP_ANY_DAY]): each answers yes or
+ * no, and once [HelpAsk.wanted] said yes it is complete and the server makes its event.
  */
 data class Poll(
     val id: String,
@@ -26,11 +27,23 @@ data class Poll(
     val authorId: String,
     val authorName: String,
     val createdAt: Instant?,
+    /** What a « coup de main » asks besides the question; null for the other kinds. */
+    val help: HelpAsk? = null,
 ) {
     enum class Kind(val key: String) {
         Date("date"),
         Choice("choice"),
+        Help("help"),
     }
+
+    /** A « coup de main » for « Peu importe »: no day, no time, never an event (récit 129 bis). */
+    val isAnyDay: Boolean get() = kind == Kind.Help && options.firstOrNull() == HELP_ANY_DAY
+
+    /** The day and the time of a « coup de main », or null for « Peu importe ». */
+    val helpDay: Pair<LocalDate, LocalTime?>? get() = if (kind == Kind.Help) options.firstOrNull()?.let(::dateOption) else null
+
+    /** A « coup de main » whose wanted helpers said yes, or closed with its helpers by its author. */
+    val isComplete: Boolean get() = kind == Kind.Help && closed && chosen != null
 
     /** Votes are taken until it is closed or its end date passes. */
     fun isOpen(now: Instant): Boolean = !closed && (closesAt == null || now < closesAt)
@@ -42,7 +55,18 @@ data class Poll(
         const val MAX_DATES = 5
         const val MAX_CHOICES = 6
 
-        fun maxOptions(kind: Kind) = if (kind == Kind.Date) MAX_DATES else MAX_CHOICES
+        const val MAX_HELPERS = 20
+        const val MAX_DETAILS = 500
+        const val MAX_PLACE = 120
+
+        /** The one option of a « coup de main » for « Peu importe » (pas de date ni heure). */
+        const val HELP_ANY_DAY = "any"
+
+        fun maxOptions(kind: Kind) = when (kind) {
+            Kind.Date -> MAX_DATES
+            Kind.Choice -> MAX_CHOICES
+            Kind.Help -> 1
+        }
 
         /** « 2026-12-19 12:30 » → the day and the time; null when it is not a date option. */
         fun dateOption(option: String): Pair<LocalDate, LocalTime?>? = runCatching {
@@ -54,6 +78,19 @@ data class Poll(
             if (time == null) day.toString() else "$day ${time.toString().take(5)}"
     }
 }
+
+/**
+ * A « coup de main » (récit 129 bis): how many helpers are wanted, the details, until when, and
+ * where, the same three ways as an event (récit 74): [placeKind] null for « Autre ».
+ */
+data class HelpAsk(
+    val wanted: Int,
+    val details: String? = null,
+    val endTime: LocalTime? = null,
+    val place: String? = null,
+    val placeKind: PlaceKind = PlaceKind.Other,
+    val placeHouseholdId: String? = null,
+)
 
 enum class DateAnswer(val key: String) {
     Yes("yes"),
@@ -76,7 +113,7 @@ data class OptionTally(val yes: List<String>, val maybe: List<String> = emptyLis
 fun tally(poll: Poll, votes: List<PollVote>): List<OptionTally> = poll.options.indices.map { i ->
     when (poll.kind) {
         Poll.Kind.Choice -> OptionTally(votes.filter { i in it.choices }.map { it.memberId })
-        Poll.Kind.Date -> OptionTally(
+        Poll.Kind.Date, Poll.Kind.Help -> OptionTally(
             yes = votes.filter { it.answers.getOrNull(i) == DateAnswer.Yes }.map { it.memberId },
             maybe = votes.filter { it.answers.getOrNull(i) == DateAnswer.Maybe }.map { it.memberId },
         )
@@ -116,6 +153,10 @@ fun pollViewers(authorId: String, askedIds: List<String>, members: List<Member>)
  * récit 127), or at least one choice. Otherwise its member still has to answer.
  */
 fun PollVote.answersAll(poll: Poll): Boolean = when (poll.kind) {
-    Poll.Kind.Date -> answers.size == poll.options.size && answers.all { it != null }
+    Poll.Kind.Date, Poll.Kind.Help -> answers.size == poll.options.size && answers.all { it != null }
     Poll.Kind.Choice -> choices.isNotEmpty()
 }
+
+/** Those who said « Je peux » to a « coup de main », in the order they answered. */
+fun helpers(poll: Poll, votes: List<PollVote>): List<String> =
+    if (poll.kind != Poll.Kind.Help) emptyList() else votes.filter { it.answers.firstOrNull() == DateAnswer.Yes }.map { it.memberId }
