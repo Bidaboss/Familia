@@ -14,7 +14,6 @@ import fr.familia.app.core.model.Rsvp
 import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.canSee
-import fr.familia.app.core.model.concerns
 import fr.familia.app.core.model.upcomingBirthdays
 import fr.familia.app.feature.events.authorDisplayName
 import fr.familia.app.feature.events.canManage
@@ -148,9 +147,9 @@ class PlanningViewModel(
         val me = family.members.firstOrNull { it.id == currentMemberId }
         // An answer from a member who has left the family no longer counts.
         val memberIds = family.members.map { it.id }.toSet()
-        // « Mon foyer » keeps what concerns me, and every birthday (PRD, carte AVIS-8).
-        // « Famille » shows everything, but an event for a few members only to them (récit 129 bis).
-        val shown = if (scope == PlanningScope.Household && me != null) list.filter { concerns(it.target, me, family) } else list.filter { canSee(it.target, me, family) }
+        // An event only shows to those it concerns, in « Famille » as in « Mon foyer » (l'admin, 30/11);
+        // every birthday stays (PRD, carte AVIS-8).
+        val shown = list.filter { canSee(it, me, family) }
         val eventsByDay = shown.groupBy { it.date }
         val birthdaysByDay = upcomingBirthdays(family.members, today).groupBy { it.date }
         // A trip shows on its first day, or today while it is ongoing; the month view marks every day.

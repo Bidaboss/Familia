@@ -84,6 +84,40 @@ class MainScreensAccessibilityTest {
     }
 
     @Test
+    fun `the Administration, screen Famille`() = compose.checkAccessibility {
+        AdministrationScreen(
+            previewAdministrationState(),
+            onBack = {},
+            onRetry = {},
+            onSetChef = { _, _ -> },
+            onAddHousehold = {},
+            onDeleteHousehold = {},
+            onOpenExport = {},
+            onRenameHousehold = { _, _ -> },
+            onShareApp = {},
+            initialPage = "Family",
+        )
+    }
+
+    @Test
+    fun `the Administration, home with things to do`() = compose.checkAccessibility {
+        AdministrationScreen(
+            previewAdministrationState(),
+            onBack = {},
+            onRetry = {},
+            onSetChef = { _, _ -> },
+            onAddHousehold = {},
+            onDeleteHousehold = {},
+            onOpenExport = {},
+            onOpenFeedback = {},
+            feedbackUnseen = 3,
+            onOpenCrashes = {},
+            crashCount = 1,
+            onOpenAnnouncements = {},
+        )
+    }
+
+    @Test
     fun `my photo, that opens Mon compte`() = compose.checkAccessibility { AccountButton(me) {} }
 
     @Test

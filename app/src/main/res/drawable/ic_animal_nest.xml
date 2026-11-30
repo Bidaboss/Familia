@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Défis du mois : animal « nest » (design/accueil/defis/animaux.js, boîte 48 × 48). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path android:pathData="M3,36 a21,10 0 1,0 42,0 a21,10 0 1,0 -42,0 Z" android:fillColor="#9A7448" />
+    <path android:pathData="M5 34 Q24 44 43 34 M7 39 Q24 48 41 39 M10 31 Q24 40 38 31" android:strokeColor="#6F522F" android:strokeWidth="2" />
+    <path android:pathData="M8,30 a6,7.5 0 1,0 12,0 a6,7.5 0 1,0 -12,0 Z" android:fillColor="#BFE3EE" />
+    <path android:pathData="M19,27 a6,7.5 0 1,0 12,0 a6,7.5 0 1,0 -12,0 Z" android:fillColor="#CDEAF2" />
+    <path android:pathData="M29,30 a6,7.5 0 1,0 12,0 a6,7.5 0 1,0 -12,0 Z" android:fillColor="#BFE3EE" />
+    <path android:pathData="M11,28 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 Z" android:fillColor="#6A8FA0" />
+    <path android:pathData="M26,25 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 Z" android:fillColor="#6A8FA0" />
+    <path android:pathData="M35,31 a1,1 0 1,0 2,0 a1,1 0 1,0 -2,0 Z" android:fillColor="#6A8FA0" />
+    <path android:pathData="M5,39 a19,6 0 1,0 38,0 a19,6 0 1,0 -38,0 Z" android:fillColor="#9A7448" />
+</vector>
