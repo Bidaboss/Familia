@@ -82,7 +82,6 @@ describe('wishes reveal', () => {
     await db.recursiveDelete(db.collection('giftLists'));
     await db.recursiveDelete(db.collection('notebooks'));
     await db.recursiveDelete(db.collection('members'));
-    await db.doc('config/app').set({ features: { gifts: true, wishesReveal: true } });
     for (const m of [ines, camille, jules]) await db.doc(`members/${m.id}`).set(member(m));
     await db.doc('members/ines/devices/token-ines').set({});
     await list().set({
@@ -105,7 +104,6 @@ describe('wishes reveal', () => {
   });
 
   test('with « Plus de photos », the photo of the wish is copied to « On m\'a offert » before the removal (rév. 237)', async () => {
-    await db.doc('config/app').set({ features: { gifts: true, wishesReveal: true, morePhotos: true } });
     await list().collection('items').doc('book').update({ photo: `giftLists/${LIST}/shared/ines/p1` });
     const copies: [string, string][] = [];
     const copy = async (from: string, to: string) => { copies.push([from, to]); return true; };
@@ -117,18 +115,10 @@ describe('wishes reveal', () => {
     assert.equal((await list().collection('received').doc('scarf').get()).get('photo'), undefined);
   });
 
-  test('a photo that could not be copied, or the switch off, leaves the archive without it', async () => {
-    await list().collection('items').doc('book').update({ photo: `giftLists/${LIST}/shared/ines/p1` });
-    const copies: string[] = [];
-    assert.equal(await revealWishes(db, fakeSender().send, DAY_AFTER, async (from) => { copies.push(from); return true; }), 2);
-    assert.deepEqual(copies, []);
-    assert.equal((await list().collection('received').doc('book').get()).get('photo'), undefined);
-
-    await db.recursiveDelete(list().collection('received'));
-    await db.doc('config/app').set({ features: { gifts: true, wishesReveal: true, morePhotos: true } });
+  test('a photo that could not be copied leaves the archive without it', async () => {
     await list().collection('items').doc('lamp').set({ title: 'Une lampe', url: null, price: 30, authorId: 'ines', visibleToBeneficiary: true, photo: `giftLists/${LIST}/shared/ines/p2` });
     await list().collection('claims').doc('lamp').set({ type: 'solo', holderId: 'camille', holderName: 'Camille', occasion: 'birthday', createdAt: Timestamp.fromDate(new Date('2027-01-05T10:00:00Z')) });
-    assert.equal(await revealWishes(db, fakeSender().send, DAY_AFTER, async () => false), 1);
+    assert.equal(await revealWishes(db, fakeSender().send, DAY_AFTER, async () => false), 3);
     const lamp = await list().collection('received').doc('lamp').get();
     assert.equal(lamp.get('title'), 'Une lampe');
     assert.equal(lamp.get('photo'), undefined);
@@ -193,10 +183,7 @@ describe('wishes reveal', () => {
     assert.equal((await list().collection('received').doc('book').get()).get('occasion'), 'christmas');
   });
 
-  test('a reservation whose occasion passed while the switch was off is revealed the next morning', async () => {
-    await db.doc('config/app').set({ features: { gifts: true, wishesReveal: false } });
-    assert.equal(await revealWishes(db, fakeSender().send, DAY_AFTER), 0);
-    await db.doc('config/app').set({ features: { gifts: true, wishesReveal: true } });
+  test('a reservation whose occasion passed on a day the task did not run is revealed the next morning', async () => {
     assert.equal(await revealWishes(db, fakeSender().send, new Date('2027-04-02T06:00:00Z')), 2);
   });
 
@@ -212,11 +199,9 @@ describe('wishes reveal', () => {
     assert.equal(part.get('year'), 2027);
   });
 
-  test('nothing the day of the occasion, nor without the switch', async () => {
+  test('nothing the day of the occasion', async () => {
     const { sent, send } = fakeSender();
     assert.equal(await revealWishes(db, send, new Date('2027-03-14T07:00:00Z')), 0);
-    await db.doc('config/app').set({ features: { gifts: true, wishesReveal: false } });
-    assert.equal(await revealWishes(db, send, DAY_AFTER), 0);
     assert.equal((await list().collection('items').get()).size, 3);
     assert.equal(sent.length, 0);
   });
@@ -269,9 +254,6 @@ describe('wishes reveal', () => {
     await list().collection('received').doc('lamp').set({ title: 'Une lampe', givers: [], giverIds: [], self: true });
     const copies: [string, string][] = [];
     const copy = async (from: string, to: string) => { copies.push([from, to]); return true; };
-    // The switch off: nothing is copied.
-    assert.equal(await keepReceivedPhoto(db, LIST, 'lamp', photo, copy), false);
-    await db.doc('config/app').set({ features: { gifts: true, morePhotos: true } });
     // Not marked by the person, a photo of another list, or none: nothing either.
     assert.equal(await keepReceivedPhoto(db, LIST, 'book', photo, copy), false);
     assert.equal(await keepReceivedPhoto(db, LIST, 'lamp', 'giftLists/wishes-camille/shared/camille/p1', copy), false);
@@ -329,7 +311,6 @@ describe('ideas of the family reveal (récit 9 ter)', () => {
     await db.recursiveDelete(db.collection('giftLists'));
     await db.recursiveDelete(db.collection('notebooks'));
     await db.recursiveDelete(db.collection('members'));
-    await db.doc('config/app').set({ features: { gifts: true, singleList: true } });
     for (const m of [ines, camille, jules]) await db.doc(`members/${m.id}`).set(member(m));
     await db.doc('members/ines/devices/token-ines').set({});
     // Inès never wrote a wish: no « Mes envies » yet.
@@ -381,13 +362,6 @@ describe('ideas of the family reveal (récit 9 ter)', () => {
     assert.equal(await revealWishes(db, fakeSender().send, DAY_AFTER), 1);
     assert.equal((await list().get()).get('creatorId'), 'ines');
     assert.equal((await list().collection('items').doc('book').get()).exists, true);
-  });
-
-  test('without the single list, the ideas are not revealed', async () => {
-    await db.doc('config/app').set({ features: { gifts: true, wishesReveal: true } });
-    assert.equal(await revealWishes(db, fakeSender().send, DAY_AFTER), 0);
-    assert.equal((await ideas().collection('claims').doc('tea').get()).exists, true);
-    assert.equal((await list().get()).exists, false);
   });
 
   test('the notebook of the giver follows the occasion of the reservation, and keeps the gift once revealed', async () => {

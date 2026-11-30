@@ -13,8 +13,6 @@ import { FieldValue, type DocumentReference, type Firestore } from 'firebase-adm
 import type { EventData } from './logic';
 import { addDays } from './logic';
 
-export const RECURRING_EVENTS = 'recurringEvents';
-/** How far ahead occurrences are written: the planning shows 12 months. */
 export const SERIES_DAYS_AHEAD = 365;
 
 export interface SeriesRule {

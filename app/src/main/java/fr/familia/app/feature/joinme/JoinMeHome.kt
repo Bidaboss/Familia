@@ -58,7 +58,7 @@ class JoinMeHome(
     val hasShares: Boolean get() = state.received.isNotEmpty() || state.sent.isNotEmpty()
 }
 
-/** Follows my shares for the Accueil, behind Feature.Places; null until they are read. */
+/** Follows my shares for the Accueil; null until they are read. */
 @Composable
 fun rememberJoinMeHome(container: AppContainer?, currentMember: Member): JoinMeHome? {
     val viewModel: JoinMeHomeViewModel = viewModel(

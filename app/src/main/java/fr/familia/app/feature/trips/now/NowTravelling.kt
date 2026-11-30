@@ -41,12 +41,10 @@ import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.data.currentDayFlow
 import fr.familia.app.core.model.Family
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.feature.trips.TripPhase
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.firstNames
@@ -129,14 +127,13 @@ fun observeNowTravelling(
             emit(null)
         }
 
-/** For the Accueil: the trip under way, or null when there is none or the trips are off. */
+/** For the Accueil: the trip under way, or null when there is none. */
 @Composable
 fun rememberNowTravelling(container: AppContainer?, member: Member): NowTravelling? {
-    val on = LocalFeatureFlags.current.isOn(Feature.Trips)
     val trips = container?.tripRepository
     val members = container?.memberRepository
-    val flow = remember(on, trips, members, member.id) {
-        if (!on || trips == null || members == null) emptyFlow() else observeNowTravelling(trips, members, container?.albumPhotoRepository, member.id)
+    val flow = remember(trips, members, member.id) {
+        if (trips == null || members == null) emptyFlow() else observeNowTravelling(trips, members, container?.albumPhotoRepository, member.id)
     }
     val now by flow.collectAsStateWithLifecycle(initialValue = null)
     return now

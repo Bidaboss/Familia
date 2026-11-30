@@ -16,8 +16,8 @@ import { sendDepartureReminders } from './departures';
 import { onRequest } from 'firebase-functions/v2/https';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
-import { RECURRING_EVENTS, ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
-import { CARPOOL, clearRidesOf, clearRidesOfMember, onRideChanged, type RideData } from './carpool';
+import { ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
+import { clearRidesOf, clearRidesOfMember, onRideChanged, type RideData } from './carpool';
 import {
   deleteClaimShares, deleteItemContributions, deleteGiftListContent, deleteMemberGiftLists, GiftItemData, onGiftItemChanged,
   sendBirthdayGiftReminders, updateSharesTotal,
@@ -44,7 +44,7 @@ import {
   HelpNotice, HelpRequestData, HelpSender, onHelpRequestWritten, reopenRequestsOf, sendStillOpenReminders,
 } from './helpRequests';
 import { actorUid, addDays, changeNotice, EventData, hasVisibleChange, Member, Notice, parisDay } from './logic';
-import { comingMembers, deleteEventAnswers, featureAudience, loadMembers, deleteMemberData, memberForUid, notify, notifyChange, releaseBringOf, Sender, sendDayBeforeReminders } from './store';
+import { comingMembers, deleteEventAnswers, loadMembers, deleteMemberData, memberForUid, notify, notifyChange, releaseBringOf, Sender, sendDayBeforeReminders } from './store';
 import { deleteExpenseBook, ExpenseData, historyEntry, sendExpenseNotices, writeExpenseHistory } from './expenses';
 import {
   addTripPhotoToBurst, AlertData, deleteStepFilms, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteTripContents, isNewAlert, isNewArrival, notifyAlert, notifyArrival, sendArrivalReminders, StepData,
@@ -72,7 +72,6 @@ import { shareOldDocuments, unshareDocuments } from './documentsShared';
 import { dropOriginMember, migrateRecipesOnce } from './recipes';
 import { deleteSharedBy } from './memberShares';
 import { keepReceivedPhoto, thankGivers } from './wishesReveal';
-import { cleanupOldLists, migrateToSingleList } from './singleList';
 import { deleteEventReminders, deleteSeriesReminders, sendMyReminders } from './reminders';
 import { dropBags, leftTheTrip, sendPackingReminders } from './packing';
 import { deleteItemPhoto, droppedNotebookPhoto } from './itemPhoto';
@@ -181,8 +180,7 @@ export const onEventDeleted = onDocumentDeletedWithAuthContext('events/{eventId}
     const answered = await comingMembers(db, event.params.eventId, members, told);
     if (data && (data as { cancelledBySeries?: boolean }).cancelledBySeries) {
       // An occurrence taken out of its series (récit 54): only those who were coming hear of it.
-      const only = await featureAudience(db, RECURRING_EVENTS);
-      const to = only([...answered]);
+      const to = [...answered];
       if (to.length > 0) await notify(db, send, to, changeNotice('deleted', event.params.eventId, data, null));
     } else if (data) {
       await notifyChange(db, send, 'deleted', event.params.eventId, data, actorUid(event), new Date(), answered, members);
@@ -215,12 +213,10 @@ export const onSeriesWritten = onDocumentWrittenWithAuthContext('eventSeries/{se
     return;
   }
   const repeat = ` Puis ${ruleLabel(after.rule)}.`;
-  // recurringEvents off: the admin principal tries it alone, nobody else is told.
-  const only = await featureAudience(db, RECURRING_EVENTS);
   // Who is named « @Prénom » in the note of the series hears it once, on its first day.
   const told = async (first: string, data: EventData, members: Member[]) => {
-    const named = await notifyEventMentions(db, send, first, before as EventData | undefined, { ...data, mentionIds: after.mentionIds ?? [] }, actorUid(event), members, now, only);
-    return (ids: string[]) => only(ids).filter((id) => !named.includes(id));
+    const named = await notifyEventMentions(db, send, first, before as EventData | undefined, { ...data, mentionIds: after.mentionIds ?? [] }, actorUid(event), members, now);
+    return (ids: string[]) => ids.filter((id) => !named.includes(id));
   };
   if (!before && result.created.length > 0) {
     const first = [...result.created].sort()[0];
@@ -256,9 +252,7 @@ export const onRideWritten = onDocumentWrittenWithAuthContext('events/{eventId}/
   const before = (event.data?.before.data() as RideData | undefined) ?? null;
   const after = (event.data?.after.data() as RideData | undefined) ?? null;
   const actorId = memberForUid(members, actorUid(event))?.id ?? null;
-  // carpool off: the admin principal tries it alone, nobody else is told.
-  const only = await featureAudience(db, CARPOOL);
-  await onRideChanged(db, (ids, notice) => (only(ids).length > 0 ? notify(db, send, only(ids), notice) : Promise.resolve(0)), event.params.eventId, event.params.driverId, before, after, actorId, members);
+  await onRideChanged(db, (ids, notice) => (ids.length > 0 ? notify(db, send, ids, notice) : Promise.resolve(0)), event.params.eventId, event.params.driverId, before, after, actorId, members);
 });
 
 // Album d'un événement (récit 41): each photo adds a leaf for its author, once per slot, so taking
@@ -533,21 +527,11 @@ export const onGiftItemWritten = onDocumentWritten('giftLists/{listId}/items/{it
   if (before && !after) await deleteItemContributions(getFirestore(), event.params.listId, event.params.itemId);
 });
 
-// « Liste unique » (récit 9 ter): when its switch is turned on in Administration, the open lists of an occasion
-// are copied into « Mes envies » and the ideas of the family, then the old lists copied whole are deleted
-// (PRODUIT-58). Turned on again, it copies only what was not copied yet, then deletes what can go.
-export const onSingleListSwitched = onDocumentWritten({ document: 'config/app', timeoutSeconds: 540 }, async (event) => {
-  const before = event.data?.before.get('features.singleList') === true;
-  const after = event.data?.after.get('features.singleList') === true;
-  if (before || !after) return;
-  const copied = await migrateToSingleList(getFirestore());
-  console.log(`singleList: ${copied} items copied`);
-  const { deleted, kept } = await cleanupOldLists(getFirestore());
-  console.log(`oldListsCleanup: ${deleted} lists deleted, ${kept} kept`);
-});
+// The switches of Administration are gone (l'admin, 29/11): « Liste unique » is the only list, its
+// copy of the old lists was done on 19/11. Both still exported, because the deployment (non
+// interactive) refuses to delete a function; they do nothing.
+export const onSingleListSwitched = onDocumentWritten({ document: 'config/app', timeoutSeconds: 540 }, async () => {});
 
-// Its switch is gone: the old lists go with « Liste unique » above. Still exported, because the
-// deployment (non interactive) refuses to delete a function; it does nothing.
 export const onOldListsCleanupSwitched = onDocumentWritten('config/app', async () => {});
 
 export const onMemberDeletedGifts = onDocumentDeleted('members/{memberId}', async (event) => {

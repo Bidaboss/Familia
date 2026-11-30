@@ -76,9 +76,6 @@ import fr.familia.app.R
 import fr.familia.app.core.model.ChallengeRotation
 import fr.familia.app.feature.members.RenameHouseholdDialog
 import fr.familia.app.core.model.CapsuleLeftover
-import fr.familia.app.core.model.Feature
-import fr.familia.app.core.model.FeatureTier
-import fr.familia.app.core.model.tier
 import fr.familia.app.feature.discover.DiscoverModule
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
@@ -112,9 +109,6 @@ fun AdministrationScreen(
     modifier: Modifier = Modifier,
     actionFailed: Boolean = false,
     onFailureShown: () -> Unit = {},
-    /** Modules switched on for the family (config/app.features); the others stay in test. */
-    features: Map<String, Boolean> = emptyMap(),
-    onSetFeature: ((Feature, Boolean) -> Unit)? = null,
     /** Renames a household (moved here from the Famille tab, DESIGN-5); hidden when null. */
     onRenameHousehold: ((Household, String) -> Unit)? = null,
     /** « Consommation » (PRD, récit 1 sexies); hidden when null. */
@@ -139,7 +133,7 @@ fun AdministrationScreen(
     /** « Plantages » (récit 6 sexies, rév. 220): the kinds of crash still to look at. */
     onOpenCrashes: (() -> Unit)? = null,
     crashCount: Int = 0,
-    /** « Envoyer une notification » (récit 69): opens the form; hidden when null (module off). */
+    /** « Envoyer une notification » (récit 69): opens the form; hidden when null. */
     onOpenAnnouncements: (() -> Unit)? = null,
     /** « Surprises offertes récemment » (brief cadeaux § 9), admin principal only. */
     onOpenOfferedSurprises: (() -> Unit)? = null,
@@ -182,7 +176,7 @@ fun AdministrationScreen(
                 )
                 is AdministrationUiState.Ready ->
                     ReadyContent(
-                        state, onSetChef, onAddHousehold, onDeleteHousehold, onOpenExport, features, onSetFeature, onRenameHousehold,
+                        state, onSetChef, onAddHousehold, onDeleteHousehold, onOpenExport, onRenameHousehold,
                         onOpenUsage, consumption, challenges, onPickChallenge, capsuleLeftovers, onDeleteCapsuleLeftovers,
                         rotation, onSaveRotation, viewAsMembers, onViewAs, onShareApp, onOpenFeedback, feedbackUnseen,
                         onOpenCrashes, crashCount, onOpenAnnouncements, onOpenOfferedSurprises,
@@ -212,8 +206,6 @@ private fun ReadyContent(
     onAddHousehold: (String) -> Unit,
     onDeleteHousehold: (Household) -> Unit,
     onOpenExport: () -> Unit,
-    features: Map<String, Boolean>,
-    onSetFeature: ((Feature, Boolean) -> Unit)?,
     onRenameHousehold: ((Household, String) -> Unit)?,
     onOpenUsage: (() -> Unit)?,
     consumption: ConsumptionCard?,
@@ -430,35 +422,6 @@ private fun ReadyContent(
                             )
                         }
                     }
-                }
-            }
-        }
-        if (onSetFeature != null) {
-            adminGroup("features", R.string.administration_features_title, R.string.administration_features_help, open, ::toggle) {
-                // BUG-2 (l'admin le 18/11): the modules au choix, then the new versions, the base folded at the bottom.
-                val byTier = Feature.entries.groupBy { it.tier }
-                Column { SectionTitle(R.string.administration_features_choice) }
-                byTier[FeatureTier.Choice].orEmpty().forEach { feature ->
-                    FeatureSwitchRow(feature, on = features[feature.key] ?: feature.onByDefault, onSetFeature = onSetFeature)
-                }
-                Column {
-                    SectionTitle(R.string.administration_features_new, R.string.administration_features_new_help)
-                }
-                byTier[FeatureTier.NewVersion].orEmpty().forEach { feature ->
-                    FeatureSwitchRow(feature, on = features[feature.key] ?: feature.onByDefault, onSetFeature = onSetFeature)
-                }
-                // « La base » has no switch any more (l'admin le 18/11, 20 h 39): always on, only named here.
-                Column {
-                    SectionTitle(R.string.administration_features_base)
-                    Text(
-                        stringResource(
-                            R.string.administration_features_base_help,
-                            byTier[FeatureTier.Base].orEmpty().map { stringResource(it.labelRes) }.joinToString(", "),
-                        ),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
-                    )
                 }
             }
         }
@@ -695,54 +658,6 @@ private fun AdultSwitchRow(row: AdultRow, onSetChef: (Member, Boolean) -> Unit) 
     }
 }
 
-/**
- * One module: on, the whole family sees it; off, only the admin principal does, to try it. Under it,
- * what it is for and where it shows, « Publier Firebase » first when it has server parts, and
- * « Voir où » when a screen shows it (PRODUIT, 17/11).
- */
-@Composable
-private fun FeatureSwitchRow(feature: Feature, on: Boolean, onSetFeature: (Feature, Boolean) -> Unit) {
-    val name = stringResource(feature.labelRes)
-    val seeWhere = LocalFeatureSeeWhere.current(feature)
-    Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .toggleable(on, role = Role.Switch) { onSetFeature(feature, it) }
-                .heightIn(min = 56.dp)
-                .padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(name, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    stringResource(if (on) R.string.administration_feature_on else R.string.administration_feature_off),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Switch(checked = on, onCheckedChange = null)
-        }
-        Column(Modifier.padding(horizontal = ClaySpacing.screen), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            featureHelpRes(feature)?.let { Text(stringResource(it), style = MaterialTheme.typography.bodyMedium) }
-            if (feature in NEEDS_FIREBASE_PUBLISH) {
-                Text(
-                    stringResource(R.string.administration_feature_publish_first),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (seeWhere != null) {
-                val label = stringResource(R.string.administration_feature_see_where_label, name)
-                TextButton(
-                    onClick = seeWhere,
-                    modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = label },
-                ) { Text(stringResource(R.string.administration_feature_see_where)) }
-            }
-        }
-    }
-}
-
 @Composable
 private fun HouseholdLine(row: HouseholdRow, onRename: (() -> Unit)?, onDelete: () -> Unit) {
     Row(
@@ -838,8 +753,6 @@ private fun AdministrationScreenPreview() {
                 onAddHousehold = {},
                 onDeleteHousehold = {},
                 onOpenExport = {},
-                features = mapOf("gifts" to true),
-                onSetFeature = { _, _ -> },
             )
         }
     }

@@ -98,22 +98,9 @@ export function chosenGuests(chosen: number, votes: VoteData[]): { memberId: str
   });
 }
 
-/**
- * Who may get a poll notification. Once the module is switched on for the family in Administration
- * (config/app.features.polls), everyone; before that, the admin principal only, the one member the
- * app already shows the module to, so a try never reaches the family (relecture de la #81).
- */
-export async function pollAudience(db: Firestore): Promise<(ids: string[]) => string[]> {
-  const config = await db.doc('config/app').get();
-  if (config.get('features.polls') === true) return (ids) => ids;
-  const owner = (await db.doc('config/family').get()).get('ownerMemberId');
-  return (ids) => ids.filter((id) => typeof owner === 'string' && id === owner);
-}
-
 /** A new poll: everyone asked is told, except its author. */
 export async function onPollCreated(db: Firestore, send: Sender, pollId: string, poll: PollData): Promise<number> {
-  const audience = await pollAudience(db);
-  const asked = audience(poll.askedIds.filter((id) => id !== poll.authorId));
+  const asked = poll.askedIds.filter((id) => id !== poll.authorId);
   return asked.length === 0 ? 0 : notify(db, send, asked, newPollNotice(pollId, poll));
 }
 
@@ -143,8 +130,7 @@ export async function onPollClosed(
     await batch.commit();
     const members = await loadMembers(db);
     const withApp = new Set(members.filter((m) => m.profile !== 'childWithoutApp').map((m) => m.id));
-    const audience = await pollAudience(db);
-    const to = audience(guests.map((g) => g.memberId).filter((id) => withApp.has(id) && id !== actorId));
+    const to = guests.map((g) => g.memberId).filter((id) => withApp.has(id) && id !== actorId);
     if (to.length === 0) return;
     try {
       await db.collection('remindersSent').doc(`pollChosen_${pollId}`).create({
@@ -159,14 +145,13 @@ export async function onPollClosed(
   if (before.closed || !after.closed) return;
   // Closed because its event was deleted: nobody is told of a result that no longer matters.
   if (after.eventId && !(await db.collection('events').doc(after.eventId).get()).exists) return;
-  const audience = await pollAudience(db);
   if (after.kind === 'choice') {
-    const to = audience(after.viewerIds.filter((id) => id !== actorId));
+    const to = after.viewerIds.filter((id) => id !== actorId);
     if (to.length === 0) return;
     const votes = await votesOf(db, pollId);
     await notify(db, send, to, resultNotice(pollId, after, votes));
   } else if (after.chosen == null && actorId == null) {
-    const to = audience([after.authorId]);
+    const to = [after.authorId];
     if (to.length > 0) await notify(db, send, to, chooseDateNotice(pollId, after));
   }
 }

@@ -57,7 +57,6 @@ describe('the recap of Sunday against the emulator', () => {
   beforeEach(async () => {
     for (const c of ['members', 'weeklyRecaps', 'goodNews', 'trips', 'challenges']) await db.recursiveDelete(db.collection(c));
     const batch = db.batch();
-    batch.set(db.doc('config/app'), { features: { recap: true, tree: true } });
     for (const [id, profile, birthDate] of [['camille', 'adult', '1980-11-30'], ['ines', 'adult', '1985-06-01'], ['lou', 'childWithoutApp', '2020-12-05']]) {
       batch.set(db.doc(`members/${id}`), { firstName: id, profile, parentIds: [], birthDate });
       batch.set(db.doc(`members/${id}/devices/token-${id}`), { updatedAt: sunday });
@@ -97,24 +96,12 @@ describe('the recap of Sunday against the emulator', () => {
     assert.equal(byToken['token-ines'], '2 photos, 2 anniversaires à venir, défi à 40 %, 1 voyage en cours.');
   });
 
-  test('module off: nothing is sent', async () => {
-    await db.doc('config/app').set({ features: { recap: false } });
-    const { sent, send } = fakeSender();
-    assert.equal(await sendWeeklyRecap(db, send, sunday), null);
-    assert.equal(sent.length, 0);
-  });
-
-  test('the last Sunday, with the slideshow on, its notice replaces the week', async () => {
+  test('the last Sunday, the slideshow replaces the week', async () => {
     const last = new Date('2026-11-29T17:00:00Z');
     const { sent, send } = fakeSender();
-    await db.doc('config/app').set({ features: { recap: true, tree: true, monthSlideshow: true } });
     assert.equal(await sendWeeklyRecap(db, send, sunday), 2);
     assert.equal(sent[0].notice.title, 'La semaine de la famille'); // Not the last Sunday.
     assert.equal(await sendWeeklyRecap(db, send, last), 2);
     assert.equal(sent[2].notice.title, 'Le diaporama de novembre');
-    await db.doc('config/app').set({ features: { recap: true, tree: true } });
-    await db.recursiveDelete(db.collection('weeklyRecaps'));
-    assert.equal(await sendWeeklyRecap(db, send, last), 2);
-    assert.equal(sent[4].notice.title, 'La semaine de la famille'); // Slideshow off: the week, as before.
   });
 });

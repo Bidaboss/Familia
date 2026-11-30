@@ -1,5 +1,4 @@
-// Annonces de l'admin (PRD, récit 69): only the admin principal sends one, with the module on and
-// never during the mode présentation; each member ticked reads it; nobody changes it.
+// Annonces de l'admin (PRD, récit 69): only the admin principal sends one; each member ticked reads it; nobody changes it.
 // Fictional family: adult1 and adult2 in h1 with admin2 (chef of h1), admin1 (admin principal).
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
@@ -13,9 +12,6 @@ after(async () => { await env.cleanup(); });
 beforeEach(async () => {
   await env.clearFirestore();
   await seed(env);
-  await env.withSecurityRulesDisabled(async (ctx) => {
-    await setDoc(doc(ctx.firestore(), 'config/app'), { features: { adminAnnouncements: true } });
-  });
 });
 
 const announcement = (db, id = 'a1') => doc(db, `announcements/${id}`);
@@ -44,13 +40,6 @@ describe('sending', () => {
   test('a chef de famille or an adult cannot', async () => {
     await assertFails(setDoc(announcement(as(env, SECOND_ADMIN)), written(SECOND_ADMIN)));
     await assertFails(setDoc(announcement(as(env, ADULT)), written(ADULT)));
-  });
-
-  test('not with the module off', async () => {
-    await env.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'config/app'), { features: {} });
-    });
-    await assertFails(setDoc(announcement(as(env, ADMIN)), written(ADMIN)));
   });
 
   test('a config/presentation left on stops nothing any more (PRODUIT-132)', async () => {

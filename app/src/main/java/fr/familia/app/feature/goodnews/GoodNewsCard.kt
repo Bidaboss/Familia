@@ -48,14 +48,12 @@ import fr.familia.app.core.mention.MentionText
 import fr.familia.app.core.mention.mentionMembers
 import fr.familia.app.core.mention.mentionedIds
 import fr.familia.app.core.mention.openMemberFromMention
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Reaction
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.ClayTint
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayLink
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.PendingSign
 import fr.familia.app.feature.souvenirs.SouvenirFamily
@@ -101,7 +99,7 @@ fun GoodNewsCard(
                     color = FamiliaClay.colors.onTintVariant(tint),
                 )
                 if (item.news.pending) PendingSign(color = FamiliaClay.colors.onTintVariant(tint))
-                if (item.news.littleOnes && LocalFeatureFlags.current.isOn(Feature.LittleOnes)) {
+                if (item.news.littleOnes) {
                     Text(
                         stringResource(R.string.goodnews_little_ones_label),
                         style = MaterialTheme.typography.labelLarge,

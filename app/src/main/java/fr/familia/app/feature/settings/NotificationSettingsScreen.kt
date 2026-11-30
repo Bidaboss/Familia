@@ -12,8 +12,6 @@ import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import androidx.compose.ui.text.style.TextOverflow
-import fr.familia.app.core.model.Feature
-import fr.familia.app.core.ui.LocalFeatureFlags
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -48,8 +46,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
-import fr.familia.app.core.model.EveningKind
-import fr.familia.app.core.model.FeatureFlags
 import fr.familia.app.core.model.NotificationFamily
 import fr.familia.app.core.model.NotificationLevel
 import fr.familia.app.core.model.NotificationPrefs
@@ -82,7 +78,6 @@ fun NotificationSettingsScreen(
     onFamilyChange: (NotificationFamily, Boolean) -> Unit = { _, _ -> },
     onQuietHoursChange: (Boolean) -> Unit = {},
     /** Résumé du soir (récit 70): a kind in the 19 h résumé (true) or at once (false). */
-    onEveningChange: (EveningKind, Boolean) -> Unit = { _, _ -> },
     /** « Rappels quand je viens » (récit 56), shown only with its switch on. */
     defaultReminders: (@Composable () -> Unit)? = null,
 ) {
@@ -116,25 +111,6 @@ fun NotificationSettingsScreen(
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     if (!notificationsAllowed) BlockedCard(onAllowNotifications)
-                    val flags = LocalFeatureFlags.current
-                    // Résumé du soir (récit 70): shown only with its module on, as the server reads it.
-                    val eveningKinds = eveningKindsShown(state.prefs, flags)
-                    if (eveningKinds.isNotEmpty()) {
-                        FormTile(icon = Icons.Outlined.NotificationsActive, title = stringResource(R.string.notifications_evening_title)) {
-                            Text(stringResource(R.string.notifications_evening_help), style = MaterialTheme.typography.bodyMedium)
-                            eveningKinds.forEach { kind ->
-                                val inSummary = kind in state.prefs.evening
-                                SettingSwitch(
-                                    title = stringResource(eveningTitle(kind)),
-                                    help = stringResource(
-                                        if (inSummary) R.string.notifications_evening_in_summary else R.string.notifications_evening_immediate,
-                                    ),
-                                    checked = inSummary,
-                                    onChange = { onEveningChange(kind, it) },
-                                )
-                            }
-                        }
-                    }
                     // Récit 6 quinquies: a level sets every family at once; the switches stay free.
                     FormTile(icon = Icons.Outlined.Tune, title = stringResource(R.string.notifications_level_title)) {
                         ChoiceTiles(NotificationLevel.entries, columns = 1) { level, tileModifier ->
@@ -149,7 +125,7 @@ fun NotificationSettingsScreen(
                         }
                     }
                     FormTile(icon = Icons.Outlined.Checklist, title = stringResource(R.string.notifications_families_title)) {
-                        NotificationFamily.entries.filter { familyShown(it, flags) }.forEach { family ->
+                        NotificationFamily.entries.forEach { family ->
                             SettingSwitch(
                                 title = stringResource(familyTitle(family)),
                                 help = stringResource(familyHelp(family)),
@@ -176,41 +152,33 @@ fun NotificationSettingsScreen(
                             )
                         }
                         if (state.prefs.isOn(NotificationFamily.Weekly)) {
-                            if (flags.isOn(Feature.Souvenirs)) {
-                                SettingSwitch(
-                                    title = stringResource(R.string.notifications_souvenirs),
-                                    help = stringResource(R.string.notifications_souvenirs_help),
-                                    checked = state.souvenirs,
-                                    onChange = onSouvenirsChange,
-                                )
-                            }
-                            if (flags.isOn(Feature.Tree)) {
-                                SettingSwitch(
-                                    title = stringResource(R.string.notifications_tree),
-                                    help = stringResource(R.string.notifications_tree_help),
-                                    checked = state.tree,
-                                    onChange = onTreeChange,
-                                )
-                            }
-                            if (flags.isOn(Feature.Recap)) {
-                                SettingSwitch(
-                                    title = stringResource(R.string.notifications_recap),
-                                    help = stringResource(R.string.notifications_recap_help),
-                                    checked = state.recap,
-                                    onChange = onRecapChange,
-                                )
-                            }
-                            if (flags.isOn(Feature.BirthdayWishes)) {
-                                SettingSwitch(
-                                    title = stringResource(R.string.notifications_birthday_wishes),
-                                    help = stringResource(R.string.notifications_birthday_wishes_help),
-                                    checked = state.birthdayWishes,
-                                    onChange = onBirthdayWishesChange,
-                                )
-                            }
+                            SettingSwitch(
+                                title = stringResource(R.string.notifications_souvenirs),
+                                help = stringResource(R.string.notifications_souvenirs_help),
+                                checked = state.souvenirs,
+                                onChange = onSouvenirsChange,
+                            )
+                            SettingSwitch(
+                                title = stringResource(R.string.notifications_tree),
+                                help = stringResource(R.string.notifications_tree_help),
+                                checked = state.tree,
+                                onChange = onTreeChange,
+                            )
+                            SettingSwitch(
+                                title = stringResource(R.string.notifications_recap),
+                                help = stringResource(R.string.notifications_recap_help),
+                                checked = state.recap,
+                                onChange = onRecapChange,
+                            )
+                            SettingSwitch(
+                                title = stringResource(R.string.notifications_birthday_wishes),
+                                help = stringResource(R.string.notifications_birthday_wishes_help),
+                                checked = state.birthdayWishes,
+                                onChange = onBirthdayWishesChange,
+                            )
                         }
                         // « Ma valise » (récit 62): a trips notice, so it follows the switch of the trips.
-                        if (flags.isOn(Feature.PackingList) && state.prefs.isOn(NotificationFamily.Trips)) {
+                        if (state.prefs.isOn(NotificationFamily.Trips)) {
                             SettingSwitch(
                                 title = stringResource(R.string.notifications_packing),
                                 help = stringResource(R.string.notifications_packing_help),
@@ -236,35 +204,6 @@ fun NotificationSettingsScreen(
             }
         }
     }
-}
-
-/**
- * The kinds of the résumé du soir to choose from: none while its module is off for the family (read
- * with isOnForFamily, as the server does), and only those whose family the member keeps on.
- */
-internal fun eveningKindsShown(prefs: NotificationPrefs, flags: FeatureFlags): List<EveningKind> =
-    if (!flags.isOnForFamily(Feature.EveningDigest)) {
-        emptyList()
-    } else {
-        EveningKind.entries.filter { prefs.isOn(it.family) && familyShown(it.family, flags) }
-    }
-
-private fun eveningTitle(kind: EveningKind): Int = when (kind) {
-    EveningKind.Reactions -> R.string.notifications_evening_reactions
-    EveningKind.Comments -> R.string.notifications_evening_comments
-    EveningKind.Weekly -> R.string.notifications_evening_weekly
-    EveningKind.Souvenirs -> R.string.notifications_evening_souvenirs
-}
-
-/** A family shows once its module is on; the planning and the reminders always. */
-internal fun familyShown(family: NotificationFamily, flags: FeatureFlags): Boolean = when (family) {
-    NotificationFamily.Planning, NotificationFamily.Reminders -> true
-    NotificationFamily.Gifts -> flags.isOn(Feature.Gifts)
-    NotificationFamily.GoodNews -> flags.isOn(Feature.GoodNews)
-    NotificationFamily.Comments -> flags.isOn(Feature.Comments) || flags.isOn(Feature.GoodNews)
-    NotificationFamily.HelpRequests -> flags.isOn(Feature.HelpRequests)
-    NotificationFamily.Trips -> flags.isOn(Feature.Trips)
-    NotificationFamily.Weekly -> listOf(Feature.WeeklyQuestion, Feature.Souvenirs, Feature.Tree, Feature.Recap, Feature.BirthdayWishes).any(flags::isOn)
 }
 
 private fun familyTitle(family: NotificationFamily): Int = when (family) {

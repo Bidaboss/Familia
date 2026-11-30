@@ -12,7 +12,7 @@
 import type { Firestore } from 'firebase-admin/firestore';
 import { nextBirthday } from './gifts';
 import { addDays, parisDay, type Notice } from './logic';
-import { featureOn, notify, type Sender } from './store';
+import { notify, type Sender } from './store';
 
 /** What the notice of the week says, read once for the whole family. */
 export interface WeekNews {
@@ -65,10 +65,9 @@ export interface Week {
 export async function loadWeek(db: Firestore, now: Date): Promise<Week> {
   const today = parisDay(now);
   const since = new Date(now.getTime() - 7 * 24 * 3600 * 1000);
-  const [news, members, config, challenge, trips] = await Promise.all([
+  const [news, members, challenge, trips] = await Promise.all([
     db.collection('goodNews').where('createdAt', '>=', since).get(),
     db.collection('members').get(),
-    db.doc('config/app').get(),
     db.doc(`challenges/${today.slice(0, 7)}`).get(),
     db.collection('trips').where('endDate', '>=', today).get(),
   ]);
@@ -80,10 +79,9 @@ export async function loadWeek(db: Firestore, now: Date): Promise<Week> {
     const next = nextBirthday(birthDate, today);
     return next >= today && next <= horizon;
   }).length;
-  const treeOn = config.get('features.tree') === true;
   const target = Number(challenge.get('target') ?? 0);
-  const done = treeOn && challenge.exists && Boolean(challenge.get('achievedAt'));
-  const percent = treeOn && challenge.exists && !done && target > 0
+  const done = challenge.exists && Boolean(challenge.get('achievedAt'));
+  const percent = challenge.exists && !done && target > 0
     ? Math.floor((100 * Number(challenge.get('progress') ?? 0)) / target) : null;
   const tripReaders = trips.docs
     .filter((t) => String(t.get('startDate') ?? '') <= today)
@@ -105,7 +103,7 @@ export async function weekNews(db: Firestore, now: Date, memberId: string): Prom
  * those who turned `recap` off. Returns how many members were told, or null when nothing is due.
  */
 export async function sendWeeklyRecap(db: Firestore, send: Sender, now: Date): Promise<number | null> {
-  if (!isSunday(now) || !(await featureOn(db, 'recap'))) return null;
+  if (!isSunday(now)) return null;
   const sunday = parisDay(now);
   try {
     await db.collection('weeklyRecaps').doc(sunday).create({ sentAt: now, expireAt: new Date(`${addDays(sunday, 40)}T00:00:00Z`) });
@@ -121,7 +119,7 @@ export async function sendWeeklyRecap(db: Firestore, send: Sender, now: Date): P
   const told = withApp.filter((id) => !muted.has(id));
   // One notice per member, sent in groups of members who are told the same thing.
   const week = await loadWeek(db, now);
-  const slideshow = isLastSunday(sunday) && (await featureOn(db, 'monthSlideshow'));
+  const slideshow = isLastSunday(sunday);
   const groups = new Map<string, { notice: Notice; ids: string[] }>();
   for (const id of told) {
     const notice = (slideshow ? slideshowNotice : recapNotice)(sunday, newsFor(week, id));

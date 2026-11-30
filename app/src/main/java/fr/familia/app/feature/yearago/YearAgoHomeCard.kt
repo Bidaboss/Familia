@@ -35,13 +35,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.ClayTint
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.ui.ClayCard
-import fr.familia.app.core.ui.LocalFeatureFlags
+import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.home.HomeChip
 import kotlinx.coroutines.flow.StateFlow
@@ -110,24 +109,20 @@ private fun yearAgoViewModel(container: AppContainer?, currentMember: Member): Y
     val viewingAs = LocalViewAs.current.viewed != null
     val today = LocalDate.now(YearAgo.ZONE)
     // Each source follows its module: a good news or a trip of a module that is off stays out.
-    val flags = LocalFeatureFlags.current
-    val newsOn = flags.isOn(Feature.GoodNews)
-    val tripsOn = flags.isOn(Feature.Trips)
-    val eventsOn = flags.isOn(Feature.EventAlbums)
-    val owner = flags.isOwner && !viewingAs
+    val owner = LocalIsOwner.current && !viewingAs
     return viewModel(
-        key = "yearAgo-$today-${currentMember.id}-$newsOn-$tripsOn-$eventsOn-$owner",
+        key = "yearAgo-$today-${currentMember.id}-$owner",
         factory = viewModelFactory {
             initializer {
                 YearAgoViewModel(
-                    if (newsOn) container?.goodNewsRepository else null,
-                    if (tripsOn) container?.tripRepository else null,
+                    container?.goodNewsRepository,
+                    container?.tripRepository,
                     container?.albumPhotoRepository,
                     currentMember.id,
                     today,
                     store,
                     canDismiss = !viewingAs,
-                    events = if (eventsOn) container?.eventRepository else null,
+                    events = container?.eventRepository,
                     members = container?.memberRepository,
                     config = container?.appConfigRepository,
                     canHideForAll = owner,

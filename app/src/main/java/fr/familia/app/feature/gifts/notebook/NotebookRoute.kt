@@ -7,11 +7,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.NotebookOccasion
-import fr.familia.app.core.ui.LocalFeatureFlags
 
 /** Connects « Mes cadeaux à offrir » to its ViewModel. */
 @Composable
@@ -26,7 +24,7 @@ fun NotebookRoute(
     onAddPurchase: (at: NotebookOccasion) -> Unit = {},
 ) {
     // « Mon budget » (récit 57): adults only, the children do not have it.
-    val budget = LocalFeatureFlags.current.isOn(Feature.GiftBudget) && currentMember.profile == MemberProfile.Adult
+    val budget = currentMember.profile == MemberProfile.Adult
     val viewModel: NotebookViewModel = viewModel(
         key = "notebook-$budget",
         factory = viewModelFactory {

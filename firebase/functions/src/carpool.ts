@@ -7,8 +7,6 @@
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { Member, Notice } from './logic';
 
-export const CARPOOL = 'carpool';
-
 export interface RideData {
   seats: number;
   from: string | null;

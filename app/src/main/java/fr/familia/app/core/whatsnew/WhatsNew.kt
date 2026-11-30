@@ -10,8 +10,8 @@ import fr.familia.app.core.model.MemberProfile
  */
 
 /**
- * One card. [feature] is the key of the module it talks about (config/app.features): the card
- * waits while the module is off for the family. [open] names the screen of « Essayer »
+ * One card. [feature] is the key of the module it talks about (a module of « À découvrir » it
+ * presents is then put aside). [open] names the screen of « Essayer »
  * ([WhatsNewTarget]); unknown or missing, the card has no button. A child reads [childTitle] and
  * [childBody] when there are some, and never sees an [adultsOnly] card. A [fixes] card is written by
  * the workflow itself from what was merged since the last version (l'admin le 20/11): drawn apart
@@ -50,25 +50,19 @@ object WhatsNew {
 
     fun isChild(profile: MemberProfile) = profile != MemberProfile.Adult
 
-    /**
-     * Whether [card] concerns this member: its module is on for the family (the admin principal
-     * sees what the family sees, not every module in test) and a child is not left out.
-     */
-    fun concerns(card: WhatsNewCard, child: Boolean, isOnForFamily: (String) -> Boolean): Boolean =
-        (card.feature == null || isOnForFamily(card.feature)) && !(child && card.adultsOnly)
+    /** Whether [card] concerns this member: a child never reads a card for adults. */
+    fun concerns(card: WhatsNewCard, child: Boolean): Boolean = !(child && card.adultsOnly)
 
     /**
      * The cards of the sheet: those of the versions up to the installed one ([installedVersion]),
-     * that concern me and that I have not [seen], the most recent first, [MAX_CARDS] at most. A
-     * card of a module switched off waits: it comes once the admin switches the module on.
+     * that concern me and that I have not [seen], the most recent first, [MAX_CARDS] at most.
      */
     fun pending(
         releases: List<WhatsNewRelease>,
         installedVersion: Long,
         seen: Set<String>,
         child: Boolean,
-        isOnForFamily: (String) -> Boolean,
-    ): List<ShownCard> = history(releases, installedVersion, child, isOnForFamily)
+    ): List<ShownCard> = history(releases, installedVersion, child)
         .flatMap { (release, cards) -> cards.map { ShownCard(it, release) } }
         .filter { it.card.id !in seen }
         // The new features first, the corrections after them.
@@ -80,11 +74,10 @@ object WhatsNew {
         releases: List<WhatsNewRelease>,
         installedVersion: Long,
         child: Boolean,
-        isOnForFamily: (String) -> Boolean,
     ): List<Pair<WhatsNewRelease, List<WhatsNewCard>>> = releases
         .filter { it.versionCode <= installedVersion }
         .sortedByDescending { it.versionCode }
-        .map { release -> release to release.cards.filter { concerns(it, child, isOnForFamily) } }
+        .map { release -> release to release.cards.filter { concerns(it, child) } }
         .filter { (_, cards) -> cards.isNotEmpty() }
 
     /**

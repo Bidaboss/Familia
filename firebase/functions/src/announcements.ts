@@ -11,7 +11,7 @@ import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import { familyMembers, withApp } from './audience';
 import { Notice } from './logic';
 import { isQuietHour } from './prefs';
-import { featureOn, notify, Sender } from './store';
+import { notify, Sender } from './store';
 
 export interface AnnouncementData {
   title: string;
@@ -22,7 +22,7 @@ export interface AnnouncementData {
   authorName: string;
 }
 
-/** How it went: `sent` at once, `morning` at 8 h, `refused` (module off). */
+/** How it went: `sent` at once, `morning` at 8 h, `refused` (not the admin principal). */
 export type Delivery = 'sent' | 'morning' | 'refused';
 
 const MAX_BODY = 180;
@@ -45,7 +45,7 @@ export async function onAnnouncementCreated(db: Firestore, send: Sender, id: str
   const ref = db.collection('announcements').doc(id);
   const owner = (await db.doc('config/family').get()).get('ownerMemberId');
   let delivery: Delivery;
-  if (owner !== a.authorId || !(await featureOn(db, 'adminAnnouncements'))) {
+  if (owner !== a.authorId) {
     delivery = 'refused';
   } else {
     const to = announcementRecipients(a, withApp(await familyMembers(db)));

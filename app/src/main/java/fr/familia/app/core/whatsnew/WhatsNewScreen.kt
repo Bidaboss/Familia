@@ -50,7 +50,7 @@ fun WhatsNewRoute(
     val configs = remember(container) { container?.appConfigRepository?.observeAppConfig()?.catch { } ?: flowOf(null) }
     val config by configs.collectAsStateWithLifecycle(initialValue = null)
     val child = WhatsNew.isChild(currentMember.profile)
-    val history = config?.let { c -> WhatsNew.history(c.whatsNew, installedVersion, child) { c.features[it] == true } }
+    val history = config?.let { c -> WhatsNew.history(c.whatsNew, installedVersion, child) }
     // « Voir comme » reads only: « Essayer » would leave the screen of the member looked at.
     val readOnly = LocalViewAs.current.viewed != null
     WhatsNewScreen(history.orEmpty(), child, onOpen = if (readOnly) null else onOpen, onBack = onBack)

@@ -5,9 +5,9 @@
 // the day's cap, and the day documents are erased with the member.
 
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
-import { addDays, parisDay, type Notice } from './logic';
-import { digestOn, queueDigest } from './digest';
-import { notify, type Sender } from './store';
+import { addDays, parisDay } from './logic';
+import { queueDigest } from './digest';
+import { type Sender } from './store';
 
 export const LEAVES_PER_DAY = 5;
 
@@ -198,22 +198,11 @@ export async function countForChallenge(
   });
 }
 
-/** [host]: the name of the foyer that launched the challenge (récit 35 bis), cited as its host. */
-export function challengeNotice(c: Challenge, host: string | null = null): Notice {
-  const by = host ? `, lancé par ${host}` : '';
-  return { channel: 'tree', title: 'Défi réussi !', body: `${c.emoji} ${c.title}${by} : bravo à toute la famille, l'arbre fleurit.` };
-}
-
 /** The name of the foyer that launched [c], or null for a challenge of Familia or of the admin. */
 async function hostName(db: Firestore, c: Challenge & { householdId?: string | null }): Promise<string | null> {
   if (!c.householdId) return null;
   const name = (await db.collection('households').doc(c.householdId).get()).get('name');
   return typeof name === 'string' && name.trim() ? name.trim() : null;
-}
-
-/** The module is on for the family: until then the tree grows quietly, and nothing is told or posted. */
-async function treeOn(db: Firestore): Promise<boolean> {
-  return (await db.doc('config/app').get()).get('features.tree') === true;
 }
 
 /**
@@ -224,7 +213,6 @@ async function treeOn(db: Firestore): Promise<boolean> {
 export async function celebrateChallenge(
   db: Firestore, send: Sender, c: Challenge & { month: string; householdId?: string | null }, now: Date,
 ): Promise<boolean> {
-  if (!(await treeOn(db))) return false;
   const host = await hostName(db, c);
   try {
     await db.collection('goodNews').doc(`challenge-${c.month}`).create({
@@ -243,8 +231,7 @@ export async function celebrateChallenge(
   const muted = new Set(settings.filter((s) => s.exists && s.get('tree') === false).map((s) => s.ref.parent.parent!.id));
   const told = withApp.filter((id) => !muted.has(id));
   // With the résumé of the day (AVIS-14), « Défi réussi » goes in it; the Bonne nouvelle is there at once.
-  if (await digestOn(db)) await queueDigest(db, told, { kind: 'challengeDone', month: c.month }, now);
-  else await notify(db, send, told, challengeNotice(c, host));
+  await queueDigest(db, told, { kind: 'challengeDone', month: c.month }, now);
   return true;
 }
 

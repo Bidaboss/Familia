@@ -1,8 +1,8 @@
-// « Une seule liste d'envies par personne » (PRD rév. 209, récit 9 ter, carte PRODUIT-58): once
-// the switch config/app.features.singleList is turned on, the lists of an occasion still open are
-// copied into the two permanent lists of their beneficiary. Right after, in the same run, the old
-// lists copied whole are deleted for good (see cleanupOldLists below); those skipped or copied in
-// part stay. Turned back off, the switch brings back only what was not deleted.
+// « Une seule liste d'envies par personne » (PRD rév. 209, récit 9 ter, carte PRODUIT-58): the
+// lists of an occasion still open were copied into the two permanent lists of their beneficiary
+// (done on 19/11, when its switch was turned on; the switches are gone since 29/11). Right after,
+// the old lists copied whole were deleted for good (see cleanupOldLists below); those skipped or
+// copied in part stay. Both functions are kept to run again by hand if ever needed.
 //
 // - An item the beneficiary sees goes to « Mes envies » (wishes-{id}), tagged with the occasion of
 //   its list when it is Christmas or a birthday.
@@ -25,7 +25,7 @@
 import type { DocumentReference, DocumentSnapshot, Firestore } from 'firebase-admin/firestore';
 import { FieldValue } from 'firebase-admin/firestore';
 import { notebookEntryId } from './notebook';
-import { copiedItemPhoto, PhotoCopier, storageCopier } from './itemPhoto';
+import { copiedItemPhoto, PhotoCopier } from './itemPhoto';
 
 export type SingleListTarget = 'wishes' | 'ideas';
 
@@ -59,12 +59,8 @@ export function widenedAudience(beneficiaryId: string, viewerIds: unknown, membe
     .map((m) => m.id);
 }
 
-/** Copies every item still to copy. Returns the number of items copied. Does nothing while the switch is off. */
-export async function migrateToSingleList(db: Firestore, copyPhoto: PhotoCopier = storageCopier): Promise<number> {
-  const config = await db.doc('config/app').get();
-  if (config.get('features.singleList') !== true) return 0;
-  // Behind « Plus de photos » (récit 44, rév. 237): the photo follows the item.
-  const photos = config.get('features.morePhotos') === true ? copyPhoto : undefined;
+/** Copies every item still to copy, with its photo when [copyPhoto] is given. Returns the number of items copied. */
+export async function migrateToSingleList(db: Firestore, copyPhoto?: PhotoCopier): Promise<number> {
   const lists = await db.collection('giftLists').where('kind', 'in', ['own', 'surprise']).get();
   const members = (await db.collection('members').get()).docs.map((m) => ({ id: m.id, profile: m.get('profile') }));
   let copied = 0;
@@ -84,7 +80,7 @@ export async function migrateToSingleList(db: Firestore, copyPhoto: PhotoCopier 
     let failed = false;
     for (const item of items.docs) {
       try {
-        if (await copyItem(db, list, item, beneficiaryId, photos)) copied++;
+        if (await copyItem(db, list, item, beneficiaryId, copyPhoto)) copied++;
       } catch (e) {
         // One item that fails never holds back the others; the next run tries it again.
         failed = true;
@@ -179,11 +175,9 @@ async function ensureList(ref: DocumentReference, kind: SingleListTarget, benefi
 
 export interface CleanupResult { deleted: number; kept: number }
 
-/** Deletes the old lists whose copy is whole. Does nothing while « Liste unique » is off. */
+/** Deletes the old lists whose copy is whole. */
 export async function cleanupOldLists(db: Firestore): Promise<CleanupResult> {
   const result: CleanupResult = { deleted: 0, kept: 0 };
-  const config = await db.doc('config/app').get();
-  if (config.get('features.singleList') !== true) return result;
   const marks = await db.collection(LIST_MARKS).where('status', '==', 'copied').get();
   for (const mark of marks.docs) {
     const list = await db.collection('giftLists').doc(mark.id).get();

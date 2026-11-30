@@ -43,7 +43,6 @@ describe('against the emulator', () => {
   beforeEach(async () => {
     for (const c of ['members', 'souvenirCounters', 'souvenirMarks', 'helpRequests']) await db.recursiveDelete(db.collection(c));
     const batch = db.batch();
-    batch.set(db.doc('config/app'), { features: { souvenirs: true } });
     for (const [id, profile] of [['camille', 'adult'], ['ines', 'adult'], ['lou', 'childWithoutApp']]) {
       batch.set(db.doc(`members/${id}`), { firstName: id, profile, parentIds: [] });
       batch.set(db.doc(`members/${id}/devices/token-${id}`), { updatedAt: now });
@@ -76,12 +75,10 @@ describe('against the emulator', () => {
     assert.equal((await db.doc(SOUVENIRS_PUBLIC).get()).get('count'), 2);
   });
 
-  test('nobody is told when the module is off, the member turned it off or has no app, but the souvenir is kept', async () => {
+  test('nobody is told when the member turned it off or has no app, but the souvenir is kept', async () => {
     const { sent, send } = fakeSender();
     assert.equal(await giveSouvenir(db, send, 'ines', 'firstArrival', now), true);
     assert.equal(await giveSouvenir(db, send, 'lou', 'firstArrival', now), true);
-    await db.doc('config/app').set({ features: { souvenirs: false } });
-    assert.equal(await giveSouvenir(db, send, 'camille', 'firstArrival', now), true);
     assert.deepEqual(sent, []);
     assert.equal((await db.doc('members/lou/souvenirs/firstArrival').get()).exists, true);
   });

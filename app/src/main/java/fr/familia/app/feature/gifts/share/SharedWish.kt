@@ -42,19 +42,7 @@ enum class ShareEntry(val alias: String) {
 }
 
 /**
- * The entry of the share menu for the switches: récit 50 first, else récit 8 bis, else none. None
- * either without the « Cadeaux » module.
- */
-fun shareEntryFor(gifts: Boolean, shareToWishes: Boolean, wishFromShare: Boolean): ShareEntry? = when {
-    !gifts -> null
-    wishFromShare -> ShareEntry.AddToWishes
-    shareToWishes -> ShareEntry.Wishes
-    else -> null
-}
-
-/**
- * Shows Familia in the share menu of the phone only while its module is on and someone is signed
- * in: the entries are aliases of the main screen, off in the manifest.
+ * Shows Familia in the share menu of the phone only while someone is signed in: the entries are aliases of the main screen, off in the manifest.
  */
 class ShareTargetSwitch(context: Context) {
     private val packageManager = context.packageManager

@@ -64,17 +64,11 @@ test('a change reaches the phones of everyone but its author', async () => {
   assert.match(sent[0].notice.body, /^Camille a ajouté « Repas »/);
 });
 
-test('the calendar reminder follows the switch of config/app (récit 30)', async () => {
+test('a change reminds to update the calendar (récit 30)', async () => {
   const data = (await db.doc('events/meal').get()).data() as never;
-  const off = fakeSender();
-  await db.doc('config/app').set({ features: { calendar: false } });
-  await notifyChange(db, off.send, 'edited', 'meal', data, 'uid-camille', now);
-  assert.doesNotMatch(off.sent[0].notice.body, /agenda/);
-  const on = fakeSender();
-  await db.doc('config/app').set({ features: { calendar: true } });
-  await notifyChange(db, on.send, 'edited', 'meal', data, 'uid-camille', now);
-  assert.match(on.sent[0].notice.body, /agenda/);
-  await db.doc('config/app').delete();
+  const { sent, send } = fakeSender();
+  await notifyChange(db, send, 'edited', 'meal', data, 'uid-camille', now);
+  assert.match(sent[0].notice.body, /agenda/);
 });
 
 test('the token of an uninstalled app is forgotten', async () => {
@@ -190,23 +184,14 @@ function bring(label: string, takerId: string | null) {
   return { label, authorId: 'camille', takerId, takerName: takerId, createdAt: new Date(), updatedAt: new Date() };
 }
 
-test('with the module on, the reminder says what each one brings', async () => {
+test('the reminder says what each one brings', async () => {
   await db.doc('events/meal/bring/b1').set(bring('Le pain', 'ines'));
   await db.doc('events/meal/bring/b2').set(bring('Le dessert', null));
-  await db.doc('config/app').set({ features: { bring: true } });
-  try {
-    const { sent, send } = fakeSender();
-    await sendDayBeforeReminders(db, send, now);
-    const ines = sent.find((s) => s.token === 'token-ines');
-    assert.match(ines!.notice.body, /\nTu apportes : Le pain$/);
-    assert.doesNotMatch(sent.find((s) => s.token === 'token-camille')!.notice.body, /apportes/);
-    await db.doc('config/app').set({ features: { bring: false } });
-    const off = fakeSender();
-    await sendDayBeforeReminders(db, off.send, now);
-    assert.doesNotMatch(off.sent.find((s) => s.token === 'token-ines')!.notice.body, /apportes/);
-  } finally {
-    await db.doc('config/app').delete();
-  }
+  const { sent, send } = fakeSender();
+  await sendDayBeforeReminders(db, send, now);
+  const ines = sent.find((s) => s.token === 'token-ines');
+  assert.match(ines!.notice.body, /\nTu apportes : Le pain$/);
+  assert.doesNotMatch(sent.find((s) => s.token === 'token-camille')!.notice.body, /apportes/);
 });
 
 test('deleting an event deletes its list; removing a member frees what they took', async () => {

@@ -79,7 +79,6 @@ describe('sending, against the emulator', () => {
 
   beforeEach(async () => {
     for (const c of ['members', 'events', 'remindersSent', 'eventSeries', 'presentationQueue']) await db.recursiveDelete(db.collection(c));
-    await db.doc('config/app').set({ features: { myReminders: true } });
     await db.doc('config/presentation').delete();
     for (const id of ['camille', 'ines', 'sam']) {
       await db.doc(`members/${id}`).set({ firstName: id });
@@ -159,17 +158,5 @@ describe('sending, against the emulator', () => {
     const { sent, send } = collect();
     assert.equal(await sendMyReminders(db, send, at14), 0);
     assert.equal(sent.length, 0);
-  });
-
-  test('switch off, only the admin principal, who tries it, is reminded', async () => {
-    await db.doc('config/app').set({ features: { myReminders: false } });
-    await db.doc('config/family').set({ ownerMemberId: 'ines' }, { merge: true });
-    await db.doc('events/e1').set(piscine());
-    await db.doc('members/camille/reminders/e1').set({ eventId: 'e1', offsets: ['h1'] });
-    await db.doc('members/ines/reminders/e1').set({ eventId: 'e1', offsets: ['h1'] });
-    const { sent, send } = collect();
-    await sendMyReminders(db, send, at14);
-    assert.deepEqual(sent.map(([t]) => t), ['phone-ines']);
-    await db.doc('config/app').set({ features: {} });
   });
 });

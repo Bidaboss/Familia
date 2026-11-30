@@ -18,7 +18,7 @@ import java.time.LocalDate
  * Those who said « je viens » add photos of their own (30 at most); everyone who sees the event
  * sees the album. A photo is removed by its author, a responsible adult of the child who added it,
  * or the admin principal, never by the author of the event when another adult added it (récit 121).
- * The rules check the same (firestore.rules, storage.rules). Hidden behind Feature.EventAlbums.
+ * The rules check the same (firestore.rules, storage.rules).
  */
 
 fun eventAlbumFolder(eventId: String): String = "events/$eventId"

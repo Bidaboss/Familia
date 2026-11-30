@@ -30,7 +30,7 @@ import fr.familia.app.feature.home.HomeChip
 /**
  * The question of the week on the home screen (récit 37): the question and only the number of
  * answers, never who answered (carte EXPERT-3). Nothing shows before the first question. Placed by
- * the home screen, behind Feature.WeeklyQuestion.
+ * the home screen.
  */
 @Composable
 fun WeeklyQuestionHomeCard(container: AppContainer?, currentMember: Member, onOpen: () -> Unit, modifier: Modifier = Modifier) {

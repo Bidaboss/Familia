@@ -10,9 +10,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.photo.SinglePhotoSaver
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.feature.gifts.share.SharedWish
 
 /** Connects the item form to its ViewModel; [onDone] closes it once saved or removed. */
@@ -28,9 +26,7 @@ fun GiftItemEditRoute(
     /** Récit 50: from « Ajouter à mes envies »: « Une idée pour… », and nothing read from the shop. */
     fromShare: Boolean = false,
 ) {
-    val morePhotos = LocalFeatureFlags.current.isOn(Feature.MorePhotos)
     // « Déjà acheté » (récit 68): for the whole family or nobody.
-    val alreadyBought = LocalFeatureFlags.current.isOnForFamily(Feature.AlreadyBought)
     val viewModel: GiftItemEditViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
@@ -39,9 +35,9 @@ fun GiftItemEditRoute(
                     saved = createSavedStateHandle(),
                     shared = shared?.let { GiftItemForm(title = it.title, url = it.url) },
                     previews = container?.linkPreviewRepository,
-                    photos = if (morePhotos) photoSaver(container) else null,
+                    photos = photoSaver(container),
                     fromShare = fromShare,
-                    alreadyBought = alreadyBought,
+                    alreadyBought = true,
                 )
             }
         },

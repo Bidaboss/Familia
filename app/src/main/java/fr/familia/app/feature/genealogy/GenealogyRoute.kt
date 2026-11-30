@@ -8,12 +8,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.ui.LocalFeatureFlags
 import kotlinx.serialization.Serializable
 
-/** L'arbre généalogique (PRD, récit 40), behind Feature.Genealogy. */
+/** L'arbre généalogique (PRD, récit 40). */
 @Serializable
 data object GenealogyDestination
 
@@ -35,7 +33,7 @@ fun GenealogyRoute(
         actions = actions,
         actionFailed = failed,
         onFailureShown = viewModel::failureShown,
-        treeOfLife = LocalFeatureFlags.current.isOn(Feature.ArbreDeVie),
+        treeOfLife = true,
     )
 }
 
@@ -57,7 +55,7 @@ fun GenealogyTab(
         onOpenProfile = onOpenProfile,
         actions = rememberGenealogyActions(viewModel),
         onBack = null,
-        treeOfLife = LocalFeatureFlags.current.isOn(Feature.ArbreDeVie),
+        treeOfLife = true,
         inFamilyTab = true,
     )
     GenealogyFailure(failed, viewModel::failureShown)

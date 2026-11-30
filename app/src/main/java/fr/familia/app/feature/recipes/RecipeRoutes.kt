@@ -21,10 +21,8 @@ import fr.familia.app.core.album.AlbumPhotosViewModel
 import fr.familia.app.core.album.AlbumSends
 import fr.familia.app.core.album.rememberPhotoActions
 import fr.familia.app.core.data.AppContainer
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.share.shareText
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.viewas.LocalViewAs
 
 @Composable
@@ -46,7 +44,7 @@ fun RecipesRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // Also on a member's list, as in the prototype (R3): the book always offers the whole carnet.
     // Not in « Voir comme »: the book would leave with the photo rights of the member looked at.
-    val bookOn = LocalFeatureFlags.current.isOn(Feature.RecipeBook) && LocalViewAs.current.viewed == null
+    val bookOn = LocalViewAs.current.viewed == null
     val photos = container?.albumPhotoRepository
     val photoOf = remember(photos) {
         { recipeId: String ->
@@ -137,7 +135,7 @@ fun RecipeDetailRoute(container: AppContainer?, currentMember: Member, recipeId:
         onShare = {
             (state as? RecipeDetailUiState.Ready)?.let { ready -> shareText(context, recipeShareText(ready.recipe, ready.origin, labels), chooser) }
         },
-        bookOn = LocalFeatureFlags.current.isOn(Feature.RecipeBook),
+        bookOn = true,
         onFavorite = viewModel::toggleFavorite,
     )
 }
@@ -167,7 +165,7 @@ fun RecipeEditRoute(container: AppContainer?, currentMember: Member, recipeId: S
         viewModel::update,
         viewModel::save,
         onBack,
-        showStory = LocalFeatureFlags.current.isOn(Feature.RecipeBook),
+        showStory = true,
         photos = RecipeEditPhotoActions(viewModel::addPhotos, viewModel::removePhoto),
     )
 }

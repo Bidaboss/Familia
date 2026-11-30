@@ -87,8 +87,8 @@ describe('against the emulator', () => {
   beforeEach(async () => {
     await db.recursiveDelete(db.collection('members'));
     await db.recursiveDelete(db.collection('weeklyQuestions'));
+    await db.recursiveDelete(db.collection('engagementDigests'));
     const batch = db.batch();
-    batch.set(db.doc('config/app'), { features: { weeklyQuestion: true } });
     for (const [id, profile] of [['camille', 'adult'], ['ines', 'adult'], ['noe', 'childWithApp'], ['lou', 'childWithoutApp']]) {
       batch.set(db.doc(`members/${id}`), { firstName: id, profile, parentIds: [] });
       batch.set(db.doc(`members/${id}/devices/token-${id}`), { updatedAt: new Date() });
@@ -97,36 +97,38 @@ describe('against the emulator', () => {
     await batch.commit();
   });
 
-  test('Monday 9 h: the question is published and the family with the app is told', async () => {
+  /** Who waits for the question in the résumé of the day (AVIS-14). */
+  async function waiting(weekId: string): Promise<string[]> {
+    const digests = await db.collection('engagementDigests').where('weekly', '==', weekId).get();
+    return digests.docs.map((d) => d.id).sort();
+  }
+
+  test('Monday 9 h: the question is published and the family with the app waits for it in the résumé', async () => {
     const { sent, send } = fakeSender();
     assert.equal(await publishWeeklyQuestion(db, send, monday), '2026-11-30');
     const q = await db.doc('weeklyQuestions/2026-11-30').get();
     assert.equal(q.get('bankId'), 'q01');
     assert.equal(q.get('answerCount'), 0);
     assert.equal(q.get('revealAt').toMillis() - q.get('publishedAt').toMillis(), REVEAL_AFTER_MS);
-    assert.deepEqual(sent.map((s) => s.token), ['token-camille', 'token-noe']);
-    assert.equal(sent[0].notice.channel, 'weekly');
-    assert.equal(sent[0].notice.weeklyQuestionId, '2026-11-30');
+    assert.deepEqual(await waiting('2026-11-30'), ['camille', 'noe']);
+    assert.equal(sent.length, 0);
   });
 
-  test('nothing before the first Monday, while the module is off, or twice the same Monday', async () => {
-    const { sent, send } = fakeSender();
+  test('nothing before the first Monday, nor twice the same Monday', async () => {
+    const { send } = fakeSender();
     assert.equal(await publishWeeklyQuestion(db, send, new Date('2026-11-23T08:00:00Z')), null);
     assert.equal(await publishWeeklyQuestion(db, send, new Date('2026-11-30T07:30:00Z')), null, '8 h 30 is too early');
     assert.equal(await publishWeeklyQuestion(db, send, new Date('2026-12-01T08:00:00Z')), null, 'not on Tuesday');
-    await db.doc('config/app').set({ features: { weeklyQuestion: false } });
-    assert.equal(await publishWeeklyQuestion(db, send, monday), null);
-    await db.doc('config/app').set({ features: { weeklyQuestion: true } });
     assert.equal(await publishWeeklyQuestion(db, send, monday), '2026-11-30');
     assert.equal(await publishWeeklyQuestion(db, send, monday), null);
-    assert.equal(sent.length, 2);
+    assert.deepEqual(await waiting('2026-11-30'), ['camille', 'noe']);
   });
 
   test('two runs at the same time tell the family once', async () => {
-    const { sent, send } = fakeSender();
+    const { send } = fakeSender();
     const results = await Promise.all([publishWeeklyQuestion(db, send, monday), publishWeeklyQuestion(db, send, monday)]);
     assert.deepEqual(results.filter((r) => r !== null), ['2026-11-30']);
-    assert.equal(sent.length, 2);
+    assert.deepEqual(await waiting('2026-11-30'), ['camille', 'noe']);
   });
 
   test('the next Monday brings another question', async () => {

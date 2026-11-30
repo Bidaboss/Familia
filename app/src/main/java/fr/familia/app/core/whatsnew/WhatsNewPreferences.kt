@@ -55,11 +55,10 @@ class WhatsNewDecider(private val store: WhatsNewStore) {
         releases: List<WhatsNewRelease>,
         installedVersion: Long,
         child: Boolean,
-        isOnForFamily: (String) -> Boolean,
     ): List<ShownCard> {
         if (!store.started(memberId)) {
             if (store.freshInstall(memberId)) {
-                val now = WhatsNew.history(releases, installedVersion, child, isOnForFamily)
+                val now = WhatsNew.history(releases, installedVersion, child)
                     .flatMap { (_, cards) -> cards.map { it.id } }
                 store.addSeen(memberId, now.toSet())
                 store.setStarted(memberId)
@@ -67,7 +66,7 @@ class WhatsNewDecider(private val store: WhatsNewStore) {
             }
             store.setStarted(memberId)
         }
-        val cards = WhatsNew.pending(releases, installedVersion, store.seen(memberId), child, isOnForFamily)
+        val cards = WhatsNew.pending(releases, installedVersion, store.seen(memberId), child)
         // A card put off once shows this time for the last time, whatever is touched.
         val lastTime = cards.map { it.card.id }.toSet() intersect store.postponed(memberId)
         if (lastTime.isNotEmpty()) store.addSeen(memberId, lastTime)

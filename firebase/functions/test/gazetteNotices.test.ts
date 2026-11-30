@@ -114,7 +114,6 @@ describe('against the emulator', () => {
     await db.doc('members/nina').set({ firstName: 'Nina', profile: 'childWithoutApp', householdId: 'h1', parentIds: ['jules'] });
     await db.doc('members/nina/devices/phone-nina').set({});
     await db.doc('config/family').set({ ownerMemberId: 'camille' });
-    await db.doc('config/app').set({ features: {} });
     await db.doc('gazettePosts/p1').set({ authorId: 'camille', authorName: 'Camille', text: 'Au parc', photoIds: [], mentionIds: [] });
     await db.doc('gazetteThreads/post:p1/comments/c0').set(comment({ authorId: 'ines', authorName: 'Ines' }));
     await db.doc('trips/t1').set({ readerIds: ['camille', 'jules'] });

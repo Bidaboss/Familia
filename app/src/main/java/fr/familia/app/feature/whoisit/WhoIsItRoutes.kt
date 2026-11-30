@@ -24,7 +24,7 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayLink
-import fr.familia.app.core.ui.LocalFeatureFlags
+import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.home.HomeChip
 import kotlinx.coroutines.flow.flowOf
@@ -49,7 +49,7 @@ private fun rememberMemory(): WhoIsItMemory {
 private fun postViewModel(container: AppContainer?, currentMember: Member, postId: String): WhoIsItPostViewModel {
     val memory = rememberMemory()
     val viewingAs = LocalViewAs.current.viewed != null
-    val isOwner = LocalFeatureFlags.current.isOwner
+    val isOwner = LocalIsOwner.current
     return viewModel(
         key = "whoIsIt-$postId-${currentMember.id}-$viewingAs",
         factory = viewModelFactory {

@@ -4,7 +4,7 @@
 // one grouped notice a day at most, in the evening, with no reminder ever.
 import { FieldValue, Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { parisDay, type Notice } from './logic';
-import { featureOn, loadMembers, notify, type Sender } from './store';
+import { loadMembers, notify, type Sender } from './store';
 
 export type ExpenseContainerType = 'trip' | 'event';
 
@@ -134,8 +134,7 @@ async function sharing(db: Firestore, type: ExpenseContainerType, id: string): P
 /**
  * Once a day from [EXPENSE_NOTICE_HOUR], each open book tells its adult participants what the others
  * added since the last notice. expenseNotices/{bookId} keeps the day and the time of the last one
- * (only the functions use it): a book never gets two notices on the same day. While the module
- * `expenses` is off, only the admin principal is told, like every module behind its switch.
+ * (only the functions use it): a book never gets two notices on the same day.
  */
 export async function sendExpenseNotices(db: Firestore, send: Sender, now: Date): Promise<number> {
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' }).format(now));
@@ -143,8 +142,6 @@ export async function sendExpenseNotices(db: Firestore, send: Sender, now: Date)
   const books = await db.collection('expenseBooks').where('closed', '==', false).get();
   if (books.empty) return 0;
   const today = parisDay(now);
-  const on = await featureOn(db, 'expenses');
-  const owner = on ? null : (await db.doc('config/family').get()).get('ownerMemberId');
   const members = await loadMembers(db);
   let told = 0;
   for (const book of books.docs) {
@@ -167,8 +164,7 @@ export async function sendExpenseNotices(db: Firestore, send: Sender, now: Date)
     if (added.empty) continue;
     const list: NewExpense[] = added.docs.map((e) => ({ authorId: String(e.get('authorId') ?? ''), amountCents: Number(e.get('amountCents') ?? 0) }));
     const recipients = members
-      .filter((m) => m.profile === 'adult' && container.ids.has(m.id))
-      .filter((m) => on || (typeof owner === 'string' && m.id === owner));
+      .filter((m) => m.profile === 'adult' && container.ids.has(m.id));
     for (const member of recipients) {
       const notice = expenseNotice({ type, id: containerId }, container.title, member.id, list);
       if (notice && (await notify(db, send, [member.id], notice)) > 0) told++;

@@ -48,7 +48,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.mention.MentionText
-import fr.familia.app.core.model.Feature
 import fr.familia.app.core.model.HelpKind
 import fr.familia.app.core.model.HelpRequest
 import fr.familia.app.core.model.HelpStatus
@@ -64,7 +63,6 @@ import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.LoadingState
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.ui.PendingSign
 import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormOutlineButton
@@ -198,7 +196,7 @@ private fun Content(
             Text(kindLabel(request.kind), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
             Text(whenLabel(request, state.today), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             // Like an event (récit 74): the place, with the route as soon as there is an address.
-            placeView(request.placeKind, request.place, request.placeHouseholdId, state.households, LocalFeatureFlags.current.isOn(Feature.Places))?.let { place ->
+            placeView(request.placeKind, request.place, request.placeHouseholdId, state.households, true)?.let { place ->
                 Text(place.text, style = MaterialTheme.typography.bodyLarge)
                 place.directions?.let { DirectionsButton(it) }
             }

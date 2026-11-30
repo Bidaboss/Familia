@@ -1,7 +1,6 @@
 package fr.familia.app.feature.members.admin
 
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
@@ -11,14 +10,12 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Family
-import fr.familia.app.core.model.Feature
 import fr.familia.app.feature.discover.Discover
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.crashGroups
 import fr.familia.app.core.model.newCount
 import fr.familia.app.core.share.hasInstallLink
 import fr.familia.app.core.share.shareApp
-import fr.familia.app.core.ui.LocalFeatureFlags
 import fr.familia.app.core.viewas.LocalViewAs
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
@@ -42,8 +39,6 @@ fun AdministrationRoute(
     onOpenAnnouncements: (() -> Unit)? = null,
     /** « Surprises offertes récemment » (brief cadeaux § 9). */
     onOpenOfferedSurprises: (() -> Unit)? = null,
-    /** « Voir où » under a module switch: the screen that shows it, or null. */
-    seeWhere: (Feature) -> (() -> Unit)? = { null },
 ) {
     val viewModel: AdministrationViewModel = viewModel(
         factory = viewModelFactory {
@@ -59,15 +54,11 @@ fun AdministrationRoute(
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val failed by viewModel.actionFailed.collectAsStateWithLifecycle()
-    val features by viewModel.features.collectAsStateWithLifecycle()
     val consumption by viewModel.consumption.collectAsStateWithLifecycle()
     val challenges by viewModel.challenges.collectAsStateWithLifecycle()
     val leftovers by viewModel.capsuleLeftovers.collectAsStateWithLifecycle()
     val rotation by viewModel.rotation.collectAsStateWithLifecycle()
     val discoverKeys by viewModel.discoverOrder.collectAsStateWithLifecycle()
-    val flags = LocalFeatureFlags.current
-    // The card only shows when the tree is on for the admin principal (always, while in test).
-    val treeOn = LocalFeatureFlags.current.isOn(Feature.Tree)
     // « Voir comme » (PRD, rôles): every other member, by first name.
     val startViewAs = LocalViewAs.current.start
     val families = remember(container) { container?.memberRepository?.observeFamily()?.catch { } ?: flowOf(null) }
@@ -83,53 +74,45 @@ fun AdministrationRoute(
         container?.crashRepository?.observeAll()?.map { crashGroups(it).size }?.catch { emit(0) } ?: flowOf(0)
     }
     val crashCount by crashKinds.collectAsStateWithLifecycle(initialValue = 0)
-    CompositionLocalProvider(LocalFeatureSeeWhere provides seeWhere) {
-        AdministrationScreen(
-            state = state,
-            onBack = onBack,
-            onRetry = viewModel::retry,
-            onSetChef = viewModel::setChef,
-            onAddHousehold = viewModel::addHousehold,
-            onDeleteHousehold = viewModel::deleteHousehold,
-            onOpenExport = onOpenExport,
-            onOpenUsage = onOpenUsage,
-            actionFailed = failed,
-            onFailureShown = viewModel::failureShown,
-            features = features,
-            onSetFeature = viewModel::setFeature,
-            onRenameHousehold = viewModel::renameHousehold,
-            consumption = consumption,
-            challenges = if (treeOn) challenges else emptyList(),
-            onPickChallenge = if (treeOn) viewModel::pickChallenge else null,
-            capsuleLeftovers = leftovers,
-            onDeleteCapsuleLeftovers = viewModel::deleteCapsuleLeftovers,
-            rotation = rotation,
-            onSaveRotation = if (treeOn) viewModel::saveRotation else null,
-            viewAsMembers = viewAsMembers,
-            onViewAs = startViewAs,
-            // Only the admin principal opens Administration: the name in the message is their own.
-            onShareApp = if (hasInstallLink()) { { shareApp(context, currentMember.firstName) } } else null,
-            onOpenFeedback = onOpenFeedback,
-            feedbackUnseen = newCount(feedback),
-            onOpenCrashes = onOpenCrashes.takeIf { container?.crashRepository != null },
-            crashCount = crashCount,
-            // Read for the family: switched off, even the admin principal does not see the entry.
-            onOpenAnnouncements = onOpenAnnouncements.takeIf {
-                flags.isOnForFamily(Feature.AdminAnnouncements) && container?.announcementRepository != null
-            },
-            onOpenOfferedSurprises = onOpenOfferedSurprises.takeIf { container?.surpriseRepository != null },
-            // Shown while « À découvrir » is on (always for the admin principal while in test).
-            discoverOrder = Discover.order(discoverKeys),
-            discoverInTutorial = Discover.inTutorial(flags::isOn),
-            onSaveDiscoverOrder = if (flags.isOn(Feature.Discover)) viewModel::saveDiscoverOrder else null,
-            calendarLinks = calendarLinksCard(container, family, flags.isOn(Feature.CalendarFeed)),
-        )
-    }
+    AdministrationScreen(
+        state = state,
+        onBack = onBack,
+        onRetry = viewModel::retry,
+        onSetChef = viewModel::setChef,
+        onAddHousehold = viewModel::addHousehold,
+        onDeleteHousehold = viewModel::deleteHousehold,
+        onOpenExport = onOpenExport,
+        onOpenUsage = onOpenUsage,
+        actionFailed = failed,
+        onFailureShown = viewModel::failureShown,
+        onRenameHousehold = viewModel::renameHousehold,
+        consumption = consumption,
+        challenges = challenges,
+        onPickChallenge = viewModel::pickChallenge,
+        capsuleLeftovers = leftovers,
+        onDeleteCapsuleLeftovers = viewModel::deleteCapsuleLeftovers,
+        rotation = rotation,
+        onSaveRotation = viewModel::saveRotation,
+        viewAsMembers = viewAsMembers,
+        onViewAs = startViewAs,
+        // Only the admin principal opens Administration: the name in the message is their own.
+        onShareApp = if (hasInstallLink()) { { shareApp(context, currentMember.firstName) } } else null,
+        onOpenFeedback = onOpenFeedback,
+        feedbackUnseen = newCount(feedback),
+        onOpenCrashes = onOpenCrashes.takeIf { container?.crashRepository != null },
+        crashCount = crashCount,
+        onOpenAnnouncements = onOpenAnnouncements.takeIf { container?.announcementRepository != null },
+        onOpenOfferedSurprises = onOpenOfferedSurprises.takeIf { container?.surpriseRepository != null },
+        discoverOrder = Discover.order(discoverKeys),
+        discoverInTutorial = Discover.IN_TUTORIAL,
+        onSaveDiscoverOrder = viewModel::saveDiscoverOrder,
+        calendarLinks = calendarLinksCard(container, family),
+    )
 }
 
-/** « Liens d'agenda » once the calendar link is on (always for the admin principal, who tries it). */
-private fun calendarLinksCard(container: AppContainer?, family: Family?, on: Boolean): (@Composable () -> Unit)? {
+/** « Liens d'agenda »: cut an adult's calendar link. */
+private fun calendarLinksCard(container: AppContainer?, family: Family?): (@Composable () -> Unit)? {
     val repository = container?.calendarFeedRepository ?: return null
-    if (!on || family == null) return null
+    if (family == null) return null
     return { CalendarLinksSection(family, repository) }
 }
