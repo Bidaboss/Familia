@@ -29,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -160,6 +161,13 @@ fun FeedList(
         saver = androidx.compose.foundation.lazy.LazyListState.Saver,
         key = "gazette-list",
     ) { androidx.compose.foundation.lazy.LazyListState() }
+    // Back from a tile, the gazette comes back on the card that was touched (retour du 30/11). The saved
+    // index alone is not enough: the cards come back in several steps (the family, then each source), so
+    // a first, shorter list clamped the index and the gazette came back near the top. The key of the
+    // first card shown is kept with its offset, and the list goes back to it once that card is there.
+    var anchorKey by rememberSaveable(key = "gazette-anchor-key") { mutableStateOf<String?>(null) }
+    var anchorOffset by rememberSaveable(key = "gazette-anchor-offset") { mutableIntStateOf(0) }
+    var restoring by remember { mutableStateOf(anchorKey != null) }
     if (cards == null || context == null) {
         Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         return
@@ -191,6 +199,32 @@ fun FeedList(
     val openDay = fr.familia.app.feature.planning.LocalOpenPlanningOn.current.takeIf { !context.readOnly }
     val scope = rememberCoroutineScope()
     val topGone by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
+    val itemKeys = feedItemKeys(top != null, cards, state.canLoadMore)
+    LaunchedEffect(itemKeys, restoring) {
+        if (!restoring) return@LaunchedEffect
+        anchorIndex(itemKeys, anchorKey)?.let { index ->
+            listState.scrollToItem(index, anchorOffset)
+            restoring = false
+        }
+    }
+    // A card gone in the meantime: the gazette stays where it is, and follows the scroll again.
+    LaunchedEffect(restoring) {
+        if (restoring) {
+            delay(ANCHOR_WAIT_MS)
+            restoring = false
+        }
+    }
+    LaunchedEffect(listState) {
+        snapshotFlow {
+            val index = listState.firstVisibleItemIndex
+            listState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == index }?.key?.toString() to listState.firstVisibleItemScrollOffset
+        }.collect { (key, offset) ->
+            if (!restoring && key != null) {
+                anchorKey = key
+                anchorOffset = offset
+            }
+        }
+    }
     Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
     LazyColumn(
         state = listState,
@@ -200,9 +234,9 @@ fun FeedList(
         // 8 dp between two actualités of a day (PRODUIT-127); the day titles keep their 12 dp.
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        top?.let { item(key = "top") { it() } }
+        top?.let { item(key = FEED_TOP_KEY) { it() } }
         if (cards.isEmpty()) {
-            item(key = "empty") {
+            item(key = FEED_EMPTY_KEY) {
                 Text(
                     stringResource(R.string.feed_empty),
                     style = MaterialTheme.typography.bodyLarge,
@@ -212,7 +246,7 @@ fun FeedList(
             }
         }
         feedDays(cards).forEach { (day, onDay) ->
-            item(key = "day-$day") {
+            item(key = feedDayKey(day)) {
                 val label = feedDayLabel(day, context.today, todayLabel, yesterdayLabel)
                 FeedDayHeader(
                     label,
@@ -236,7 +270,7 @@ fun FeedList(
             }
         }
         if (state.canLoadMore) {
-            item(key = "more") {
+            item(key = FEED_MORE_KEY) {
                 // A button of cream glass, dark brown text (prototype), readable on the photo.
                 Button(
                     onClick = state.onMore,
@@ -270,6 +304,30 @@ fun FeedList(
     }
     }
 }
+
+private const val FEED_TOP_KEY = "top"
+private const val FEED_EMPTY_KEY = "empty"
+private const val FEED_MORE_KEY = "more"
+
+/** How long the gazette waits for the card it was on before following the scroll again. */
+private const val ANCHOR_WAIT_MS = 5_000L
+
+internal fun feedDayKey(day: java.time.LocalDate): String = "day-$day"
+
+/** The keys of the items of [FeedList], in their order: the same as its LazyColumn. */
+internal fun feedItemKeys(hasTop: Boolean, cards: List<FeedCard>, canLoadMore: Boolean): List<String> = buildList {
+    if (hasTop) add(FEED_TOP_KEY)
+    if (cards.isEmpty()) add(FEED_EMPTY_KEY)
+    feedDays(cards).forEach { (day, onDay) ->
+        add(feedDayKey(day))
+        onDay.forEach { add(it.key) }
+    }
+    if (canLoadMore) add(FEED_MORE_KEY)
+}
+
+/** Where the gazette goes back to: the item of [anchor], once it is in the list; null: not yet. */
+internal fun anchorIndex(keys: List<String>, anchor: String?): Int? =
+    anchor?.let { keys.indexOf(it) }?.takeIf { it >= 0 }
 
 /** The last cards shown for a member, kept for the session so the gazette reopens as it was. */
 internal object FeedCardsMemory {

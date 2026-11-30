@@ -89,6 +89,24 @@ class FeedTest {
     }
 
     @Test
+    fun `back from a tile the gazette finds the touched card again even when the cards come back in steps`() {
+        val a = Card("post:a", "2026-11-30T10:00:00Z")
+        val b = Card("event:b", "2026-11-29T10:00:00Z")
+        val c = Card("photo:c", "2026-11-28T10:00:00Z")
+        val full = feedItemKeys(hasTop = true, cards = listOf(a, b, c), canLoadMore = true)
+        assertEquals(listOf("top", "day-2026-11-30", "post:a", "day-2026-11-29", "event:b", "day-2026-11-28", "photo:c", "more"), full)
+        // The touched card was the last one: a first, shorter list does not have it yet.
+        val first = feedItemKeys(hasTop = true, cards = listOf(a), canLoadMore = true)
+        assertEquals(null, anchorIndex(first, "photo:c"))
+        assertEquals(6, anchorIndex(full, "photo:c"))
+        // A new card on top moves the index, not the card the gazette goes back to.
+        val withNew = feedItemKeys(hasTop = true, cards = listOf(Card("post:n", "2026-11-30T11:00:00Z"), a, b, c), canLoadMore = false)
+        assertEquals(7, anchorIndex(withNew, "photo:c"))
+        assertEquals(null, anchorIndex(full, null))
+        assertEquals(listOf("empty"), feedItemKeys(hasTop = false, cards = emptyList(), canLoadMore = false))
+    }
+
+    @Test
     fun `the badge counts the cards of the others since I looked`() {
         val cards = listOf(
             Card("a", "2026-11-18T10:00:00Z"),
