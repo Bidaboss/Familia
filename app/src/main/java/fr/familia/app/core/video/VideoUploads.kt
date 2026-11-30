@@ -53,13 +53,15 @@ data class VideoUpload(
         private const val KEY_THUMBNAIL_PATH = "thumbnailPath"
         private const val KEY_DOCUMENT_PATH = "documentPath"
 
-        fun from(data: Data): VideoUpload? = VideoUpload(
-            localVideo = data.getString(KEY_LOCAL_VIDEO) ?: return null,
-            localThumbnail = data.getString(KEY_LOCAL_THUMBNAIL) ?: return null,
-            videoPath = data.getString(KEY_VIDEO_PATH) ?: return null,
-            thumbnailPath = data.getString(KEY_THUMBNAIL_PATH) ?: return null,
-            documentPath = data.getString(KEY_DOCUMENT_PATH),
-        )
+        fun from(data: Data): VideoUpload? {
+            return VideoUpload(
+                localVideo = data.getString(KEY_LOCAL_VIDEO) ?: return null,
+                localThumbnail = data.getString(KEY_LOCAL_THUMBNAIL) ?: return null,
+                videoPath = data.getString(KEY_VIDEO_PATH) ?: return null,
+                thumbnailPath = data.getString(KEY_THUMBNAIL_PATH) ?: return null,
+                documentPath = data.getString(KEY_DOCUMENT_PATH),
+            )
+        }
     }
 }
 
