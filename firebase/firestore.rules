@@ -3650,6 +3650,38 @@ service cloud.firestore {
 
     // --- App updates (lot 10) ---------------------------------------------------------------------
 
+    // usage/{memberId}/days/{day}: the time spent in the app, counted on the phone and sent once
+    // a day (PRD, récit 1 nonies): the openings and the seconds per part of the app, never what
+    // was read or written. Each member writes their own days only. The admin principal reads
+    // everyone's, and the responsible adults of a child read that child's (carte EXPERT-5).
+    // Nobody deletes: the TTL policy on expireAt (firestore.indexes.json) erases them after 13 months.
+    function isUsageSeconds(seconds, key) {
+      return !(key in seconds) || (seconds[key] is int && seconds[key] >= 0 && seconds[key] <= 86400);
+    }
+
+    function isValidUsageDay(d, day) {
+      return hasExactly(d, ['day', 'opens', 'seconds', 'expireAt'])
+        && isDay(day) && d.day == day
+        && d.opens is int && d.opens >= 0 && d.opens <= 500
+        && d.seconds is map
+        && d.seconds.keys().hasOnly(['home', 'planning', 'gifts', 'help', 'goodNews', 'weeklyQuestion', 'trips', 'family', 'other'])
+        && isUsageSeconds(d.seconds, 'home') && isUsageSeconds(d.seconds, 'planning')
+        && isUsageSeconds(d.seconds, 'gifts') && isUsageSeconds(d.seconds, 'help')
+        && isUsageSeconds(d.seconds, 'goodNews') && isUsageSeconds(d.seconds, 'weeklyQuestion')
+        && isUsageSeconds(d.seconds, 'trips') && isUsageSeconds(d.seconds, 'family')
+        && isUsageSeconds(d.seconds, 'other')
+        && d.expireAt is timestamp;
+    }
+
+    match /usage/{memberId}/days/{day} {
+      allow read: if isMember()
+        && (isOwner() || myMemberId() in get(memberPath(memberId)).data.parentIds);
+      allow create, update: if isMember()
+        && memberId == myMemberId()
+        && isValidUsageDay(nd(), day);
+      allow delete: if false;
+    }
+
     // --- « Rejoignez-moi » (PRD, récit 33) ---------------------------------------------------------
     //
     // joinMe/{shareId}: a place sent by a member to the members they ticked (nobody is ticked at
