@@ -56,13 +56,17 @@ class AudienceTest {
     }
 
     @Test
-    fun `an event for a few members is seen only by them, their adults and the admin principal`() {
+    fun `an event is seen only by those it concerns, whatever the list (l'admin, 30-11)`() {
         val help = EventTarget.ForMembers(listOf("adult2"))
         assertFalse(canSee(help, me, family))
-        assertTrue(canSee(help, TestFamily.admin, family))
+        // The admin principal too: only those concerned.
+        assertFalse(canSee(help, TestFamily.admin, family))
         assertTrue(canSee(EventTarget.ForMembers(listOf("kid1")), me, family))
         assertFalse(canSee(help, null, family))
         assertTrue(canSee(EventTarget.ForFamily, me, family))
-        assertTrue(canSee(EventTarget.ForHousehold("h2"), me, family))
+        // The event of another household stays in that household.
+        assertFalse(canSee(EventTarget.ForHousehold("h2"), me, family))
+        assertTrue(canSee(EventTarget.ForHousehold("h1"), me, family))
+        assertFalse(canSee(EventTarget.ForSelf("adult2"), me, family))
     }
 }
