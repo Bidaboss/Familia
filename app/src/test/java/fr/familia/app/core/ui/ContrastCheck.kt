@@ -7,6 +7,7 @@ import android.view.ViewGroup
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Rect
@@ -55,7 +56,9 @@ fun ComposeContentTestRule.checkContrast(look: Look, screens: List<Pair<String, 
     // The clock moves only when told to: a slideshow or a spinner never stops, and would keep the test waiting.
     mainClock.autoAdvance = false
     setContent {
-        FamiliaTheme(darkTheme = look.dark, theme = look.theme) { Surface { screens[shown].second() } }
+        // A fresh composition for each screen: two pages in a row on the same frame (the capsules,
+        // then a capsule) must not leave the texts of the first one in the tree of the second.
+        FamiliaTheme(darkTheme = look.dark, theme = look.theme) { Surface { key(shown) { screens[shown].second() } } }
     }
     val problems = mutableListOf<String>()
     screens.forEachIndexed { index, (name, _) ->
