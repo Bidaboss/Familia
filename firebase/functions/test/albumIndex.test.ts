@@ -6,7 +6,7 @@ import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import {
   addLine, albumAccess, albumRecordLine, ALBUM_INDEX_MARKER, indexExistingPhotosOnce, momentsKey, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums,
-  parseAlbumKey, postLines, refreshAlbum, isWhoIsItRevealed, removeLinesOf, revealWhoIsItIfDue, sendBackMovedPhotos, whoIsItLine,
+  parseAlbumKey, postLines, refreshAlbum, isWhoIsItRevealed, removeLinesOf, removePostPhoto, revealWhoIsItIfDue, sendBackMovedPhotos, whoIsItLine,
   wholeFamily,
 } from '../src/albumIndex';
 
@@ -245,5 +245,38 @@ describe('the photos from before Albums v2', () => {
     assert.deepEqual((await db.collection('albumPhotos').get()).docs.map((d) => d.id).sort(), [
       'event~e1~lou_1', 'post~p1~a', 'post~p1~b', 'trip~t1~lou_2', 'whoisit~w1~photo',
     ]);
+  });
+});
+
+describe('a photo of Moments removed from Albums (Q4)', () => {
+  beforeEach(clear);
+
+  const line = (photoId: string) => ({
+    source: 'post', sourcePath: 'gazettePosts/p1',
+    path: `gazettePosts/lou/p1/${photoId}.jpg`, thumbPath: `gazettePosts/lou/p1/${photoId}-thumb.jpg`,
+  });
+
+  test('leaves its publication with its files; the publication stays while it has a photo or a text', async () => {
+    const removed: string[][] = [];
+    const remove = async (paths: string[]) => { removed.push(paths); };
+    await db.doc('gazettePosts/p1').set({ authorId: 'lou', text: '', photoIds: ['a', 'b'] });
+    assert.equal(await removePostPhoto(db, remove, line('a')), 'photo');
+    assert.deepEqual((await db.doc('gazettePosts/p1').get()).get('photoIds'), ['b']);
+    assert.deepEqual(removed, [['gazettePosts/lou/p1/a.jpg', 'gazettePosts/lou/p1/a-thumb.jpg']]);
+
+    // Its last photo, no text: the publication goes (its trigger takes its files and thread).
+    assert.equal(await removePostPhoto(db, remove, line('b')), 'post');
+    assert.equal((await db.doc('gazettePosts/p1').get()).exists, false);
+    assert.equal(removed.length, 1);
+
+    // Already gone, or another kind of line: nothing.
+    assert.equal(await removePostPhoto(db, remove, line('b')), 'none');
+    assert.equal(await removePostPhoto(db, remove, { ...line('a'), source: 'event' }), 'none');
+  });
+
+  test('a publication with a text keeps it, without photo', async () => {
+    await db.doc('gazettePosts/p1').set({ authorId: 'lou', text: 'Belle journée', photoIds: ['a'] });
+    assert.equal(await removePostPhoto(db, async () => {}, line('a')), 'photo');
+    assert.deepEqual((await db.doc('gazettePosts/p1').get()).data(), { authorId: 'lou', text: 'Belle journée', photoIds: [] });
   });
 });

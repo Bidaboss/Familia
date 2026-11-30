@@ -3630,10 +3630,39 @@ service cloud.firestore {
         && isAlbumMoveTarget(request.resource.data.albumKey)
         && request.resource.data.movedBy == myMemberId()
         && request.resource.data.movedAt == request.time;
+      // Supprimer une photo de Moments (Q4 de PRODUIT, 30/11): the phone takes its line out, the
+      // server takes it out of its publication (onAlbumPhotoWritten). A photo of an event or a trip
+      // goes with its own record, and the photo of a « Qui est-ce ? » with its devinette.
+      allow delete: if isAlbumPhotoRemover(resource.data) && resource.data.source == 'post';
+    }
+
+    // « ＋ Nouvel album » (Q3 de PRODUIT, 30/11): any member makes one, seen by the whole family,
+    // empty at first; its creator renames it, its creator or the admin principal removes it (the
+    // photos moved into it go back where they came from). The server keeps its count and its cover.
+    function isAlbumTitle(value) {
+      return value is string && value.trim().size() >= 1 && value.size() <= 60;
+    }
+
+    function isNewCustomAlbum(albumKey, a) {
+      return albumKey.matches('^custom:[A-Za-z0-9]{1,40}$')
+        && a.keys().hasOnly(['kind', 'refId', 'title', 'date', 'month', 'photoCount', 'visibility', 'movable', 'creatorId', 'createdAt'])
+        && a.keys().hasAll(['kind', 'refId', 'title', 'date', 'month', 'photoCount', 'visibility', 'movable', 'creatorId', 'createdAt'])
+        && a.kind == 'custom'
+        && a.refId == albumKey.split(':')[1]
+        && isAlbumTitle(a.title)
+        && isDay(a.date)
+        && a.month == a.date.split('-')[0] + '-' + a.date.split('-')[1]
+        && a.photoCount == 0
+        && a.visibility == 'family'
+        && a.movable == true;
     }
 
     match /albums/{albumKey} {
       allow read: if isMember() && seesAlbumLine(resource.data);
+      allow create: if isMember() && isNewCustomAlbum(albumKey, nd()) && byMe('creatorId') && isNow('createdAt');
+      allow update: if isMember() && resource.data.kind == 'custom' && wasByMe('creatorId')
+        && changedOnly(['title']) && isAlbumTitle(nd().title);
+      allow delete: if isMember() && resource.data.kind == 'custom' && (wasByMe('creatorId') || isOwner());
     }
 
     // trips/{tripId}/photos/{photoId}. The followers see the photos; each participant adds their own.

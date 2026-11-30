@@ -17,7 +17,7 @@ import { onRequest } from 'firebase-functions/v2/https';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
 import {
-  addLine, albumRecordLine, indexExistingPhotosOnce, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums, postLines,
+  addLine, albumRecordLine, indexExistingPhotosOnce, onAlbumAccessChanged, onLineWritten, removePostPhoto, onTripChangedForAlbums, postLines,
   removeLinesOf, sendBackMovedPhotos,
 } from './albumIndex';
 import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess, revealOldWhoIsItOnce } from './whoIsItReveal';
@@ -957,7 +957,17 @@ export const onRecipeWritten = onDocumentWritten('recipes/{recipeId}', async (ev
 // Albums v2 (récit 130): a line of the index added, moved or removed. It gets who sees the album
 // it is in now, and the albums it left and joined are counted again.
 export const onAlbumPhotoWritten = onDocumentWritten('albumPhotos/{key}', async (event) => {
-  await onLineWritten(getFirestore(), event.params.key, event.data?.before.data(), event.data?.after.data());
+  const before = event.data?.before.data();
+  const after = event.data?.after.data();
+  await onLineWritten(getFirestore(), event.params.key, before, after);
+  // Supprimer une photo de Moments (Q4): it leaves its publication too.
+  if (before && !after) await removePostPhoto(getFirestore(), removeFiles, before);
+});
+
+// « ＋ Nouvel album » removed by its creator (Q3): the photos moved into it go back where they came from.
+export const onCustomAlbumDeleted = onDocumentDeleted('albums/{albumKey}', async (event) => {
+  if (!event.params.albumKey.startsWith('custom:')) return;
+  await sendBackMovedPhotos(getFirestore(), event.params.albumKey);
 });
 
 // « Qui est-ce ? » v2 (récit 131): a guess given or changed. Who answered (never what), the early
