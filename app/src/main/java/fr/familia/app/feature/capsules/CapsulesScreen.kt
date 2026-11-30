@@ -6,16 +6,14 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -25,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -105,18 +104,24 @@ fun CapsulesScreen(
     }
 }
 
+/**
+ * A plain column that scrolls: a family keeps a few dozen capsules at most, and the list draws no
+ * photo. (A lazy list left its titles in the tree of the next page in the contrast pass.)
+ */
 @Composable
 private fun CapsuleList(state: CapsulesUiState.Ready, today: LocalDate, onOpen: ((String) -> Unit)?, modifier: Modifier = Modifier) {
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        // Room at the bottom so the add button never hides the last capsule.
-        contentPadding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            // Room at the bottom so the add button never hides the last capsule.
+            .padding(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        if (state.isEmpty) item(key = "empty") { EmptyCapsules() }
-        section("toRead", R.string.capsules_to_read, null, state.toRead, CapsuleLook.ToRead, today, onOpen)
-        section("sealed", R.string.capsules_sealed, R.string.capsules_sealed_hint, state.sealed, CapsuleLook.Sealed, today, onOpen)
-        section("opened", R.string.capsules_opened, null, state.opened, CapsuleLook.Opened, today, onOpen)
+        if (state.isEmpty) EmptyCapsules()
+        Section(R.string.capsules_to_read, null, state.toRead, CapsuleLook.ToRead, today, onOpen)
+        Section(R.string.capsules_sealed, R.string.capsules_sealed_hint, state.sealed, CapsuleLook.Sealed, today, onOpen)
+        Section(R.string.capsules_opened, null, state.opened, CapsuleLook.Opened, today, onOpen)
     }
 }
 
@@ -127,8 +132,8 @@ internal enum class CapsuleLook(val emoji: String, val round: Color) {
     Opened("📬", Color(0xFFE4EEF7)),
 }
 
-private fun LazyListScope.section(
-    key: String,
+@Composable
+private fun Section(
     @StringRes title: Int,
     @StringRes hint: Int?,
     rows: List<CapsuleRow>,
@@ -137,8 +142,10 @@ private fun LazyListScope.section(
     onOpen: ((String) -> Unit)?,
 ) {
     if (rows.isEmpty()) return
-    item(key = "title-$key") { SectionTitle(stringResource(title), hint?.let { stringResource(it) }) }
-    items(rows, key = { "$key-${it.capsule.id}" }) { row -> CapsuleListCard(row, look, today, onOpen?.let { open -> { open(row.capsule.id) } }) }
+    SectionTitle(stringResource(title), hint?.let { stringResource(it) })
+    rows.forEach { row ->
+        key(row.capsule.id) { CapsuleListCard(row, look, today, onOpen?.let { open -> { open(row.capsule.id) } }) }
+    }
 }
 
 /** A white title on the photo, with its shadow; the ink of the theme without a photo. */
