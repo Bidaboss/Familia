@@ -31,6 +31,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -40,6 +41,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.frenchDate
 import java.time.Instant
 import java.time.LocalDate
@@ -47,7 +49,7 @@ import java.time.ZoneOffset
 import java.util.Locale
 
 /**
- * A choice of a form in a pill (DESIGN-50): outlined, dark when chosen, 56 dp high. It is a radio
+ * A choice of a form in a pill (DESIGN-50): white and outlined, brown when chosen, 56 dp high. It is a radio
  * button for TalkBack, inside a [ChipGroup]. [description] replaces the text when it says too
  * little (« Mer. 25 » is read « mercredi 25 novembre »).
  */
@@ -61,12 +63,12 @@ fun FormChip(
     description: String? = null,
     enabled: Boolean = true,
 ) {
-    val colors = MaterialTheme.colorScheme
+    // Habillage v2 (30/11): white with a thin beige edge, brown when chosen.
     Surface(
-        shape = RoundedCornerShape(16.dp),
-        color = if (selected) colors.inverseSurface else colors.surface,
-        contentColor = if (selected) colors.inverseOnSurface else colors.onSurface,
-        border = if (selected) null else BorderStroke(1.5.dp, colors.outlineVariant),
+        shape = RoundedCornerShape(28.dp),
+        color = if (selected) GlassColors.Brown else Color.White,
+        contentColor = if (selected) Color.White else GlassColors.Brown,
+        border = if (selected) null else BorderStroke(1.5.dp, ChipEdge),
         modifier = modifier
             .heightIn(min = 56.dp)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick)
@@ -84,6 +86,9 @@ fun FormChip(
         }
     }
 }
+
+/** The thin beige edge of a pill not chosen (maquette formulaire-evenement-v2). */
+private val ChipEdge = Color(0xFFE3D6C8)
 
 /** Pills that go to the line when they no longer fit (large text): one radio group for TalkBack. */
 @OptIn(ExperimentalLayoutApi::class)
