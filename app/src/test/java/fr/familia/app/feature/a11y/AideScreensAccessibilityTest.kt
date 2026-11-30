@@ -25,8 +25,6 @@ import fr.familia.app.feature.gooddeals.edit.GoodDealFormError
 import fr.familia.app.core.model.GoodDealCategory
 import fr.familia.app.feature.gooddeals.edit.GoodDealEditUiState
 import fr.familia.app.feature.gooddeals.edit.GoodDealForm
-import fr.familia.app.feature.gooddeals.list.GoodDealsScreen
-import fr.familia.app.feature.gooddeals.list.previewGoodDeals
 import fr.familia.app.feature.goodnews.detail.GoodNewsDetailScreen
 import fr.familia.app.feature.goodnews.detail.GoodNewsDetailUiState
 import fr.familia.app.feature.goodnews.edit.GoodNewsEditScreen
@@ -38,16 +36,12 @@ import fr.familia.app.feature.helprequests.detail.HelpRequestDetailScreen
 import fr.familia.app.feature.helprequests.detail.previewHelpRequestDetail
 import fr.familia.app.feature.helprequests.edit.HelpRequestEditScreen
 import fr.familia.app.feature.helprequests.edit.previewHelpRequestEdit
-import fr.familia.app.feature.helprequests.list.HelpRequestsScreen
-import fr.familia.app.feature.helprequests.list.previewHelpRequests
 import fr.familia.app.feature.lending.detail.LendItemDetailScreen
 import fr.familia.app.feature.lending.detail.LendItemDetailUiState
 import fr.familia.app.feature.lending.edit.LendFormError
 import fr.familia.app.feature.lending.edit.LendItemEditScreen
 import fr.familia.app.feature.lending.edit.LendItemEditUiState
 import fr.familia.app.feature.lending.edit.LendItemForm
-import fr.familia.app.feature.lending.list.LendItemsScreen
-import fr.familia.app.feature.lending.list.previewLendItems
 import fr.familia.app.feature.members.admin.AdministrationScreen
 import fr.familia.app.feature.members.admin.previewAdministrationState
 import fr.familia.app.feature.wishes.BirthdayCardsContent
@@ -84,9 +78,6 @@ class AideScreensAccessibilityTest {
     private fun page(content: @Composable () -> Unit) = check { Column(Modifier.verticalScroll(rememberScrollState())) { content() } }
 
     @Test
-    fun `Entraide`() = check { HelpRequestsScreen(previewHelpRequests(), {}, {}, {}) }
-
-    @Test
     fun `a request of Entraide`() = check { HelpRequestDetailScreen(previewHelpRequestDetail(), {}, {}, {}, {}, {}, {}, {}, {}, {}) }
 
     @Test
@@ -94,9 +85,6 @@ class AideScreensAccessibilityTest {
 
     @Test
     fun `ask for help`() = check { HelpRequestEditScreen(previewHelpRequestEdit(), {}, {}, {}, {}, {}) }
-
-    @Test
-    fun `Bons plans`() = check { GoodDealsScreen(previewGoodDeals(), today, {}, {}, {}) }
 
     @Test
     fun `a bon plan`() = check {
@@ -129,9 +117,6 @@ class AideScreensAccessibilityTest {
             {}, {}, {},
         )
     }
-
-    @Test
-    fun `On se prête`() = check { LendItemsScreen(previewLendItems(), {}, {}, {}) }
 
     @Test
     fun `a thing to lend`() = check {

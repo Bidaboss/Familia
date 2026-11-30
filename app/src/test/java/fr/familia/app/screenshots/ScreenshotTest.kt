@@ -80,8 +80,6 @@ import fr.familia.app.feature.helprequests.detail.previewHelpRequestDetail
 import fr.familia.app.feature.helprequests.edit.HelpFormError
 import fr.familia.app.feature.helprequests.edit.HelpRequestEditScreen
 import fr.familia.app.feature.helprequests.edit.previewHelpRequestEdit
-import fr.familia.app.feature.helprequests.list.HelpRequestsScreen
-import fr.familia.app.feature.helprequests.list.previewHelpRequests
 import fr.familia.app.core.ui.ClayCardSamples
 import fr.familia.app.feature.gifts.GiftsScreen
 import fr.familia.app.feature.gifts.previewGifts
@@ -703,21 +701,6 @@ class ScreenshotTest {
     fun sharedWishForm() = capture("article_partage_une_idee_pour") { GiftItemEditScreen(previewSharedWishForm(), {}, {}, {}, {}) }
 
     // --- Coups de main (fil [DEV] coups de main) ---------------------------------------------------
-
-    @Test
-    fun helpRequestsLight() = capture("entraide_liste_clair") { Surface { HelpRequestsScreen(previewHelpRequests(), {}, {}, {}) } }
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun helpRequestsDark() = capture("entraide_liste_sombre", darkTheme = true) {
-        Surface { HelpRequestsScreen(previewHelpRequests(), {}, {}, {}) }
-    }
-
-    @Test
-    @Config(fontScale = 2f)
-    fun helpRequestsFontScale200() = capture("entraide_liste_police_200") {
-        Surface { HelpRequestsScreen(previewHelpRequests(), {}, {}, {}) }
-    }
 
     @Test
     fun helpRequestEditLight() = capture("entraide_demande_clair") {

@@ -16,8 +16,6 @@ import fr.familia.app.feature.gooddeals.edit.GoodDealEditUiState
 import fr.familia.app.feature.gooddeals.edit.GoodDealEditViewModel
 import fr.familia.app.feature.gooddeals.edit.GoodDealFormError
 import fr.familia.app.feature.gooddeals.edit.normalizeLink
-import fr.familia.app.feature.gooddeals.list.GoodDealsUiState
-import fr.familia.app.feature.gooddeals.list.GoodDealsViewModel
 import fr.familia.app.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -79,27 +77,6 @@ class GoodDealsTest {
         )
 
     // --- The list --------------------------------------------------------------------------------
-
-    @Test
-    fun `the list shows the running bons plans, the one ending first on top`() = runTest {
-        val address = deal("a1").copy(kind = GoodDealKind.Address, endsAt = null)
-        val repo = FakeGoodDeals(listOf(deal("late", days = 10), deal("ended", days = -1), deal("soon", days = 1, interested = listOf("adult2")), address))
-        val viewModel = GoodDealsViewModel(repo, FakeMembers(), "adult2", now = { now })
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        val state = viewModel.uiState.value as GoodDealsUiState.Success
-        assertEquals(listOf("soon", "late"), state.deals.map { it.deal.id })
-        assertTrue(state.deals.first().iAmInterested)
-        assertTrue(state.canPublish)
-    }
-
-    @Test
-    fun `a child sees the bons plans but has no Publier`() = runTest {
-        val viewModel = GoodDealsViewModel(FakeGoodDeals(listOf(deal("d1"))), FakeMembers(), "kid1", now = { now })
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        val state = viewModel.uiState.value as GoodDealsUiState.Success
-        assertEquals(1, state.deals.size)
-        assertFalse(state.canPublish)
-    }
 
     // --- One bon plan ----------------------------------------------------------------------------
 
@@ -211,32 +188,6 @@ class GoodDealsTest {
 
     private fun address(id: String, title: String, category: GoodDealCategory, place: String? = null, author: String = "adult1") =
         GoodDeal(id, GoodDealKind.Address, title, place = place, category = category, authorId = author, authorName = author.replaceFirstChar { it.uppercase() })
-
-    @Test
-    fun `addresses are filtered by category and found by name or town, without accents`() = runTest {
-        val repo = FakeGoodDeals(
-            listOf(
-                address("a1", "Dr Martin, dentiste", GoodDealCategory.Health, "Lyon"),
-                address("a2", "Garage Durand", GoodDealCategory.Car, "Villeurbanne"),
-                address("a3", "Pédiatre Bernard", GoodDealCategory.Health, "Écully"),
-            ),
-        )
-        val viewModel = GoodDealsViewModel(repo, FakeMembers(), "adult2", now = { now })
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        fun ids() = (viewModel.uiState.value as GoodDealsUiState.Success).addresses.map { it.deal.id }
-        assertEquals(listOf("a1", "a2", "a3"), ids())
-        viewModel.pickCategory(GoodDealCategory.Health)
-        assertEquals(listOf("a1", "a3"), ids())
-        viewModel.search("ecully")
-        assertEquals(listOf("a3"), ids())
-        viewModel.pickCategory(GoodDealCategory.Health)
-        viewModel.search("pediatre ECULLY")
-        assertEquals(listOf("a3"), ids())
-        viewModel.search("Paris")
-        val state = viewModel.uiState.value as GoodDealsUiState.Success
-        assertTrue(state.addresses.isEmpty())
-        assertTrue(state.hasAddresses)
-    }
 
     @Test
     fun `an adult recommends an address too, not its author nor a child`() = runTest {

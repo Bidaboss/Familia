@@ -14,8 +14,6 @@ import fr.familia.app.feature.helprequests.detail.cleanNote
 import fr.familia.app.feature.helprequests.edit.HelpFormError
 import fr.familia.app.feature.helprequests.edit.HelpRequestEditUiState
 import fr.familia.app.feature.helprequests.edit.HelpRequestEditViewModel
-import fr.familia.app.feature.helprequests.list.HelpRequestsUiState
-import fr.familia.app.feature.helprequests.list.HelpRequestsViewModel
 import fr.familia.app.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -40,25 +38,6 @@ class HelpRequestViewModelsTest {
     private val today = LocalDate.of(2026, 12, 1)
 
     // --- The tab ---------------------------------------------------------------------------------
-
-    @Test
-    fun `the tab lists open requests first, then taken ones, by date`() = runTest {
-        val repo = FakeHelpRequests(
-            listOf(
-                helpRequest("late", TestFamily.adult, listOf("adult2"), date = today.plusDays(5)),
-                helpRequest("taken", TestFamily.adult, listOf("adult2"), date = today.plusDays(1), status = HelpStatus.Taken, volunteer = TestFamily.admin),
-                helpRequest("soon", TestFamily.kid, listOf("adult1", "adult2"), date = today.plusDays(2)),
-                helpRequest("past", TestFamily.adult, listOf("adult2"), date = today.minusDays(1)),
-                helpRequest("other", TestFamily.adult, listOf("admin1")),
-            ),
-        )
-        val viewModel = HelpRequestsViewModel(repo, FakeMembers(), "adult2", today = flowOf(today))
-        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
-        val state = viewModel.uiState.value as HelpRequestsUiState.Success
-        assertEquals(listOf("soon", "late"), state.open.map { it.request.id })
-        assertEquals(listOf("taken"), state.taken.map { it.request.id })
-        assertFalse(state.open.first().isMine)
-    }
 
     // --- The form ---------------------------------------------------------------------------------
 
