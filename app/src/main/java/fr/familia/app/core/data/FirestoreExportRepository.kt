@@ -33,39 +33,18 @@ class FirestoreExportRepository(private val db: FirebaseFirestore) : ExportRepos
                 ExportAnswer(eventId, doc.id, plain(doc.data.orEmpty()))
             }
         }
-        val helpRequests = async { db.collection("helpRequests").get(Source.SERVER).await().documents.map(::toExport) }
-        val weekly = async { weeklyQuestions() }
         val capsules = async { capsules(memberId) }
         val trips = async { trips(memberId) }
         // Carnet de baroudeur (récit 112): only the admin's own; the others' are private.
         val travelPlaces = async {
             db.collection("members").document(memberId).collection("travelPlaces").get(Source.SERVER).await().documents.map(::toExport)
         }
-        val (questions, weeklyAnswers) = weekly.await()
         val (tripDocs, tripSteps, tripItems) = trips.await()
         FamilyData(
-            households.await(), members.await(), events.await(), answers.await(), helpRequests.await(), questions, weeklyAnswers,
-            capsules.await(), tripDocs, tripSteps, tripItems, travelPlaces.await(),
+            households.await(), members.await(), events.await(), answers.await(),
+            // No coups de main nor question of the week any more (l'admin, 30/11): their data is gone.
+            capsules = capsules.await(), trips = tripDocs, tripSteps = tripSteps, tripItems = tripItems, travelPlaces = travelPlaces.await(),
         )
-    }
-
-    /**
-     * The rules let anyone read the answers of a question only from its revealAt: the answers of
-     * this week's question join the backup 48 h after it is published.
-     */
-    private suspend fun weeklyQuestions(): Pair<List<ExportDocument>, List<ExportWeeklyAnswer>> = coroutineScope {
-        val questions = db.collection("weeklyQuestions").get(Source.SERVER).await().documents
-        val now = Timestamp.now()
-        val answers = questions
-            .filter { q -> q.getTimestamp("revealAt")?.let { it <= now } == true }
-            .map { q ->
-                async {
-                    q.reference.collection("answers").get(Source.SERVER).await().documents.map { a ->
-                        ExportWeeklyAnswer(q.id, a.id, plain(a.data.orEmpty()))
-                    }
-                }
-            }
-        questions.map(::toExport) to answers.flatMap { it.await() }
     }
 
     /** The rules let one read only the capsules one wrote and those opened for one: two queries. */
