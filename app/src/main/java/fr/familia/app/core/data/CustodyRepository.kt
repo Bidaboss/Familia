@@ -71,9 +71,9 @@ class FirestoreCustodyRepository(private val db: FirebaseFirestore) : CustodyRep
     }.onStart { emit(null) }.catch { emit(null) }
 
     override fun observe(): Flow<Custody> = combine(
-        watch("config", ::readConfig),
-        watch("days", ::readDays),
-        watch("override", ::readOverride),
+        watch("config", this::readConfig),
+        watch("days", this::readDays),
+        watch("override", this::readOverride),
     ) { config, days, override -> Custody(config, days, override) }
 
     override suspend fun saveConfig(config: CustodyConfig) {

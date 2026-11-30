@@ -222,12 +222,14 @@ private fun Field(value: String, onChange: (String) -> Unit, label: Int) {
 @Composable
 private fun ReadState(days: CustodyDays?) {
     val today = familyToday()
-    val (text, error) = when {
+    val error = days?.error
+    val readAt = days?.readAt
+    val (text, failed) = when {
         days == null || !days.hasUrl -> stringResource(R.string.custody_admin_no_url) to false
-        days.error != null -> days.error to true
-        days.readAt == null -> stringResource(R.string.custody_admin_not_read) to false
+        error != null -> error to true
+        readAt == null -> stringResource(R.string.custody_admin_not_read) to false
         else -> {
-            val at = days.readAt.atZone(FAMILY_ZONE)
+            val at = readAt.atZone(FAMILY_ZONE)
             val time = at.format(TIME)
             val whenRead = if (at.toLocalDate() == today) {
                 stringResource(R.string.custody_admin_read_today, time)
@@ -241,7 +243,7 @@ private fun ReadState(days: CustodyDays?) {
     Text(
         text,
         style = MaterialTheme.typography.bodyMedium,
-        color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+        color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
