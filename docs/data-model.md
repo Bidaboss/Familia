@@ -948,7 +948,7 @@ Les commentaires du mot, de la même forme que ceux d'un événement (`text` de 
 
 ### `trips/{tripId}/bags/{memberId}` (récit 62, « Ma valise », module `packingList`)
 
-La valise d'un participant pour ce voyage : une liste à cocher privée. Seuls le membre et ses adultes responsables (la valise d'un enfant) la lisent et l'écrivent, et seulement pour un participant du voyage. Ni l'admin principal ni « Voir comme » ne la lisent. Supprimée avec le voyage, quand le membre est retiré du voyage (fonction `onTripParticipantsChanged`), et avec le membre quand il est retiré de la famille.
+La valise d'un participant pour ce voyage : une liste à cocher privée. Seuls le membre et ceux qui s'occupent de lui (la valise d'un enfant : ses adultes responsables et le chef de famille de son foyer, `caresFor`) la lisent et l'écrivent, et seulement pour un participant du voyage. L'admin principal ne la lit que s'il est chef de famille du foyer de l'enfant ; « Voir comme » ne la lit pas. Supprimée avec le voyage, quand le membre est retiré du voyage (fonction `onTripParticipantsChanged`), et avec le membre quand il est retiré de la famille.
 
 | Champ | Type | Description |
 |---|---|---|

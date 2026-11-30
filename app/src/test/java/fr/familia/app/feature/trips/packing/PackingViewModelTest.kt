@@ -118,4 +118,13 @@ class PackingViewModelTest {
         // « Foyer Deux » comes before « Foyer Un », by name.
         assertEquals(listOf("adult1", "kid3", "kid1"), owners(trip, family, "adult1").map { it.memberId })
     }
+
+    @Test
+    fun `the chef de famille of a household also sees the bag of its child`() {
+        val trip = TestTrips.trip(participants = listOf("admin1", "adult1", "kid1"))
+        // admin1 is a chef de famille of h1, kid1 is a child of h1 whose adult is adult1.
+        assertEquals(listOf("admin1", "kid1"), owners(trip, TestFamily.family, "admin1").map { it.memberId })
+        // adult2 is neither the adult of kid1 nor a chef of its household.
+        assertEquals(emptyList<String>(), owners(trip, TestFamily.family, "adult2").map { it.memberId })
+    }
 }
