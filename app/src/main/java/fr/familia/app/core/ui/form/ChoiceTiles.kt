@@ -30,7 +30,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import fr.familia.app.core.theme.LocalClayColors
 
 private val ChoiceTileShape = RoundedCornerShape(16.dp)
 
@@ -87,7 +86,7 @@ fun ChoiceTile(
         modifier
             .heightIn(min = 64.dp)
             .clip(ChoiceTileShape)
-            .background(if (selected) colors.secondaryContainer else LocalClayColors.current.card)
+            .background(if (selected) colors.secondaryContainer else colors.surface)
             .border(
                 width = if (selected) 2.5.dp else 1.5.dp,
                 color = if (selected) colors.onSurface else colors.outlineVariant,

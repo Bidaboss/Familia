@@ -11,14 +11,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import fr.familia.app.core.theme.LocalClayColors
+import fr.familia.app.core.ui.GlassColors
 
 /**
  * « Supprimer » at the very bottom of a form being edited (refonte globale, recette 7): a card
@@ -27,13 +26,13 @@ import fr.familia.app.core.theme.LocalClayColors
  */
 @Composable
 fun FormDeleteButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
-    val error = MaterialTheme.colorScheme.error
+    val error = GlassColors.Danger
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.5.dp, error.copy(alpha = 0.35f)),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = error, containerColor = LocalClayColors.current.card),
+        shape = RoundedCornerShape(28.dp),
+        border = BorderStroke(2.dp, error.copy(alpha = 0.35f)),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = error, containerColor = GlassColors.Cream),
         modifier = modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 56.dp),
     ) {
         Icon(Icons.Outlined.Delete, contentDescription = null)

@@ -1,5 +1,6 @@
 package fr.familia.app.core.ui.form
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -25,7 +26,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import fr.familia.app.core.theme.LocalClayColors
+import fr.familia.app.core.ui.GlassColors
 
 /**
  * A second action of a page or a tile (plan de refonte du 21/11, §7): a 56 dp button with a contour,
@@ -42,8 +43,9 @@ fun FormOutlineButton(
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(18.dp),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = LocalClayColors.current.card),
+        shape = RoundedCornerShape(28.dp),
+        border = BorderStroke(1.5.dp, GlassColors.Line),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = GlassColors.Cream, contentColor = GlassColors.Brown),
         modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
         icon?.let {

@@ -57,10 +57,10 @@ import java.time.format.TextStyle
 import java.util.Locale
 
 /**
- * « Se répète » in pills (DESIGN-50): « Une fois », « Chaque semaine », « Chaque mois » and
- * « Autre… », which opens every rhythm. Once it repeats, a soft line says the rule and its end,
- * with « Changer » for « Se termine ». An event of a series cannot stop repeating here: that is
- * « Supprimer », then « Celle-ci et les suivantes ».
+ * « Se répète » in pills (DESIGN-50): « Une seule fois » (the default), « Chaque semaine », « Chaque
+ * mois » and « Autre… », which opens every rhythm, « Une seule fois » first. Once it repeats, a soft
+ * line says the rule and its end, with « Changer » for « Se termine ». An event of a series becomes a
+ * one-off with « Une seule fois » (l'admin, 30/11), then « Celui-ci » or « Celui-ci et les suivants ».
  */
 @Composable
 internal fun RepeatSection(
@@ -72,7 +72,7 @@ internal fun RepeatSection(
     var picking by rememberSaveable { mutableStateOf(false) }
     var ending by rememberSaveable { mutableStateOf(false) }
     val date = form.date
-    val choices = RepeatChoice.entries.filter { !(isOccurrence && it == RepeatChoice.None) }
+    val choices = RepeatChoice.entries
     val quick = listOf(
         RepeatChoice.None to R.string.event_repeat_once,
         RepeatChoice.Weekly to R.string.event_repeat_each_week,

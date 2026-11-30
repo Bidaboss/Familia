@@ -114,6 +114,16 @@ class FeedTest {
     }
 
     @Test
+    fun `several photos are a mosaic of 2 to 4 tiles and the fourth says how many more`() {
+        assertEquals(null, mosaicLayout(0))
+        assertEquals(null, mosaicLayout(1))
+        assertEquals(MosaicLayout(2, 0), mosaicLayout(2))
+        assertEquals(MosaicLayout(3, 0), mosaicLayout(3))
+        assertEquals(MosaicLayout(4, 0), mosaicLayout(4))
+        assertEquals(MosaicLayout(4, 5), mosaicLayout(9))
+    }
+
+    @Test
     fun `the badge counts the cards of the others since I looked`() {
         val cards = listOf(
             Card("a", "2026-11-18T10:00:00Z"),
