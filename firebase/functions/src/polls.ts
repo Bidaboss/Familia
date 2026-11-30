@@ -276,7 +276,7 @@ export function namesList(names: string[]): string {
 
 /**
  * The event of a « coup de main » complete: on its day and hour, for the one who asked and those
- * who said yes only (targetType 'members'), with its place; the end hour and the details in the
+ * who said yes only (targetType 'members'), without a place; the end hour and the details in the
  * note. Null for « Peu importe »: no day, no event.
  */
 export function helpEvent(poll: PollData, yes: string[]): Record<string, unknown> | null {
@@ -286,15 +286,12 @@ export function helpEvent(poll: PollData, yes: string[]): Record<string, unknown
   const help = poll.help;
   const until = help?.endTime ? `Jusqu'à ${formatTime(help.endTime)}.` : null;
   const note = [until, help?.details ?? null].filter((t): t is string => !!t).join('\n').slice(0, 1000) || null;
-  const place = help?.placeKind === 'household' || help?.placeKind === 'address'
-    ? { placeKind: help.placeKind, placeHouseholdId: help.placeKind === 'household' ? help.placeHouseholdId : null }
-    : {};
   return {
     title: poll.question.trim().slice(0, 80),
     date,
     time: time ?? null,
-    place: help?.place ?? null,
-    ...place,
+    // No place (l'admin, 30/11: « Enlève le bloc Où »), even for an older poll that had one.
+    place: null,
     note,
     targetType: 'members',
     targetMemberId: null,

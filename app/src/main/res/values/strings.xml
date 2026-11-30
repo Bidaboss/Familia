@@ -2983,7 +2983,6 @@
     <string name="poll_help_from_pick">Heure de début</string>
     <string name="poll_help_to">À %1$s</string>
     <string name="poll_help_to_pick">Heure de fin</string>
-    <string name="poll_help_where">Où</string>
     <string name="poll_help_how_many">De combien de personnes as-tu besoin ?</string>
     <string name="poll_help_less">Une personne de moins</string>
     <string name="poll_help_more">Une personne de plus</string>
@@ -2991,10 +2990,8 @@
     <string name="poll_help_error_day">Choisis un jour, ou « Peu importe ».</string>
     <string name="poll_help_error_end">L\'heure de fin doit venir après l\'heure de début.</string>
     <string name="poll_help_error_details">Les précisions font 500 caractères au plus.</string>
-    <string name="poll_help_error_place">Le lieu fait 120 caractères au plus.</string>
     <string name="poll_help_complete">Complet</string>
     <string name="poll_help_section_ask">La demande</string>
-    <string name="poll_help_place_at">📍 %1$s</string>
     <plurals name="poll_help_found">
         <item quantity="one">%1$d sur %2$d trouvée</item>
         <item quantity="many">%1$d sur %2$d trouvées</item>
@@ -4211,7 +4208,6 @@
     <string name="feed_action_good_news">a partagé une actualité</string>
     <string name="feed_action_help">demande un coup de main</string>
     <string name="feed_help_poll_from">À partir de %1$s</string>
-    <string name="feed_help_poll_at_household">chez %1$s</string>
     <string name="feed_help_poll_said_yes">✓ Tu as dit oui</string>
     <string name="feed_help_poll_change">Tu peux changer d\'avis tant que ce n\'est pas complet.</string>
     <string name="feed_help_poll_complete">✓ Complet</string>

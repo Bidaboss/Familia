@@ -308,7 +308,6 @@ private fun HelpContent(
         Header(state, today, onOpenEvent)
         GlassSection(stringResource(R.string.poll_help_section_ask)) {
             Text(helpWhen(poll, today), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-            help?.place?.takeIf { it.isNotBlank() }?.let { Text(stringResource(R.string.poll_help_place_at, it), fontWeight = FontWeight.Bold) }
             help?.details?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
             val fraction = (found.size.toFloat() / wanted).coerceIn(0f, 1f)
             Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(GlassColors.Line).clearAndSetSemantics { }) {

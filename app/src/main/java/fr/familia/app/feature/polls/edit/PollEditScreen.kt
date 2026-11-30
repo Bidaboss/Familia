@@ -296,7 +296,7 @@ private fun FormContent(
         }
 
         if (form.kind == Poll.Kind.Help) {
-            HelpSections(form, errors, today, planned, state.households, Modifier.tile(PollTile.Options), onChange)
+            HelpSections(form, errors, today, planned, Modifier.tile(PollTile.Options), onChange)
         } else if (form.kind == Poll.Kind.Date) {
             GlassSection(stringResource(R.string.poll_dates), Modifier.tile(PollTile.Options)) {
                 DatesSection(form, errors, today, planned, modify, onChange, onRemoveOption)
@@ -397,7 +397,7 @@ private enum class PollTile { Question, Options, Asked, Closes }
 private fun tileOf(error: PollFormError): PollTile = when (error) {
     PollFormError.QuestionMissing, PollFormError.QuestionTooLong -> PollTile.Question
     PollFormError.TooFewOptions, PollFormError.OptionTooLong, PollFormError.DatePast,
-    PollFormError.HelpDayMissing, PollFormError.HelpEndBeforeStart, PollFormError.HelpPlaceTooLong -> PollTile.Options
+    PollFormError.HelpDayMissing, PollFormError.HelpEndBeforeStart -> PollTile.Options
     PollFormError.HelpDetailsTooLong -> PollTile.Question
     PollFormError.NobodyAsked -> PollTile.Asked
     PollFormError.ClosesPast -> PollTile.Closes
@@ -842,7 +842,6 @@ internal fun errorText(errors: Set<PollFormError>, vararg kinds: PollFormError):
         PollFormError.HelpDayMissing -> stringResource(R.string.poll_help_error_day)
         PollFormError.HelpEndBeforeStart -> stringResource(R.string.poll_help_error_end)
         PollFormError.HelpDetailsTooLong -> stringResource(R.string.poll_help_error_details)
-        PollFormError.HelpPlaceTooLong -> stringResource(R.string.poll_help_error_place)
     }
     return { Text(message, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium) }
 }
@@ -885,12 +884,9 @@ internal fun previewHelpEdit(): PollEditUiState.Editing {
                 day = LocalDate.of(2026, 11, 21),
                 start = LocalTime.of(19, 0),
                 end = LocalTime.of(23, 0),
-                place = "Foyer Martin",
-                placeHouseholdId = "h1",
                 wanted = 2,
             ),
         ),
-        households = listOf(fr.familia.app.core.model.Household("h1", "Foyer Martin"), fr.familia.app.core.model.Household("h2", "Foyer Petit")),
     )
 }
 

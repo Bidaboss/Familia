@@ -91,13 +91,10 @@ class PollEditViewModel(
         me = current
         val everyone = loaded.members.map { it.id }.toSet()
         val event = loadEvent()
-        val myHousehold = loaded.households.firstOrNull { it.id == current.householdId }
         initialForm = PollForm(
             // A child with the app asks only a coup de main (PRODUIT, 30/11).
             kind = pollKinds(current).singleOrNull() ?: initialKind?.takeIf { event == null } ?: PollForm().kind,
             askedIds = eventGuests(loaded, event) ?: everyone,
-            // « Où » starts at my household (maquette coup-de-main-sondage, page 2).
-            help = HelpForm(place = myHousehold?.name.orEmpty(), placeHouseholdId = myHousehold?.id),
         )
         // My household first, then the others; in each, the adults then the children.
         val households = loaded.households.sortedWith(compareBy({ it.id != current.householdId }, { it.name.lowercase() }))
@@ -115,7 +112,6 @@ class PollEditViewModel(
             groups = groups,
             shortcuts = listOf(AskShortcut(null, everyone)) + groups.map { g -> AskShortcut(g.name, g.members.map { it.id }.toSet()) },
             forEvent = event?.let { PollEvent(it.title, it.date) },
-            households = loaded.households.sortedWith(compareBy({ it.id != current.householdId }, { it.name.lowercase() })),
             kinds = pollKinds(current),
         )
     }
@@ -359,7 +355,7 @@ internal fun saveDraft(handle: SavedStateHandle, form: PollForm) {
     val help = form.help
     handle[KEY_DRAFT + "help"] = arrayListOf(
         help.details, help.day?.toString().orEmpty(), help.anyDay.toString(), help.start?.toString().orEmpty(),
-        help.end?.toString().orEmpty(), help.placeKind.name, help.place, help.placeHouseholdId.orEmpty(), help.wanted.toString(),
+        help.end?.toString().orEmpty(), help.wanted.toString(),
     )
 }
 
@@ -380,17 +376,14 @@ internal fun restoreDraft(handle: SavedStateHandle): PollForm? {
         askedIds = handle.get<ArrayList<String>>(KEY_DRAFT + "asked").orEmpty().toSet(),
         closesOn = handle.get<String>(KEY_DRAFT + "closesOn")?.let(day),
         motive = PollMotive.entries.firstOrNull { it.name == handle.get<String>(KEY_DRAFT + "motive") },
-        help = handle.get<ArrayList<String>>(KEY_DRAFT + "help")?.takeIf { it.size == 9 }?.let { h ->
+        help = handle.get<ArrayList<String>>(KEY_DRAFT + "help")?.takeIf { it.size == 6 }?.let { h ->
             HelpForm(
                 details = h[0],
                 day = day(h[1]),
                 anyDay = h[2] == "true",
                 start = time(h[3]),
                 end = time(h[4]),
-                placeKind = fr.familia.app.core.model.PlaceKind.entries.firstOrNull { it.name == h[5] } ?: defaults.help.placeKind,
-                place = h[6],
-                placeHouseholdId = h[7].ifEmpty { null },
-                wanted = h[8].toIntOrNull() ?: 1,
+                wanted = h[5].toIntOrNull() ?: 1,
             )
         } ?: defaults.help,
     )
