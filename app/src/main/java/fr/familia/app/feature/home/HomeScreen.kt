@@ -291,25 +291,10 @@ fun HomeRoute(
         }
     }
     val surprisesToRate by toRateFlow.collectAsState(initial = emptyList())
-    // The question of the week waits in « Ma journée » until I answered or passed (l'admin, 30/11).
-    val weeklyFlow = remember(container, currentMember.id) {
-        val questions = container?.weeklyQuestionRepository
-        questions?.observeLatest(1)?.flatMapLatest { list ->
-            val question = list.firstOrNull()
-            if (question == null) {
-                flowOf(null)
-            } else {
-                questions.observeMyAnswer(question.id, currentMember.id).map { mine -> question.takeIf { mine == null } }
-            }
-        }?.catch { emit(null) } ?: flowOf(null)
-    }
-    val weeklyToAnswer by weeklyFlow.collectAsState(initial = null)
     HomeR1bisScreen(
         top = photoTop,
         mySurprises = mySurprises,
         surprisesToRate = surprisesToRate,
-        weeklyToAnswer = weeklyToAnswer,
-        onOpenWeeklyQuestion = onOpenWeeklyQuestion,
         myDayOpen = myDayOpen,
         onMyDay = setMyDay,
         helpRequests = help?.todos?.map { it.request }.orEmpty(),

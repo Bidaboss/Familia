@@ -12,7 +12,8 @@ import java.time.temporal.ChronoUnit
 /**
  * A module that « À découvrir » shows for one week on the Accueil (AVIS-19, PRD récit 29), in this
  * default order. A child reads [childTitleRes] and [childBodyRes] where they are set: no accounts.
- * Entraide is gone (récit 129 bis): its key « helpRequests » left in config/app is skipped.
+ * Entraide (récit 129 bis) and the question of the week (l'admin, 30/11) are gone: their keys left in
+ * config/app are skipped.
  */
 enum class DiscoverModule(
     val key: String,
@@ -21,7 +22,6 @@ enum class DiscoverModule(
     @StringRes val childTitleRes: Int = titleRes,
     @StringRes val childBodyRes: Int = bodyRes,
 ) {
-    WeeklyQuestion("weeklyQuestion", R.string.discover_weekly_question_title, R.string.discover_weekly_question_body),
 
     /** Les sondages, and « Qui apporte quoi » that comes with an event. */
     Polls("polls", R.string.discover_polls_title, R.string.discover_polls_body),
@@ -40,7 +40,7 @@ enum class DiscoverModule(
 }
 
 object Discover {
-    /** The first card, the question of the week, on Monday 30/11/2026; then one module a week. */
+    /** The first card on Monday 30/11/2026, then one module a week. */
     val FIRST_MONDAY: LocalDate = LocalDate.of(2026, 11, 30)
     val ZONE: ZoneId = ZoneId.of("Europe/Paris")
 
