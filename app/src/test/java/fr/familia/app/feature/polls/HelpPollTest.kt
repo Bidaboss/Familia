@@ -100,7 +100,7 @@ class HelpPollTest {
         assertEquals(listOf("2026-12-04 09:00"), created.options)
         assertEquals(closesAtFor(friday), created.closesAt)
         assertEquals(3, created.help?.wanted)
-        // No « Où » any more (Kévin, 30/11).
+        // No « Où » any more (l'admin, 30/11).
         assertNull(created.help?.place)
     }
 

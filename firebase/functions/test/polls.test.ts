@@ -293,7 +293,7 @@ describe('« Demander un coup de main » (récit 129 bis)', () => {
     assert.equal(event?.time, '19:00');
     assert.equal(event?.targetType, 'members');
     assert.deepEqual(event?.memberIds, ['camille', 'ines']);
-    // An older poll with a place: its event has none (Kévin, 30/11).
+    // An older poll with a place: its event has none (l'admin, 30/11).
     assert.equal(event?.place, null);
     assert.equal(event?.placeKind, undefined);
     assert.equal(event?.note, `Jusqu'à ${formatTime('23:00')}.\nIl dîne à 19 h 30.`);

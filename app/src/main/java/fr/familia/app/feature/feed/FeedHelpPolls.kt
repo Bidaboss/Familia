@@ -146,7 +146,7 @@ private val HelpGreenSoft = Color(0xFFE3F2E8)
 private val HelpTrack = Color(0x1F3A2A1A)
 private val DayShort = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 
-/** « VEN 4 | 19 h – 23 h »; nothing for « Peu importe ». No place any more (Kévin, 30/11). */
+/** « VEN 4 | 19 h – 23 h »; nothing for « Peu importe ». No place any more (l'admin, 30/11). */
 @Composable
 private fun HelpWhen(poll: Poll) {
     val help = poll.help

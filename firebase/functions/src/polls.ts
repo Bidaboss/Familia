@@ -290,7 +290,7 @@ export function helpEvent(poll: PollData, yes: string[]): Record<string, unknown
     title: poll.question.trim().slice(0, 80),
     date,
     time: time ?? null,
-    // No place (Kévin, 30/11: « Enlève le bloc Où »), even for an older poll that had one.
+    // No place (l'admin, 30/11: « Enlève le bloc Où »), even for an older poll that had one.
     place: null,
     note,
     targetType: 'members',

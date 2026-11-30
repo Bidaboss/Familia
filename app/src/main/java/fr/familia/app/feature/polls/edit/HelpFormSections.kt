@@ -70,7 +70,7 @@ internal fun HelpDetailsField(form: PollForm, errors: Set<PollFormError>, onChan
 /**
  * The tiles of a « coup de main » (maquette coup-de-main-sondage, page 2): « Quand » (one day and
  * its hours, or « Peu importe »: no day nor time) and « De combien de personnes as-tu besoin ? ».
- * No « Où » (Kévin, 30/11).
+ * No « Où » (l'admin, 30/11).
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable

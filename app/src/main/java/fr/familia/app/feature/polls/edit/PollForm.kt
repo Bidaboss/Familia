@@ -70,7 +70,7 @@ data class HelpForm(
     val end: LocalTime? = null,
     val wanted: Int = 1,
 ) {
-    /** What is stored with the poll: no place any more (Kévin, 30/11 : « Enlève le bloc Où »). */
+    /** What is stored with the poll: no place any more (l'admin, 30/11 : « Enlève le bloc Où »). */
     fun ask(): HelpAsk = HelpAsk(
         wanted = wanted.coerceIn(1, Poll.MAX_HELPERS),
         details = details.trim().ifEmpty { null },
