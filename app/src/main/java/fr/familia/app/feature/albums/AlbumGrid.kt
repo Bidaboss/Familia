@@ -338,7 +338,10 @@ fun AlbumGridScreen(
     actions: AlbumGridActions = AlbumGridActions(),
     /** The photos ticked at first (previews and tests); none on the phone. */
     initialSelection: List<String> = emptyList(),
+    /** The threads of the gazette cards of an event or a trip: « 💬 Commentaires · N » after the grid. */
+    commentThreads: List<CommentThread> = emptyList(),
 ) {
+    var commentsOpen by rememberSaveable { mutableStateOf(false) }
     val album = state.album
     var opened by rememberSaveable { mutableStateOf<Int?>(null) }
     var selectedKeys by rememberSaveable { mutableStateOf(initialSelection) }
@@ -445,6 +448,12 @@ fun AlbumGridScreen(
                             onLongClick = if (mine) ({ toggle(photo) }) else null,
                         )
                     }
+                    // After the grid (l'admin, 30/11 16 h 02): the comments of the gazette cards of the album.
+                    if (social != null && commentThreads.isNotEmpty() && !selecting) {
+                        item(key = "comments", span = { GridItemSpan(maxLineSpan) }) {
+                            AlbumCommentsCard(commentThreads, social) { commentsOpen = true }
+                        }
+                    }
                 }
             }
             if (!selecting && album != null && onAdd != null) {
@@ -479,6 +488,9 @@ fun AlbumGridScreen(
                 },
             )
         }
+    }
+    if (commentsOpen && social != null && commentThreads.isNotEmpty()) {
+        AlbumCommentsSheet(commentThreads, social, onClose = { commentsOpen = false })
     }
     moving?.let { photos ->
         val titles = actions.targets.associate { it.key to albumTitle(it) }
