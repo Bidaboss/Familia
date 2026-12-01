@@ -1234,6 +1234,18 @@ Droits : la famille lit `familyTree`, `challenges`, `challengeRotation` et `hous
 
 Fonctions : il n'y a pas de nouvelle tâche planifiée. Ces déclencheurs, qui existent déjà, ajoutent la feuille ou font avancer la jauge : `onGoodNewsCreated`, `onGoodNewsUpdated`, `onHelpRequestWrite`, `onTripStepUpdated` et `helpRequestStillOpen` (le défi du mois). Un seul déclencheur est nouveau : `onRsvpWritten` (`events/{eventId}/rsvps/{memberId}`), pour « Je viens ». Une erreur de l'arbre n'arrête jamais ce que faisait le déclencheur.
 
+## Les défis du mois (PRD, récit 35 ter, 30/11)
+
+Remplace le défi choisi par l'admin (`challengePicks`), le foyer hôte (`challengeRotation`, `householdChallenges`) et la jauge (`challenges`) : ces collections ne sont plus lues ni écrites, leurs données restent. Un défi par mois pour toute la famille, sans classement ni compte par personne.
+
+### `defiList/{id}`
+La liste de l'Administration : `title` (60 car.), `sentence` (200), `emoji`, `color` (une des 8 teintes sombres : forest, plum, ocean, berry, night, rust, teal, cocoa), `button` (texte du bouton, 40), `participation` (`photoOrWord` ou `news`), `rank` (l'ordre), `proposedMonth` (AAAA-MM une fois lancé, sinon null), `createdAt`, `updatedAt`. Remplie une fois par le serveur avec la liste de départ (12 défis, Noël d'abord ; marqueur `config/defiListSeeded`). Seul l'admin principal crée, modifie, ordonne et supprime ; il peut remettre `proposedMonth` à null (« Remettre les défis déjà proposés »), jamais le fixer. Toute la famille la lit (tuile « Le mois prochain »).
+
+### `defis/{AAAA-MM}`
+Écrit par les fonctions seules, lu par la famille : la copie du défi (`listId`, `title`, `sentence`, `emoji`, `color`, `button`, `participation`), `participantIds` (chaque membre une fois, dès sa première publication liée), `posts` (nombre de publications), `bloomedAt` (2/3 des membres avec l'appli), `remindedAt` (le 15), `endedAt` (le 1er du mois suivant), `startedAt`. Sous-collection `posts/{postId}` fermée : une marque par publication comptée.
+
+Déroulé (tâche de 30 minutes `arrivalReminder`, pas de nouvel onSchedule) : le 1er à partir de 9 h (ou au premier passage après), le premier défi de la liste encore non proposé, dans l'ordre `rank`, devient `defis/{mois}` ; liste vide = aucun défi. Une publication de la gazette porte `defi: "AAAA-MM"` (pastille « 🏆 Défi » de Publier, fixée à la création) : `onGazettePostCreated` compte son auteur. Aux 2/3, `familyTree.bloomedMonths` reçoit le mois, et la Bonne nouvelle « Défi réussi » et le résumé du jour préviennent la famille (`celebrateChallenge`). Le 15, ceux qui n'ont pas participé le trouvent dans leur résumé du jour (`engagementDigests.defiReminder`), sauf réglage `tree` coupé.
+
 ## Question de la semaine (PRD, récit 37)
 
 Chaque lundi à 9 h (heure de Paris), le serveur publie une question tirée de la banque de départ (`functions/src/questionBank.ts`, 60 questions validées par l'admin principal, [banque](https://claude.ai/artifact/SX2LFwekq2v8GzGeRJC8wF)). La première sort le lundi 30/11/2026, et c'est la première de la banque. Une question de saison sort d'abord pendant sa saison ; sinon le tirage se fait parmi les questions pas posées depuis 330 jours, toujours le même pour un lundi donné. Rien ne sort tant que le module `weeklyQuestion` est éteint dans `config/app.features`.
