@@ -16,7 +16,6 @@ import fr.familia.app.feature.feed.FeedContext
 import fr.familia.app.feature.feed.FeedList
 import fr.familia.app.feature.feed.FeedState
 import fr.familia.app.feature.feed.GoodNewsFeedCard
-import fr.familia.app.feature.feed.HelpFeedCard
 import fr.familia.app.feature.home.MyDayBanner
 import fr.familia.app.feature.home.MyDayLine
 import fr.familia.app.feature.home.MyDayPill
@@ -27,7 +26,6 @@ import fr.familia.app.core.data.GazetteThreadRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 import fr.familia.app.feature.goodnews.previewGoodNewsItems
-import fr.familia.app.feature.helprequests.helpRequest
 import fr.familia.app.feature.planning.PlanningMode
 import fr.familia.app.feature.planning.PlanningV2
 import fr.familia.app.feature.planning.previewPlanning
@@ -108,7 +106,6 @@ class NewVersionsAccessibilityTest {
             EventFeedCard(event, canAnswer = true, rsvps = null, comments = null),
             BirthdayFeedCard(Birthday(child, today, 11), wishes = true),
             GoodNewsFeedCard(previewGoodNewsItems().first().news, goodNews = null, comments = null),
-            HelpFeedCard(helpRequest("h1", adult, listOf("a2")), requests = null),
         )
         return FeedState(
             cards = cards,

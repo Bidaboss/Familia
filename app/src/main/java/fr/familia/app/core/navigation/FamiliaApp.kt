@@ -72,7 +72,6 @@ import fr.familia.app.feature.update.LocalInAppUpdater
 import fr.familia.app.feature.update.rememberInAppUpdater
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.memberInitials
-import fr.familia.app.core.model.GoodDealKind
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.notifications.NotificationChannels
 import fr.familia.app.core.model.UsageScreen
@@ -136,10 +135,6 @@ import fr.familia.app.core.album.book.PhotoBookDestination
 import fr.familia.app.feature.albums.book.PhotoBookRoute
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.HelpRoute
-import fr.familia.app.feature.gooddeals.GoodDealDetailRoute
-import fr.familia.app.feature.gooddeals.GoodDealEditRoute
-import fr.familia.app.feature.lending.LendItemDetailRoute
-import fr.familia.app.feature.lending.LendItemEditRoute
 import fr.familia.app.feature.goodnews.detail.GoodNewsDetailRoute
 import fr.familia.app.feature.goodnews.edit.GoodNewsEditRoute
 import fr.familia.app.feature.feed.FeedOpenRequest
@@ -269,8 +264,6 @@ import fr.familia.app.feature.gifts.notebook.NotebookIdeaRoute
 import fr.familia.app.feature.gifts.notebook.NotebookRoute
 import fr.familia.app.feature.gifts.notebook.ProposeIdeaRoute
 import fr.familia.app.feature.events.answerableMembers
-import fr.familia.app.feature.helprequests.detail.HelpRequestDetailRoute
-import fr.familia.app.feature.helprequests.edit.HelpRequestEditRoute
 import fr.familia.app.feature.events.album.EventAlbumDestination
 import fr.familia.app.feature.events.album.EventAlbumRoute
 import fr.familia.app.feature.month.MonthSlideshowDestination
@@ -544,10 +537,10 @@ fun FamiliaApp(
             onTripOpened()
         }
     }
-    // A notification of a coup de main opens it.
+    // Entraide is gone (30/11): an old notice of a coup de main opens the Accueil.
     LaunchedEffect(openHelpRequestId) {
         if (openHelpRequestId != null) {
-            navController.navigate(HelpRequestDetailDestination(openHelpRequestId))
+            navController.navigateToTab(TopLevelDestination.Home)
             onHelpRequestOpened()
         }
     }
@@ -645,10 +638,10 @@ fun FamiliaApp(
         }
     }
 
-    // On se prête (récit 51): the thing itself.
+    // On se prête is gone with Entraide (30/11): an old notice opens the Accueil.
     LaunchedEffect(openLendItemId) {
         if (openLendItemId != null) {
-            navController.navigate(LendItemDetailDestination(openLendItemId))
+            navController.navigateToTab(TopLevelDestination.Home)
             onLendItemOpened()
         }
     }
@@ -931,10 +924,8 @@ fun FamiliaApp(
                             actions = HomeActions(
                                 onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
                                 onOpenPlanning = { navController.navigateToTab(TopLevelDestination.Planning) },
-                                onOpenHelpRequest = { id -> navController.navigate(HelpRequestDetailDestination(id)) },
                                 onOpenWishes = { id -> navController.navigate(GiftListDestination(wishesListId(id))) },
                                 onOpenList = { id -> navController.navigate(GiftListDestination(id)) },
-                                onOpenGoodDeal = { id -> navController.navigate(GoodDealDetailDestination(id)) },
                                 onOpenSurprise = ({ id -> navController.navigate(SurpriseDestination(id)) }),
                                 onOpenGifts = { navController.navigateToTab(TopLevelDestination.Gifts) },
                                 onOpenTrip = { id -> navController.navigate(TripDetailDestination(id)) },
@@ -967,7 +958,6 @@ fun FamiliaApp(
                             onOpenRecipe = { id -> navController.navigate(RecipeDetailDestination(id)) },
                             onOpenAll = { navController.navigate(AllFamiliaDestination) { launchSingleTop = true } },
                             onOpenChallenges = { navController.navigate(ChallengesDestination) { launchSingleTop = true } },
-                            onOpenGoodDeal = { id -> navController.navigate(GoodDealDetailDestination(id)) },
                             onOpenYear = { year -> navController.navigate(YearInReviewDestination(year)) { launchSingleTop = true } },
                             onOpenMyProfile = { navController.navigate(MemberProfileDestination(currentMember.id)) { launchSingleTop = true } },
                             onOpenMember = { id -> navController.navigate(MemberProfileDestination(id)) },
@@ -1713,67 +1703,6 @@ fun FamiliaApp(
                             itemId = route.itemId,
                             shared = route.sharedUrl?.let { url -> SharedWish(url, route.sharedTitle.orEmpty()) },
                             fromShare = route.fromShare,
-                            onDone = { navController.popBackStack() },
-                        )
-                    }
-                    // --- Coups de main, bons plans, on se prête: the cards already published stay readable (récit 129 bis) ---
-                    composable<GoodDealDetailDestination> { entry ->
-                        val dealId = entry.toRoute<GoodDealDetailDestination>().dealId
-                        GoodDealDetailRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            dealId = dealId,
-                            onEdit = { navController.navigate(GoodDealEditDestination(dealId)) },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<GoodDealEditDestination> { entry ->
-                        val destination = entry.toRoute<GoodDealEditDestination>()
-                        GoodDealEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            dealId = destination.dealId,
-                            kind = GoodDealKind.fromFirestore(destination.kind) ?: GoodDealKind.Deal,
-                            onDone = { navController.popBackStack() },
-                        )
-                    }
-                    composable<LendItemDetailDestination> { entry ->
-                        val itemId = entry.toRoute<LendItemDetailDestination>().itemId
-                        LendItemDetailRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            itemId = itemId,
-                            onEdit = { navController.navigate(LendItemEditDestination(itemId)) },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<LendItemEditDestination> { entry ->
-                        LendItemEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            itemId = entry.toRoute<LendItemEditDestination>().itemId,
-                            onDone = { navController.popBackStack() },
-                        )
-                    }
-                    composable<HelpRequestDetailDestination> { entry ->
-                        val requestId = entry.toRoute<HelpRequestDetailDestination>().requestId
-                        HelpRequestDetailRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            requestId = requestId,
-                            onEdit = { navController.navigate(HelpRequestEditDestination(requestId = requestId)) },
-                            // « Redemander » asks again by sondage (récit 129 bis), a child with the app too (#766).
-                            onDuplicate = { navController.navigate(PollNewDestination(fr.familia.app.core.model.Poll.Kind.Help.key)) },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<HelpRequestEditDestination> { entry ->
-                        val destination = entry.toRoute<HelpRequestEditDestination>()
-                        HelpRequestEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            requestId = destination.requestId,
-                            duplicateOf = destination.duplicateOf,
                             onDone = { navController.popBackStack() },
                         )
                     }

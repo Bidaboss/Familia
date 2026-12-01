@@ -4,7 +4,6 @@ import fr.familia.app.core.data.AlreadyTakenException
 import fr.familia.app.core.data.HelpRequestRepository
 import fr.familia.app.core.model.HelpRequest
 import fr.familia.app.core.model.Member
-import fr.familia.app.feature.helprequests.detail.HelpActionError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.LocalDate
@@ -48,4 +47,13 @@ suspend fun declineHelp(repo: HelpRequestRepository, request: HelpRequest, me: M
     throw e
 } catch (e: Exception) {
     HelpActionError.Failed
+}
+
+/** Why the last action did not go through. */
+sealed interface HelpActionError {
+    /** Someone was quicker: « déjà prise par [name] » (spec, cas limites). */
+    data class AlreadyTaken(val volunteerName: String?) : HelpActionError
+    /** « Je m'en occupe » needs the network, so that there are never two volunteers. */
+    data object NeedsNetwork : HelpActionError
+    data object Failed : HelpActionError
 }
