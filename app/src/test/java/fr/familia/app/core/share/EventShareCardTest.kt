@@ -74,9 +74,9 @@ class EventShareCardTest {
         val long = eventShare(
             context,
             event(
-                "Grand repas de Noël avec toute la famille et les cousins de Lyon",
+                "Grand repas de Noël avec toute la famille et les cousins de Valbrune",
                 LocalTime.of(12, 30),
-                "Chez Camille et Jules, au bout du chemin des vignes, L'Honor-de-Cos",
+                "Chez Camille et Jules, au bout du chemin des vignes, Saint-Arnoult",
             ),
             LocalDate.of(2026, 12, 1),
         )
