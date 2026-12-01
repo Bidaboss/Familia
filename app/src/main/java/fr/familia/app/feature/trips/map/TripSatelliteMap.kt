@@ -43,6 +43,7 @@ import com.mapbox.maps.CameraBoundsOptions
 import com.mapbox.maps.CameraOptions
 import com.mapbox.maps.EdgeInsets
 import com.mapbox.maps.MapLoadingErrorType
+import com.mapbox.maps.MapInitOptions
 import com.mapbox.maps.MapView
 import com.mapbox.maps.QueriedRenderedFeature
 import com.mapbox.maps.RenderedQueryGeometry
@@ -162,6 +163,8 @@ fun TripSatelliteMap(
         }
     }
     val view = remember { arrayOfNulls<MapView>(1) }
+    // How many times a style other than the look asked for was put right (retour du 01/12).
+    val healed = remember { intArrayOf(0) }
     val applied = remember { arrayOf<Any?>(null, null, null, null, null, null) } // look, tilted, sheetHigh, selected, photos, sheet height
     val density = context.resources.displayMetrics.density
     // The rounds with a photo (récit 110), drawn once each photo is loaded; the others stay plain dots.
@@ -252,7 +255,9 @@ fun TripSatelliteMap(
             factory = {
                 runCatching {
                     MapboxOptions.accessToken = token
-                    MapView(context).also { map ->
+                    // No style of its own (retour du 01/12): a MapView loads Standard by default, which could
+                    // land after the look asked for and leave a flat map in plan under « Satellite, 3D ».
+                    MapView(context, MapInitOptions(context, styleUri = null)).also { map ->
                         view[0] = map
                         // Règle 5: nothing but the map; the compass and the scale bar go too.
                         runCatching { map.compass.enabled = false; map.scalebar.enabled = false }
@@ -261,7 +266,22 @@ fun TripSatelliteMap(
                         applied[5] = bottomPaddingDp
                         // The style is there: the map shows, even while the last tiles still come (slow phone, slow network).
                         listener[0] = map.mapboxMap.subscribeMapLoaded { drawn = true; GlobeHealth.markWorking(context) }
-                        listener[2] = map.mapboxMap.subscribeStyleLoaded { drawn = true; restyling[0] = false; GlobeHealth.markWorking(context); TripOpenTiming.reached("carte") }
+                        listener[2] = map.mapboxMap.subscribeStyleLoaded {
+                            drawn = true
+                            restyling[0] = false
+                            GlobeHealth.markWorking(context)
+                            TripOpenTiming.reached("carte")
+                            // The style on screen is not the look asked for: asked again, twice at most, and said in « Plantages ».
+                            val wanted = applied[0] as? MapLook
+                            val loaded = map.mapboxMap.getStyle()?.styleURI
+                            if (wanted != null && !styleShowsLook(loaded, wanted) && healed[0] < 2) {
+                                healed[0]++
+                                MapFailureLog.record(context, MapUnavailable.SdkError("style ${loaded.orEmpty().substringAfterLast('/')} au lieu de ${wanted.name}".take(60)))
+                                loadLook(map, wanted, points, names, arrived, nextIndex, selected, { fail(it, false) }, labels) { style -> showPhotos(style, points, names, arrived, nextIndex, labels, photoMarkers.toMap()) }
+                                val tilt = applied[1] as? Boolean ?: false
+                                runCatching { map.camera.easeTo(CameraOptions.Builder().pitch(if (tilt) 60.0 else 0.0).build(), mapAnimationOptions { duration(400L) }) }
+                            }
+                        }
                         listener[3] = map.mapboxMap.subscribeMapLoadingError { error ->
                             lastError[0] = mapErrorLine(error.type.toString(), error.message)
                             recordTileError(context, "TripSatelliteMap", error.type.toString(), error.sourceId, error.message)
@@ -434,6 +454,12 @@ internal const val FRAME_TOP_DP = 96.0
 /** E-49: the style of the Satellite look of the map of a trip. */
 internal val TRIP_SATELLITE_STYLE: String = Style.SATELLITE_STREETS
 
+/** The style of [look] on the map of a trip. */
+internal fun styleOfLook(look: MapLook): String = if (look == MapLook.Satellite) TRIP_SATELLITE_STYLE else Style.STANDARD
+
+/** Whether the style [loaded] (its URI, null when none) is the one of [look]. */
+internal fun styleShowsLook(loaded: String?, look: MapLook): Boolean = loaded == styleOfLook(look)
+
 /** Loads the look of the map, then draws the steps on it (again after a change of look: the style forgets them). */
 /** The layers without which there is no map of the trip: the rounds of the steps and their sources. */
 internal val ESSENTIAL_LAYERS = listOf("home-steps", "home-next", "home-steps-dots", "home-done-dots", "home-next-dot")
@@ -442,7 +468,7 @@ private fun loadLook(view: MapView, look: MapLook, points: List<GeoPoint>, names
     val satellite = look == MapLook.Satellite
     // E-49: Standard Satellite showed only its neutral vector background on the phones of the family;
     // the classic Satellite Streets has the imagery in its own colours, with the roads and the names.
-    view.mapboxMap.loadStyle(if (satellite) TRIP_SATELLITE_STYLE else Style.STANDARD) { style ->
+    view.mapboxMap.loadStyle(styleOfLook(look)) { style ->
         runCatching {
             if (satellite) configureSatelliteGlobe(style, GlobeLook.LIST_DEFAULT)
             // E-54: the names of the map in French (continents, countries, towns), as the app.

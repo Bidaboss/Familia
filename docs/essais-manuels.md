@@ -3001,6 +3001,14 @@ Sur un téléphone en Android 10 ou plus :
 6. « 🔏 Sceller la capsule » sans jour : le manque est signalé. Avec un jour : une feuille « Sceller pour le … ? ». « Annuler » ne scelle rien ; « 🔏 Sceller » envoie les photos, scelle et ouvre la capsule.
 7. Arrêter l'appli à l'étape 2 puis la rouvrir : le brouillon revient à la même étape.
 
+## Carte du voyage : la vue satellite et le relief reviennent (01/12)
+
+**Publier Firebase : non.** La carte ne charge plus de style par défaut avant le sien, et se corrige seule si un autre style s'affiche.
+1. Un voyage avec des étapes situées, « Carte » : avec « Satellite » et « 3D » choisis dans les réglages de la carte, on voit les images satellite et la carte est inclinée.
+2. Réglages de la carte, « Plan » : la carte passe en plan. « Satellite » : elle revient en images satellite.
+3. « 2D » puis « 3D » : la carte se met à plat, puis s'incline de nouveau.
+4. Quitter la carte et y revenir : la vue choisie est toujours là, sans repasser par le plan.
+
 ## Voyages, Documents sans réseau (récit 137)
 
 **Publier Firebase : non.** Rien ne change côté serveur : les copies restent dans l'espace privé de l'appli.
