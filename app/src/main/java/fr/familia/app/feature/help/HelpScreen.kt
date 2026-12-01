@@ -114,11 +114,7 @@ private fun TopicRow(topic: HelpTopic, open: Boolean, onToggle: () -> Unit) {
             Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null)
         }
         if (open) {
-            Text(
-                stringResource(topic.bodyRes),
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.padding(top = 4.dp),
-            )
+            HelpBody(stringResource(topic.bodyRes), modifier = Modifier.padding(top = 4.dp))
         }
     }
 }

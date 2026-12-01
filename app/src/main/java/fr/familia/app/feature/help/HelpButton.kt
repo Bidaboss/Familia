@@ -2,6 +2,7 @@ package fr.familia.app.feature.help
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -28,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 
@@ -81,12 +83,34 @@ fun HelpSheetContent(help: ScreenHelp, onOpenAllHelp: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Text(stringResource(help.titleRes), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-        Text(stringResource(help.bodyRes), style = MaterialTheme.typography.bodyLarge)
+        HelpBody(stringResource(help.bodyRes))
         help.extras.forEach { line ->
-            Text(stringResource(line), style = MaterialTheme.typography.bodyLarge)
+            HelpBody(stringResource(line))
         }
         TextButton(onClick = onOpenAllHelp, modifier = Modifier.heightIn(min = 56.dp).padding(bottom = 8.dp)) {
             Text(stringResource(R.string.help_all))
         }
     }
 }
+
+/**
+ * The text of a help: one « • » point per line, with the following lines of a long point lined up
+ * under its text, not under the dot (aide réécrite, 01/12). A line without a dot shows as it is.
+ */
+@Composable
+fun HelpBody(text: String, modifier: Modifier = Modifier, style: TextStyle = MaterialTheme.typography.bodyLarge) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        text.lines().filter { it.isNotBlank() }.forEach { line ->
+            if (line.startsWith(HELP_DOT)) {
+                Row {
+                    Text("•", style = style, modifier = Modifier.padding(end = 8.dp))
+                    Text(line.removePrefix(HELP_DOT).trimStart(), style = style, modifier = Modifier.weight(1f))
+                }
+            } else {
+                Text(line, style = style)
+            }
+        }
+    }
+}
+
+private const val HELP_DOT = "•"

@@ -12,7 +12,7 @@ enum class ScreenHelp(
     @StringRes val bodyRes: Int,
     @StringRes val extras: List<Int> = emptyList(),
 ) {
-    Home(R.string.help_screen_home_title, R.string.help_screen_home_body, listOf(R.string.tree_how)),
+    Home(R.string.help_screen_home_title, R.string.help_screen_home_body),
     Planning(R.string.help_screen_planning_title, R.string.help_screen_planning_body),
     EventDetail(R.string.help_screen_event_detail_title, R.string.help_screen_event_detail_body),
     EventEdit(R.string.help_screen_event_edit_title, R.string.help_screen_event_edit_body),
@@ -70,7 +70,8 @@ enum class HelpTopic(
     Tree(R.string.help_topic_tree_title, R.string.help_topic_tree_body),
     /** « Voir comme » (PRD, rôles): the family knows the admin principal may look, without changing anything. */
     ViewAs(R.string.help_topic_view_as_title, R.string.help_topic_view_as_body),
-    Invite(R.string.help_topic_invite_title, R.string.help_topic_invite_body, HelpAudience.Chefs),
+    /** Adding and inviting a member is the admin principal's alone (Roles.canAddMembers, canEditMember). */
+    Invite(R.string.help_topic_invite_title, R.string.help_topic_invite_body, HelpAudience.Owner),
     Export(R.string.help_topic_export_title, R.string.help_topic_export_body, HelpAudience.Owner),
 }
 
