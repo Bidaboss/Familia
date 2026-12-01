@@ -287,7 +287,6 @@ import fr.familia.app.feature.trips.TripMapDestination
 import fr.familia.app.feature.trips.map.TripGlobeRoute
 import fr.familia.app.feature.trips.TripPackingDestination
 import fr.familia.app.feature.trips.TripPhrasesDestination
-import fr.familia.app.feature.trips.TripSafetyDestination
 import fr.familia.app.feature.trips.TripMoneyDestination
 import fr.familia.app.feature.trips.TripDocumentsDestination
 import fr.familia.app.feature.trips.TripEnrichDestination
@@ -296,7 +295,6 @@ import fr.familia.app.feature.trips.TripPlaceDestination
 import fr.familia.app.feature.trips.place.PlaceEditRoute
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.feature.trips.phrases.TripPhrasesRoute
-import fr.familia.app.feature.trips.safety.TripSafetyRoute
 import fr.familia.app.feature.trips.money.TripMoneyRoute
 import fr.familia.app.feature.trips.documents.TripDocumentsRoute
 import fr.familia.app.feature.trips.enrich.TripEnrichRoute
@@ -1151,12 +1149,6 @@ fun FamiliaApp(
                         val route = entry.toRoute<TripPhrasesDestination>()
                         TripScreenOverMap(container, route.tripId) {
                             TripPhrasesRoute(container = container, currentMember = currentMember, tripId = route.tripId, onBack = { navController.popBackStack() }, country = route.country)
-                        }
-                    }
-                    composable<TripSafetyDestination> { entry ->
-                        val route = entry.toRoute<TripSafetyDestination>()
-                        TripScreenOverMap(container, route.tripId) {
-                            TripSafetyRoute(container = container, currentMember = currentMember, tripId = route.tripId, onBack = { navController.popBackStack() }, country = route.country)
                         }
                     }
                     // Fiche F6: « Monnaie du voyage » is a sheet over the dimmed trip, the screen under it stays drawn.
