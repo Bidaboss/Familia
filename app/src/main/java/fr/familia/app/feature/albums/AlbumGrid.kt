@@ -145,7 +145,9 @@ class AlbumGridViewModel(
                         state.update { it.copy(album = album) }
                         when {
                             album == null -> state.update { AlbumGridUiState(loading = false) }
-                            before == null || before.photoCount != album.photoCount || before.coverThumb != album.coverThumb -> reload(album)
+                            // A cover chosen by hand changes no photo: the grid stays where it is.
+                            before == null || before.photoCount != album.photoCount ||
+                                (before.coverThumb != album.coverThumb && before.coverPhotoKey == album.coverPhotoKey) -> reload(album)
                         }
                     }
             }
@@ -236,6 +238,22 @@ class AlbumGridViewModel(
         }
     }
 
+    /** « Mettre en couverture » [photoKey], or back to the automatic cover with null (récit 136). */
+    fun setCover(photoKey: String?) {
+        val repository = index ?: return
+        val album = state.value.album ?: return
+        if (album.coverPhotoKey == photoKey) return
+        viewModelScope.launch {
+            events.send(
+                when (sendWrite(WRITE_TIMEOUT_MILLIS) { repository.setCover(album.key, photoKey) }) {
+                    null -> AlbumGridEvent.Failed
+                    WriteSent.Queued -> AlbumGridEvent.Queued
+                    WriteSent.Accepted -> AlbumGridEvent.CoverSet(photoKey != null)
+                },
+            )
+        }
+    }
+
     /** « Supprimer l'album » made by hand: its photos go back where they came from (the server). */
     fun deleteAlbum() {
         val repository = index ?: return
@@ -291,6 +309,9 @@ sealed interface AlbumGridEvent {
 
     data object AlbumDeleted : AlbumGridEvent
 
+    /** « Couverture changée », or « Couverture automatique » when [chosen] is false. */
+    data class CoverSet(val chosen: Boolean) : AlbumGridEvent
+
     data object Queued : AlbumGridEvent
 
     data object Failed : AlbumGridEvent
@@ -309,6 +330,8 @@ data class AlbumGridActions(
     val onRename: ((String) -> Unit)? = null,
     /** « Supprimer l'album » made by hand: its creator or the admin principal. */
     val onDeleteAlbum: (() -> Unit)? = null,
+    /** « Changer la couverture » (récit 136): a photo's key, or null for the automatic one; null: not mine to change. */
+    val onSetCover: ((String?) -> Unit)? = null,
 )
 
 /**
@@ -350,6 +373,10 @@ fun AlbumGridScreen(
     var deleting by remember { mutableStateOf<List<IndexedPhoto>?>(null) }
     var renaming by rememberSaveable { mutableStateOf(false) }
     var removingAlbum by rememberSaveable { mutableStateOf(false) }
+    // « Changer la couverture »: the grid where one touch picks the photo, then « Valider ».
+    var choosingCover by rememberSaveable { mutableStateOf(false) }
+    var coverChoice by rememberSaveable { mutableStateOf<String?>(null) }
+    BackHandler(enabled = choosingCover) { choosingCover = false }
     val selected = remember(selectedKeys, state.photos) { state.photos.filter { it.key in selectedKeys } }
     val selecting = selectedKeys.isNotEmpty()
     val grid = rememberLazyGridState()
@@ -368,10 +395,20 @@ fun AlbumGridScreen(
     val canDeleteAll = selected.isNotEmpty() && selected.all { actions.rights(it).remove }
     val selectionTitle = pluralStringResource(R.plurals.album_selected, selected.size, selected.size)
     GlassPage(
-        title = if (selecting) selectionTitle else album?.let { albumTitle(it) } ?: stringResource(R.string.albums_title),
+        title = when {
+            choosingCover -> stringResource(R.string.album_cover_choose_title)
+            selecting -> selectionTitle
+            else -> album?.let { albumTitle(it) } ?: stringResource(R.string.albums_title)
+        },
         onBack = onBack,
         modifier = Modifier.nestedScroll(fab.connection),
-        navigationIcon = if (selecting) {
+        navigationIcon = if (choosingCover) {
+            {
+                IconButton(onClick = { choosingCover = false }, modifier = Modifier.size(56.dp)) {
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.album_cover_cancel))
+                }
+            }
+        } else if (selecting) {
             {
                 IconButton(onClick = { selectedKeys = emptyList() }, modifier = Modifier.size(56.dp)) {
                     Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.album_selection_end))
@@ -382,16 +419,44 @@ fun AlbumGridScreen(
         },
         actions = {
             when {
+                choosingCover -> Unit
                 selecting -> TextButton(
                     onClick = { selectedKeys = state.photos.filter { actions.rights(it).any }.map { it.key } },
                     modifier = Modifier.heightIn(min = 56.dp),
                 ) { Text(stringResource(R.string.album_select_all), fontWeight = FontWeight.ExtraBold) }
-                album != null && (actions.onRename != null || actions.onDeleteAlbum != null) ->
-                    AlbumMenu(onRename = actions.onRename?.let { { renaming = true } }, onDelete = actions.onDeleteAlbum?.let { { removingAlbum = true } })
+                album != null && (actions.onRename != null || actions.onDeleteAlbum != null || (actions.onSetCover != null && album.photoCount > 0)) ->
+                    AlbumMenu(
+                        onRename = actions.onRename?.let { { renaming = true } },
+                        onDelete = actions.onDeleteAlbum?.let { { removingAlbum = true } },
+                        onChangeCover = actions.onSetCover?.takeIf { album.photoCount > 0 }?.let {
+                            {
+                                coverChoice = album.coverPhotoKey
+                                selectedKeys = emptyList()
+                                choosingCover = true
+                            }
+                        },
+                        onAutomaticCover = actions.onSetCover?.takeIf { album.coverPhotoKey != null }?.let { set -> { set(null) } },
+                    )
             }
         },
         bottomBar = {
-            if (selecting && (canMoveAll || canDeleteAll)) {
+            if (choosingCover) {
+                Column(
+                    Modifier
+                        .navigationBarsPadding()
+                        .padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    FormSubmitButton(
+                        stringResource(R.string.album_cover_validate),
+                        onClick = {
+                            actions.onSetCover?.invoke(coverChoice)
+                            choosingCover = false
+                        },
+                        enabled = coverChoice != null && coverChoice != album?.coverPhotoKey,
+                    )
+                }
+            } else if (selecting && (canMoveAll || canDeleteAll)) {
                 Column(
                     Modifier
                         .navigationBarsPadding()
@@ -431,32 +496,35 @@ fun AlbumGridScreen(
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    item(key = "head", span = { GridItemSpan(maxLineSpan) }) { AlbumHead(album, onOpenRef) }
+                    item(key = "head", span = { GridItemSpan(maxLineSpan) }) {
+                        if (choosingCover) CoverHint() else AlbumHead(album, onOpenRef)
+                    }
                     itemsIndexed(state.photos, key = { _, photo -> photo.key }) { index, photo ->
                         val mine = actions.rights(photo).any
                         GridPhoto(
                             photo = photo,
-                            selecting = selecting,
-                            selected = photo.key in selectedKeys,
-                            allowed = mine,
+                            selecting = selecting || choosingCover,
+                            selected = if (choosingCover) photo.key == coverChoice else photo.key in selectedKeys,
+                            allowed = mine || choosingCover,
                             onClick = {
                                 when {
+                                    choosingCover -> coverChoice = photo.key
                                     !selecting -> opened = index
                                     mine -> toggle(photo)
                                 }
                             },
-                            onLongClick = if (mine) ({ toggle(photo) }) else null,
+                            onLongClick = if (mine && !choosingCover) ({ toggle(photo) }) else null,
                         )
                     }
                     // After the grid (l'admin, 30/11 16 h 02): the comments of the gazette cards of the album.
-                    if (social != null && commentThreads.isNotEmpty() && !selecting) {
+                    if (social != null && commentThreads.isNotEmpty() && !selecting && !choosingCover) {
                         item(key = "comments", span = { GridItemSpan(maxLineSpan) }) {
                             AlbumCommentsCard(commentThreads, social) { commentsOpen = true }
                         }
                     }
                 }
             }
-            if (!selecting && album != null && onAdd != null) {
+            if (!selecting && !choosingCover && album != null && onAdd != null) {
                 FamiliaFab(
                     stringResource(R.string.album_grid_add),
                     onClick = onAdd,
@@ -486,6 +554,8 @@ fun AlbumGridScreen(
                     opened = null
                     deleting = listOf(photo)
                 },
+                onSetCover = actions.onSetCover?.let { set -> { photo: IndexedPhoto -> set(photo.key) } },
+                coverKey = album?.coverPhotoKey,
             )
         }
     }
@@ -602,15 +672,52 @@ private fun GridPhoto(
 /** The brown of « Argile », for the tick of a selected photo. */
 private val SelectionBrown = Color(0xFF5A4630)
 
-/** ⋯ of an album made by hand: « Renommer », « Supprimer l'album ». */
+/** « Touche la photo de couverture », in place of the head while one chooses it. */
 @Composable
-private fun AlbumMenu(onRename: (() -> Unit)?, onDelete: (() -> Unit)?) {
+private fun CoverHint() {
+    GlassInk {
+        Text(
+            stringResource(R.string.album_cover_hint),
+            color = GlassColors.Brown,
+            fontWeight = FontWeight.Bold,
+            fontSize = 16.sp,
+            modifier = Modifier.padding(bottom = 4.dp).fillMaxWidth().creamGlass(20.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+        )
+    }
+}
+
+/**
+ * ⋯ of an album: « 🖼 Changer la couverture » and « Revenir à la couverture automatique » (récit 136),
+ * « Renommer » and « Supprimer l'album » for one made by hand.
+ */
+@Composable
+private fun AlbumMenu(onRename: (() -> Unit)?, onDelete: (() -> Unit)?, onChangeCover: (() -> Unit)? = null, onAutomaticCover: (() -> Unit)? = null) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }, modifier = Modifier.size(56.dp)) {
             Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.album_more))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            onChangeCover?.let {
+                DropdownMenuItem(
+                    text = { Text("🖼 " + stringResource(R.string.album_cover_change)) },
+                    onClick = {
+                        open = false
+                        it()
+                    },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
+            onAutomaticCover?.let {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.album_cover_automatic)) },
+                    onClick = {
+                        open = false
+                        it()
+                    },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
             onRename?.let {
                 DropdownMenuItem(
                     text = { Text(stringResource(R.string.album_rename)) },

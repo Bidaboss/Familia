@@ -3281,11 +3281,23 @@ service cloud.firestore {
         && a.movable == true;
     }
 
+    function isAlbumCover(albumKey, key) {
+      return key is string && key.matches('^[A-Za-z0-9_~.-]{1,200}$')
+        && exists(/databases/$(database)/documents/albumPhotos/$(key))
+        && get(/databases/$(database)/documents/albumPhotos/$(key)).data.albumKey == albumKey;
+    }
+
     match /albums/{albumKey} {
       allow read: if isMember() && seesAlbumLine(resource.data);
       allow create: if isMember() && isNewCustomAlbum(albumKey, nd()) && byMe('creatorId') && isNow('createdAt');
       allow update: if isMember() && resource.data.kind == 'custom' && wasByMe('creatorId')
         && changedOnly(['title']) && isAlbumTitle(nd().title);
+      // « Changer la couverture » (récit 136): an adult who sees the album, never a surprise trip,
+      // picks one of its photos (coverPhotoKey) or goes back to the automatic one (no field).
+      allow update: if isMember() && me().profile == 'adult' && seesAlbumLine(resource.data)
+        && !(resource.data.kind == 'trips' && resource.data.movable != true)
+        && changedOnly(['coverPhotoKey'])
+        && (!('coverPhotoKey' in nd()) || isAlbumCover(albumKey, nd().coverPhotoKey));
       allow delete: if isMember() && resource.data.kind == 'custom' && (wasByMe('creatorId') || isOwner());
     }
 

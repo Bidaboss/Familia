@@ -151,6 +151,9 @@ fun AlbumGridRoute(
                     }
                     if (result == SnackbarResult.ActionPerformed) viewModel.undo(event.back)
                 }
+                is AlbumGridEvent.CoverSet -> launch {
+                    snackbar.showConfirmation(resources.getString(if (event.chosen) R.string.album_cover_done else R.string.album_cover_automatic_done))
+                }
                 is AlbumGridEvent.Deleted -> launch { snackbar.showConfirmation(resources.getQuantityString(R.plurals.album_deleted, event.count, event.count)) }
                 AlbumGridEvent.AlbumDeleted -> onBack()
                 AlbumGridEvent.Queued -> launch { snackbar.showConfirmation(queued) }
@@ -184,6 +187,7 @@ fun AlbumGridRoute(
             onDelete = viewModel::delete,
             onRename = custom?.takeIf { it.creatorId == me.id }?.let { viewModel::rename },
             onDeleteAlbum = custom?.takeIf { it.creatorId == me.id || owner }?.let { viewModel::deleteAlbum },
+            onSetCover = album?.takeIf { !readOnly && canChooseAlbumCover(me, it) }?.let { viewModel::setCover },
         ),
         commentThreads = commentThreads,
     )

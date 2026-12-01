@@ -43,6 +43,8 @@ data class IndexedAlbum(
     val movable: Boolean = true,
     /** Who made an album by hand (« ＋ Nouvel album »): they rename and remove it. Null otherwise. */
     val creatorId: String? = null,
+    /** « Changer la couverture » (récit 136): the line of the photo chosen; null, the newest (automatic). */
+    val coverPhotoKey: String? = null,
 )
 
 /** One photo of an album, as the server indexed it. */
@@ -116,6 +118,9 @@ interface AlbumIndexRepository {
     suspend fun renameAlbum(albumKey: String, title: String)
 
     suspend fun deleteAlbum(albumKey: String)
+
+    /** « Mettre en couverture » [photoKey], or back to the automatic cover with null (récit 136). */
+    suspend fun setCover(albumKey: String, photoKey: String?) {}
 
     /**
      * Removes [photos] in one write: a photo of an event or a trip with its record (the server then

@@ -1731,6 +1731,15 @@
     <string name="album_new_go">Créer</string>
     <string name="album_name">Nom de l\'album</string>
     <string name="album_more">Plus d\'actions sur l\'album</string>
+    <string name="album_cover_change">Changer la couverture</string>
+    <string name="album_cover_choose_title">Choisir la couverture</string>
+    <string name="album_cover_hint">Touche la photo qui sera la couverture de l’album, puis Valider.</string>
+    <string name="album_cover_validate">Valider la couverture</string>
+    <string name="album_cover_cancel">Annuler le choix de la couverture</string>
+    <string name="album_cover_automatic">Revenir à la couverture automatique</string>
+    <string name="album_cover_set">Mettre en couverture</string>
+    <string name="album_cover_done">Couverture changée</string>
+    <string name="album_cover_automatic_done">Couverture automatique : la photo la plus récente</string>
     <string name="album_rename">Renommer l\'album</string>
     <string name="album_rename_go">Renommer</string>
     <string name="album_delete_album">Supprimer l\'album</string>
