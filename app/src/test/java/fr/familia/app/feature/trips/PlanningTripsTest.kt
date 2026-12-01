@@ -59,7 +59,7 @@ class PlanningTripsTest {
         val day = state.days.last()
         assertEquals(listOf("now"), day.trips.map { it.trip.id })
         assertTrue(day.trips.single().ongoing)
-        assertEquals((1..2).plus(15..20).map { LocalDate.of(2027, 7, it) }.toSet(), state.tripDays)
+        assertEquals((1..2).plus(10..20).map { LocalDate.of(2027, 7, it) }.toSet(), state.tripDays)
     }
 
     @Test
