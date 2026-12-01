@@ -5,6 +5,7 @@ import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripItem
 import fr.familia.app.core.model.TripStep
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import java.time.Instant
 
 /** Access to the trips (PRD, V3). Screens never talk to Firestore directly. */
@@ -13,6 +14,9 @@ interface TripRepository {
     fun observeFollowedTrips(memberId: String): Flow<List<Trip>>
 
     /** One trip, updated live; null once it is deleted or no longer followed. */
+    /** The same trips, read once from the server: the documents kept offline follow them (récit 137). */
+    suspend fun followedTripsFromServer(memberId: String): List<Trip> = observeFollowedTrips(memberId).first()
+
     fun observeTrip(id: String): Flow<Trip?>
 
     /** The steps of a trip, in [stepOrder], updated live. */

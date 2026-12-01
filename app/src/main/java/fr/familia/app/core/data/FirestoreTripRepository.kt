@@ -5,6 +5,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.Source
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.Trip
@@ -28,6 +29,9 @@ import java.util.Date
  * docs/data-model.md for the fields and the rights.
  */
 class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepository {
+
+    override suspend fun followedTripsFromServer(memberId: String): List<Trip> =
+        db.collection(TRIPS).whereArrayContains("readerIds", memberId).get(Source.SERVER).await().documents.mapNotNull { it.toTrip() }
 
     override fun observeFollowedTrips(memberId: String): Flow<List<Trip>> = callbackFlow {
         // The rules only let a member read the trips they follow, so the query must say so.
