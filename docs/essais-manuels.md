@@ -3037,6 +3037,16 @@ Sur un téléphone en Android 10 ou plus :
 6. Les lieux sans jour restent dans « À caser », en jaune pointillé, avec « Choisir le jour ».
 7. La page d'une destination montre les mêmes cartes, avec en plus « Ajouter un hébergement ».
 
+## Page d'un voyage, refonte 4 : plusieurs destinations repliées (01/12)
+
+**Publier Firebase : non.** Présentation seulement.
+1. Un voyage de 1 ou 2 destinations : tout est déplié, comme avant. Chaque destination a un rond avec une flèche, à droite de son nom.
+2. Un voyage de 3 destinations ou plus : seule celle en cours (ou la prochaine, ou la dernière une fois le voyage fini) est dépliée. Les autres tiennent sur une ligne : photo, nom, dates, et « 3 nuits · 2 spots · 1 restaurant » (« À bord » pour une croisière sans hébergement).
+3. Toucher la flèche déplie ou replie la destination. Faire défiler, ouvrir un lieu puis revenir : le choix est gardé tant qu'on reste dans le voyage.
+4. Dans une destination dépliée, le premier jour porte la pastille « Arrivée » et le dernier « Départ ». Le jour où l'on change de destination apparaît sous les deux.
+5. Les « + » du trajet entre deux destinations et les nuitées « − / + » ne bougent pas.
+
+
 ## Page d'un voyage, refonte 1 : le haut de la page (01/12)
 
 **Publier Firebase : non.** Présentation seulement : rien n'est ajouté ni retiré.

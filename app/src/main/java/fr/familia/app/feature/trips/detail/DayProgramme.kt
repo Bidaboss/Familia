@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -74,6 +75,8 @@ private val DayHead = Color(0xFFF1F6FA)
 private val RoundYellow = Color(0xFFFCEFD2)
 private val RoundGreen = Color(0xFFE2F1E4)
 private val RoundPink = Color(0xFFFBE4E6)
+private val MarkBack = Color(0xFFEDE3FA)
+private val MarkInk = Color(0xFF4B2A7A)
 
 /** The places of [row] laid out on its stay (récit 122, DESIGN-GAZETTE-1 A). */
 internal fun planOf(row: TimelineRow.Destination, actions: TimelineActions): DayPlan =
@@ -99,7 +102,13 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
         if (full && add != null) AddButton(stringResource(R.string.destination_add_a11y, placeKindLabel(TripPlaceKind.Lodging)), stringResource(R.string.day_add_lodging)) { add(row.step.id, TripPlaceKind.Lodging, null) }
         // Page d'un voyage v1 (carte par jour): one card per day, empty days too, « + Ajouter » for who goes.
         plan.days.forEach { day ->
-            DayCard(day, actions, add?.let { a -> { kind: TripPlaceKind -> a(row.step.id, kind, day.date) } })
+            // Plusieurs destinations: the day one arrives and the day one leaves are marked.
+            val mark = when {
+                day.number == 1 -> R.string.day_mark_arrival
+                day.date == row.end && plan.days.size > 1 -> R.string.day_mark_departure
+                else -> null
+            }
+            DayCard(day, actions, add?.let { a -> { kind: TripPlaceKind -> a(row.step.id, kind, day.date) } }, mark)
         }
         if (plan.toPlace.isNotEmpty()) {
             Row(Modifier.fillMaxWidth().padding(top = 4.dp).semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.Bottom) {
@@ -194,7 +203,7 @@ private fun AboardTile(label: String, nights: String) {
  * and arriving at an accommodation, the spots and the restaurants; « Rien de prévu » when empty.
  */
 @Composable
-private fun DayCard(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKind) -> Unit)?) {
+private fun DayCard(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKind) -> Unit)?, mark: Int? = null) {
     val label = stayDayLabel(day.date, day.number)
     var adding by remember { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White)) {
@@ -207,8 +216,19 @@ private fun DayCard(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKi
                 style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp),
                 fontWeight = FontWeight.ExtraBold,
                 color = Ink,
-                modifier = Modifier.weight(1f).semantics { heading() },
+                modifier = Modifier.weight(1f, fill = mark == null).semantics { heading() },
             )
+            if (mark != null) {
+                Text(
+                    stringResource(mark),
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MarkInk,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(10.dp)).background(MarkBack).padding(horizontal = 8.dp, vertical = 2.dp),
+                )
+                Spacer(Modifier.weight(1f))
+            }
             if (onAdd != null) {
                 val described = stringResource(R.string.day_add_a11y, label)
                 Row(
