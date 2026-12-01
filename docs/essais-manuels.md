@@ -3046,6 +3046,7 @@ Sur un téléphone en Android 10 ou plus :
 4. Dans une destination dépliée, le premier jour porte la pastille « Arrivée » et le dernier « Départ ». Le jour où l'on change de destination apparaît sous les deux.
 5. Les « + » du trajet entre deux destinations et les nuitées « − / + » ne bougent pas.
 
+
 ## Page d'un voyage, refonte 1 : le haut de la page (01/12)
 
 **Publier Firebase : non.** Présentation seulement : rien n'est ajouté ni retiré.
