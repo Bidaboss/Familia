@@ -3928,6 +3928,13 @@
     <string name="documents_wrong_type">Seuls les PDF, JPEG et PNG sont acceptés.</string>
     <string name="documents_add_failed">Le document n\'a pas pu être envoyé. Réessayez.</string>
     <string name="documents_open_failed">Le document n\'a pas pu être ouvert. Vérifiez la connexion.</string>
+    <string name="documents_offline_ready">✓ Disponible sans réseau</string>
+    <string name="documents_offline_preparing">En préparation</string>
+    <string name="documents_offline_keep">Garder sans réseau</string>
+    <string name="documents_offline_keep_hint">Ce voyage est dans plus de 14 jours : ses documents iront tout seuls sur ton téléphone, en Wi-Fi, 14 jours avant le départ. Pour les avoir dès maintenant sans réseau :</string>
+    <string name="documents_offline_soon_hint">Ces documents sont copiés sur ton téléphone, en Wi-Fi, pour s\'ouvrir même sans réseau.</string>
+    <string name="documents_offline_kept_hint">Gardés sans réseau : ils sont copiés sur ton téléphone dès qu\'il a du réseau.</string>
+    <string name="documents_not_offline_yet">Ce document n\'est pas encore sur ton téléphone. Ouvre-le avec du réseau, ou attends le Wi-Fi.</string>
     <string name="documents_no_viewer">Aucune application du téléphone ne sait ouvrir ce fichier.</string>
     <string name="documents_delete_failed">Le document n\'a pas pu être supprimé. Réessayez.</string>
     <!-- DESIGN-105 : un document est privé par défaut, ou partagé avec les voyageurs choisis. -->

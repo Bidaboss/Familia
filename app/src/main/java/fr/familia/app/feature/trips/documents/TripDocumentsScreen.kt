@@ -33,6 +33,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -70,10 +71,18 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.data.OFFLINE_DAYS_AHEAD
+import fr.familia.app.core.data.OfflineDocumentStore
+import fr.familia.app.core.data.OfflineDocuments
+import fr.familia.app.core.data.OfflineKeptTrips
+import fr.familia.app.core.data.OfflineReason
+import fr.familia.app.core.data.offlineReason
 import fr.familia.app.core.data.TripDocument
 import fr.familia.app.core.data.TripDocumentKind
 import fr.familia.app.core.data.TripDocuments
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.Trip
+import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.LoadingState
@@ -91,6 +100,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.LocalDate
 
 /** « Documents » of [tripId] (récit 105, règle 41), for those who go only. */
 @Composable
@@ -117,6 +127,29 @@ fun TripDocumentsRoute(container: AppContainer?, currentMember: Member, tripId: 
     val people = shown?.people.orEmpty()
     val households = shown?.households.orEmpty()
     val groups = remember(people, households, currentMember) { travellerGroups(people, households, currentMember) }
+
+    // Sans réseau (récit 137): the copies of this phone, and whether this trip has them.
+    val store = remember(context) { OfflineDocumentStore.of(context) }
+    val keptTrips = remember(context) { OfflineKeptTrips.of(context) }
+    val changes by store.changes.collectAsStateWithLifecycle()
+    val keptVersion by keptTrips.version.collectAsStateWithLifecycle()
+    val today = shown?.today
+    val offline = remember(shown?.trip, today, keptVersion, changes, state) {
+        val shownTrip = shown?.trip
+        if (shownTrip == null || today == null) {
+            null
+        } else {
+            offlineLook(shownTrip, currentMember.id, today, keptTrips.of(currentMember.id), (state as? DocumentsState.Ready)?.documents.orEmpty()) { document ->
+                store.isAvailable(currentMember.id, tripId, document)
+            }
+        }
+    }
+    // A document added or shared while here: the copy follows on Wi-Fi.
+    val listed = (state as? DocumentsState.Ready)?.documents?.map { it.id }
+    val viewingAs = LocalViewAs.current.viewed != null
+    LaunchedEffect(offline?.reason, listed) {
+        if (offline?.reason != null && !viewingAs) OfflineDocuments.schedule(context, currentMember.id)
+    }
 
     // A file opened last time stays in the cache only until the screen comes back.
     LaunchedEffect(Unit) { withContext(Dispatchers.IO) { openedFolder(context).listFiles()?.forEach { it.delete() } } }
@@ -145,9 +178,19 @@ fun TripDocumentsRoute(container: AppContainer?, currentMember: Member, tripId: 
         onAdd = { pick.launch(TripDocumentTypes) },
         onOpen = { document ->
             scope.launch {
-                val bytes = documents.bytes(document) ?: return@launch
-                val file = withContext(Dispatchers.IO) {
-                    File(openedFolder(context), "${document.id}.${document.type.extension}").apply { writeBytes(bytes) }
+                // The copy of the phone first: it opens without network.
+                val copy = store.file(currentMember.id, tripId, document)
+                val file = if (withContext(Dispatchers.IO) { store.isAvailable(currentMember.id, tripId, document) }) {
+                    copy
+                } else {
+                    val bytes = documents.bytes(document)
+                    if (bytes == null) {
+                        if (offline?.reason != null) documents.refuse(DocumentProblem.NotOfflineYet)
+                        return@launch
+                    }
+                    withContext(Dispatchers.IO) {
+                        File(openedFolder(context), "${document.id}.${document.type.extension}").apply { writeBytes(bytes) }
+                    }
                 }
                 val uri = FileProvider.getUriForFile(context, "${context.packageName}.photos", file)
                 val view = Intent(Intent.ACTION_VIEW).setDataAndType(uri, document.type.contentType).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -161,6 +204,8 @@ fun TripDocumentsRoute(container: AppContainer?, currentMember: Member, tripId: 
         onDelete = documents::delete,
         onDismissProblem = documents::dismissProblem,
         onBack = onBack,
+        offline = offline,
+        onKeepOffline = { OfflineDocuments.keep(context, currentMember.id, tripId) },
     )
     picked?.let { file ->
         AddDocumentDialog(
@@ -206,6 +251,9 @@ fun TripDocumentsScreen(
     meId: String? = null,
     /** « Partager… » under my own documents; null: no change. */
     onShare: ((TripDocument) -> Unit)? = null,
+    /** Sans réseau (récit 137); null: nothing said. */
+    offline: OfflineLook? = null,
+    onKeepOffline: () -> Unit = {},
 ) {
     var deleting by remember { mutableStateOf<TripDocument?>(null) }
     // Fiche F3: the light blue page, the rows in white, « Ajouter un document » the full button at the bottom.
@@ -234,6 +282,7 @@ fun TripDocumentsScreen(
             }
             Text(stringResource(R.string.documents_intro), fontSize = 15.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
             Text(stringResource(R.string.documents_limits), fontSize = 13.sp, color = TripPathColors.Ink.copy(alpha = 0.7f))
+            offline?.let { OfflineLine(it, onKeepOffline) }
             problem?.let { shownProblem ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
                     Text(
@@ -274,6 +323,7 @@ fun TripDocumentsScreen(
                                     onOpen = { onOpen(document) },
                                     onDelete = if (canDelete(document)) ({ deleting = document }) else null,
                                     onShare = if (onShare != null && document.ownerId == meId) ({ onShare(document) }) else null,
+                                    offline = offline?.takeIf { it.reason != null }?.let { document.id in it.available },
                                 )
                             }
                         }
@@ -299,6 +349,48 @@ fun TripDocumentsScreen(
     }
 }
 
+/** What the screen says of the documents without network (récit 137). */
+data class OfflineLook(
+    /** Why this trip has its documents on the phone; null: it does not. */
+    val reason: OfflineReason?,
+    /** The documents whose copy is whole on the phone. */
+    val available: Set<String>,
+    /** « Garder sans réseau » is offered: a trip one goes on, more than 14 days away. */
+    val canKeep: Boolean,
+)
+
+/** [OfflineLook] of [trip] for [meId], [isAvailable] telling which copies are on the phone. */
+fun offlineLook(trip: Trip, meId: String, today: LocalDate, kept: Set<String>, documents: List<TripDocument>, isAvailable: (TripDocument) -> Boolean): OfflineLook {
+    val reason = offlineReason(trip, meId, today, kept)
+    return OfflineLook(
+        reason = reason,
+        available = if (reason == null) emptySet() else documents.filter(isAvailable).map { it.id }.toSet(),
+        canKeep = reason == null && meId in trip.participantIds && today < trip.startDate.minusDays(OFFLINE_DAYS_AHEAD),
+    )
+}
+
+/** Under the limits: what happens to the documents without network, and « Garder sans réseau ». */
+@Composable
+private fun OfflineLine(look: OfflineLook, onKeep: () -> Unit) {
+    when {
+        look.reason == OfflineReason.Soon -> Text(stringResource(R.string.documents_offline_soon_hint), fontSize = 13.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
+        look.reason == OfflineReason.Kept -> Text(stringResource(R.string.documents_offline_kept_hint), fontSize = 13.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
+        look.canKeep -> Surface(shape = RoundedCornerShape(16.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+            Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Text(stringResource(R.string.documents_offline_keep_hint), fontSize = 13.sp)
+                OutlinedButton(
+                    onClick = onKeep,
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = TripPathColors.Ink),
+                ) { Text(stringResource(R.string.documents_offline_keep), fontWeight = FontWeight.ExtraBold) }
+            }
+        }
+    }
+}
+
+/** The green of « ✓ Disponible sans réseau », readable on white. */
+private val OfflineGreen = Color(0xFF1F5C3C)
+
 /** The pale blue of the square behind the icon, and the red of the ✕ (fiche F3). */
 private val DocumentIconBlue = Color(0xFFEAF6FB)
 private val DocumentRed = Color(0xFFC62828)
@@ -309,7 +401,15 @@ private val DocumentRed = Color(0xFFC62828)
  * « Partager… » for its owner.
  */
 @Composable
-private fun DocumentRow(document: TripDocument, faces: List<Member>, onOpen: () -> Unit, onDelete: (() -> Unit)?, onShare: (() -> Unit)?) {
+private fun DocumentRow(
+    document: TripDocument,
+    faces: List<Member>,
+    onOpen: () -> Unit,
+    onDelete: (() -> Unit)?,
+    onShare: (() -> Unit)?,
+    /** null: the trip is not kept without network; true: the copy is on the phone. */
+    offline: Boolean? = null,
+) {
     val open = stringResource(R.string.documents_open, document.title)
     Surface(shape = RoundedCornerShape(16.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
         Column {
@@ -336,6 +436,15 @@ private fun DocumentRow(document: TripDocument, faces: List<Member>, onOpen: () 
                             fontSize = 12.sp,
                             color = TripPathColors.Ink.copy(alpha = 0.7f),
                         )
+                        // Never a spinning wheel: the copy is there, or it is being prepared.
+                        if (offline != null) {
+                            Text(
+                                stringResource(if (offline) R.string.documents_offline_ready else R.string.documents_offline_preparing),
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = if (offline) OfflineGreen else TripPathColors.Ink.copy(alpha = 0.7f),
+                            )
+                        }
                     }
                 }
                 if (onDelete != null) {
@@ -553,6 +662,7 @@ private fun problemText(problem: DocumentProblem): Int = when (problem) {
     DocumentProblem.NoViewer -> R.string.documents_no_viewer
     DocumentProblem.DeleteFailed -> R.string.documents_delete_failed
     DocumentProblem.ShareFailed -> R.string.documents_share_failed
+    DocumentProblem.NotOfflineYet -> R.string.documents_not_offline_yet
 }
 
 private fun kindHeading(kind: TripDocumentKind): Int = when (kind) {

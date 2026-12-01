@@ -3008,3 +3008,13 @@ Sur un téléphone en Android 10 ou plus :
 2. Réglages de la carte, « Plan » : la carte passe en plan. « Satellite » : elle revient en images satellite.
 3. « 2D » puis « 3D » : la carte se met à plat, puis s'incline de nouveau.
 4. Quitter la carte et y revenir : la vue choisie est toujours là, sans repasser par le plan.
+
+## Voyages, Documents sans réseau (récit 137)
+
+**Publier Firebase : non.** Rien ne change côté serveur : les copies restent dans l'espace privé de l'appli.
+1. Un voyage où l'on part, qui commence dans moins de 14 jours (ou en cours), avec un PDF et une image dans « Documents ». En Wi-Fi, rouvrir l'appli : sous chaque document, « En préparation » puis « ✓ Disponible sans réseau » (jamais de cercle qui tourne). Le haut de la page dit que les documents sont copiés pour s'ouvrir sans réseau.
+2. Mode avion : toucher un document « ✓ Disponible sans réseau » l'ouvre dans le lecteur du téléphone.
+3. Mode avion, un document encore « En préparation » : « Ce document n'est pas encore sur ton téléphone… ».
+4. Un voyage dans plus de 14 jours : un cadre « Garder sans réseau ». Le toucher, en données mobiles : les documents passent à « ✓ Disponible sans réseau » sans attendre le Wi-Fi.
+5. Avec du réseau : un document supprimé par son auteur, un partage retiré, ou ne plus partir du voyage : la copie disparaît (vérifier en mode avion que le document ne s'ouvre plus).
+6. Un voyage suivi sans partir : ni mention ni bouton.

@@ -25,7 +25,7 @@ sealed interface DocumentsState {
 }
 
 /** What went wrong last, said under the list; null when all is well. */
-enum class DocumentProblem { TooBig, WrongType, AddFailed, OpenFailed, NoViewer, DeleteFailed, ShareFailed }
+enum class DocumentProblem { TooBig, WrongType, AddFailed, OpenFailed, NoViewer, DeleteFailed, ShareFailed, NotOfflineYet }
 
 /** A file picked on the phone, checked before anything is sent. */
 sealed interface PickedFile {

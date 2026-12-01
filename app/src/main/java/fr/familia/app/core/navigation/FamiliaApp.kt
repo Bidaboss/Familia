@@ -9,6 +9,7 @@ import fr.familia.app.core.welcome.LocalMascotFruits
 import fr.familia.app.core.welcome.welcomeFruits
 import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
+import fr.familia.app.core.data.OfflineDocuments
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.familyToday
 import androidx.compose.foundation.layout.Row
@@ -406,8 +407,11 @@ fun FamiliaApp(
     // Each time the app opens, this phone is (re)registered for the notifications of this member;
     // never in « Voir comme », where the phone stays the admin's.
     val viewingAs = LocalViewAs.current.viewed != null
+    val appContext = LocalContext.current.applicationContext
     LaunchedEffect(currentMember.id, viewingAs) {
         if (viewingAs) return@LaunchedEffect
+        // The documents of the trips soon or under way, copied on Wi-Fi to open without network (récit 137).
+        if (container != null) OfflineDocuments.schedule(appContext, currentMember.id)
         try {
             container?.notificationRepository?.registerThisDevice(currentMember.id)
         } catch (e: CancellationException) {
