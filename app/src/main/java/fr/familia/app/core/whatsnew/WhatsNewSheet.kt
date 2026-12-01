@@ -3,6 +3,7 @@ package fr.familia.app.core.whatsnew
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -42,6 +43,8 @@ import fr.familia.app.core.data.AppConfig
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.discover.DiscoverModule
@@ -189,13 +192,20 @@ fun WhatsNewSheetContent(cards: List<ShownCard>, child: Boolean, onGo: () -> Uni
 
 /** One card: the Argile illustration of its screen, the title, one sentence and « Essayer ». */
 @Composable
-fun WhatsNewCardView(card: WhatsNewCard, child: Boolean, onTry: ((WhatsNewTarget) -> Unit)?, modifier: Modifier = Modifier) {
+fun WhatsNewCardView(
+    card: WhatsNewCard,
+    child: Boolean,
+    onTry: ((WhatsNewTarget) -> Unit)?,
+    modifier: Modifier = Modifier,
+    /** On the cream glass of a [fr.familia.app.core.ui.GlassPage] (« Quoi de neuf ? » page), not a clay card. */
+    glass: Boolean = false,
+) {
     if (card.fixes) {
-        FixesCardView(card, child, modifier)
+        FixesCardView(card, child, modifier, glass)
         return
     }
     val target = card.target
-    ClayCard(modifier.fillMaxWidth()) {
+    CardFrame(glass, modifier) {
         Column(
             Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -214,8 +224,12 @@ fun WhatsNewCardView(card: WhatsNewCard, child: Boolean, onTry: ((WhatsNewTarget
             Text(card.titleFor(child), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Text(card.bodyFor(child), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             if (target != null && onTry != null) {
-                OutlinedButton(onClick = { onTry(target) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.whats_new_try))
+                if (glass) {
+                    GlassButton(stringResource(R.string.whats_new_try), onClick = { onTry(target) }, modifier = Modifier.fillMaxWidth())
+                } else {
+                    OutlinedButton(onClick = { onTry(target) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                        Text(stringResource(R.string.whats_new_try))
+                    }
                 }
             }
         }
@@ -227,8 +241,8 @@ fun WhatsNewCardView(card: WhatsNewCard, child: Boolean, onTry: ((WhatsNewTarget
  * the side, a « Corrections » label, and the lines as a list, read from the left.
  */
 @Composable
-private fun FixesCardView(card: WhatsNewCard, child: Boolean, modifier: Modifier = Modifier) {
-    ClayCard(modifier.fillMaxWidth()) {
+private fun FixesCardView(card: WhatsNewCard, child: Boolean, modifier: Modifier = Modifier, glass: Boolean = false) {
+    CardFrame(glass, modifier) {
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Surface(shape = CircleShape, color = MaterialTheme.colorScheme.secondaryContainer, modifier = Modifier.size(48.dp)) {
@@ -255,6 +269,12 @@ private fun FixesCardView(card: WhatsNewCard, child: Boolean, modifier: Modifier
             }
         }
     }
+}
+
+/** A clay card, or the cream glass of the glass pages ([glass]). */
+@Composable
+private fun CardFrame(glass: Boolean, modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
+    if (glass) GlassCard(modifier, content = content) else ClayCard(modifier.fillMaxWidth(), content = content)
 }
 
 /** Fictional cards, for previews and screenshots. */
