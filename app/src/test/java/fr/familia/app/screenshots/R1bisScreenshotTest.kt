@@ -73,7 +73,12 @@ class R1bisScreenshotTest {
                     AllModule(ModuleSpec.Planning) {},
                     AllModule(ModuleSpec.Polls, badge = 2) {},
                     AllModule(ModuleSpec.Gifts) {},
-                    AllModule(ModuleSpec.Albums) {},
+                    AllModule(ModuleSpec.Trips) {},
+                    AllModule(ModuleSpec.Recipes) {},
+                    AllModule(ModuleSpec.Challenges) {},
+                    AllModule(ModuleSpec.Albums, badge = 3) {},
+                    AllModule(ModuleSpec.Capsule) {},
+                    AllModule(ModuleSpec.WhoIsIt) {},
                 ),
                 onBack = {},
             )
@@ -146,6 +151,15 @@ class R1bisScreenshotTest {
 
     @Test
     fun allFamilia() = capture("r1bis_tout_familia", content = all)
+
+    /** The tiles of cream glass on the photo of the theme (refonte en tuiles, 01/12). */
+    @Test
+    fun allFamiliaLake() = capture("r1bis_tout_familia_lac", theme = FamiliaThemeId.Lake, content = all)
+
+    /** From 130 %, one tile a line at full width. */
+    @Test
+    @Config(fontScale = 1.3f)
+    fun allFamiliaFontScale130() = capture("r1bis_tout_familia_130", theme = FamiliaThemeId.Lake, content = all)
 
     @Test
     @Config(fontScale = 2f)

@@ -52,9 +52,16 @@ class AllFamiliaTest {
     }
 
     @Test
-    fun `4 a line, 3 from a text at 130 %, 2 from 180 %`() {
-        assertEquals(4, modulesPerLine(1f))
-        assertEquals(3, modulesPerLine(1.3f))
-        assertEquals(2, modulesPerLine(2f))
+    fun `2 tiles a line, 1 at full width from a text at 130 %`() {
+        assertEquals(2, modulesPerLine(1f))
+        assertEquals(2, modulesPerLine(1.15f))
+        assertEquals(1, modulesPerLine(1.3f))
+        assertEquals(1, modulesPerLine(2f))
+    }
+
+    @Test
+    fun `each module has its own phrase`() {
+        assertEquals(ModuleSpec.entries.size, ModuleSpec.entries.map { it.phraseRes }.toSet().size)
+        assertTrue(ModuleSpec.entries.none { it.phraseRes == it.labelRes })
     }
 }
