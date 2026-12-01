@@ -36,7 +36,7 @@ import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.feature.helprequests.declineHelp
-import fr.familia.app.feature.helprequests.detail.HelpActionError
+import fr.familia.app.feature.helprequests.HelpActionError
 import fr.familia.app.feature.helprequests.needsMe
 import fr.familia.app.feature.helprequests.takeHelp
 import fr.familia.app.feature.helprequests.whenLabel

@@ -75,11 +75,6 @@ import fr.familia.app.feature.members.edit.previewExistingState
 import fr.familia.app.feature.members.edit.MemberEditUiState
 import java.time.LocalDate
 import org.junit.Test
-import fr.familia.app.feature.helprequests.detail.HelpRequestDetailScreen
-import fr.familia.app.feature.helprequests.detail.previewHelpRequestDetail
-import fr.familia.app.feature.helprequests.edit.HelpFormError
-import fr.familia.app.feature.helprequests.edit.HelpRequestEditScreen
-import fr.familia.app.feature.helprequests.edit.previewHelpRequestEdit
 import fr.familia.app.core.ui.ClayCardSamples
 import fr.familia.app.feature.gifts.GiftsScreen
 import fr.familia.app.feature.gifts.previewGifts
@@ -699,42 +694,6 @@ class ScreenshotTest {
 
     @Test
     fun sharedWishForm() = capture("article_partage_une_idee_pour") { GiftItemEditScreen(previewSharedWishForm(), {}, {}, {}, {}) }
-
-    // --- Coups de main (fil [DEV] coups de main) ---------------------------------------------------
-
-    @Test
-    fun helpRequestEditLight() = capture("entraide_demande_clair") {
-        HelpRequestEditScreen(previewHelpRequestEdit(), {}, {}, {}, {}, {})
-    }
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun helpRequestEditDark() = capture("entraide_demande_sombre", darkTheme = true) {
-        HelpRequestEditScreen(previewHelpRequestEdit(errors = setOf(HelpFormError.TitleMissing)), {}, {}, {}, {}, {})
-    }
-
-    @Test
-    @Config(fontScale = 2f)
-    fun helpRequestEditFontScale200() = capture("entraide_demande_police_200") {
-        HelpRequestEditScreen(previewHelpRequestEdit(), {}, {}, {}, {}, {})
-    }
-
-    @Test
-    fun helpRequestDetailLight() = capture("entraide_detail_clair") {
-        HelpRequestDetailScreen(previewHelpRequestDetail(), {}, {}, {}, {}, {}, {}, {}, {}, {})
-    }
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun helpRequestDetailDark() = capture("entraide_detail_sombre", darkTheme = true) {
-        HelpRequestDetailScreen(previewHelpRequestDetail(isMine = true), {}, {}, {}, {}, {}, {}, {}, {}, {})
-    }
-
-    @Test
-    @Config(fontScale = 2f)
-    fun helpRequestDetailFontScale200() = capture("entraide_detail_police_200") {
-        HelpRequestDetailScreen(previewHelpRequestDetail(), {}, {}, {}, {}, {}, {}, {}, {}, {})
-    }
 
     // --- Bonnes nouvelles (récit 32) -------------------------------------------------------------
 

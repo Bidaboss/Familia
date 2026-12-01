@@ -3,7 +3,7 @@ package fr.familia.app.feature.helprequests
 import fr.familia.app.core.model.HelpStatus
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.feature.events.TestFamily
-import fr.familia.app.feature.helprequests.detail.HelpActionError
+import fr.familia.app.feature.helprequests.HelpActionError
 import fr.familia.app.feature.helprequests.todo.HelpRequestTodosViewModel
 import fr.familia.app.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi

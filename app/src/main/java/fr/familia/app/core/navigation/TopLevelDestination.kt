@@ -26,30 +26,6 @@ data object GiftsRoute
 @Serializable
 data object MembersRoute
 
-/** One « coup de main » already published, opened from its card (Entraide is gone, récit 129 bis). */
-@Serializable
-data class HelpRequestDetailDestination(val requestId: String)
-
-/** The request form, to change a request already published (a new one is a sondage, récit 129 bis). */
-@Serializable
-data class HelpRequestEditDestination(val requestId: String? = null, val duplicateOf: String? = null)
-
-/** One bon plan, opened from the « Bons plans » of Entraide (récit 45). */
-@Serializable
-data class GoodDealDetailDestination(val dealId: String)
-
-/** The form of a post: a new one of [kind] (`deal` or `address`) when [dealId] is null. */
-@Serializable
-data class GoodDealEditDestination(val dealId: String? = null, val kind: String = "deal")
-
-/** On se prête (récit 51): one thing, its loan. */
-@Serializable
-data class LendItemDetailDestination(val itemId: String)
-
-/** On se prête (récit 51): add a thing ([itemId] null) or change one. */
-@Serializable
-data class LendItemEditDestination(val itemId: String? = null)
-
 /** All the « Bonnes nouvelles », opened from the home card (récit 32). */
 @Serializable
 data object GoodNewsFeedDestination

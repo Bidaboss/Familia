@@ -5,8 +5,6 @@ import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.GiftItem
 import fr.familia.app.core.model.GiftList
 import fr.familia.app.core.model.GiftListKind
-import fr.familia.app.core.model.GoodDeal
-import fr.familia.app.core.model.GoodDealKind
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
@@ -46,24 +44,6 @@ class FeedAutoCardsTest {
         assertEquals(listOf("Envie c"), days[0].titles)
         assertEquals(listOf("Envie a", "Envie b"), days[1].titles)
         assertEquals("wishes:noe:2026-11-20", WishesFeedCard(days[1]).key)
-    }
-
-    @Test
-    fun `the bons plans of the window, newest first`() {
-        fun deal(id: String, at: String?) = GoodDeal(id, GoodDealKind.Deal, "Plan $id", authorId = "noe", authorName = "Noé", createdAt = at?.let(Instant::parse))
-        val kept = dealsForFeed(listOf(deal("a", "2026-11-12T08:00:00Z"), deal("b", "2026-11-20T08:00:00Z"), deal("old", "2026-11-01T08:00:00Z"), deal("c", null)), since, 10)
-        assertEquals(listOf("b", "a"), kept.map { it.id })
-        assertEquals("deal:b", DealFeedCard(kept[0]).key)
-    }
-
-    @Test
-    fun `an ended bon plan leaves the gazette, a bonne adresse stays (récit 129 bis)`() {
-        val at = Instant.parse("2026-11-20T08:00:00Z")
-        val now = Instant.parse("2026-11-22T12:00:00Z")
-        val ended = GoodDeal("ended", GoodDealKind.Deal, "Fini", authorId = "noe", authorName = "Noé", createdAt = at, endsAt = Instant.parse("2026-11-21T22:59:00Z"))
-        val running = ended.copy(id = "running", endsAt = Instant.parse("2026-11-25T22:59:00Z"))
-        val address = GoodDeal("address", GoodDealKind.Address, "Adresse", authorId = "noe", authorName = "Noé", createdAt = at)
-        assertEquals(setOf("running", "address"), dealsForFeed(listOf(ended, running, address), since, 10, now).map { it.id }.toSet())
     }
 
     @Test
