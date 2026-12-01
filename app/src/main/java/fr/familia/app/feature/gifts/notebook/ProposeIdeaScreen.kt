@@ -41,6 +41,9 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -83,9 +86,10 @@ data class ProposeIdeaActions(
 @Composable
 fun ProposeIdeaScreen(state: ProposeIdeaUiState, actions: ProposeIdeaActions, today: LocalDate = familyToday()) {
     val choosing = state as? ProposeIdeaUiState.Choosing
-    Scaffold(
-        containerColor = Color.Transparent,
-        modifier = Modifier.themeBackground(),
+    GlassPage(
+        title = stringResource(R.string.notebook_propose),
+        onBack = actions.onBack,
+        actions = { HelpButton(ScreenHelp.Notebook) },
         bottomBar = {
             if (choosing != null && choosing.lists.isNotEmpty()) {
                 StickyActionBar(
@@ -96,18 +100,11 @@ fun ProposeIdeaScreen(state: ProposeIdeaUiState, actions: ProposeIdeaActions, to
                 )
             }
         },
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.notebook_propose), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = actions.onBack) },
-                actions = { HelpButton(ScreenHelp.Notebook) },
-            )
-        },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 ProposeIdeaUiState.Loading, is ProposeIdeaUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                ProposeIdeaUiState.Unavailable -> EmptyState(
+                ProposeIdeaUiState.Unavailable -> GlassEmptyState(
                     icon = Icons.Outlined.CardGiftcard,
                     title = stringResource(R.string.notebook_idea_unavailable_title),
                     body = stringResource(R.string.notebook_idea_unavailable_body),
@@ -151,11 +148,13 @@ private fun ChoosingContent(state: ProposeIdeaUiState.Choosing, actions: Propose
             FormHint(stringResource(R.string.notebook_propose_note_kept))
         }
         if (state.saveFailed) {
-            FormHint(
-                stringResource(R.string.gift_save_failed),
-                isError = true,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
+            GlassCard {
+                FormHint(
+                    stringResource(R.string.gift_save_failed),
+                    isError = true,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
         }
     }
 }
