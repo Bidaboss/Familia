@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,7 +30,10 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -47,14 +51,15 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.model.defiMembers
 import fr.familia.app.core.ui.KinAvatar
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
+import fr.familia.app.core.ui.LocalMemberPhotos
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 /**
  * « Le défi du mois » (récit 35 ter, carte-defi-v2.png, « Le ticket joyeux »): one card, the défi of
@@ -230,11 +235,26 @@ fun DefiTicket(
     }
 }
 
-/** A member: their avatar framed when they took part, a grey initial when not yet. */
+/**
+ * A member: their photo (or initial, through KinAvatar) framed in white when they took part; when
+ * not yet, the same photo in grey and faded, or a grey initial without a photo (retour de l'admin, 1/12).
+ */
 @Composable
 private fun DefiDot(member: Member, took: Boolean) {
     if (took) {
         KinAvatar(member.id, member.firstName, size = 30.dp, modifier = Modifier.border(2.dp, Color.White, CircleShape))
+        return
+    }
+    val photo = LocalMemberPhotos.current[member.id]
+    if (photo != null) {
+        Image(
+            bitmap = photo,
+            contentDescription = null,
+            contentScale = ContentScale.Crop,
+            colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
+            alpha = 0.55f,
+            modifier = Modifier.size(30.dp).clip(CircleShape).background(DotGrey),
+        )
     } else {
         Box(Modifier.size(30.dp).clip(CircleShape).background(DotGrey), contentAlignment = Alignment.Center) {
             Text(member.firstName.take(1).uppercase(), color = TicketSoft, fontSize = 13.sp, fontWeight = FontWeight.Bold)
