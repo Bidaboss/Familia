@@ -28,6 +28,8 @@ class InsertSpotsTest {
         assertEquals("bordeaux", spots[2].destinationId)
         assertEquals("samoure", spots[3].destinationId)
         assertEquals(day(17), spots[3].day)
+        // « Dans {destination} » in the menu of each « + ».
+        assertEquals(listOf("bordeaux", "bordeaux", "bordeaux", "samoure"), spots.map { it.destinationName })
     }
 
     @Test
@@ -35,6 +37,7 @@ class InsertSpotsTest {
         val spots = insertSpots(trip, tripTimeline(trip, emptyList()).rows)
         assertEquals(1, spots.size)
         assertNull(spots[0].destinationId)
+        assertNull(spots[0].destinationName)
     }
 
     @Test
