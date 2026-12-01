@@ -5,12 +5,10 @@ import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.EventRepository
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.GoodNewsRepository
-import fr.familia.app.core.data.HelpRequestRepository
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.GoodNews
-import fr.familia.app.core.model.HelpRequest
 import fr.familia.app.core.model.Trip
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -35,7 +33,6 @@ class YearInReviewViewModel(
     members: MemberRepository?,
     goodNews: GoodNewsRepository?,
     events: EventRepository?,
-    helps: HelpRequestRepository?,
     trips: TripRepository?,
     currentMemberId: String,
     year: Int,
@@ -55,13 +52,12 @@ class YearInReviewViewModel(
             val ofYear = combine(
                 goodNews?.observeBetween(from, to).orEmpty(),
                 events?.observeBetween(start, start.withDayOfYear(start.lengthOfYear())).orEmpty(),
-                helps?.observeMine(currentMemberId).orEmpty(),
                 trips?.observeFollowedTrips(currentMemberId).orEmpty(),
-            ) { n, e, h, t -> Parts(n, e, h, t) }
+            ) { n, e, t -> Parts(n, e, t) }
             combine(members.observeFamily(), ofYear) { family, parts ->
                 val me = family.members.firstOrNull { it.id == currentMemberId }
                     ?: return@combine YearInReviewUiState(loading = false, pages = listOf(ReviewPage.Intro(year), ReviewPage.Thanks))
-                val review = buildYearInReview(year, me, today, now, parts.news, parts.events, parts.helps, parts.trips, family, zone)
+                val review = buildYearInReview(year, me, today, now, parts.news, parts.events, parts.trips, family, zone)
                 YearInReviewUiState(loading = false, pages = reviewPages(review))
             }
                 .catch { e -> if (e is CancellationException) throw e else emit(YearInReviewUiState(loading = false, pages = listOf(ReviewPage.Intro(year), ReviewPage.Thanks))) }
@@ -71,7 +67,6 @@ class YearInReviewViewModel(
     private data class Parts(
         val news: List<GoodNews>,
         val events: List<Event>,
-        val helps: List<HelpRequest>,
         val trips: List<Trip>,
     )
 }

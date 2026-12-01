@@ -3,8 +3,6 @@ package fr.familia.app.feature.yearinreview
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.GoodNews
-import fr.familia.app.core.model.HelpRequest
-import fr.familia.app.core.model.HelpStatus
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import java.time.Instant
@@ -55,7 +53,6 @@ data class YearInReview(
     val year: Int,
     val goodNewsCount: Int,
     val eventCount: Int,
-    val helpCount: Int,
     val photos: List<ReviewPhoto>,
     val trip: Trip?,
     val newcomers: List<Member>,
@@ -63,7 +60,7 @@ data class YearInReview(
 
 /**
  * The story of [year] as seen by [me] on [today], from what they can read: the good news (those they
- * hid excluded), the events of the planning, the help requests they see, the trips they follow, and the
+ * hid excluded), the events of the planning, the trips they follow, and the
  * family. Only what happened by [today] counts.
  */
 fun buildYearInReview(
@@ -73,7 +70,6 @@ fun buildYearInReview(
     now: Instant,
     news: List<GoodNews>,
     events: List<Event>,
-    helps: List<HelpRequest>,
     trips: List<Trip>,
     family: Family,
     zone: ZoneId,
@@ -90,7 +86,6 @@ fun buildYearInReview(
         year = year,
         goodNewsCount = myNews.size,
         eventCount = events.count { inYear(it.date) },
-        helpCount = helps.count { it.status == HelpStatus.Taken && inYear(it.date) },
         photos = photos,
         trip = trip,
         newcomers = family.members.filter { it.birthDate?.let(inYear) == true }.sortedBy { it.birthDate },
@@ -127,7 +122,7 @@ internal fun photoPerMonth(news: List<GoodNews>, family: Family, zone: ZoneId): 
 /** The pages of the story, in order. A page with nothing to show is left out. */
 sealed interface ReviewPage {
     data class Intro(val year: Int) : ReviewPage
-    data class Numbers(val goodNews: Int, val events: Int, val helps: Int) : ReviewPage
+    data class Numbers(val goodNews: Int, val events: Int) : ReviewPage
     data class Photos(val photos: List<ReviewPhoto>) : ReviewPage
     data class TripOfTheYear(val trip: Trip) : ReviewPage
     data class Newcomers(val members: List<Member>) : ReviewPage
@@ -136,8 +131,8 @@ sealed interface ReviewPage {
 
 fun reviewPages(review: YearInReview): List<ReviewPage> = buildList {
     add(ReviewPage.Intro(review.year))
-    if (review.goodNewsCount + review.eventCount + review.helpCount > 0) {
-        add(ReviewPage.Numbers(review.goodNewsCount, review.eventCount, review.helpCount))
+    if (review.goodNewsCount + review.eventCount > 0) {
+        add(ReviewPage.Numbers(review.goodNewsCount, review.eventCount))
     }
     if (review.photos.isNotEmpty()) add(ReviewPage.Photos(review.photos))
     review.trip?.let { add(ReviewPage.TripOfTheYear(it)) }

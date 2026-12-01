@@ -53,7 +53,7 @@ class R1bisScreenshotTest {
                 0L -> listOf(DayItem(LocalTime.of(19, 0), "Quiz en famille", "Camille", "Quiz", DayTone.Organise, DayOpen.Event("quiz")))
                 1L -> listOf(
                     DayItem(LocalTime.of(17, 30), "Judo de Noé", "Inès", "Judo", DayTone.Organise, DayOpen.Event("judo")),
-                    DayItem(LocalTime.of(18, 0), "Porter les courses", "Sam", "Courses", DayTone.Help, DayOpen.Help("help")),
+                    DayItem(LocalTime.of(18, 0), "Porter les courses", "Sam", "Courses", DayTone.Organise, DayOpen.Event("courses")),
                 )
                 4L -> listOf(DayItem(null, "Anniversaire de Lou", null, "Lou", DayTone.Party, DayOpen.Birthday("lou")))
                 else -> emptyList()

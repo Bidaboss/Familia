@@ -9,8 +9,6 @@ import fr.familia.app.core.photo.PhotoStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import fr.familia.app.core.model.GoodNews
-import fr.familia.app.core.model.HelpKind
-import fr.familia.app.core.model.HelpRequest
 import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Share
@@ -104,35 +102,6 @@ fun goodNewsShare(context: Context, news: GoodNews, whoseName: String, photo: Bi
         text = context.getString(R.string.share_goodnews_text, title, excerpt),
         link = shareLink(ShareKind.GoodNews, news.id),
         photo = photo,
-    )
-}
-
-/**
- * A coup de main still open: its kind, its title and when. Neither the place, the note, the
- * child helped nor who was warned goes out; the link opens it only for those it was asked to.
- */
-fun helpRequestShare(context: Context, request: HelpRequest, today: LocalDate = familyToday()): ShareContent {
-    val day = formatDay(request.date, today)
-    val start = request.startTime
-    val end = request.endTime
-    val whenText = when {
-        start != null && end != null -> context.getString(R.string.helprequest_when_range, day, formatTime(start), formatTime(end))
-        start != null -> context.getString(R.string.helprequest_when_from, day, formatTime(start))
-        end != null -> context.getString(R.string.helprequest_when_until, day, formatTime(end))
-        else -> day
-    }
-    val kind = context.getString(
-        when (request.kind) {
-            HelpKind.Childcare -> R.string.helprequest_kind_childcare
-            HelpKind.Ride -> R.string.helprequest_kind_ride
-            HelpKind.Other -> R.string.helprequest_kind_other
-        },
-    )
-    return ShareContent(
-        title = request.title,
-        lines = listOf(context.getString(R.string.share_help_line, kind), whenText),
-        text = context.getString(R.string.share_help_text, request.title, lower(whenText)),
-        link = shareLink(ShareKind.HelpRequest, request.id),
     )
 }
 

@@ -159,7 +159,6 @@ private fun Page(page: ReviewPage, year: Int, onClose: () -> Unit) {
                 Title(stringResource(R.string.year_numbers_title, year))
                 if (page.goodNews > 0) Big(pluralStringResource(R.plurals.year_numbers_good_news, page.goodNews, page.goodNews))
                 if (page.events > 0) Big(pluralStringResource(R.plurals.year_numbers_events, page.events, page.events))
-                if (page.helps > 0) Big(pluralStringResource(R.plurals.year_numbers_helps, page.helps, page.helps))
             }
             is ReviewPage.Photos -> {
                 Title(stringResource(R.string.year_photos_title))

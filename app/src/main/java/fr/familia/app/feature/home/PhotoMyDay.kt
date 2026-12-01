@@ -56,8 +56,6 @@ import fr.familia.app.core.theme.PhotoSectionText
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.formatTime
-import fr.familia.app.feature.helprequests.kindLabel
-import fr.familia.app.feature.helprequests.whenLabel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -219,11 +217,6 @@ internal fun PhotoAnswerCard(
             todo.event.title,
             todo.event.time?.let { "${dayShortLabel(todo.event.date, today)} · ${formatTime(it)}" } ?: dayShortLabel(todo.event.date, today),
         ) { actions.onOpenEvent(todo.event.id) }
-        is HomeTodo.Help -> AnswerText(
-            "🤝",
-            todo.request.title.ifBlank { kindLabel(todo.request.kind) },
-            stringResource(R.string.home_todo_help, todo.request.authorName, whenLabel(todo.request, today)),
-        ) { actions.onOpenHelpRequest(todo.request.id) }
         is HomeTodo.Vote -> AnswerText("🗳️", todo.poll.question, stringResource(R.string.home_r1_poll_by, todo.poll.authorName)) { actions.onOpenPoll(todo.poll.id) }
     }
     Column(Modifier.fillMaxWidth().photoCard().clickable(onClick = onOpen).padding(16.dp)) {
@@ -262,7 +255,6 @@ internal fun PhotoAnswerCard(
                     PhotoButton(stringResource(R.string.home_r1_going), colors.filled, Color.White) { r1.onAnswer(todo.event.id, true) }
                     PhotoButton(stringResource(R.string.home_r1_not_going), Color.White.copy(alpha = 0.7f), Color(0xFF8A3B2B)) { r1.onAnswer(todo.event.id, false) }
                 }
-                todo is HomeTodo.Help -> PhotoButton(stringResource(R.string.home_r1_help_open), colors.filled, Color.White, onOpen)
                 todo is HomeTodo.Vote -> PhotoButton(stringResource(R.string.home_r1_vote), colors.filled, Color.White, onOpen)
             }
         }
@@ -372,7 +364,6 @@ internal class PhotoSlots(
     val top: @Composable () -> Unit,
     val joinMe: (@Composable () -> Unit)?,
     val firstSteps: (@Composable () -> Unit)?,
-    val helpTodos: (@Composable () -> Unit)?,
     val nowTravelling: (@Composable () -> Unit)?,
     val challenge: (@Composable (Modifier, wide: Boolean) -> Unit)?,
     /** Only while there is no fil: « Publier » lives in the fil (règle 8). */
@@ -456,8 +447,7 @@ internal fun PhotoDayList(
             PhotoSurpriseToRateCard(rate) { actions.onOpenSurprise?.invoke(rate.surpriseId) }
         }
         if (more > 0) item(key = "answer-more") { PhotoMoreLine(more) { allAnswers = true } }
-        slots.helpTodos?.let { item(key = "help") { Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { it() } } }
-        if (shownTodos.isEmpty() && slots.helpTodos == null && surprise == null && toRate.isEmpty()) item(key = "answer-none") { PhotoNothingToAnswer() }
+        if (shownTodos.isEmpty() && surprise == null && toRate.isEmpty()) item(key = "answer-none") { PhotoNothingToAnswer() }
         slots.nowTravelling?.let { item(key = "now") { it() } }
         item(key = "upcoming-title") {
             PhotoSection(stringResource(R.string.home_photo_upcoming), colors, pill = stringResource(R.string.home_photo_see_all), onPill = actions.onOpenPlanning)
@@ -542,7 +532,6 @@ private fun PhotoSurpriseToRateCard(rate: PhotoSurpriseToRate, onOpen: () -> Uni
 private val HomeTodo.key: String
     get() = when (this) {
         is HomeTodo.Answer -> "event-" + event.id
-        is HomeTodo.Help -> "help-" + request.id
         is HomeTodo.Vote -> "poll-" + poll.id
     }
 

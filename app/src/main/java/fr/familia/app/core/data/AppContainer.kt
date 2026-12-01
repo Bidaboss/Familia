@@ -79,7 +79,6 @@ interface AppContainer {
 
     /** Les publications de la gazette (récit 117). */
     val gazettePostRepository: GazettePostRepository? get() = null
-    val helpRequestRepository: HelpRequestRepository?
     val tripRepository: TripRepository?
 
     /** « Le mot de l'étape » (récit 88). */
@@ -156,9 +155,6 @@ interface AppContainer {
 
     /** The creations sent without network, checked after sign-in (note C de #331). */
     val sendJournal: SendJournal? get() = null
-
-    /** The coups de main [memberId] already saw, for the badge of the Entraide tab (retour [BUG] du 18/11). */
-    fun seenHelpRequests(memberId: String): SeenHelpRequests? = null
     val albumPhotoRepository: AlbumPhotoRepository?
 
     /** Albums v2 (récit 130): the albums and the photos the server indexes, read only. */
@@ -240,7 +236,6 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     }
     override val gazettePostRepository: GazettePostRepository? by lazy { firestore?.let { FirestoreGazettePostRepository(it) } }
 
-    override val helpRequestRepository: HelpRequestRepository? by lazy { firestore?.let { FirestoreHelpRequestRepository(it, sendJournal) } }
     override val tripRepository: TripRepository? by lazy { firestore?.let { FirestoreTripRepository(it) } }
     override val tripWordRepository: TripWordRepository? by lazy { firestore?.let { FirestoreTripWordRepository(it) } }
     override val tripPlaceRepository: TripPlaceRepository? by lazy { firestore?.let { FirestoreTripPlaceRepository(it) } }
@@ -304,14 +299,6 @@ class FirebaseAppContainer(context: Context) : AppContainer {
             }
         }
     }
-
-    private val seenStore: SeenStore by lazy {
-        PreferencesSeenStore(appContext.getSharedPreferences("seen-help-requests", Context.MODE_PRIVATE))
-    }
-    private val seenByMember = mutableMapOf<String, SeenHelpRequests>()
-
-    override fun seenHelpRequests(memberId: String): SeenHelpRequests =
-        synchronized(seenByMember) { seenByMember.getOrPut(memberId) { SeenHelpRequests(seenStore, memberId) } }
 
     override val localTraces: LocalTraces by lazy {
         LocalTraces(PreferencesTraceOwner(appContext.getSharedPreferences("local-traces", Context.MODE_PRIVATE))) {

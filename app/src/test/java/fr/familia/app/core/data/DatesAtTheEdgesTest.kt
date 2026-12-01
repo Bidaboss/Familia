@@ -59,7 +59,7 @@ class DatesAtTheEdgesTest {
         val meal = TestFamily.event("meal", me, date = saturday).copy(title = "Repas d'anniversaire", time = LocalTime.of(19, 30))
         val brunch = TestFamily.event("brunch", me, date = saturday.plusDays(1)).copy(title = "Brunch", time = LocalTime.of(11, 0))
         val sunday = familyToday(Instant.parse("2026-11-21T23:05:00Z"))
-        val days = homeDays(me, sunday, listOf(meal, brunch), emptyList(), emptyList())
+        val days = homeDays(sunday, listOf(meal, brunch), emptyList())
         assertEquals(sunday, days.first().date)
         assertEquals(listOf("Brunch"), days.first().items.map { it.word })
         assertTrue(days.flatMap { it.items }.none { it.what == meal.title })
@@ -73,7 +73,7 @@ class DatesAtTheEdgesTest {
         val night = TestFamily.event("night", me, date = day).copy(title = "Feu d'artifice", time = LocalTime.of(0, 30))
         val morning = TestFamily.event("morning", me, date = day).copy(title = "Marché", time = LocalTime.of(9, 0))
         val allDay = TestFamily.event("allDay", me, date = day).copy(title = "Vide-grenier")
-        val items = homeDays(me, day, listOf(allDay, morning, night), emptyList(), emptyList()).first().items
+        val items = homeDays(day, listOf(allDay, morning, night), emptyList()).first().items
         assertEquals(listOf("Feu", "Marché", "Vide"), items.map { it.word })
     }
 
