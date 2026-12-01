@@ -2733,6 +2733,17 @@
     <string name="all_year_in_review">Notre année</string>
     <string name="all_challenges">Défis</string>
     <string name="all_albums">Albums</string>
+    <!-- Phrase under each name of « Tout Familia » (tuiles, 01/12), relue par PRODUIT : à changer ici. -->
+    <string name="all_planning_phrase">Qui fait quoi, quand</string>
+    <string name="all_polls_phrase">Une date, un choix, un coup de main</string>
+    <string name="all_gifts_phrase">Envies, listes, surprises</string>
+    <string name="all_trips_phrase">Préparer, suivre, raconter</string>
+    <string name="all_recipes_phrase">Les plats de la famille</string>
+    <string name="all_challenges_phrase">Le défi du mois</string>
+    <string name="all_albums_phrase">Toutes les photos, rangées</string>
+    <string name="all_capsule_phrase">Un message pour plus tard</string>
+    <string name="all_year_in_review_phrase">Le récap de l\'année</string>
+    <string name="all_who_is_it_phrase">Devine la photo ancienne</string>
     <string name="home_r1_add">Ajouter</string>
     <string name="home_r1_add_where">Dire où je suis</string>
     <string name="home_r1_add_event">Un événement</string>
