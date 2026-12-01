@@ -1483,6 +1483,8 @@ Ces documents sont petits (un par jour) et ne contiennent rien sur la famille.
 
 ## Comptes du voyage (PRD rév. 193, récit 16 bis)
 
+**Retiré de l'appli le 01/12/2026** (comptes d'un voyage et d'un événement : la famille passe par Tricount). Plus aucun écran ni notification du soir ; les collections ci-dessous restent telles quelles, avec les dépenses déjà saisies, et sont toujours effacées avec leur voyage ou leur événement.
+
 Une brique commune : un carnet appartient à un contexte (un voyage aujourd'hui, un événement plus
 tard). Il est rangé hors de `trips/` et supprimé avec son voyage (`onTripDeletedAccounts`). Seuls
 les adultes participants le lisent et l'écrivent. Les montants sont en centimes d'euro entiers.

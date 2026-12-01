@@ -3031,3 +3031,11 @@ Sur un téléphone en Android 10 ou plus :
 7. Batterie sous 20 % (ou mode économie d'Android), en rouvrant le voyage : plus de globe ni de carte, et un troisième bouton « 🗺️ Carte » ouvre la carte simple du voyage. Au-dessus de 25 %, en rouvrant : la carte satellite revient et le bouton disparaît.
 8. Quand toutes les nuits sont planifiées, « Le voyage commence » montre « ✓ 13/13 » sur fond vert (sinon le petit anneau et « 7/13 nuits planifiées »).
 9. Faire défiler la feuille vers le bas : quand la photo est passée, un bandeau reste en haut avec le nom du voyage et ses nuits. Il disparaît en remontant.
+
+## Retrait des comptes d'un voyage et d'un événement (01/12)
+
+**Publier Firebase : oui.** Le serveur n'envoie plus la notification du soir des comptes. Aucune dépense n'est effacée.
+1. Ouvrir un voyage où partent plusieurs foyers : plus de bouton « Comptes » sous « Le trajet », ni de lien « Comptes du voyage » en bas de page. Valise, Documents, Monnaie (depuis une destination) marchent comme avant.
+2. Ouvrir un événement où l'on a répondu « Je viens » : sous la date, seul « Ajouter à mon agenda » reste, plus de « Comptes de l'événement ».
+3. Après la publication du serveur, ajouter rien du tout : aucune notification « Comptes · … » n'arrive le soir.
+4. Depuis la liste des voyages, ouvrir un voyage : il s'ouvre en haut comme avant.

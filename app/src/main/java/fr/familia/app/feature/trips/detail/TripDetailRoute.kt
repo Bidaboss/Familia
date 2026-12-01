@@ -49,8 +49,6 @@ fun TripDetailRoute(
     onEditStep: (stepId: String) -> Unit,
     onSeePhotos: () -> Unit,
     onBack: () -> Unit,
-    /** « Comptes du voyage » (récit 16 bis): null while the switch is off or for a child. */
-    onOpenExpenses: (() -> Unit)? = null,
     /** The part to show first, from the list (récit 80); null: the top. */
     openAt: TripPart? = null,
     /** « La carte du voyage » (récit 87). */
@@ -277,8 +275,6 @@ fun TripDetailRoute(
         packingCount = packingCount,
         photos = photos,
         photoActions = photoActions,
-        // Règle 40 (récit 112): no « Comptes » for a trip of one household.
-        onOpenExpenses = onOpenExpenses?.takeIf { shown?.severalHouseholds == true },
         illustrated = true,
         satelliteToken = fr.familia.app.BuildConfig.MAPBOX_PUBLIC_TOKEN,
         openAt = openAt,
