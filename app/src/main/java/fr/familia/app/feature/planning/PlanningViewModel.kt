@@ -70,8 +70,8 @@ class PlanningViewModel(
                     scope,
                     followedTrips(),
                 ) { (list, answers), family, scope, trips ->
-                    // The trips of the months gone by too, as far back as the planning goes.
-                    val upcoming = trips.filter { it.endDate >= planningStart(day) }
+                    // The trips of the months gone by too, from November 2026 (l'admin, 01/12).
+                    val upcoming = trips.filter { it.endDate >= tripsStart(day) }
                     PlanningUiState.Success(
                         days = days(list, family, answers, day, scope, upcoming),
                         today = day,
@@ -131,7 +131,7 @@ class PlanningViewModel(
     private fun tripDays(trips: List<Trip>, today: LocalDate): Set<LocalDate> {
         val last = today.plusYears(1)
         return trips.flatMap { trip ->
-            generateSequence(maxOf(trip.startDate, planningStart(today))) { it.plusDays(1) }
+            generateSequence(maxOf(trip.startDate, tripsStart(today))) { it.plusDays(1) }
                 .takeWhile { it <= trip.endDate && it <= last }
                 .toList()
         }.toSet()
@@ -156,8 +156,8 @@ class PlanningViewModel(
         val gone = upcomingBirthdays(family.members, planningStart(today)).filter { it.date < today }
         val birthdaysByDay = (gone + upcomingBirthdays(family.members, today)).groupBy { it.date }
         // A trip shows on its first day, or today while it is ongoing; the month view marks every day.
-        // A trip over shows on its first day (kept inside the planning), as in the months gone by.
-        val tripsByDay = trips.groupBy { if (it.endDate < today) maxOf(it.startDate, planningStart(today)) else maxOf(it.startDate, today) }
+        // A trip over shows on its first day (kept inside the months of trips), as in the months gone by.
+        val tripsByDay = trips.groupBy { if (it.endDate < today) maxOf(it.startDate, tripsStart(today)) else maxOf(it.startDate, today) }
         return (eventsByDay.keys + birthdaysByDay.keys + tripsByDay.keys).sorted().map { date ->
             PlanningDay(
                 date = date,
@@ -195,3 +195,6 @@ internal fun planningHorizon(today: LocalDate): LocalDate =
 /** The first day the planning reads: the 1st of the month [MONTHS_BACK] months before today's. */
 internal fun planningStart(today: LocalDate): LocalDate =
     YearMonth.from(today).minusMonths(MONTHS_BACK.toLong()).atDay(1)
+
+/** The first day of the trips of the months gone by: the planning's, but not before November 2026. */
+internal fun tripsStart(today: LocalDate): LocalDate = maxOf(planningStart(today), LocalDate.of(2026, 11, 1))
