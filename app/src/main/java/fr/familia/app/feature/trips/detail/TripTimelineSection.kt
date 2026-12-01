@@ -422,10 +422,9 @@ private val PlannedGreenBack = Color(0xFFE2F1E4)
 private fun DestinationRow(trip: Trip, row: TimelineRow.Destination, plusBlocked: Boolean, actions: TimelineActions, blocked: NightsBlock?, onChange: (Int) -> Unit) {
     val name = placeName(row.step)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = 76.dp).clip(RoundedCornerShape(32.dp)).background(Color.White).padding(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        // Page d'un voyage v1 (carte par jour): the name on the whole width, its dates, then « Nuits − 5 + » on the line under.
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color.White).padding(6.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 76.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(64.dp)) {
                 PlaceCover(
                     place = name,
@@ -451,7 +450,7 @@ private fun DestinationRow(trip: Trip, row: TimelineRow.Destination, plusBlocked
                     .heightIn(min = 56.dp),
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text("$name ›", style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text("$name ›", style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     stringResource(R.string.timeline_dates, shortDay(row.start), shortDay(row.end)),
                     style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, textDecoration = TextDecoration.Underline),
@@ -461,6 +460,9 @@ private fun DestinationRow(trip: Trip, row: TimelineRow.Destination, plusBlocked
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+        }
+        Row(Modifier.fillMaxWidth().padding(start = 74.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.timeline_nights_label), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = InkSoft, modifier = Modifier.weight(1f))
             val canChange = actions.onNights != null
             if (canChange) {
                 NightsButton("−", stringResource(R.string.timeline_less_a11y, name), enabled = row.nights > 1) { onChange(-1) }
@@ -480,6 +482,7 @@ private fun DestinationRow(trip: Trip, row: TimelineRow.Destination, plusBlocked
                 NightsButton("+", stringResource(R.string.timeline_more_a11y, name), enabled = !plusBlocked) { onChange(1) }
             }
         }
+        }
         if (actions.onNights != null && blocked != null) {
             Text(
                 stringResource(nightsBlockText(blocked)),
@@ -488,13 +491,10 @@ private fun DestinationRow(trip: Trip, row: TimelineRow.Destination, plusBlocked
                 modifier = Modifier.padding(start = ROUND_SIZE + 8.dp),
             )
         }
-        val places = actions.places[row.step.id].orEmpty()
         val photos = actions.photos[row.step.id].orEmpty()
         val notes = actions.voiceNotes[row.step.id].orEmpty()
-        // Récit 122 (DESIGN-GAZETTE-1 A): the accommodation, then the days that have something, then « À caser ».
-        if (places.isNotEmpty() || (actions.aboard != null && row.nights > 0)) {
-            Box(Modifier.padding(start = ROUND_SIZE + 8.dp)) { DayProgramme(row, actions, full = false) }
-        }
+        // Récit 122, carte par jour: the accommodation band, then every day of the stay, then « À caser ».
+        Box(Modifier.padding(start = ROUND_SIZE + 8.dp)) { DayProgramme(row, actions, full = false) }
         // E-50: no card with only the add-photo icon; the photos are added from the page of the destination.
         if (photos.isNotEmpty() || notes.isNotEmpty()) {
             Column(
