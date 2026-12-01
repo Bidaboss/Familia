@@ -34,7 +34,7 @@ class PlanningViewModelTest {
     private val today = LocalDate.of(2026, 12, 1)
 
     @Test
-    fun `upcoming events are grouped by day, all-day ones first, past ones hidden`() = runTest {
+    fun `upcoming events are grouped by day, all-day ones first, past ones kept for the months gone by`() = runTest {
         val day = LocalDate.of(2026, 12, 24)
         val events = FakeEvents(
             listOf(
@@ -47,8 +47,8 @@ class PlanningViewModelTest {
         val vm = PlanningViewModel(events, FakeMembers(), "adult1", today = flowOf(today))
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         val days = (vm.uiState.value as PlanningUiState.Success).days
-        assertEquals(listOf(day, LocalDate.of(2026, 12, 25)), days.map { it.date })
-        assertEquals(listOf("allDay", "late"), days.first().items.map { it.event.id })
+        assertEquals(listOf(LocalDate.of(2026, 11, 1), day, LocalDate.of(2026, 12, 25)), days.map { it.date })
+        assertEquals(listOf("allDay", "late"), days[1].items.map { it.event.id })
     }
 
     @Test
@@ -116,7 +116,8 @@ class PlanningViewModelTest {
         day.value = today.plusDays(1)
         val state = vm.uiState.value as PlanningUiState.Success
         assertEquals(today.plusDays(1), state.today)
-        assertTrue(state.days.isEmpty())
+        // Yesterday's event stays, in the months gone by.
+        assertEquals(listOf(today), state.days.map { it.date })
     }
 
     @Test
@@ -147,11 +148,11 @@ class PlanningViewModelTest {
     }
 
     @Test
-    fun `only the answers to the events to come are read, never every answer of the family`() = runTest {
+    fun `only the answers to the events read are asked, never every answer of the family`() = runTest {
         val events = FakeEvents(
             listOf(
                 TestFamily.event("meal", TestFamily.adult),
-                TestFamily.event("past", TestFamily.adult, date = LocalDate.of(2026, 11, 1)),
+                TestFamily.event("past", TestFamily.adult, date = LocalDate.of(2026, 8, 31)),
             ),
         )
         val fake = FakeRsvps()
@@ -246,6 +247,7 @@ class PlanningViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         val state = vm.uiState.value as PlanningUiState.Success
         assertEquals(PlanningScope.Household, state.scope)
-        assertTrue(state.days.isEmpty())
+        // Yesterday's event stays, in the months gone by.
+        assertEquals(listOf(today), state.days.map { it.date })
     }
 }
