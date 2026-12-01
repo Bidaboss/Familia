@@ -290,6 +290,8 @@ internal fun TripsTopBar(
     onOpenCarnet: (() -> Unit)? = null,
     account: Member? = null,
     onAccount: (() -> Unit)? = null,
+    /** A round button of the screen before « ? » (the « ⋯ » of the page of a place). */
+    menu: (@Composable () -> Unit)? = null,
 ) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
@@ -315,6 +317,7 @@ internal fun TripsTopBar(
                 }
             }
         }
+        menu?.invoke()
         Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink) { HelpButton(help) }
         // E-62: the same avatar as the other tabs, at the far right: avatar, aide, carnet from right to left.
         if (account != null && onAccount != null) AccountButton(account, onAccount)

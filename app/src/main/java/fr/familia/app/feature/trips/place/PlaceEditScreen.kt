@@ -19,11 +19,9 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CardTravel
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Hotel
-import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Schedule
@@ -55,6 +53,24 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Directions
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.text.font.FontWeight
+import fr.familia.app.core.place.directionsUri
+import fr.familia.app.core.place.openDirections
+import fr.familia.app.core.place.Place as GeoPlace
 import fr.familia.app.R
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.theme.FamiliaTheme
@@ -111,7 +127,17 @@ fun PlaceEditScreen(
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val editing = state as? PlaceEditUiState.Editing
     val hasChanges = editing?.hasChanges == true
-    BackHandler(enabled = hasChanges) { confirmLeave = true }
+    // Page d'un voyage v1, fiche d'un lieu A/B: a saved place opens first as a page to read; « ✎ Modifier » opens the form (C).
+    var reading by rememberSaveable { mutableStateOf(true) }
+    val fiche = editing != null && !editing.isNew && (reading || !editing.canEdit)
+    val back = {
+        when {
+            hasChanges -> confirmLeave = true
+            editing != null && !editing.isNew && !reading -> reading = true
+            else -> onBack()
+        }
+    }
+    BackHandler(enabled = hasChanges || (editing != null && !editing.isNew && !reading)) { back() }
     if (confirmLeave) {
         AlertDialog(
             onDismissRequest = { confirmLeave = false },
@@ -124,15 +150,24 @@ fun PlaceEditScreen(
         )
     }
     TripFormScaffold(
-        // Fiche F2 §4: a new accommodation, spot or restaurant is « Nouvel élément », as a transport.
-        title = editing?.let { if (it.isNew) stringResource(R.string.trip_element_new) else pageTitle(it) } ?: stringResource(R.string.place_page_title),
+        // Règle des titres (01/12): « Nouveau restaurant », « Modifier le restaurant »; the fiche carries the name of the place.
+        title = editing?.let { if (fiche) it.form.name.trim().ifEmpty { placeKindLabel(it.kind) } else pageTitle(it) } ?: stringResource(R.string.place_page_title),
         help = ScreenHelp.TripStepEdit,
-        onBack = { if (hasChanges) confirmLeave = true else onBack() },
-        action = editing?.takeIf { it.canEdit }?.let { stringResource(if (it.isNew) R.string.trip_element_add else R.string.member_save) },
+        onBack = back,
+        action = editing?.takeIf { it.canEdit }?.let {
+            when {
+                fiche -> stringResource(R.string.place_fiche_edit)
+                it.isNew -> stringResource(addLabel(it.kind))
+                else -> stringResource(R.string.member_save)
+            }
+        },
         busy = editing?.isSaving == true,
-        onAction = onSave,
+        onAction = { if (fiche) reading = false else onSave() },
+        // « Enregistrer » stays grey while nothing changed.
+        actionEnabled = fiche || editing?.isNew == true || hasChanges,
         inSheet = inSheet,
         subtitle = editing?.takeIf { it.isNew }?.let { listOf(placeKindLabel(it.kind), it.destination).filter { part -> part.isNotBlank() }.joinToString(" · ") },
+        menu = editing?.takeIf { fiche && it.canDelete }?.let { e -> { PlaceMoreMenu(e.kind, e.form.name, enabled = !e.isSaving, onDelete) } },
     ) {
         when (state) {
             PlaceEditUiState.Loading, PlaceEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
@@ -143,12 +178,19 @@ fun PlaceEditScreen(
                     body = stringResource(R.string.place_unavailable_body),
                 )
             }
-            is PlaceEditUiState.Editing -> FormContent(state, onChange, onDelete, onSearch)
+            is PlaceEditUiState.Editing -> if (fiche) PlaceFiche(state) else FormContent(state, onChange, onDelete, onSearch)
         }
     }
 }
 
-/** « Ton restaurant » when it is new, « Modifier ton restaurant » for a participant, the name for a follower. */
+/** « Ajouter le restaurant » (règle des titres, 01/12). */
+private fun addLabel(kind: TripPlaceKind): Int = when (kind) {
+    TripPlaceKind.Lodging -> R.string.place_add_lodging
+    TripPlaceKind.Restaurant -> R.string.place_add_restaurant
+    TripPlaceKind.Spot -> R.string.place_add_spot
+}
+
+/** « Nouveau restaurant » when it is new, « Modifier le restaurant » for a participant, the name for a follower. */
 @Composable
 private fun pageTitle(state: PlaceEditUiState.Editing): String = when {
     !state.canEdit -> state.form.name.trim().ifEmpty { placeKindLabel(state.kind) }
@@ -222,13 +264,11 @@ private fun FormContent(
             if (state.destination.isNotEmpty()) FormHint(stringResource(R.string.place_in_destination, state.destination))
         }
 
-        // Récit 122: the day of a restaurant or a spot, the nights of an accommodation, in the stay.
-        if (state.stayStart != null && state.stayEnd != null) {
-            StayTile(state, onChange)
-        }
-
-        TripTile(Icons.Outlined.Schedule, stringResource(if (state.kind == TripPlaceKind.Spot) R.string.place_tile_time else R.string.place_tile_arrive)) {
+        // Fiche d'un lieu C (01/12): the stay (récit 122) and the hour in one tile, « Séjour et arrivée » or « Jour et heure ».
+        TripTile(Icons.Outlined.Schedule, stringResource(if (state.kind == TripPlaceKind.Lodging) R.string.place_tile_stay_time else R.string.place_tile_day_time)) {
+            if (state.stayStart != null && state.stayEnd != null) StayChoice(state, onChange)
             if (state.canEdit) {
+                FormLabel(stringResource(if (state.kind == TripPlaceKind.Spot) R.string.place_tile_time else R.string.place_tile_arrive))
                 TimeBox(
                     time = form.arriveTime,
                     onPick = { time -> onChange { it.copy(arriveTime = time) } },
@@ -242,9 +282,12 @@ private fun FormContent(
             }
         }
 
-        if (state.canEdit || form.note.isNotBlank()) {
-            TripTile(Icons.Outlined.EditNote, stringResource(R.string.place_tile_note)) {
+        // Fiche d'un lieu C: the notes and the cost in one tile.
+        val symbol = currencySymbol(state.currency)
+        if (state.canEdit || form.note.isNotBlank() || form.cost.isNotBlank()) TripTile(Icons.Outlined.EditNote, stringResource(R.string.place_tile_note_cost)) {
+            if (state.canEdit || form.note.isNotBlank()) {
                 if (state.canEdit) {
+                    FormLabel(stringResource(R.string.place_tile_note))
                     val label = stringResource(R.string.place_tile_note)
                     OutlinedTextField(
                         value = form.note,
@@ -269,13 +312,10 @@ private fun FormContent(
                     Text(form.note.trim(), style = MaterialTheme.typography.bodyLarge)
                 }
             }
-        }
-
-        if (state.canEdit || form.cost.isNotBlank()) {
-            val symbol = currencySymbol(state.currency)
-            TripTile(Icons.Outlined.Payments, stringResource(R.string.place_tile_cost, symbol)) {
+            if (state.canEdit || form.cost.isNotBlank()) {
                 if (state.canEdit) {
                     val label = stringResource(R.string.place_tile_cost, symbol)
+                    FormLabel(label)
                     OutlinedTextField(
                         value = form.cost,
                         onValueChange = { value -> onChange { it.copy(cost = value.take(12)) } },
@@ -312,7 +352,7 @@ private fun FormContent(
  * opens the choice; a follower only reads it.
  */
 @Composable
-private fun StayTile(state: PlaceEditUiState.Editing, onChange: ((PlaceForm) -> PlaceForm) -> Unit) {
+private fun StayChoice(state: PlaceEditUiState.Editing, onChange: ((PlaceForm) -> PlaceForm) -> Unit) {
     val start = state.stayStart ?: return
     val end = state.stayEnd ?: return
     val form = state.form
@@ -320,13 +360,12 @@ private fun StayTile(state: PlaceEditUiState.Editing, onChange: ((PlaceForm) -> 
     if (state.kind == TripPlaceKind.Lodging) {
         val nights = lodgingNights(form.toPlace("", "", TripPlaceKind.Lodging), start, end)
         val text = nightsLabel(nights.checkIn, nights.checkOut)
-        TripTile(Icons.Outlined.CalendarMonth, stringResource(R.string.place_tile_nights)) {
-            if (state.canEdit) {
-                ChoiceButton(text, stringResource(R.string.place_nights_change)) { open = true }
-                FormHint(stringResource(R.string.place_nights_hint))
-            } else {
-                Text(text, style = MaterialTheme.typography.bodyLarge)
-            }
+        FormLabel(stringResource(R.string.place_tile_nights))
+        if (state.canEdit) {
+            ChoiceButton(text, stringResource(R.string.place_nights_change)) { open = true }
+            FormHint(stringResource(R.string.place_nights_hint))
+        } else {
+            Text(text, style = MaterialTheme.typography.bodyLarge)
         }
         if (open) {
             NightsChoiceSheet(
@@ -343,13 +382,12 @@ private fun StayTile(state: PlaceEditUiState.Editing, onChange: ((PlaceForm) -> 
         val days = stayDays(start, end)
         val day = form.day?.takeIf { it in days }
         val text = day?.let { stayDayLabel(it, days.indexOf(it) + 1) } ?: stringResource(R.string.place_day_none)
-        TripTile(Icons.Outlined.CalendarMonth, stringResource(R.string.place_tile_day)) {
-            if (state.canEdit) {
-                ChoiceButton(text, stringResource(R.string.place_day_change)) { open = true }
-                FormHint(stringResource(R.string.place_day_hint))
-            } else {
-                Text(text, style = MaterialTheme.typography.bodyLarge)
-            }
+        FormLabel(stringResource(R.string.place_tile_day))
+        if (state.canEdit) {
+            ChoiceButton(text, stringResource(R.string.place_day_change)) { open = true }
+            FormHint(stringResource(R.string.place_day_hint))
+        } else {
+            Text(text, style = MaterialTheme.typography.bodyLarge)
         }
         if (open) {
             DayChoiceSheet(
@@ -408,27 +446,150 @@ private fun TripadvisorLink(name: String, destination: String) {
 @Composable
 private fun DeletePlaceButton(kind: TripPlaceKind, name: String, enabled: Boolean, onDelete: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
-    val text = stringResource(
-        when (kind) {
-            TripPlaceKind.Lodging -> R.string.place_delete_lodging
-            TripPlaceKind.Restaurant -> R.string.place_delete_restaurant
-            TripPlaceKind.Spot -> R.string.place_delete_spot
-        },
-    )
-    TripDeleteButton(text, enabled = enabled, onClick = { confirm = true })
-    if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.place_delete_title, name.trim())) },
-            text = { Text(stringResource(R.string.place_delete_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; onDelete() }) {
-                    Text(stringResource(R.string.event_delete_confirm), color = MaterialTheme.colorScheme.error)
+    TripDeleteButton(stringResource(deleteLabel(kind)), enabled = enabled, onClick = { confirm = true })
+    if (confirm) DeletePlaceDialog(name, onConfirm = { confirm = false; onDelete() }, onDismiss = { confirm = false })
+}
+
+/** The colour of the band of a place without a photo of its own, and of its round (page d'un voyage v1). */
+internal fun placeKindColor(kind: TripPlaceKind): Color = when (kind) {
+    TripPlaceKind.Lodging -> Color(0xFFFCEFD2)
+    TripPlaceKind.Restaurant -> Color(0xFFFBE4E6)
+    TripPlaceKind.Spot -> Color(0xFFE2F1E4)
+}
+
+/**
+ * Fiche d'un lieu A/B (page d'un voyage v1, 01/12): a saved place opens first to be read. A band of
+ * its colour with its icon, its whole name, the stay or the day, the hour and the cost, the address
+ * with « Itinéraire », the notes and « Voir sur Tripadvisor ». « ✎ Modifier » at the bottom opens the form.
+ */
+@Composable
+private fun PlaceFiche(state: PlaceEditUiState.Editing) {
+    val form = state.form
+    val context = LocalContext.current
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
+    ) {
+        Box(
+            Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(20.dp)).background(placeKindColor(state.kind)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(64.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.7f)), contentAlignment = Alignment.Center) {
+                Icon(placeKindIcon(state.kind), contentDescription = null, tint = TripPathColors.Ink, modifier = Modifier.size(32.dp))
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                form.name.trim().ifEmpty { placeKindLabel(state.kind) },
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = TripPathColors.Ink,
+                modifier = Modifier.semantics { heading() },
+            )
+            val where = listOf(placeKindLabel(state.kind), state.destination).filter { it.isNotBlank() }.joinToString(" · ")
+            Text(where, style = MaterialTheme.typography.bodyMedium, color = TripPathColors.Ink.copy(alpha = 0.7f))
+        }
+        TripTile(Icons.Outlined.Schedule, stringResource(if (state.kind == TripPlaceKind.Lodging) R.string.place_tile_stay_time else R.string.place_tile_day_time)) {
+            val start = state.stayStart
+            val end = state.stayEnd
+            if (start != null && end != null) {
+                if (state.kind == TripPlaceKind.Lodging) {
+                    val nights = lodgingNights(form.toPlace("", "", TripPlaceKind.Lodging), start, end)
+                    FicheLine(stringResource(R.string.place_fiche_stay), nightsLabel(nights.checkIn, nights.checkOut))
+                } else {
+                    val days = stayDays(start, end)
+                    val day = form.day?.takeIf { it in days }
+                    FicheLine(stringResource(R.string.place_fiche_day), day?.let { stayDayLabel(it, days.indexOf(it) + 1) } ?: stringResource(R.string.place_day_none))
                 }
-            },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.action_keep)) } },
-        )
+            }
+            FicheLine(
+                stringResource(if (state.kind == TripPlaceKind.Spot) R.string.place_fiche_time else R.string.place_fiche_arrival),
+                form.arriveTime?.let(::hourText) ?: stringResource(R.string.place_no_time),
+            )
+            if (form.cost.isNotBlank()) FicheLine(stringResource(R.string.place_fiche_cost), "${form.cost} ${currencySymbol(state.currency)}")
+        }
+        val pick = form.pick?.takeIf { it.name == form.name.trim() }
+        val address = pick?.address?.takeIf { it.isNotBlank() }
+        val lat = pick?.lat
+        val lng = pick?.lng
+        val directions = when {
+            lat != null && lng != null -> directionsUri(GeoPlace(lat, lng, form.name.trim(), address))
+            address != null -> directionsUri(address)
+            else -> null
+        }
+        if (address != null || directions != null) {
+            TripTile(Icons.Outlined.Place, stringResource(R.string.place_fiche_address)) {
+                address?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+                if (directions != null) {
+                    OutlinedButton(onClick = { openDirections(context, directions) }, modifier = Modifier.heightIn(min = 56.dp)) {
+                        Icon(Icons.Outlined.Directions, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.place_directions))
+                    }
+                }
+            }
+        }
+        TripTile(Icons.Outlined.EditNote, stringResource(R.string.place_fiche_notes)) {
+            Text(form.note.trim().ifEmpty { stringResource(R.string.place_fiche_no_note) }, style = MaterialTheme.typography.bodyLarge)
+        }
+        TripadvisorLink(form.name, state.destination)
+        Spacer(Modifier.height(8.dp))
     }
+}
+
+/** « Séjour    du 11 au 16 avril »: a label on the left, its value on the right. */
+@Composable
+private fun FicheLine(label: String, value: String) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).semantics(mergeDescendants = true) {}, verticalAlignment = Alignment.CenterVertically) {
+        Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(value, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** « ⋯ » at the top of the fiche (fiche d'un lieu A): « Supprimer », after a confirmation. */
+@Composable
+private fun PlaceMoreMenu(kind: TripPlaceKind, name: String, enabled: Boolean, onDelete: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, enabled = enabled, modifier = Modifier.size(56.dp)) {
+            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.place_fiche_more))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(deleteLabel(kind)), color = MaterialTheme.colorScheme.error) },
+                leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+                onClick = { open = false; confirm = true },
+                modifier = Modifier.heightIn(min = 56.dp),
+            )
+        }
+    }
+    if (confirm) DeletePlaceDialog(name, onConfirm = { confirm = false; onDelete() }, onDismiss = { confirm = false })
+}
+
+/** « Supprimer le restaurant ». */
+private fun deleteLabel(kind: TripPlaceKind): Int = when (kind) {
+    TripPlaceKind.Lodging -> R.string.place_delete_lodging
+    TripPlaceKind.Restaurant -> R.string.place_delete_restaurant
+    TripPlaceKind.Spot -> R.string.place_delete_spot
+}
+
+@Composable
+private fun DeletePlaceDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.place_delete_title, name.trim())) },
+        text = { Text(stringResource(R.string.place_delete_body)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(stringResource(R.string.event_delete_confirm), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_keep)) } },
+    )
 }
 
 /** The hour the clock opens on: arrival at 16 h for a bed, 20 h for a restaurant, 10 h for a visit. */

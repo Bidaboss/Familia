@@ -3090,3 +3090,12 @@ Sur un téléphone en Android 10 ou plus :
 1. Une étape à l'étranger (pays connu) : sa page montre toujours la tuile « Sécurité · {pays} » avec les numéros d'urgence ; toucher un numéro ouvre le téléphone avec le numéro tapé.
 2. Une étape en France : pas de tuile Sécurité, comme avant.
 3. Nulle part dans un voyage on ne trouve d'écran « Sécurité » séparé.
+
+## Page d'un voyage, refonte 5 : la fiche d'un lieu (01/12)
+
+**Publier Firebase : non.** Présentation seulement : mêmes champs, mêmes droits.
+1. Dans un voyage, toucher un hébergement, un restaurant ou un spot déjà enregistré : une fiche à lire s'ouvre. Un bandeau de sa couleur (jaune hébergement, rose restaurant, vert spot) avec son icône, son nom en entier, « Restaurant · {destination} ».
+2. Dessous : « Séjour et arrivée » (nuits et heure d'arrivée) pour un hébergement, « Jour et heure » pour un restaurant ou un spot (« Pas encore de jour » s'il est à caser), et le coût s'il y en a un. Puis l'adresse avec « Itinéraire » (ouvre l'appli de cartes), les notes (« Pas de note. » sinon) et « Voir sur Tripadvisor ».
+3. Pour ceux qui peuvent modifier : « ✎ Modifier » en bas ; « ⋯ » en haut à droite propose « Supprimer le restaurant », avec confirmation. Un membre qui suit le voyage sans partir voit la fiche sans ces boutons.
+4. « ✎ Modifier » : le titre devient « Modifier le restaurant ». Trois tuiles : le lieu (nom, adresse, « Choisir un autre restaurant »), « Jour et heure » (ou « Séjour et arrivée »), « Notes et coût ». « Enregistrer » reste grisé tant que rien ne change. « Supprimer le restaurant » en bas de page. Retour : on revient à la fiche (avec la question de sortie si quelque chose a changé).
+5. Ajouter un lieu (« + » du trajet ou « + Ajouter » d'un jour) : pas de fiche, le formulaire s'ouvre directement, titré « Nouveau restaurant » (« Nouvel hébergement », « Nouveau spot »), avec le bouton « Ajouter le restaurant » et sans « Supprimer ».

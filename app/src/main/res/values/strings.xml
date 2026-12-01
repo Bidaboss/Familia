@@ -4220,12 +4220,12 @@
         <item quantity="other">%1$d nuits, %2$s → %3$s</item>
     </plurals>
     <string name="place_page_title">Lieu</string>
-    <string name="place_new_lodging">Ton hébergement</string>
-    <string name="place_new_restaurant">Ton restaurant</string>
-    <string name="place_new_spot">Ton spot</string>
-    <string name="place_edit_lodging">Modifier ton hébergement</string>
-    <string name="place_edit_restaurant">Modifier ton restaurant</string>
-    <string name="place_edit_spot">Modifier ton spot</string>
+    <string name="place_new_lodging">Nouvel hébergement</string>
+    <string name="place_new_restaurant">Nouveau restaurant</string>
+    <string name="place_new_spot">Nouveau spot</string>
+    <string name="place_edit_lodging">Modifier l\'hébergement</string>
+    <string name="place_edit_restaurant">Modifier le restaurant</string>
+    <string name="place_edit_spot">Modifier le spot</string>
     <string name="place_add">Ajouter au voyage</string>
     <string name="place_field_name">Nom</string>
     <string name="place_name_hint">Le nom écrit sur sa réservation ou sur sa devanture.</string>
@@ -4497,4 +4497,21 @@
     <string name="trip_quick_documents">📄 Documents</string>
     <string name="trip_quick_map">🗺️ Carte</string>
     <string name="timeline_planned_done">%1$d/%2$d</string>
+    <!-- Page d'un voyage, refonte 5 : la fiche d'un lieu (01/12) -->
+    <string name="place_add_lodging">Ajouter l\'hébergement</string>
+    <string name="place_add_restaurant">Ajouter le restaurant</string>
+    <string name="place_add_spot">Ajouter le spot</string>
+    <string name="place_fiche_edit">✎ Modifier</string>
+    <string name="place_fiche_more">Autres actions</string>
+    <string name="place_fiche_stay">Séjour</string>
+    <string name="place_fiche_arrival">Arrivée</string>
+    <string name="place_fiche_day">Jour</string>
+    <string name="place_fiche_time">Heure</string>
+    <string name="place_fiche_cost">Coût</string>
+    <string name="place_fiche_address">Adresse</string>
+    <string name="place_fiche_notes">Notes</string>
+    <string name="place_fiche_no_note">Pas de note.</string>
+    <string name="place_tile_stay_time">Séjour et arrivée</string>
+    <string name="place_tile_day_time">Jour et heure</string>
+    <string name="place_tile_note_cost">Notes et coût</string>
 </resources>
