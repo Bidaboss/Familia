@@ -52,4 +52,21 @@ class TripCoverTest {
         assertEquals(listOf("Printemps"), places.map { it.name })
         assertFalse(places.single().fromStep)
     }
+
+    @Test
+    fun theCoverSaysWhereTheTripLeavesFromWhenItStartsWithATransport() {
+        val steps = listOf(
+            step(StepType.Lodging, "Les Pins", 11),
+            step(StepType.Car, "Samoure-Gare → Les Pins", 11),
+            step(StepType.Train, "Les Pins → Port-Clair", 13),
+        )
+        assertEquals("Samoure-Gare", coverDeparture(steps))
+    }
+
+    @Test
+    fun aTripStartingWithAStayHasNoDepartureOnItsCover() {
+        assertNull(coverDeparture(listOf(step(StepType.Lodging, "Les Pins", 11), step(StepType.Car, "Les Pins → Port-Clair", 13))))
+        assertNull(coverDeparture(listOf(step(StepType.Flight, "Port-Clair", 11))))
+        assertNull(coverDeparture(emptyList()))
+    }
 }

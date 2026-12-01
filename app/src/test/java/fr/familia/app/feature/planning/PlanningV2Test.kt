@@ -108,8 +108,9 @@ class PlanningV2Test {
     }
 
     @Test
-    fun `a date of the gazette opens the Planning on that day, never before today`() {
+    fun `a date of the gazette opens the Planning on that day, even a past one, never before the months it keeps`() {
         assertEquals(LocalDate.of(2026, 11, 26), planningStartDay(LocalDate.of(2026, 11, 26), today))
-        assertEquals(today, planningStartDay(LocalDate.of(2026, 11, 10), today))
+        assertEquals(LocalDate.of(2026, 11, 10), planningStartDay(LocalDate.of(2026, 11, 10), today))
+        assertEquals(LocalDate.of(2026, 8, 1), planningStartDay(LocalDate.of(2026, 6, 1), today))
     }
 }

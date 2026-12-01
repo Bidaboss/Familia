@@ -17,6 +17,15 @@ class TripMapLookTest {
     }
 
     @Test
+    fun aStyleOtherThanTheLookAskedForIsSeen() {
+        // Retour du 01/12: Satellite and 3D ticked, the map flat in Standard; that style is put right.
+        assertTrue(styleShowsLook(Style.SATELLITE_STREETS, MapLook.Satellite))
+        assertFalse(styleShowsLook(Style.STANDARD, MapLook.Satellite))
+        assertFalse(styleShowsLook(null, MapLook.Satellite))
+        assertTrue(styleShowsLook(Style.STANDARD, MapLook.entries.first { it != MapLook.Satellite }))
+    }
+
+    @Test
     fun aRefusedTileIsWrittenWithItsSourceAndNoToken() {
         // E-49: to know whether the imagery is refused (token, quota, network).
         val line = tileErrorLine("SOURCE", "mapbox.satellite", "401 https://api.mapbox.com/v4?access_token=pk.secret")!!
