@@ -4,14 +4,21 @@ import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.ui.graphics.Color
-import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.ui.form.ChoiceTiles
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.feature.help.HelpButton
+import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassSection
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.feature.help.ScreenHelp
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,18 +34,10 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.NotificationsOff
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,15 +49,12 @@ import fr.familia.app.core.model.NotificationFamily
 import fr.familia.app.core.model.NotificationLevel
 import fr.familia.app.core.model.NotificationPrefs
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 
 /**
  * Notifications, opened from the Famille tab. [notificationsAllowed] is false when Android blocks
  * them for the app (Android 13 and later ask first); the button then asks again.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NotificationSettingsScreen(
     state: NotificationSettingsUiState,
@@ -81,33 +77,26 @@ fun NotificationSettingsScreen(
     /** « Rappels quand je viens » (récit 56), shown only with its switch on. */
     defaultReminders: (@Composable () -> Unit)? = null,
 ) {
-    Scaffold(
-        modifier = modifier.themeBackground(),
-        containerColor = Color.Transparent,
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.notifications_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-                actions = { HelpButton(ScreenHelp.Notifications) },
-            )
-        },
+    // Habillage « photo + verre » (brief du 01/12, lot 4): the photo of the theme, « ← » and « ? » in
+    // cream rounds, the glass FormTiles. No rule and no text changes.
+    GlassPage(
+        title = stringResource(R.string.notifications_title),
+        onBack = onBack,
+        modifier = modifier,
+        actions = { HelpButton(ScreenHelp.Notifications) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 NotificationSettingsUiState.Loading ->
-                    CircularProgressIndicator(Modifier.align(Alignment.Center))
-                NotificationSettingsUiState.Error -> EmptyState(
+                    LoadingState(Modifier.align(Alignment.Center))
+                NotificationSettingsUiState.Error -> GlassEmptyState(
                     icon = Icons.Outlined.NotificationsOff,
                     title = stringResource(R.string.notifications_error_title),
                     body = stringResource(R.string.notifications_error_body),
-                    action = {
-                        Button(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.action_retry))
-                        }
-                    },
+                    action = { GlassButton(stringResource(R.string.action_retry), onClick = onRetry, strong = true) },
                 )
                 is NotificationSettingsUiState.Ready -> Column(
-                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
+                    modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = ClaySpacing.screen, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     if (!notificationsAllowed) BlockedCard(onAllowNotifications)
@@ -140,7 +129,10 @@ fun NotificationSettingsScreen(
                             onChange = onQuietHoursChange,
                         )
                     }
-                    if (defaultReminders != null) defaultReminders()
+                    if (defaultReminders != null) {
+                        // The section draws no card of its own (it has its padding): on the cream glass here.
+                        Box(Modifier.fillMaxWidth().creamGlass(22.dp).padding(vertical = 14.dp)) { GlassInk { defaultReminders() } }
+                    }
                     FormTile(icon = Icons.Outlined.Settings, title = stringResource(R.string.notifications_details_title)) {
                         // The finer switches inside a family, as before.
                         if (state.prefs.isOn(NotificationFamily.Reminders)) {
@@ -186,19 +178,20 @@ fun NotificationSettingsScreen(
                                 onChange = onPackingReminderChange,
                             )
                         }
-                        OutlinedButton(
+                        GlassButton(
+                            stringResource(R.string.notifications_system_settings),
                             onClick = onOpenSystemSettings,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                        ) {
-                            Text(stringResource(R.string.notifications_system_settings))
-                        }
+                            modifier = Modifier.fillMaxWidth(),
+                        )
                     }
                     if (state.saveFailed) {
-                        Text(
-                            stringResource(R.string.notifications_save_failed),
-                            color = MaterialTheme.colorScheme.error,
-                            style = MaterialTheme.typography.bodyMedium,
-                        )
+                        GlassCard {
+                            Text(
+                                stringResource(R.string.notifications_save_failed),
+                                color = GlassColors.Danger,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
                     }
                 }
             }
@@ -236,20 +229,9 @@ private fun levelTexts(level: NotificationLevel): Pair<Int, Int> = when (level) 
 
 @Composable
 private fun BlockedCard(onAllow: () -> Unit) {
-    Card(
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer),
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Text(
-                stringResource(R.string.notifications_blocked),
-                style = MaterialTheme.typography.bodyLarge,
-                color = MaterialTheme.colorScheme.onSecondaryContainer,
-            )
-            Button(onClick = onAllow, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.notifications_allow))
-            }
-        }
+    GlassSection(title = null) {
+        Text(stringResource(R.string.notifications_blocked), style = MaterialTheme.typography.bodyLarge)
+        GlassButton(stringResource(R.string.notifications_allow), onClick = onAllow, strong = true, modifier = Modifier.fillMaxWidth())
     }
 }
 

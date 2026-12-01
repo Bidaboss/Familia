@@ -14,14 +14,9 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -35,7 +30,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -47,10 +41,12 @@ import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.CalendarFeedRepository
 import fr.familia.app.core.data.calendarFeedUrl
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.ClayCard
-import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassSection
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -159,7 +155,6 @@ fun CalendarFeedRoute(container: AppContainer?, memberId: String, onBack: () -> 
     CalendarFeedScreen(state = state, busy = busy, onRenew = viewModel::renew, onBack = onBack, onRemove = viewModel::remove)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CalendarFeedScreen(state: CalendarFeedState, busy: Boolean, onRenew: () -> Unit, onBack: () -> Unit, onRemove: () -> Unit = {}) {
     var confirmRenew by rememberSaveable { mutableStateOf(false) }
@@ -167,24 +162,18 @@ fun CalendarFeedScreen(state: CalendarFeedState, busy: Boolean, onRenew: () -> U
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
     val copied = stringResource(R.string.calendar_feed_copied)
-    Scaffold(
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.calendar_feed_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-            )
-        },
-    ) { padding ->
+    // Habillage « photo + verre » (brief du 01/12, lot 4): the photo of the theme, « ← » in a cream
+    // round, each part on the cream glass, the buttons of the glass (56 dp). No rule changes.
+    GlassPage(title = stringResource(R.string.calendar_feed_title), onBack = onBack) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 CalendarFeedState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                CalendarFeedState.Error -> Text(
-                    stringResource(R.string.calendar_feed_error),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.align(Alignment.Center).padding(ClaySpacing.screen),
-                )
+                CalendarFeedState.Error -> GlassCard(Modifier.align(Alignment.Center).padding(ClaySpacing.screen)) {
+                    Text(stringResource(R.string.calendar_feed_error), style = MaterialTheme.typography.bodyLarge)
+                }
                 is CalendarFeedState.Ready -> Column(
-                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+                    Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     Section(stringResource(R.string.calendar_feed_what_title)) {
                         Text(stringResource(R.string.calendar_feed_what_body), style = MaterialTheme.typography.bodyMedium)
@@ -193,9 +182,7 @@ fun CalendarFeedScreen(state: CalendarFeedState, busy: Boolean, onRenew: () -> U
                     Section(stringResource(R.string.calendar_feed_link_title)) {
                         if (url == null) {
                             Text(stringResource(R.string.calendar_feed_none), style = MaterialTheme.typography.bodyMedium)
-                            Button(onClick = onRenew, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                                Text(stringResource(R.string.calendar_feed_create))
-                            }
+                            GlassButton(stringResource(R.string.calendar_feed_create), onClick = onRenew, enabled = !busy, strong = true, modifier = Modifier.fillMaxWidth())
                         } else {
                             SelectionContainer {
                                 Text(url, style = MaterialTheme.typography.bodySmall, fontFamily = FontFamily.Monospace)
@@ -203,18 +190,18 @@ fun CalendarFeedScreen(state: CalendarFeedState, busy: Boolean, onRenew: () -> U
                             Text(
                                 stringResource(R.string.calendar_feed_secret),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                color = GlassColors.Soft,
                             )
-                            Button(
+                            GlassButton(
+                                stringResource(R.string.calendar_feed_copy),
                                 onClick = {
                                     clipboard.setText(AnnotatedString(url))
                                     Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
                                 },
-                                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                            ) { Text(stringResource(R.string.calendar_feed_copy)) }
-                            OutlinedButton(onClick = { shareFeed(context, url) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                                Text(stringResource(R.string.calendar_feed_share))
-                            }
+                                strong = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            GlassButton(stringResource(R.string.calendar_feed_share), onClick = { shareFeed(context, url) }, modifier = Modifier.fillMaxWidth())
                         }
                     }
                     if (url != null) {
@@ -231,15 +218,11 @@ fun CalendarFeedScreen(state: CalendarFeedState, busy: Boolean, onRenew: () -> U
                         }
                         Section(stringResource(R.string.calendar_feed_renew_title)) {
                             Text(stringResource(R.string.calendar_feed_renew_body), style = MaterialTheme.typography.bodyMedium)
-                            OutlinedButton(onClick = { confirmRenew = true }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                                Text(stringResource(R.string.calendar_feed_renew))
-                            }
+                            GlassButton(stringResource(R.string.calendar_feed_renew), onClick = { confirmRenew = true }, enabled = !busy, modifier = Modifier.fillMaxWidth())
                         }
                         Section(stringResource(R.string.calendar_feed_remove_title)) {
                             Text(stringResource(R.string.calendar_feed_remove_body), style = MaterialTheme.typography.bodyMedium)
-                            OutlinedButton(onClick = { confirmRemove = true }, enabled = !busy, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                                Text(stringResource(R.string.calendar_feed_remove))
-                            }
+                            GlassButton(stringResource(R.string.calendar_feed_remove), onClick = { confirmRemove = true }, enabled = !busy, danger = true, modifier = Modifier.fillMaxWidth())
                         }
                     }
                 }
@@ -284,12 +267,7 @@ fun CalendarFeedScreen(state: CalendarFeedState, busy: Boolean, onRenew: () -> U
 
 @Composable
 private fun Section(title: String, content: @Composable () -> Unit) {
-    ClayCard(Modifier.fillMaxWidth().padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            ClayCardTitle(title, style = MaterialTheme.typography.titleMedium)
-            content()
-        }
-    }
+    GlassSection(title, Modifier.padding(horizontal = ClaySpacing.screen)) { content() }
 }
 
 /** Sends the link to myself (by mail, to open Google Agenda on a computer). */

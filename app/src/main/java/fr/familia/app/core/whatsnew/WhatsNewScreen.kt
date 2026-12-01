@@ -1,6 +1,5 @@
 package fr.familia.app.core.whatsnew
 
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,11 +8,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -27,9 +23,14 @@ import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.theme.LocalPhotoTheme
+import fr.familia.app.core.theme.PhotoTitleShadow
+import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import fr.familia.app.core.viewas.LocalViewAs
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
@@ -56,7 +57,6 @@ fun WhatsNewRoute(
     WhatsNewScreen(history.orEmpty(), child, onOpen = if (readOnly) null else onOpen, onBack = onBack)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WhatsNewScreen(
     history: List<Pair<WhatsNewRelease, List<WhatsNewCard>>>,
@@ -65,39 +65,36 @@ fun WhatsNewScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.whats_new_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-            )
-        },
-    ) { padding ->
+    // Habillage « photo + verre » (brief du 01/12, lot 4): the photo of the theme, « ← » in a cream
+    // round, each card on the cream glass, the version names in white over the photo.
+    GlassPage(title = stringResource(R.string.whats_new_title), onBack = onBack, modifier = modifier) { padding ->
         if (history.isEmpty()) {
-            EmptyState(
+            GlassEmptyState(
                 icon = Icons.Outlined.AutoAwesome,
                 title = stringResource(R.string.whats_new_empty_title),
                 body = stringResource(R.string.whats_new_empty_body),
                 modifier = Modifier.padding(padding),
             )
-            return@Scaffold
+            return@GlassPage
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(horizontal = ClaySpacing.screen, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             history.forEach { (release, cards) ->
                 item(key = "v-${release.id}") {
+                    val photo = LocalPhotoTheme.current != null
                     Text(
                         stringResource(R.string.whats_new_version, release.versionName),
-                        style = MaterialTheme.typography.titleMedium,
-                        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+                        style = MaterialTheme.typography.titleMedium.copy(shadow = if (photo) PhotoTitleShadow else null),
+                        color = if (photo) Color.White else Color.Unspecified,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.padding(top = 8.dp, start = 4.dp).semantics { heading() },
                     )
                 }
                 items(cards, key = { "c-${release.id}-${it.id}" }) { card ->
-                    WhatsNewCardView(card, child, onOpen)
+                    WhatsNewCardView(card, child, onOpen, glass = true)
                 }
             }
         }
