@@ -3047,6 +3047,14 @@ Sur un téléphone en Android 10 ou plus :
 4. Administration, « Plantages » : une ligne « Journal carte … ». Elle montre, ligne par ligne avec l'heure : l'ouverture (réglage, 2D ou 3D, réseau, jeton), chaque « style demandé » et « style chargé » (avec le réglage attendu et l'inclinaison), les réglages choisis, enregistrés ou annulés, les erreurs Mapbox (tuiles, imagerie, style) et les échecs de loadStyle, puis la fermeture.
 5. Avec un compte qui n'est pas admin : ouvrir et fermer la carte, relancer l'appli : aucun « Journal carte » n'arrive.
 
+## Retrait des comptes d'un voyage et d'un événement (01/12)
+
+**Publier Firebase : oui.** Le serveur n'envoie plus la notification du soir des comptes. Aucune dépense n'est effacée.
+1. Ouvrir un voyage où partent plusieurs foyers : plus de bouton « Comptes » sous « Le trajet », ni de lien « Comptes du voyage » en bas de page. Valise, Documents, Monnaie (depuis une destination) marchent comme avant.
+2. Ouvrir un événement où l'on a répondu « Je viens » : sous la date, seul « Ajouter à mon agenda » reste, plus de « Comptes de l'événement ».
+3. Après la publication du serveur : le soir, aucune notification « Comptes · … » n'arrive, même sur un voyage où des dépenses avaient été notées.
+4. Depuis la liste des voyages, ouvrir un voyage : il s'ouvre en haut comme avant.
+
 ## Voyages : retrait de « Prévenir ma famille » (01/12)
 
 **Publier Firebase : oui.** Les règles n'acceptent plus d'alerte, et la fonction serveur `onTripAlertWritten` est supprimée au déploiement. Aucune donnée n'est effacée.

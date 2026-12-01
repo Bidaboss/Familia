@@ -40,8 +40,6 @@ fun EventDetailRoute(
     onEdit: () -> Unit,
     onBack: () -> Unit,
     onOpenAlbum: () -> Unit = {},
-    /** « Comptes de l'événement » (PRODUIT-57), wired once the expenses screens exist. */
-    onOpenExpenses: (() -> Unit)? = null,
     /** Opens a recipe joined to a line of « Qui apporte quoi », while the Recettes module is on. */
     onOpenRecipe: ((recipeId: String) -> Unit)? = null,
     /** « Lancer un sondage » and its polls (récit 2 quater). */
@@ -78,7 +76,6 @@ fun EventDetailRoute(
         onShare = shown?.let { success ->
             { share(context, eventShare(context, success.event, success.today)) }
         },
-        onOpenExpenses = onOpenExpenses?.takeIf { shown != null && canOpenExpenses(shown, currentMember) },
         onAnswer = viewModel::answer,
         onRetry = viewModel::retry,
         onEdit = onEdit,

@@ -102,7 +102,7 @@ import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.rememberFabScroll
 
 /** A part of a trip that the card of the next trip opens directly. */
-enum class TripPart { Steps, ToBring, Expenses }
+enum class TripPart { Steps, ToBring }
 
 /**
  * The trips the member follows (récit 80, DESIGN-52 B): « À venir » shows the path to the next
