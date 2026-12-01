@@ -107,6 +107,12 @@ class FeedTest {
     }
 
     @Test
+    fun `the gazette waits long enough for a wish card to come back`() {
+        // The wishes come last (every wish list, then its items): 5 s brought the gazette back at the top.
+        assertTrue(ANCHOR_WAIT_MS >= 15_000L)
+    }
+
+    @Test
     fun `an album card says it is an album before its title`() {
         assertEquals(" · Mariage de Lina", albumCaptionSeparator("Mariage de Lina"))
         assertEquals(" · Été au lac", albumCaptionSeparator("  Été au lac "))
