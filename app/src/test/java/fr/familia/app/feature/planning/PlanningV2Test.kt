@@ -60,10 +60,12 @@ class PlanningV2Test {
     }
 
     @Test
-    fun `no going back before the period of today, at most a year ahead`() {
-        assertFalse(canMoveBack(PlanningMode.Week, today, today))
-        assertTrue(canMoveBack(PlanningMode.Week, LocalDate.of(2026, 11, 23), today))
-        assertFalse(canMoveBack(PlanningMode.Month, today, today))
+    fun `back three months, at most a year ahead`() {
+        assertTrue(canMoveBack(PlanningMode.Week, today, today))
+        assertTrue(canMoveBack(PlanningMode.Month, today, today))
+        assertTrue(canMoveBack(PlanningMode.Month, LocalDate.of(2026, 9, 1), today))
+        assertFalse(canMoveBack(PlanningMode.Month, LocalDate.of(2026, 8, 1), today))
+        assertFalse(canMoveBack(PlanningMode.Week, LocalDate.of(2026, 7, 27), today))
         assertTrue(canMoveForward(PlanningMode.Month, today, today))
         assertFalse(canMoveForward(PlanningMode.Month, LocalDate.of(2027, 11, 1), today))
     }

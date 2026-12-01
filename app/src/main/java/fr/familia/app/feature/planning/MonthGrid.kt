@@ -24,3 +24,6 @@ fun monthCells(month: YearMonth): List<LocalDate?> {
 
 /** Months the grid can show: from the current one to a year ahead, the span of the birthdays. */
 const val MONTHS_AHEAD = 12
+
+/** The planning also goes back this many months before the month of today (novembre 2026 en décembre, 1er décembre). */
+const val MONTHS_BACK = 3

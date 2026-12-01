@@ -65,7 +65,7 @@ class PlanningViewModel(
                 scope.map { PlanningUiState.Success(emptyList(), day, it) } // Firebase not configured (previews).
             } else {
                 combine<Pair<List<Event>, Map<String, List<Rsvp>>>, Family, PlanningScope, List<Trip>, PlanningUiState>(
-                    events.observeBetween(day, planningHorizon(day)).withAnswers(),
+                    events.observeBetween(planningStart(day), planningHorizon(day)).withAnswers(),
                     members.observeFamily(),
                     scope,
                     followedTrips(),
@@ -187,3 +187,7 @@ class PlanningViewModel(
  */
 internal fun planningHorizon(today: LocalDate): LocalDate =
     YearMonth.from(today).plusMonths(MONTHS_AHEAD.toLong()).atEndOfMonth()
+
+/** The first day the planning reads: the 1st of the month [MONTHS_BACK] months before today's. */
+internal fun planningStart(today: LocalDate): LocalDate =
+    YearMonth.from(today).minusMonths(MONTHS_BACK.toLong()).atDay(1)
