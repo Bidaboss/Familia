@@ -12,7 +12,7 @@ class TreeOfLifeTest {
         Member(id, first, "$id@example.com", null, household, MemberProfile.Adult, false, emptyList(), "uid-$id")
 
     /** The example family: two grandparents, three children with their partners, five grandchildren, two roots. */
-    private fun example(): GenealogyTree {
+    private fun example(moreKin: List<Kin> = emptyList(), moreLinks: List<KinLink> = emptyList()): GenealogyTree {
         val members = listOf(
             member("gp1", "Camille"), member("gp2", "Inès"),
             member("c1", "Noé", "h2"), member("p1", "Sam", "h2"),
@@ -35,7 +35,7 @@ class TreeOfLifeTest {
             KinLink.parent("c1", "g1"), KinLink.parent("p1", "g1"), KinLink.parent("c1", "g2"),
             KinLink.parent("c2", "g3"), KinLink.parent("c2", "g4"), KinLink.parent("c3", "g5"),
         )
-        return GenealogyTree(members, kin, links)
+        return GenealogyTree(members, kin + moreKin, links + moreLinks)
     }
 
     /** No two medallions closer than 4 dp, and no two touch squares of 56 dp closer than 8 dp. */
@@ -180,5 +180,26 @@ class TreeOfLifeTest {
         val both = life.units.single { "both" in it.ids }
         assertEquals(life.centers.getValue("dad").first, life.branches.single { it.toX == kid.x && it.toY == kid.y }.fromX, 0.01f)
         assertEquals(couple.x, life.branches.single { it.toX == both.x && it.toY == both.y }.fromX, 0.01f)
+    }
+
+    @Test
+    fun `the roots keep each couple side by side, with room for the names (retour du 1-12)`() {
+        // Two couples of the roots whose first names alternate: sorted alone they would stand by name.
+        val kin = listOf(
+            Kin("a1", "Aurore", living = false, householdId = "h1"), Kin("a2", "Aurore", living = false, householdId = "h1"),
+            Kin("b1", "Jules", living = false, householdId = "h1"), Kin("b2", "Jules", living = false, householdId = "h1"),
+        )
+        val links = listOf(
+            KinLink.parent("a1", "gp1"), KinLink.parent("b1", "gp1"), KinLink.partners("a1", "b1"),
+            KinLink.parent("a2", "gp2"), KinLink.parent("b2", "gp2"), KinLink.partners("a2", "b2"),
+        )
+        val life = TreeOfLife(example(moreKin = kin, moreLinks = links))
+        val ids = life.roots.map { it.id }
+        assertEquals("a couple stands together", 1, abs(ids.indexOf("a1") - ids.indexOf("b1")))
+        assertEquals("the other couple too", 1, abs(ids.indexOf("a2") - ids.indexOf("b2")))
+        val sorted = life.roots.sortedBy { it.x }
+        for ((left, right) in sorted.zipWithNext()) {
+            assertTrue("${left.id} and ${right.id} leave room for their names", right.x - left.x >= TreeOfLife.ROOT_GAP)
+        }
     }
 }

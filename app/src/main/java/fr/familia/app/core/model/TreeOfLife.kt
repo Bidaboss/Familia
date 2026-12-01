@@ -153,10 +153,23 @@ class TreeOfLife(tree: GenealogyTree, labelWidth: (String) -> Float = ::estimate
             otherParents[i].map { p -> Branch(fromX(p, i), -flat[p].first * LEVEL_GAP, xs[i], -flat[i].first * LEVEL_GAP, BRANCH_WIDTHS.last()) }
         }
 
-        val older = rows.take(trunkIndex).flatten().mapNotNull { tree.people[it] as? TreePerson.OfKin }
+        val sortedOlder = rows.take(trunkIndex).flatten().mapNotNull { tree.people[it] as? TreePerson.OfKin }
             .sortedWith(compareBy({ it.kin.born?.take(4) ?: "9999" }, { it.firstName.lowercase() }))
             .take(MAX_ROOTS)
-        roots = older.mapIndexed { i, kin -> Root(kin.id, (i - (older.size - 1) / 2f) * ROOT_GAP, ROOTS_Y) }
+        // Each couple side by side (retour du 1/12: the two grandfathers stood together, the two
+        // grandmothers too): a person is followed by their partner of the roots.
+        val older = ArrayList<TreePerson.OfKin>()
+        val byId = sortedOlder.associateBy { it.id }
+        for (kin in sortedOlder) {
+            if (older.any { it.id == kin.id }) continue
+            older += kin
+            tree.partnersOf(kin.id).mapNotNull { byId[it] }.firstOrNull { partner -> older.none { it.id == partner.id } }?.let { older += it }
+        }
+        // Names are wide: a small gap inside a couple, a larger one between two couples.
+        val gaps = older.zipWithNext { a, b -> if (b.id in tree.partnersOf(a.id)) ROOT_GAP else ROOT_APART }
+        val xsOfRoots = gaps.runningFold(0f) { x, gap -> x + gap }
+        val rootsMiddle = (xsOfRoots.lastOrNull() ?: 0f) / 2f
+        roots = older.mapIndexed { i, kin -> Root(kin.id, xsOfRoots[i] - rootsMiddle, ROOTS_Y) }
 
         val map = HashMap<String, Pair<Float, Float>>()
         units.forEach { u ->
@@ -182,7 +195,7 @@ class TreeOfLife(tree: GenealogyTree, labelWidth: (String) -> Float = ::estimate
             Circle(minX + w * 0.7f, minY + h * 0.35f, r * 0.85f),
             Circle(minX + w * 0.5f, minY + h * 0.2f, r * 0.75f),
         )
-        val allX = foliage.flatMap { listOf(it.x - it.radius, it.x + it.radius) } + roots.flatMap { listOf(it.x - ROOT_GAP / 2, it.x + ROOT_GAP / 2) }
+        val allX = foliage.flatMap { listOf(it.x - it.radius, it.x + it.radius) } + roots.flatMap { listOf(it.x - ROOT_APART / 2, it.x + ROOT_APART / 2) }
         val bottom = if (roots.isEmpty()) GROUND_Y + RADIUS else ROOTS_Y + ROOT_RADIUS + LABEL_DROP * 2
         bounds = listOf(allX.min(), foliage.minOf { it.y - it.radius }, allX.max(), bottom)
     }
@@ -214,7 +227,9 @@ class TreeOfLife(tree: GenealogyTree, labelWidth: (String) -> Float = ::estimate
         const val FOLIAGE_MARGIN = 24f
         const val GROUND_Y = 120f
         const val ROOTS_Y = 168f
-        const val ROOT_GAP = 76f
+        /** Between two partners of the roots, then between two couples (names are wide). */
+        const val ROOT_GAP = 96f
+        const val ROOT_APART = 132f
         const val MAX_ROOTS = 6
         val BRANCH_WIDTHS = listOf(16f, 13f, 8f, 4f)
 
