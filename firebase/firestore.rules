@@ -1297,8 +1297,10 @@ service cloud.firestore {
       return p.get('videoIds', []);
     }
 
-    function isGazetteVideoIds(ids) {
-      return ids is list && ids.size() <= 2 && isPhotoId(ids, 0) && isPhotoId(ids, 1);
+    // Each once, and never the id of one of its photos (they would share a thumbnail).
+    function isGazetteVideoIds(ids, photoIds) {
+      return ids is list && ids.size() <= 2 && isPhotoId(ids, 0) && isPhotoId(ids, 1)
+        && ids.toSet().size() == ids.size() && !ids.toSet().hasAny(photoIds);
     }
 
     function isGazettePost(p) {
@@ -1308,7 +1310,7 @@ service cloud.firestore {
         && (!('defi' in p) || isDefiMonth(p.defi))
         && p.text is string && p.text.size() <= 1000
         && isGazettePhotoIds(p.photoIds)
-        && isGazetteVideoIds(gazetteVideoIds(p))
+        && isGazetteVideoIds(gazetteVideoIds(p), p.photoIds)
         && p.photoIds.size() + gazetteVideoIds(p).size() <= 6
         // A word, a photo, a video, a place, or several.
         && (p.text.trim().size() > 0 || p.photoIds.size() > 0 || gazetteVideoIds(p).size() > 0 || 'loc' in p)

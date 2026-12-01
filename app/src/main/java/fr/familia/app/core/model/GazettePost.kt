@@ -40,6 +40,8 @@ data class GazettePost(
     val place: PostPlace? = null,
     /** The défi of the month it was shared for (« 🏆 Défi », récit 35 ter), AAAA-MM, or null. */
     val defi: String? = null,
+    /** Its videos (récit 120), 2 at most, each counted as a photo in the 6; their files may come later. */
+    val videoIds: List<String> = emptyList(),
 ) {
     val isEdited: Boolean get() = editedAt != null
 
@@ -53,11 +55,16 @@ data class GazettePost(
 
     fun thumbnailPath(photoId: String): String = "gazettePosts/$authorId/$id/$photoId-thumb.jpg"
 
+    fun videoPath(videoId: String): String = "gazettePosts/$authorId/$id/$videoId.mp4"
+
     companion object {
         /** PRD 119 b: 1 000 characters and 6 photos at most. */
         const val TEXT_MAX = 1000
         const val PHOTOS_MAX = 6
         const val MENTIONS_MAX = 20
+
+        /** Récit 120 b: 2 videos at most per publication, within the 6. */
+        const val VIDEOS_MAX = 2
     }
 }
 

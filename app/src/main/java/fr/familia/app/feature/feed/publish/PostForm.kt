@@ -11,6 +11,8 @@ import java.time.YearMonth
 data class PostForm(
     val text: String = "",
     val photos: List<String> = emptyList(),
+    /** The videos chosen (récit 120), content URIs too: 2 at most, counted with the photos in the 6. */
+    val videos: List<String> = emptyList(),
     val mentionIds: Set<String> = emptySet(),
     /** « Dire où je suis » (récit 117): the position of the moment and its town. */
     val place: PostPlace? = null,
@@ -20,17 +22,21 @@ data class PostForm(
 
 enum class PostFormError { Empty, TextTooLong }
 
-/** A word, a photo or a position (brief §5: « Publier » is on as soon as there is one). Editing keeps the photos and the place. */
-fun PostForm.validate(hasPhotos: Boolean = photos.isNotEmpty(), hasPlace: Boolean = place != null): Set<PostFormError> = buildSet {
+/** A word, a photo, a video or a position (brief §5: « Publier » is on as soon as there is one). Editing keeps the photos and the place. */
+fun PostForm.validate(hasPhotos: Boolean = photos.isNotEmpty() || videos.isNotEmpty(), hasPlace: Boolean = place != null): Set<PostFormError> = buildSet {
     if (text.isBlank() && !hasPhotos && !hasPlace) add(PostFormError.Empty)
     if (text.length > GazettePost.TEXT_MAX) add(PostFormError.TextTooLong)
 }
 
-/** Adds the photos just picked, never more than six in all (PRD 119 b). */
+/** Adds the photos just picked, never more than six with the videos (PRD 119 b, récit 120). */
 fun PostForm.withPhotos(picked: List<String>): PostForm =
-    copy(photos = (photos + picked).distinct().take(GazettePost.PHOTOS_MAX))
+    copy(photos = (photos + picked).distinct().take(GazettePost.PHOTOS_MAX - videos.size))
 
-enum class PostFailure { PhotoUnreadable, Failed }
+/** Adds the videos just picked: 2 at most, and never more than six with the photos (récit 120 b). */
+fun PostForm.withVideos(picked: List<String>): PostForm =
+    copy(videos = (videos + picked).distinct().take(minOf(GazettePost.VIDEOS_MAX, GazettePost.PHOTOS_MAX - photos.size)))
+
+enum class PostFailure { PhotoUnreadable, Failed, VideoTooLong, VideoTooBig, VideoUnreadable }
 
 /** Why « Dire où je suis » found nothing: the permission refused, or no position within 20 s. */
 enum class PlaceProblem { NoPermission, NoPosition }
@@ -52,6 +58,10 @@ sealed interface PostEditUiState {
         val errors: Set<PostFormError> = emptySet(),
         /** While sending: the photo being sent (1 to 6), or 0 once the photos are sent. */
         val sendingPhoto: Int? = null,
+        /** Before the photos: the video being reduced on the phone (1 or 2), récit 120 a. */
+        val preparingVideo: Int? = null,
+        /** « Envoyer les vidéos seulement en Wi-Fi » (récit 120 b), shown once a video is chosen. */
+        val videosWifiOnly: Boolean = false,
         val progress: Float? = null,
         val offline: Boolean = false,
         val failure: PostFailure? = null,
@@ -62,10 +72,11 @@ sealed interface PostEditUiState {
         val defiOffer: MonthDefi? = null,
     ) : PostEditUiState {
         val isNew: Boolean get() = existing == null
-        val isSaving: Boolean get() = sendingPhoto != null
-        val canAddPhotos: Boolean get() = isNew && form.photos.size < GazettePost.PHOTOS_MAX
+        val isSaving: Boolean get() = sendingPhoto != null || preparingVideo != null
+        val canAddPhotos: Boolean get() = isNew && form.photos.size + form.videos.size < GazettePost.PHOTOS_MAX
+        val canAddVideos: Boolean get() = canAddPhotos && form.videos.size < GazettePost.VIDEOS_MAX
         val canPublish: Boolean get() = form.validate(
-            hasPhotos = form.photos.isNotEmpty() || existing?.photoIds?.isNotEmpty() == true,
+            hasPhotos = form.photos.isNotEmpty() || form.videos.isNotEmpty() || existing?.photoIds?.isNotEmpty() == true || existing?.videoIds?.isNotEmpty() == true,
             hasPlace = form.place != null || existing?.place != null,
         ).isEmpty()
     }

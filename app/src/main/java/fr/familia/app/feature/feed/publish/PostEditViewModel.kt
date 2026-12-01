@@ -12,6 +12,11 @@ import fr.familia.app.core.photo.PhotoRefusedException
 import fr.familia.app.core.place.PlaceLocator
 import fr.familia.app.core.photo.PhotoUploader
 import fr.familia.app.core.ui.pickGroups
+import fr.familia.app.core.video.PreparedVideo
+import fr.familia.app.core.video.VideoNotReadableException
+import fr.familia.app.core.video.VideoPublisher
+import fr.familia.app.core.video.VideoTooBigException
+import fr.familia.app.core.video.VideoTooLongException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -32,7 +37,9 @@ import java.time.ZoneId
 /**
  * « Publier dans la gazette » (récit 117, fiche M1), or « Modifier le texte » of one's own
  * publication ([postId], fiche R4). The photos go to Storage first, then the document is written,
- * so nobody ever sees a publication whose photos are missing.
+ * so nobody ever sees a publication whose photos are missing. A video (récit 120) is reduced on the
+ * phone before the photos, then sent in the background once the document is written: it shows when
+ * it has arrived.
  */
 class PostEditViewModel(
     private val posts: GazettePostRepository?,
@@ -47,6 +54,8 @@ class PostEditViewModel(
     /** Opened from the card of the défi: the chip is on from the start. */
     private val withDefi: Boolean = false,
     private val month: YearMonth = YearMonth.now(ZoneId.of("Europe/Paris")),
+    /** Les vidéos (récit 120); null: none on this phone (« Voir comme », tests). */
+    private val videos: VideoPublisher? = null,
 ) : ViewModel() {
 
     private val state = MutableStateFlow<PostEditUiState>(PostEditUiState.Loading)
@@ -57,6 +66,9 @@ class PostEditViewModel(
     /** Kept from one try to the next: the same id, so a retry never makes a second publication. */
     private var pendingId: String? = null
     private val sentPhotos = mutableMapOf<String, String>()
+
+    /** The videos already reduced, by their URI, so a retry does not reduce them again. */
+    private val preparedVideos = mutableMapOf<String, PreparedVideo>()
 
     init {
         viewModelScope.launch {
@@ -77,7 +89,10 @@ class PostEditViewModel(
             val offer = defis?.let { repo -> withTimeoutOrNull(DEFI_READ_MS) { runCatching { repo.observeDefi(month).first() }.getOrNull() } }
                 ?.takeIf { !it.ended }
             val form = PostForm(defi = offer?.month?.takeIf { withDefi })
-            return PostEditUiState.Editing(form, null, me, candidates, groups, defiOffer = offer)
+            return PostEditUiState.Editing(
+                form, null, me, candidates, groups, defiOffer = offer,
+                videosWifiOnly = runCatching { videos?.wifiOnly }.getOrNull() ?: false,
+            )
         }
         val post = posts?.observePost(postId)?.first()
         if (post == null || post.authorId != me.id) return PostEditUiState.Unavailable
@@ -94,6 +109,20 @@ class PostEditViewModel(
     fun addPhotos(uris: List<String>) = edit { if (!it.isNew) it else it.copy(form = it.form.withPhotos(uris), errors = emptySet()) }
 
     fun removePhoto(uri: String) = edit { it.copy(form = it.form.copy(photos = it.form.photos - uri)) }
+
+    /** « 🎬 Ajouter une vidéo » (récit 120): only where this phone can make and send one. */
+    val canPublishVideos: Boolean get() = videos != null
+
+    fun addVideos(uris: List<String>) = edit { if (!it.isNew || videos == null) it else it.copy(form = it.form.withVideos(uris), errors = emptySet()) }
+
+    fun removeVideo(uri: String) = edit { it.copy(form = it.form.copy(videos = it.form.videos - uri)) }
+
+    /** « Envoyer les vidéos seulement en Wi-Fi »: kept on the phone, for the next videos too. */
+    fun setVideosWifiOnly(on: Boolean) {
+        val publisher = videos ?: return
+        publisher.wifiOnly = on
+        state.update { if (it is PostEditUiState.Editing) it.copy(videosWifiOnly = on) else it }
+    }
 
     fun setMentions(ids: Set<String>) = edit { it.copy(form = it.form.copy(mentionIds = ids)) }
 
@@ -148,7 +177,8 @@ class PostEditViewModel(
         val current = state.value as? PostEditUiState.Editing ?: return
         if (current.isSaving) return
         val errors = current.form.validate(
-            hasPhotos = current.form.photos.isNotEmpty() || current.existing?.photoIds?.isNotEmpty() == true,
+            hasPhotos = current.form.photos.isNotEmpty() || current.form.videos.isNotEmpty() ||
+                current.existing?.photoIds?.isNotEmpty() == true || current.existing?.videoIds?.isNotEmpty() == true,
             hasPlace = current.form.place != null || current.existing?.place != null,
         )
         if (errors.isNotEmpty()) {
@@ -164,14 +194,14 @@ class PostEditViewModel(
     /** « Annuler l'envoi »: the form stays; what was already sent is kept for the next try. */
     fun cancelSending() {
         val current = state.value as? PostEditUiState.Editing ?: return
-        if (!current.isNew || (current.sendingPhoto ?: 0) == 0) return
+        if (!current.isNew || (current.preparingVideo == null && (current.sendingPhoto ?: 0) == 0)) return
         sending?.cancel()
         sending = null
-        state.value = current.copy(sendingPhoto = null, progress = null, failure = null)
+        state.value = current.copy(sendingPhoto = null, preparingVideo = null, progress = null, failure = null)
     }
 
     private fun sendingState(s: PostEditUiState.Editing, photo: Int, progress: Float?): PostEditUiState.Editing =
-        (state.value as? PostEditUiState.Editing ?: s).copy(sendingPhoto = photo, progress = progress, failure = null)
+        (state.value as? PostEditUiState.Editing ?: s).copy(sendingPhoto = photo, preparingVideo = null, progress = progress, failure = null)
 
     /** Sends one photo; without network it waits, with network it tries again [ONLINE_RETRIES] times. */
     private suspend fun sendPhoto(s: PostEditUiState.Editing, index: Int, total: Int, send: suspend (onProgress: (Float) -> Unit) -> Unit) {
@@ -208,6 +238,8 @@ class PostEditViewModel(
         val repo = posts ?: return s.copy(failure = PostFailure.Failed)
         val upload = uploader
         if (s.form.photos.isNotEmpty() && upload == null) return s.copy(failure = PostFailure.Failed)
+        val publisher = videos
+        if (s.form.videos.isNotEmpty() && publisher == null) return s.copy(failure = PostFailure.Failed)
         val id = pendingId ?: repo.newId().also { pendingId = it }
         val draft = GazettePost(
             id = id,
@@ -219,9 +251,21 @@ class PostEditViewModel(
             mentionIds = mentionsOf(s),
             place = s.form.place,
             defi = s.form.defi?.takeIf { it == s.defiOffer?.month }?.toString(),
+            videoIds = s.form.videos.map { repo.newId() },
         )
         val total = s.form.photos.size
         return try {
+            // The videos first: a video too long is told before any photo is sent.
+            val prepared = s.form.videos.mapIndexed { index, uri ->
+                preparedVideos[uri] ?: run {
+                    state.value = (state.value as? PostEditUiState.Editing ?: s).copy(preparingVideo = index + 1, progress = 0f, failure = null)
+                    publisher!!.prepare(uri) { done ->
+                        state.update { cur ->
+                            if (cur is PostEditUiState.Editing && cur.preparingVideo == index + 1) cur.copy(progress = done.coerceIn(0f, 1f)) else cur
+                        }
+                    }.also { preparedVideos[uri] = it }
+                }
+            }
             s.form.photos.zip(draft.photoIds).forEachIndexed { index, (uri, photoId) ->
                 if (sentPhotos[uri] == photoId) return@forEachIndexed
                 sendPhoto(s, index, total) { onProgress -> upload!!.upload(uri, draft.photoPath(photoId), draft.thumbnailPath(photoId), onProgress) }
@@ -230,13 +274,24 @@ class PostEditViewModel(
             state.value = sendingState(s, 0, 1f)
             // The write reaches the local cache at once; past 10 s it is queued and goes later.
             withTimeoutOrNull(WRITE_TIMEOUT_MS) { repo.publish(draft) }
+            // The document is there (or queued): each video goes in the background, from where it stops.
+            prepared.zip(draft.videoIds).forEach { (video, videoId) ->
+                publisher!!.send(video, draft.videoPath(videoId), draft.thumbnailPath(videoId), "gazettePosts/${draft.id}")
+            }
+            preparedVideos.clear()
             PostEditUiState.Done
         } catch (e: CancellationException) {
             throw e
+        } catch (e: VideoTooLongException) {
+            failed(s, PostFailure.VideoTooLong)
+        } catch (e: VideoTooBigException) {
+            failed(s, PostFailure.VideoTooBig)
+        } catch (e: VideoNotReadableException) {
+            failed(s, PostFailure.VideoUnreadable)
         } catch (e: IOException) {
-            (state.value as? PostEditUiState.Editing ?: s).copy(sendingPhoto = null, progress = null, failure = PostFailure.PhotoUnreadable)
+            failed(s, PostFailure.PhotoUnreadable)
         } catch (e: Exception) {
-            (state.value as? PostEditUiState.Editing ?: s).copy(sendingPhoto = null, progress = null, failure = PostFailure.Failed)
+            failed(s, PostFailure.Failed)
         }
     }
 
@@ -252,6 +307,18 @@ class PostEditViewModel(
             s.copy(sendingPhoto = null, failure = PostFailure.Failed)
         }
     }
+
+    /** Closed without publishing: the videos reduced for nothing leave the phone. */
+    override fun onCleared() {
+        preparedVideos.values.forEach { video ->
+            java.io.File(video.video).delete()
+            java.io.File(video.thumbnail).delete()
+        }
+        preparedVideos.clear()
+    }
+
+    private fun failed(s: PostEditUiState.Editing, failure: PostFailure): PostEditUiState =
+        (state.value as? PostEditUiState.Editing ?: s).copy(sendingPhoto = null, preparingVideo = null, progress = null, failure = failure)
 
     /** Only those who may be named, 20 at most (the rules count them). */
     private fun mentionsOf(s: PostEditUiState.Editing): List<String> =
