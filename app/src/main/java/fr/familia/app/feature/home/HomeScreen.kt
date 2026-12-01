@@ -223,6 +223,7 @@ fun HomeRoute(
             onEditPost = onEditPost,
             onOpenWhoIsIt = onOpenWhoIsIt,
             onShareDefi = onJoinChallenge,
+            onOpenDefi = onOpenChallenges,
         )
     }
     // On the photo (règles 2 et 13), without the gazette: the greeting and the free top of the photo,
@@ -284,8 +285,8 @@ fun HomeRoute(
         surprisesToRate = surprisesToRate,
         myDayOpen = myDayOpen,
         onMyDay = setMyDay,
-        // Until the page Défis comes (PR 4), a touch on the line opens Publier with its chip on.
-        onOpenChallenge = if (hasChallenge) onJoinChallenge else null,
+        // A touch on the line opens the page Défis (récit 35 ter).
+        onOpenChallenge = if (hasChallenge) onOpenChallenges else null,
         defiLine = defiLine,
         feed = feed.let { f ->
             { banner, pill ->

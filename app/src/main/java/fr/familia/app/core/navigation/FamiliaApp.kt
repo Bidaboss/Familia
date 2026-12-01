@@ -207,7 +207,6 @@ import fr.familia.app.feature.feedback.MyFeedbackDestination
 import fr.familia.app.feature.feedback.MyFeedbackRoute
 import fr.familia.app.core.model.FeedbackOrigin
 import fr.familia.app.feature.tree.HostChallengeRoute
-import fr.familia.app.feature.tree.challenges.ChallengesRoute
 import fr.familia.app.feature.albums.AlbumsDestination
 import fr.familia.app.feature.albums.AlbumGridDestination
 import fr.familia.app.feature.albums.AlbumGridRoute
@@ -1038,15 +1037,12 @@ fun FamiliaApp(
                         )
                     }
                     composable<ChallengesDestination> {
-                        ChallengesRoute(
+                        // La page Défis (récit 35 ter): the tree, the défi of the month, the next one.
+                        fr.familia.app.feature.defis.page.DefisRoute(
                             container = container,
-                            currentMember = currentMember,
                             onBack = { navController.popBackStack() },
-                            onJoinChallenge = { postSheet = PostSheetDefi },
-                            onPrepareChallenge = { month ->
-                                navController.navigate(HostChallengeDestination(month.year, month.monthValue)) { launchSingleTop = true }
-                            },
-                            onShareGoodNews = ({ navController.navigate(GoodNewsEditDestination()) }),
+                            onShare = { postSheet = PostSheetDefi },
+                            readOnly = LocalViewAs.current.viewed != null,
                         )
                     }
                     composable<HostChallengeDestination> { entry ->
