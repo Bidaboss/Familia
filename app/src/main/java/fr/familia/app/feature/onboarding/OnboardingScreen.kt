@@ -1,10 +1,8 @@
 package fr.familia.app.feature.onboarding
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -13,7 +11,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -30,6 +27,16 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.GlassBackdrop
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.theme.LocalPhotoTheme
+import fr.familia.app.core.theme.PhotoTitleShadow
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.graphics.Color
 
 /**
  * One screen of the tutorial. Stateless: [index] is the position in [pages]. "Passer" jumps to the
@@ -48,52 +55,53 @@ fun OnboardingScreen(
 ) {
     val page = pages[index]
     val isLast = index == pages.lastIndex
-    Surface(modifier.fillMaxSize()) {
-        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp)) {
+    // The photo of the theme behind, the page on a glass card and the buttons style D (brief habillage verre, 01/12).
+    GlassBackdrop(modifier) {
+        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                // White on the photo, like the titles of the glass pages.
+                val photo = LocalPhotoTheme.current != null
                 Text(
                     stringResource(R.string.onboarding_progress, index + 1, pages.size),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = if (photo) MaterialTheme.typography.bodyMedium.copy(shadow = PhotoTitleShadow) else MaterialTheme.typography.bodyMedium,
+                    color = if (photo) Color.White else MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.weight(1f),
                 )
                 if (!isLast) {
-                    TextButton(onClick = onSkip, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.onboarding_skip))
+                    Surface(shape = CircleShape, color = GlassColors.Cream, contentColor = GlassColors.Brown, shadowElevation = 2.dp) {
+                        TextButton(onClick = onSkip, modifier = Modifier.heightIn(min = 56.dp)) {
+                            Text(stringResource(R.string.onboarding_skip), color = GlassColors.Brown)
+                        }
                     }
                 }
             }
             Column(
                 modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+                verticalArrangement = Arrangement.Center,
             ) {
-                Box(Modifier.padding(top = 16.dp)) {
-                    Icon(page.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(96.dp))
+                GlassCard {
+                    Column(
+                        Modifier.fillMaxWidth().padding(vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(16.dp),
+                    ) {
+                        Icon(page.icon, contentDescription = null, tint = GlassColors.Lilac, modifier = Modifier.size(96.dp))
+                        Text(
+                            stringResource(page.titleRes),
+                            style = MaterialTheme.typography.headlineSmall,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.semantics { heading() },
+                        )
+                        Text(stringResource(page.bodyRes), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                    }
                 }
-                Text(
-                    stringResource(page.titleRes),
-                    style = MaterialTheme.typography.headlineSmall,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.semantics { heading() },
-                )
-                Text(stringResource(page.bodyRes), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
             }
-            Spacer(Modifier.size(16.dp))
             when {
-                !isLast -> Button(onClick = onNext, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.onboarding_next))
-                }
-                notificationsAllowed -> Button(onClick = onFinish, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.onboarding_start))
-                }
+                !isLast -> FormSubmitButton(stringResource(R.string.onboarding_next), onClick = onNext)
+                notificationsAllowed -> FormSubmitButton(stringResource(R.string.onboarding_start), onClick = onFinish)
                 else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = onAllowNotifications, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.onboarding_allow_notifications))
-                    }
-                    TextButton(onClick = onFinish, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.onboarding_not_now))
-                    }
+                    FormSubmitButton(stringResource(R.string.onboarding_allow_notifications), onClick = onAllowNotifications)
+                    GlassInk { GlassButton(stringResource(R.string.onboarding_not_now), onClick = onFinish, modifier = Modifier.fillMaxWidth()) }
                 }
             }
         }
