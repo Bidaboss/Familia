@@ -247,7 +247,6 @@ class PlanningViewModelTest {
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         val state = vm.uiState.value as PlanningUiState.Success
         assertEquals(PlanningScope.Household, state.scope)
-        // Yesterday's event stays, in the months gone by.
-        assertEquals(listOf(today), state.days.map { it.date })
+        assertTrue(state.days.isEmpty())
     }
 }
