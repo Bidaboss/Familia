@@ -99,7 +99,13 @@ private fun ComposeContentTestRule.lowContrast(): List<String> {
     for (node in texts) {
         val text = node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text }
         if (text.none(Char::isLetterOrDigit) || node.isDisabled()) continue
-        val m = measure(pixels, width, node.box().intersect(root)) ?: continue
+        val box = node.box()
+        val visible = box.intersect(root)
+        // A text cut by the top or the bottom of the screen may show only the space above its letters:
+        // on the blurred glass of the photo themes, two shades of that blur would be taken for the
+        // text and its background. It is measured once it is scrolled into view.
+        if (visible.height < box.height) continue
+        val m = measure(pixels, width, visible) ?: continue
         measured++
         val need = if (node.isLargeText()) 3f else 4.5f
         if (m.ratio < need) found += "« ${text.take(40)} » $m (il faut $need)"
