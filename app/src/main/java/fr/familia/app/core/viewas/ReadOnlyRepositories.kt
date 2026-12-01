@@ -50,7 +50,6 @@ import fr.familia.app.core.data.UsageRepository
 import fr.familia.app.core.model.BringItem
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.model.CapsuleLeftover
-import fr.familia.app.core.model.ChallengeRotation
 import fr.familia.app.core.model.DayUsage
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.MemberCard
@@ -75,7 +74,6 @@ import fr.familia.app.core.model.GiftStatus
 import fr.familia.app.core.model.BirthdayCard
 import fr.familia.app.core.model.GoodNews
 import fr.familia.app.core.model.HelpRequest
-import fr.familia.app.core.model.HostedChallenge
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.JoinMe
 import fr.familia.app.core.model.Kin
@@ -344,12 +342,6 @@ class ReadOnlySouvenirRepository(private val inner: SouvenirRepository, private 
 class ReadOnlyTreeRepository(private val inner: TreeRepository, private val guard: ViewAsGuard) : TreeRepository {
     override fun observeTree(): Flow<FamilyTree> = inner.observeTree()
     override fun observeChallenge(month: YearMonth): Flow<MonthChallenge?> = inner.observeChallenge(month)
-    override fun observePick(month: YearMonth): Flow<String?> = inner.observePick(month)
-    override suspend fun pick(month: YearMonth, choiceId: String) = guard.refuse()
-    override fun observeRotation(): Flow<ChallengeRotation?> = inner.observeRotation()
-    override suspend fun setRotation(rotation: ChallengeRotation) = guard.refuse()
-    override fun observeHosted(month: YearMonth): Flow<HostedChallenge?> = inner.observeHosted(month)
-    override suspend fun saveHosted(challenge: HostedChallenge, memberId: String) = guard.refuse()
 }
 
 class ReadOnlyGenealogyRepository(private val inner: GenealogyRepository, private val guard: ViewAsGuard) : GenealogyRepository {
