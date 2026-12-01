@@ -24,10 +24,8 @@ import androidx.compose.material.icons.outlined.Palette
 import androidx.compose.material.icons.outlined.PlayCircle
 import androidx.compose.material.icons.outlined.TextFields
 import androidx.compose.material.icons.outlined.Title
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -39,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -48,7 +45,6 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.theme.BodyFont
@@ -57,10 +53,9 @@ import fr.familia.app.core.theme.PhotoExtent
 import fr.familia.app.core.theme.ThemeChoice
 import fr.familia.app.core.theme.TitleFont
 import fr.familia.app.core.theme.sample
-import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.ui.form.ChoiceTiles
 import fr.familia.app.core.ui.form.FormHint
@@ -74,7 +69,6 @@ import java.time.LocalDate
  * credits of the photos, closed; then the title font and the text font (DESIGN-45 and 46), each name
  * written in its own font. Every choice applies at once and stays on this phone.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AppearanceScreen(
     current: ThemeChoice,
@@ -96,20 +90,13 @@ fun AppearanceScreen(
     onChooseOpening: (OpeningStyle) -> Unit = {},
 ) {
     var iconChanged by rememberSaveable { mutableStateOf(false) }
-    Scaffold(
-        modifier = Modifier.themeBackground(),
-        containerColor = Color.Transparent,
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.appearance_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-            )
-        },
-    ) { padding ->
+    // Habillage « photo + verre » (brief du 01/12, lot 4): the photo of the theme behind, « ← » in a
+    // cream round; the tiles are the glass FormTiles. Choosing a theme changes the photo at once.
+    GlassPage(title = stringResource(R.string.appearance_title), onBack = onBack) { padding ->
         // No button at the bottom: every choice applies at once, as before (lot-3-fiche-et-reglages.png).
         LazyColumn(
             modifier = Modifier.padding(padding).fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(horizontal = ClaySpacing.screen, vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             item(key = "theme") {
