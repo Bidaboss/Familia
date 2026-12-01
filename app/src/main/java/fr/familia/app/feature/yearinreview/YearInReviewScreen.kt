@@ -207,7 +207,7 @@ private fun Body(text: String) = Text(text, style = MaterialTheme.typography.bod
 private fun YearInReviewScreenPreview() {
     FamiliaTheme {
         YearInReviewScreen(
-            YearInReviewUiState(loading = false, pages = listOf(ReviewPage.Intro(2026), ReviewPage.Numbers(42, 12, 7), ReviewPage.Thanks)),
+            YearInReviewUiState(loading = false, pages = listOf(ReviewPage.Intro(2026), ReviewPage.Numbers(42, 12), ReviewPage.Thanks)),
             year = 2026,
             onClose = {},
         )
