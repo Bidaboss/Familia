@@ -245,9 +245,6 @@
     <string name="administration_rotation_up">Monter %1$s</string>
     <string name="administration_rotation_down">Descendre %1$s</string>
     <string name="administration_rotation_save">Enregistrer l\'ordre</string>
-    <string name="administration_discover_title">Ordre d\'« À découvrir »</string>
-    <string name="administration_discover_week">Semaine du %1$s</string>
-    <string name="administration_discover_in_tutorial">Déjà dans le tuto, pas de semaine</string>
     <!-- Une phrase sous chaque interrupteur d'Administration, Modules : à quoi il sert et où il apparaît. -->
     <string name="gift_list_beneficiary_card">Tailles et goûts de %1$s</string>
     <string name="share_to_wishes">Mes envies Familia</string>
