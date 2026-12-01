@@ -11,8 +11,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import fr.familia.app.core.model.BirthdayCard
-import fr.familia.app.core.model.WeeklyAnswer
-import fr.familia.app.core.model.WeeklyQuestion
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.feature.firststeps.FirstStep
 import fr.familia.app.feature.firststeps.FirstStepLine
@@ -20,15 +18,11 @@ import fr.familia.app.feature.firststeps.FirstStepsCard
 import fr.familia.app.feature.firststeps.FirstStepsCardContent
 import fr.familia.app.feature.wishes.BirthdayCardsContent
 import fr.familia.app.feature.wishes.BirthdayCardsState
-import fr.familia.app.feature.yearinreview.ReviewPage
-import fr.familia.app.feature.yearinreview.YearInReviewScreen
-import fr.familia.app.feature.yearinreview.YearInReviewUiState
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
-import java.time.Instant
 import java.time.LocalDate
 
 /**
@@ -42,18 +36,6 @@ import java.time.LocalDate
 class EntraideA11yScreenshotTest {
 
     private val today = LocalDate.of(2026, 11, 20)
-
-    @Test
-    fun yearQuestionFontScale200() = capture("notre_annee_question_police_200") {
-        val question = WeeklyQuestion("q1", "Ton meilleur souvenir de l'été ?", null, Instant.parse("2026-07-06T08:00:00Z"), Instant.parse("2026-07-08T08:00:00Z"), 4)
-        val answers = listOf(
-            WeeklyAnswer("camille", "Camille", "Le pique-nique au bord du lac, avec les cousins.", false, null),
-            WeeklyAnswer("ines", "Inès", "La nuit sous la tente dans le jardin.", false, null),
-            WeeklyAnswer("noe", "Noé", "La fête de la musique, quand tout le monde a chanté.", false, null),
-            WeeklyAnswer("lou", "Lou", "Les glaces tous les soirs de la semaine à la mer.", false, null),
-        )
-        YearInReviewScreen(YearInReviewUiState(loading = false, pages = listOf(ReviewPage.Question(question, answers), ReviewPage.Thanks)), year = 2026, onClose = {})
-    }
 
     @Test
     fun firstStepsFontScale200() = capture("mes_premiers_pas_police_200") {

@@ -79,11 +79,8 @@ class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminI
     override val whoIsItRepository = base.whoIsItRepository?.let { ReadOnlyWhoIsItRepository(it, guard) }
     override val goodNewsRepository = base.goodNewsRepository?.let { ReadOnlyGoodNewsRepository(it, guard) }
     override val genealogyRepository = base.genealogyRepository?.let { ReadOnlyGenealogyRepository(it, guard) }
-    override val weeklyQuestionRepository = base.weeklyQuestionRepository?.let { ReadOnlyWeeklyQuestionRepository(it, guard) }
     override val souvenirRepository = base.souvenirRepository?.let { ReadOnlySouvenirRepository(it, guard) }
     override val birthdayCardRepository = base.birthdayCardRepository?.let { ReadOnlyBirthdayCardRepository(it, guard) }
-    override val goodDealRepository = base.goodDealRepository?.let { ReadOnlyGoodDealRepository(it, guard) }
-    override val lendItemRepository = base.lendItemRepository?.let { ReadOnlyLendItemRepository(it, guard) }
     override val carpoolRepository = base.carpoolRepository?.let { ReadOnlyCarpoolRepository(it, guard) }
     override val eventSeriesRepository = base.eventSeriesRepository?.let { ReadOnlyEventSeriesRepository(it, guard) }
     override val treeRepository = base.treeRepository?.let { ReadOnlyTreeRepository(it, guard) }

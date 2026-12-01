@@ -38,8 +38,6 @@ fun YearInReviewRoute(container: AppContainer?, currentMember: Member, year: Int
                     // No coups de main of Entraide any more (l'admin, 30/11).
                     helps = null,
                     trips = container?.tripRepository,
-                    // No question of the week any more (l'admin, 30/11).
-                    questions = null,
                     currentMemberId = currentMember.id,
                     year = year,
                     today = familyToday(),

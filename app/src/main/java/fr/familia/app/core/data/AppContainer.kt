@@ -128,12 +128,8 @@ interface AppContainer {
 
     /** « Qui est-ce ? » (récit 43). */
     val whoIsItRepository: WhoIsItRepository? get() = null
-    val weeklyQuestionRepository: WeeklyQuestionRepository?
     val souvenirRepository: SouvenirRepository?
     val birthdayCardRepository: BirthdayCardRepository?
-    /** Bons plans et bonnes adresses (récit 45). */
-    val goodDealRepository: GoodDealRepository? get() = null
-
     /** « On y va ensemble » (récit 52). */
     val carpoolRepository: CarpoolRepository? get() = null
 
@@ -148,8 +144,6 @@ interface AppContainer {
 
     /** Récit 49; null in « Voir comme », where nobody else's secret link shows. */
     val calendarFeedRepository: CalendarFeedRepository? get() = null
-    /** On se prête (récit 51). */
-    val lendItemRepository: LendItemRepository? get() = null
     val treeRepository: TreeRepository?
 
     /** Les défis du mois (récit 35 ter): the list of Administration. */
@@ -268,12 +262,9 @@ class FirebaseAppContainer(context: Context) : AppContainer {
 
     override val whoIsItRepository: WhoIsItRepository? by lazy { firestore?.let { FirestoreWhoIsItRepository(it) } }
 
-    override val weeklyQuestionRepository: WeeklyQuestionRepository? by lazy { firestore?.let { FirestoreWeeklyQuestionRepository(it) } }
     override val souvenirRepository: SouvenirRepository? by lazy { firestore?.let { FirestoreSouvenirRepository(it) } }
     override val birthdayCardRepository: BirthdayCardRepository? by lazy { firestore?.let { FirestoreBirthdayCardRepository(it) } }
-    override val goodDealRepository: GoodDealRepository? by lazy { firestore?.let { FirestoreGoodDealRepository(it, sendJournal) } }
     override val calendarFeedRepository: CalendarFeedRepository? by lazy { firestore?.let { FirestoreCalendarFeedRepository(it) } }
-    override val lendItemRepository: LendItemRepository? by lazy { firestore?.let { FirestoreLendItemRepository(it, sendJournal) } }
     override val carpoolRepository: CarpoolRepository? by lazy { firestore?.let { FirestoreCarpoolRepository(it) } }
     override val eventReminderRepository: EventReminderRepository? by lazy { firestore?.let { FirestoreEventReminderRepository(it) } }
     override val memberNoteRepository: MemberNoteRepository? by lazy { firestore?.let { FirestoreMemberNoteRepository(it) } }
