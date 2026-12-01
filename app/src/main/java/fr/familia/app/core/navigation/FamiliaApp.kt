@@ -206,7 +206,6 @@ import fr.familia.app.feature.feedback.FeedbackListRoute
 import fr.familia.app.feature.feedback.MyFeedbackDestination
 import fr.familia.app.feature.feedback.MyFeedbackRoute
 import fr.familia.app.core.model.FeedbackOrigin
-import fr.familia.app.feature.tree.HostChallengeRoute
 import fr.familia.app.feature.albums.AlbumsDestination
 import fr.familia.app.feature.albums.AlbumGridDestination
 import fr.familia.app.feature.albums.AlbumGridRoute
@@ -953,9 +952,6 @@ fun FamiliaApp(
                             onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
                             onJoinMe = { navController.navigate(JoinMeDestination) { launchSingleTop = true } },
                             onJoinChallenge = { postSheet = PostSheetDefi },
-                            onPrepareChallenge = { month ->
-                                navController.navigate(HostChallengeDestination(month.year, month.monthValue)) { launchSingleTop = true }
-                            },
                             onOpenRecipe = { id -> navController.navigate(RecipeDetailDestination(id)) },
                             onOpenAll = { navController.navigate(AllFamiliaDestination) { launchSingleTop = true } },
                             onOpenChallenges = { navController.navigate(ChallengesDestination) { launchSingleTop = true } },
@@ -1043,15 +1039,6 @@ fun FamiliaApp(
                             onBack = { navController.popBackStack() },
                             onShare = { postSheet = PostSheetDefi },
                             readOnly = LocalViewAs.current.viewed != null,
-                        )
-                    }
-                    composable<HostChallengeDestination> { entry ->
-                        val route = entry.toRoute<HostChallengeDestination>()
-                        HostChallengeRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            month = YearMonth.of(route.year, route.month),
-                            onClose = { navController.popBackStack() },
                         )
                     }
                     composable<PlanningRoute> {

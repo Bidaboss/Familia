@@ -38,11 +38,7 @@ data class GoodNewsDetailDestination(val postId: String)
 @Serializable
 data class GoodNewsEditDestination(val postId: String? = null, val forChallenge: Boolean = false)
 
-/** The guide of the challenge of a foyer for a month (récit 35 bis), from the card of the tree. */
-@Serializable
-data class HostChallengeDestination(val year: Int, val month: Int)
-
-/** « Défis » (R1 bis, maquette R7): the challenge of the month, the question of Monday, what was won together. */
+/** « Défis » (récit 35 ter): the tree of the year, the défi of the month, the next one. */
 @Serializable
 data object ChallengesDestination
 
