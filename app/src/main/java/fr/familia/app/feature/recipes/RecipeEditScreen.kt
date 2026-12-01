@@ -1,7 +1,6 @@
 package fr.familia.app.feature.recipes
 
 import fr.familia.app.core.ui.FormSubmitButton
-import fr.familia.app.core.ui.FamiliaFabDefaults
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -54,7 +53,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -71,7 +69,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
@@ -85,19 +82,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import fr.familia.app.R
 import fr.familia.app.core.model.Recipe
 import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalClayColors
-import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
@@ -141,16 +138,11 @@ fun RecipeEditScreen(
             },
         )
     }
-    Scaffold(
-        containerColor = Color.Transparent,
-        modifier = Modifier.themeBackground(),
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(if (editing?.isNew == false) R.string.recipe_edit else R.string.recipes_add), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = { if (hasChanges) confirmLeave = true else onBack() }) },
-                actions = { HelpButton(ScreenHelp.Recipes) },
-            )
-        },
+    // The photo of the theme behind, the cream rounds and glass tiles (habillage verre, l'admin 01/12).
+    GlassPage(
+        title = stringResource(if (editing?.isNew == false) R.string.recipe_edit else R.string.recipes_add),
+        onBack = { if (hasChanges) confirmLeave = true else onBack() },
+        actions = { HelpButton(ScreenHelp.Recipes) },
         // Annuler | Ajouter la recette (or Enregistrer), fixed at the bottom (R6, R7).
         bottomBar = {
             if (editing != null) {
@@ -172,7 +164,7 @@ fun RecipeEditScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 RecipeEditUiState.Loading, is RecipeEditUiState.Done -> LoadingState(Modifier.align(Alignment.Center))
-                RecipeEditUiState.Unavailable -> EmptyState(
+                RecipeEditUiState.Unavailable -> GlassEmptyState(
                     icon = Icons.Outlined.Restaurant,
                     title = stringResource(R.string.recipe_missing_title),
                     body = stringResource(R.string.recipe_author_only),
@@ -255,10 +247,8 @@ private fun Form(
         }
         // The photos of the dish last, as in the prototype (R6): the recipe first.
         if (photos != null && state.isNew) Photos(state, photos)
-        if (state.saveFailed) {
-            Surface(shape = RoundedCornerShape(16.dp), color = LocalClayColors.current.card) {
-                FormHint(stringResource(R.string.recipe_save_failed), isError = true, modifier = Modifier.padding(14.dp))
-            }
+        if (state.saveFailed) GlassCard {
+            FormHint(stringResource(R.string.recipe_save_failed), isError = true)
         }
         Spacer(Modifier.height(8.dp))
     }
@@ -271,9 +261,8 @@ private fun ActionBar(text: String, onSave: () -> Unit, onCancel: () -> Unit, en
         Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        OutlinedButton(onClick = onCancel, shape = FamiliaFabDefaults.Shape, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.action_cancel), fontWeight = FontWeight.Bold)
-        }
+        // « Annuler » white with a light edge, readable on the photo (habillage verre).
+        GlassButton(stringResource(R.string.action_cancel), onClick = onCancel, modifier = Modifier.weight(1f))
         FormSubmitButton(text, onClick = onSave, enabled = enabled, busy = busy, modifier = Modifier.weight(1f))
     }
 }
@@ -528,7 +517,13 @@ private fun Photos(state: RecipeEditUiState.Editing, actions: RecipeEditPhotoAct
 
 /** « Ajouter une photo du plat » in a dashed box, at the top of a new recipe. */
 @Composable
-private fun AddPhotoBox(onClick: () -> Unit) {
+private fun AddPhotoBox(onClick: () -> Unit) = Box(Modifier.fillMaxWidth().creamGlass(22.dp)) {
+    // On the cream glass, so the dashed box reads on the photo of the theme (habillage verre).
+    GlassInk { DashedPhotoBox(onClick) }
+}
+
+@Composable
+private fun DashedPhotoBox(onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val outline = colors.outline
     val shape = RoundedCornerShape(20.dp)

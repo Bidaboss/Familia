@@ -20,35 +20,28 @@ import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.feature.recipes.look
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.print.printFailedText
-import fr.familia.app.core.theme.ClayTint
-import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalClayColors
-import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayLink
-import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
@@ -74,16 +67,11 @@ data class RecipeBookActions(
 @Composable
 fun RecipeBookScreen(state: RecipeBookUiState, actions: RecipeBookActions, onBack: () -> Unit) {
     val choosing = state as? RecipeBookUiState.Choosing
-    Scaffold(
-        containerColor = Color.Transparent,
-        modifier = Modifier.themeBackground(),
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.recipe_book_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-            )
-        },
-        // The single black button at the bottom (refonte, recette commune n° 7).
+    // The photo of the theme behind, the cream rounds and glass tiles (habillage verre, l'admin 01/12).
+    GlassPage(
+        title = stringResource(R.string.recipe_book_title),
+        onBack = onBack,
+        // The one button at the bottom, style D (verre crème, 56 dp).
         bottomBar = {
             if (choosing != null) {
                 StickyActionBar(
@@ -98,7 +86,7 @@ fun RecipeBookScreen(state: RecipeBookUiState, actions: RecipeBookActions, onBac
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 RecipeBookUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                RecipeBookUiState.Empty -> EmptyState(
+                RecipeBookUiState.Empty -> GlassEmptyState(
                     icon = Icons.Outlined.Restaurant,
                     title = stringResource(R.string.recipe_book_empty_title),
                     body = stringResource(R.string.recipe_book_empty_body),
@@ -120,7 +108,7 @@ private fun Choosing(state: RecipeBookUiState.Choosing, actions: RecipeBookActio
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        Text(stringResource(R.string.recipe_book_intro), style = MaterialTheme.typography.bodyLarge)
+        GlassCard { Text(stringResource(R.string.recipe_book_intro), style = MaterialTheme.typography.bodyLarge) }
 
         FormTile(Icons.AutoMirrored.Outlined.MenuBook, stringResource(R.string.recipe_book_cover)) {
             val label = stringResource(R.string.recipe_book_field_title)
@@ -158,12 +146,10 @@ private fun Choosing(state: RecipeBookUiState.Choosing, actions: RecipeBookActio
             }
         }
 
-        if (state.failed) {
-            Surface(shape = RoundedCornerShape(16.dp), color = LocalClayColors.current.card) {
-                FormHint(printFailedText(state.problem, R.string.recipe_book_failed), isError = true, modifier = Modifier.padding(14.dp))
-            }
+        if (state.failed) GlassCard {
+            FormHint(printFailedText(state.problem, R.string.recipe_book_failed), isError = true)
         }
-        FormHint(stringResource(R.string.recipe_book_print_hint))
+        GlassCard { FormHint(stringResource(R.string.recipe_book_print_hint)) }
         Spacer(Modifier.height(8.dp))
     }
 }
@@ -181,7 +167,7 @@ private fun RecipeRow(item: BookRecipe, checked: Boolean, onToggle: () -> Unit) 
             // Its chapter in the book (the category), then where it comes from.
             val about = listOfNotNull(stringResource(item.recipe.category.look.labelRes), item.origin?.let { stringResource(R.string.recipe_from, it) })
             if (about.isNotEmpty()) {
-                Text(about.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = FamiliaClay.colors.onTintVariant(ClayTint.Plain))
+                Text(about.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

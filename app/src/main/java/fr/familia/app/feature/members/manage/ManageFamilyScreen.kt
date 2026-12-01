@@ -4,6 +4,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -22,14 +23,9 @@ import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -47,18 +43,28 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.HouseholdGroup
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassSection
+import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.feature.help.HelpButton
+import fr.familia.app.feature.help.ScreenHelp
+import java.util.Locale
 import fr.familia.app.feature.members.MembersUiState
 import fr.familia.app.feature.members.previewGroups
 
@@ -88,14 +94,17 @@ fun ManageFamilyScreen(
     modifier: Modifier = Modifier,
 ) {
     var picking by rememberSaveable { mutableStateOf<ManagePick?>(null) }
-    Scaffold(
+    // Habillage « photo + verre » (brief du 01/12, lot 3): the photo of the theme, « ← » in a cream
+    // round, each block on the cream glass. No rule changes.
+    GlassPage(
+        title = stringResource(R.string.manage_title),
+        onBack = onBack,
         modifier = modifier,
-        containerColor = Color.Transparent,
-        topBar = { FamiliaTopBar(title = stringResource(R.string.manage_title), onBack = onBack) },
+        actions = { HelpButton(ScreenHelp.Family) },
     ) { padding ->
         when (state) {
-            MembersUiState.Loading -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            MembersUiState.Error -> EmptyState(
+            MembersUiState.Loading -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState() }
+            MembersUiState.Error -> GlassEmptyState(
                 icon = Icons.Outlined.Groups,
                 title = stringResource(R.string.members_error_title),
                 body = stringResource(R.string.members_error_body),
@@ -103,7 +112,7 @@ fun ManageFamilyScreen(
             )
             is MembersUiState.Success -> if (!state.isOwner) {
                 // Reached by a link while not (or no longer) the admin principal: nothing to do here.
-                EmptyState(
+                GlassEmptyState(
                     icon = Icons.Outlined.Groups,
                     title = stringResource(R.string.manage_owner_only),
                     body = stringResource(R.string.manage_owner_only_body),
@@ -141,37 +150,33 @@ private fun ManageContent(
     val invitations = pendingInvitations(state.groups)
     LazyColumn(
         modifier = Modifier.padding(padding).fillMaxSize(),
-        contentPadding = PaddingValues(horizontal = ClaySpacing.screen, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        contentPadding = PaddingValues(horizontal = ClaySpacing.screen, vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "owner-only") {
-            Text(
-                stringResource(R.string.manage_owner_only),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            GlassSection(title = null) {
+                Text(stringResource(R.string.manage_owner_only), fontSize = 16.sp)
+            }
         }
         if (invitations.isNotEmpty()) {
-            item(key = "invitations-title") { SectionTitle(stringResource(R.string.manage_invitations)) }
             item(key = "invitations") {
-                ClayCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 4.dp)) {
+                GlassRows(stringResource(R.string.manage_invitations)) {
                     invitations.forEachIndexed { index, member ->
-                        if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = LocalContentColor.current.copy(alpha = 0.12f))
+                        if (index > 0) RowDivider()
                         InvitationRow(member, onRemind = { onRemind(member) }, onAddEmail = { onEdit(member.id) })
                     }
                 }
             }
         }
-        item(key = "actions-title") { SectionTitle(stringResource(R.string.manage_actions)) }
         item(key = "actions") {
-            ClayCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 4.dp)) {
+            GlassRows(stringResource(R.string.manage_actions)) {
                 ActionRow(Icons.Outlined.PersonAdd, stringResource(R.string.manage_add), stringResource(R.string.manage_add_body), onClick = onAdd)
-                HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = LocalContentColor.current.copy(alpha = 0.12f))
+                RowDivider()
                 ActionRow(Icons.Outlined.Home, stringResource(R.string.manage_move), stringResource(R.string.manage_move_body), onClick = { onPick(ManagePick.Move) })
             }
         }
         item(key = "remove") {
-            ClayCard(Modifier.fillMaxWidth(), contentPadding = PaddingValues(vertical = 4.dp)) {
+            GlassRows(title = null) {
                 ActionRow(
                     Icons.Outlined.PersonOff,
                     stringResource(R.string.manage_remove),
@@ -184,9 +189,32 @@ private fun ManageContent(
     }
 }
 
+/**
+ * A block of rows on the cream glass: the title of [GlassSection] (in capitals), then rows that run
+ * to the edges of the glass, so their whole width is touchable.
+ */
 @Composable
-private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+private fun GlassRows(title: String?, content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().creamGlass().padding(vertical = 6.dp)) {
+        GlassInk {
+            if (title != null) {
+                Text(
+                    title.uppercase(Locale.FRANCE),
+                    color = GlassColors.Soft,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = 14.sp,
+                    letterSpacing = 0.6.sp,
+                    modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp).semantics { heading() },
+                )
+            }
+            content()
+        }
+    }
+}
+
+@Composable
+private fun RowDivider() {
+    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = GlassColors.Line)
 }
 
 @Composable
@@ -198,29 +226,30 @@ private fun InvitationRow(member: Member, onRemind: () -> Unit, onAddEmail: () -
         MemberAvatar(member, size = 44.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(member.firstName, style = MaterialTheme.typography.titleMedium)
+            Text(member.firstName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
             Text(
                 stringResource(if (member.email == null) R.string.manage_invitation_no_email else R.string.manage_invitation_waiting),
                 style = MaterialTheme.typography.bodyMedium,
-                color = LocalContentColor.current.copy(alpha = 0.75f),
+                color = GlassColors.Soft,
             )
         }
         if (member.email == null) {
-            OutlinedButton(onClick = onAddEmail, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.manage_invitation_add_email))
-            }
+            GlassButton(stringResource(R.string.manage_invitation_add_email), onClick = onAddEmail)
         } else {
             val label = stringResource(R.string.manage_invitation_remind_name, member.firstName)
-            Button(onClick = onRemind, modifier = Modifier.heightIn(min = 56.dp).semantics { this.contentDescription = label }) {
-                Text(stringResource(R.string.manage_invitation_remind))
-            }
+            GlassButton(
+                stringResource(R.string.manage_invitation_remind),
+                onClick = onRemind,
+                strong = true,
+                modifier = Modifier.semantics { this.contentDescription = label },
+            )
         }
     }
 }
 
 @Composable
 private fun ActionRow(icon: ImageVector, title: String, body: String, danger: Boolean = false, onClick: () -> Unit) {
-    val ink = if (danger) MaterialTheme.colorScheme.error else LocalContentColor.current
+    val ink = if (danger) GlassColors.Danger else GlassColors.Brown
     Row(
         Modifier
             .fillMaxWidth()
@@ -231,17 +260,17 @@ private fun ActionRow(icon: ImageVector, title: String, body: String, danger: Bo
     ) {
         Surface(
             shape = CircleShape,
-            color = if (danger) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceVariant,
+            color = if (danger) Color(0xFFFBE3E1) else GlassColors.Line,
             modifier = Modifier.size(44.dp),
         ) {
             Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, tint = ink) }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = ink)
-            Text(body, style = MaterialTheme.typography.bodyMedium, color = LocalContentColor.current.copy(alpha = 0.75f))
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = ink)
+            Text(body, style = MaterialTheme.typography.bodyMedium, color = GlassColors.Soft)
         }
-        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = ink)
     }
 }
 
