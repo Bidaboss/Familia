@@ -39,7 +39,7 @@ internal object DemoScreens {
         },
         screen("le Planning par semaine") { PlanningScreen(previewPlanning(), {}, null, {}) },
         screen("un événement, pour qui le gère") {
-            EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, onAddToCalendar = {}, onShare = {}, onOpenExpenses = {})
+            EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, onAddToCalendar = {}, onShare = {})
         },
         screen("un événement, pour les autres") { EventDetailScreen(previewEventDetail(canManage = false), { _, _ -> }, {}, {}, {}) },
         screen("l'Administration") {

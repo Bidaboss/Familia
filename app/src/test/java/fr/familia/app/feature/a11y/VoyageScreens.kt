@@ -145,7 +145,7 @@ internal object VoyageScreens {
         screen("edit a step, with errors") {
             StepEditScreen(previewStepEditState(errors = setOf(StepFormError.PlaceMissing, StepFormError.ArriveBeforeDepart)), {}, {}, {}, {})
         },
-        screen("a trip") { TripDetailScreen(previewTripDetail(), {}, {}, {}, {}, {}, {}, {}, photos = previewAlbumPhotos(), onOpenExpenses = {}) },
+        screen("a trip") { TripDetailScreen(previewTripDetail(), {}, {}, {}, {}, {}, {}, {}, photos = previewAlbumPhotos()) },
         // For who does not take part: no « Bien arrivé » button and no « Ajouter une étape » button over it, only the link.
         screen("a trip with the link to its map") {
             TripDetailScreen(previewTripDetail(isParticipant = false, withPositions = true), {}, {}, {}, {}, {}, {}, {}, photos = previewAlbumPhotos(), onOpenMap = {})
@@ -179,7 +179,7 @@ internal object VoyageScreens {
         // Fiche F1: the path with its header, the big photo card, the dates, who goes, the AI pill and the tools.
         screen("a trip, the path of the fiche F1") {
             TripDetailScreen(
-                previewTripDetail(), {}, {}, {}, {}, {}, {}, {}, photos = previewAlbumPhotos(), onOpenExpenses = {},
+                previewTripDetail(), {}, {}, {}, {}, {}, {}, {}, photos = previewAlbumPhotos(),
                 illustrated = true,
                 cover = { success -> fr.familia.app.feature.trips.detail.TripCoverCard(success.trip, success.steps, today = success.today) },
                 onOpenEnrich = {}, onOpenPacking = {}, packingCount = 2, onOpenDocuments = {}, onShare = {},
