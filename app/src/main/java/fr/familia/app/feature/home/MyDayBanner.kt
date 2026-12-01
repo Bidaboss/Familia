@@ -297,6 +297,13 @@ internal fun nextOfTheDay(days: List<HomeDay>, today: LocalDate): Pair<LocalDate
  */
 internal fun bannerOpen(savedDay: Long?, savedOpen: Boolean, today: LocalDate): Boolean = savedDay == today.toEpochDay() && savedOpen
 
+/**
+ * Whether the banner shows unfolded: as the member left it, but folded while nothing waits, unless
+ * a « rejoins-moi » is there or the member touched it (l'admin, 01/12).
+ */
+internal fun bannerShown(saved: Boolean, waiting: Int, joinMe: Boolean, touched: Boolean): Boolean =
+    saved && (waiting > 0 || joinMe || touched)
+
 /** Where the banner keeps whether it is unfolded, and the day it was. */
 class MyDayBannerPreferences(context: Context) {
     private val prefs = context.getSharedPreferences("familia", Context.MODE_PRIVATE)

@@ -37,4 +37,13 @@ class MyDayBannerTest {
         assertFalse(bannerOpen(today.toEpochDay(), false, today))
         assertFalse(bannerOpen(today.minusDays(1).toEpochDay(), true, today))
     }
+
+    @Test
+    fun `the banner stays folded while nothing waits, unless touched or a rejoins-moi is there`() {
+        assertTrue(bannerShown(saved = true, waiting = 2, joinMe = false, touched = false))
+        assertFalse(bannerShown(saved = true, waiting = 0, joinMe = false, touched = false))
+        assertTrue(bannerShown(saved = true, waiting = 0, joinMe = true, touched = false))
+        assertTrue(bannerShown(saved = true, waiting = 0, joinMe = false, touched = true))
+        assertFalse(bannerShown(saved = false, waiting = 3, joinMe = false, touched = false))
+    }
 }
