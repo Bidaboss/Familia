@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
@@ -12,8 +13,10 @@ import fr.familia.app.core.model.DefiDraft
 import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.model.defiMembers
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.feature.events.TestFamily
 import fr.familia.app.feature.feed.DefiTicket
+import fr.familia.app.feature.members.photo.previewPicture
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -58,6 +61,16 @@ class DefiTicketScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun ticketsFontScale200() = capture("defi_ticket_police_200", content = tickets)
+
+    /** With photos: adult1 took part (photo framed), adult2 not yet (photo in grey), the others an initial. */
+    @Test
+    fun ticketWithPhotos() = capture("defi_ticket_photos") {
+        CompositionLocalProvider(LocalMemberPhotos provides mapOf("adult1" to previewPicture(), "adult2" to previewPicture())) {
+            Surface {
+                DefiTicket(noel, defiMembers(TestFamily.family), LocalDate.of(2026, 12, 1), myShares = 0, onOpen = {}, onShare = {}, modifier = Modifier.padding(16.dp))
+            }
+        }
+    }
 
     private fun capture(name: String, darkTheme: Boolean = false, content: @Composable () -> Unit) {
         captureRoboImage("build/outputs/roborazzi/$name.png") {
