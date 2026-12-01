@@ -68,7 +68,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.Birthday
+import fr.familia.app.core.model.Custody
+import fr.familia.app.core.model.CustodyPlace
 import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.Family
+import fr.familia.app.core.model.custodyShortName
+import fr.familia.app.feature.custody.CustodyBand
+import fr.familia.app.feature.custody.CustodyGold
+import fr.familia.app.feature.custody.CustodyGoldInk
+import fr.familia.app.feature.custody.custodyBandText
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
@@ -114,6 +122,8 @@ fun PlanningV2(
     /** A day asked from elsewhere (a date of the gazette): its week, that day touched, once. */
     startDay: LocalDate? = null,
     onStartShown: () -> Unit = {},
+    /** Récit 135: the days of custody in gold and their band, in the Planning of the household concerned only. */
+    custody: PlanningCustody? = null,
 ) {
     var mode by rememberSaveable { mutableStateOf(initialMode) }
     var chosen by rememberSaveable { mutableLongStateOf(state.today.toEpochDay()) }
@@ -129,6 +139,7 @@ fun PlanningV2(
     val child = me != null && me.profile != MemberProfile.Adult
     val cards = PlanningCards(me?.id, child, state.today, state.days, onOpenEvent, onOpenTrip, onShareBirthday)
     val dots: (LocalDate) -> List<PlanningKind> = { date -> dayKinds(byDate[date], date in state.tripDays) }
+    val custodyMarks: CustodyMarks? = custody?.let { c -> CustodyMarks(c.custody) }
     // Room at the bottom so that « ＋ Ajouter » never hides the last card (88 dp, spec du bouton).
     LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = FamiliaFabDefaults.ListBottomSpace)) {
         top?.let { card ->
@@ -145,9 +156,21 @@ fun PlanningV2(
                 onMove = { forward -> chosen = planningMove(mode, chosenDate, state.today, forward).toEpochDay() },
             ) {
                 if (mode == PlanningMode.Month) {
-                    MonthDays(YearMonth.from(chosenDate), state.today, chosenDate, byDate, dots, onChoose = { chosen = it.toEpochDay() })
+                    MonthDays(YearMonth.from(chosenDate), state.today, chosenDate, byDate, dots, custodyMarks, onChoose = { chosen = it.toEpochDay() })
                 } else {
-                    WeekDays(weekStart(chosenDate), state.today, chosenDate, byDate, dots, onChoose = { chosen = it.toEpochDay() })
+                    WeekDays(weekStart(chosenDate), state.today, chosenDate, byDate, dots, custodyMarks, onChoose = { chosen = it.toEpochDay() })
+                }
+            }
+        }
+        if (custody != null) {
+            // A mere indication (l'admin, 30/11): nothing to touch, no card, no page.
+            val week = weekStart(chosenDate).let { monday -> (0L until 7L).map { monday.plusDays(it) } }
+            custody.custody.runsTouching(week).forEach { run ->
+                item(key = "v2-custody-${run.start}") {
+                    CustodyBand(
+                        custodyBandText(custody.custody, custody.family, run),
+                        Modifier.padding(horizontal = ClaySpacing.screen, vertical = 4.dp),
+                    )
                 }
             }
         }
@@ -472,6 +495,7 @@ private fun WeekDays(
     chosen: LocalDate,
     byDate: Map<LocalDate, PlanningDay>,
     dots: (LocalDate) -> List<PlanningKind>,
+    custody: CustodyMarks?,
     onChoose: (LocalDate) -> Unit,
 ) {
     val big = LocalDensity.current.fontScale >= LARGE_TEXT
@@ -482,7 +506,12 @@ private fun WeekDays(
         Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
             (0L until 7L).forEach { offset ->
                 val date = monday.plusDays(offset)
-                DayCell(date, today, chosen = date == chosen, width = width, minHeight = if (big) 72.dp else 62.dp, showWeekday = true, kinds = dots(date), count = countOf(byDate[date]), onChoose = onChoose)
+                val tall = if (custody != null) 14.dp else 0.dp
+                DayCell(
+                    date, today, chosen = date == chosen, width = width, minHeight = (if (big) 72.dp else 62.dp) + tall, showWeekday = true,
+                    kinds = dots(date), count = countOf(byDate[date]), onChoose = onChoose,
+                    gold = custody?.gold(date) == true, place = custody?.shortPlace(date), placeName = custody?.placeName(date),
+                )
             }
         }
     }
@@ -496,6 +525,7 @@ private fun MonthDays(
     chosen: LocalDate,
     byDate: Map<LocalDate, PlanningDay>,
     dots: (LocalDate) -> List<PlanningKind>,
+    custody: CustodyMarks?,
     onChoose: (LocalDate) -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -522,7 +552,10 @@ private fun MonthDays(
                         if (date == null) {
                             Spacer(Modifier.width(width))
                         } else {
-                            DayCell(date, today, chosen = date == chosen, width = width, minHeight = 56.dp, showWeekday = false, kinds = dots(date), count = countOf(byDate[date]), onChoose = onChoose)
+                            DayCell(
+                                date, today, chosen = date == chosen, width = width, minHeight = 56.dp, showWeekday = false,
+                                kinds = dots(date), count = countOf(byDate[date]), onChoose = onChoose, gold = custody?.gold(date) == true,
+                            )
                         }
                     }
                 }
@@ -543,21 +576,28 @@ private fun DayCell(
     kinds: List<PlanningKind>,
     count: Int,
     onChoose: (LocalDate) -> Unit,
+    /** A day of custody (récit 135): gold, unless touched. */
+    gold: Boolean = false,
+    /** The short name of the place of the day, under it (week only). */
+    place: String? = null,
+    /** Its full name, for TalkBack. */
+    placeName: String? = null,
 ) {
     val shape = RoundedCornerShape(if (showWeekday) 16.dp else 12.dp)
     val name = date.format(WEEKDAY).replaceFirstChar { it.titlecase(Locale.FRANCE) }
-    val spoken = if (count == 0) {
+    val events = if (count == 0) {
         stringResource(R.string.home_r1_day_none, "$name ${date.dayOfMonth}")
     } else {
         pluralStringResource(R.plurals.home_r1_day_events, count, "$name ${date.dayOfMonth}", count)
     }
+    val spoken = placeName?.let { "$events, " + stringResource(R.string.custody_at, it) } ?: events
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier
             .width(width)
             .heightIn(min = minHeight)
             .clip(shape)
-            .background(if (chosen) Brown else Color.White)
+            .background(if (chosen) Brown else if (gold) CustodyGold else Color.White)
             .then(if (date == today && !chosen) Modifier.border(2.dp, Coral, shape) else Modifier)
             .clickable(role = Role.Tab) { onChoose(date) }
             .semantics {
@@ -590,7 +630,37 @@ private fun DayCell(
         ) {
             kinds.forEach { kind -> Box(Modifier.size(6.dp).clip(CircleShape).background(kind.tint.dot)) }
         }
+        place?.let {
+            Text(
+                if (gold) "🏠 $it" else it,
+                color = if (chosen) Color.White else CustodyGoldInk,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 10.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Clip,
+                modifier = Modifier.clearAndSetSemantics { },
+            )
+        }
     }
+}
+
+/** The custody shown in the Planning (récit 135): the documents, and the family for the names of the band. */
+class PlanningCustody(val custody: Custody, val family: Family?)
+
+/** What a day box asks of the custody: gold or not, and the short name of its place. */
+private class CustodyMarks(private val custody: Custody) {
+    private val withShort = custodyShortName(custody.nameOf(CustodyPlace.With))
+    private val withoutShort = custodyShortName(custody.nameOf(CustodyPlace.Without))
+
+    fun gold(date: LocalDate): Boolean = custody.placeOn(date)?.place == CustodyPlace.With
+
+    fun shortPlace(date: LocalDate): String? = when (custody.placeOn(date)?.place) {
+        CustodyPlace.With -> withShort
+        CustodyPlace.Without -> withoutShort
+        null -> null
+    }
+
+    fun placeName(date: LocalDate): String? = custody.placeOn(date)?.let { custody.nameOf(it.place) }
 }
 
 private fun countOf(day: PlanningDay?): Int = day?.let { it.birthdays.size + it.trips.size + it.items.size } ?: 0

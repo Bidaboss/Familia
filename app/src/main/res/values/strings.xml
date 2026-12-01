@@ -4593,4 +4593,52 @@
     <string name="feed_who_is_it_guess">Deviner qui c\'est</string>
     <string name="feed_who_is_it_see">Voir les réponses</string>
     <string name="feed_who_is_it_mine">Voir ma réponse</string>
+    <!-- Récit 135 : où est le membre de l'agenda de garde (maquette design/localisation/lieu-garde-v1) -->
+    <string name="custody_at">À %1$s</string>
+    <string name="custody_source_agenda">d\'après l\'agenda</string>
+    <string name="custody_source_chosen">choisi à la main · jusqu\'à minuit</string>
+    <string name="custody_unknown">Où es-tu aujourd\'hui ?</string>
+    <string name="custody_change">Changer</string>
+    <string name="custody_mine_title">Ma position</string>
+    <string name="custody_mine_button">Je suis à…</string>
+    <string name="custody_mine_hint">Corrige l\'agenda jusqu\'à minuit, puis l\'agenda reprend.</string>
+    <string name="custody_sheet_title">Aujourd\'hui, je suis à…</string>
+    <string name="custody_sheet_back">Revenir à l\'agenda</string>
+    <string name="custody_sheet_valid">Valable jusqu\'à minuit.</string>
+    <string name="custody_failed">Le changement n\'est pas passé. Réessaie dans un instant.</string>
+    <string name="custody_band_with">%1$s avec %2$s</string>
+    <string name="custody_band_alone">%1$s à %2$s</string>
+    <string name="custody_band_range">du %1$s au %2$s</string>
+    <string name="custody_band_day">le %1$s</string>
+    <string name="custody_see_days">Voir ses jours avec %1$s</string>
+    <string name="custody_see_days_place">Voir ses jours à %1$s</string>
+    <string name="custody_note">Simple indication, pas un événement.</string>
+    <string name="custody_admin_title">Agenda de garde des enfants</string>
+    <string name="custody_admin_help">Colle ici l\'adresse secrète au format iCal de ton agenda Google (Paramètres de l\'agenda, « Adresse secrète au format iCal »). Seuls les événements « journée entière » portant l\'intitulé ci-dessous sont lus. Rien d\'autre n\'est conservé, et l\'adresse ne s\'affiche plus une fois enregistrée.</string>
+    <string name="custody_admin_url">Adresse secrète iCal</string>
+    <string name="custody_admin_url_new">Nouvelle adresse secrète iCal (facultatif)</string>
+    <string name="custody_admin_title_default">Enfants %1$s</string>
+    <string name="custody_admin_title_label">Intitulé des événements de garde</string>
+    <string name="custody_admin_with_label">Lieu les jours de garde</string>
+    <string name="custody_admin_without_label">Lieu les autres jours</string>
+    <string name="custody_admin_word_label">Mot affiché dans le Planning</string>
+    <string name="custody_admin_rule">Jour « %1$s » = à %2$s. Tous les autres jours = à %3$s.</string>
+    <string name="custody_admin_save">Enregistrer</string>
+    <string name="custody_admin_read_now">Lire maintenant</string>
+    <string name="custody_admin_remove">Retirer l\'adresse</string>
+    <string name="custody_admin_remove_title">Retirer l\'adresse de l\'agenda ?</string>
+    <string name="custody_admin_remove_body">L\'agenda ne sera plus lu : la pastille, la bande et les jours dorés du Planning disparaissent. Tu pourras recoller l\'adresse plus tard.</string>
+    <string name="custody_admin_no_url">Aucune adresse enregistrée.</string>
+    <string name="custody_admin_not_read">Pas encore lu : la lecture se fait dans la minute.</string>
+    <string name="custody_admin_read_today">Lu aujourd\'hui à %1$s</string>
+    <string name="custody_admin_read_on">Lu le %1$s à %2$s</string>
+    <plurals name="custody_admin_found">
+        <item quantity="one">%d jour de garde trouvé</item>
+        <item quantity="other">%d jours de garde trouvés</item>
+    </plurals>
+    <string name="custody_admin_saved">Enregistré.</string>
+    <string name="custody_admin_queued">Enregistré sur le téléphone : ça partira dès le retour du réseau.</string>
+    <string name="custody_admin_failed">L\'enregistrement n\'est pas passé. Réessaie dans un instant.</string>
+    <string name="custody_admin_bad_url">Ce n\'est pas une adresse secrète d\'agenda Google. Elle commence par https://calendar.google.com/calendar/ical/ et finit par .ics.</string>
+    <string name="custody_admin_missing">Remplis l\'intitulé, les deux lieux et le mot affiché.</string>
 </resources>

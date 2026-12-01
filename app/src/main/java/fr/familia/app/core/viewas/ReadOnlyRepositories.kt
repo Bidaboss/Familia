@@ -12,6 +12,10 @@ import fr.familia.app.core.data.AppConfig
 import fr.familia.app.core.data.AppConfigRepository
 import fr.familia.app.core.data.BringRepository
 import fr.familia.app.core.data.CarpoolRepository
+import fr.familia.app.core.data.CustodyRepository
+import fr.familia.app.core.model.Custody
+import fr.familia.app.core.model.CustodyConfig
+import fr.familia.app.core.model.CustodyPlace
 import fr.familia.app.core.data.EventSeriesRepository
 import fr.familia.app.core.model.EventSeries
 import fr.familia.app.core.model.Ride
@@ -523,4 +527,14 @@ fun listsSeenBy(lists: List<GiftList>, memberId: String): List<GiftList> = lists
         // The ideas of the family stay hidden from their person, « Voir comme » included (récit 9 ter).
         || (list.kind == GiftListKind.Ideas && list.beneficiaryId != memberId)
         || memberId in list.viewerIds || (list.beneficiaryId == memberId && list.revealed)
+}
+
+class ReadOnlyCustodyRepository(private val inner: CustodyRepository, private val guard: ViewAsGuard) : CustodyRepository {
+    override fun observe(): Flow<Custody> = inner.observe()
+    override suspend fun saveConfig(config: CustodyConfig) = guard.refuse()
+    override suspend fun saveUrl(url: String) = guard.refuse()
+    override suspend fun removeUrl() = guard.refuse()
+    override suspend fun requestRead() = guard.refuse()
+    override suspend fun choose(place: CustodyPlace, day: LocalDate) = guard.refuse()
+    override suspend fun clearChoice() = guard.refuse()
 }

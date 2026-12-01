@@ -143,6 +143,8 @@ interface AppContainer {
 
     /** Récit 49; null in « Voir comme », where nobody else's secret link shows. */
     val calendarFeedRepository: CalendarFeedRepository? get() = null
+    /** « Où est … » (récit 135): the calendar of custody and the choice of the day. */
+    val custodyRepository: CustodyRepository? get() = null
     val treeRepository: TreeRepository?
 
     /** Les défis du mois (récit 35 ter): the list of Administration. */
@@ -260,6 +262,7 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     override val souvenirRepository: SouvenirRepository? by lazy { firestore?.let { FirestoreSouvenirRepository(it) } }
     override val birthdayCardRepository: BirthdayCardRepository? by lazy { firestore?.let { FirestoreBirthdayCardRepository(it) } }
     override val calendarFeedRepository: CalendarFeedRepository? by lazy { firestore?.let { FirestoreCalendarFeedRepository(it) } }
+    override val custodyRepository: CustodyRepository? by lazy { firestore?.let { FirestoreCustodyRepository(it) } }
     override val carpoolRepository: CarpoolRepository? by lazy { firestore?.let { FirestoreCarpoolRepository(it) } }
     override val eventReminderRepository: EventReminderRepository? by lazy { firestore?.let { FirestoreEventReminderRepository(it) } }
     override val memberNoteRepository: MemberNoteRepository? by lazy { firestore?.let { FirestoreMemberNoteRepository(it) } }

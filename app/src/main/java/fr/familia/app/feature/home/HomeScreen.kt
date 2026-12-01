@@ -43,6 +43,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
+import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.feature.custody.CustodyChooserHost
+import fr.familia.app.feature.custody.custodySource
+import fr.familia.app.feature.custody.rememberCustody
 import fr.familia.app.feature.discover.DiscoverModule
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -264,7 +269,23 @@ fun HomeRoute(
         }
     }
     val surprisesToRate by toRateFlow.collectAsState(initial = emptyList())
+    // « Je suis à… » (récit 135): a line of « Ma journée » for the member of the calendar of custody.
+    val custody = rememberCustody(container)
+    var choosingPlace by rememberSaveable { mutableStateOf(false) }
+    val custodyLine = custody.config?.takeIf { it.memberId == currentMember.id && LocalViewAs.current.viewed == null }?.let {
+        val where = custody.placeOn(today)
+        MyDayLine(
+            key = "custody",
+            emoji = "📍",
+            title = where?.let { w -> stringResource(R.string.custody_at, custody.nameOf(w.place)) } ?: stringResource(R.string.custody_unknown),
+            detail = where?.let { w -> custodySource(w) },
+            action = stringResource(R.string.custody_change),
+            onAction = { choosingPlace = true },
+        )
+    }
+    CustodyChooserHost(container, custody, choosingPlace, onClose = { choosingPlace = false })
     HomeR1bisScreen(
+        custodyLine = custodyLine,
         top = photoTop,
         mySurprises = mySurprises,
         surprisesToRate = surprisesToRate,

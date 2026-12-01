@@ -2,6 +2,10 @@ package fr.familia.app.feature.planning
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import fr.familia.app.feature.custody.rememberCustody
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -47,6 +51,15 @@ fun PlanningRoute(
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val screenContext = LocalContext.current
+    // Récit 135: shown of course in the Planning of the household of the calendar of custody only
+    // (l'admin, 30/11); the other households see it on the member's page.
+    val custody = rememberCustody(container)
+    val families = remember(container) { container?.memberRepository?.observeFamily()?.catch { } ?: flowOf(null) }
+    val family by families.collectAsStateWithLifecycle(initialValue = null)
+    val shownCustody = custody.takeIf { c ->
+        val config = c.config
+        config != null && config.householdId == currentMember.householdId && (c.days?.hasUrl == true || c.override != null)
+    }?.let { PlanningCustody(it, family) }
     PlanningScreen(
         state = state,
         onRetry = viewModel::retry,
@@ -60,5 +73,6 @@ fun PlanningRoute(
         polls = polls,
         startDay = startDay,
         onStartShown = onStartShown,
+        custody = shownCustody,
     )
 }

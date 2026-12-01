@@ -57,6 +57,7 @@ class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminI
     override val memberCardRepository = base.memberCardRepository?.let { ReadOnlyMemberCardRepository(it, guard) }
     override val eventRepository = base.eventRepository?.let { ReadOnlyEventRepository(it, guard) }
     override val rsvpRepository = base.rsvpRepository?.let { ReadOnlyRsvpRepository(it, guard) }
+    override val custodyRepository = base.custodyRepository?.let { ReadOnlyCustodyRepository(it, guard) }
     override val bringRepository = base.bringRepository?.let { ReadOnlyBringRepository(it, guard) }
 
     // « Ma valise » is private: in « Voir comme », nobody's bag is read or written.

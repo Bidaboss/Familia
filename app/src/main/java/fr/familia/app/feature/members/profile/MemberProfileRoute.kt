@@ -17,6 +17,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.wishesListId
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.wishes.BirthdayCardsSection
+import fr.familia.app.feature.custody.CustodyFicheSection
 import fr.familia.app.feature.souvenirs.SouvenirCelebrationPreferences
 import kotlinx.coroutines.delay
 import java.time.LocalDate
@@ -133,6 +134,7 @@ fun MemberProfileRoute(
             onSaveEdit = v2Model::saveEdit,
             onAddHousehold = v2Model::addHousehold,
             onRemove = v2Model::removeMember,
+            custody = { CustodyFicheSection(container, currentMember, memberId) },
         ),
     )
 }

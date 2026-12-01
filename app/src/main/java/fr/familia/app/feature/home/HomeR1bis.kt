@@ -146,6 +146,8 @@ fun HomeR1bisScreen(
     mySurprises: List<fr.familia.app.core.model.Surprise> = emptyList(),
     /** « Surprise de X : n idées à noter », after the surprise of the day. */
     surprisesToRate: List<PhotoSurpriseToRate> = emptyList(),
+    /** « 📍 À Port-Joie · Changer » in « Ma journée » (récit 135). */
+    custodyLine: MyDayLine? = null,
 ) {
     val onPhoto = top != null
     val ready = state as? HomeUiState.Ready ?: return
@@ -205,7 +207,7 @@ fun HomeR1bisScreen(
     if (feed != null) {
         // La gazette est l'Accueil (récit 115) and « Ma journée » is its banner (piste B, 29/11): no
         // zipper, no screen of its own.
-        val lines = myDayLines(ready, days, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, defiLine)
+        val lines = myDayLines(ready, days, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, defiLine, custodyLine = custodyLine)
         val waiting = lines.answers.size
         // Folded when nothing waits (l'admin, 01/12), even if the member left it unfolded earlier: it
         // opens by itself only for an answer to give or a « rejoins-moi », else on a touch.
