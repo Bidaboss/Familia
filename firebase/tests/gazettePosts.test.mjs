@@ -80,6 +80,9 @@ describe('videos (récit 120)', () => {
     await assertFails(setDoc(ref(db, 'v4'), post(ADULT, { photoIds: ['a1', 'a2', 'a3', 'a4', 'a5'], videoIds: ['v1', 'v2'] })));
     await assertFails(setDoc(ref(db, 'v5'), post(ADULT, { videoIds: ['../x'] })));
     await assertFails(setDoc(ref(db, 'v6'), post(ADULT, { videoIds: 'v1' })));
+    // Each once, never the id of a photo (C1 de la relecture du 30/11).
+    await assertFails(setDoc(ref(db, 'v7'), post(ADULT, { videoIds: ['v1', 'v1'] })));
+    await assertFails(setDoc(ref(db, 'v8'), post(ADULT, { photoIds: ['a1'], videoIds: ['a1'] })));
   });
 
   test('its author never changes its videos afterwards', async () => {
