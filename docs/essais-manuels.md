@@ -3045,3 +3045,10 @@ Sur un téléphone en Android 10 ou plus :
 2. Ouvrir un événement où l'on a répondu « Je viens » : sous la date, seul « Ajouter à mon agenda » reste, plus de « Comptes de l'événement ».
 3. Après la publication du serveur : le soir, aucune notification « Comptes · … » n'arrive, même sur un voyage où des dépenses avaient été notées.
 4. Depuis la liste des voyages, ouvrir un voyage : il s'ouvre en haut comme avant.
+
+## Voyages : retrait de « Prévenir ma famille » (01/12)
+
+**Publier Firebase : oui.** Les règles n'acceptent plus d'alerte, et la fonction serveur `onTripAlertWritten` est supprimée au déploiement. Aucune donnée n'est effacée.
+1. Ouvrir une étape à l'étranger (un pays avec des numéros d'urgence) : la tuile « Sécurité » montre toujours les numéros. Toucher un numéro ouvre le composeur. Il n'y a plus de bouton « Prévenir ma famille ».
+2. Nulle part dans les voyages on ne trouve « Prévenir ma famille ».
+3. Une étape en France : pas de tuile Sécurité, comme avant.

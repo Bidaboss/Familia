@@ -45,7 +45,6 @@ import fr.familia.app.core.model.surprisesToConfirm
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.formatTime
 import java.time.LocalDate
-import java.util.Locale
 
 /*
  * « Ma journée » dans la gazette (piste B, validée le 29/11) : plus de fermeture éclair ni d'écran à
@@ -76,7 +75,7 @@ private val BannerRule = Color(0x1F3A2A1A)
 /**
  * The banner at the top of the gazette. [answers] wait for me (their count is the red badge), then
  * [others] (the event of the day or the next one, the challenge). Folded, it shows its first line and
- * the most urgent answer; a calm day says [calm] (« Rien d'urgent · Judo, demain ») on one line.
+ * the most urgent answer; a calm day says [calm] (« Rien d'urgent ») on one line.
  * [extra] goes under the lines when unfolded (the places shared with me).
  */
 @Composable
@@ -418,9 +417,8 @@ internal fun myDayLines(
             }
         }
     }
-    val calm = next?.let { (date, item) ->
-        stringResource(R.string.home_banner_calm_next, "${dayItemWhat(item)}, ${dayShortLabel(date, today).lowercase(Locale.FRANCE)}")
-    } ?: stringResource(R.string.home_banner_calm)
+    // Only « Rien d'urgent » on the folded line, never the start of the next thing (l'admin, 01/12): it is in the list.
+    val calm = stringResource(R.string.home_banner_calm)
     return MyDayLines(answers, others, calm)
 }
 

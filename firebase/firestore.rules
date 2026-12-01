@@ -2916,16 +2916,8 @@ service cloud.firestore {
       allow delete: if isMember() && (isParticipantOf(tripId) || isOwner());
     }
 
-    // « Prévenir ma famille » (récit 105, règle 43): trips/{tripId}/alerts/{memberId}, one document
-    // per participant, rewritten for each alert. The server tells the followers of the trip. Nobody
-    // reads it in the app, and no position is in it. A new one only 10 minutes after the last, so a
-    // tap repeated in panic does not ring the family ten times.
-    function isValidAlert(a) {
-      return hasExactly(a, ['authorId', 'authorName', 'createdAt'])
-        && a.authorId == myMemberId()
-        && a.authorName == me().firstName
-        && a.createdAt == request.time;
-    }
+    // « Prévenir ma famille » (récit 105) was removed on 01/12/2026: trips/{tripId}/alerts has no
+    // rule any more, so nobody writes or reads it; the old documents leave with the trip or the member.
 
     // « Documents » (récit 105, règle 41): trips/{tripId}/documents/{docId}, a ticket, a booking or
     // a paper (a passport may be one), its file in Storage at trips/{tripId}/documents/{ownerId}/{file}.
@@ -2967,14 +2959,6 @@ service cloud.firestore {
         && isValidSharedWith(nd().sharedWith, tripId, resource.data.ownerId);
       allow delete: if isMember()
         && (wasByMe('ownerId') || tripOf(tripId).creatorId == myMemberId() || isOwner());
-    }
-
-    match /trips/{tripId}/alerts/{memberId} {
-      allow create: if isMember() && memberId == myMemberId() && isParticipantOf(tripId)
-        && isValidAlert(nd());
-      allow update: if isMember() && memberId == myMemberId() && isParticipantOf(tripId)
-        && isValidAlert(nd())
-        && request.time > resource.data.createdAt + duration.value(10, 'm');
     }
 
     // Shape of a line of the checklist (récit 13). The person in charge, if any, takes part in the

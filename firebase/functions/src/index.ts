@@ -50,7 +50,7 @@ import { actorUid, changeNotice, EventData, hasVisibleChange, Member, Notice, pa
 import { comingMembers, deleteEventAnswers, loadMembers, deleteMemberData, memberForUid, notify, notifyChange, releaseBringOf, Sender, sendDayBeforeReminders } from './store';
 import { deleteExpenseBook, ExpenseData, historyEntry, writeExpenseHistory } from './expenses';
 import {
-  addTripPhotoToBurst, AlertData, deleteStepFilms, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteTripContents, isNewAlert, isNewArrival, notifyAlert, notifyArrival, sendArrivalReminders, StepData,
+  addTripPhotoToBurst, deleteStepFilms, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteTripContents, isNewArrival, notifyArrival, sendArrivalReminders, StepData,
   sendTripPhotoDigests, TripDocumentData, tripDocumentFile, voiceNoteFile,
 } from './trips';
 import {
@@ -733,14 +733,6 @@ export const onTripStepUpdated = onDocumentUpdatedWithAuthContext('trips/{tripId
     await giveSouvenir(getFirestore(), send, by, 'firstArrival', new Date());
     await grow('arrival', () => addLeaf(getFirestore(), by, treeMark.arrival(event.params.tripId, event.params.stepId), new Date()));
   }
-});
-
-// « Prévenir ma famille » (récit 105, règle 43): the followers of the trip are told at once.
-export const onTripAlertWritten = onDocumentWritten('trips/{tripId}/alerts/{memberId}', async (event) => {
-  const before = event.data?.before.data() as AlertData | undefined;
-  const after = event.data?.after.data() as AlertData | undefined;
-  if (!after || !isNewAlert(before, after)) return;
-  await notifyAlert(getFirestore(), send, event.params.tripId, event.params.memberId, after);
 });
 
 // « Documents » (récit 105, règle 41): a removed document takes its file with it, even when the
