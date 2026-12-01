@@ -120,17 +120,23 @@ export function albumRecordLine(kind: 'events' | 'trips', parentId: string, phot
   };
 }
 
-/** The lines of the photos of a publication of the gazette: into Moments of its month. */
+/**
+ * The lines of the photos of a publication of the gazette: into Moments of its month, or into the
+ * album of its event when it was published « 📅 pour un événement » (eventId, Q1 de PRODUIT). Its
+ * Moments stays its album of origin: removing the event sends the photos back there.
+ */
 export function postLines(postId: string, data: Record<string, unknown> | undefined): IndexedPhoto[] {
   if (!data || !SAFE_ID.test(postId)) return [];
   const authorId = text(data.authorId);
   const createdAt = toTimestamp(data.createdAt);
   const photoIds = Array.isArray(data.photoIds) ? data.photoIds.filter((p): p is string => typeof p === 'string' && /^[A-Za-z0-9_]{1,40}$/.test(p)) : [];
   if (!SAFE_ID.test(authorId) || !createdAt) return [];
-  const albumKey = momentsKey(createdAt.toDate());
+  const originKey = momentsKey(createdAt.toDate());
+  const eventId = text(data.eventId);
+  const albumKey = SAFE_ID.test(eventId) ? `events:${eventId}` : originKey;
   return photoIds.map((photoId) => ({
     albumKey,
-    originKey: albumKey,
+    originKey,
     source: 'post' as const,
     sourcePath: `gazettePosts/${postId}`,
     path: `gazettePosts/${authorId}/${postId}/${photoId}.jpg`,

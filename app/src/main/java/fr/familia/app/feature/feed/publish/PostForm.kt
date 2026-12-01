@@ -5,6 +5,9 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.PostPlace
 import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.EventTarget
+import java.time.LocalDate
 import java.time.YearMonth
 
 /** What « Publier dans la gazette » holds. [photos] are the content URIs chosen. */
@@ -18,7 +21,29 @@ data class PostForm(
     val place: PostPlace? = null,
     /** « 🏆 Défi » (récit 35 ter): the month of the défi this publication is shared for. */
     val defi: YearMonth? = null,
+    /** « 📅 Événement » (Albums v2, Q1): the event whose album takes its photos; null: Moments. */
+    val eventId: String? = null,
 )
+
+/** An event offered to « 📅 Événement »: one of the last days, seen by every member. */
+data class PostEventOffer(val id: String, val title: String, val date: LocalDate)
+
+/** How far back « 📅 Événement » looks: the photos of a party come the days after. */
+const val POST_EVENT_DAYS_BACK = 7L
+
+/** How many events « 📅 Événement » offers at most, the newest first. */
+const val POST_EVENT_OFFERS_MAX = 8
+
+/**
+ * The events offered to a publication with photos (Q1): those of the last [POST_EVENT_DAYS_BACK]
+ * days up to [today], whose album is open, never one « pour quelques membres » (a coup de main),
+ * whose album the whole family does not see. The newest first.
+ */
+fun postEventOffers(events: List<Event>, today: LocalDate): List<PostEventOffer> =
+    events.filter { !it.date.isAfter(today) && !it.date.isBefore(today.minusDays(POST_EVENT_DAYS_BACK)) && it.target !is EventTarget.ForMembers }
+        .sortedWith(compareByDescending<Event> { it.date }.thenBy { it.title })
+        .take(POST_EVENT_OFFERS_MAX)
+        .map { PostEventOffer(it.id, it.title, it.date) }
 
 enum class PostFormError { Empty, TextTooLong }
 
@@ -70,6 +95,8 @@ sealed interface PostEditUiState {
         val placeProblem: PlaceProblem? = null,
         /** The défi of the month in progress, offered as a chip to a new publication; null without one. */
         val defiOffer: MonthDefi? = null,
+        /** « 📅 Événement »: the events of the last days, for a new publication with photos. */
+        val eventOffers: List<PostEventOffer> = emptyList(),
     ) : PostEditUiState {
         val isNew: Boolean get() = existing == null
         val isSaving: Boolean get() = sendingPhoto != null || preparingVideo != null

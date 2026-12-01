@@ -63,6 +63,10 @@ describe('keys and lines', () => {
       ['moments:2026-11', 'gazettePosts/sam/p1/b2.jpg', 'post:p1'],
     ]);
     assert.deepEqual(postLines('p1', { authorId: 'sam', photoIds: [], createdAt: NOV }), []);
+    // Published « 📅 pour un événement » (Q1): into its album, its Moments kept as origin.
+    const forEvent = postLines('p2', { authorId: 'sam', photoIds: ['a1'], createdAt: NOV, eventId: 'e1' })[0];
+    assert.deepEqual([forEvent.albumKey, forEvent.originKey, forEvent.threadId], ['events:e1', 'moments:2026-11', 'post:p2']);
+    assert.equal(postLines('p3', { authorId: 'sam', photoIds: ['a1'], createdAt: NOV, eventId: '../e1' })[0].albumKey, 'moments:2026-11');
     assert.equal(whoIsItLine('w1', { authorId: 'ines', createdAt: NOV })?.path, 'whoIsIt/ines/w1/photo.jpg');
   });
 

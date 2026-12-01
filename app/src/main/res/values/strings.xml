@@ -1313,6 +1313,10 @@
     <string name="gazette_post_mention">＠ Mentionner</string>
     <string name="gazette_post_locate">📍 Dire où je suis</string>
     <string name="gazette_post_poll">📊 Sondage</string>
+    <string name="post_event_chip">📅 Événement</string>
+    <string name="post_event_chosen">✓ 📅 %1$s</string>
+    <string name="post_event_help">Les photos iront dans l’album de cet événement, au lieu des photos du mois.</string>
+    <string name="post_event_none">Aucun événement</string>
     <!-- Vidéos dans la gazette (récit 120) -->
     <string name="gazette_post_add_video">🎬 Ajouter une vidéo</string>
     <string name="gazette_post_video_number">Vidéo %1$d</string>

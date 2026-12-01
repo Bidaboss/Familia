@@ -4,6 +4,7 @@ import fr.familia.app.core.model.MonthDefi
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.frenchDate
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -35,6 +36,8 @@ import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -132,6 +135,8 @@ fun PostEditScreen(
     onToggleDefi: () -> Unit = {},
     /** « 🎬 Ajouter une vidéo » (récit 120); null: no video on this phone. */
     videos: PostVideoActions? = null,
+    /** « 📅 Événement » (Albums v2): the photos go to the album of that event; null: none. */
+    onChooseEvent: (String?) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val editing = state as? PostEditUiState.Editing
@@ -162,7 +167,7 @@ fun PostEditScreen(
                     title = stringResource(R.string.gazette_post_missing_title),
                     body = stringResource(R.string.gazette_post_missing_body),
                 )
-                is PostEditUiState.Editing -> Form(state, onText, onAddPhotos, onRemovePhoto, onMentions, onCancelSending, onLocate, onRemovePlace, onPoll, onToggleDefi, videos)
+                is PostEditUiState.Editing -> Form(state, onText, onAddPhotos, onRemovePhoto, onMentions, onCancelSending, onLocate, onRemovePlace, onPoll, onToggleDefi, videos, onChooseEvent)
             }
         }
         editing?.let {
@@ -238,6 +243,72 @@ private fun DefiPill(offer: MonthDefi, on: Boolean, onClick: () -> Unit) {
     }
 }
 
+/**
+ * « 📅 Événement »: a menu of the events of the last days (title · date), and « Aucun événement ».
+ * Chosen: « ✓ 📅 Repas de Noël », filled like the défi, and the photos go to its album, not to the
+ * Moments of the month.
+ */
+@Composable
+private fun EventPill(offers: List<PostEventOffer>, chosenId: String?, onChoose: (String?) -> Unit) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    val chosen = offers.firstOrNull { it.id == chosenId }
+    Box {
+        OutlinedButton(
+            onClick = { open = true },
+            shape = RoundedCornerShape(28.dp),
+            border = BorderStroke(2.dp, if (chosen != null) SheetBrown else SheetLine),
+            colors = ButtonDefaults.outlinedButtonColors(
+                containerColor = if (chosen != null) SheetBrown else Color.White,
+                contentColor = if (chosen != null) Color.White else SheetBrown,
+            ),
+            modifier = Modifier.heightIn(min = 56.dp),
+        ) {
+            Text(
+                chosen?.let { stringResource(R.string.post_event_chosen, it.title) } ?: stringResource(R.string.post_event_chip),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = Color.White) {
+            Text(
+                stringResource(R.string.post_event_help),
+                color = SheetBrown,
+                fontSize = 14.sp,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            offers.forEach { offer ->
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            (if (offer.id == chosenId) "✓ " else "") + offer.title + " · " + frenchDate(offer.date, "d MMMM"),
+                            fontSize = 16.sp,
+                            fontWeight = if (offer.id == chosenId) FontWeight.Bold else FontWeight.Normal,
+                            color = SheetBrown,
+                        )
+                    },
+                    onClick = {
+                        open = false
+                        onChoose(offer.id)
+                    },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
+            if (chosen != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.post_event_none), fontSize = 16.sp, color = SheetBrown) },
+                    onClick = {
+                        open = false
+                        onChoose(null)
+                    },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
+        }
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Form(
@@ -252,6 +323,7 @@ private fun Form(
     onPoll: (() -> Unit)?,
     onToggleDefi: () -> Unit,
     videos: PostVideoActions?,
+    onChooseEvent: (String?) -> Unit,
 ) {
     val form = state.form
     Column(
@@ -326,6 +398,10 @@ private fun Form(
                 // « 🏆 Défi · Le mois de Noël » (récit 35 ter): first, filled with the color of the month when on.
                 val offer = state.defiOffer
                 if (state.isNew && offer != null) DefiPill(offer, on = form.defi == offer.month, onClick = onToggleDefi)
+                // « 📅 Événement » (Albums v2): with photos, they go to the album of an event of the last days.
+                if (state.isNew && form.photos.isNotEmpty() && state.eventOffers.isNotEmpty()) {
+                    EventPill(state.eventOffers, form.eventId, onChooseEvent)
+                }
                 if (state.canAddPhotos) {
                     val context = LocalContext.current
                     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(GazettePost.PHOTOS_MAX)) { uris ->
