@@ -64,13 +64,6 @@ interface TripRepository {
     /** Takes back a « bien arrivé » tapped by mistake. */
     suspend fun clearArrival(tripId: String, stepId: String)
 
-    /**
-     * « Prévenir ma famille » (récit 105, règle 43): [me], who takes part in the trip, asks the
-     * server to tell everyone who follows it. No position is sent. Refused by the rules within 10
-     * minutes of the last one from [me] on this trip: [AlertTooSoonException].
-     */
-    suspend fun alertFamily(tripId: String, me: Member)
-
     /** The photo added by hand for the cover of the trip (récit 124 b), by its path in Storage; null: none. */
     fun observeOwnCover(tripId: String): Flow<fr.familia.app.core.place.PlacePhoto?> = kotlinx.coroutines.flow.flowOf(null)
 
@@ -102,9 +95,6 @@ interface TripRepository {
 
     suspend fun deleteItem(tripId: String, itemId: String)
 }
-
-/** « Prévenir ma famille » refused: the last one from this member was less than 10 minutes ago. */
-class AlertTooSoonException(cause: Throwable? = null) : Exception(cause)
 
 /** What is left to do first, then by label. */
 val itemOrder: Comparator<TripItem> = compareBy<TripItem>({ it.done }, { it.label.lowercase() })

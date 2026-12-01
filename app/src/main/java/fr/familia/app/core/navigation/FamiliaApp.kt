@@ -1244,7 +1244,6 @@ fun FamiliaApp(
                                 onEditStep = { navController.navigate(TripStepEditDestination(route.tripId, route.stepId)) },
                                 onBack = { navController.popBackStack() },
                                 onOpenPhrases = { country -> navController.navigate(TripPhrasesDestination(route.tripId, country)) },
-                                onOpenSafety = { country -> navController.navigate(TripSafetyDestination(route.tripId, country)) },
                                 onOpenMoney = { currency -> navController.navigate(TripMoneyDestination(route.tripId, currency)) },
                             )
                         }
