@@ -146,7 +146,6 @@ class MainScreensAccessibilityTest {
                 onOpenNotifications = {},
                 onOpenHelp = {},
                 onOpenWhatsNew = {},
-                onOpenUpdates = {},
                 onOpenFeedback = {},
                 onShareApp = {},
                 onOpenChildrenUsage = {},
@@ -154,6 +153,7 @@ class MainScreensAccessibilityTest {
                 onOpenCalendarFeed = {},
             ),
             onDismiss = {},
+            whatsNewIsNew = true,
         )
     }
 

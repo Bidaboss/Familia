@@ -27,7 +27,7 @@ class WhatsNewScreenshotTest {
         }
     }
     private val history: @Composable () -> Unit = {
-        WhatsNewScreen(listOf(previewWhatsNew to previewWhatsNew.cards), child = false, onOpen = {}, onBack = {})
+        WhatsNewScreen(listOf(previewWhatsNew to previewWhatsNew.cards), child = false, onOpen = {}, onBack = {}, onCheckUpdates = {})
     }
 
     @Test

@@ -36,6 +36,10 @@ class WhatsNewPreferences(context: Context) : WhatsNewStore {
         putBoolean("whatsNewStarted-$memberId", true)
         remove("whatsNewFresh-$memberId")
     }
+
+    /** The id of the latest version opened in « Quoi de neuf ? »: « NOUVEAU » leaves the menu of the avatar. */
+    fun menuSeen(memberId: String): String? = prefs.getString("whatsNewMenuSeen-$memberId", null)
+    fun setMenuSeen(memberId: String, releaseId: String) = prefs.edit { putString("whatsNewMenuSeen-$memberId", releaseId) }
 }
 
 /**

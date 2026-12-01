@@ -11,9 +11,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -66,6 +68,7 @@ fun WhatsNewRoute(
     installedVersion: Long,
     onOpen: (WhatsNewTarget) -> Unit,
     onBack: () -> Unit,
+    onCheckUpdates: (() -> Unit)? = null,
 ) {
     val configs = remember(container) { container?.appConfigRepository?.observeAppConfig()?.catch { } ?: flowOf(null) }
     val config by configs.collectAsStateWithLifecycle(initialValue = null)
@@ -73,7 +76,13 @@ fun WhatsNewRoute(
     val history = config?.let { c -> WhatsNew.history(c.whatsNew, installedVersion, child) }
     // « Voir comme » reads only: « Essayer » would leave the screen of the member looked at.
     val readOnly = LocalViewAs.current.viewed != null
-    WhatsNewScreen(history.orEmpty(), child, onOpen = if (readOnly) null else onOpen, onBack = onBack)
+    // The latest version is opened: « NOUVEAU » leaves « Quoi de neuf ? » in the menu of the avatar.
+    val context = LocalContext.current
+    val latest = history?.firstOrNull()?.first?.id
+    LaunchedEffect(latest, readOnly) {
+        if (latest != null && !readOnly) WhatsNewPreferences(context.applicationContext).setMenuSeen(currentMember.id, latest)
+    }
+    WhatsNewScreen(history.orEmpty(), child, onOpen = if (readOnly) null else onOpen, onBack = onBack, onCheckUpdates = onCheckUpdates)
 }
 
 @Composable
@@ -83,6 +92,7 @@ fun WhatsNewScreen(
     onOpen: ((WhatsNewTarget) -> Unit)?,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    onCheckUpdates: (() -> Unit)? = null,
 ) {
     // Maquette design/quoi-de-neuf/quoi-de-neuf-v1 (01/12): the photo of the theme, « ← » and « ? » in
     // cream rounds, each version in a dark pill edged in orange (like the days of the gazette), then one
@@ -93,12 +103,18 @@ fun WhatsNewScreen(
         modifier = modifier,
         actions = { HelpButton(ScreenHelp.WhatsNew) },
     ) { padding ->
+        // « Vérifier les mises à jour » left the menu of the avatar for the head of this screen (menu
+        // compte v1, 01/12): a button here, nothing taken away.
+        val checkButton: (@Composable () -> Unit)? = onCheckUpdates?.let { check ->
+            { GlassButton(stringResource(R.string.update_check_title), onClick = check, modifier = Modifier.fillMaxWidth()) }
+        }
         if (history.isEmpty()) {
             GlassEmptyState(
                 icon = Icons.Outlined.AutoAwesome,
                 title = stringResource(R.string.whats_new_empty_title),
                 body = stringResource(R.string.whats_new_empty_body),
                 modifier = Modifier.padding(padding),
+                action = checkButton,
             )
             return@GlassPage
         }
@@ -107,6 +123,7 @@ fun WhatsNewScreen(
             contentPadding = PaddingValues(horizontal = ClaySpacing.screen, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            checkButton?.let { button -> item(key = "check-updates") { button() } }
             history.forEachIndexed { index, (release, cards) ->
                 val latest = index == 0
                 item(key = "v-${release.id}") {
@@ -214,7 +231,7 @@ private fun FixesHistoryCard(card: WhatsNewCard, child: Boolean) {
 @FamiliaPreviews
 @Composable
 private fun WhatsNewScreenPreview() {
-    FamiliaTheme { WhatsNewScreen(listOf(previewWhatsNew to previewWhatsNew.cards), child = false, onOpen = {}, onBack = {}) }
+    FamiliaTheme { WhatsNewScreen(listOf(previewWhatsNew to previewWhatsNew.cards), child = false, onOpen = {}, onBack = {}, onCheckUpdates = {}) }
 }
 
 @FamiliaPreviews
