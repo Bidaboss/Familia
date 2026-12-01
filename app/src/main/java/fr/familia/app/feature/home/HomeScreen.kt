@@ -18,6 +18,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import fr.familia.app.feature.feed.FeedList
 import fr.familia.app.feature.feed.FeedOpenRequest
+import fr.familia.app.feature.feed.FeedState
 import fr.familia.app.feature.feed.FeedNavigation
 import fr.familia.app.feature.feed.LocalFeedGlass
 import fr.familia.app.feature.feed.LocalFeedNavigation
@@ -288,14 +289,7 @@ fun HomeRoute(
                 CompositionLocalProvider(LocalFeedNavigation provides feedNavigation) {
                     // « ＋ Publier » floats over the gazette (brief §3, récit 117); never in « Voir comme ».
                     val publish: (() -> Unit)? = if (f.context?.readOnly == false) onPublishPost else null
-                    if (photo != null) {
-                        // « Bonjour », the date, then the banner « Ma journée » (prototype v225); no
-                        // title over the gazette (prototype, retour du 26/11).
-                        val top: @Composable () -> Unit = { photo.header(banner) }
-                        CompositionLocalProvider(LocalFeedGlass provides true) { FeedList(f, top = top, onPublish = publish, pinned = pill) }
-                    } else {
-                        FeedList(f, top = { banner() }, onPublish = publish, pinned = pill)
-                    }
+                    HomeGazette(f, photo?.header, banner, onPublish = publish, pinned = pill)
                 }
             }
         },
@@ -337,6 +331,27 @@ fun HomeRoute(
 
 /** The free top of the photo, under the greeting, where nothing is written (règle 13, A1: 170 dp). */
 private val PHOTO_FREE_TOP = 170.dp
+
+/**
+ * The gazette under « Ma journée », with the photo (« Bonjour », the date, then the banner, prototype
+ * v225, no title over the gazette) or without. One single call of [FeedList] either way: the photo
+ * leaves the Accueil while a page drawing its own photo opens (a wish list, a member's page) and comes
+ * back with it, and two calls were two gazettes, the second one starting at the top (retour du 01/12
+ * sur une carte Envies).
+ */
+@Composable
+internal fun HomeGazette(
+    feed: FeedState,
+    photoHeader: (@Composable (summary: (@Composable () -> Unit)?) -> Unit)?,
+    banner: @Composable () -> Unit,
+    onPublish: (() -> Unit)?,
+    pinned: (@Composable (onTop: () -> Unit) -> Unit)?,
+) {
+    val top: @Composable () -> Unit = if (photoHeader != null) ({ photoHeader(banner) }) else banner
+    CompositionLocalProvider(LocalFeedGlass provides (photoHeader != null)) {
+        FeedList(feed, top = top, onPublish = onPublish, pinned = pinned)
+    }
+}
 
 /** The Accueil on the photo of [theme] (récit 113): [header] at its top, [scroll] for the photo to glide. */
 class PhotoHome(
