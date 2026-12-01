@@ -3037,3 +3037,10 @@ Sur un téléphone en Android 10 ou plus :
 7. Batterie sous 20 % (ou mode économie d'Android), en rouvrant le voyage : plus de globe ni de carte, et un troisième bouton « 🗺️ Carte » ouvre la carte simple du voyage. Au-dessus de 25 %, en rouvrant : la carte satellite revient et le bouton disparaît.
 8. Quand toutes les nuits sont planifiées, « Le voyage commence » montre « ✓ 13/13 » sur fond vert (sinon le petit anneau et « 7/13 nuits planifiées »).
 9. Faire défiler la feuille vers le bas : quand la photo est passée, un bandeau reste en haut avec le nom du voyage et ses nuits. Il disparaît en remontant.
+
+## Voyages : retrait de « Prévenir ma famille » (01/12)
+
+**Publier Firebase : oui.** Les règles n'acceptent plus d'alerte, et la fonction serveur `onTripAlertWritten` est supprimée au déploiement. Aucune donnée n'est effacée.
+1. Ouvrir une étape à l'étranger (un pays avec des numéros d'urgence) : la tuile « Sécurité » montre toujours les numéros. Toucher un numéro ouvre le composeur. Il n'y a plus de bouton « Prévenir ma famille ».
+2. Nulle part dans les voyages on ne trouve « Prévenir ma famille ».
+3. Une étape en France : pas de tuile Sécurité, comme avant.

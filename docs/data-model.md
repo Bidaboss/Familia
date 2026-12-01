@@ -968,15 +968,9 @@ La liste de départ de « Ma valise », modifiable par le membre seul (« Garder
 | `updatedAt` | horodatage serveur | |
 
 `members/{memberId}/settings/notifications.packingReminder` (booléen, facultatif) : `false` coupe le rappel de la veille du départ quand il reste des objets non cochés.
-### `trips/{tripId}/alerts/{memberId}` (récit 105, « Prévenir ma famille », règle 43)
+### `trips/{tripId}/alerts/{memberId}` (récit 105, « Prévenir ma famille », **retiré le 01/12/2026**)
 
-| Champ | Type | Rôle |
-|---|---|---|
-| `authorId` | texte | Le participant qui prévient, égal à `{memberId}` |
-| `authorName` | texte | Son prénom, au moment de l'envoi |
-| `createdAt` | horodatage | Heure du serveur |
-
-Un document par participant, réécrit à chaque alerte. Aucune position n'y est. Droits : seul un participant du voyage écrit le sien, signé de son nom, à l'heure du serveur ; un nouvel envoi n'est accepté que 10 minutes après le précédent. Personne ne le lit dans l'appli. `onTripAlertWritten` prévient aussitôt, sur le canal `trips` et même la nuit (ce qui me vise directement), tous ceux qui suivent le voyage (`readerIds`) et ont l'appli, sauf l'auteur. La suppression du voyage l'emporte. Tests : `firebase/tests/trips.test.mjs` et `firebase/functions/test/trips.test.ts`.
+La fonction « Prévenir ma famille » a été retirée à la demande de l'admin. Les règles n'acceptent plus aucune écriture dans `alerts` et plus aucune fonction ne prévient les suiveurs. Les anciens documents (`authorId`, `authorName`, `createdAt`) ne sont pas effacés à part : personne ne les lit, et ils partent encore avec le voyage ou avec le membre retiré.
 
 Les numéros d'urgence de l'écran « Sécurité » sont une table fixe dans l'appli (`feature/trips/safety/EmergencyNumbers.kt`), jamais pour la France. Le pays d'une étape est lu par le géocodeur du téléphone à partir de son point : rien de nouveau n'est stocké.
 
