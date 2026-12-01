@@ -11,6 +11,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -39,7 +40,7 @@ class PlanningTripsTest {
     }
 
     @Test
-    fun `an ongoing trip shows today, a past one or one not followed does not`() = runTest {
+    fun `an ongoing trip shows today, a past one of the last months on its first day, one not followed never`() = runTest {
         val today = LocalDate.of(2027, 7, 15)
         val trips = FakeTrips(
             listOf(
@@ -51,11 +52,14 @@ class PlanningTripsTest {
         val vm = PlanningViewModel(FakeEvents(), FakeMembers(), "kid1", today = flowOf(today), trips = trips)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         val state = vm.uiState.value as PlanningUiState.Success
-        val day = state.days.single()
-        assertEquals(today, day.date)
+        assertEquals(listOf(LocalDate.of(2027, 7, 1), today), state.days.map { it.date })
+        val past = state.days.first()
+        assertEquals(listOf("past"), past.trips.map { it.trip.id })
+        assertFalse(past.trips.single().ongoing)
+        val day = state.days.last()
         assertEquals(listOf("now"), day.trips.map { it.trip.id })
         assertTrue(day.trips.single().ongoing)
-        assertEquals((15..20).map { LocalDate.of(2027, 7, it) }.toSet(), state.tripDays)
+        assertEquals((1..2).plus(10..20).map { LocalDate.of(2027, 7, it) }.toSet(), state.tripDays)
     }
 
     @Test
