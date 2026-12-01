@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Home
@@ -46,6 +47,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -338,19 +340,34 @@ private fun EndRow(text: String, day: LocalDate, icon: ImageVector, round: Color
     }
 }
 
-/** « 7/7 nuits planifiées » (F2 §1): a white pill with a small ring of progress. */
+/**
+ * « 7/7 nuits planifiées » (F2 §1): a white pill with a small ring of progress. Once every night is
+ * planned, « ✓ 13/13 » on light green (page d'un voyage v1 A).
+ */
 @Composable
-private fun PlannedPill(planned: Int, total: Int) {
+internal fun PlannedPill(planned: Int, total: Int) {
     val description = stringResource(R.string.timeline_planned_a11y, planned, total)
+    val done = total > 0 && planned >= total
     Row(
         Modifier
             .heightIn(min = 38.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(Color.White.copy(alpha = 0.75f))
+            .background(if (done) PlannedGreenBack else Color.White.copy(alpha = 0.75f))
             .padding(horizontal = 10.dp)
-            .semantics(mergeDescendants = true) { contentDescription = description },
+            .clearAndSetSemantics { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        if (done) {
+            Icon(Icons.Outlined.Check, contentDescription = null, tint = PlannedGreen, modifier = Modifier.size(18.dp))
+            Text(
+                stringResource(R.string.timeline_planned_done, planned, total),
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
+                color = PlannedGreen,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(start = 4.dp),
+            )
+            return@Row
+        }
         CircularProgressIndicator(
             progress = { if (total == 0) 1f else (planned.toFloat() / total).coerceIn(0f, 1f) },
             modifier = Modifier.size(22.dp),
@@ -367,6 +384,9 @@ private fun PlannedPill(planned: Int, total: Int) {
         )
     }
 }
+
+private val PlannedGreen = Color(0xFF1F5C3C)
+private val PlannedGreenBack = Color(0xFFE2F1E4)
 
 /**
  * A destination (F2 §1): a white card 76 dp high, rounded 32 — the photo of the place with its
