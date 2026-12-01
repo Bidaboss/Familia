@@ -48,7 +48,7 @@ import {
 } from './goodNews';
 import { actorUid, changeNotice, EventData, hasVisibleChange, Member, Notice, parisDay } from './logic';
 import { comingMembers, deleteEventAnswers, loadMembers, deleteMemberData, memberForUid, notify, notifyChange, releaseBringOf, Sender, sendDayBeforeReminders } from './store';
-import { deleteExpenseBook, ExpenseData, historyEntry, sendExpenseNotices, writeExpenseHistory } from './expenses';
+import { deleteExpenseBook, ExpenseData, historyEntry, writeExpenseHistory } from './expenses';
 import {
   addTripPhotoToBurst, deleteStepFilms, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteTripContents, isNewArrival, notifyArrival, sendArrivalReminders, StepData,
   sendTripPhotoDigests, TripDocumentData, tripDocumentFile, voiceNoteFile,
@@ -1108,8 +1108,8 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
   await sendDigests(getFirestore(), send, new Date());
   // And the polls whose end date has passed (récits 2 bis et 2 ter).
   await closeDuePolls(getFirestore(), new Date());
-  // And the day's notice of the accounts of each trip, once from 20 h (récit 16 bis).
-  await sendExpenseNotices(getFirestore(), send, new Date());
+  // The day's notice of the accounts (récit 16 bis) is no longer sent: the accounts left the app on
+  // 01/12/2026 (the family uses Tricount). The expenses already written stay in the base.
   // And, on Sunday at 4 h, the list of the good news photos linked to nothing (note C de #263).
   // Read only: nothing is deleted before the 21/11. A failure never stops the rest.
   if (orphanReportDue(new Date())) {

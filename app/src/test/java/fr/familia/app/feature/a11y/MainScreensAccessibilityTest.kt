@@ -60,7 +60,7 @@ class MainScreensAccessibilityTest {
 
     @Test
     fun `an event, for who manages it`() = compose.checkAccessibility {
-        EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, onAddToCalendar = {}, onShare = {}, onOpenExpenses = {})
+        EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, onAddToCalendar = {}, onShare = {})
     }
 
     @Test
