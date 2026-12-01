@@ -33,6 +33,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -176,16 +177,18 @@ private fun TitlePill(title: String, participants: List<String>, onEditTrip: (()
     }
 }
 
-/** « Du lun. 2 au lun. 9 août 2027 · 8 jours ✎ » (F1 §5.2): it opens « Modifier le voyage » for who may. */
+/**
+ * « 30 août → 12 sept. 2027 ✎ » (page d'un voyage v1 A): the dates on one line (the days are in the
+ * bar of the figures), the pencil in a white round at the right; it opens « Modifier le voyage » for who may.
+ */
 @Composable
 internal fun TripDatesRow(trip: Trip, onEditTrip: (() -> Unit)?, modifier: Modifier = Modifier) {
-    val (from, to) = tripRangeEnds(trip, weekday = true)
-    val days = tripLength(trip)
-    val range = if (trip.startDate == trip.endDate) stringResource(R.string.trips_one_day_on, to) else stringResource(R.string.trip_dates, from, to)
-    val line = stringResource(R.string.trips_dates_and_length, range, pluralStringResource(R.plurals.trips_days, days, days))
+    val (from, to) = tripRangeEnds(trip, weekday = false)
+    val line = if (trip.startDate == trip.endDate) stringResource(R.string.trips_one_day_on, to) else stringResource(R.string.trip_dates_arrow, from, to)
     val editLabel = stringResource(R.string.trip_edit_a11y)
     Row(
         modifier
+            .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(RoundedCornerShape(16.dp))
             .then(if (onEditTrip != null) Modifier.clickable(role = Role.Button, onClickLabel = editLabel, onClick = onEditTrip) else Modifier)
@@ -193,8 +196,15 @@ internal fun TripDatesRow(trip: Trip, onEditTrip: (() -> Unit)?, modifier: Modif
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(line, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.weight(1f, fill = false))
-        if (onEditTrip != null) Icon(Icons.Outlined.Edit, contentDescription = null, tint = InkSoft, modifier = Modifier.size(22.dp))
+        Text(line, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (onEditTrip != null) {
+            Icon(
+                Icons.Outlined.Edit,
+                contentDescription = null,
+                tint = Ink,
+                modifier = Modifier.size(48.dp).shadow(2.dp, CircleShape).clip(CircleShape).background(Color.White).padding(13.dp),
+            )
+        }
     }
 }
 
@@ -219,11 +229,13 @@ internal fun TripPeopleRow(people: List<Member>, names: List<String>, modifier: 
     }
 }
 
-/** « ✦ Enrichir le voyage avec une IA » (règle 30, F1 §5.5): a small peach pill, 56 dp to touch. */
+/** « ✨ Avec l'IA » (règle 30, page d'un voyage v1 A): a small peach pill beside who goes, 56 dp to touch. */
 @Composable
 internal fun TripEnrichPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val description = stringResource(R.string.trip_enrich_pill)
     Box(
-        modifier.heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick),
+        modifier.heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick)
+            .clearAndSetSemantics { contentDescription = description; role = Role.Button },
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(
@@ -233,7 +245,51 @@ internal fun TripEnrichPill(onClick: () -> Unit, modifier: Modifier = Modifier) 
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.trip_enrich_pill), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1)
+            Text(stringResource(R.string.trip_enrich_pill_short), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1)
+        }
+    }
+}
+
+/**
+ * « 🧳 Valise 8 », « 📄 Documents » and, without the globe, « 🗺️ Carte » (page d'un voyage v1 A et C):
+ * side by side right under the top, 42 dp to see in a zone of 56 dp to touch.
+ */
+@Composable
+internal fun TripQuickButtons(tools: List<TripTool>, modifier: Modifier = Modifier) {
+    if (tools.isEmpty()) return
+    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        tools.forEach { tool ->
+            Box(
+                Modifier
+                    .weight(1f)
+                    .heightIn(min = 56.dp)
+                    .clip(RoundedCornerShape(21.dp))
+                    .clickable(role = Role.Button, onClick = tool.onClick)
+                    .semantics(mergeDescendants = true) { contentDescription = tool.description },
+                contentAlignment = Alignment.Center,
+            ) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(42.dp)
+                        .clip(RoundedCornerShape(21.dp))
+                        .background(Color.White)
+                        .border(1.5.dp, Color(0xFFE5DCCF), RoundedCornerShape(21.dp))
+                        .padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    Text(tool.label, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF17333F), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                    tool.badge?.takeIf { it > 0 }?.let { count ->
+                        Box(
+                            Modifier.padding(start = 6.dp).height(20.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF17333F)).padding(horizontal = 7.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(count.coerceAtMost(99).toString(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        }
+                    }
+                }
+            }
         }
     }
 }
@@ -278,5 +334,35 @@ private fun ToolPill(tool: TripTool, modifier: Modifier) {
                 Text(count.coerceAtMost(99).toString(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
             }
         }
+    }
+}
+
+/**
+ * The band that stays at the top of the sheet once the photo has gone up (page d'un voyage v1 A):
+ * the name of the trip and « ✓ 13/13 » (its nights planned).
+ */
+@Composable
+internal fun TripStickyBand(title: String, planned: Int, total: Int, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .fillMaxWidth()
+            .shadow(3.dp)
+            .background(fr.familia.app.feature.trips.detail.TripPathColors.Sky)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(
+            title,
+            fontFamily = Fredoka,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold,
+            color = Ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (total > 0) PlannedPill(planned, total)
     }
 }

@@ -15,6 +15,7 @@ import fr.familia.app.core.share.ShareButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -365,19 +366,6 @@ private fun PathContent(
     // « Bien arrivé » stays at hand on the day of the step only (DESIGN-102 A), for those who go.
     val nextStep = remember(state.steps, state.today) { StepArrivalDay.stepOfToday(state.steps, state.today) }
     val showNext = nextStep != null && state.isParticipant
-    val notebookIndex = (if (withCover) 1 else 0) + 2 + (if (onOpenEnrich != null && state.isParticipant) 1 else 0) + (if (state.sendFailed) 1 else 0) + (if (showNext) 2 else 0)
-    // Opened from « Étapes » or « À prévoir » of the list: that part first, once.
-    var opened by rememberSaveable(state.trip.id) { mutableStateOf(false) }
-    LaunchedEffect(openAt) {
-        if (opened || openAt == null) return@LaunchedEffect
-        opened = true
-        when (openAt) {
-            TripPart.Steps -> listState.scrollToItem(notebookIndex)
-            // « À prévoir » has its own screen now (récit 98): the list opens « Valise » directly.
-            TripPart.ToBring -> Unit
-            TripPart.Expenses -> Unit
-        }
-    }
     val context = androidx.compose.ui.platform.LocalContext.current
     val placed = remember(state.steps) { state.steps.filter { it.hasPosition } }
     // A new try each time the trip opens (retour d'essai du 24/11): a failure is never kept for hours.
@@ -390,6 +378,32 @@ private fun PathContent(
     // The sheet and its heights stay when the map fails (spec A3): « Carte indisponible » and « Réessayer » above it.
     val mapLayout = satelliteToken.isNotBlank() && mapAllowed && !saving && placed.isNotEmpty()
     val satellite = mapLayout && !mapFailed
+    // Page d'un voyage v1 A et C: « Valise », « Documents » and, when no globe nor map is shown, « Carte », right under the top.
+    val packingLabel = stringResource(R.string.trip_quick_packing)
+    val packingDescription = if (packingCount == 0) stringResource(R.string.packing_round_ready) else pluralStringResource(R.plurals.packing_round_todo, packingCount, packingCount)
+    val documentsLabel = stringResource(R.string.trip_quick_documents)
+    val documentsDescription = stringResource(R.string.documents_round_description)
+    val mapLabel = stringResource(R.string.trip_quick_map)
+    val mapDescription = stringResource(R.string.trip_map_open_description)
+    val quickTools = buildList {
+        if (onOpenPacking != null && state.isParticipant) add(TripTool(packingLabel, packingDescription, onOpenPacking, badge = packingCount))
+        if (onOpenDocuments != null && state.isParticipant) add(TripTool(documentsLabel, documentsDescription, onOpenDocuments))
+        // The satellite map is already above the sheet (règle 23): « Carte » only without it (battery, TalkBack, no map).
+        if (onOpenMap != null && state.steps.isNotEmpty() && !satellite) add(TripTool(mapLabel, mapDescription, onOpenMap))
+    }
+    val notebookIndex = (if (withCover) 1 else 0) + 2 + (if (quickTools.isNotEmpty()) 1 else 0) + (if (state.sendFailed) 1 else 0) + (if (showNext) 2 else 0)
+    // Opened from « Étapes » or « À prévoir » of the list: that part first, once.
+    var opened by rememberSaveable(state.trip.id) { mutableStateOf(false) }
+    LaunchedEffect(openAt) {
+        if (opened || openAt == null) return@LaunchedEffect
+        opened = true
+        when (openAt) {
+            TripPart.Steps -> listState.scrollToItem(notebookIndex)
+            // « À prévoir » has its own screen now (récit 98): the list opens « Valise » directly.
+            TripPart.ToBring -> Unit
+            TripPart.Expenses -> Unit
+        }
+    }
     // An « APK de publication » without its token says so in « Plantages » (a test APK has none on purpose).
     LaunchedEffect(Unit) { if (satelliteToken.isBlank()) MapFailureLog.record(context, MapUnavailable.NoToken()) }
     // The sheet has three heights: low (the map above), high, and the whole screen (règle 8).
@@ -458,8 +472,13 @@ private fun PathContent(
     }
     if (mapLayout && level == 2) Spacer(Modifier.statusBarsPadding())
     if (mapLayout) SheetHandle(level, onLevel = { level = it.coerceIn(0, 2) })
+    // Page d'un voyage v1 A: once the photo is gone up, a band keeps the name of the trip and its nights in view.
+    val coverIndex = if (saving) 1 else 0
+    val coverGone by remember(withCover, coverIndex) { derivedStateOf { withCover && listState.firstVisibleItemIndex > coverIndex } }
+    val line = remember(state.trip, state.steps) { tripTimeline(state.trip, state.steps) }
+    Box(Modifier.weight(1f)) {
     LazyColumn(
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.fillMaxSize(),
         state = listState,
         // Room at the bottom so the add button never hides the last line.
         contentPadding = PaddingValues(bottom = FamiliaFabDefaults.ListBottomSpace),
@@ -471,15 +490,18 @@ private fun PathContent(
             item(key = "cover") { Box(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) { cover(state) } }
         }
         if (!satellite) item(key = "path") { TripPathIllustration(days, chosen, state.today, label, landscape = state.trip.landscape) }
-        // Fiche F1 §5.2 to §5.5: the dates, who goes, then « Enrichir le voyage avec une IA ».
+        // Page d'un voyage v1 A: the dates and their pencil, who goes with « Avec l'IA », then Valise, Documents (and Carte).
         item(key = "dates") {
-            TripDatesRow(state.trip, onEditTrip, Modifier.padding(start = 12.dp, end = 16.dp, top = 12.dp))
+            TripDatesRow(state.trip, onEditTrip, Modifier.padding(start = 12.dp, end = 16.dp, top = 4.dp))
         }
         item(key = "people") {
-            TripPeopleRow(state.people, state.participants, Modifier.padding(horizontal = ClaySpacing.screen, vertical = 4.dp))
+            Row(Modifier.fillMaxWidth().padding(horizontal = ClaySpacing.screen, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                TripPeopleRow(state.people, state.participants, Modifier.weight(1f))
+                if (onOpenEnrich != null && state.isParticipant) TripEnrichPill(onOpenEnrich, Modifier.padding(start = 8.dp))
+            }
         }
-        if (onOpenEnrich != null && state.isParticipant) {
-            item(key = "enrich") { TripEnrichPill(onOpenEnrich, Modifier.padding(horizontal = ClaySpacing.screen)) }
+        if (quickTools.isNotEmpty()) {
+            item(key = "quick") { TripQuickButtons(quickTools, Modifier.padding(horizontal = ClaySpacing.screen, vertical = 4.dp)) }
         }
         if (state.sendFailed) {
             item(key = "failed") {
@@ -517,13 +539,6 @@ private fun PathContent(
         item(key = "tools") {
             val tools = buildList {
                 if (onOpenExpenses != null && state.isParticipant) add(TripTool(stringResource(R.string.trip_expenses_short), stringResource(R.string.expenses_open), onOpenExpenses))
-                if (onOpenPacking != null && state.isParticipant) {
-                    val description = if (packingCount == 0) stringResource(R.string.packing_round_ready) else pluralStringResource(R.plurals.packing_round_todo, packingCount, packingCount)
-                    add(TripTool(stringResource(R.string.packing_round_label), description, onOpenPacking, badge = packingCount))
-                }
-                if (onOpenDocuments != null && state.isParticipant) add(TripTool(stringResource(R.string.documents_round_label), stringResource(R.string.documents_round_description), onOpenDocuments))
-                // The satellite map is already above the sheet (règle 23): « La carte » stays only for the fallback (TalkBack, no map).
-                if (onOpenMap != null && state.steps.isNotEmpty() && !satellite) add(TripTool(stringResource(R.string.trip_map_open), stringResource(R.string.trip_map_open_description), onOpenMap))
             }
             TripToolsGrid(tools, Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp))
         }
@@ -537,6 +552,8 @@ private fun PathContent(
                 AlbumPhotosSection(photos, photoActions, stringResource(empty))
             }
         }
+    }
+    if (coverGone) TripStickyBand(state.trip.title, line.planned, line.total, Modifier.align(Alignment.TopCenter))
     }
     }
     }
