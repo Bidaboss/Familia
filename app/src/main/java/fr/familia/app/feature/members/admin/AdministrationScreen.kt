@@ -67,6 +67,7 @@ import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.members.MembersViewModel.Companion.MAX_HOUSEHOLD_NAME
 import fr.familia.app.feature.members.RenameHouseholdDialog
+import fr.familia.app.feature.defis.admin.DefiListSection
 import fr.familia.app.feature.tree.MonthPick
 import java.time.YearMonth
 
@@ -379,14 +380,14 @@ private fun FamilyPage(
     }
 }
 
-/** 🏆 Défis: the challenge of this month and the next, until the list of the défis takes its place. */
+/**
+ * 🏆 Défis: the list of the défis of the month (récit 35 ter), which replaces the pick of the
+ * challenge. [challenges] and [onPickChallenge] go with the cleaning of the old challenge.
+ */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun ChallengesPage(challenges: List<MonthPick>, onPickChallenge: ((YearMonth, String) -> Unit)?) {
-    if (onPickChallenge != null && challenges.isNotEmpty()) {
-        AdminBlock(stringResource(R.string.administration_challenge_title)) { ChallengePickSection(challenges, onPickChallenge) }
-    } else {
-        AdminNote(stringResource(R.string.administration_challenges_empty))
-    }
+    DefiListSection()
 }
 
 /** 📣 Annonces: send a notification to the family, and the order of « À découvrir ». */
