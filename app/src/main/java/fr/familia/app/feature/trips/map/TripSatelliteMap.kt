@@ -157,6 +157,7 @@ fun TripSatelliteMap(
         if (!gaveUp[0]) {
             gaveUp[0] = true
             val reason = mapFailureReason(token, MapFailureLog.online(context), lastError[0], viewError, timedOut)
+            MapJournal.note("abandon : ${reason.javaClass.simpleName} ${reason.detail}")
             MapFailureLog.record(context, reason)
             GlobeHealth.markFailed(context)
             onFailed(reason)
@@ -165,6 +166,8 @@ fun TripSatelliteMap(
     val view = remember { arrayOfNulls<MapView>(1) }
     // How many times a style other than the look asked for was put right (retour du 01/12).
     val healed = remember { intArrayOf(0) }
+    // The last pitch said in the journal, so a still map writes it once.
+    val notedPitch = remember { intArrayOf(-1) }
     val applied = remember { arrayOf<Any?>(null, null, null, null, null, null) } // look, tilted, sheetHigh, selected, photos, sheet height
     val density = context.resources.displayMetrics.density
     // The rounds with a photo (récit 110), drawn once each photo is loaded; the others stay plain dots.
@@ -195,7 +198,14 @@ fun TripSatelliteMap(
             }
         }
     }
-    DisposableEffect(Unit) { onDispose { listener.forEach { it?.cancel() } } }
+    DisposableEffect(Unit) {
+        onDispose {
+            listener.forEach { it?.cancel() }
+            // The journal of this opening of the map goes to « Plantages » (admin only, retour du 01/12).
+            MapJournal.note("fermeture de la carte")
+            MapJournal.send(context)
+        }
+    }
     LaunchedEffect(Unit) {
         delay(MAP_STYLE_TIMEOUT_MS)
         if (!drawn) fail(null, true)
@@ -257,6 +267,7 @@ fun TripSatelliteMap(
                     MapboxOptions.accessToken = token
                     // No style of its own (retour du 01/12): a MapView loads Standard by default, which could
                     // land after the look asked for and leave a flat map in plan under « Satellite, 3D ».
+                    MapJournal.start("ouverture : réglage ${look.name}, ${if (tilted) "3D" else "2D"}, réseau ${if (MapFailureLog.online(context)) "oui" else "non"}, jeton ${if (token.startsWith("pk.")) "public" else "absent ou non public"}")
                     MapView(context, MapInitOptions(context, styleUri = null)).also { map ->
                         view[0] = map
                         // Règle 5: nothing but the map; the compass and the scale bar go too.
@@ -265,7 +276,11 @@ fun TripSatelliteMap(
                         keepAboveSheet(map, bottomPaddingDp, density)
                         applied[5] = bottomPaddingDp
                         // The style is there: the map shows, even while the last tiles still come (slow phone, slow network).
-                        listener[0] = map.mapboxMap.subscribeMapLoaded { drawn = true; GlobeHealth.markWorking(context) }
+                        listener[0] = map.mapboxMap.subscribeMapLoaded {
+                            drawn = true
+                            GlobeHealth.markWorking(context)
+                            MapJournal.note("carte affichée : style ${styleName(map.mapboxMap.getStyle()?.styleURI)}, inclinaison ${map.mapboxMap.cameraState.pitch.toInt()}°")
+                        }
                         listener[2] = map.mapboxMap.subscribeStyleLoaded {
                             drawn = true
                             restyling[0] = false
@@ -274,8 +289,10 @@ fun TripSatelliteMap(
                             // The style on screen is not the look asked for: asked again, twice at most, and said in « Plantages ».
                             val wanted = applied[0] as? MapLook
                             val loaded = map.mapboxMap.getStyle()?.styleURI
+                            MapJournal.note("style chargé : ${styleName(loaded)} (réglage ${wanted?.name ?: "?"}), inclinaison ${map.mapboxMap.cameraState.pitch.toInt()}°")
                             if (wanted != null && !styleShowsLook(loaded, wanted) && healed[0] < 2) {
                                 healed[0]++
+                                MapJournal.note("style différent du réglage : nouvelle demande ${healed[0]}/2")
                                 MapFailureLog.record(context, MapUnavailable.SdkError("style ${loaded.orEmpty().substringAfterLast('/')} au lieu de ${wanted.name}".take(60)))
                                 loadLook(map, wanted, points, names, arrived, nextIndex, selected, { fail(it, false) }, labels) { style -> showPhotos(style, points, names, arrived, nextIndex, labels, photoMarkers.toMap()) }
                                 val tilt = applied[1] as? Boolean ?: false
@@ -284,12 +301,17 @@ fun TripSatelliteMap(
                         }
                         listener[3] = map.mapboxMap.subscribeMapLoadingError { error ->
                             lastError[0] = mapErrorLine(error.type.toString(), error.message)
+                            MapJournal.note("erreur Mapbox ${error.type}${error.sourceId?.let { " $it" }.orEmpty()} : ${mapErrorLine(error.type.toString(), error.message).substringAfter(": ")}")
                             recordTileError(context, "TripSatelliteMap", error.type.toString(), error.sourceId, error.message)
                             // A missing tile or icon leaves the map; only a style that cannot load is the end.
                             if (error.type == MapLoadingErrorType.STYLE && (!drawn || restyling[0])) fail(null, false)
                         }
                         listener[1] = map.mapboxMap.subscribeMapIdle {
                             val camera = map.mapboxMap.cameraState
+                            if (camera.pitch.toInt() != notedPitch[0]) {
+                                notedPitch[0] = camera.pitch.toInt()
+                                MapJournal.note("caméra arrêtée : inclinaison ${notedPitch[0]}°, zoom ${"%.1f".format(java.util.Locale.ROOT, camera.zoom)}")
+                            }
                             memory.keep(camera.center.longitude(), camera.center.latitude(), camera.zoom, camera.bearing, camera.pitch)
                         }
                         loadLook(map, look, points, names, arrived, nextIndex, selected, { fail(it, false) }, labels, onRefused = { MapFailureLog.record(context, MapUnavailable.SdkError("couche $it".take(60))) }) { style -> showPhotos(style, points, names, arrived, nextIndex, labels, photoMarkers.toMap()) }
@@ -330,6 +352,7 @@ fun TripSatelliteMap(
                 }
                 val shownPhotos = photoMarkers.toMap()
                 if (applied[0] != look) {
+                    MapJournal.note("réglage appliqué : ${look.name}")
                     applied[0] = look
                     restyling[0] = true
                     applied[4] = shownPhotos
@@ -349,6 +372,7 @@ fun TripSatelliteMap(
                     if (applied[3] != selected) {
                         map.mapboxMap.getStyle()?.let { style -> showSelected(style, points, names, selected) }
                     }
+                    if (applied[1] != tilted) MapJournal.note("réglage appliqué : ${if (tilted) "3D" else "2D"}, caméra vers ${target.pitch?.toInt() ?: 0}°")
                     applied[1] = tilted; applied[2] = sheetHigh; applied[3] = selected
                     map.camera.easeTo(target, mapAnimationOptions { duration(if (selected != null) 900L else 600L) })
                 }
@@ -384,14 +408,16 @@ fun TripSatelliteMap(
             look = before.look
             tilted = before.tilted
             settingsOpen = false
+            MapJournal.note("réglages annulés : ${before.look.name}, ${if (before.tilted) "3D" else "2D"}")
         }
         // F7 (E-56): a cream sheet over the darkened map, no dialog.
         MapSettingsSheet(
             look = look,
             tilted = tilted,
-            onLook = { look = it },
-            onTilted = { tilted = it },
+            onLook = { look = it; MapJournal.note("réglage choisi : ${it.name}") },
+            onTilted = { tilted = it; MapJournal.note("réglage choisi : ${if (it) "3D" else "2D"}") },
             onSave = {
+                MapJournal.note("réglages enregistrés : ${look.name}, ${if (tilted) "3D" else "2D"}")
                 MapSettingsStore.save(context, MapSettings(look, tilted))
                 settingsOpen = false
             },
@@ -468,16 +494,22 @@ private fun loadLook(view: MapView, look: MapLook, points: List<GeoPoint>, names
     val satellite = look == MapLook.Satellite
     // E-49: Standard Satellite showed only its neutral vector background on the phones of the family;
     // the classic Satellite Streets has the imagery in its own colours, with the roads and the names.
+    MapJournal.note("style demandé : ${styleName(styleOfLook(look))} (${look.name})")
     view.mapboxMap.loadStyle(styleOfLook(look)) { style ->
+        MapJournal.note("loadStyle terminé : ${styleName(style.styleURI)}")
         runCatching {
             if (satellite) configureSatelliteGlobe(style, GlobeLook.LIST_DEFAULT)
             // E-54: the names of the map in French (continents, countries, towns), as the app.
             runCatching { style.localizeLabels(java.util.Locale.FRENCH) }
             val refused = drawSteps(style, points, names, arrived, next, selected, trail = if (satellite) "#FFFFFF" else "#333333", labels = labels)
             // Only the rounds are the map of the trip: a refused name, number or ring leaves it (and says so).
+            if (refused.isNotEmpty()) MapJournal.note("couches refusées : ${refused.joinToString(" ; ").take(80)}")
             if (refused.isNotEmpty()) onRefused(refused.first())
             if (refused.any { line -> ESSENTIAL_LAYERS.any { line.startsWith("$it:") } }) throw IllegalStateException(refused.joinToString(" ; "))
-        }.onFailure { onFailed(it) }
+        }.onFailure {
+            MapJournal.note("loadStyle échoué : ${viewErrorLine(it)}")
+            onFailed(it)
+        }
         // The photos are an extra: a failure there leaves the plain rounds.
         runCatching { afterDraw(style) }
     }
