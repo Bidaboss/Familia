@@ -9,7 +9,6 @@ import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.TreeRepository
 import fr.familia.app.core.model.CapsuleLeftover
 import fr.familia.app.core.model.ChallengeRotation
-import fr.familia.app.feature.discover.DiscoverModule
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
@@ -77,11 +76,6 @@ class AdministrationViewModel(
 
     /** True when the server refused a change: the screen says so once. */
     val actionFailed: StateFlow<Boolean> = _actionFailed.asStateFlow()
-
-    /** The order of « À découvrir » saved in config/app (AVIS-19 partie 2); empty: the default. */
-    val discoverOrder: StateFlow<List<String>> = (appConfig?.observeAppConfig()?.map { it.discoverOrder } ?: emptyFlow())
-        .catch { e -> if (e is CancellationException) throw e }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /**
      * The « Consommation » card (PRD, récit 1 sexies): [ConsumptionCard.Waiting] before the first
@@ -178,20 +172,6 @@ class AdministrationViewModel(
         viewModelScope.launch {
             try {
                 repo.pick(month, choiceId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _actionFailed.value = true
-            }
-        }
-    }
-
-    /** Saves the order of « À découvrir » for the whole family. */
-    fun saveDiscoverOrder(order: List<DiscoverModule>) {
-        val repo = appConfig ?: return
-        viewModelScope.launch {
-            try {
-                repo.setDiscoverOrder(order.map { it.key })
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

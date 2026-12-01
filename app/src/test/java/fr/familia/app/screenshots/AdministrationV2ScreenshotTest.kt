@@ -45,7 +45,6 @@ class AdministrationV2ScreenshotTest {
                 crashCount = 1,
                 onOpenAnnouncements = {},
                 onOpenOfferedSurprises = {},
-                onSaveDiscoverOrder = {},
                 initialPage = page,
             )
         }

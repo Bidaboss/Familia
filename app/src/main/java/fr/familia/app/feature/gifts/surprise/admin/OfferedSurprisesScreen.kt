@@ -1,21 +1,21 @@
 package fr.familia.app.feature.gifts.surprise.admin
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CardGiftcard
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -25,22 +25,29 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.OfferedSurprise
-import fr.familia.app.core.theme.ClayTint
-import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.ClayCard
-import fr.familia.app.core.ui.EmptyState
-import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.ModuleEmoji
+import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.feature.help.HelpButton
+import fr.familia.app.feature.help.ScreenHelp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -56,10 +63,11 @@ sealed interface OfferedSurprisesState {
 private val dayFormat = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)
 
 /**
- * « Surprises offertes récemment » (brief § 9): the title, the date and the person, never what was
- * inside; « Annuler C'est offert » with a confirmation puts it back « À confirmer » for its members.
+ * « Surprises offertes récemment » (brief § 9), in the glass of the rest of the app (maquette
+ * design/administration/surprises-offertes-v1.png, l'admin 01/12): the photo of the theme, one glass
+ * card per surprise with « Annuler » style D. The title, the date and the person, never what was
+ * inside; « Annuler » with a confirmation puts it back « À confirmer » for its members.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OfferedSurprisesScreen(
     state: OfferedSurprisesState,
@@ -69,36 +77,35 @@ fun OfferedSurprisesScreen(
     onFailureShown: () -> Unit = {},
 ) {
     var cancelling by rememberSaveable { mutableStateOf<String?>(null) }
-    Scaffold(
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.offered_surprises_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-            )
-        },
+    GlassPage(
+        title = stringResource(R.string.offered_surprises_title),
+        onBack = onBack,
+        actions = { HelpButton(ScreenHelp.Administration) },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 OfferedSurprisesState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                OfferedSurprisesState.Error -> EmptyState(
-                    icon = Icons.Outlined.CardGiftcard,
-                    title = stringResource(R.string.offered_surprises_error_title),
-                    body = stringResource(R.string.offered_surprises_error_body),
+                OfferedSurprisesState.Error -> GlassMessage(
+                    stringResource(R.string.offered_surprises_error_title),
+                    stringResource(R.string.offered_surprises_error_body),
                 )
                 is OfferedSurprisesState.Ready -> if (state.surprises.isEmpty()) {
-                    EmptyState(
-                        icon = Icons.Outlined.CardGiftcard,
-                        title = stringResource(R.string.offered_surprises_empty_title),
-                        body = stringResource(R.string.offered_surprises_empty_body),
+                    GlassMessage(
+                        stringResource(R.string.offered_surprises_empty_title),
+                        stringResource(R.string.offered_surprises_empty_body),
                     )
                 } else {
-                    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        item(key = "intro") {
-                            Text(stringResource(R.string.offered_surprises_intro), style = MaterialTheme.typography.bodyLarge)
-                        }
-                        items(state.surprises, key = { it.id }) { surprise ->
+                    Column(
+                        Modifier
+                            .fillMaxSize()
+                            .verticalScroll(rememberScrollState())
+                            .padding(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 8.dp, bottom = 24.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        state.surprises.forEach { surprise ->
                             OfferedCard(surprise, onCancel = { cancelling = surprise.id })
                         }
+                        GlassNote(stringResource(R.string.offered_surprises_empty_body))
                     }
                 }
             }
@@ -131,32 +138,93 @@ fun OfferedSurprisesScreen(
     }
 }
 
+/** One surprise in its glass card: 🎁 in a pale round, the title, for whom and when, then « Annuler ». */
 @Composable
 private fun OfferedCard(surprise: OfferedSurprise, onCancel: () -> Unit) {
-    ClayCard(modifier = Modifier.fillMaxWidth(), tint = ClayTint.Family) {
-        Text(surprise.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
-        Text(
-            surprise.date?.let { stringResource(R.string.offered_surprises_for_on, surprise.beneficiaryName, dayFormat.format(it)) }
-                ?: stringResource(R.string.offered_surprises_for, surprise.beneficiaryName),
-            style = MaterialTheme.typography.bodyLarge,
-        )
-        surprise.offeredAt?.let {
-            Text(
-                stringResource(R.string.offered_surprises_offered_on, dayFormat.format(it.atZone(ZoneId.systemDefault()))),
-                style = MaterialTheme.typography.bodySmall,
-                color = FamiliaClay.colors.onTintVariant(ClayTint.Family),
-            )
-        }
-        if (surprise.cancelAsked) {
-            Text(
-                stringResource(R.string.offered_surprises_cancel_asked),
-                style = MaterialTheme.typography.bodyMedium,
-                color = FamiliaClay.colors.onTintVariant(ClayTint.Family),
-            )
-        } else {
-            OutlinedButton(onClick = onCancel, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.offered_surprises_cancel))
+    val large = isLargeText()
+    Column(Modifier.fillMaxWidth().creamGlass().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        GlassInk {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(GlassColors.LilacPale),
+                    contentAlignment = Alignment.Center,
+                ) { ModuleEmoji("🎁", 24.sp) }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(
+                        surprise.title,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 17.sp,
+                        color = GlassColors.Brown,
+                        modifier = Modifier.semantics { heading() },
+                    )
+                    Text(
+                        surprise.date?.let { stringResource(R.string.offered_surprises_for_on, surprise.beneficiaryName, dayFormat.format(it)) }
+                            ?: stringResource(R.string.offered_surprises_for, surprise.beneficiaryName),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp,
+                        color = GlassColors.Soft,
+                    )
+                    surprise.offeredAt?.let {
+                        Text(
+                            stringResource(R.string.offered_surprises_offered_on, dayFormat.format(it.atZone(ZoneId.systemDefault()))),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp,
+                            color = GlassColors.Soft,
+                        )
+                    }
+                }
+                if (!surprise.cancelAsked && !large) {
+                    Spacer(Modifier.width(10.dp))
+                    GlassButton(stringResource(R.string.offered_surprises_cancel_short), onClick = onCancel, strong = true)
+                }
             }
+            if (surprise.cancelAsked) {
+                Text(
+                    stringResource(R.string.offered_surprises_cancel_asked),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 14.sp,
+                    color = GlassColors.Warning,
+                )
+            } else if (large) {
+                // Large text: the button on its own line, so no word is cut in two.
+                GlassButton(stringResource(R.string.offered_surprises_cancel_short), onClick = onCancel, strong = true, modifier = Modifier.fillMaxWidth())
+            }
+        }
+    }
+}
+
+/** A sentence under the cards, on the glass. */
+@Composable
+private fun GlassNote(text: String) {
+    Box(Modifier.fillMaxWidth().creamGlass(radius = 18.dp).padding(horizontal = 16.dp, vertical = 10.dp)) {
+        GlassInk { Text(text, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlassColors.Soft) }
+    }
+}
+
+/** Nothing to show (empty or unreadable): 🎁, a title and a sentence in one glass card. */
+@Composable
+private fun GlassMessage(title: String, body: String) {
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(horizontal = ClaySpacing.screen, vertical = 96.dp)
+            .creamGlass()
+            .padding(20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        GlassInk {
+            ModuleEmoji("🎁", 44.sp)
+            Text(
+                title,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 22.sp,
+                color = GlassColors.Brown,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(body, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GlassColors.Soft, textAlign = TextAlign.Center)
         }
     }
 }

@@ -74,6 +74,10 @@ import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import coil.compose.AsyncImage
@@ -228,26 +232,20 @@ fun FeedbackListScreen(
     var answering by rememberSaveable { mutableStateOf<String?>(null) }
     var copied by rememberSaveable { mutableStateOf<String?>(null) }
     val clipboard = LocalClipboardManager.current
-    Scaffold(
-        modifier = Modifier.themeBackground(),
-        containerColor = Color.Transparent,
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(if (forAdmin) R.string.feedback_list_title else R.string.feedback_mine_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-            )
-        },
+    GlassPage(
+        title = stringResource(if (forAdmin) R.string.feedback_list_title else R.string.feedback_mine_title),
+        onBack = onBack,
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 FeedbackListState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                FeedbackListState.Error -> EmptyState(
+                FeedbackListState.Error -> GlassEmptyState(
                     icon = Icons.Outlined.Lightbulb,
                     title = stringResource(R.string.feedback_list_error_title),
                     body = stringResource(R.string.feedback_list_error_body),
                 )
                 is FeedbackListState.Ready -> if (state.items.isEmpty()) {
-                    EmptyState(
+                    GlassEmptyState(
                         icon = Icons.Outlined.Lightbulb,
                         title = stringResource(if (forAdmin) R.string.feedback_list_empty_title else R.string.feedback_mine_empty_title),
                         body = stringResource(if (forAdmin) R.string.feedback_list_empty_body else R.string.feedback_mine_empty_body),
@@ -256,11 +254,12 @@ fun FeedbackListScreen(
                     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(state.items, key = { it.id }) { item ->
                             val fresh = item.status == Feedback.Status.New
-                            val tint = if (forAdmin && fresh) ClayTint.Family else ClayTint.Plain
-                            ClayCard(modifier = Modifier.fillMaxWidth(), tint = tint) {
+                            GlassCard {
                                 Text(
                                     stringResource(R.string.feedback_card_head, stringResource(kindLabel(item.kind)), stringResource(statusLabel(item.status))),
                                     style = MaterialTheme.typography.labelLarge,
+                                    // A new one in the orange of what waits (it was the Famille tint).
+                                    color = if (forAdmin && fresh) GlassColors.Orange else GlassColors.Soft,
                                 )
                                 Text(item.text, style = MaterialTheme.typography.bodyLarge)
                                 item.screenshot?.let { path ->
@@ -285,7 +284,7 @@ fun FeedbackListScreen(
                                 Text(
                                     if (forAdmin) feedbackLine(item) else feedbackDay(item),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = FamiliaClay.colors.onTintVariant(tint),
+                                    color = GlassColors.Soft,
                                 )
                                 if (forAdmin) {
                                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
