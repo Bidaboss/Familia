@@ -1,51 +1,49 @@
 package fr.familia.app.core.whatsnew
 
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountTree
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.CardGiftcard
-import androidx.compose.material.icons.outlined.Celebration
-import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material.icons.outlined.HourglassEmpty
-import androidx.compose.material.icons.outlined.HowToVote
-import androidx.compose.material.icons.outlined.Luggage
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.PhotoAlbum
-import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.QuestionAnswer
-import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material.icons.outlined.VolunteerActivism
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.graphics.Color
 
 /**
  * The screens « Essayer » can open, by the key written in the field `open` of a card
- * (docs/whats-new/README.md). Each one has the icon of the card's Argile illustration. FamiliaApp
- * does the navigation.
+ * (docs/whats-new/README.md). Each one has the emoji and the pale color of the card's round tile
+ * (maquette design/quoi-de-neuf/quoi-de-neuf-v1, 01/12). FamiliaApp does the navigation.
  */
-enum class WhatsNewTarget(val key: String, val icon: ImageVector) {
-    Home("home", Icons.Outlined.Home),
-    Planning("planning", Icons.Outlined.CalendarMonth),
-    Gifts("gifts", Icons.Outlined.CardGiftcard),
-    HelpRequests("helpRequests", Icons.Outlined.VolunteerActivism),
-    Members("members", Icons.Outlined.Groups),
-    Recipes("recipes", Icons.Outlined.Restaurant),
-    Trips("trips", Icons.Outlined.Luggage),
-    Polls("polls", Icons.Outlined.HowToVote),
-    Capsules("capsules", Icons.Outlined.HourglassEmpty),
-    Genealogy("genealogy", Icons.Outlined.AccountTree),
-    WeeklyQuestion("weeklyQuestion", Icons.Outlined.QuestionAnswer),
-    GoodNews("goodNews", Icons.Outlined.Celebration),
-    JoinMe("joinMe", Icons.Outlined.Place),
-    Appearance("appearance", Icons.Outlined.Palette),
-    WhoIsIt("whoIsIt", Icons.Outlined.PhotoAlbum),
+enum class WhatsNewTarget(val key: String, val emoji: String, val tint: Color) {
+    Home("home", "🏡", WhatsNewTints.Yellow),
+    Planning("planning", "📅", WhatsNewTints.Blue),
+    Gifts("gifts", "🎁", WhatsNewTints.Pink),
+    HelpRequests("helpRequests", "🤝", WhatsNewTints.Peach),
+    Members("members", "👪", WhatsNewTints.Green),
+    Recipes("recipes", "🍲", WhatsNewTints.Peach),
+    Trips("trips", "🧳", WhatsNewTints.Blue),
+    Polls("polls", "🗳️", WhatsNewTints.Peach),
+    Capsules("capsules", "🕰️", WhatsNewTints.Lilac),
+    Genealogy("genealogy", "🌳", WhatsNewTints.Green),
+    WeeklyQuestion("weeklyQuestion", "💬", WhatsNewTints.Lilac),
+    GoodNews("goodNews", "🎉", WhatsNewTints.Yellow),
+    JoinMe("joinMe", "📍", WhatsNewTints.Pink),
+    Appearance("appearance", "🎨", WhatsNewTints.Lilac),
+    WhoIsIt("whoIsIt", "🧐", WhatsNewTints.Blue),
     ;
 
     companion object {
         fun of(key: String?): WhatsNewTarget? = entries.firstOrNull { it.key == key }
 
-        /** The illustration of a card without a screen to open. */
-        val defaultIcon: ImageVector = Icons.Outlined.AutoAwesome
+        /** The tile of a card without a screen to open. */
+        const val DEFAULT_EMOJI = "✨"
+        val defaultTint: Color = WhatsNewTints.Yellow
+
+        /** The tile of the corrections: a wrench on pale green. */
+        const val FIXES_EMOJI = "🔧"
+        val fixesTint: Color = WhatsNewTints.Green
     }
+}
+
+/** The pale colors of the tiles (maquette du 01/12), always on the light cream glass. */
+object WhatsNewTints {
+    val Lilac = Color(0xFFECE6FA)
+    val Peach = Color(0xFFFDE3C8)
+    val Green = Color(0xFFDDF0E3)
+    val Blue = Color(0xFFDDEBF7)
+    val Pink = Color(0xFFFBE0E6)
+    val Yellow = Color(0xFFFFF1C2)
 }

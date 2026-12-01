@@ -144,4 +144,12 @@ class WhatsNewTest {
         assertNull(WhatsNewCard("x", "t", "b", open = "inconnu").target)
         assertTrue(WhatsNew.parse(null).isEmpty())
     }
+
+    @Test
+    fun `fix lines lose their bullet and blank lines`() {
+        assertEquals(
+            listOf("Albums plus rapides", "Annuler une surprise", "Une heure juste"),
+            fixLines("• Albums plus rapides\n\n- Annuler une surprise\n  Une heure juste  "),
+        )
+    }
 }

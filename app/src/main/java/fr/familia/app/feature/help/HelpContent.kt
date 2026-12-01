@@ -36,6 +36,8 @@ enum class ScreenHelp(
     Administration(R.string.help_screen_administration_title, R.string.help_screen_administration_body),
     /** The long help of the Notifications moved into their « ? » (refonte, lot 3). */
     Notifications(R.string.notifications_title, R.string.notifications_events_help),
+    /** The « ? » of the « Quoi de neuf ? » page (maquette du 01/12). */
+    WhatsNew(R.string.whats_new_title, R.string.help_screen_whats_new_body),
 }
 
 /** Who sees a topic of the help page: the functions they can use. */

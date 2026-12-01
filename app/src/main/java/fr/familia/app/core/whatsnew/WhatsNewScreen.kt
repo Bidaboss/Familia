@@ -8,7 +8,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -23,14 +22,33 @@ import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalPhotoTheme
-import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.ModuleEmoji
+import fr.familia.app.feature.help.HelpButton
+import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.core.viewas.LocalViewAs
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
@@ -65,9 +83,15 @@ fun WhatsNewScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Habillage « photo + verre » (brief du 01/12, lot 4): the photo of the theme, « ← » in a cream
-    // round, each card on the cream glass, the version names in white over the photo.
-    GlassPage(title = stringResource(R.string.whats_new_title), onBack = onBack, modifier = modifier) { padding ->
+    // Maquette design/quoi-de-neuf/quoi-de-neuf-v1 (01/12): the photo of the theme, « ← » and « ? » in
+    // cream rounds, each version in a dark pill edged in orange (like the days of the gazette), then one
+    // glass card per novelty; the cards of the latest version carry « NOUVEAU ».
+    GlassPage(
+        title = stringResource(R.string.whats_new_title),
+        onBack = onBack,
+        modifier = modifier,
+        actions = { HelpButton(ScreenHelp.WhatsNew) },
+    ) { padding ->
         if (history.isEmpty()) {
             GlassEmptyState(
                 icon = Icons.Outlined.AutoAwesome,
@@ -79,25 +103,110 @@ fun WhatsNewScreen(
         }
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
-            contentPadding = PaddingValues(horizontal = ClaySpacing.screen, vertical = 16.dp),
+            contentPadding = PaddingValues(horizontal = ClaySpacing.screen, vertical = 12.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            history.forEach { (release, cards) ->
+            history.forEachIndexed { index, (release, cards) ->
+                val latest = index == 0
                 item(key = "v-${release.id}") {
-                    val photo = LocalPhotoTheme.current != null
-                    Text(
-                        stringResource(R.string.whats_new_version, release.versionName),
-                        style = MaterialTheme.typography.titleMedium.copy(shadow = if (photo) PhotoTitleShadow else null),
-                        color = if (photo) Color.White else Color.Unspecified,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier.padding(top = 8.dp, start = 4.dp).semantics { heading() },
-                    )
+                    VersionPill(release.versionName, latest, Modifier.padding(top = if (latest) 4.dp else 14.dp))
                 }
                 items(cards, key = { "c-${release.id}-${it.id}" }) { card ->
-                    WhatsNewCardView(card, child, onOpen, glass = true)
+                    if (card.fixes) {
+                        FixesHistoryCard(card, child)
+                    } else {
+                        NoveltyCard(card, child, isNew = latest, onOpen = onOpen)
+                    }
                 }
             }
         }
+    }
+}
+
+/** « ✨ Version 0.2.801 »: brown, edged in orange, centered; the older versions a little lighter. */
+@Composable
+private fun VersionPill(versionName: String, latest: Boolean, modifier: Modifier = Modifier) {
+    val shape = RoundedCornerShape(24.dp)
+    Box(modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier
+                .shadow(4.dp, shape, clip = false)
+                .clip(shape)
+                .background(if (latest) GlassColors.Brown else GlassColors.Brown.copy(alpha = 0.85f))
+                .border(2.dp, if (latest) VersionEdge else VersionEdge.copy(alpha = 0.7f), shape)
+                .heightIn(min = 44.dp)
+                .padding(start = 8.dp, end = 20.dp, top = 6.dp, bottom = 6.dp)
+                .semantics(mergeDescendants = true) { heading() },
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier.size(26.dp).clip(CircleShape).background(VersionEdge).clearAndSetSemantics { },
+            ) {
+                ModuleEmoji(WhatsNewTarget.DEFAULT_EMOJI, 14.sp)
+            }
+            Text(
+                stringResource(R.string.whats_new_version, versionName),
+                color = Color.White,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 16.sp,
+            )
+        }
+    }
+}
+
+/** The orange of the version pill, as the coral edge of the days of the gazette. */
+private val VersionEdge = Color(0xFFF2A25C)
+
+/** A novelty: its tile, title and sentence side by side, then « Essayer »; « NOUVEAU » on the latest version. */
+@Composable
+private fun NoveltyCard(card: WhatsNewCard, child: Boolean, isNew: Boolean, onOpen: ((WhatsNewTarget) -> Unit)?) {
+    val target = card.target
+    Box {
+        GlassCard(Modifier.padding(top = if (isNew) 6.dp else 0.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+                WhatsNewTile(card, size = 48.dp, radius = 16.dp, emojiSize = 24.sp)
+                Column(Modifier.weight(1f).padding(end = if (isNew) 40.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(card.titleFor(child), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 21.sp)
+                    Text(card.bodyFor(child), color = WhatsNewInk.Body, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp)
+                }
+            }
+            if (target != null && onOpen != null) {
+                GlassButton(stringResource(R.string.whats_new_try), onClick = { onOpen(target) }, strong = true, modifier = Modifier.padding(top = 6.dp))
+            }
+        }
+        if (isNew) {
+            Text(
+                stringResource(R.string.whats_new_new_tag).uppercase(java.util.Locale.FRANCE),
+                color = GlassColors.Brown,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 12.sp,
+                letterSpacing = 0.7.sp,
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(end = 12.dp)
+                    .rotate(4f)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(NewTagColor)
+                    .padding(horizontal = 10.dp, vertical = 4.dp),
+            )
+        }
+    }
+}
+
+/** The yellow of « NOUVEAU ». */
+private val NewTagColor = Color(0xFFF5C84A)
+
+/** The corrections of a version: « 🔧 » and the title, then the ticked lines, on a lighter glass. */
+@Composable
+private fun FixesHistoryCard(card: WhatsNewCard, child: Boolean) {
+    GlassCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            ModuleEmoji(WhatsNewTarget.FIXES_EMOJI, 16.sp)
+            Text(card.titleFor(child), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.semantics { heading() })
+        }
+        FixesList(fixLines(card.bodyFor(child)), Modifier.padding(top = 4.dp), framed = false)
     }
 }
 

@@ -6,6 +6,7 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.whatsnew.ShownCard
 import fr.familia.app.core.whatsnew.WhatsNewScreen
+import fr.familia.app.core.whatsnew.WhatsNewSheetColor
 import fr.familia.app.core.whatsnew.WhatsNewSheetContent
 import fr.familia.app.core.whatsnew.previewWhatsNew
 import org.junit.Test
@@ -21,7 +22,7 @@ import org.robolectric.annotation.GraphicsMode
 class WhatsNewScreenshotTest {
 
     private val sheet: @Composable () -> Unit = {
-        Surface {
+        Surface(color = WhatsNewSheetColor) {
             WhatsNewSheetContent(previewWhatsNew.cards.map { ShownCard(it, previewWhatsNew) }, child = false, onGo = {}, onLater = {}, onTry = {})
         }
     }
