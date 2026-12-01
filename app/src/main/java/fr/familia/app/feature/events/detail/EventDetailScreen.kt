@@ -20,7 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ReceiptLong
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Event
@@ -90,14 +89,6 @@ import java.time.LocalTime
 import java.time.format.TextStyle as JavaTextStyle
 import java.util.Locale
 
-/**
- * « Comptes de l'événement » (PRODUIT-57) opens for an adult who answered « Je viens », or for the
- * author of the event. « Peut-être » does not count, and a child never sees it.
- */
-internal fun canOpenExpenses(state: EventDetailUiState.Success, me: Member): Boolean =
-    me.profile == MemberProfile.Adult &&
-        (state.event.authorId == me.id || state.answerers.any { it.isMe && it.status == RsvpStatus.Yes })
-
 /** An event, read only, and "qui vient" for the member and their children. Stateless. */
 @Composable
 fun EventDetailScreen(
@@ -111,8 +102,6 @@ fun EventDetailScreen(
     onAddToCalendar: (() -> Unit)? = null,
     /** « Partager » vers une messagerie (PRD, récit 31); hidden when null. */
     onShare: (() -> Unit)? = null,
-    /** « Comptes de l'événement » (PRODUIT-57), set only for whom [canOpenExpenses] lets in; hidden when null. */
-    onOpenExpenses: (() -> Unit)? = null,
     /** Above the title: the cover of the event (récit 44), when its module is on. */
     header: @Composable () -> Unit = {},
     // Last, so a trailing lambda stays the album.
@@ -153,7 +142,7 @@ fun EventDetailScreen(
                         GlassButton(stringResource(R.string.action_retry), onClick = onRetry, strong = true)
                     },
                 )
-                is EventDetailUiState.Success -> Content(state, onAnswer, onAddToCalendar, onOpenExpenses, album, header)
+                is EventDetailUiState.Success -> Content(state, onAnswer, onAddToCalendar, album, header)
             }
         }
     }
@@ -186,7 +175,6 @@ private fun Content(
     state: EventDetailUiState.Success,
     onAnswer: (String, RsvpStatus) -> Unit,
     onAddToCalendar: (() -> Unit)?,
-    onOpenExpenses: (() -> Unit)?,
     album: @Composable () -> Unit,
     header: @Composable () -> Unit,
 ) {
@@ -199,7 +187,7 @@ private fun Content(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         header()
-        HeaderTile(state, onAddToCalendar, onOpenExpenses)
+        HeaderTile(state, onAddToCalendar)
         FormTile(Icons.Outlined.Groups, stringResource(R.string.rsvp_title)) {
             state.answerers.forEach { AnswerRow(it, onAnswer) }
             if (state.sendFailed) {
@@ -240,14 +228,13 @@ private fun Content(
 /**
  * The head of the page (récit 85): the box of the day and the title, the day and the hour, the
  * place in a band with « Itinéraire » (récit 74), who it is for, the note with its @, then
- * « Ajouter à mon agenda » and « Les comptes » when they are offered.
+ * « Ajouter à mon agenda » when it is offered.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HeaderTile(
     state: EventDetailUiState.Success,
     onAddToCalendar: (() -> Unit)?,
-    onOpenExpenses: (() -> Unit)?,
 ) {
     val event = state.event
     EventSectionTile {
@@ -299,11 +286,10 @@ private fun HeaderTile(
             color = colors.onSurfaceVariant,
         )
         event.note?.let { MentionText(it, event.mentionIds, style = MaterialTheme.typography.bodyLarge) }
-        if (onAddToCalendar != null || onOpenExpenses != null) {
+        if (onAddToCalendar != null) {
             // Secondary actions stay outlined (DESIGN-11): the one dark choice of the page is the answer.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 onAddToCalendar?.let { PillButton(Icons.Outlined.CalendarMonth, stringResource(R.string.calendar_add), it) }
-                onOpenExpenses?.let { PillButton(Icons.AutoMirrored.Outlined.ReceiptLong, stringResource(R.string.event_detail_expenses), it) }
             }
         }
     }
