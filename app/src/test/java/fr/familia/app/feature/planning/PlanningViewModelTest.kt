@@ -79,6 +79,18 @@ class PlanningViewModelTest {
     }
 
     @Test
+    fun `a birthday of the last three months stays in the planning, with its age then`() = runTest {
+        val family = TestFamily.family.copy(
+            members = TestFamily.family.members.map { if (it.id == "kid2") it.copy(birthDate = LocalDate.of(2016, 11, 12)) else it },
+        )
+        val vm = PlanningViewModel(FakeEvents(), FakeMembers(family), "adult1", today = flowOf(today))
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        val days = (vm.uiState.value as PlanningUiState.Success).days
+        assertEquals(listOf(LocalDate.of(2026, 11, 12), LocalDate.of(2027, 11, 12)), days.map { it.date })
+        assertEquals(10, days.first().birthdays.single().age)
+    }
+
+    @Test
     fun `birthdays appear on their day, before the events, with nothing stored`() = runTest {
         val family = TestFamily.family.copy(
             members = TestFamily.family.members.map { if (it.id == "kid2") it.copy(birthDate = LocalDate.of(2016, 12, 24)) else it },
