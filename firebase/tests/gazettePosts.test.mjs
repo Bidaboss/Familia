@@ -71,6 +71,33 @@ describe('publish (récit 117)', () => {
   });
 });
 
+describe('« 📅 Événement » (Albums v2, Q1)', () => {
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'events/e1'), { title: 'Repas', date: '2026-11-21', authorId: 'adult1' });
+      await setDoc(doc(db, 'events/help'), { title: 'Coup de main', date: '2026-11-21', authorId: 'adult1', targetType: 'members', memberIds: ['adult2'] });
+    });
+  });
+
+  test('a publication names an event every member sees, which exists', async () => {
+    const db = as(env, ADULT);
+    await assertSucceeds(setDoc(ref(db, 'p1'), post(ADULT, { eventId: 'e1' })));
+    await assertFails(setDoc(ref(db, 'p2'), post(ADULT, { eventId: 'gone' })));
+    await assertFails(setDoc(ref(db, 'p3'), post(ADULT, { eventId: 'help' })));
+    await assertFails(setDoc(ref(db, 'p4'), post(ADULT, { eventId: 'e1:x' })));
+    await assertFails(setDoc(ref(db, 'p5'), post(ADULT, { eventId: 3 })));
+  });
+
+  test('chosen at the publication only: never added nor changed, the text still changes once the event is gone', async () => {
+    await stored(post(ADULT));
+    await assertFails(updateDoc(ref(as(env, ADULT)), { eventId: 'e1', editedAt: serverTimestamp() }));
+    await stored(post(ADULT, { eventId: 'e1' }), 'p2');
+    await env.withSecurityRulesDisabled(async (ctx) => { await deleteDoc(doc(ctx.firestore(), 'events/e1')); });
+    await assertSucceeds(updateDoc(ref(as(env, ADULT), 'p2'), { text: 'Autre mot', editedAt: serverTimestamp() }));
+  });
+});
+
 describe('videos (récit 120)', () => {
   test('2 videos at most, each counted in the 6 of a publication', async () => {
     const db = as(env, ADULT);

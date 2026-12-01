@@ -66,6 +66,7 @@ fun PostEditSheet(
                     container?.gazettePostRepository, container?.memberRepository, container?.photoUploader, currentMember.id, postId, online,
                     locator = container?.placeLocator,
                     defis = container?.defiRepository,
+                    events = container?.eventRepository,
                     withDefi = withDefi,
                     // Videos only where publishing is possible (not in « Voir comme »): récit 120.
                     videos = container?.gazettePostRepository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(app) },
@@ -123,6 +124,7 @@ fun PostEditSheet(
                 },
                 onRemovePlace = viewModel::removePlace,
                 onToggleDefi = viewModel::toggleDefi,
+                onChooseEvent = viewModel::chooseEvent,
                 videos = if (viewModel.canPublishVideos) {
                     PostVideoActions(viewModel::addVideos, viewModel::removeVideo, viewModel::setVideosWifiOnly)
                 } else {

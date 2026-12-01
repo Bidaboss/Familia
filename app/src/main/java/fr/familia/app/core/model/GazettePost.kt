@@ -42,6 +42,8 @@ data class GazettePost(
     val defi: String? = null,
     /** Its videos (récit 120), 2 at most, each counted as a photo in the 6; their files may come later. */
     val videoIds: List<String> = emptyList(),
+    /** « 📅 Événement » (Albums v2, Q1): its photos go to the album of this event, not to Moments. */
+    val eventId: String? = null,
 ) {
     val isEdited: Boolean get() = editedAt != null
 

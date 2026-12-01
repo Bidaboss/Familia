@@ -3,6 +3,7 @@ package fr.familia.app.feature.feed.publish
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.DefiRepository
+import fr.familia.app.core.data.EventRepository
 import fr.familia.app.core.data.GazettePostRepository
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.model.GazettePost
@@ -31,6 +32,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.IOException
+import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 
@@ -56,6 +58,9 @@ class PostEditViewModel(
     private val month: YearMonth = YearMonth.now(ZoneId.of("Europe/Paris")),
     /** Les vidéos (récit 120); null: none on this phone (« Voir comme », tests). */
     private val videos: VideoPublisher? = null,
+    /** « 📅 Événement » (Albums v2, Q1): the events of the last days; null: no chip. */
+    private val events: EventRepository? = null,
+    private val today: LocalDate = LocalDate.now(ZoneId.of("Europe/Paris")),
 ) : ViewModel() {
 
     private val state = MutableStateFlow<PostEditUiState>(PostEditUiState.Loading)
@@ -89,8 +94,13 @@ class PostEditViewModel(
             val offer = defis?.let { repo -> withTimeoutOrNull(DEFI_READ_MS) { runCatching { repo.observeDefi(month).first() }.getOrNull() } }
                 ?.takeIf { !it.ended }
             val form = PostForm(defi = offer?.month?.takeIf { withDefi })
+            val eventOffers = events?.let { repo ->
+                withTimeoutOrNull(DEFI_READ_MS) {
+                    runCatching { postEventOffers(repo.observeBetween(today.minusDays(POST_EVENT_DAYS_BACK), today).first(), today) }.getOrNull()
+                }
+            }.orEmpty()
             return PostEditUiState.Editing(
-                form, null, me, candidates, groups, defiOffer = offer,
+                form, null, me, candidates, groups, defiOffer = offer, eventOffers = eventOffers,
                 videosWifiOnly = runCatching { videos?.wifiOnly }.getOrNull() ?: false,
             )
         }
@@ -132,6 +142,11 @@ class PostEditViewModel(
     fun toggleDefi() = edit { s ->
         val offer = s.defiOffer
         if (!s.isNew || offer == null) s else s.copy(form = s.form.copy(defi = if (s.form.defi == null) offer.month else null))
+    }
+
+    /** « 📅 Événement »: the event whose album takes the photos, or none (Moments). */
+    fun chooseEvent(id: String?) = edit { s ->
+        if (!s.isNew || (id != null && s.eventOffers.none { it.id == id })) s else s.copy(form = s.form.copy(eventId = id))
     }
 
     private var locating: Job? = null
@@ -252,6 +267,8 @@ class PostEditViewModel(
             place = s.form.place,
             defi = s.form.defi?.takeIf { it == s.defiOffer?.month }?.toString(),
             videoIds = s.form.videos.map { repo.newId() },
+            // Only with photos: a word alone has nothing to put in an album.
+            eventId = s.form.eventId?.takeIf { id -> s.form.photos.isNotEmpty() && s.eventOffers.any { it.id == id } },
         )
         val total = s.form.photos.size
         return try {

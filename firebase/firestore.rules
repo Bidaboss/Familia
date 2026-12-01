@@ -1305,7 +1305,7 @@ service cloud.firestore {
 
     function isGazettePost(p) {
       return p.keys().hasAll(['authorId', 'authorName', 'text', 'photoIds', 'mentionIds', 'createdAt'])
-        && p.keys().hasOnly(['authorId', 'authorName', 'text', 'photoIds', 'videoIds', 'mentionIds', 'createdAt', 'editedAt', 'loc', 'locLive', 'defi'])
+        && p.keys().hasOnly(['authorId', 'authorName', 'text', 'photoIds', 'videoIds', 'mentionIds', 'createdAt', 'editedAt', 'loc', 'locLive', 'defi', 'eventId'])
         // The chip « 🏆 Défi » (récit 35 ter): the month of the défi, AAAA-MM; the server checks it.
         && (!('defi' in p) || isDefiMonth(p.defi))
         && p.text is string && p.text.size() <= 1000
@@ -1350,6 +1350,8 @@ service cloud.firestore {
         && postId.matches('^[A-Za-z0-9]{1,40}$')
         && isGazettePost(nd())
         && !('editedAt' in nd())
+        // « 📅 Événement » (Q1, Albums v2): its photos go to an album every member sees, never a coup de main.
+        && (!('eventId' in nd()) || (nd().eventId is string && isAlbumMoveTarget('events:' + nd().eventId)))
         // A place is shared from the start, never added later; locLive goes only with a place.
         && (('loc' in nd()) == ('locLive' in nd()))
         && (!('loc' in nd()) || isPostPlaceShared(nd()))
