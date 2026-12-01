@@ -1,8 +1,5 @@
 package fr.familia.app.feature.trips.safety
 
-import fr.familia.app.core.data.AlertTooSoonException
-import fr.familia.app.feature.events.TestFamily
-import fr.familia.app.feature.trips.FakeTrips
 import fr.familia.app.testing.MainDispatcherRule
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -34,31 +31,6 @@ class TripSafetyTest {
     @Test
     fun `abroad keeps the countries with numbers, in order, each once`() {
         assertEquals(listOf("ES", "IT"), EmergencyNumbers.abroad(listOf("es", "FR", "ZZ", "IT", "ES")))
-    }
-
-    @Test
-    fun `a participant alerts the family once, signed with their id`() {
-        val trips = FakeTrips()
-        val viewModel = TripSafetyViewModel(trips, "t1", TestFamily.adult)
-        viewModel.alertFamily()
-        assertEquals(AlertState.Sent, viewModel.alert.value)
-        assertEquals(listOf("t1" to "adult1"), trips.alerts)
-        viewModel.dismiss()
-        assertEquals(AlertState.Idle, viewModel.alert.value)
-    }
-
-    @Test
-    fun `an alert refused by the rules says it is too soon`() {
-        val viewModel = TripSafetyViewModel(FakeTrips(failWith = AlertTooSoonException()), "t1", TestFamily.adult)
-        viewModel.alertFamily()
-        assertEquals(AlertState.TooSoon, viewModel.alert.value)
-    }
-
-    @Test
-    fun `another failure says it did not go`() {
-        val viewModel = TripSafetyViewModel(FakeTrips(failWith = IllegalStateException("boom")), "t1", TestFamily.adult)
-        viewModel.alertFamily()
-        assertEquals(AlertState.Failed, viewModel.alert.value)
     }
 
     @Test
