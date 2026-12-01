@@ -3017,3 +3017,14 @@ Sur un téléphone en Android 10 ou plus :
 1. Un voyage avec une destination, toucher un « + » du trajet : un menu blanc en trois groupes. « SUR LE TRAJET » : « Ajouter une destination », « Ajouter un transport ». Puis « DANS {destination} » : hébergement, spot, restaurant. Enfin, séparé, « Enrichir ici avec une IA » (pour ceux qui ont l'IA).
 2. Chaque icône est dans un rond de couleur : bleu pour le trajet, jaune pour l'hébergement, vert pour le spot, rose pour le restaurant, violet pour l'IA.
 3. Chaque ligne ouvre le même écran qu'avant. Un « + » avant toute destination ne propose que le trajet (et l'IA).
+
+## Page d'un voyage, refonte 3 : une carte par jour (01/12)
+
+**Publier Firebase : non.** Présentation seulement : mêmes lieux, mêmes écrans.
+1. Dans « Le trajet », une destination : son nom en entier (sur deux lignes s'il le faut), ses dates, et sur la ligne du dessous « Nuits », « − 5 nuitées + ».
+2. Sous elle, une bande jaune pour l'hébergement (comme avant), puis une carte blanche par jour du séjour : « Dim. 11 avril · J1 », avec « ＋ Ajouter » pour ceux qui partent.
+3. Dans un jour : l'arrivée à l'hébergement (rond jaune, « Hébergement · arrivée · 5 nuits », l'heure à droite s'il y en a une), le départ le matin du dernier jour, les spots (rond vert) et les restaurants (rond rose), rangés par heure, avec l'heure à droite. Toucher une ligne ouvre le lieu.
+4. Un jour vide montre « Rien de prévu ».
+5. « ＋ Ajouter » d'un jour : une feuille avec le jour en titre, « Ajouter un restaurant » et « Ajouter un spot ». Le formulaire s'ouvre déjà daté de ce jour.
+6. Les lieux sans jour restent dans « À caser », en jaune pointillé, avec « Choisir le jour ».
+7. La page d'une destination montre les mêmes cartes, avec en plus « Ajouter un hébergement ».

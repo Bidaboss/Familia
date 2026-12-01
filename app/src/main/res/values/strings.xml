@@ -4480,4 +4480,13 @@
     <string name="timeline_add_group_route">Sur le trajet</string>
     <string name="timeline_add_group_in">Dans %1$s</string>
     <string name="timeline_add_group_here">Dans cette destination</string>
+    <!-- Page d'un voyage, refonte 3 : une carte par jour (01/12) -->
+    <string name="day_nothing">Rien de prévu</string>
+    <plurals name="day_lodging_arrival">
+        <item quantity="one">arrivée · %1$d nuit</item>
+        <item quantity="many">arrivée · %1$d nuits</item>
+        <item quantity="other">arrivée · %1$d nuits</item>
+    </plurals>
+    <string name="day_lodging_departure">départ</string>
+    <string name="timeline_nights_label">Nuits</string>
 </resources>
