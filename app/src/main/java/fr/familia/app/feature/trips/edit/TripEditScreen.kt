@@ -67,6 +67,18 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.layout.ContentScale
+import fr.familia.app.core.ui.LocalMemberPhotos
+import fr.familia.app.core.theme.MemberColors
+import fr.familia.app.core.theme.OnMemberColor
+import kotlin.math.absoluteValue
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
@@ -82,8 +94,6 @@ import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
-import fr.familia.app.core.ui.form.PeopleRow
-import fr.familia.app.core.ui.form.PersonChoice
 import fr.familia.app.core.ui.householdState
 import fr.familia.app.core.ui.toggleHousehold
 import fr.familia.app.core.ui.toggleMember
@@ -144,6 +154,8 @@ fun TripEditScreen(
         action = editing?.let { stringResource(if (it.isNew) R.string.trip_create else R.string.member_save) },
         busy = editing?.isSaving == true,
         onAction = onSave,
+        // Page d'un voyage v1, formulaire: « Créer le voyage » grey while the name or the dates are missing, « Enregistrer » while nothing changed.
+        actionEnabled = editing?.let { tripActionEnabled(it.form, it.isNew, it.hasChanges) } ?: false,
         inSheet = inSheet,
     ) {
         when (state) {
@@ -252,10 +264,13 @@ private fun FormContent(
             // By household, a box per household ticks all of its members (règle de l'admin, 17/11).
             // The creator always takes part: unticking them, alone or with their household, does nothing.
             val locked = state.participants.filter { it.locked }.map { it.id }.toSet()
+            val going = (form.participantIds + locked).size
+            Text(pluralStringResource(R.plurals.trip_who_count, going, going), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
             HouseholdFaces(
                 groups = state.participantGroups,
                 selected = form.participantIds + locked,
                 locked = locked,
+                openAtFirst = openedHouseholds(state.participantGroups, locked, state.isNew),
                 onChange = { picked -> onChange { it.withParticipantSet(picked + locked) } },
             )
             val whoError = errorMessage(errors, TripFormError.TooManyParticipants)
@@ -385,37 +400,110 @@ private fun PastDays(form: TripForm, onChange: ((TripForm) -> TripForm) -> Unit)
     }
 }
 
+/** « Créer le voyage » once it has a name and its dates; « Enregistrer » once something changed. */
+internal fun tripActionEnabled(form: TripForm, isNew: Boolean, hasChanges: Boolean): Boolean =
+    if (isNew) form.title.isNotBlank() && form.startDate != null && form.endDate != null else hasChanges
+
+/** The households open at first (formulaire du voyage v1): none, but the creator's when the trip is new. */
+internal fun openedHouseholds(groups: List<PickGroup>, locked: Set<String>, isNew: Boolean): Set<String> =
+    if (!isNew) emptySet() else groups.filter { group -> group.members.any { it.id in locked } }.map { it.name }.toSet()
+
+private val PillChosen = Color(0xFFDDEFF7)
+private val PillChosenBorder = Color(0xFF8A5A3C)
+private val PillBorder = Color(0xFFE5DCCF)
+
+/**
+ * « Qui part ? » (formulaire du voyage v1): a household per line, folded, its box for the whole
+ * household (half ticked when some go), « 2 / 4 » and a chevron. Open, a pill per person: their photo
+ * (else their initial on their colour) and their whole first name; a chosen pill is pale blue, edged in brown.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun HouseholdFaces(groups: List<PickGroup>, selected: Set<String>, locked: Set<String>, onChange: (Set<String>) -> Unit) {
-    val all = stringResource(R.string.trip_household_all)
+private fun HouseholdFaces(groups: List<PickGroup>, selected: Set<String>, locked: Set<String>, openAtFirst: Set<String>, onChange: (Set<String>) -> Unit) {
+    var opened by rememberSaveable { mutableStateOf(openAtFirst.toList()) }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         groups.forEach { group ->
             val ids = group.members.map { it.id }
             val free = ids.filter { it !in locked }
             val state = householdState(selected, ids)
-            Row(
-                Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .triStateToggleable(state = state, enabled = free.isNotEmpty(), role = Role.Checkbox) { onChange(toggleHousehold(selected, free)) },
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                TriStateCheckbox(state = state, onClick = null, enabled = free.isNotEmpty())
-                Spacer(Modifier.width(12.dp))
-                Text(
-                    group.name,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f).semantics { heading() },
-                )
-                Text(all, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            val open = group.name in opened
+            val count = ids.count { it in selected }
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp)
+                        .triStateToggleable(state = state, enabled = free.isNotEmpty(), role = Role.Checkbox) { onChange(toggleHousehold(selected, free)) },
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    TriStateCheckbox(state = state, onClick = null, enabled = free.isNotEmpty())
+                    Spacer(Modifier.width(12.dp))
+                    Text(
+                        group.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.weight(1f).semantics { heading() },
+                    )
+                    Text(stringResource(R.string.trip_household_count, count, ids.size), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                val described = stringResource(if (open) R.string.trip_household_fold else R.string.trip_household_unfold, group.name)
+                IconButton(
+                    onClick = { opened = if (open) opened - group.name else opened + group.name },
+                    modifier = Modifier.size(56.dp).semantics { contentDescription = described },
+                ) {
+                    Icon(if (open) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown, contentDescription = null)
+                }
             }
-            PeopleRow(
-                choices = group.members.map { member ->
-                    PersonChoice(member.id, member.firstName, selected = member.id in selected, memberId = member.id)
-                },
-                multiple = true,
-                onToggle = { id -> if (id !in locked) onChange(toggleMember(selected, id)) },
+            if (open) {
+                FlowRow(
+                    Modifier.fillMaxWidth().padding(start = 8.dp, bottom = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    group.members.forEach { member ->
+                        PersonPill(member, chosen = member.id in selected, enabled = member.id !in locked) {
+                            onChange(toggleMember(selected, member.id))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** A person to tick: 56 dp to touch, a pill of 44 dp with a round photo of 34 dp and the whole first name. */
+@Composable
+private fun PersonPill(member: Member, chosen: Boolean, enabled: Boolean, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .heightIn(min = 56.dp)
+            .toggleable(value = chosen, enabled = enabled, role = Role.Checkbox, onValueChange = { onClick() }),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier
+                .heightIn(min = 44.dp)
+                .clip(RoundedCornerShape(22.dp))
+                .background(if (chosen) PillChosen else Color.White)
+                .border(if (chosen) 2.dp else 1.dp, if (chosen) PillChosenBorder else PillBorder, RoundedCornerShape(22.dp))
+                .padding(start = 5.dp, end = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            val photo = LocalMemberPhotos.current[member.id]
+            if (photo != null) {
+                Image(photo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(34.dp).clip(CircleShape))
+            } else {
+                val color = member.colorIndex?.takeIf { it in MemberColors.indices }?.let { MemberColors[it] }
+                    ?: MemberColors[member.id.hashCode().absoluteValue % MemberColors.size]
+                Box(Modifier.size(34.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
+                    Text(member.firstName.take(1).uppercase(), style = MaterialTheme.typography.titleSmall, color = OnMemberColor)
+                }
+            }
+            Text(
+                member.firstName,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal,
+                color = TripPathColors.Ink,
             )
         }
     }

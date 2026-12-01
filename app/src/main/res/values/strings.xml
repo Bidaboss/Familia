@@ -2459,7 +2459,6 @@
     <string name="trip_preview_title">Ton voyage</string>
     <string name="trip_preview_range">%1$s → %2$s</string>
     <string name="trip_create">Créer le voyage</string>
-    <string name="trip_household_all">Tout le foyer</string>
     <string name="trip_who_hint">Enfants compris. Chacun pourra ajouter des étapes et dire « Bien arrivé ».</string>
     <plurals name="trip_people">
         <item quantity="one">%d personne</item>
@@ -4514,4 +4513,13 @@
     <string name="place_tile_stay_time">Séjour et arrivée</string>
     <string name="place_tile_day_time">Jour et heure</string>
     <string name="place_tile_note_cost">Notes et coût</string>
+    <!-- Page d'un voyage, refonte 6 : le formulaire du voyage (01/12) -->
+    <plurals name="trip_who_count">
+        <item quantity="one">%1$d part</item>
+        <item quantity="many">%1$d partent</item>
+        <item quantity="other">%1$d partent</item>
+    </plurals>
+    <string name="trip_household_count">%1$d / %2$d</string>
+    <string name="trip_household_fold">Replier %1$s</string>
+    <string name="trip_household_unfold">Déplier %1$s</string>
 </resources>
