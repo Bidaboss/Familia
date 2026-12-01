@@ -3046,3 +3046,10 @@ Sur un téléphone en Android 10 ou plus :
 3. Revenir à la liste des voyages (la carte se ferme), puis fermer complètement l'appli et la rouvrir.
 4. Administration, « Plantages » : une ligne « Journal carte … ». Elle montre, ligne par ligne avec l'heure : l'ouverture (réglage, 2D ou 3D, réseau, jeton), chaque « style demandé » et « style chargé » (avec le réglage attendu et l'inclinaison), les réglages choisis, enregistrés ou annulés, les erreurs Mapbox (tuiles, imagerie, style) et les échecs de loadStyle, puis la fermeture.
 5. Avec un compte qui n'est pas admin : ouvrir et fermer la carte, relancer l'appli : aucun « Journal carte » n'arrive.
+
+## Voyages : retrait de « Prévenir ma famille » (01/12)
+
+**Publier Firebase : oui.** Les règles n'acceptent plus d'alerte, et la fonction serveur `onTripAlertWritten` est supprimée au déploiement. Aucune donnée n'est effacée.
+1. Ouvrir une étape à l'étranger (un pays avec des numéros d'urgence) : la tuile « Sécurité » montre toujours les numéros. Toucher un numéro ouvre le composeur. Il n'y a plus de bouton « Prévenir ma famille ».
+2. Nulle part dans les voyages on ne trouve « Prévenir ma famille ».
+3. Une étape en France : pas de tuile Sécurité, comme avant.
