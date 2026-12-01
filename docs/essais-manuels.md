@@ -3037,3 +3037,12 @@ Sur un téléphone en Android 10 ou plus :
 7. Batterie sous 20 % (ou mode économie d'Android), en rouvrant le voyage : plus de globe ni de carte, et un troisième bouton « 🗺️ Carte » ouvre la carte simple du voyage. Au-dessus de 25 %, en rouvrant : la carte satellite revient et le bouton disparaît.
 8. Quand toutes les nuits sont planifiées, « Le voyage commence » montre « ✓ 13/13 » sur fond vert (sinon le petit anneau et « 7/13 nuits planifiées »).
 9. Faire défiler la feuille vers le bas : quand la photo est passée, un bandeau reste en haut avec le nom du voyage et ses nuits. Il disparaît en remontant.
+
+## Journal de la carte d'un voyage dans « Plantages » (01/12)
+
+**Publier Firebase : non.** Seulement pour l'admin : les autres téléphones n'écrivent rien.
+1. Avec le compte admin, ouvrir un voyage avec des étapes situées : la carte s'affiche derrière la feuille.
+2. Toucher le bouton des réglages de la carte, choisir « Satellite » puis « 3D », « Enregistrer ». Attendre quelques secondes.
+3. Revenir à la liste des voyages (la carte se ferme), puis fermer complètement l'appli et la rouvrir.
+4. Administration, « Plantages » : une ligne « Journal carte … ». Elle montre, ligne par ligne avec l'heure : l'ouverture (réglage, 2D ou 3D, réseau, jeton), chaque « style demandé » et « style chargé » (avec le réglage attendu et l'inclinaison), les réglages choisis, enregistrés ou annulés, les erreurs Mapbox (tuiles, imagerie, style) et les échecs de loadStyle, puis la fermeture.
+5. Avec un compte qui n'est pas admin : ouvrir et fermer la carte, relancer l'appli : aucun « Journal carte » n'arrive.

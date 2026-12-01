@@ -150,6 +150,7 @@ import fr.familia.app.feature.gifts.surprise.SurpriseRoute
 import fr.familia.app.feature.help.LocalOpenHelp
 import fr.familia.app.feature.help.ScreenHelp
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.lifecycle.Lifecycle
@@ -316,6 +317,7 @@ import fr.familia.app.feature.trips.TripWordDestination
 import fr.familia.app.feature.trips.word.StepWordRoute
 import fr.familia.app.feature.trips.TripStepEditDestination
 import fr.familia.app.feature.trips.map.TripMapRoute
+import fr.familia.app.feature.trips.map.MapJournal
 import fr.familia.app.feature.trips.map.TripScreenOverMap
 import fr.familia.app.feature.trips.TripsDestination
 import fr.familia.app.feature.trips.carnet.CarnetRoute
@@ -616,6 +618,8 @@ fun FamiliaApp(
     LaunchedEffect(navController) {
         navController.currentBackStackEntryFlow.collect { CrashCatcher.screen = crashScreenName(it.destination.route) }
     }
+    // The journal of the map of a trip (retour du 01/12) goes to « Plantages » for the admin only.
+    SideEffect { MapJournal.enabled = currentMember.isAdmin }
     LaunchedEffect(container, currentMember.id) {
         val crashes = container?.crashRepository ?: return@LaunchedEffect
         val store = PendingCrashStore(context.applicationContext)
