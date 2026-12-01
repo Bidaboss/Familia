@@ -3019,6 +3019,12 @@ Sur un téléphone en Android 10 ou plus :
 5. Avec du réseau : un document supprimé par son auteur, un partage retiré, ou ne plus partir du voyage : la copie disparaît (vérifier en mode avion que le document ne s'ouvre plus).
 6. Un voyage suivi sans partir : ni mention ni bouton.
 
+## Page d'un voyage, refonte 2 : le menu du « + » (01/12)
+
+**Publier Firebase : non.** Présentation seulement : les mêmes actions qu'avant.
+1. Un voyage avec une destination, toucher un « + » du trajet : un menu blanc en trois groupes. « SUR LE TRAJET » : « Ajouter une destination », « Ajouter un transport ». Puis « DANS {destination} » : hébergement, spot, restaurant. Enfin, séparé, « Enrichir ici avec une IA » (pour ceux qui ont l'IA).
+2. Chaque icône est dans un rond de couleur : bleu pour le trajet, jaune pour l'hébergement, vert pour le spot, rose pour le restaurant, violet pour l'IA.
+3. Chaque ligne ouvre le même écran qu'avant. Un « + » avant toute destination ne propose que le trajet (et l'IA).
 ## Page d'un voyage, refonte 1 : le haut de la page (01/12)
 
 **Publier Firebase : non.** Présentation seulement : rien n'est ajouté ni retiré.

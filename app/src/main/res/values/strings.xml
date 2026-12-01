@@ -4462,6 +4462,10 @@
     <string name="custody_admin_failed">L\'enregistrement n\'est pas passé. Réessaie dans un instant.</string>
     <string name="custody_admin_bad_url">Ce n\'est pas une adresse secrète d\'agenda Google. Elle commence par https://calendar.google.com/calendar/ical/ et finit par .ics.</string>
     <string name="custody_admin_missing">Remplis l\'intitulé, les deux lieux et le mot affiché.</string>
+    <!-- Page d'un voyage, refonte 2 : le menu du « + » (01/12) -->
+    <string name="timeline_add_group_route">Sur le trajet</string>
+    <string name="timeline_add_group_in">Dans %1$s</string>
+    <string name="timeline_add_group_here">Dans cette destination</string>
     <!-- Page d'un voyage, refonte 1 : le haut de la page (01/12) -->
     <string name="trip_dates_arrow">%1$s → %2$s</string>
     <string name="trip_cover_departure">Départ de %1$s</string>
