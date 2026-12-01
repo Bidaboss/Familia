@@ -49,8 +49,6 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
-import fr.familia.app.core.model.HelpKind
-import fr.familia.app.core.model.HelpRequest
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Trip
@@ -80,7 +78,6 @@ import java.time.YearMonth
 class HomeActions(
     val onOpenEvent: (String) -> Unit = {},
     val onOpenPlanning: () -> Unit = {},
-    val onOpenHelpRequest: (String) -> Unit = {},
     val onOpenWishes: ((memberId: String) -> Unit)? = null,
     val onOpenList: (String) -> Unit = {},
     val onOpenTrip: (String) -> Unit = {},
@@ -100,8 +97,6 @@ class HomeActions(
     val onOpenSurprise: ((String) -> Unit)? = null,
     /** The Cadeaux tab, for several surprises to confirm at once. */
     val onOpenGifts: () -> Unit = {},
-    /** A bon plan of Entraide, from its card in la gazette (récit 116). */
-    val onOpenGoodDeal: (String) -> Unit = {},
 )
 
 /** Connects the Accueil tab to its ViewModel; each module feeds its card only while it shows. */
@@ -131,8 +126,6 @@ fun HomeRoute(
     allBadge: Int = 0,
     /** « Défis » (R1 bis), opened from the card of the challenge of the month. */
     onOpenChallenges: () -> Unit = {},
-    /** A « Nouveau bon plan » chip opens its card (récit 45). */
-    onOpenGoodDeal: (String) -> Unit = {},
     /** « Notre année en famille », from 26/12 to 10/01: opens the year. */
     onOpenYear: (Int) -> Unit = {},
     /** My profile, where « Goûts et passions » is filled (« Mes premiers pas », récit 61). */
@@ -153,8 +146,6 @@ fun HomeRoute(
                     events = container?.eventRepository,
                     currentMemberId = currentMember.id,
                     rsvps = container?.rsvpRepository,
-                    // No coups de main of Entraide any more (l'admin, 30/11).
-                    helpRequests = null,
                     trips = container?.tripRepository,
                     polls = container?.pollRepository,
                 )
@@ -206,7 +197,6 @@ fun HomeRoute(
             onOpenEvent = actions.onOpenEvent,
             onOpenMember = onOpenMember,
             onOpenGoodNews = onOpenGoodNews,
-            onOpenHelpRequest = actions.onOpenHelpRequest,
             onOpenPoll = actions.onOpenPoll,
             onOpenTrip = actions.onOpenTrip,
             onOpenWord = actions.onOpenWord,
@@ -215,7 +205,6 @@ fun HomeRoute(
             onOpenCapsule = onOpenCapsule,
             onOpenYear = onOpenYear,
             onOpenGiftList = actions.onOpenList,
-            onOpenGoodDeal = actions.onOpenGoodDeal,
             onEditPost = onEditPost,
             onOpenWhoIsIt = onOpenWhoIsIt,
             onShareDefi = onJoinChallenge,
@@ -390,12 +379,6 @@ internal fun previewHome(): HomeUiState.Ready {
         today = today,
         todos = listOf(
             HomeTodo.Answer(dinner),
-            HomeTodo.Help(
-                HelpRequest(
-                    "h1", HelpKind.Ride, "Emmener Noé au judo", today.plusDays(2), LocalTime.of(17, 0), null, null, null,
-                    "a", "Camille", "b", listOf("me"),
-                ),
-            ),
         ),
         week = listOf(dinner, event("e2", "Goûter du mercredi", today.plusDays(4), null)),
         birthdays = listOf(Birthday(camille, LocalDate.of(2026, 11, 28), 36), Birthday(noe, LocalDate.of(2026, 12, 3), 10)),

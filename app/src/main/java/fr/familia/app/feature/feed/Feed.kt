@@ -87,7 +87,6 @@ class FeedNavigation(
     val onOpenEvent: (String) -> Unit = {},
     val onOpenMember: (String) -> Unit = {},
     val onOpenGoodNews: (String) -> Unit = {},
-    val onOpenHelpRequest: (String) -> Unit = {},
     /** The page of a poll: a « coup de main » asked by sondage (récit 129 bis). */
     val onOpenPoll: (String) -> Unit = {},
     val onOpenTrip: (String) -> Unit = {},
@@ -101,8 +100,6 @@ class FeedNavigation(
     val onOpenYear: (Int) -> Unit = {},
     /** A wish list (the card « Envies », récit 116). */
     val onOpenGiftList: (String) -> Unit = {},
-    /** A bon plan or a bonne adresse of Entraide (récit 116). */
-    val onOpenGoodDeal: (String) -> Unit = {},
     /** « Modifier le texte » of my own publication (récit 117, fiche R4). */
     val onEditPost: (String) -> Unit = {},
     /** One photo of « Qui est-ce ? », to guess (l'admin, 29/11). */

@@ -22,7 +22,6 @@ enum class ScreenHelp(
     GiftListEdit(R.string.help_screen_gift_list_edit_title, R.string.help_screen_gift_list_edit_body),
     GiftItemEdit(R.string.help_screen_gift_item_edit_title, R.string.help_screen_gift_item_edit_body),
     Notebook(R.string.help_screen_notebook_title, R.string.help_screen_notebook_body),
-    HelpRequests(R.string.help_screen_help_requests_title, R.string.help_screen_help_requests_body),
     Trips(R.string.help_screen_trips_title, R.string.help_screen_trips_body),
     TripDetail(R.string.help_screen_trip_detail_title, R.string.help_screen_trip_detail_body),
     TripEdit(R.string.help_screen_trip_edit_title, R.string.help_screen_trip_edit_body),
@@ -58,7 +57,6 @@ enum class HelpTopic(
     Bring(R.string.help_topic_bring_title, R.string.help_topic_bring_body),
     JoinMe(R.string.help_topic_joinme_title, R.string.help_topic_joinme_body),
     Notifications(R.string.help_topic_notifications_title, R.string.help_topic_notifications_body),
-    HelpRequests(R.string.help_topic_help_requests_title, R.string.help_topic_help_requests_body),
     Family(R.string.help_topic_family_title, R.string.help_topic_family_body),
     /** What the admin principal sees of the time in the app (choix EXPERT-5, audit DESIGN n°4). */
     Usage(R.string.help_topic_usage_title, R.string.help_topic_usage_body),

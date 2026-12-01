@@ -75,8 +75,6 @@ import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.dayTitle
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.isLargeText
-import fr.familia.app.feature.helprequests.kindLabel
-import fr.familia.app.feature.helprequests.whenLabel
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
@@ -87,7 +85,6 @@ internal data class ToneColors(val pill: Color, val pale: Color, val text: Color
 
 internal fun toneColors(tone: DayTone): ToneColors = when (tone) {
     DayTone.Organise -> ToneColors(Color(0xFFC9B8F5), Color(0xFFF4F0FD), Color(0xFF4A3F8C))
-    DayTone.Help -> ToneColors(Color(0xFFA8E0C2), Color(0xFFEDF7F0), Color(0xFF1F5C3C))
     DayTone.Party -> ToneColors(Color(0xFFF9B99A), Color(0xFFFDF1EA), Color(0xFF8A3A12))
 }
 
@@ -115,8 +112,6 @@ fun HomeR1bisScreen(
     challenge: (@Composable (Modifier, wide: Boolean) -> Unit)? = null,
     nowTravelling: (@Composable () -> Unit)? = null,
     allBadge: Int = 0,
-    /** The coups de main of « À faire », with their own « J'y vais » / « Non » (help-requests thread). */
-    helpTodos: (@Composable () -> Unit)? = null,
     /** « Notre année en famille », from 26/12 to 10/01, at the end of the list (it shows nothing otherwise). */
     yearInReview: (@Composable () -> Unit)? = null,
     /** « Mes premiers pas » (récit 61), right after the chosen day, only while it has something to show. */
@@ -134,8 +129,6 @@ fun HomeR1bisScreen(
     /** The banner « Ma journée » unfolded; [onMyDay] unfolds or folds it. */
     myDayOpen: Boolean = false,
     onMyDay: (Boolean) -> Unit = {},
-    /** The coups de main that wait for me, for the banner. */
-    helpRequests: List<fr.familia.app.core.model.HelpRequest> = emptyList(),
     /** « Défi du mois » in the banner, while there is one. */
     onOpenChallenge: (() -> Unit)? = null,
     /** What the line of the défi of the month says (récit 35 ter); null: « Défi du mois » alone. */
@@ -160,13 +153,12 @@ fun HomeR1bisScreen(
     val day = days.firstOrNull { it.date.toEpochDay() == chosen } ?: days.first()
     val frise: @Composable () -> Unit = { WeekFrise(days, ready.today, day.date, onChoose = { chosen = it.toEpochDay() }) }
     val detail: @Composable () -> Unit = { DayDetail(day, ready.today, actions) }
-    val hasTodo = ready.todos.isNotEmpty() || helpTodos != null
+    val hasTodo = ready.todos.isNotEmpty()
     val calm = !hasTodo && nowTravelling == null && challenge != null
     val todo: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (hasTodo) SectionLabel(stringResource(R.string.home_r1_todo), color = if (onPhoto) PhotoSectionText else MaterialTheme.colorScheme.onSurfaceVariant)
             ready.todos.forEach { TodoR1Card(it, ready.today, actions, r1) }
-            helpTodos?.invoke()
             if (calm) {
                 Text(
                     stringResource(R.string.home_r1_calm),
@@ -212,7 +204,7 @@ fun HomeR1bisScreen(
     if (feed != null) {
         // La gazette est l'Accueil (récit 115) and « Ma journée » is its banner (piste B, 29/11): no
         // zipper, no screen of its own.
-        val lines = myDayLines(ready, days, helpRequests, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, defiLine)
+        val lines = myDayLines(ready, days, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, defiLine)
         val waiting = lines.answers.size
         val banner: @Composable () -> Unit = {
             MyDayBanner(
@@ -243,7 +235,7 @@ fun HomeR1bisScreen(
     if (top != null && photoTheme != null) {
         PhotoDayList(
             ready, days, LocalDate.ofEpochDay(chosen), { chosen = it.toEpochDay() }, PhotoColors.of(photoTheme), actions, r1,
-            PhotoSlots(top, joinMe, firstSteps, helpTodos, nowTravelling, challenge, goodNews?.takeIf { onOpenFeed == null }, buttons, mySurprises, surprisesToRate),
+            PhotoSlots(top, joinMe, firstSteps, nowTravelling, challenge, goodNews?.takeIf { onOpenFeed == null }, buttons, mySurprises, surprisesToRate),
             feedUnseen, onOpenFeed,
         )
         return
@@ -463,7 +455,6 @@ private fun DayDetail(day: HomeDay, today: LocalDate, actions: HomeActions) {
 internal fun DayLine(item: DayItem, actions: HomeActions) {
     val open: (() -> Unit)? = when (val target = item.open) {
         is DayOpen.Event -> ({ actions.onOpenEvent(target.id) })
-        is DayOpen.Help -> ({ actions.onOpenHelpRequest(target.id) })
         is DayOpen.Birthday -> actions.onOpenWishes?.let { wishes -> { wishes(target.memberId) } }
     }
     val tone = toneColors(item.tone)
@@ -506,15 +497,6 @@ private fun TodoR1Card(todo: HomeTodo, today: LocalDate, actions: HomeActions, r
             }
             OutlinedButton(onClick = { r1.onAnswer(todo.event.id, false) }, modifier = Modifier.heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.home_r1_not_going))
-            }
-        }
-        is HomeTodo.Help -> TodoShell(
-            title = todo.request.title.ifBlank { kindLabel(todo.request.kind) },
-            detail = stringResource(R.string.home_todo_help, todo.request.authorName, whenLabel(todo.request, today)),
-            onOpen = { actions.onOpenHelpRequest(todo.request.id) },
-        ) {
-            FilledTonalButton(onClick = { actions.onOpenHelpRequest(todo.request.id) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.home_r1_help_open))
             }
         }
         is HomeTodo.Vote -> TodoShell(

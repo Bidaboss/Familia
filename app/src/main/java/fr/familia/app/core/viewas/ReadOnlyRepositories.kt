@@ -30,7 +30,6 @@ import fr.familia.app.core.data.KinPhotoChange
 import fr.familia.app.core.data.GiftRepository
 import fr.familia.app.core.data.BirthdayCardRepository
 import fr.familia.app.core.data.GoodNewsRepository
-import fr.familia.app.core.data.HelpRequestRepository
 import fr.familia.app.core.data.JoinMeRepository
 import fr.familia.app.core.data.MemberCardRepository
 import fr.familia.app.core.data.MemberPhoto
@@ -73,7 +72,6 @@ import fr.familia.app.core.model.GiftShare
 import fr.familia.app.core.model.GiftStatus
 import fr.familia.app.core.model.BirthdayCard
 import fr.familia.app.core.model.GoodNews
-import fr.familia.app.core.model.HelpRequest
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.JoinMe
 import fr.familia.app.core.model.Kin
@@ -198,20 +196,6 @@ class ReadOnlyEventCommentRepository(private val inner: EventCommentRepository, 
 class ReadOnlyGazetteThreadRepository(private val inner: GazetteThreadRepository, private val guard: ViewAsGuard) : GazetteThreadRepository {
     override fun observe(threadId: String): Flow<GazetteThread> = inner.observe(threadId)
     override suspend fun react(threadId: String, memberId: String, reaction: String?) = guard.refuse()
-}
-
-class ReadOnlyHelpRequestRepository(private val inner: HelpRequestRepository, private val guard: ViewAsGuard) : HelpRequestRepository {
-    override fun observeMine(memberId: String): Flow<List<HelpRequest>> = inner.observeMine(memberId)
-    override fun observeRequest(id: String): Flow<HelpRequest?> = inner.observeRequest(id)
-    override fun newRequestId(): String = inner.newRequestId()
-    override suspend fun saveRequest(request: HelpRequest, isNew: Boolean) = guard.refuse()
-    override suspend fun take(id: String, volunteerId: String, volunteerName: String, note: String?) = guard.refuse()
-    override suspend fun setVolunteerNote(id: String, note: String?) = guard.refuse()
-    override suspend fun withdraw(id: String) = guard.refuse()
-    override suspend fun decline(id: String, memberId: String) = guard.refuse()
-    override suspend fun markUnavailable(id: String, memberId: String) = guard.refuse()
-    override suspend fun thank(id: String) = guard.refuse()
-    override suspend fun cancel(id: String) = guard.refuse()
 }
 
 class ReadOnlyTripWordRepository(private val inner: TripWordRepository, private val guard: ViewAsGuard) : TripWordRepository {

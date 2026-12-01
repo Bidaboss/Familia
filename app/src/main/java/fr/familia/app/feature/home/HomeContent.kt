@@ -4,7 +4,6 @@ import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Family
-import fr.familia.app.core.model.HelpRequest
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Rsvp
 import fr.familia.app.core.model.Trip
@@ -12,7 +11,6 @@ import fr.familia.app.core.model.TripArrival
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.model.concerns
 import fr.familia.app.core.model.upcomingBirthdays
-import fr.familia.app.feature.helprequests.canVolunteer
 import fr.familia.app.feature.polls.canAskPoll
 import fr.familia.app.feature.trips.canCreateTrip
 import fr.familia.app.feature.trips.firstNames
@@ -27,18 +25,13 @@ import fr.familia.app.core.model.tally
 import java.time.Duration
 import java.time.LocalDate
 
-/** One line of « À faire pour moi »: it opens the event or the coup de main. */
+/** One line of « À faire pour moi »: it opens the event or the poll. */
 sealed interface HomeTodo {
     val date: LocalDate
 
     /** An event that concerns me, where I have not said if I come. */
     data class Answer(val event: Event) : HomeTodo {
         override val date: LocalDate get() = event.date
-    }
-
-    /** A coup de main where I was warned and can still help. */
-    data class Help(val request: HelpRequest) : HomeTodo {
-        override val date: LocalDate get() = request.date
     }
 
     /** A poll that asks me and that I have not answered (PRD, récits 2 bis et 2 ter). */
@@ -63,7 +56,7 @@ sealed interface HomeUiState {
         val today: LocalDate,
         val todos: List<HomeTodo> = emptyList(),
         val week: List<Event> = emptyList(),
-        /** The 7 days of the frise (R1 bis): every event of mine, the help and the birthdays. */
+        /** The 7 days of the frise (R1 bis): every event of mine and the birthdays. */
         val days: List<HomeDay> = emptyList(),
         /** Events of the 7 days beyond the 3 shown. */
         val weekMore: Int = 0,
@@ -107,7 +100,6 @@ internal fun todos(
     family: Family,
     events: List<Event>,
     answers: Map<String, List<Rsvp>>,
-    help: List<HelpRequest>,
     today: LocalDate,
     toVote: List<HomeTodo.Vote> = emptyList(),
 ): List<HomeTodo> {
@@ -118,11 +110,7 @@ internal fun todos(
         // An empty list: the answer could not be read, so « À faire » does not ask again (note C de #317).
         .filterNot { event -> answers[event.id]?.let { list -> list.isEmpty() || list.any { it.memberId == me.id } } == true }
         .map { HomeTodo.Answer(it) }
-    // Same rule as the badge of the Entraide tab (badgeCount), so the two never disagree.
-    val toHelp = help
-        .filter { it.date >= today && canVolunteer(it, me) && it.declinedBy != me.id }
-        .map { HomeTodo.Help(it) }
-    return (toAnswer + toHelp + toVote).sortedBy { it.date }.take(HomeWindow.TODO_SHOWN)
+    return (toAnswer + toVote).sortedBy { it.date }.take(HomeWindow.TODO_SHOWN)
 }
 
 /**
@@ -198,7 +186,6 @@ internal fun homeState(
     today: LocalDate,
     events: List<Event>,
     answers: Map<String, List<Rsvp>>,
-    help: List<HelpRequest>,
     trips: List<HomeTrip>,
     toVote: List<HomeTodo.Vote> = emptyList(),
     voted: List<HomeVoted> = emptyList(),
@@ -209,10 +196,10 @@ internal fun homeState(
     return HomeUiState.Ready(
         today = today,
         // The polls have their own block now, so « À faire pour moi » no longer lists them.
-        todos = todos(me, family, events, answers, help, today),
+        todos = todos(me, family, events, answers, today),
         week = week.take(HomeWindow.WEEK_SHOWN),
         weekMore = (week.size - HomeWindow.WEEK_SHOWN).coerceAtLeast(0),
-        days = homeDays(me, today, week, help, birthdays),
+        days = homeDays(today, week, birthdays),
         birthdays = birthdays,
         trips = trips,
         canCreateTrip = canCreateTrip(me),
