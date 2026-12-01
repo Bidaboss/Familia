@@ -66,6 +66,11 @@ import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.feature.help.HelpButton
+import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.form.ChipGroup
@@ -117,21 +122,11 @@ fun SurpriseEditScreen(
         )
     }
     val suggested = editing?.let { suggestedTitle(it.form, it.beneficiary) }.orEmpty()
-    Scaffold(
-        containerColor = Color.Transparent,
-        modifier = Modifier.themeBackground(),
-        topBar = {
-            FamiliaTopBar(
-                title = {
-                    Text(
-                        stringResource(if (editing?.isNew == false) R.string.surprise_edit_title else R.string.surprise_new_title),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = { BackButton(onClick = { if (hasChanges) confirmLeave = true else onBack() }) },
-            )
-        },
+    // The photo of the theme behind and the cream rounds, like every form (l'admin 01/12).
+    GlassPage(
+        title = stringResource(if (editing?.isNew == false) R.string.surprise_edit_title else R.string.surprise_new_title),
+        onBack = { if (hasChanges) confirmLeave = true else onBack() },
+        actions = { HelpButton(ScreenHelp.Gifts) },
         bottomBar = {
             editing?.let { StickyActionBar(text = stringResource(R.string.member_save), onClick = { onSave(suggested) }, busy = it.isSaving) }
         },
@@ -139,7 +134,7 @@ fun SurpriseEditScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 SurpriseEditUiState.Loading, is SurpriseEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                SurpriseEditUiState.Unavailable -> EmptyState(
+                SurpriseEditUiState.Unavailable -> GlassEmptyState(
                     icon = Icons.Outlined.CardGiftcard,
                     title = stringResource(R.string.surprise_unavailable_title),
                     body = stringResource(R.string.surprise_unavailable_body),
@@ -183,7 +178,7 @@ private fun FormContent(
             state.mine.forEach { surprise -> AlreadyThere(state.beneficiary, surprise.title, null, stringResource(R.string.surprise_open)) { onOpen(surprise.id) } }
             state.joinable.forEach { open -> AlreadyThere(state.beneficiary, open.title, open, stringResource(R.string.surprise_join), !state.isSaving) { onJoin(open.id) } }
             if (state.joinFailed) {
-                FormHint(stringResource(R.string.surprise_join_failed), isError = true, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+                GlassCard { FormHint(stringResource(R.string.surprise_join_failed), isError = true, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
             }
         }
 
@@ -228,7 +223,7 @@ private fun FormContent(
         }
 
         if (state.saveFailed) {
-            FormHint(stringResource(R.string.surprise_save_failed), isError = true, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+            GlassCard { FormHint(stringResource(R.string.surprise_save_failed), isError = true, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) }
         }
         if (!state.isNew) DeleteButton(form.title, !state.isSaving, onDelete)
     }

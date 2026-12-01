@@ -40,14 +40,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
 import fr.familia.app.R
-import fr.familia.app.core.model.WeeklyQuestion
-import fr.familia.app.core.model.HelpRequest
 import fr.familia.app.core.model.Surprise
 import fr.familia.app.core.model.surprisesToConfirm
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.formatTime
-import fr.familia.app.feature.helprequests.kindLabel
-import fr.familia.app.feature.helprequests.whenLabel
 import java.time.LocalDate
 import java.util.Locale
 
@@ -326,21 +322,19 @@ class MyDayLines(val answers: List<MyDayLine>, val others: List<MyDayLine>, val 
 
 /**
  * What « Ma journée » showed, now in the banner (règle 3 du 29/11): the surprise of the day, the
- * answers, the coups de main, the votes and the surprises to rate, then the event of today (or the
+ * answers, the votes and the surprises to rate, then the event of today (or the
  * next one of the 7 days) and the challenge of the month. The rest is in the Planning.
  */
 @Composable
 internal fun myDayLines(
     ready: HomeUiState.Ready,
     days: List<HomeDay>,
-    helpRequests: List<HelpRequest>,
     surprises: List<Surprise>,
     toRate: List<PhotoSurpriseToRate>,
     actions: HomeActions,
     r1: HomeR1bisActions,
     onOpenChallenge: (() -> Unit)?,
-    weeklyToAnswer: WeeklyQuestion? = null,
-    onOpenWeeklyQuestion: () -> Unit = {},
+    defiLine: fr.familia.app.feature.defis.DefiDayLine? = null,
     /** « 📍 À Port-Joie · Changer » (récit 135), for the member of the calendar of custody only. */
     custodyLine: MyDayLine? = null,
 ): MyDayLines {
@@ -360,7 +354,6 @@ internal fun myDayLines(
                 )
             }
         }
-        val requests = helpRequests + ready.todos.filterIsInstance<HomeTodo.Help>().map { it.request }
         ready.todos.forEach { todo ->
             when (todo) {
                 is HomeTodo.Answer -> {
@@ -373,16 +366,7 @@ internal fun myDayLines(
                         actions.onOpenPoll(todo.poll.id)
                     },
                 )
-                is HomeTodo.Help -> Unit
             }
-        }
-        requests.distinctBy { it.id }.forEach { request ->
-            val what = request.title.ifBlank { kindLabel(request.kind) }
-            add(
-                MyDayLine("help-${request.id}", "🤝", stringResource(R.string.home_banner_help, request.authorName), "$what · ${whenLabel(request, today)}", reply) {
-                    actions.onOpenHelpRequest(request.id)
-                },
-            )
         }
         if (onOpenSurprise != null) {
             toRate.forEach { rate ->
@@ -397,11 +381,6 @@ internal fun myDayLines(
                     },
                 )
             }
-        }
-        // The question of the week (l'admin, 30/11): last of the answers, so it leads the folded
-        // banner only when nothing else waits; it leaves once I answered or passed.
-        weeklyToAnswer?.let { question ->
-            add(MyDayLine("weekly-${question.id}", "💭", stringResource(R.string.feed_label_weekly), question.text, reply, onOpenWeeklyQuestion))
         }
     }
     val todayItems = days.firstOrNull { it.date == today }?.items.orEmpty()
@@ -423,7 +402,14 @@ internal fun myDayLines(
             val day = dayShortLabel(date, today)
             add(MyDayLine("day", dayItemEmoji(item), dayItemWhat(item), item.time?.let { "$day · ${formatTime(it)}" } ?: day, openLabel) { openDayItem(item, actions) })
         }
-        onOpenChallenge?.let { add(MyDayLine("challenge", "🏆", stringResource(R.string.home_banner_challenge), null, stringResource(R.string.home_banner_see), it)) }
+        // Le défi du mois (récit 35 ter): « Défi du mois : Le mois de Noël · 3 / 9 · encore 21 jours · Partager ›», all the month.
+        onOpenChallenge?.let {
+            if (defiLine != null) {
+                add(MyDayLine("challenge", "🏆", defiLine.title, defiLine.detail, stringResource(R.string.defi_myday_share), it))
+            } else {
+                add(MyDayLine("challenge", "🏆", stringResource(R.string.home_banner_challenge), null, stringResource(R.string.home_banner_see), it))
+            }
+        }
     }
     val calm = next?.let { (date, item) ->
         stringResource(R.string.home_banner_calm_next, "${dayItemWhat(item)}, ${dayShortLabel(date, today).lowercase(Locale.FRANCE)}")
@@ -437,7 +423,6 @@ private fun dayItemWhat(item: DayItem): String =
 
 private fun dayItemEmoji(item: DayItem): String = when (item.open) {
     is DayOpen.Birthday -> "🎂"
-    is DayOpen.Help -> "🤝"
     is DayOpen.Event -> "📅"
 }
 
@@ -445,7 +430,6 @@ private fun dayItemEmoji(item: DayItem): String = when (item.open) {
 private fun openDayItem(item: DayItem, actions: HomeActions) {
     when (val target = item.open) {
         is DayOpen.Event -> actions.onOpenEvent(target.id)
-        is DayOpen.Help -> actions.onOpenHelpRequest(target.id)
         is DayOpen.Birthday -> actions.onOpenWishes?.invoke(target.memberId) ?: actions.onOpenPlanning()
     }
 }

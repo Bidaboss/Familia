@@ -1,6 +1,5 @@
 package fr.familia.app.feature.joinme
 
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,9 +24,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,8 +56,9 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.place.Place
 import fr.familia.app.core.place.PlaceLines
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
@@ -81,14 +79,11 @@ fun JoinMeScreen(
     onSend: () -> Unit,
     onBack: () -> Unit,
 ) {
-    Scaffold(
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.joinme_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-                actions = { HelpButton(ScreenHelp.JoinMe) },
-            )
-        },
+    // The photo of the theme behind and the cream rounds « ← » and « ? », like the event form (brief habillage verre, 01/12).
+    GlassPage(
+        title = stringResource(R.string.joinme_title),
+        onBack = onBack,
+        actions = { HelpButton(ScreenHelp.JoinMe) },
         // The main action stays at the bottom of the screen (plan de refonte du 21/11).
         bottomBar = {
             if (state is JoinMeUiState.Editing) {
@@ -99,7 +94,7 @@ fun JoinMeScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 JoinMeUiState.Loading, JoinMeUiState.Sent -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                JoinMeUiState.Unavailable -> EmptyState(
+                JoinMeUiState.Unavailable -> GlassEmptyState(
                     icon = Icons.Outlined.MyLocation,
                     title = stringResource(R.string.joinme_unavailable_title),
                     body = stringResource(R.string.joinme_unavailable_body),
@@ -178,12 +173,14 @@ private fun Form(
         }
 
         if (state.sendFailed) {
-            Text(
-                stringResource(R.string.joinme_failed),
-                color = MaterialTheme.colorScheme.error,
-                style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            )
+            GlassCard {
+                Text(
+                    stringResource(R.string.joinme_failed),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+                )
+            }
         }
     }
 }

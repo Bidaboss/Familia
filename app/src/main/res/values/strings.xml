@@ -3,7 +3,6 @@
     <string name="app_name">Familia</string>
 
     <string name="nav_planning">Planning</string>
-    <string name="nav_birthdays">Anniversaires</string>
     <string name="nav_members">Famille</string>
 
     <string name="planning_empty_title">Rien de prévu pour l\'instant</string>
@@ -115,12 +114,6 @@
     <string name="error_event_place_too_long">120 caractères au plus.</string>
     <string name="error_event_note_too_long">1 000 caractères au plus.</string>
     <string name="error_event_target_missing">Choisis pour qui est l\'événement.</string>
-    <string name="birthdays_empty_title">Pas encore d\'anniversaire</string>
-    <string name="birthdays_empty_body">Les anniversaires apparaîtront ici dès qu\'un chef de famille aura noté les dates de naissance dans l\'onglet Famille.</string>
-    <string name="birthdays_error_title">Les anniversaires ne s\'affichent pas</string>
-    <string name="birthdays_error_body">L\'appli n\'a pas pu lire la famille. Réessaie, et si ça continue, préviens un chef de famille.</string>
-    <string name="birthdays_missing_title">Date de naissance à noter</string>
-    <string name="birthdays_missing_body">Pour %1$s. Un chef de famille peut la noter dans l\'onglet Famille.</string>
     <string name="birthday_when_age">%1$s · %2$s</string>
     <plurals name="birthday_age">
         <item quantity="one">%d an</item>
@@ -245,9 +238,6 @@
     <string name="administration_rotation_up">Monter %1$s</string>
     <string name="administration_rotation_down">Descendre %1$s</string>
     <string name="administration_rotation_save">Enregistrer l\'ordre</string>
-    <string name="administration_discover_title">Ordre d\'« À découvrir »</string>
-    <string name="administration_discover_week">Semaine du %1$s</string>
-    <string name="administration_discover_in_tutorial">Déjà dans le tuto, pas de semaine</string>
     <!-- Une phrase sous chaque interrupteur d'Administration, Modules : à quoi il sert et où il apparaît. -->
     <string name="gift_list_beneficiary_card">Tailles et goûts de %1$s</string>
     <string name="share_to_wishes">Mes envies Familia</string>
@@ -1227,127 +1217,6 @@
     <!-- Coups de main (PRD, récits 13 à 18) : fil [DEV] coups de main -->
     <string name="nav_help_requests">Entraide</string>
     <string name="nav_trips">Voyages</string>
-    <string name="helprequest_screen_title">Entraide</string>
-    <string name="helprequest_photo_hint">Un QR code de colis, ce qu\'il faut récupérer, l\'endroit : seuls ceux que tu préviens la voient.</string>
-    <string name="helprequest_photo_label">Photo jointe à la demande</string>
-    <string name="helprequest_kind_childcare">Garde</string>
-    <string name="helprequest_kind_ride">Trajet</string>
-    <string name="helprequest_kind_other">Autre</string>
-    <string name="helprequest_when_range">%1$s · %2$s à %3$s</string>
-    <string name="helprequest_when_from">%1$s · dès %2$s</string>
-    <string name="helprequest_when_until">%1$s · jusqu\'à %2$s</string>
-    <string name="helprequest_card_kind">%1$s · %2$s</string>
-    <string name="helprequest_ask">Demander</string>
-    <string name="helprequest_open">ouvrir la demande</string>
-    <string name="helprequest_section_open">À prendre</string>
-    <string name="helprequest_section_taken">Déjà prises</string>
-    <string name="helprequest_empty_title">Personne n\'a encore demandé de coup de main</string>
-    <string name="helprequest_empty_body">Un trajet, une garde, un coup de main pour un meuble : la famille est là pour ça.</string>
-    <string name="helprequest_empty_action">Demander le premier</string>
-    <string name="helprequest_error_title">Les coups de main ne s\'affichent pas</string>
-    <string name="helprequest_error_body">L\'appli n\'a pas pu lire les demandes. Réessaie, et si ça continue, préviens un chef de famille.</string>
-    <string name="helprequest_by_me">moi</string>
-    <string name="helprequest_by">Demandé par %1$s</string>
-    <string name="helprequest_for_by">Pour %1$s, demandé par %2$s</string>
-    <string name="helprequest_status_open">Personne ne s\'en occupe encore</string>
-    <string name="helprequest_status_waiting">En attente d\'un volontaire</string>
-    <string name="helprequest_status_taken_by">Prise par %1$s</string>
-    <string name="helprequest_status_mine_taken">Tu t\'en occupes</string>
-    <string name="helprequest_status_thanked">Prise par %1$s, qui a reçu ton merci</string>
-    <string name="helprequest_status_declined">La personne prévenue ne peut pas</string>
-    <string name="helprequest_status_declined_by">%1$s ne peut pas</string>
-    <string name="helprequest_status_i_declined">Tu as répondu que tu ne peux pas</string>
-    <string name="helprequest_add_title">Demander un coup de main</string>
-    <string name="helprequest_edit_title">Modifier la demande</string>
-    <string name="helprequest_leave_title">Abandonner la demande ?</string>
-    <string name="helprequest_for_whom">Pour qui</string>
-    <string name="helprequest_notify">Qui prévenir</string>
-    <string name="helprequest_notify_hint">Seules ces personnes verront ta demande.</string>
-    <string name="helprequest_notify_everyone">Toute la famille</string>
-    <string name="helprequest_notify_others">Autres</string>
-    <string name="helprequest_need">De quoi as-tu besoin ?</string>
-    <string name="helprequest_tile_request">Ta demande</string>
-    <string name="helprequest_question">Ta question</string>
-    <string name="helprequest_question_placeholder">Par exemple : qui peut garder Noé mercredi ?</string>
-    <string name="helprequest_question_hint">Écris-la comme une question : c\'est ce que la famille lira en premier.</string>
-    <string name="helprequest_details">Précisions (facultatif)</string>
-    <string name="helprequest_details_hint">Tape @ pour citer quelqu\'un : il est prévenu.</string>
-    <string name="helprequest_when">Quand</string>
-    <string name="helprequest_today">Aujourd\'hui</string>
-    <string name="helprequest_tomorrow">Demain</string>
-    <string name="helprequest_other_day">Autre jour</string>
-    <string name="helprequest_from">De</string>
-    <string name="helprequest_to">À</string>
-    <string name="helprequest_time_empty">Choisir</string>
-    <string name="helprequest_time_clear">Retirer l\'heure « %1$s »</string>
-    <string name="helprequest_times_optional">Les heures sont facultatives.</string>
-    <string name="helprequest_where">Où</string>
-    <string name="helprequest_always_short">toujours</string>
-    <string name="helprequest_always_description">%1$s, toujours prévenu</string>
-    <plurals name="helprequest_send_to">
-        <item quantity="one">Envoyer à %1$d personne</item>
-        <item quantity="many">Envoyer à %1$d personnes</item>
-        <item quantity="other">Envoyer à %1$d personnes</item>
-    </plurals>
-    <string name="helprequest_error_date_past">Cette date est déjà passée.</string>
-    <string name="helprequest_error_end_before_start">La fin doit venir après le début.</string>
-    <string name="helprequest_error_nobody">Coche au moins une personne à prévenir.</string>
-    <string name="helprequest_unavailable_title">Demande introuvable</string>
-    <string name="helprequest_unavailable_body">Elle a été annulée, ou tu ne peux pas la modifier.</string>
-    <string name="helprequest_detail_title">Coup de main</string>
-    <string name="helprequest_missing_title">Cette demande n\'est plus là</string>
-    <string name="helprequest_missing_body">Elle a été annulée, ou elle ne t\'est plus adressée.</string>
-    <string name="helprequest_back_to_list">Retour aux coups de main</string>
-    <string name="helprequest_warned">Prévenus : %1$s</string>
-    <string name="helprequest_take">Je m\'en occupe</string>
-    <string name="helprequest_tile_status">Où on en est</string>
-    <string name="helprequest_take_title">Tu t\'en occupes ?</string>
-    <string name="helprequest_note_label">Un mot pour %1$s (facultatif)</string>
-    <string name="helprequest_note_hint">Par exemple : « Je passe vers 17 h. »</string>
-    <string name="helprequest_note_add">Ajouter un mot</string>
-    <string name="helprequest_note_edit">Modifier mon mot</string>
-    <string name="helprequest_note_save">Enregistrer</string>
-    <string name="helprequest_note_quote">« %1$s »</string>
-    <string name="helprequest_decline">Je ne peux pas</string>
-    <string name="helprequest_withdraw">Me retirer</string>
-    <string name="helprequest_withdraw_title">Te retirer de cette demande ?</string>
-    <string name="helprequest_withdraw_body">Elle redeviendra ouverte, et les personnes prévenues seront averties.</string>
-    <string name="helprequest_withdraw_confirm">Me retirer</string>
-    <string name="helprequest_thank">Dire merci à %1$s</string>
-    <string name="helprequest_duplicate">Dupliquer pour une autre date</string>
-    <string name="helprequest_cancel">Annuler la demande</string>
-    <string name="helprequest_cancel_title">Annuler cette demande ?</string>
-    <string name="helprequest_cancel_body">Elle disparaîtra pour tout le monde.</string>
-    <string name="helprequest_cancel_body_taken">Elle disparaîtra pour tout le monde, et %1$s sera prévenu.</string>
-    <string name="helprequest_cancel_confirm">Annuler la demande</string>
-    <string name="helprequest_widen_hint">Tu peux prévenir d\'autres personnes.</string>
-    <string name="helprequest_widen">Prévenir d\'autres personnes</string>
-    <string name="helprequest_error_dialog_title">Ça n\'a pas marché</string>
-    <string name="helprequest_error_already_taken">Trop tard : %1$s s\'en occupe déjà.</string>
-    <string name="helprequest_error_not_open">Cette demande n\'est plus ouverte.</string>
-    <string name="help_screen_help_requests_title">Les coups de main</string>
-    <string name="help_screen_help_requests_body">Ici, les demandes d\'aide qui te concernent : celles que tu as faites et celles où l\'on t\'a prévenu. Touche « Demander » pour en faire une, puis coche qui prévenir. Touche une demande pour dire « Je m\'en occupe ».</string>
-    <string name="help_topic_help_requests_title">Les coups de main</string>
-    <string name="help_topic_help_requests_body">Dans l\'onglet Entraide, demande de l\'aide pour une date : garder un enfant, un trajet ou autre chose. Seules les personnes que tu coches voient la demande, et les parents d\'un enfant sont toujours prévenus. Le premier adulte qui touche « Je m\'en occupe » la prend. Tu peux la modifier, l\'annuler, la dupliquer pour une autre date, et dire merci une fois le jour venu.</string>
-    <string name="helprequest_error_needs_network">Il faut du réseau pour te proposer, pour qu\'il n\'y ait jamais deux volontaires. Réessaie une fois connecté.</string>
-    <string name="helprequest_todo_for">%1$s pour %2$s</string>
-    <string name="helprequest_todo_take">J\'y vais</string>
-    <string name="helprequest_todo_take_large">Je m\'en occupe</string>
-    <string name="helprequest_todo_decline">Non</string>
-    <string name="helprequest_todo_decline_large">Pas dispo</string>
-    <string name="helprequest_todo_already_taken_by">Trop tard : %1$s s\'en occupe déjà.</string>
-    <string name="helprequest_todo_already_taken">Quelqu\'un s\'en occupe déjà.</string>
-    <string name="helprequest_late_taken_by">%1$s s\'en occupait déjà. Merci d\'avoir proposé ton aide !</string>
-    <string name="helprequest_late_taken">Quelqu\'un s\'en occupait déjà. Merci d\'avoir proposé ton aide !</string>
-    <string name="helprequest_todo_needs_network">Il faut du réseau pour répondre. Réessaie une fois connecté.</string>
-    <string name="helprequest_todo_failed">Ça n\'a pas marché. Vérifie ta connexion, puis réessaie.</string>
-    <string name="helprequest_r1bis_title">Entraide</string>
-    <string name="helprequest_r1bis_needs_you">On a besoin de toi</string>
-    <string name="helprequest_r1bis_mine">Mes demandes</string>
-    <string name="helprequest_r1bis_handled">Déjà pris en charge</string>
-    <string name="helprequest_r1bis_said_no">Pas dispo cette fois</string>
-    <string name="helprequest_r1bis_handled_by">%1$s s\'en occupe, %2$s</string>
-    <string name="helprequest_r1bis_handled_by_me">Tu t\'en occupes, %1$s</string>
 
     <!-- Bonnes nouvelles (PRD, récit 32) : fil [DEV] coups de main -->
     <string name="goodnews_title">Actualités</string>
@@ -1444,6 +1313,22 @@
     <string name="gazette_post_mention">＠ Mentionner</string>
     <string name="gazette_post_locate">📍 Dire où je suis</string>
     <string name="gazette_post_poll">📊 Sondage</string>
+    <!-- Vidéos dans la gazette (récit 120) -->
+    <string name="gazette_post_add_video">🎬 Ajouter une vidéo</string>
+    <string name="gazette_post_video_number">Vidéo %1$d</string>
+    <string name="gazette_post_video_remove">Retirer la vidéo %1$d</string>
+    <string name="gazette_post_video_hint">1 min 30 au plus, 2 vidéos par publication. Elle est réduite sur ton téléphone puis s\'envoie toute seule, même si tu fermes l\'appli.</string>
+    <string name="gazette_post_videos_wifi">Envoyer les vidéos seulement en Wi-Fi</string>
+    <string name="gazette_post_videos_wifi_help">Sinon elles partent aussi avec les données mobiles.</string>
+    <string name="gazette_post_preparing_video">Préparation de la vidéo %1$d sur %2$d…</string>
+    <string name="gazette_post_video_too_long">Cette vidéo dure plus de 1 min 30. Coupe-la dans la galerie de ton téléphone, puis ajoute-la de nouveau.</string>
+    <string name="gazette_post_video_too_big">Cette vidéo reste trop lourde même réduite. Essaie une vidéo plus courte.</string>
+    <string name="gazette_post_video_unreadable">Ton téléphone n\'arrive pas à lire cette vidéo. Essaie-en une autre.</string>
+    <plurals name="gazette_post_published_videos">
+        <item quantity="one">a publié une vidéo</item>
+        <item quantity="many">a publié %1$d vidéos</item>
+        <item quantity="other">a publié %1$d vidéos</item>
+    </plurals>
     <string name="gazette_post_locating">Je cherche ta position…</string>
     <string name="gazette_post_place_hint">Ta position, partagée 2 h avec la famille</string>
     <string name="gazette_post_place_fixed">La position ne se modifie pas.</string>
@@ -2349,10 +2234,14 @@
     <string name="share_trip_text">%1$s, %2$s. Le carnet de voyage est dans Familia :</string>
     <string name="share_goodnews_title">Actualité de %1$s</string>
     <string name="share_goodnews_text">%1$s : « %2$s » Viens réagir dans Familia :</string>
-    <string name="share_help_line">Coup de main · %1$s</string>
-    <string name="share_help_text">Coup de main demandé : %1$s, %2$s. Qui peut aider ? Réponds dans Familia :</string>
-    <string name="share_birthday_button">Partager l\'anniversaire de %1$s</string>
     <string name="share_birthday_text">Anniversaire de %1$s : %2$s le %3$s. On se retrouve dans Familia :</string>
+    <!-- Festive image of an event or a birthday (carte C1) -->
+    <string name="share_card_join">Rejoins-nous</string>
+    <string name="share_card_brand">%1$s 🌳</string>
+    <string name="share_card_time">🕑 %1$s</string>
+    <string name="share_card_place">📍 %1$s</string>
+    <string name="share_card_birthday_line">🎂 %1$s · toute la famille est invitée</string>
+    <string name="share_card_birthday_of_vowel">Anniversaire d\'%1$s</string>
     <string name="share_wishes_text">Les envies de %1$s sont dans Familia. Pour réserver, c\'est ici :</string>
     <string name="help_topic_view_as_title">Si tu as besoin d\'aide</string>
     <string name="help_topic_view_as_body">L\'admin principal peut voir l\'appli comme toi, sans rien modifier, pour t\'aider. Il ne voit jamais ton carnet de cadeaux.</string>
@@ -2721,7 +2610,6 @@
     <string name="home_banner_reply">Répondre</string>
     <string name="home_banner_see">Voir</string>
     <string name="home_banner_open">Ouvrir</string>
-    <string name="home_banner_help">%1$s cherche un coup de main</string>
     <string name="home_banner_challenge">Défi du mois</string>
     <plurals name="home_banner_today_count">
         <item quantity="one">%1$d chose aujourd\'hui</item>
@@ -2788,7 +2676,6 @@
     <string name="home_r1_birthday">Anniversaire de %1$s</string>
     <string name="home_r1_going">J\'y vais</string>
     <string name="home_r1_not_going">Non</string>
-    <string name="home_r1_help_open">Voir</string>
     <string name="home_r1_poll_by">Sondage de %1$s</string>
     <string name="home_r1_vote">Voter</string>
     <string name="home_r1_answer_failed">Ta réponse n\'est pas partie. Réessaie depuis l\'événement.</string>
@@ -2822,7 +2709,6 @@
     <string name="home_r1_add_wish">Une envie</string>
     <string name="home_r1_add_help">Un coup de main</string>
     <string name="home_todo_answer">%1$s · Dis si tu viens</string>
-    <string name="home_todo_help">Demandé par %1$s · %2$s</string>
     <string name="home_open_event">ouvrir l\'événement</string>
     <string name="home_todo_vote">Sondage de %1$s · à toi de répondre</string>
     <string name="home_polls_title">Sondages</string>
@@ -2992,8 +2878,6 @@
     <string name="consumption_cost_help">Ce coût est une estimation, pas la facture : les prix sont comptés un peu au-dessus de ceux de Google, pour ne jamais te rassurer à tort. Familia te prévient à 80 % d\'une limite ou au-delà de 0,50 €. Le vrai garde-fou reste l\'alerte de Google, par e-mail à 1 €.</string>
     <!-- Ajouter à mon agenda (PRD, récit 30) -->
     <string name="calendar_add">Ajouter à mon agenda</string>
-    <string name="calendar_add_birthday">Ajouter l\'anniversaire de %1$s à mon agenda</string>
-    <string name="calendar_birthday_title">Anniversaire de %1$s</string>
     <string name="calendar_created_from">Créé depuis Familia</string>
     <string name="help_topic_calendar_title">Ajouter à mon agenda</string>
     <string name="help_topic_calendar_body">Sur un événement ou un anniversaire, touche « Ajouter à mon agenda ». L\'agenda de ton téléphone s\'ouvre déjà rempli : tu n\'as plus qu\'à valider. C\'est une copie : si l\'événement change, la notification te le rappelle, et tu refais l\'ajout.</string>
@@ -4277,10 +4161,6 @@
         <item quantity="one">%d moment vécu ensemble</item>
         <item quantity="other">%d moments vécus ensemble</item>
     </plurals>
-    <plurals name="year_numbers_helps">
-        <item quantity="one">%d coup de main rendu</item>
-        <item quantity="other">%d coups de main rendus</item>
-    </plurals>
     <string name="year_photos_title">Une photo par mois</string>
     <string name="year_photo_by">Photo publiée par %1$s</string>
     <string name="year_trip_title">Le voyage de l\'année</string>
@@ -4300,11 +4180,11 @@
     <string name="announcements_entry_help">Un message de toi à toute la famille ou à quelques foyers.</string>
     <string name="offered_surprises_title">Surprises offertes récemment</string>
     <string name="offered_surprises_entry_help">Annule un « C\'est offert » touché trop tôt.</string>
-    <string name="offered_surprises_intro">Seuls le titre, la personne et la date sont montrés, jamais ce qu\'il y avait dedans.</string>
     <string name="offered_surprises_for">Pour %1$s</string>
     <string name="offered_surprises_for_on">Pour %1$s · le %2$s</string>
     <string name="offered_surprises_offered_on">« C\'est offert » le %1$s</string>
     <string name="offered_surprises_cancel">Annuler « C\'est offert »</string>
+    <string name="offered_surprises_cancel_short">Annuler</string>
     <string name="offered_surprises_cancel_title">Annuler « C\'est offert » ?</string>
     <string name="offered_surprises_cancel_body">« %1$s » pour %2$s revient « À confirmer » en haut de Cadeaux, et ses membres sont prévenus.</string>
     <string name="offered_surprises_cancel_asked">Annulation demandée : la surprise revient « À confirmer ».</string>

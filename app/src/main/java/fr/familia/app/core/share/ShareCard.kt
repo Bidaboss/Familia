@@ -19,11 +19,14 @@ import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import fr.familia.app.R
 import java.io.File
+import java.time.LocalDate
 
 /**
  * What a share sends (PRD, récit 31): an image in the Argile style drawn on the phone, a text that
  * reads on its own, and the link. [lines] go under the title on the image (the date, the place);
- * [photo] is drawn only when the caller checked [photoAllowed] (carte EXPERT-2).
+ * [photo] is drawn only when the caller checked [photoAllowed] (carte EXPERT-2). With a [festiveDate],
+ * an event or a birthday, the image is the festive card of EventShareCard.kt instead (carte C1):
+ * the date goes in its golden disc, and [lines] (the hour, the place, or the age) under the title.
  */
 data class ShareContent(
     val title: String,
@@ -31,6 +34,7 @@ data class ShareContent(
     val text: String,
     val link: String,
     val photo: Bitmap? = null,
+    val festiveDate: LocalDate? = null,
 )
 
 /** The text of the message: the text of the item, then the link on its own line, when there is one. */
@@ -48,8 +52,9 @@ private const val PRIMARY = 0xFFB5541C.toInt()
 private const val ON_SURFACE = 0xFF231A16.toInt()
 private const val ON_SURFACE_VARIANT = 0xFF53443D.toInt()
 
-/** Draws the square image of [content]. No network, no data beyond what the image shows. */
+/** Draws the image of [content]. No network, no data beyond what the image shows. */
 fun drawShareCard(context: Context, content: ShareContent): Bitmap {
+    content.festiveDate?.let { return drawEventShareCard(context, content, it) }
     val bitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     canvas.drawColor(BACKGROUND)

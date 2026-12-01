@@ -4,8 +4,6 @@ import fr.familia.app.core.data.familyToday
 import fr.familia.app.feature.firststeps.rememberFirstSteps
 import fr.familia.app.feature.joinme.JoinMeHomeContent
 import fr.familia.app.feature.joinme.rememberJoinMeHome
-import fr.familia.app.feature.tree.challenges.rememberHasChallenge
-import fr.familia.app.feature.tree.challenges.ChallengeHomeCard
 import fr.familia.app.feature.trips.now.rememberNowTravelling
 import fr.familia.app.feature.trips.now.NowTravellingCard
 import fr.familia.app.feature.trips.now.TripDepartureCard
@@ -18,6 +16,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import fr.familia.app.feature.feed.FeedList
 import fr.familia.app.feature.feed.FeedOpenRequest
+import fr.familia.app.feature.feed.FeedState
 import fr.familia.app.feature.feed.FeedNavigation
 import fr.familia.app.feature.feed.LocalFeedGlass
 import fr.familia.app.feature.feed.LocalFeedNavigation
@@ -55,8 +54,6 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
-import fr.familia.app.core.model.HelpKind
-import fr.familia.app.core.model.HelpRequest
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Trip
@@ -86,7 +83,6 @@ import java.time.YearMonth
 class HomeActions(
     val onOpenEvent: (String) -> Unit = {},
     val onOpenPlanning: () -> Unit = {},
-    val onOpenHelpRequest: (String) -> Unit = {},
     val onOpenWishes: ((memberId: String) -> Unit)? = null,
     val onOpenList: (String) -> Unit = {},
     val onOpenTrip: (String) -> Unit = {},
@@ -106,8 +102,6 @@ class HomeActions(
     val onOpenSurprise: ((String) -> Unit)? = null,
     /** The Cadeaux tab, for several surprises to confirm at once. */
     val onOpenGifts: () -> Unit = {},
-    /** A bon plan of Entraide, from its card in la gazette (récit 116). */
-    val onOpenGoodDeal: (String) -> Unit = {},
 )
 
 /** Connects the Accueil tab to its ViewModel; each module feeds its card only while it shows. */
@@ -123,12 +117,9 @@ fun HomeRoute(
     /** « Publier dans la gazette » (récit 117). */
     onPublishPost: () -> Unit = {},
     onEditPost: (String) -> Unit = {},
-    onOpenWeeklyQuestion: () -> Unit = {},
     onOpenWhoIsIt: (String) -> Unit = {},
     onOpenMonth: (YearMonth) -> Unit = {},
     onJoinMe: () -> Unit = {},
-    /** The guide of the challenge of the foyer (récit 35 bis). */
-    onPrepareChallenge: (YearMonth) -> Unit = {},
     /** A Bonne nouvelle linked to the challenge of a foyer (récit 35 bis). */
     onJoinChallenge: () -> Unit = {},
     /** Opens the module of « À découvrir » (AVIS-19). */
@@ -140,8 +131,6 @@ fun HomeRoute(
     allBadge: Int = 0,
     /** « Défis » (R1 bis), opened from the card of the challenge of the month. */
     onOpenChallenges: () -> Unit = {},
-    /** A « Nouveau bon plan » chip opens its card (récit 45). */
-    onOpenGoodDeal: (String) -> Unit = {},
     /** « Notre année en famille », from 26/12 to 10/01: opens the year. */
     onOpenYear: (Int) -> Unit = {},
     /** My profile, where « Goûts et passions » is filled (« Mes premiers pas », récit 61). */
@@ -162,8 +151,6 @@ fun HomeRoute(
                     events = container?.eventRepository,
                     currentMemberId = currentMember.id,
                     rsvps = container?.rsvpRepository,
-                    // No coups de main of Entraide any more (l'admin, 30/11).
-                    helpRequests = null,
                     trips = container?.tripRepository,
                     polls = container?.pollRepository,
                 )
@@ -180,7 +167,9 @@ fun HomeRoute(
             viewModel.answerFailureShown()
         }
     }
-    val hasChallenge = rememberHasChallenge(container, currentMember)
+    // Le défi du mois (récit 35 ter): its line in « Ma journée » all the month; the old gauge is gone.
+    val defiLine = fr.familia.app.feature.defis.rememberDefiDayLine(container, today)
+    val hasChallenge = defiLine != null
     // « Rejoignez-moi » (récit 33): lost with the old Accueil (#397), back at the top (l'admin, 20/11).
     val joinMe = rememberJoinMeHome(container, currentMember)?.takeIf { it.hasShares }
     // No coups de main of Entraide any more (l'admin, 30/11): their data is gone, nothing is read.
@@ -213,19 +202,18 @@ fun HomeRoute(
             onOpenEvent = actions.onOpenEvent,
             onOpenMember = onOpenMember,
             onOpenGoodNews = onOpenGoodNews,
-            onOpenHelpRequest = actions.onOpenHelpRequest,
             onOpenPoll = actions.onOpenPoll,
             onOpenTrip = actions.onOpenTrip,
             onOpenWord = actions.onOpenWord,
             onOpenRecipe = onOpenRecipe,
             onOpenAlbumPhoto = actions.onOpenAlbumPhoto,
-            onOpenWeeklyQuestion = onOpenWeeklyQuestion,
             onOpenCapsule = onOpenCapsule,
             onOpenYear = onOpenYear,
             onOpenGiftList = actions.onOpenList,
-            onOpenGoodDeal = actions.onOpenGoodDeal,
             onEditPost = onEditPost,
             onOpenWhoIsIt = onOpenWhoIsIt,
+            onShareDefi = onJoinChallenge,
+            onOpenDefi = onOpenChallenges,
         )
     }
     // On the photo (règles 2 et 13), without the gazette: the greeting and the free top of the photo,
@@ -303,20 +291,15 @@ fun HomeRoute(
         surprisesToRate = surprisesToRate,
         myDayOpen = myDayOpen,
         onMyDay = setMyDay,
+        // A touch on the line opens the page Défis (récit 35 ter).
         onOpenChallenge = if (hasChallenge) onOpenChallenges else null,
+        defiLine = defiLine,
         feed = feed.let { f ->
             { banner, pill ->
                 CompositionLocalProvider(LocalFeedNavigation provides feedNavigation) {
                     // « ＋ Publier » floats over the gazette (brief §3, récit 117); never in « Voir comme ».
                     val publish: (() -> Unit)? = if (f.context?.readOnly == false) onPublishPost else null
-                    if (photo != null) {
-                        // « Bonjour », the date, then the banner « Ma journée » (prototype v225); no
-                        // title over the gazette (prototype, retour du 26/11).
-                        val top: @Composable () -> Unit = { photo.header(banner) }
-                        CompositionLocalProvider(LocalFeedGlass provides true) { FeedList(f, top = top, onPublish = publish, pinned = pill) }
-                    } else {
-                        FeedList(f, top = { banner() }, onPublish = publish, pinned = pill)
-                    }
+                    HomeGazette(f, photo?.header, banner, onPublish = publish, pinned = pill)
                 }
             }
         },
@@ -330,11 +313,8 @@ fun HomeRoute(
             }
         },
         firstSteps = rememberFirstSteps(container, currentMember, onOpenTastes = onOpenMyProfile, onOpenGoodNews = onOpenGoodNewsFeed),
-        challenge = if (hasChallenge) {
-            { modifier, wide -> ChallengeHomeCard(container, currentMember, wide, onOpen = onOpenChallenges, onAddPhoto = onJoinChallenge, modifier = modifier) }
-        } else {
-            null
-        },
+        // The old card of the gauge (récit 35) is gone: the défi of the month is a card of the gazette.
+        challenge = null,
         yearInReview = { YearInReviewHomeChip(today, onOpenYear) },
         actions = actions,
         r1 = HomeR1bisActions(onAnswer = viewModel::answer, onOpenAll = onOpenAll),
@@ -358,6 +338,27 @@ fun HomeRoute(
 
 /** The free top of the photo, under the greeting, where nothing is written (règle 13, A1: 170 dp). */
 private val PHOTO_FREE_TOP = 170.dp
+
+/**
+ * The gazette under « Ma journée », with the photo (« Bonjour », the date, then the banner, prototype
+ * v225, no title over the gazette) or without. One single call of [FeedList] either way: the photo
+ * leaves the Accueil while a page drawing its own photo opens (a wish list, a member's page) and comes
+ * back with it, and two calls were two gazettes, the second one starting at the top (retour du 01/12
+ * sur une carte Envies).
+ */
+@Composable
+internal fun HomeGazette(
+    feed: FeedState,
+    photoHeader: (@Composable (summary: (@Composable () -> Unit)?) -> Unit)?,
+    banner: @Composable () -> Unit,
+    onPublish: (() -> Unit)?,
+    pinned: (@Composable (onTop: () -> Unit) -> Unit)?,
+) {
+    val top: @Composable () -> Unit = if (photoHeader != null) ({ photoHeader(banner) }) else banner
+    CompositionLocalProvider(LocalFeedGlass provides (photoHeader != null)) {
+        FeedList(feed, top = top, onPublish = onPublish, pinned = pinned)
+    }
+}
 
 /** The Accueil on the photo of [theme] (récit 113): [header] at its top, [scroll] for the photo to glide. */
 class PhotoHome(
@@ -399,12 +400,6 @@ internal fun previewHome(): HomeUiState.Ready {
         today = today,
         todos = listOf(
             HomeTodo.Answer(dinner),
-            HomeTodo.Help(
-                HelpRequest(
-                    "h1", HelpKind.Ride, "Emmener Noé au judo", today.plusDays(2), LocalTime.of(17, 0), null, null, null,
-                    "a", "Camille", "b", listOf("me"),
-                ),
-            ),
         ),
         week = listOf(dinner, event("e2", "Goûter du mercredi", today.plusDays(4), null)),
         birthdays = listOf(Birthday(camille, LocalDate.of(2026, 11, 28), 36), Birthday(noe, LocalDate.of(2026, 12, 3), 10)),

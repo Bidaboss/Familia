@@ -37,10 +37,8 @@ import fr.familia.app.core.data.EventCommentRepository
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.EventComment
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.theme.ClayTint
-import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.GlassInset
 import fr.familia.app.core.ui.form.FormTileHeading
 import fr.familia.app.core.ui.frenchDateTime
 import java.time.Instant
@@ -128,7 +126,7 @@ fun EventCommentsContent(
     var editing by rememberSaveable { mutableStateOf<String?>(null) }
     var editText by rememberSaveable { mutableStateOf("") }
     var editMentions by rememberSaveable { mutableStateOf(listOf<String>()) }
-    val muted = FamiliaClay.colors.onTintVariant(ClayTint.Plain)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         FormTileHeading(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.event_comments_title))
         if (state.hasMore) {
@@ -138,7 +136,8 @@ fun EventCommentsContent(
             Text(stringResource(empty), style = MaterialTheme.typography.bodyLarge, color = muted)
         }
         state.rows.forEach { row ->
-            ClayCard(modifier = Modifier.fillMaxWidth()) {
+            // A white card on the glass tile (habillage verre, l'admin 01/12).
+            GlassInset {
                 Text(row.comment.authorName, style = MaterialTheme.typography.titleSmall)
                 MentionText(row.comment.text, row.comment.mentionIds, style = MaterialTheme.typography.bodyLarge)
                 commentWhen(row.comment)?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = muted) }

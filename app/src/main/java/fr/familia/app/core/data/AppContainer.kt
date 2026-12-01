@@ -79,7 +79,6 @@ interface AppContainer {
 
     /** Les publications de la gazette (récit 117). */
     val gazettePostRepository: GazettePostRepository? get() = null
-    val helpRequestRepository: HelpRequestRepository?
     val tripRepository: TripRepository?
 
     /** « Le mot de l'étape » (récit 88). */
@@ -128,12 +127,8 @@ interface AppContainer {
 
     /** « Qui est-ce ? » (récit 43). */
     val whoIsItRepository: WhoIsItRepository? get() = null
-    val weeklyQuestionRepository: WeeklyQuestionRepository?
     val souvenirRepository: SouvenirRepository?
     val birthdayCardRepository: BirthdayCardRepository?
-    /** Bons plans et bonnes adresses (récit 45). */
-    val goodDealRepository: GoodDealRepository? get() = null
-
     /** « On y va ensemble » (récit 52). */
     val carpoolRepository: CarpoolRepository? get() = null
 
@@ -150,9 +145,10 @@ interface AppContainer {
     val calendarFeedRepository: CalendarFeedRepository? get() = null
     /** « Où est … » (récit 135): the calendar of custody and the choice of the day. */
     val custodyRepository: CustodyRepository? get() = null
-    /** On se prête (récit 51). */
-    val lendItemRepository: LendItemRepository? get() = null
     val treeRepository: TreeRepository?
+
+    /** Les défis du mois (récit 35 ter): the list of Administration. */
+    val defiRepository: DefiRepository? get() = null
     val photoStorage: PhotoStorage?
     val photoUploader: PhotoUploader?
 
@@ -161,9 +157,6 @@ interface AppContainer {
 
     /** The creations sent without network, checked after sign-in (note C de #331). */
     val sendJournal: SendJournal? get() = null
-
-    /** The coups de main [memberId] already saw, for the badge of the Entraide tab (retour [BUG] du 18/11). */
-    fun seenHelpRequests(memberId: String): SeenHelpRequests? = null
     val albumPhotoRepository: AlbumPhotoRepository?
 
     /** Albums v2 (récit 130): the albums and the photos the server indexes, read only. */
@@ -245,7 +238,6 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     }
     override val gazettePostRepository: GazettePostRepository? by lazy { firestore?.let { FirestoreGazettePostRepository(it) } }
 
-    override val helpRequestRepository: HelpRequestRepository? by lazy { firestore?.let { FirestoreHelpRequestRepository(it, sendJournal) } }
     override val tripRepository: TripRepository? by lazy { firestore?.let { FirestoreTripRepository(it) } }
     override val tripWordRepository: TripWordRepository? by lazy { firestore?.let { FirestoreTripWordRepository(it) } }
     override val tripPlaceRepository: TripPlaceRepository? by lazy { firestore?.let { FirestoreTripPlaceRepository(it) } }
@@ -267,18 +259,16 @@ class FirebaseAppContainer(context: Context) : AppContainer {
 
     override val whoIsItRepository: WhoIsItRepository? by lazy { firestore?.let { FirestoreWhoIsItRepository(it) } }
 
-    override val weeklyQuestionRepository: WeeklyQuestionRepository? by lazy { firestore?.let { FirestoreWeeklyQuestionRepository(it) } }
     override val souvenirRepository: SouvenirRepository? by lazy { firestore?.let { FirestoreSouvenirRepository(it) } }
     override val birthdayCardRepository: BirthdayCardRepository? by lazy { firestore?.let { FirestoreBirthdayCardRepository(it) } }
-    override val goodDealRepository: GoodDealRepository? by lazy { firestore?.let { FirestoreGoodDealRepository(it, sendJournal) } }
     override val calendarFeedRepository: CalendarFeedRepository? by lazy { firestore?.let { FirestoreCalendarFeedRepository(it) } }
     override val custodyRepository: CustodyRepository? by lazy { firestore?.let { FirestoreCustodyRepository(it) } }
-    override val lendItemRepository: LendItemRepository? by lazy { firestore?.let { FirestoreLendItemRepository(it, sendJournal) } }
     override val carpoolRepository: CarpoolRepository? by lazy { firestore?.let { FirestoreCarpoolRepository(it) } }
     override val eventReminderRepository: EventReminderRepository? by lazy { firestore?.let { FirestoreEventReminderRepository(it) } }
     override val memberNoteRepository: MemberNoteRepository? by lazy { firestore?.let { FirestoreMemberNoteRepository(it) } }
     override val eventSeriesRepository: EventSeriesRepository? by lazy { firestore?.let { FirestoreEventSeriesRepository(it) } }
     override val treeRepository: TreeRepository? by lazy { firestore?.let { FirestoreTreeRepository(it) } }
+    override val defiRepository: DefiRepository? by lazy { firestore?.let { FirestoreDefiRepository(it) } }
 
     /** Photos of the good news and the trips, in Cloud Storage (firebase/storage.rules). */
     override val photoStorage: PhotoStorage? by lazy {
@@ -312,14 +302,6 @@ class FirebaseAppContainer(context: Context) : AppContainer {
             }
         }
     }
-
-    private val seenStore: SeenStore by lazy {
-        PreferencesSeenStore(appContext.getSharedPreferences("seen-help-requests", Context.MODE_PRIVATE))
-    }
-    private val seenByMember = mutableMapOf<String, SeenHelpRequests>()
-
-    override fun seenHelpRequests(memberId: String): SeenHelpRequests =
-        synchronized(seenByMember) { seenByMember.getOrPut(memberId) { SeenHelpRequests(seenStore, memberId) } }
 
     override val localTraces: LocalTraces by lazy {
         LocalTraces(PreferencesTraceOwner(appContext.getSharedPreferences("local-traces", Context.MODE_PRIVATE))) {

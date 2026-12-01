@@ -87,7 +87,6 @@ class FeedNavigation(
     val onOpenEvent: (String) -> Unit = {},
     val onOpenMember: (String) -> Unit = {},
     val onOpenGoodNews: (String) -> Unit = {},
-    val onOpenHelpRequest: (String) -> Unit = {},
     /** The page of a poll: a « coup de main » asked by sondage (récit 129 bis). */
     val onOpenPoll: (String) -> Unit = {},
     val onOpenTrip: (String) -> Unit = {},
@@ -96,18 +95,19 @@ class FeedNavigation(
     val onOpenRecipe: (String) -> Unit = {},
     /** An album of an event or a trip, on one of its photos (fil voyage). */
     val onOpenAlbumPhoto: (MemoryAlbum, String) -> Unit = { _, _ -> },
-    val onOpenWeeklyQuestion: () -> Unit = {},
     /** Se souvenir en un seul lieu (récit 71): a capsule opened, « Notre année ». */
     val onOpenCapsule: (String) -> Unit = {},
     val onOpenYear: (Int) -> Unit = {},
     /** A wish list (the card « Envies », récit 116). */
     val onOpenGiftList: (String) -> Unit = {},
-    /** A bon plan or a bonne adresse of Entraide (récit 116). */
-    val onOpenGoodDeal: (String) -> Unit = {},
     /** « Modifier le texte » of my own publication (récit 117, fiche R4). */
     val onEditPost: (String) -> Unit = {},
     /** One photo of « Qui est-ce ? », to guess (l'admin, 29/11). */
     val onOpenWhoIsIt: (String) -> Unit = {},
+    /** The page Défis (récit 35 ter); null until it exists. */
+    val onOpenDefi: (() -> Unit)? = null,
+    /** « Partager … » of the défi of the month: Publier, its chip on. */
+    val onShareDefi: () -> Unit = {},
 )
 
 val LocalFeedNavigation = staticCompositionLocalOf { FeedNavigation() }

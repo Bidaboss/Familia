@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -49,6 +48,10 @@ import fr.familia.app.R
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.GlassColors
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -101,8 +104,11 @@ fun YearInReviewScreen(state: YearInReviewUiState, year: Int, onClose: () -> Uni
                             style = MaterialTheme.typography.labelLarge,
                             modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite },
                         )
-                        IconButton(onClick = onClose, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.year_close))
+                        // The cream round of the glass pages (brief habillage verre, 01/12); the page keeps its own colors.
+                        Surface(shape = CircleShape, color = GlassColors.Cream, contentColor = GlassColors.Brown, shadowElevation = 2.dp) {
+                            IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
+                                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.year_close))
+                            }
                         }
                     }
                     // At 200 % a page can be taller than the screen: it scrolls, and a tap on its left or
@@ -159,7 +165,6 @@ private fun Page(page: ReviewPage, year: Int, onClose: () -> Unit) {
                 Title(stringResource(R.string.year_numbers_title, year))
                 if (page.goodNews > 0) Big(pluralStringResource(R.plurals.year_numbers_good_news, page.goodNews, page.goodNews))
                 if (page.events > 0) Big(pluralStringResource(R.plurals.year_numbers_events, page.events, page.events))
-                if (page.helps > 0) Big(pluralStringResource(R.plurals.year_numbers_helps, page.helps, page.helps))
             }
             is ReviewPage.Photos -> {
                 Title(stringResource(R.string.year_photos_title))
@@ -185,15 +190,10 @@ private fun Page(page: ReviewPage, year: Int, onClose: () -> Unit) {
                 Title(stringResource(R.string.year_newcomers_title))
                 page.members.forEach { Big(it.firstName) }
             }
-            is ReviewPage.Question -> {
-                Title(stringResource(R.string.year_question_title))
-                Body(page.question.text)
-                page.answers.forEach { answer -> Body(stringResource(R.string.year_answer, answer.text.orEmpty(), answer.memberName)) }
-            }
             ReviewPage.Thanks -> {
                 Big(stringResource(R.string.year_thanks_title))
                 Body(stringResource(R.string.year_thanks_body))
-                Button(onClick = onClose, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.year_close)) }
+                FormSubmitButton(stringResource(R.string.year_close), onClick = onClose)
             }
         }
     }
@@ -213,7 +213,7 @@ private fun Body(text: String) = Text(text, style = MaterialTheme.typography.bod
 private fun YearInReviewScreenPreview() {
     FamiliaTheme {
         YearInReviewScreen(
-            YearInReviewUiState(loading = false, pages = listOf(ReviewPage.Intro(2026), ReviewPage.Numbers(42, 12, 7), ReviewPage.Thanks)),
+            YearInReviewUiState(loading = false, pages = listOf(ReviewPage.Intro(2026), ReviewPage.Numbers(42, 12), ReviewPage.Thanks)),
             year = 2026,
             onClose = {},
         )

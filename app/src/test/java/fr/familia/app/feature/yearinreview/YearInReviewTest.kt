@@ -3,15 +3,10 @@ package fr.familia.app.feature.yearinreview
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.GoodNews
-import fr.familia.app.core.model.HelpKind
-import fr.familia.app.core.model.HelpRequest
-import fr.familia.app.core.model.HelpStatus
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Reaction
 import fr.familia.app.core.model.Trip
-import fr.familia.app.core.model.WeeklyAnswer
-import fr.familia.app.core.model.WeeklyQuestion
 import fr.familia.app.feature.events.TestFamily
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -42,25 +37,17 @@ class YearInReviewTest {
     private fun event(id: String, date: String) =
         Event(id, "Repas $id", LocalDate.parse(date), null, null, null, EventTarget.ForFamily, "adult1", "Camille")
 
-    private fun help(id: String, date: String, status: HelpStatus) = HelpRequest(
-        id, HelpKind.entries.first(), "Garde $id", LocalDate.parse(date), null, null, null, null,
-        "adult1", "Camille", "adult1", listOf("adult2"), status = status,
-    )
-
     private fun trip(id: String, start: String, end: String) =
         Trip(id, "Voyage $id", LocalDate.parse(start), LocalDate.parse(end), listOf("adult1"), emptyList(), "adult1", "Camille")
 
     private fun build(
         news: List<GoodNews> = emptyList(),
         events: List<Event> = emptyList(),
-        helps: List<HelpRequest> = emptyList(),
         trips: List<Trip> = emptyList(),
         members: List<Member> = TestFamily.family.members,
-        questions: List<WeeklyQuestion> = emptyList(),
-        answers: Map<String, List<WeeklyAnswer>> = emptyMap(),
     ) = buildYearInReview(
-        2026, me, today, now, news, events, helps, trips, TestFamily.family.copy(members = members),
-        questions, answers, ZoneOffset.UTC,
+        2026, me, today, now, news, events, trips, TestFamily.family.copy(members = members),
+        ZoneOffset.UTC,
     )
 
     @Test
@@ -87,11 +74,9 @@ class YearInReviewTest {
         val review = build(
             news = listOf(news("a", "2026-03-01"), news("b", "2025-12-30"), news("c", "2026-12-28")),
             events = listOf(event("e1", "2026-05-01"), event("e2", "2026-12-31"), event("e3", "2025-06-01")),
-            helps = listOf(help("h1", "2026-04-01", HelpStatus.Taken), help("h2", "2026-04-02", HelpStatus.Open), help("h3", "2026-04-03", HelpStatus.Cancelled)),
         )
         assertEquals(1, review.goodNewsCount)
         assertEquals(1, review.eventCount)
-        assertEquals(1, review.helpCount)
     }
 
     @Test
@@ -146,18 +131,6 @@ class YearInReviewTest {
     }
 
     @Test
-    fun `the question of the year is the most answered, with a few adult answers and no skipped one`() {
-        fun q(id: String, date: String, count: Int) = WeeklyQuestion(id, "Question $id", null, at(date), at(date).plusSeconds(172800), count)
-        fun a(id: String, text: String?, skipped: Boolean = false) = WeeklyAnswer(id, id, text, skipped, at("2026-06-03"))
-        val review = build(
-            questions = listOf(q("q1", "2026-03-01", 2), q("q2", "2026-06-01", 5), q("q3", "2026-12-26", 9)),
-            answers = mapOf("q2" to listOf(a("admin1", "La mer"), a("adult1", null, skipped = true), a("kid1", "Le gâteau"), a("adult2", "Le jardin"), a("adult1", "Les jeux"))),
-        )
-        assertEquals("q2", review.question?.id)
-        assertEquals(listOf("La mer", "Le jardin", "Les jeux"), review.answers.map { it.text })
-    }
-
-    @Test
     fun `an empty year keeps only the first and the last page`() {
         val pages = reviewPages(build(members = emptyList()))
         assertEquals(listOf(ReviewPage.Intro(2026), ReviewPage.Thanks), pages)
@@ -170,10 +143,8 @@ class YearInReviewTest {
             news = listOf(news("a", "2026-01-01", likes = 1)),
             trips = listOf(trip("t2", "2026-07-01", "2026-07-15")),
             members = TestFamily.family.members + baby,
-            questions = listOf(WeeklyQuestion("q", "Question", null, at("2026-06-01"), at("2026-06-03"), 1)),
-            answers = mapOf("q" to listOf(WeeklyAnswer("adult2", "Inès", "La mer", false, at("2026-06-02")))),
         )
         val kinds = reviewPages(review).map { it::class.simpleName }
-        assertEquals(listOf("Intro", "Numbers", "Photos", "TripOfTheYear", "Newcomers", "Question", "Thanks"), kinds)
+        assertEquals(listOf("Intro", "Numbers", "Photos", "TripOfTheYear", "Newcomers", "Thanks"), kinds)
     }
 }

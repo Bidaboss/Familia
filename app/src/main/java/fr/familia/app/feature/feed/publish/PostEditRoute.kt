@@ -33,6 +33,8 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.place.AndroidPlaceLocator
 import fr.familia.app.core.theme.PaperTheme
+import fr.familia.app.core.video.AndroidVideoPublisher
+import fr.familia.app.core.viewas.ViewAsContainer
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
@@ -51,15 +53,22 @@ fun PostEditSheet(
     onClose: () -> Unit,
     /** « 📊 Sondage »: the sheet goes, then « Nouveau sondage » opens; null for who cannot ask one. */
     onNewPoll: (() -> Unit)? = null,
+    /** Opened by « Partager … » of the défi of the month: its chip is on from the start (récit 35 ter). */
+    withDefi: Boolean = false,
 ) {
-    val online = (LocalContext.current.applicationContext as? FamiliaApplication)?.networkMonitor?.isOnline ?: flowOf(true)
+    val app = LocalContext.current.applicationContext
+    val online = (app as? FamiliaApplication)?.networkMonitor?.isOnline ?: flowOf(true)
     val viewModel: PostEditViewModel = viewModel(
-        key = "gazettePost-$postId",
+        key = "gazettePost-$postId-$withDefi",
         factory = viewModelFactory {
             initializer {
                 PostEditViewModel(
                     container?.gazettePostRepository, container?.memberRepository, container?.photoUploader, currentMember.id, postId, online,
                     locator = container?.placeLocator,
+                    defis = container?.defiRepository,
+                    withDefi = withDefi,
+                    // Videos only where publishing is possible (not in « Voir comme »): récit 120.
+                    videos = container?.gazettePostRepository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(app) },
                 )
             }
         },
@@ -113,6 +122,12 @@ fun PostEditSheet(
                     { if (place.hasPermission()) viewModel.locate() else permission.launch(AndroidPlaceLocator.PERMISSIONS) }
                 },
                 onRemovePlace = viewModel::removePlace,
+                onToggleDefi = viewModel::toggleDefi,
+                videos = if (viewModel.canPublishVideos) {
+                    PostVideoActions(viewModel::addVideos, viewModel::removeVideo, viewModel::setVideosWifiOnly)
+                } else {
+                    null
+                },
                 onPoll = onNewPoll?.let { open ->
                     {
                         if (hasChanges(state)) {

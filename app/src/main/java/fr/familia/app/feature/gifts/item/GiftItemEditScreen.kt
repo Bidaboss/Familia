@@ -1,6 +1,9 @@
 package fr.familia.app.feature.gifts.item
 
 import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
 import android.content.ActivityNotFoundException
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
@@ -141,35 +144,17 @@ fun GiftItemEditScreen(
             else -> R.string.gift_item_new_title
         },
     )
-    Box(Modifier.fillMaxSize().themeBackground()) {
-        Column(Modifier.fillMaxSize()) {
-            // Back in a white round, the title in the middle (E6), and the « ? » of the screen.
-            Row(
-                Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Round { BackButton(onClick = leave) }
-                Text(
-                    title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp).semantics { heading() },
+    // The photo of the theme behind, the cream rounds and glass tiles, like every form (l'admin 01/12).
+    GlassPage(title = title, onBack = leave, actions = { HelpButton(ScreenHelp.GiftItemEdit) }) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            when (state) {
+                GiftItemEditUiState.Loading, GiftItemEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                GiftItemEditUiState.Unavailable -> GlassEmptyState(
+                    icon = Icons.Outlined.CardGiftcard,
+                    title = stringResource(R.string.gift_item_unavailable_title),
+                    body = stringResource(R.string.gift_item_unavailable_body),
                 )
-                Round { HelpButton(ScreenHelp.GiftItemEdit) }
-            }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                when (state) {
-                    GiftItemEditUiState.Loading, GiftItemEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                    GiftItemEditUiState.Unavailable -> EmptyState(
-                        icon = Icons.Outlined.CardGiftcard,
-                        title = stringResource(R.string.gift_item_unavailable_title),
-                        body = stringResource(R.string.gift_item_unavailable_body),
-                    )
-                    is GiftItemEditUiState.Editing -> FormContent(state, onChange, onDelete, onChooseTarget, onPasteLink, onSave, leave)
-                }
+                is GiftItemEditUiState.Editing -> FormContent(state, onChange, onDelete, onChooseTarget, onPasteLink, onSave, leave)
             }
         }
     }
@@ -220,10 +205,12 @@ private fun FormContent(
             wish && state.forMe -> InfoBox("👪 " + stringResource(R.string.wish_form_family_sees))
         }
         if (state.targets.isNotEmpty()) {
-            Label(stringResource(R.string.gift_item_target_label))
-            ShareTargetChoice(state.targets, state.targetId, enabled = !state.isSaving, onSelect = onChooseTarget)
+            GlassCard {
+                Label(stringResource(R.string.gift_item_target_label))
+                ShareTargetChoice(state.targets, state.targetId, enabled = !state.isSaving, onSelect = onChooseTarget)
+            }
         }
-        Column(part(ItemPart.Link), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        GlassCard(part(ItemPart.Link)) {
             Label(stringResource(R.string.wish_form_link))
             LinkField(form.url, errors, enabled = !state.isSaving, onValue = { value -> onChange { it.copy(url = value) } }, onPaste = onPasteLink)
             if (state.previewLoading) {
@@ -235,12 +222,14 @@ private fun FormContent(
             if (form.url.isNotBlank() && (state.imageUrl != null || form.title.isNotBlank())) LinkPreview(state)
         }
         if (state.showPhoto) {
-            Label(stringResource(R.string.wish_form_photo))
-            PhotoField(form.photo, state.storedPhoto, form.title, hasLink = form.url.isNotBlank(), enabled = !state.isSaving) { photo ->
-                onChange { it.copy(photo = photo) }
+            GlassCard {
+                Label(stringResource(R.string.wish_form_photo))
+                PhotoField(form.photo, state.storedPhoto, form.title, hasLink = form.url.isNotBlank(), enabled = !state.isSaving) { photo ->
+                    onChange { it.copy(photo = photo) }
+                }
             }
         }
-        Column(part(ItemPart.Wish), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        GlassCard(part(ItemPart.Wish)) {
             Label(stringResource(if (wish) R.string.wish_form_name else R.string.gift_item_field_title))
             WhiteField(
                 value = form.title,
@@ -268,7 +257,7 @@ private fun FormContent(
                 capitalize = true,
             )
         }
-        if (state.showAlreadyBought) {
+        if (state.showAlreadyBought) GlassCard {
             AlreadyBoughtBox(
                 checked = form.alreadyBought || state.alreadyBoughtLocked,
                 locked = state.alreadyBoughtLocked,
@@ -281,11 +270,11 @@ private fun FormContent(
                 )
             }
         }
-        if (state.showOccasion) {
+        if (state.showOccasion) GlassCard {
             Label(stringResource(R.string.wish_form_occasion))
             WishOccasionChoice(form.occasion, enabled = !state.isSaving) { value -> onChange { it.copy(occasion = value) } }
         }
-        if (state.coChoices.isNotEmpty() || state.sharedWith != null) {
+        if (state.coChoices.isNotEmpty() || state.sharedWith != null) GlassCard {
             Label(stringResource(R.string.gift_item_tile_joint))
             if (state.coChoices.isNotEmpty()) {
                 CoBeneficiaryChoice(state.coChoices, form.coBeneficiaryId, enabled = !state.isSaving) { value ->
@@ -296,16 +285,18 @@ private fun FormContent(
                 Text(stringResource(R.string.gift_item_co_with, other), style = MaterialTheme.typography.bodyLarge)
             }
         }
-        Label(stringResource(if (wish) R.string.wish_form_note else R.string.gift_item_field_note))
-        WhiteField(
-            value = form.note,
-            onValue = { value -> onChange { it.copy(note = value) } },
-            placeholder = stringResource(if (wish) R.string.wish_form_note_hint else R.string.gift_item_field_note_hint),
-            error = errorText(errors, GiftItemFormError.NoteTooLong),
-            capitalize = true,
-            singleLine = false,
-        )
-        if (state.saveFailed) {
+        GlassCard {
+            Label(stringResource(if (wish) R.string.wish_form_note else R.string.gift_item_field_note))
+            WhiteField(
+                value = form.note,
+                onValue = { value -> onChange { it.copy(note = value) } },
+                placeholder = stringResource(if (wish) R.string.wish_form_note_hint else R.string.gift_item_field_note_hint),
+                error = errorText(errors, GiftItemFormError.NoteTooLong),
+                capitalize = true,
+                singleLine = false,
+            )
+        }
+        if (state.saveFailed) GlassCard {
             FormHint(
                 stringResource(R.string.gift_save_failed),
                 isError = true,

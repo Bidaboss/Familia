@@ -6,18 +6,13 @@ import fr.familia.app.core.data.AppConfigRepository
 import fr.familia.app.core.data.CapsuleRepository
 import fr.familia.app.core.data.ConsumptionRepository
 import fr.familia.app.core.data.MemberRepository
-import fr.familia.app.core.data.TreeRepository
 import fr.familia.app.core.model.CapsuleLeftover
-import fr.familia.app.core.model.ChallengeRotation
-import fr.familia.app.feature.discover.DiscoverModule
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.isOwner
 import fr.familia.app.feature.members.MembersViewModel.Companion.MAX_HOUSEHOLD_NAME
-import fr.familia.app.feature.tree.ChallengeCatalog
-import fr.familia.app.feature.tree.MonthPick
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,7 +20,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
@@ -34,8 +28,6 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import java.time.YearMonth
-import java.time.ZoneId
 
 /**
  * The Administration menu of the admin principal (PRD, récit 1 ter): name or remove the chefs de
@@ -47,10 +39,7 @@ class AdministrationViewModel(
     private val currentMemberId: String,
     private val appConfig: AppConfigRepository? = null,
     private val consumptionRepository: ConsumptionRepository? = null,
-    private val tree: TreeRepository? = null,
     private val capsules: CapsuleRepository? = null,
-    /** The month in Paris: the card offers it and the next one. */
-    private val month: YearMonth = YearMonth.now(ZoneId.of("Europe/Paris")),
 ) : ViewModel() {
 
     private val attempt = MutableStateFlow(0)
@@ -78,11 +67,6 @@ class AdministrationViewModel(
     /** True when the server refused a change: the screen says so once. */
     val actionFailed: StateFlow<Boolean> = _actionFailed.asStateFlow()
 
-    /** The order of « À découvrir » saved in config/app (AVIS-19 partie 2); empty: the default. */
-    val discoverOrder: StateFlow<List<String>> = (appConfig?.observeAppConfig()?.map { it.discoverOrder } ?: emptyFlow())
-        .catch { e -> if (e is CancellationException) throw e }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-
     /**
      * The « Consommation » card (PRD, récit 1 sexies): [ConsumptionCard.Waiting] before the first
      * morning, null when it cannot show (no repository, or the read was refused).
@@ -94,21 +78,6 @@ class AdministrationViewModel(
         )
         .catch { e -> if (e is CancellationException) throw e }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    /**
-     * The « Défi du mois » card (récit 35): this month and the next, with the challenge each will
-     * have. Empty without the tree repository, or when the reads are refused.
-     */
-    val challenges: StateFlow<List<MonthPick>> = (
-        tree?.let { repo ->
-            val next = month.plusMonths(1)
-            combine(repo.observeChallenge(month), repo.observePick(month), repo.observeChallenge(next), repo.observePick(next)) { c1, p1, c2, p2 ->
-                listOf(MonthPick.of(month, c1, p1), MonthPick.of(next, c2, p2))
-            }
-        } ?: emptyFlow()
-        )
-        .catch { e -> if (e is CancellationException) throw e }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /**
      * The sealed capsules of members who left (PRD rév. 184): a count per author, never the
@@ -126,72 +95,6 @@ class AdministrationViewModel(
         viewModelScope.launch {
             try {
                 repo.askDeleteLeftovers(memberId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _actionFailed.value = true
-            }
-        }
-    }
-
-    /** The order as last read, so that deleting a foyer takes it out of it. */
-    private var savedRotation: ChallengeRotation? = null
-
-    /**
-     * « Ordre des foyers » (récit 35 bis): who launches the challenge of each month, from this
-     * month or the next. Null without the tree repository, or when the reads are refused.
-     */
-    val rotation: StateFlow<ChallengeRotation.Schedule?> = (
-        tree?.let { repo ->
-            combine(repo.observeRotation(), uiState) { rotation, state ->
-                savedRotation = rotation
-                (state as? AdministrationUiState.Ready)?.let { ready ->
-                    ChallengeRotation.schedule(rotation, ready.households.map { it.household }, month)
-                }
-            }
-        } ?: emptyFlow()
-        )
-        .catch { e -> if (e is CancellationException) throw e }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
-    /** Saves the order shown: [householdIds] launch the challenge from [start], a month each. */
-    fun saveRotation(start: YearMonth, householdIds: List<String>) {
-        val repo = tree ?: return
-        val known = family.households.map { it.id }.toSet()
-        val ids = householdIds.distinct().filter { it in known }
-        if (ids.isEmpty() || (start != month && start != month.plusMonths(1))) return
-        viewModelScope.launch {
-            try {
-                repo.setRotation(ChallengeRotation(ids, start))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _actionFailed.value = true
-            }
-        }
-    }
-
-    /** Picks the challenge of [month]; the server keeps the current one once its gauge has moved. */
-    fun pickChallenge(month: YearMonth, choiceId: String) {
-        val repo = tree ?: return
-        if (ChallengeCatalog.of(choiceId) == null) return
-        viewModelScope.launch {
-            try {
-                repo.pick(month, choiceId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _actionFailed.value = true
-            }
-        }
-    }
-
-    /** Saves the order of « À découvrir » for the whole family. */
-    fun saveDiscoverOrder(order: List<DiscoverModule>) {
-        val repo = appConfig ?: return
-        viewModelScope.launch {
-            try {
-                repo.setDiscoverOrder(order.map { it.key })
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -237,12 +140,6 @@ class AdministrationViewModel(
     fun deleteHousehold(household: Household) {
         if (family.members.any { it.householdId == household.id }) return
         write { deleteHousehold(householdId = household.id) }
-        // Out of the order of the challenge too (récit 35 bis): the next foyers move up a month.
-        val order = savedRotation ?: return
-        if (household.id !in order.householdIds) return
-        val schedule = ChallengeRotation.schedule(order, family.households, month)
-        val ids = schedule.households.map { it.id }.filter { it != household.id && it in order.householdIds }
-        if (ids.isNotEmpty()) saveRotation(schedule.start, ids)
     }
 
     fun failureShown() {

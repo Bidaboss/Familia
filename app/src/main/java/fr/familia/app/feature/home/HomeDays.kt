@@ -2,19 +2,15 @@ package fr.familia.app.feature.home
 
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Event
-import fr.familia.app.core.model.HelpRequest
-import fr.familia.app.core.model.HelpStatus
-import fr.familia.app.core.model.Member
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** The color of a day of the frise (R1 bis, DESIGN-15): violet to organise, green for a hand, terracotta for a party. */
-enum class DayTone { Organise, Help, Party }
+/** The color of a day of the frise (R1 bis, DESIGN-15): violet to organise, terracotta for a party. */
+enum class DayTone { Organise, Party }
 
 /** What a line of the chosen day opens. */
 sealed interface DayOpen {
     data class Event(val id: String) : DayOpen
-    data class Help(val id: String) : DayOpen
     data class Birthday(val memberId: String) : DayOpen
 }
 
@@ -35,15 +31,12 @@ data class HomeDay(val date: LocalDate, val items: List<DayItem>) {
 }
 
 /**
- * The 7 days of the frise from [today]: my events, the help I can give or took, and the birthdays.
- * A coup de main cancelled after I took it leaves the frise (retour de l'admin, 19/11).
+ * The 7 days of the frise from [today]: my events and the birthdays.
  * The birthdays come first in their day (no hour), then by hour, the ones without an hour last.
  */
 internal fun homeDays(
-    me: Member,
     today: LocalDate,
     events: List<Event>,
-    help: List<HelpRequest>,
     birthdays: List<Birthday>,
 ): List<HomeDay> = (0 until HomeWindow.WEEK_DAYS).map { offset ->
     val date = today.plusDays(offset)
@@ -52,8 +45,6 @@ internal fun homeDays(
     }
     val dated = events.filter { it.date == date }.map {
         DayItem(it.time, it.title, null, shortWord(it.title), if (isFestive(it.title)) DayTone.Party else DayTone.Organise, DayOpen.Event(it.id))
-    } + help.filter { it.date == date && (it.status == HelpStatus.Open || (it.status == HelpStatus.Taken && it.volunteerId == me.id)) }.map {
-        DayItem(it.startTime, it.title, it.authorName, shortWord(it.title), DayTone.Help, DayOpen.Help(it.id))
     }
     HomeDay(date, party + dated.sortedWith(compareBy(nullsLast()) { it.time }))
 }

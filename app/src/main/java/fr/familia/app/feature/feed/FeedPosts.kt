@@ -64,6 +64,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.photo.FullScreenPhotos
+import fr.familia.app.core.video.VideoPlayerSheet
+import fr.familia.app.core.video.VideoThumbnail
 import androidx.compose.runtime.saveable.rememberSaveable
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.GazettePostRepository
@@ -111,8 +113,8 @@ class PostFeedCard(val post: GazettePost, private val posts: GazettePostReposito
     /** Photos lie on black in their detail (brief §3), a word on the background of the theme. */
     override val social: FeedSocial = FeedSocial(
         gazetteThreadId(key),
-        title = if (post.photoIds.isEmpty()) R.string.feed_detail_post else R.string.feed_detail_photos,
-        dark = post.photoIds.isNotEmpty(),
+        title = if (post.photoIds.isEmpty() && post.videoIds.isEmpty()) R.string.feed_detail_post else R.string.feed_detail_photos,
+        dark = post.photoIds.isNotEmpty() || post.videoIds.isNotEmpty(),
     )
 
     @Composable
@@ -147,6 +149,7 @@ class PostFeedCard(val post: GazettePost, private val posts: GazettePostReposito
             header = if (dark) null else ({ PostHeader(post, context, onMenu = if (canEdit || canRemove) ({ menu = true }) else null) }),
         ) {
             if (post.photoIds.isNotEmpty()) FeedPhotos(post.photoIds.map(post::photoPath))
+            if (post.videoIds.isNotEmpty()) PostVideos(post)
             if (dark) PostHeader(post, context, onMenu = if (canEdit || canRemove) ({ menu = true }) else null)
             if (post.text.isNotBlank()) {
                 MentionText(post.text, post.mentionIds, style = MaterialTheme.typography.bodyLarge, maxLines = if (LocalFeedCardDetail.current == null) Int.MAX_VALUE else 6)
@@ -183,9 +186,10 @@ class PostFeedCard(val post: GazettePost, private val posts: GazettePostReposito
     }
 }
 
-/** The type of a publication: « Photos » with photos, « Où je suis » with a place, else « Publication ». */
+/** The type of a publication: « Défi » when shared for the défi of the month, « Photos » with photos, « Où je suis » with a place, else « Publication ». */
 fun postTag(post: GazettePost): FeedTag = when {
-    post.photoIds.isNotEmpty() -> FeedTag.Photos
+    post.defi != null -> FeedTag.Defi
+    post.photoIds.isNotEmpty() || post.videoIds.isNotEmpty() -> FeedTag.Photos
     post.place != null -> FeedTag.Place
     else -> FeedTag.Post
 }
@@ -214,6 +218,7 @@ private fun PostHeader(post: GazettePost, context: FeedContext, onMenu: (() -> U
     val author = context.member(post.authorId)
     val name = author?.firstName ?: post.authorName
     val what = when {
+        post.photoIds.isEmpty() && post.videoIds.isNotEmpty() -> pluralStringResource(R.plurals.gazette_post_published_videos, post.videoIds.size, post.videoIds.size)
         post.photoIds.isEmpty() && post.text.isBlank() && post.place != null -> stringResource(R.string.gazette_post_published_place)
         post.photoIds.isEmpty() -> stringResource(R.string.gazette_post_published_word)
         else -> pluralStringResource(R.plurals.gazette_post_published_photos, post.photoIds.size, post.photoIds.size)
@@ -223,6 +228,7 @@ private fun PostHeader(post: GazettePost, context: FeedContext, onMenu: (() -> U
     val pending = stringResource(R.string.gazette_post_pending)
     val emoji = when {
         post.photoIds.isNotEmpty() -> "📷"
+        post.videoIds.isNotEmpty() -> "🎬"
         post.text.isBlank() && post.place != null -> "📍"
         else -> "✏️"
     }
@@ -315,6 +321,25 @@ internal fun timeLeft(left: Duration): String {
         rest == 0L -> "$hours h"
         else -> "$hours h ${rest.toString().padStart(2, '0')}"
     }
+}
+
+/**
+ * The videos of a publication (récit 120): each one its thumbnail with a round ▶, edge to edge; a
+ * touch opens it on black, the whole screen, and only then it plays. One at a time.
+ */
+@Composable
+private fun PostVideos(post: GazettePost) {
+    var playing by rememberSaveable(post.id) { mutableStateOf<String?>(null) }
+    Column(Modifier.feedEdgeToEdge().fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        post.videoIds.forEach { videoId ->
+            VideoThumbnail(
+                thumbnailPath = post.thumbnailPath(videoId),
+                onPlay = { playing = videoId },
+                modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
+            )
+        }
+    }
+    playing?.let { videoId -> VideoPlayerSheet(post.videoPath(videoId), onClose = { playing = null }) }
 }
 
 /** The place in the map app of the phone, with its name. */

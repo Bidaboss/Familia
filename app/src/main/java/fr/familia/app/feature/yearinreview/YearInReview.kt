@@ -3,13 +3,8 @@ package fr.familia.app.feature.yearinreview
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.GoodNews
-import fr.familia.app.core.model.HelpRequest
-import fr.familia.app.core.model.HelpStatus
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Trip
-import fr.familia.app.core.model.WeeklyAnswer
-import fr.familia.app.core.model.WeeklyQuestion
 import java.time.Instant
 import java.time.LocalDate
 import java.time.MonthDay
@@ -32,9 +27,6 @@ const val FIRST_REVIEW_YEAR = 2026
 
 /** One photo a month at most (EXPERT-11, PRD rév. 269). */
 const val REVIEW_MAX_PHOTOS = 12
-
-/** At most this many answers to the question of the year. */
-const val REVIEW_MAX_ANSWERS = 3
 
 /** The year whose story can be seen on [today]: this year from 26/12, else the year before. Null before the first one. */
 fun reviewYear(today: LocalDate): Int? {
@@ -61,18 +53,15 @@ data class YearInReview(
     val year: Int,
     val goodNewsCount: Int,
     val eventCount: Int,
-    val helpCount: Int,
     val photos: List<ReviewPhoto>,
     val trip: Trip?,
     val newcomers: List<Member>,
-    val question: WeeklyQuestion?,
-    val answers: List<WeeklyAnswer>,
 )
 
 /**
  * The story of [year] as seen by [me] on [today], from what they can read: the good news (those they
- * hid excluded), the events of the planning, the help requests they see, the trips they follow, the
- * family, and the questions of the week with their answers. Only what happened by [today] counts.
+ * hid excluded), the events of the planning, the trips they follow, and the
+ * family. Only what happened by [today] counts.
  */
 fun buildYearInReview(
     year: Int,
@@ -81,11 +70,8 @@ fun buildYearInReview(
     now: Instant,
     news: List<GoodNews>,
     events: List<Event>,
-    helps: List<HelpRequest>,
     trips: List<Trip>,
     family: Family,
-    questions: List<WeeklyQuestion>,
-    answers: Map<String, List<WeeklyAnswer>>,
     zone: ZoneId,
 ): YearInReview {
     val zoneYear = { i: Instant -> i.atZone(zone).year }
@@ -96,26 +82,13 @@ fun buildYearInReview(
         .filter { it.startDate.year == year && it.endDate <= today }
         .sortedWith(compareByDescending<Trip> { ChronoUnit.DAYS.between(it.startDate, it.endDate) }.thenBy { it.startDate })
         .firstOrNull()
-    val adultIds = family.members.filter { it.profile == MemberProfile.Adult }.map { it.id }.toSet()
-    val question = questions
-        .filter { zoneYear(it.publishedAt) == year && it.revealAt <= now && it.answerCount > 0 }
-        .sortedWith(compareByDescending<WeeklyQuestion> { it.answerCount }.thenBy { it.publishedAt })
-        .firstOrNull()
-    val shown = question?.let { q ->
-        // Only answers everyone already reads (after the reveal), and never a child's (PRODUIT, 17/11).
-        answers[q.id].orEmpty().filter { !it.skipped && !it.text.isNullOrBlank() && it.memberId in adultIds }
-            .sortedBy { it.updatedAt }.take(REVIEW_MAX_ANSWERS)
-    }.orEmpty()
     return YearInReview(
         year = year,
         goodNewsCount = myNews.size,
         eventCount = events.count { inYear(it.date) },
-        helpCount = helps.count { it.status == HelpStatus.Taken && inYear(it.date) },
         photos = photos,
         trip = trip,
         newcomers = family.members.filter { it.birthDate?.let(inYear) == true }.sortedBy { it.birthDate },
-        question = question.takeIf { shown.isNotEmpty() },
-        answers = shown,
     )
 }
 
@@ -149,22 +122,20 @@ internal fun photoPerMonth(news: List<GoodNews>, family: Family, zone: ZoneId): 
 /** The pages of the story, in order. A page with nothing to show is left out. */
 sealed interface ReviewPage {
     data class Intro(val year: Int) : ReviewPage
-    data class Numbers(val goodNews: Int, val events: Int, val helps: Int) : ReviewPage
+    data class Numbers(val goodNews: Int, val events: Int) : ReviewPage
     data class Photos(val photos: List<ReviewPhoto>) : ReviewPage
     data class TripOfTheYear(val trip: Trip) : ReviewPage
     data class Newcomers(val members: List<Member>) : ReviewPage
-    data class Question(val question: WeeklyQuestion, val answers: List<WeeklyAnswer>) : ReviewPage
     data object Thanks : ReviewPage
 }
 
 fun reviewPages(review: YearInReview): List<ReviewPage> = buildList {
     add(ReviewPage.Intro(review.year))
-    if (review.goodNewsCount + review.eventCount + review.helpCount > 0) {
-        add(ReviewPage.Numbers(review.goodNewsCount, review.eventCount, review.helpCount))
+    if (review.goodNewsCount + review.eventCount > 0) {
+        add(ReviewPage.Numbers(review.goodNewsCount, review.eventCount))
     }
     if (review.photos.isNotEmpty()) add(ReviewPage.Photos(review.photos))
     review.trip?.let { add(ReviewPage.TripOfTheYear(it)) }
     if (review.newcomers.isNotEmpty()) add(ReviewPage.Newcomers(review.newcomers))
-    review.question?.let { add(ReviewPage.Question(it, review.answers)) }
     add(ReviewPage.Thanks)
 }

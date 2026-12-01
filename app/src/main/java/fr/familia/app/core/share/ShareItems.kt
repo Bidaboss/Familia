@@ -9,8 +9,6 @@ import fr.familia.app.core.photo.PhotoStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import fr.familia.app.core.model.GoodNews
-import fr.familia.app.core.model.HelpKind
-import fr.familia.app.core.model.HelpRequest
 import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Share
@@ -51,7 +49,12 @@ fun eventShare(context: Context, event: Event, today: LocalDate = familyToday())
     } else {
         context.getString(R.string.share_event_text, event.title, lower(day))
     }
-    return ShareContent(event.title, listOfNotNull(day, place), text, shareLink(ShareKind.Event, event.id))
+    // On the image (carte C1): the date in the disc, then the hour and the place, one line each.
+    val lines = listOfNotNull(
+        event.time?.let { context.getString(R.string.share_card_time, formatTime(it)) },
+        place?.let { context.getString(R.string.share_card_place, it) },
+    )
+    return ShareContent(event.title, lines, text, shareLink(ShareKind.Event, event.id), festiveDate = event.date)
 }
 
 fun pollShare(context: Context, poll: Poll): ShareContent = ShareContent(
@@ -67,12 +70,23 @@ fun birthdayShare(context: Context, birthday: Birthday, today: LocalDate = famil
     val age = context.resources.getQuantityString(R.plurals.birthday_age, birthday.age, birthday.age)
     val day = formatDay(birthday.date, today)
     return ShareContent(
-        title = context.getString(R.string.planning_birthday_of, name),
-        lines = listOf(day, age),
+        title = birthdayTitle(context, name),
+        lines = listOf(context.getString(R.string.share_card_birthday_line, age)),
         text = context.getString(R.string.share_birthday_text, name, age, lower(day)),
         link = shareLink(ShareKind.Birthday, birthday.member.id),
+        festiveDate = birthday.date,
     )
 }
+
+/** « Anniversaire d'Inès » before a vowel or a silent h, « Anniversaire de Noé » otherwise. */
+internal fun birthdayTitle(context: Context, name: String): String =
+    context.getString(if (elides(name)) R.string.share_card_birthday_of_vowel else R.string.planning_birthday_of, name)
+
+/** French elides « de » before a vowel, and before an h, which is silent in almost every first name. */
+internal fun elides(name: String): Boolean =
+    name.trim().firstOrNull()?.lowercaseChar()?.let { first ->
+        java.text.Normalizer.normalize(first.toString(), java.text.Normalizer.Form.NFD).first() in "aeiouyh"
+    } ?: false
 
 /**
  * A trip: its title and its dates only. Neither the participants, the steps, the arrivals nor the
@@ -104,35 +118,6 @@ fun goodNewsShare(context: Context, news: GoodNews, whoseName: String, photo: Bi
         text = context.getString(R.string.share_goodnews_text, title, excerpt),
         link = shareLink(ShareKind.GoodNews, news.id),
         photo = photo,
-    )
-}
-
-/**
- * A coup de main still open: its kind, its title and when. Neither the place, the note, the
- * child helped nor who was warned goes out; the link opens it only for those it was asked to.
- */
-fun helpRequestShare(context: Context, request: HelpRequest, today: LocalDate = familyToday()): ShareContent {
-    val day = formatDay(request.date, today)
-    val start = request.startTime
-    val end = request.endTime
-    val whenText = when {
-        start != null && end != null -> context.getString(R.string.helprequest_when_range, day, formatTime(start), formatTime(end))
-        start != null -> context.getString(R.string.helprequest_when_from, day, formatTime(start))
-        end != null -> context.getString(R.string.helprequest_when_until, day, formatTime(end))
-        else -> day
-    }
-    val kind = context.getString(
-        when (request.kind) {
-            HelpKind.Childcare -> R.string.helprequest_kind_childcare
-            HelpKind.Ride -> R.string.helprequest_kind_ride
-            HelpKind.Other -> R.string.helprequest_kind_other
-        },
-    )
-    return ShareContent(
-        title = request.title,
-        lines = listOf(context.getString(R.string.share_help_line, kind), whenText),
-        text = context.getString(R.string.share_help_text, request.title, lower(whenText)),
-        link = shareLink(ShareKind.HelpRequest, request.id),
     )
 }
 

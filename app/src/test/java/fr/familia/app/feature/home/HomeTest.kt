@@ -8,8 +8,6 @@ import fr.familia.app.feature.events.FakeEvents
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.feature.events.FakeRsvps
 import fr.familia.app.feature.events.TestFamily
-import fr.familia.app.feature.helprequests.FakeHelpRequests
-import fr.familia.app.feature.helprequests.helpRequest
 import fr.familia.app.feature.trips.FakeTrips
 import fr.familia.app.feature.trips.TestTrips
 import fr.familia.app.testing.MainDispatcherRule
@@ -40,33 +38,23 @@ class HomeTest {
     private val me = TestFamily.adult
 
     @Test
-    fun `to do lists the events of the month without my answer, and the coups de main for me`() {
+    fun `to do lists the events of the month without my answer`() {
         val answered = TestFamily.event("answered", TestFamily.admin, date = today.plusDays(1))
         val open = TestFamily.event("open", TestFamily.admin, date = today.plusDays(2))
         val later = TestFamily.event("later", TestFamily.admin, date = today.plusDays(40))
         val otherHousehold = TestFamily.event("h2", TestFamily.otherAdult, EventTarget.ForHousehold("h2"), today.plusDays(1))
         val forMyKid = TestFamily.event("kid", TestFamily.admin, EventTarget.ForChild("kid1"), today.plusDays(1))
         val answers = mapOf("answered" to listOf(Rsvp(me.id, RsvpStatus.Yes, me.id)))
-        val help = listOf(
-            helpRequest("r1", TestFamily.otherAdult, listOf(me.id), today.plusDays(3)),
-            helpRequest("r2", TestFamily.otherAdult, listOf("admin1"), today.plusDays(3)),
-        )
 
-        val todos = todos(me, family, listOf(answered, open, later, otherHousehold, forMyKid), answers, help, today)
+        val todos = todos(me, family, listOf(answered, open, later, otherHousehold, forMyKid), answers, today)
 
-        assertEquals(listOf("open", "r1"), todos.map { if (it is HomeTodo.Answer) it.event.id else (it as HomeTodo.Help).request.id })
-    }
-
-    @Test
-    fun `a child is never asked to help`() {
-        val help = listOf(helpRequest("r1", TestFamily.adult, listOf("kid1"), today.plusDays(1)))
-        assertTrue(todos(TestFamily.kid, family, emptyList(), emptyMap(), help, today).isEmpty())
+        assertEquals(listOf("open"), todos.map { (it as HomeTodo.Answer).event.id })
     }
 
     @Test
     fun `the week shows 3 events of the next 7 days and counts the others`() {
         val events = (0..8L).map { TestFamily.event("e$it", TestFamily.admin, date = today.plusDays(it)) }
-        val state = homeState(me, family, today, events, emptyMap(), emptyList(), emptyList())
+        val state = homeState(me, family, today, events, emptyMap(), emptyList())
         assertEquals(listOf("e0", "e1", "e2"), state.week.map { it.id })
         assertEquals(4, state.weekMore)
     }
@@ -81,7 +69,7 @@ class HomeTest {
         val tooFar = TestFamily.event("far", TestFamily.admin, date = today.plusDays(31))
         val otherHousehold = TestFamily.event("h2", TestFamily.otherAdult, EventTarget.ForHousehold("h2"), today.plusDays(3))
 
-        val state = homeState(me, family, today, listOf(tooFar, late, todayEvent, last, early, otherHousehold, first), emptyMap(), emptyList(), emptyList())
+        val state = homeState(me, family, today, listOf(tooFar, late, todayEvent, last, early, otherHousehold, first), emptyMap(), emptyList())
 
         assertEquals(listOf("first", "early", "late", "last"), state.upcoming.map { it.id })
     }
@@ -123,14 +111,13 @@ class HomeTest {
             events = events,
             currentMemberId = me.id,
             rsvps = FakeRsvps(),
-            helpRequests = FakeHelpRequests(listOf(helpRequest("r1", TestFamily.otherAdult, listOf(me.id), today.plusDays(2)))),
             trips = FakeTrips(listOf(trip), mapOf("t1" to listOf(TestTrips.step(arrival = TripArrival(null, "adult2", "Adult2"))))),
             today = flowOf(today),
         )
         vm.uiState.launchIn(backgroundScope)
         val ready = vm.uiState.first { it is HomeUiState.Ready && it.trips.firstOrNull()?.lastArrival != null }
             as HomeUiState.Ready
-        assertEquals(2, ready.todos.size)
+        assertEquals(1, ready.todos.size)
         assertEquals(listOf("e1"), ready.week.map { it.id })
         assertTrue(ready.canCreateTrip)
 
@@ -191,13 +178,13 @@ class HomeTest {
         val now = Instant.parse("2026-11-16T10:00:00Z")
         val poll = Poll("p1", Poll.Kind.Choice, "Question", listOf("A", "B"), false, listOf(me.id), listOf(me.id), null, null, false, null, null, "adult2", "Adult2", null)
         val toVote = pollsToVote(me, listOf(poll), emptyMap(), now, today)
-        val withPoll = homeState(me, family, today, emptyList(), emptyMap(), emptyList(), emptyList(), toVote, pollsOn = true)
+        val withPoll = homeState(me, family, today, emptyList(), emptyMap(), emptyList(), toVote, pollsOn = true)
         assertTrue(withPoll.todos.isEmpty())
         assertEquals(listOf("p1"), withPoll.pollsToVote.map { it.poll.id })
         assertTrue(withPoll.showsPolls)
-        val off = homeState(me, family, today, emptyList(), emptyMap(), emptyList(), emptyList(), toVote, pollsOn = false)
+        val off = homeState(me, family, today, emptyList(), emptyMap(), emptyList(), toVote, pollsOn = false)
         assertTrue(!off.showsPolls)
-        val none = homeState(me, family, today, emptyList(), emptyMap(), emptyList(), emptyList(), emptyList(), pollsOn = true)
+        val none = homeState(me, family, today, emptyList(), emptyMap(), emptyList(), emptyList(), pollsOn = true)
         assertTrue(none.canAskPoll)
         assertTrue(!none.showsPolls)
     }

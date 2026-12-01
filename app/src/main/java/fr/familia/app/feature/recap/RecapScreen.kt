@@ -1,6 +1,5 @@
 package fr.familia.app.feature.recap
 
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -17,9 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -27,8 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -40,10 +35,10 @@ import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.photo.StorageImage
-import fr.familia.app.core.theme.FamiliaClay
-import fr.familia.app.core.theme.ClayTint
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.feature.tree.ChallengeGauge
@@ -91,12 +86,8 @@ fun RecapScreen(
     onOpenTrip: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    Scaffold(
-        modifier = modifier,
-        topBar = {
-            FamiliaTopBar(title = { Text(stringResource(R.string.recap_title), maxLines = 2, overflow = TextOverflow.Ellipsis) }, navigationIcon = { BackButton(onClick = onBack) })
-        },
-    ) { padding ->
+    // The photo of the theme behind, the cream rounds and glass tiles (brief habillage verre, 01/12).
+    GlassPage(title = stringResource(R.string.recap_title), onBack = onBack, modifier = modifier) { padding ->
         when (state) {
             RecapUiState.Loading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             is RecapUiState.Ready -> LazyColumn(
@@ -107,15 +98,13 @@ fun RecapScreen(
                 val recap = state.recap
                 if (recap.isEmpty) {
                     item(key = "quiet") {
-                        ClayCard(Modifier.fillMaxWidth()) {
-                            Text(stringResource(R.string.recap_quiet), style = MaterialTheme.typography.bodyLarge)
-                        }
+                        GlassCard { Text(stringResource(R.string.recap_quiet), style = MaterialTheme.typography.bodyLarge) }
                     }
                 }
                 if (recap.photos.isNotEmpty()) item(key = "photos") { PhotosCard(recap.photos, onOpenGoodNews) }
                 if (recap.birthdays.isNotEmpty()) item(key = "birthdays") { BirthdaysCard(recap.birthdays, state.today) }
                 recap.challenge?.let { challenge ->
-                    item(key = "challenge") { ClayCard(Modifier.fillMaxWidth()) { ChallengeGauge(challenge) } }
+                    item(key = "challenge") { GlassCard { ChallengeGauge(challenge) } }
                 }
                 if (recap.trips.isNotEmpty()) item(key = "trips") { TripsCard(recap.trips, state.today, onOpenTrip) }
             }
@@ -124,14 +113,8 @@ fun RecapScreen(
 }
 
 @Composable
-private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-}
-
-@Composable
 private fun PhotosCard(photos: List<WeekPhoto>, onOpen: (String) -> Unit) {
-    ClayCard(Modifier.fillMaxWidth()) {
-        SectionTitle(stringResource(R.string.recap_photos))
+    GlassSection(stringResource(R.string.recap_photos)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val openLabel = stringResource(R.string.goodnews_open)
             photos.forEach { photo ->
@@ -153,8 +136,7 @@ private fun PhotosCard(photos: List<WeekPhoto>, onOpen: (String) -> Unit) {
 
 @Composable
 private fun BirthdaysCard(birthdays: List<Birthday>, today: LocalDate) {
-    ClayCard(Modifier.fillMaxWidth()) {
-        SectionTitle(stringResource(R.string.recap_birthdays))
+    GlassSection(stringResource(R.string.recap_birthdays)) {
         birthdays.forEach { birthday ->
             Row(
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
@@ -171,7 +153,7 @@ private fun BirthdaysCard(birthdays: List<Birthday>, today: LocalDate) {
                             pluralStringResource(R.plurals.birthday_age, birthday.age, birthday.age),
                         ),
                         style = MaterialTheme.typography.bodyMedium,
-                        color = FamiliaClay.colors.onTintVariant(ClayTint.Plain),
+                        color = GlassColors.Soft,
                     )
                 }
             }
@@ -181,8 +163,7 @@ private fun BirthdaysCard(birthdays: List<Birthday>, today: LocalDate) {
 
 @Composable
 private fun TripsCard(trips: List<Trip>, today: LocalDate, onOpen: (String) -> Unit) {
-    ClayCard(Modifier.fillMaxWidth()) {
-        SectionTitle(stringResource(R.string.recap_trips))
+    GlassSection(stringResource(R.string.recap_trips)) {
         val openLabel = stringResource(R.string.recap_trip_open)
         trips.forEach { trip ->
             Column(
@@ -193,7 +174,7 @@ private fun TripsCard(trips: List<Trip>, today: LocalDate, onOpen: (String) -> U
                 Text(
                     tripDatesLabel(trip, today),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = FamiliaClay.colors.onTintVariant(ClayTint.Plain),
+                    color = GlassColors.Soft,
                 )
             }
         }

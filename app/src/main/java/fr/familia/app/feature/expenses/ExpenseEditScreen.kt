@@ -31,7 +31,6 @@ import androidx.compose.material.icons.outlined.ShoppingCart
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -63,12 +62,11 @@ import fr.familia.app.core.model.ExpenseContainerType
 import fr.familia.app.core.model.SplitMode
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.LocalClayColors
-import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.ClayLink
-import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.form.CategoryTiles
 import fr.familia.app.core.ui.form.ChipGroup
@@ -81,7 +79,6 @@ import fr.familia.app.core.ui.form.PersonChoice
 import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.feature.trips.TripCheckRow
 import fr.familia.app.feature.trips.TripDayBox
-import fr.familia.app.feature.trips.TripDeleteButton
 import java.time.LocalDate
 
 /** Add or change an expense of a trip (récit 16 bis). Stateless. */
@@ -99,16 +96,11 @@ fun ExpenseEditScreen(
 ) {
     LaunchedEffect(state) { if (state == ExpenseEditUiState.Done) onDone() }
     val editing = state as? ExpenseEditUiState.Editing
-    Scaffold(
-        containerColor = Color.Transparent,
-        modifier = Modifier.themeBackground(),
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(if (editing?.isNew == false) R.string.expense_edit_title else R.string.expenses_add), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onDone) },
-            )
-        },
-        // The single black button at the bottom (refonte lot 4, maquette « Une dépense »).
+    // The photo of the theme behind and the cream rounds, like the event form (brief habillage verre, 01/12).
+    GlassPage(
+        title = stringResource(if (editing?.isNew == false) R.string.expense_edit_title else R.string.expenses_add),
+        onBack = onDone,
+        // The button at the bottom, style D (refonte lot 4, maquette « Une dépense »).
         bottomBar = {
             if (editing != null) {
                 StickyActionBar(
@@ -123,7 +115,7 @@ fun ExpenseEditScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 ExpenseEditUiState.Loading, ExpenseEditUiState.Done -> LoadingState(Modifier.align(Alignment.Center))
-                ExpenseEditUiState.Unavailable -> EmptyState(
+                ExpenseEditUiState.Unavailable -> GlassEmptyState(
                     icon = Icons.Outlined.Payments,
                     title = stringResource(R.string.expense_unavailable_title),
                     body = stringResource(
@@ -248,12 +240,10 @@ private fun Form(
         }
 
         if (state.saveFailed) {
-            Surface(shape = RoundedCornerShape(16.dp), color = LocalClayColors.current.card) {
-                FormHint(stringResource(R.string.trip_save_failed), isError = true, modifier = Modifier.padding(14.dp))
-            }
+            GlassCard { FormHint(stringResource(R.string.trip_save_failed), isError = true) }
         }
         if (!state.isNew && onHistory != null) {
-            ClayLink(stringResource(R.string.expense_history_open), onClick = onHistory)
+            GlassButton(stringResource(R.string.expense_history_open), onClick = onHistory, modifier = Modifier.fillMaxWidth())
         }
         // « Supprimer » at the very bottom, outlined in pale red (recette commune n° 7).
         if (!state.isNew) DeleteButton(form.title, enabled = !state.isSaving, onDelete)
@@ -311,7 +301,7 @@ internal fun categoryIcon(category: ExpenseCategory): ImageVector = when (catego
 @Composable
 private fun DeleteButton(title: String, enabled: Boolean, onDelete: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
-    TripDeleteButton(stringResource(R.string.expense_delete), enabled = enabled, onClick = { confirm = true })
+    GlassButton(stringResource(R.string.expense_delete), onClick = { confirm = true }, modifier = Modifier.fillMaxWidth(), enabled = enabled, danger = true)
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },

@@ -60,7 +60,7 @@ class ManageFamilyTest {
                 ManageFamilyScreen(owner(), onBack = {}, onAdd = {}, onEdit = { edited = it }, onRemind = { reminded = it.id })
             }
         }
-        compose.onNodeWithText("Invitations").assertIsDisplayed()
+        compose.onNodeWithText("INVITATIONS").assertIsDisplayed()
         compose.onNodeWithContentDescription("Relancer Ines").performClick()
         assertEquals("ines", reminded)
         compose.onNodeWithText("Ajouter").performClick()

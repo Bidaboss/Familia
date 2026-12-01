@@ -34,9 +34,6 @@ import fr.familia.app.core.data.KinPhotoChange
 import fr.familia.app.core.data.GiftRepository
 import fr.familia.app.core.data.BirthdayCardRepository
 import fr.familia.app.core.data.GoodNewsRepository
-import fr.familia.app.core.data.GoodDealRepository
-import fr.familia.app.core.data.LendItemRepository
-import fr.familia.app.core.data.HelpRequestRepository
 import fr.familia.app.core.data.JoinMeRepository
 import fr.familia.app.core.data.MemberCardRepository
 import fr.familia.app.core.data.MemberPhoto
@@ -53,11 +50,9 @@ import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.data.TripPlaceRepository
 import fr.familia.app.core.data.TripWordRepository
 import fr.familia.app.core.data.UsageRepository
-import fr.familia.app.core.data.WeeklyQuestionRepository
 import fr.familia.app.core.model.BringItem
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.model.CapsuleLeftover
-import fr.familia.app.core.model.ChallengeRotation
 import fr.familia.app.core.model.DayUsage
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.MemberCard
@@ -81,14 +76,10 @@ import fr.familia.app.core.model.GiftShare
 import fr.familia.app.core.model.GiftStatus
 import fr.familia.app.core.model.BirthdayCard
 import fr.familia.app.core.model.GoodNews
-import fr.familia.app.core.model.GoodDeal
-import fr.familia.app.core.model.HelpRequest
-import fr.familia.app.core.model.HostedChallenge
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.JoinMe
 import fr.familia.app.core.model.Kin
 import fr.familia.app.core.model.KinLink
-import fr.familia.app.core.model.LendItem
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MonthChallenge
 import fr.familia.app.core.model.NotebookBudget
@@ -111,8 +102,6 @@ import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.model.TripPlace
 import fr.familia.app.core.model.TripWord
 import fr.familia.app.core.model.UsageDay
-import fr.familia.app.core.model.WeeklyAnswer
-import fr.familia.app.core.model.WeeklyQuestion
 import fr.familia.app.core.photo.PhotoStorage
 import fr.familia.app.core.photo.PhotoUploader
 import fr.familia.app.core.place.Place
@@ -213,20 +202,6 @@ class ReadOnlyGazetteThreadRepository(private val inner: GazetteThreadRepository
     override suspend fun react(threadId: String, memberId: String, reaction: String?) = guard.refuse()
 }
 
-class ReadOnlyHelpRequestRepository(private val inner: HelpRequestRepository, private val guard: ViewAsGuard) : HelpRequestRepository {
-    override fun observeMine(memberId: String): Flow<List<HelpRequest>> = inner.observeMine(memberId)
-    override fun observeRequest(id: String): Flow<HelpRequest?> = inner.observeRequest(id)
-    override fun newRequestId(): String = inner.newRequestId()
-    override suspend fun saveRequest(request: HelpRequest, isNew: Boolean) = guard.refuse()
-    override suspend fun take(id: String, volunteerId: String, volunteerName: String, note: String?) = guard.refuse()
-    override suspend fun setVolunteerNote(id: String, note: String?) = guard.refuse()
-    override suspend fun withdraw(id: String) = guard.refuse()
-    override suspend fun decline(id: String, memberId: String) = guard.refuse()
-    override suspend fun markUnavailable(id: String, memberId: String) = guard.refuse()
-    override suspend fun thank(id: String) = guard.refuse()
-    override suspend fun cancel(id: String) = guard.refuse()
-}
-
 class ReadOnlyTripWordRepository(private val inner: TripWordRepository, private val guard: ViewAsGuard) : TripWordRepository {
     override fun observeWords(tripId: String): Flow<Map<String, TripWord>> = inner.observeWords(tripId)
     override fun observeWord(tripId: String, stepId: String): Flow<TripWord?> = inner.observeWord(tripId, stepId)
@@ -287,29 +262,6 @@ class ReadOnlyEventSeriesRepository(private val inner: EventSeriesRepository, pr
     override suspend fun deleteSeries(id: String) = guard.refuse()
 }
 
-class ReadOnlyGoodDealRepository(private val inner: GoodDealRepository, private val guard: ViewAsGuard) : GoodDealRepository {
-    override fun observeAll(): Flow<List<GoodDeal>> = inner.observeAll()
-    override fun observe(id: String): Flow<GoodDeal?> = inner.observe(id)
-    override suspend fun get(id: String): GoodDeal? = inner.get(id)
-    override fun newId(): String = inner.newId()
-    override suspend fun save(deal: GoodDeal, isNew: Boolean) = guard.refuse()
-    override suspend fun delete(id: String) = guard.refuse()
-    override suspend fun setInterested(id: String, memberId: String, interested: Boolean) = guard.refuse()
-    override suspend fun setRecommended(id: String, memberId: String, recommended: Boolean) = guard.refuse()
-}
-
-class ReadOnlyLendItemRepository(private val inner: LendItemRepository, private val guard: ViewAsGuard) : LendItemRepository {
-    override fun observeAll(readerId: String): Flow<List<LendItem>> = inner.observeAll(readerId)
-    override fun observe(id: String, readerId: String): Flow<LendItem?> = inner.observe(id, readerId)
-    override suspend fun get(id: String): LendItem? = inner.get(id)
-    override fun newId(): String = inner.newId()
-    override suspend fun save(item: LendItem, isNew: Boolean) = guard.refuse()
-    override suspend fun delete(id: String) = guard.refuse()
-    override suspend fun ask(id: String, ownerId: String, me: Member, from: Instant?, until: Instant?) = guard.refuse()
-    override suspend fun accept(id: String) = guard.refuse()
-    override suspend fun release(id: String) = guard.refuse()
-}
-
 class ReadOnlyRecipeRepository(private val inner: RecipeRepository, private val guard: ViewAsGuard) : RecipeRepository {
     override fun observeRecipes(): Flow<List<Recipe>> = inner.observeRecipes()
     override fun observeRecipe(id: String): Flow<Recipe?> = inner.observeRecipe(id)
@@ -368,16 +320,6 @@ class ReadOnlyGoodNewsRepository(private val inner: GoodNewsRepository, private 
     override suspend fun remove(id: String) = guard.refuse()
 }
 
-class ReadOnlyWeeklyQuestionRepository(private val inner: WeeklyQuestionRepository, private val guard: ViewAsGuard) : WeeklyQuestionRepository {
-    override fun observeLatest(count: Int): Flow<List<WeeklyQuestion>> = inner.observeLatest(count)
-    override fun observeQuestion(id: String): Flow<WeeklyQuestion?> = inner.observeQuestion(id)
-    override fun observeMyAnswer(questionId: String, memberId: String): Flow<WeeklyAnswer?> = inner.observeMyAnswer(questionId, memberId)
-    override fun observeAnswers(questionId: String): Flow<List<WeeklyAnswer>> = inner.observeAnswers(questionId)
-    override suspend fun answer(questionId: String, memberId: String, memberName: String, text: String?, photoId: String?) = guard.refuse()
-    override fun newPhotoId(): String = inner.newPhotoId()
-    override suspend fun removeAnswer(questionId: String, memberId: String) = guard.refuse()
-}
-
 class ReadOnlySouvenirRepository(private val inner: SouvenirRepository, private val guard: ViewAsGuard) : SouvenirRepository {
     override fun observeMine(memberId: String): Flow<List<Souvenir>> = inner.observeMine(memberId)
     override fun observeShown(memberId: String): Flow<List<Souvenir>> = inner.observeShown(memberId)
@@ -388,12 +330,6 @@ class ReadOnlySouvenirRepository(private val inner: SouvenirRepository, private 
 class ReadOnlyTreeRepository(private val inner: TreeRepository, private val guard: ViewAsGuard) : TreeRepository {
     override fun observeTree(): Flow<FamilyTree> = inner.observeTree()
     override fun observeChallenge(month: YearMonth): Flow<MonthChallenge?> = inner.observeChallenge(month)
-    override fun observePick(month: YearMonth): Flow<String?> = inner.observePick(month)
-    override suspend fun pick(month: YearMonth, choiceId: String) = guard.refuse()
-    override fun observeRotation(): Flow<ChallengeRotation?> = inner.observeRotation()
-    override suspend fun setRotation(rotation: ChallengeRotation) = guard.refuse()
-    override fun observeHosted(month: YearMonth): Flow<HostedChallenge?> = inner.observeHosted(month)
-    override suspend fun saveHosted(challenge: HostedChallenge, memberId: String) = guard.refuse()
 }
 
 class ReadOnlyGenealogyRepository(private val inner: GenealogyRepository, private val guard: ViewAsGuard) : GenealogyRepository {

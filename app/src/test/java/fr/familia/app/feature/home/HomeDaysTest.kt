@@ -1,9 +1,7 @@
 package fr.familia.app.feature.home
 
 import fr.familia.app.core.model.Birthday
-import fr.familia.app.core.model.HelpStatus
 import fr.familia.app.feature.events.TestFamily
-import fr.familia.app.feature.helprequests.helpRequest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,7 +15,7 @@ class HomeDaysTest {
 
     @Test
     fun `seven days from today, empty ones included`() {
-        val days = homeDays(me, today, emptyList(), emptyList(), emptyList())
+        val days = homeDays(today, emptyList(), emptyList())
         assertEquals(7, days.size)
         assertEquals(today, days.first().date)
         assertEquals(today.plusDays(6), days.last().date)
@@ -31,26 +29,9 @@ class HomeDaysTest {
         val early = TestFamily.event("e2", me, date = day).copy(title = "Dentiste", time = LocalTime.of(9, 0))
         val noHour = TestFamily.event("e3", me, date = day).copy(title = "Repas de famille")
         val birthday = Birthday(TestFamily.otherAdult, day, 40)
-        val items = homeDays(me, today, listOf(late, noHour, early), emptyList(), listOf(birthday))[1].items
+        val items = homeDays(today, listOf(late, noHour, early), listOf(birthday))[1].items
         assertEquals(listOf("Adult2", "Dentiste", "Judo", "Repas"), items.map { it.word })
         assertEquals(listOf(DayTone.Party, DayTone.Organise, DayTone.Organise, DayTone.Party), items.map { it.tone })
-    }
-
-    @Test
-    fun `a help request open or taken by me shows, in green, and taken by another it does not`() {
-        val open = helpRequest("h1", TestFamily.otherAdult, listOf(me.id), date = today).copy(title = "Garder Noé")
-        val mine = helpRequest("h2", TestFamily.otherAdult, listOf(me.id), date = today, status = HelpStatus.Taken).copy(volunteerId = me.id)
-        val other = helpRequest("h3", TestFamily.otherAdult, listOf(me.id), date = today, status = HelpStatus.Taken).copy(volunteerId = "x")
-        val items = homeDays(me, today, emptyList(), listOf(open, mine, other), emptyList()).first().items
-        assertEquals(listOf(DayOpen.Help("h1"), DayOpen.Help("h2")), items.map { it.open })
-        assertTrue(items.all { it.tone == DayTone.Help })
-    }
-
-    @Test
-    fun `a help request cancelled leaves the day, even when I had taken it`() {
-        val cancelledOpen = helpRequest("h1", TestFamily.otherAdult, listOf(me.id), date = today, status = HelpStatus.Cancelled)
-        val cancelledMine = helpRequest("h2", TestFamily.otherAdult, listOf(me.id), date = today, status = HelpStatus.Cancelled).copy(volunteerId = me.id)
-        assertTrue(homeDays(me, today, emptyList(), listOf(cancelledOpen, cancelledMine), emptyList()).first().items.isEmpty())
     }
 
     @Test

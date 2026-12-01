@@ -1,5 +1,8 @@
 package fr.familia.app.feature.feed.publish
 
+import fr.familia.app.core.model.MonthDefi
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import fr.familia.app.core.ui.FormSubmitButton
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -53,6 +56,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.material3.Switch
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
@@ -67,17 +74,22 @@ import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormOutlineButton
 
-/** The brown of « Publier » and of the texts of the sheet (prototype, fiche M1). */
-internal val SheetBrown = Color(0xFF3A2A1A)
+/** The brown of « Publier » and of the texts of the sheet (prototype, fiche M1): the ink of the glass pages. */
+internal val SheetBrown = GlassColors.Brown
 
-/** The cream of the sheet, and the light outline of its field and its pills. */
-internal val SheetCream = Color(0xFFFFFAF2)
-private val SheetLine = Color(0xFFE8DFD0)
+/**
+ * The cream of the sheet, and the light outline of its field and its pills: the same as the glass
+ * tiles of the other pages (habillage verre, l'admin 01/12). The sheet stays a sheet over the
+ * gazette (retour du 26/11: never a page of its own).
+ */
+internal val SheetCream = GlassColors.Cream
+private val SheetLine = GlassColors.Line
 
 /** The count of the characters shows from 900 of the 1 000 (fiche M1, tranché le 26/11). */
 internal const val COUNT_SHOWN_FROM = 900
@@ -86,7 +98,7 @@ internal const val COUNT_SHOWN_FROM = 900
 fun hasChanges(state: PostEditUiState): Boolean {
     val editing = state as? PostEditUiState.Editing ?: return false
     return if (editing.isNew) {
-        editing.form.text.isNotBlank() || editing.form.photos.isNotEmpty() || editing.form.place != null
+        editing.form.text.isNotBlank() || editing.form.photos.isNotEmpty() || editing.form.videos.isNotEmpty() || editing.form.place != null
     } else {
         editing.form.text != editing.existing?.text
     }
@@ -116,6 +128,10 @@ fun PostEditScreen(
     onRemovePlace: () -> Unit = {},
     /** « 📊 Sondage » (l'admin, 30/11): leaves the sheet for « Nouveau sondage »; null: not offered. */
     onPoll: (() -> Unit)? = null,
+    /** « 🏆 Défi · … » (récit 35 ter): on or off. */
+    onToggleDefi: () -> Unit = {},
+    /** « 🎬 Ajouter une vidéo » (récit 120); null: no video on this phone. */
+    videos: PostVideoActions? = null,
     modifier: Modifier = Modifier,
 ) {
     val editing = state as? PostEditUiState.Editing
@@ -146,7 +162,7 @@ fun PostEditScreen(
                     title = stringResource(R.string.gazette_post_missing_title),
                     body = stringResource(R.string.gazette_post_missing_body),
                 )
-                is PostEditUiState.Editing -> Form(state, onText, onAddPhotos, onRemovePhoto, onMentions, onCancelSending, onLocate, onRemovePlace, onPoll)
+                is PostEditUiState.Editing -> Form(state, onText, onAddPhotos, onRemovePhoto, onMentions, onCancelSending, onLocate, onRemovePlace, onPoll, onToggleDefi, videos)
             }
         }
         editing?.let {
@@ -170,6 +186,9 @@ fun PostEditScreen(
                         when (failure) {
                             PostFailure.PhotoUnreadable -> R.string.goodnews_photo_unreadable
                             PostFailure.Failed -> R.string.gazette_post_failed
+                            PostFailure.VideoTooLong -> R.string.gazette_post_video_too_long
+                            PostFailure.VideoTooBig -> R.string.gazette_post_video_too_big
+                            PostFailure.VideoUnreadable -> R.string.gazette_post_video_unreadable
                         },
                     ),
                 )
@@ -178,6 +197,13 @@ fun PostEditScreen(
         )
     }
 }
+
+/** What the sheet does with videos (récit 120): add, remove, and the Wi-Fi only setting. */
+class PostVideoActions(
+    val onAdd: (List<String>) -> Unit,
+    val onRemove: (String) -> Unit,
+    val onWifiOnly: (Boolean) -> Unit,
+)
 
 /** A pill of the sheet (prototype): light outline of 2 dp, brown bold text, 56 dp high. */
 @Composable
@@ -193,6 +219,25 @@ private fun SheetPill(text: String, onClick: () -> Unit) {
     }
 }
 
+/** The chip of the défi of the month: a toggle, in the color of its ticket when on. */
+@Composable
+private fun DefiPill(offer: MonthDefi, on: Boolean, onClick: () -> Unit) {
+    OutlinedButton(
+        onClick = onClick,
+        shape = RoundedCornerShape(28.dp),
+        border = BorderStroke(2.dp, if (on) offer.draft.color.bottom else SheetLine),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = if (on) offer.draft.color.top else Color.White,
+            contentColor = if (on) Color.White else SheetBrown,
+        ),
+        modifier = Modifier
+            .heightIn(min = 56.dp)
+            .semantics { toggleableState = if (on) ToggleableState.On else ToggleableState.Off },
+    ) {
+        Text((if (on) "✓ " else "") + offer.chipLabel, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+    }
+}
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Form(
@@ -205,6 +250,8 @@ private fun Form(
     onLocate: (() -> Unit)?,
     onRemovePlace: () -> Unit,
     onPoll: (() -> Unit)?,
+    onToggleDefi: () -> Unit,
+    videos: PostVideoActions?,
 ) {
     val form = state.form
     Column(
@@ -259,6 +306,7 @@ private fun Form(
 
         if (state.isNew) {
             NewPhotos(state, onRemovePhoto)
+            if (videos != null) NewVideos(state, videos)
         } else {
             val existing = state.existing!!
             if (existing.photoIds.isNotEmpty()) {
@@ -275,6 +323,9 @@ private fun Form(
 
         if (!state.isSaving) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                // « 🏆 Défi · Le mois de Noël » (récit 35 ter): first, filled with the color of the month when on.
+                val offer = state.defiOffer
+                if (state.isNew && offer != null) DefiPill(offer, on = form.defi == offer.month, onClick = onToggleDefi)
                 if (state.canAddPhotos) {
                     val context = LocalContext.current
                     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(GazettePost.PHOTOS_MAX)) { uris ->
@@ -284,6 +335,17 @@ private fun Form(
                     SheetPill(
                         stringResource(R.string.gazette_post_add_photo),
                         onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    )
+                }
+                if (videos != null && state.canAddVideos) {
+                    val context = LocalContext.current
+                    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(GazettePost.VIDEOS_MAX)) { uris ->
+                        keepPhotoAccess(context, uris)
+                        videos.onAdd(uris.map { it.toString() })
+                    }
+                    SheetPill(
+                        stringResource(R.string.gazette_post_add_video),
+                        onClick = { videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
                     )
                 }
                 if (state.isNew && onLocate != null && form.place == null && !state.locating) {
@@ -378,14 +440,64 @@ private fun NewPhotos(state: PostEditUiState.Editing, onRemovePhoto: (String) ->
     )
 }
 
-/** While the photos go: a bar that fills, a line without network, and « Annuler l'envoi ». */
+/**
+ * The videos chosen (récit 120): a dark tile 🎬 for each, with its ✕, then what happens to them and
+ * « Envoyer les vidéos seulement en Wi-Fi », a setting kept on the phone.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NewVideos(state: PostEditUiState.Editing, actions: PostVideoActions) {
+    if (state.form.videos.isEmpty()) return
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        state.form.videos.forEachIndexed { index, uri ->
+            val label = stringResource(R.string.gazette_post_video_number, index + 1)
+            Box(
+                Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).background(SheetBrown).semantics { contentDescription = label },
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("🎬", fontSize = 32.sp)
+                if (!state.isSaving) {
+                    FilledTonalIconButton(onClick = { actions.onRemove(uri) }, modifier = Modifier.align(Alignment.TopEnd).size(56.dp)) {
+                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.gazette_post_video_remove, index + 1))
+                    }
+                }
+            }
+        }
+    }
+    FormHint(stringResource(R.string.gazette_post_video_hint))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(value = state.videosWifiOnly, enabled = !state.isSaving, role = Role.Switch, onValueChange = actions.onWifiOnly),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.gazette_post_videos_wifi), style = MaterialTheme.typography.titleSmall, color = SheetBrown)
+            Text(
+                stringResource(R.string.gazette_post_videos_wifi_help),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = state.videosWifiOnly, onCheckedChange = null, enabled = !state.isSaving)
+    }
+}
+
+/** While the videos are made, then the photos go: a bar that fills, a line without network, and « Annuler l'envoi ». */
 @Composable
 private fun SendingProgress(state: PostEditUiState.Editing, onCancel: () -> Unit) {
-    val photo = state.sendingPhoto ?: return
     if (!state.isNew) return
+    val video = state.preparingVideo
+    val photo = state.sendingPhoto ?: if (video != null) -1 else return
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(
-            if (photo == 0) stringResource(R.string.goodnews_saving) else stringResource(R.string.goodnews_sending_photo, photo, state.form.photos.size),
+            when {
+                video != null -> stringResource(R.string.gazette_post_preparing_video, video, state.form.videos.size)
+                photo == 0 -> stringResource(R.string.goodnews_saving)
+                else -> stringResource(R.string.goodnews_sending_photo, photo, state.form.photos.size)
+            },
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
@@ -394,7 +506,7 @@ private fun SendingProgress(state: PostEditUiState.Editing, onCancel: () -> Unit
         if (state.offline) {
             Text(stringResource(R.string.goodnews_waiting_network), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
-        if (photo > 0) FormOutlineButton(stringResource(R.string.goodnews_cancel_sending), onCancel)
+        if (photo != 0) FormOutlineButton(stringResource(R.string.goodnews_cancel_sending), onCancel)
     }
 }
 

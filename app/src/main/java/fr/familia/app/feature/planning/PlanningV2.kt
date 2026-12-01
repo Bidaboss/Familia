@@ -933,9 +933,13 @@ internal fun planningMove(mode: PlanningMode, chosen: LocalDate, today: LocalDat
     return target
 }
 
-/** The planning shows what is to come: no going back before the period of today. */
+/** Back to the first day the planning reads ([planningStart]): a few months, to see what was. */
 internal fun canMoveBack(mode: PlanningMode, chosen: LocalDate, today: LocalDate): Boolean =
-    if (mode == PlanningMode.Month) YearMonth.from(chosen) > YearMonth.from(today) else weekStart(chosen) > weekStart(today)
+    if (mode == PlanningMode.Month) {
+        YearMonth.from(chosen) > YearMonth.from(planningStart(today))
+    } else {
+        weekStart(chosen).minusWeeks(1).plusDays(6) >= planningStart(today)
+    }
 
 /** At most a year ahead, the span of the birthdays. */
 internal fun canMoveForward(mode: PlanningMode, chosen: LocalDate, today: LocalDate): Boolean =

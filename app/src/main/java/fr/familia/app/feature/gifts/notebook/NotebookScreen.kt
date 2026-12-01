@@ -70,6 +70,10 @@ import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.feature.gifts.formatEuros
@@ -111,26 +115,17 @@ data class NotebookActions(
 @Composable
 fun NotebookScreen(state: NotebookUiState, actions: NotebookActions, modifier: Modifier = Modifier) {
     val fab = rememberFabScroll()
-    Scaffold(
-        modifier = modifier.themeBackground().nestedScroll(fab.connection),
-        containerColor = Color.Transparent,
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.notebook_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = actions.onBack) },
-                actions = { HelpButton(ScreenHelp.Notebook) },
-            )
-        },
-        floatingActionButton = {
-            if (state is NotebookUiState.Success) {
-                FamiliaFab(stringResource(R.string.notebook_add_idea), onClick = { actions.onAddIdea(state.selected) }, expanded = fab.expanded)
-            }
-        },
+    // The photo of the theme behind, the cream rounds and glass cards (l'admin 01/12).
+    GlassPage(
+        title = stringResource(R.string.notebook_title),
+        onBack = actions.onBack,
+        modifier = modifier,
+        actions = { HelpButton(ScreenHelp.Notebook) },
     ) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
+        Box(Modifier.padding(padding).fillMaxSize().nestedScroll(fab.connection)) {
             when (state) {
                 NotebookUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                NotebookUiState.Error -> EmptyState(
+                NotebookUiState.Error -> GlassEmptyState(
                     icon = Icons.Outlined.CardGiftcard,
                     title = stringResource(R.string.gifts_error_title),
                     body = stringResource(R.string.gifts_error_body),
@@ -141,6 +136,14 @@ fun NotebookScreen(state: NotebookUiState, actions: NotebookActions, modifier: M
                     },
                 )
                 is NotebookUiState.Success -> Content(state, actions)
+            }
+            if (state is NotebookUiState.Success) {
+                FamiliaFab(
+                    stringResource(R.string.notebook_add_idea),
+                    onClick = { actions.onAddIdea(state.selected) },
+                    expanded = fab.expanded,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin),
+                )
             }
         }
     }
@@ -156,7 +159,7 @@ private fun Content(state: NotebookUiState.Success, actions: NotebookActions) {
         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
     ) {
         item(key = "private") {
-            Column {
+            GlassCard {
                 FlowRow(verticalArrangement = Arrangement.Center) {
                     Text(
                         stringResource(R.string.notebook_private),
@@ -178,12 +181,14 @@ private fun Content(state: NotebookUiState.Success, actions: NotebookActions) {
         }
         if (state.people.isEmpty()) {
             item(key = "empty") {
-                EmptyState(
-                    icon = Icons.Outlined.CardGiftcard,
-                    title = stringResource(R.string.notebook_empty_title),
-                    body = stringResource(R.string.notebook_empty_body),
-                    mascot = true,
-                )
+                GlassCard {
+                    EmptyState(
+                        icon = Icons.Outlined.CardGiftcard,
+                        title = stringResource(R.string.notebook_empty_title),
+                        body = stringResource(R.string.notebook_empty_body),
+                        mascot = true,
+                    )
+                }
             }
         } else {
             item(key = "occasions") { OccasionPicker(state, actions.onSelect, actions.onToggleArchive) }
@@ -256,9 +261,9 @@ internal fun occasionName(occasion: NotebookOccasion): String {
 @Composable
 private fun OccasionBudgetCard(occasion: NotebookOccasion, budget: OccasionBudget, onSetBudget: (Double?) -> Unit, onAddPurchase: () -> Unit) {
     var budgetDialog by rememberSaveable(occasion.occasion, occasion.year) { mutableStateOf(false) }
-    val variant = FamiliaClay.colors.onTintVariant(ClayTint.Plain)
-    val over = MaterialTheme.colorScheme.primary
-    ClayCard(modifier = Modifier.fillMaxWidth(), contentPadding = ClaySpacing.card) {
+    val variant = GlassColors.Soft
+    val over = GlassColors.Orange
+    GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ClayCardTitle(stringResource(R.string.notebook_my_budget, occasionName(occasion)), style = MaterialTheme.typography.titleMedium)
             val amount = budget.amount
@@ -305,10 +310,9 @@ private fun OccasionBudgetCard(occasion: NotebookOccasion, budget: OccasionBudge
 /** One person: how many gifts are bought, what was spent, and each gift with where it stands. */
 @Composable
 private fun PersonCard(person: NotebookPerson, onOpen: (NotebookEntry) -> Unit, onSetBudget: (Double?) -> Unit) {
-    val tint = if (person.bought == person.entries.size) ClayTint.Household else ClayTint.Plain
-    val variant = FamiliaClay.colors.onTintVariant(tint)
+    val variant = GlassColors.Soft
     var budgetDialog by rememberSaveable(person.key) { mutableStateOf(false) }
-    ClayCard(modifier = Modifier.fillMaxWidth(), tint = tint, contentPadding = ClaySpacing.card) {
+    GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             ClayCardTitle(person.name, style = MaterialTheme.typography.titleMedium)
             val budget = person.budget

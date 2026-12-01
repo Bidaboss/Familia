@@ -58,7 +58,7 @@ import {
 } from './souvenirs';
 import { queueAlbumInvitations } from './albumInvites';
 import { deleteDigestOf, sendDigests } from './digest';
-import { applyHostedChallenge, remindHost } from './hostChallenge';
+import { onDefiPost, runDefis } from './defis';
 import { sendWeeklyRecap } from './recap';
 import { deleteGazetteThreadsOfThing, refreshGazetteThread } from './gazetteThreads';
 import { clearEndedPostPlaces, GazettePostData, onGazettePostRemoved } from './gazettePosts';
@@ -77,7 +77,7 @@ import { keepReceivedPhoto, thankGivers } from './wishesReveal';
 import { deleteEventReminders, deleteSeriesReminders, sendMyReminders } from './reminders';
 import { dropBags, leftTheTrip, sendPackingReminders } from './packing';
 import { deleteItemPhoto, droppedNotebookPhoto } from './itemPhoto';
-import { addLeaf, applyChallengePick, celebrateChallenge, countForChallenge, deleteTreeDataOf, ensureChallenge, parisMonth, treeMark } from './tree';
+import { addLeaf, deleteTreeDataOf, treeMark } from './tree';
 import { deleteStepPlaces } from './tripPlaces';
 import { resetOldReservationsOnce } from './surpriseSwitch';
 import {
@@ -362,9 +362,6 @@ export const dayBeforeReminder = onSchedule({ schedule: '0 18 * * *', timeZone: 
 export const helpRequestStillOpen = onSchedule({ schedule: '0 18 * * *', timeZone: 'Europe/Paris' }, async () => {
   const now = new Date();
   await giveYearSouvenirs(getFirestore(), send, now);
-  await grow('challenge', () => ensureChallenge(getFirestore(), parisMonth(now), now));
-  // And, 7 days before a month, the foyer whose turn it is to launch its challenge (récit 35 bis).
-  await grow('hostReminder', () => remindHost(getFirestore(), send, now));
   // On Sunday, « La semaine de la famille » (récit 36).
   try {
     await sendWeeklyRecap(getFirestore(), send, now);
@@ -625,22 +622,23 @@ export const onGoodNewsCreated = onDocumentCreated('goodNews/{postId}', async (e
   const { postId } = event.params;
   await grow('goodNews', async () => {
     const now = new Date();
+    // The défi of the month is taken part in from the gazette now (récit 35 ter), not from the news.
     await addLeaf(getFirestore(), data.authorId, treeMark.goodNews(postId), now);
-    const achieved = await countForChallenge(getFirestore(), postId, data.photoIds?.length ?? 0, now, data.forChallenge ?? null);
-    if (achieved) await celebrateChallenge(getFirestore(), send, achieved, now);
   });
 });
 
-/** A foyer published the challenge of its month (récit 35 bis). */
-export const onHouseholdChallengeWritten = onDocumentWritten('householdChallenges/{month}', async (event) => {
-  if (event.data?.after.get('status') !== 'published' || event.data?.before.get('status') === 'published') return;
-  await grow('hostedChallenge', () => applyHostedChallenge(getFirestore(), event.params.month, new Date()));
+/**
+ * The challenge of a foyer (récit 35 bis) and the pick of the admin (récit 35) are gone: the défis
+ * of the month come from the list in Administration now (récit 35 ter, arbitrage du 30/11). The
+ * triggers stay, doing nothing: « Publier Firebase » runs without --force and would stop on a
+ * function to delete.
+ */
+export const onHouseholdChallengeWritten = onDocumentWritten('householdChallenges/{month}', async () => {
+  // Nothing: householdChallenges is no longer read.
 });
 
-/** The admin principal picked the challenge of a month in Administration (récit 35). */
-export const onChallengePicked = onDocumentWritten('challengePicks/{month}', async (event) => {
-  if (!event.data?.after.exists) return;
-  await grow('challengePick', () => applyChallengePick(getFirestore(), event.params.month, new Date()));
+export const onChallengePicked = onDocumentWritten('challengePicks/{month}', async () => {
+  // Nothing: challengePicks is no longer read.
 });
 
 export const onGoodNewsUpdated = onDocumentUpdated('goodNews/{postId}', async (event) => {
@@ -674,6 +672,12 @@ export const onGazettePostCreated = onDocumentCreated('gazettePosts/{postId}', a
   // Albums v2 (récit 130): its photos go into Moments of the month.
   for (const line of postLines(event.params.postId, event.data?.data())) await addLine(getFirestore(), line);
   await notifyGazettePostMentions(getFirestore(), send, event.params.postId, undefined, event.data?.data() as GazettePostNoticeData | undefined);
+  // Le défi du mois (récit 35 ter): a publication with the chip « 🏆 Défi » counts its author.
+  try {
+    await onDefiPost(getFirestore(), send, event.params.postId, event.data?.data(), new Date());
+  } catch (e) {
+    console.error('defiPost', e);
+  }
 });
 
 export const onGazettePostUpdated = onDocumentUpdated('gazettePosts/{postId}', async (event) => {
@@ -984,6 +988,13 @@ export const onCustodyWritten = onDocumentWritten('custody/{docId}', async (even
 });
 
 export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZone: 'Europe/Paris' }, async () => {
+  // Les défis du mois (récit 35 ter): the list filled once, the défi launched the 1st from 9 h,
+  // the reminder of the 15th in the résumé of the day.
+  try {
+    await runDefis(getFirestore(), new Date());
+  } catch (e) {
+    console.error('defis', e);
+  }
   // « Dire où je suis » (récit 117): the point of a position goes once its 2 h are over.
   try {
     await clearEndedPostPlaces(getFirestore(), new Date());

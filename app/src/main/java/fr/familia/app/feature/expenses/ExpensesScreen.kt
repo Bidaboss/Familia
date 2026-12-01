@@ -1,8 +1,5 @@
 package fr.familia.app.feature.expenses
 
-import fr.familia.app.core.theme.themeBackground
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
 import android.content.Context
 import android.widget.Toast
 import androidx.annotation.StringRes
@@ -27,20 +24,17 @@ import androidx.compose.material.icons.outlined.CurrencyExchange
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -66,17 +60,18 @@ import fr.familia.app.core.model.ExpenseContainerType
 import fr.familia.app.core.model.SplitMode
 import fr.familia.app.core.share.ShareContent
 import fr.familia.app.core.share.share
-import fr.familia.app.core.theme.ClayTint
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.ClayCard
-import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.LocalSnackbarHost
 import fr.familia.app.core.ui.formatDay
 import fr.familia.app.core.ui.showConfirmation
 import fr.familia.app.feature.gifts.formatEuros
-import fr.familia.app.feature.trips.TripSectionTitle
 import java.time.LocalDate
 import java.util.Locale
 import fr.familia.app.core.ui.LoadingState
@@ -130,49 +125,42 @@ fun ExpensesScreen(
         }
     }
     val fab = rememberFabScroll()
-    Scaffold(
-        // The background of the theme, as on the redone screens (refonte lot 4).
-        containerColor = Color.Transparent,
-        modifier = Modifier.themeBackground().nestedScroll(fab.connection),
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(success?.let { stringResource(R.string.expenses_title_of, it.title) } ?: stringResource(if (isEvent) R.string.expenses_title_event else R.string.expenses_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-                actions = {
-                    if (onMoney != null && !isEvent) {
-                        IconButton(onClick = onMoney, modifier = Modifier.size(56.dp)) {
-                            Icon(Icons.Outlined.CurrencyExchange, contentDescription = stringResource(R.string.money_from_expenses))
-                        }
-                    }
-                    if (success != null) ExportMenu(success)
-                },
-            )
-        },
-        floatingActionButton = {
-            if (onAdd != null && success != null && !success.closed) {
-                FamiliaFab(stringResource(R.string.expenses_add), onClick = onAdd, expanded = fab.expanded)
+    // The photo of the theme behind, the cream rounds and glass tiles (brief habillage verre, 01/12).
+    GlassPage(
+        title = success?.let { stringResource(R.string.expenses_title_of, it.title) } ?: stringResource(if (isEvent) R.string.expenses_title_event else R.string.expenses_title),
+        onBack = onBack,
+        actions = {
+            if (onMoney != null && !isEvent) {
+                IconButton(onClick = onMoney, modifier = Modifier.size(56.dp)) {
+                    Icon(Icons.Outlined.CurrencyExchange, contentDescription = stringResource(R.string.money_from_expenses))
+                }
             }
+            if (success != null) ExportMenu(success)
         },
     ) { padding ->
-        Box(Modifier.padding(padding).fillMaxSize()) {
+        Box(Modifier.padding(padding).fillMaxSize().nestedScroll(fab.connection)) {
             when (state) {
                 ExpensesUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                ExpensesUiState.NotAllowed -> EmptyState(
+                ExpensesUiState.NotAllowed -> GlassEmptyState(
                     icon = Icons.Outlined.Payments,
                     title = stringResource(R.string.expenses_not_allowed_title),
                     body = stringResource(if (isEvent) R.string.expenses_not_allowed_body_event else R.string.expenses_not_allowed_body),
                 )
-                ExpensesUiState.Error -> EmptyState(
+                ExpensesUiState.Error -> GlassEmptyState(
                     icon = Icons.Outlined.Payments,
                     title = stringResource(R.string.expenses_error_title),
                     body = stringResource(R.string.expenses_error_body),
-                    action = {
-                        Button(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.action_retry))
-                        }
-                    },
+                    action = { GlassButton(stringResource(R.string.action_retry), onClick = onRetry, strong = true) },
                 )
                 is ExpensesUiState.Success -> Content(state, onEdit, actions, onHistory, isEvent)
+            }
+            if (onAdd != null && success != null && !success.closed) {
+                FamiliaFab(
+                    stringResource(R.string.expenses_add),
+                    onClick = onAdd,
+                    expanded = fab.expanded,
+                    modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin),
+                )
             }
         }
     }
@@ -192,85 +180,89 @@ private fun Content(
         modifier = Modifier.fillMaxSize(),
         // Room at the bottom so the add button never hides the last expense.
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         item(key = "summary") {
-            ClayCard(Modifier.fillMaxWidth(), tint = ClayTint.Family) {
+            GlassCard {
                 Text(stringResource(R.string.expenses_total, formatCents(state.totalCents)), style = MaterialTheme.typography.titleMedium)
                 Text(
                     stringResource(if (state.closed) R.string.expenses_closed else R.string.expenses_no_payment),
                     style = MaterialTheme.typography.bodyMedium,
+                    color = GlassColors.Soft,
                 )
             }
         }
-        item(key = "balance-title") { TripSectionTitle(stringResource(R.string.expenses_balance)) }
-        items(state.households, key = { "household-${it.id}" }) { BalanceRow(it) }
-        item(key = "transfers-title") { TripSectionTitle(stringResource(R.string.expenses_transfers)) }
-        if (state.transfers.isEmpty()) {
-            item(key = "settled") { Hint(stringResource(R.string.expenses_all_settled)) }
+        item(key = "balance") {
+            GlassSection(stringResource(R.string.expenses_balance)) {
+                state.households.forEachIndexed { i, row ->
+                    if (i > 0) HorizontalDivider(color = GlassColors.Line)
+                    BalanceRow(row)
+                }
+            }
         }
-        items(state.transfers, key = { "transfer-${it.fromId}-${it.toId}" }) { row ->
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    stringResource(R.string.expenses_transfer, row.fromName, formatCents(row.amountCents), row.toName),
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.heightIn(min = 48.dp),
-                )
-                if (actions != null && row.canConfirm) {
-                    OutlinedButton(onClick = { actions.onConfirm(row) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.expenses_settle))
+        item(key = "transfers") {
+            GlassSection(stringResource(R.string.expenses_transfers)) {
+                if (state.transfers.isEmpty()) Hint(stringResource(R.string.expenses_all_settled))
+                state.transfers.forEach { row ->
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(
+                            stringResource(R.string.expenses_transfer, row.fromName, formatCents(row.amountCents), row.toName),
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.heightIn(min = 48.dp),
+                        )
+                        if (actions != null && row.canConfirm) {
+                            GlassButton(stringResource(R.string.expenses_settle), onClick = { actions.onConfirm(row) }, strong = true)
+                        }
                     }
                 }
             }
         }
         if (state.settlements.isNotEmpty()) {
-            item(key = "settled-title") { TripSectionTitle(stringResource(R.string.expenses_settled_title)) }
-            items(state.settlements, key = { "settlement-${it.id}" }) { row ->
-                Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Text(
-                        stringResource(R.string.expenses_settled_line, row.fromName, formatCents(row.amountCents), row.toName, row.byName),
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (actions != null && row.canUndo) {
-                        val undoLabel = stringResource(R.string.expenses_settled_undo, row.fromName, row.toName)
-                        TextButton(
-                            onClick = { actions.onUndo(row) },
-                            modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = undoLabel },
+            item(key = "settled") {
+                GlassSection(stringResource(R.string.expenses_settled_title)) {
+                    state.settlements.forEach { row ->
+                        Row(
+                            Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            Text(stringResource(R.string.action_cancel))
+                            Text(
+                                stringResource(R.string.expenses_settled_line, row.fromName, formatCents(row.amountCents), row.toName, row.byName),
+                                style = MaterialTheme.typography.bodyLarge,
+                                modifier = Modifier.weight(1f),
+                            )
+                            if (actions != null && row.canUndo) {
+                                val undoLabel = stringResource(R.string.expenses_settled_undo, row.fromName, row.toName)
+                                TextButton(
+                                    onClick = { actions.onUndo(row) },
+                                    modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = undoLabel },
+                                ) {
+                                    Text(stringResource(R.string.action_cancel))
+                                }
+                            }
                         }
                     }
                 }
             }
         }
-        item(key = "expenses-title") { TripSectionTitle(stringResource(R.string.expenses_list)) }
-        if (state.expenses.isEmpty()) {
-            item(key = "no-expense") { Hint(stringResource(if (isEvent) R.string.expenses_empty_event else R.string.expenses_empty)) }
-        }
-        items(state.expenses, key = { "expense-${it.expense.id}" }) { row ->
-            val open = if (row.canEdit) onEdit else onHistory
-            ExpenseLine(row, open?.let { go -> { go(row.expense.id) } })
+        item(key = "expenses") {
+            GlassSection(stringResource(R.string.expenses_list)) {
+                if (state.expenses.isEmpty()) Hint(stringResource(if (isEvent) R.string.expenses_empty_event else R.string.expenses_empty))
+                state.expenses.forEachIndexed { i, row ->
+                    if (i > 0) HorizontalDivider(color = GlassColors.Line)
+                    val open = if (row.canEdit) onEdit else onHistory
+                    ExpenseLine(row, open?.let { go -> { go(row.expense.id) } })
+                }
+            }
         }
         if (actions != null && state.isCreator) {
-            item(key = "creator-title") { TripSectionTitle(stringResource(R.string.expenses_creator_title)) }
             item(key = "creator") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassSection(stringResource(R.string.expenses_creator_title)) {
                     if (!state.closed) {
-                        OutlinedButton(onClick = { editShares = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.expenses_edit_shares))
-                        }
-                        OutlinedButton(onClick = { confirmClose = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.expenses_close))
-                        }
+                        GlassButton(stringResource(R.string.expenses_edit_shares), onClick = { editShares = true }, modifier = Modifier.fillMaxWidth())
+                        GlassButton(stringResource(R.string.expenses_close), onClick = { confirmClose = true }, modifier = Modifier.fillMaxWidth())
                     } else {
-                        OutlinedButton(onClick = { actions.onSetClosed(false) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.expenses_reopen))
-                        }
+                        GlassButton(stringResource(R.string.expenses_reopen), onClick = { actions.onSetClosed(false) }, modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -365,14 +357,14 @@ private fun SharesDialog(groups: List<ShareGroup>, byHousehold: Boolean, onSave:
 
 @Composable
 private fun BalanceRow(row: HouseholdRow) {
-    ClayCard(Modifier.fillMaxWidth()) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Text(row.name, style = MaterialTheme.typography.titleMedium)
         Text(stringResource(R.string.expenses_shares, shareText(row.shares)), style = MaterialTheme.typography.bodyMedium)
         if (row.people.isNotEmpty()) {
             Text(
                 row.people.joinToString(" · ") { "${it.firstName} ${shareText(it.shares)}" },
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                color = GlassColors.Soft,
             )
         }
         Text(
@@ -387,7 +379,7 @@ private fun BalanceRow(row: HouseholdRow) {
         Text(
             net,
             style = MaterialTheme.typography.bodyLarge,
-            color = if (row.netCents < 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            color = if (row.netCents < 0) GlassColors.Danger else GlassColors.Brown,
         )
     }
 }
@@ -472,7 +464,7 @@ private fun exportImage(context: Context, state: ExpensesUiState.Success) {
 
 @Composable
 private fun Hint(text: String) {
-    Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    Text(text, style = MaterialTheme.typography.bodyLarge, color = GlassColors.Soft)
 }
 
 @Composable

@@ -17,6 +17,9 @@ import fr.familia.app.feature.feed.timeLeft
 import fr.familia.app.feature.joinme.FakeLocator
 import fr.familia.app.feature.goodnews.FakeUploader
 import fr.familia.app.testing.MainDispatcherRule
+import fr.familia.app.core.video.PreparedVideo
+import fr.familia.app.core.video.VideoPublisher
+import fr.familia.app.core.video.VideoTooLongException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -86,6 +89,78 @@ class GazettePostTest {
         assertEquals(setOf(PostFormError.TextTooLong), PostForm(text = "x".repeat(1001)).validate())
         val six = PostForm().withPhotos((1..4).map { "content://$it" }).withPhotos((3..9).map { "content://$it" })
         assertEquals((1..6).map { "content://$it" }, six.photos)
+    }
+
+    private class FakeVideos(private val failure: Exception? = null) : VideoPublisher {
+        val prepared = mutableListOf<String>()
+        val sent = mutableListOf<List<String>>()
+        override var wifiOnly: Boolean = false
+        override suspend fun prepare(source: String, onProgress: (Float) -> Unit): PreparedVideo {
+            failure?.let { throw it }
+            prepared += source
+            onProgress(1f)
+            return PreparedVideo("/v/$source.mp4", "/v/$source.jpg", 30_000)
+        }
+        override fun send(prepared: PreparedVideo, videoPath: String, thumbnailPath: String, documentPath: String) {
+            sent += listOf(prepared.video, videoPath, thumbnailPath, documentPath)
+        }
+    }
+
+    @Test
+    fun `2 videos at most, and never more than 6 with the photos (récit 120 b)`() {
+        val two = PostForm().withVideos(listOf("v1", "v2", "v3"))
+        assertEquals(listOf("v1", "v2"), two.videos)
+        val full = PostForm().withPhotos((1..5).map { "p$it" }).withVideos(listOf("v1", "v2"))
+        assertEquals(listOf("v1"), full.videos)
+        assertEquals(4, PostForm(videos = listOf("v1", "v2")).withPhotos((1..9).map { "p$it" }).photos.size)
+        assertTrue(PostForm(videos = listOf("v1")).validate().isEmpty())
+    }
+
+    @Test
+    fun `a video is reduced first, then the publication is written, then it goes in the background`() = runTest {
+        val posts = FakePosts()
+        val videos = FakeVideos()
+        val vm = PostEditViewModel(posts, FakeMembers(), FakeUploader(), "adult1", null, videos = videos)
+        advanceUntilIdle()
+        vm.addVideos(listOf("content://v"))
+        vm.save()
+        advanceUntilIdle()
+        assertEquals(PostEditUiState.Done, vm.uiState.value)
+        val post = posts.published.single()
+        val videoId = post.videoIds.single()
+        assertEquals(listOf("content://v"), videos.prepared)
+        assertEquals(
+            listOf("/v/content://v.mp4", "gazettePosts/adult1/${post.id}/$videoId.mp4", "gazettePosts/adult1/${post.id}/$videoId-thumb.jpg", "gazettePosts/${post.id}"),
+            videos.sent.single(),
+        )
+    }
+
+    @Test
+    fun `a video too long is told, nothing is published`() = runTest {
+        val posts = FakePosts()
+        val vm = PostEditViewModel(posts, FakeMembers(), FakeUploader(), "adult1", null, videos = FakeVideos(VideoTooLongException(120_000)))
+        advanceUntilIdle()
+        vm.addVideos(listOf("content://v"))
+        vm.save()
+        advanceUntilIdle()
+        val state = vm.uiState.value as PostEditUiState.Editing
+        assertEquals(PostFailure.VideoTooLong, state.failure)
+        assertFalse(state.isSaving)
+        assertTrue(posts.published.isEmpty())
+    }
+
+    @Test
+    fun `without videos on this phone, none can be added, and Wi-Fi only is kept`() = runTest {
+        val plain = PostEditViewModel(FakePosts(), FakeMembers(), FakeUploader(), "adult1", null)
+        advanceUntilIdle()
+        plain.addVideos(listOf("content://v"))
+        assertTrue((plain.uiState.value as PostEditUiState.Editing).form.videos.isEmpty())
+        val videos = FakeVideos()
+        val vm = PostEditViewModel(FakePosts(), FakeMembers(), FakeUploader(), "adult1", null, videos = videos)
+        advanceUntilIdle()
+        vm.setVideosWifiOnly(true)
+        assertTrue(videos.wifiOnly)
+        assertTrue((vm.uiState.value as PostEditUiState.Editing).videosWifiOnly)
     }
 
     @Test
@@ -223,5 +298,51 @@ class GazettePostTest {
         val cards = listOf(PostFeedCard(post("p1", "adult1"), null), PostFeedCard(post("p2", "adult2"), null))
         assertEquals("p2", (cardOfThread(cards, "post:p2") as PostFeedCard).post.id)
         assertEquals(null, cardOfThread(cards, "post:gone"))
+    }
+
+    private class OneDefi(private val defi: fr.familia.app.core.model.MonthDefi?) : fr.familia.app.core.data.DefiRepository {
+        override fun observeList(): Flow<List<fr.familia.app.core.model.DefiItem>> = MutableStateFlow(emptyList())
+        override suspend fun add(draft: fr.familia.app.core.model.DefiDraft, rank: Int) = Unit
+        override suspend fun update(id: String, draft: fr.familia.app.core.model.DefiDraft) = Unit
+        override suspend fun delete(id: String) = Unit
+        override suspend fun setRanks(ranks: Map<String, Int>) = Unit
+        override suspend fun putBack(ranks: Map<String, Int>) = Unit
+        override fun observeDefi(month: java.time.YearMonth): Flow<fr.familia.app.core.model.MonthDefi?> = MutableStateFlow(defi)
+    }
+
+    private val december = java.time.YearMonth.of(2026, 12)
+    private val noel = fr.familia.app.core.model.MonthDefi(december, fr.familia.app.core.model.DefiDraft("🎄", "Le mois de Noël", "", "Partager Noël chez moi"))
+
+    @Test
+    fun `from the card of the défi the chip is on, and the publication carries the month (récit 35 ter)`() = runTest {
+        val posts = FakePosts()
+        val vm = PostEditViewModel(posts, FakeMembers(), FakeUploader(), "adult1", null, defis = OneDefi(noel), withDefi = true, month = december)
+        advanceUntilIdle()
+        val editing = vm.uiState.value as PostEditUiState.Editing
+        assertEquals(december, editing.form.defi)
+        assertEquals("🏆 Défi · Le mois de Noël", editing.defiOffer?.chipLabel)
+        vm.setText("Notre sapin")
+        vm.save()
+        advanceUntilIdle()
+        assertEquals("2026-12", posts.published.single().defi)
+    }
+
+    @Test
+    fun `from Publier the chip is off, it turns on and off, and a défi over is not offered`() = runTest {
+        val posts = FakePosts()
+        val vm = PostEditViewModel(posts, FakeMembers(), FakeUploader(), "adult1", null, defis = OneDefi(noel), month = december)
+        advanceUntilIdle()
+        assertEquals(null, (vm.uiState.value as PostEditUiState.Editing).form.defi)
+        vm.toggleDefi()
+        assertEquals(december, (vm.uiState.value as PostEditUiState.Editing).form.defi)
+        vm.toggleDefi()
+        vm.setText("Rien à voir")
+        vm.save()
+        advanceUntilIdle()
+        assertEquals(null, posts.published.single().defi)
+        val over = PostEditViewModel(FakePosts(), FakeMembers(), FakeUploader(), "adult1", null, defis = OneDefi(noel.copy(ended = true)), withDefi = true, month = december)
+        advanceUntilIdle()
+        assertEquals(null, (over.uiState.value as PostEditUiState.Editing).defiOffer)
+        assertEquals(null, (over.uiState.value as PostEditUiState.Editing).form.defi)
     }
 }

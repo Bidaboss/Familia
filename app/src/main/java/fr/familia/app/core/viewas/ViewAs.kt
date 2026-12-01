@@ -47,8 +47,7 @@ val LocalViewAs = staticCompositionLocalOf { ViewAsControl() }
 /**
  * The container of « Voir comme »: the same reads as [base], every write refused. The member's
  * own time is not counted (no [usageTracker]). [adminId] is the admin principal, who still reads
- * with their own account: the help requests of the member show (the rules let the admin principal
- * read them all), the lists kept from the admin do not.
+ * with their own account: the lists kept from the admin do not show.
  */
 class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminId: String, viewedId: String) : AppContainer {
     override val authRepository = base.authRepository?.let { ReadOnlyAuthRepository(it, guard) }
@@ -67,7 +66,6 @@ class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminI
     override val goodNewsCommentRepository = base.goodNewsCommentRepository?.let { ReadOnlyEventCommentRepository(it, guard) }
     override val gazetteThreadRepository = base.gazetteThreadRepository?.let { ReadOnlyGazetteThreadRepository(it, guard) }
     override val gazetteCommentRepository = base.gazetteCommentRepository?.let { ReadOnlyEventCommentRepository(it, guard) }
-    override val helpRequestRepository = base.helpRequestRepository?.let { ReadOnlyHelpRequestRepository(it, guard) }
     override val tripRepository = base.tripRepository?.let { ReadOnlyTripRepository(it, guard) }
     override val tripWordRepository = base.tripWordRepository?.let { ReadOnlyTripWordRepository(it, guard) }
     override val tripPlaceRepository = base.tripPlaceRepository?.let { ReadOnlyTripPlaceRepository(it, guard) }
@@ -80,11 +78,8 @@ class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminI
     override val whoIsItRepository = base.whoIsItRepository?.let { ReadOnlyWhoIsItRepository(it, guard) }
     override val goodNewsRepository = base.goodNewsRepository?.let { ReadOnlyGoodNewsRepository(it, guard) }
     override val genealogyRepository = base.genealogyRepository?.let { ReadOnlyGenealogyRepository(it, guard) }
-    override val weeklyQuestionRepository = base.weeklyQuestionRepository?.let { ReadOnlyWeeklyQuestionRepository(it, guard) }
     override val souvenirRepository = base.souvenirRepository?.let { ReadOnlySouvenirRepository(it, guard) }
     override val birthdayCardRepository = base.birthdayCardRepository?.let { ReadOnlyBirthdayCardRepository(it, guard) }
-    override val goodDealRepository = base.goodDealRepository?.let { ReadOnlyGoodDealRepository(it, guard) }
-    override val lendItemRepository = base.lendItemRepository?.let { ReadOnlyLendItemRepository(it, guard) }
     override val carpoolRepository = base.carpoolRepository?.let { ReadOnlyCarpoolRepository(it, guard) }
     override val eventSeriesRepository = base.eventSeriesRepository?.let { ReadOnlyEventSeriesRepository(it, guard) }
     override val treeRepository = base.treeRepository?.let { ReadOnlyTreeRepository(it, guard) }

@@ -62,13 +62,11 @@ import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.rememberFabScroll
-import fr.familia.app.feature.discover.DiscoverModule
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.members.MembersViewModel.Companion.MAX_HOUSEHOLD_NAME
 import fr.familia.app.feature.members.RenameHouseholdDialog
-import fr.familia.app.feature.tree.MonthPick
-import java.time.YearMonth
+import fr.familia.app.feature.defis.admin.DefiListSection
 
 /**
  * The Administration menu of the admin principal (PRD, récit 1 ter), v2 (spec
@@ -95,9 +93,6 @@ fun AdministrationScreen(
     onRenameHousehold: ((Household, String) -> Unit)? = null,
     /** « Consommation » (PRD, récit 1 sexies); hidden when null. */
     consumption: ConsumptionCard? = null,
-    /** « Défi du mois » (récit 35): this month and the next; hidden when [onPickChallenge] is null. */
-    challenges: List<MonthPick> = emptyList(),
-    onPickChallenge: ((YearMonth, String) -> Unit)? = null,
     /** Sealed capsules of members who left (PRD rév. 184); hidden when empty. */
     capsuleLeftovers: List<CapsuleLeftover> = emptyList(),
     onDeleteCapsuleLeftovers: (String) -> Unit = {},
@@ -116,10 +111,6 @@ fun AdministrationScreen(
     onOpenAnnouncements: (() -> Unit)? = null,
     /** « Surprises offertes récemment » (brief cadeaux § 9), admin principal only. */
     onOpenOfferedSurprises: (() -> Unit)? = null,
-    /** « Ordre d'À découvrir » (AVIS-19 partie 2): the order in force; hidden when [onSaveDiscoverOrder] is null. */
-    discoverOrder: List<DiscoverModule> = DiscoverModule.entries,
-    discoverInTutorial: Set<DiscoverModule> = emptySet(),
-    onSaveDiscoverOrder: ((List<DiscoverModule>) -> Unit)? = null,
     /** « Liens d'agenda » (audit du 17/11): cut an adult's calendar link; hidden when null. */
     calendarLinks: (@Composable () -> Unit)? = null,
     /** The screen open at first (screenshots of a tile). */
@@ -134,10 +125,10 @@ fun AdministrationScreen(
     BackHandler(enabled = page != AdminPage.Home) { pageName = AdminPage.Home.name }
     val ready = state as? AdministrationUiState.Ready
     val links = AdminLinks(
-        onOpenExport, onOpenUsage, consumption, challenges, onPickChallenge, capsuleLeftovers, onDeleteCapsuleLeftovers,
+        onOpenExport, onOpenUsage, consumption, capsuleLeftovers, onDeleteCapsuleLeftovers,
         viewAsMembers.takeIf { onViewAs != null && it.isNotEmpty() }?.let { { choosingViewAs = true } },
         onShareApp, onOpenFeedback, feedbackUnseen, onOpenCrashes, crashCount, onOpenAnnouncements, onOpenOfferedSurprises,
-        discoverOrder, discoverInTutorial, onSaveDiscoverOrder, calendarLinks,
+        calendarLinks,
     )
     val fab = rememberFabScroll()
     GlassPage(
@@ -181,7 +172,7 @@ fun AdministrationScreen(
                     when (page) {
                         AdminPage.Home -> HomePage(query, { query = it }, links) { target -> query = ""; openTile(target, links) { pageName = it.name } }
                         AdminPage.Family -> FamilyPage(state, onSetChef, onRenameHousehold, onDeleteHousehold, onShareApp)
-                        AdminPage.Challenges -> ChallengesPage(challenges, onPickChallenge)
+                        AdminPage.Challenges -> DefiListSection()
                         AdminPage.Announcements -> AnnouncementsPage(links)
                         AdminPage.Feedback -> FeedbackPage(links)
                         AdminPage.Follow -> FollowPage(onOpenUsage, consumption)
@@ -230,8 +221,6 @@ private class AdminLinks(
     val onOpenExport: () -> Unit,
     val onOpenUsage: (() -> Unit)?,
     val consumption: ConsumptionCard?,
-    val challenges: List<MonthPick>,
-    val onPickChallenge: ((YearMonth, String) -> Unit)?,
     val capsuleLeftovers: List<CapsuleLeftover>,
     val onDeleteCapsuleLeftovers: (String) -> Unit,
     val onViewAs: (() -> Unit)?,
@@ -242,16 +231,13 @@ private class AdminLinks(
     val crashCount: Int,
     val onOpenAnnouncements: (() -> Unit)?,
     val onOpenOfferedSurprises: (() -> Unit)?,
-    val discoverOrder: List<DiscoverModule>,
-    val discoverInTutorial: Set<DiscoverModule>,
-    val onSaveDiscoverOrder: ((List<DiscoverModule>) -> Unit)?,
     val calendarLinks: (@Composable () -> Unit)?,
 ) {
     /** The tiles of the home, in the order of the maquette; a tile with nothing behind it is not shown. */
     fun tiles(): List<AdminPage> = AdminPage.entries.filter { page ->
         when (page) {
             AdminPage.Home -> false
-            AdminPage.Announcements -> onOpenAnnouncements != null || onSaveDiscoverOrder != null
+            AdminPage.Announcements -> onOpenAnnouncements != null
             AdminPage.Surprises -> onOpenOfferedSurprises != null
             AdminPage.Feedback -> onOpenFeedback != null || onOpenCrashes != null
             AdminPage.ViewAs -> onViewAs != null
@@ -302,9 +288,6 @@ private fun searchEntries(links: AdminLinks, onOpen: (AdminPage) -> Unit): List<
     )
     links.onShareApp?.let { entries += AdminSearchEntry("📲", stringResource(R.string.administration_invite_title), AdminPage.Family, listOf("partager", "lien", "installer", "inviter", "whatsapp", "sms"), LineEnd.Screen, it) }
     links.onOpenAnnouncements?.let { entries += AdminSearchEntry("📣", stringResource(R.string.announcements_title), AdminPage.Announcements, listOf("annonce", "message", "notification", "prevenir"), LineEnd.Screen, it) }
-    if (links.onSaveDiscoverOrder != null) {
-        entries += AdminSearchEntry("🧭", stringResource(R.string.administration_discover_title), AdminPage.Announcements, listOf("decouvrir", "ordre", "semaine", "tuto"), LineEnd.Screen) { onOpen(AdminPage.Announcements) }
-    }
     links.onOpenOfferedSurprises?.let { entries += AdminSearchEntry("🎁", stringResource(R.string.offered_surprises_title), AdminPage.Surprises, listOf("cadeau", "surprise", "offert", "annuler"), LineEnd.Screen, it) }
     links.onOpenFeedback?.let { entries += AdminSearchEntry("💬", stringResource(R.string.feedback_list_title), AdminPage.Feedback, listOf("idee", "souci", "probleme", "bug", "avis"), LineEnd.Screen, it) }
     links.onOpenCrashes?.let { entries += AdminSearchEntry("⚠️", stringResource(R.string.crashes_title), AdminPage.Feedback, listOf("crash", "erreur", "bug", "plante"), LineEnd.Screen, it) }
@@ -379,26 +362,11 @@ private fun FamilyPage(
     }
 }
 
-/** 🏆 Défis: the challenge of this month and the next, until the list of the défis takes its place. */
-@Composable
-private fun ChallengesPage(challenges: List<MonthPick>, onPickChallenge: ((YearMonth, String) -> Unit)?) {
-    if (onPickChallenge != null && challenges.isNotEmpty()) {
-        AdminBlock(stringResource(R.string.administration_challenge_title)) { ChallengePickSection(challenges, onPickChallenge) }
-    } else {
-        AdminNote(stringResource(R.string.administration_challenges_empty))
-    }
-}
-
-/** 📣 Annonces: send a notification to the family, and the order of « À découvrir ». */
+/** 📣 Annonces: send a notification to the family. */
 @Composable
 private fun AnnouncementsPage(links: AdminLinks) {
     links.onOpenAnnouncements?.let {
         AdminBlock(null) { AdminLine("📣", stringResource(R.string.announcements_title), it, subtitle = stringResource(R.string.announcements_entry_help)) }
-    }
-    if (links.onSaveDiscoverOrder != null) {
-        AdminBlock(stringResource(R.string.administration_discover_title)) {
-            DiscoverOrderSection(links.discoverOrder, links.discoverInTutorial, links.onSaveDiscoverOrder)
-        }
     }
 }
 

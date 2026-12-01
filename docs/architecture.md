@@ -34,6 +34,7 @@ app/src/main/java/fr/familia/app/
 Chaque fil branche « Partager » sur ses écrans avec les mêmes briques :
 
 - **Contenu** : une fonction `xxxShare(context, item): ShareContent` dans `ShareItems.kt`, ou dans le module du fil si elle a besoin de son modèle. Elle donne un titre, une ou deux lignes pour l'image, un texte qui se lit seul et le lien. Rien de caché ne sort : ni « qui vient », ni note, ni réponse de sondage, ni réservation ou cadeau.
+- **Image d'un événement ou d'un anniversaire** : avec `festiveDate`, `drawShareCard` dessine la carte festive C1 (`EventShareCard.kt`, 1080 × 1350) : dégradé violet vers orange, fanions, date dans un disque doré, titre sur 2 lignes au plus, puis les `lines` (heure et lieu, ou l'âge) sur une ligne chacune. Confettis et serpentins restent au-dessus de la zone de texte.
 - **Lien** : `shareLink(ShareKind.Xxx, id)`. Un nouveau `ShareKind` demande trois choses : son `path`, qui ne change plus une fois partagé ; sa porte dans `MainActivity.openSharedLink` ; et la page `firebase/hosting/open.html`, qui ne montre aucune donnée de la famille et **jamais** le lien d'installation.
 - **Photo** : seulement si `photoAllowed(sharerId, …)` l'autorise (carte EXPERT-2, photo d'un enfant). Une vidéo ou un diaporama passent par `ShareConsentReminder`, puis `shareVideo` (carte EXPERT-6).
 - **Bouton** : `share(context, content)` ouvre la feuille d'Android, ou dit qu'il n'y a pas d'appli. `ShareButton` fait 56 dp. Dans une liste, le libellé nomme l'élément (par exemple « Partager l'anniversaire de … »).

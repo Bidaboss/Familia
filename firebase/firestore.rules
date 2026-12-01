@@ -901,6 +901,56 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // --- Les défis du mois (PRD, récit 35 ter) --------------------------------------------------
+    //
+    // defiList/{id}: the list the admin principal keeps in Administration (create, change, order,
+    // remove). Every member reads it, for « Le mois prochain » on the page Défis. proposedMonth is
+    // written by the functions when they launch it; the admin only puts it back to null (« Remettre
+    // les défis déjà proposés »). defis/{AAAA-MM}: the défi of a month and who took part, written
+    // by the functions only; its posts marks stay closed.
+
+    function isDefiMonth(m) {
+      return m is string && m.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$');
+    }
+
+    function isDefiText(t, min, max) {
+      return t is string && t.trim().size() >= min && t.size() <= max;
+    }
+
+    function isDefiItem(d) {
+      return d.keys().hasAll(['title', 'sentence', 'emoji', 'color', 'button', 'participation', 'rank', 'proposedMonth'])
+        && d.keys().hasOnly(['title', 'sentence', 'emoji', 'color', 'button', 'participation', 'rank', 'proposedMonth', 'createdAt', 'updatedAt'])
+        && isDefiText(d.title, 1, 60)
+        && isDefiText(d.sentence, 0, 200)
+        && isDefiText(d.emoji, 1, 16)
+        && d.color in ['forest', 'plum', 'ocean', 'berry', 'night', 'rust', 'teal', 'cocoa']
+        && isDefiText(d.button, 1, 40)
+        && d.participation in ['photoOrWord', 'news']
+        && d.rank is int && d.rank >= -1000000 && d.rank <= 1000000
+        && (d.proposedMonth == null || isDefiMonth(d.proposedMonth));
+    }
+
+    match /defiList/{id} {
+      allow read: if isMember();
+      allow create: if isOwner()
+        && id.matches('^[A-Za-z0-9]{1,40}$')
+        && isDefiItem(nd())
+        && nd().proposedMonth == null;
+      allow update: if isOwner()
+        && isDefiItem(nd())
+        && (nd().proposedMonth == resource.data.get('proposedMonth', null) || nd().proposedMonth == null);
+      allow delete: if isOwner();
+    }
+
+    match /defis/{month} {
+      allow read: if isMember();
+      allow write: if false;
+
+      match /posts/{postId} {
+        allow read, write: if false;
+      }
+    }
+
     // --- Le défi lancé par un foyer (PRD, récit 35 bis) --------------------------------------
 
     function isMonthId(m) {
@@ -1247,16 +1297,20 @@ service cloud.firestore {
       return p.get('videoIds', []);
     }
 
-    function isGazetteVideoIds(ids) {
-      return ids is list && ids.size() <= 2 && isPhotoId(ids, 0) && isPhotoId(ids, 1);
+    // Each once, and never the id of one of its photos (they would share a thumbnail).
+    function isGazetteVideoIds(ids, photoIds) {
+      return ids is list && ids.size() <= 2 && isPhotoId(ids, 0) && isPhotoId(ids, 1)
+        && ids.toSet().size() == ids.size() && !ids.toSet().hasAny(photoIds);
     }
 
     function isGazettePost(p) {
       return p.keys().hasAll(['authorId', 'authorName', 'text', 'photoIds', 'mentionIds', 'createdAt'])
-        && p.keys().hasOnly(['authorId', 'authorName', 'text', 'photoIds', 'videoIds', 'mentionIds', 'createdAt', 'editedAt', 'loc', 'locLive'])
+        && p.keys().hasOnly(['authorId', 'authorName', 'text', 'photoIds', 'videoIds', 'mentionIds', 'createdAt', 'editedAt', 'loc', 'locLive', 'defi'])
+        // The chip « 🏆 Défi » (récit 35 ter): the month of the défi, AAAA-MM; the server checks it.
+        && (!('defi' in p) || isDefiMonth(p.defi))
         && p.text is string && p.text.size() <= 1000
         && isGazettePhotoIds(p.photoIds)
-        && isGazetteVideoIds(gazetteVideoIds(p))
+        && isGazetteVideoIds(gazetteVideoIds(p), p.photoIds)
         && p.photoIds.size() + gazetteVideoIds(p).size() <= 6
         // A word, a photo, a video, a place, or several.
         && (p.text.trim().size() > 0 || p.photoIds.size() > 0 || gazetteVideoIds(p).size() > 0 || 'loc' in p)

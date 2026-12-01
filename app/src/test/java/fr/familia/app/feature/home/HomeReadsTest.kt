@@ -88,7 +88,7 @@ class HomeReadsTest {
         val family = TestFamily.family
         val soon = TestFamily.event("soon", TestFamily.admin, date = today.plusDays(2))
         val other = TestFamily.event("other", TestFamily.admin, date = today.plusDays(3))
-        val shown = todos(me, family, listOf(soon, other), mapOf("soon" to emptyList()), emptyList(), today)
+        val shown = todos(me, family, listOf(soon, other), mapOf("soon" to emptyList()), today)
         assertEquals(listOf("other"), shown.map { (it as HomeTodo.Answer).event.id })
     }
 }

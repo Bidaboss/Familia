@@ -43,7 +43,9 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.UsageScreen
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.MemberAvatar
@@ -60,18 +62,14 @@ import fr.familia.app.core.ui.LoadingState
 @Composable
 fun UsageReportScreen(state: UsageUiState, onRetry: () -> Unit, onBack: () -> Unit, today: LocalDate = LocalDate.now()) {
     val full = (state as? UsageUiState.Ready)?.family != null
-    Scaffold(
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(if (full || state !is UsageUiState.Ready) R.string.usage_title else R.string.usage_children_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-            )
-        },
+    GlassPage(
+        title = stringResource(if (full || state !is UsageUiState.Ready) R.string.usage_title else R.string.usage_children_title),
+        onBack = onBack,
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 UsageUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                UsageUiState.Error -> EmptyState(
+                UsageUiState.Error -> GlassEmptyState(
                     icon = Icons.Outlined.QueryStats,
                     title = stringResource(R.string.usage_error_title),
                     body = stringResource(R.string.usage_error_body),
@@ -96,11 +94,11 @@ private fun ReadyContent(state: UsageUiState.Ready, today: LocalDate) {
         if (family != null) {
             item(key = "family") { FamilyCard(family) }
             item(key = "health") { HealthCard(family.health) }
-            item(key = "people-title") { SectionTitle(stringResource(R.string.usage_people_title)) }
+            item(key = "people-title") { GlassCard { SectionTitle(stringResource(R.string.usage_people_title)) } }
         }
         if (state.people.isEmpty()) {
             item(key = "empty") {
-                Text(stringResource(R.string.usage_children_empty), style = MaterialTheme.typography.bodyLarge)
+                GlassCard { Text(stringResource(R.string.usage_children_empty), style = MaterialTheme.typography.bodyLarge) }
             }
         }
         items(state.people, key = { it.member.id }) { person -> PersonCard(person, today, showLastDay = family != null) }
@@ -114,7 +112,7 @@ private fun SectionTitle(text: String) {
 
 @Composable
 private fun FamilyCard(family: FamilyUsage) {
-    ClayCard(modifier = Modifier.fillMaxWidth()) {
+    GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionTitle(stringResource(R.string.usage_family_title))
             Text(
@@ -209,7 +207,7 @@ private fun ValueCell(text: String) {
 
 @Composable
 private fun HealthCard(weeks: List<WeekHealth>) {
-    ClayCard(modifier = Modifier.fillMaxWidth()) {
+    GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionTitle(stringResource(R.string.usage_health_title))
             weeks.forEach { week ->
@@ -229,7 +227,7 @@ private fun HealthCard(weeks: List<WeekHealth>) {
 
 @Composable
 private fun PersonCard(person: PersonUsage, today: LocalDate, showLastDay: Boolean) {
-    ClayCard(modifier = Modifier.fillMaxWidth()) {
+    GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 MemberAvatar(person.member)

@@ -26,10 +26,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import fr.familia.app.feature.auth.SessionUiState
 import fr.familia.app.feature.auth.SignInScreen
-import fr.familia.app.feature.birthdays.BirthdaysScreen
 import fr.familia.app.feature.events.detail.EventDetailScreen
 import fr.familia.app.feature.events.detail.previewEventDetail
-import fr.familia.app.feature.birthdays.previewBirthdays
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.feature.members.MembersScreen
@@ -75,11 +73,6 @@ import fr.familia.app.feature.members.edit.previewExistingState
 import fr.familia.app.feature.members.edit.MemberEditUiState
 import java.time.LocalDate
 import org.junit.Test
-import fr.familia.app.feature.helprequests.detail.HelpRequestDetailScreen
-import fr.familia.app.feature.helprequests.detail.previewHelpRequestDetail
-import fr.familia.app.feature.helprequests.edit.HelpFormError
-import fr.familia.app.feature.helprequests.edit.HelpRequestEditScreen
-import fr.familia.app.feature.helprequests.edit.previewHelpRequestEdit
 import fr.familia.app.core.ui.ClayCardSamples
 import fr.familia.app.feature.gifts.GiftsScreen
 import fr.familia.app.feature.gifts.previewGifts
@@ -162,21 +155,6 @@ class ScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun clayCardsFontScale200() = capture("argile_cartes_police_200") { ClayCardSamples() }
-
-    @Test
-    fun birthdaysLight() = capture("anniversaires_clair") { Surface { BirthdaysScreen(previewBirthdays(), onRetry = {}, onAddToCalendar = {}, onShare = {}) } }
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun birthdaysDark() = capture("anniversaires_sombre", darkTheme = true) {
-        Surface { BirthdaysScreen(previewBirthdays(), onRetry = {}, onAddToCalendar = {}) }
-    }
-
-    @Test
-    @Config(fontScale = 2f)
-    fun birthdaysFontScale200() = capture("anniversaires_police_200") {
-        Surface { BirthdaysScreen(previewBirthdays(), onRetry = {}) }
-    }
 
     @Test
     fun membersLight() = capture("famille_clair") {
@@ -699,42 +677,6 @@ class ScreenshotTest {
 
     @Test
     fun sharedWishForm() = capture("article_partage_une_idee_pour") { GiftItemEditScreen(previewSharedWishForm(), {}, {}, {}, {}) }
-
-    // --- Coups de main (fil [DEV] coups de main) ---------------------------------------------------
-
-    @Test
-    fun helpRequestEditLight() = capture("entraide_demande_clair") {
-        HelpRequestEditScreen(previewHelpRequestEdit(), {}, {}, {}, {}, {})
-    }
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun helpRequestEditDark() = capture("entraide_demande_sombre", darkTheme = true) {
-        HelpRequestEditScreen(previewHelpRequestEdit(errors = setOf(HelpFormError.TitleMissing)), {}, {}, {}, {}, {})
-    }
-
-    @Test
-    @Config(fontScale = 2f)
-    fun helpRequestEditFontScale200() = capture("entraide_demande_police_200") {
-        HelpRequestEditScreen(previewHelpRequestEdit(), {}, {}, {}, {}, {})
-    }
-
-    @Test
-    fun helpRequestDetailLight() = capture("entraide_detail_clair") {
-        HelpRequestDetailScreen(previewHelpRequestDetail(), {}, {}, {}, {}, {}, {}, {}, {}, {})
-    }
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun helpRequestDetailDark() = capture("entraide_detail_sombre", darkTheme = true) {
-        HelpRequestDetailScreen(previewHelpRequestDetail(isMine = true), {}, {}, {}, {}, {}, {}, {}, {}, {})
-    }
-
-    @Test
-    @Config(fontScale = 2f)
-    fun helpRequestDetailFontScale200() = capture("entraide_detail_police_200") {
-        HelpRequestDetailScreen(previewHelpRequestDetail(), {}, {}, {}, {}, {}, {}, {}, {}, {})
-    }
 
     // --- Bonnes nouvelles (récit 32) -------------------------------------------------------------
 

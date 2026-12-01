@@ -3,7 +3,6 @@ package fr.familia.app.feature.home
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.EventRepository
-import fr.familia.app.core.data.HelpRequestRepository
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.PollRepository
 import fr.familia.app.core.data.RsvpRepository
@@ -11,7 +10,6 @@ import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.data.currentDayFlow
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Family
-import fr.familia.app.core.model.HelpRequest
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
 import fr.familia.app.core.model.Rsvp
@@ -49,7 +47,6 @@ class HomeViewModel(
     private val events: EventRepository?,
     private val currentMemberId: String,
     private val rsvps: RsvpRepository? = null,
-    private val helpRequests: HelpRequestRepository? = null,
     private val trips: TripRepository? = null,
     private val today: Flow<LocalDate> = currentDayFlow(),
     /** Null while the polls module is off: no block « Sondages ». */
@@ -73,9 +70,8 @@ class HomeViewModel(
                     shared,
                     window,
                     myAnswers(window),
-                    bonus(helpRequests?.observeMine(currentMemberId), emptyList<HelpRequest>()),
                     combine(followedTrips(shared, day), openPolls()) { t, p -> t to p },
-                ) { fam, list, answers, help, extras ->
+                ) { fam, list, answers, extras ->
                     val me = fam.members.firstOrNull { it.id == currentMemberId }
                     if (me == null) {
                         HomeUiState.Ready(day)
@@ -83,7 +79,7 @@ class HomeViewModel(
                         val (asked, votes) = extras.second
                         val now = clock()
                         val toVote = pollsToVote(me, asked, votes, now, day)
-                        homeState(me, fam, day, list, answers, help, extras.first, toVote, pollsVoted(me, asked, votes, now), pollsOn = polls != null)
+                        homeState(me, fam, day, list, answers, extras.first, toVote, pollsVoted(me, asked, votes, now), pollsOn = polls != null)
                     }
                 }.catch { e ->
                     if (e is CancellationException) throw e

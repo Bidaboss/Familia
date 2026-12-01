@@ -40,6 +40,27 @@ export function descriptorFilter(prefix: string): string {
   return `metric.type = starts_with("${prefix}")`;
 }
 
+/**
+ * The bucket of the photos: the default one of the project. The project has other buckets, kept by
+ * Google for the code of the functions (gcf-v2-sources, gcf-v2-uploads); after each publication
+ * their old copies stay 7 days as « soft deleted », about 1,4 Go: they are not photos (retour
+ * d'essai du 01/12, « Photos gardées : 1,5 Go » for 4 Mo of photos).
+ */
+export function photoBucket(): string {
+  const fromConfig = process.env.FIREBASE_CONFIG ? (JSON.parse(process.env.FIREBASE_CONFIG).storageBucket as string | undefined) : undefined;
+  return fromConfig ?? `${projectId()}.firebasestorage.app`;
+}
+
+/**
+ * The filter of the series of [metricType]. A Storage metric only counts the photo bucket, and its
+ * size only the files really there (live-object): never the copies Google keeps after a delete.
+ */
+export function seriesFilter(metricType: string, bucket: string): string {
+  if (!metricType.startsWith('storage.googleapis.com/')) return `metric.type = "${metricType}"`;
+  const live = metricType.endsWith('/v2/total_bytes') ? ' AND metric.label.type = "live-object"' : '';
+  return `metric.type = "${metricType}" AND resource.label.bucket_name = "${bucket}"${live}`;
+}
+
 interface Point {
   value?: { int64Value?: string; doubleValue?: number };
 }
@@ -66,7 +87,7 @@ export const cloudMonitoring: MonitoringReader = {
   async total(metricType, start, end, gauge) {
     const seconds = Math.round((end.getTime() - start.getTime()) / 1000);
     const page = await get('timeSeries', {
-      filter: `metric.type = "${metricType}"`,
+      filter: seriesFilter(metricType, photoBucket()),
       'interval.startTime': start.toISOString(),
       'interval.endTime': end.toISOString(),
       'aggregation.alignmentPeriod': `${seconds}s`,
