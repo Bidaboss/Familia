@@ -5,7 +5,9 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.ui.graphics.Color
 import fr.familia.app.core.theme.dayHeaderTextStyle
 import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
 import androidx.compose.foundation.layout.Arrangement
@@ -103,21 +105,15 @@ fun AnnouncementsScreen(
     val others = stringResource(R.string.announcements_others)
     val groups = remember(candidates, family, me.householdId, others) { pickGroups(candidates, family, me.householdId, others) }
     val canSend = !sending && canSendAnnouncement(title, text, selected)
-    Scaffold(
-        modifier = Modifier.themeBackground(),
-        containerColor = Color.Transparent,
+    GlassPage(
+        title = stringResource(R.string.announcements_title),
+        onBack = onBack,
         bottomBar = {
             StickyActionBar(
                 pluralStringResource(R.plurals.announcements_send, selected.size, selected.size),
                 onClick = { confirming = true },
                 enabled = canSend,
                 busy = sending,
-            )
-        },
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.announcements_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
             )
         },
     ) { padding ->
@@ -127,11 +123,13 @@ fun AnnouncementsScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item(key = "help") {
-                Text(
-                    stringResource(R.string.announcements_help),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+                GlassCard {
+                    Text(
+                        stringResource(R.string.announcements_help),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
             item(key = "message") {
                 FormTile(icon = Icons.Outlined.Campaign, title = stringResource(R.string.announcements_tile_message)) {
@@ -183,11 +181,11 @@ fun AnnouncementsScreen(
                     NotificationPreview(title, text)
                 }
             }
-            item(key = "sent-title") { Heading(R.string.announcements_sent_title) }
+            item(key = "sent-title") { GlassCard { Heading(R.string.announcements_sent_title) } }
             when {
                 sent == null -> item(key = "sent-loading") { LoadingState() }
                 sent.isEmpty() -> item(key = "sent-empty") {
-                    Text(stringResource(R.string.announcements_sent_empty), style = MaterialTheme.typography.bodyMedium)
+                    GlassCard { Text(stringResource(R.string.announcements_sent_empty), style = MaterialTheme.typography.bodyMedium) }
                 }
                 else -> items(sent, key = { "sent-${it.id}" }) { a -> SentRow(a, onClick = { onOpen(a.id) }) }
             }
@@ -237,7 +235,7 @@ private fun Heading(res: Int) {
     Text(
         stringResource(res),
         style = dayHeaderTextStyle(),
-        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
+        modifier = Modifier.semantics { heading() },
     )
 }
 
@@ -277,7 +275,7 @@ private fun NotificationPreview(title: String, text: String) {
 /** One message already sent, in its card (refonte, lot 3). */
 @Composable
 private fun SentRow(a: Announcement, onClick: () -> Unit) {
-    ClayCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
+    GlassCard(onClick = onClick) {
         Column(Modifier.fillMaxWidth().heightIn(min = 32.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(a.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(
@@ -307,20 +305,11 @@ private fun deliveryLabel(a: Announcement): String = stringResource(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AnnouncementScreen(state: AnnouncementState, onBack: () -> Unit) {
-    Scaffold(
-        modifier = Modifier.themeBackground(),
-        containerColor = Color.Transparent,
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.announcement_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-            )
-        },
-    ) { padding ->
+    GlassPage(title = stringResource(R.string.announcement_title), onBack = onBack) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 AnnouncementState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                AnnouncementState.Gone -> EmptyState(
+                AnnouncementState.Gone -> GlassEmptyState(
                     icon = Icons.Outlined.Campaign,
                     title = stringResource(R.string.announcement_gone_title),
                     body = stringResource(R.string.announcement_gone_body),
@@ -332,8 +321,7 @@ fun AnnouncementScreen(state: AnnouncementState, onBack: () -> Unit) {
                             .fillMaxSize()
                             .verticalScroll(rememberScrollState())
                             .padding(horizontal = ClaySpacing.screen, vertical = 16.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
+                    ) { GlassCard {
                         Text(a.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
                         Text(a.text, style = MaterialTheme.typography.bodyLarge)
                         Text(
@@ -348,7 +336,7 @@ fun AnnouncementScreen(state: AnnouncementState, onBack: () -> Unit) {
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                    }
+                    } }
                 }
             }
         }

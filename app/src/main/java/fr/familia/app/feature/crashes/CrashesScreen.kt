@@ -45,7 +45,11 @@ import fr.familia.app.core.theme.ClayTint
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.EmptyState
 import java.time.Instant
 import java.time.ZoneId
@@ -81,18 +85,11 @@ fun CrashesScreen(
     var testing by rememberSaveable { mutableStateOf(false) }
     var copied by rememberSaveable { mutableStateOf<String?>(null) }
     val clipboard = LocalClipboardManager.current
-    Scaffold(
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.crashes_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-            )
-        },
-    ) { padding ->
+    GlassPage(title = stringResource(R.string.crashes_title), onBack = onBack) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 CrashesState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                CrashesState.Error -> EmptyState(
+                CrashesState.Error -> GlassEmptyState(
                     icon = Icons.Outlined.BugReport,
                     title = stringResource(R.string.crashes_error_title),
                     body = stringResource(R.string.crashes_error_body),
@@ -100,7 +97,7 @@ fun CrashesScreen(
                 is CrashesState.Ready -> if (state.groups.isEmpty()) {
                     Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) {
-                            EmptyState(
+                            GlassEmptyState(
                                 icon = Icons.Outlined.BugReport,
                                 title = stringResource(R.string.crashes_empty_title),
                                 body = stringResource(R.string.crashes_empty_body),
@@ -111,7 +108,7 @@ fun CrashesScreen(
                 } else {
                     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(state.groups, key = { it.signature }) { group ->
-                            ClayCard(modifier = Modifier.fillMaxWidth(), tint = ClayTint.Family) {
+                            GlassCard {
                                 Text(group.errorName, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                                 group.place?.let { Text(stringResource(R.string.crashes_place, it), style = MaterialTheme.typography.bodyLarge) }
                                 Text(
@@ -125,7 +122,7 @@ fun CrashesScreen(
                                 Text(
                                     crashLine(group),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = FamiliaClay.colors.onTintVariant(ClayTint.Family),
+                                    color = GlassColors.Soft,
                                 )
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     TextButton(
@@ -191,9 +188,7 @@ fun CrashesScreen(
 
 @Composable
 private fun TestCrashButton(onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-        Text(stringResource(R.string.crashes_test))
-    }
+    GlassButton(stringResource(R.string.crashes_test), onClick = onClick, modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp))
 }
 
 /** « Dernière fois le 21 nov. à 14h05 · Familia 1.4.0 · écran Home ». */

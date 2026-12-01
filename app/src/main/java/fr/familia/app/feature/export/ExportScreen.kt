@@ -38,26 +38,25 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.feature.help.HelpButton
+import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.core.ui.FamiliaPreviews
 
 /** Admin backup screen, opened from the Famille tab (PRD, récit 6 ter). Stateless. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ExportScreen(state: ExportUiState, onExport: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
-    Scaffold(
+    GlassPage(
+        title = stringResource(R.string.export_title),
+        onBack = onBack,
         modifier = modifier,
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.export_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-            )
-        },
+        actions = { HelpButton(ScreenHelp.Administration) },
     ) { padding ->
         Column(
             modifier = Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) {
+        ) { GlassCard {
             Text(stringResource(R.string.export_body), style = MaterialTheme.typography.bodyLarge)
             val exporting = state == ExportUiState.Exporting
             Button(
@@ -79,7 +78,7 @@ fun ExportScreen(state: ExportUiState, onExport: () -> Unit, onBack: () -> Unit,
                 ExportUiState.Offline -> Outcome(Icons.Outlined.CloudOff, MaterialTheme.colorScheme.error, R.string.export_offline)
                 else -> Unit
             }
-        }
+        } }
     }
 }
 
