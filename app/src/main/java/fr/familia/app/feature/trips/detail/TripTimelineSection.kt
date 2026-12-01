@@ -31,6 +31,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -131,7 +132,7 @@ class TimelineActions(
  * after each element. [day]: the day the new element starts; [destinationId]: the destination
  * its accommodation, restaurant or spot goes under (the one before, else the next, else none).
  */
-data class InsertSpot(val day: LocalDate, val destinationId: String?, val after: TripStep?)
+data class InsertSpot(val day: LocalDate, val destinationId: String?, val after: TripStep?, val destinationName: String? = null)
 
 internal fun insertSpots(trip: Trip, rows: List<TimelineRow>): List<InsertSpot> {
     val firstDestination = rows.firstOrNull { it is TimelineRow.Destination }?.step?.id
@@ -146,7 +147,8 @@ internal fun insertSpots(trip: Trip, rows: List<TimelineRow>): List<InsertSpot> 
         val next = rows.dropWhile { it !== row }.drop(1).firstOrNull { it is TimelineRow.Destination }?.step?.id
         spots += InsertSpot(day, lastDestination ?: next, row.step)
     }
-    return spots
+    val names = rows.filterIsInstance<TimelineRow.Destination>().associate { it.step.id to placeName(it.step) }
+    return spots.map { it.copy(destinationName = it.destinationId?.let(names::get)) }
 }
 
 /** The places of each destination, the accommodation first, then the restaurants and the spots, each by time then name. */
@@ -279,7 +281,11 @@ internal fun placeName(step: TripStep): String = step.place.substringAfterLast('
 
 private fun shortDay(day: LocalDate): String = frenchDate(day, "EEE d MMM")
 
-/** The menu of a « + » of the timeline (F2 §2): where it adds, and who may add. Shared with the dark « + » of the sheet. */
+/**
+ * The menu of a « + » of the timeline (F2 §2, page d'un voyage v1 B): the same six actions in three
+ * groups, « Sur le trajet » (destination, transport), « Dans {destination} » (accommodation, spot,
+ * restaurant) and the AI, each icon in a round of its colour. Where it adds, and who may add.
+ */
 @Composable
 fun TimelineAddMenu(expanded: Boolean, onDismiss: () -> Unit, spot: InsertSpot, actions: TimelineActions, hasDestination: Boolean) {
     val insert = actions.onInsertStep ?: return
@@ -287,26 +293,45 @@ fun TimelineAddMenu(expanded: Boolean, onDismiss: () -> Unit, spot: InsertSpot, 
         expanded = expanded,
         onDismissRequest = onDismiss,
         shape = RoundedCornerShape(24.dp),
-        containerColor = MenuBackground,
+        containerColor = Color.White,
     ) {
-        InsertItem(stringResource(R.string.timeline_add_destination), Icons.Outlined.Add) { onDismiss(); insert(StepAddKind.Destination, spot.day) }
-        InsertItem(stringResource(R.string.timeline_add_transport), Icons.Outlined.DirectionsCar) { onDismiss(); insert(StepAddKind.Transport, spot.day) }
+        MenuGroupTitle(stringResource(R.string.timeline_add_group_route))
+        InsertItem(stringResource(R.string.timeline_add_destination), Icons.Outlined.Add, MenuBlue) { onDismiss(); insert(StepAddKind.Destination, spot.day) }
+        InsertItem(stringResource(R.string.timeline_add_transport), Icons.Outlined.DirectionsCar, MenuBlue) { onDismiss(); insert(StepAddKind.Transport, spot.day) }
         val addPlace = actions.onAddPlace
         val destination = spot.destinationId
         // F2 point 6: an accommodation, a spot or a restaurant belongs to a destination; none yet, not offered.
         if (addPlace != null && destination != null && hasDestination) {
+            HorizontalDivider(color = MenuLine)
+            MenuGroupTitle(spot.destinationName?.let { stringResource(R.string.timeline_add_group_in, it) } ?: stringResource(R.string.timeline_add_group_here))
             listOf(
-                TripPlaceKind.Lodging to R.string.timeline_add_lodging,
-                TripPlaceKind.Spot to R.string.timeline_add_spot,
-                TripPlaceKind.Restaurant to R.string.timeline_add_restaurant,
-            ).forEach { (kind, label) ->
-                InsertItem(stringResource(label), placeKindIcon(kind)) { onDismiss(); addPlace(destination, kind, null) }
+                Triple(TripPlaceKind.Lodging, R.string.timeline_add_lodging, MenuYellow),
+                Triple(TripPlaceKind.Spot, R.string.timeline_add_spot, MenuGreen),
+                Triple(TripPlaceKind.Restaurant, R.string.timeline_add_restaurant, MenuPink),
+            ).forEach { (kind, label, tint) ->
+                InsertItem(stringResource(label), placeKindIcon(kind), tint) { onDismiss(); addPlace(destination, kind, null) }
             }
         }
         actions.onEnrich?.let { enrich ->
-            InsertItem(stringResource(R.string.timeline_add_enrich), Icons.Outlined.AutoAwesome) { onDismiss(); enrich() }
+            HorizontalDivider(color = MenuLine)
+            InsertItem(stringResource(R.string.timeline_add_enrich), Icons.Outlined.AutoAwesome, MenuPurple) { onDismiss(); enrich() }
         }
     }
+}
+
+/** « SUR LE TRAJET », « DANS BERGEN »: a small title of a group of the menu. */
+@Composable
+private fun MenuGroupTitle(text: String) {
+    Text(
+        text.uppercase(),
+        fontSize = 12.sp,
+        fontWeight = FontWeight.ExtraBold,
+        letterSpacing = 1.sp,
+        color = InkMenuSoft,
+        maxLines = 1,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 2.dp).semantics { heading() },
+    )
 }
 
 /** « Le voyage commence » and « Le voyage se termine » (F2 §1): a 48 dp round on the line, the text, the day in capitals. */
@@ -649,10 +674,14 @@ private fun InsertPoint(spot: InsertSpot, actions: TimelineActions, hasDestinati
 }
 
 @Composable
-private fun InsertItem(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, onClick: () -> Unit) {
+private fun InsertItem(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, round: Color, onClick: () -> Unit) {
     DropdownMenuItem(
         text = { Text(text, style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), fontWeight = FontWeight.ExtraBold, color = Ink) },
-        leadingIcon = { Icon(icon, contentDescription = null, tint = Ink, modifier = Modifier.size(24.dp)) },
+        leadingIcon = {
+            Box(Modifier.size(40.dp).clip(CircleShape).background(round), contentAlignment = Alignment.Center) {
+                Icon(icon, contentDescription = null, tint = Ink, modifier = Modifier.size(22.dp))
+            }
+        },
         onClick = onClick,
         modifier = Modifier.heightIn(min = 56.dp),
     )
@@ -720,7 +749,13 @@ private val ROUND_SIZE = 48.dp
 private val Thread = Color(0xFFB8C7D0)
 private val Cream = Color(0xFFEDE3D6)
 private val EndRound = Color(0xFF9FB2BD)
-private val MenuBackground = Color(0xFFF4F5F7)
+private val MenuLine = Color(0xFFE6E9EE)
+private val InkMenuSoft = Color(0xFF55636B)
+private val MenuBlue = Color(0xFFE3EEF8)
+private val MenuYellow = Color(0xFFFCEFD2)
+private val MenuGreen = Color(0xFFE2F1E4)
+private val MenuPink = Color(0xFFFBE4E6)
+private val MenuPurple = Color(0xFFEFE6FA)
 
 /** What a blocked « − » or « + » says, in few words. */
 internal fun nightsBlockText(why: NightsBlock): Int = when (why) {

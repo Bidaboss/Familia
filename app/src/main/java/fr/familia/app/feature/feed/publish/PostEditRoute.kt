@@ -58,8 +58,11 @@ fun PostEditSheet(
 ) {
     val app = LocalContext.current.applicationContext
     val online = (app as? FamiliaApplication)?.networkMonitor?.isOnline ?: flowOf(true)
+    // One form per opening of the sheet (kept through a turn of the phone): what was undone and left
+    // (the défi chip off, then the sheet closed) does not come back at the next « Publier » (l'admin, 01/12).
+    val opening = rememberSaveable { java.util.UUID.randomUUID().toString() }
     val viewModel: PostEditViewModel = viewModel(
-        key = "gazettePost-$postId-$withDefi",
+        key = "gazettePost-$postId-$withDefi-$opening",
         factory = viewModelFactory {
             initializer {
                 PostEditViewModel(
