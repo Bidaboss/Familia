@@ -794,7 +794,10 @@
     <string name="onboarding_notifications_body">Familia te prévient des nouveautés et te rappelle la veille d\'un événement. Autorise les notifications pour ne rien manquer. Tes réglages sont derrière ta photo, en haut à droite.</string>
     <!-- Mon compte et réglages, derrière la photo (DESIGN-12) -->
     <string name="account_open">Mon compte et réglages</string>
-    <string name="account_profile">Ma fiche</string>
+    <string name="account_profile_sub">Ma fiche · voir et modifier</string>
+    <string name="account_group_mine">Mon espace</string>
+    <string name="account_group_familia">Familia</string>
+    <string name="account_group_help">Aide et retours</string>
     <string name="account_whats_new">Quoi de neuf ?</string>
     <!-- Aide (spec « tuto et aide », récits 26 et 27) -->
     <string name="help_button">Aide sur cet écran</string>

@@ -66,7 +66,6 @@ internal object DemoScreens {
                     onOpenNotifications = {},
                     onOpenHelp = {},
                     onOpenWhatsNew = {},
-                    onOpenUpdates = {},
                     onOpenFeedback = {},
                     onShareApp = {},
                     onOpenChildrenUsage = {},
@@ -74,6 +73,7 @@ internal object DemoScreens {
                     onOpenCalendarFeed = {},
                 ),
                 onDismiss = {},
+                whatsNewIsNew = true,
             )
         },
         screen("les Notifications") {

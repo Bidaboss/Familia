@@ -43,7 +43,7 @@ import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.form.StickyActionBar
 
 /**
- * "Vérifier les mises à jour", opened from the Famille tab. Stateless. Habillage « photo + verre »
+ * "Vérifier les mises à jour", opened from the head of « Quoi de neuf ? » (menu compte v1, 01/12). Stateless. Habillage « photo + verre »
  * (brief du 01/12, lot 4): the photo of the theme, « ← » in a cream round, the version and the result
  * on the cream glass, « Mettre à jour » in the button of the page (style D).
  */

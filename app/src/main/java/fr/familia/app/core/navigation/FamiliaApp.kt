@@ -775,7 +775,6 @@ fun FamiliaApp(
                     onOpenNotifications = { navController.navigate(NotificationSettingsDestination) },
                     onOpenHelp = { navController.navigate(HelpDestination) { launchSingleTop = true } },
                     onOpenWhatsNew = { navController.navigate(WhatsNewDestination) { launchSingleTop = true } },
-                    onOpenUpdates = { navController.navigate(UpdateCheckDestination) },
                     // Nothing leaves the app while the admin looks through a member's eyes.
                     onOpenFeedback = if (inViewAs) null else ({ navController.navigate(FeedbackFormDestination(FeedbackOrigin.Family.key)) }),
                     onShareApp = if (inViewAs) null else ({ owner -> shareApp(shareContext, owner) }),
@@ -1764,6 +1763,7 @@ fun FamiliaApp(
                             installedVersion = BuildConfig.VERSION_CODE.toLong(),
                             onOpen = navController::openWhatsNew,
                             onBack = { navController.popBackStack() },
+                            onCheckUpdates = { navController.navigate(UpdateCheckDestination) },
                         )
                     }
                     composable<HelpDestination> {

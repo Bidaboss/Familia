@@ -1,10 +1,14 @@
 package fr.familia.app.core.navigation
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -12,25 +16,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
-import androidx.compose.material.icons.outlined.AdminPanelSettings
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Lightbulb
-import androidx.compose.material.icons.outlined.Notifications
-import androidx.compose.material.icons.outlined.Palette
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.QueryStats
-import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.outlined.SystemUpdate
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -39,25 +33,40 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.familia.app.BuildConfig
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.share.canShareApp
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.ModuleEmoji
+import fr.familia.app.core.ui.SectionLabel
+import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.core.whatsnew.WhatsNew
+import fr.familia.app.core.whatsnew.WhatsNewPreferences
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 
 /**
  * What the sheet of the avatar opens (DESIGN-12). A null entry does not show: its module is off,
  * or it is not for this member (Administration for the admin principal only).
+ * « Vérifier les mises à jour » is no longer here: it heads « Quoi de neuf ? » (menu compte v1, 01/12).
  */
 class AccountActions(
     val onOpenProfile: (() -> Unit)?,
@@ -65,7 +74,6 @@ class AccountActions(
     val onOpenNotifications: () -> Unit,
     val onOpenHelp: () -> Unit,
     val onOpenWhatsNew: (() -> Unit)? = null,
-    val onOpenUpdates: () -> Unit,
     val onOpenFeedback: (() -> Unit)?,
     /** « Partager Familia », given the first name of the admin principal; null in « Voir comme ». */
     val onShareApp: ((ownerFirstName: String?) -> Unit)?,
@@ -85,67 +93,199 @@ fun AccountButton(member: Member, onClick: () -> Unit) {
 }
 
 /**
- * The sheet of the avatar, in the order of DESIGN-12: Mon profil, Apparence, Notifications, Aide,
- * then the other settings that were under Famille, and Administration last, after a line.
+ * Whether « Quoi de neuf ? » carries « NOUVEAU » in the menu: the latest version that has cards for
+ * me has not been opened yet from the menu (or from Aide). Kept on the phone, like the rest of it.
+ */
+@Composable
+fun rememberWhatsNewBadge(container: AppContainer?, member: Member): Boolean {
+    val configs = remember(container) { container?.appConfigRepository?.observeAppConfig()?.catch { } ?: flowOf(null) }
+    val config by configs.collectAsStateWithLifecycle(initialValue = null)
+    val context = LocalContext.current
+    val latest = config?.let { WhatsNew.history(it.whatsNew, BuildConfig.VERSION_CODE.toLong(), WhatsNew.isChild(member.profile)) }
+        ?.firstOrNull()?.first?.id ?: return false
+    if (LocalViewAs.current.viewed != null) return false
+    return remember(latest, member.id) { WhatsNewPreferences(context.applicationContext).menuSeen(member.id) != latest }
+}
+
+/**
+ * The sheet of the avatar, maquette design/menu-compte/menu-compte-v1 (validée le 01/12): on cream
+ * glass, my card first (it opens my fiche), then three groups of white tiles (Mon espace, Familia,
+ * Aide et retours), and Administration alone at the bottom, for the admin principal only.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun AccountSheet(container: AppContainer?, member: Member, actions: AccountActions, onDismiss: () -> Unit) {
+fun AccountSheet(
+    container: AppContainer?,
+    member: Member,
+    actions: AccountActions,
+    onDismiss: () -> Unit,
+    whatsNewIsNew: Boolean = rememberWhatsNewBadge(container, member),
+) {
     val familyFlow = remember(container) { container?.memberRepository?.observeFamily()?.catch { } ?: flowOf(null) }
     val family by familyFlow.collectAsStateWithLifecycle(initialValue = null)
     val isOwner = family?.ownerId != null && family?.ownerId == member.id
     val hasChildWithApp = family?.members.orEmpty().any { it.profile == MemberProfile.ChildWithApp && member.id in it.parentIds }
     val ownerName = family?.members?.firstOrNull { it.id == family?.ownerId }?.firstName
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheet) {
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 16.dp)) {
-            fun go(action: () -> Unit): () -> Unit = {
-                onDismiss()
-                action()
-            }
-            actions.onOpenProfile?.let { AccountRow(Icons.Outlined.Person, R.string.account_profile, go(it)) }
-            actions.onOpenAppearance?.let { AccountRow(Icons.Outlined.Palette, R.string.appearance_title, go(it)) }
-            AccountRow(Icons.Outlined.Notifications, R.string.notifications_title, go(actions.onOpenNotifications))
-            // A child has no link (récit 49): the rules refuse it too.
-            val calendarFeed = actions.onOpenCalendarFeed
-            if (calendarFeed != null && member.profile == MemberProfile.Adult) {
-                AccountRow(Icons.Outlined.CalendarMonth, R.string.account_calendar_feed, go(calendarFeed))
-            }
-            AccountRow(Icons.AutoMirrored.Outlined.HelpOutline, R.string.help_title, go(actions.onOpenHelp))
-            actions.onOpenWhatsNew?.let { AccountRow(Icons.Outlined.AutoAwesome, R.string.account_whats_new, go(it)) }
-            AccountRow(Icons.Outlined.SystemUpdate, R.string.update_check_title, go(actions.onOpenUpdates))
-            actions.onOpenFeedback?.let { AccountRow(Icons.Outlined.Lightbulb, R.string.feedback_title, go(it)) }
-            val share = actions.onShareApp
-            // Only the admin principal sends the install link (rév. 229).
-            if (share != null && canShareApp(member, family?.ownerId)) {
-                AccountRow(Icons.Outlined.Share, R.string.share_app_title, go { share(ownerName) })
-            }
-            // The admin principal finds everyone's time in Administration instead.
-            val childrenUsage = actions.onOpenChildrenUsage
-            if (childrenUsage != null && !isOwner && hasChildWithApp) {
-                AccountRow(Icons.Outlined.QueryStats, R.string.usage_children_title, go(childrenUsage))
-            }
-            val administration = actions.onOpenAdministration
-            if (administration != null && isOwner) {
-                HorizontalDivider(Modifier.padding(vertical = 8.dp))
-                AccountRow(Icons.Outlined.AdminPanelSettings, R.string.administration_title, go(administration))
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = sheet,
+        containerColor = SheetGlass,
+        contentColor = GlassColors.Brown,
+        dragHandle = { BottomSheetDefaults.DragHandle(color = HandleColor) },
+    ) {
+        GlassInk {
+            Column(
+                Modifier
+                    .verticalScroll(rememberScrollState())
+                    .navigationBarsPadding()
+                    .padding(start = 14.dp, end = 14.dp, bottom = 16.dp),
+            ) {
+                fun go(action: () -> Unit): () -> Unit = {
+                    onDismiss()
+                    action()
+                }
+                MeCard(member, actions.onOpenProfile?.let { go(it) })
+
+                // Mon espace: what is set for me on this phone.
+                val calendarFeed = actions.onOpenCalendarFeed
+                val childrenUsage = actions.onOpenChildrenUsage
+                AccountGroup(
+                    R.string.account_group_mine,
+                    buildList {
+                        actions.onOpenAppearance?.let { add(AccountItem("🎨", R.string.appearance_title, go(it))) }
+                        add(AccountItem("🔔", R.string.notifications_title, go(actions.onOpenNotifications)))
+                        // A child has no link (récit 49): the rules refuse it too.
+                        if (calendarFeed != null && member.profile == MemberProfile.Adult) {
+                            add(AccountItem("📅", R.string.account_calendar_feed, go(calendarFeed)))
+                        }
+                        // The admin principal finds everyone's time in Administration instead.
+                        if (childrenUsage != null && !isOwner && hasChildWithApp) {
+                            add(AccountItem("⏱️", R.string.usage_children_title, go(childrenUsage)))
+                        }
+                    },
+                )
+
+                // Familia: the app itself. Only the admin principal sends the install link (rév. 229).
+                val share = actions.onShareApp
+                AccountGroup(
+                    R.string.account_group_familia,
+                    buildList {
+                        actions.onOpenWhatsNew?.let { add(AccountItem("✨", R.string.account_whats_new, go(it), badge = whatsNewIsNew)) }
+                        if (share != null && canShareApp(member, family?.ownerId)) {
+                            add(AccountItem("↗️", R.string.share_app_title, go { share(ownerName) }))
+                        }
+                    },
+                )
+
+                AccountGroup(
+                    R.string.account_group_help,
+                    buildList {
+                        add(AccountItem("❓", R.string.help_title, go(actions.onOpenHelp)))
+                        actions.onOpenFeedback?.let { add(AccountItem("💡", R.string.feedback_title, go(it))) }
+                    },
+                )
+
+                val administration = actions.onOpenAdministration
+                if (administration != null && isOwner) {
+                    AccountGroup(null, listOf(AccountItem("🛡️", R.string.administration_title, go(administration))))
+                }
             }
         }
     }
 }
 
+/** A line of the sheet: its emoji, its label, and « NOUVEAU » in place of the chevron when [badge]. */
+private class AccountItem(val emoji: String, @StringRes val labelRes: Int, val onClick: () -> Unit, val badge: Boolean = false)
+
+/** My photo and first name, « Ma fiche · voir et modifier »: the whole card opens my fiche. */
 @Composable
-private fun AccountRow(icon: ImageVector, @StringRes labelRes: Int, onClick: () -> Unit) {
+private fun MeCard(member: Member, onClick: (() -> Unit)?) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .heightIn(min = 56.dp)
-            .padding(horizontal = 24.dp, vertical = 12.dp),
+            .clip(RoundedCornerShape(20.dp))
+            .background(Color.White)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .semantics(mergeDescendants = true) { }
+            .heightIn(min = 72.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(icon, contentDescription = null)
-        Spacer(Modifier.width(16.dp))
-        Text(stringResource(labelRes), style = MaterialTheme.typography.titleMedium)
+        Box(Modifier.clearAndSetSemantics { }) { MemberAvatar(member, size = 52.dp) }
+        Column(Modifier.weight(1f)) {
+            Text(member.firstName, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.account_profile_sub), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        }
+        if (onClick != null) Chevron()
     }
 }
+
+/** A group: its small label in capitals (none for Administration), then white tiles with a line between two. */
+@Composable
+private fun AccountGroup(@StringRes titleRes: Int?, items: List<AccountItem>) {
+    if (items.isEmpty()) return
+    if (titleRes != null) {
+        SectionLabel(stringResource(titleRes), Modifier.padding(start = 8.dp, top = 14.dp, bottom = 6.dp), color = GroupLabel)
+    } else {
+        Spacer(Modifier.height(14.dp))
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(Color.White)
+            .padding(horizontal = 6.dp, vertical = 2.dp),
+    ) {
+        items.forEachIndexed { index, item ->
+            if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 4.dp), thickness = 1.dp, color = RowLine)
+            AccountRow(item.emoji, item.labelRes, item.onClick, item.badge)
+        }
+    }
+}
+
+@Composable
+private fun AccountRow(emoji: String, @StringRes labelRes: Int, onClick: () -> Unit, badge: Boolean = false) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(14.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.width(30.dp), contentAlignment = Alignment.Center) { ModuleEmoji(emoji, 20.sp) }
+        Spacer(Modifier.width(14.dp))
+        Text(stringResource(labelRes), fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        if (badge) {
+            Text(
+                stringResource(R.string.whats_new_new_tag).uppercase(java.util.Locale.FRANCE),
+                color = GlassColors.Brown,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 12.sp,
+                letterSpacing = 0.5.sp,
+                modifier = Modifier
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(BadgeOrange)
+                    .padding(horizontal = 9.dp, vertical = 3.dp),
+            )
+        } else {
+            Chevron()
+        }
+    }
+}
+
+@Composable
+private fun Chevron() {
+    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = ChevronColor)
+}
+
+/** The cream glass of the sheet (rgba 255, 248, 236, .97). */
+private val SheetGlass = Color(0xF7FFF8EC)
+private val HandleColor = Color(0xFFD9CDBB)
+private val GroupLabel = Color(0xFF6E5E4C)
+private val RowLine = Color(0xFFF0E6D4)
+private val ChevronColor = Color(0xFFB5A590)
+private val BadgeOrange = Color(0xFFF2A25C)
