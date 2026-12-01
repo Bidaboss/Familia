@@ -108,3 +108,39 @@ try {
 } catch (e) {
   console.log(`\nAutres buckets : pas le droit de les lister (${e.code ?? e.message})`);
 }
+
+// What the « Suivi et coûts » card reads: Cloud Monitoring, storage total_bytes, by bucket and type.
+const short = (name) => (name ?? '?').replace(projectId, 'PROJET').replace(/\d{6,}/, 'N');
+try {
+  const { applicationDefault } = await import('firebase-admin/app');
+  const token = (await applicationDefault().getAccessToken()).access_token;
+  const end = new Date();
+  const start = new Date(end.getTime() - 2 * 86_400_000);
+  for (const type of ['storage.googleapis.com/storage/v2/total_bytes', 'storage.googleapis.com/storage/total_bytes']) {
+    const params = new URLSearchParams({ filter: `metric.type = "${type}"`, 'interval.startTime': start.toISOString(), 'interval.endTime': end.toISOString() });
+    const res = await fetch(`https://monitoring.googleapis.com/v3/projects/${projectId}/timeSeries?${params}`, { headers: { Authorization: `Bearer ${token}` } });
+    const body = await res.json();
+    console.log(`\nMonitoring ${type.split('/').slice(-2).join('/')} (${res.status}) :`);
+    if (!res.ok) { console.log(`- ${body.error?.message ?? 'erreur'}`.slice(0, 200)); continue; }
+    for (const s of body.timeSeries ?? []) {
+      const v = Number(s.points?.[0]?.value?.int64Value ?? s.points?.[0]?.value?.doubleValue ?? 0);
+      const labels = Object.entries(s.metric?.labels ?? {}).map(([k, x]) => `${k}=${x}`).join(' ');
+      console.log(`- ${short(s.resource?.labels?.bucket_name)} [${labels}] : ${MB(v)} Mo`);
+    }
+  }
+} catch (e) {
+  console.log(`\nMonitoring : ${String(e.message ?? e).slice(0, 200)}`);
+}
+
+// Soft-deleted files (kept 7 days by Google after a delete, and billed).
+try {
+  const [buckets] = await bucket.storage.getBuckets();
+  console.log('\nFichiers supprimés mais gardés par Google (suppression réversible) :');
+  for (const b of buckets) {
+    const [sd] = await b.getFiles({ softDeleted: true, autoPaginate: true });
+    const bytes = sd.reduce((s, f) => s + Number(f.metadata.size ?? 0), 0);
+    console.log(`- ${short(b.name)} : ${sd.length} fichiers, ${MB(bytes)} Mo, rétention ${b.metadata.softDeletePolicy?.retentionDurationSeconds ?? '?'} s`);
+  }
+} catch (e) {
+  console.log(`- impossible : ${String(e.message ?? e).slice(0, 200)}`);
+}
