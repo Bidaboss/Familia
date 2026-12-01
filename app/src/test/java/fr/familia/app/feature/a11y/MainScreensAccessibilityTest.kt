@@ -84,6 +84,21 @@ class MainScreensAccessibilityTest {
     }
 
     @Test
+    fun `the offered surprises of the Administration`() = compose.checkAccessibility {
+        fr.familia.app.feature.gifts.surprise.admin.OfferedSurprisesScreen(
+            fr.familia.app.feature.gifts.surprise.admin.OfferedSurprisesState.Ready(
+                listOf(
+                    fr.familia.app.core.model.OfferedSurprise(
+                        "a", "Les 40 ans", java.time.LocalDate.of(2026, 11, 20), "Camille", java.time.Instant.parse("2026-11-30T18:00:00Z"), false,
+                    ),
+                ),
+            ),
+            onBack = {},
+            onCancel = {},
+        )
+    }
+
+    @Test
     fun `the Administration, screen Famille`() = compose.checkAccessibility {
         AdministrationScreen(
             previewAdministrationState(),
