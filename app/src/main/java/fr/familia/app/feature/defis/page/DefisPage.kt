@@ -157,7 +157,7 @@ fun DefisScreen(
             if (state == null) return@Column
             TreeCard(state) { animal = it }
             state.defi?.let { DefiCard(it, state.members, today, onShare) }
-            // « 🌲 Notre forêt » (Kévin 30/11 22 h 58): only once a year is over.
+            // « 🌲 Notre forêt » (l'admin, 30/11 22 h 58): only once a year is over.
             if (state.forest.isNotEmpty()) {
                 androidx.compose.material3.OutlinedButton(
                     onClick = { forestOpen = true },
@@ -270,7 +270,7 @@ private fun DefiCard(defi: MonthDefi, members: List<Member>, today: LocalDate, o
     }
 }
 
-/** « LE MOIS PROCHAIN · JANVIER » (Kévin 30/11 22 h 59): 96 dp, a colored band of 84 dp, no description, no button. */
+/** « LE MOIS PROCHAIN · JANVIER » (l'admin, 30/11 22 h 59): 96 dp, a colored band of 84 dp, no description, no button. */
 @Composable
 private fun NextMonthTile(item: DefiItem, month: YearMonth) {
     val color = item.draft.color
@@ -304,7 +304,7 @@ private fun NextMonthTile(item: DefiItem, month: YearMonth) {
 }
 
 /**
- * « Notre forêt » (Kévin 30/11 22 h 58): a full tree for each year over, side by side, the oldest
+ * « Notre forêt » (l'admin, 30/11 22 h 58): a full tree for each year over, side by side, the oldest
  * on the left, and the tree of this year below. A touch opens a tree as it was at the end of its year.
  */
 @OptIn(ExperimentalMaterial3Api::class)
