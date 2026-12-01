@@ -18,6 +18,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Home
@@ -175,8 +177,11 @@ private fun RoadLeg(km: Int) {
  * with their distance, « Le voyage se termine ». After a change of nights, « Annuler » for 5 s.
  */
 @Composable
-fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActions, modifier: Modifier = Modifier) {
+fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActions, modifier: Modifier = Modifier, today: LocalDate = LocalDate.now()) {
     val line = remember(trip, steps) { tripTimeline(trip, steps) }
+    // Plusieurs destinations (page d'un voyage v1): the ones the person opened or closed, kept while in the trip.
+    val opened = remember(line, today) { openedByDefault(line.destinations, today) }
+    var flipped by rememberSaveable(trip.id) { mutableStateOf(emptyList<String>()) }
     var undo by remember { mutableStateOf<Pair<String, List<TripStep>>?>(null) }
     var blocked by remember { mutableStateOf<Pair<String, NightsBlock>?>(null) }
     LaunchedEffect(undo) {
@@ -243,9 +248,12 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
             when (row) {
                 is TimelineRow.Destination -> {
                     val plus = changeNights(trip, steps, row.step, 1)
+                    val id = row.step.id
                     DestinationRow(
                     trip = trip,
                     row = row,
+                    expanded = (id in opened) != (id in flipped),
+                    onToggle = { flipped = if (id in flipped) flipped - id else flipped + id },
                     plusBlocked = plus is NightsChange.Blocked,
                     actions = actions,
                     // The phrase only where it is true: the last destination, already at the return (retour du 29/11).
@@ -399,7 +407,16 @@ private fun PlannedPill(planned: Int, total: Int) {
  * Under it, its places, photos and voice notes in compact rows (F2 point 1).
  */
 @Composable
-private fun DestinationRow(trip: Trip, row: TimelineRow.Destination, plusBlocked: Boolean, actions: TimelineActions, blocked: NightsBlock?, onChange: (Int) -> Unit) {
+private fun DestinationRow(
+    trip: Trip,
+    row: TimelineRow.Destination,
+    plusBlocked: Boolean,
+    actions: TimelineActions,
+    blocked: NightsBlock?,
+    onChange: (Int) -> Unit,
+    expanded: Boolean = true,
+    onToggle: (() -> Unit)? = null,
+) {
     val name = placeName(row.step)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // Page d'un voyage v1 (carte par jour): the name on the whole width, its dates, then « Nuits − 5 + » on the line under.
@@ -439,9 +456,37 @@ private fun DestinationRow(trip: Trip, row: TimelineRow.Destination, plusBlocked
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (!expanded) {
+                    Text(
+                        destinationSummaryText(row, actions),
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = Ink,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            if (onToggle != null) {
+                val described = stringResource(if (expanded) R.string.timeline_fold_a11y else R.string.timeline_unfold_a11y, name)
+                Box(
+                    Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .clickable(role = Role.Button, onClick = onToggle)
+                        .semantics { contentDescription = described },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        if (expanded) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown,
+                        contentDescription = null,
+                        tint = Ink,
+                        modifier = Modifier.size(44.dp).clip(CircleShape).background(TripSheetColors.Track.copy(alpha = 0.5f)).padding(10.dp),
+                    )
+                }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(start = 74.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (expanded) Row(Modifier.fillMaxWidth().padding(start = 74.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.timeline_nights_label), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = InkSoft, modifier = Modifier.weight(1f))
             val canChange = actions.onNights != null
             if (canChange) {
@@ -463,6 +508,7 @@ private fun DestinationRow(trip: Trip, row: TimelineRow.Destination, plusBlocked
             }
         }
         }
+        if (!expanded) return@Column
         if (actions.onNights != null && blocked != null) {
             Text(
                 stringResource(nightsBlockText(blocked)),
@@ -485,6 +531,34 @@ private fun DestinationRow(trip: Trip, row: TimelineRow.Destination, plusBlocked
             }
         }
     }
+}
+
+/**
+ * Which destinations open by default (page d'un voyage v1, plusieurs destinations): all of them up
+ * to two; from three, only the one under way, else the next, else the last.
+ */
+internal fun openedByDefault(destinations: List<TimelineRow.Destination>, today: LocalDate): Set<String> {
+    if (destinations.size <= 2) return destinations.map { it.step.id }.toSet()
+    val current = destinations.firstOrNull { today.isBefore(it.end) } ?: destinations.lastOrNull()
+    return setOfNotNull(current?.step.id)
+}
+
+/** What a folded destination holds: its nights, its spots and its restaurants (« 3 nuits · 2 spots · 1 restaurant »). */
+internal data class DestinationSummary(val nights: Int, val spots: Int, val restaurants: Int)
+
+internal fun destinationSummary(row: TimelineRow.Destination, places: List<TripPlace>): DestinationSummary =
+    DestinationSummary(row.nights, places.count { it.kind == TripPlaceKind.Spot }, places.count { it.kind == TripPlaceKind.Restaurant })
+
+@Composable
+private fun destinationSummaryText(row: TimelineRow.Destination, actions: TimelineActions): String {
+    val places = actions.places[row.step.id].orEmpty()
+    val summary = destinationSummary(row, places)
+    return buildList {
+        add(pluralStringResource(R.plurals.timeline_summary_nights, summary.nights, summary.nights))
+        if (places.none { it.kind == TripPlaceKind.Lodging }) actions.aboard?.takeIf { summary.nights > 0 }?.let { add(it) }
+        if (summary.spots > 0) add(pluralStringResource(R.plurals.timeline_summary_spots, summary.spots, summary.spots))
+        if (summary.restaurants > 0) add(pluralStringResource(R.plurals.timeline_summary_restaurants, summary.restaurants, summary.restaurants))
+    }.joinToString(" · ")
 }
 
 /** − or + of the nights: a 56 × 56 dp zone (B1 of #593), the sign in dark ink, pale when it cannot change. */

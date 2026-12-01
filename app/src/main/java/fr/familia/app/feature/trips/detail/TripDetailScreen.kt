@@ -510,7 +510,7 @@ private fun PathContent(
         }
         item(key = "timeline") {
             Box(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) {
-                TripTimelineSection(state.trip, state.steps, timeline ?: TimelineActions(onOpen = onEditStep))
+                TripTimelineSection(state.trip, state.steps, timeline ?: TimelineActions(onOpen = onEditStep), today = state.today)
             }
         }
         // Fiche F1 §5.6: the tools of the trip in two columns, under « Le trajet ».

@@ -4489,4 +4489,24 @@
     </plurals>
     <string name="day_lodging_departure">départ</string>
     <string name="timeline_nights_label">Nuits</string>
+    <!-- Page d'un voyage, refonte 4 : plusieurs destinations repliées (01/12) -->
+    <string name="day_mark_arrival">Arrivée</string>
+    <string name="day_mark_departure">Départ</string>
+    <string name="timeline_fold_a11y">Replier %1$s</string>
+    <string name="timeline_unfold_a11y">Déplier %1$s</string>
+    <plurals name="timeline_summary_nights">
+        <item quantity="one">%1$d nuit</item>
+        <item quantity="many">%1$d nuits</item>
+        <item quantity="other">%1$d nuits</item>
+    </plurals>
+    <plurals name="timeline_summary_spots">
+        <item quantity="one">%1$d spot</item>
+        <item quantity="many">%1$d spots</item>
+        <item quantity="other">%1$d spots</item>
+    </plurals>
+    <plurals name="timeline_summary_restaurants">
+        <item quantity="one">%1$d restaurant</item>
+        <item quantity="many">%1$d restaurants</item>
+        <item quantity="other">%1$d restaurants</item>
+    </plurals>
 </resources>
