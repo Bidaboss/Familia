@@ -29,7 +29,6 @@
     <string name="planning_open_action">voir</string>
     <string name="event_detail_title">Événement</string>
     <string name="event_detail_edit">Modifier</string>
-    <string name="event_detail_expenses">Comptes de l\'événement</string>
     <string name="event_detail_when">%1$s à %2$s</string>
     <string name="event_detail_missing_title">Cet événement n\'existe plus</string>
     <string name="event_detail_missing_body">Il a sans doute été supprimé.</string>
@@ -1609,7 +1608,6 @@
         <item quantity="other">%d photos</item>
     </plurals>
     <string name="trip_notebook_day">Programme, jour %1$d</string>
-    <string name="trip_expenses_short">Comptes</string>
     <string name="trip_day_no_steps">Rien de noté ce jour-là. Choisis un autre jour en haut.</string>
     <string name="now_travelling_label">En ce moment</string>
     <string name="now_travelling_me">Tu es à %1$s</string>
@@ -2289,7 +2287,6 @@
     <string name="expenses_title">Comptes du voyage</string>
     <string name="expenses_title_event">Comptes de l\'événement</string>
     <string name="expenses_title_of">Comptes · %1$s</string>
-    <string name="expenses_open">Comptes du voyage</string>
     <string name="expenses_add">Ajouter une dépense</string>
     <string name="expenses_total">Total des dépenses : %1$s</string>
     <string name="expenses_no_payment">Aucun paiement ne passe par l\'appli : chacun rembourse comme il veut.</string>

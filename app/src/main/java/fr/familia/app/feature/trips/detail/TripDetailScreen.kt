@@ -133,8 +133,6 @@ fun TripDetailScreen(
     checklist: ChecklistActions = ChecklistActions(),
     photos: AlbumPhotosUiState = AlbumPhotosUiState(),
     photoActions: PhotoActions = PhotoActions(),
-    /** « Comptes du voyage » (récit 16 bis), shown to the participants only; null while it is off. */
-    onOpenExpenses: (() -> Unit)? = null,
     /** « Partager » (récit 31): null while the switch is off. */
     onShare: (() -> Unit)? = null,
     /** The illustrated path of R1 bis (maquette R6). */
@@ -230,13 +228,13 @@ fun TripDetailScreen(
                 )
                 is TripDetailUiState.Success -> if (illustrated) {
                     PathContent(
-                        state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, onOpenExpenses, onSeePhotos, packing, openAt, onOpenMap, onOpenWord, onOpenPacking, packingCount, satelliteToken, cover, timeline, onOpenDocuments, onOpenEnrich,
+                        state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, onSeePhotos, packing, openAt, onOpenMap, onOpenWord, onOpenPacking, packingCount, satelliteToken, cover, timeline, onOpenDocuments, onOpenEnrich,
                         onBack = onBack,
                         onEditTrip = onEditTrip.takeIf { state.canManage },
                         onShare = onShare,
                     )
                 } else {
-                    Content(state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, onOpenExpenses, packing, onOpenMap, onOpenWord)
+                    Content(state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, packing, onOpenMap, onOpenWord)
                 }
             }
         }
@@ -252,7 +250,6 @@ private fun Content(
     checklist: ChecklistActions,
     photos: AlbumPhotosUiState,
     photoActions: PhotoActions,
-    onOpenExpenses: (() -> Unit)?,
     packing: (@Composable () -> Unit)?,
     onOpenMap: (() -> Unit)? = null,
     onOpenWord: ((stepId: String) -> Unit)? = null,
@@ -311,11 +308,6 @@ private fun Content(
         if (onOpenMap != null && state.steps.isNotEmpty()) {
             item(key = "map") { ClayLink(stringResource(R.string.trip_map_title), onClick = onOpenMap) }
         }
-        if (onOpenExpenses != null && state.isParticipant) {
-            item(key = "expenses") {
-                ClayLink(stringResource(R.string.expenses_open), onClick = onOpenExpenses)
-            }
-        }
     }
 }
 
@@ -333,7 +325,6 @@ private fun PathContent(
     checklist: ChecklistActions,
     photos: AlbumPhotosUiState,
     photoActions: PhotoActions,
-    onOpenExpenses: (() -> Unit)?,
     onSeePhotos: () -> Unit,
     packing: (@Composable () -> Unit)?,
     openAt: TripPart? = null,
@@ -401,7 +392,6 @@ private fun PathContent(
             TripPart.Steps -> listState.scrollToItem(notebookIndex)
             // « À prévoir » has its own screen now (récit 98): the list opens « Valise » directly.
             TripPart.ToBring -> Unit
-            TripPart.Expenses -> Unit
         }
     }
     // An « APK de publication » without its token says so in « Plantages » (a test APK has none on purpose).
@@ -534,13 +524,6 @@ private fun PathContent(
             Box(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) {
                 TripTimelineSection(state.trip, state.steps, timeline ?: TimelineActions(onOpen = onEditStep))
             }
-        }
-        // Fiche F1 §5.6: the tools of the trip in two columns, under « Le trajet ».
-        item(key = "tools") {
-            val tools = buildList {
-                if (onOpenExpenses != null && state.isParticipant) add(TripTool(stringResource(R.string.trip_expenses_short), stringResource(R.string.expenses_open), onOpenExpenses))
-            }
-            TripToolsGrid(tools, Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp))
         }
         item(key = "photos-title") {
             // E-50: on the cream sheet, the title in dark ink, never the red of the theme.
@@ -833,7 +816,6 @@ private fun TripDetailPathPreview() {
                 previewTripDetail().copy(today = LocalDate.of(2027, 8, 3)),
                 {}, {}, {}, {}, {}, {}, {},
                 photos = previewAlbumPhotos(),
-                onOpenExpenses = {},
                 illustrated = true,
             )
         }
