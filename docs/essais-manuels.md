@@ -3073,3 +3073,10 @@ Sur un téléphone en Android 10 ou plus :
 1. Ouvrir une étape à l'étranger (un pays avec des numéros d'urgence) : la tuile « Sécurité » montre toujours les numéros. Toucher un numéro ouvre le composeur. Il n'y a plus de bouton « Prévenir ma famille ».
 2. Nulle part dans les voyages on ne trouve « Prévenir ma famille ».
 3. Une étape en France : pas de tuile Sécurité, comme avant.
+
+## Retrait de l'écran « Sécurité » d'un voyage (01/12)
+
+**Publier Firebase : non.** Au choix de l'admin, l'écran n'avait plus d'entrée depuis le retrait de « Prévenir ma famille ».
+1. Une étape à l'étranger (pays connu) : sa page montre toujours la tuile « Sécurité · {pays} » avec les numéros d'urgence ; toucher un numéro ouvre le téléphone avec le numéro tapé.
+2. Une étape en France : pas de tuile Sécurité, comme avant.
+3. Nulle part dans un voyage on ne trouve d'écran « Sécurité » séparé.
