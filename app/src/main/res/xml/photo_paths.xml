@@ -8,4 +8,6 @@
     <cache-path name="shares" path="shares/" />
     <!-- A document of a trip opened in the viewer of the phone (récit 105), emptied at each visit. -->
     <cache-path name="documents" path="documents/" />
+    <!-- The copies kept to open the documents without network (récit 137), private to the app. -->
+    <files-path name="trip-docs" path="trip-docs/" />
 </paths>

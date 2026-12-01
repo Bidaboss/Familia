@@ -1,7 +1,9 @@
 package fr.familia.app.core.data
 
+import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.Source
 import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageException
 import com.google.firebase.storage.StorageMetadata
@@ -9,6 +11,7 @@ import fr.familia.app.core.model.Member
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.tasks.await
 import java.time.Instant
 
@@ -79,6 +82,12 @@ interface TripDocumentRepository {
     /** « Partager… »: the owner changes who reads [document]. */
     suspend fun share(tripId: String, document: TripDocument, sharedWith: List<String>)
 
+    /**
+     * The same list, read once from the server (récit 137): the copies kept on the phone follow it,
+     * so it must not be an old cache. Throws when the server cannot be reached.
+     */
+    suspend fun listFromServer(tripId: String, memberId: String): List<TripDocument> = observe(tripId, memberId).first()
+
     /** The file, to open it on the phone; null when it is gone or unreadable. */
     suspend fun bytes(tripId: String, document: TripDocument): ByteArray?
 
@@ -101,27 +110,30 @@ class FirestoreTripDocumentRepository(
                 close(error)
                 return@addSnapshotListener
             }
-            trySend(
-                snapshot?.documents.orEmpty().mapNotNull { doc ->
-                    val kind = TripDocumentKind.of(doc.getString("kind")) ?: return@mapNotNull null
-                    val type = TripDocumentType.of(doc.getString("contentType")) ?: return@mapNotNull null
-                    TripDocument(
-                        id = doc.id,
-                        ownerId = doc.getString("ownerId").orEmpty(),
-                        ownerName = doc.getString("ownerName").orEmpty(),
-                        title = doc.getString("title").orEmpty(),
-                        kind = kind,
-                        type = type,
-                        size = doc.getLong("size") ?: 0L,
-                        // A document being written has no time yet: it is the newest.
-                        createdAt = doc.getTimestamp("createdAt", com.google.firebase.firestore.DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)?.toDate()?.toInstant(),
-                        sharedWith = (doc.get("sharedWith") as? List<*>).orEmpty().filterIsInstance<String>(),
-                    )
-                }.sortedByDescending { it.createdAt ?: Instant.MAX },
-            )
+            trySend(snapshot?.documents.orEmpty().toDocuments())
         }
         awaitClose { registration.remove() }
     }
+
+    override suspend fun listFromServer(tripId: String, memberId: String): List<TripDocument> =
+        documents(tripId).whereArrayContains("sharedWith", memberId).get(Source.SERVER).await().documents.toDocuments()
+
+    private fun List<DocumentSnapshot>.toDocuments(): List<TripDocument> = mapNotNull { doc ->
+        val kind = TripDocumentKind.of(doc.getString("kind")) ?: return@mapNotNull null
+        val type = TripDocumentType.of(doc.getString("contentType")) ?: return@mapNotNull null
+        TripDocument(
+            id = doc.id,
+            ownerId = doc.getString("ownerId").orEmpty(),
+            ownerName = doc.getString("ownerName").orEmpty(),
+            title = doc.getString("title").orEmpty(),
+            kind = kind,
+            type = type,
+            size = doc.getLong("size") ?: 0L,
+            // A document being written has no time yet: it is the newest.
+            createdAt = doc.getTimestamp("createdAt", DocumentSnapshot.ServerTimestampBehavior.ESTIMATE)?.toDate()?.toInstant(),
+            sharedWith = (doc.get("sharedWith") as? List<*>).orEmpty().filterIsInstance<String>(),
+        )
+    }.sortedByDescending { it.createdAt ?: Instant.MAX }
 
     override suspend fun add(tripId: String, me: Member, title: String, kind: TripDocumentKind, type: TripDocumentType, bytes: ByteArray, sharedWith: List<String>) {
         require(bytes.isNotEmpty() && bytes.size <= TripDocuments.MAX_BYTES)

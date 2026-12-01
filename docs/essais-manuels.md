@@ -3000,3 +3000,13 @@ Sur un téléphone en Android 10 ou plus :
 5. « ← » (ou le retour d'Android) à l'étape 2 ramène au message, intact ; à l'étape 1, il quitte.
 6. « 🔏 Sceller la capsule » sans jour : le manque est signalé. Avec un jour : une feuille « Sceller pour le … ? ». « Annuler » ne scelle rien ; « 🔏 Sceller » envoie les photos, scelle et ouvre la capsule.
 7. Arrêter l'appli à l'étape 2 puis la rouvrir : le brouillon revient à la même étape.
+
+## Voyages, Documents sans réseau (récit 137)
+
+**Publier Firebase : non.** Rien ne change côté serveur : les copies restent dans l'espace privé de l'appli.
+1. Un voyage où l'on part, qui commence dans moins de 14 jours (ou en cours), avec un PDF et une image dans « Documents ». En Wi-Fi, rouvrir l'appli : sous chaque document, « En préparation » puis « ✓ Disponible sans réseau » (jamais de cercle qui tourne). Le haut de la page dit que les documents sont copiés pour s'ouvrir sans réseau.
+2. Mode avion : toucher un document « ✓ Disponible sans réseau » l'ouvre dans le lecteur du téléphone.
+3. Mode avion, un document encore « En préparation » : « Ce document n'est pas encore sur ton téléphone… ».
+4. Un voyage dans plus de 14 jours : un cadre « Garder sans réseau ». Le toucher, en données mobiles : les documents passent à « ✓ Disponible sans réseau » sans attendre le Wi-Fi.
+5. Avec du réseau : un document supprimé par son auteur, un partage retiré, ou ne plus partir du voyage : la copie disparaît (vérifier en mode avion que le document ne s'ouvre plus).
+6. Un voyage suivi sans partir : ni mention ni bouton.
