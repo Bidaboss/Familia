@@ -96,7 +96,6 @@ class FeedNavigation(
     val onOpenRecipe: (String) -> Unit = {},
     /** An album of an event or a trip, on one of its photos (fil voyage). */
     val onOpenAlbumPhoto: (MemoryAlbum, String) -> Unit = { _, _ -> },
-    val onOpenWeeklyQuestion: () -> Unit = {},
     /** Se souvenir en un seul lieu (récit 71): a capsule opened, « Notre année ». */
     val onOpenCapsule: (String) -> Unit = {},
     val onOpenYear: (Int) -> Unit = {},

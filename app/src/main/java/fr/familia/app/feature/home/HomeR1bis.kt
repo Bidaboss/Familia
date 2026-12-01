@@ -117,8 +117,6 @@ fun HomeR1bisScreen(
     allBadge: Int = 0,
     /** The coups de main of « À faire », with their own « J'y vais » / « Non » (help-requests thread). */
     helpTodos: (@Composable () -> Unit)? = null,
-    /** « Nouveau bon plan » (récit 45), at the end of the list, above the bar « Tout Familia ». */
-    goodDeal: (@Composable () -> Unit)? = null,
     /** « Notre année en famille », from 26/12 to 10/01, at the end of the list (it shows nothing otherwise). */
     yearInReview: (@Composable () -> Unit)? = null,
     /** « Mes premiers pas » (récit 61), right after the chosen day, only while it has something to show. */
@@ -154,9 +152,6 @@ fun HomeR1bisScreen(
     mySurprises: List<fr.familia.app.core.model.Surprise> = emptyList(),
     /** « Surprise de X : n idées à noter », after the surprise of the day. */
     surprisesToRate: List<PhotoSurpriseToRate> = emptyList(),
-    /** The question of the week I have not answered yet: a line of « Ma journée » until I do. */
-    weeklyToAnswer: fr.familia.app.core.model.WeeklyQuestion? = null,
-    onOpenWeeklyQuestion: () -> Unit = {},
 ) {
     val onPhoto = top != null
     val ready = state as? HomeUiState.Ready ?: return
@@ -210,7 +205,6 @@ fun HomeR1bisScreen(
     val buttons: @Composable () -> Unit = {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             yearInReview?.invoke()
-            goodDeal?.invoke()
         }
     }
     val padding = PaddingValues(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 4.dp, bottom = 24.dp)
@@ -218,7 +212,7 @@ fun HomeR1bisScreen(
     if (feed != null) {
         // La gazette est l'Accueil (récit 115) and « Ma journée » is its banner (piste B, 29/11): no
         // zipper, no screen of its own.
-        val lines = myDayLines(ready, days, helpRequests, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, weeklyToAnswer, onOpenWeeklyQuestion, defiLine)
+        val lines = myDayLines(ready, days, helpRequests, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, defiLine)
         val waiting = lines.answers.size
         val banner: @Composable () -> Unit = {
             MyDayBanner(

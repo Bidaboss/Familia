@@ -117,7 +117,6 @@ fun HomeRoute(
     /** « Publier dans la gazette » (récit 117). */
     onPublishPost: () -> Unit = {},
     onEditPost: (String) -> Unit = {},
-    onOpenWeeklyQuestion: () -> Unit = {},
     onOpenWhoIsIt: (String) -> Unit = {},
     onOpenMonth: (YearMonth) -> Unit = {},
     onJoinMe: () -> Unit = {},
@@ -213,7 +212,6 @@ fun HomeRoute(
             onOpenWord = actions.onOpenWord,
             onOpenRecipe = onOpenRecipe,
             onOpenAlbumPhoto = actions.onOpenAlbumPhoto,
-            onOpenWeeklyQuestion = onOpenWeeklyQuestion,
             onOpenCapsule = onOpenCapsule,
             onOpenYear = onOpenYear,
             onOpenGiftList = actions.onOpenList,

@@ -185,11 +185,6 @@ private fun Page(page: ReviewPage, year: Int, onClose: () -> Unit) {
                 Title(stringResource(R.string.year_newcomers_title))
                 page.members.forEach { Big(it.firstName) }
             }
-            is ReviewPage.Question -> {
-                Title(stringResource(R.string.year_question_title))
-                Body(page.question.text)
-                page.answers.forEach { answer -> Body(stringResource(R.string.year_answer, answer.text.orEmpty(), answer.memberName)) }
-            }
             ReviewPage.Thanks -> {
                 Big(stringResource(R.string.year_thanks_title))
                 Body(stringResource(R.string.year_thanks_body))
