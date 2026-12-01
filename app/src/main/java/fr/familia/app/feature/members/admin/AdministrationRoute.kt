@@ -10,7 +10,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Family
-import fr.familia.app.feature.discover.Discover
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.crashGroups
 import fr.familia.app.core.model.newCount
@@ -57,7 +56,6 @@ fun AdministrationRoute(
     val consumption by viewModel.consumption.collectAsStateWithLifecycle()
     val challenges by viewModel.challenges.collectAsStateWithLifecycle()
     val leftovers by viewModel.capsuleLeftovers.collectAsStateWithLifecycle()
-    val discoverKeys by viewModel.discoverOrder.collectAsStateWithLifecycle()
     // « Voir comme » (PRD, rôles): every other member, by first name.
     val startViewAs = LocalViewAs.current.start
     val families = remember(container) { container?.memberRepository?.observeFamily()?.catch { } ?: flowOf(null) }
@@ -100,9 +98,7 @@ fun AdministrationRoute(
         crashCount = crashCount,
         onOpenAnnouncements = onOpenAnnouncements.takeIf { container?.announcementRepository != null },
         onOpenOfferedSurprises = onOpenOfferedSurprises.takeIf { container?.surpriseRepository != null },
-        discoverOrder = Discover.order(discoverKeys),
-        discoverInTutorial = Discover.IN_TUTORIAL,
-        onSaveDiscoverOrder = viewModel::saveDiscoverOrder,
+        // No « Ordre d'À découvrir » any more (l'admin, 1/12): the section hides without its callback.
         calendarLinks = calendarLinksCard(container, family),
     )
 }
