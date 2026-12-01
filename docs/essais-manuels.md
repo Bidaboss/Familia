@@ -3001,6 +3001,14 @@ Sur un téléphone en Android 10 ou plus :
 6. « 🔏 Sceller la capsule » sans jour : le manque est signalé. Avec un jour : une feuille « Sceller pour le … ? ». « Annuler » ne scelle rien ; « 🔏 Sceller » envoie les photos, scelle et ouvre la capsule.
 7. Arrêter l'appli à l'étape 2 puis la rouvrir : le brouillon revient à la même étape.
 
+## Carte du voyage : la vue satellite et le relief reviennent (01/12)
+
+**Publier Firebase : non.** La carte ne charge plus de style par défaut avant le sien, et se corrige seule si un autre style s'affiche.
+1. Un voyage avec des étapes situées, « Carte » : avec « Satellite » et « 3D » choisis dans les réglages de la carte, on voit les images satellite et la carte est inclinée.
+2. Réglages de la carte, « Plan » : la carte passe en plan. « Satellite » : elle revient en images satellite.
+3. « 2D » puis « 3D » : la carte se met à plat, puis s'incline de nouveau.
+4. Quitter la carte et y revenir : la vue choisie est toujours là, sans repasser par le plan.
+
 ## Voyages, Documents sans réseau (récit 137)
 
 **Publier Firebase : non.** Rien ne change côté serveur : les copies restent dans l'espace privé de l'appli.
@@ -3017,3 +3025,15 @@ Sur un téléphone en Android 10 ou plus :
 1. Un voyage avec une destination, toucher un « + » du trajet : un menu blanc en trois groupes. « SUR LE TRAJET » : « Ajouter une destination », « Ajouter un transport ». Puis « DANS {destination} » : hébergement, spot, restaurant. Enfin, séparé, « Enrichir ici avec une IA » (pour ceux qui ont l'IA).
 2. Chaque icône est dans un rond de couleur : bleu pour le trajet, jaune pour l'hébergement, vert pour le spot, rose pour le restaurant, violet pour l'IA.
 3. Chaque ligne ouvre le même écran qu'avant. Un « + » avant toute destination ne propose que le trajet (et l'IA).
+## Page d'un voyage, refonte 1 : le haut de la page (01/12)
+
+**Publier Firebase : non.** Présentation seulement : rien n'est ajouté ni retiré.
+1. Ouvrir un voyage : la photo ne porte plus que la pastille « Voyage programmé » (et le type), le nom du voyage et, s'il commence par un transport « Ville → Ville », « Départ de Ville » (sinon sa première destination). Plus aucun chiffre sur la photo.
+2. Le créateur, l'admin ou un chef de famille qui part voit en haut à droite de la photo un rond crème : il ouvre « Photo du voyage », comme avant. Les autres ne le voient pas.
+3. Sous la photo, une barre blanche : le mois et l'année du départ, les jours, et les kilomètres dès que deux étapes sont sur la carte.
+4. Dessous, les dates sur une ligne (« 30 août → 12 sept. 2027 ») et, pour qui peut modifier, le crayon dans un rond blanc : il ouvre « Modifier le voyage ».
+5. Ceux qui partent, puis à droite la petite pastille « ✨ Avec l'IA » (pour ceux qui partent) : elle ouvre l'IA comme avant.
+6. Juste dessous, « 🧳 Valise » (avec le nombre à faire) et « 📄 Documents », pour ceux qui partent. « Comptes » reste plus bas, dans les outils.
+7. Batterie sous 20 % (ou mode économie d'Android), en rouvrant le voyage : plus de globe ni de carte, et un troisième bouton « 🗺️ Carte » ouvre la carte simple du voyage. Au-dessus de 25 %, en rouvrant : la carte satellite revient et le bouton disparaît.
+8. Quand toutes les nuits sont planifiées, « Le voyage commence » montre « ✓ 13/13 » sur fond vert (sinon le petit anneau et « 7/13 nuits planifiées »).
+9. Faire défiler la feuille vers le bas : quand la photo est passée, un bandeau reste en haut avec le nom du voyage et ses nuits. Il disparaît en remontant.
