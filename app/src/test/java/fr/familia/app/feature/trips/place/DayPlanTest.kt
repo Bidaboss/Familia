@@ -65,4 +65,22 @@ class DayPlanTest {
         val nights = lodgingNights(place("Gîte", TripPlaceKind.Lodging), start, start)
         assertEquals(start to day(12), nights.checkIn to nights.checkOut)
     }
+
+    @Test
+    fun eachDaySaysWhoArrivesAndWhoLeavesAnAccommodation() {
+        val plan = dayPlan(
+            "s1", start, end,
+            listOf(
+                place("Camping", TripPlaceKind.Lodging, checkIn = day(11), checkOut = day(13)),
+                place("Hôtel", TripPlaceKind.Lodging, checkIn = day(13), checkOut = day(16)),
+            ),
+        )
+        fun moves(i: Int) = plan.days[i].moves.map { it.lodging.place.id to it.arrival }
+        assertEquals(listOf("Camping" to true), moves(0))
+        assertEquals(emptyList<Pair<String, Boolean>>(), moves(1))
+        // Leaving the morning first, then arriving.
+        assertEquals(listOf("Camping" to false, "Hôtel" to true), moves(2))
+        assertEquals(listOf("Hôtel" to false), moves(5))
+        assertEquals(true, plan.days[1].isEmpty)
+    }
 }
