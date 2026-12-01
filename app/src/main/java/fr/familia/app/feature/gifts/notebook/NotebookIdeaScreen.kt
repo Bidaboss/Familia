@@ -55,6 +55,10 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.themeBackground
+import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -116,35 +120,17 @@ fun NotebookIdeaScreen(
         forName != null -> stringResource(R.string.notebook_idea_for_title, forName)
         else -> stringResource(R.string.notebook_idea_new_title)
     }
-    Box(Modifier.fillMaxSize().themeBackground()) {
-        Column(Modifier.fillMaxSize()) {
-            // Back in a white round, the title in the middle (E11), and the « ? » of the screen.
-            Row(
-                Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Round { BackButton(onClick = leave) }
-                Text(
-                    title,
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.ExtraBold,
-                    textAlign = TextAlign.Center,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f).padding(horizontal = 8.dp).semantics { heading() },
+    // The photo of the theme behind, the cream rounds and glass tiles, like every form (l'admin 01/12).
+    GlassPage(title = title, onBack = leave, actions = { HelpButton(ScreenHelp.Notebook) }) { padding ->
+        Box(Modifier.padding(padding).fillMaxSize()) {
+            when (state) {
+                NotebookIdeaUiState.Loading, NotebookIdeaUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                NotebookIdeaUiState.Unavailable -> GlassEmptyState(
+                    icon = Icons.Outlined.CardGiftcard,
+                    title = stringResource(R.string.notebook_idea_unavailable_title),
+                    body = stringResource(R.string.notebook_idea_unavailable_body),
                 )
-                Round { HelpButton(ScreenHelp.Notebook) }
-            }
-            Box(Modifier.weight(1f).fillMaxWidth()) {
-                when (state) {
-                    NotebookIdeaUiState.Loading, NotebookIdeaUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                    NotebookIdeaUiState.Unavailable -> EmptyState(
-                        icon = Icons.Outlined.CardGiftcard,
-                        title = stringResource(R.string.notebook_idea_unavailable_title),
-                        body = stringResource(R.string.notebook_idea_unavailable_body),
-                    )
-                    is NotebookIdeaUiState.Editing -> FormContent(state, onChange, onDelete, onPasteLink, onSave, leave)
-                }
+                is NotebookIdeaUiState.Editing -> FormContent(state, onChange, onDelete, onPasteLink, onSave, leave)
             }
         }
     }
@@ -188,7 +174,7 @@ private fun FormContent(
     ) {
         LockBox(state)
         if (full) {
-            Column(part(IdeaPart.Person), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            GlassCard(part(IdeaPart.Person)) {
                 Label(stringResource(R.string.notebook_idea_for))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     state.people.forEach { person ->
@@ -209,21 +195,21 @@ private fun FormContent(
                 )
             }
         }
-        Column(part(IdeaPart.Link), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        GlassCard(part(IdeaPart.Link)) {
             Label(stringResource(R.string.wish_form_link))
             LinkField(form.url, state.itemErrors, enabled, onValue = { value -> onChange { it.copy(url = value) } }, onPaste = onPasteLink)
         }
         if (state.imageUrl != null || state.previewLoading || (normalizeLink(form.url) != null && form.title.isNotBlank())) {
             LinkPreviewCard(form.title, form.price, form.url, state.imageUrl, shownPhoto(form.photo, state.storedPhoto))
         }
-        if (state.showPhoto) {
+        if (state.showPhoto) GlassCard {
             // « Photo (facultative) » (E11): it stays mine, as the idea.
             Label(stringResource(R.string.wish_form_photo))
             PhotoField(form.photo, state.storedPhoto, form.title, hasLink = form.url.isNotBlank(), enabled = enabled) { photo ->
                 onChange { it.copy(photo = photo) }
             }
         }
-        Column(part(IdeaPart.Idea), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        GlassCard(part(IdeaPart.Idea)) {
             Label(stringResource(R.string.notebook_idea_name))
             WhiteField(
                 value = form.title,
@@ -251,7 +237,7 @@ private fun FormContent(
             )
         }
         if (full) {
-            Column(part(IdeaPart.Occasion), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            GlassCard(part(IdeaPart.Occasion)) {
                 Label(stringResource(R.string.notebook_idea_occasion))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     GiftOccasion.entries.forEach { occasion ->
@@ -275,16 +261,18 @@ private fun FormContent(
                 }
             }
         }
-        Label(stringResource(R.string.notebook_idea_note))
-        WhiteField(
-            value = form.note,
-            onValue = { value -> onChange { it.copy(note = value) } },
-            placeholder = stringResource(R.string.notebook_idea_note_hint),
-            error = itemError(state.itemErrors, GiftItemFormError.NoteTooLong),
-            capitalize = true,
-            singleLine = false,
-        )
-        if (state.saveFailed) {
+        GlassCard {
+            Label(stringResource(R.string.notebook_idea_note))
+            WhiteField(
+                value = form.note,
+                onValue = { value -> onChange { it.copy(note = value) } },
+                placeholder = stringResource(R.string.notebook_idea_note_hint),
+                error = itemError(state.itemErrors, GiftItemFormError.NoteTooLong),
+                capitalize = true,
+                singleLine = false,
+            )
+        }
+        if (state.saveFailed) GlassCard {
             FormHint(
                 stringResource(R.string.gift_save_failed),
                 isError = true,
@@ -292,18 +280,13 @@ private fun FormContent(
             )
         }
         Spacer(Modifier.height(4.dp))
-        Button(
-            onClick = onSave,
-            enabled = enabled,
-            colors = ButtonDefaults.buttonColors(containerColor = WishLook.Dark, contentColor = Color.White),
-            // Full-width actions of Cadeaux: 48 dp (règle 57 of regles-cadeaux-themes-photo.md).
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-        ) { Text(stringResource(R.string.notebook_idea_save), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
+        // The button of the form, style D (verre crème, 56 dp), like the other forms (l'admin 01/12).
+        FormSubmitButton(stringResource(R.string.notebook_idea_save), onClick = onSave, busy = state.isSaving)
         OutlinedButton(
             onClick = onCancel,
             enabled = enabled,
             border = BorderStroke(2.dp, WishLook.Edge),
-            colors = ButtonDefaults.outlinedButtonColors(contentColor = WishLook.Ink),
+            colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = WishLook.Ink),
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
         ) { Text(stringResource(R.string.action_cancel), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
         if (!state.isNew) DeleteButton(form.title, enabled, onDelete)
