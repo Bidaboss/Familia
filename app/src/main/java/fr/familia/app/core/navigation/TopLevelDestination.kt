@@ -15,10 +15,6 @@ data object PlanningRoute
 @Serializable
 data object HomeRoute
 
-/** Every birthday, opened from the Cadeaux tab (carte DESIGN-4: no Anniversaires tab any more). */
-@Serializable
-data object BirthdaysRoute
-
 /** Cadeaux tab: birthdays, « Mes envies » and the gift lists (PRD, V2). */
 @Serializable
 data object GiftsRoute

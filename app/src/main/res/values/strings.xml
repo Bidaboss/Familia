@@ -3,7 +3,6 @@
     <string name="app_name">Familia</string>
 
     <string name="nav_planning">Planning</string>
-    <string name="nav_birthdays">Anniversaires</string>
     <string name="nav_members">Famille</string>
 
     <string name="planning_empty_title">Rien de prévu pour l\'instant</string>
@@ -115,12 +114,6 @@
     <string name="error_event_place_too_long">120 caractères au plus.</string>
     <string name="error_event_note_too_long">1 000 caractères au plus.</string>
     <string name="error_event_target_missing">Choisis pour qui est l\'événement.</string>
-    <string name="birthdays_empty_title">Pas encore d\'anniversaire</string>
-    <string name="birthdays_empty_body">Les anniversaires apparaîtront ici dès qu\'un chef de famille aura noté les dates de naissance dans l\'onglet Famille.</string>
-    <string name="birthdays_error_title">Les anniversaires ne s\'affichent pas</string>
-    <string name="birthdays_error_body">L\'appli n\'a pas pu lire la famille. Réessaie, et si ça continue, préviens un chef de famille.</string>
-    <string name="birthdays_missing_title">Date de naissance à noter</string>
-    <string name="birthdays_missing_body">Pour %1$s. Un chef de famille peut la noter dans l\'onglet Famille.</string>
     <string name="birthday_when_age">%1$s · %2$s</string>
     <plurals name="birthday_age">
         <item quantity="one">%d an</item>
@@ -2241,7 +2234,6 @@
     <string name="share_trip_text">%1$s, %2$s. Le carnet de voyage est dans Familia :</string>
     <string name="share_goodnews_title">Actualité de %1$s</string>
     <string name="share_goodnews_text">%1$s : « %2$s » Viens réagir dans Familia :</string>
-    <string name="share_birthday_button">Partager l\'anniversaire de %1$s</string>
     <string name="share_birthday_text">Anniversaire de %1$s : %2$s le %3$s. On se retrouve dans Familia :</string>
     <string name="share_wishes_text">Les envies de %1$s sont dans Familia. Pour réserver, c\'est ici :</string>
     <string name="help_topic_view_as_title">Si tu as besoin d\'aide</string>
@@ -2879,8 +2871,6 @@
     <string name="consumption_cost_help">Ce coût est une estimation, pas la facture : les prix sont comptés un peu au-dessus de ceux de Google, pour ne jamais te rassurer à tort. Familia te prévient à 80 % d\'une limite ou au-delà de 0,50 €. Le vrai garde-fou reste l\'alerte de Google, par e-mail à 1 €.</string>
     <!-- Ajouter à mon agenda (PRD, récit 30) -->
     <string name="calendar_add">Ajouter à mon agenda</string>
-    <string name="calendar_add_birthday">Ajouter l\'anniversaire de %1$s à mon agenda</string>
-    <string name="calendar_birthday_title">Anniversaire de %1$s</string>
     <string name="calendar_created_from">Créé depuis Familia</string>
     <string name="help_topic_calendar_title">Ajouter à mon agenda</string>
     <string name="help_topic_calendar_body">Sur un événement ou un anniversaire, touche « Ajouter à mon agenda ». L\'agenda de ton téléphone s\'ouvre déjà rempli : tu n\'as plus qu\'à valider. C\'est une copie : si l\'événement change, la notification te le rappelle, et tu refais l\'ajout.</string>
