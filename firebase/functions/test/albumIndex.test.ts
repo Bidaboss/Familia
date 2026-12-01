@@ -110,6 +110,37 @@ describe('the index and the albums', () => {
     assert.equal((await db.doc('albums/events:e1').get()).exists, false);
   });
 
+  test('« Changer la couverture » (récit 136): the photo chosen while it is in the album, else back to the newest', async () => {
+    await family(['lou', 'sam']);
+    await db.doc('events/e1').set({ title: 'Repas', date: '2026-11-21' });
+    const one = albumRecordLine('events', 'e1', 'lou_1', { authorId: 'lou', authorName: 'Lou', slot: 1, createdAt: NOV })!;
+    const two = albumRecordLine('events', 'e1', 'sam_1', { authorId: 'sam', authorName: 'Sam', slot: 1, createdAt: LATE_NOV })!;
+    await addLine(db, one);
+    await addLine(db, two);
+    await settle();
+    const lou = (await db.collection('albumPhotos').where('authorId', '==', 'lou').get()).docs[0].id;
+    await db.doc('albums/events:e1').update({ coverPhotoKey: lou });
+    await refreshAlbum(db, 'events:e1');
+    let album = (await db.doc('albums/events:e1').get()).data()!;
+    assert.deepEqual(album.cover, { thumbPath: 'events/e1/lou/1-thumb.jpg', authorName: 'Lou' });
+    assert.equal(album.coverPhotoKey, lou);
+
+    // A choice that is not a photo of this album is forgotten.
+    await db.doc('albums/events:e1').update({ coverPhotoKey: 'post~p9~x' });
+    await refreshAlbum(db, 'events:e1');
+    album = (await db.doc('albums/events:e1').get()).data()!;
+    assert.equal(album.coverPhotoKey, undefined);
+    assert.deepEqual(album.cover, { thumbPath: 'events/e1/sam/1-thumb.jpg', authorName: 'Sam' });
+
+    // The chosen photo removed: back to automatic.
+    await db.doc('albums/events:e1').update({ coverPhotoKey: lou });
+    await removeLinesOf(db, 'events/e1/photos/lou_1');
+    await refreshAlbum(db, 'events:e1');
+    album = (await db.doc('albums/events:e1').get()).data()!;
+    assert.equal(album.coverPhotoKey, undefined);
+    assert.deepEqual(album.cover, { thumbPath: 'events/e1/sam/1-thumb.jpg', authorName: 'Sam' });
+  });
+
   test('a moved photo keeps its album when its record is seen again, and gets who sees its new album', async () => {
     await family(['lou', 'sam']);
     await db.doc('trips/t1').set({ title: 'Corse', startDate: '2026-11-10', readerIds: ['lou', 'sam'] });

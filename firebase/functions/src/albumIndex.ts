@@ -270,7 +270,7 @@ async function albumHead(db: Firestore, albumKey: string): Promise<{ title: stri
 }
 
 /**
- * The document of an album, read again from its lines: the count, the newest photo as cover,
+ * The document of an album, read again from its lines: the count, the cover (the photo chosen, else the newest),
  * who sees it. An album of an event, a trip or Moments without any photo goes; one made by hand
  * (custom) stays, empty, until its creator removes it.
  */
@@ -286,6 +286,12 @@ export async function refreshAlbum(db: Firestore, albumKey: string, now: Date = 
     return;
   }
   const newest = (await lines.orderBy('shotAt', 'desc').limit(1).get()).docs[0];
+  // « Changer la couverture » (récit 136): the photo chosen while it is still in this album, else
+  // the newest, and the choice is forgotten (a photo removed or moved goes back to automatic).
+  const chosenKey = text((await ref.get()).get('coverPhotoKey'));
+  const chosen = chosenKey === '' ? null : await db.collection(ALBUM_PHOTOS).doc(chosenKey).get();
+  const keepChoice = chosen !== null && chosen.exists && chosen.get('albumKey') === albumKey;
+  const cover = keepChoice ? chosen : newest;
   const access = await albumAccess(db, albumKey);
   await ref.set({
     kind: parsed.kind,
@@ -294,7 +300,8 @@ export async function refreshAlbum(db: Firestore, albumKey: string, now: Date = 
     date: head.date,
     month: head.date.slice(0, 7),
     photoCount: count,
-    cover: newest ? { thumbPath: newest.get('thumbPath'), authorName: newest.get('authorName') } : null,
+    cover: cover ? { thumbPath: cover.get('thumbPath'), authorName: cover.get('authorName') } : null,
+    ...(chosenKey !== '' && !keepChoice ? { coverPhotoKey: FieldValue.delete() } : {}),
     lastShotAt: newest ? newest.get('shotAt') : null,
     updatedAt: Timestamp.fromDate(now),
     ...accessFields(access),

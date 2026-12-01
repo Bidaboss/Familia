@@ -3,7 +3,7 @@
 // famille of h1), adult1 and adult2 in h1, adult3 in h2, kid1 a child of adult2 in h1.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where } from 'firebase/firestore';
+import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, Timestamp, updateDoc, where } from 'firebase/firestore';
 import { ADMIN, ADULT, NEIGHBOUR, OTHER_ADULT, SECOND_ADMIN, adultDoc, as, createEnv, seed } from './helpers.mjs';
 
 const KID = { memberId: 'kid1', email: 'kid1@example.com', uid: 'uid-kid1' };
@@ -168,5 +168,36 @@ describe('« ＋ Nouvel album » (Q3)', () => {
     await assertSucceeds(deleteDoc(doc(as(env, ADMIN), 'albums/custom:a2')));
     // Never an album the server makes.
     await assertFails(deleteDoc(doc(as(env, ADMIN), 'albums/moments:2026-11')));
+  });
+});
+
+describe('« Changer la couverture » (récit 136)', () => {
+  test('an adult who sees the album picks one of its photos, or goes back to the automatic cover', async () => {
+    const album = (who) => doc(as(env, who), 'albums/moments:2026-11');
+    await assertSucceeds(updateDoc(album(ADULT), { coverPhotoKey: 'post~p2~a' }));
+    await assertSucceeds(updateDoc(album(OTHER_ADULT), { coverPhotoKey: 'post~p1~a' }));
+    await assertSucceeds(updateDoc(album(NEIGHBOUR), { coverPhotoKey: deleteField() }));
+  });
+
+  test('never a photo of another album, one that does not exist, nor anything else of the album', async () => {
+    const album = doc(as(env, ADULT), 'albums/moments:2026-11');
+    await assertFails(updateDoc(album, { coverPhotoKey: 'trip~t1~adult3_1' }));
+    await assertFails(updateDoc(album, { coverPhotoKey: 'post~p9~a' }));
+    await assertFails(updateDoc(album, { coverPhotoKey: 'post/p1' }));
+    await assertFails(updateDoc(album, { coverPhotoKey: 'post~p1~a', photoCount: 9 }));
+    await assertFails(updateDoc(album, { cover: { thumbPath: 'x', authorName: 'x' } }));
+  });
+
+  test('never a child, never an album one does not see, never a surprise trip', async () => {
+    await assertFails(updateDoc(doc(as(env, KID), 'albums/moments:2026-11'), { coverPhotoKey: 'post~p1~a' }));
+    await assertFails(updateDoc(doc(as(env, ADMIN), 'albums/trips:t1'), { coverPhotoKey: 'trip~t1~adult3_1' }));
+    await assertFails(updateDoc(doc(as(env, NEIGHBOUR), 'albums/trips:t1'), { coverPhotoKey: 'trip~t1~adult3_1' }));
+  });
+
+  test('a trip the whole family follows: yes', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await updateDoc(doc(ctx.firestore(), 'albums/trips:t1'), { movable: true });
+    });
+    await assertSucceeds(updateDoc(doc(as(env, NEIGHBOUR), 'albums/trips:t1'), { coverPhotoKey: 'trip~t1~adult3_1' }));
   });
 });

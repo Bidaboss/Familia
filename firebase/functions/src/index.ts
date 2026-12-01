@@ -18,7 +18,7 @@ import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
 import {
   addLine, albumRecordLine, indexExistingPhotosOnce, onAlbumAccessChanged, onLineWritten, removePostPhoto, onTripChangedForAlbums, postLines,
-  removeLinesOf, sendBackMovedPhotos,
+  refreshAlbum, removeLinesOf, sendBackMovedPhotos,
 } from './albumIndex';
 import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess, revealOldWhoIsItOnce } from './whoIsItReveal';
 import { purgeWeeklyQuestionsOnce } from './weeklyQuestionPurge';
@@ -904,6 +904,14 @@ export const onAlbumPhotoWritten = onDocumentWritten('albumPhotos/{key}', async 
 export const onCustomAlbumDeleted = onDocumentDeleted('albums/{albumKey}', async (event) => {
   if (!event.params.albumKey.startsWith('custom:')) return;
   await sendBackMovedPhotos(getFirestore(), event.params.albumKey);
+});
+
+// « Changer la couverture » (récit 136): a photo chosen, or back to automatic: the cover is read again.
+export const onAlbumCoverChosen = onDocumentUpdated('albums/{albumKey}', async (event) => {
+  const before = event.data?.before.get('coverPhotoKey') ?? null;
+  const after = event.data?.after.get('coverPhotoKey') ?? null;
+  if (before === after) return;
+  await refreshAlbum(getFirestore(), event.params.albumKey);
 });
 
 // « Qui est-ce ? » v2 (récit 131): a guess given or changed. Who answered (never what), the early

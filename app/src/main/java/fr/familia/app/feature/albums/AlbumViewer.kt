@@ -102,6 +102,10 @@ fun AlbumPhotoViewer(
     onMove: (IndexedPhoto) -> Unit = {},
     /** ⋯ « Supprimer »: the confirmation first. */
     onDelete: (IndexedPhoto) -> Unit = {},
+    /** ⋯ « Mettre en couverture » (récit 136); null: not mine to change. */
+    onSetCover: ((IndexedPhoto) -> Unit)? = null,
+    /** The photo chosen as cover, which is not offered again. */
+    coverKey: String? = null,
 ) {
     Dialog(
         onDismissRequest = onClose,
@@ -157,7 +161,10 @@ fun AlbumPhotoViewer(
                         .background(Color.Black.copy(alpha = 0.55f))
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                 )
-                if (photo != null && allowed.any) PhotoMenu(allowed, onMove = { onMove(photo) }, onDelete = { onDelete(photo) })
+                val cover = onSetCover?.takeIf { photo != null && photo.key != coverKey }
+                if (photo != null && (allowed.any || cover != null)) {
+                    PhotoMenu(allowed, onMove = { onMove(photo) }, onDelete = { onDelete(photo) }, onCover = cover?.let { { it(photo) } })
+                }
             }
             // The chevrons: the visible twin of the swipe, never past the first nor the last.
             if (page > 0) {
@@ -233,9 +240,9 @@ private fun PhotoCommentsButton(threadId: String, social: FeedSocialEnv, onClick
     )
 }
 
-/** ⋯ of a photo: « Ranger cette photo », « Supprimer », each only for who may. */
+/** ⋯ of a photo: « Mettre en couverture », « Ranger cette photo », « Supprimer », each only for who may. */
 @Composable
-private fun PhotoMenu(allowed: AlbumPhotoRights, onMove: () -> Unit, onDelete: () -> Unit) {
+private fun PhotoMenu(allowed: AlbumPhotoRights, onMove: () -> Unit, onDelete: () -> Unit, onCover: (() -> Unit)? = null) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(
@@ -244,6 +251,16 @@ private fun PhotoMenu(allowed: AlbumPhotoRights, onMove: () -> Unit, onDelete: (
             modifier = Modifier.size(56.dp).clip(CircleShape),
         ) { Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.album_photo_more)) }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            onCover?.let {
+                DropdownMenuItem(
+                    text = { Text("🖼 " + stringResource(R.string.album_cover_set)) },
+                    onClick = {
+                        open = false
+                        it()
+                    },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
             if (allowed.move) {
                 DropdownMenuItem(
                     text = { Text("📁 " + stringResource(R.string.album_photo_move)) },

@@ -101,6 +101,16 @@ class AlbumActionsTest {
     }
 
     @Test
+    fun `any adult changes the cover, never a child, never a surprise trip`() {
+        assertTrue(canChooseAlbumCover(ines, album("events:e1")))
+        assertTrue(canChooseAlbumCover(other, album("moments:2026-11")))
+        assertTrue(canChooseAlbumCover(ines, album("trips:t1", restricted = true)))
+        assertTrue(canChooseAlbumCover(ines, album("events:help", movable = false, restricted = true)))
+        assertFalse(canChooseAlbumCover(ines, album("trips:surprise", movable = false, restricted = true)))
+        assertFalse(canChooseAlbumCover(kid, album("events:e1")))
+    }
+
+    @Test
     fun `a photo goes to the Moments of the month it was taken, in Paris`() {
         val today = LocalDate.of(2026, 11, 30)
         assertEquals(YearMonth.of(2026, 11), momentsMonth(photo("ines", shotAt = "2026-10-31T23:30:00Z"), today))

@@ -94,6 +94,10 @@ class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIn
         db.collection(ALBUMS).document(albumKey).update("title", title.trim()).await()
     }
 
+    override suspend fun setCover(albumKey: String, photoKey: String?) {
+        db.collection(ALBUMS).document(albumKey).update("coverPhotoKey", photoKey ?: FieldValue.delete()).await()
+    }
+
     override suspend fun deleteAlbum(albumKey: String) {
         db.collection(ALBUMS).document(albumKey).delete().await()
     }
@@ -137,6 +141,7 @@ class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIn
             restricted = getString(VISIBILITY) != FAMILY,
             movable = getBoolean("movable") ?: false,
             creatorId = getString("creatorId"),
+            coverPhotoKey = getString("coverPhotoKey"),
         )
     }
 

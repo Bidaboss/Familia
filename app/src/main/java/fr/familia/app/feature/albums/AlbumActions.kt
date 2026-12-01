@@ -7,6 +7,7 @@ import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.caresFor
 import fr.familia.app.core.model.isOwner
 import java.time.LocalDate
@@ -43,6 +44,13 @@ data class AlbumPhotoRights(val move: Boolean, val remove: Boolean) {
         )
     }
 }
+
+/**
+ * « Changer la couverture » (récit 136): any adult who sees [album], never a child, never a trip that
+ * is a surprise for someone (no change there may give it away). The rules check the same thing.
+ */
+fun canChooseAlbumCover(me: Member, album: IndexedAlbum): Boolean =
+    me.profile == MemberProfile.Adult && !(album.kind == AlbumKind.Trip && !album.movable)
 
 /** The month of a photo for its Moments: when it was taken, else this month. */
 fun momentsMonth(photo: IndexedPhoto?, today: LocalDate): YearMonth =
