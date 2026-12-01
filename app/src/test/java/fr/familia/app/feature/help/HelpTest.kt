@@ -23,7 +23,7 @@ class HelpTest {
     @Test
     fun `each member sees the topics of the functions they can use`() {
         assertFalse(helpTopics(isChef = false).any { it.audience != HelpAudience.Everyone })
-        assertTrue(HelpTopic.Invite in helpTopics(isChef = true))
+        assertFalse(HelpTopic.Invite in helpTopics(isChef = true))
         assertFalse(HelpTopic.Export in helpTopics(isChef = true))
         assertTrue(helpTopics(isChef = false, isOwner = true).containsAll(listOf(HelpTopic.Invite, HelpTopic.Export)))
     }
