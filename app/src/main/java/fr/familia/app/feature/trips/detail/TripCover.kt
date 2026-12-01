@@ -44,7 +44,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.offset
 import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.R
 import fr.familia.app.core.model.StepType
@@ -127,15 +126,16 @@ fun TripCoverCard(
     onOwnPhoto: ((String?) -> Unit)? = null,
 ) {
     val place = coverPlaces(trip, steps).first()
+    val departure = coverDeparture(steps)
     var sheetOpen by rememberSaveable { mutableStateOf(false) }
-    val figures = tripFigures(trip, steps, 0)
-    val days = tripLength(trip)
     val phase = when {
         today.isBefore(trip.startDate) -> R.string.trip_cover_planned
         today.isAfter(trip.endDate) -> R.string.trip_cover_over
         else -> R.string.trip_cover_ongoing
     }
-    Box(modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(24.dp))) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    // Page d'un voyage v1 A (01/12): the photo carries only the kind, the photo button, the name and where it leaves from.
+    Box(Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(24.dp))) {
         // No search: the photo added by hand, else the landscape (photos = null).
         PlaceCover(trip.title, null, trip.landscape, null, Modifier.fillMaxSize(), showCredit = false, chosen = cover)
         // « ● Voyage programmé »: dark blue at 85 %, 24 dp high (F1).
@@ -158,31 +158,17 @@ fun TripCoverCard(
                 .align(Alignment.BottomStart)
                 .fillMaxWidth()
                 .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))))
-                .padding(start = 16.dp, end = 16.dp, top = 34.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+                .padding(start = 16.dp, end = 16.dp, top = 34.dp, bottom = 14.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            // Its first destination, above the name of the trip.
-            if (place.fromStep) {
-                Text(
-                    place.name,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = Color.White,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.offset(x = (-8).dp).clip(RoundedCornerShape(10.dp)).background(Color.Black.copy(alpha = 0.35f)).padding(horizontal = 8.dp, vertical = 2.dp),
-                )
-            }
             Text(trip.title, fontFamily = Fredoka, fontSize = 30.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(26.dp)) {
-                CoverFigure(frenchDate(trip.startDate, "MMMM"), trip.startDate.year.toString())
-                CoverFigure("$days", pluralStringResource(R.plurals.trip_cover_figure_days, days))
-                figures?.distanceKm?.let { km ->
-                    CoverFigure(java.text.NumberFormat.getIntegerInstance(java.util.Locale.FRANCE).format(km), stringResource(R.string.trip_cover_figure_km))
-                }
+            // Where it leaves from, else its first destination, under the name.
+            val under = departure?.let { stringResource(R.string.trip_cover_departure, it) } ?: place.name.takeIf { place.fromStep }
+            if (under != null) {
+                Text(under, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        // « Photo du voyage » (récit 124 b): only for those who may add one.
+        // « Photo du voyage » (récit 124 b): only for those who may add one; a cream round of 44 dp, 56 dp to touch.
         if (onOwnPhoto != null) {
             IconButton(
                 onClick = { sheetOpen = true },
@@ -192,11 +178,13 @@ fun TripCoverCard(
                 Icon(
                     Icons.Outlined.PhotoLibrary,
                     contentDescription = stringResource(R.string.trip_cover_sheet_title),
-                    tint = Color.White.copy(alpha = if (choosing) 0.5f else 1f),
-                    modifier = Modifier.size(48.dp).clip(CircleShape).background(CoverBlue.copy(alpha = 0.7f)).padding(12.dp),
+                    tint = CoverBlue.copy(alpha = if (choosing) 0.5f else 1f),
+                    modifier = Modifier.size(44.dp).clip(CircleShape).background(CoverCream.copy(alpha = 0.95f)).padding(11.dp),
                 )
             }
         }
+    }
+    TripFiguresBar(trip, steps)
     }
     if (sheetOpen && onOwnPhoto != null) {
         CoverPhotoSheet(
@@ -255,14 +243,45 @@ private fun CoverSheetRow(icon: androidx.compose.ui.graphics.vector.ImageVector,
 
 /** The dark blue of the labels over the photo (F1: rgb(23,51,63)). */
 private val CoverBlue = Color(0xFF17333F)
+private val CoverCream = Color(0xFFFBF5EA)
 
 /** « août » over « 2027 », « 8 » over « JOURS » (F1: 19 sp heavy, then 12 sp capitals). */
+/**
+ * « août 2027 · 14 jours · 4 421 km » (page d'un voyage v1 A): the figures of the trip in a white bar
+ * of their own under the photo, never over it. The kilometres only once two steps are on the map.
+ */
 @Composable
-private fun CoverFigure(value: String, label: String) {
-    Column {
-        Text(value, fontSize = 19.sp, fontWeight = FontWeight.Black, color = Color.White, maxLines = 1)
-        Text(label.uppercase(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+fun TripFiguresBar(trip: Trip, steps: List<TripStep>, modifier: Modifier = Modifier) {
+    val days = tripLength(trip)
+    val km = tripFigures(trip, steps, 0)?.distanceKm
+    Row(
+        modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 12.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BarFigure(frenchDate(trip.startDate, "MMMM yyyy"), stringResource(R.string.trip_cover_figure_departure), Modifier.weight(1f))
+        BarFigure("$days", pluralStringResource(R.plurals.trip_cover_figure_days, days), Modifier.weight(1f))
+        if (km != null) {
+            BarFigure(java.text.NumberFormat.getIntegerInstance(java.util.Locale.FRANCE).format(km), stringResource(R.string.trip_cover_figure_km), Modifier.weight(1f))
+        }
     }
+}
+
+@Composable
+private fun BarFigure(value: String, label: String, modifier: Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(value, fontSize = 18.sp, fontWeight = FontWeight.Black, color = CoverBlue, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label.uppercase(), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF4F6570), maxLines = 1, letterSpacing = 0.8.sp)
+    }
+}
+
+/**
+ * Where the trip leaves from (page d'un voyage v1 A, « Départ de … »): the start of its first
+ * transport written « Paris → Bordeaux », when the trip begins with one; null otherwise.
+ */
+fun coverDeparture(steps: List<TripStep>): String? {
+    val first = steps.minWithOrNull(compareBy<TripStep>({ it.departDate }, { it.departTime }, { if (it.type == StepType.Lodging) 1 else 0 })) ?: return null
+    if (!isRoute(first)) return null
+    return first.place.substringBefore('→').trim().takeIf { it.isNotEmpty() }
 }
 
 /** « Voyage programmé · Croisière » (demande de l'admin du 29/11): the kind follows the phase, a classic trip says only the phase. */

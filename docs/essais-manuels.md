@@ -3010,3 +3010,16 @@ Sur un téléphone en Android 10 ou plus :
 4. Un voyage dans plus de 14 jours : un cadre « Garder sans réseau ». Le toucher, en données mobiles : les documents passent à « ✓ Disponible sans réseau » sans attendre le Wi-Fi.
 5. Avec du réseau : un document supprimé par son auteur, un partage retiré, ou ne plus partir du voyage : la copie disparaît (vérifier en mode avion que le document ne s'ouvre plus).
 6. Un voyage suivi sans partir : ni mention ni bouton.
+
+## Page d'un voyage, refonte 1 : le haut de la page (01/12)
+
+**Publier Firebase : non.** Présentation seulement : rien n'est ajouté ni retiré.
+1. Ouvrir un voyage : la photo ne porte plus que la pastille « Voyage programmé » (et le type), le nom du voyage et, s'il commence par un transport « Ville → Ville », « Départ de Ville » (sinon sa première destination). Plus aucun chiffre sur la photo.
+2. Le créateur, l'admin ou un chef de famille qui part voit en haut à droite de la photo un rond crème : il ouvre « Photo du voyage », comme avant. Les autres ne le voient pas.
+3. Sous la photo, une barre blanche : le mois et l'année du départ, les jours, et les kilomètres dès que deux étapes sont sur la carte.
+4. Dessous, les dates sur une ligne (« 30 août → 12 sept. 2027 ») et, pour qui peut modifier, le crayon dans un rond blanc : il ouvre « Modifier le voyage ».
+5. Ceux qui partent, puis à droite la petite pastille « ✨ Avec l'IA » (pour ceux qui partent) : elle ouvre l'IA comme avant.
+6. Juste dessous, « 🧳 Valise » (avec le nombre à faire) et « 📄 Documents », pour ceux qui partent. « Comptes » reste plus bas, dans les outils.
+7. Batterie sous 20 % (ou mode économie d'Android), en rouvrant le voyage : plus de globe ni de carte, et un troisième bouton « 🗺️ Carte » ouvre la carte simple du voyage. Au-dessus de 25 %, en rouvrant : la carte satellite revient et le bouton disparaît.
+8. Quand toutes les nuits sont planifiées, « Le voyage commence » montre « ✓ 13/13 » sur fond vert (sinon le petit anneau et « 7/13 nuits planifiées »).
+9. Faire défiler la feuille vers le bas : quand la photo est passée, un bandeau reste en haut avec le nom du voyage et ses nuits. Il disparaît en remontant.
