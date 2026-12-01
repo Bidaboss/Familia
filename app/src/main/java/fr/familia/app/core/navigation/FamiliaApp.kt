@@ -278,18 +278,6 @@ import fr.familia.app.feature.recipes.book.RecipeBookDestination
 import fr.familia.app.feature.recipes.book.RecipeBookRoute
 import fr.familia.app.feature.recipes.RecipesRoute
 import fr.familia.app.feature.trips.TripDetailDestination
-import fr.familia.app.feature.expenses.ExpenseEditRoute
-import fr.familia.app.feature.expenses.ExpenseHistoryRoute
-import fr.familia.app.feature.expenses.ExpensesRoute
-import fr.familia.app.feature.expenses.EventExpenseEditDestination
-import fr.familia.app.feature.expenses.EventExpenseEditRoute
-import fr.familia.app.feature.expenses.EventExpenseHistoryDestination
-import fr.familia.app.feature.expenses.EventExpenseHistoryRoute
-import fr.familia.app.feature.expenses.EventExpensesDestination
-import fr.familia.app.feature.expenses.EventExpensesRoute
-import fr.familia.app.feature.expenses.TripExpenseEditDestination
-import fr.familia.app.feature.expenses.TripExpenseHistoryDestination
-import fr.familia.app.feature.expenses.TripExpensesDestination
 import fr.familia.app.feature.trips.TripEditDestination
 import fr.familia.app.feature.trips.TripPhotosDestination
 import fr.familia.app.feature.yearago.MemoryAlbum
@@ -1146,12 +1134,6 @@ fun FamiliaApp(
                                 }
                             },
                             onBack = { navController.popBackStack() },
-                            // The accounts are for the adults who take part (récit 16 bis); the trip view checks the participant.
-                            onOpenExpenses = if (currentMember.profile == MemberProfile.Adult) {
-                                { navController.navigate(TripExpensesDestination(tripId)) }
-                            } else {
-                                null
-                            },
                         )
                     }
                     composable<TripPackingDestination> { entry ->
@@ -1248,41 +1230,8 @@ fun FamiliaApp(
                             )
                         }
                     }
-                    composable<TripExpensesDestination> { entry ->
-                        val tripId = entry.toRoute<TripExpensesDestination>().tripId
-                        TripScreenOverMap(container, tripId) {
-                            ExpensesRoute(
-                                container = container,
-                                currentMember = currentMember,
-                                tripId = tripId,
-                                onAdd = { navController.navigate(TripExpenseEditDestination(tripId)) },
-                                onEdit = { id -> navController.navigate(TripExpenseEditDestination(tripId, id)) },
-                                onHistory = { id -> navController.navigate(TripExpenseHistoryDestination(tripId, id)) },
-                                onBack = { navController.popBackStack() },
-                                // Règle 42: the currency of the trip is that of its budget (PRODUIT-162).
-                                onMoney = { navController.navigate(TripMoneyDestination(tripId)) },
-                            )
-                        }
-                    }
-                    composable<TripExpenseEditDestination> { entry ->
-                        val route = entry.toRoute<TripExpenseEditDestination>()
-                        TripScreenOverMap(container, route.tripId) {
-                            ExpenseEditRoute(
-                                container = container,
-                                currentMember = currentMember,
-                                tripId = route.tripId,
-                                expenseId = route.expenseId,
-                                onHistory = { id -> navController.navigate(TripExpenseHistoryDestination(route.tripId, id)) },
-                                onDone = { navController.popBackStack() },
-                            )
-                        }
-                    }
-                    composable<TripExpenseHistoryDestination> { entry ->
-                        val route = entry.toRoute<TripExpenseHistoryDestination>()
-                        TripScreenOverMap(container, route.tripId) {
-                            ExpenseHistoryRoute(container = container, tripId = route.tripId, expenseId = route.expenseId, onBack = { navController.popBackStack() })
-                        }
-                    }
+                    // Les comptes d'un voyage ou d'un événement sont retirés (01/12/2026) : la famille passe par Tricount.
+                    // Les dépenses déjà saisies restent dans la base ; feature/expenses n'a plus d'entrée.
                     composable<TripPhotosDestination> { entry ->
                         val route = entry.toRoute<TripPhotosDestination>()
                         val tripId = route.tripId
@@ -1356,37 +1305,7 @@ fun FamiliaApp(
                             onNewPoll = { navController.navigate(EventPollEditDestination(eventId)) },
                             onOpenPoll = { id -> navController.navigate(PollDetailDestination(id)) },
                             onBack = { navController.popBackStack() },
-                            // Shown only with the switch on, to an adult who comes or to the author (canOpenExpenses).
-                            onOpenExpenses = { navController.navigate(EventExpensesDestination(eventId)) },
                         )
-                    }
-                    // Les comptes d'un week-end ou d'un repas (PRODUIT-57).
-                    composable<EventExpensesDestination> { entry ->
-                        val eventId = entry.toRoute<EventExpensesDestination>().eventId
-                        EventExpensesRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            eventId = eventId,
-                            onAdd = { navController.navigate(EventExpenseEditDestination(eventId)) },
-                            onEdit = { id -> navController.navigate(EventExpenseEditDestination(eventId, id)) },
-                            onHistory = { id -> navController.navigate(EventExpenseHistoryDestination(eventId, id)) },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<EventExpenseEditDestination> { entry ->
-                        val route = entry.toRoute<EventExpenseEditDestination>()
-                        EventExpenseEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            eventId = route.eventId,
-                            expenseId = route.expenseId,
-                            onHistory = { id -> navController.navigate(EventExpenseHistoryDestination(route.eventId, id)) },
-                            onDone = { navController.popBackStack() },
-                        )
-                    }
-                    composable<EventExpenseHistoryDestination> { entry ->
-                        val route = entry.toRoute<EventExpenseHistoryDestination>()
-                        EventExpenseHistoryRoute(container = container, eventId = route.eventId, expenseId = route.expenseId, onBack = { navController.popBackStack() })
                     }
                     composable<RecipesDestination> { entry ->
                         RecipesRoute(

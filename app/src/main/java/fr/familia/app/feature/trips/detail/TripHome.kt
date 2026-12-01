@@ -297,46 +297,6 @@ internal fun TripQuickButtons(tools: List<TripTool>, modifier: Modifier = Modifi
 /** A tool of the trip under « Le trajet » (F1 §5.6): a white bordered pill, 56 dp, with a [badge] count. */
 internal data class TripTool(val label: String, val description: String, val onClick: () -> Unit, val badge: Int? = null)
 
-/** The tools in two columns: Comptes, Valise, Documents… (F1 §5.6). */
-@Composable
-internal fun TripToolsGrid(tools: List<TripTool>, modifier: Modifier = Modifier) {
-    if (tools.isEmpty()) return
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        tools.chunked(2).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                row.forEach { tool -> ToolPill(tool, Modifier.weight(1f)) }
-                if (row.size == 1) Spacer(Modifier.weight(1f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun ToolPill(tool: TripTool, modifier: Modifier) {
-    Row(
-        modifier
-            .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(28.dp))
-            .background(Color.White)
-            .border(2.dp, Color(0xFFE5DCCF), RoundedCornerShape(28.dp))
-            .clickable(role = Role.Button, onClick = tool.onClick)
-            .semantics(mergeDescendants = true) { contentDescription = tool.description }
-            .padding(horizontal = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.Center,
-    ) {
-        Text(tool.label, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF17333F), maxLines = 1, overflow = TextOverflow.Ellipsis)
-        tool.badge?.takeIf { it > 0 }?.let { count ->
-            Box(
-                Modifier.padding(start = 8.dp).size(24.dp).clip(CircleShape).background(Color(0xFF17333F)),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(count.coerceAtMost(99).toString(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-            }
-        }
-    }
-}
-
 /**
  * The band that stays at the top of the sheet once the photo has gone up (page d'un voyage v1 A):
  * the name of the trip and « ✓ 13/13 » (its nights planned).
