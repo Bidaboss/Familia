@@ -4,8 +4,6 @@ import fr.familia.app.core.data.familyToday
 import fr.familia.app.feature.firststeps.rememberFirstSteps
 import fr.familia.app.feature.joinme.JoinMeHomeContent
 import fr.familia.app.feature.joinme.rememberJoinMeHome
-import fr.familia.app.feature.tree.challenges.rememberHasChallenge
-import fr.familia.app.feature.tree.challenges.ChallengeHomeCard
 import fr.familia.app.feature.trips.now.rememberNowTravelling
 import fr.familia.app.feature.trips.now.NowTravellingCard
 import fr.familia.app.feature.trips.now.TripDepartureCard
@@ -176,7 +174,9 @@ fun HomeRoute(
             viewModel.answerFailureShown()
         }
     }
-    val hasChallenge = rememberHasChallenge(container, currentMember)
+    // Le défi du mois (récit 35 ter): its line in « Ma journée » all the month; the old gauge is gone.
+    val defiLine = fr.familia.app.feature.defis.rememberDefiDayLine(container, today)
+    val hasChallenge = defiLine != null
     // « Rejoignez-moi » (récit 33): lost with the old Accueil (#397), back at the top (l'admin, 20/11).
     val joinMe = rememberJoinMeHome(container, currentMember)?.takeIf { it.hasShares }
     // No coups de main of Entraide any more (l'admin, 30/11): their data is gone, nothing is read.
@@ -222,6 +222,7 @@ fun HomeRoute(
             onOpenGoodDeal = actions.onOpenGoodDeal,
             onEditPost = onEditPost,
             onOpenWhoIsIt = onOpenWhoIsIt,
+            onShareDefi = onJoinChallenge,
         )
     }
     // On the photo (règles 2 et 13), without the gazette: the greeting and the free top of the photo,
@@ -283,7 +284,9 @@ fun HomeRoute(
         surprisesToRate = surprisesToRate,
         myDayOpen = myDayOpen,
         onMyDay = setMyDay,
-        onOpenChallenge = if (hasChallenge) onOpenChallenges else null,
+        // Until the page Défis comes (PR 4), a touch on the line opens Publier with its chip on.
+        onOpenChallenge = if (hasChallenge) onJoinChallenge else null,
+        defiLine = defiLine,
         feed = feed.let { f ->
             { banner, pill ->
                 CompositionLocalProvider(LocalFeedNavigation provides feedNavigation) {
@@ -303,11 +306,8 @@ fun HomeRoute(
             }
         },
         firstSteps = rememberFirstSteps(container, currentMember, onOpenTastes = onOpenMyProfile, onOpenGoodNews = onOpenGoodNewsFeed),
-        challenge = if (hasChallenge) {
-            { modifier, wide -> ChallengeHomeCard(container, currentMember, wide, onOpen = onOpenChallenges, onAddPhoto = onJoinChallenge, modifier = modifier) }
-        } else {
-            null
-        },
+        // The old card of the gauge (récit 35) is gone: the défi of the month is a card of the gazette.
+        challenge = null,
         yearInReview = { YearInReviewHomeChip(today, onOpenYear) },
         actions = actions,
         r1 = HomeR1bisActions(onAnswer = viewModel::answer, onOpenAll = onOpenAll),

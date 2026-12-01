@@ -140,6 +140,8 @@ fun HomeR1bisScreen(
     helpRequests: List<fr.familia.app.core.model.HelpRequest> = emptyList(),
     /** « Défi du mois » in the banner, while there is one. */
     onOpenChallenge: (() -> Unit)? = null,
+    /** What the line of the défi of the month says (récit 35 ter); null: « Défi du mois » alone. */
+    defiLine: fr.familia.app.feature.defis.DefiDayLine? = null,
     /**
      * The top of the Accueil on the photo of the theme (récit 113, règles 2, 3 et 13): the greeting,
      * the free part of the photo and the switch, scrolling with the day; [switcher] is then in it.
@@ -216,7 +218,7 @@ fun HomeR1bisScreen(
     if (feed != null) {
         // La gazette est l'Accueil (récit 115) and « Ma journée » is its banner (piste B, 29/11): no
         // zipper, no screen of its own.
-        val lines = myDayLines(ready, days, helpRequests, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, weeklyToAnswer, onOpenWeeklyQuestion)
+        val lines = myDayLines(ready, days, helpRequests, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, weeklyToAnswer, onOpenWeeklyQuestion, defiLine)
         val waiting = lines.answers.size
         val banner: @Composable () -> Unit = {
             MyDayBanner(

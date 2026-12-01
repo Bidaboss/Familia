@@ -183,8 +183,9 @@ class PostFeedCard(val post: GazettePost, private val posts: GazettePostReposito
     }
 }
 
-/** The type of a publication: « Photos » with photos, « Où je suis » with a place, else « Publication ». */
+/** The type of a publication: « Défi » when shared for the défi of the month, « Photos » with photos, « Où je suis » with a place, else « Publication ». */
 fun postTag(post: GazettePost): FeedTag = when {
+    post.defi != null -> FeedTag.Defi
     post.photoIds.isNotEmpty() -> FeedTag.Photos
     post.place != null -> FeedTag.Place
     else -> FeedTag.Post

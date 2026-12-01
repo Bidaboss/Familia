@@ -3,7 +3,9 @@ package fr.familia.app.feature.feed.publish
 import fr.familia.app.core.model.GazettePost
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.PostPlace
+import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.ui.PickGroup
+import java.time.YearMonth
 
 /** What « Publier dans la gazette » holds. [photos] are the content URIs chosen. */
 data class PostForm(
@@ -12,6 +14,8 @@ data class PostForm(
     val mentionIds: Set<String> = emptySet(),
     /** « Dire où je suis » (récit 117): the position of the moment and its town. */
     val place: PostPlace? = null,
+    /** « 🏆 Défi » (récit 35 ter): the month of the défi this publication is shared for. */
+    val defi: YearMonth? = null,
 )
 
 enum class PostFormError { Empty, TextTooLong }
@@ -54,6 +58,8 @@ sealed interface PostEditUiState {
         /** The position is being read. */
         val locating: Boolean = false,
         val placeProblem: PlaceProblem? = null,
+        /** The défi of the month in progress, offered as a chip to a new publication; null without one. */
+        val defiOffer: MonthDefi? = null,
     ) : PostEditUiState {
         val isNew: Boolean get() = existing == null
         val isSaving: Boolean get() = sendingPhoto != null

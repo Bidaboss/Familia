@@ -80,7 +80,8 @@ class FirestoreGazettePostRepository(private val db: FirebaseFirestore) : Gazett
                 "photoIds" to post.photoIds,
                 "mentionIds" to post.mentionIds,
                 "createdAt" to FieldValue.serverTimestamp(),
-            ) + (post.place?.let { place -> placeFields(place) } ?: emptyMap()),
+            ) + (post.place?.let { place -> placeFields(place) } ?: emptyMap()) +
+                (post.defi?.let { mapOf("defi" to it) } ?: emptyMap()),
         ).await()
     }
 
@@ -140,5 +141,6 @@ internal fun DocumentSnapshot.toGazettePost(): GazettePost? {
             // The point counts only while the sharing is on.
             if (getBoolean("locLive") == true && lat != null && lng != null) PostPlace(label, lat, lng) else PostPlace(label)
         },
+        defi = getString("defi"),
     )
 }

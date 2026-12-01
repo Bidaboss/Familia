@@ -6,6 +6,7 @@ import fr.familia.app.core.model.DefiColor
 import fr.familia.app.core.model.DefiDraft
 import fr.familia.app.core.model.DefiItem
 import fr.familia.app.core.model.DefiParticipation
+import fr.familia.app.core.model.MonthDefi
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -73,6 +74,43 @@ class FirestoreDefiRepository(private val db: FirebaseFirestore) : DefiRepositor
         val batch = db.batch()
         ranks.forEach { (id, rank) -> batch.update(list.document(id), mapOf("rank" to rank, "updatedAt" to FieldValue.serverTimestamp())) }
         batch.commit().await()
+    }
+
+    override fun observeDefi(month: YearMonth): Flow<MonthDefi?> = callbackFlow {
+        val registration = db.collection("defis").document(month.toString()).addSnapshotListener { d, _ ->
+            val title = d?.getString("title")
+            trySend(
+                if (d == null || title == null) {
+                    null
+                } else {
+                    MonthDefi(
+                        month = month,
+                        draft = DefiDraft(
+                            emoji = d.getString("emoji").orEmpty(),
+                            title = title,
+                            sentence = d.getString("sentence").orEmpty(),
+                            button = d.getString("button").orEmpty(),
+                            color = DefiColor.of(d.getString("color")),
+                            participation = DefiParticipation.of(d.getString("participation")),
+                        ),
+                        participantIds = (d.get("participantIds") as? List<*>)?.filterIsInstance<String>().orEmpty().toSet(),
+                        posts = d.getLong("posts")?.toInt() ?: 0,
+                        bloomed = d.get("bloomedAt") != null,
+                        ended = d.get("endedAt") != null,
+                        startedAt = d.getTimestamp("startedAt")?.toInstant(),
+                    )
+                },
+            )
+        }
+        awaitClose { registration.remove() }
+    }
+
+    override fun observeMyShares(memberId: String, month: YearMonth): Flow<Int> = callbackFlow {
+        val registration = db.collection("gazettePosts")
+            .whereEqualTo("authorId", memberId)
+            .whereEqualTo("defi", month.toString())
+            .addSnapshotListener { snapshot, _ -> trySend(snapshot?.size() ?: 0) }
+        awaitClose { registration.remove() }
     }
 
     override suspend fun putBack(ranks: Map<String, Int>) {
