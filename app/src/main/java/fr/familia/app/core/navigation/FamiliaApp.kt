@@ -170,7 +170,6 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import fr.familia.app.feature.members.edit.MemberEditRoute
-import fr.familia.app.feature.birthdays.BirthdaysRoute
 import fr.familia.app.feature.events.detail.EventDetailRoute
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.photo.LocalPhotoStorage
@@ -253,7 +252,6 @@ import fr.familia.app.feature.members.admin.AdministrationRoute
 import fr.familia.app.feature.onboarding.OnboardingPreferences
 import fr.familia.app.feature.onboarding.OnboardingRoute
 import kotlinx.coroutines.CancellationException
-import fr.familia.app.feature.gifts.AllBirthdaysScreen
 import fr.familia.app.feature.gifts.GiftsRoute
 import fr.familia.app.feature.gifts.detail.GiftListRoute
 import fr.familia.app.feature.gifts.edit.GiftListEditRoute
@@ -1537,9 +1535,6 @@ fun FamiliaApp(
                             },
                             onBack = { navController.popBackStack() },
                         )
-                    }
-                    composable<BirthdaysRoute> {
-                        AllBirthdaysScreen(onBack = { navController.popBackStack() }) { BirthdaysRoute(container) }
                     }
                     // --- Listes et cadeaux (V2) ---
                     composable<GiftsRoute> {

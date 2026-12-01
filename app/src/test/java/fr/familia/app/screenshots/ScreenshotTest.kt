@@ -26,10 +26,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import fr.familia.app.feature.auth.SessionUiState
 import fr.familia.app.feature.auth.SignInScreen
-import fr.familia.app.feature.birthdays.BirthdaysScreen
 import fr.familia.app.feature.events.detail.EventDetailScreen
 import fr.familia.app.feature.events.detail.previewEventDetail
-import fr.familia.app.feature.birthdays.previewBirthdays
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.feature.members.MembersScreen
@@ -157,21 +155,6 @@ class ScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun clayCardsFontScale200() = capture("argile_cartes_police_200") { ClayCardSamples() }
-
-    @Test
-    fun birthdaysLight() = capture("anniversaires_clair") { Surface { BirthdaysScreen(previewBirthdays(), onRetry = {}, onAddToCalendar = {}, onShare = {}) } }
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun birthdaysDark() = capture("anniversaires_sombre", darkTheme = true) {
-        Surface { BirthdaysScreen(previewBirthdays(), onRetry = {}, onAddToCalendar = {}) }
-    }
-
-    @Test
-    @Config(fontScale = 2f)
-    fun birthdaysFontScale200() = capture("anniversaires_police_200") {
-        Surface { BirthdaysScreen(previewBirthdays(), onRetry = {}) }
-    }
 
     @Test
     fun membersLight() = capture("famille_clair") {
