@@ -121,8 +121,6 @@ fun HomeRoute(
     onOpenWhoIsIt: (String) -> Unit = {},
     onOpenMonth: (YearMonth) -> Unit = {},
     onJoinMe: () -> Unit = {},
-    /** The guide of the challenge of the foyer (récit 35 bis). */
-    onPrepareChallenge: (YearMonth) -> Unit = {},
     /** A Bonne nouvelle linked to the challenge of a foyer (récit 35 bis). */
     onJoinChallenge: () -> Unit = {},
     /** Opens the module of « À découvrir » (AVIS-19). */

@@ -46,7 +46,6 @@ fun AdministrationRoute(
                     currentMember.id,
                     container?.appConfigRepository,
                     container?.consumptionRepository,
-                    container?.treeRepository,
                     container?.capsuleRepository,
                 ) }
         },
@@ -54,7 +53,6 @@ fun AdministrationRoute(
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val failed by viewModel.actionFailed.collectAsStateWithLifecycle()
     val consumption by viewModel.consumption.collectAsStateWithLifecycle()
-    val challenges by viewModel.challenges.collectAsStateWithLifecycle()
     val leftovers by viewModel.capsuleLeftovers.collectAsStateWithLifecycle()
     // « Voir comme » (PRD, rôles): every other member, by first name.
     val startViewAs = LocalViewAs.current.start
@@ -84,8 +82,6 @@ fun AdministrationRoute(
         onFailureShown = viewModel::failureShown,
         onRenameHousehold = viewModel::renameHousehold,
         consumption = consumption,
-        challenges = challenges,
-        onPickChallenge = viewModel::pickChallenge,
         capsuleLeftovers = leftovers,
         onDeleteCapsuleLeftovers = viewModel::deleteCapsuleLeftovers,
         viewAsMembers = viewAsMembers,

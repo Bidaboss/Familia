@@ -67,8 +67,6 @@ import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.members.MembersViewModel.Companion.MAX_HOUSEHOLD_NAME
 import fr.familia.app.feature.members.RenameHouseholdDialog
 import fr.familia.app.feature.defis.admin.DefiListSection
-import fr.familia.app.feature.tree.MonthPick
-import java.time.YearMonth
 
 /**
  * The Administration menu of the admin principal (PRD, récit 1 ter), v2 (spec
@@ -95,9 +93,6 @@ fun AdministrationScreen(
     onRenameHousehold: ((Household, String) -> Unit)? = null,
     /** « Consommation » (PRD, récit 1 sexies); hidden when null. */
     consumption: ConsumptionCard? = null,
-    /** « Défi du mois » (récit 35): this month and the next; hidden when [onPickChallenge] is null. */
-    challenges: List<MonthPick> = emptyList(),
-    onPickChallenge: ((YearMonth, String) -> Unit)? = null,
     /** Sealed capsules of members who left (PRD rév. 184); hidden when empty. */
     capsuleLeftovers: List<CapsuleLeftover> = emptyList(),
     onDeleteCapsuleLeftovers: (String) -> Unit = {},
@@ -130,7 +125,7 @@ fun AdministrationScreen(
     BackHandler(enabled = page != AdminPage.Home) { pageName = AdminPage.Home.name }
     val ready = state as? AdministrationUiState.Ready
     val links = AdminLinks(
-        onOpenExport, onOpenUsage, consumption, challenges, onPickChallenge, capsuleLeftovers, onDeleteCapsuleLeftovers,
+        onOpenExport, onOpenUsage, consumption, capsuleLeftovers, onDeleteCapsuleLeftovers,
         viewAsMembers.takeIf { onViewAs != null && it.isNotEmpty() }?.let { { choosingViewAs = true } },
         onShareApp, onOpenFeedback, feedbackUnseen, onOpenCrashes, crashCount, onOpenAnnouncements, onOpenOfferedSurprises,
         calendarLinks,
@@ -177,7 +172,7 @@ fun AdministrationScreen(
                     when (page) {
                         AdminPage.Home -> HomePage(query, { query = it }, links) { target -> query = ""; openTile(target, links) { pageName = it.name } }
                         AdminPage.Family -> FamilyPage(state, onSetChef, onRenameHousehold, onDeleteHousehold, onShareApp)
-                        AdminPage.Challenges -> ChallengesPage(challenges, onPickChallenge)
+                        AdminPage.Challenges -> DefiListSection()
                         AdminPage.Announcements -> AnnouncementsPage(links)
                         AdminPage.Feedback -> FeedbackPage(links)
                         AdminPage.Follow -> FollowPage(onOpenUsage, consumption)
@@ -226,8 +221,6 @@ private class AdminLinks(
     val onOpenExport: () -> Unit,
     val onOpenUsage: (() -> Unit)?,
     val consumption: ConsumptionCard?,
-    val challenges: List<MonthPick>,
-    val onPickChallenge: ((YearMonth, String) -> Unit)?,
     val capsuleLeftovers: List<CapsuleLeftover>,
     val onDeleteCapsuleLeftovers: (String) -> Unit,
     val onViewAs: (() -> Unit)?,
@@ -367,16 +360,6 @@ private fun FamilyPage(
             },
         )
     }
-}
-
-/**
- * 🏆 Défis: the list of the défis of the month (récit 35 ter), which replaces the pick of the
- * challenge. [challenges] and [onPickChallenge] go with the cleaning of the old challenge.
- */
-@Suppress("UNUSED_PARAMETER")
-@Composable
-private fun ChallengesPage(challenges: List<MonthPick>, onPickChallenge: ((YearMonth, String) -> Unit)?) {
-    DefiListSection()
 }
 
 /** 📣 Annonces: send a notification to the family. */

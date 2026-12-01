@@ -28,7 +28,7 @@ data class MonthChallenge(
     val target: Int,
     val progress: Int,
     val achieved: Boolean,
-    /** The entry of the list it comes from (ChallengeCatalog); null for an older challenge. */
+    /** The entry of the old list of challenges it comes from; null for an older challenge. */
     val choiceId: String? = null,
     /** The foyer that launched it (récit 35 bis); null for a challenge of Familia or of the admin. */
     val hostHouseholdId: String? = null,
