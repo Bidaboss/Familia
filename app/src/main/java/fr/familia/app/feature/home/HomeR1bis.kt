@@ -45,6 +45,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -206,10 +207,17 @@ fun HomeR1bisScreen(
         // zipper, no screen of its own.
         val lines = myDayLines(ready, days, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, defiLine)
         val waiting = lines.answers.size
+        // Folded when nothing waits (l'admin, 01/12), even if the member left it unfolded earlier: it
+        // opens by itself only for an answer to give or a « rejoins-moi », else on a touch.
+        var touched by remember { mutableStateOf(false) }
+        val openNow = bannerShown(myDayOpen, waiting, joinMe != null, touched)
         val banner: @Composable () -> Unit = {
             MyDayBanner(
-                lines.answers, lines.others, lines.calm, myDayOpen,
-                onToggle = { onMyDay(!myDayOpen) },
+                lines.answers, lines.others, lines.calm, openNow,
+                onToggle = {
+                    touched = true
+                    onMyDay(!openNow)
+                },
                 onOpenPlanning = actions.onOpenPlanning,
                 modifier = Modifier.padding(top = 12.dp),
                 extra = joinMe,
