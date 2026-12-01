@@ -560,7 +560,7 @@ private fun DestinationRow(
 internal fun openedByDefault(destinations: List<TimelineRow.Destination>, today: LocalDate): Set<String> {
     if (destinations.size <= 2) return destinations.map { it.step.id }.toSet()
     val current = destinations.firstOrNull { today.isBefore(it.end) } ?: destinations.lastOrNull()
-    return setOfNotNull(current?.step.id)
+    return setOfNotNull(current?.step?.id)
 }
 
 /** What a folded destination holds: its nights, its spots and its restaurants (« 3 nuits · 2 spots · 1 restaurant »). */
