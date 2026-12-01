@@ -44,9 +44,6 @@ data class TripAddDestinationDestination(val tripId: String, val day: String)
 @Serializable
 data class TripPhrasesDestination(val tripId: String, val country: String? = null)
 
-/** « Sécurité » (récit 105, règle 43), of [country] only when opened from the page of a step (récit 112). */
-@Serializable
-data class TripSafetyDestination(val tripId: String, val country: String? = null)
 
 /** « Monnaie » (récit 105, règle 42). */
 @Serializable
