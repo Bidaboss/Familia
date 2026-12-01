@@ -2635,7 +2635,6 @@
         <item quantity="other">%1$d à répondre</item>
     </plurals>
     <string name="home_banner_calm">Rien d\'urgent</string>
-    <string name="home_banner_calm_next">Rien d\'urgent · %1$s</string>
     <string name="home_banner_folded">replié</string>
     <string name="home_banner_unfolded">déplié</string>
     <string name="home_banner_planning">Tout voir dans le Planning ›</string>
