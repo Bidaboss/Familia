@@ -29,6 +29,7 @@ import fr.familia.app.core.ui.LocalSnackbarHost
 import fr.familia.app.core.ui.showConfirmation
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.feed.FeedSocialEnv
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -158,6 +159,14 @@ fun AlbumGridRoute(
         }
     }
     val custom = album?.takeIf { it.kind == AlbumKind.Custom && !readOnly }
+    // The gazette cards of the photos of an event or a trip, one a day: their comments under the grid.
+    val folder = album?.let { albumFolder(it) }
+    val folderPhotos = remember(container, folder) {
+        folder?.let { container?.albumPhotoRepository?.observePhotos(it)?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) } }
+            ?: flowOf(emptyList())
+    }
+    val photosOfFolder by folderPhotos.collectAsStateWithLifecycle(initialValue = emptyList())
+    val commentThreads = remember(folder, photosOfFolder) { folder?.let { albumCommentThreads(it, photosOfFolder) }.orEmpty() }
     AlbumGridScreen(
         state = state,
         onBack = onBack,
@@ -176,5 +185,6 @@ fun AlbumGridRoute(
             onRename = custom?.takeIf { it.creatorId == me.id }?.let { viewModel::rename },
             onDeleteAlbum = custom?.takeIf { it.creatorId == me.id || owner }?.let { viewModel::deleteAlbum },
         ),
+        commentThreads = commentThreads,
     )
 }

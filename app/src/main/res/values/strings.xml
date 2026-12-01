@@ -1732,6 +1732,23 @@
     <string name="album_delete_album">Supprimer l\'album</string>
     <string name="album_delete_album_title">Supprimer cet album ?</string>
     <string name="album_delete_album_body">Les photos rangées dedans retournent d\'où elles viennent : rien n\'est perdu.</string>
+    <!-- Albums v2, PR 5 : les commentaires, les mêmes que dans la gazette. -->
+    <string name="album_comments_title">Commentaires · %1$d</string>
+    <plurals name="album_comments_all">
+        <item quantity="one">Voir le commentaire</item>
+        <item quantity="many">Voir les %d commentaires</item>
+        <item quantity="other">Voir les %d commentaires</item>
+    </plurals>
+    <string name="album_comments_write">Écrire un commentaire…</string>
+    <string name="album_comments_sheet">Commentaires</string>
+    <string name="album_comments_same">Les mêmes que dans la gazette</string>
+    <string name="album_comments_day">Photos du %1$s</string>
+    <plurals name="album_photo_comments">
+        <item quantity="one">%d commentaire</item>
+        <item quantity="many">%d commentaires</item>
+        <item quantity="other">%d commentaires</item>
+    </plurals>
+    <string name="album_photo_comment">Commenter</string>
     <string name="album_photo_previous">Photo précédente</string>
     <string name="album_photo_next">Photo suivante</string>
     <string name="album_photo_position">%1$d sur %2$d</string>

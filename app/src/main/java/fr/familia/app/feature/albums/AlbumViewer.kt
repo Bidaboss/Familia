@@ -1,6 +1,7 @@
 package fr.familia.app.feature.albums
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
@@ -39,6 +41,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,13 +50,18 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
 import fr.familia.app.core.album.IndexedPhoto
+import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.ZoomablePhoto
 import fr.familia.app.core.ui.frenchDate
@@ -62,6 +70,7 @@ import fr.familia.app.feature.feed.FeedSocialBar
 import fr.familia.app.feature.feed.FeedSocialEnv
 import fr.familia.app.feature.feed.LocalFeedDetailDark
 import fr.familia.app.feature.feed.LocalFeedMember
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
 
 /**
@@ -106,6 +115,7 @@ fun AlbumPhotoViewer(
         var pulled by remember { mutableFloatStateOf(0f) }
         val closeAt = with(LocalDensity.current) { 120.dp.toPx() }
         val photo = photos.getOrNull(page)
+        var commenting by rememberSaveable { mutableStateOf<String?>(null) }
         Box(
             Modifier
                 .fillMaxSize()
@@ -188,11 +198,39 @@ fun AlbumPhotoViewer(
                         CompositionLocalProvider(LocalFeedMember provides memberOf, LocalFeedDetailDark provides true) {
                             FeedSocialBar(FeedSocial(photo.threadId, commentable = false, dark = true), social, onOpen = null, inDetail = true)
                         }
+                        // « 💬 3 commentaires »: those of its publication, or its own (spec, photo par photo).
+                        PhotoCommentsButton(photo.threadId, social) { commenting = photo.threadId }
                     }
                 }
             }
+            val thread = commenting
+            if (social != null && thread != null) {
+                AlbumCommentsSheet(listOf(CommentThread(thread)), social, onClose = { commenting = null })
+            }
         }
     }
+}
+
+/** « 💬 3 commentaires » under the J'aime, white on the dark veil: a touch opens them in a sheet. */
+@Composable
+private fun PhotoCommentsButton(threadId: String, social: FeedSocialEnv, onClick: () -> Unit) {
+    val flow = remember(threadId, social.threads) { social.threads.observe(threadId).catch { emit(GazetteThread()) } }
+    val thread by flow.collectAsStateWithLifecycle(initialValue = GazetteThread())
+    val count = thread.commentCount
+    Text(
+        "💬 " + if (count > 0) pluralStringResource(R.plurals.album_photo_comments, count, count) else stringResource(R.string.album_photo_comment),
+        color = Color.White,
+        fontWeight = FontWeight.ExtraBold,
+        style = MaterialTheme.typography.bodyLarge,
+        textAlign = TextAlign.Center,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .clickable(role = Role.Button, onClick = onClick)
+            .wrapContentHeight(Alignment.CenterVertically)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    )
 }
 
 /** ⋯ of a photo: « Ranger cette photo », « Supprimer », each only for who may. */
