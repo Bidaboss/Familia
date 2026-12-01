@@ -74,17 +74,22 @@ import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormOutlineButton
 
-/** The brown of « Publier » and of the texts of the sheet (prototype, fiche M1). */
-internal val SheetBrown = Color(0xFF3A2A1A)
+/** The brown of « Publier » and of the texts of the sheet (prototype, fiche M1): the ink of the glass pages. */
+internal val SheetBrown = GlassColors.Brown
 
-/** The cream of the sheet, and the light outline of its field and its pills. */
-internal val SheetCream = Color(0xFFFFFAF2)
-private val SheetLine = Color(0xFFE8DFD0)
+/**
+ * The cream of the sheet, and the light outline of its field and its pills: the same as the glass
+ * tiles of the other pages (habillage verre, l'admin 01/12). The sheet stays a sheet over the
+ * gazette (retour du 26/11: never a page of its own).
+ */
+internal val SheetCream = GlassColors.Cream
+private val SheetLine = GlassColors.Line
 
 /** The count of the characters shows from 900 of the 1 000 (fiche M1, tranché le 26/11). */
 internal const val COUNT_SHOWN_FROM = 900

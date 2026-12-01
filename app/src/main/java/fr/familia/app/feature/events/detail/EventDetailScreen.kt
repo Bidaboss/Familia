@@ -27,14 +27,12 @@ import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -46,8 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.pluralStringResource
@@ -70,18 +66,19 @@ import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.place.DirectionsButton
 import fr.familia.app.core.share.ShareButton
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.dayTitle
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormTile
-import fr.familia.app.core.ui.form.FormTileShape
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.events.edit.TargetChoice
 import fr.familia.app.feature.events.edit.targetLabel
@@ -121,47 +118,39 @@ fun EventDetailScreen(
     // Last, so a trailing lambda stays the album.
     album: @Composable () -> Unit = {},
 ) {
-    Scaffold(
+    // The photo of the theme behind, the cream rounds and glass tiles, like its form (habillage verre, l'admin 01/12).
+    GlassPage(
+        title = stringResource(R.string.event_detail_title),
+        onBack = onBack,
         modifier = modifier,
-        containerColor = MaterialTheme.colorScheme.background,
-        topBar = {
-            // The common bar (récit 85): « Modifier » and « Partager » in its round, no more link at the bottom.
-            FamiliaTopBar(
-                title = stringResource(R.string.event_detail_title),
-                onBack = onBack,
-                actions = {
-                    if (state is EventDetailUiState.Success && state.canManage) {
-                        IconButton(onClick = onEdit, modifier = Modifier.size(56.dp)) {
-                            Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.event_detail_edit))
-                        }
-                    }
-                    if (onShare != null && state is EventDetailUiState.Success) ShareButton(onClick = onShare)
-                    HelpButton(ScreenHelp.EventDetail)
-                },
-            )
+        // « Modifier » and « Partager » in the round of the bar (récit 85).
+        actions = {
+            if (state is EventDetailUiState.Success && state.canManage) {
+                IconButton(onClick = onEdit, modifier = Modifier.size(56.dp)) {
+                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.event_detail_edit))
+                }
+            }
+            if (onShare != null && state is EventDetailUiState.Success) ShareButton(onClick = onShare)
+            HelpButton(ScreenHelp.EventDetail)
         },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 EventDetailUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                EventDetailUiState.Missing -> EmptyState(
+                EventDetailUiState.Missing -> GlassEmptyState(
                     icon = Icons.Outlined.Event,
                     title = stringResource(R.string.event_detail_missing_title),
                     body = stringResource(R.string.event_detail_missing_body),
                     action = {
-                        Button(onClick = onBack, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.event_detail_back_to_planning))
-                        }
+                        GlassButton(stringResource(R.string.event_detail_back_to_planning), onClick = onBack, strong = true)
                     },
                 )
-                EventDetailUiState.Error -> EmptyState(
+                EventDetailUiState.Error -> GlassEmptyState(
                     icon = Icons.Outlined.Event,
                     title = stringResource(R.string.event_detail_error_title),
                     body = stringResource(R.string.planning_error_body),
                     action = {
-                        Button(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.action_retry))
-                        }
+                        GlassButton(stringResource(R.string.action_retry), onClick = onRetry, strong = true)
                     },
                 )
                 is EventDetailUiState.Success -> Content(state, onAnswer, onAddToCalendar, onOpenExpenses, album, header)
@@ -172,29 +161,23 @@ fun EventDetailScreen(
 
 /**
  * A tile of the page of an event (récit 85), drawn like a [fr.familia.app.core.ui.form.FormTile]
- * but without its title: the sections (« On y va ensemble », « Qui apporte quoi »…) keep their own
- * for now, so each one only moves into a tile instead of sitting between two lines.
+ * (cream glass, 22 dp, brown ink) but without its title: the sections (« On y va ensemble », « Qui
+ * apporte quoi »…) keep their own. [accent] is kept for the callers: the tiles have no colored edge
+ * any more (habillage verre, l'admin 01/12).
  */
 @Composable
 fun EventSectionTile(
     modifier: Modifier = Modifier,
-    accent: Color = MaterialTheme.colorScheme.primary,
+    @Suppress("UNUSED_PARAMETER") accent: Color = Color.Unspecified,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    Surface(
-        shape = FormTileShape,
-        color = LocalClayColors.current.card,
-        shadowElevation = 2.dp,
-        modifier = modifier.fillMaxWidth(),
+    Column(
+        modifier
+            .fillMaxWidth()
+            .creamGlass(22.dp)
+            .padding(16.dp),
     ) {
-        Column(
-            Modifier
-                .clip(FormTileShape)
-                .drawBehind { drawRect(accent, size = Size(5.dp.toPx(), size.height)) }
-                .padding(start = 21.dp, end = 16.dp, top = 16.dp, bottom = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-            content = content,
-        )
+        GlassInk { Column(verticalArrangement = Arrangement.spacedBy(12.dp), content = content) }
     }
 }
 
@@ -267,8 +250,9 @@ private fun HeaderTile(
     onOpenExpenses: (() -> Unit)?,
 ) {
     val event = state.event
-    val colors = MaterialTheme.colorScheme
     EventSectionTile {
+        // Read inside the tile: the light colors of the glass, whatever the theme.
+        val colors = MaterialTheme.colorScheme
         Row(verticalAlignment = Alignment.CenterVertically) {
             DayBox(event.date)
             Column(Modifier.padding(start = 14.dp).weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -293,7 +277,7 @@ private fun HeaderTile(
                 Modifier
                     .fillMaxWidth()
                     .clip(RoundedCornerShape(16.dp))
-                    .background(colors.background)
+                    .background(colors.surface)
                     .padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -355,7 +339,7 @@ private fun PillButton(icon: ImageVector, label: String, onClick: () -> Unit) {
         onClick = onClick,
         shape = RoundedCornerShape(16.dp),
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = MaterialTheme.colorScheme.onSurface),
         modifier = Modifier.heightIn(min = 56.dp),
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp))

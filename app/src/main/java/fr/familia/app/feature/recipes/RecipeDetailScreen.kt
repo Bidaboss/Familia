@@ -8,12 +8,7 @@ import androidx.compose.material.icons.filled.Favorite
 import fr.familia.app.core.ui.form.FormTile
 import androidx.compose.material.icons.automirrored.outlined.FormatListBulleted
 import androidx.compose.material.icons.automirrored.outlined.Article
-import fr.familia.app.core.theme.LocalClayColors
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.BorderStroke
-import fr.familia.app.core.theme.themeBackground
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import androidx.compose.foundation.layout.Arrangement
@@ -33,7 +28,6 @@ import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -43,14 +37,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import fr.familia.app.core.model.Recipe
-import fr.familia.app.core.ui.ClayCard
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,11 +54,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
-import fr.familia.app.core.theme.ClayTint
-import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.GlassButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
@@ -78,7 +70,6 @@ import fr.familia.app.feature.help.ScreenHelp
  * dish, its ingredients, then its steps, numbered. Only its author changes or removes it
  * (DESIGN-173). Stateless.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun RecipeDetailScreen(
     state: RecipeDetailUiState,
@@ -95,26 +86,20 @@ fun RecipeDetailScreen(
     /** « ♥ » in the bar (liste v2): marks the recipe for the pill « ♥ Favorites ». */
     onFavorite: () -> Unit = {},
 ) {
-    Scaffold(
-        // The background of the theme, as on the redone screens (refonte lot 4).
-        containerColor = Color.Transparent,
-        modifier = Modifier.themeBackground(),
-        topBar = {
-            FamiliaTopBar(
-                title = { Text(stringResource(R.string.recipe_title), maxLines = 2, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { BackButton(onClick = onBack) },
-                actions = {
-                    val favorite = (state as? RecipeDetailUiState.Ready)?.isFavorite
-                    if (favorite != null) FavoriteButton(favorite, onFavorite)
-                    HelpButton(ScreenHelp.Recipes)
-                },
-            )
+    // The photo of the theme behind, the cream rounds and glass tiles (habillage verre, l'admin 01/12).
+    GlassPage(
+        title = stringResource(R.string.recipe_title),
+        onBack = onBack,
+        actions = {
+            val favorite = (state as? RecipeDetailUiState.Ready)?.isFavorite
+            if (favorite != null) FavoriteButton(favorite, onFavorite)
+            HelpButton(ScreenHelp.Recipes)
         },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 RecipeDetailUiState.Loading, RecipeDetailUiState.Removed -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                RecipeDetailUiState.Missing -> EmptyState(
+                RecipeDetailUiState.Missing -> GlassEmptyState(
                     icon = Icons.Outlined.Restaurant,
                     title = stringResource(R.string.recipe_missing_title),
                     body = stringResource(R.string.recipe_missing_body),
@@ -148,13 +133,13 @@ private fun Content(
     bookOn: Boolean,
 ) {
     val recipe = state.recipe
-    val muted = FamiliaClay.colors.onTintVariant(ClayTint.Plain)
     Column(
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = ClaySpacing.screen, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
     ) {
         // R4: the title, « De … · Pour 6 personnes », the category then the tags, and the little story.
-        ClayCard(modifier = Modifier.fillMaxWidth()) {
+        GlassCard {
+            val muted = MaterialTheme.colorScheme.onSurfaceVariant
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(recipe.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
                 val servings = recipe.servings?.let { pluralStringResource(R.plurals.recipe_servings, it, it) }
@@ -167,10 +152,7 @@ private fun Content(
                 }
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionTitle(stringResource(R.string.recipe_photos_title))
-            photos()
-        }
+        GlassSection(stringResource(R.string.recipe_photos_title)) { photos() }
         // What to buy comes first in the kitchen: the point of the screen (DESIGN-11).
         // Tiles with an icon, as in the form (refonte lot 4).
         FormTile(Icons.AutoMirrored.Outlined.FormatListBulleted, stringResource(R.string.recipe_ingredients), Modifier.fillMaxWidth()) {
@@ -179,21 +161,16 @@ private fun Content(
         FormTile(Icons.AutoMirrored.Outlined.Article, stringResource(R.string.recipe_steps), Modifier.fillMaxWidth()) {
             recipe.stepLines.forEachIndexed { index, line -> Line("${index + 1}.", line) }
         }
-        ClayCard(modifier = Modifier.fillMaxWidth()) {
-            Text(stringResource(R.string.recipe_written_by, state.authorName ?: recipe.authorName), style = MaterialTheme.typography.bodyMedium, color = muted)
+        GlassCard {
+            Text(stringResource(R.string.recipe_written_by, state.authorName ?: recipe.authorName), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             // Sent as a text, never with the photos (carte EXPERT-6).
             ClayLink(stringResource(R.string.recipe_share), onClick = onShare)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionTitle(stringResource(R.string.recipe_comments_title))
-            comments()
-        }
+        GlassSection(stringResource(R.string.recipe_comments_title)) { comments() }
         if (state.canManage) {
-            // The one filled button of the screen (charte Argile), 56 dp.
-            Button(onClick = onEdit, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.recipe_edit))
-            }
-            if (state.removeFailed) {
+            // The one button of the screen, style D (verre crème, 56 dp), like the forms (l'admin 01/12).
+            FormSubmitButton(stringResource(R.string.recipe_edit), onClick = onEdit)
+            if (state.removeFailed) GlassCard {
                 Text(stringResource(R.string.recipe_remove_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
             RemoveButton(recipe.title, onRemove)
@@ -235,17 +212,12 @@ private fun Chip(text: String, filled: Boolean) {
 /** « 🔒 Seule la personne qui l'a notée peut la modifier ou la retirer. » */
 @Composable
 private fun AuthorOnlyNote() {
-    ClayCard(modifier = Modifier.fillMaxWidth()) {
+    GlassCard {
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Outlined.Lock, contentDescription = null, tint = FamiliaClay.colors.onTintVariant(ClayTint.Plain))
+            Icon(Icons.Outlined.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(stringResource(R.string.recipe_author_only), style = MaterialTheme.typography.bodyMedium)
         }
     }
-}
-
-@Composable
-private fun SectionTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
 }
 
 @Composable
@@ -259,15 +231,8 @@ private fun Line(mark: String, text: String) {
 @Composable
 private fun RemoveButton(title: String, onRemove: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
-    // At the very bottom, outlined in pale red (recette commune n° 7).
-    val error = MaterialTheme.colorScheme.error
-    OutlinedButton(
-        onClick = { confirm = true },
-        shape = RoundedCornerShape(18.dp),
-        border = BorderStroke(1.5.dp, error.copy(alpha = 0.35f)),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = error, containerColor = LocalClayColors.current.card),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-    ) { Text(stringResource(R.string.recipe_remove)) }
+    // At the very bottom, white with the red edge of the glass pages (habillage verre).
+    GlassButton(stringResource(R.string.recipe_remove), onClick = { confirm = true }, danger = true, modifier = Modifier.fillMaxWidth())
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },

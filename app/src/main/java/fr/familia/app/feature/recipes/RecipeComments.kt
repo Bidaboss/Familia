@@ -28,9 +28,7 @@ import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.RecipeRepository
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.RecipeComment
-import fr.familia.app.core.theme.ClayTint
-import fr.familia.app.core.theme.FamiliaClay
-import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.GlassInset
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -159,13 +157,14 @@ fun RecipeCommentsSection(
     groups: List<PickGroup> = emptyList(),
 ) {
     var removing by rememberSaveable { mutableStateOf<String?>(null) }
-    val muted = FamiliaClay.colors.onTintVariant(ClayTint.Plain)
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (state.comments.isEmpty()) {
             Text(stringResource(R.string.recipe_comments_empty), style = MaterialTheme.typography.bodyLarge, color = muted)
         }
         state.comments.forEach { row ->
-            ClayCard(modifier = Modifier.fillMaxWidth()) {
+            // A white card on the glass tile (habillage verre, l'admin 01/12).
+            GlassInset {
                 Text(row.comment.authorName, style = MaterialTheme.typography.titleSmall)
                 MentionText(row.comment.text, row.comment.mentionIds, style = MaterialTheme.typography.bodyLarge)
                 if (row.canRemove) {
