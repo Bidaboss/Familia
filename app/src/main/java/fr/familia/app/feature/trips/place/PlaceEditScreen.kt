@@ -111,7 +111,17 @@ fun PlaceEditScreen(
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val editing = state as? PlaceEditUiState.Editing
     val hasChanges = editing?.hasChanges == true
-    BackHandler(enabled = hasChanges) { confirmLeave = true }
+    // Page d'un voyage v1, fiche d'un lieu A/B: a saved place opens first as a page to read; « ✎ Modifier » opens the form (C).
+    var reading by rememberSaveable { mutableStateOf(true) }
+    val fiche = editing != null && !editing.isNew && (reading || !editing.canEdit)
+    val back = {
+        when {
+            hasChanges -> confirmLeave = true
+            editing != null && !editing.isNew && !reading -> reading = true
+            else -> onBack()
+        }
+    }
+    BackHandler(enabled = hasChanges || (editing != null && !editing.isNew && !reading)) { back() }
     if (confirmLeave) {
         AlertDialog(
             onDismissRequest = { confirmLeave = false },
@@ -124,15 +134,24 @@ fun PlaceEditScreen(
         )
     }
     TripFormScaffold(
-        // Fiche F2 §4: a new accommodation, spot or restaurant is « Nouvel élément », as a transport.
-        title = editing?.let { if (it.isNew) stringResource(R.string.trip_element_new) else pageTitle(it) } ?: stringResource(R.string.place_page_title),
+        // Règle des titres (01/12): « Nouveau restaurant », « Modifier le restaurant »; the fiche carries the name of the place.
+        title = editing?.let { if (fiche) it.form.name.trim().ifEmpty { placeKindLabel(it.kind) } else pageTitle(it) } ?: stringResource(R.string.place_page_title),
         help = ScreenHelp.TripStepEdit,
-        onBack = { if (hasChanges) confirmLeave = true else onBack() },
-        action = editing?.takeIf { it.canEdit }?.let { stringResource(if (it.isNew) R.string.trip_element_add else R.string.member_save) },
+        onBack = back,
+        action = editing?.takeIf { it.canEdit }?.let {
+            when {
+                fiche -> stringResource(R.string.place_fiche_edit)
+                it.isNew -> stringResource(addLabel(it.kind))
+                else -> stringResource(R.string.member_save)
+            }
+        },
         busy = editing?.isSaving == true,
-        onAction = onSave,
+        onAction = { if (fiche) reading = false else onSave() },
+        // « Enregistrer » stays grey while nothing changed.
+        actionEnabled = fiche || editing?.isNew == true || hasChanges,
         inSheet = inSheet,
         subtitle = editing?.takeIf { it.isNew }?.let { listOf(placeKindLabel(it.kind), it.destination).filter { part -> part.isNotBlank() }.joinToString(" · ") },
+        menu = editing?.takeIf { fiche && it.canDelete }?.let { e -> { PlaceMoreMenu(e.kind, e.form.name, enabled = !e.isSaving, onDelete) } },
     ) {
         when (state) {
             PlaceEditUiState.Loading, PlaceEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
@@ -143,12 +162,19 @@ fun PlaceEditScreen(
                     body = stringResource(R.string.place_unavailable_body),
                 )
             }
-            is PlaceEditUiState.Editing -> FormContent(state, onChange, onDelete, onSearch)
+            is PlaceEditUiState.Editing -> if (fiche) PlaceFiche(state) else FormContent(state, onChange, onDelete, onSearch)
         }
     }
 }
 
-/** « Ton restaurant » when it is new, « Modifier ton restaurant » for a participant, the name for a follower. */
+/** « Ajouter le restaurant » (règle des titres, 01/12). */
+private fun addLabel(kind: TripPlaceKind): Int = when (kind) {
+    TripPlaceKind.Lodging -> R.string.place_add_lodging
+    TripPlaceKind.Restaurant -> R.string.place_add_restaurant
+    TripPlaceKind.Spot -> R.string.place_add_spot
+}
+
+/** « Nouveau restaurant » when it is new, « Modifier le restaurant » for a participant, the name for a follower. */
 @Composable
 private fun pageTitle(state: PlaceEditUiState.Editing): String = when {
     !state.canEdit -> state.form.name.trim().ifEmpty { placeKindLabel(state.kind) }

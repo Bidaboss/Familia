@@ -99,6 +99,10 @@ internal fun TripFormScaffold(
     inSheet: Boolean = false,
     /** Fiche F2 §4: over the map, the round back, a pill with [title] over this line (« Voiture · Séville ») and the help. */
     subtitle: String? = null,
+    /** False greys the button of the bottom (« Enregistrer » while nothing changed). */
+    actionEnabled: Boolean = true,
+    /** The round « ⋯ » of the top bar, before « ? ». */
+    menu: (@Composable () -> Unit)? = null,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val header = fr.familia.app.feature.trips.map.LocalBackdropHeader.current.takeIf { inSheet && subtitle != null }
@@ -116,7 +120,7 @@ internal fun TripFormScaffold(
         topBar = {
             if (!floating) {
                 Box(Modifier.background(TripPathColors.Sky).then(if (inSheet) Modifier else Modifier.statusBarsPadding())) {
-                    TripsTopBar(onBack = onBack, title = title, help = help)
+                    TripsTopBar(onBack = onBack, title = title, help = help, menu = menu)
                 }
             }
         },
@@ -125,7 +129,7 @@ internal fun TripFormScaffold(
                 MaterialTheme(
                     colorScheme = MaterialTheme.colorScheme.copy(inverseSurface = TripPathColors.Ink, inverseOnSurface = Color.White),
                 ) {
-                    StickyActionBar(text = action, onClick = onAction, busy = busy)
+                    StickyActionBar(text = action, onClick = onAction, busy = busy, enabled = actionEnabled)
                 }
             }
         },
