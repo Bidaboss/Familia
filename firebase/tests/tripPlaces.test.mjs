@@ -142,17 +142,16 @@ describe('excursions of a cruise (récit 138)', () => {
   const excursion = (overrides = {}) => place({
     kind: 'excursion', name: 'Le fjord en bateau', address: null, lat: null, lng: null,
     arriveTime: '09:00', note: null, cost: 79, day: '2027-07-11',
-    durationMinutes: 180, byShip: true, booking: 'Ticket n° 12 · Quai 3', ...overrides,
+    durationMinutes: 180, byShip: true, meetingPoint: 'Quai 3', presentation: 'Le fjord vu du pont.', bookingNumber: '4521', ...overrides,
   });
 
-  test('a participant adds an excursion with its length, who organises it and its booking', async () => {
+  test('a participant adds an excursion with its length, who organises it, where to meet, what it is and its booking', async () => {
     const db = as(env, NEIGHBOUR);
     await assertSucceeds(setDoc(doc(db, 'trips/t1/places/e1'), excursion()));
     await assertSucceeds(setDoc(doc(db, 'trips/t1/places/e2'), excursion({ byShip: false, cost: null })));
     // Only the name, the day and who organises it are needed.
     const bare = excursion();
-    delete bare.durationMinutes;
-    delete bare.booking;
+    for (const field of ['durationMinutes', 'meetingPoint', 'presentation', 'bookingNumber']) delete bare[field];
     await assertSucceeds(setDoc(doc(db, 'trips/t1/places/e3'), bare));
   });
 
@@ -164,12 +163,16 @@ describe('excursions of a cruise (récit 138)', () => {
     const db = as(env, NEIGHBOUR);
     await assertFails(setDoc(doc(db, 'trips/t1/places/p1'), place({ durationMinutes: 60 })));
     await assertFails(setDoc(doc(db, 'trips/t1/places/p2'), place({ byShip: true })));
-    await assertFails(setDoc(doc(db, 'trips/t1/places/p3'), place({ booking: 'Quai 3' })));
+    await assertFails(setDoc(doc(db, 'trips/t1/places/p3'), place({ meetingPoint: 'Quai 3' })));
+    await assertFails(setDoc(doc(db, 'trips/t1/places/p4'), place({ presentation: 'Le fjord' })));
+    await assertFails(setDoc(doc(db, 'trips/t1/places/p5'), place({ bookingNumber: '4521' })));
     await assertFails(setDoc(doc(db, 'trips/t1/places/e1'), excursion({ durationMinutes: 0 })));
     await assertFails(setDoc(doc(db, 'trips/t1/places/e2'), excursion({ durationMinutes: 1441 })));
     await assertFails(setDoc(doc(db, 'trips/t1/places/e3'), excursion({ durationMinutes: 1.5 })));
     await assertFails(setDoc(doc(db, 'trips/t1/places/e4'), excursion({ byShip: 'oui' })));
-    await assertFails(setDoc(doc(db, 'trips/t1/places/e5'), excursion({ booking: 'x'.repeat(201) })));
-    await assertFails(setDoc(doc(db, 'trips/t1/places/e6'), excursion({ booking: '' })));
+    await assertFails(setDoc(doc(db, 'trips/t1/places/e5'), excursion({ meetingPoint: 'x'.repeat(201) })));
+    await assertFails(setDoc(doc(db, 'trips/t1/places/e6'), excursion({ presentation: 'x'.repeat(601) })));
+    await assertFails(setDoc(doc(db, 'trips/t1/places/e7'), excursion({ bookingNumber: 'x'.repeat(61) })));
+    await assertFails(setDoc(doc(db, 'trips/t1/places/e8'), excursion({ meetingPoint: '' })));
   });
 });

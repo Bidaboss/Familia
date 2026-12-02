@@ -241,27 +241,79 @@ private fun ExcursionLengthAndWho(state: PlaceEditUiState.Editing, onChange: ((P
     }
 }
 
-/** Récit 138, an excursion: « Réservation / point de rendez-vous », one line of at most 200 characters. */
+/**
+ * Récit 138, an excursion: « Point de rencontre », « Présentation » (two or three lines) and
+ * « N° de réservation », each optional; a follower reads those that are filled.
+ */
 @Composable
-private fun ExcursionBooking(state: PlaceEditUiState.Editing, onChange: ((PlaceForm) -> PlaceForm) -> Unit) {
+private fun ExcursionDetails(state: PlaceEditUiState.Editing, onChange: ((PlaceForm) -> PlaceForm) -> Unit) {
     val form = state.form
-    val label = stringResource(R.string.place_tile_booking)
+    ExcursionText(
+        state, stringResource(R.string.place_tile_meeting), form.meetingPoint, stringResource(R.string.place_meeting_example),
+        PlaceFormError.MeetingPointTooLong, lines = 1,
+    ) { value -> onChange { it.copy(meetingPoint = value) } }
+    ExcursionText(
+        state, stringResource(R.string.place_tile_presentation), form.presentation, stringResource(R.string.place_presentation_example),
+        PlaceFormError.PresentationTooLong, lines = 3,
+    ) { value -> onChange { it.copy(presentation = value) } }
+    ExcursionText(
+        state, stringResource(R.string.place_tile_booking_number), form.bookingNumber, stringResource(R.string.place_booking_number_example),
+        PlaceFormError.BookingTooLong, lines = 1,
+    ) { value -> onChange { it.copy(bookingNumber = value.take(MAX_EXCURSION_BOOKING + 10)) } }
+}
+
+@Composable
+private fun ExcursionText(
+    state: PlaceEditUiState.Editing,
+    label: String,
+    value: String,
+    example: String,
+    tooLong: PlaceFormError,
+    lines: Int,
+    onValue: (String) -> Unit,
+) {
     if (state.canEdit) {
         FormLabel(label)
         OutlinedTextField(
-            value = form.booking,
-            onValueChange = { value -> onChange { it.copy(booking = value) } },
-            isError = PlaceFormError.BookingTooLong in state.errors,
-            singleLine = true,
-            placeholder = { Text(stringResource(R.string.place_booking_example)) },
+            value = value,
+            onValueChange = onValue,
+            isError = tooLong in state.errors,
+            singleLine = lines == 1,
+            minLines = if (lines == 1) 1 else 2,
+            maxLines = if (lines == 1) 1 else 5,
+            placeholder = { Text(example) },
             shape = RoundedCornerShape(16.dp),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )
-        errorMessage(state.errors, PlaceFormError.BookingTooLong)?.let { FormHint(it, isError = true) }
-    } else if (form.booking.isNotBlank()) {
+        errorMessage(state.errors, tooLong)?.let { FormHint(it, isError = true) }
+    } else if (value.isNotBlank()) {
         FormLabel(label)
-        Text(form.booking.trim(), style = MaterialTheme.typography.bodyLarge)
+        Text(value.trim(), style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/**
+ * The presentation of an excursion on its fiche (récit 138): three lines, then « Lire la suite » to
+ * open it all and « Replier » to close it again.
+ */
+@Composable
+private fun ExcursionPresentation(text: String) {
+    var open by rememberSaveable { mutableStateOf(false) }
+    var long by remember { mutableStateOf(false) }
+    TripTile(Icons.Outlined.Explore, stringResource(R.string.place_tile_presentation)) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = if (open) Int.MAX_VALUE else 3,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            onTextLayout = { if (!open) long = it.hasVisualOverflow },
+        )
+        if (long || open) {
+            TextButton(onClick = { open = !open }, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text(stringResource(if (open) R.string.place_presentation_less else R.string.place_presentation_more))
+            }
+        }
     }
 }
 
@@ -372,7 +424,7 @@ private fun FormContent(
         // Fiche d'un lieu C: the notes and the cost in one tile.
         val symbol = currencySymbol(state.currency)
         if (state.canEdit || form.note.isNotBlank() || form.cost.isNotBlank()) TripTile(Icons.Outlined.EditNote, stringResource(R.string.place_tile_note_cost)) {
-            if (state.kind == TripPlaceKind.Excursion) ExcursionBooking(state, onChange)
+            if (state.kind == TripPlaceKind.Excursion) ExcursionDetails(state, onChange)
             if (state.canEdit || form.note.isNotBlank()) {
                 if (state.canEdit) {
                     FormLabel(stringResource(R.string.place_tile_note))
@@ -607,7 +659,8 @@ private fun PlaceFiche(state: PlaceEditUiState.Editing) {
             if (state.kind == TripPlaceKind.Excursion) {
                 parseDuration(form.duration)?.let { FicheLine(stringResource(R.string.place_fiche_duration), durationText(it)) }
                 FicheLine(stringResource(R.string.place_fiche_excursion_who), stringResource(if (form.byShip) R.string.excursion_by_ship else R.string.excursion_our_way))
-                form.booking.trim().takeIf { it.isNotEmpty() }?.let { FicheLine(stringResource(R.string.place_fiche_booking), it) }
+                form.meetingPoint.trim().takeIf { it.isNotEmpty() }?.let { FicheLine(stringResource(R.string.place_fiche_meeting), it) }
+                form.bookingNumber.trim().takeIf { it.isNotEmpty() }?.let { FicheLine(stringResource(R.string.place_fiche_booking), it) }
             }
             if (form.cost.isNotBlank()) FicheLine(stringResource(R.string.place_fiche_cost), "${form.cost} ${currencySymbol(state.currency)}")
         }
@@ -632,6 +685,7 @@ private fun PlaceFiche(state: PlaceEditUiState.Editing) {
                 }
             }
         }
+        if (state.kind == TripPlaceKind.Excursion) form.presentation.trim().takeIf { it.isNotEmpty() }?.let { ExcursionPresentation(it) }
         TripTile(Icons.Outlined.EditNote, stringResource(R.string.place_fiche_notes)) {
             Text(form.note.trim().ifEmpty { stringResource(R.string.place_fiche_no_note) }, style = MaterialTheme.typography.bodyLarge)
         }
@@ -720,6 +774,8 @@ private fun errorMessage(errors: Set<PlaceFormError>, vararg kinds: PlaceFormErr
             PlaceFormError.NoteTooLong -> R.string.error_place_note_too_long
             PlaceFormError.CostInvalid -> R.string.error_place_cost
             PlaceFormError.DurationInvalid -> R.string.error_place_duration
+            PlaceFormError.MeetingPointTooLong -> R.string.error_place_meeting_too_long
+            PlaceFormError.PresentationTooLong -> R.string.error_place_presentation_too_long
             PlaceFormError.BookingTooLong -> R.string.error_place_booking_too_long
         },
     )

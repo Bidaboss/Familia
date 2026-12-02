@@ -36,24 +36,29 @@ class ExcursionTest {
     }
 
     @Test
-    fun `an excursion keeps its length, who organises it and its booking, another kind does not`() {
-        val form = PlaceForm(name = " Le fjord en bateau ", arriveTime = LocalTime.of(9, 0), cost = "79", day = LocalDate.of(2027, 9, 2), duration = "3 h", byShip = false, booking = " Quai 3 ")
+    fun `an excursion keeps its length, who organises it and where to meet, what it is and its booking, another kind does not`() {
+        val form = PlaceForm(name = " Le fjord en bateau ", arriveTime = LocalTime.of(9, 0), cost = "79", day = LocalDate.of(2027, 9, 2), duration = "3 h", byShip = false, meetingPoint = " Quai 3 ", presentation = "Le fjord vu du pont.", bookingNumber = "4521")
         val excursion = form.toPlace("e1", "s1", TripPlaceKind.Excursion)
         assertEquals("Le fjord en bateau", excursion.name)
         assertEquals(180, excursion.durationMinutes)
         assertEquals(false, excursion.byShip)
-        assertEquals("Quai 3", excursion.booking)
+        assertEquals("Quai 3", excursion.meetingPoint)
+        assertEquals("Le fjord vu du pont.", excursion.presentation)
+        assertEquals("4521", excursion.bookingNumber)
         assertEquals(LocalDate.of(2027, 9, 2), excursion.day)
         assertEquals(79.0, excursion.cost!!, 0.0)
         val spot = form.toPlace("p1", "s1", TripPlaceKind.Spot)
         assertNull(spot.durationMinutes)
         assertNull(spot.byShip)
-        assertNull(spot.booking)
+        assertNull(spot.meetingPoint)
+        assertNull(spot.presentation)
+        assertNull(spot.bookingNumber)
         // Back in the form, as typed.
         val again = PlaceForm.from(excursion)
         assertEquals("3 h", again.duration)
         assertFalse(again.byShip)
-        assertEquals("Quai 3", again.booking)
+        assertEquals("Quai 3", again.meetingPoint)
+        assertEquals("4521", again.bookingNumber)
     }
 
     @Test
@@ -61,7 +66,9 @@ class ExcursionTest {
         assertTrue(PlaceForm().byShip)
         assertEquals(emptySet<PlaceFormError>(), validate(PlaceForm(name = "Le fjord")))
         assertTrue(PlaceFormError.DurationInvalid in validate(PlaceForm(name = "Le fjord", duration = "longtemps")))
-        assertTrue(PlaceFormError.BookingTooLong in validate(PlaceForm(name = "Le fjord", booking = "x".repeat(201))))
+        assertTrue(PlaceFormError.MeetingPointTooLong in validate(PlaceForm(name = "Le fjord", meetingPoint = "x".repeat(201))))
+        assertTrue(PlaceFormError.PresentationTooLong in validate(PlaceForm(name = "Le fjord", presentation = "x".repeat(601))))
+        assertTrue(PlaceFormError.BookingTooLong in validate(PlaceForm(name = "Le fjord", bookingNumber = "x".repeat(61))))
     }
 
     @Test

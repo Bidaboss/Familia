@@ -49,8 +49,12 @@ data class TripPlace(
     val durationMinutes: Int? = null,
     /** Récit 138, an excursion: « ⚓ Du bateau » (true) or « 🏠 À notre façon » (false); null for the other kinds. */
     val byShip: Boolean? = null,
-    /** Récit 138, an excursion: its booking or where to meet (« Ticket n° 12 · Quai 3 »), null for none. */
-    val booking: String? = null,
+    /** Récit 138, an excursion: where to meet (« Quai 3, devant le bateau »), null for none. */
+    val meetingPoint: String? = null,
+    /** Récit 138, an excursion: what it is, in two or three lines, null for none. */
+    val presentation: String? = null,
+    /** Récit 138, an excursion: the number of its booking (« 4521 »), never guessed, null for none. */
+    val bookingNumber: String? = null,
 ) {
     val hasPosition: Boolean get() = lat != null && lng != null
 }

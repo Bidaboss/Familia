@@ -30,8 +30,10 @@ data class PlaceForm(
     val duration: String = "",
     /** Récit 138, an excursion: « ⚓ Du bateau » (the default) or « 🏠 À notre façon ». */
     val byShip: Boolean = true,
-    /** Récit 138, an excursion: the booking or the meeting point. */
-    val booking: String = "",
+    /** Récit 138, an excursion: where to meet, what it is, the number of the booking. */
+    val meetingPoint: String = "",
+    val presentation: String = "",
+    val bookingNumber: String = "",
 ) {
     /** The place to save under [stepId], with the address and the point of [pick] when its name is still the one typed. */
     fun toPlace(id: String, stepId: String, kind: TripPlaceKind): TripPlace {
@@ -53,7 +55,9 @@ data class PlaceForm(
             checkOut = checkOut.takeIf { kind == TripPlaceKind.Lodging && checkIn != null && checkOut != null && checkIn < checkOut },
             durationMinutes = parseDuration(duration).takeIf { kind == TripPlaceKind.Excursion },
             byShip = byShip.takeIf { kind == TripPlaceKind.Excursion },
-            booking = booking.trim().ifEmpty { null }.takeIf { kind == TripPlaceKind.Excursion },
+            meetingPoint = meetingPoint.trim().ifEmpty { null }.takeIf { kind == TripPlaceKind.Excursion },
+            presentation = presentation.trim().ifEmpty { null }.takeIf { kind == TripPlaceKind.Excursion },
+            bookingNumber = bookingNumber.trim().ifEmpty { null }.takeIf { kind == TripPlaceKind.Excursion },
         )
     }
 
@@ -75,18 +79,23 @@ data class PlaceForm(
             checkOut = place.checkOut,
             duration = place.durationMinutes?.let(::durationText).orEmpty(),
             byShip = place.byShip ?: true,
-            booking = place.booking.orEmpty(),
+            meetingPoint = place.meetingPoint.orEmpty(),
+            presentation = place.presentation.orEmpty(),
+            bookingNumber = place.bookingNumber.orEmpty(),
         )
     }
 }
 
-enum class PlaceFormError { NameMissing, NameTooLong, NoteTooLong, CostInvalid, DurationInvalid, BookingTooLong }
+enum class PlaceFormError { NameMissing, NameTooLong, NoteTooLong, CostInvalid, DurationInvalid, MeetingPointTooLong, PresentationTooLong, BookingTooLong }
 
 /** Same limits as the security rules. */
 const val MAX_PLACE_NAME = 120
 const val MAX_PLACE_NOTE = 600
 const val MAX_PLACE_COST = 1_000_000.0
-const val MAX_PLACE_BOOKING = 200
+/** Récit 138: the limits of the texts of an excursion, as the security rules. */
+const val MAX_EXCURSION_MEETING = 200
+const val MAX_EXCURSION_PRESENTATION = 600
+const val MAX_EXCURSION_BOOKING = 60
 /** An excursion lasts at most a day. */
 const val MAX_EXCURSION_MINUTES = 24 * 60
 
@@ -97,7 +106,9 @@ fun validate(form: PlaceForm): Set<PlaceFormError> = buildSet {
     if (form.note.trim().length > MAX_PLACE_NOTE) add(PlaceFormError.NoteTooLong)
     if (form.cost.isNotBlank() && parseCost(form.cost) == null) add(PlaceFormError.CostInvalid)
     if (form.duration.isNotBlank() && parseDuration(form.duration) == null) add(PlaceFormError.DurationInvalid)
-    if (form.booking.trim().length > MAX_PLACE_BOOKING) add(PlaceFormError.BookingTooLong)
+    if (form.meetingPoint.trim().length > MAX_EXCURSION_MEETING) add(PlaceFormError.MeetingPointTooLong)
+    if (form.presentation.trim().length > MAX_EXCURSION_PRESENTATION) add(PlaceFormError.PresentationTooLong)
+    if (form.bookingNumber.trim().length > MAX_EXCURSION_BOOKING) add(PlaceFormError.BookingTooLong)
 }
 
 /**
