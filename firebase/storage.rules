@@ -205,6 +205,26 @@ service firebase.storage {
                 != 'trips/' + tripId + '/cover/' + authorId + '/' + fileName.split('[-.]')[0]);
     }
 
+    // Récit 140: the photo of their own for a step, trips/{tripId}/stepcover/{stepId}/{authorId}/{photoId}.jpg
+    // (1600 px, 500 KB at most) and its {photoId}-thumb.jpg, sent by a participant to their own folder
+    // before trips/{tripId}/covers/{stepId} names it (firestore.rules). Read by the followers. Its sender
+    // removes it, and any member a photo the step no longer names. The step or the trip removed, the
+    // server removes them.
+    match /trips/{tripId}/stepcover/{stepId}/{authorId}/{fileName} {
+      allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
+      allow create: if isMember()
+        && resource == null
+        && authorId == myMemberId()
+        && myMemberId() in tripData(tripId).participantIds
+        && ((fileName.matches('^[A-Za-z0-9]{1,40}[.]jpg$') && isJpegUnder(512 * 1024))
+            || (fileName.matches('^[A-Za-z0-9]{1,40}-thumb[.]jpg$') && isJpegUnder(64 * 1024)));
+      allow delete: if isMember()
+        && (authorId == myMemberId()
+            || !firestore.exists(docPath('trips/' + tripId + '/covers/' + stepId))
+            || firestore.get(docPath('trips/' + tripId + '/covers/' + stepId)).data.get('photo', null)
+                != 'trips/' + tripId + '/stepcover/' + stepId + '/' + authorId + '/' + fileName.split('[-.]')[0]);
+    }
+
     match /trips/{tripId}/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
       allow create, update: if isMember()

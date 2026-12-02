@@ -1,5 +1,5 @@
 // Rules of the photo of a trip: only the one added by hand (récit 124 b, demande du 29/11 soir);
-// the photos once chosen with « Autre photo » are only read and removed. Fictional family: adult1 creates the trip, adult3
+// the photos once chosen with « Autre photo » are only read and removed; récit 140, the photo chosen for a step. Fictional family: adult1 creates the trip, adult3
 // takes part, adult2 only follows it.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
@@ -114,5 +114,51 @@ describe('a photo of their own for the cover (récit 124 b)', () => {
     await assertSucceeds(deleteDoc(doc(as(env, ADMIN), 'trips/t1/covers/_own')));
     await setDoc(doc(as(env, ADULT), 'trips/t1/covers/_own'), ownCover(ADULT));
     await assertSucceeds(deleteDoc(doc(as(env, ADULT), 'trips/t1/covers/_own')));
+  });
+});
+
+/** A photo chosen by [who] for the step s1 (récit 140). */
+function stepCover(who, overrides = {}) {
+  return {
+    photo: `trips/t1/stepcover/s1/${who.memberId}/p1`,
+    credit: `Photo de ${who.memberId}`,
+    byId: who.memberId,
+    updatedAt: serverTimestamp(),
+    ...overrides,
+  };
+}
+
+describe('the photo chosen for a step (récit 140)', () => {
+  test('a participant puts a photo they sent, or one of the album of the trip; the followers read it', async () => {
+    await assertSucceeds(setDoc(doc(as(env, NEIGHBOUR), 'trips/t1/covers/s1'), stepCover(NEIGHBOUR)));
+    await assertSucceeds(setDoc(doc(as(env, ADULT), 'trips/t1/covers/s1'), stepCover(ADULT, { photo: 'trips/t1/adult3/7' })));
+    await assertSucceeds(getDoc(doc(as(env, OTHER_ADULT), 'trips/t1/covers/s1')));
+    await assertFails(getDoc(doc(as(env, STRANGER), 'trips/t1/covers/s1')));
+  });
+
+  test('never a follower who does not go, nor a step that does not exist', async () => {
+    await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'trips/t1/covers/s1'), stepCover(OTHER_ADULT)));
+    await assertFails(setDoc(doc(as(env, ADMIN), 'trips/t1/covers/s1'), stepCover(ADMIN)));
+    await assertFails(setDoc(doc(as(env, ADULT), 'trips/t1/covers/s9'), stepCover(ADULT, { photo: 'trips/t1/stepcover/s9/adult1/p1' })));
+  });
+
+  test('only a photo of their own folder of this step, or of the album of this trip, credited with their first name', async () => {
+    const db = as(env, ADULT);
+    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), stepCover(ADULT, { photo: 'trips/t1/stepcover/s1/adult3/p1' })));
+    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), stepCover(ADULT, { photo: 'trips/t1/stepcover/s2/adult1/p1' })));
+    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), stepCover(ADULT, { photo: 'trips/t2/adult3/7' })));
+    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), stepCover(ADULT, { photo: 'trips/t1/adult3/31' })));
+    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), stepCover(ADULT, { photo: 'trips/t1/cover/adult1/p1' })));
+    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), stepCover(ADULT, { credit: 'Photo de quelqu’un' })));
+    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), stepCover(ADULT, { byId: NEIGHBOUR.memberId })));
+    await assertFails(setDoc(doc(db, 'trips/t1/covers/s1'), stepCover(ADULT, { url: 'https://upload.wikimedia.org/a.jpg' })));
+    // A photo of a step never goes under « _own ».
+    await assertFails(setDoc(doc(db, 'trips/t1/covers/_own'), stepCover(ADULT)));
+  });
+
+  test('« Remettre la photo automatique »: any participant takes it back, never a follower', async () => {
+    await setDoc(doc(as(env, ADULT), 'trips/t1/covers/s1'), stepCover(ADULT));
+    await assertFails(deleteDoc(doc(as(env, OTHER_ADULT), 'trips/t1/covers/s1')));
+    await assertSucceeds(deleteDoc(doc(as(env, NEIGHBOUR), 'trips/t1/covers/s1')));
   });
 });

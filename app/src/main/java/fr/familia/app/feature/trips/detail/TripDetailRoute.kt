@@ -168,6 +168,46 @@ fun TripDetailRoute(
             }
         }
     }
+    // Récit 140: the photo chosen for each step, sent first then named by covers/{stepId}, or one of the album.
+    val stepCovers by remember(repo, tripId) { repo?.observeStepCovers(tripId) ?: kotlinx.coroutines.flow.flowOf(emptyMap()) }
+        .collectAsStateWithLifecycle(emptyMap())
+    var choosingStep by remember { mutableStateOf(false) }
+    val stepCover: (String, StepCoverChoice) -> Unit = { stepId, choice ->
+        val saver = ownSaver
+        if (repo != null && saver != null && !choosingStep) {
+            choosingStep = true
+            scope.launch {
+                val before = stepCovers[stepId]?.url?.removeSuffix(".jpg")
+                var sent: String? = null
+                var saved: String? = null
+                try {
+                    when (choice) {
+                        StepCoverChoice.Auto -> repo.removeStepCover(tripId, stepId)
+                        is StepCoverChoice.Album -> {
+                            saved = StepCover.albumBase(choice.photo)
+                            repo.chooseStepCover(tripId, stepId, saved, currentMember)
+                        }
+                        is StepCoverChoice.Gallery -> {
+                            sent = saver.prepare(null, fr.familia.app.core.photo.PhotoEdit.Picked(choice.uri)) {
+                                StepCover.uploadBase(tripId, stepId, currentMember.id, fr.familia.app.core.photo.SinglePhoto.newId())
+                            }
+                            saved = sent
+                            repo.chooseStepCover(tripId, stepId, sent!!, currentMember)
+                        }
+                    }
+                    // A file sent for this step and no longer named goes; a photo of the album stays in the album.
+                    if (StepCover.isUpload(before, tripId, stepId)) saver.cleanUp(previous = before, saved = saved)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    saver.cleanUp(previous = sent, saved = null)
+                    Toast.makeText(context, R.string.trip_cover_own_failed, Toast.LENGTH_LONG).show()
+                } finally {
+                    choosingStep = false
+                }
+            }
+        }
+    }
     var voiceStep by rememberSaveable { mutableStateOf<String?>(null) }
     val quickAdd = stay?.let { today ->
         val id = today.step.id
@@ -231,6 +271,11 @@ fun TripDetailRoute(
         },
         cruise = shown?.trip?.kind == fr.familia.app.core.model.TripKind.Cruise,
         currency = shown?.trip?.currency,
+        stepCovers = stepCovers,
+        onStepCover = stepCover.takeIf { shown?.isParticipant == true && repo != null && ownSaver != null },
+        choosingStepCover = choosingStep,
+        // Only the photos kept in the folder of the trip: the rules name no other (a photo moved in from elsewhere keeps its own).
+        tripPhotos = photos.photos.filter { it.folder == fr.familia.app.feature.trips.photos.tripAlbumFolder(tripId) },
     )
     // Retour du 25/11 soir : the car and bus lines of « Le trajet » show their time by road.
     androidx.compose.runtime.CompositionLocalProvider(LocalRoadRoutes provides sharedRoadRoutes) {

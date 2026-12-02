@@ -50,7 +50,7 @@ import { actorUid, changeNotice, EventData, hasVisibleChange, Member, Notice, pa
 import { comingMembers, deleteEventAnswers, loadMembers, deleteMemberData, memberForUid, notify, notifyChange, releaseBringOf, Sender, sendDayBeforeReminders } from './store';
 import { deleteExpenseBook, ExpenseData, historyEntry, writeExpenseHistory } from './expenses';
 import {
-  addTripPhotoToBurst, deleteStepFilms, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteTripContents, isNewArrival, notifyArrival, sendArrivalReminders, StepData,
+  addTripPhotoToBurst, deleteStepFilms, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteStepCover, deleteTripContents, isNewArrival, notifyArrival, sendArrivalReminders, StepData,
   sendTripPhotoDigests, TripDocumentData, tripDocumentFile, voiceNoteFile,
 } from './trips';
 import {
@@ -758,6 +758,10 @@ export const onStepDeletedWord = onDocumentDeleted('trips/{tripId}/steps/{stepId
     deleteStepVoiceNotes(getFirestore(), event.params.tripId, event.params.stepId),
     // And its films of the day (récit 108).
     deleteStepFilms(getFirestore(), event.params.tripId, event.params.stepId),
+    // And the photo chosen for it (récit 140), with the files sent for it.
+    deleteStepCover(getFirestore(), event.params.tripId, event.params.stepId, async (prefix) => {
+      await getStorage().bucket().deleteFiles({ prefix });
+    }),
   ]);
   for (const r of results) if (r.status === 'rejected') throw r.reason;
 });

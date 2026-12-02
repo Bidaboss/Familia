@@ -319,6 +319,43 @@ describe('photo of their own for the cover of a trip (récit 124 b)', () => {
   });
 });
 
+describe('photo of their own for a step of a trip (récit 140)', () => {
+  let n = 0;
+  const file = (author, name) => `trips/q${n}/stepcover/s1/${author}/${name}`;
+  beforeEach(async () => {
+    n += 1;
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `trips/q${n}`), {
+        title: 'Escales', creatorId: 'adult1', participantIds: ['adult1', 'adult3'], readerIds: ['adult1', 'adult3', 'admin1'],
+      });
+    });
+  });
+
+  test('a participant sends it to their own folder, small JPEG only; the followers read it', async () => {
+    await assertSucceeds(uploadString(ref(storageAs(NEIGHBOUR), file('adult3', 'p1.jpg')), 'x'.repeat(300 * 1024), 'raw', jpeg));
+    await assertSucceeds(uploadString(ref(storageAs(NEIGHBOUR), file('adult3', 'p1-thumb.jpg')), 'x'.repeat(30 * 1024), 'raw', jpeg));
+    await assertFails(uploadString(ref(storageAs(NEIGHBOUR), file('adult3', 'p1.jpg')), 'y', 'raw', jpeg));
+    await assertFails(uploadString(ref(storageAs(NEIGHBOUR), file('adult1', 'p2.jpg')), 'x', 'raw', jpeg));
+    await assertFails(uploadString(ref(storageAs(NEIGHBOUR), file('adult3', 'p3.jpg')), 'x'.repeat(513 * 1024), 'raw', jpeg));
+    await assertFails(uploadString(ref(storageAs(NEIGHBOUR), file('adult3', 'p3.png')), 'x', 'raw', { contentType: 'image/png' }));
+    // A follower who does not go sends none.
+    await assertFails(uploadString(ref(storageAs(ADMIN), file('admin1', 'p4.jpg')), 'x', 'raw', jpeg));
+    await assertSucceeds(getBytes(ref(storageAs(ADMIN), file('adult3', 'p1.jpg'))));
+    await assertFails(getBytes(ref(storageAs(OTHER_ADULT), file('adult3', 'p1.jpg'))));
+  });
+
+  test('its sender removes it; the others only a photo the step no longer names', async () => {
+    for (const name of ['p1.jpg', 'p0.jpg']) await uploadString(ref(storageAs(NEIGHBOUR), file('adult3', name)), 'x', 'raw', jpeg);
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `trips/q${n}/covers/s1`), { photo: `trips/q${n}/stepcover/s1/adult3/p1` });
+    });
+    await assertFails(deleteObject(ref(storageAs(ADULT), file('adult3', 'p1.jpg'))));
+    await assertSucceeds(deleteObject(ref(storageAs(ADULT), file('adult3', 'p0.jpg'))));
+    await assertSucceeds(deleteObject(ref(storageAs(NEIGHBOUR), file('adult3', 'p1.jpg'))));
+    await assertFails(deleteObject(ref(storageAs(STRANGER), file('adult3', 'p1-thumb.jpg'))));
+  });
+});
+
 describe('photos of the gift lists (récit 44)', () => {
   // Each test has its own lists, so a file left by another test never gets in the way.
   let n = 0;

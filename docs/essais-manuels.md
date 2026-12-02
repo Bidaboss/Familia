@@ -3304,3 +3304,15 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 3. Toucher « 🍽️ Resto » sous un jour, puis choisir un restaurant dans la recherche. Le formulaire s'ouvre dans la feuille du milieu, comme avant, avec une seule carte et une seule poignée.
 4. Ajouter un hébergement ou un spot depuis le ＋ du fil : même chose, une seule feuille.
 5. Ouvrir un lieu déjà enregistré : sa fiche ne change pas.
+
+## Voyages : choisir la photo d'une étape (récit 140)
+
+Avant l'essai, il faut publier Firebase (règles et fonctions).
+
+1. Ouvrir la page d'une destination en tant que participant. En haut, la photo de l'étape s'affiche (celle trouvée automatiquement, ou le dessin). Un rond crème en haut à droite ouvre « Photo de l'étape ».
+2. « Choisir dans la galerie » : choisir une photo. Elle remplace la photo de l'étape sur la page et sur la vignette de la liste des étapes, chez tout le monde, avec « Photo de <prénom> ».
+3. « Choisir parmi les photos du voyage » (seulement si l'album du voyage contient des photos) : toucher une photo de la grille. Elle devient la photo de l'étape.
+4. « Remettre la photo automatique » (seulement quand une photo a été choisie) : la photo trouvée automatiquement revient.
+5. En suiveur (sans participer) : on voit la photo choisie, mais pas le rond crème.
+6. Supprimer une étape qui a une photo choisie, puis ajouter une étape au même endroit : elle reprend la photo automatique.
+7. Hors ligne, choisir une photo dans la galerie : un message dit que la photo n'a pas pu être envoyée, et la photo de l'étape ne change pas.
