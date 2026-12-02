@@ -1,7 +1,5 @@
 package fr.familia.app.feature.trips.word
 
-import fr.familia.app.core.photo.rememberFullScreenPhotos
-import fr.familia.app.core.photo.opensFullScreen
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -17,10 +15,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,18 +62,20 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
+import fr.familia.app.core.album.previewAlbumPhotos
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.TripWord
 import fr.familia.app.core.photo.StorageImage
-import fr.familia.app.core.album.previewAlbumPhotos
+import fr.familia.app.core.photo.opensFullScreen
+import fr.familia.app.core.photo.rememberFullScreenPhotos
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.feature.trips.detail.previewTripDetail
-import java.time.Instant
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.form.FormDeleteButton
@@ -85,9 +87,11 @@ import fr.familia.app.core.ui.frenchDateTime
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripFormScaffold
 import fr.familia.app.feature.trips.detail.TripPathColors
+import fr.familia.app.feature.trips.detail.previewTripDetail
 import fr.familia.app.feature.trips.joinNames
 import fr.familia.app.feature.trips.stepTypeIcon
 import fr.familia.app.feature.trips.stepTypeLabel
+import java.time.Instant
 
 /** What the page of a word can ask for. The defaults do nothing, for previews and tests. */
 data class StepWordActions(
@@ -132,6 +136,8 @@ fun StepWordScreen(
         onBack = { if (hasChanges) confirmLeave = true else actions.onBack() },
         action = ready?.takeIf { it.canWrite }?.let { stringResource(if (it.word == null) R.string.word_publish else R.string.member_save) },
         busy = ready?.busy == true,
+        // Style D at the bottom, grey while nothing changed (photos B).
+        actionEnabled = ready?.canPublish == true,
         onAction = { if (ready?.canPublish == true) actions.onPublish() },
     ) {
         when (state) {
@@ -160,8 +166,12 @@ private fun WordContent(state: StepWordUiState.Ready, actions: StepWordActions, 
         }
         if (state.canWrite) WriteWord(state, actions) else ReadWord(state, actions)
         onSite()
-        // The comments come under a published word only (the rules check the same).
-        if (state.word != null && !state.busy) comments()
+        // The comments come under a published word only (the rules check the same), in their own card (photos C).
+        if (state.word != null && !state.busy) {
+            Surface(shape = RoundedCornerShape(20.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+                Box(Modifier.padding(16.dp)) { comments() }
+            }
+        }
     }
 }
 
@@ -172,7 +182,11 @@ private fun StepRecap(state: StepWordUiState.Ready, onEditStep: () -> Unit) {
     Surface(shape = RoundedCornerShape(20.dp), color = Color.White, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(40.dp).background(TripPathColors.Button, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                // The round pastille of the type, cream for an accommodation (photos B).
+                Box(
+                    Modifier.size(40.dp).background(if (step.type == StepType.Lodging) LodgingCream else TripPathColors.Button, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
                     Icon(stepTypeIcon(step.type), contentDescription = null, tint = TripPathColors.InkSoft)
                 }
                 Column(Modifier.weight(1f)) {
@@ -197,7 +211,11 @@ private fun StepRecap(state: StepWordUiState.Ready, onEditStep: () -> Unit) {
                     onClick = onEditStep,
                     colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
                     modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.word_edit_step), fontWeight = FontWeight.Bold) }
+                ) {
+                    Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.word_edit_step), fontWeight = FontWeight.Bold)
+                }
             }
         }
     }
@@ -232,7 +250,23 @@ private fun WriteWord(state: StepWordUiState.Ready, actions: StepWordActions) {
             modifier = Modifier.align(Alignment.End),
         )
     }
-    FormTile(Icons.Outlined.PhotoLibrary, stringResource(R.string.word_photos_title)) {
+    val chosen = state.draft.photoIds.size
+    FormTile(
+        Icons.Outlined.PhotoLibrary,
+        stringResource(R.string.word_photos_title),
+        // « 2 choisies sur 4 » in the title row (photos B).
+        trailing = if (state.album.isEmpty()) {
+            null
+        } else {
+            {
+                Text(
+                    pluralStringResource(R.plurals.word_photos_chosen, chosen, chosen, TripWord.MAX_PHOTOS),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        },
+    ) {
         if (state.album.isEmpty()) {
             FormHint(stringResource(R.string.word_photos_empty))
         } else {
@@ -246,20 +280,17 @@ private fun WriteWord(state: StepWordUiState.Ready, actions: StepWordActions) {
                     repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
                 }
             }
-            Text(
-                pluralStringResource(R.plurals.word_photos_chosen, state.draft.photoIds.size, state.draft.photoIds.size, TripWord.MAX_PHOTOS),
-                style = MaterialTheme.typography.bodyMedium,
-            )
         }
     }
     FormTile(Icons.Outlined.Groups, stringResource(R.string.word_who_title)) {
-        Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.primary.copy(alpha = 0.10f), modifier = Modifier.fillMaxWidth()) {
+        // Their faces, then « Ceux qui suivent le voyage · 13 personnes » (photos B).
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (state.followerFaces.isNotEmpty()) Faces(state.followerFaces)
             Text(
                 pluralStringResource(R.plurals.word_who_line, state.followers, state.followers),
                 style = MaterialTheme.typography.bodyLarge,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(12.dp),
+                modifier = Modifier.weight(1f),
             )
         }
         FormHint(stringResource(R.string.word_who_hint))
@@ -301,12 +332,19 @@ private fun ReadWord(state: StepWordUiState.Ready, actions: StepWordActions) {
         return
     }
     FormTile(Icons.Outlined.FavoriteBorder, stringResource(R.string.word_title)) {
-        Text(word.authorName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        word.createdAt?.let { Text(frenchDateTime(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+        // The face of the author, their name, the day and the hour (photos C).
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            state.author?.let { MemberAvatar(it, size = 40.dp) }
+            Column(Modifier.weight(1f)) {
+                Text(word.authorName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                word.createdAt?.let { Text(frenchDateTime(it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            }
+        }
         // A long press is a shortcut for the heart; the button under it stays, for whoever does not know it.
         Text(
             word.text,
-            style = MaterialTheme.typography.bodyLarge,
+            fontSize = 15.sp,
+            lineHeight = 21.sp,
             modifier = Modifier.fillMaxWidth().combinedClickable(
                 onClick = {},
                 onLongClick = actions.onHeart,
@@ -352,38 +390,53 @@ private fun WordPhotos(photos: List<AlbumPhoto>) {
     }
 }
 
-/** The heart button (112 × 56 dp, with the number), then the faces and the names of those who put one. */
+/** The pink heart pill « ♥ 5 » (44 dp drawn in a 56 dp touch, photos C), then the faces and the names of those who put one. */
 @Composable
 private fun HeartRow(state: StepWordUiState.Ready, onHeart: () -> Unit) {
     val count = state.word?.heartIds?.size ?: 0
     val label = stringResource(if (state.hearted) R.string.word_heart_take else R.string.word_heart_put, count)
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Row(
+        Box(
             Modifier
-                .size(112.dp, 56.dp)
-                .clip(RoundedCornerShape(24.dp))
-                .background(MaterialTheme.colorScheme.error.copy(alpha = 0.10f))
+                .heightIn(min = 56.dp)
+                .widthIn(min = 80.dp)
+                .clip(RoundedCornerShape(28.dp))
                 .clickable(role = Role.Button, onClick = onHeart)
                 .clearAndSetSemantics { contentDescription = label; role = Role.Button },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.Center,
+            contentAlignment = Alignment.Center,
         ) {
-            Icon(
-                if (state.hearted) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.error,
-            )
-            Spacer(Modifier.width(8.dp))
-            Text(count.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+            Row(
+                Modifier.height(44.dp).background(HeartPink, RoundedCornerShape(22.dp)).padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    if (state.hearted) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    contentDescription = null,
+                    tint = HeartRed,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(count.toString(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = HeartRed)
+            }
         }
         if (state.hearts.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy((-10).dp)) {
-                state.hearts.take(4).forEach { MemberAvatar(it, size = 32.dp) }
-            }
+            Faces(state.hearts)
             Text(heartNames(state.hearts), style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
         }
     }
 }
+
+/** Up to 4 faces of 28 dp, one over the other (photos B and C). */
+@Composable
+private fun Faces(members: List<Member>) {
+    Row(horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+        members.take(4).forEach { MemberAvatar(it, size = 28.dp) }
+    }
+}
+
+private val LodgingCream = Color(0xFFFFF1D6)
+private val HeartPink = Color(0xFFFCE4EC)
+private val HeartRed = Color(0xFFC2185B)
 
 @Composable
 private fun heartNames(hearts: List<Member>): String {
@@ -421,6 +474,8 @@ internal fun previewStepWord(canWrite: Boolean, withWord: Boolean, isParticipant
         draft = WordDraft(saved?.text.orEmpty(), saved?.photoIds.orEmpty()),
         hasChanges = false,
         hearts = if (withWord) family else emptyList(),
+        followerFaces = family,
+        author = family[0],
     )
 }
 
