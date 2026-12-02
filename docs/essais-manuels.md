@@ -3203,3 +3203,12 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 6. Lecteur : la carte du mot commence par la photo et le prénom de l'auteur, la date et l'heure ; le texte est un peu plus grand ; les photos en mosaïque comme avant.
 7. Cœur : une pastille rose « ♥ 5 ». La toucher met ou retire ton cœur ; l'appui long sur le texte marche toujours. Visages et prénoms de ceux qui ont mis un cœur à droite.
 8. Les commentaires sont dans une carte blanche sous le mot.
+
+## Voyages : la grande vignette des films
+
+1. Ouvrir la page d'une étape avec au moins 2 photos ajoutées depuis l'étape. « Film de l'étape » est maintenant une grande vignette : la première photo du film, un ▶ blanc au milieu, en bas « Voir le film de l'étape » et « 12 photos · 30 s ».
+2. Toucher la vignette : le film se prépare (barre et « Annuler », comme avant), puis se lit.
+3. ⋯ blanc en haut à droite de la vignette : les mêmes actions qu'avant (Partager, Télécharger quand le film est prêt, Publier le film de la journée, Faire un vrai film avec une IA).
+4. Moins de 2 photos : la vignette est grisée et ne fait rien ; le texte dessous dit toujours qu'il faut 2 photos.
+5. « Photos du voyage » : le film du voyage a la même grande vignette, « Voir le film du voyage » et sa durée.
+6. Le lendemain d'une journée avec des photos non publiées en film : « Le film du … n'est pas encore publié » est dans un encadré crème, « Publier » à droite. Les films publiés montrent « Film du …, par … », leur durée dessous, et un rond ⬇ pour télécharger.
