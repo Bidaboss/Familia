@@ -4307,6 +4307,7 @@
     <string name="enrich_answer">Réponse de l\'IA</string>
     <string name="enrich_read">Analyser</string>
     <string name="enrich_step_check">Valider</string>
+    <string name="enrich_check_title">Valide ce qui est ajouté</string>
     <string name="enrich_new_destination">Nouvelle destination : %1$s</string>
     <string name="enrich_dates">Du %1$s au %2$s</string>
     <string name="enrich_place">%1$s · %2$s</string>
