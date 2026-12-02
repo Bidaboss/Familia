@@ -44,7 +44,7 @@ export async function onGazettePostRemoved(db: Firestore, remove: FileRemover, p
 export const PLACE_SHARE_MS = 2 * 60 * 60 * 1000;
 
 /**
- * The point of every position whose 2 h are over is erased, its town kept (« était à Lyon »): no
+ * The point of every position whose 2 h are over is erased, its town kept (« était à Clairval »): no
  * position is kept beyond (brief §5). Run by arrivalReminder every 30 minutes, no task of its own.
  * Returns how many were erased.
  */

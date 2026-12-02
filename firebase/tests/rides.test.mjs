@@ -35,7 +35,7 @@ beforeEach(async () => {
 
 const rideRef = (db, driverId = DRIVER.memberId) => doc(db, `events/e1/rides/${driverId}`);
 const offer = (overrides = {}) => ({
-  seats: 2, from: 'Lyon', leaveAt: '10:30', passengers: [],
+  seats: 2, from: 'Clairval', leaveAt: '10:30', passengers: [],
   createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...overrides,
 });
 

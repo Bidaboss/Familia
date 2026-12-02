@@ -3131,3 +3131,7 @@ Sur un téléphone en Android 10 ou plus :
 ## Nettoyage : lieux fictifs dans le code et les tests (appli)
 
 Rien à essayer dans l'appli : seuls des exemples changent (aperçus, tests, commentaires, essais). Les essais qui ont besoin d'une vraie ville (photo Wikipédia, géocodeur) prennent maintenant Toulouse.
+
+## Nettoyage : lieux fictifs dans le serveur et ses tests
+
+Rien à essayer : un commentaire des règles, un commentaire d'une fonction et des tests du serveur prennent un lieu fictif (« Clairval »). Les règles publiées ne changent pas de sens.
