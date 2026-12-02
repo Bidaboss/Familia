@@ -220,8 +220,10 @@ private fun DayRow(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKin
                 )
             }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Box(Modifier.weight(1f)) {
             MomentCard {
+              // Plus discrets A (02/12): the pastilles are inside the bottom of the card of the day, no row apart.
+              Column {
                 if (day.isEmpty) {
                     Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
                         Text(stringResource(R.string.day_nothing), style = MaterialTheme.typography.bodyMedium, color = InkSoft)
@@ -241,8 +243,9 @@ private fun DayRow(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKin
                         }
                     }
                 }
+                if (onAdd != null) Box(Modifier.padding(start = 4.dp)) { DayChips(long, onAdd) }
+              }
             }
-            if (onAdd != null) DayChips(long, onAdd)
         }
     }
 }

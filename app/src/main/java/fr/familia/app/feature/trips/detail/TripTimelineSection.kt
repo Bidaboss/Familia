@@ -45,6 +45,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.zIndex
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
@@ -727,7 +729,18 @@ private fun InsertPoint(spot: InsertSpot, actions: TimelineActions, hasDestinati
     if (actions.onInsertStep == null) return
     var open by remember { mutableStateOf(false) }
     val spoken = spot.after?.let { stringResource(R.string.timeline_insert_after_a11y, placeName(it)) } ?: stringResource(R.string.timeline_insert_start_a11y)
-    Box {
+    // Plus discrets A (02/12): a ＋ of 26 dp on the thread, steps 34 dp apart. Its row takes only
+    // PLUS_ROW in the column (34 dp with the two gaps of 8 dp), its zone of 56 dp goes over the gaps
+    // and stays above its neighbours for a touch.
+    Box(
+        Modifier
+            .zIndex(1f)
+            .layout { measurable, constraints ->
+                val zone = measurable.measure(constraints.copy(minHeight = 0))
+                val height = PLUS_ROW.roundToPx()
+                layout(zone.width, height) { zone.place(0, (height - zone.height) / 2) }
+            },
+    ) {
         Box(
             Modifier
                 .offset(x = (-4).dp)
@@ -738,10 +751,10 @@ private fun InsertPoint(spot: InsertSpot, actions: TimelineActions, hasDestinati
             contentAlignment = Alignment.Center,
         ) {
             Box(
-                Modifier.size(ROUND_SIZE).clip(CircleShape).background(Color.White).border(2.dp, Cream, CircleShape),
+                Modifier.size(PLUS_SIZE).clip(CircleShape).background(PlusCream).border(2.dp, PlusRing, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(Icons.Outlined.Add, contentDescription = null, tint = Ink, modifier = Modifier.size(24.dp))
+                Icon(Icons.Outlined.Add, contentDescription = null, tint = PlusRing, modifier = Modifier.size(18.dp))
             }
         }
         TimelineAddMenu(open, { open = false }, spot, actions, hasDestination)
@@ -822,7 +835,12 @@ private val Deep = TripSheetColors.Deep
 /** F2 §1: the rounds of the timeline, its thin line, the border of a « + », the round of the arrival, the menu. */
 private val ROUND_SIZE = 48.dp
 private val Thread = Color(0xFFB8C7D0)
-private val Cream = Color(0xFFEDE3D6)
+
+/** The ＋ between the steps (plus discrets A): 26 dp cream with a dark ring, in a row of 18 dp (34 dp between two steps). */
+private val PLUS_SIZE = 26.dp
+private val PLUS_ROW = 18.dp
+private val PlusCream = Color(0xFFFFF8EC)
+private val PlusRing = Color(0xFF3A2A1A)
 private val EndRound = Color(0xFF9FB2BD)
 private val MenuLine = Color(0xFFE6E9EE)
 private val InkMenuSoft = Color(0xFF55636B)
