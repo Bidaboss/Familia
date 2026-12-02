@@ -3231,3 +3231,11 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 4. Moins de 2 photos : la vignette est grisée et ne fait rien ; le texte dessous dit toujours qu'il faut 2 photos.
 5. « Photos du voyage » : le film du voyage a la même grande vignette, « Voir le film du voyage » et sa durée.
 6. Le lendemain d'une journée avec des photos non publiées en film : « Le film du … n'est pas encore publié » est dans un encadré crème, « Publier » à droite. Les films publiés montrent « Film du …, par … », leur durée dessous, et un rond ⬇ pour télécharger.
+
+## Voyages : carte satellite saturée (erreur 429 de Mapbox)
+
+1. Ouvrir la carte d'un voyage en Satellite, 3D. La carte est inclinée un peu moins qu'avant (45° au lieu de 60°) : le relief se voit toujours, mais Mapbox reçoit beaucoup moins de demandes de tuiles d'un coup.
+2. Déplacer et zoomer : les tuiles arrivent comme avant ; la carte ne charge plus les niveaux de zoom voisins à l'avance.
+3. Si Mapbox refuse l'imagerie satellite (au moins 8 tuiles refusées pour « trop de demandes ») : la carte passe d'elle-même en Rues pour cette ouverture, et un message en haut dit « L'imagerie satellite est saturée : la carte passe en Rues. Réessaie dans une minute. », avec « Réessayer » et une croix. Le réglage enregistré (Satellite) ne change pas.
+4. « Réessayer » redemande le satellite une fois ; la croix ferme le message et garde les Rues.
+5. Journal de la carte (admin, Plantages) : une rafale de refus est notée une fois puis toutes les 20, plus 80 lignes en 2 secondes, et « imagerie satellite saturée : passage en Rues » apparaît.
