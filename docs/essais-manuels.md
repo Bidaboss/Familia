@@ -3263,3 +3263,15 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 3. Toucher le haut ou le bas des cartes voisines, loin du ＋ : elles réagissent comme avant.
 4. Déplier une destination : les pastilles 🍽️ Resto et 📍 Spot sont DANS le bas de la carte de chaque jour, et non plus sur une rangée à part. Pour un jour vide, on voit « Rien de prévu » puis les pastilles dans la même carte.
 5. En suiveur, la carte d'un jour n'a pas de pastilles.
+
+## Voyages : excursions d'une croisière (récit 138)
+
+1. Ouvrir un voyage de type croisière et déplier une escale : sous chaque jour, il y a trois pastilles, « 🍽️ Resto », « 📍 Spot » et « 🧭 Excursion ».
+2. Toucher « 🧭 Excursion » sous le mardi. La page « Nouvelle excursion » s'ouvre directement sur le formulaire, sans recherche sur la carte, avec le mardi déjà choisi. Saisir le nom, le départ, une durée (« 3 h »), choisir « ⚓ Du bateau » ou « 🏠 À notre façon », puis un prix, une réservation ou un point de rendez-vous, et des notes. Valider avec « Ajouter l'excursion ».
+3. Dans la carte du mardi : un rond violet 🧭, le nom, « Excursion · 3 h · 79 € », l'étiquette violette « ⚓ Du bateau » (ou sable « 🏠 À notre façon ») et l'heure de départ à droite.
+4. Toucher l'excursion : sa fiche montre le jour, le départ, la durée, qui l'organise, la réservation et les notes. « Modifier » permet de tout changer, et la suppression se fait depuis le menu.
+5. Le ＋ du fil propose aussi « Ajouter une excursion », dans le groupe de la destination.
+6. Ouvrir un voyage classique ou un road trip : il n'y a ni pastille « Excursion » ni entrée dans le ＋.
+7. Passer une croisière en voyage classique : les excursions déjà ajoutées restent visibles.
+8. En suiveur (sans participer) : on voit les excursions, mais ni pastilles ni ＋.
+9. Saisir une durée impossible (« longtemps », « 25 h ») : un message rouge s'affiche sous le champ et l'enregistrement est refusé.

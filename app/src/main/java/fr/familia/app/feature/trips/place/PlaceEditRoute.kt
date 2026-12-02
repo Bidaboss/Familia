@@ -61,7 +61,8 @@ fun PlaceEditRoute(
         if (state == PlaceEditUiState.Done) onDone()
     }
     // Saved: Android stopping the app in the background brings back the same screen.
-    var searching by rememberSaveable { mutableStateOf(placeId == null && presetName == null) }
+    // Récit 138: an excursion is typed, the form opens at once, without the search of the map.
+    var searching by rememberSaveable { mutableStateOf(placeId == null && presetName == null && kind != TripPlaceKind.Excursion) }
     var chosen by rememberSaveable { mutableStateOf(placeId != null || presetName != null) }
     val editing = state as? PlaceEditUiState.Editing
     if (searching && editing != null && editing.canEdit) {

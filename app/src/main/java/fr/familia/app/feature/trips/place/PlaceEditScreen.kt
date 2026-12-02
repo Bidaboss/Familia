@@ -2,6 +2,8 @@ package fr.familia.app.feature.trips.place
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -21,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.CardTravel
 import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.Explore
 import androidx.compose.material.icons.outlined.Hotel
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Restaurant
@@ -94,6 +97,7 @@ fun placeKindIcon(kind: TripPlaceKind): ImageVector = when (kind) {
     TripPlaceKind.Lodging -> Icons.Outlined.Hotel
     TripPlaceKind.Restaurant -> Icons.Outlined.Restaurant
     TripPlaceKind.Spot -> Icons.Outlined.Place
+    TripPlaceKind.Excursion -> Icons.Outlined.Explore
 }
 
 /** « Hébergement », « Restaurant », « Spot ». */
@@ -103,6 +107,7 @@ fun placeKindLabel(kind: TripPlaceKind): String = stringResource(
         TripPlaceKind.Lodging -> R.string.place_kind_lodging
         TripPlaceKind.Restaurant -> R.string.place_kind_restaurant
         TripPlaceKind.Spot -> R.string.place_kind_spot
+        TripPlaceKind.Excursion -> R.string.place_kind_excursion
     },
 )
 
@@ -183,11 +188,89 @@ fun PlaceEditScreen(
     }
 }
 
+/** « Heure », « Départ » (an excursion, récit 138) or « Arrivée ». */
+private fun timeLabel(kind: TripPlaceKind): Int = when (kind) {
+    TripPlaceKind.Spot -> R.string.place_tile_time
+    TripPlaceKind.Excursion -> R.string.place_tile_departure
+    else -> R.string.place_tile_arrive
+}
+
+/**
+ * Récit 138, an excursion of a cruise: « Durée » as typed (« 3 h », « 2 h 30 ») and who organises
+ * it, « ⚓ Du bateau » or « 🏠 À notre façon », two buttons of 56 dp, the chosen one dark.
+ */
+@Composable
+private fun ExcursionLengthAndWho(state: PlaceEditUiState.Editing, onChange: ((PlaceForm) -> PlaceForm) -> Unit) {
+    val form = state.form
+    if (state.canEdit) {
+        val label = stringResource(R.string.place_tile_duration)
+        FormLabel(label)
+        OutlinedTextField(
+            value = form.duration,
+            onValueChange = { value -> onChange { it.copy(duration = value.take(12)) } },
+            isError = PlaceFormError.DurationInvalid in state.errors,
+            singleLine = true,
+            placeholder = { Text(stringResource(R.string.place_duration_example)) },
+            shape = RoundedCornerShape(16.dp),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+        )
+        val durationError = errorMessage(state.errors, PlaceFormError.DurationInvalid)
+        FormHint(durationError ?: stringResource(R.string.place_duration_hint), isError = durationError != null)
+        FormLabel(stringResource(R.string.place_fiche_excursion_who))
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            listOf(true to R.string.excursion_by_ship, false to R.string.excursion_our_way).forEach { (ship, text) ->
+                val chosen = form.byShip == ship
+                Box(
+                    Modifier
+                        .weight(1f)
+                        .heightIn(min = 56.dp)
+                        .clip(RoundedCornerShape(28.dp))
+                        .background(if (chosen) TripPathColors.Ink else Color.White)
+                        .border(1.5.dp, if (chosen) TripPathColors.Ink else Color(0xFF9DB7C4), RoundedCornerShape(28.dp))
+                        .selectable(selected = chosen, role = Role.RadioButton) { onChange { it.copy(byShip = ship) } }
+                        .padding(horizontal = 8.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(stringResource(text), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (chosen) Color.White else TripPathColors.Ink, maxLines = 1)
+                }
+            }
+        }
+    } else {
+        parseDuration(form.duration)?.let { Text(durationText(it), style = MaterialTheme.typography.bodyLarge) }
+        Text(stringResource(if (form.byShip) R.string.excursion_by_ship else R.string.excursion_our_way), style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+/** Récit 138, an excursion: « Réservation / point de rendez-vous », one line of at most 200 characters. */
+@Composable
+private fun ExcursionBooking(state: PlaceEditUiState.Editing, onChange: ((PlaceForm) -> PlaceForm) -> Unit) {
+    val form = state.form
+    val label = stringResource(R.string.place_tile_booking)
+    if (state.canEdit) {
+        FormLabel(label)
+        OutlinedTextField(
+            value = form.booking,
+            onValueChange = { value -> onChange { it.copy(booking = value) } },
+            isError = PlaceFormError.BookingTooLong in state.errors,
+            singleLine = true,
+            placeholder = { Text(stringResource(R.string.place_booking_example)) },
+            shape = RoundedCornerShape(16.dp),
+            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
+        )
+        errorMessage(state.errors, PlaceFormError.BookingTooLong)?.let { FormHint(it, isError = true) }
+    } else if (form.booking.isNotBlank()) {
+        FormLabel(label)
+        Text(form.booking.trim(), style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
 /** « Ajouter le restaurant » (règle des titres, 01/12). */
 private fun addLabel(kind: TripPlaceKind): Int = when (kind) {
     TripPlaceKind.Lodging -> R.string.place_add_lodging
     TripPlaceKind.Restaurant -> R.string.place_add_restaurant
     TripPlaceKind.Spot -> R.string.place_add_spot
+    TripPlaceKind.Excursion -> R.string.place_add_excursion
 }
 
 /** « Nouveau restaurant » when it is new, « Modifier le restaurant » for a participant, the name for a follower. */
@@ -199,6 +282,7 @@ private fun pageTitle(state: PlaceEditUiState.Editing): String = when {
             TripPlaceKind.Lodging -> R.string.place_new_lodging
             TripPlaceKind.Restaurant -> R.string.place_new_restaurant
             TripPlaceKind.Spot -> R.string.place_new_spot
+            TripPlaceKind.Excursion -> R.string.place_new_excursion
         },
     )
     else -> stringResource(
@@ -206,6 +290,7 @@ private fun pageTitle(state: PlaceEditUiState.Editing): String = when {
             TripPlaceKind.Lodging -> R.string.place_edit_lodging
             TripPlaceKind.Restaurant -> R.string.place_edit_restaurant
             TripPlaceKind.Spot -> R.string.place_edit_spot
+            TripPlaceKind.Excursion -> R.string.place_edit_excursion
         },
     )
 }
@@ -242,7 +327,8 @@ private fun FormContent(
                 val nameError = errorMessage(errors, PlaceFormError.NameMissing, PlaceFormError.NameTooLong)
                 FormHint(nameError ?: stringResource(R.string.place_name_hint), isError = nameError != null)
                 form.pick?.takeIf { it.name == form.name.trim() }?.address?.let { FormHint(it) }
-                if (onSearch != null) {
+                // Récit 138: an excursion is not searched on the map, its name is typed.
+                if (onSearch != null && state.kind != TripPlaceKind.Excursion) {
                     TextButton(onClick = onSearch, modifier = Modifier.heightIn(min = 56.dp)) {
                         Icon(Icons.Outlined.Search, contentDescription = null)
                         Spacer(Modifier.width(8.dp))
@@ -251,7 +337,7 @@ private fun FormContent(
                                 when (state.kind) {
                                     TripPlaceKind.Lodging -> R.string.place_choose_other_lodging
                                     TripPlaceKind.Restaurant -> R.string.place_choose_other_restaurant
-                                    TripPlaceKind.Spot -> R.string.place_choose_other_spot
+                                    TripPlaceKind.Spot, TripPlaceKind.Excursion -> R.string.place_choose_other_spot
                                 },
                             ),
                         )
@@ -268,7 +354,7 @@ private fun FormContent(
         TripTile(Icons.Outlined.Schedule, stringResource(if (state.kind == TripPlaceKind.Lodging) R.string.place_tile_stay_time else R.string.place_tile_day_time)) {
             if (state.stayStart != null && state.stayEnd != null) StayChoice(state, onChange)
             if (state.canEdit) {
-                FormLabel(stringResource(if (state.kind == TripPlaceKind.Spot) R.string.place_tile_time else R.string.place_tile_arrive))
+                FormLabel(stringResource(timeLabel(state.kind)))
                 TimeBox(
                     time = form.arriveTime,
                     onPick = { time -> onChange { it.copy(arriveTime = time) } },
@@ -280,11 +366,13 @@ private fun FormContent(
             } else {
                 Text(form.arriveTime?.let(::hourText) ?: stringResource(R.string.place_no_time), style = MaterialTheme.typography.bodyLarge)
             }
+            if (state.kind == TripPlaceKind.Excursion) ExcursionLengthAndWho(state, onChange)
         }
 
         // Fiche d'un lieu C: the notes and the cost in one tile.
         val symbol = currencySymbol(state.currency)
         if (state.canEdit || form.note.isNotBlank() || form.cost.isNotBlank()) TripTile(Icons.Outlined.EditNote, stringResource(R.string.place_tile_note_cost)) {
+            if (state.kind == TripPlaceKind.Excursion) ExcursionBooking(state, onChange)
             if (state.canEdit || form.note.isNotBlank()) {
                 if (state.canEdit) {
                     FormLabel(stringResource(R.string.place_tile_note))
@@ -334,7 +422,7 @@ private fun FormContent(
             }
         }
 
-        TripadvisorLink(form.name, state.destination)
+        if (state.kind != TripPlaceKind.Excursion) TripadvisorLink(form.name, state.destination)
 
         if (state.saveFailed) {
             Surface(shape = RoundedCornerShape(16.dp), color = LocalClayColors.current.card) {
@@ -455,6 +543,7 @@ internal fun placeKindColor(kind: TripPlaceKind): Color = when (kind) {
     TripPlaceKind.Lodging -> Color(0xFFFCEFD2)
     TripPlaceKind.Restaurant -> Color(0xFFFBE4E6)
     TripPlaceKind.Spot -> Color(0xFFE2F1E4)
+    TripPlaceKind.Excursion -> Color(0xFFE8E6F7)
 }
 
 /**
@@ -506,9 +595,20 @@ private fun PlaceFiche(state: PlaceEditUiState.Editing) {
                 }
             }
             FicheLine(
-                stringResource(if (state.kind == TripPlaceKind.Spot) R.string.place_fiche_time else R.string.place_fiche_arrival),
+                stringResource(
+                    when (state.kind) {
+                        TripPlaceKind.Spot -> R.string.place_fiche_time
+                        TripPlaceKind.Excursion -> R.string.place_fiche_departure
+                        else -> R.string.place_fiche_arrival
+                    },
+                ),
                 form.arriveTime?.let(::hourText) ?: stringResource(R.string.place_no_time),
             )
+            if (state.kind == TripPlaceKind.Excursion) {
+                parseDuration(form.duration)?.let { FicheLine(stringResource(R.string.place_fiche_duration), durationText(it)) }
+                FicheLine(stringResource(R.string.place_fiche_excursion_who), stringResource(if (form.byShip) R.string.excursion_by_ship else R.string.excursion_our_way))
+                form.booking.trim().takeIf { it.isNotEmpty() }?.let { FicheLine(stringResource(R.string.place_fiche_booking), it) }
+            }
             if (form.cost.isNotBlank()) FicheLine(stringResource(R.string.place_fiche_cost), "${form.cost} ${currencySymbol(state.currency)}")
         }
         val pick = form.pick?.takeIf { it.name == form.name.trim() }
@@ -535,7 +635,7 @@ private fun PlaceFiche(state: PlaceEditUiState.Editing) {
         TripTile(Icons.Outlined.EditNote, stringResource(R.string.place_fiche_notes)) {
             Text(form.note.trim().ifEmpty { stringResource(R.string.place_fiche_no_note) }, style = MaterialTheme.typography.bodyLarge)
         }
-        TripadvisorLink(form.name, state.destination)
+        if (state.kind != TripPlaceKind.Excursion) TripadvisorLink(form.name, state.destination)
         Spacer(Modifier.height(8.dp))
     }
 }
@@ -575,6 +675,7 @@ private fun deleteLabel(kind: TripPlaceKind): Int = when (kind) {
     TripPlaceKind.Lodging -> R.string.place_delete_lodging
     TripPlaceKind.Restaurant -> R.string.place_delete_restaurant
     TripPlaceKind.Spot -> R.string.place_delete_spot
+    TripPlaceKind.Excursion -> R.string.place_delete_excursion
 }
 
 @Composable
@@ -597,6 +698,7 @@ internal fun defaultHour(kind: TripPlaceKind): LocalTime = when (kind) {
     TripPlaceKind.Lodging -> LocalTime.of(16, 0)
     TripPlaceKind.Restaurant -> LocalTime.of(20, 0)
     TripPlaceKind.Spot -> LocalTime.of(10, 0)
+    TripPlaceKind.Excursion -> LocalTime.of(9, 0)
 }
 
 /** « 20 h 30 », « 9 h ». */
@@ -617,6 +719,8 @@ private fun errorMessage(errors: Set<PlaceFormError>, vararg kinds: PlaceFormErr
             PlaceFormError.NameTooLong -> R.string.error_event_place_too_long
             PlaceFormError.NoteTooLong -> R.string.error_place_note_too_long
             PlaceFormError.CostInvalid -> R.string.error_place_cost
+            PlaceFormError.DurationInvalid -> R.string.error_place_duration
+            PlaceFormError.BookingTooLong -> R.string.error_place_booking_too_long
         },
     )
 }

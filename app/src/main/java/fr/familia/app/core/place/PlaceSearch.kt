@@ -127,7 +127,8 @@ const val PLACE_SEARCH_MAX = 12
 private fun filters(kind: TripPlaceKind): List<String> = when (kind) {
     TripPlaceKind.Lodging -> listOf("[\"tourism\"~\"^(hotel|guest_house|hostel|motel|chalet|apartment|camp_site|caravan_site|alpine_hut)$\"]")
     TripPlaceKind.Restaurant -> listOf("[\"amenity\"~\"^(restaurant|cafe|fast_food|bar|pub|ice_cream|biergarten)$\"]")
-    TripPlaceKind.Spot -> listOf(
+    // Récit 138: an excursion is typed, never searched; as a spot if it ever is.
+    TripPlaceKind.Spot, TripPlaceKind.Excursion -> listOf(
         "[\"tourism\"~\"^(attraction|museum|viewpoint|gallery|zoo|theme_park|aquarium)$\"]",
         "[\"historic\"~\"^(castle|monument|ruins|memorial|archaeological_site|fort)$\"]",
         "[\"natural\"=\"beach\"]",
@@ -200,6 +201,7 @@ fun foundGenre(tag: String?, kind: TripPlaceKind): String = when (tag) {
         TripPlaceKind.Lodging -> "Hébergement"
         TripPlaceKind.Restaurant -> "Restaurant"
         TripPlaceKind.Spot -> "Lieu à voir"
+        TripPlaceKind.Excursion -> "Excursion"
     }
     else -> genreOf(tag)
 }

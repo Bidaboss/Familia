@@ -3065,9 +3065,9 @@ service cloud.firestore {
 
     function isValidTripPlace(p) {
       return p.keys().hasAll(['stepId', 'kind', 'name', 'address', 'lat', 'lng', 'arriveTime', 'note', 'cost', 'updatedAt'])
-        && p.keys().hasOnly(['stepId', 'kind', 'name', 'address', 'lat', 'lng', 'arriveTime', 'note', 'cost', 'updatedAt', 'day', 'checkIn', 'checkOut'])
+        && p.keys().hasOnly(['stepId', 'kind', 'name', 'address', 'lat', 'lng', 'arriveTime', 'note', 'cost', 'updatedAt', 'day', 'checkIn', 'checkOut', 'durationMinutes', 'byShip', 'booking'])
         && p.stepId is string
-        && p.kind in ['lodging', 'restaurant', 'spot']
+        && p.kind in ['lodging', 'restaurant', 'spot', 'excursion']
         && p.name is string && p.name.size() > 0 && p.name.size() <= 120
         && (p.address == null || (p.address is string && p.address.size() <= 200))
         && isValidTripPlacePosition(p)
@@ -3075,7 +3075,17 @@ service cloud.firestore {
         && (p.note == null || (p.note is string && p.note.size() <= 600))
         && (p.cost == null || (p.cost is number && p.cost >= 0 && p.cost <= 1000000))
         && isValidTripPlaceDays(p)
+        && isValidExcursionFields(p)
         && p.updatedAt == request.time;
+    }
+
+    // Récit 138: an excursion of a cruise may say how long it lasts (minutes, at most a day), who
+    // organises it (byShip: the ship, or the family « à notre façon ») and its booking or meeting
+    // point. Each is optional and only on an excursion.
+    function isValidExcursionFields(p) {
+      return (!('durationMinutes' in p) || (p.kind == 'excursion' && p.durationMinutes is int && p.durationMinutes >= 1 && p.durationMinutes <= 1440))
+        && (!('byShip' in p) || (p.kind == 'excursion' && p.byShip is bool))
+        && (!('booking' in p) || (p.kind == 'excursion' && p.booking is string && p.booking.size() > 0 && p.booking.size() <= 200));
     }
 
     // Récit 122: the day of a restaurant or a spot (« yyyy-MM-dd », absent = « À caser »), the nights

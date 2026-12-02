@@ -3,11 +3,15 @@ package fr.familia.app.core.model
 import java.time.LocalDate
 import java.time.LocalTime
 
-/** The three kinds of place a destination programmes (récit 103, règles 18 to 21), [key] as stored in Firestore. */
+/**
+ * The kinds of place a destination programmes (récit 103, règles 18 to 21), [key] as stored in
+ * Firestore; an excursion of a cruise (récit 138) is one more kind: a version without it skips it.
+ */
 enum class TripPlaceKind(val key: String) {
     Lodging("lodging"),
     Restaurant("restaurant"),
     Spot("spot"),
+    Excursion("excursion"),
     ;
 
     companion object {
@@ -41,6 +45,12 @@ data class TripPlace(
     val day: LocalDate? = null,
     val checkIn: LocalDate? = null,
     val checkOut: LocalDate? = null,
+    /** Récit 138, an excursion: how long it lasts in minutes, null when not said. */
+    val durationMinutes: Int? = null,
+    /** Récit 138, an excursion: « ⚓ Du bateau » (true) or « 🏠 À notre façon » (false); null for the other kinds. */
+    val byShip: Boolean? = null,
+    /** Récit 138, an excursion: its booking or where to meet (« Ticket n° 12 · Quai 3 »), null for none. */
+    val booking: String? = null,
 ) {
     val hasPosition: Boolean get() = lat != null && lng != null
 }

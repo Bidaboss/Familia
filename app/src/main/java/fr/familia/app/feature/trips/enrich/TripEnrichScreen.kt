@@ -507,6 +507,7 @@ private fun kindLabel(kind: TripPlaceKind): Int = when (kind) {
     TripPlaceKind.Lodging -> R.string.enrich_kind_lodging
     TripPlaceKind.Restaurant -> R.string.enrich_kind_restaurant
     TripPlaceKind.Spot -> R.string.enrich_kind_spot
+    TripPlaceKind.Excursion -> R.string.enrich_kind_excursion
 }
 
 private fun refusedText(refused: EnrichReading.Refused): Int = when (refused) {

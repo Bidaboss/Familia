@@ -129,6 +129,10 @@ class TimelineActions(
     val placePhotos: PlacePhotos? = null,
     /** A cruise (récit 125): the nights are « À bord » (of the ship, when named) unless an accommodation is added. Null otherwise. */
     val aboard: String? = null,
+    /** Récit 138: a cruise offers « Excursion » under each day and in the « ＋ ». Excursions already added show on any trip. */
+    val cruise: Boolean = false,
+    /** The ISO code of the money of the trip (règle 42), for the price of an excursion; null is the euro. */
+    val currency: String? = null,
 )
 
 /**
@@ -314,10 +318,12 @@ fun TimelineAddMenu(expanded: Boolean, onDismiss: () -> Unit, spot: InsertSpot, 
         if (addPlace != null && destination != null && hasDestination) {
             HorizontalDivider(color = MenuLine)
             MenuGroupTitle(spot.destinationName?.let { stringResource(R.string.timeline_add_group_in, it) } ?: stringResource(R.string.timeline_add_group_here))
-            listOf(
+            listOfNotNull(
                 Triple(TripPlaceKind.Lodging, R.string.timeline_add_lodging, MenuYellow),
                 Triple(TripPlaceKind.Spot, R.string.timeline_add_spot, MenuGreen),
                 Triple(TripPlaceKind.Restaurant, R.string.timeline_add_restaurant, MenuPink),
+                // Récit 138: « Ajouter une excursion », a cruise only.
+                Triple(TripPlaceKind.Excursion, R.string.timeline_add_excursion, MenuExcursion).takeIf { actions.cruise },
             ).forEach { (kind, label, tint) ->
                 InsertItem(stringResource(label), placeKindIcon(kind), tint) { onDismiss(); addPlace(destination, kind, null) }
             }
@@ -848,6 +854,7 @@ private val MenuBlue = Color(0xFFE3EEF8)
 private val MenuYellow = Color(0xFFFCEFD2)
 private val MenuGreen = Color(0xFFE2F1E4)
 private val MenuPink = Color(0xFFFBE4E6)
+private val MenuExcursion = Color(0xFFE8E6F7)
 private val MenuPurple = Color(0xFFEFE6FA)
 
 /** What a blocked « − » or « + » says, in few words. */

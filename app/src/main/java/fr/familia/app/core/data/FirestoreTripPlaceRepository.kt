@@ -55,6 +55,12 @@ class FirestoreTripPlaceRepository(private val db: FirebaseFirestore) : TripPlac
         place.day?.let { data["day"] = it.toString() }
         place.checkIn?.let { data["checkIn"] = it.toString() }
         place.checkOut?.let { data["checkOut"] = it.toString() }
+        // Récit 138: the fields of an excursion, only on an excursion (the rules refuse them elsewhere).
+        if (place.kind == TripPlaceKind.Excursion) {
+            place.durationMinutes?.let { data["durationMinutes"] = it }
+            place.byShip?.let { data["byShip"] = it }
+            place.booking?.let { data["booking"] = it }
+        }
         // The same write either way: the rules check the whole shape, and the id is known before.
         places(tripId).document(place.id).set(data).await()
     }
@@ -83,6 +89,9 @@ internal fun DocumentSnapshot.toPlace(): TripPlace? {
         day = date("day"),
         checkIn = date("checkIn"),
         checkOut = date("checkOut"),
+        durationMinutes = getLong("durationMinutes")?.toInt()?.takeIf { kind == TripPlaceKind.Excursion && it > 0 },
+        byShip = if (kind == TripPlaceKind.Excursion) getBoolean("byShip") ?: true else null,
+        booking = getString("booking")?.takeIf { kind == TripPlaceKind.Excursion && it.isNotBlank() },
     )
 }
 

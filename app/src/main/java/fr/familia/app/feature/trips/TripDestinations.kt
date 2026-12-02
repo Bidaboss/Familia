@@ -87,7 +87,7 @@ data class TripPlaceDestination(val tripId: String, val placeId: String)
 
 /**
  * A new place under the destination [stepId] of [tripId] (récit 103): [kind] is the name of a
- * TripPlaceKind (« Lodging », « Restaurant », « Spot »); [name], when chosen in a search, fills the page.
+ * TripPlaceKind (« Lodging », « Restaurant », « Spot », « Excursion »); [name], when chosen in a search, fills the page.
  */
 @Serializable
 data class TripPlaceAddDestination(

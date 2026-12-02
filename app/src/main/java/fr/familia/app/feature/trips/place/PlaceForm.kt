@@ -26,6 +26,12 @@ data class PlaceForm(
     /** Récit 122: the nights of an accommodation, both null for the whole stay. */
     val checkIn: LocalDate? = null,
     val checkOut: LocalDate? = null,
+    /** Récit 138, an excursion: its length as typed (« 3 », « 2 h 30 », « 45 min »), empty for none. */
+    val duration: String = "",
+    /** Récit 138, an excursion: « ⚓ Du bateau » (the default) or « 🏠 À notre façon ». */
+    val byShip: Boolean = true,
+    /** Récit 138, an excursion: the booking or the meeting point. */
+    val booking: String = "",
 ) {
     /** The place to save under [stepId], with the address and the point of [pick] when its name is still the one typed. */
     fun toPlace(id: String, stepId: String, kind: TripPlaceKind): TripPlace {
@@ -45,6 +51,9 @@ data class PlaceForm(
             day = day.takeIf { kind != TripPlaceKind.Lodging },
             checkIn = checkIn.takeIf { kind == TripPlaceKind.Lodging && checkOut != null && checkIn != null && checkIn < checkOut },
             checkOut = checkOut.takeIf { kind == TripPlaceKind.Lodging && checkIn != null && checkOut != null && checkIn < checkOut },
+            durationMinutes = parseDuration(duration).takeIf { kind == TripPlaceKind.Excursion },
+            byShip = byShip.takeIf { kind == TripPlaceKind.Excursion },
+            booking = booking.trim().ifEmpty { null }.takeIf { kind == TripPlaceKind.Excursion },
         )
     }
 
@@ -64,16 +73,22 @@ data class PlaceForm(
             day = place.day,
             checkIn = place.checkIn,
             checkOut = place.checkOut,
+            duration = place.durationMinutes?.let(::durationText).orEmpty(),
+            byShip = place.byShip ?: true,
+            booking = place.booking.orEmpty(),
         )
     }
 }
 
-enum class PlaceFormError { NameMissing, NameTooLong, NoteTooLong, CostInvalid }
+enum class PlaceFormError { NameMissing, NameTooLong, NoteTooLong, CostInvalid, DurationInvalid, BookingTooLong }
 
 /** Same limits as the security rules. */
 const val MAX_PLACE_NAME = 120
 const val MAX_PLACE_NOTE = 600
 const val MAX_PLACE_COST = 1_000_000.0
+const val MAX_PLACE_BOOKING = 200
+/** An excursion lasts at most a day. */
+const val MAX_EXCURSION_MINUTES = 24 * 60
 
 fun validate(form: PlaceForm): Set<PlaceFormError> = buildSet {
     val name = form.name.trim()
@@ -81,6 +96,35 @@ fun validate(form: PlaceForm): Set<PlaceFormError> = buildSet {
     if (name.length > MAX_PLACE_NAME) add(PlaceFormError.NameTooLong)
     if (form.note.trim().length > MAX_PLACE_NOTE) add(PlaceFormError.NoteTooLong)
     if (form.cost.isNotBlank() && parseCost(form.cost) == null) add(PlaceFormError.CostInvalid)
+    if (form.duration.isNotBlank() && parseDuration(form.duration) == null) add(PlaceFormError.DurationInvalid)
+    if (form.booking.trim().length > MAX_PLACE_BOOKING) add(PlaceFormError.BookingTooLong)
+}
+
+/**
+ * The length of an excursion in minutes (récit 138): « 3 » or « 3 h » is three hours, « 2 h 30 »,
+ * « 2h30 » or « 2,5 » two and a half, « 45 min » three quarters of an hour; null when blank, nought,
+ * longer than a day or not understood.
+ */
+fun parseDuration(text: String): Int? {
+    val clean = text.trim().lowercase().replace(Regex("\\s+"), "")
+    if (clean.isEmpty()) return null
+    val minutes = Regex("^(\\d{1,4})(min|mn|m)$").find(clean)?.let { it.groupValues[1].toInt() }
+        ?: Regex("^(\\d{1,2})h(\\d{1,2})?(min|mn)?$").find(clean)?.let { m ->
+            val extra = m.groupValues[2].ifEmpty { "0" }.toInt()
+            if (extra >= 60) null else m.groupValues[1].toInt() * 60 + extra
+        }
+        ?: Regex("^(\\d{1,2})([.,](\\d{1,2}))?$").find(clean)?.let { m ->
+            val hours = (m.groupValues[1] + "." + m.groupValues[3].ifEmpty { "0" }).toDouble()
+            Math.round(hours * 60).toInt()
+        }
+    return minutes?.takeIf { it in 1..MAX_EXCURSION_MINUTES }
+}
+
+/** « 3 h », « 2 h 30 », « 45 min »: the length of an excursion, as said in French. */
+fun durationText(minutes: Int): String = when {
+    minutes < 60 -> "$minutes min"
+    minutes % 60 == 0 -> "${minutes / 60} h"
+    else -> "${minutes / 60} h ${"%02d".format(java.util.Locale.ROOT, minutes % 60)}"
 }
 
 /** « 12,50 », « 12.5 » or « 1 200 » as a number of at most two decimals; null when blank, negative, too big or not a number. */
