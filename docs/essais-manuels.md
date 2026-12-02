@@ -3201,3 +3201,12 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 4. ② La zone « Réponse de l'IA » est plus haute, en police à chasse fixe. « Analyser » en bas, grisé tant que la zone est vide. Coller un texte qui n'est pas au bon format : le message rouge est dans une carte rosée.
 5. ③ Carte « Valide ce qui est ajouté » : la nouvelle destination et ses dates, puis chaque lieu avec sa case cochée, un rond de sa couleur (hébergement crème, restaurant rose, spot vert) et son détail. « Laissé de côté » est dans sa propre carte avec la raison de chaque ligne.
 6. « Ajouter la sélection (N) » en bas, « Ajout en cours… » pendant l'écriture, puis le message de fin ; rien n'est ajouté sans ce bouton.
+
+## Voyages : la grande vignette des films
+
+1. Ouvrir la page d'une étape avec au moins 2 photos ajoutées depuis l'étape. « Film de l'étape » est maintenant une grande vignette : la première photo du film, un ▶ blanc au milieu, en bas « Voir le film de l'étape » et « 12 photos · 30 s ».
+2. Toucher la vignette : le film se prépare (barre et « Annuler », comme avant), puis se lit.
+3. ⋯ blanc en haut à droite de la vignette : les mêmes actions qu'avant (Partager, Télécharger quand le film est prêt, Publier le film de la journée, Faire un vrai film avec une IA).
+4. Moins de 2 photos : la vignette est grisée et ne fait rien ; le texte dessous dit toujours qu'il faut 2 photos.
+5. « Photos du voyage » : le film du voyage a la même grande vignette, « Voir le film du voyage » et sa durée.
+6. Le lendemain d'une journée avec des photos non publiées en film : « Le film du … n'est pas encore publié » est dans un encadré crème, « Publier » à droite. Les films publiés montrent « Film du …, par … », leur durée dessous, et un rond ⬇ pour télécharger.
