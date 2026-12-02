@@ -114,6 +114,7 @@ fun PlaceEditRoute(
                     onBack = onDone,
                     onSearch = { searching = true },
                     inSheet = inSheet,
+                    onAiFill = viewModel::fillFromAi,
                 )
             }
         } else {

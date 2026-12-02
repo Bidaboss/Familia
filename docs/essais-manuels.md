@@ -3275,3 +3275,15 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 7. Passer une croisière en voyage classique : les excursions déjà ajoutées restent visibles.
 8. En suiveur (sans participer) : on voit les excursions, mais ni pastilles ni ＋.
 9. Saisir une durée impossible (« longtemps », « 25 h ») : un message rouge s'affiche sous le champ et l'enregistrement est refusé.
+
+## Voyages : remplir une excursion avec une IA, à partir de son lien (récit 138)
+
+1. Sur une croisière, toucher « 🧭 Excursion » sous un jour. En haut de « Nouvelle excursion », un bandeau violet « 🔗 Gain de temps · Lien de l'excursion » contient un champ et le bouton « ✨ Remplir avec une IA ». Ce bouton reste gris tant que le champ ne contient pas un lien qui commence par https://. Si on tape autre chose, un message rouge le dit.
+2. Coller le lien de la page d'une excursion, puis toucher « ✨ Remplir avec une IA ». L'écran « Remplir avec une IA » s'ouvre. Le prompt affiché contient le lien. Toucher « Copier le prompt » : « Prompt copié » s'affiche en vert.
+3. Coller le prompt dans une IA capable d'ouvrir les liens (ChatGPT, Claude, Gemini…), copier sa réponse JSON, la coller dans « Réponse de l'IA », puis toucher « Remplir le formulaire ».
+4. Le formulaire est rempli : le nom, le départ, la durée, le prix, le point de rencontre et la présentation portent « ✨ IA ». Le jour, « ⚓ Du bateau » ou « 🏠 À notre façon », le numéro de réservation et les notes ne changent pas.
+5. Modifier un champ marqué « ✨ IA » : sa marque disparaît. Les autres marques restent.
+6. Revenir en arrière sans valider : l'appli demande de confirmer. Rien n'est enregistré tant qu'on n'a pas touché « Ajouter l'excursion ». Le lien n'est enregistré nulle part.
+7. Coller une phrase sans JSON (« Je ne peux pas ouvrir ce lien ») : un message rouge sur fond rose s'affiche, avec le même texte que pour « Enrichir avec une IA », et le formulaire ne change pas.
+8. En modifiant une excursion déjà enregistrée, le bandeau du lien n'apparaît pas.
+9. Remplir une excursion, passer l'appli en arrière-plan puis revenir : les valeurs, les marques « ✨ IA » et aussi la durée, le point de rencontre, la présentation et le numéro de réservation sont toujours là.
