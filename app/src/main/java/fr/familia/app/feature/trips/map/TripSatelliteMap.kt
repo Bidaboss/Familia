@@ -77,6 +77,9 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.delay
 import kotlin.math.PI
 import kotlin.math.log2
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.material.icons.outlined.Close
 
 /** What the satellite home of a trip needs to know about the map (récit 100). */
 internal fun satelliteMapUsable(token: String, usable: Boolean, talkBack: Boolean): Boolean = token.isNotBlank() && usable && !talkBack
@@ -90,6 +93,22 @@ internal fun stepNumberLabel(index: Int, arrived: Boolean): String = when {
 
 /** The two looks of the map settings (DESIGN-74/155): satellite or streets. */
 enum class MapLook { Satellite, Streets }
+
+/**
+ * The tilt of « 3D » (journal of 02/12: Mapbox refused the satellite tiles, HTTP 429, more than 80 in
+ * 2 s at 59°). A steep tilt shows far towards the horizon and asks many tiles at once; 45° keeps the
+ * relief and asks far fewer.
+ */
+const val TILT_3D = 45.0
+
+/** Refused satellite tiles before the map goes to « Rues » for this opening (journal of 02/12). */
+const val SATURATED_TILES = 8
+
+/** A tile Mapbox refused for its rate (HTTP 429): too many tiles too fast, or the quota of the token. */
+fun isRateLimited(message: String): Boolean = Regex("\\b429\\b").containsMatchIn(message)
+
+/** The satellite imagery, the source Mapbox limits (the streets are vector tiles, they still come). */
+fun isSatelliteSource(sourceId: String?): Boolean = sourceId?.contains("satellite", ignoreCase = true) == true
 
 /**
  * The satellite map of the home of a trip (récits 100, 101): the steps as round markers (the
@@ -153,6 +172,9 @@ fun TripSatelliteMap(
     val gaveUp = remember { booleanArrayOf(false) }
     // A change of look (Satellite or Rues) loads a new style: its failure leaves an empty map, so it counts too (C1 of #573).
     val restyling = remember { booleanArrayOf(false) }
+    // Satellite tiles refused for their rate (HTTP 429) in this opening: past [SATURATED_TILES], « Rues » for now.
+    val refusedTiles = remember { intArrayOf(0) }
+    var saturated by rememberSaveable { mutableStateOf(false) }
     val fail: (Throwable?, Boolean) -> Unit = { viewError, timedOut ->
         if (!gaveUp[0]) {
             gaveUp[0] = true
@@ -272,6 +294,8 @@ fun TripSatelliteMap(
                         view[0] = map
                         // Règle 5: nothing but the map; the compass and the scale bar go too.
                         runCatching { map.compass.enabled = false; map.scalebar.enabled = false }
+                        // No tiles of the levels around the one shown (journal of 02/12, HTTP 429): only what is on screen.
+                        runCatching { map.mapboxMap.setPrefetchZoomDelta(0) }
                         map.mapboxMap.setCamera(memory.camera?.let(::cameraOf) ?: frame(map, points, bottomPaddingDp * density, tilted))
                         keepAboveSheet(map, bottomPaddingDp, density)
                         applied[5] = bottomPaddingDp
@@ -296,13 +320,25 @@ fun TripSatelliteMap(
                                 MapFailureLog.record(context, MapUnavailable.SdkError("style ${loaded.orEmpty().substringAfterLast('/')} au lieu de ${wanted.name}".take(60)))
                                 loadLook(map, wanted, points, names, arrived, nextIndex, selected, { fail(it, false) }, labels) { style -> showPhotos(style, points, names, arrived, nextIndex, labels, photoMarkers.toMap()) }
                                 val tilt = applied[1] as? Boolean ?: false
-                                runCatching { map.camera.easeTo(CameraOptions.Builder().pitch(if (tilt) 60.0 else 0.0).build(), mapAnimationOptions { duration(400L) }) }
+                                runCatching { map.camera.easeTo(CameraOptions.Builder().pitch(if (tilt) TILT_3D else 0.0).build(), mapAnimationOptions { duration(400L) }) }
                             }
                         }
                         listener[3] = map.mapboxMap.subscribeMapLoadingError { error ->
                             lastError[0] = mapErrorLine(error.type.toString(), error.message)
-                            MapJournal.note("erreur Mapbox ${error.type}${error.sourceId?.let { " $it" }.orEmpty()} : ${mapErrorLine(error.type.toString(), error.message).substringAfter(": ")}")
-                            recordTileError(context, "TripSatelliteMap", error.type.toString(), error.sourceId, error.message)
+                            val limited = isRateLimited(error.message)
+                            if (limited) refusedTiles[0]++
+                            // A burst of refused tiles is said once, then every 20, not 80 lines in 2 s.
+                            if (!limited || refusedTiles[0] == 1 || refusedTiles[0] % 20 == 0) {
+                                val count = if (limited) " (${refusedTiles[0]} refusées)" else ""
+                                MapJournal.note("erreur Mapbox ${error.type}${error.sourceId?.let { " $it" }.orEmpty()} : ${mapErrorLine(error.type.toString(), error.message).substringAfter(": ")}$count")
+                            }
+                            if (!limited || refusedTiles[0] == 1) recordTileError(context, "TripSatelliteMap", error.type.toString(), error.sourceId, error.message)
+                            // The imagery is saturated: « Rues » for this opening, without retrying the satellite in a loop.
+                            if (limited && isSatelliteSource(error.sourceId) && refusedTiles[0] >= SATURATED_TILES && look == MapLook.Satellite && !saturated) {
+                                saturated = true
+                                look = MapLook.Streets
+                                MapJournal.note("imagerie satellite saturée : passage en Rues pour cette ouverture")
+                            }
                             // A missing tile or icon leaves the map; only a style that cannot load is the end.
                             if (error.type == MapLoadingErrorType.STYLE && (!drawn || restyling[0])) fail(null, false)
                         }
@@ -364,9 +400,9 @@ fun TripSatelliteMap(
                 if (applied[1] != tilted || applied[2] != sheetHigh || applied[3] != selected) {
                     val target = when {
                         selected != null && points.getOrNull(selected) != null ->
-                            CameraOptions.Builder().center(points[selected].toPoint()).zoom(10.0).pitch(if (tilted) 60.0 else 0.0).build()
+                            CameraOptions.Builder().center(points[selected].toPoint()).zoom(10.0).pitch(if (tilted) TILT_3D else 0.0).build()
                         sheetHigh && points.getOrNull(nextIndex) != null ->
-                            CameraOptions.Builder().center(points[nextIndex].toPoint()).zoom(7.0).pitch(if (tilted) 60.0 else 0.0).build()
+                            CameraOptions.Builder().center(points[nextIndex].toPoint()).zoom(7.0).pitch(if (tilted) TILT_3D else 0.0).build()
                         else -> frame(map, points, padding, tilted)
                     }
                     if (applied[3] != selected) {
@@ -401,6 +437,18 @@ fun TripSatelliteMap(
             }
         }
     }
+    if (saturated && look == MapLook.Streets) {
+        SaturatedNotice(
+            onRetry = {
+                // Once, on demand: the counter starts again and the satellite is asked again.
+                refusedTiles[0] = 0
+                saturated = false
+                look = MapLook.Satellite
+                MapJournal.note("satellite redemandé après saturation")
+            },
+            onDismiss = { saturated = false },
+        )
+    }
     if (settingsOpen) {
         // The map follows each choice at once; « Enregistrer » keeps it for next time, the ✕ or a touch outside puts back what was there.
         val before = remember { MapSettings(look, tilted) }
@@ -431,7 +479,7 @@ private fun cameraOf(kept: DoubleArray): CameraOptions =
     CameraOptions.Builder().center(com.mapbox.geojson.Point.fromLngLat(kept[0], kept[1])).zoom(kept[2]).bearing(kept[3]).pitch(kept[4]).build()
 
 private fun frame(view: MapView, points: List<GeoPoint>, bottomPx: Double, tilted: Boolean = false): CameraOptions {
-    val pitch = if (tilted) 60.0 else 0.0
+    val pitch = if (tilted) TILT_3D else 0.0
     val middle = CameraOptions.Builder()
         .center(com.mapbox.geojson.Point.fromLngLat(points.map { it.lng }.average(), points.map { it.lat }.average()))
         .zoom(if (points.size == 1) 9.0 else 6.0).pitch(pitch).build()
@@ -615,4 +663,35 @@ internal fun drawSteps(style: Style, points: List<GeoPoint>, names: List<String>
 internal fun spinStartLongitude(target: Double): Double {
     val start = target - EditArrival.ARRIVAL_SPIN_DEGREES
     return ((start + 540.0) % 360.0) - 180.0
+}
+
+/** « L'imagerie satellite est saturée » (journal of 02/12): the map went to « Rues », the satellite comes back on demand. */
+@Composable
+private fun SaturatedNotice(onRetry: () -> Unit, onDismiss: () -> Unit) {
+    Box(Modifier.fillMaxSize()) {
+        androidx.compose.material3.Surface(
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+            color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.96f),
+            contentColor = androidx.compose.ui.graphics.Color(0xFF1E1B18),
+            shadowElevation = 3.dp,
+            modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp, start = 16.dp, end = 16.dp),
+        ) {
+            androidx.compose.foundation.layout.Row(
+                Modifier.padding(start = 14.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                androidx.compose.material3.Text(
+                    stringResource(R.string.trip_map_saturated),
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.weight(1f).padding(vertical = 10.dp).semantics { liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite },
+                )
+                androidx.compose.material3.TextButton(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
+                    androidx.compose.material3.Text(stringResource(R.string.trip_map_saturated_retry))
+                }
+                androidx.compose.material3.IconButton(onClick = onDismiss, modifier = Modifier.size(56.dp)) {
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.trip_map_saturated_close))
+                }
+            }
+        }
+    }
 }
