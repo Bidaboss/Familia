@@ -3908,7 +3908,6 @@
     <string name="documents_delete_title">Supprimer ce document ?</string>
     <string name="documents_delete_body">« %1$s » ne sera plus visible par personne.</string>
     <string name="documents_delete_confirm">Supprimer</string>
-    <string name="documents_delete_description">Supprimer %1$s</string>
     <string name="documents_too_big">Ce fichier dépasse 5 Mo.</string>
     <string name="documents_wrong_type">Seuls les PDF, JPEG et PNG sont acceptés.</string>
     <string name="documents_add_failed">Le document n\'a pas pu être envoyé. Réessayez.</string>
