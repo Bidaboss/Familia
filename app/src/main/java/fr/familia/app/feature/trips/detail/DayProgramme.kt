@@ -38,6 +38,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.res.pluralStringResource
@@ -172,6 +173,13 @@ private val DayDivider = Color(0xFFE6EDF1)
 /** What the pastilles under a day add (ajouter-pastilles, décision finale): a restaurant and a spot, road trips too. */
 internal val DAY_CHIP_KINDS = listOf(TripPlaceKind.Restaurant, TripPlaceKind.Spot)
 
+/** The emoji of a pastille under a day (ajouter-pastilles, Kévin 02/12): 🍽️ for a restaurant, 📍 for a spot. */
+internal fun chipEmoji(kind: TripPlaceKind): String = when (kind) {
+    TripPlaceKind.Restaurant -> "🍽️"
+    TripPlaceKind.Spot -> "📍"
+    TripPlaceKind.Lodging -> "🛏️"
+}
+
 /** « lun. 12 », the date of a day on the thread, in small letters. */
 internal fun railDate(date: LocalDate): String = frenchDate(date, "EEE d").lowercase()
 
@@ -283,8 +291,8 @@ private fun DayChips(day: String, onAdd: (TripPlaceKind) -> Unit) {
                         .padding(horizontal = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // As on the maquette: tight, bold 12 sp without the letter spacing of the body text.
-                    Icon(placeKindIcon(kind), contentDescription = null, tint = ChipInkBlue, modifier = Modifier.size(16.dp))
+                    // As on the maquette (Kévin, 02/12): the emoji of the kind, then a tight bold 12 sp without the letter spacing of the body text.
+                    Text(chipEmoji(kind), fontSize = 14.sp, lineHeight = 16.sp, modifier = Modifier.clearAndSetSemantics {})
                     Text(
                         stringResource(short),
                         fontSize = 12.sp,

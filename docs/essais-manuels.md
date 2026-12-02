@@ -3252,6 +3252,6 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 
 ## Voyages : pastilles Resto et Spot plus serrées (comme la maquette)
 
-1. Déplier une destination d'un voyage : sous chaque jour, les pastilles « Resto » et « Spot » sont plus étroites. Le texte est gras, en 12, sans espacement entre les lettres, et le picto est un peu plus petit.
+1. Déplier une destination d'un voyage : sous chaque jour, les pastilles « Resto » et « Spot » sont plus étroites. Le texte est gras, en 12, sans espacement entre les lettres, et le picto est remplacé par un emoji : 🍽️ pour Resto, 📍 pour Spot. TalkBack ne lit pas l'emoji.
 2. Le fond bleu très pâle et le contour gris-bleu fin ne changent pas.
 3. Toucher une pastille, même sur son bord : le formulaire s'ouvre toujours (la zone de toucher reste de 56 dp).
