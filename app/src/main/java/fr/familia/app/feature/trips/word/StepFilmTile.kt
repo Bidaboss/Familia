@@ -1,22 +1,26 @@
 package fr.familia.app.feature.trips.word
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.DynamicFeed
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.Movie
-import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.SaveAlt
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -34,9 +38,19 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -47,11 +61,13 @@ import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.album.FILM_MIN_PHOTOS
 import fr.familia.app.core.album.FilmActions
 import fr.familia.app.core.album.FilmState
+import fr.familia.app.core.album.albumPhotoOrder
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.currentDayFlow
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.share.FilmDownloadLine
 import fr.familia.app.core.share.FilmSource
 import fr.familia.app.core.share.ShareConsentReminder
@@ -63,16 +79,28 @@ import fr.familia.app.core.video.FilmStyle
 import fr.familia.app.feature.trips.TripTile
 import fr.familia.app.feature.trips.photos.FilmAiSheet
 import fr.familia.app.feature.trips.photos.FilmAiSubject
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.flowOf
 import java.io.File
 import java.time.LocalDate
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.flowOf
 
 /** Each photo of the film of a step stays this long (récit 108, PRD 158). */
 const val STEP_FILM_SECONDS = 2.5
 
 /** The photos of the film of [stepId]: those added from that step (récit 104), among the photos this person sees. */
 fun stepFilmPhotos(album: List<AlbumPhoto>, stepId: String): List<AlbumPhoto> = album.filter { it.stepId == stepId }
+
+/** How long a film lasts, as the big tile says it: « 30 s », « 1 min 15 s », « 3 min ». */
+fun filmDurationText(seconds: Double): String {
+    val total = kotlin.math.ceil(seconds).toInt().coerceAtLeast(1)
+    val minutes = total / 60
+    val rest = total % 60
+    return when {
+        minutes == 0 -> "$rest s"
+        rest == 0 -> "$minutes min"
+        else -> "$minutes min $rest s"
+    }
+}
 
 /**
  * The film of [stepId] under its word (relecture #555, C2): its ViewModel, its photos, its tile, and
@@ -120,7 +148,7 @@ fun StepFilm(
     val day = if (canPublish && trip != null) dayToPublish(stepPhotos, films, stepId, trip, today) else null
     val publish: (LocalDate) -> Unit = { d -> if (me != null) publisher.publish(me, d, stepPhotos) }
     val repository = container?.tripFilmRepository
-    StepFilmTile(film, stepPhotos.size, actions, downloadName = galleryFilmName("etape", place ?: stepId), onAiFilm = aiSubject?.takeIf { it.photos.isNotEmpty() }?.let { { aiOpen = true } }, onPublish = day?.takeIf { publishing !is DayFilmState.Working }?.let { d -> { publish(d) } }) {
+    StepFilmTile(film, stepPhotos.size, actions, cover = stepPhotos.maxWithOrNull(albumPhotoOrder)?.thumbnailPath, seconds = stepPhotos.size * STEP_FILM_SECONDS, downloadName = galleryFilmName("etape", place ?: stepId), onAiFilm = aiSubject?.takeIf { it.photos.isNotEmpty() }?.let { { aiOpen = true } }, onPublish = day?.takeIf { publishing !is DayFilmState.Working }?.let { d -> { publish(d) } }) {
         DayFilmsPart(
             state = publishing,
             published = stepFilms(films, stepId),
@@ -163,6 +191,10 @@ fun StepFilmTile(
     /** « Faire un vrai film avec une IA » in the menu (règle 33). */
     onAiFilm: (() -> Unit)? = null,
     labels: FilmTileLabels = FilmTileLabels(),
+    /** The photo on the big tile (outils D): the first of the film; null draws the dark tile alone. */
+    cover: String? = null,
+    /** How long the film lasts, said under « Voir » with the number of photos; null says only the photos. */
+    seconds: Double? = null,
     below: @Composable () -> Unit = {},
 ) {
     val context = LocalContext.current
@@ -179,30 +211,29 @@ fun StepFilmTile(
         }
         if (state is FilmState.Failed) playWhenReady = false
     }
+    val photos = pluralStringResource(R.plurals.trip_photo_count, photoCount, photoCount)
+    val lengthLine = seconds?.takeIf { photoCount >= FILM_MIN_PHOTOS }?.let { stringResource(R.string.film_length, photos, filmDurationText(it)) } ?: photos
     TripTile(Icons.Outlined.Movie, stringResource(labels.title)) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             when (state) {
                 FilmState.Idle, FilmState.Failed -> {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { playWhenReady = true; actions.onMake() },
-                            enabled = photoCount >= FILM_MIN_PHOTOS,
-                            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                        ) {
-                            Icon(Icons.Outlined.PlayArrow, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(labels.watch))
-                        }
-                        if (onPublish != null || onAiFilm != null) {
-                            IconButton(onClick = { menu = true }, modifier = Modifier.size(56.dp)) {
-                                Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.step_film_more))
-                                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    FilmCover(
+                        cover = cover,
+                        title = stringResource(labels.watch),
+                        line = lengthLine,
+                        enabled = photoCount >= FILM_MIN_PHOTOS,
+                        onWatch = { playWhenReady = true; actions.onMake() },
+                        menu = if (onPublish != null || onAiFilm != null) {
+                            {
+                                FilmMenuButton(open = menu, onOpen = { menu = true }, onDismiss = { menu = false }) {
                                     if (onPublish != null) PublishItem { menu = false; onPublish() }
                                     if (onAiFilm != null) AiFilmItem { menu = false; onAiFilm() }
                                 }
                             }
-                        }
-                    }
+                        } else {
+                            null
+                        },
+                    )
                     Text(
                         stringResource(
                             when {
@@ -223,19 +254,15 @@ fun StepFilmTile(
                     }
                 }
                 is FilmState.Ready -> {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Button(
-                            onClick = { noPlayer = !playVideo(context, File(state.path)) },
-                            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                        ) {
-                            Icon(Icons.Outlined.PlayArrow, contentDescription = null)
-                            Spacer(Modifier.width(8.dp))
-                            Text(stringResource(labels.watch))
-                        }
-                        // The rest in a menu (DESIGN-79 B): « Partager », « Télécharger », « Publier », the IA.
-                        IconButton(onClick = { menu = true }, modifier = Modifier.size(56.dp)) {
-                            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.step_film_more))
-                            DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    // The rest in the ⋯ of the tile (DESIGN-79 B): « Partager », « Télécharger », « Publier », the IA.
+                    FilmCover(
+                        cover = cover,
+                        title = stringResource(labels.watch),
+                        line = lengthLine,
+                        enabled = true,
+                        onWatch = { noPlayer = !playVideo(context, File(state.path)) },
+                        menu = {
+                            FilmMenuButton(open = menu, onOpen = { menu = true }, onDismiss = { menu = false }) {
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.album_film_share)) },
                                     leadingIcon = { Icon(Icons.Outlined.Share, contentDescription = null) },
@@ -253,8 +280,8 @@ fun StepFilmTile(
                                 if (onPublish != null) PublishItem { menu = false; onPublish() }
                                 if (onAiFilm != null) AiFilmItem { menu = false; onAiFilm() }
                             }
-                        }
-                    }
+                        },
+                    )
                     FilmDownloadLine(download)
                     if (noPlayer) {
                         Text(stringResource(R.string.album_film_no_player), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
@@ -294,4 +321,56 @@ private fun AiFilmItem(onClick: () -> Unit) {
         onClick = onClick,
         modifier = Modifier.heightIn(min = 56.dp),
     )
+}
+
+/** The dark of the tile when there is no photo yet. */
+private val CoverDark = Color(0xFF1F3B4D)
+
+/**
+ * The big tile of a film (outils D): its first photo, 150 dp high, a white ▶ in the middle, « Voir le
+ * film … » and « 12 photos · 30 s » at the bottom, the ⋯ at the top right. The whole tile is « Voir »;
+ * grey and still while there are not enough photos.
+ */
+@Composable
+private fun FilmCover(cover: String?, title: String, line: String, enabled: Boolean, onWatch: () -> Unit, menu: (@Composable () -> Unit)?) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(150.dp)
+            .clip(RoundedCornerShape(18.dp))
+            .background(CoverDark)
+            .alpha(if (enabled) 1f else 0.55f),
+    ) {
+        if (cover != null) StorageImage(cover, contentDescription = null, modifier = Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+        Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f)))))
+        Box(
+            Modifier
+                .matchParentSize()
+                .clickable(enabled = enabled, role = Role.Button, onClick = onWatch)
+                .semantics(mergeDescendants = true) { },
+        ) {
+            Box(
+                Modifier.align(Alignment.Center).size(52.dp).background(Color.White.copy(alpha = 0.92f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = CoverDark, modifier = Modifier.size(32.dp))
+            }
+            Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 14.dp, bottom = 10.dp)) {
+                Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                Text(line, color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+        if (menu != null) Box(Modifier.align(Alignment.TopEnd)) { menu() }
+    }
+}
+
+/** The ⋯ of the tile: a white round of 40 dp in a touch of 56, opening the actions of the film. */
+@Composable
+private fun FilmMenuButton(open: Boolean, onOpen: () -> Unit, onDismiss: () -> Unit, items: @Composable ColumnScope.() -> Unit) {
+    IconButton(onClick = onOpen, modifier = Modifier.size(56.dp)) {
+        Box(Modifier.size(40.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(Icons.Outlined.MoreVert, contentDescription = stringResource(R.string.step_film_more), tint = CoverDark)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = onDismiss, content = items)
+    }
 }

@@ -135,6 +135,9 @@ fun TripPhotosRoute(container: AppContainer?, currentMember: Member, tripId: Str
                     if (plan == null) 0 else state.photos.size,
                     filmActions,
                     labels = FilmTileLabels.Trip,
+                    // The big tile (outils A): the first photo of the film, and how long it lasts.
+                    cover = plan?.shots?.firstNotNullOfOrNull { (it as? TripFilmShot.Photo)?.photo?.thumbnailPath },
+                    seconds = plan?.seconds,
                     downloadName = galleryFilmName("voyage", trip?.title ?: tripId),
                     // Règle 33: the prompt for an AI, from the steps that have photos.
                     onAiFilm = aiSubject?.takeIf { it.photos.isNotEmpty() }?.let { { aiOpen = true } },
