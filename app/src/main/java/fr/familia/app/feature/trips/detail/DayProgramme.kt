@@ -280,11 +280,22 @@ private fun DayChips(day: String, onAdd: (TripPlaceKind) -> Unit) {
                         .clip(RoundedCornerShape(17.dp))
                         .background(ChipBack)
                         .border(1.5.dp, ChipBorder, RoundedCornerShape(17.dp))
-                        .padding(horizontal = 12.dp),
+                        .padding(horizontal = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(placeKindIcon(kind), contentDescription = null, tint = ChipInkBlue, modifier = Modifier.size(18.dp))
-                    Text(stringResource(short), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = ChipInkBlue, modifier = Modifier.padding(start = 4.dp))
+                    // As on the maquette: tight, bold 12 sp without the letter spacing of the body text.
+                    Icon(placeKindIcon(kind), contentDescription = null, tint = ChipInkBlue, modifier = Modifier.size(16.dp))
+                    Text(
+                        stringResource(short),
+                        fontSize = 12.sp,
+                        lineHeight = 14.sp,
+                        letterSpacing = 0.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = ChipInkBlue,
+                        maxLines = 1,
+                        softWrap = false,
+                        modifier = Modifier.padding(start = 4.dp),
+                    )
                 }
             }
         }
