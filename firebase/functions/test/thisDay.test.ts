@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import {
-  eventsPageUrl, feedUrl, pickEvents, plain, purgeOldDays, readThisDay, THIS_DAY, thisDayFrom, thumbnailAt, wikimediaUrl, type FeedFetcher,
+  eventsPageUrl, feedUrl, fileTitle, pickEvents, plain, purgeOldDays, readThisDay, THIS_DAY, thisDayFrom, thumbnailAt, wikimediaUrl, type FeedFetcher,
 } from '../src/thisDay';
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Start these tests with the emulator: npm run test:functions');
@@ -58,6 +58,8 @@ describe('the feed made into a card', () => {
     assert.ok(day);
     assert.equal(day.imageUrl, 'https://upload.wikimedia.org/wikipedia/commons/thumb/a/ab/Lac_de_montagne.jpg/1280px-Lac_de_montagne.jpg');
     assert.equal(day.caption, 'Un lac au lever du jour.');
+    assert.equal(day.imageWidth, 4000);
+    assert.equal(day.imageHeight, 2667);
     assert.equal(day.author, 'Jean Exemple');
     assert.equal(day.license, 'CC BY-SA 4.0');
     assert.equal(day.licenseUrl, 'https://creativecommons.org/licenses/by-sa/4.0');
@@ -85,6 +87,14 @@ describe('the feed made into a card', () => {
     f.image.description = { html: 'A lake.', text: 'A lake.', lang: 'en' };
     (f.image as Record<string, unknown>).structured = { captions: { fr: 'Un lac de montagne', en: 'A lake' } };
     assert.equal(thisDayFrom(f, '2026-12-02')?.caption, 'Un lac de montagne');
+  });
+
+  test('without a caption in French, the name of the file, never an empty text', () => {
+    const f = feed();
+    f.image.description = { html: 'A lake.', text: 'A lake.', lang: 'en' };
+    assert.equal(thisDayFrom(f, '2026-12-02')?.caption, 'Lac de montagne');
+    assert.equal(fileTitle('File:Vue_du_port.de.Marseille.JPEG'), 'Vue du port.de.Marseille');
+    assert.equal(fileTitle('Fichier:.jpg'), null);
   });
 
   test('an address outside Wikimedia is never kept', () => {

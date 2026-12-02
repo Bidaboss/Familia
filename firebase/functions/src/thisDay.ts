@@ -47,6 +47,9 @@ export interface ThisDayEvent {
 export interface ThisDay {
   day: string;
   imageUrl: string | null;
+  /** The size of the original, for its shape (very wide or very tall); null when unknown. */
+  imageWidth: number | null;
+  imageHeight: number | null;
   caption: string | null;
   author: string | null;
   license: string | null;
@@ -110,7 +113,15 @@ export function thumbnailAt(thumbnail: string | null, original: string | null, o
   return thumbnail ?? original;
 }
 
+/** « Fichier:Lac_de_montagne au matin.jpg » gives « Lac de montagne au matin ». */
+export function fileTitle(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const name = value.replace(/^(Fichier|File|Image)\s*:/i, '').replace(/\.[A-Za-z0-9]{2,5}$/, '').replace(/_/g, ' ');
+  return plain(name, 400);
+}
+
 type Json = Record<string, unknown>;
+const dimension = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : null);
 const obj = (v: unknown): Json | null => (v && typeof v === 'object' && !Array.isArray(v) ? v as Json : null);
 
 /** [count] events spread over the list, from the oldest to the most recent. */
@@ -137,16 +148,20 @@ export function thisDayFrom(feed: unknown, day: string): ThisDay | null {
   const thumb = wikimediaUrl(obj(image?.thumbnail)?.source, upload);
   const original = wikimediaUrl(obj(image?.image)?.source, upload);
   const imageUrl = image ? thumbnailAt(thumb, original, obj(image.image)?.width, THIS_DAY_WIDTH) : null;
-  // The caption in French: the description when it is in French, else the caption of the file.
+  // The caption in French: the description when it is in French, else the caption of the file,
+  // else the name of the file (never an empty text, spec of the card).
   const description = obj(image?.description);
   const caption = (description && (description.lang ?? 'fr') === 'fr' ? plain(description.text ?? description.html, 400) : null)
-    ?? plain(obj(obj(obj(image?.structured)?.captions))?.fr, 400);
+    ?? plain(obj(obj(obj(image?.structured)?.captions))?.fr, 400)
+    ?? fileTitle(image?.title);
   const license = obj(image?.license);
   const events = pickEvents(root.onthisday, THIS_DAY_EVENTS);
   if (!imageUrl && events.length === 0) return null;
   return {
     day,
     imageUrl,
+    imageWidth: imageUrl ? dimension(obj(image?.image)?.width) : null,
+    imageHeight: imageUrl ? dimension(obj(image?.image)?.height) : null,
     caption: imageUrl ? caption : null,
     author: imageUrl ? plain(obj(image?.artist)?.text ?? obj(image?.artist)?.html ?? obj(image?.credit)?.text, 200) : null,
     license: imageUrl ? plain(license?.type, 80) : null,
