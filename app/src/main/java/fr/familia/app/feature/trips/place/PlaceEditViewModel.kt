@@ -132,7 +132,7 @@ class PlaceEditViewModel(
         editedKind = placeKind
         // Kept with the draft: a place saved just before Android stopped the app is not written twice.
         editedId = loaded.existing?.id ?: savedState.get<String>(DRAFT_ID) ?: placeRepo.newPlaceId(tripId).also { savedState[DRAFT_ID] = it }
-        initialForm = loaded.existing?.let { PlaceForm.from(it) } ?: PlaceForm(name = presetName.orEmpty().take(MAX_PLACE_NAME), day = presetDay.takeIf { placeKind != TripPlaceKind.Lodging })
+        initialForm = loaded.existing?.let { PlaceForm.from(it) } ?: newPlaceForm(presetName, placeKind, presetDay, loaded.stay?.second)
         val form = if (canEdit) restoreDraft() ?: initialForm else initialForm
         _uiState.value = PlaceEditUiState.Editing(
             kind = placeKind,
@@ -281,3 +281,15 @@ class PlaceEditViewModel(
 }
 
 private fun String?.toDate(): LocalDate? = this?.takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+/**
+ * The form of a new place: [name] chosen in a search, and the day it was added from (récit 122). An
+ * accommodation added from a day (pastille « Héberg. », ajouter-pastilles D) arrives that day for one
+ * night, unless the day is the last of the stay ([stayEnd]); a restaurant or a spot is on that day.
+ */
+internal fun newPlaceForm(name: String?, kind: TripPlaceKind, day: LocalDate?, stayEnd: LocalDate?): PlaceForm {
+    val base = PlaceForm(name = name.orEmpty().take(MAX_PLACE_NAME))
+    if (kind != TripPlaceKind.Lodging) return base.copy(day = day)
+    val arrives = day?.takeIf { stayEnd == null || it.isBefore(stayEnd) } ?: return base
+    return base.copy(checkIn = arrives, checkOut = arrives.plusDays(1))
+}

@@ -289,6 +289,23 @@ class PlaceEditTest {
     }
 
     @Test
+    fun `ajouter-pastilles D, an accommodation added from a day arrives that day for one night`() {
+        val day = java.time.LocalDate.of(2027, 7, 11)
+        val end = java.time.LocalDate.of(2027, 7, 14)
+        val lodging = newPlaceForm(null, TripPlaceKind.Lodging, day, end)
+        assertEquals(day, lodging.checkIn)
+        assertEquals(day.plusDays(1), lodging.checkOut)
+        assertNull(lodging.day)
+        // The last day of the stay has no night left: the whole stay, as before.
+        assertNull(newPlaceForm(null, TripPlaceKind.Lodging, end, end).checkIn)
+        assertNull(newPlaceForm(null, TripPlaceKind.Lodging, null, end).checkIn)
+        val spot = newPlaceForm("Le phare", TripPlaceKind.Spot, day, end)
+        assertEquals(day, spot.day)
+        assertNull(spot.checkIn)
+        assertEquals("Le phare", spot.name)
+    }
+
+    @Test
     fun `récit 122, « À caser » saves no day, and an accommodation keeps its nights only`() {
         val places = FakePlaces(listOf(bistrot.copy(day = java.time.LocalDate.of(2027, 7, 10))))
         val vm = vm(places)
