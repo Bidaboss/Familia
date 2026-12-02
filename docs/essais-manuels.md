@@ -3175,3 +3175,12 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 3. Toucher « 📷 Souvenirs » : le titre devient « Souvenirs », la pastille montre les deux valises et « À venir ». Les points du globe passent à l'orange, comme avant. Toucher « À venir » revient.
 4. Dans « À venir », les voyages qui suivent le premier n'ont plus de titre « Ensuite » : leurs grandes cartes suivent directement.
 5. TalkBack : le titre est lu comme titre, la pastille comme « Voir : Souvenirs » (ou « Voir : À venir »).
+
+## Voyages, outils : Monnaie du voyage
+
+1. Ouvrir « Monnaie » d'un voyage à l'étranger. La feuille qui monte est bleue (comme les pages des voyages), coins arrondis, le voyage reste voilé derrière. Le ✕ blanc est un peu plus petit, toujours facile à toucher ; toucher le voile ferme aussi.
+2. Recherche et pastilles des monnaies : la monnaie choisie est en brun foncé, les autres en blanc.
+3. Carte blanche « Taux du jour » : « 1 € = … » en grand, puis la ligne « Taux du …, source … » soulignée ; la toucher ouvre le site de la source.
+4. Carte blanche « Convertir » : « Montant en … » et « Montant en € » côte à côte. Taper dans l'un calcule l'autre, comme avant.
+5. Depuis la tuile d'une étape dont la monnaie diffère : « Monnaie de l'étape » dans sa propre carte en haut, avec son taux et son convertisseur, puis la monnaie du voyage.
+6. « Enregistrer » en bas : bouton crème à contour sombre, grisé tant que la monnaie n'a pas changé. Pour qui ne peut pas changer la monnaie : pas de bouton, pas de pastilles. Taux indisponible : le message et « Réessayer » restent dans la carte « Taux du jour ».
