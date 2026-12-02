@@ -27,8 +27,11 @@ object PhotoFailureLog {
         return error !in NO_NETWORK
     }
 
-    /** The errors of a phone offline or between two networks: Wi-Fi lost, plane mode, no signal. */
-    private val NO_NETWORK = setOf("UnknownHostException", "ConnectException", "NoRouteToHostException")
+    /**
+     * The errors of a phone offline, between two networks or on a very slow one: Wi-Fi lost, plane mode, no signal,
+     * a connection that stalls (retour du 03/12 : SocketTimeoutException at night). Nothing to fix in the app.
+     */
+    private val NO_NETWORK = setOf("UnknownHostException", "ConnectException", "NoRouteToHostException", "SocketTimeoutException", "SocketException")
 
     fun record(context: Context, detail: String) {
         val line = detail.take(60)
