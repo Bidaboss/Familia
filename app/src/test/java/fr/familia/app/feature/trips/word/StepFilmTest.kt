@@ -37,4 +37,13 @@ class StepFilmTest {
         assertEquals(true, bytes <= 9 * 1024 * 1024)
         assertEquals(2.5, STEP_FILM_SECONDS, 0.0)
     }
+
+    @Test fun theBigTileSaysHowLongTheFilmLasts() {
+        assertEquals("30 s", filmDurationText(12 * STEP_FILM_SECONDS))
+        assertEquals("8 s", filmDurationText(3 * STEP_FILM_SECONDS))
+        assertEquals("1 min", filmDurationText(60.0))
+        assertEquals("1 min 15 s", filmDurationText(75.0))
+        assertEquals("3 min", filmDurationText(180.0))
+        assertEquals("1 s", filmDurationText(0.0))
+    }
 }
