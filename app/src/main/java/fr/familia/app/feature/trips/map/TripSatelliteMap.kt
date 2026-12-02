@@ -547,6 +547,10 @@ private fun loadLook(view: MapView, look: MapLook, points: List<GeoPoint>, names
         MapJournal.note("loadStyle terminé : ${styleName(style.styleURI)}")
         runCatching {
             if (satellite) configureSatelliteGlobe(style, GlobeLook.LIST_DEFAULT)
+            // Retour d'essai du 02/12: Mapbox refuses satellite tiles for their rate (HTTP 429). Bigger tiles (512 px)
+            // cover the same view with about four times fewer requests.
+            if (satellite) runCatching { style.setStyleSourceProperty("mapbox-satellite", "tileSize", com.mapbox.bindgen.Value(512.0)) }
+                .onSuccess { MapJournal.note("tuiles satellite : 512 px (${if (it.isError) "refusé" else "ok"})") }
             // E-54: the names of the map in French (continents, countries, towns), as the app.
             runCatching { style.localizeLabels(java.util.Locale.FRENCH) }
             val refused = drawSteps(style, points, names, arrived, next, selected, trail = if (satellite) "#FFFFFF" else "#333333", labels = labels)
