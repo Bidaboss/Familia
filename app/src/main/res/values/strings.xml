@@ -4549,4 +4549,36 @@
     <string name="trip_household_count">%1$d / %2$d</string>
     <string name="trip_household_fold">Replier %1$s</string>
     <string name="trip_household_unfold">Déplier %1$s</string>
+    <!-- Récit 138 : les excursions d'une croisière -->
+    <string name="place_kind_excursion">Excursion</string>
+    <string name="place_add_excursion">Ajouter l\'excursion</string>
+    <string name="place_new_excursion">Nouvelle excursion</string>
+    <string name="place_edit_excursion">Modifier l\'excursion</string>
+    <string name="place_delete_excursion">Supprimer cette excursion</string>
+    <string name="place_tile_departure">Départ</string>
+    <string name="place_fiche_departure">Départ</string>
+    <string name="place_tile_duration">Durée</string>
+    <string name="place_fiche_duration">Durée</string>
+    <string name="place_duration_example">3 h</string>
+    <string name="place_duration_hint">Facultatif : « 3 h », « 2 h 30 » ou « 45 min ».</string>
+    <string name="place_fiche_excursion_who">Organisée</string>
+    <string name="excursion_by_ship">⚓ Du bateau</string>
+    <string name="excursion_our_way">🏠 À notre façon</string>
+    <string name="place_tile_meeting">Point de rencontre</string>
+    <string name="place_meeting_example">Quai 3, devant le bateau</string>
+    <string name="place_fiche_meeting">Rencontre</string>
+    <string name="place_tile_presentation">Présentation</string>
+    <string name="place_presentation_example">En deux ou trois lignes, ce qu\'on va voir</string>
+    <string name="place_presentation_more">Lire la suite</string>
+    <string name="place_presentation_less">Replier</string>
+    <string name="place_tile_booking_number">N° de réservation</string>
+    <string name="place_booking_number_example">4521</string>
+    <string name="place_fiche_booking">Réservation</string>
+    <string name="error_place_duration">Une durée comme « 3 h », « 2 h 30 » ou « 45 min », d\'une journée au plus.</string>
+    <string name="error_place_meeting_too_long">200 caractères au plus.</string>
+    <string name="error_place_presentation_too_long">600 caractères au plus.</string>
+    <string name="error_place_booking_too_long">60 caractères au plus.</string>
+    <string name="timeline_add_excursion">Ajouter une excursion</string>
+    <string name="day_chip_excursion">Excursion</string>
+    <string name="enrich_kind_excursion">Excursion</string>
 </resources>

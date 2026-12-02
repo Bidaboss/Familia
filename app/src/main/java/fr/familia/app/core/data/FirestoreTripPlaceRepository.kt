@@ -55,6 +55,14 @@ class FirestoreTripPlaceRepository(private val db: FirebaseFirestore) : TripPlac
         place.day?.let { data["day"] = it.toString() }
         place.checkIn?.let { data["checkIn"] = it.toString() }
         place.checkOut?.let { data["checkOut"] = it.toString() }
+        // Récit 138: the fields of an excursion, only on an excursion (the rules refuse them elsewhere).
+        if (place.kind == TripPlaceKind.Excursion) {
+            place.durationMinutes?.let { data["durationMinutes"] = it }
+            place.byShip?.let { data["byShip"] = it }
+            place.meetingPoint?.let { data["meetingPoint"] = it }
+            place.presentation?.let { data["presentation"] = it }
+            place.bookingNumber?.let { data["bookingNumber"] = it }
+        }
         // The same write either way: the rules check the whole shape, and the id is known before.
         places(tripId).document(place.id).set(data).await()
     }
@@ -83,9 +91,18 @@ internal fun DocumentSnapshot.toPlace(): TripPlace? {
         day = date("day"),
         checkIn = date("checkIn"),
         checkOut = date("checkOut"),
+        durationMinutes = getLong("durationMinutes")?.toInt()?.takeIf { kind == TripPlaceKind.Excursion && it > 0 },
+        byShip = if (kind == TripPlaceKind.Excursion) getBoolean("byShip") ?: true else null,
+        meetingPoint = excursionText("meetingPoint", kind),
+        presentation = excursionText("presentation", kind),
+        bookingNumber = excursionText("bookingNumber", kind),
     )
 }
 
 /** A day stored « yyyy-MM-dd »; null when absent or unreadable. */
+/** A text of an excursion (récit 138); null for another kind or an empty text. */
+private fun DocumentSnapshot.excursionText(field: String, kind: TripPlaceKind): String? =
+    getString(field)?.takeIf { kind == TripPlaceKind.Excursion && it.isNotBlank() }
+
 private fun DocumentSnapshot.date(field: String): LocalDate? =
     getString(field)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }

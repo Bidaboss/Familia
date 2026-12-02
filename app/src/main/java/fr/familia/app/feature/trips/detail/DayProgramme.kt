@@ -57,6 +57,9 @@ import fr.familia.app.feature.trips.place.LodgingNights
 import fr.familia.app.feature.trips.place.dayPlan
 import fr.familia.app.feature.trips.place.nightsLabel
 import fr.familia.app.feature.trips.place.placeKindIcon
+import fr.familia.app.feature.trips.place.costText
+import fr.familia.app.feature.trips.place.currencySymbol
+import fr.familia.app.feature.trips.place.durationText
 import fr.familia.app.feature.trips.place.PlanDay
 import fr.familia.app.feature.trips.place.LodgingMove
 import androidx.compose.foundation.shape.CircleShape
@@ -79,6 +82,11 @@ private val ChipInk = Color(0xFF4A3500)
 private val RoundYellow = Color(0xFFFCEFD2)
 private val RoundGreen = Color(0xFFE2F1E4)
 private val RoundPink = Color(0xFFFBE4E6)
+/** Récit 138: an excursion in soft violet, its tag in violet or in sand for « À notre façon ». */
+private val RoundViolet = Color(0xFFE8E6F7)
+private val TagViolet = Color(0xFF4A3D8F)
+private val TagSand = Color(0xFFFCE6CC)
+private val TagSandInk = Color(0xFF8A4B12)
 private val MarkBack = Color(0xFFEDE3FA)
 private val MarkInk = Color(0xFF4B2A7A)
 
@@ -173,11 +181,16 @@ private val DayDivider = Color(0xFFE6EDF1)
 /** What the pastilles under a day add (ajouter-pastilles, décision finale): a restaurant and a spot, road trips too. */
 internal val DAY_CHIP_KINDS = listOf(TripPlaceKind.Restaurant, TripPlaceKind.Spot)
 
+/** The pastilles under a day: Resto and Spot, and « 🧭 Excursion » on a cruise (récit 138). */
+internal fun dayChipKinds(cruise: Boolean): List<TripPlaceKind> =
+    if (cruise) DAY_CHIP_KINDS + TripPlaceKind.Excursion else DAY_CHIP_KINDS
+
 /** The emoji of a pastille under a day (ajouter-pastilles, l'admin, 02/12): 🍽️ for a restaurant, 📍 for a spot. */
 internal fun chipEmoji(kind: TripPlaceKind): String = when (kind) {
     TripPlaceKind.Restaurant -> "🍽️"
     TripPlaceKind.Spot -> "📍"
     TripPlaceKind.Lodging -> "🛏️"
+    TripPlaceKind.Excursion -> "🧭"
 }
 
 /** « lun. 12 », the date of a day on the thread, in small letters. */
@@ -243,7 +256,7 @@ private fun DayRow(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKin
                         }
                     }
                 }
-                if (onAdd != null) Box(Modifier.padding(start = 4.dp)) { DayChips(long, onAdd) }
+                if (onAdd != null) Box(Modifier.padding(start = 4.dp)) { DayChips(long, dayChipKinds(actions.cruise), onAdd) }
               }
             }
         }
@@ -267,13 +280,14 @@ private fun MomentCard(content: @Composable () -> Unit) {
  * zone of 56 dp; a touch opens the form of that kind on that day, without a menu between.
  */
 @Composable
-private fun DayChips(day: String, onAdd: (TripPlaceKind) -> Unit) {
+private fun DayChips(day: String, kinds: List<TripPlaceKind>, onAdd: (TripPlaceKind) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        DAY_CHIP_KINDS.forEach { kind ->
+        kinds.forEach { kind ->
             val (short, long) = when (kind) {
                 TripPlaceKind.Restaurant -> R.string.day_chip_restaurant to R.string.timeline_add_restaurant
                 TripPlaceKind.Spot -> R.string.day_chip_spot to R.string.timeline_add_spot
                 TripPlaceKind.Lodging -> R.string.day_add_lodging to R.string.timeline_add_lodging
+                TripPlaceKind.Excursion -> R.string.day_chip_excursion to R.string.timeline_add_excursion
             }
             val described = stringResource(R.string.day_chip_a11y, stringResource(long), day)
             Box(
@@ -361,6 +375,28 @@ private fun AboardTile(label: String, nights: String) {
     }
 }
 
+/** « Excursion · 3 h · 79 € » (récit 138): the kind, then the length and the price of an excursion when said. */
+internal fun placeLineDetail(place: TripPlace, kind: String, symbol: String): String =
+    if (place.kind != TripPlaceKind.Excursion) {
+        kind
+    } else {
+        listOfNotNull(kind, place.durationMinutes?.let(::durationText), place.cost?.let { "${costText(it)} $symbol" }).joinToString(" · ")
+    }
+
+/** « ⚓ Du bateau » or « 🏠 À notre façon » under an excursion (récit 138): violet or sand, 10 sp. */
+@Composable
+private fun ExcursionTag(byShip: Boolean) {
+    Text(
+        stringResource(if (byShip) R.string.excursion_by_ship else R.string.excursion_our_way),
+        fontSize = 10.sp,
+        lineHeight = 13.sp,
+        fontWeight = FontWeight.Bold,
+        color = if (byShip) TagViolet else TagSandInk,
+        maxLines = 1,
+        modifier = Modifier.padding(top = 2.dp).clip(RoundedCornerShape(10.dp)).background(if (byShip) RoundViolet else TagSand).padding(horizontal = 8.dp, vertical = 2.dp),
+    )
+}
+
 /** The round of colour of a kind of place: yellow for an accommodation, green for a spot, pink for a restaurant. */
 @Composable
 private fun KindRound(kind: TripPlaceKind) {
@@ -368,9 +404,15 @@ private fun KindRound(kind: TripPlaceKind) {
         TripPlaceKind.Lodging -> RoundYellow
         TripPlaceKind.Spot -> RoundGreen
         TripPlaceKind.Restaurant -> RoundPink
+        TripPlaceKind.Excursion -> RoundViolet
     }
     Box(Modifier.size(40.dp).clip(CircleShape).background(back), contentAlignment = Alignment.Center) {
-        Icon(placeKindIcon(kind), contentDescription = null, tint = Ink, modifier = Modifier.size(22.dp))
+        // Récit 138: the compass of the maquette for an excursion.
+        if (kind == TripPlaceKind.Excursion) {
+            Text(chipEmoji(kind), fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics {})
+        } else {
+            Icon(placeKindIcon(kind), contentDescription = null, tint = Ink, modifier = Modifier.size(22.dp))
+        }
     }
 }
 
@@ -432,7 +474,8 @@ private fun PlaceLine(place: TripPlace, actions: TimelineActions, onChooseDay: (
             KindRound(place.kind)
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
                 Text(place.name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(placeKindLabel(place.kind), style = MaterialTheme.typography.bodySmall, color = InkSoft)
+                Text(placeLineDetail(place, placeKindLabel(place.kind), currencySymbol(actions.currency)), style = MaterialTheme.typography.bodySmall, color = InkSoft)
+                place.byShip?.let { ship -> ExcursionTag(ship) }
             }
             place.arriveTime?.let { Text(formatTime(it), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.padding(start = 8.dp)) }
         }

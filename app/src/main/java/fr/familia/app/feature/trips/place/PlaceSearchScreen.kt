@@ -81,7 +81,7 @@ fun PlaceSearchScreen(
             when (state.kind) {
                 TripPlaceKind.Lodging -> R.string.place_search_lodging
                 TripPlaceKind.Restaurant -> R.string.place_search_restaurant
-                TripPlaceKind.Spot -> R.string.place_search_spot
+                TripPlaceKind.Spot, TripPlaceKind.Excursion -> R.string.place_search_spot
             },
         ),
         help = ScreenHelp.TripStepEdit,

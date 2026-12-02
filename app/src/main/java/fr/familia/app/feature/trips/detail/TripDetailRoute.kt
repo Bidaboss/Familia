@@ -229,6 +229,8 @@ fun TripDetailRoute(
         aboard = shown?.trip?.takeIf { it.kind == fr.familia.app.core.model.TripKind.Cruise }?.let { cruise ->
             cruise.shipName?.let { stringResource(R.string.trip_aboard_ship, it) } ?: stringResource(R.string.trip_aboard)
         },
+        cruise = shown?.trip?.kind == fr.familia.app.core.model.TripKind.Cruise,
+        currency = shown?.trip?.currency,
     )
     // Retour du 25/11 soir : the car and bus lines of « Le trajet » show their time by road.
     androidx.compose.runtime.CompositionLocalProvider(LocalRoadRoutes provides sharedRoadRoutes) {
