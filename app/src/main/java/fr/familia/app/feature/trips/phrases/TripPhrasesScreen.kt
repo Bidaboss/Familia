@@ -1,5 +1,7 @@
 package fr.familia.app.feature.trips.phrases
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,9 +31,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
@@ -51,6 +56,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.feature.trips.TripPage
+import fr.familia.app.feature.trips.carnet.flagOf
 import fr.familia.app.feature.trips.detail.TripDetailUiState
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
@@ -72,13 +78,20 @@ fun TripPhrasesRoute(container: AppContainer?, currentMember: Member, tripId: St
     val steps = (state as? TripDetailUiState.Success)?.steps.orEmpty()
     val abroad = PhraseBook.abroad(rememberAbroadCountries(container, steps))
     val countries = if (country == null) abroad else PhraseBook.abroad(listOf(country))
-    TripPhrasesScreen(loading = state !is TripDetailUiState.Success, countries = countries, speaker = rememberSpeaker(), onBack = onBack)
+    TripPhrasesScreen(
+        loading = state !is TripDetailUiState.Success,
+        countries = countries,
+        speaker = rememberSpeaker(),
+        onBack = onBack,
+        tripTitle = (state as? TripDetailUiState.Success)?.trip?.title,
+    )
 }
 
 /** Stateless. The light blue page of the trips (fiche F3): one white card of phrases per language. */
 @Composable
-fun TripPhrasesScreen(loading: Boolean, countries: List<String>, speaker: Speaker?, onBack: () -> Unit) {
-    TripPage(title = stringResource(R.string.phrases_title), onBack = onBack) {
+fun TripPhrasesScreen(loading: Boolean, countries: List<String>, speaker: Speaker?, onBack: () -> Unit, tripTitle: String? = null) {
+    // The name of the trip under the title (outils A).
+    TripPage(title = stringResource(R.string.phrases_title), subtitle = tripTitle, onBack = onBack) {
         if (loading) {
             LoadingState()
             return@TripPage
@@ -102,37 +115,54 @@ fun TripPhrasesScreen(loading: Boolean, countries: List<String>, speaker: Speake
 @Composable
 private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker: Speaker?) {
     val countries = codes.joinToString(", ") { code -> Locale("", code).getDisplayCountry(Locale.FRANCE).replaceFirstChar { it.titlecase(Locale.FRANCE) } }
-    Text(
-        stringResource(R.string.phrases_language, countries, language.frenchName),
-        fontFamily = Fredoka,
-        fontSize = 19.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier.padding(top = 8.dp).semantics { heading() },
-    )
+    // A round flag before the language (outils A); the flag is drawn only, the name says the country.
+    Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Box(
+            Modifier.size(34.dp).clip(CircleShape).background(Color.White).clearAndSetSemantics { },
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(flagOf(codes.first()), fontSize = 18.sp)
+        }
+        Text(
+            stringResource(R.string.phrases_language, countries, language.frenchName),
+            fontFamily = Fredoka,
+            fontSize = 19.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
     // Règle 44: a missing voice is said, never just a speaker that is not there.
     if (speaker != null && voiceMissing(speaker.checked, speaker.available, language)) {
         val context = LocalContext.current
         // No screen of voices on this phone (C1 of #568): the button goes, the way through the settings is said.
         var noInstaller by rememberSaveable { mutableStateOf(false) }
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                stringResource(R.string.phrases_voice_missing, language.frenchName),
-                fontSize = 14.sp,
-                color = TripPathColors.Ink.copy(alpha = 0.75f),
-                modifier = Modifier.weight(1f).padding(end = 8.dp),
-            )
-            if (!noInstaller) {
-                TextButton(
-                    onClick = { noInstaller = !openVoiceInstall(context) },
-                    modifier = Modifier.heightIn(min = 56.dp),
-                    colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-                ) {
-                    Text(stringResource(R.string.phrases_voice_install), fontWeight = FontWeight.ExtraBold)
+        // In a cream box, « Installer » on the right (outils A); the way through the settings stays in the box.
+        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(VoiceCream).padding(start = 14.dp, end = 4.dp)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    stringResource(R.string.phrases_voice_missing, language.frenchName),
+                    fontSize = 14.sp,
+                    color = TripPathColors.Ink.copy(alpha = 0.8f),
+                    modifier = Modifier.weight(1f).padding(vertical = 10.dp).padding(end = 8.dp),
+                )
+                if (!noInstaller) {
+                    TextButton(
+                        onClick = { noInstaller = !openVoiceInstall(context) },
+                        modifier = Modifier.heightIn(min = 56.dp),
+                        colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
+                    ) {
+                        Text(stringResource(R.string.phrases_voice_install), fontWeight = FontWeight.ExtraBold)
+                    }
                 }
             }
-        }
-        if (noInstaller) {
-            Text(stringResource(R.string.phrases_voice_settings), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.75f))
+            if (noInstaller) {
+                Text(
+                    stringResource(R.string.phrases_voice_settings),
+                    fontSize = 14.sp,
+                    color = TripPathColors.Ink.copy(alpha = 0.8f),
+                    modifier = Modifier.padding(end = 10.dp, bottom = 12.dp),
+                )
+            }
         }
     }
     Surface(shape = RoundedCornerShape(16.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
@@ -147,6 +177,9 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
 
 /** The cream of the speaker (fiche F3). */
 private val SpeakerCream = Color(0xFFFFF1D6)
+
+/** The cream box of a voice that is not installed (outils A). */
+private val VoiceCream = Color(0xFFFFF6E5)
 
 /**
  * A phrase in the language of the country in bold, then « French · pronunciation », with its cream
@@ -172,15 +205,18 @@ internal fun PhraseRow(phrase: Phrase, language: PhraseLanguage, speaker: Speake
             )
         }
         if (speaker != null && language in speaker.available) {
-            Surface(
-                onClick = { speaker.say(phrase.local, language) },
-                shape = CircleShape,
-                color = SpeakerCream,
-                contentColor = TripPathColors.Ink,
-                modifier = Modifier.size(56.dp),
+            // A 42 dp cream circle drawn in a 56 dp touch (outils A).
+            Box(
+                Modifier.size(56.dp).clip(CircleShape).clickable(role = Role.Button) { speaker.say(phrase.local, language) },
+                contentAlignment = Alignment.Center,
             ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Campaign, contentDescription = stringResource(R.string.phrases_say, phrase.local))
+                Box(Modifier.size(42.dp).clip(CircleShape).background(SpeakerCream), contentAlignment = Alignment.Center) {
+                    Icon(
+                        Icons.Outlined.Campaign,
+                        contentDescription = stringResource(R.string.phrases_say, phrase.local),
+                        tint = TripPathColors.Ink,
+                        modifier = Modifier.size(22.dp),
+                    )
                 }
             }
         }

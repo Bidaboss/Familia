@@ -3184,3 +3184,11 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 4. Carte blanche « Convertir » : « Montant en … » et « Montant en € » côte à côte. Taper dans l'un calcule l'autre, comme avant.
 5. Depuis la tuile d'une étape dont la monnaie diffère : « Monnaie de l'étape » dans sa propre carte en haut, avec son taux et son convertisseur, puis la monnaie du voyage.
 6. « Enregistrer » en bas : bouton crème à contour sombre, grisé tant que la monnaie n'a pas changé. Pour qui ne peut pas changer la monnaie : pas de bouton, pas de pastilles. Taux indisponible : le message et « Réessayer » restent dans la carte « Taux du jour ».
+
+## Voyages, outils : Phrases utiles
+
+1. Ouvrir « Phrases utiles » d'un voyage avec une étape à l'étranger. Sous le titre, le nom du voyage.
+2. Chaque langue a son titre (« Pays · langue ») précédé d'un rond blanc avec le drapeau du pays. TalkBack lit le titre, pas le drapeau.
+3. Chaque phrase : la phrase locale en gras, puis « français · prononciation » (prononciation en italique). Le haut-parleur est un rond crème plus petit, mais toute la zone autour reste touchable ; le toucher lit la phrase, comme avant.
+4. Voix pas installée sur le téléphone : le message est dans un encadré crème, « Installer » à droite. Si le téléphone n'ouvre pas l'écran des voix, « Installer » disparaît et le chemin par les Paramètres s'affiche dans le même encadré.
+5. Page d'une étape à l'étranger : la tuile des phrases garde le même haut-parleur rond.
