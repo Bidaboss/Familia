@@ -3193,6 +3193,17 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 4. Voix pas installée sur le téléphone : le message est dans un encadré crème, « Installer » à droite. Si le téléphone n'ouvre pas l'écran des voix, « Installer » disparaît et le chemin par les Paramètres s'affiche dans le même encadré.
 5. Page d'une étape à l'étranger : la tuile des phrases garde le même haut-parleur rond.
 
+## Voyages : le mot de l'étape (écrire, lire)
+
+1. Participant, ouvrir le mot d'une étape. Carte du haut : pastille ronde du type (crème pour un hébergement), lieu, « Étape 2 sur 5 · jour · heure », « Bien arrivé » s'il y a lieu, et « ✎ Modifier l'étape ».
+2. Carte « Ton mot » : le champ et le compteur à droite, comme avant.
+3. Carte « Les photos » : le compteur « 2 choisies sur 4 » est maintenant à droite du titre ; les photos choisies portent leur numéro dans un rond sombre.
+4. Carte « Qui le voit ? » : quatre visages au plus (ta photo de profil en premier, l'initiale sans photo), puis « Ceux qui suivent le voyage · N personnes », et l'aide dessous.
+5. « Publier le mot » en bas est grisé tant que rien n'est écrit ou changé. En modification, « Enregistrer » pareil, et « Retirer mon mot » en bas avec son contour rouge pâle.
+6. Lecteur : la carte du mot commence par la photo et le prénom de l'auteur, la date et l'heure ; le texte est un peu plus grand ; les photos en mosaïque comme avant.
+7. Cœur : une pastille rose « ♥ 5 ». La toucher met ou retire ton cœur ; l'appui long sur le texte marche toujours. Visages et prénoms de ceux qui ont mis un cœur à droite.
+8. Les commentaires sont dans une carte blanche sous le mot.
+
 ## Voyages : la grande vignette des films
 
 1. Ouvrir la page d'une étape avec au moins 2 photos ajoutées depuis l'étape. « Film de l'étape » est maintenant une grande vignette : la première photo du film, un ▶ blanc au milieu, en bas « Voir le film de l'étape » et « 12 photos · 30 s ».
