@@ -128,6 +128,9 @@ class StepWordViewModelTest {
         val vm = model("kid1", words)
         assertFalse(vm.ready().canWrite)
         assertFalse(vm.ready().isParticipant)
+        // Photos C and B: the face of the author, and those who follow the trip, the current member first.
+        assertEquals("adult1", vm.ready().author?.id)
+        assertEquals("kid1", vm.ready().followerFaces.first().id)
         vm.toggleHeart()
         assertEquals(listOf("kid1" to true), words.hearts)
         words.words.value = mapOf("s1" to word(hearts = setOf("kid1", "adult2")))
