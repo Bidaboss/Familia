@@ -4579,6 +4579,20 @@
     <string name="error_place_presentation_too_long">600 caractères au plus.</string>
     <string name="error_place_booking_too_long">60 caractères au plus.</string>
     <string name="timeline_add_excursion">Ajouter une excursion</string>
+    <!-- Récit 138 : remplir une excursion avec une IA, à partir du lien de sa page -->
+    <string name="excursion_ai_link_title">🔗 GAIN DE TEMPS · LIEN DE L\'EXCURSION</string>
+    <string name="excursion_ai_link_label">Colle ici le lien de la page de l\'excursion</string>
+    <string name="excursion_ai_link_invalid">Colle un lien qui commence par https://</string>
+    <string name="excursion_ai_fill">✨ Remplir avec une IA</string>
+    <string name="excursion_ai_never_filled">Facultatif. Le jour, ⚓ ou 🏠 et le n° de réservation restent à choisir.</string>
+    <string name="excursion_ai_title">Remplir avec une IA</string>
+    <string name="excursion_ai_close">Fermer</string>
+    <string name="excursion_ai_copy_title">1 · Copie le prompt</string>
+    <string name="excursion_ai_copy_hint">Il contient le lien. Colle-le dans ton IA (ChatGPT, Claude, Gemini…).</string>
+    <string name="excursion_ai_paste_title">2 · Colle la réponse de l\'IA</string>
+    <string name="excursion_ai_apply">Remplir le formulaire</string>
+    <string name="excursion_ai_mark">✨ IA</string>
+    <string name="excursion_ai_mark_description">Rempli par une IA, à vérifier</string>
     <string name="day_chip_excursion">Excursion</string>
     <string name="enrich_kind_excursion">Excursion</string>
 </resources>

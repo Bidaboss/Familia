@@ -50,6 +50,8 @@ sealed interface PlaceEditUiState {
         val stayEnd: LocalDate? = null,
         val isSaving: Boolean = false,
         val saveFailed: Boolean = false,
+        /** Récit 138: the fields filled by « ✨ Remplir avec une IA », marked « ✨ IA » until changed by hand. */
+        val aiFields: Set<AiField> = emptySet(),
     ) : PlaceEditUiState
 
     data object Done : PlaceEditUiState
@@ -134,6 +136,7 @@ class PlaceEditViewModel(
         editedId = loaded.existing?.id ?: savedState.get<String>(DRAFT_ID) ?: placeRepo.newPlaceId(tripId).also { savedState[DRAFT_ID] = it }
         initialForm = loaded.existing?.let { PlaceForm.from(it) } ?: PlaceForm(name = presetName.orEmpty().take(MAX_PLACE_NAME), day = presetDay.takeIf { placeKind != TripPlaceKind.Lodging })
         val form = if (canEdit) restoreDraft() ?: initialForm else initialForm
+        val marks = if (canEdit) savedState.get<String>(DRAFT_AI).orEmpty().split(',').mapNotNullTo(mutableSetOf()) { name -> AiField.entries.firstOrNull { it.name == name } } else emptySet()
         _uiState.value = PlaceEditUiState.Editing(
             kind = placeKind,
             form = form,
@@ -148,6 +151,7 @@ class PlaceEditViewModel(
             hasChanges = form != initialForm,
             stayStart = loaded.stay?.first,
             stayEnd = loaded.stay?.second,
+            aiFields = marks,
         )
     }
 
@@ -170,12 +174,28 @@ class PlaceEditViewModel(
         val state = _uiState.value as? PlaceEditUiState.Editing ?: return
         if (!state.canEdit) return
         val form = change(state.form)
+        setForm(state, form, keptAiMarks(state.aiFields, state.form, form))
+    }
+
+    /**
+     * Récit 138: what the AI read on the page of the excursion fills the form, each filled field
+     * marked « ✨ IA »; nothing is saved before « Ajouter l'excursion ». Only on a new excursion.
+     */
+    fun fillFromAi(fill: ExcursionFill) {
+        val state = _uiState.value as? PlaceEditUiState.Editing ?: return
+        if (!state.canEdit || !state.isNew || state.kind != TripPlaceKind.Excursion) return
+        setForm(state, state.form.fill(fill), state.aiFields + fill.fields)
+    }
+
+    private fun setForm(state: PlaceEditUiState.Editing, form: PlaceForm, marks: Set<AiField>) {
         keepDraft(form)
+        savedState[DRAFT_AI] = marks.joinToString(",") { it.name }
         _uiState.value = state.copy(
             form = form,
             errors = if (showErrors) validate(form) else emptySet(),
             hasChanges = form != initialForm,
             saveFailed = false,
+            aiFields = marks,
         )
     }
 
@@ -197,6 +217,11 @@ class PlaceEditViewModel(
         savedState[DRAFT_DAY] = form.day?.toString().orEmpty()
         savedState[DRAFT_CHECK_IN] = form.checkIn?.toString().orEmpty()
         savedState[DRAFT_CHECK_OUT] = form.checkOut?.toString().orEmpty()
+        savedState[DRAFT_DURATION] = form.duration
+        savedState[DRAFT_BY_SHIP] = form.byShip
+        savedState[DRAFT_MEETING] = form.meetingPoint
+        savedState[DRAFT_PRESENTATION] = form.presentation
+        savedState[DRAFT_BOOKING] = form.bookingNumber
     }
 
     /** The draft kept before Android stopped the app, or null when there is none. */
@@ -218,6 +243,11 @@ class PlaceEditViewModel(
             day = savedState.get<String>(DRAFT_DAY).toDate(),
             checkIn = savedState.get<String>(DRAFT_CHECK_IN).toDate(),
             checkOut = savedState.get<String>(DRAFT_CHECK_OUT).toDate(),
+            duration = savedState.get<String>(DRAFT_DURATION).orEmpty(),
+            byShip = savedState.get<Boolean>(DRAFT_BY_SHIP) ?: true,
+            meetingPoint = savedState.get<String>(DRAFT_MEETING).orEmpty(),
+            presentation = savedState.get<String>(DRAFT_PRESENTATION).orEmpty(),
+            bookingNumber = savedState.get<String>(DRAFT_BOOKING).orEmpty(),
         )
     }
 
@@ -277,6 +307,12 @@ class PlaceEditViewModel(
         const val DRAFT_DAY = "place_draft_day"
         const val DRAFT_CHECK_IN = "place_draft_check_in"
         const val DRAFT_CHECK_OUT = "place_draft_check_out"
+        const val DRAFT_DURATION = "place_draft_duration"
+        const val DRAFT_BY_SHIP = "place_draft_by_ship"
+        const val DRAFT_MEETING = "place_draft_meeting"
+        const val DRAFT_PRESENTATION = "place_draft_presentation"
+        const val DRAFT_BOOKING = "place_draft_booking"
+        const val DRAFT_AI = "place_draft_ai"
     }
 }
 
