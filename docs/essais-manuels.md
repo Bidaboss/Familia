@@ -3175,3 +3175,11 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 3. Toucher « 📷 Souvenirs » : le titre devient « Souvenirs », la pastille montre les deux valises et « À venir ». Les points du globe passent à l'orange, comme avant. Toucher « À venir » revient.
 4. Dans « À venir », les voyages qui suivent le premier n'ont plus de titre « Ensuite » : leurs grandes cartes suivent directement.
 5. TalkBack : le titre est lu comme titre, la pastille comme « Voir : Souvenirs » (ou « Voir : À venir »).
+
+## Voyages, outils : Phrases utiles
+
+1. Ouvrir « Phrases utiles » d'un voyage avec une étape à l'étranger. Sous le titre, le nom du voyage.
+2. Chaque langue a son titre (« Pays · langue ») précédé d'un rond blanc avec le drapeau du pays. TalkBack lit le titre, pas le drapeau.
+3. Chaque phrase : la phrase locale en gras, puis « français · prononciation » (prononciation en italique). Le haut-parleur est un rond crème plus petit, mais toute la zone autour reste touchable ; le toucher lit la phrase, comme avant.
+4. Voix pas installée sur le téléphone : le message est dans un encadré crème, « Installer » à droite. Si le téléphone n'ouvre pas l'écran des voix, « Installer » disparaît et le chemin par les Paramètres s'affiche dans le même encadré.
+5. Page d'une étape à l'étranger : la tuile des phrases garde le même haut-parleur rond.
