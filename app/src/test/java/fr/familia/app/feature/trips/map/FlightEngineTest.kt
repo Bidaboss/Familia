@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class FlightEngineTest {
-    private val lyon = GeoPoint(45.76, 4.83)
+    private val clairval = GeoPoint(45.76, 4.83)
     private val marseille = GeoPoint(43.30, 5.37)
     private val samoure = GeoPoint(45.68, -1.17)
 
@@ -16,7 +16,7 @@ class FlightEngineTest {
 
     @Test
     fun `fewer than two placed steps, nothing to fly`() {
-        val e = engine(lyon)
+        val e = engine(clairval)
         e.start()
         assertFalse(e.canFly)
         assertEquals(FlightPhase.Overview, e.state.phase)
@@ -26,7 +26,7 @@ class FlightEngineTest {
 
     @Test
     fun `it leaves the globe, flies, stops on each step, then ends`() {
-        val e = engine(lyon, marseille, samoure)
+        val e = engine(clairval, marseille, samoure)
         assertEquals(FlightPhase.Overview, e.state.phase)
         assertEquals(FlightEngine.GLOBE_ZOOM, e.camera()!!.zoom, 0.0)
         e.start()
@@ -46,7 +46,7 @@ class FlightEngineTest {
 
     @Test
     fun `pause keeps the phase, resume plays again`() {
-        val e = engine(lyon, marseille)
+        val e = engine(clairval, marseille)
         e.start()
         e.pause()
         assertFalse(e.state.playing)
@@ -57,7 +57,7 @@ class FlightEngineTest {
 
     @Test
     fun `next and previous move one step, and stay inside the trip`() {
-        val e = engine(lyon, marseille, samoure)
+        val e = engine(clairval, marseille, samoure)
         e.start()
         e.onMotionEnded()
         e.next()
@@ -74,7 +74,7 @@ class FlightEngineTest {
 
     @Test
     fun `skip goes to the end and replay goes back to the globe`() {
-        val e = engine(lyon, marseille, samoure)
+        val e = engine(clairval, marseille, samoure)
         e.skip()
         assertEquals(FlightPhase.Overview, e.state.phase)
         e.start()
@@ -87,7 +87,7 @@ class FlightEngineTest {
 
     @Test
     fun `the trail is drawn leg by leg`() {
-        val e = engine(lyon, marseille, samoure)
+        val e = engine(clairval, marseille, samoure)
         assertEquals(0, e.completedLegs())
         e.start()
         assertEquals(0, e.completedLegs())
@@ -107,14 +107,14 @@ class FlightEngineTest {
         val near = engine(GeoPoint(45.76, 4.83), GeoPoint(45.77, 4.84))
         near.start()
         assertEquals(FlightEngine.ZOOM_STREET, near.camera()!!.zoom, 0.0)
-        val far = engine(lyon, GeoPoint(48.86, 2.35))
+        val far = engine(clairval, GeoPoint(48.86, 2.35))
         far.start()
         assertEquals(FlightEngine.ZOOM_REGION, far.camera()!!.zoom, 0.0)
     }
 
     @Test
     fun `the end shows the whole trip, flat`() {
-        val e = engine(lyon, marseille, samoure)
+        val e = engine(clairval, marseille, samoure)
         e.start()
         e.skip()
         val camera = e.camera()!!
@@ -125,8 +125,8 @@ class FlightEngineTest {
 
     @Test
     fun `a flight lasts between 2,5 and 6 seconds and the first one 4,5`() {
-        assertEquals(4_500L, FlightEngine.flightMillis(null, lyon))
-        assertEquals(FlightEngine.MIN_FLY_MILLIS, FlightEngine.flightMillis(lyon, lyon))
-        assertEquals(FlightEngine.MAX_FLY_MILLIS, FlightEngine.flightMillis(lyon, GeoPoint(-33.86, 151.2)))
+        assertEquals(4_500L, FlightEngine.flightMillis(null, clairval))
+        assertEquals(FlightEngine.MIN_FLY_MILLIS, FlightEngine.flightMillis(clairval, clairval))
+        assertEquals(FlightEngine.MAX_FLY_MILLIS, FlightEngine.flightMillis(clairval, GeoPoint(-33.86, 151.2)))
     }
 }

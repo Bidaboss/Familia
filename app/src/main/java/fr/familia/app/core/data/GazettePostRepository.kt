@@ -32,7 +32,7 @@ interface GazettePostRepository {
     /** Its author changes the text and the members named (« modifié »). */
     suspend fun edit(id: String, text: String, mentionIds: List<String>)
 
-    /** « Arrêter » (récit 117): the point goes, the name of the place stays (« était à Lyon »). */
+    /** « Arrêter » (récit 117): the point goes, the name of the place stays (« était à Clairval »). */
     suspend fun stopSharing(id: String, label: String)
 
     /** Removes it: the server then removes its photos, its J'aime and its comments. */

@@ -117,14 +117,14 @@ class CarnetStatsTest {
             place("Camilles", starts[1], 3, "t1", "Les îles"),
             place("Noé", starts[2], 2, "t1", "Les îles"),
             // Added alone the next day: another trip, since it is not part of « Les îles ».
-            place("Lyon", d.plusDays(8), 1),
+            place("Clairval", d.plusDays(8), 1),
         )
         val trips = manualGroups(places)
         assertEquals(2, trips.size)
         val islands = trips.single { it.name == "Les îles" }
         assertEquals(listOf("Samoure", "Camilles", "Noé"), islands.places.map { it.name })
         assertEquals(8, islands.days)
-        assertEquals("Lyon", trips.single { it.name == null }.title)
+        assertEquals("Clairval", trips.single { it.name == null }.title)
         val carnet = carnetOf(manualTrips(places), null)
         assertEquals(2, carnet.trips)
         assertEquals(9, carnet.days)
@@ -140,7 +140,7 @@ class CarnetStatsTest {
             place("Camilles", d.plusDays(2), 1),
             place("Noé", d.plusDays(3), 3),
             place("Noé bis", d.plusDays(4), 1),
-            place("Lyon", d.plusDays(30), 2),
+            place("Clairval", d.plusDays(30), 2),
         )
         // Most recent first: the trip of a month later, then the week in the islands.
         val trips = manualTrips(places).reversed()

@@ -1,12 +1,12 @@
 package fr.familia.app.feature.trips.edit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,11 +21,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,10 +39,13 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -59,6 +59,7 @@ import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.BackButton
+import fr.familia.app.feature.trips.detail.TripPathColors
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
@@ -120,13 +121,18 @@ fun calendarLines(first: YearMonth, last: YearMonth): List<CalendarLine> {
     return lines
 }
 
-/** The cream of the page of the dates, and the sand of the days inside the trip (fiche F4). */
-private val Cream = Color(0xFFFBF4EA)
+/**
+ * Vague 2 D: the light blue sheet of the trips, the white cards, the days of the trip in light blue and
+ * the first and last days in dark blue.
+ */
+private val Cream = TripPathColors.Sky
 private val Ink = Color(0xFF1E1B18)
-private val InRange = Color(0xFFF1DFC6)
+private val InRange = Color(0xFFDDEFF7)
+private val Ends = Color(0xFF1F3B4D)
+private val FieldEdge = Color(0xFF1F3B4D)
 private val SaveDisabled = Color(0xFF8E979D)
 
-private val headerDate = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)
+private val headerDate = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.FRANCE)
 private val monthName = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRANCE)
 private val spokenDay = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.FRANCE)
 
@@ -217,12 +223,31 @@ fun TripDatesScreen(
                         modifier = Modifier.heightIn(min = 56.dp),
                     ) { Text(stringResource(R.string.trip_dates_save), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
                 }
-                Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                    HeaderDay(stringResource(R.string.trip_dates_start), range.start, Modifier.weight(1f), TextAlign.Start)
-                    Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
-                    HeaderDay(stringResource(R.string.trip_dates_end), range.end, Modifier.weight(1f), TextAlign.End)
+                // Vague 2 D: « Départ » and « Retour » as two fields on a white card, the nights always under them.
+                Column(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
+                        .clip(RoundedCornerShape(20.dp)).background(Color.White).padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        HeaderDay(stringResource(if (fixedStart) R.string.destination_arrival else R.string.trip_dates_start), range.start, Modifier.weight(1f))
+                        HeaderDay(stringResource(if (fixedStart) R.string.trip_dates_leave else R.string.trip_dates_end), range.end, Modifier.weight(1f))
+                    }
+                    val nights = range.nights
+                    Text(
+                        when {
+                            nights == null && range.start == null -> stringResource(R.string.trip_dates_pick_start)
+                            nights == null -> stringResource(R.string.trip_dates_pick_end)
+                            nights == 0L -> stringResource(R.string.trip_dates_single_day)
+                            else -> pluralStringResource(R.plurals.trip_dates_nights, nights.toInt(), nights.toInt())
+                        },
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = Ink.copy(alpha = 0.8f),
+                        modifier = Modifier.padding(start = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    )
                 }
-                Row(Modifier.fillMaxWidth().height(36.dp).clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(36.dp).clearAndSetSemantics { }, verticalAlignment = Alignment.CenterVertically) {
                     DayOfWeek.entries.forEach { day ->
                         Text(
                             day.getDisplayName(TextStyle.NARROW, Locale.FRANCE),
@@ -235,7 +260,10 @@ fun TripDatesScreen(
                     }
                 }
             }
-            LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = listState) {
+            LazyColumn(
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(Color.White),
+                state = listState,
+            ) {
                 items(lines, key = { line -> line.key() }) { line ->
                     when (line) {
                         is CalendarLine.Month -> Text(
@@ -273,20 +301,6 @@ fun TripDatesScreen(
                     ) {
                         Text(stringResource(R.string.trip_dates_clear), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline)
                     }
-                    Spacer(Modifier.weight(1f))
-                    val nights = range.nights
-                    Text(
-                        when {
-                            nights == null && range.start == null -> stringResource(R.string.trip_dates_pick_start)
-                            nights == null -> stringResource(R.string.trip_dates_pick_end)
-                            nights == 0L -> stringResource(R.string.trip_dates_single_day)
-                            else -> pluralStringResource(R.plurals.trip_dates_nights, nights.toInt(), nights.toInt())
-                        },
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = Ink.copy(alpha = 0.75f),
-                        textAlign = TextAlign.End,
-                    )
                 }
             }
         }
@@ -299,17 +313,22 @@ private fun CalendarLine.key(): String = when (this) {
 }
 
 @Composable
-private fun HeaderDay(label: String, day: LocalDate?, modifier: Modifier, align: TextAlign) {
-    Column(modifier.semantics(mergeDescendants = true) {}) {
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ink.copy(alpha = 0.75f), textAlign = align, modifier = Modifier.fillMaxWidth())
+private fun HeaderDay(label: String, day: LocalDate?, modifier: Modifier) {
+    // A field to read (vague 2 D), not to type: the day is chosen on the calendar under it.
+    Column(
+        modifier
+            .heightIn(min = 56.dp)
+            .border(1.5.dp, FieldEdge, RoundedCornerShape(14.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp)
+            .semantics(mergeDescendants = true) {},
+    ) {
+        Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink.copy(alpha = 0.7f))
         Text(
             day?.format(headerDate) ?: stringResource(R.string.trip_dates_none),
-            fontFamily = Fredoka,
-            fontSize = 20.sp,
-            fontWeight = FontWeight.Bold,
-            textAlign = align,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.ExtraBold,
             maxLines = 1,
-            modifier = Modifier.fillMaxWidth(),
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -345,7 +364,7 @@ private fun DayCell(day: LocalDate, range: DateRange, past: Boolean, enabled: Bo
                 Box(Modifier.weight(1f).fillMaxHeight().background(if (isEnd) Color.Transparent else InRange))
             }
         }
-        if (isStart || isEnd) Box(Modifier.size(44.dp).background(Ink, CircleShape))
+        if (isStart || isEnd) Box(Modifier.size(44.dp).background(Ends, CircleShape))
         Text(
             day.dayOfMonth.toString(),
             fontSize = 17.sp,

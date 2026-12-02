@@ -394,7 +394,7 @@ internal fun previewHome(): HomeUiState.Ready {
     val noe = member("b", "Noé", LocalDate.of(2016, 12, 3), MemberProfile.ChildWithApp)
     fun event(id: String, title: String, date: LocalDate, time: LocalTime?, place: String? = null) =
         Event(id, title, date, time, place, null, EventTarget.ForFamily, "a", "Camille")
-    val dinner = event("e1", "Repas chez Inès", today.plusDays(1), LocalTime.of(12, 30), "Lyon")
+    val dinner = event("e1", "Repas chez Inès", today.plusDays(1), LocalTime.of(12, 30), "Clairval")
     val trip = Trip("t1", "Vacances à la mer", today.minusDays(2), today.plusDays(4), listOf("a", "b"), emptyList(), "a", "Camille")
     return HomeUiState.Ready(
         today = today,

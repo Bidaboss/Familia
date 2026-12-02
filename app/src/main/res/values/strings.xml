@@ -1521,8 +1521,9 @@
     <string name="destination_programme">Au programme</string>
     <string name="destination_souvenirs">Souvenirs</string>
     <string name="trip_dates_title">Dates du voyage</string>
-    <string name="trip_dates_start">Date de début</string>
-    <string name="trip_dates_end">Date de fin</string>
+    <string name="trip_dates_start">Départ</string>
+    <string name="trip_dates_end">Retour</string>
+    <string name="trip_dates_leave">Départ</string>
     <string name="trip_dates_none">À choisir</string>
     <string name="trip_dates_clear">Effacer les dates</string>
     <string name="trip_dates_pick_start">Touche le premier jour</string>
