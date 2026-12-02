@@ -44,7 +44,7 @@ class MapJournalLines(private val max: Int = MAX_LINES) {
     fun clear() = lines.clear()
 
     companion object {
-        private val PROBLEM_MARKS = listOf("429", "saturée", "différent", "échoué", "abandon", "refusées")
+        private val PROBLEM_MARKS = listOf("429", "saturée", "différent", "échoué", "abandon", "refusées", "Esri refusée")
         const val MAX_LINES = 60
         const val LINE_MAX = 110
 

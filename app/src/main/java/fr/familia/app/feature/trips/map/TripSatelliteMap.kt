@@ -707,18 +707,30 @@ private fun SaturatedNotice(onRetry: () -> Unit, onDismiss: () -> Unit) {
 /** The Esri World Imagery tiles, under the same name and roads of the classic Satellite Streets style. */
 private const val ESRI_TILES = "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
 
-/** Puts Esri imagery over the Mapbox satellite layer and hides that one, so Mapbox no longer asks for its tiles. */
+/**
+ * Puts Esri imagery in the place of the Mapbox raster layer of the style (whatever its id) and hides that one, so Mapbox no
+ * longer asks for its tiles. Says in the journal which layers the style has, for « Plantages ».
+ */
 private fun putEsriImagery(style: Style) {
+    val layers = style.styleLayers
+    val rasters = layers.filter { it.type == "raster" && it.id != "esri-imagery-layer" }
+    MapJournal.note("couches du style : ${layers.size}, raster : ${rasters.joinToString(",") { it.id }.take(40).ifEmpty { "aucune" }}")
     if (!style.styleSourceExists("esri-imagery")) {
         style.addSource(rasterSource("esri-imagery") {
             tiles(listOf(ESRI_TILES))
             tileSize(256L)
             maxzoom(19L)
-            attribution("Imagery © Esri, Maxar, Earthstar Geographics")
+            attribution("Imagerie © Esri, Maxar, Earthstar Geographics")
         })
     }
     if (!style.styleLayerExists("esri-imagery-layer")) {
-        style.addLayerAbove(rasterLayer("esri-imagery-layer", "esri-imagery") {}, "satellite")
+        val layer = rasterLayer("esri-imagery-layer", "esri-imagery") {}
+        val anchor = rasters.firstOrNull()
+        when {
+            anchor != null -> style.addLayerAbove(layer, anchor.id)
+            layers.isNotEmpty() -> style.addLayerAbove(layer, layers.first().id)
+            else -> style.addLayer(layer)
+        }
     }
-    style.setStyleLayerProperty("satellite", "visibility", com.mapbox.bindgen.Value("none"))
+    rasters.forEach { style.setStyleLayerProperty(it.id, "visibility", com.mapbox.bindgen.Value("none")) }
 }
