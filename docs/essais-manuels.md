@@ -3099,3 +3099,13 @@ Sur un téléphone en Android 10 ou plus :
 3. Pour ceux qui peuvent modifier : « ✎ Modifier » en bas ; « ⋯ » en haut à droite propose « Supprimer le restaurant », avec confirmation. Un membre qui suit le voyage sans partir voit la fiche sans ces boutons.
 4. « ✎ Modifier » : le titre devient « Modifier le restaurant ». Trois tuiles : le lieu (nom, adresse, « Choisir un autre restaurant »), « Jour et heure » (ou « Séjour et arrivée »), « Notes et coût ». « Enregistrer » reste grisé tant que rien ne change. « Supprimer le restaurant » en bas de page. Retour : on revient à la fiche (avec la question de sortie si quelque chose a changé).
 5. Ajouter un lieu (« + » du trajet ou « + Ajouter » d'un jour) : pas de fiche, le formulaire s'ouvre directement, titré « Nouveau restaurant » (« Nouvel hébergement », « Nouveau spot »), avec le bouton « Ajouter le restaurant » et sans « Supprimer ».
+
+## Page d'un voyage, refonte 6 : le formulaire du voyage (01/12)
+
+**Publier Firebase : non.** Présentation seulement : aucun champ ajouté ni retiré.
+1. « ＋ Nouveau voyage » : « Créer le voyage » en bas reste grisé tant que le nom, le départ ou le retour manquent, puis devient actif.
+2. Tuile « Qui part ? » : « 1 part » (ou « 4 partent ») en haut. Un foyer par ligne, avec sa case (tout le foyer, à moitié cochée s'il part en partie), « 1 / 2 » et une flèche.
+3. En création, seul ton foyer est ouvert, et tu y es déjà choisi (ta pastille ne se décoche pas). Les autres foyers sont repliés ; la flèche les ouvre.
+4. Foyer ouvert : une pastille par personne, avec sa photo de profil ronde (sinon son initiale sur sa couleur) et son prénom en entier ; elles passent à la ligne toutes seules. Toucher une pastille la choisit : fond bleu clair, contour brun. La case du foyer suit.
+5. « Modifier le voyage » : tous les foyers sont repliés ; « Enregistrer » reste grisé tant que rien ne change. « Supprimer le voyage » toujours en bas.
+6. « Qui suit le voyage ? » ne change pas.
