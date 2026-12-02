@@ -3296,3 +3296,11 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 4. Dans Réglages, Plantages : aucune ligne n'est ajoutée quand Wikimedia freine (429). Les autres refus s'y inscrivent comme avant.
 5. Avec « Enrichir avec une IA », ajouter une destination nommée avec son pays entre parenthèses, par exemple « Bergen (Norvège) ». Elle apparaît sur la carte du voyage, ce qui montre qu'elle a reçu un point, et sa vignette prend la photo de Bergen.
 6. Une journée « En mer (vers Bergen) » garde son dessin.
+
+## Voyages : un seul volet pour un nouveau lieu, l'excursion ouverte en grand
+
+1. Sur une croisière, toucher la pastille « 🧭 Excursion » d'un jour. La page « Nouvelle excursion » s'ouvre directement en plein écran, avec une seule feuille : il n'y a plus de volet dans un volet, ni de deuxième poignée, ni de deuxième carte.
+2. Tirer la feuille vers le bas : la carte du voyage apparaît une seule fois, au-dessus.
+3. Toucher « 🍽️ Resto » sous un jour, puis choisir un restaurant dans la recherche. Le formulaire s'ouvre dans la feuille du milieu, comme avant, avec une seule carte et une seule poignée.
+4. Ajouter un hébergement ou un spot depuis le ＋ du fil : même chose, une seule feuille.
+5. Ouvrir un lieu déjà enregistré : sa fiche ne change pas.
