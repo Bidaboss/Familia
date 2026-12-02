@@ -3119,6 +3119,14 @@ Sur un téléphone en Android 10 ou plus :
 5. « + » puis « Ajouter une destination » : le menu garde ce texte, mais l'écran de recherche s'appelle maintenant « Nouvelle destination ».
 6. Hébergement, spot, restaurant : rien ne change (« Nouveau spot », « Ajouter le spot »… depuis la fiche d'un lieu).
 
+## Voyage, vague 2 : les dates en feuille bleue
+
+1. « Nouveau voyage » ou « Modifier le voyage », toucher les dates : l'écran est bleu clair. En haut, le rond retour, « Dates du voyage » et « Enregistrer » (toujours en haut, rien ne passe sous la barre de gestes).
+2. Dessous, une carte blanche avec deux champs à contour sombre : « Départ » et « Retour » (par exemple « dim. 11 avr. 2027 »), puis « 5 nuitées » (ou « Touche le premier jour », « Touche le dernier jour », « 1 jour sélectionné »), toujours visible sans faire défiler.
+3. Le calendrier est sur une carte blanche : les jours du voyage en bleu clair, le premier et le dernier en rond bleu foncé. Les jours passés restent pâles et intouchables ; le retour n'est jamais avant le départ. Toucher le dernier jour enregistre et ferme, comme avant.
+4. En bas, seul « Effacer les dates » reste.
+5. Page d'une destination, « Départ » : l'écran dit « Arrivée » et « Départ » au lieu de « Départ » et « Retour » ; seul le départ se choisit, comme avant.
+
 ## Voyage, vague 2 : « Où allez-vous ? » et « Nouvelle destination » (propositions sur deux lignes)
 
 1. Liste des voyages, « Nouveau voyage » : le globe tourne en fond, plus aucun titre par-dessus. La feuille bleue commence par la poignée, puis le rond retour, « Où allez-vous ? » et le rond d'aide.
