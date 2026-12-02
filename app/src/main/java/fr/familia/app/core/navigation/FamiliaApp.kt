@@ -1172,7 +1172,9 @@ fun FamiliaApp(
                     }
                     composable<TripPlaceAddDestination> { entry ->
                         val route = entry.toRoute<TripPlaceAddDestination>()
-                        TripScreenOverMap(container, route.tripId, focusId = route.stepId) {
+                        // Retour du 02/12: a new excursion opens with the sheet pulled all the way up.
+                        val excursion = route.kind == TripPlaceKind.Excursion.name
+                        TripScreenOverMap(container, route.tripId, focusId = route.stepId, startLevel = if (excursion) 2 else 1) {
                             PlaceEditRoute(
                                 container = container,
                                 currentMember = currentMember,

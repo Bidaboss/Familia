@@ -19,7 +19,14 @@ import kotlinx.coroutines.flow.flowOf
  * on the map. Without the map (TalkBack, no network, no step placed), [content] alone, as before.
  */
 @Composable
-fun TripScreenOverMap(container: AppContainer?, tripId: String, focusId: String? = null, content: @Composable () -> Unit) {
+fun TripScreenOverMap(
+    container: AppContainer?,
+    tripId: String,
+    focusId: String? = null,
+    /** The height the sheet opens at: 1 the middle, 2 the whole screen (a new excursion, retour du 02/12). */
+    startLevel: Int = 1,
+    content: @Composable () -> Unit,
+) {
     val repository = container?.tripRepository
     val trip by remember(repository, tripId) {
         repository?.observeTrip(tripId)?.catch { e -> if (e is CancellationException) throw e else emit(null) } ?: flowOf<Trip?>(null)
@@ -27,5 +34,5 @@ fun TripScreenOverMap(container: AppContainer?, tripId: String, focusId: String?
     val steps by remember(repository, tripId) {
         repository?.observeSteps(tripId)?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) } ?: flowOf(emptyList<TripStep>())
     }.collectAsStateWithLifecycle(emptyList())
-    TripMapBackdrop(token = BuildConfig.MAPBOX_PUBLIC_TOKEN, trip = trip, steps = steps, focusId = focusId) { content() }
+    TripMapBackdrop(token = BuildConfig.MAPBOX_PUBLIC_TOKEN, trip = trip, steps = steps, focusId = focusId, startLevel = startLevel) { content() }
 }

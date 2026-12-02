@@ -102,6 +102,12 @@ fun TripMapBackdrop(
     startLevel: Int = 1,
     content: @Composable (inSheet: Boolean) -> Unit,
 ) {
+    // Retour du 02/12 (« un volet dans un volet »): inside the sheet of another backdrop, no second map
+    // nor sheet. The screen goes in the sheet already there, as in that one.
+    if (LocalBackdropHeader.current != null) {
+        content(LocalBackdropMapLayout.current)
+        return
+    }
     val context = LocalContext.current
     val placed = remember(steps) { steps.filter { it.hasPosition } }
     // A new try each time the screen opens (retour d'essai du 24/11), and « Réessayer » when it failed.
@@ -183,7 +189,7 @@ fun TripMapBackdrop(
             Column(
                 Modifier.weight(1f).fillMaxWidth().then(if (sheeted && level < 2) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier),
             ) {
-                CompositionLocalProvider(LocalBackdropHeader provides header, LocalBackdropHeaderFloating provides floating) { content(mapLayout) }
+                CompositionLocalProvider(LocalBackdropHeader provides header, LocalBackdropHeaderFloating provides floating, LocalBackdropMapLayout provides mapLayout) { content(mapLayout) }
             }
         }
     }
@@ -199,6 +205,9 @@ class BackdropHeader {
 
 /** The header of the [TripMapBackdrop] around, for the screen in its sheet; null outside one. */
 val LocalBackdropHeader = androidx.compose.runtime.staticCompositionLocalOf<BackdropHeader?> { null }
+
+/** Whether the [TripMapBackdrop] around draws its map, given again to a screen that asks for a backdrop inside it. */
+val LocalBackdropMapLayout = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 /** True while that header shows over the map (map drawn, sheet not at the whole screen). */
 val LocalBackdropHeaderFloating = androidx.compose.runtime.compositionLocalOf { false }

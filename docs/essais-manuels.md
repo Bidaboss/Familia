@@ -3287,3 +3287,11 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 7. Coller une phrase sans JSON (« Je ne peux pas ouvrir ce lien ») : un message rouge sur fond rose s'affiche, avec le même texte que pour « Enrichir avec une IA », et le formulaire ne change pas.
 8. En modifiant une excursion déjà enregistrée, le bandeau du lien n'apparaît pas.
 9. Remplir une excursion, passer l'appli en arrière-plan puis revenir : les valeurs, les marques « ✨ IA » et aussi la durée, le point de rencontre, la présentation et le numéro de réservation sont toujours là.
+
+## Voyages : un seul volet pour un nouveau lieu, l'excursion ouverte en grand
+
+1. Sur une croisière, toucher la pastille « 🧭 Excursion » d'un jour. La page « Nouvelle excursion » s'ouvre directement en plein écran, avec une seule feuille : il n'y a plus de volet dans un volet, ni de deuxième poignée, ni de deuxième carte.
+2. Tirer la feuille vers le bas : la carte du voyage apparaît une seule fois, au-dessus.
+3. Toucher « 🍽️ Resto » sous un jour, puis choisir un restaurant dans la recherche. Le formulaire s'ouvre dans la feuille du milieu, comme avant, avec une seule carte et une seule poignée.
+4. Ajouter un hébergement ou un spot depuis le ＋ du fil : même chose, une seule feuille.
+5. Ouvrir un lieu déjà enregistré : sa fiche ne change pas.
