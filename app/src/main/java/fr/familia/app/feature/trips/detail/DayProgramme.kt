@@ -2,12 +2,18 @@ package fr.familia.app.feature.trips.detail
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.geometry.Offset
+import fr.familia.app.core.ui.frenchDate
+import java.time.LocalDate
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -52,10 +58,8 @@ import fr.familia.app.feature.trips.place.nightsLabel
 import fr.familia.app.feature.trips.place.placeKindIcon
 import fr.familia.app.feature.trips.place.PlanDay
 import fr.familia.app.feature.trips.place.LodgingMove
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.shape.CircleShape
 import fr.familia.app.feature.trips.place.placeKindLabel
-import fr.familia.app.feature.trips.place.stayDayLabel
 import fr.familia.app.feature.trips.place.stayDays
 
 private val Ink = TripSheetColors.Ink
@@ -70,8 +74,7 @@ private val ToPlaceDash = Color(0xFFE0A526)
 private val ChipYellow = Color(0xFFFFD970)
 private val ChipInk = Color(0xFF4A3500)
 
-/** Carte par jour: the head of a day, and the rounds of colour of the kinds of place. */
-private val DayHead = Color(0xFFF1F6FA)
+/** The rounds of colour of the kinds of place, and the mark of the arrival and of the departure. */
 private val RoundYellow = Color(0xFFFCEFD2)
 private val RoundGreen = Color(0xFFE2F1E4)
 private val RoundPink = Color(0xFFFBE4E6)
@@ -83,11 +86,12 @@ internal fun planOf(row: TimelineRow.Destination, actions: TimelineActions): Day
     dayPlan(row.step.id, row.start, row.end, actions.places[row.step.id].orEmpty())
 
 /**
- * A destination laid out by day (récit 122, page d'un voyage v1 « carte par jour »): its
- * accommodations in a yellow band with their nights, then one card per day of the stay
- * (« Lun. 12 avril · J2 ») with its lines by hour, « Rien de prévu » when empty and « + Ajouter »
- * for who goes, then « À caser » in dashed yellow: the places without a day, each with « Choisir le
- * jour ». [full] (the page of the destination) adds « Ajouter un hébergement ».
+ * A destination laid out by day (récit 122, page d'un voyage v1 « carte par jour », ajouter-pastilles,
+ * décision finale du 02/12): its accommodations in a yellow band with their nights, then each day of
+ * the stay with its date on the thread at the left (« lun. 12 », « J2 »), its white card and, for who
+ * goes, the pastilles « Resto » « Spot » under it, « Rien de prévu » days too; then « À caser » in
+ * dashed yellow, each with « Choisir le jour ». [full] (the page of the destination) adds « Ajouter un
+ * hébergement »; elsewhere an accommodation is added from the « ＋ » of « Le trajet ».
  */
 @Composable
 internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions, full: Boolean) {
@@ -95,28 +99,32 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
     val name = placeName(row.step)
     var choosing by remember { mutableStateOf<TripPlace?>(null) }
     val add = actions.onAddPlace
+    val inset = Modifier.padding(start = DATE_RAIL)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        plan.lodgings.forEach { LodgingTile(it, actions) }
+        plan.lodgings.forEach { Box(inset) { LodgingTile(it, actions) } }
         val aboard = actions.aboard
-        if (plan.lodgings.isEmpty() && aboard != null && row.nights > 0) AboardTile(aboard, nightsLabel(row.start, row.end))
-        if (full && add != null) AddButton(stringResource(R.string.destination_add_a11y, placeKindLabel(TripPlaceKind.Lodging)), stringResource(R.string.day_add_lodging)) { add(row.step.id, TripPlaceKind.Lodging, null) }
-        // Page d'un voyage v1 (carte par jour): one card per day, empty days too, « + Ajouter » for who goes.
-        plan.days.forEach { day ->
-            // Plusieurs destinations: the day one arrives and the day one leaves are marked.
-            val mark = when {
-                day.number == 1 -> R.string.day_mark_arrival
-                day.date == row.end && plan.days.size > 1 -> R.string.day_mark_departure
-                else -> null
+        if (plan.lodgings.isEmpty() && aboard != null && row.nights > 0) Box(inset) { AboardTile(aboard, nightsLabel(row.start, row.end)) }
+        if (full && add != null) Box(inset) { AddButton(stringResource(R.string.destination_add_a11y, placeKindLabel(TripPlaceKind.Lodging)), stringResource(R.string.day_add_lodging)) { add(row.step.id, TripPlaceKind.Lodging, null) } }
+        // Ajouter-pastilles: the days follow each other on the thread, without a gap.
+        Column {
+            plan.days.forEach { day ->
+                // Plusieurs destinations: the day one arrives and the day one leaves are marked.
+                val mark = when {
+                    day.number == 1 -> R.string.day_mark_arrival
+                    day.date == row.end && plan.days.size > 1 -> R.string.day_mark_departure
+                    else -> null
+                }
+                DayRow(day, actions, add?.let { a -> { kind: TripPlaceKind -> a(row.step.id, kind, day.date) } }, mark)
             }
-            DayCard(day, actions, add?.let { a -> { kind: TripPlaceKind -> a(row.step.id, kind, day.date) } }, mark)
         }
         if (plan.toPlace.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth().padding(top = 4.dp).semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.Bottom) {
+            Row(Modifier.padding(start = DATE_RAIL).fillMaxWidth().padding(top = 4.dp).semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.Bottom) {
                 Text(stringResource(R.string.day_to_place), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = Ink, modifier = Modifier.weight(1f))
                 Text(stringResource(R.string.day_to_place_hint), style = MaterialTheme.typography.labelMedium, color = InkSoft)
             }
             Column(
                 Modifier
+                    .padding(start = DATE_RAIL)
                     .fillMaxWidth()
                     .drawBehind {
                         drawRoundRect(ToPlaceYellow, cornerRadius = CornerRadius(20.dp.toPx()))
@@ -146,6 +154,140 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
             },
             onDismiss = { choosing = null },
         )
+    }
+}
+
+/** The column of the dates on the thread (ajouter-pastilles D): as wide as the rounds of « Le trajet » and their gap, the thread in its middle. */
+internal val DATE_RAIL = 56.dp
+private val RAIL_X = 24.dp
+private val RailThread = Color(0xFFB8C7D0)
+private val RailDate = Color(0xFF5B6B75)
+private val RailNumber = Color(0xFF8496A0)
+private val Knot = Color(0xFF1B3340)
+private val ChipBack = Color(0xFFEAF5FA)
+private val ChipBorder = Color(0xFF9DB7C4)
+private val ChipInkBlue = Color(0xFF1B3340)
+private val DayDivider = Color(0xFFE6EDF1)
+
+/** What the pastilles under a day add (ajouter-pastilles, décision finale): a restaurant and a spot, road trips too. */
+internal val DAY_CHIP_KINDS = listOf(TripPlaceKind.Restaurant, TripPlaceKind.Spot)
+
+/** « lun. 12 », the date of a day on the thread, in small letters. */
+internal fun railDate(date: LocalDate): String = frenchDate(date, "EEE d").lowercase()
+
+/**
+ * A day of the stay (ajouter-pastilles, décision finale): its date on the thread at the left with its
+ * knot, read by TalkBack as « lundi 12 avril, jour 2 »; at the right, its white card with its lines by
+ * hour (leaving and arriving at an accommodation, the spots and the restaurants) or « Rien de prévu »,
+ * then the pastilles « Resto » « Spot » for who goes ([onAdd] not null).
+ */
+@Composable
+private fun DayRow(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKind) -> Unit)?, mark: Int?) {
+    val long = frenchDate(day.date, "EEEE d MMMM")
+    val said = stringResource(R.string.day_rail_a11y, long, day.number)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                val x = RAIL_X.toPx()
+                drawLine(RailThread, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx())
+            }
+            .padding(bottom = 8.dp),
+    ) {
+        Column(Modifier.width(DATE_RAIL).padding(top = 6.dp).semantics(mergeDescendants = true) { contentDescription = said; heading() }) {
+            Column(Modifier.background(TripPathColors.Sky).padding(2.dp)) {
+                Text(railDate(day.date), fontSize = 12.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = RailDate, maxLines = 1, softWrap = false)
+                Text(stringResource(R.string.day_rail_number, day.number), fontSize = 10.sp, lineHeight = 11.sp, fontWeight = FontWeight.SemiBold, color = RailNumber)
+            }
+            Box(Modifier.padding(start = RAIL_X + 1.dp - 4.5.dp, top = 6.dp).size(9.dp).clip(CircleShape).background(Knot))
+            if (mark != null) {
+                Text(
+                    stringResource(mark),
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = MarkInk,
+                    maxLines = 1,
+                    softWrap = false,
+                    modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(8.dp)).background(MarkBack).padding(horizontal = 4.dp, vertical = 1.dp),
+                )
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            MomentCard {
+                if (day.isEmpty) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
+                        Text(stringResource(R.string.day_nothing), style = MaterialTheme.typography.bodyMedium, color = InkSoft)
+                    }
+                } else {
+                    Column {
+                        var first = true
+                        day.moves.forEach { move ->
+                            if (!first) MomentDivider()
+                            first = false
+                            LodgingMoveLine(move, actions)
+                        }
+                        day.places.forEach { place ->
+                            if (!first) MomentDivider()
+                            first = false
+                            PlaceLine(place, actions, onChooseDay = null)
+                        }
+                    }
+                }
+            }
+            if (onAdd != null) DayChips(long, onAdd)
+        }
+    }
+}
+
+/** The thin line between two moments of a day, as on the maquette. */
+@Composable
+private fun MomentDivider() {
+    Box(Modifier.fillMaxWidth().height(1.dp).background(DayDivider))
+}
+
+/** The white card of a day. */
+@Composable
+private fun MomentCard(content: @Composable () -> Unit) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 8.dp, vertical = 2.dp)) { content() }
+}
+
+/**
+ * The pastilles under a day (ajouter-pastilles, décision finale): « Resto » « Spot », 34 dp drawn in a
+ * zone of 56 dp; a touch opens the form of that kind on that day, without a menu between.
+ */
+@Composable
+private fun DayChips(day: String, onAdd: (TripPlaceKind) -> Unit) {
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        DAY_CHIP_KINDS.forEach { kind ->
+            val (short, long) = when (kind) {
+                TripPlaceKind.Restaurant -> R.string.day_chip_restaurant to R.string.timeline_add_restaurant
+                TripPlaceKind.Spot -> R.string.day_chip_spot to R.string.timeline_add_spot
+                TripPlaceKind.Lodging -> R.string.day_add_lodging to R.string.timeline_add_lodging
+            }
+            val described = stringResource(R.string.day_chip_a11y, stringResource(long), day)
+            Box(
+                Modifier
+                    .heightIn(min = 56.dp)
+                    .widthIn(min = 56.dp)
+                    .clip(RoundedCornerShape(17.dp))
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { onAdd(kind) }
+                    .semantics { contentDescription = described },
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                Row(
+                    Modifier
+                        .height(34.dp)
+                        .clip(RoundedCornerShape(17.dp))
+                        .background(ChipBack)
+                        .border(1.5.dp, ChipBorder, RoundedCornerShape(17.dp))
+                        .padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(placeKindIcon(kind), contentDescription = null, tint = ChipInkBlue, modifier = Modifier.size(18.dp))
+                    Text(stringResource(short), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = ChipInkBlue, modifier = Modifier.padding(start = 4.dp))
+                }
+            }
+        }
     }
 }
 
@@ -193,101 +335,6 @@ private fun AboardTile(label: String, nights: String) {
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(placeKindLabel(TripPlaceKind.Lodging) + " · " + nights, style = MaterialTheme.typography.bodySmall, color = InkSoft)
-        }
-    }
-}
-
-/**
- * A day of the stay in its own white card (page d'un voyage v1, carte par jour): « Lun. 12 avril · J2 »
- * with « + Ajouter » (a restaurant or a spot that day) for who goes, then its lines by hour: leaving
- * and arriving at an accommodation, the spots and the restaurants; « Rien de prévu » when empty.
- */
-@Composable
-private fun DayCard(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKind) -> Unit)?, mark: Int? = null) {
-    val label = stayDayLabel(day.date, day.number)
-    var adding by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White)) {
-        Row(
-            Modifier.fillMaxWidth().background(DayHead).heightIn(min = 56.dp).padding(start = 16.dp, end = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                label,
-                style = MaterialTheme.typography.titleSmall.copy(fontSize = 16.sp),
-                fontWeight = FontWeight.ExtraBold,
-                color = Ink,
-                modifier = Modifier.weight(1f, fill = mark == null).semantics { heading() },
-            )
-            if (mark != null) {
-                Text(
-                    stringResource(mark),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    color = MarkInk,
-                    maxLines = 1,
-                    modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(10.dp)).background(MarkBack).padding(horizontal = 8.dp, vertical = 2.dp),
-                )
-                Spacer(Modifier.weight(1f))
-            }
-            if (onAdd != null) {
-                val described = stringResource(R.string.day_add_a11y, label)
-                Row(
-                    Modifier
-                        .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(28.dp))
-                        .clickable(role = androidx.compose.ui.semantics.Role.Button) { adding = true }
-                        .semantics(mergeDescendants = true) { contentDescription = described }
-                        .padding(horizontal = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(Icons.Filled.Add, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
-                    Text(stringResource(R.string.destination_add), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, modifier = Modifier.padding(start = 4.dp))
-                }
-            }
-        }
-        if (day.isEmpty) {
-            Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
-                Text(stringResource(R.string.day_nothing), style = MaterialTheme.typography.bodyMedium, color = InkSoft)
-            }
-        } else {
-            Column(Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) {
-                day.moves.forEach { move -> LodgingMoveLine(move, actions) }
-                day.places.forEach { PlaceLine(it, actions, onChooseDay = null) }
-            }
-        }
-    }
-    if (adding && onAdd != null) {
-        DayAddSheet(label, onPick = { kind -> adding = false; onAdd(kind) }, onDismiss = { adding = false })
-    }
-}
-
-/** « + Ajouter » of a day (carte par jour, à droite): a sheet with « Ajouter un restaurant » and « Ajouter un spot », dated that day. */
-@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
-@Composable
-private fun DayAddSheet(label: String, onPick: (TripPlaceKind) -> Unit, onDismiss: () -> Unit) {
-    androidx.compose.material3.ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color.White) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 16.dp)) {
-            Text(
-                label,
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                color = Ink,
-                modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() },
-            )
-            listOf(TripPlaceKind.Restaurant to R.string.timeline_add_restaurant, TripPlaceKind.Spot to R.string.timeline_add_spot).forEach { (kind, text) ->
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 64.dp)
-                        .clickable(role = androidx.compose.ui.semantics.Role.Button) { onPick(kind) }
-                        .padding(horizontal = 24.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(16.dp),
-                ) {
-                    KindRound(kind)
-                    Text(stringResource(text), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Ink)
-                }
-            }
         }
     }
 }

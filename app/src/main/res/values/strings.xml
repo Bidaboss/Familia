@@ -1507,10 +1507,13 @@
     <string name="destination_lodging">Hébergement</string>
     <string name="destination_restaurants">Restaurants</string>
     <string name="destination_spots">Spots</string>
-    <string name="destination_add">Ajouter</string>
     <string name="destination_add_a11y">Ajouter : %1$s</string>
     <string name="day_add_lodging">Hébergement</string>
-    <string name="day_add_a11y">Ajouter un restaurant ou un spot le %1$s</string>
+    <string name="day_rail_a11y">%1$s, jour %2$d</string>
+    <string name="day_rail_number">J%1$d</string>
+    <string name="day_chip_restaurant">Resto</string>
+    <string name="day_chip_spot">Spot</string>
+    <string name="day_chip_a11y">%1$s, le %2$s</string>
     <string name="day_free">Rien de prévu, journée libre</string>
     <string name="day_to_place">À caser</string>
     <string name="day_to_place_hint">sans jour</string>

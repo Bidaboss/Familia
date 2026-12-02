@@ -3239,3 +3239,13 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 3. Si Mapbox refuse l'imagerie satellite (au moins 8 tuiles refusées pour « trop de demandes ») : la carte passe d'elle-même en Rues pour cette ouverture, et un message en haut dit « L'imagerie satellite est saturée : la carte passe en Rues. Réessaie dans une minute. », avec « Réessayer » et une croix. Le réglage enregistré (Satellite) ne change pas.
 4. « Réessayer » redemande le satellite une fois ; la croix ferme le message et garde les Rues.
 5. Journal de la carte (admin, Plantages) : une rafale de refus est notée une fois puis toutes les 20, plus 80 lignes en 2 secondes, et « imagerie satellite saturée : passage en Rues » apparaît.
+
+## Voyages : ajouter un resto ou un spot sous chaque jour (dates sur le fil)
+
+1. Ouvrir un voyage et déplier une destination : il n'y a plus d'en-tête de jour. La date est à gauche, sur le fil (« lun. 12 » puis « J2 », petit et gris), avec un point dessous. Le jour d'arrivée et celui de départ ont leur pastille violette sous le point.
+2. Chaque jour a sa carte blanche, avec ses moments séparés par un trait fin, ou « Rien de prévu ». Sous chaque carte, il y a deux pastilles : « Resto » et « Spot ». C'est pareil en road trip, sans pastille d'hébergement.
+3. Toucher « Spot » sous le mardi : le formulaire « Nouveau spot » s'ouvre directement, avec le mardi déjà choisi. Même chose pour « Resto ».
+4. Le ＋ du haut de « Le trajet » est inchangé : il ajoute toujours une destination, un transport, un hébergement, etc.
+5. Avec TalkBack : la date se lit « lundi 12 avril, jour 2 », et une pastille se lit « Ajouter un spot, le lundi 12 avril ».
+6. En suiveur (sans participer au voyage) : les dates et les cartes sont là, mais aucune pastille.
+7. Sur la page d'une destination (« Au programme »), la présentation est la même et « Ajouter un hébergement » reste en haut.

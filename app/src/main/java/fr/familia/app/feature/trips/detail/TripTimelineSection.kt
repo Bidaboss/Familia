@@ -540,7 +540,8 @@ private fun DestinationRow(
         val photos = actions.photos[row.step.id].orEmpty()
         val notes = actions.voiceNotes[row.step.id].orEmpty()
         // Récit 122, carte par jour: the accommodation band, then every day of the stay, then « À caser ».
-        Box(Modifier.padding(start = ROUND_SIZE + 8.dp)) { DayProgramme(row, actions, full = false) }
+        // Ajouter-pastilles (décision finale): the dates of the days sit on the thread, in the column of the rounds.
+        DayProgramme(row, actions, full = false)
         // E-50: no card with only the add-photo icon; the photos are added from the page of the destination.
         if (photos.isNotEmpty() || notes.isNotEmpty()) {
             Column(
