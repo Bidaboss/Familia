@@ -173,7 +173,7 @@ private val DayDivider = Color(0xFFE6EDF1)
 /** What the pastilles under a day add (ajouter-pastilles, décision finale): a restaurant and a spot, road trips too. */
 internal val DAY_CHIP_KINDS = listOf(TripPlaceKind.Restaurant, TripPlaceKind.Spot)
 
-/** The emoji of a pastille under a day (ajouter-pastilles, Kévin 02/12): 🍽️ for a restaurant, 📍 for a spot. */
+/** The emoji of a pastille under a day (ajouter-pastilles, l'admin, 02/12): 🍽️ for a restaurant, 📍 for a spot. */
 internal fun chipEmoji(kind: TripPlaceKind): String = when (kind) {
     TripPlaceKind.Restaurant -> "🍽️"
     TripPlaceKind.Spot -> "📍"
@@ -291,7 +291,7 @@ private fun DayChips(day: String, onAdd: (TripPlaceKind) -> Unit) {
                         .padding(horizontal = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    // As on the maquette (Kévin, 02/12): the emoji of the kind, then a tight bold 12 sp without the letter spacing of the body text.
+                    // As on the maquette (l'admin, 02/12): the emoji of the kind, then a tight bold 12 sp without the letter spacing of the body text.
                     Text(chipEmoji(kind), fontSize = 14.sp, lineHeight = 16.sp, modifier = Modifier.clearAndSetSemantics {})
                     Text(
                         stringResource(short),
