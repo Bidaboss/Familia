@@ -5,7 +5,7 @@ import java.time.Instant
 
 /**
  * « Dire où je suis » (récit 117): the place of a publication. [lat] and [lng] are there only while
- * it is shared, 2 h at most; once stopped or over, only [label] stays (« était à Lyon »).
+ * it is shared, 2 h at most; once stopped or over, only [label] stays (« était à Clairval »).
  */
 data class PostPlace(val label: String, val lat: Double? = null, val lng: Double? = null) {
     val hasPoint: Boolean get() = lat != null && lng != null

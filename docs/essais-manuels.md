@@ -1689,7 +1689,7 @@ Un lieu sans adresse précise (« Chez Mamie », « Le camping ») ne donne aucu
 1. Ajoute une étape « Chez Mamie » à un voyage, sans autre étape placée. **Attendu :** « La carte » s'ouvre (même sans point) sur « Pas encore de carte », et dessous « Sans point sur la carte » liste l'étape avec « Position non trouvée ».
 2. Avec un compte qui participe : touche « Saisir une adresse ». **Attendu :** l'étape s'ouvre ; écris « 12 rue de la Paix, Ajaccio » : au retour, l'étape a son point sur la carte.
 3. Avec un compte qui suit sans participer. **Attendu :** « Position non trouvée » est écrit, sans bouton « Saisir une adresse ».
-4. **Essai du géocodeur sur le plus vieux téléphone de la famille, avant d'allumer le module :** ajoute les étapes « Ajaccio », « Gare de Lyon, Paris » et « Chez Mamie ». **Attendu :** les deux premières ont un point (en moins de 3 secondes avec le réseau), la troisième dit « Position non trouvée », et aucune n'empêche l'enregistrement. Si le téléphone n'a pas de service de géocodage, toutes disent « Position non trouvée » : c'est acceptable, la carte reste vide sans erreur.
+4. **Essai du géocodeur sur le plus vieux téléphone de la famille, avant d'allumer le module :** ajoute les étapes « Ajaccio », « Gare du Nord, Paris » et « Chez Mamie ». **Attendu :** les deux premières ont un point (en moins de 3 secondes avec le réseau), la troisième dit « Position non trouvée », et aucune n'empêche l'enregistrement. Si le téléphone n'a pas de service de géocodage, toutes disent « Position non trouvée » : c'est acceptable, la carte reste vide sans erreur.
 
 ## Le mot de l'étape, 1re partie : les données (récit 88, 21/11)
 
@@ -1854,7 +1854,7 @@ Pas encore : la pastille sur la liste et la carte de l'Accueil (parties suivante
 ## « À savoir sur… » dans la page d'étape (récit 96, temps 2)
 
 Rien à publier : aucune règle ni function, rien n'est enregistré. Pas d'interrupteur : actif pour tous (décision de l'admin, 22/11).
-1. Ouvrir une étape d'un voyage dont le lieu est connu de Wikivoyage (« La Samoure », « Lyon »), page « Le mot de l'étape ».
+1. Ouvrir une étape d'un voyage dont le lieu est connu de Wikivoyage (« La Samoure », « Toulouse »), page « Le mot de l'étape ».
 2. Sous le mot : la tuile « À savoir sur La Samoure » (3 lignes environ), « Lire la suite » (ouvre le navigateur) et « Source : Wikivoyage · CC BY-SA ».
 3. Pendant la recherche : des blocs gris et « On cherche des infos sur ce lieu… », jamais d'indicateur qui tourne.
 4. Lieu inconnu, sans réseau ou page qui nomme plusieurs lieux : la tuile ne s'affiche pas.
@@ -1964,7 +1964,7 @@ Rien à publier côté Firebase. « APK de publication ».
 ## Voyage : vraies photos du lieu, plus de choix du paysage (récit 102, partie 1 : règles 10, 12, 13, 14)
 
 Rien à publier côté Firebase. « APK de publication » (le réseau est nécessaire pour les photos).
-1. Nouveau voyage : choisir « Lyon » puis Continuer. En haut du formulaire, une vraie photo de Lyon, avec « Photo : auteur, licence, Wikimedia Commons » dans le coin. Plus de tuile « Le paysage ».
+1. Nouveau voyage : choisir « Toulouse » puis Continuer. En haut du formulaire, une vraie photo de Toulouse, avec « Photo : auteur, licence, Wikimedia Commons » dans le coin. Plus de tuile « Le paysage ».
 2. Un lieu sans photo sur Wikipédia : la vue satellite du lieu ; sans réseau : le paysage dessiné, jamais un trou.
 3. Sous les dates : « 5 nuitées » (ou « Aller-retour dans la journée »). Sous le nom : « Il deviendra le nom du voyage… Tu pourras le changer plus tard. »
 4. Modifier un voyage existant : la photo du lieu de sa première étape.
@@ -2302,7 +2302,7 @@ Sur un téléphone en Android 10 ou plus :
 
 **Publier Firebase : non.**
 1. Un voyage vers La Samoure (sa page Wikipédia n'a pas de photo) : en tête de l'accueil, sur la carte « Prochain voyage » de la liste et à la création, une vraie photo prise tout près (moins de 10 km : par exemple le zoo ou le phare), avec son crédit. Plus jamais de vue satellite.
-2. Un voyage vers Lyon : la photo de sa page, comme avant.
+2. Un voyage vers Toulouse : la photo de sa page, comme avant.
 3. Sans réseau, ou sans aucune photo autour : le paysage dessiné.
 
 ## Voyage : ajouter par les « + » du trajet (DESIGN-99 A, E-10, E-11, E-17)
@@ -2357,9 +2357,9 @@ Sur un téléphone en Android 10 ou plus :
 
 **Publier Firebase : non.**
 1. Nouveau voyage, « Où allez-vous ? » : taper « La R » sans toucher « Chercher ».
-2. Attendu : après une courte pause (moins d'une demi-seconde), « Recherche en cours… » puis jusqu'à 5 propositions (par exemple Lyon).
-3. Continuer à taper « Lyon » : les propositions se mettent à jour, sans clignoter à chaque lettre.
-4. Toucher une proposition puis « Continuer » : le voyage prend le nom « Lyon », avec sa majuscule.
+2. Attendu : après une courte pause (moins d'une demi-seconde), « Recherche en cours… » puis jusqu'à 5 propositions (par exemple Toulouse).
+3. Continuer à taper « Toulouse » : les propositions se mettent à jour, sans clignoter à chaque lettre.
+4. Toucher une proposition puis « Continuer » : le voyage prend le nom « Toulouse », avec sa majuscule.
 5. Deux lettres seulement : pas de proposition, l'indication reste. « Chercher » marche toujours.
 6. Sans réseau : « Aucun lieu trouvé », comme avant.
 
@@ -2635,7 +2635,7 @@ Sur un téléphone en Android 10 ou plus :
 **Publier Firebase : non.**
 1. Dans un voyage, « + » puis « Transport » : sous « Où ? », deux champs l'un sous l'autre, « Départ de » (exemple gris « Paris ») puis « Arrivée à » (exemple « Bordeaux »), et l'aide « Les deux villes du trajet. ».
 2. Les champs vides ont un bord crème, pas rouge. Toucher un champ : bord bleu foncé. Le rouge n'apparaît qu'après « Ajouter » avec les deux champs vides (« Indique le lieu. »).
-3. Taper « lyon » puis « camilles », ajouter : l'étape s'appelle « Lyon → Camilles » dans le trajet. La rouvrir : « Lyon » et « Camilles » reviennent chacun dans son champ.
+3. Taper « toulouse » puis « camilles », ajouter : l'étape s'appelle « Toulouse → Camilles » dans le trajet. La rouvrir : « Toulouse » et « Camilles » reviennent chacun dans son champ.
 4. Une ville seule suffit : « Départ de » rempli et « Arrivée à » vide, l'étape s'enregistre avec ce seul nom.
 5. Une ancienne étape avec un seul lieu : il s'affiche dans « Départ de ».
 6. Les quatre tuiles Vol, Train, Bus, Voiture tiennent sur une seule ligne, bord crème, la tuile choisie avec un bord foncé épais. En très grand texte : deux par ligne.
@@ -2799,7 +2799,7 @@ Sur un téléphone en Android 10 ou plus :
 ## Voyage : une seule photo par destination, jamais un montage (demande du 25/11 soir)
 
 **Publier Firebase : non.** Seulement « APK de publication ».
-1. Ajouter une destination dans une grande ville dont la page Wikipédia montre un montage (par exemple Ajaccio, Lyon ou Nice) : la vignette montre une seule photo, pas trois ou quatre photos collées.
+1. Ajouter une destination dans une grande ville dont la page Wikipédia montre un montage (par exemple Ajaccio, Toulouse ou Nice) : la vignette montre une seule photo, pas trois ou quatre photos collées.
 2. Si aucune autre photo n'existe, le dessin habituel remplace la photo, sans erreur.
 3. Les destinations qui avaient déjà une vraie photo la gardent.
 4. Dans un voyage avec un trajet en voiture puis une destination, le diaporama de la grande photo ne montre que les destinations : jamais le lieu de départ du trajet. Dans la liste des voyages, la photo du prochain voyage est celle de sa première destination.
@@ -3127,3 +3127,7 @@ Sur un téléphone en Android 10 ou plus :
 4. Sous la liste, « ✎ Je tape un nom » puis, en petit, « Jusqu'à 5 propositions pendant que tu écris. ». « Je tape un nom » ouvre toujours le formulaire du voyage.
 5. Avec TalkBack ou quand le globe a échoué : la même feuille bleue en plein écran.
 6. Dans un voyage, « + » > « Ajouter une destination » : chaque lieu trouvé montre aussi « région · pays » sous son nom, à côté de son drapeau. Les lieux déjà visités par la famille gardent le pays seul.
+
+## Nettoyage : lieux fictifs dans le code et les tests (appli)
+
+Rien à essayer dans l'appli : seuls des exemples changent (aperçus, tests, commentaires, essais). Les essais qui ont besoin d'une vraie ville (photo Wikipédia, géocodeur) prennent maintenant Toulouse.

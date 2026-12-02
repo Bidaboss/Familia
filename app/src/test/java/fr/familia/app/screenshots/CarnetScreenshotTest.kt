@@ -27,7 +27,7 @@ class CarnetScreenshotTest {
         carnet = carnetOf(
             listOf(
                 CarnetTrip(LocalDate.of(2026, 4, 10), 5, listOf(CarnetStop("Marrakech", 31.63, -8.0, "MA")), photos = 64),
-                CarnetTrip(LocalDate.of(2025, 8, 2), 8, listOf(CarnetStop("Lyon", 45.76, 4.84, "FR"), CarnetStop("Rome", 41.9, 12.5, "IT")), photos = 112),
+                CarnetTrip(LocalDate.of(2025, 8, 2), 8, listOf(CarnetStop("Clairval", 45.76, 4.84, "FR"), CarnetStop("Rome", 41.9, 12.5, "IT")), photos = 112),
                 CarnetTrip(manual.date, manual.days, listOf(CarnetStop(manual.name, manual.lat, manual.lng, "PT")), manual = true),
             ),
             45.76 to 4.84,

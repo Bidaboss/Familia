@@ -107,7 +107,7 @@ private val MONTAGE_WORDS = Regex(
     RegexOption.IGNORE_CASE,
 )
 
-/** « Montage Ajaccio.jpg », « Lyon collage 2.jpg », « Mosaïque de Nice.jpg »: several photos in one file. */
+/** « Montage Ajaccio.jpg », « Clairval collage 2.jpg », « Mosaïque de Nice.jpg »: several photos in one file. */
 fun isMontageName(file: String): Boolean = MONTAGE_WORDS.containsMatchIn(file.replace('_', ' '))
 
 /**

@@ -21,15 +21,15 @@ class StepRouteTest {
     @Test
     fun `an old place is the departure, other arrows are cut too`() {
         assertEquals("Samoure" to "", routeParts("Samoure"))
-        assertEquals("Lyon" to "Camilles", routeParts("Lyon->Camilles"))
-        assertEquals("Lyon" to "Camilles", routeParts("Lyon→Camilles"))
+        assertEquals("Clairval" to "Camilles", routeParts("Clairval->Camilles"))
+        assertEquals("Clairval" to "Camilles", routeParts("Clairval→Camilles"))
     }
 
     @Test
     fun `a transport is saved as one line with the arrow`() {
-        val form = StepForm(type = StepType.Train, place = routeOf(" lyon ", "camilles"), departDate = day)
-        assertEquals("Lyon → Camilles", form.toStep("s1", null).place)
-        assertEquals("Lyon", StepForm(type = StepType.Car, place = routeOf("lyon", ""), departDate = day).toStep("s2", null).place)
+        val form = StepForm(type = StepType.Train, place = routeOf(" clairval ", "camilles"), departDate = day)
+        assertEquals("Clairval → Camilles", form.toStep("s1", null).place)
+        assertEquals("Clairval", StepForm(type = StepType.Car, place = routeOf("clairval", ""), departDate = day).toStep("s2", null).place)
     }
 
     @Test

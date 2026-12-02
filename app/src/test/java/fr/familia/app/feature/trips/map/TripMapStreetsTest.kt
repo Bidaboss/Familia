@@ -8,7 +8,7 @@ import org.junit.Test
 
 class TripMapStreetsTest {
     private val paris = GeoPoint(48.8566, 2.3522)
-    private val lyon = GeoPoint(45.7640, 4.8357)
+    private val clairval = GeoPoint(45.7640, 4.8357)
     private val marseille = GeoPoint(43.2965, 5.3698)
 
     @Test
@@ -18,18 +18,18 @@ class TripMapStreetsTest {
 
     @Test
     fun `one step sits in the middle at street zoom`() {
-        val frame = streetsFrame(listOf(lyon))!!
-        assertEquals(lyon.lat, frame.lat, 1e-6)
-        assertEquals(lyon.lng, frame.lng, 1e-6)
+        val frame = streetsFrame(listOf(clairval))!!
+        assertEquals(clairval.lat, frame.lat, 1e-6)
+        assertEquals(clairval.lng, frame.lng, 1e-6)
         assertTrue(frame.zoom <= 15.0)
-        val unit = projectStreets(listOf(lyon), frame).single()
+        val unit = projectStreets(listOf(clairval), frame).single()
         assertEquals(0.5f, unit.x, 0.001f)
         assertEquals(0.5f, unit.y, 0.001f)
     }
 
     @Test
     fun `every point is inside the margin and the north stays up`() {
-        val points = listOf(paris, lyon, marseille)
+        val points = listOf(paris, clairval, marseille)
         val frame = streetsFrame(points)!!
         val units = projectStreets(points, frame)
         units.forEach {

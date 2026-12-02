@@ -77,6 +77,6 @@ class AddDestinationTest {
 
     @Test fun aOneDayTripKeepsItsDestinationWithoutNight() {
         val oneDay = trip.copy(endDate = trip.startDate)
-        assertNull(firstDestinationStep("s", oneDay, DestinationChoice("Lyon", 45.76, 4.84, "FR", PlaceScale.City)).arriveDate)
+        assertNull(firstDestinationStep("s", oneDay, DestinationChoice("Clairval", 45.76, 4.84, "FR", PlaceScale.City)).arriveDate)
     }
 }

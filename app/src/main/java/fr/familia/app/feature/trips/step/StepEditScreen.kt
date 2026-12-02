@@ -457,7 +457,7 @@ private fun errorMessage(errors: Set<StepFormError>, vararg kinds: StepFormError
 internal fun previewStepEditState(isNew: Boolean = false, errors: Set<StepFormError> = emptySet()): StepEditUiState.Editing = StepEditUiState.Editing(
     form = StepForm(
         type = StepType.Flight,
-        place = if (errors.isEmpty()) "Lyon → Ajaccio" else "",
+        place = if (errors.isEmpty()) "Clairval → Ajaccio" else "",
         departDate = LocalDate.of(2027, 8, 2),
         departTime = LocalTime.of(8, 15),
         arriveDate = LocalDate.of(2027, 8, 2),
