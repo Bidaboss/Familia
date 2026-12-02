@@ -3255,3 +3255,11 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 1. Déplier une destination d'un voyage : sous chaque jour, les pastilles « Resto » et « Spot » sont plus étroites. Le texte est gras, en 12, sans espacement entre les lettres, et le picto est remplacé par un emoji : 🍽️ pour Resto, 📍 pour Spot. TalkBack ne lit pas l'emoji.
 2. Le fond bleu très pâle et le contour gris-bleu fin ne changent pas.
 3. Toucher une pastille, même sur son bord : le formulaire s'ouvre toujours (la zone de toucher reste de 56 dp).
+
+## Voyages : ＋ plus discrets et pastilles dans la carte du jour
+
+1. Ouvrir un voyage avec plusieurs étapes : les ＋ du fil sont plus petits (un rond crème de 26 dp, avec un anneau sombre), et deux étapes ne sont plus séparées que d'environ 34 dp.
+2. Toucher un ＋, y compris un peu au-dessus ou au-dessous du rond : le menu s'ouvre (destination, transport, hébergement, spot, restaurant, IA). La zone de toucher reste de 56 dp.
+3. Toucher le haut ou le bas des cartes voisines, loin du ＋ : elles réagissent comme avant.
+4. Déplier une destination : les pastilles 🍽️ Resto et 📍 Spot sont DANS le bas de la carte de chaque jour, et non plus sur une rangée à part. Pour un jour vide, on voit « Rien de prévu » puis les pastilles dans la même carte.
+5. En suiveur, la carte d'un jour n'a pas de pastilles.
