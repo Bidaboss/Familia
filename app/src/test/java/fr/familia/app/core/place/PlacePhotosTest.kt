@@ -1,7 +1,9 @@
 package fr.familia.app.core.place
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class PlacePhotosTest {
@@ -77,5 +79,41 @@ class PlacePhotosTest {
         assertEquals(false, reportsRefusal(404))
         assertEquals(true, reportsRefusal(403))
         assertEquals(true, reportsRefusal(503))
+    }
+
+    @Test
+    fun onlyARealAnswerIsKeptForTheSession() {
+        // Retour du 02/12: Wikimedia slowing down is not « no photo », the next display asks again.
+        assertTrue(keepable(Result.success(null)))
+        assertTrue(keepable(Result.success(PlacePhoto("https://upload.wikimedia.org/a.jpg", DEFAULT_CREDIT))))
+        assertFalse(keepable(Result.failure(PhotoThrottled())))
+        assertFalse(keepable(Result.failure(java.io.IOException())))
+        assertFalse(keepable(null))
+    }
+
+    @Test
+    fun aSlowDownIsNotWrittenToPlantages() {
+        assertNull(refusal(Result.failure(PhotoThrottled())))
+        assertEquals("délai dépassé", refusal(null))
+        assertEquals("IOException", refusal(Result.failure(java.io.IOException())))
+    }
+
+    @Test
+    fun theCoversTryAgainAfterThePauseSpreadOverHalfAMinute() {
+        val delays = listOf("Escale A", "Escale B", "Escale C", "Escale D").map { coverRetryDelayMs(it.hashCode()) }
+        delays.forEach { assertTrue(it in 35_000L..55_000L) }
+        assertTrue(coverRetryDelayMs(-7) in 35_000L..55_000L)
+    }
+
+    @Test
+    fun aCountryInBracketsIsTriedWithout() {
+        assertEquals(listOf("Port-Joie (Norvège)", "Port-Joie"), titleCandidates("Port-Joie (Norvège)"))
+        assertEquals(listOf("Bourg-Clair, Vendée (France)", "Bourg-Clair"), titleCandidates("Bourg-Clair, Vendée (France)"))
+        assertEquals("Port-Joie", withoutQualifier(" Port-Joie ( Norvège ) ".replace("( ", "(")))
+        // Not a place in brackets: the words stay as written.
+        assertNull(withoutQualifier("En mer (vers Port-Joie)"))
+        assertNull(withoutQualifier("Port-Joie"))
+        assertNull(withoutQualifier("(Norvège)"))
+        assertEquals(listOf("En mer (vers Port-Joie)"), titleCandidates("En mer (vers Port-Joie)"))
     }
 }
