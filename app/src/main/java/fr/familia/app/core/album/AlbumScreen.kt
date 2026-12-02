@@ -67,8 +67,6 @@ fun AlbumScreen(
     onBack: () -> Unit,
     /** Opened on this photo once it is there (« Il y a N ans », récit 36). */
     startPhotoId: String? = null,
-    actionsBar: @Composable () -> Unit = {},
-    top: @Composable () -> Unit = {},
     /** The album of a trip only (photos A): the line under the title, « Voyage · 24 photos de 3 voyageurs ». */
     subtitle: String? = null,
     /** The album of a trip only: the photos by day, 3 columns; null keeps one grid, as the albums of the family. */
@@ -77,6 +75,9 @@ fun AlbumScreen(
     faceOf: ((AlbumPhoto) -> Member?)? = null,
     /** The album of a trip only: « + Ajouter des photos » floats over the photos, the blue of the trips behind. */
     tripLook: Boolean = false,
+    actionsBar: @Composable () -> Unit = {},
+    // Last, so a trailing lambda stays the top of the album.
+    top: @Composable () -> Unit = {},
 ) {
     var openedId by rememberSaveable { mutableStateOf<String?>(null) }
     var startDone by rememberSaveable { mutableStateOf(startPhotoId == null) }
