@@ -1,16 +1,22 @@
 package fr.familia.app.feature.trips.word
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.SaveAlt
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -21,8 +27,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -46,15 +55,15 @@ import fr.familia.app.core.share.rememberFilmDownload
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.video.FilmStyle
 import fr.familia.app.core.video.PhotoFilmMaker
+import java.io.File
+import java.time.LocalDate
+import kotlin.math.ceil
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import java.io.File
-import java.time.LocalDate
-import kotlin.math.ceil
 
 // --- Film de la journée (récit 108, règle 32, PRD 156 à 158) ---------------------------------------
 
@@ -188,15 +197,23 @@ fun DayFilmsPart(
             DayFilmState.Idle -> Unit
         }
         if (reminderDay != null && state !is DayFilmState.Working) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            // In a cream box, with a small « Publier » on the right (outils D).
+            Row(
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ReminderCream).padding(start = 14.dp, end = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
                 Text(
                     stringResource(R.string.day_film_reminder, frenchDate(reminderDay, "d MMMM")),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f),
+                    color = FilmInk,
+                    modifier = Modifier.weight(1f).padding(vertical = 10.dp),
                 )
-                TextButton(onClick = { onPublish(reminderDay) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.day_film_publish_short))
+                TextButton(
+                    onClick = { onPublish(reminderDay) },
+                    colors = ButtonDefaults.textButtonColors(contentColor = FilmInk),
+                    modifier = Modifier.heightIn(min = 56.dp),
+                ) {
+                    Text(stringResource(R.string.day_film_publish_short), fontWeight = FontWeight.ExtraBold)
                 }
             }
         }
@@ -209,7 +226,11 @@ fun DayFilmsPart(
                 ) {
                     Icon(Icons.Outlined.PlayArrow, contentDescription = null)
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.day_film_published, day, film.authorName), modifier = Modifier.weight(1f))
+                    // « Film du 12 avril, par … » then how long it lasts (outils D).
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.day_film_published, day, film.authorName), fontWeight = FontWeight.Bold)
+                        Text(filmDurationText(film.seconds.toDouble()), style = MaterialTheme.typography.bodySmall)
+                    }
                 }
                 // « Télécharger » (règle 32): the published film into the gallery, from Storage.
                 if (download != null) {
@@ -217,7 +238,10 @@ fun DayFilmsPart(
                         onClick = { download.download(FilmSource.Published({ playUrl(film) }, galleryFilmName("film", film.id))) },
                         modifier = Modifier.size(56.dp),
                     ) {
-                        Icon(Icons.Outlined.SaveAlt, contentDescription = stringResource(R.string.film_download_film, day))
+                        // A pale round of 40 dp in the 56 dp touch (outils D).
+                        Box(Modifier.size(40.dp).background(FilmInk.copy(alpha = 0.08f), CircleShape), contentAlignment = Alignment.Center) {
+                            Icon(Icons.Outlined.SaveAlt, contentDescription = stringResource(R.string.film_download_film, day), tint = FilmInk)
+                        }
                     }
                 }
             }
@@ -225,3 +249,7 @@ fun DayFilmsPart(
         FilmDownloadLine(download)
     }
 }
+
+/** The cream of the reminder (outils D). */
+private val ReminderCream = Color(0xFFFFF6E5)
+private val FilmInk = Color(0xFF3A2A1A)

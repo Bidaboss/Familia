@@ -3192,3 +3192,12 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 3. Chaque phrase : la phrase locale en gras, puis « français · prononciation » (prononciation en italique). Le haut-parleur est un rond crème plus petit, mais toute la zone autour reste touchable ; le toucher lit la phrase, comme avant.
 4. Voix pas installée sur le téléphone : le message est dans un encadré crème, « Installer » à droite. Si le téléphone n'ouvre pas l'écran des voix, « Installer » disparaît et le chemin par les Paramètres s'affiche dans le même encadré.
 5. Page d'une étape à l'étranger : la tuile des phrases garde le même haut-parleur rond.
+
+## Voyages : la grande vignette des films
+
+1. Ouvrir la page d'une étape avec au moins 2 photos ajoutées depuis l'étape. « Film de l'étape » est maintenant une grande vignette : la première photo du film, un ▶ blanc au milieu, en bas « Voir le film de l'étape » et « 12 photos · 30 s ».
+2. Toucher la vignette : le film se prépare (barre et « Annuler », comme avant), puis se lit.
+3. ⋯ blanc en haut à droite de la vignette : les mêmes actions qu'avant (Partager, Télécharger quand le film est prêt, Publier le film de la journée, Faire un vrai film avec une IA).
+4. Moins de 2 photos : la vignette est grisée et ne fait rien ; le texte dessous dit toujours qu'il faut 2 photos.
+5. « Photos du voyage » : le film du voyage a la même grande vignette, « Voir le film du voyage » et sa durée.
+6. Le lendemain d'une journée avec des photos non publiées en film : « Le film du … n'est pas encore publié » est dans un encadré crème, « Publier » à droite. Les films publiés montrent « Film du …, par … », leur durée dessous, et un rond ⬇ pour télécharger.
