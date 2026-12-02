@@ -3151,3 +3151,11 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 3. Le rond ⋯ à droite ouvre un menu : « Ouvrir », « Partager… » (seulement sur mes documents), « Supprimer » en rouge (seulement pour qui peut). « Supprimer » demande toujours confirmation. Plus de croix rouge ni de bouton « Partager… » sur la ligne.
 4. Sans réseau : la ligne verte « Disponible sans réseau » (ou « en préparation ») reste sous le document.
 5. « Ajouter un document » en bas et la fenêtre d'ajout ne changent pas.
+
+## Voyage, vague 2 : la page d'une destination
+
+1. Ouvrir une destination depuis la frise. La carte blanche garde le nom, le ✎ (participants seulement, maintenant dans un rond pâle), les nuitées, la météo et l'heure locale.
+2. « Arrivée » et « Départ » : le libellé est dans le champ. Le champ « Départ » a un contour sombre quand on peut le changer ; le toucher ouvre le calendrier (« Arrivée » et « Départ » en haut), comme avant.
+3. Un titre « Au programme » au-dessus des jours (même carte par jour que la page du voyage), et un titre « Souvenirs » au-dessus des photos et des notes vocales.
+4. Voyage à plusieurs destinations : en bas, une barre blanche avec ‹ à gauche, « 2 · Nom · 2 sur 3 » au milieu, › à droite. ‹ va à la destination d'avant, › à celle d'après ; aux bouts, la flèche est pâle et ne fait rien. TalkBack dit « Destination d'avant : Nom ».
+5. Une seule destination : pas de barre. Le rond caméra reste au-dessus de la barre.

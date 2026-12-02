@@ -3,7 +3,6 @@ package fr.familia.app.feature.trips.detail
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,12 +17,12 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.ButtonDefaults
@@ -44,8 +43,10 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -84,7 +85,7 @@ private val Ink = TripSheetColors.Ink
 private val InkSoft = TripSheetColors.InkSoft
 private val Deep = TripSheetColors.Deep
 private val FieldBorder = Color(0xFFEDE3D5)
-private val NumberYellow = Color(0xFFF1BF00)
+private val EditRound = Color(0xFFEFF3F6)
 
 /**
  * The page of a destination touched in « Le trajet » (fiche F5), in the sheet over the map zoomed on
@@ -177,8 +178,11 @@ private fun DestinationCard(
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
             if (success.isParticipant) {
+                // Vague 2: the ✎ in a pale round, on the card (never on the photo).
                 IconButton(onClick = { links.onEdit(row.step.id) }, modifier = Modifier.size(56.dp)) {
-                    Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.destination_edit, name), tint = InkSoft)
+                    Box(Modifier.size(44.dp).background(EditRound, CircleShape), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Outlined.Edit, contentDescription = stringResource(R.string.destination_edit, name), tint = Ink)
+                    }
                 }
             }
         }
@@ -235,15 +239,15 @@ private fun DestinationCard(
 /** « ARRIVÉE » over a white field of 56 dp; the departure opens the calendar for who goes. */
 @Composable
 private fun DayField(label: String, day: String, onClick: (() -> Unit)?, modifier: Modifier, described: String? = null) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label.uppercase(), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = InkSoft, letterSpacing = 0.6.sp)
+    // Vague 2: the label inside the field, as on « Dates du voyage »; the departure, which can change, has the dark edge.
+    Column(modifier) {
         val shape = RoundedCornerShape(14.dp)
-        Box(
+        Column(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
                 .background(Color.White, shape)
-                .border(2.dp, FieldBorder, shape)
+                .border(if (onClick != null) 1.5.dp else 2.dp, if (onClick != null) Deep else FieldBorder, shape)
                 .then(
                     if (onClick != null) {
                         Modifier.clickable(role = Role.Button, onClick = onClick).semantics { if (described != null) contentDescription = described }
@@ -251,9 +255,10 @@ private fun DayField(label: String, day: String, onClick: (() -> Unit)?, modifie
                         Modifier
                     },
                 )
-                .padding(horizontal = 14.dp),
-            contentAlignment = Alignment.CenterStart,
+                .padding(horizontal = 14.dp, vertical = 8.dp),
+            verticalArrangement = Arrangement.Center,
         ) {
+            Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InkSoft)
             Text(day, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -266,7 +271,20 @@ private fun DayField(label: String, day: String, onClick: (() -> Unit)?, modifie
 @Composable
 private fun Programme(row: TimelineRow.Destination, actions: TimelineActions) {
     if (!hasProgramme(row, actions) && actions.onAddPlace == null) return
+    SectionTitle(stringResource(R.string.destination_programme))
     DayProgramme(row, actions, full = true)
+}
+
+/** « Au programme », « Souvenirs » (vague 2): a title over its cards, read as a heading. */
+@Composable
+private fun SectionTitle(text: String) {
+    Text(
+        text,
+        fontSize = 17.sp,
+        fontWeight = FontWeight.ExtraBold,
+        color = Ink,
+        modifier = Modifier.padding(start = 4.dp, top = 6.dp).semantics { heading() },
+    )
 }
 
 /** The photos of the destination and its voice notes, as under its card in « Le trajet ». */
@@ -275,6 +293,7 @@ private fun Souvenirs(row: TimelineRow.Destination, name: String, actions: Timel
     val photos = actions.photos[row.step.id].orEmpty()
     val notes = actions.voiceNotes[row.step.id].orEmpty()
     if (photos.isEmpty() && notes.isEmpty() && actions.onAddPhoto == null) return
+    SectionTitle(stringResource(R.string.destination_souvenirs))
     WhiteCard {
         StepPhotoStrip(photos, name, actions.onOpenPhoto, actions.onAddPhoto?.let { add -> { add(row.step.id) } })
         notes.forEach { note -> VoiceNoteRow(note, actions) }
@@ -288,44 +307,58 @@ private fun WhiteCard(content: @Composable ColumnScope.() -> Unit) {
     }
 }
 
+/** The destinations before and after [stayId] on the bar (vague 2): null at the ends; its place, from 1. */
+internal data class BarPlace<T>(val previous: T?, val position: Int, val count: Int, val next: T?)
+
+internal fun <T> barPlace(items: List<T>, isCurrent: (T) -> Boolean): BarPlace<T>? {
+    val index = items.indexOfFirst(isCurrent).takeIf { it >= 0 } ?: return null
+    return BarPlace(items.getOrNull(index - 1), index + 1, items.size, items.getOrNull(index + 1))
+}
+
 /**
- * The floating bar of the destinations (fiche F5): a white pill, the destination shown in deep blue
- * with its number in yellow; a touch goes to another one. Each is 56 dp high.
+ * The floating bar of the destinations (vague 2): a white pill, ‹ for the destination before,
+ * « 1 · Nom · 1 sur 3 » in the middle, › for the one after. Each button is 56 dp.
  */
 @Composable
 private fun DestinationBar(destinations: List<TimelineRow.Destination>, stayId: String, onSelect: (String) -> Unit, modifier: Modifier) {
-    if (destinations.size < 2 && destinations.firstOrNull()?.step?.id == stayId) return
+    if (destinations.size < 2) return
+    val place = barPlace(destinations) { it.step.id == stayId } ?: return
+    val current = destinations[place.position - 1]
     Box(modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 10.dp, vertical = 8.dp)) {
         Row(
             Modifier
                 .fillMaxWidth()
                 .shadow(6.dp, RoundedCornerShape(32.dp))
                 .background(Color.White.copy(alpha = 0.96f), RoundedCornerShape(32.dp))
-                .horizontalScroll(rememberScrollState())
-                .selectableGroup()
                 .padding(4.dp),
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            destinations.forEach { destination ->
-                val chosen = destination.step.id == stayId
-                val name = placeName(destination.step)
-                val described = stringResource(R.string.destination_bar_a11y, destination.number, name)
-                Row(
-                    Modifier
-                        .heightIn(min = 56.dp)
-                        .background(if (chosen) Deep else Color.Transparent, RoundedCornerShape(28.dp))
-                        .selectable(selected = chosen, role = Role.Tab, onClick = { onSelect(destination.step.id) })
-                        .semantics(mergeDescendants = true) { contentDescription = described }
-                        .padding(start = 6.dp, end = 16.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    Box(Modifier.size(32.dp).background(NumberYellow, CircleShape), contentAlignment = Alignment.Center) {
-                        Text(destination.number.toString(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
-                    }
-                    Text(name, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = if (chosen) Color.White else Ink, maxLines = 1)
-                }
-            }
+            BarArrow(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, place.previous, R.string.destination_bar_previous, onSelect)
+            Text(
+                stringResource(R.string.destination_bar_label, current.number, placeName(current.step), place.position, place.count),
+                fontSize = 15.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Ink,
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
+            )
+            BarArrow(Icons.AutoMirrored.Outlined.KeyboardArrowRight, place.next, R.string.destination_bar_next, onSelect)
+        }
+    }
+}
+
+@Composable
+private fun BarArrow(icon: ImageVector, target: TimelineRow.Destination?, label: Int, onSelect: (String) -> Unit) {
+    val described = target?.let { stringResource(label, placeName(it.step)) }
+    IconButton(
+        onClick = { target?.let { onSelect(it.step.id) } },
+        enabled = target != null,
+        modifier = Modifier.size(56.dp),
+    ) {
+        Box(Modifier.size(44.dp).background(if (target != null) EditRound else Color.Transparent, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = described, tint = if (target != null) Ink else Ink.copy(alpha = 0.25f))
         }
     }
 }
