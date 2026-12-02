@@ -1472,7 +1472,7 @@
     <!-- Récit 80 (DESIGN-52 B) : la liste des voyages en chemin. -->
     <string name="trips_souvenirs">Souvenirs</string>
     <string name="trips_now">En ce moment</string>
-    <string name="trips_then">Ensuite</string>
+    <string name="trips_switch_to">Voir : %1$s</string>
     <string name="trips_now_label">EN CE MOMENT</string>
     <plurals name="trips_figure_days">
         <item quantity="one">jour</item>
