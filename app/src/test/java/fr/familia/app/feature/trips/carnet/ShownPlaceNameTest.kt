@@ -10,7 +10,7 @@ class ShownPlaceNameTest {
         assertEquals("Samoure", shownPlaceName("Samoure 281 00"))
         assertEquals("Camilles", shownPlaceName("69001 Camilles"))
         assertEquals("Noé", shownPlaceName("Noé"))
-        assertEquals("Lyon 2e", shownPlaceName("Lyon 2e"))
+        assertEquals("Clairval 2e", shownPlaceName("Clairval 2e"))
         assertEquals("1789", shownPlaceName("1789"))
     }
 }

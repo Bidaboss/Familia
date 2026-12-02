@@ -128,7 +128,7 @@ class PostFeedCard(val post: GazettePost, private val posts: GazettePostReposito
         val scope = rememberCoroutineScope()
         val toast = LocalContext.current
         val stopFailed = stringResource(R.string.gazette_post_place_stop_failed)
-        // « Arrêter »: the point goes at once, the town stays (« était à Lyon »).
+        // « Arrêter »: the point goes at once, the town stays (« était à Clairval »).
         val stopSharing: (String) -> Unit = { label ->
             scope.launch {
                 try {

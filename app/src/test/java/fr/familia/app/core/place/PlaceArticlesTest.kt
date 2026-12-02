@@ -21,7 +21,7 @@ class PlaceArticlesTest {
 
     @Test
     fun `a page that names several places gives nothing`() {
-        assertNull(parseArticle("""{"type":"disambiguation","title":"Lyon","extract":"Lyon peut désigner","content_urls":{"desktop":{"page":"https://fr.wikivoyage.org/wiki/Lyon"}}}"""))
+        assertNull(parseArticle("""{"type":"disambiguation","title":"Clairval","extract":"Clairval peut désigner","content_urls":{"desktop":{"page":"https://fr.wikivoyage.org/wiki/Clairval"}}}"""))
     }
 
     @Test
