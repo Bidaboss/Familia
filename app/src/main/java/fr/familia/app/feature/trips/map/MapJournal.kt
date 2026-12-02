@@ -25,6 +25,15 @@ class MapJournalLines(private val max: Int = MAX_LINES) {
 
     val size: Int get() = lines.size
 
+    /**
+     * Whether something went wrong worth a report: a refused tile (429), a saturated imagery, a style
+     * that is not the setting, a failure, a refused layer. A map that only lost the network for a
+     * moment says nothing (l'admin, 02/12): its journal does not go to « Plantages ».
+     */
+    fun hasProblem(): Boolean = lines.any { line ->
+        PROBLEM_MARKS.any { it in line } || ("erreur Mapbox" in line && !isNetworkLoss(line))
+    }
+
     /** The journal for « Plantages », its first line saying what it is, within what a report holds. */
     fun report(where: String): String {
         val text = (listOf("Journal de la carte ${where.ifBlank { "?" }}") + lines).joinToString("\n")
@@ -35,6 +44,7 @@ class MapJournalLines(private val max: Int = MAX_LINES) {
     fun clear() = lines.clear()
 
     companion object {
+        private val PROBLEM_MARKS = listOf("429", "saturée", "différent", "échoué", "abandon", "refusées")
         const val MAX_LINES = 60
         const val LINE_MAX = 110
 
@@ -78,7 +88,9 @@ object MapJournal {
         if (!enabled) return
         val text = synchronized(journal) {
             if (journal.size == 0) return
-            journal.report(where).also { journal.clear() }
+            val problem = journal.hasProblem()
+            // A journal with no problem is not sent: it would only fill « Plantages ».
+            journal.report(where).takeIf { problem }.also { journal.clear() } ?: return
         }
         runCatching {
             val crash = pendingCrash(MapJournalReport(), "Journal carte ${where.ifBlank { "?" }}".take(80), System.currentTimeMillis())
