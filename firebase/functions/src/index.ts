@@ -24,6 +24,7 @@ import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess, revealOl
 import { purgeWeeklyQuestionsOnce } from './weeklyQuestionPurge';
 import { purgeEntraideOnce } from './entraidePurge';
 import { custodyNeedsRead, fetchIcs, readCustody } from './custody';
+import { fetchFeed, readThisDay } from './thisDay';
 import { ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
 import { clearRidesOf, clearRidesOfMember, onRideChanged, type RideData } from './carpool';
 import {
@@ -1046,6 +1047,13 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
     await readCustody(getFirestore(), fetchIcs, new Date());
   } catch (e) {
     console.error('custody', e);
+  }
+  // « Image du jour » et « Ce jour-là » (récit 139): the feed of the day read once, from 6 h; a
+  // failure is tried again at the next run.
+  try {
+    await readThisDay(getFirestore(), fetchFeed, new Date());
+  } catch (e) {
+    console.error('thisDay', e);
   }
   // Récit 114 (lot A3): the souvenirs given while private become public « Réussites », once.
   try {

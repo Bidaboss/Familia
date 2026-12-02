@@ -951,6 +951,13 @@ service cloud.firestore {
       }
     }
 
+    // --- Image du jour et Ce jour-là (récit 139) ---------------------------------------------
+    // One document a day, written by the functions from the feed of Wikipedia; the family reads.
+    match /thisDay/{day} {
+      allow read: if isMember();
+      allow write: if false;
+    }
+
     // --- Le défi lancé par un foyer (PRD, récit 35 bis) --------------------------------------
 
     function isMonthId(m) {
