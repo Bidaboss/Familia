@@ -120,14 +120,16 @@ fun StepEditScreen(
         )
     }
     val isNew = editing?.isNew != false
+    val subject = editing?.let { stepSubject(it.form.type) } ?: StepSubject.Step
     TripFormScaffold(
-        // Fiche F2 §4: a new transport is « Nouvel élément », its title over the map.
-        title = stringResource(if (isNew) R.string.trip_element_new else R.string.trip_step_edit_title),
+        // Règle des titres (vague 2): « Nouveau transport », « Modifier la destination »…, never « Nouvel élément ».
+        title = stringResource(if (isNew) subject.newTitle() else subject.editTitle()),
         help = ScreenHelp.TripStepEdit,
         onBack = { if (hasChanges) confirmLeave = true else onBack() },
-        action = editing?.let { stringResource(if (it.isNew) R.string.trip_element_add else R.string.member_save) },
+        action = editing?.let { stringResource(if (it.isNew) subject.addAction() else R.string.member_save) },
         busy = editing?.isSaving == true,
         onAction = onSave,
+        actionEnabled = editing?.let { stepActionEnabled(it.form, it.isNew, it.hasChanges) } ?: true,
         inSheet = inSheet,
         subtitle = editing?.takeIf { it.isNew }?.let { listOfNotNull(stepTypeLabel(it.form.type), it.trip?.title).joinToString(" · ") },
     ) {
@@ -272,7 +274,7 @@ private fun FormContent(
                 FormHint(stringResource(R.string.trip_save_failed), isError = true, modifier = Modifier.padding(14.dp))
             }
         }
-        if (state.canDelete) DeleteStepButton(form.place, enabled = !state.isSaving, onDelete)
+        if (state.canDelete) DeleteStepButton(stepSubject(form.type).deleteLabel(), form.place, enabled = !state.isSaving, onDelete)
         Spacer(Modifier.height(8.dp))
     }
 }
@@ -395,9 +397,9 @@ private fun ReminderBand() {
 }
 
 @Composable
-private fun DeleteStepButton(place: String, enabled: Boolean, onDelete: () -> Unit) {
+private fun DeleteStepButton(label: Int, place: String, enabled: Boolean, onDelete: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
-    TripDeleteButton(stringResource(R.string.trip_step_delete), enabled = enabled, onClick = { confirm = true })
+    TripDeleteButton(stringResource(label), enabled = enabled, onClick = { confirm = true })
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },
@@ -411,6 +413,30 @@ private fun DeleteStepButton(place: String, enabled: Boolean, onDelete: () -> Un
             dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.action_keep)) } },
         )
     }
+}
+
+private fun StepSubject.newTitle(): Int = when (this) {
+    StepSubject.Transport -> R.string.step_transport_new
+    StepSubject.Destination -> R.string.step_destination_new
+    StepSubject.Step -> R.string.trip_step_add_title
+}
+
+private fun StepSubject.editTitle(): Int = when (this) {
+    StepSubject.Transport -> R.string.step_transport_edit
+    StepSubject.Destination -> R.string.step_destination_edit
+    StepSubject.Step -> R.string.trip_step_edit_title
+}
+
+private fun StepSubject.addAction(): Int = when (this) {
+    StepSubject.Transport -> R.string.step_transport_add
+    StepSubject.Destination -> R.string.step_destination_add
+    StepSubject.Step -> R.string.trip_step_add
+}
+
+private fun StepSubject.deleteLabel(): Int = when (this) {
+    StepSubject.Transport -> R.string.step_transport_delete
+    StepSubject.Destination -> R.string.step_destination_delete
+    StepSubject.Step -> R.string.trip_step_delete
 }
 
 @Composable
