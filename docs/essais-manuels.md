@@ -3249,3 +3249,9 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 5. Avec TalkBack : la date se lit « lundi 12 avril, jour 2 », et une pastille se lit « Ajouter un spot, le lundi 12 avril ».
 6. En suiveur (sans participer au voyage) : les dates et les cartes sont là, mais aucune pastille.
 7. Sur la page d'une destination (« Au programme »), la présentation est la même et « Ajouter un hébergement » reste en haut.
+
+## Voyages : pastilles Resto et Spot plus serrées (comme la maquette)
+
+1. Déplier une destination d'un voyage : sous chaque jour, les pastilles « Resto » et « Spot » sont plus étroites. Le texte est gras, en 12, sans espacement entre les lettres, et le picto est remplacé par un emoji : 🍽️ pour Resto, 📍 pour Spot. TalkBack ne lit pas l'emoji.
+2. Le fond bleu très pâle et le contour gris-bleu fin ne changent pas.
+3. Toucher une pastille, même sur son bord : le formulaire s'ouvre toujours (la zone de toucher reste de 56 dp).

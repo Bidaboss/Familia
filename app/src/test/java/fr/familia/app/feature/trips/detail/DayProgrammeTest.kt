@@ -14,6 +14,12 @@ class DayProgrammeTest {
     }
 
     @Test
+    fun `the pastilles carry the emojis of the maquette`() {
+        assertEquals("🍽️", chipEmoji(TripPlaceKind.Restaurant))
+        assertEquals("📍", chipEmoji(TripPlaceKind.Spot))
+    }
+
+    @Test
     fun `the date on the thread is short and in small letters`() {
         assertEquals("lun. 12", railDate(LocalDate.of(2027, 4, 12)))
         assertEquals("sam. 1er", railDate(LocalDate.of(2027, 5, 1)))
