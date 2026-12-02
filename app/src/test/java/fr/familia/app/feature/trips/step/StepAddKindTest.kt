@@ -42,9 +42,9 @@ class StepAddKindTest {
     @Test fun aNewTransportIsGreyUntilAPlaceAndADay() {
         val day = java.time.LocalDate.of(2027, 8, 2)
         assertFalse(stepActionEnabled(StepForm(type = StepType.Train), isNew = true, hasChanges = true))
-        assertFalse(stepActionEnabled(StepForm(type = StepType.Train, place = "Lyon → "), isNew = true, hasChanges = true))
+        assertFalse(stepActionEnabled(StepForm(type = StepType.Train, place = "Port-Joie → "), isNew = true, hasChanges = true))
         assertFalse(stepActionEnabled(StepForm(type = StepType.Train, departDate = day), isNew = true, hasChanges = true))
-        assertTrue(stepActionEnabled(StepForm(type = StepType.Train, place = "Lyon → ", departDate = day), isNew = true, hasChanges = false))
+        assertTrue(stepActionEnabled(StepForm(type = StepType.Train, place = "Port-Joie → ", departDate = day), isNew = true, hasChanges = false))
     }
 
     @Test fun aTooLongNoteDoesNotGreyTheButtonItIsSaidAfterTheTap() {

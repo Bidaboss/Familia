@@ -3114,7 +3114,7 @@ Sur un téléphone en Android 10 ou plus :
 
 1. Sur la frise, « + » puis « Ajouter un transport » : le titre est « Nouveau transport » (plus « Nouvel élément »), le bouton du bas « Ajouter le transport ». Il reste grisé tant qu'il manque une ville de départ ou d'arrivée, ou le jour de départ.
 2. Remplir une ville et le jour : le bouton devient actif. Une note trop longue n'est dite qu'après avoir touché le bouton, comme avant.
-3. Toucher un transport existant : titre « Modifier le transport », bouton « Enregistrer » grisé tant que rien ne change, et « Supprimer le transport » tout en bas. La confirmation dit « Supprimer « Lyon → Ajaccio » ? ».
+3. Toucher un transport existant : titre « Modifier le transport », bouton « Enregistrer » grisé tant que rien ne change, et « Supprimer le transport » tout en bas. La confirmation dit « Supprimer « Port-Joie → Ajaccio » ? ».
 4. Sur la page d'une destination, toucher ✎ : titre « Modifier la destination », « Supprimer la destination » tout en bas.
 5. « + » puis « Ajouter une destination » : le menu garde ce texte, mais l'écran de recherche s'appelle maintenant « Nouvelle destination ».
 6. Hébergement, spot, restaurant : rien ne change (« Nouveau spot », « Ajouter le spot »… depuis la fiche d'un lieu).
