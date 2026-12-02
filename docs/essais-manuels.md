@@ -3127,3 +3127,7 @@ Sur un téléphone en Android 10 ou plus :
 4. Sous la liste, « ✎ Je tape un nom » puis, en petit, « Jusqu'à 5 propositions pendant que tu écris. ». « Je tape un nom » ouvre toujours le formulaire du voyage.
 5. Avec TalkBack ou quand le globe a échoué : la même feuille bleue en plein écran.
 6. Dans un voyage, « + » > « Ajouter une destination » : chaque lieu trouvé montre aussi « région · pays » sous son nom, à côté de son drapeau. Les lieux déjà visités par la famille gardent le pays seul.
+
+## Nettoyage : lieux fictifs dans le serveur et ses tests
+
+Rien à essayer : un commentaire des règles, un commentaire d'une fonction et des tests du serveur prennent un lieu fictif (« Clairval »). Les règles publiées ne changent pas de sens.

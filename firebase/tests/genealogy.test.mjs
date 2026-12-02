@@ -65,7 +65,7 @@ describe('family tree (récit 40)', () => {
     await seedKin('mine', 'h1');
     await seedKin('theirs', 'h2');
     const chef = as(env, SECOND_ADMIN);
-    await assertSucceeds(updateDoc(doc(chef, 'kin/mine'), { note: 'Née à Lyon', updatedBy: 'admin2', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(chef, 'kin/mine'), { note: 'Née à Clairval', updatedBy: 'admin2', updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(chef, 'kin/mine'), { householdId: 'h2', updatedBy: 'admin2', updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(chef, 'kin/theirs'), { note: 'x', updatedBy: 'admin2', updatedAt: serverTimestamp() }));
     await assertFails(deleteDoc(doc(chef, 'kin/theirs')));

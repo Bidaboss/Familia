@@ -1333,7 +1333,7 @@ service cloud.firestore {
         && p.locLive == true;
     }
 
-    // « Arrêter » (récit 117): the point and locLive go, the name stays (« était à Lyon »). Its
+    // « Arrêter » (récit 117): the point and locLive go, the name stays (« était à Clairval »). Its
     // author, an adult who looks after its child author and the admin principal stop it.
     function isPostPlaceStop() {
       return 'loc' in resource.data
