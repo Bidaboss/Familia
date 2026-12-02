@@ -3143,3 +3143,11 @@ Rien à essayer dans l'appli : seuls des exemples changent (aperçus, tests, com
 ## Nettoyage : lieux fictifs dans le serveur et ses tests
 
 Rien à essayer : un commentaire des règles, un commentaire d'une fonction et des tests du serveur prennent un lieu fictif (« Clairval »). Les règles publiées ne changent pas de sens.
+
+## Voyage, vague 2 : la page d'une destination
+
+1. Ouvrir une destination depuis la frise. La carte blanche garde le nom, le ✎ (participants seulement, maintenant dans un rond pâle), les nuitées, la météo et l'heure locale.
+2. « Arrivée » et « Départ » : le libellé est dans le champ. Le champ « Départ » a un contour sombre quand on peut le changer ; le toucher ouvre le calendrier (« Arrivée » et « Départ » en haut), comme avant.
+3. Un titre « Au programme » au-dessus des jours (même carte par jour que la page du voyage), et un titre « Souvenirs » au-dessus des photos et des notes vocales.
+4. Voyage à plusieurs destinations : en bas, une barre blanche avec ‹ à gauche, « 2 · Nom · 2 sur 3 » au milieu, › à droite. ‹ va à la destination d'avant, › à celle d'après ; aux bouts, la flèche est pâle et ne fait rien. TalkBack dit « Destination d'avant : Nom ».
+5. Une seule destination : pas de barre. Le rond caméra reste au-dessus de la barre.
