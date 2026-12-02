@@ -104,4 +104,16 @@ class PlacePhotosTest {
         delays.forEach { assertTrue(it in 35_000L..55_000L) }
         assertTrue(coverRetryDelayMs(-7) in 35_000L..55_000L)
     }
+
+    @Test
+    fun aCountryInBracketsIsTriedWithout() {
+        assertEquals(listOf("Port-Joie (Norvège)", "Port-Joie"), titleCandidates("Port-Joie (Norvège)"))
+        assertEquals(listOf("Bourg-Clair, Vendée (France)", "Bourg-Clair"), titleCandidates("Bourg-Clair, Vendée (France)"))
+        assertEquals("Port-Joie", withoutQualifier(" Port-Joie ( Norvège ) ".replace("( ", "(")))
+        // Not a place in brackets: the words stay as written.
+        assertNull(withoutQualifier("En mer (vers Port-Joie)"))
+        assertNull(withoutQualifier("Port-Joie"))
+        assertNull(withoutQualifier("(Norvège)"))
+        assertEquals(listOf("En mer (vers Port-Joie)"), titleCandidates("En mer (vers Port-Joie)"))
+    }
 }

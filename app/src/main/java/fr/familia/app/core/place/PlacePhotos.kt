@@ -221,10 +221,20 @@ fun noPhotoLine(withPoint: Boolean): String =
 
 /**
  * The titles tried for [place]: itself, then the part before its first comma
- * (« Samoure, Charente » then « Samoure »), never empty, never twice.
+ * (« Samoure, Charente » then « Samoure »), then without a country or region in brackets
+ * (« Port-Joie (Norvège) » then « Port-Joie », retour du 02/12), never empty, never twice.
  */
 fun titleCandidates(place: String): List<String> =
-    listOf(place.trim(), place.substringBefore(',').trim()).filter { it.isNotEmpty() }.distinct()
+    listOfNotNull(place.trim(), place.substringBefore(',').trim(), withoutQualifier(place)).filter { it.isNotEmpty() }.distinct()
+
+/**
+ * [place] without a trailing qualifier in brackets that starts with a capital (« Port-Joie (Norvège) »
+ * → « Port-Joie »); null when it has none. « En mer (vers Port-Joie) » keeps its words: not a place.
+ */
+fun withoutQualifier(place: String): String? {
+    val match = Regex("^(.+?)\\s*\\((\\p{Lu}[^()]*)\\)\\s*$").matchEntire(place.trim()) ?: return null
+    return match.groupValues[1].substringBefore(',').trim().ifEmpty { null }
+}
 
 /** The search of French Wikipedia for [place]: the three best pages, with their main image. */
 fun searchPhotosUrl(place: String): String =

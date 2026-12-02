@@ -3294,3 +3294,5 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 2. Fermer puis rouvrir le voyage : les photos trouvées s'affichent tout de suite.
 3. Une étape sans photo sur Wikipédia ni autour, comme une journée « En mer », garde son dessin, sans clignoter.
 4. Dans Réglages, Plantages : aucune ligne n'est ajoutée quand Wikimedia freine (429). Les autres refus s'y inscrivent comme avant.
+5. Avec « Enrichir avec une IA », ajouter une destination nommée avec son pays entre parenthèses, par exemple « Bergen (Norvège) ». Elle apparaît sur la carte du voyage, ce qui montre qu'elle a reçu un point, et sa vignette prend la photo de Bergen.
+6. Une journée « En mer (vers Bergen) » garde son dessin.
