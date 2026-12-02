@@ -28,8 +28,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -67,6 +65,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.draw.shadow
+import fr.familia.app.core.ui.FamiliaPicto
+import fr.familia.app.core.ui.Picto
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -238,12 +239,14 @@ fun TripsScreen(
                     .then(if (globeOn) Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(TripPathColors.Sky).sheetDrag(level) { level = it.coerceIn(0, 2) } else Modifier),
               ) {
               if (globeOn) SheetHandle(level, onLevel = { level = it.coerceIn(0, 2) })
-              // E-29: « À venir | Souvenirs (3) » centred just under the handle. The hand-added destinations (règle 38)
-              // count too: a member with only those sees « Souvenirs ».
+              // Liste des voyages, option A (décision de l'admin du 01/12): the title of the side shown in big, and one
+              // pill on the right for the other side, « 📷 Souvenirs » without a number, or the suitcases and « À venir ».
+              // The hand-added destinations (règle 38) count too: a member with only those sees « Souvenirs ».
               if (success != null && !(success.isEmpty && handAdded.isEmpty())) {
-                  TripsSwitch(
-                      souvenirs, success.past.size + manualGroups(handAdded).size, onChoose = { souvenirs = it },
-                      Modifier.align(Alignment.CenterHorizontally).padding(start = 16.dp, end = 16.dp, top = if (globeOn) 0.dp else 8.dp, bottom = 8.dp),
+                  TripsTitle(
+                      souvenirs,
+                      onChoose = { souvenirs = it },
+                      Modifier.padding(start = 16.dp, end = 16.dp, top = if (globeOn) 0.dp else 8.dp, bottom = 4.dp),
                   )
               }
               if (saving) BatterySavingBanner(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
@@ -324,32 +327,45 @@ internal fun TripsTopBar(
     }
 }
 
-/** « À venir | Souvenirs (3) » (E-29): a white pill centred, the chosen one a dark pill with light text. */
+/**
+ * Option A of the list (décision de l'admin du 01/12): « À venir » (or « Souvenirs ») in big, and on
+ * the right a white pill to the other side: « 📷 Souvenirs », or the two suitcases and « À venir ».
+ * 44 dp seen, 56 dp to touch. No number, no two-button switch.
+ */
 @Composable
-private fun TripsSwitch(souvenirs: Boolean, pastCount: Int, onChoose: (Boolean) -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier.clip(RoundedCornerShape(28.dp)).background(Color.White).padding(4.dp).selectableGroup(),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-    ) {
-        listOf(false, true).forEach { past ->
-            val chosen = souvenirs == past
-            val label = stringResource(if (past) R.string.trips_souvenirs else R.string.trips_upcoming)
-            Box(
+private fun TripsTitle(souvenirs: Boolean, onChoose: (Boolean) -> Unit, modifier: Modifier = Modifier) {
+    Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            stringResource(if (souvenirs) R.string.trips_souvenirs else R.string.trips_upcoming),
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.Bold,
+            color = TripPathColors.Ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).semantics { heading() },
+        )
+        val other = stringResource(if (souvenirs) R.string.trips_upcoming else R.string.trips_souvenirs)
+        Box(
+            Modifier
+                .heightIn(min = 56.dp)
+                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.trips_switch_to, other), onClick = { onChoose(!souvenirs) }),
+            contentAlignment = Alignment.Center,
+        ) {
+            Row(
                 Modifier
-                    .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(24.dp))
-                    .background(if (chosen) TripPathColors.Ink else Color.White)
-                    .selectable(selected = chosen, role = Role.Tab, onClick = { onChoose(past) })
-                    .padding(horizontal = 20.dp),
-                contentAlignment = Alignment.Center,
+                    .heightIn(min = 44.dp)
+                    .shadow(2.dp, CircleShape)
+                    .background(Color.White, CircleShape)
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Text(
-                    if (past) "$label ($pastCount)" else label,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
-                    color = if (chosen) Color.White else TripPathColors.Ink,
-                    maxLines = 1,
-                )
+                if (souvenirs) {
+                    FamiliaPicto(Picto.Luggage, height = 24.dp)
+                } else {
+                    Text("📷", fontSize = 16.sp, modifier = Modifier.clearAndSetSemantics { })
+                }
+                Text(other, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, maxLines = 1)
             }
         }
     }
@@ -429,13 +445,14 @@ private fun Coming(
         }
         rows(R.string.trips_now, "now", plan.now, state.today, ground, onOpenTrip)
         // Retour du 29/11 : les voyages de « Ensuite » prennent la même grande carte que le premier.
-        rows(R.string.trips_then, "then", plan.next, state.today, ground, onOpenTrip, big = true)
+        // Option A (décision de l'admin du 01/12): no more « Ensuite » title, the next trips simply follow.
+        rows(null, "then", plan.next, state.today, ground, onOpenTrip, big = true)
         item(key = "sand") { Spacer(Modifier.fillMaxWidth().heightIn(min = 24.dp).background(ground)) }
     }
 }
 
 private fun LazyListScope.rows(
-    title: Int,
+    title: Int?,
     key: String,
     trips: List<TripSummary>,
     today: LocalDate,
@@ -445,7 +462,7 @@ private fun LazyListScope.rows(
     big: Boolean = false,
 ) {
     if (trips.isEmpty()) return
-    item(key = "title-$key") {
+    if (title != null) item(key = "title-$key") {
         Text(
             stringResource(title),
             style = MaterialTheme.typography.titleLarge,

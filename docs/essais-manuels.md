@@ -3167,3 +3167,11 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 3. Un titre « Au programme » au-dessus des jours (même carte par jour que la page du voyage), et un titre « Souvenirs » au-dessus des photos et des notes vocales.
 4. Voyage à plusieurs destinations : en bas, une barre blanche avec ‹ à gauche, « 2 · Nom · 2 sur 3 » au milieu, › à droite. ‹ va à la destination d'avant, › à celle d'après ; aux bouts, la flèche est pâle et ne fait rien. TalkBack dit « Destination d'avant : Nom ».
 5. Une seule destination : pas de barre. Le rond caméra reste au-dessus de la barre.
+
+## Voyages : la liste, option A (« À venir » et la pastille « Souvenirs »)
+
+1. Onglet Voyages : le globe s'affiche entier à l'arrivée, comme avant (rien ne change sur le globe, ses points, son vol ni « Anim »).
+2. Sous la poignée de la feuille, « À venir » en grand à gauche et, à droite, une pastille blanche « 📷 Souvenirs », sans nombre. Plus de bascule à deux boutons.
+3. Toucher « 📷 Souvenirs » : le titre devient « Souvenirs », la pastille montre les deux valises et « À venir ». Les points du globe passent à l'orange, comme avant. Toucher « À venir » revient.
+4. Dans « À venir », les voyages qui suivent le premier n'ont plus de titre « Ensuite » : leurs grandes cartes suivent directement.
+5. TalkBack : le titre est lu comme titre, la pastille comme « Voir : Souvenirs » (ou « Voir : À venir »).
