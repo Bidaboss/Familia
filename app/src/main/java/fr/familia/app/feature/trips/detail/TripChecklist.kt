@@ -1,12 +1,20 @@
 package fr.familia.app.feature.trips.detail
 
 import fr.familia.app.core.ui.ClayLink
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -93,9 +101,18 @@ internal fun TripChecklist(
                 color = if (onPage) TripPathColors.Ink.copy(alpha = 0.7f) else FamiliaClay.colors.onTintVariant(ClayTint.Plain),
             )
         }
-        items.forEach { item ->
-            ItemRow(item, isParticipant, onDone = { actions.onDone(item.id, it) }, onEdit = { editingId = item.id }, onPage = onPage)
-            if (isParticipant && !item.done) TakeButton(item, actions, onPage)
+        items.forEachIndexed { index, item ->
+            // Vague 2 B: on the page, a thin line between the objects and « Je m'en charge » on the right of its line.
+            if (onPage && index > 0) HorizontalDivider(color = PageLine)
+            ItemRow(
+                item,
+                isParticipant,
+                onDone = { actions.onDone(item.id, it) },
+                onEdit = { editingId = item.id },
+                onPage = onPage,
+                trailing = if (onPage) ({ PageTake(item, actions, isParticipant) }) else null,
+            )
+            if (!onPage && isParticipant && !item.done) TakeButton(item, actions, onPage)
         }
     }
     if (onPage) {
@@ -150,8 +167,56 @@ private fun TakeButton(item: TripItem, actions: ChecklistActions, onPage: Boolea
     }
 }
 
+/**
+ * On the page of « Valise » (vague 2 B): who takes care of the line, on its right. A free line: the
+ * pill « Je m'en charge » (44 dp seen, 56 dp to touch); mine: my name and « Je ne m'en charge plus »;
+ * someone else's: the name. Nothing on a line already in the bag but the name.
+ */
 @Composable
-private fun ItemRow(item: TripItem, isParticipant: Boolean, onDone: (Boolean) -> Unit, onEdit: () -> Unit, onPage: Boolean) {
+private fun PageTake(item: TripItem, actions: ChecklistActions, isParticipant: Boolean) {
+    val take = actions.onTake
+    val release = actions.onRelease
+    when {
+        isParticipant && !item.done && item.assigneeId == null && take != null ->
+            Box(Modifier.heightIn(min = 56.dp).clickable(role = Role.Button, onClick = { take(item) }), contentAlignment = Alignment.Center) {
+                Text(
+                    stringResource(R.string.packing_take),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    color = TripPathColors.Ink,
+                    modifier = Modifier.heightIn(min = 44.dp).background(TakePill, CircleShape).padding(horizontal = 14.dp, vertical = 12.dp),
+                )
+            }
+        item.assigneeName != null -> Column(horizontalAlignment = Alignment.End) {
+            Text(item.assigneeName, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
+            if (isParticipant && !item.done && item.assigneeId == actions.myId && release != null) {
+                Box(Modifier.heightIn(min = 44.dp).clickable(role = Role.Button, onClick = { release(item) }), contentAlignment = Alignment.CenterEnd) {
+                    Text(
+                        stringResource(R.string.packing_release),
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = TripPathColors.Ink,
+                        textDecoration = TextDecoration.Underline,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private val TakePill = Color(0xFFEFF3F6)
+private val PageLine = Color(0xFFE3E9ED)
+
+@Composable
+private fun ItemRow(
+    item: TripItem,
+    isParticipant: Boolean,
+    onDone: (Boolean) -> Unit,
+    onEdit: () -> Unit,
+    onPage: Boolean,
+    /** On the page (vague 2 B): who takes care of it, on the right, instead of « Responsable : » under the name. */
+    trailing: (@Composable () -> Unit)? = null,
+) {
     val variant = if (onPage) TripPathColors.Ink.copy(alpha = 0.7f) else FamiliaClay.colors.onTintVariant(ClayTint.Plain)
     val ink = if (onPage) TripPathColors.Ink else MaterialTheme.colorScheme.onSurface
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -165,7 +230,9 @@ private fun ItemRow(item: TripItem, isParticipant: Boolean, onDone: (Boolean) ->
                         color = if (item.done) variant else ink,
                         textDecoration = if (item.done) TextDecoration.LineThrough else null,
                     )
-                    item.assigneeName?.let { Text(stringResource(R.string.trip_checklist_in_charge, it), fontSize = 13.sp, color = variant) }
+                    if (trailing == null) {
+                        item.assigneeName?.let { Text(stringResource(R.string.trip_checklist_in_charge, it), fontSize = 13.sp, color = variant) }
+                    }
                 } else {
                     Text(
                         item.label,
@@ -193,14 +260,22 @@ private fun ItemRow(item: TripItem, isParticipant: Boolean, onDone: (Boolean) ->
             }
             Spacer(Modifier.width(8.dp))
             val editLabel = stringResource(R.string.trip_checklist_edit_action, item.label)
-            TextButton(
-                onClick = onEdit,
-                modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = editLabel },
-                colors = if (onPage) ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink) else ButtonDefaults.textButtonColors(),
-            ) {
-                Icon(Icons.Outlined.Edit, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.trip_checklist_edit))
+            if (trailing != null) {
+                trailing()
+                // Vague 2 B: « Modifier » stays, as a discreet pencil of 56 dp.
+                IconButton(onClick = onEdit, modifier = Modifier.size(56.dp)) {
+                    Icon(Icons.Outlined.Edit, contentDescription = editLabel, tint = TripPathColors.Ink.copy(alpha = 0.6f))
+                }
+            } else {
+                TextButton(
+                    onClick = onEdit,
+                    modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = editLabel },
+                    colors = if (onPage) ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink) else ButtonDefaults.textButtonColors(),
+                ) {
+                    Icon(Icons.Outlined.Edit, contentDescription = null)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.trip_checklist_edit))
+                }
             }
         } else {
             Icon(
@@ -210,6 +285,7 @@ private fun ItemRow(item: TripItem, isParticipant: Boolean, onDone: (Boolean) ->
             )
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) { text() }
+            trailing?.invoke()
         }
     }
 }

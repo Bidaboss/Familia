@@ -3945,7 +3945,7 @@
     <string name="packing_everyone">Pour tout le monde</string>
     <string name="packing_tab_everyone">Tout le monde</string>
     <string name="packing_take">Je m\'en charge</string>
-    <string name="packing_release">Je ne peux plus</string>
+    <string name="packing_release">Je ne m\'en charge plus</string>
     <string name="packing_my_bag">Ma valise</string>
     <string name="packing_bag_of">La valise de %1$s</string>
     <string name="packing_left">Encore %1$d à mettre dans la valise</string>

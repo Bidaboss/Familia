@@ -124,7 +124,8 @@ fun TripPackingScreen(
                         Pill(stringResource(R.string.packing_my_bag), shown == mine.owner.memberId, badge = mine.left.takeIf { it > 0 }) { chosen = mine.owner.memberId }
                     }
                     bags.bags.filterNot { it.owner.isMe }.forEach { bag ->
-                        SmallTab(bag.owner.firstName, shown == bag.owner.memberId) { chosen = bag.owner.memberId }
+                        // Vague 2 A: a child's bag is a pill like the two others.
+                        Pill(bag.owner.firstName, shown == bag.owner.memberId, badge = null) { chosen = bag.owner.memberId }
                     }
                 }
             }
@@ -173,25 +174,6 @@ private fun Pill(label: String, selected: Boolean, badge: Int?, onClick: () -> U
                     Text("$badge", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = TripPathColors.Ink)
                 }
             }
-        }
-    }
-}
-
-/** The bag of a child who goes: a smaller tab after the two pills, still 56 dp to touch. */
-@Composable
-private fun SmallTab(label: String, selected: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.heightIn(min = 56.dp).selectable(selected = selected, role = Role.Tab, onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier
-                .height(36.dp)
-                .background(if (selected) TripPathColors.Ink else Color.White.copy(alpha = 0.7f), CircleShape)
-                .padding(horizontal = 14.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (selected) Color.White else TripPathColors.Ink)
         }
     }
 }
