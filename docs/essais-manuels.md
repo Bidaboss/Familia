@@ -3296,6 +3296,7 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 4. Dans Réglages, Plantages : aucune ligne n'est ajoutée quand Wikimedia freine (429). Les autres refus s'y inscrivent comme avant.
 5. Avec « Enrichir avec une IA », ajouter une destination nommée avec son pays entre parenthèses, par exemple « Bergen (Norvège) ». Elle apparaît sur la carte du voyage, ce qui montre qu'elle a reçu un point, et sa vignette prend la photo de Bergen.
 6. Une journée « En mer (vers Bergen) » garde son dessin.
+
 ## Voyages : un seul volet pour un nouveau lieu, l'excursion ouverte en grand
 
 1. Sur une croisière, toucher la pastille « 🧭 Excursion » d'un jour. La page « Nouvelle excursion » s'ouvre directement en plein écran, avec une seule feuille : il n'y a plus de volet dans un volet, ni de deuxième poignée, ni de deuxième carte.
