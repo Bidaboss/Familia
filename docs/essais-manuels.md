@@ -3287,3 +3287,10 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 7. Coller une phrase sans JSON (« Je ne peux pas ouvrir ce lien ») : un message rouge sur fond rose s'affiche, avec le même texte que pour « Enrichir avec une IA », et le formulaire ne change pas.
 8. En modifiant une excursion déjà enregistrée, le bandeau du lien n'apparaît pas.
 9. Remplir une excursion, passer l'appli en arrière-plan puis revenir : les valeurs, les marques « ✨ IA » et aussi la durée, le point de rencontre, la présentation et le numéro de réservation sont toujours là.
+
+## Voyages : les photos des étapes réessaient quand Wikimedia freine
+
+1. Ouvrir un voyage avec beaucoup d'étapes (par exemple une croisière de six escales) sur un téléphone qui vient de démarrer l'appli. Si certaines vignettes restent dessinées au premier affichage, attendre environ une minute sans quitter la page : celles qui ont une vraie photo sur Wikipédia la prennent d'elles-mêmes.
+2. Fermer puis rouvrir le voyage : les photos trouvées s'affichent tout de suite.
+3. Une étape sans photo sur Wikipédia ni autour, comme une journée « En mer », garde son dessin, sans clignoter.
+4. Dans Réglages, Plantages : aucune ligne n'est ajoutée quand Wikimedia freine (429). Les autres refus s'y inscrivent comme avant.

@@ -38,6 +38,9 @@ interface PlacePhotos {
 
 }
 
+/** Before the one more try of a cover left drawn (retour du 02/12): past the pause asked by Wikimedia, spread a little. */
+fun coverRetryDelayMs(seed: Int): Long = 35_000L + seed.mod(6) * 4_000L
+
 /** The summary service of Wikipedia in French then the image info of Commons: free, no key, a generic User-Agent. */
 class WikimediaPlacePhotos(
     /** Why a photo could not be had (retour du 24/11 soir): « refusé 403 fr.wikipedia.org », for « Plantages ». */
@@ -61,7 +64,7 @@ class WikimediaPlacePhotos(
             }
         }
         // Only a real answer is kept for the session: no network tries again next time.
-        if (found != null && found.isSuccess) known[title] = found
+        if (keepable(found)) known[title] = found!!
         refusal(found)?.let(onRefused)
         return found?.getOrNull()
     }
@@ -87,7 +90,7 @@ class WikimediaPlacePhotos(
                 }
             }
         }
-        if (found != null && found.isSuccess) known[key] = found
+        if (keepable(found)) known[key] = found!!
         refusal(found)?.let(onRefused)
         return found?.getOrNull()
     }
@@ -148,8 +151,10 @@ class WikimediaPlacePhotos(
     private fun read(address: String): String? {
         // Wikimedia asked to slow down a moment ago: no new question until the pause is over, so the
         // phone stops adding to the throttle (retour du 30/11, « refusé 429 www.wikidata.org »).
-        if (System.currentTimeMillis() < coolDownUntil) return null
-        if (!AT_ONCE.tryAcquire(WAIT_FOR_TURN_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) return null
+        // Retour du 02/12 (escales d'une croisière restées dessinées): a question not asked is not « no
+        // photo ». It is thrown, so the search is not kept for the session and the next display asks again.
+        if (System.currentTimeMillis() < coolDownUntil) throw PhotoThrottled()
+        if (!AT_ONCE.tryAcquire(WAIT_FOR_TURN_MS, java.util.concurrent.TimeUnit.MILLISECONDS)) throw PhotoThrottled()
         try {
             repeat(2) { attempt ->
                 val connection = URL(address).openConnection() as HttpURLConnection
@@ -163,7 +168,10 @@ class WikimediaPlacePhotos(
                     if (code == 429 && attempt == 0) {
                         Thread.sleep(retryPauseMs(connection.getHeaderField("Retry-After")))
                     } else {
-                        if (code == 429) coolDownUntil = System.currentTimeMillis() + COOL_DOWN_MS
+                        if (code == 429) {
+                            coolDownUntil = System.currentTimeMillis() + COOL_DOWN_MS
+                            throw PhotoThrottled()
+                        }
                         if (reportsRefusal(code)) onRefused(photoRefusalLine(code, connection.url.host))
                         return null
                     }
@@ -224,9 +232,22 @@ fun searchPhotosUrl(place: String): String =
         "&gsrsearch=" + URLEncoder.encode(place.trim(), "UTF-8") +
         "&gsrlimit=3&prop=pageimages&piprop=thumbnail%7Coriginal&pithumbsize=$PHOTO_WIDTH"
 
-/** A search that broke (no network, unreadable answer) or ran out of time; null when it answered. */
+/**
+ * Wikimedia asked to slow down (429), or the phone's turn to ask did not come: the photo is not
+ * known yet. Never kept as « no photo », never written to « Plantages » (nothing to fix).
+ */
+class PhotoThrottled : Exception("Wikimedia freine")
+
+/**
+ * Whether [found] may be kept for the session: only a real answer of Wikipedia, with or without a
+ * photo. A search that broke, ran out of time or was slowed down is asked again next time.
+ */
+internal fun keepable(found: Result<PlacePhoto?>?): Boolean = found != null && found.isSuccess
+
+/** A search that broke (no network, unreadable answer) or ran out of time; null when it answered or was only slowed down. */
 internal fun refusal(found: Result<PlacePhoto?>?): String? = when {
     found == null -> "délai dépassé"
+    found.exceptionOrNull() is PhotoThrottled -> null
     found.isFailure -> found.exceptionOrNull()?.javaClass?.simpleName?.take(60) ?: "erreur"
     else -> null
 }
