@@ -58,7 +58,7 @@ describe('publish (récit 117)', () => {
     await assertFails(setDoc(ref(db), post(ADULT, { photoIds: ['../x'] })));
     await assertFails(setDoc(ref(db), post(ADULT, { mentionIds: ['adult2', 'adult2'] })));
     await assertFails(setDoc(ref(db), post(ADULT, { mentionIds: ['adult1'] })));
-    await assertFails(setDoc(ref(db), post(ADULT, { loc: 'Lyon' })));
+    await assertFails(setDoc(ref(db), post(ADULT, { loc: 'Clairval' })));
     await assertFails(setDoc(ref(db), post(ADULT, { editedAt: serverTimestamp() })));
   });
 
