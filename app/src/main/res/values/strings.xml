@@ -1591,6 +1591,13 @@
     <string name="trip_checklist_delete_keep">Garder</string>
     <string name="trip_checklist_save">Enregistrer</string>
     <string name="trip_photos">Photos</string>
+    <string name="trip_photos_subtitle">%1$s · %2$s de %3$s</string>
+    <plurals name="trip_photos_travellers">
+        <item quantity="one">%d voyageur</item>
+        <item quantity="many">%d voyageurs</item>
+        <item quantity="other">%d voyageurs</item>
+    </plurals>
+    <string name="trip_photos_day_now">Aujourd\'hui</string>
     <string name="trip_photos_empty">Pas encore de photo. Elles arrivent dès que les voyageurs en ajoutent.</string>
     <string name="trip_photos_empty_participant">Ajoute tes photos du voyage : toute la famille qui le suit les verra.</string>
     <!-- R1 bis, maquette R6 : le voyage en chemin illustré -->
