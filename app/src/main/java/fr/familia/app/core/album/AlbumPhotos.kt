@@ -154,17 +154,23 @@ fun PhotoStatus(state: AlbumPhotosUiState, onDismiss: () -> Unit) {
     }
 }
 
-/** Opens the photo picker of Android (no permission needed), up to the places left. */
+/** Opens the photo picker of Android (no permission needed), up to the places left; what is chosen goes to [onAdd]. */
 @Composable
-fun AddPhotosButton(placesLeft: Int, onAdd: (List<String>) -> Unit, max: Int = AlbumPhoto.MAX_PER_MEMBER) {
+fun rememberAddPhotos(placesLeft: Int, onAdd: (List<String>) -> Unit): () -> Unit {
     // The picker needs a limit of 2 or more; the ViewModel keeps only what fits.
     val context = LocalContext.current
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(maxOf(2, placesLeft))) { uris ->
         keepPhotoAccess(context, uris)
         onAdd(uris.map { it.toString() })
     }
+    return { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+}
+
+@Composable
+fun AddPhotosButton(placesLeft: Int, onAdd: (List<String>) -> Unit, max: Int = AlbumPhoto.MAX_PER_MEMBER) {
+    val pick = rememberAddPhotos(placesLeft, onAdd)
     FilledTonalButton(
-        onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+        onClick = pick,
         enabled = placesLeft > 0,
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
@@ -172,6 +178,12 @@ fun AddPhotosButton(placesLeft: Int, onAdd: (List<String>) -> Unit, max: Int = A
         Spacer(Modifier.width(8.dp))
         Text(stringResource(R.string.album_photos_add))
     }
+    PlacesLeftLine(placesLeft, max)
+}
+
+/** « Encore N places » or « 30 photos au plus »: under the button, or alone when the button floats (photos A). */
+@Composable
+fun PlacesLeftLine(placesLeft: Int, max: Int = AlbumPhoto.MAX_PER_MEMBER) {
     Text(
         if (placesLeft > 0) {
             pluralStringResource(R.plurals.album_photos_places_left, placesLeft, placesLeft)

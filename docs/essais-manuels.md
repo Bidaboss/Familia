@@ -3193,6 +3193,16 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 4. Voix pas installée sur le téléphone : le message est dans un encadré crème, « Installer » à droite. Si le téléphone n'ouvre pas l'écran des voix, « Installer » disparaît et le chemin par les Paramètres s'affiche dans le même encadré.
 5. Page d'une étape à l'étranger : la tuile des phrases garde le même haut-parleur rond.
 
+## Voyages : les photos du voyage, par jour
+
+1. Ouvrir « Photos » d'un voyage avec des photos de plusieurs jours. Le fond est bleu comme les autres pages des voyages. Sous le titre : « Nom du voyage · 24 photos de 3 voyageurs ».
+2. Le film du voyage est en haut, en grande vignette.
+3. Les photos sont rangées par jour, le plus récent d'abord, sous un titre « Mar. 13 avril · Nom de l'étape » ; trois photos par ligne. Une photo qui part encore apparaît sous « Aujourd'hui ».
+4. Chaque photo porte en bas à gauche le petit visage de qui l'a ajoutée (sa photo de profil, sinon son initiale). TalkBack dit toujours « Photo de … ».
+5. Pour qui part : « Ajouter des photos » flotte en bas de l'écran ; le nombre de places restantes reste écrit en haut. À 30 photos, le bouton flottant disparaît et « 30 photos au plus » reste écrit.
+6. Toucher une photo l'ouvre en grand, comme avant. « Faire le livre photo » reste à sa place.
+7. Un album de famille (hors voyage) ne change pas : une seule grille, « Ajouter des photos » en haut.
+
 ## Voyages : le mot de l'étape (écrire, lire)
 
 1. Participant, ouvrir le mot d'une étape. Carte du haut : pastille ronde du type (crème pour un hébergement), lieu, « Étape 2 sur 5 · jour · heure », « Bien arrivé » s'il y a lieu, et « ✎ Modifier l'étape ».

@@ -10,6 +10,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -18,6 +19,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
+import fr.familia.app.core.album.AlbumDay
 import fr.familia.app.core.album.AlbumPhotosViewModel
 import fr.familia.app.core.album.AlbumScreen
 import fr.familia.app.core.album.AlbumSends
@@ -25,16 +27,20 @@ import fr.familia.app.core.album.FilmActions
 import fr.familia.app.core.album.book.PhotoBookButton
 import fr.familia.app.core.album.rememberPhotoActions
 import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.share.galleryFilmName
+import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
+import fr.familia.app.feature.trips.detail.placeName
 import fr.familia.app.feature.trips.word.FilmTileLabels
 import fr.familia.app.feature.trips.word.StepFilmTile
+import java.io.File
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
-import java.io.File
 
 /** The album of [tripId], for the trip view and for « Voir les photos ». */
 @Composable
@@ -81,6 +87,23 @@ fun TripPhotosRoute(container: AppContainer?, currentMember: Member, tripId: Str
     val steps by remember(container, tripId) {
         container?.tripRepository?.observeSteps(tripId)?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) } ?: flowOf(emptyList())
     }.collectAsStateWithLifecycle(emptyList())
+    val family by remember(container) {
+        container?.memberRepository?.observeFamily()?.catch { e -> if (e is CancellationException) throw e else emit(Family(emptyList(), emptyList())) }
+            ?: flowOf(Family(emptyList(), emptyList()))
+    }.collectAsStateWithLifecycle(Family(emptyList(), emptyList()))
+    val faces = remember(family) { family.members.associateBy { it.id } }
+    // Photos A: by day, each under its date and the name of its step.
+    val groups = remember(state.photos, steps) { tripPhotoDays(state.photos, steps) }
+    val now = stringResource(R.string.trip_photos_day_now)
+    val days = groups.map { group ->
+        val date = group.day?.let { frenchDate(it, "EEE d MMMM").replaceFirstChar { c -> c.titlecase(Locale.FRANCE) } } ?: now
+        AlbumDay(listOfNotNull(date, group.step?.let(::placeName)).joinToString(" · "), group.photos)
+    }
+    val photoCount = pluralStringResource(R.plurals.trip_photo_count, state.photos.size, state.photos.size)
+    val travellers = state.photos.map { it.authorId }.distinct().size
+    val subtitle = trip?.title?.let { title ->
+        stringResource(R.string.trip_photos_subtitle, title, photoCount, pluralStringResource(R.plurals.trip_photos_travellers, travellers, travellers))
+    }
     val plan = remember(trip, steps, state.photos) { trip?.let { tripFilmPlan(it, steps, state.photos) } }
     val words by remember(container, tripId) {
         container?.tripWordRepository?.observeWords(tripId)?.catch { e -> if (e is CancellationException) throw e else emit(emptyMap()) } ?: flowOf(emptyMap())
@@ -100,6 +123,10 @@ fun TripPhotosRoute(container: AppContainer?, currentMember: Member, tripId: Str
         actions = rememberPhotoActions(album),
         onBack = onBack,
         actionsBar = { HelpButton(ScreenHelp.TripDetail) },
+        subtitle = subtitle?.takeIf { state.photos.isNotEmpty() } ?: trip?.title,
+        days = days,
+        faceOf = { faces[it.authorId] },
+        tripLook = true,
         top = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 // Like the film of a step (règle 32, DESIGN-79 B): « Voir » first, the rest in the menu.
