@@ -1518,8 +1518,9 @@
     <string name="destination_all_about">Tout savoir sur %1$s</string>
     <string name="destination_bar_a11y">Destination %1$d : %2$s</string>
     <string name="trip_dates_title">Dates du voyage</string>
-    <string name="trip_dates_start">Date de début</string>
-    <string name="trip_dates_end">Date de fin</string>
+    <string name="trip_dates_start">Départ</string>
+    <string name="trip_dates_end">Retour</string>
+    <string name="trip_dates_leave">Départ</string>
     <string name="trip_dates_none">À choisir</string>
     <string name="trip_dates_clear">Effacer les dates</string>
     <string name="trip_dates_pick_start">Touche le premier jour</string>
