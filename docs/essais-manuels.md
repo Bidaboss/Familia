@@ -3152,6 +3152,14 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 4. Sans réseau : la ligne verte « Disponible sans réseau » (ou « en préparation ») reste sous le document.
 5. « Ajouter un document » en bas et la fenêtre d'ajout ne changent pas.
 
+## Voyage, vague 2 : la Valise
+
+1. Ouvrir « Valise » d'un voyage où l'on part avec un enfant. Les onglets « Tout le monde », « Ma valise » (avec le nombre restant) et le prénom de l'enfant ont maintenant la même taille.
+2. « Ma valise » : à côté de « Encore 4 à mettre dans la valise », une barre se remplit à chaque objet coché. Les objets cochés sont barrés. Un trait fin sépare les lignes. « Retirer » est en gris, plus discret, et demande toujours confirmation.
+3. « Tout le monde » : un objet libre a la pastille « Je m'en charge » à droite. La toucher : à droite, ton prénom et « Je ne m'en charge plus » souligné. Un objet pris par quelqu'un d'autre montre son prénom à droite.
+4. Le crayon gris à droite de chaque ligne ouvre toujours la modification (nom, qui s'en charge, supprimer).
+5. « Ajouter un objet » et « Garder comme ma liste de départ » ne changent pas.
+
 ## Voyage, vague 2 : la page d'une destination
 
 1. Ouvrir une destination depuis la frise. La carte blanche garde le nom, le ✎ (participants seulement, maintenant dans un rond pâle), les nuitées, la météo et l'heure locale.

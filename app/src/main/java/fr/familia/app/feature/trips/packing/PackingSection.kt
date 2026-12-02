@@ -3,12 +3,15 @@ package fr.familia.app.feature.trips.packing
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +27,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -129,12 +133,26 @@ internal fun BagCard(bag: BagUiState, actions: PackingActions) {
         modifier = Modifier.semantics { heading() },
     )
     TripPageCard {
-        Text(
-            if (bag.left == 0) stringResource(R.string.packing_all_done) else stringResource(R.string.packing_left, bag.left),
-            fontSize = 13.sp,
-            color = variant,
-        )
+        // Vague 2 A: what is left, with a bar of what is already in the bag.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                if (bag.left == 0) stringResource(R.string.packing_all_done) else stringResource(R.string.packing_left, bag.left),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                color = TripPathColors.Ink,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            if (bag.lines.isNotEmpty()) {
+                LinearProgressIndicator(
+                    progress = { packedShare(bag.lines.size, bag.left) },
+                    color = TripPathColors.Ink,
+                    trackColor = ProgressTrack,
+                    modifier = Modifier.weight(1f).height(6.dp).clearAndSetSemantics { },
+                )
+            }
+        }
         bag.lines.forEachIndexed { index, line ->
+            if (index > 0) HorizontalDivider(color = LineSeparator)
             LineRow(line, onToggle = { actions.onToggle(ownerId, index, it) }, onRemove = { removing = index })
         }
         TripPageLink(stringResource(R.string.packing_add), onClick = { adding = true })
@@ -196,12 +214,13 @@ private fun LineRow(line: PackingLine, onToggle: (Boolean) -> Unit, onRemove: ()
             )
         }
         val removeLabel = stringResource(R.string.packing_remove_action, line.label)
+        // Vague 2 A: « Retirer » discreet, in grey on the right; still 56 dp to touch.
         TextButton(
             onClick = onRemove,
             modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = removeLabel },
-            colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
+            colors = ButtonDefaults.textButtonColors(contentColor = variant),
         ) {
-            Text(stringResource(R.string.packing_remove))
+            Text(stringResource(R.string.packing_remove), fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -232,3 +251,10 @@ private fun AddDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
         },
     )
 }
+
+/** The part of the bag already packed, between 0 and 1 (vague 2 A). */
+internal fun packedShare(total: Int, left: Int): Float =
+    if (total <= 0) 0f else ((total - left).coerceIn(0, total).toFloat() / total)
+
+private val ProgressTrack = Color(0xFFE3E9ED)
+private val LineSeparator = Color(0xFFE3E9ED)
