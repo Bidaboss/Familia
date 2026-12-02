@@ -23,7 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.CardTravel
 import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material.icons.outlined.Explore
+import androidx.compose.material.icons.outlined.Attractions
 import androidx.compose.material.icons.outlined.Hotel
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Restaurant
@@ -97,7 +97,7 @@ fun placeKindIcon(kind: TripPlaceKind): ImageVector = when (kind) {
     TripPlaceKind.Lodging -> Icons.Outlined.Hotel
     TripPlaceKind.Restaurant -> Icons.Outlined.Restaurant
     TripPlaceKind.Spot -> Icons.Outlined.Place
-    TripPlaceKind.Excursion -> Icons.Outlined.Explore
+    TripPlaceKind.Excursion -> Icons.Outlined.Attractions
 }
 
 /** « Hébergement », « Restaurant », « Spot ». */
@@ -301,7 +301,7 @@ private fun ExcursionText(
 private fun ExcursionPresentation(text: String) {
     var open by rememberSaveable { mutableStateOf(false) }
     var long by remember { mutableStateOf(false) }
-    TripTile(Icons.Outlined.Explore, stringResource(R.string.place_tile_presentation)) {
+    TripTile(Icons.Outlined.Attractions, stringResource(R.string.place_tile_presentation)) {
         Text(
             text,
             style = MaterialTheme.typography.bodyLarge,
