@@ -61,12 +61,25 @@ fun mapFailureReason(token: String, online: Boolean, sdkError: String?, viewErro
 fun mapErrorLine(type: String, message: String): String =
     "$type: ${message.replace(Regex("access_token=[^&\\s]*"), "access_token=…")}".take(50)
 
+/** Whether [message] is the phone failing to reach the server (no network, no answer in time), not Mapbox refusing. */
+fun isNetworkLoss(message: String): Boolean {
+    val text = message.lowercase()
+    return NETWORK_LOSS_MARKS.any { it in text }
+}
+
+private val NETWORK_LOSS_MARKS = listOf(
+    "couldn't connect", "could not connect", "unable to resolve", "timed out", "timeout",
+    "network is unreachable", "no address associated", "connection reset", "connection abort", "no route to host",
+)
+
 /**
  * E-49: the line of a refused tile or source, « SOURCE mapbox.satellite : 401 … », the token
  * hidden. Null for an error of the style itself (handled as a failure of the map).
  */
 fun tileErrorLine(type: String, sourceId: String?, message: String): String? {
     if (type != "SOURCE" && type != "TILE") return null
+    // The phone lost its network for a moment (un tunnel, la 4G): the map goes on, nothing to report (l'admin, 02/12).
+    if (isNetworkLoss(message)) return null
     val source = sourceId?.takeIf { it.isNotBlank() } ?: "?"
     return "$type $source : ${message.replace(Regex("access_token=[^&\\s]*"), "access_token=…")}".take(60)
 }

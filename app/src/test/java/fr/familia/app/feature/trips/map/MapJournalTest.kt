@@ -2,6 +2,8 @@ package fr.familia.app.feature.trips.map
 
 import java.time.LocalTime
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -50,5 +52,27 @@ class MapJournalTest {
         assertEquals("satellite-streets-v12", styleName("mapbox://styles/mapbox/satellite-streets-v12"))
         assertEquals("aucun", styleName(null))
         assertEquals("aucun", styleName(""))
+    }
+
+    @Test
+    fun aMapThatOnlyLostTheNetworkIsNotReported() {
+        val journal = MapJournalLines()
+        journal.add(LocalTime.NOON, "style chargé : standard (réglage Streets), inclinaison 45°")
+        journal.add(LocalTime.NOON, "erreur Mapbox TILE mapbox-dem : Failed to load tile: Couldn't connect to ser")
+        assertFalse(journal.hasProblem())
+        assertNull(tileErrorLine("TILE", "mapbox-dem", "Failed to load tile: Couldn't connect to server"))
+    }
+
+    @Test
+    fun aRefusedTileOrAWrongStyleIsReported() {
+        val journal = MapJournalLines()
+        journal.add(LocalTime.NOON, "erreur Mapbox TILE mapbox-satellite : Failed to load tile: HTTP status code 429")
+        assertTrue(journal.hasProblem())
+        val other = MapJournalLines()
+        other.add(LocalTime.NOON, "style différent du réglage : nouvelle demande 1/2")
+        assertTrue(other.hasProblem())
+        val tile = MapJournalLines()
+        tile.add(LocalTime.NOON, "erreur Mapbox TILE mapbox-satellite : HTTP status code 403")
+        assertTrue(tile.hasProblem())
     }
 }
