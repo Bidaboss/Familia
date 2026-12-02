@@ -105,7 +105,9 @@ internal fun TripHeader(
                     stringResource(R.string.trip_map_credit),
                     fontSize = 10.sp,
                     color = Color(0xFFDBE7EF),
-                    maxLines = 1,
+                    maxLines = 2,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.End,
+                    modifier = Modifier.weight(2f),
                     style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black, androidx.compose.ui.geometry.Offset(0f, 1f), blurRadius = 4f)),
                 )
             }

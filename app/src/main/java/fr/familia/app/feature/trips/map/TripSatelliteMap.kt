@@ -57,6 +57,9 @@ import com.mapbox.maps.extension.style.layers.generated.circleLayer
 import com.mapbox.maps.extension.style.layers.generated.lineLayer
 import com.mapbox.maps.extension.style.layers.generated.symbolLayer
 import com.mapbox.maps.extension.style.sources.addSource
+import com.mapbox.maps.extension.style.sources.generated.rasterSource
+import com.mapbox.maps.extension.style.layers.addLayerAbove
+import com.mapbox.maps.extension.style.layers.generated.rasterLayer
 import com.mapbox.maps.extension.style.sources.getSourceAs
 import com.mapbox.maps.extension.style.sources.generated.GeoJsonSource
 import com.mapbox.maps.extension.style.sources.generated.geoJsonSource
@@ -547,6 +550,11 @@ private fun loadLook(view: MapView, look: MapLook, points: List<GeoPoint>, names
         MapJournal.note("loadStyle terminé : ${styleName(style.styleURI)}")
         runCatching {
             if (satellite) configureSatelliteGlobe(style, GlobeLook.LIST_DEFAULT)
+            // Retour d'essai du 02/12: Mapbox refuses its satellite tiles for their rate (HTTP 429) although the account is far
+            // from its quota. The imagery under the roads and names comes from Esri World Imagery; Mapbox still draws the globe.
+            if (satellite) runCatching { putEsriImagery(style) }
+                .onSuccess { MapJournal.note("imagerie satellite : Esri") }
+                .onFailure { MapJournal.note("imagerie Esri refusée : ${viewErrorLine(it)}") }
             // E-54: the names of the map in French (continents, countries, towns), as the app.
             runCatching { style.localizeLabels(java.util.Locale.FRENCH) }
             val refused = drawSteps(style, points, names, arrived, next, selected, trail = if (satellite) "#FFFFFF" else "#333333", labels = labels)
@@ -694,4 +702,23 @@ private fun SaturatedNotice(onRetry: () -> Unit, onDismiss: () -> Unit) {
             }
         }
     }
+}
+
+/** The Esri World Imagery tiles, under the same name and roads of the classic Satellite Streets style. */
+private const val ESRI_TILES = "https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+
+/** Puts Esri imagery over the Mapbox satellite layer and hides that one, so Mapbox no longer asks for its tiles. */
+private fun putEsriImagery(style: Style) {
+    if (!style.styleSourceExists("esri-imagery")) {
+        style.addSource(rasterSource("esri-imagery") {
+            tiles(listOf(ESRI_TILES))
+            tileSize(256L)
+            maxzoom(19L)
+            attribution("Imagery © Esri, Maxar, Earthstar Geographics")
+        })
+    }
+    if (!style.styleLayerExists("esri-imagery-layer")) {
+        style.addLayerAbove(rasterLayer("esri-imagery-layer", "esri-imagery") {}, "satellite")
+    }
+    style.setStyleLayerProperty("satellite", "visibility", com.mapbox.bindgen.Value("none"))
 }
