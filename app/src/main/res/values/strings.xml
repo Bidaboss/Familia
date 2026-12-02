@@ -303,7 +303,7 @@
         <item quantity="many">Départ dans %d nuits</item>
         <item quantity="other">Départ dans %d nuits</item>
     </plurals>
-    <string name="trip_map_credit">© Mapbox © OpenStreetMap</string>
+    <string name="trip_map_credit">© Mapbox © OpenStreetMap · Imagerie © Esri, Maxar, Earthstar Geographics</string>
     <string name="trip_map_open_description">Ouvrir la carte du voyage, avec toutes ses étapes</string>
     <string name="trip_enrich_pill">Enrichir le voyage avec une IA</string>
     <string name="timeline_insert_after_a11y">Ajouter après %1$s</string>
