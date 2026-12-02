@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,13 +25,15 @@ import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Hotel
 import androidx.compose.material.icons.outlined.LocalActivity
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -86,7 +89,6 @@ import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.LoadingState
-import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.householdState
 import fr.familia.app.core.ui.toggleHousehold
@@ -100,7 +102,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 
 /** « Documents » of [tripId] (récit 105, règle 41), for those who go only. */
 @Composable
@@ -324,6 +330,7 @@ fun TripDocumentsScreen(
                                     onDelete = if (canDelete(document)) ({ deleting = document }) else null,
                                     onShare = if (onShare != null && document.ownerId == meId) ({ onShare(document) }) else null,
                                     offline = offline?.takeIf { it.reason != null }?.let { document.id in it.available },
+                                    meId = meId,
                                 )
                             }
                         }
@@ -396,9 +403,8 @@ private val DocumentIconBlue = Color(0xFFEAF6FB)
 private val DocumentRed = Color(0xFFC62828)
 
 /**
- * A white row of 72: the icon in its pale blue square, the title and its type, the red ✕ (fiche F3);
- * under it, who reads it (DESIGN-105): « Privé », or the faces of those it is shared with, and
- * « Partager… » for its owner.
+ * A white row (vague 2 C): the round pastille of its kind, the title, « Ajouté par … · 2 déc. », who
+ * sees it, and the menu ⋯ (Ouvrir, Partager… for its owner, Supprimer for who may). A touch opens it.
  */
 @Composable
 private fun DocumentRow(
@@ -409,98 +415,98 @@ private fun DocumentRow(
     onShare: (() -> Unit)?,
     /** null: the trip is not kept without network; true: the copy is on the phone. */
     offline: Boolean? = null,
+    meId: String? = null,
 ) {
     val open = stringResource(R.string.documents_open, document.title)
-    Surface(shape = RoundedCornerShape(16.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
-        Column {
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    modifier = Modifier
-                        .weight(1f)
-                        .heightIn(min = 72.dp)
-                        .clickable(role = Role.Button, onClickLabel = open, onClick = onOpen)
-                        .padding(start = 14.dp, top = 8.dp, bottom = 8.dp, end = if (onDelete == null) 14.dp else 4.dp),
-                ) {
-                    Box(
-                        Modifier.size(36.dp).background(DocumentIconBlue, RoundedCornerShape(10.dp)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(kindIcon(document.kind), contentDescription = null, modifier = Modifier.size(20.dp))
-                    }
-                    Column {
-                        Text(document.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    val variant = TripPathColors.Ink.copy(alpha = 0.7f)
+    Surface(shape = RoundedCornerShape(20.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 72.dp)
+                    .clickable(role = Role.Button, onClickLabel = open, onClick = onOpen)
+                    .padding(start = 14.dp, top = 10.dp, bottom = 10.dp, end = 4.dp),
+            ) {
+                Box(Modifier.size(40.dp).background(DocumentIconBlue, CircleShape), contentAlignment = Alignment.Center) {
+                    Icon(kindIcon(document.kind), contentDescription = null, modifier = Modifier.size(20.dp))
+                }
+                Column {
+                    Text(document.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(
+                        stringResource(R.string.documents_by, document.ownerName, documentDay(document.createdAt) ?: document.type.extension.uppercase()),
+                        fontSize = 12.sp,
+                        color = variant,
+                    )
+                    Text(sharingText(document, faces, meId), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = variant)
+                    // Never a spinning wheel: the copy is there, or it is being prepared.
+                    if (offline != null) {
                         Text(
-                            stringResource(R.string.documents_by, document.ownerName, document.type.extension.uppercase()),
+                            stringResource(if (offline) R.string.documents_offline_ready else R.string.documents_offline_preparing),
                             fontSize = 12.sp,
-                            color = TripPathColors.Ink.copy(alpha = 0.7f),
+                            fontWeight = FontWeight.Bold,
+                            color = if (offline) OfflineGreen else variant,
                         )
-                        // Never a spinning wheel: the copy is there, or it is being prepared.
-                        if (offline != null) {
-                            Text(
-                                stringResource(if (offline) R.string.documents_offline_ready else R.string.documents_offline_preparing),
-                                fontSize = 12.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = if (offline) OfflineGreen else TripPathColors.Ink.copy(alpha = 0.7f),
-                            )
-                        }
-                    }
-                }
-                if (onDelete != null) {
-                    IconButton(onClick = onDelete, modifier = Modifier.size(56.dp)) {
-                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.documents_delete_description, document.title), tint = DocumentRed)
                     }
                 }
             }
-            SharingLine(document, faces, onShare)
+            DocumentMenu(document.title, onOpen, onShare, onDelete)
         }
     }
 }
 
-/** « Privé » with a lock, or the faces of those [document] is shared with; « Partager… » for its owner. */
+/** « Privé : toi seul », « Privé », or « Partagé avec Lou et Sam » (vague 2 C), in words. */
 @Composable
-private fun SharingLine(document: TripDocument, faces: List<Member>, onShare: (() -> Unit)?) {
-    val said = if (document.isPrivate) {
-        stringResource(R.string.documents_private_line)
-    } else {
-        stringResource(R.string.documents_shared_line, joinNames(faces.map { it.firstName }).ifEmpty { stringResource(R.string.documents_shared_left) })
-    }
-    Row(
-        Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp, bottom = if (onShare == null) 10.dp else 0.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = said },
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            if (document.isPrivate || faces.isEmpty()) {
-                Icon(Icons.Outlined.Lock, contentDescription = null, tint = TripPathColors.Ink.copy(alpha = 0.8f), modifier = Modifier.size(16.dp))
-                Text(
-                    if (document.isPrivate) stringResource(R.string.documents_private) else stringResource(R.string.documents_shared_left),
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TripPathColors.Ink.copy(alpha = 0.8f),
-                )
-            } else {
-                faces.take(MAX_FACES).forEach { member -> MemberAvatar(member, size = 24.dp) }
-                if (faces.size > MAX_FACES) {
-                    Text("+${faces.size - MAX_FACES}", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
-                }
+private fun sharingText(document: TripDocument, faces: List<Member>, meId: String?): String = when {
+    document.isPrivate && document.ownerId == meId -> stringResource(R.string.documents_private_mine)
+    document.isPrivate -> stringResource(R.string.documents_private)
+    faces.isEmpty() -> stringResource(R.string.documents_shared_left)
+    else -> stringResource(R.string.documents_shared_line, joinNames(faces.map { it.firstName }))
+}
+
+/** The ⋯ of a document (vague 2 C): Ouvrir, Partager… (its owner), Supprimer (who may), in a 56 dp round. */
+@Composable
+private fun DocumentMenu(title: String, onOpen: () -> Unit, onShare: (() -> Unit)?, onDelete: (() -> Unit)?) {
+    var opened by remember { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { opened = true }, modifier = Modifier.size(56.dp)) {
+            Box(Modifier.size(44.dp).background(MenuRound, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(Icons.Outlined.MoreHoriz, contentDescription = stringResource(R.string.documents_more, title), tint = TripPathColors.Ink)
             }
         }
-        if (onShare != null) {
-            TextButton(
-                onClick = onShare,
+        DropdownMenu(expanded = opened, onDismissRequest = { opened = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.documents_menu_open)) },
+                onClick = { opened = false; onOpen() },
                 modifier = Modifier.heightIn(min = 56.dp),
-                colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-            ) { Text(stringResource(R.string.documents_share), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold) }
+            )
+            if (onShare != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.documents_share)) },
+                    onClick = { opened = false; onShare() },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
+            if (onDelete != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(R.string.documents_delete_confirm), color = DocumentRed) },
+                    onClick = { opened = false; onDelete() },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
         }
     }
 }
 
-private const val MAX_FACES = 6
+/** « 2 déc. »: the day a document was added, in the phone's zone; null when not known yet. */
+internal fun documentDay(createdAt: Instant?, zone: ZoneId = ZoneId.systemDefault()): String? =
+    createdAt?.atZone(zone)?.format(DocumentDay)
+
+private val DocumentDay: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
+private val MenuRound = Color(0xFFEFF3F6)
+
 
 /**
  * The title (from the name of the file), the kind and who reads it, before anything is sent: private

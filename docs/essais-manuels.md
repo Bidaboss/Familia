@@ -3144,6 +3144,14 @@ Rien à essayer dans l'appli : seuls des exemples changent (aperçus, tests, com
 
 Rien à essayer : un commentaire des règles, un commentaire d'une fonction et des tests du serveur prennent un lieu fictif (« Clairval »). Les règles publiées ne changent pas de sens.
 
+## Voyage, vague 2 : les Documents
+
+1. Ouvrir « Documents » d'un voyage. Les groupes Billets, Réservations, Papiers restent. Chaque document : une pastille ronde de son type, son nom, « Ajouté par Sam · 2 déc. », puis qui le voit en mots : « Privé : toi seul », ou « Partagé avec Lou et Noé ».
+2. Toucher la ligne ouvre toujours le document.
+3. Le rond ⋯ à droite ouvre un menu : « Ouvrir », « Partager… » (seulement sur mes documents), « Supprimer » en rouge (seulement pour qui peut). « Supprimer » demande toujours confirmation. Plus de croix rouge ni de bouton « Partager… » sur la ligne.
+4. Sans réseau : la ligne verte « Disponible sans réseau » (ou « en préparation ») reste sous le document.
+5. « Ajouter un document » en bas et la fenêtre d'ajout ne changent pas.
+
 ## Voyage, vague 2 : la Valise
 
 1. Ouvrir « Valise » d'un voyage où l'on part avec un enfant. Les onglets « Tout le monde », « Ma valise » (avec le nombre restant) et le prénom de l'enfant ont maintenant la même taille.
