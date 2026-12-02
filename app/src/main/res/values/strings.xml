@@ -1515,7 +1515,11 @@
     <string name="day_choose_a11y">Choisir le jour de %1$s</string>
     <string name="day_choose_failed">Le jour n\'a pas pu être enregistré. Réessaie avec du réseau.</string>
     <string name="destination_all_about">Tout savoir sur %1$s</string>
-    <string name="destination_bar_a11y">Destination %1$d : %2$s</string>
+    <string name="destination_bar_label">%1$d · %2$s · %3$d sur %4$d</string>
+    <string name="destination_bar_previous">Destination d\'avant : %1$s</string>
+    <string name="destination_bar_next">Destination d\'après : %1$s</string>
+    <string name="destination_programme">Au programme</string>
+    <string name="destination_souvenirs">Souvenirs</string>
     <string name="trip_dates_title">Dates du voyage</string>
     <string name="trip_dates_start">Départ</string>
     <string name="trip_dates_end">Retour</string>
