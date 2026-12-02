@@ -19,6 +19,8 @@ data class Place(
     val countryCode: String? = null,
     val scale: PlaceScale? = null,
     val shortName: String? = null,
+    /** From a search: the region (« Vestland »), shown under the name with the country (vague 2). */
+    val region: String? = null,
 ) {
     /** What a row shows first: the name, else the address, else nothing (the caller says « position »). */
     val title: String? get() = name ?: address

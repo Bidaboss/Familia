@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.edit
 
 import fr.familia.app.core.place.Place
+import fr.familia.app.feature.trips.carnet.countryName
 
 /**
  * The name a trip takes from its destination (récit 95): the first part of the address, « La
@@ -11,6 +12,18 @@ fun destinationName(place: Place): String {
     val text = place.title.orEmpty()
     val first = text.substringBefore(',').trim().ifEmpty { text.trim() }
     return first.take(MAX_TRIP_TITLE)
+}
+
+/**
+ * The second line of a proposed place (vague 2, « Où allez-vous ? » and « Nouvelle destination »):
+ * « Vestland · Norvège », its region then its country, each once and never the name again.
+ */
+fun placeSubtitle(name: String, region: String?, countryCode: String?): String {
+    val country = countryCode?.trim()?.takeIf { it.length == 2 }?.let(::countryName)
+    return listOfNotNull(region, country).map { it.trim() }
+        .filter { it.isNotEmpty() && !it.equals(name.trim(), ignoreCase = true) }
+        .distinctBy { it.lowercase() }
+        .joinToString(" · ")
 }
 
 /** What the phone's geocoder gave for a search: the places, or a reason why there is none. */
