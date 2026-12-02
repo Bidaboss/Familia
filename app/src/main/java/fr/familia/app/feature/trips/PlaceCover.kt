@@ -65,8 +65,15 @@ fun PlaceCover(
     val context = androidx.compose.ui.platform.LocalContext.current
     LaunchedEffect(place, point, photos, chosen) {
         if (chosen != null) return@LaunchedEffect
-        val found = place?.takeIf { it.isNotBlank() }?.let { photos?.of(it, point?.lat, point?.lng) }
+        val name = place?.takeIf { it.isNotBlank() } ?: run { layer = CoverLayer.Drawn; return@LaunchedEffect }
+        val found = photos?.of(name, point?.lat, point?.lng)
         layer = found?.let { CoverLayer.Photo(it) } ?: CoverLayer.Drawn
+        // Retour du 02/12: a list asks many photos at once and Wikimedia slows down. One more try a
+        // little later, spread by name; a real « no photo » is known by then and costs nothing.
+        if (found == null && photos != null) {
+            kotlinx.coroutines.delay(fr.familia.app.core.place.coverRetryDelayMs(name.hashCode()))
+            photos.of(name, point?.lat, point?.lng)?.let { layer = CoverLayer.Photo(it) }
+        }
     }
     Box(modifier.clip(RoundedCornerShape(16.dp))) {
         when (val shown = layer) {

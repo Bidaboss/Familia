@@ -157,12 +157,15 @@ class TripEnrichViewModel(
     /** A new stay gets its point from the phone, as a stay typed by hand; none when offline or unknown. */
     private suspend fun withPosition(step: TripStep): TripStep {
         val finder = locator ?: return step
-        val found = try {
-            withTimeoutOrNull(GEOCODE_MILLIS) { finder.find(step.place) }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            null
+        // Retour du 02/12: « Port-Joie (Norvège) » is looked for as written, then as « Port-Joie ».
+        val found = listOfNotNull(step.place, fr.familia.app.core.place.withoutQualifier(step.place)).distinct().firstNotNullOfOrNull { name ->
+            try {
+                withTimeoutOrNull(GEOCODE_MILLIS) { finder.find(name) }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                null
+            }
         }
         return if (found == null) step else step.copy(lat = found.lat, lng = found.lng)
     }
