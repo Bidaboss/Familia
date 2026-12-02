@@ -1,7 +1,7 @@
 package fr.familia.app.feature.trips.enrich
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +21,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
@@ -29,6 +31,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,6 +45,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.res.pluralStringResource
@@ -59,13 +65,13 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
-import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.feature.trips.TripFormColors
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.TripPageAction
@@ -77,6 +83,8 @@ import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.placeName
 import fr.familia.app.feature.trips.detail.tripTimeline
+import fr.familia.app.feature.trips.place.placeKindColor
+import fr.familia.app.feature.trips.place.placeKindIcon
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -213,6 +221,8 @@ private fun Steps(step: EnrichStep, canCheck: Boolean, onPick: (EnrichStep) -> U
         labels.forEachIndexed { index, (each, label) ->
             if (index > 0) Box(Modifier.weight(0.4f).padding(horizontal = 6.dp).height(2.dp).background(StepLine))
             val on = each == step
+            // A step already passed is green with ✓, and stays touchable to go back (enrichir A).
+            val done = each.ordinal < step.ordinal
             Row(
                 Modifier
                     .weight(1f, fill = false)
@@ -224,23 +234,32 @@ private fun Steps(step: EnrichStep, canCheck: Boolean, onPick: (EnrichStep) -> U
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Box(
-                    Modifier.size(28.dp).background(if (on) TripPathColors.Ink else Color.White, CircleShape),
+                    Modifier.size(44.dp).background(if (on) TripPathColors.Ink else if (done) DoneGreen else Color.White, CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { Text("${index + 1}", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (on) Color.White else TripPathColors.Ink) }
+                ) {
+                    if (done) {
+                        Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
+                    } else {
+                        Text("${index + 1}", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (on) Color.White else TripPathColors.Ink)
+                    }
+                }
                 Text(label, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
             }
         }
     }
 }
 
-/** Step 1: the white card edged in blue, « Copier le prompt », the prompt to read or change, « J'ai la réponse ». */
+/**
+ * Step 1 (enrichir A): the card « Copie le prompt » with its dark button and the green « Prompt copié »,
+ * then the prompt itself, read with a fade or opened to change it, and « J'ai la réponse de l'IA ».
+ */
 @Composable
 private fun CopyStep(prompt: String, onNext: () -> Unit) {
     val clipboard = LocalClipboardManager.current
     var open by rememberSaveable { mutableStateOf(false) }
     var custom by rememberSaveable(prompt) { mutableStateOf(prompt) }
     var copied by rememberSaveable(prompt) { mutableStateOf(false) }
-    TripPageCard(Modifier.border(1.5.dp, TripFormColors.Edge, RoundedCornerShape(26.dp))) {
+    TripPageCard {
         Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Box(Modifier.size(36.dp).background(TripFormColors.IconBackground, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.ContentCopy, contentDescription = null, tint = TripFormColors.Icon, modifier = Modifier.size(20.dp))
@@ -258,12 +277,36 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 56.dp),
         ) { Text(stringResource(R.string.enrich_copy), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
         if (copied) {
-            Text(
-                stringResource(R.string.enrich_copied),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(top = 6.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            Row(
+                Modifier.padding(top = 8.dp, bottom = 6.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = DoneGreen, modifier = Modifier.size(20.dp))
+                Text(stringResource(R.string.enrich_copied), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = DoneGreenText)
+            }
+        }
+    }
+    TripPageCard {
+        if (open) {
+            TripPageField(
+                label = stringResource(R.string.enrich_prompt_label),
+                value = custom,
+                onValueChange = { custom = it.take(MAX_PROMPT_CHARS) },
+                singleLine = false,
+                minLines = 6,
+                maxLines = 14,
+                modifier = Modifier.padding(top = 8.dp),
             )
+        } else {
+            // The start of the prompt, readable, fading out (enrichir A).
+            Box(Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(max = 132.dp).clipToBounds()) {
+                Text(custom, fontSize = 13.sp, lineHeight = 18.sp, color = TripPathColors.Ink.copy(alpha = 0.85f), maxLines = 7)
+                Box(
+                    Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(48.dp)
+                        .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0f), Color.White))),
+                )
+            }
         }
         TextButton(
             onClick = { open = !open },
@@ -273,24 +316,16 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
             Text(stringResource(R.string.enrich_show_prompt), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
             Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null, modifier = Modifier.size(20.dp))
         }
-        if (open) {
-            TripPageField(
-                label = stringResource(R.string.enrich_prompt_label),
-                value = custom,
-                onValueChange = { custom = it.take(MAX_PROMPT_CHARS) },
-                singleLine = false,
-                minLines = 6,
-                maxLines = 14,
-            )
-        }
-        TextButton(
-            onClick = onNext,
-            colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-        ) {
-            Text(stringResource(R.string.enrich_have_answer), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
-            Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
-        }
+    }
+    OutlinedButton(
+        onClick = onNext,
+        shape = RoundedCornerShape(28.dp),
+        border = BorderStroke(2.dp, TripPathColors.Ink),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = TripPathColors.Ink),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+    ) {
+        Text(stringResource(R.string.enrich_have_answer), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -304,20 +339,24 @@ private fun PasteStep(state: EnrichUiState, onAnswer: (String) -> Unit) {
             onValueChange = onAnswer,
             singleLine = false,
             minLines = 6,
-            maxLines = 12,
+            maxLines = 16,
             enabled = !state.saving,
+            monospace = true,
             modifier = Modifier.padding(vertical = 6.dp),
         )
     }
     val refused = state.reading as? EnrichReading.Refused
     if (refused != null) {
-        Text(
-            stringResource(refusedText(refused)),
-            color = ErrorRed,
-            fontSize = 15.sp,
-            fontWeight = FontWeight.Bold,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
+        // In red, in a pink card (enrichir B).
+        Surface(shape = RoundedCornerShape(18.dp), color = RefusedPink, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                stringResource(refusedText(refused)),
+                color = ErrorRed,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(14.dp).semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
     }
 }
 
@@ -325,6 +364,13 @@ private fun PasteStep(state: EnrichUiState, onAnswer: (String) -> Unit) {
 @Composable
 private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle: (String) -> Unit) {
     TripPageCard {
+        Text(
+            stringResource(R.string.enrich_check_title),
+            fontFamily = Fredoka,
+            fontSize = 18.sp,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(top = 6.dp, bottom = 2.dp).semantics { heading() },
+        )
         reading.destinations.forEachIndexed { d, destination ->
             if (destination.isNew) {
                 Line(
@@ -341,6 +387,7 @@ private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle:
             destination.places.forEachIndexed { p, place ->
                 Line(
                     title = stringResource(R.string.enrich_place, stringResource(kindLabel(place.kind)), place.name),
+                    kind = place.kind,
                     detail = listOfNotNull(place.address, place.arriveTime?.let { stringResource(R.string.enrich_at, it.format(HOUR)) }, place.note).joinToString(" · ").ifEmpty { null },
                     checked = parentOn && placeKey(d, p) in state.ticked,
                     enabled = parentOn && !state.saving && state.added == null,
@@ -350,10 +397,19 @@ private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle:
         }
     }
     if (reading.skipped.isNotEmpty()) {
-        Text(stringResource(R.string.enrich_skipped_title), fontFamily = Fredoka, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp).semantics { heading() })
-        reading.skipped.forEach { skip ->
-            val text = if (skip.reason == SkipReason.MissingName) stringResource(skipText(skip.reason)) else stringResource(skipText(skip.reason), skip.what)
-            Text(text, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
+        // « Laissé de côté » in its own card, the reason of each line (enrichir C).
+        TripPageCard {
+            Text(
+                stringResource(R.string.enrich_skipped_title),
+                fontFamily = Fredoka,
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 6.dp, bottom = 4.dp).semantics { heading() },
+            )
+            reading.skipped.forEach { skip ->
+                val text = if (skip.reason == SkipReason.MissingName) stringResource(skipText(skip.reason)) else stringResource(skipText(skip.reason), skip.what)
+                Text(text, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f), modifier = Modifier.padding(vertical = 4.dp))
+            }
         }
     }
     val added = state.added
@@ -409,6 +465,8 @@ private fun Line(
     enabled: Boolean,
     modifier: Modifier = Modifier,
     bold: Boolean = false,
+    /** A place: its round of the colours of the page of a trip (enrichir C). */
+    kind: TripPlaceKind? = null,
     onToggle: () -> Unit,
 ) {
     Row(
@@ -420,6 +478,12 @@ private fun Line(
             .alpha(if (enabled || checked) 1f else 0.6f),
     ) {
         TripPageCheck(checked)
+        if (kind != null) {
+            Box(
+                Modifier.padding(start = 12.dp).size(36.dp).background(placeKindColor(kind), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Icon(placeKindIcon(kind), contentDescription = null, tint = TripPathColors.Ink, modifier = Modifier.size(20.dp)) }
+        }
         Column(Modifier.padding(start = 12.dp, top = 6.dp, bottom = 6.dp)) {
             Text(title, fontSize = 15.sp, fontWeight = if (bold) FontWeight.ExtraBold else FontWeight.Bold)
             if (detail != null) Text(detail, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
@@ -429,6 +493,9 @@ private fun Line(
 
 private val StepLine = Color(0xFFC9D6DD)
 private val ErrorRed = Color(0xFFB3261E)
+private val RefusedPink = Color(0xFFFDECEC)
+private val DoneGreen = Color(0xFF3E8E5A)
+private val DoneGreenText = Color(0xFF2B6B41)
 private const val MAX_PROMPT_CHARS = 20_000
 
 private val HOUR: DateTimeFormatter = DateTimeFormatter.ofPattern("H 'h' mm", Locale.FRANCE)

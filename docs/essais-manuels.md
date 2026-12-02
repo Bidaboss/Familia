@@ -3192,3 +3192,12 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 3. Chaque phrase : la phrase locale en gras, puis « français · prononciation » (prononciation en italique). Le haut-parleur est un rond crème plus petit, mais toute la zone autour reste touchable ; le toucher lit la phrase, comme avant.
 4. Voix pas installée sur le téléphone : le message est dans un encadré crème, « Installer » à droite. Si le téléphone n'ouvre pas l'écran des voix, « Installer » disparaît et le chemin par les Paramètres s'affiche dans le même encadré.
 5. Page d'une étape à l'étranger : la tuile des phrases garde le même haut-parleur rond.
+
+## Voyages : Enrichir avec une IA (copier, coller, valider)
+
+1. Page d'un voyage, pastille « Enrichir le voyage avec une IA » (pour ceux qui partent). En haut, les étapes ① Copier, ② Coller, ③ Valider dans des ronds plus grands : l'étape en cours en sombre, les étapes passées en vert avec ✓ ; toucher une étape passée y revient. « Tout le voyage ▾ » sous le titre change la cible, comme avant.
+2. ① Carte « Copie le prompt » : « Copier le prompt » en bouton sombre ; une fois touché, « Prompt copié… » s'affiche en vert avec une coche.
+3. Dessous, une carte montre le début du prompt, qui s'efface en bas ; « Voir ou personnaliser le prompt » l'ouvre en champ modifiable. « J'ai la réponse de l'IA » est un bouton à contour.
+4. ② La zone « Réponse de l'IA » est plus haute, en police à chasse fixe. « Analyser » en bas, grisé tant que la zone est vide. Coller un texte qui n'est pas au bon format : le message rouge est dans une carte rosée.
+5. ③ Carte « Valide ce qui est ajouté » : la nouvelle destination et ses dates, puis chaque lieu avec sa case cochée, un rond de sa couleur (hébergement crème, restaurant rose, spot vert) et son détail. « Laissé de côté » est dans sa propre carte avec la raison de chaque ligne.
+6. « Ajouter la sélection (N) » en bas, « Ajout en cours… » pendant l'écriture, puis le message de fin ; rien n'est ajouté sans ce bouton.
