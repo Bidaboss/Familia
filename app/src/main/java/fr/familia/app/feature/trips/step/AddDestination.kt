@@ -74,6 +74,7 @@ import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.edit.SUGGEST_MIN_CHARS
 import fr.familia.app.feature.trips.edit.SUGGEST_PAUSE_MS
 import fr.familia.app.feature.trips.edit.destinationName
+import fr.familia.app.feature.trips.edit.placeSubtitle
 import fr.familia.app.feature.trips.reminderTime
 import java.time.Instant
 import java.time.LocalDate
@@ -91,12 +92,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** A place offered by « Ajouter une destination » (fiche F2 §3): its name, its point, its country, its size. */
-data class DestinationChoice(val name: String, val lat: Double, val lng: Double, val countryCode: String?, val scale: PlaceScale)
+data class DestinationChoice(
+    val name: String,
+    val lat: Double,
+    val lng: Double,
+    val countryCode: String?,
+    val scale: PlaceScale,
+    /** The region of a place the phone found, under its name (vague 2 E); none for a place the family knows. */
+    val region: String? = null,
+)
 
 /** A place found by the phone as a choice; null without a name. */
 internal fun choiceOf(place: Place): DestinationChoice? {
     val name = (place.shortName ?: destinationName(place)).trim().takeIf { it.isNotEmpty() } ?: return null
-    return DestinationChoice(name, place.lat, place.lng, place.countryCode, place.scale ?: PlaceScale.City)
+    return DestinationChoice(name, place.lat, place.lng, place.countryCode, place.scale ?: PlaceScale.City, place.region)
 }
 
 /** A place the family knows: a country when its name is the name of its country, else a town. */
@@ -415,8 +424,8 @@ private fun ScaleSwitch(scale: PlaceScale, onScale: (PlaceScale) -> Unit) {
 /** A white row 56 dp, rounded 16: the round flag of the country, the name. */
 @Composable
 private fun ChoiceRow(choice: DestinationChoice, enabled: Boolean, onClick: () -> Unit) {
-    val country = choice.countryCode?.let(::countryName)
-    val spoken = listOfNotNull(choice.name, country?.takeIf { !it.equals(choice.name, ignoreCase = true) }).joinToString(", ")
+    val subtitle = placeSubtitle(choice.name, choice.region, choice.countryCode)
+    val spoken = listOf(choice.name, subtitle.replace(" · ", ", ")).filter { it.isNotEmpty() }.joinToString(", ")
     val addLabel = stringResource(R.string.add_destination_add_a11y)
     Row(
         Modifier
@@ -433,15 +442,20 @@ private fun ChoiceRow(choice: DestinationChoice, enabled: Boolean, onClick: () -
         Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFFEFF3F6)), contentAlignment = Alignment.Center) {
             if (flag.isNotEmpty()) Text(flag, fontSize = 22.sp)
         }
-        Text(
-            choice.name,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Bold,
-            color = Ink,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 12.dp),
-        )
+        // Vague 2 E: the name in bold, « région · pays » under it.
+        Column(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp)) {
+            Text(
+                choice.name,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                color = Ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (subtitle.isNotEmpty()) {
+                Text(subtitle, fontSize = 13.sp, color = Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
     }
 }
 

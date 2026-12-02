@@ -3126,3 +3126,12 @@ Sur un téléphone en Android 10 ou plus :
 3. Le calendrier est sur une carte blanche : les jours du voyage en bleu clair, le premier et le dernier en rond bleu foncé. Les jours passés restent pâles et intouchables ; le retour n'est jamais avant le départ. Toucher le dernier jour enregistre et ferme, comme avant.
 4. En bas, seul « Effacer les dates » reste.
 5. Page d'une destination, « Départ » : l'écran dit « Arrivée » et « Départ » au lieu de « Départ » et « Retour » ; seul le départ se choisit, comme avant.
+
+## Voyage, vague 2 : « Où allez-vous ? » et « Nouvelle destination » (propositions sur deux lignes)
+
+1. Liste des voyages, « Nouveau voyage » : le globe tourne en fond, plus aucun titre par-dessus. La feuille bleue commence par la poignée, puis le rond retour, « Où allez-vous ? » et le rond d'aide.
+2. Le champ de recherche a un contour sombre et arrondi. Taper « Berg » : jusqu'à 5 propositions, chacune avec une pastille ronde et une épingle rouge, le nom en gras, « région · pays » dessous (par exemple « Vestland · Norvège ») et une flèche ›, séparées par un trait fin.
+3. Toucher une proposition : l'épingle devient une coche, le globe vole vers le lieu, « Continuer » devient actif. Sans choix, « Continuer » reste grisé.
+4. Sous la liste, « ✎ Je tape un nom » puis, en petit, « Jusqu'à 5 propositions pendant que tu écris. ». « Je tape un nom » ouvre toujours le formulaire du voyage.
+5. Avec TalkBack ou quand le globe a échoué : la même feuille bleue en plein écran.
+6. Dans un voyage, « + » > « Ajouter une destination » : chaque lieu trouvé montre aussi « région · pays » sous son nom, à côté de son drapeau. Les lieux déjà visités par la famille gardent le pays seul.

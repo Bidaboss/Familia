@@ -261,10 +261,9 @@
     <string name="trip_destination_title">Où allez-vous ?</string>
     <string name="trip_destination_searching">Recherche en cours…</string>
     <string name="trip_destination_none">Aucun lieu trouvé. Essaie un autre nom, ou tape le nom du voyage toi-même.</string>
-    <string name="trip_destination_hint">Tape un lieu : jusqu\'à 5 propositions arrivent pendant que tu écris.</string>
+    <string name="trip_destination_hint">Jusqu\'à 5 propositions pendant que tu écris.</string>
     <string name="trip_destination_continue">Continuer</string>
     <string name="trip_destination_type_name">Je tape un nom</string>
-    <string name="trip_destination_new">Nouveau voyage</string>
     <string name="trip_destination_placeholder">Recherchez un lieu</string>
     <string name="trip_destination_sheet_raise">Agrandir le panneau</string>
     <string name="trip_destination_sheet_lower">Réduire le panneau sur le globe</string>
