@@ -3109,3 +3109,12 @@ Sur un téléphone en Android 10 ou plus :
 4. Foyer ouvert : une pastille par personne, avec sa photo de profil ronde (sinon son initiale sur sa couleur) et son prénom en entier ; elles passent à la ligne toutes seules. Toucher une pastille la choisit : fond bleu clair, contour brun. La case du foyer suit.
 5. « Modifier le voyage » : tous les foyers sont repliés ; « Enregistrer » reste grisé tant que rien ne change. « Supprimer le voyage » toujours en bas.
 6. « Qui suit le voyage ? » ne change pas.
+
+## Voyage, vague 2 : les titres disent ce qu'on ajoute (transport, destination)
+
+1. Sur la frise, « + » puis « Ajouter un transport » : le titre est « Nouveau transport » (plus « Nouvel élément »), le bouton du bas « Ajouter le transport ». Il reste grisé tant qu'il manque une ville de départ ou d'arrivée, ou le jour de départ.
+2. Remplir une ville et le jour : le bouton devient actif. Une note trop longue n'est dite qu'après avoir touché le bouton, comme avant.
+3. Toucher un transport existant : titre « Modifier le transport », bouton « Enregistrer » grisé tant que rien ne change, et « Supprimer le transport » tout en bas. La confirmation dit « Supprimer « Lyon → Ajaccio » ? ».
+4. Sur la page d'une destination, toucher ✎ : titre « Modifier la destination », « Supprimer la destination » tout en bas.
+5. « + » puis « Ajouter une destination » : le menu garde ce texte, mais l'écran de recherche s'appelle maintenant « Nouvelle destination ».
+6. Hébergement, spot, restaurant : rien ne change (« Nouveau spot », « Ajouter le spot »… depuis la fiche d'un lieu).

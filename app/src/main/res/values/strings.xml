@@ -350,8 +350,6 @@
     <string name="timeline_add_spot">Ajouter un spot</string>
     <string name="timeline_add_restaurant">Ajouter un restaurant</string>
     <string name="timeline_add_enrich">Enrichir ici avec une IA</string>
-    <string name="trip_element_new">Nouvel élément</string>
-    <string name="trip_element_add">Ajouter l\'élément</string>
     <string name="add_destination_search">Recherchez un lieu</string>
     <string name="add_destination_cities">Villes</string>
     <string name="add_destination_regions">Régions</string>
@@ -2571,6 +2569,15 @@
     <string name="trip_step_tile_note">Une note</string>
     <string name="trip_step_note_hint">Plusieurs lignes possibles : numéro de train, de vol, voiture, quai…</string>
     <string name="trip_step_add">Ajouter l\'étape</string>
+    <!-- Règle des titres (vague 2) : le titre porte ce qu'on ajoute ou modifie. -->
+    <string name="step_transport_new">Nouveau transport</string>
+    <string name="step_transport_edit">Modifier le transport</string>
+    <string name="step_transport_add">Ajouter le transport</string>
+    <string name="step_transport_delete">Supprimer le transport</string>
+    <string name="step_destination_new">Nouvelle destination</string>
+    <string name="step_destination_edit">Modifier la destination</string>
+    <string name="step_destination_add">Ajouter la destination</string>
+    <string name="step_destination_delete">Supprimer la destination</string>
     <string name="trip_step_in_trip">Dans le voyage · %1$s · %2$s</string>
     <string name="trip_step_type_flight">Vol</string>
     <string name="trip_step_type_train">Train</string>
@@ -2587,8 +2594,8 @@
     <string name="trip_step_field_arrive">Arrivée prévue</string>
     <string name="trip_step_field_arrive_help">Avec une heure d\'arrivée, ceux qui partent reçoivent un rappel 3 h après s\'ils n\'ont pas dit « Bien arrivé ». La famille n\'est pas alertée.</string>
     <string name="trip_step_delete">Supprimer l\'étape</string>
-    <string name="trip_step_delete_title">Supprimer l\'étape « %1$s » ?</string>
-    <string name="trip_step_delete_body">Elle disparaîtra du carnet pour tout le monde.</string>
+    <string name="trip_step_delete_title">Supprimer « %1$s » ?</string>
+    <string name="trip_step_delete_body">Cela disparaîtra du carnet pour tout le monde.</string>
     <string name="trip_step_unavailable_title">Cette étape n\'est plus disponible</string>
     <string name="trip_step_unavailable_body">Elle a été supprimée, ou seuls ceux qui partent peuvent la modifier.</string>
     <string name="error_trip_title_missing">Donne un nom au voyage.</string>

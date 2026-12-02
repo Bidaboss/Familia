@@ -321,7 +321,8 @@ fun AddDestinationScreen(
         Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Surface(shape = CircleShape, color = Color.White, contentColor = Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
             Text(
-                stringResource(R.string.timeline_add_destination),
+                // Règle des titres (vague 2): the search screen is « Nouvelle destination »; the menu keeps « Ajouter une destination ».
+                stringResource(R.string.step_destination_new),
                 fontFamily = Fredoka,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,

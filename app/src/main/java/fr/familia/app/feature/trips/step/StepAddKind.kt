@@ -29,3 +29,22 @@ fun presetStepType(kind: StepAddKind?, tripKind: TripKind? = null): StepType? = 
     StepAddKind.Transport -> if (tripKind == TripKind.Cruise) StepType.Boat else StepType.Car
     null -> null
 }
+
+/**
+ * What the step form is about (règle des titres, vague 2): its title, its button and its delete say
+ * « transport » or « destination », never « élément »; an old « Activité » stays an « étape ».
+ */
+enum class StepSubject { Transport, Destination, Step }
+
+fun stepSubject(type: StepType): StepSubject = when (type) {
+    in TRANSPORT_TYPES -> StepSubject.Transport
+    StepType.Lodging -> StepSubject.Destination
+    else -> StepSubject.Step
+}
+
+/**
+ * The button of the form (style D of vague 2): « Ajouter le … » grey while the place or the day
+ * is missing, « Enregistrer » grey while nothing changed. The other errors still show after a tap.
+ */
+fun stepActionEnabled(form: StepForm, isNew: Boolean, hasChanges: Boolean): Boolean =
+    if (isNew) validate(form).none { it == StepFormError.PlaceMissing || it == StepFormError.DepartMissing } else hasChanges
