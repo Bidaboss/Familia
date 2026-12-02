@@ -63,6 +63,10 @@ sealed interface StepWordUiState {
         val sendFailed: Boolean = false,
         /** The trip, for the film of the day (récit 108): its days and who takes part. */
         val trip: Trip? = null,
+        /** The faces of « Qui le voit ? » (photos B): those who follow the trip, the current member first. */
+        val followerFaces: List<Member> = emptyList(),
+        /** The author of the word, for their face (photos C); null once they have left the family. */
+        val author: Member? = null,
     ) : StepWordUiState {
         val canPublish: Boolean get() = TripWord.clean(draft.text) != null && hasChanges
         val hearted: Boolean get() = word?.hearted(currentMemberId) == true
@@ -205,6 +209,8 @@ class StepWordViewModel(
             busy = isBusy,
             sendFailed = failed,
             trip = source.trip,
+            followerFaces = source.trip.readerIds.mapNotNull { byId[it] }.sortedBy { if (it.id == currentMemberId) 0 else 1 },
+            author = word?.authorId?.let { byId[it] },
         ).also { current = it }
     }
 }
