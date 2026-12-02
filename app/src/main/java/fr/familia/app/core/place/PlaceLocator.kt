@@ -145,6 +145,7 @@ class AndroidPlaceLocator(private val context: Context) : PlaceLocator {
                 countryCode = found.countryCode?.trim()?.uppercase(Locale.ROOT)?.takeIf { it.length == 2 },
                 scale = scale,
                 shortName = placeShortName(scale, found.featureName, found.locality, found.adminArea, found.countryName),
+                region = found.adminArea?.trim()?.takeIf { it.isNotEmpty() },
             )
         }
 

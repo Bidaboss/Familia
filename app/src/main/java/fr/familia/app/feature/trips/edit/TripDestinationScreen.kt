@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.edit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,6 +20,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -30,10 +32,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.Place
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -47,7 +52,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -65,8 +69,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
@@ -138,10 +141,6 @@ fun TripDestinationScreen(
                     .clearAndSetSemantics { },
             )
         }
-        Column(Modifier.fillMaxSize()) {
-            TopRow(onBack, onDark = globe && !full)
-            Spacer(Modifier.weight(1f))
-        }
         Column(
             Modifier
                 .align(Alignment.BottomCenter)
@@ -152,48 +151,38 @@ fun TripDestinationScreen(
                 .then(if (full) Modifier.statusBarsPadding() else Modifier)
                 .imePadding(),
         ) {
-            if (full && globe) {
-                TopRow(onBack, onDark = false)
-            }
-            if (globe && !keyboard) {
-                Grip(raised = full, onToggle = { raised = !raised })
-            } else if (!globe) {
-                TopRow(onBack, onDark = false)
-            }
+            // Vague 2 C: nothing over the globe; the grip, then the back, « Où allez-vous ? » and the help on the sheet.
+            if (globe && !keyboard) Grip(raised = full, onToggle = { raised = !raised })
+            TopRow(onBack)
             Column(
                 Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                Text(
-                    stringResource(R.string.trip_destination_title),
-                    fontFamily = Fredoka,
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = TripPathColors.Ink,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().semantics { heading() },
-                )
                 SearchField(query, onQueryChange, onSearch)
                 when (search) {
                     DestinationSearch.Searching -> SheetHint(stringResource(R.string.trip_destination_searching))
                     DestinationSearch.NothingFound -> SheetHint(stringResource(R.string.trip_destination_none), isError = true)
                     is DestinationSearch.Found -> Surface(shape = RoundedCornerShape(20.dp), color = Color.White, contentColor = TripPathColors.Ink) {
-                        Column(Modifier.selectableGroup().padding(horizontal = 8.dp)) {
-                            search.places.forEach { place ->
+                        Column(Modifier.selectableGroup()) {
+                            search.places.forEachIndexed { index, place ->
+                                if (index > 0) HorizontalDivider(color = RowLine)
                                 PlaceRow(place, selected = place == chosen, onPick = { onPick(place) })
                             }
                         }
                     }
-                    DestinationSearch.Idle -> SheetHint(stringResource(R.string.trip_destination_hint))
+                    DestinationSearch.Idle -> Unit
                 }
                 // Not in the prototype: without it, a trip without a place (a wedding…) could not be made.
                 TextButton(
                     onClick = onTypeAName,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    modifier = Modifier.heightIn(min = 56.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
                 ) {
-                    Text(stringResource(R.string.trip_destination_type_name), fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline)
+                    Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.trip_destination_type_name), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                 }
+                SheetHint(stringResource(R.string.trip_destination_hint))
             }
             Box(Modifier.fillMaxWidth().background(TripPathColors.Sky).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 10.dp)) {
                 Button(
@@ -225,22 +214,22 @@ private fun SheetHint(text: String, isError: Boolean = false) {
     )
 }
 
-/** The white round back, « Nouveau voyage » (white over the night, ink on the light blue) and the white round help. */
+/** On the sheet (vague 2 C): the white round back, « Où allez-vous ? » and the white round help. */
 @Composable
-private fun TopRow(onBack: () -> Unit, onDark: Boolean) {
+private fun TopRow(onBack: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().then(if (onDark) Modifier.statusBarsPadding() else Modifier).padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
         Text(
-            stringResource(R.string.trip_destination_new),
+            stringResource(R.string.trip_destination_title),
             fontFamily = Fredoka,
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
-            color = if (onDark) Color.White else TripPathColors.Ink,
-            maxLines = 1,
+            color = TripPathColors.Ink,
+            maxLines = 2,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
         Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { HelpButton(ScreenHelp.TripEdit) }
@@ -278,8 +267,9 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onSearch
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .shadow(2.dp, RoundedCornerShape(20.dp))
-                    .background(Color.White, RoundedCornerShape(20.dp))
+                    .background(Color.White, RoundedCornerShape(28.dp))
+                    // Vague 2 C: the dark edge of the search, as in « Nouvelle destination ».
+                    .border(2.dp, TripPathColors.Ink, RoundedCornerShape(28.dp))
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -294,18 +284,38 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onSearch
     )
 }
 
-/** One proposed place, at least 56 dp high, read as one choice by TalkBack. */
+/**
+ * One proposed place, at least 56 dp high, read as one choice by TalkBack (vague 2 C): a round pin
+ * (a check once chosen), the name in bold, « région · pays » under it, a chevron.
+ */
 @Composable
 private fun PlaceRow(place: Place, selected: Boolean, onPick: () -> Unit) {
+    val name = place.shortName ?: destinationName(place)
+    val subtitle = placeSubtitle(name, place.region, place.countryCode)
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).selectable(selected = selected, role = Role.RadioButton, onClick = onPick)
-            .padding(vertical = 8.dp),
+            .padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.padding(start = 4.dp)) {
-            Icon(if (selected) Icons.Filled.Check else Icons.Outlined.Place, contentDescription = null)
+        Box(Modifier.size(36.dp).clip(CircleShape).background(PinBackground), contentAlignment = Alignment.Center) {
+            Icon(
+                if (selected) Icons.Filled.Check else Icons.Filled.Place,
+                contentDescription = null,
+                tint = if (selected) TripPathColors.Ink else PinRed,
+                modifier = Modifier.size(20.dp),
+            )
         }
-        Text(place.title.orEmpty(), fontSize = 16.sp, fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Normal, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(name, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (subtitle.isNotEmpty()) {
+                Text(subtitle, fontSize = 13.sp, color = TripPathColors.Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Color(0xFF9FB2BD))
     }
 }
+
+private val PinBackground = Color(0xFFEFF3F6)
+private val PinRed = Color(0xFFD9534F)
+private val RowLine = Color(0xFFE3E9ED)
