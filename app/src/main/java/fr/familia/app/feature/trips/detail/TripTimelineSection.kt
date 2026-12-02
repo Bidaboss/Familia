@@ -133,6 +133,11 @@ class TimelineActions(
     val cruise: Boolean = false,
     /** The ISO code of the money of the trip (règle 42), for the price of an excursion; null is the euro. */
     val currency: String? = null,
+    /** Accès au mot de l'étape A (03/12): the word of each destination, by its step id, and its page; null hides the line. */
+    val words: Map<String, fr.familia.app.core.model.TripWord> = emptyMap(),
+    val onOpenWord: ((stepId: String) -> Unit)? = null,
+    /** Today, for « Écrire un mot »: a word is not written before its step starts (récit 88). */
+    val today: LocalDate? = null,
 )
 
 /**

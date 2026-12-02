@@ -4578,6 +4578,9 @@
     <string name="error_place_meeting_too_long">200 caractères au plus.</string>
     <string name="error_place_presentation_too_long">600 caractères au plus.</string>
     <string name="error_place_booking_too_long">60 caractères au plus.</string>
+    <!-- Accès au mot de l'étape A : la ligne dans la carte du jour d'arrivée -->
+    <string name="day_word_write">✎ Écrire un mot sur cette étape</string>
+    <string name="day_word_read">💬 Le mot de %1$s sur %2$s</string>
     <string name="timeline_add_excursion">Ajouter une excursion</string>
     <!-- Récit 138 : remplir une excursion avec une IA, à partir du lien de sa page -->
     <string name="excursion_ai_link_title">🔗 GAIN DE TEMPS · LIEN DE L\'EXCURSION</string>

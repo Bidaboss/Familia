@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.TripPlace
 import fr.familia.app.core.model.TripPlaceKind
+import fr.familia.app.core.model.TripStep
+import androidx.compose.ui.semantics.Role
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.trips.place.DayChoiceSheet
 import fr.familia.app.feature.trips.place.DayPlan
@@ -123,7 +125,10 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
                     day.date == row.end && plan.days.size > 1 -> R.string.day_mark_departure
                     else -> null
                 }
-                DayRow(day, actions, add?.let { a -> { kind: TripPlaceKind -> a(row.step.id, kind, day.date) } }, mark)
+                DayRow(
+                    day, actions, add?.let { a -> { kind: TripPlaceKind -> a(row.step.id, kind, day.date) } }, mark,
+                    word = if (day.number == 1) wordLine(row, actions) else null,
+                )
             }
         }
         if (plan.toPlace.isNotEmpty()) {
@@ -203,7 +208,14 @@ internal fun railDate(date: LocalDate): String = frenchDate(date, "EEE d").lower
  * then the pastilles « Resto » « Spot » for who goes ([onAdd] not null).
  */
 @Composable
-private fun DayRow(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKind) -> Unit)?, mark: Int?) {
+private fun DayRow(
+    day: PlanDay,
+    actions: TimelineActions,
+    onAdd: ((TripPlaceKind) -> Unit)?,
+    mark: Int?,
+    /** Accès au mot de l'étape A: the line of the word, under the first moment of the day of arrival. */
+    word: (@Composable () -> Unit)? = null,
+) {
     val long = frenchDate(day.date, "EEEE d MMMM")
     val said = stringResource(R.string.day_rail_a11y, long, day.number)
     Row(
@@ -241,6 +253,7 @@ private fun DayRow(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKin
                     Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
                         Text(stringResource(R.string.day_nothing), style = MaterialTheme.typography.bodyMedium, color = InkSoft)
                     }
+                    word?.invoke()
                 } else {
                     Column {
                         var first = true
@@ -248,11 +261,13 @@ private fun DayRow(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKin
                             if (!first) MomentDivider()
                             first = false
                             LodgingMoveLine(move, actions)
+                            if (word != null && day.moves.first() === move) word()
                         }
                         day.places.forEach { place ->
                             if (!first) MomentDivider()
                             first = false
                             PlaceLine(place, actions, onChooseDay = null)
+                            if (word != null && day.moves.isEmpty() && day.places.first() === place) word()
                         }
                     }
                 }
@@ -498,6 +513,96 @@ private fun PlaceLine(place: TripPlace, actions: TimelineActions, onChooseDay: (
                     modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(ChipYellow).padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
+        }
+    }
+}
+
+/** What the line of the word of a destination offers (accès au mot de l'étape A, 03/12). */
+internal sealed interface WordAccess {
+    /** No word yet: « ✎ Écrire un mot sur cette étape ». */
+    data object Write : WordAccess
+
+    /** The word of [author] (one per step): « 💬 Le mot de Marie sur Port-Joie ». */
+    data class Read(val author: String) : WordAccess
+}
+
+/**
+ * The line of the word of [step], or none: a word written is read by all who see the trip; who goes
+ * writes one once the step has started (récit 88, the same rights as before), never before.
+ */
+internal fun wordAccess(step: TripStep, actions: TimelineActions): WordAccess? {
+    if (actions.onOpenWord == null) return null
+    actions.words[step.id]?.let { return WordAccess.Read(it.authorName) }
+    val today = actions.today ?: return null
+    // A follower reads, never writes (onAddPlace is null for who does not go).
+    if (actions.onAddPlace == null) return null
+    return WordAccess.Write.takeIf { StepArrivalDay.hasStarted(step, today) }
+}
+
+/** The line of the word of [row] for the card of its day of arrival, or null when there is none. */
+private fun wordLine(row: TimelineRow.Destination, actions: TimelineActions): (@Composable () -> Unit)? {
+    val access = wordAccess(row.step, actions) ?: return null
+    val open = actions.onOpenWord ?: return null
+    return { WordLine(access, placeName(row.step)) { open(row.step.id) } }
+}
+
+private val WordWriteBack = Color(0xFFF4F1FB)
+private val WordWriteEdge = Color(0xFFCDBBF0)
+private val WordWriteInk = Color(0xFF4A3D8F)
+private val WordReadBack = Color(0xFFFFF3F6)
+private val WordReadEdge = Color(0xFFF3C3CF)
+private val WordReadInk = Color(0xFF8A2A4A)
+private val WordFace = Color(0xFFD9667F)
+
+/**
+ * Accès au mot de l'étape A: a line of 46 dp drawn in a touch zone of 56, violet « ✎ Écrire un mot
+ * sur cette étape › », or pink with the face of its author « 💬 Le mot de Marie sur Port-Joie › ».
+ */
+@Composable
+private fun WordLine(access: WordAccess, place: String, onOpen: () -> Unit) {
+    val write = access is WordAccess.Write
+    val text = when (access) {
+        WordAccess.Write -> stringResource(R.string.day_word_write)
+        is WordAccess.Read -> stringResource(R.string.day_word_read, access.author, place)
+    }
+    val shape = RoundedCornerShape(23.dp)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .clickable(role = Role.Button, onClick = onOpen),
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .height(46.dp)
+                .clip(shape)
+                .background(if (write) WordWriteBack else WordReadBack)
+                .border(1.5.dp, if (write) WordWriteEdge else WordReadEdge, shape)
+                .padding(start = 12.dp, end = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            if (access is WordAccess.Read) {
+                Box(
+                    Modifier.size(28.dp).clip(CircleShape).background(WordFace).border(2.dp, Color.White, CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(access.author.take(1).uppercase(), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                }
+            }
+            Text(
+                text,
+                color = if (write) WordWriteInk else WordReadInk,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            Text("›", color = if (write) WordWriteInk else WordReadInk, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
