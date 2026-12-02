@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -29,21 +30,21 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -61,6 +62,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogWindowProvider
@@ -75,6 +77,7 @@ import fr.familia.app.core.money.Currencies
 import fr.familia.app.core.money.OpenExchangeRates
 import fr.familia.app.core.money.TripCurrency
 import fr.familia.app.core.theme.Fredoka
+import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.feature.trips.TripPageField
 import fr.familia.app.feature.trips.detail.TripDetailUiState
@@ -133,9 +136,10 @@ fun TripMoneyRoute(container: AppContainer?, currentMember: Member, tripId: Stri
  * from a step whose currency is not the one of the trip (a trip in GBP, a step in Switzerland), comes
  * first with its own rate and converter (retour C1 de #574).
  *
- * Fiche F6: a cream sheet, rounded 28, over the dimmed trip; the search by name or code, the currencies
- * in pills (the chosen one dark), the rate of the day read on its own with its date (never typed by
- * hand, DESIGN F6 point 5), and « Enregistrer » at the bottom.
+ * Fiche F6, blue since outils C: a sheet of the trips' blue, rounded 28, over the dimmed trip; the search
+ * by name or code, the currencies in pills (the chosen one dark), then two white cards, « Taux du jour »
+ * (the rate read on its own with its date, never typed by hand, DESIGN F6 point 5) and « Convertir »
+ * (the two amounts side by side), and « Enregistrer » at the bottom (style D).
  */
 @Composable
 fun TripMoneyScreen(
@@ -168,7 +172,7 @@ fun TripMoneyScreen(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .heightIn(max = maxHeight * 0.92f)
-                .background(Cream, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .background(TripPathColors.Sky, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
                 .pointerInput(Unit) { detectTapGestures { } }
                 .navigationBarsPadding()
                 .imePadding(),
@@ -194,8 +198,11 @@ fun TripMoneyScreen(
                 ) {
                     Text(stringResource(R.string.money_sheet_intro), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     if (stepOnly != null) {
-                        SheetHeading(stringResource(R.string.money_step_heading))
-                        Text(stringResource(R.string.money_currency_value, stepOnly.name, stepOnly.code), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        // « Monnaie de l'étape » keeps its place above, in its own card (outils C).
+                        MoneyCard {
+                            SheetHeading(stringResource(R.string.money_step_heading))
+                            Text(stringResource(R.string.money_currency_value, stepOnly.name, stepOnly.code), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        }
                         RateBlock(stepOnly, rates, onRetry)
                         SheetHeading(stringResource(R.string.money_currency_heading))
                     }
@@ -214,25 +221,21 @@ fun TripMoneyScreen(
                     }
                 }
                 if (onChange != null) {
-                    Button(
+                    // Style D (verre crème, contour sombre), grey while the currency has not changed.
+                    FormSubmitButton(
+                        text = stringResource(R.string.money_save),
                         onClick = { onChange(picked.code) },
-                        enabled = picked != currency && !saving,
-                        shape = RoundedCornerShape(28.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = TripPathColors.Ink,
-                            contentColor = Color.White,
-                            disabledContainerColor = SaveOff,
-                            disabledContentColor = Color.White,
-                        ),
-                        modifier = Modifier.fillMaxWidth().padding(16.dp).heightIn(min = 56.dp),
-                    ) { Text(stringResource(R.string.money_save), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
+                        enabled = picked != currency,
+                        busy = saving,
+                        modifier = Modifier.padding(16.dp),
+                    )
                 }
             }
         }
     }
 }
 
-/** The round ✕ of the sheet: 48 dp white drawn in a 56 dp touch area. */
+/** The round ✕ of the sheet: 44 dp white drawn in a 56 dp touch area (outils C). */
 @Composable
 private fun CloseRound(onClose: () -> Unit) {
     val label = stringResource(R.string.money_close)
@@ -244,7 +247,7 @@ private fun CloseRound(onClose: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(48.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(44.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
             Icon(Icons.Filled.Close, contentDescription = null, tint = TripPathColors.Ink)
         }
     }
@@ -285,7 +288,7 @@ private fun CurrencyPill(option: TripCurrency, selected: Boolean, enabled: Boole
         Row(
             Modifier
                 .heightIn(min = 48.dp)
-                .background(if (selected) TripPathColors.Ink else Color.White, RoundedCornerShape(24.dp))
+                .background(if (selected) PillDark else Color.White, RoundedCornerShape(24.dp))
                 .padding(horizontal = 16.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -297,40 +300,54 @@ private fun CurrencyPill(option: TripCurrency, selected: Boolean, enabled: Boole
     }
 }
 
+/** A white card of the sheet (outils C). */
+@Composable
+private fun MoneyCard(content: @Composable ColumnScope.() -> Unit) {
+    Surface(shape = RoundedCornerShape(20.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), content = content)
+    }
+}
+
+/** « Taux du jour » in its white card, then « Convertir » in its own once the rate is known (outils C). */
 @Composable
 private fun RateBlock(currency: TripCurrency, rates: RatesState, onRetry: () -> Unit) {
-    SheetHeading(stringResource(R.string.money_rate_heading))
-    when (rates) {
-        RatesState.Loading -> Text(stringResource(R.string.money_rate_loading), fontSize = 15.sp, fontWeight = FontWeight.Bold)
-        RatesState.Unavailable -> {
-            Text(stringResource(R.string.money_rate_unavailable), fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            TextButton(
-                onClick = onRetry,
-                colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.money_retry), fontWeight = FontWeight.ExtraBold) }
-        }
-        is RatesState.Ready -> {
-            val perEuro = rates.table.perEuro(currency.code)
-            if (perEuro == null) {
+    val perEuro = (rates as? RatesState.Ready)?.table?.perEuro(currency.code)
+    MoneyCard {
+        SheetHeading(stringResource(R.string.money_rate_heading))
+        when (rates) {
+            RatesState.Loading -> Text(stringResource(R.string.money_rate_loading), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            RatesState.Unavailable -> {
+                Text(stringResource(R.string.money_rate_unavailable), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                TextButton(
+                    onClick = onRetry,
+                    colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
+                    modifier = Modifier.heightIn(min = 56.dp),
+                ) { Text(stringResource(R.string.money_retry), fontWeight = FontWeight.ExtraBold) }
+            }
+            is RatesState.Ready -> if (perEuro == null) {
                 Text(stringResource(R.string.money_rate_missing, currency.name), fontSize = 15.sp, fontWeight = FontWeight.Bold)
             } else {
-                Text(stringResource(R.string.money_rate_value, number(perEuro), currency.code), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
-                Source(rates.table.date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)), color = TripPathColors.Ink.copy(alpha = 0.8f))
-                Converter(currency, perEuro)
+                Text(stringResource(R.string.money_rate_value, number(perEuro), currency.code), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                Source(
+                    rates.table.date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)),
+                    color = TripPathColors.Ink.copy(alpha = 0.8f),
+                    underline = true,
+                )
             }
         }
     }
+    if (perEuro != null) MoneyCard { Converter(currency, perEuro) }
 }
 
 /** The date of the rate and its source, as the terms of the source ask. */
 @Composable
-internal fun Source(date: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant) {
+internal fun Source(date: String, color: Color = MaterialTheme.colorScheme.onSurfaceVariant, underline: Boolean = false) {
     val context = LocalContext.current
     Text(
         stringResource(R.string.money_rate_source, date, OpenExchangeRates.SOURCE_NAME),
         style = MaterialTheme.typography.bodyMedium,
         color = color,
+        textDecoration = if (underline) TextDecoration.Underline else null,
         modifier = Modifier
             .heightIn(min = 56.dp)
             .clickable(role = Role.Button) {
@@ -350,30 +367,34 @@ private fun Converter(currency: TripCurrency, perEuro: Double) {
     var euros by rememberSaveable(currency.code) { mutableStateOf("") }
     SheetHeading(stringResource(R.string.money_convert_heading))
     val decimal = KeyboardOptions(keyboardType = KeyboardType.Decimal)
-    TripPageField(
-        label = stringResource(R.string.money_amount_in, currency.code),
-        value = local,
-        onValueChange = { text ->
-            local = text.take(MAX_AMOUNT_CHARS)
-            euros = toEuro(parseAmount(local), perEuro)?.let(::number).orEmpty()
-        },
-        keyboardOptions = decimal,
-    )
-    TripPageField(
-        label = stringResource(R.string.money_amount_in, "€"),
-        value = euros,
-        onValueChange = { text ->
-            euros = text.take(MAX_AMOUNT_CHARS)
-            local = fromEuro(parseAmount(euros), perEuro)?.let(::number).orEmpty()
-        },
-        keyboardOptions = decimal,
-    )
+    // The two amounts side by side (outils C).
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        TripPageField(
+            label = stringResource(R.string.money_amount_in, currency.code),
+            value = local,
+            onValueChange = { text ->
+                local = text.take(MAX_AMOUNT_CHARS)
+                euros = toEuro(parseAmount(local), perEuro)?.let(::number).orEmpty()
+            },
+            modifier = Modifier.weight(1f),
+            keyboardOptions = decimal,
+        )
+        TripPageField(
+            label = stringResource(R.string.money_amount_in, "€"),
+            value = euros,
+            onValueChange = { text ->
+                euros = text.take(MAX_AMOUNT_CHARS)
+                local = fromEuro(parseAmount(euros), perEuro)?.let(::number).orEmpty()
+            },
+            modifier = Modifier.weight(1f),
+            keyboardOptions = decimal,
+        )
+    }
     Text(stringResource(R.string.money_convert_hint), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
 }
 
-private val Cream = Color(0xFFFBF4EA)
 private val Scrim = Color.Black.copy(alpha = 0.45f)
-private val SaveOff = Color(0xFF8E979D)
+private val PillDark = Color(0xFF3A2A1A)
 private val ErrorRed = Color(0xFFB3261E)
 private const val CHIPS_SHOWN = 8
 private const val CHIPS_FOUND = 16
