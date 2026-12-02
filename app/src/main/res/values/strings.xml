@@ -1513,7 +1513,6 @@
     <string name="day_rail_number">J%1$d</string>
     <string name="day_chip_restaurant">Resto</string>
     <string name="day_chip_spot">Spot</string>
-    <string name="day_chip_lodging">Héberg.</string>
     <string name="day_chip_a11y">%1$s, le %2$s</string>
     <string name="day_free">Rien de prévu, journée libre</string>
     <string name="day_to_place">À caser</string>

@@ -86,15 +86,15 @@ internal fun planOf(row: TimelineRow.Destination, actions: TimelineActions): Day
     dayPlan(row.step.id, row.start, row.end, actions.places[row.step.id].orEmpty())
 
 /**
- * A destination laid out by day (récit 122, page d'un voyage v1 « carte par jour », ajouter-pastilles D
- * validée le 02/12): its accommodations in a yellow band with their nights, then each day of the stay
- * with its date on the thread at the left (« lun. 12 », « J2 »), one white card per moment and, for who
- * goes, a row of pastilles « Resto » « Spot » (and « Héberg. » from two destinations, [multi]) after
- * each moment and in a day with « Rien de prévu »; then « À caser » in dashed yellow, each with
- * « Choisir le jour ». [full] (the page of the destination) adds « Ajouter un hébergement ».
+ * A destination laid out by day (récit 122, page d'un voyage v1 « carte par jour », ajouter-pastilles,
+ * décision finale du 02/12): its accommodations in a yellow band with their nights, then each day of
+ * the stay with its date on the thread at the left (« lun. 12 », « J2 »), its white card and, for who
+ * goes, the pastilles « Resto » « Spot » under it, « Rien de prévu » days too; then « À caser » in
+ * dashed yellow, each with « Choisir le jour ». [full] (the page of the destination) adds « Ajouter un
+ * hébergement »; elsewhere an accommodation is added from the « ＋ » of « Le trajet ».
  */
 @Composable
-internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions, full: Boolean, multi: Boolean) {
+internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions, full: Boolean) {
     val plan = planOf(row, actions)
     val name = placeName(row.step)
     var choosing by remember { mutableStateOf<TripPlace?>(null) }
@@ -105,9 +105,8 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
         val aboard = actions.aboard
         if (plan.lodgings.isEmpty() && aboard != null && row.nights > 0) Box(inset) { AboardTile(aboard, nightsLabel(row.start, row.end)) }
         if (full && add != null) Box(inset) { AddButton(stringResource(R.string.destination_add_a11y, placeKindLabel(TripPlaceKind.Lodging)), stringResource(R.string.day_add_lodging)) { add(row.step.id, TripPlaceKind.Lodging, null) } }
-        // Ajouter-pastilles D: the days follow each other on the thread, without a gap.
+        // Ajouter-pastilles: the days follow each other on the thread, without a gap.
         Column {
-            val kinds = gapKinds(multi)
             plan.days.forEach { day ->
                 // Plusieurs destinations: the day one arrives and the day one leaves are marked.
                 val mark = when {
@@ -115,7 +114,7 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
                     day.date == row.end && plan.days.size > 1 -> R.string.day_mark_departure
                     else -> null
                 }
-                DayRow(day, actions, add?.let { a -> { kind: TripPlaceKind -> a(row.step.id, kind, day.date) } }, mark, kinds)
+                DayRow(day, actions, add?.let { a -> { kind: TripPlaceKind -> a(row.step.id, kind, day.date) } }, mark)
             }
         }
         if (plan.toPlace.isNotEmpty()) {
@@ -168,22 +167,22 @@ private val Knot = Color(0xFF1B3340)
 private val ChipBack = Color(0xFFEAF5FA)
 private val ChipBorder = Color(0xFF9DB7C4)
 private val ChipInkBlue = Color(0xFF1B3340)
+private val DayDivider = Color(0xFFE6EDF1)
 
-/** What a gap between two moments offers (ajouter-pastilles D): a restaurant and a spot, and an accommodation from two destinations. */
-internal fun gapKinds(multi: Boolean): List<TripPlaceKind> =
-    listOfNotNull(TripPlaceKind.Restaurant, TripPlaceKind.Spot, TripPlaceKind.Lodging.takeIf { multi })
+/** What the pastilles under a day add (ajouter-pastilles, décision finale): a restaurant and a spot, road trips too. */
+internal val DAY_CHIP_KINDS = listOf(TripPlaceKind.Restaurant, TripPlaceKind.Spot)
 
 /** « lun. 12 », the date of a day on the thread, in small letters. */
 internal fun railDate(date: LocalDate): String = frenchDate(date, "EEE d").lowercase()
 
 /**
- * A day of the stay (ajouter-pastilles D): its date on the thread at the left with its knot, read by
- * TalkBack as « lundi 12 avril, jour 2 »; at the right, one white card per moment (leaving and
- * arriving at an accommodation, the spots and the restaurants by hour) or « Rien de prévu », each
- * followed by the pastilles of [kinds] for who goes ([onAdd] not null).
+ * A day of the stay (ajouter-pastilles, décision finale): its date on the thread at the left with its
+ * knot, read by TalkBack as « lundi 12 avril, jour 2 »; at the right, its white card with its lines by
+ * hour (leaving and arriving at an accommodation, the spots and the restaurants) or « Rien de prévu »,
+ * then the pastilles « Resto » « Spot » for who goes ([onAdd] not null).
  */
 @Composable
-private fun DayRow(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKind) -> Unit)?, mark: Int?, kinds: List<TripPlaceKind>) {
+private fun DayRow(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKind) -> Unit)?, mark: Int?) {
     val long = frenchDate(day.date, "EEEE d MMMM")
     val said = stringResource(R.string.day_rail_a11y, long, day.number)
     Row(
@@ -196,7 +195,7 @@ private fun DayRow(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKin
             .padding(bottom = 8.dp),
     ) {
         Column(Modifier.width(DATE_RAIL).padding(top = 6.dp).semantics(mergeDescendants = true) { contentDescription = said; heading() }) {
-            Column(Modifier.background(TripPathColors.Sky).padding(start = 2.dp, top = 2.dp, bottom = 2.dp, end = 2.dp)) {
+            Column(Modifier.background(TripPathColors.Sky).padding(2.dp)) {
                 Text(railDate(day.date), fontSize = 12.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = RailDate, maxLines = 1, softWrap = false)
                 Text(stringResource(R.string.day_rail_number, day.number), fontSize = 10.sp, lineHeight = 11.sp, fontWeight = FontWeight.SemiBold, color = RailNumber)
             }
@@ -213,63 +212,74 @@ private fun DayRow(day: PlanDay, actions: TimelineActions, onAdd: ((TripPlaceKin
                 )
             }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            if (day.isEmpty) {
-                MomentCard {
-                    Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.CenterStart) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            MomentCard {
+                if (day.isEmpty) {
+                    Box(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.CenterStart) {
                         Text(stringResource(R.string.day_nothing), style = MaterialTheme.typography.bodyMedium, color = InkSoft)
                     }
-                }
-                if (onAdd != null) GapChips(kinds, long, onAdd)
-            } else {
-                day.moves.forEach { move ->
-                    MomentCard { LodgingMoveLine(move, actions) }
-                    if (onAdd != null) GapChips(kinds, long, onAdd)
-                }
-                day.places.forEach { place ->
-                    MomentCard { PlaceLine(place, actions, onChooseDay = null) }
-                    if (onAdd != null) GapChips(kinds, long, onAdd)
+                } else {
+                    Column {
+                        var first = true
+                        day.moves.forEach { move ->
+                            if (!first) MomentDivider()
+                            first = false
+                            LodgingMoveLine(move, actions)
+                        }
+                        day.places.forEach { place ->
+                            if (!first) MomentDivider()
+                            first = false
+                            PlaceLine(place, actions, onChooseDay = null)
+                        }
+                    }
                 }
             }
+            if (onAdd != null) DayChips(long, onAdd)
         }
     }
 }
 
-/** A moment of a day in its own white card. */
+/** The thin line between two moments of a day, as on the maquette. */
+@Composable
+private fun MomentDivider() {
+    Box(Modifier.fillMaxWidth().height(1.dp).background(DayDivider))
+}
+
+/** The white card of a day. */
 @Composable
 private fun MomentCard(content: @Composable () -> Unit) {
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 8.dp, vertical = 2.dp)) { content() }
 }
 
 /**
- * The pastilles of a gap (ajouter-pastilles D): « Resto » « Spot » (« Héberg. »), 42 dp drawn in a zone
- * of 56 dp; a touch opens the form of that kind on that day, without a menu between.
+ * The pastilles under a day (ajouter-pastilles, décision finale): « Resto » « Spot », 34 dp drawn in a
+ * zone of 56 dp; a touch opens the form of that kind on that day, without a menu between.
  */
 @Composable
-private fun GapChips(kinds: List<TripPlaceKind>, day: String, onAdd: (TripPlaceKind) -> Unit) {
+private fun DayChips(day: String, onAdd: (TripPlaceKind) -> Unit) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        kinds.forEach { kind ->
+        DAY_CHIP_KINDS.forEach { kind ->
             val (short, long) = when (kind) {
                 TripPlaceKind.Restaurant -> R.string.day_chip_restaurant to R.string.timeline_add_restaurant
                 TripPlaceKind.Spot -> R.string.day_chip_spot to R.string.timeline_add_spot
-                TripPlaceKind.Lodging -> R.string.day_chip_lodging to R.string.timeline_add_lodging
+                TripPlaceKind.Lodging -> R.string.day_add_lodging to R.string.timeline_add_lodging
             }
             val described = stringResource(R.string.day_chip_a11y, stringResource(long), day)
             Box(
                 Modifier
                     .heightIn(min = 56.dp)
                     .widthIn(min = 56.dp)
-                    .clip(RoundedCornerShape(21.dp))
+                    .clip(RoundedCornerShape(17.dp))
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) { onAdd(kind) }
                     .semantics { contentDescription = described },
                 contentAlignment = Alignment.CenterStart,
             ) {
                 Row(
                     Modifier
-                        .height(42.dp)
-                        .clip(RoundedCornerShape(21.dp))
+                        .height(34.dp)
+                        .clip(RoundedCornerShape(17.dp))
                         .background(ChipBack)
-                        .border(1.5.dp, ChipBorder, RoundedCornerShape(21.dp))
+                        .border(1.5.dp, ChipBorder, RoundedCornerShape(17.dp))
                         .padding(horizontal = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

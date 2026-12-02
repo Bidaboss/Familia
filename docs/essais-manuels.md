@@ -3240,12 +3240,12 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 4. « Réessayer » redemande le satellite une fois ; la croix ferme le message et garde les Rues.
 5. Journal de la carte (admin, Plantages) : une rafale de refus est notée une fois puis toutes les 20, plus 80 lignes en 2 secondes, et « imagerie satellite saturée : passage en Rues » apparaît.
 
-## Voyages : ajouter entre les moments (dates sur le fil, pastilles Resto, Spot, Héberg.)
+## Voyages : ajouter un resto ou un spot sous chaque jour (dates sur le fil)
 
-1. Ouvrir un voyage à une seule destination et déplier son programme : il n'y a plus d'en-tête de jour. La date est à gauche, sur le fil (« lun. 12 » puis « J2 », petit et gris), avec un point dessous. Le jour d'arrivée et celui de départ ont leur pastille violette sous le point.
-2. Chaque moment (hébergement, spot, restaurant) a sa propre carte blanche. Sous chaque carte, et sous « Rien de prévu », il y a une rangée de deux pastilles : « Resto » et « Spot ».
-3. Toucher « Spot » sous un moment du mardi : le formulaire « Nouveau spot » s'ouvre directement, avec le mardi déjà choisi. Même chose pour « Resto ».
-4. Ouvrir un voyage avec deux destinations ou plus : une troisième pastille « Héberg. » apparaît. La toucher sous un jour qui n'est pas le dernier : le formulaire d'hébergement s'ouvre avec l'arrivée ce jour-là et une nuit.
+1. Ouvrir un voyage et déplier une destination : il n'y a plus d'en-tête de jour. La date est à gauche, sur le fil (« lun. 12 » puis « J2 », petit et gris), avec un point dessous. Le jour d'arrivée et celui de départ ont leur pastille violette sous le point.
+2. Chaque jour a sa carte blanche, avec ses moments séparés par un trait fin, ou « Rien de prévu ». Sous chaque carte, il y a deux pastilles : « Resto » et « Spot ». C'est pareil en road trip, sans pastille d'hébergement.
+3. Toucher « Spot » sous le mardi : le formulaire « Nouveau spot » s'ouvre directement, avec le mardi déjà choisi. Même chose pour « Resto ».
+4. Le ＋ du haut de « Le trajet » est inchangé : il ajoute toujours une destination, un transport, un hébergement, etc.
 5. Avec TalkBack : la date se lit « lundi 12 avril, jour 2 », et une pastille se lit « Ajouter un spot, le lundi 12 avril ».
 6. En suiveur (sans participer au voyage) : les dates et les cartes sont là, mais aucune pastille.
-7. Sur la page d'une destination (« Au programme »), même présentation, et « Ajouter un hébergement » reste en haut.
+7. Sur la page d'une destination (« Au programme »), la présentation est la même et « Ajouter un hébergement » reste en haut.

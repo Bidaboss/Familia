@@ -132,7 +132,7 @@ internal fun DestinationPage(
             DestinationCard(container, success, line, row, actions, links)
             StepPhrasesTile(container, row.step, links.onOpenPhrases)
             StepMoneyTile(container, row.step, links.onOpenMoney)
-            Programme(row, actions, multi = line.destinations.size >= 2)
+            Programme(row, actions)
             Souvenirs(row, name, actions)
             PlaceAnecdoteTile(row.step.place, container?.placeAnecdotes)
             links.onAllAbout?.let { open ->
@@ -269,10 +269,10 @@ private fun DayField(label: String, day: String, onClick: (() -> Unit)?, modifie
  * each day of the stay with « + Ajouter » for who goes, then « À caser ».
  */
 @Composable
-private fun Programme(row: TimelineRow.Destination, actions: TimelineActions, multi: Boolean) {
+private fun Programme(row: TimelineRow.Destination, actions: TimelineActions) {
     if (!hasProgramme(row, actions) && actions.onAddPlace == null) return
     SectionTitle(stringResource(R.string.destination_programme))
-    DayProgramme(row, actions, full = true, multi = multi)
+    DayProgramme(row, actions, full = true)
 }
 
 /** « Au programme », « Souvenirs » (vague 2): a title over its cards, read as a heading. */

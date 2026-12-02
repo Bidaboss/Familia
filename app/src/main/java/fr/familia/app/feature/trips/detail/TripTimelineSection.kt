@@ -254,7 +254,6 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
                     DestinationRow(
                     trip = trip,
                     row = row,
-                    multi = line.destinations.size >= 2,
                     expanded = (id in opened) != (id in flipped),
                     onToggle = { flipped = if (id in flipped) flipped - id else flipped + id },
                     plusBlocked = plus is NightsChange.Blocked,
@@ -437,8 +436,6 @@ private fun DestinationRow(
     onChange: (Int) -> Unit,
     expanded: Boolean = true,
     onToggle: (() -> Unit)? = null,
-    /** Two destinations or more (road trip): the gaps of the days also offer « Héberg. ». */
-    multi: Boolean = false,
 ) {
     val name = placeName(row.step)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -543,8 +540,8 @@ private fun DestinationRow(
         val photos = actions.photos[row.step.id].orEmpty()
         val notes = actions.voiceNotes[row.step.id].orEmpty()
         // Récit 122, carte par jour: the accommodation band, then every day of the stay, then « À caser ».
-        // Ajouter-pastilles D: the dates of the days sit on the thread, in the column of the rounds.
-        DayProgramme(row, actions, full = false, multi = multi)
+        // Ajouter-pastilles (décision finale): the dates of the days sit on the thread, in the column of the rounds.
+        DayProgramme(row, actions, full = false)
         // E-50: no card with only the add-photo icon; the photos are added from the page of the destination.
         if (photos.isNotEmpty() || notes.isNotEmpty()) {
             Column(
