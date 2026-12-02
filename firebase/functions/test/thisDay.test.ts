@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import {
-  eventsPageUrl, feedUrl, pickEvents, plain, readThisDay, THIS_DAY, thisDayFrom, thumbnailAt, wikimediaUrl, type FeedFetcher,
+  eventsPageUrl, feedUrl, pickEvents, plain, purgeOldDays, readThisDay, THIS_DAY, thisDayFrom, thumbnailAt, wikimediaUrl, type FeedFetcher,
 } from '../src/thisDay';
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Start these tests with the emulator: npm run test:functions');
@@ -142,5 +142,21 @@ describe('once a day, in arrivalReminder', () => {
     assert.equal(await readThisDay(db, async () => { throw new Error('down'); }, MORNING), null);
     const days = (await db.collection(THIS_DAY).get()).docs.map((d) => d.id);
     assert.deepEqual(days, ['2026-12-01']);
+  });
+
+  test('a day older than 30 days goes with the next day written, the 30 last stay', async () => {
+    for (const day of ['2026-10-01', '2026-11-01', '2026-11-02', '2026-11-30']) {
+      await db.collection(THIS_DAY).doc(day).set({ day, imageUrl: null, events: [] });
+    }
+    await readThisDay(db, async () => feed(), MORNING);
+    const days = (await db.collection(THIS_DAY).get()).docs.map((d) => d.id);
+    assert.deepEqual(days, ['2026-11-02', '2026-11-30', '2026-12-02']);
+    assert.equal(await purgeOldDays(db, '2026-12-02'), 0);
+  });
+
+  test('the old days go even while Wikimedia does not answer', async () => {
+    await db.collection(THIS_DAY).doc('2026-10-31').set({ day: '2026-10-31', imageUrl: null, events: [] });
+    await readThisDay(db, async () => { throw new Error('down'); }, MORNING);
+    assert.equal((await db.collection(THIS_DAY).get()).size, 0);
   });
 });

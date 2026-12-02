@@ -5,6 +5,8 @@
 //                          kept (no purge). It holds the address of the image on Wikimedia (never a
 //                          copy in Storage), its caption in French, its credit (author, licence),
 //                          the page of the file, and three events of that date (year and text).
+//                          Removed once older than [THIS_DAY_KEPT_DAYS] days (accord de l'admin,
+//                          02/12): Wikimedia content only, no data of a member.
 //
 // Read in arrivalReminder (every 30 min), with no new onSchedule: the first run from 6 h in Paris
 // reads the feed; a failure is tried again at the next run; a day without an answer has no
@@ -14,8 +16,8 @@
 // replaced by it, 2026). The request carries a generic User-Agent with the address of the
 // project, as the policy of Wikimedia asks, and nothing of the family.
 
-import { FieldValue, type Firestore } from 'firebase-admin/firestore';
-import { parisDay } from './logic';
+import { FieldPath, FieldValue, type Firestore } from 'firebase-admin/firestore';
+import { addDays, parisDay } from './logic';
 
 export const THIS_DAY = 'thisDay';
 
@@ -24,6 +26,9 @@ export const THIS_DAY_HOUR = 6;
 
 /** The width asked of Wikimedia: one of its standard thumbnail steps, close to the 1 080 px of the card. */
 export const THIS_DAY_WIDTH = 1280;
+
+/** A day older than this many days goes, with its card (no space taken for nothing). */
+export const THIS_DAY_KEPT_DAYS = 30;
 
 /** How many events of the date the card shows. */
 export const THIS_DAY_EVENTS = 3;
@@ -171,16 +176,33 @@ function parisHour(now: Date): number {
   return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' }).format(now));
 }
 
+/** Removes the days older than [THIS_DAY_KEPT_DAYS] days before [today]. Returns how many went. */
+export async function purgeOldDays(db: Firestore, today: string): Promise<number> {
+  const cutoff = addDays(today, -THIS_DAY_KEPT_DAYS);
+  const old = await db.collection(THIS_DAY).where(FieldPath.documentId(), '<', cutoff).limit(200).get();
+  if (old.empty) return 0;
+  const batch = db.batch();
+  old.docs.forEach((d) => batch.delete(d.ref));
+  await batch.commit();
+  return old.size;
+}
+
 /**
- * The run of every 30 minutes: from [THIS_DAY_HOUR] in Paris, the day without its document reads
- * the feed and writes it. One read only once the day is written. A failure or an empty feed
- * writes nothing: the next run tries again, until the end of the day. Returns what was written.
+ * The run of every 30 minutes: from [THIS_DAY_HOUR] in Paris, the day without its document first
+ * removes the days older than 30 days, then reads the feed and writes the day. One read only once
+ * the day is written. A failure or an empty feed writes nothing: the next run tries again, until
+ * the end of the day. Returns what was written.
  */
 export async function readThisDay(db: Firestore, fetcher: FeedFetcher, now: Date): Promise<ThisDay | null> {
   if (parisHour(now) < THIS_DAY_HOUR) return null;
   const day = parisDay(now);
   const ref = db.collection(THIS_DAY).doc(day);
   if ((await ref.get()).exists) return null;
+  try {
+    await purgeOldDays(db, day);
+  } catch (e) {
+    console.warn('thisDay purge', e instanceof Error ? e.message : e);
+  }
   let found: ThisDay | null;
   try {
     found = thisDayFrom(await fetcher(feedUrl(day)), day);
