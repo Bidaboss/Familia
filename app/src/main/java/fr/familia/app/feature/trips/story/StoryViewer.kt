@@ -77,10 +77,10 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import fr.familia.app.R
+import fr.familia.app.core.video.VideoCache
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.GazetteReactions
 import fr.familia.app.core.data.GazetteThread
@@ -546,7 +546,8 @@ private fun StoryVideoStage(
         if (shown != null && !inspection) {
             val context = LocalContext.current
             val player = remember(shown) {
-                ExoPlayer.Builder(context).build().apply {
+                // From the phone when this video was already seen (VideoCache).
+                VideoCache.player(context, shown).apply {
                     setMediaItem(MediaItem.fromUri(shown))
                     prepare()
                 }

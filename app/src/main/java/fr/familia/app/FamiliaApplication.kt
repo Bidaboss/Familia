@@ -4,6 +4,7 @@ import android.app.Application
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.disk.DiskCache
+import fr.familia.app.core.cache.CacheSweep
 import fr.familia.app.core.crash.CrashCatcher
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.FirebaseAppContainer
@@ -25,6 +26,22 @@ class FamiliaApplication : Application(), ImageLoaderFactory {
         container = FirebaseAppContainer(this)
         networkMonitor = NetworkMonitor(this)
         NotificationChannels.create(this)
+        sweepCache()
+    }
+
+    /**
+     * The photos taken and the films made more than a week ago leave the cache folder, away from the
+     * start of the app (lot « appli plus rapide »): they were never emptied before.
+     */
+    private fun sweepCache() {
+        val folders = CacheSweep.FOLDERS.map { cacheDir.resolve(it) }
+        Thread({
+            try {
+                CacheSweep.sweep(folders, System.currentTimeMillis())
+            } catch (e: Exception) {
+                // A file that cannot be removed stays until the next start.
+            }
+        }, "familia-cache-sweep").apply { priority = Thread.MIN_PRIORITY }.start()
     }
 
     /**

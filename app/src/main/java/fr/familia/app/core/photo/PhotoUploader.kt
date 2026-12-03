@@ -22,7 +22,12 @@ fun interface PhotoUploader {
     suspend fun takenAt(source: String): Instant? = null
 }
 
-class StoragePhotoUploader(private val encoder: PhotoEncoder, private val storage: PhotoStorage) : PhotoUploader {
+class StoragePhotoUploader(
+    private val encoder: PhotoEncoder,
+    private val storage: PhotoStorage,
+    /** Told once the photo at this source is sent: the picture taken with the camera is removed from the cache. */
+    private val sent: (source: String) -> Unit = {},
+) : PhotoUploader {
     override suspend fun upload(source: String, photoPath: String, thumbnailPath: String) = upload(source, photoPath, thumbnailPath) { }
 
     override suspend fun upload(source: String, photoPath: String, thumbnailPath: String, onProgress: (Float) -> Unit) {
@@ -36,6 +41,7 @@ class StoragePhotoUploader(private val encoder: PhotoEncoder, private val storag
             launch { storage.upload(photoPath, photo) { done -> photoDone = done; onProgress((photoDone * photo.size + thumbnailDone * thumbnail.size) / total) } }
             launch { storage.upload(thumbnailPath, thumbnail) { done -> thumbnailDone = done; onProgress((photoDone * photo.size + thumbnailDone * thumbnail.size) / total) } }
         }
+        sent(source)
     }
 
     override suspend fun takenAt(source: String): Instant? = encoder.takenAt(Uri.parse(source))
