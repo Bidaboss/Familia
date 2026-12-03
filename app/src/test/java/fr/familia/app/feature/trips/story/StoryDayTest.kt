@@ -57,6 +57,18 @@ class StoryDayTest {
     }
 
     @Test
+    fun `the orange dot to see, until this phone opened the story as it is`() {
+        val other = story(day, "sam" to StoryEntry("Sam", listOf("sam_1", "sam_2"), emptyList()))
+        assertTrue(StoryDay.toSee("t1", listOf(other), null, "lou"))
+        assertFalse(StoryDay.toSee("t1", listOf(other), mapOf("story:t1:$day" to 2), "lou"))
+        // Someone completed it since: to see again.
+        assertTrue(StoryDay.toSee("t1", listOf(other), mapOf("story:t1:$day" to 1), "lou"))
+        // Only mine: nothing to see.
+        val mine = story(day, "lou" to StoryEntry("Lou", listOf("lou_1"), emptyList()))
+        assertFalse(StoryDay.toSee("t1", listOf(mine), null, "lou"))
+    }
+
+    @Test
     fun `days to come greyed at the top, today, then the days with a story`() {
         val before = story(LocalDate.of(2027, 7, 10), "lou" to StoryEntry("Lou", listOf("lou_1"), emptyList()))
         val rows = StoryDay.rows(trip, day, listOf(before))
