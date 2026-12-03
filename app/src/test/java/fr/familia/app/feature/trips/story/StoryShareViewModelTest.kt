@@ -71,7 +71,7 @@ class StoryShareViewModelTest {
     }
 
     @Test
-    fun `nothing over 10 elements: the story already holds some`() {
+    fun `nothing over 10 elements, the story already holds some`() {
         val stories = FakeStories()
         val model = StoryShareViewModel(stories, null, "t1", lou)
         val full = TripStory(day, "sam", "Sam", "", mapOf("sam" to fr.familia.app.core.data.StoryEntry("Sam", (1..9).map { "sam_$it" }, emptyList())), null)
