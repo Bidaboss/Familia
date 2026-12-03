@@ -30,8 +30,6 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ZoomOut
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,6 +46,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -55,6 +54,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -255,7 +255,7 @@ private fun ThisDayEvents(day: ThisDay, open: Boolean, onToggle: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .clickable(onClick = onToggle)
             .semantics { role = Role.Button; stateDescription = state }
             .padding(horizontal = 14.dp),
@@ -326,22 +326,9 @@ fun ThisDayViewer(day: ThisDay, onClose: () -> Unit) {
             }
             AnimatedVisibility(chrome, enter = fadeIn(), exit = fadeOut(), modifier = Modifier.fillMaxSize()) {
                 Box(Modifier.fillMaxSize()) {
-                    val round = IconButtonDefaults.iconButtonColors(containerColor = Color.White.copy(alpha = 0.15f), contentColor = Color.White)
-                    IconButton(
-                        onClick = onClose,
-                        colors = round,
-                        modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(14.dp).size(48.dp).clip(CircleShape),
-                    ) {
-                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.photo_viewer_close))
-                    }
+                    RoundButton(Icons.Outlined.Close, stringResource(R.string.photo_viewer_close), onClose, Modifier.align(Alignment.TopStart))
                     if (zoom.zoomed) {
-                        IconButton(
-                            onClick = { zoom.reset() },
-                            colors = round,
-                            modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(14.dp).size(48.dp).clip(CircleShape),
-                        ) {
-                            Icon(Icons.Outlined.ZoomOut, contentDescription = stringResource(R.string.this_day_normal_size))
-                        }
+                        RoundButton(Icons.Outlined.ZoomOut, stringResource(R.string.this_day_normal_size), { zoom.reset() }, Modifier.align(Alignment.TopEnd))
                     }
                     Column(
                         Modifier
@@ -364,7 +351,7 @@ fun ThisDayViewer(day: ThisDay, onClose: () -> Unit) {
                                 contentAlignment = Alignment.Center,
                                 modifier = Modifier
                                     .padding(top = 12.dp)
-                                    .heightIn(min = 48.dp)
+                                    .heightIn(min = 56.dp)
                                     .clip(CircleShape)
                                     .border(1.5.dp, Color.White.copy(alpha = 0.53f), CircleShape)
                                     .clickable(role = Role.Button) { runCatching { uri.openUri(page) } }
@@ -376,6 +363,25 @@ fun ThisDayViewer(day: ThisDay, onClose: () -> Unit) {
                     }
                 }
             }
+        }
+    }
+}
+
+/** A round button of the viewer: drawn at 48 dp (maquette), touched on 56 dp (règle du projet). */
+@Composable
+private fun RoundButton(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .safeDrawingPadding()
+            .padding(10.dp)
+            .size(56.dp)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClickLabel = label, onClick = onClick)
+            .semantics { contentDescription = label },
+    ) {
+        Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.15f)), contentAlignment = Alignment.Center) {
+            Icon(icon, contentDescription = null, tint = Color.White)
         }
     }
 }
