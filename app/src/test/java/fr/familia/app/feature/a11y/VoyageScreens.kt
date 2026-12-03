@@ -325,7 +325,7 @@ internal object VoyageScreens {
                 IndexedAlbum("events:e1", AlbumKind.Event, "e1", "Pique-nique au lac", LocalDate.of(2026, 11, 4), YearMonth.of(2026, 11), 12, coverAuthor = "Noé"),
                 IndexedAlbum("trips:t1", AlbumKind.Trip, "t1", "Corse", LocalDate.of(2026, 8, 2), YearMonth.of(2026, 8), 40, restricted = true),
             )
-            AlbumsByMonthScreen(AlbumListUiState(loading = false, albums = albums), LocalDate.of(2026, 11, 20), {}, {}, {}, {}, {}, {}, onNewAlbum = {})
+            AlbumsByMonthScreen(AlbumListUiState(loading = false, albums = albums), LocalDate.of(2026, 11, 20), {}, {}, {}, {}, {}, {}, onNewAlbum = {}, onOpenYear = {})
         },
         screen("an album v2, its grid") {
             val album = IndexedAlbum("events:e1", AlbumKind.Event, "e1", "Pique-nique au lac", LocalDate.of(2026, 11, 4), YearMonth.of(2026, 11), 4)
