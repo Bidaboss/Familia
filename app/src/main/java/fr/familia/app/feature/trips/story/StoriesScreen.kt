@@ -83,6 +83,7 @@ import fr.familia.app.feature.trips.photos.rememberTripAlbum
 import fr.familia.app.feature.trips.photos.tripAlbumFolder
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
+import fr.familia.app.feature.trips.story.end.TripEndFilmSection
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -186,6 +187,15 @@ fun TripStoriesRoute(
         },
         failed = failed,
         onBack = onBack,
+        // La fin du voyage (écran F): the film of the trip and its stories, at the top once the trip is over.
+        top = {
+            TripEndFilmSection(
+                container,
+                trip,
+                currentMember,
+                onOpenStory = viewer?.let { { day: LocalDate -> playing = stories.firstOrNull { it.day == day } } },
+            )
+        },
     )
     if (sharing && success.isParticipant && StoryDay.isDuring(trip, today)) {
         StoryShareSheet(
@@ -226,6 +236,8 @@ fun StoriesScreen(
     onRemoveAll: (TripStory) -> Unit,
     failed: Boolean,
     onBack: () -> Unit,
+    /** Shown above the days: the end of the trip (its film) once it is over. */
+    top: (@Composable () -> Unit)? = null,
 ) {
     val rows = remember(trip, today, stories) { StoryDay.rows(trip, today, stories) }
     val days = remember(trip.startDate, trip.endDate) { TripDays.of(trip) }
@@ -234,6 +246,7 @@ fun StoriesScreen(
     val folder = tripAlbumFolder(trip.id)
     TripPage(title = stringResource(R.string.stories_title), subtitle = subtitle, onBack = onBack) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (top != null) item(key = "end") { top() }
             if (failed) item(key = "failed") { Text(stringResource(R.string.stories_failed), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB3261E)) }
             if (rows.none { it !is StoryDay.Row.Coming }) {
                 item(key = "none") { Text(stringResource(R.string.stories_none), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(4.dp)) }
