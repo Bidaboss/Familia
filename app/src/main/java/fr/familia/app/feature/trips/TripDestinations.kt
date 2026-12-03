@@ -81,6 +81,10 @@ data class TripPhotosDestination(val tripId: String, val photoId: String? = null
 @Serializable
 data class TripPackingDestination(val tripId: String, val open: String? = null)
 
+/** « Stories » of [tripId] (récit 142): one card per day; [share] opens « Ma story » at once. */
+@Serializable
+data class TripStoriesDestination(val tripId: String, val share: Boolean = false)
+
 /** The page of the place [placeId] of [tripId] (récit 103): an accommodation, a restaurant or a spot. */
 @Serializable
 data class TripPlaceDestination(val tripId: String, val placeId: String)
