@@ -133,18 +133,23 @@ private fun drawCropped(canvas: Canvas, photo: Bitmap, box: RectF) {
     canvas.drawRoundRect(box, 40f, 40f, Paint(Paint.ANTI_ALIAS_FLAG).apply { this.shader = shader })
 }
 
+/** Draws the image of [content] into the cache folder shares/, replaced at each share, and gives its address for the other app. */
+internal fun writeShareImage(context: Context, content: ShareContent): android.net.Uri {
+    val folder = File(context.cacheDir, "shares").apply { mkdirs() }
+    val file = File(folder, "familia.png")
+    val bitmap = drawShareCard(context, content)
+    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    bitmap.recycle()
+    return FileProvider.getUriForFile(context, "${context.packageName}.photos", file)
+}
+
 /**
  * Opens the share sheet of Android with the image, the text and the link. The image is written
  * to the cache folder shares/ (res/xml/photo_paths.xml), replaced at each share. Returns false
  * when the phone has no app to share with.
  */
 fun shareContent(context: Context, content: ShareContent, chooserTitle: String): Boolean {
-    val folder = File(context.cacheDir, "shares").apply { mkdirs() }
-    val file = File(folder, "familia.png")
-    val bitmap = drawShareCard(context, content)
-    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
-    bitmap.recycle()
-    val uri = FileProvider.getUriForFile(context, "${context.packageName}.photos", file)
+    val uri = writeShareImage(context, content)
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "image/png"
         putExtra(Intent.EXTRA_STREAM, uri)
