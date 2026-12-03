@@ -45,6 +45,9 @@ sealed interface SquareLook {
 
     /** [ShareContent.photo] full frame, a dark veil at the bottom; the gradient [fallback] without it. */
     data class Photo(val fallback: Gradient) : SquareLook
+
+    /** « Inviter dans Familia » (carte 6 of the mock-up): cream, the tree in a golden round, centred texts, a rust button. */
+    data object Invite : SquareLook
 }
 
 /**
@@ -73,6 +76,7 @@ val PollLook = SquareLook.Gradient(listOf(0xFF1F5A7A.toInt(), 0xFF3C8FB0.toInt()
 
 /** Draws the square card [card] of [content]. No network, no data beyond what the image shows. */
 internal fun drawSquareShareCard(context: Context, content: ShareContent, card: SquareCard): Bitmap {
+    if (card.look == SquareLook.Invite) return drawInviteCard(context, content, card)
     val bitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     val photo = content.photo.takeIf { card.look is SquareLook.Photo }
@@ -82,6 +86,7 @@ internal fun drawSquareShareCard(context: Context, content: ShareContent, card: 
             val gradient = when (val look = card.look) {
                 is SquareLook.Gradient -> look
                 is SquareLook.Photo -> look.fallback
+                SquareLook.Invite -> error("drawn by drawInviteCard")
             }
             canvas.drawPaint(Paint().apply { shader = gradient170(gradient) })
         }
@@ -125,6 +130,66 @@ internal fun drawSquareShareCard(context: Context, content: ShareContent, card: 
     return bitmap
 }
 
+private const val INVITE_CREAM = 0xFFFFF6F0.toInt()
+private const val INVITE_GOLD = 0xFFF3D9A8.toInt()
+private const val INVITE_RUST = 0xFFB5541C.toInt()
+private const val INVITE_INK = 0xFF231A16.toInt()
+private const val INVITE_SOFT = 0xFF53443D.toInt()
+
+/**
+ * « Inviter dans Familia »: the tree in its golden round with four rust dots, the title and the line
+ * centred, the rust button « Installe Familia » centred at the bottom. No token, no link on it.
+ */
+private fun drawInviteCard(context: Context, content: ShareContent, card: SquareCard): Bitmap {
+    val bitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    canvas.drawColor(INVITE_CREAM)
+    canvas.save()
+    canvas.scale(S, S)
+    val nunito = ResourcesCompat.getFont(context, R.font.nunito) ?: Typeface.SANS_SERIF
+    val fraunces = ResourcesCompat.getFont(context, R.font.fraunces) ?: Typeface.SERIF
+
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    paint.color = INVITE_GOLD
+    canvas.drawCircle(170f, 112f, 64f, paint)
+    paint.color = INVITE_RUST
+    paint.alpha = (0.85f * 255).toInt()
+    for ((x, y, r) in listOf(Triple(86f, 62f, 6f), Triple(262f, 78f, 5f), Triple(64f, 150f, 4f), Triple(282f, 150f, 6f))) canvas.drawCircle(x, y, r, paint)
+    card.icon?.let { icon ->
+        val tree = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            textSize = 68f
+            textAlign = Paint.Align.CENTER
+        }
+        canvas.drawText(icon, 170f, 134f, tree)
+    }
+
+    // The button, centred at the bottom.
+    val label = squarePaint(nunito, 13f, WHITE)
+    val pillHeight = squareLineHeight(label) + 8f * 2
+    val pillWidth = 15f * 2 + label.measureText(card.button)
+    squarePill(canvas, card.button, label, left = 170f - pillWidth / 2, top = 340f - FOOT_BOTTOM - pillHeight, padX = 15f, padY = 8f, fill = INVITE_RUST)
+
+    // The texts, centred, ending 70 above the bottom.
+    val width = (340f - 2 * SIDE).toInt()
+    val body = card.body?.takeIf { it.isNotBlank() }?.let { layout(it, squarePaint(nunito, 15f, INVITE_SOFT, weight = 700), width, card.bodyLines, 15f * 1.3f, centred = true) }
+    val title = layout(card.title ?: content.title, squarePaint(fraunces, 27f, INVITE_INK), width, 2, 27f * 1.07f, centred = true)
+    val bottom = 340f - 70f
+    val bodyTop = if (body != null) bottom - body.height else bottom
+    val titleTop = (if (body != null) bodyTop - 8f else bottom) - title.height
+    canvas.save()
+    canvas.translate(SIDE, titleTop)
+    title.draw(canvas)
+    canvas.restore()
+    if (body != null) {
+        canvas.save()
+        canvas.translate(SIDE, bodyTop)
+        body.draw(canvas)
+        canvas.restore()
+    }
+    canvas.restore()
+    return bitmap
+}
+
 /** The title on two lines at most, the body under it on [SquareCard.bodyLines] at most, both ending above the foot. */
 private fun drawSquareTexts(canvas: Canvas, titleText: String, card: SquareCard, nunito: Typeface, fraunces: Typeface) {
     val width = (340f - 2 * SIDE).toInt()
@@ -146,9 +211,9 @@ private fun drawSquareTexts(canvas: Canvas, titleText: String, card: SquareCard,
     }
 }
 
-private fun layout(text: String, paint: TextPaint, width: Int, maxLines: Int, lineHeight: Float): StaticLayout =
+private fun layout(text: String, paint: TextPaint, width: Int, maxLines: Int, lineHeight: Float, centred: Boolean = false): StaticLayout =
     StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
-        .setAlignment(Layout.Alignment.ALIGN_NORMAL)
+        .setAlignment(if (centred) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
         .setMaxLines(maxLines)
         .setEllipsize(TextUtils.TruncateAt.END)
         .setIncludePad(false)
