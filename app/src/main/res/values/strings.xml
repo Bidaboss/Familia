@@ -2656,8 +2656,8 @@
     <string name="home_todo_title">À faire pour moi</string>
     <string name="home_r1_greeting">Bonjour %1$s</string>
     <string name="home_photo_greeting">Bonjour %1$s 👋</string>
-    <string name="home_photo_my_day">Ma journée</string>
-    <!-- Le bandeau « Ma journée » en haut de la gazette (piste B, 29/11) -->
+    <string name="home_photo_my_day">À la une</string>
+    <!-- Le bandeau « À la une » (ex « Ma journée ») en haut de la gazette (piste B, 29/11) -->
     <string name="home_banner_to_answer">à répondre</string>
     <plurals name="home_banner_count">
         <item quantity="one">%1$d à répondre</item>
@@ -2667,7 +2667,7 @@
     <string name="home_banner_folded">replié</string>
     <string name="home_banner_unfolded">déplié</string>
     <string name="home_banner_planning">Tout voir dans le Planning ›</string>
-    <string name="home_banner_pill_a11y">Ma journée, %1$s. Revenir en haut</string>
+    <string name="home_banner_pill_a11y">À la une, %1$s. Revenir en haut</string>
     <string name="home_banner_reply">Répondre</string>
     <string name="home_banner_see">Voir</string>
     <string name="home_banner_open">Ouvrir</string>
@@ -2832,9 +2832,9 @@
     <string name="home_trips_all">Tous les voyages</string>
     <string name="home_trip_ongoing">En cours</string>
     <string name="help_screen_home_title">La gazette</string>
-    <string name="help_screen_home_body">• Les nouvelles de la famille, les plus récentes en haut\n• ♡ aimer, 💬 commenter, @ mentionner\n• « ＋ Publier » : un mot, des photos, où tu es, un sondage\n• « Ma journée » : ce qui t\'attend aujourd\'hui</string>
+    <string name="help_screen_home_body">• Les nouvelles de la famille, les plus récentes en haut\n• ♡ aimer, 💬 commenter, @ mentionner\n• « ＋ Publier » : un mot, des photos, où tu es, un sondage\n• « À la une » : ce qui t\'attend aujourd\'hui</string>
     <string name="help_topic_home_title">La gazette</string>
-    <string name="help_topic_home_body">• Le fil de la famille : photos, mots, événements, étapes de voyage\n• Plusieurs photos : une mosaïque ; touche pour ouvrir la publication\n• « ＋ Publier » pour partager\n• « Ma journée » : ce que tu as à faire aujourd\'hui</string>
+    <string name="help_topic_home_body">• Le fil de la famille : photos, mots, événements, étapes de voyage\n• Plusieurs photos : une mosaïque ; touche pour ouvrir la publication\n• « ＋ Publier » pour partager\n• « À la une » : ce que tu as à faire aujourd\'hui</string>
     <!-- Thèmes au choix (DESIGN-7) -->
     <string name="appearance_title">Apparence</string>
     <string name="appearance_theme_title">Thème</string>
