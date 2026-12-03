@@ -136,7 +136,9 @@ private fun drawCropped(canvas: Canvas, photo: Bitmap, box: RectF) {
 /** Draws the image of [content] into the cache folder shares/, replaced at each share, and gives its address for the other app. */
 internal fun writeShareImage(context: Context, content: ShareContent): android.net.Uri {
     val folder = File(context.cacheDir, "shares").apply { mkdirs() }
-    val file = File(folder, "familia.png")
+    // A new name at each share: with the same address, the other app showed the thumbnail of the previous image (retour du 03/12).
+    folder.listFiles { f -> f.name.startsWith("familia") && f.name.endsWith(".png") }?.forEach { runCatching { it.delete() } }
+    val file = File(folder, "familia-${System.currentTimeMillis()}.png")
     val bitmap = drawShareCard(context, content)
     file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
     bitmap.recycle()
