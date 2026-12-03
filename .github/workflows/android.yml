@@ -168,6 +168,20 @@ jobs:
             done
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # Public by nature (AUDIT-7): the SHA-1 of the test key, to restrict the Android API key of
+      # google-services.json to fr.familia.app.test signed with it (docs/firebase-setup.md).
+      - name: Show the fingerprint of the test key
+        if: ${{ env.FAMILIA_TEST_KEYSTORE_BASE64 != '' }}
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          apk=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
+          {
+            echo "### Empreinte de la clé de test"
+            echo '```'
+            "$apksigner" verify --print-certs "$apk" | grep -E "SHA-1|SHA-256" | head -n 2
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Upload test APK
         uses: actions/upload-artifact@v4
         with:

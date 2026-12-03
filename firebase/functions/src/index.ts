@@ -14,6 +14,8 @@ import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { catchUpTravelPlaceCopies, syncTravelPlaceCopies } from './travelPlaces';
 import { sendDepartureReminders } from './departures';
 import { onRequest } from 'firebase-functions/v2/https';
+import { beforeUserCreated, HttpsError } from 'firebase-functions/v2/identity';
+import { mayCreateAccount, NOT_IN_FAMILY } from './signupGate';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
 import {
@@ -1274,4 +1276,14 @@ export const calendarFeed = onRequest({ cors: false }, async (req, res) => {
 // The accommodations, restaurants and spots of a destination (récit 103) go with it.
 export const onStepDeletedPlaces = onDocumentDeleted('trips/{tripId}/steps/{stepId}', async (event) => {
   await deleteStepPlaces(getFirestore(), event.params.tripId, event.params.stepId);
+});
+
+// « Verrouiller les inscriptions » (AUDIT-7, signupGate.ts): an address outside the family list
+// cannot even create an account. Errors refuse too: Google then refuses the sign-up, and the
+// person can try again a minute later.
+export const beforeFamilySignUp = beforeUserCreated(async (event) => {
+  const user = event.data;
+  if (!(await mayCreateAccount(getFirestore(), user?.email, user?.emailVerified))) {
+    throw new HttpsError('permission-denied', NOT_IN_FAMILY);
+  }
 });
