@@ -36,8 +36,6 @@ class PhraseBookTest {
         assertEquals(PhraseLanguage.Portuguese, PhraseBook.languageOf("BR"))
         assertEquals(PhraseLanguage.German, PhraseBook.languageOf("AT"))
         assertEquals(PhraseLanguage.Norwegian, PhraseBook.languageOf("no"))
-        assertEquals(PhraseLanguage.Swedish, PhraseBook.languageOf("SE"))
-        assertEquals(PhraseLanguage.Danish, PhraseBook.languageOf("DK"))
     }
 
     @Test

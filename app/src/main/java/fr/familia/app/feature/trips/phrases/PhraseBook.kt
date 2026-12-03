@@ -18,8 +18,6 @@ enum class PhraseLanguage(val frenchName: String, val locale: Locale) {
     English("anglais", Locale("en", "GB")),
     Dutch("néerlandais", Locale("nl", "NL")),
     Norwegian("norvégien", Locale("nb", "NO")),
-    Swedish("suédois", Locale("sv", "SE")),
-    Danish("danois", Locale("da", "DK")),
 }
 
 object PhraseBook {
@@ -32,8 +30,6 @@ object PhraseBook {
         "GB", "IE", "US", "AU", "NZ", "MT" -> PhraseLanguage.English
         "NL" -> PhraseLanguage.Dutch
         "NO", "SJ" -> PhraseLanguage.Norwegian
-        "SE", "AX" -> PhraseLanguage.Swedish
-        "DK", "FO", "GL" -> PhraseLanguage.Danish
         else -> null
     }
 
@@ -49,8 +45,6 @@ object PhraseBook {
         PhraseLanguage.English -> ENGLISH
         PhraseLanguage.Dutch -> DUTCH
         PhraseLanguage.Norwegian -> NORWEGIAN
-        PhraseLanguage.Swedish -> SWEDISH
-        PhraseLanguage.Danish -> DANISH
     }
 
     const val COUNT = 10
@@ -144,31 +138,5 @@ object PhraseBook {
         Phrase("Je ne comprends pas", "Jeg forstår ikke", "yaï for-stor i-ke"),
         Phrase("À l'aide !", "Hjelp!", "yèlp"),
         Phrase("Une table pour deux", "Et bord til to", "èt bour til tou"),
-    )
-
-    private val SWEDISH = listOf(
-        Phrase("Bonjour", "Hej", "hèï"),
-        Phrase("Merci", "Tack", "tak"),
-        Phrase("S'il vous plaît", "Snälla", "snè-la"),
-        Phrase("Excusez-moi", "Ursäkta", "our-chèk-ta"),
-        Phrase("Combien ça coûte ?", "Hur mycket kostar det?", "hur mu-ké kos-tar dé"),
-        Phrase("L'addition, s'il vous plaît", "Notan, tack", "nou-tan, tak"),
-        Phrase("Où est… ?", "Var är…?", "var èr"),
-        Phrase("Je ne comprends pas", "Jag förstår inte", "ya feur-stor in-té"),
-        Phrase("À l'aide !", "Hjälp!", "yèlp"),
-        Phrase("Une table pour deux", "Ett bord för två", "èt bourd feur tvo"),
-    )
-
-    private val DANISH = listOf(
-        Phrase("Bonjour", "Hej", "haï"),
-        Phrase("Merci", "Tak", "tak"),
-        Phrase("S'il vous plaît", "Vær så venlig", "vèr so vèn-li"),
-        Phrase("Excusez-moi", "Undskyld", "onn-skul"),
-        Phrase("Combien ça coûte ?", "Hvad koster det?", "va kos-ter dé"),
-        Phrase("L'addition, s'il vous plaît", "Regningen, tak", "raï-ning-en, tak"),
-        Phrase("Où est… ?", "Hvor er…?", "vor èr"),
-        Phrase("Je ne comprends pas", "Jeg forstår ikke", "yaï for-stor ig-ue"),
-        Phrase("À l'aide !", "Hjælp!", "yèlp"),
-        Phrase("Une table pour deux", "Et bord til to", "èt bor til to"),
     )
 }
