@@ -3436,6 +3436,11 @@ Avant l'essai, il faut publier Firebase (règles, Storage et fonctions). Il faut
 8. Un voyage terminé sans story garde son ancien film fait avec les photos de l'album.
 9. Rappel du soir : pendant un voyage, ajouter une photo à l'album sans la partager en story. À 20 h, « <voyage> : ta story du jour ? ». Si la story du jour existe déjà : « Ajoute tes photos à la story de <voyage> ». Une seule fois par soir. Il se coupe dans les réglages Android de Familia, « Rappel du soir des stories ».
 
+## Voyages : phrases utiles en norvégien (récit 105, suite)
+
+1. Une étape en Norvège : la tuile « Phrases utiles » apparaît, en norvégien (« Hei », « Takk »…), avec la prononciation à la française.
+2. « Toutes les phrases » : 10 phrases ; le haut-parleur les lit si la voix du téléphone est installée (sinon, le bouton est absent, comme pour les autres langues).
+
 ## Voyages : l'écran Stories après le voyage et le point « à voir » (récit 142, suite)
 
 1. Voyage terminé, avec des stories d'au moins 2 éléments : « 📷 Stories » s'ouvre avec, tout en haut, « Le film du voyage » puis la bande « Les stories » (écran F). Toucher une story de la bande ouvre la visionneuse sur ce jour.
