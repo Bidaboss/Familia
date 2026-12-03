@@ -2285,6 +2285,9 @@
     <string name="share_event_text">%1$s, %2$s. Les détails sont dans Familia :</string>
     <string name="share_event_text_place">%1$s, %2$s, %3$s. Les détails sont dans Familia :</string>
     <string name="share_poll_line">Sondage de la famille</string>
+    <string name="share_poll_tag">📊 Sondage</string>
+    <string name="share_poll_card_line">Un sondage de la famille</string>
+    <string name="share_poll_button">Réponds au sondage</string>
     <string name="share_poll_text">Sondage dans Familia : %1$s Réponds ici :</string>
     <string name="share_trip_text">%1$s, %2$s. Le carnet de voyage est dans Familia :</string>
     <string name="share_goodnews_title">Actualité de %1$s</string>
