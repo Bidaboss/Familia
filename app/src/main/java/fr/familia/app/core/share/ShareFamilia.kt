@@ -29,12 +29,37 @@ fun shareAppMessage(context: Context, ownerFirstName: String?, link: String = Bu
 
 internal fun ownerOr(ownerFirstName: String?, fallback: String): String = ownerFirstName?.trim()?.takeIf { it.isNotEmpty() } ?: fallback
 
-/** Opens the Android share sheet, WhatsApp first when it is installed. */
+/** The image of « Partager Familia » (récit 141, carte 5): the tree, « La famille a son appli », « Installe Familia ». */
+fun inviteShareContent(context: Context): ShareContent = ShareContent(
+    title = context.getString(R.string.share_app_card_title),
+    lines = emptyList(),
+    text = "",
+    link = "",
+    square = SquareCard(
+        tag = "",
+        icon = "🌳",
+        body = context.getString(R.string.share_app_card_line),
+        button = context.getString(R.string.share_app_card_button),
+        look = SquareLook.Invite,
+    ),
+)
+
+/** Opens the Android share sheet, WhatsApp first when it is installed, with the image and the message. */
 fun shareApp(context: Context, ownerFirstName: String?) {
     val text = shareAppMessage(context, ownerFirstName)
+    // Récit 141, carte 5: the cream image « La famille a son appli » goes with the message; no token, no link on it.
+    val image = try {
+        writeShareImage(context, inviteShareContent(context))
+    } catch (e: Exception) {
+        null
+    }
     val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
+        type = if (image != null) "image/png" else "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
+        if (image != null) {
+            putExtra(Intent.EXTRA_STREAM, image)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
     }
     val chooser = Intent.createChooser(send, context.getString(R.string.share_app_chooser))
     whatsApp(context)?.let { pkg ->
