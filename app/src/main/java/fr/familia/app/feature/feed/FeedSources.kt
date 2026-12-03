@@ -26,6 +26,8 @@ fun rememberFeedSources(container: AppContainer?, me: Member, family: Family?, t
             container?.gazettePostRepository?.let { add(PostFeedSource(it)) }
             // Le défi du mois (récit 35 ter): its ticket, on top of the day it was launched.
             container?.defiRepository?.let { add(DefiFeedSource(it, me.id)) }
+            // L'image du jour et Ce jour-là (récit 139): one ticket a day, after the cards of the family.
+            container?.thisDayRepository?.let { add(ThisDayFeedSource(it, today)) }
             // Planning (fil principal): the events put in the Planning, with « J'y vais » and their last comment.
             container?.eventRepository?.let { events ->
                 add(EventFeedSource(events, container.rsvpRepository, container.eventCommentRepository, me.id) { event ->

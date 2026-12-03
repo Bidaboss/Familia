@@ -118,36 +118,60 @@ fun rememberFullScreenPhotos(): FullScreenOpener {
 fun Modifier.opensFullScreen(opener: FullScreenOpener, paths: List<String>, index: Int = 0): Modifier =
     clickable(onClickLabel = opener.label) { opener.open(paths, index) }
 
+/** The zoom of a photo shown big: [zoomed] says when « Taille normale » is useful, [reset] goes back. */
+class PhotoZoom {
+    internal var scale by mutableFloatStateOf(1f)
+    internal var offset by mutableStateOf(Offset.Zero)
+    val zoomed: Boolean get() = scale > 1f
+
+    fun reset() {
+        scale = 1f
+        offset = Offset.Zero
+    }
+}
+
 /**
  * One photo that zooms. One finger on a photo not zoomed is left to the pager, so a swipe still
  * goes to the next photo; two fingers, or one on a zoomed photo, move and zoom it.
  */
 @Composable
 fun ZoomablePhoto(path: String, contentDescription: String? = null) {
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
+    val description = contentDescription ?: stringResource(R.string.photo_full_screen)
+    Zoomable(remember { PhotoZoom() }) { modifier ->
+        StorageImage(path, description, modifier, contentScale = ContentScale.Fit, showLoading = true)
+    }
+}
+
+/**
+ * [content] (given the modifier that zooms it) fills the screen: pinch up to [maxZoom] times, a
+ * double touch zooms toward the place touched and comes back, one finger moves a zoomed photo.
+ * [onTap]: a single touch (a viewer shows or hides its buttons).
+ */
+@Composable
+fun Zoomable(zoom: PhotoZoom, maxZoom: Float = MAX_ZOOM, onTap: (() -> Unit)? = null, content: @Composable (Modifier) -> Unit) {
     var area by remember { mutableStateOf(IntSize.Zero) }
     // Never moved past the edges of the zoomed photo.
-    fun bounded(value: Offset, zoom: Float): Offset {
-        val maxX = area.width * (zoom - 1f) / 2f
-        val maxY = area.height * (zoom - 1f) / 2f
+    fun bounded(value: Offset, scale: Float): Offset {
+        val maxX = area.width * (scale - 1f) / 2f
+        val maxY = area.height * (scale - 1f) / 2f
         return Offset(value.x.coerceIn(-maxX, maxX), value.y.coerceIn(-maxY, maxY))
     }
     Box(
         Modifier
             .fillMaxSize()
             .onSizeChanged { area = it }
-            .pointerInput(Unit) {
+            .pointerInput(onTap) {
                 detectTapGestures(
+                    onTap = onTap?.let { tap -> { _ -> tap() } },
                     onDoubleTap = { at ->
-                        if (scale > 1f) {
-                            scale = 1f
-                            offset = Offset.Zero
+                        if (zoom.zoomed) {
+                            zoom.reset()
                         } else {
                             // Toward the place touched.
                             val center = Offset(area.width / 2f, area.height / 2f)
-                            scale = DOUBLE_TAP_ZOOM
-                            offset = bounded((center - at) * (DOUBLE_TAP_ZOOM - 1f), DOUBLE_TAP_ZOOM)
+                            val target = DOUBLE_TAP_ZOOM.coerceAtMost(maxZoom)
+                            zoom.scale = target
+                            zoom.offset = bounded((center - at) * (target - 1f), target)
                         }
                     },
                 )
@@ -158,29 +182,25 @@ fun ZoomablePhoto(path: String, contentDescription: String? = null) {
                     do {
                         val event = awaitPointerEvent()
                         val fingers = event.changes.count { it.pressed }
-                        if (fingers > 1 || scale > 1f) {
-                            val zoom = (scale * event.calculateZoom()).coerceIn(1f, MAX_ZOOM)
-                            offset = if (zoom == 1f) Offset.Zero else bounded(offset + event.calculatePan(), zoom)
-                            scale = zoom
+                        if (fingers > 1 || zoom.zoomed) {
+                            val scale = (zoom.scale * event.calculateZoom()).coerceIn(1f, maxZoom)
+                            zoom.offset = if (scale == 1f) Offset.Zero else bounded(zoom.offset + event.calculatePan(), scale)
+                            zoom.scale = scale
                             event.changes.forEach { if (it.positionChanged()) it.consume() }
                         }
                     } while (event.changes.any { it.pressed })
                 }
             },
     ) {
-        StorageImage(
-            path,
-            contentDescription ?: stringResource(R.string.photo_full_screen),
+        content(
             Modifier
                 .fillMaxSize()
                 .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    translationX = offset.x
-                    translationY = offset.y
+                    scaleX = zoom.scale
+                    scaleY = zoom.scale
+                    translationX = zoom.offset.x
+                    translationY = zoom.offset.y
                 },
-            contentScale = ContentScale.Fit,
-            showLoading = true,
         )
     }
 }
