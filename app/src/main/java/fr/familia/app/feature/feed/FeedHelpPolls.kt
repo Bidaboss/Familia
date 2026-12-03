@@ -164,7 +164,7 @@ private fun HelpWhen(poll: Poll) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(date.format(DayShort).trimEnd('.').uppercase(Locale.FRANCE), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            Text(date.format(DayShort).trimEnd('.').uppercase(Locale.FRANCE), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             Text("${date.dayOfMonth}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
         }
         Column(Modifier.weight(1f)) {
@@ -221,7 +221,7 @@ private fun HelpAnswer(poll: Poll, votes: List<PollVote>, polls: PollRepository,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.feed_help_poll_said_yes), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
             if (!poll.isComplete) {
-                Text(stringResource(R.string.feed_help_poll_change), fontSize = 13.sp, color = HelpBrown.copy(alpha = 0.75f), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.feed_help_poll_change), fontSize = 14.sp, color = HelpBrown.copy(alpha = 0.75f), fontWeight = FontWeight.SemiBold)
             }
         }
         HelpPollAction.Answer -> {
@@ -246,7 +246,7 @@ private fun HelpAnswer(poll: Poll, votes: List<PollVote>, polls: PollRepository,
                     ) { Text(stringResource(R.string.poll_help_cannot), fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center) }
                 }
                 if (mine == DateAnswer.No) {
-                    Text(stringResource(R.string.poll_help_said_no), fontSize = 13.sp, color = HelpBrown.copy(alpha = 0.75f), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.poll_help_said_no), fontSize = 14.sp, color = HelpBrown.copy(alpha = 0.75f), fontWeight = FontWeight.SemiBold)
                 }
             }
         }

@@ -192,7 +192,7 @@ private fun DetailComment(
             Text(
                 buildAnnotatedString {
                     withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)) { append(comment.authorName) }
-                    if (ago != null) withStyle(SpanStyle(color = DetailCream, fontSize = 13.sp)) { append("  $ago") }
+                    if (ago != null) withStyle(SpanStyle(color = DetailCream, fontSize = 14.sp)) { append("  $ago") }
                 },
             )
             MentionText(comment.text, comment.mentionIds, style = MaterialTheme.typography.bodyLarge.copy(color = Color.White))

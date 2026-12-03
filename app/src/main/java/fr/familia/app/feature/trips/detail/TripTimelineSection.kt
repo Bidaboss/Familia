@@ -354,7 +354,7 @@ fun TimelineAddMenu(expanded: Boolean, onDismiss: () -> Unit, spot: InsertSpot, 
 private fun MenuGroupTitle(text: String) {
     Text(
         text.uppercase(),
-        fontSize = 12.sp,
+        fontSize = 14.sp,
         fontWeight = FontWeight.ExtraBold,
         letterSpacing = 1.sp,
         color = InkMenuSoft,
@@ -385,7 +385,7 @@ private fun EndRow(text: String, day: LocalDate, icon: ImageVector, round: Color
                 Text(text, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp), fontWeight = FontWeight.Bold, color = Ink)
                 Text(
                     frenchDate(day, "EEE d MMMM yyyy").uppercase(java.util.Locale.FRANCE),
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, letterSpacing = 0.3.sp),
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, letterSpacing = 0.3.sp),
                     fontWeight = FontWeight.ExtraBold,
                     color = InkSoft,
                 )
@@ -432,7 +432,7 @@ internal fun PlannedPill(planned: Int, total: Int) {
         )
         Text(
             stringResource(R.string.timeline_planned, planned, total),
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 13.sp),
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
             color = Ink,
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.padding(start = 6.dp),
@@ -494,7 +494,7 @@ private fun DestinationRow(
                 Text("$name ›", style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     stringResource(R.string.timeline_dates, shortDay(row.start), shortDay(row.end)),
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 12.sp, textDecoration = TextDecoration.Underline),
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, textDecoration = TextDecoration.Underline),
                     fontWeight = FontWeight.Bold,
                     color = InkSoft,
                     maxLines = 1,
@@ -543,7 +543,7 @@ private fun DestinationRow(
                 Text(row.nights.toString(), style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), fontWeight = FontWeight.Black, color = Ink)
                 Text(
                     pluralStringResource(R.plurals.timeline_nights_word, row.nights),
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 12.sp),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 14.sp),
                     color = InkSoft,
                 )
             }

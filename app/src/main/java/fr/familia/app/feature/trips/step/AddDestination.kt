@@ -55,6 +55,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.TravelPlaceRepository
@@ -66,7 +67,6 @@ import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.place.Place
 import fr.familia.app.core.place.PlaceLocator
 import fr.familia.app.core.place.PlaceScale
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.feature.trips.carnet.countryName
 import fr.familia.app.feature.trips.carnet.flagOf
@@ -332,7 +332,7 @@ fun AddDestinationScreen(
             Text(
                 // Règle des titres (vague 2): the search screen is « Nouvelle destination »; the menu keeps « Ajouter une destination ».
                 stringResource(R.string.step_destination_new),
-                fontFamily = Fredoka,
+                fontFamily = titleFontFamily,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = Ink,
@@ -453,7 +453,7 @@ private fun ChoiceRow(choice: DestinationChoice, enabled: Boolean, onClick: () -
                 overflow = TextOverflow.Ellipsis,
             )
             if (subtitle.isNotEmpty()) {
-                Text(subtitle, fontSize = 13.sp, color = Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, fontSize = 14.sp, color = Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

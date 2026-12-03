@@ -300,7 +300,7 @@ private fun AlbumFilterTags(selected: AlbumFilter, onFilter: (AlbumFilter) -> Un
             ) {
                 Text(
                     stringResource(filterWord(filter)),
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     color = if (active) Color.White else tone.ink,

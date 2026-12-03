@@ -346,8 +346,8 @@ private fun StoryViewerHeader(shown: StoryShown, showMute: Boolean, muted: Boole
             Text(
                 frenchDate(shown.day, "EEE d MMMM") + " · " + pluralStringResource(R.plurals.story_viewer_elements, shown.size, shown.size),
                 color = Color.White.copy(alpha = 0.85f),
-                fontSize = 11.5.sp,
-                lineHeight = 15.sp,
+                fontSize = 14.sp,
+                lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -392,7 +392,7 @@ private fun AuthorChip(element: StoryElement, context: FeedContext) {
             Box(Modifier.border(1.5.dp, Color.White, CircleShape).padding(1.5.dp)) { MemberAvatar(member, size = 26.dp) }
             Spacer(Modifier.width(6.dp))
         }
-        Text(listOfNotNull(name, time).joinToString(" · "), color = Color.White, fontSize = 12.5.sp, fontWeight = FontWeight.ExtraBold)
+        Text(listOfNotNull(name, time).joinToString(" · "), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
     }
 }
 

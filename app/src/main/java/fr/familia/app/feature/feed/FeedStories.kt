@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.album.AlbumPhotoRepository
@@ -59,7 +60,6 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.photo.StorageImage
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.trips.detail.TripDays
@@ -279,7 +279,7 @@ private fun StoryBand(shown: StoryShown) {
         Text(
             storySticker(stringResource(R.string.story_card_day, shown.dayNumber), shown.place),
             color = StickerInk,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Black,
             letterSpacing = 0.4.sp,
             maxLines = 1,
@@ -302,7 +302,7 @@ private fun StoryBand(shown: StoryShown) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             style = TextStyle(
-                fontFamily = Fredoka,
+                fontFamily = titleFontFamily,
                 fontSize = 24.sp,
                 lineHeight = 28.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -362,8 +362,8 @@ private fun WhoLine(shown: StoryShown, author: Member?, companions: List<Member>
                 }
             },
             color = soft,
-            fontSize = 12.sp,
-            lineHeight = 15.sp,
+            fontSize = 14.sp,
+            lineHeight = 18.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 3,
             overflow = TextOverflow.Ellipsis,
@@ -412,7 +412,7 @@ private fun StoryCover(shown: StoryShown, member: (String) -> Member?, onOpen: (
                 Text(
                     listOfNotNull(name, time, open).joinToString(" · "),
                     color = Color.White.copy(alpha = 0.9f),
-                    fontSize = 11.5.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                 )
             }

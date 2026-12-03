@@ -232,7 +232,7 @@ private fun AdminTile(page: AdminPage, badge: Int, onClick: () -> Unit, modifier
                 EmojiRound(page.emoji, page.round, 48)
                 Spacer(Modifier.height(4.dp))
                 Text(title, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = GlassColors.Brown)
-                Text(help, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = GlassColors.Soft)
+                Text(help, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlassColors.Soft)
             }
             if (badge > 0) {
                 Box(
@@ -240,7 +240,7 @@ private fun AdminTile(page: AdminPage, badge: Int, onClick: () -> Unit, modifier
                         .align(Alignment.TopEnd)
                         .padding(10.dp)
                         .widthIn(min = 26.dp)
-                        .height(26.dp)
+                        .heightIn(min = 26.dp)
                         .clip(CircleShape)
                         .background(GlassColors.Danger)
                         .padding(horizontal = 6.dp),
@@ -322,13 +322,13 @@ internal fun AdminLine(
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(title, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = GlassColors.Brown)
             if (subtitle != null) {
-                Text(subtitle, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = GlassColors.Soft)
+                Text(subtitle, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlassColors.Soft)
             }
         }
         if (badge > 0) {
             Spacer(Modifier.width(8.dp))
             Box(
-                Modifier.widthIn(min = 26.dp).height(26.dp).clip(CircleShape).background(GlassColors.Danger).padding(horizontal = 6.dp),
+                Modifier.widthIn(min = 26.dp).heightIn(min = 26.dp).clip(CircleShape).background(GlassColors.Danger).padding(horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(badge.toString(), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
@@ -346,7 +346,7 @@ internal fun AdminLine(
 @Composable
 internal fun AdminNote(text: String) {
     Box(Modifier.fillMaxWidth().creamGlass(radius = 18.dp).padding(horizontal = ClaySpacing.screen, vertical = 10.dp)) {
-        GlassInk { Text(text, fontWeight = FontWeight.Bold, fontSize = 13.sp, color = GlassColors.Soft) }
+        GlassInk { Text(text, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlassColors.Soft) }
     }
 }
 

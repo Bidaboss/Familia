@@ -501,7 +501,7 @@ val LocalFeedMember = staticCompositionLocalOf<(String) -> Member?> { { null } }
 private fun WhoLikedLink(ink: Color, onClick: () -> Unit) {
     Text(
         stringResource(R.string.feed_who_liked),
-        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp),
+        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
         color = ink,
         textDecoration = TextDecoration.Underline,
         modifier = Modifier
