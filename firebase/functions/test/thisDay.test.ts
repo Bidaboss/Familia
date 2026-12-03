@@ -7,7 +7,7 @@ import { getFirestore } from 'firebase-admin/firestore';
 import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import {
-  eventsPageUrl, feedUrl, fetchFeed, fileTitle, isSad, MAX_FEED_BYTES, pickEvents, plain, purgeOldDays, readThisDay, THIS_DAY, thisDayFrom, thumbnailAt, wikimediaUrl, type FeedFetcher,
+  eventsPageUrl, feedUrl, fetchFeed, fileTitle, MAX_FEED_BYTES, pickEvents, plain, purgeOldDays, readThisDay, THIS_DAY, thisDayFrom, thumbnailAt, wikimediaUrl, type FeedFetcher,
 } from '../src/thisDay';
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Start these tests with the emulator: npm run test:functions');
@@ -73,19 +73,15 @@ describe('the feed made into a card', () => {
     const day = thisDayFrom(feed(), '2026-12-02');
     assert.deepEqual(day?.events, [
       { year: 1804, text: 'Sacre de Napoléon.' },
-      { year: 1942, text: 'Premier vol.' },
+      { year: 1918, text: 'Fin de la guerre.' },
       { year: 1995, text: 'Lancement d’une sonde.' },
     ]);
     assert.deepEqual(pickEvents([{ text: 'Seul', year: 2000 }, { text: '', year: 2001 }, { year: 2002 }, 'x'], 3), [{ year: 2000, text: 'Seul' }]);
   });
 
-  test('a war, an attack, a disaster or deaths are left out: the children see the card', () => {
-    for (const sad of ['Fin de la guerre.', 'Bataille d’Austerlitz.', 'Un attentat à Paris.', 'Séisme au Japon.', 'Les émeutes de 1968.', 'Trois morts dans un naufrage.']) {
-      assert.equal(isSad(sad), true, sad);
-    }
-    for (const fine of ['Sacre de Napoléon.', 'Premier vol.', 'Ouverture du musée du Louvre.', 'Naissance de Mozart.']) {
-      assert.equal(isSad(fine), false, fine);
-    }
+  test('a war or a battle is kept like any other event', () => {
+    const events = pickEvents([{ text: 'Bataille d’Austerlitz.', year: 1805 }, { text: 'Un attentat à Paris.', year: 1900 }], 3);
+    assert.deepEqual(events.map((e) => e.year), [1805, 1900]);
   });
 
   test('a small image is taken whole, never enlarged', () => {

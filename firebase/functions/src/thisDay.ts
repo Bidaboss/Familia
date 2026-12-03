@@ -124,24 +124,14 @@ type Json = Record<string, unknown>;
 const dimension = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : null);
 const obj = (v: unknown): Json | null => (v && typeof v === 'object' && !Array.isArray(v) ? v as Json : null);
 
-/**
- * The children see the card too (relecture renfort C4): an event about a war, an attack, a disaster
- * or deaths is left out, the card takes another one of that date. A simple list of words, kept wide.
- */
-const SAD_WORDS = /(?<!\p{L})(guerres?|attentats?|massacres?|g[ée]nocides?|tu[ée]e?s|morts?|meurtres?|assassin[ée]?e?s?|assassinats?|ex[ée]cut[ée]e?s?|ex[ée]cutions?|bombardements?|bombes?|catastrophes?|s[ée]ismes?|tremblements? de terre|tsunamis?|explosions?|accidents?|crash|naufrages?|incendies?|[ée]pid[ée]mies?|victimes?|otages?|terroristes?|fusill[ée]e?s?|d[ée]c[èe]s|bataille|batailles|invasions?|d[ée]portations?|pogroms?|émeutes?|emeutes?|suicides?)(?!\p{L})/iu;
-
-export function isSad(text: string): boolean {
-  return SAD_WORDS.test(text.normalize('NFC'));
-}
-
-/** [count] events spread over the list, from the oldest to the most recent, none of them sad. */
+/** [count] events spread over the list, from the oldest to the most recent. Every event is kept, the sad ones too (choice of the family, 3 December 2026). */
 export function pickEvents(onthisday: unknown, count: number): ThisDayEvent[] {
   if (!Array.isArray(onthisday)) return [];
   const all = onthisday
     .map((e) => obj(e))
     .filter((e): e is Json => e !== null)
     .map((e) => ({ year: typeof e.year === 'number' ? e.year : Number(e.year), text: plain(e.text, 300) }))
-    .filter((e): e is ThisDayEvent => Number.isInteger(e.year) && e.text !== null && !isSad(e.text))
+    .filter((e): e is ThisDayEvent => Number.isInteger(e.year) && e.text !== null)
     .sort((a, b) => a.year - b.year);
   if (all.length <= count) return all;
   // The first, the last, and evenly between: the card tells several centuries.
