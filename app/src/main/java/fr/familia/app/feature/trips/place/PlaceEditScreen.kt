@@ -128,6 +128,8 @@ fun PlaceEditScreen(
     onSearch: (() -> Unit)? = null,
     /** In the sheet under the map of the trip (fiche F2 §4). */
     inSheet: Boolean = false,
+    /** Récit 138: what an AI read on the page of a new excursion; null hides « ✨ Remplir avec une IA ». */
+    onAiFill: ((ExcursionFill) -> Unit)? = null,
 ) {
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val editing = state as? PlaceEditUiState.Editing
@@ -183,7 +185,7 @@ fun PlaceEditScreen(
                     body = stringResource(R.string.place_unavailable_body),
                 )
             }
-            is PlaceEditUiState.Editing -> if (fiche) PlaceFiche(state) else FormContent(state, onChange, onDelete, onSearch)
+            is PlaceEditUiState.Editing -> if (fiche) PlaceFiche(state) else FormContent(state, onChange, onDelete, onSearch, onAiFill)
         }
     }
 }
@@ -204,7 +206,7 @@ private fun ExcursionLengthAndWho(state: PlaceEditUiState.Editing, onChange: ((P
     val form = state.form
     if (state.canEdit) {
         val label = stringResource(R.string.place_tile_duration)
-        FormLabel(label)
+        AiLabel(label, AiField.Duration in state.aiFields)
         OutlinedTextField(
             value = form.duration,
             onValueChange = { value -> onChange { it.copy(duration = value.take(12)) } },
@@ -250,11 +252,11 @@ private fun ExcursionDetails(state: PlaceEditUiState.Editing, onChange: ((PlaceF
     val form = state.form
     ExcursionText(
         state, stringResource(R.string.place_tile_meeting), form.meetingPoint, stringResource(R.string.place_meeting_example),
-        PlaceFormError.MeetingPointTooLong, lines = 1,
+        PlaceFormError.MeetingPointTooLong, lines = 1, ai = AiField.MeetingPoint in state.aiFields,
     ) { value -> onChange { it.copy(meetingPoint = value) } }
     ExcursionText(
         state, stringResource(R.string.place_tile_presentation), form.presentation, stringResource(R.string.place_presentation_example),
-        PlaceFormError.PresentationTooLong, lines = 3,
+        PlaceFormError.PresentationTooLong, lines = 3, ai = AiField.Presentation in state.aiFields,
     ) { value -> onChange { it.copy(presentation = value) } }
     ExcursionText(
         state, stringResource(R.string.place_tile_booking_number), form.bookingNumber, stringResource(R.string.place_booking_number_example),
@@ -270,10 +272,11 @@ private fun ExcursionText(
     example: String,
     tooLong: PlaceFormError,
     lines: Int,
+    ai: Boolean = false,
     onValue: (String) -> Unit,
 ) {
     if (state.canEdit) {
-        FormLabel(label)
+        AiLabel(label, ai)
         OutlinedTextField(
             value = value,
             onValueChange = onValue,
@@ -353,9 +356,25 @@ private fun FormContent(
     onChange: ((PlaceForm) -> PlaceForm) -> Unit,
     onDelete: () -> Unit,
     onSearch: (() -> Unit)?,
+    onAiFill: ((ExcursionFill) -> Unit)? = null,
 ) {
     val form = state.form
     val errors = state.errors
+    val ai = state.aiFields
+    // Récit 138: the link of the page of the excursion, only in the prompt, never saved.
+    var link by rememberSaveable { mutableStateOf("") }
+    var aiOpen by rememberSaveable { mutableStateOf(false) }
+    val linkShown = onAiFill != null && state.kind == TripPlaceKind.Excursion && state.isNew && state.canEdit
+    if (linkShown && aiOpen) {
+        excursionLink(link)?.let { valid ->
+            ExcursionAiDialog(
+                link = valid,
+                currency = state.currency,
+                onFill = { fill -> onAiFill?.invoke(fill); aiOpen = false },
+                onDismiss = { aiOpen = false },
+            )
+        }
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -363,10 +382,11 @@ private fun FormContent(
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
+        if (linkShown) ExcursionLinkCard(link, onLink = { link = it }, onFill = { aiOpen = true })
         TripTile(placeKindIcon(state.kind), placeKindLabel(state.kind)) {
             if (state.canEdit) {
                 val label = stringResource(R.string.place_field_name)
-                FormLabel(label)
+                AiLabel(label, AiField.Name in ai)
                 OutlinedTextField(
                     value = form.name,
                     onValueChange = { value -> onChange { it.copy(name = value) } },
@@ -406,7 +426,7 @@ private fun FormContent(
         TripTile(Icons.Outlined.Schedule, stringResource(if (state.kind == TripPlaceKind.Lodging) R.string.place_tile_stay_time else R.string.place_tile_day_time)) {
             if (state.stayStart != null && state.stayEnd != null) StayChoice(state, onChange)
             if (state.canEdit) {
-                FormLabel(stringResource(timeLabel(state.kind)))
+                AiLabel(stringResource(timeLabel(state.kind)), AiField.Departure in state.aiFields)
                 TimeBox(
                     time = form.arriveTime,
                     onPick = { time -> onChange { it.copy(arriveTime = time) } },
@@ -455,7 +475,7 @@ private fun FormContent(
             if (state.canEdit || form.cost.isNotBlank()) {
                 if (state.canEdit) {
                     val label = stringResource(R.string.place_tile_cost, symbol)
-                    FormLabel(label)
+                    AiLabel(label, AiField.Cost in ai)
                     OutlinedTextField(
                         value = form.cost,
                         onValueChange = { value -> onChange { it.copy(cost = value.take(12)) } },

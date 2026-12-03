@@ -129,6 +129,8 @@ internal fun DestinationPage(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 96.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // Récit 140: the photo of the step, the one chosen first; « Changer la photo » for who may change the trip.
+            StepCoverBanner(row, actions, success.trip.landscape)
             DestinationCard(container, success, line, row, actions, links)
             StepPhrasesTile(container, row.step, links.onOpenPhrases)
             StepMoneyTile(container, row.step, links.onOpenMoney)

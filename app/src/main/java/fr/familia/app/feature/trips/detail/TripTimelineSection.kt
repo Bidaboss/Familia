@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.feature.trips.map.GeoPoint
 import fr.familia.app.feature.trips.PlaceCover
 import fr.familia.app.core.place.PlacePhotos
+import fr.familia.app.core.place.PlacePhoto
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.offset
@@ -133,6 +134,19 @@ class TimelineActions(
     val cruise: Boolean = false,
     /** The ISO code of the money of the trip (règle 42), for the price of an excursion; null is the euro. */
     val currency: String? = null,
+    /** Récit 140: the photo chosen for each destination, by its step id, before the one found automatically. */
+    val stepCovers: Map<String, PlacePhoto> = emptyMap(),
+    /** Récit 140: « Changer la photo » of a destination, for who may change the trip; null otherwise. */
+    val onStepCover: ((stepId: String, choice: StepCoverChoice) -> Unit)? = null,
+    /** True while a photo of a step is being sent. */
+    val choosingStepCover: Boolean = false,
+    /** Récit 140: the photos already added to the trip, to choose the one of a step from. */
+    val tripPhotos: List<AlbumPhoto> = emptyList(),
+    /** Accès au mot de l'étape A (03/12): the word of each destination, by its step id, and its page; null hides the line. */
+    val words: Map<String, fr.familia.app.core.model.TripWord> = emptyMap(),
+    val onOpenWord: ((stepId: String) -> Unit)? = null,
+    /** Today, for « Écrire un mot »: a word is not written before its step starts (récit 88). */
+    val today: LocalDate? = null,
 )
 
 /**
@@ -458,6 +472,8 @@ private fun DestinationRow(
                     photos = actions.placePhotos,
                     showCredit = false,
                     modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)),
+                    // Récit 140: the photo chosen for this destination, before the one found.
+                    chosen = rememberShownCover(actions.stepCovers[row.step.id]),
                 )
                 Box(
                     Modifier.align(Alignment.BottomEnd).size(24.dp).clip(CircleShape).background(Deep).border(2.dp, Color.White, CircleShape),

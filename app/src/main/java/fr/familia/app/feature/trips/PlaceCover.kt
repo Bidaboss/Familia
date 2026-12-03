@@ -10,6 +10,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +31,7 @@ import fr.familia.app.core.place.PlacePhoto
 import fr.familia.app.core.place.PlacePhotos
 import fr.familia.app.feature.trips.list.MiniLandscape
 import fr.familia.app.feature.trips.map.GeoPoint
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** What the cover shows (DESIGN-104 A): the photo of the place, else the drawn landscape; never a satellite view. */
@@ -59,14 +61,24 @@ fun PlaceCover(
     /** The photo chosen with « Autre photo », for the whole family: shown instead of the one found. */
     chosen: PlacePhoto? = null,
 ) {
-    var layer by remember(place, point, chosen) { mutableStateOf<CoverLayer?>(chosen?.let { CoverLayer.Photo(it) }) }
-    var retried by remember(place, point, chosen) { mutableStateOf(false) }
+    // « Chercher une photo automatiquement » (DESIGN-3): a new round for this place looks again.
+    val rounds by CoverSearch.rounds.collectAsState()
+    val round = place?.let { rounds[it] } ?: 0
+    var layer by remember(place, point, chosen, round) { mutableStateOf<CoverLayer?>(chosen?.let { CoverLayer.Photo(it) }) }
+    var retried by remember(place, point, chosen, round) { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
-    LaunchedEffect(place, point, photos, chosen) {
+    LaunchedEffect(place, point, photos, chosen, round) {
         if (chosen != null) return@LaunchedEffect
-        val found = place?.takeIf { it.isNotBlank() }?.let { photos?.of(it, point?.lat, point?.lng) }
+        val name = place?.takeIf { it.isNotBlank() } ?: run { layer = CoverLayer.Drawn; return@LaunchedEffect }
+        val found = photos?.of(name, point?.lat, point?.lng)
         layer = found?.let { CoverLayer.Photo(it) } ?: CoverLayer.Drawn
+        // Retour du 02/12: a list asks many photos at once and Wikimedia slows down. One more try a
+        // little later, spread by name; a real « no photo » is known by then and costs nothing.
+        if (found == null && photos != null) {
+            kotlinx.coroutines.delay(fr.familia.app.core.place.coverRetryDelayMs(name.hashCode()))
+            photos.of(name, point?.lat, point?.lng)?.let { layer = CoverLayer.Photo(it) }
+        }
     }
     Box(modifier.clip(RoundedCornerShape(16.dp))) {
         when (val shown = layer) {
@@ -115,6 +127,17 @@ fun PlaceCover(
 }
 
 private const val TAG = "PlaceCover"
+
+/**
+ * « Chercher une photo automatiquement » (DESIGN-3, 03/12): each new round of a place makes every
+ * [PlaceCover] of that place look for its photo again, on the page of the step and in the list.
+ */
+object CoverSearch {
+    private val state = kotlinx.coroutines.flow.MutableStateFlow<Map<String, Int>>(emptyMap())
+    val rounds: kotlinx.coroutines.flow.StateFlow<Map<String, Int>> = state
+
+    fun again(place: String) = state.update { it + (place to (it[place] ?: 0) + 1) }
+}
 
 /** The error of an image, short and without its address: « HttpException: HTTP 403 ». */
 internal fun coverErrorLine(error: Throwable): String =

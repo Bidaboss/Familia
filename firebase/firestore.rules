@@ -3146,16 +3146,35 @@ service cloud.firestore {
         && c.updatedAt == request.time;
     }
 
-    // The photo of a trip is only the one added by hand (demande du 29/11 soir): « _own » alone is
-    // written. The photos once chosen with « Autre photo » (other ids) are only read, removed by a
-    // participant, and go with the trip.
+    // Récit 140: the photo chosen for a step, trips/{tripId}/covers/{stepId} (a step of this trip),
+    // by a participant. `photo` names a photo sent beforehand to the sender's own folder of Storage
+    // (trips/{tripId}/stepcover/{stepId}/{memberId}/{photoId}) or one of the album of the trip
+    // (trips/{tripId}/{authorId}/{slot}, slots 1 to 30). Same keys as « _own ».
+    function isValidStepCover(tripId, stepId, c) {
+      return hasExactly(c, ['photo', 'credit', 'byId', 'updatedAt'])
+        && c.photo is string
+        && (c.photo.matches('^trips/' + tripId + '/stepcover/' + stepId + '/' + myMemberId() + '/[A-Za-z0-9]{1,40}$')
+            || c.photo.matches('^trips/' + tripId + '/[A-Za-z0-9]{1,40}/([1-9]|[12][0-9]|30)$'))
+        && c.credit == 'Photo de ' + me().firstName
+        && c.byId == myMemberId()
+        && c.updatedAt == request.time;
+    }
+
+    // The photo of a trip is only the one added by hand (demande du 29/11 soir): « _own ». The photos
+    // once chosen with « Autre photo » are only read and removed by a participant. Récit 140: a
+    // participant puts a photo of their own on a step (its id), and anyone of them takes it back.
+    // Everything goes with the trip; the cover of a step goes with the step (server).
     match /trips/{tripId}/covers/{stepId} {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
 
       allow create, update: if isMember()
-        && stepId == '_own'
-        && canSendTripCover(tripId)
-        && isValidTripOwnCover(tripId, nd());
+        && ((stepId == '_own'
+              && canSendTripCover(tripId)
+              && isValidTripOwnCover(tripId, nd()))
+            || (stepId != '_own'
+              && isParticipantOf(tripId)
+              && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(stepId))
+              && isValidStepCover(tripId, stepId, nd())));
 
       allow delete: if isMember()
         && (isOwner() || (stepId == '_own' ? canSendTripCover(tripId) : isParticipantOf(tripId)));

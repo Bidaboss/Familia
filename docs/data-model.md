@@ -1022,6 +1022,19 @@ La photo principale d'un voyage est seulement celle ajoutée à la main (demande
 
 Droits : ceux qui suivent le voyage lisent ; l'admin principal, le créateur ou un chef de famille qui part envoient, remplacent et retirent. Les anciens documents d'« Autre photo » (sous l'id d'une destination ou `_trip`) ne sont plus écrits ni lus par l'appli ; un participant ou l'admin principal peut les supprimer, et la suppression du voyage les emporte. `deleteSharedBy` retire le `_own` d'un membre retiré et son dossier. Tests : `firebase/tests/tripCovers.test.mjs`, `firebase/tests/storage.test.mjs`.
 
+### `trips/{tripId}/covers/{stepId}` (récit 140, la photo choisie pour une étape)
+
+Les mêmes champs que `_own`. Sans ce document, l'étape garde la photo trouvée automatiquement (Wikipédia). Avec lui, sa photo passe avant, sur la liste des étapes et en haut de la page de l'étape.
+
+| Champ | Type | Rôle |
+|---|---|---|
+| `photo` | texte | Soit une photo du téléphone envoyée d'abord dans Storage, `trips/{tripId}/stepcover/{stepId}/{memberId}/{photoId}` (`.jpg` et `-thumb.jpg`, dans le dossier de l'expéditeur), soit une photo de l'album du voyage, `trips/{tripId}/{authorId}/{slot}` |
+| `credit` | texte | « Photo de » et le prénom de qui l'a choisie |
+| `byId` | texte | Qui l'a choisie |
+| `updatedAt` | horodatage | Heure du serveur |
+
+Droits : ceux qui suivent le voyage lisent ; un participant choisit, remplace ou retire (« Remettre la photo automatique ») la photo d'une étape qui existe ; l'admin principal peut aussi la retirer. Dans Storage, l'expéditeur supprime son fichier, et n'importe quel membre peut supprimer un fichier que l'étape ne nomme plus. `onStepDeletedWord` supprime le document et le dossier `stepcover/{stepId}/` d'une étape supprimée ; la suppression du voyage emporte tout. Une photo de l'album reste dans l'album. Tests : `firebase/tests/tripCovers.test.mjs`, `firebase/tests/storage.test.mjs`, `firebase/functions/test/trips.test.ts`.
+
 ### `members/{memberId}/travelPlaces/{placeId}` (récit 107, destinations ajoutées à la main au carnet de baroudeur)
 
 | Champ | Type | Rôle |

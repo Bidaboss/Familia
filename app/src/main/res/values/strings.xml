@@ -387,6 +387,14 @@
     <string name="trip_cover_sheet_title">Photo du voyage</string>
     <string name="trip_cover_sheet_gallery">Choisir dans la galerie</string>
     <string name="trip_cover_sheet_remove">Retirer la photo envoyée</string>
+    <!-- Récit 140 : la photo choisie pour une étape -->
+    <string name="step_cover_sheet_title">Photo de l\'étape</string>
+    <string name="step_cover_sheet_album">Choisir parmi les photos du voyage</string>
+    <string name="step_cover_sheet_search">Chercher une photo automatiquement</string>
+    <string name="step_cover_searching">Recherche d\'une photo…</string>
+    <string name="step_cover_none">Aucune photo trouvée pour %1$s. Réessaie plus tard, ou choisis une photo dans la galerie.</string>
+    <string name="step_cover_sheet_auto">Remettre la photo automatique</string>
+    <string name="step_cover_pick">Mettre cette photo sur l\'étape</string>
     <string name="trip_cover_own_failed">La photo n\'a pas pu être envoyée. Réessaie avec du réseau.</string>
     <string name="place_article_loading">On cherche des infos sur ce lieu…</string>
     <string name="place_article_more">Lire la suite</string>
@@ -4578,7 +4586,24 @@
     <string name="error_place_meeting_too_long">200 caractères au plus.</string>
     <string name="error_place_presentation_too_long">600 caractères au plus.</string>
     <string name="error_place_booking_too_long">60 caractères au plus.</string>
+    <!-- Accès au mot de l'étape A : la ligne dans la carte du jour d'arrivée -->
+    <string name="day_word_write">✎ Écrire un mot sur cette étape</string>
+    <string name="day_word_read">💬 Le mot de %1$s sur %2$s</string>
     <string name="timeline_add_excursion">Ajouter une excursion</string>
+    <!-- Récit 138 : remplir une excursion avec une IA, à partir du lien de sa page -->
+    <string name="excursion_ai_link_title">🔗 GAIN DE TEMPS · LIEN DE L\'EXCURSION</string>
+    <string name="excursion_ai_link_label">Colle ici le lien de la page de l\'excursion</string>
+    <string name="excursion_ai_link_invalid">Colle un lien qui commence par https://</string>
+    <string name="excursion_ai_fill">✨ Remplir avec une IA</string>
+    <string name="excursion_ai_never_filled">Facultatif. Le jour, ⚓ ou 🏠 et le n° de réservation restent à choisir.</string>
+    <string name="excursion_ai_title">Remplir avec une IA</string>
+    <string name="excursion_ai_close">Fermer</string>
+    <string name="excursion_ai_copy_title">1 · Copie le prompt</string>
+    <string name="excursion_ai_copy_hint">Il contient le lien. Colle-le dans ton IA (ChatGPT, Claude, Gemini…).</string>
+    <string name="excursion_ai_paste_title">2 · Colle la réponse de l\'IA</string>
+    <string name="excursion_ai_apply">Remplir le formulaire</string>
+    <string name="excursion_ai_mark">✨ IA</string>
+    <string name="excursion_ai_mark_description">Rempli par une IA, à vérifier</string>
     <string name="day_chip_excursion">Excursion</string>
     <string name="enrich_kind_excursion">Excursion</string>
 </resources>

@@ -7,7 +7,7 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { Member, Notice } from '../src/logic';
 import { Sender } from '../src/store';
 import {
-  arrivalNotice, deleteStepWord, deleteTripContents, isNewArrival, joinNames, notifyArrival,
+  arrivalNotice, deleteStepCover, deleteStepWord, deleteTripContents, stepCoverFolder, isNewArrival, joinNames, notifyArrival,
   addTripPhotoToBurst, deleteStepFilms, deleteStepVoiceNotes, filmDay, filmFile, filmNotice, notifyFilm, voiceNoteFile, PHOTO_BURSTS, photoBurstDue, sendArrivalReminders, sendTripPhotoDigests, StepData, TripData, tripDocumentFile, withApp,
 } from '../src/trips';
 
@@ -149,6 +149,19 @@ describe('le mot de l\'étape (récit 88)', () => {
     assert.equal((await db.doc('trips/t1/words/s1').get()).exists, false);
     assert.equal((await db.collection('trips/t1/words/s1/comments').get()).size, 0);
     assert.equal((await db.doc('trips/t1/words/s2').get()).exists, true);
+  });
+
+  test('deleting a step deletes the photo chosen for it and its files, not the others (récit 140)', async () => {
+    await db.doc('trips/t1/covers/s1').set({ photo: 'trips/t1/stepcover/s1/lou/abc', credit: 'Photo de Lou' });
+    await db.doc('trips/t1/covers/s2').set({ photo: 'trips/t1/lou/3', credit: 'Photo de Lou' });
+    await db.doc('trips/t1/covers/_own').set({ photo: 'trips/t1/cover/lou/xyz', credit: 'Photo de Lou' });
+    const removed: string[] = [];
+    await deleteStepCover(db, 't1', 's1', async (prefix) => { removed.push(prefix); });
+    assert.equal((await db.doc('trips/t1/covers/s1').get()).exists, false);
+    assert.equal((await db.doc('trips/t1/covers/s2').get()).exists, true);
+    assert.equal((await db.doc('trips/t1/covers/_own').get()).exists, true);
+    assert.deepEqual(removed, ['trips/t1/stepcover/s1/']);
+    assert.equal(stepCoverFolder('t1', 's2'), 'trips/t1/stepcover/s2/');
   });
 
   test('deleting the trip deletes its words', async () => {

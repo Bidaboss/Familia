@@ -453,13 +453,13 @@ fun TripSatelliteMap(
         )
     }
     if (settingsOpen) {
-        // The map follows each choice at once; « Enregistrer » keeps it for next time, the ✕ or a touch outside puts back what was there.
-        val before = remember { MapSettings(look, tilted) }
-        val cancel = {
-            look = before.look
-            tilted = before.tilted
+        // The map follows each choice at once, and the choice is kept for next time whichever way the sheet is closed
+        // (« Enregistrer », the ✕ or a touch outside): retour d'essai du 03/12, the ✕ put the satellite back for ever.
+        val keep = {
+            MapJournal.note("réglages enregistrés : ${look.name}, ${if (tilted) "3D" else "2D"}")
+            // The « Rues » put by the saturation is for this opening only: it is not kept.
+            MapSettingsStore.save(context, MapSettings(if (saturated && look == MapLook.Streets) saved.look else look, tilted))
             settingsOpen = false
-            MapJournal.note("réglages annulés : ${before.look.name}, ${if (before.tilted) "3D" else "2D"}")
         }
         // F7 (E-56): a cream sheet over the darkened map, no dialog.
         MapSettingsSheet(
@@ -467,12 +467,8 @@ fun TripSatelliteMap(
             tilted = tilted,
             onLook = { look = it; MapJournal.note("réglage choisi : ${it.name}") },
             onTilted = { tilted = it; MapJournal.note("réglage choisi : ${if (it) "3D" else "2D"}") },
-            onSave = {
-                MapJournal.note("réglages enregistrés : ${look.name}, ${if (tilted) "3D" else "2D"}")
-                MapSettingsStore.save(context, MapSettings(look, tilted))
-                settingsOpen = false
-            },
-            onCancel = cancel,
+            onSave = keep,
+            onCancel = keep,
         )
     }
 }

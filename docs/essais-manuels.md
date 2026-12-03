@@ -3275,3 +3275,61 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 7. Passer une croisière en voyage classique : les excursions déjà ajoutées restent visibles.
 8. En suiveur (sans participer) : on voit les excursions, mais ni pastilles ni ＋.
 9. Saisir une durée impossible (« longtemps », « 25 h ») : un message rouge s'affiche sous le champ et l'enregistrement est refusé.
+
+## Voyages : remplir une excursion avec une IA, à partir de son lien (récit 138)
+
+1. Sur une croisière, toucher « 🧭 Excursion » sous un jour. En haut de « Nouvelle excursion », un bandeau violet « 🔗 Gain de temps · Lien de l'excursion » contient un champ et le bouton « ✨ Remplir avec une IA ». Ce bouton reste gris tant que le champ ne contient pas un lien qui commence par https://. Si on tape autre chose, un message rouge le dit.
+2. Coller le lien de la page d'une excursion, puis toucher « ✨ Remplir avec une IA ». L'écran « Remplir avec une IA » s'ouvre. Le prompt affiché contient le lien. Toucher « Copier le prompt » : « Prompt copié » s'affiche en vert.
+3. Coller le prompt dans une IA capable d'ouvrir les liens (ChatGPT, Claude, Gemini…), copier sa réponse JSON, la coller dans « Réponse de l'IA », puis toucher « Remplir le formulaire ».
+4. Le formulaire est rempli : le nom, le départ, la durée, le prix, le point de rencontre et la présentation portent « ✨ IA ». Le jour, « ⚓ Du bateau » ou « 🏠 À notre façon », le numéro de réservation et les notes ne changent pas.
+5. Modifier un champ marqué « ✨ IA » : sa marque disparaît. Les autres marques restent.
+6. Revenir en arrière sans valider : l'appli demande de confirmer. Rien n'est enregistré tant qu'on n'a pas touché « Ajouter l'excursion ». Le lien n'est enregistré nulle part.
+7. Coller une phrase sans JSON (« Je ne peux pas ouvrir ce lien ») : un message rouge sur fond rose s'affiche, avec le même texte que pour « Enrichir avec une IA », et le formulaire ne change pas.
+8. En modifiant une excursion déjà enregistrée, le bandeau du lien n'apparaît pas.
+9. Remplir une excursion, passer l'appli en arrière-plan puis revenir : les valeurs, les marques « ✨ IA » et aussi la durée, le point de rencontre, la présentation et le numéro de réservation sont toujours là.
+
+## Voyages : les photos des étapes réessaient quand Wikimedia freine
+
+1. Ouvrir un voyage avec beaucoup d'étapes (par exemple une croisière de six escales) sur un téléphone qui vient de démarrer l'appli. Si certaines vignettes restent dessinées au premier affichage, attendre environ une minute sans quitter la page : celles qui ont une vraie photo sur Wikipédia la prennent d'elles-mêmes.
+2. Fermer puis rouvrir le voyage : les photos trouvées s'affichent tout de suite.
+3. Une étape sans photo sur Wikipédia ni autour, comme une journée « En mer », garde son dessin, sans clignoter.
+4. Dans Réglages, Plantages : aucune ligne n'est ajoutée quand Wikimedia freine (429). Les autres refus s'y inscrivent comme avant.
+5. Avec « Enrichir avec une IA », ajouter une destination nommée avec son pays entre parenthèses, par exemple « Bergen (Norvège) ». Elle apparaît sur la carte du voyage, ce qui montre qu'elle a reçu un point, et sa vignette prend la photo de Bergen.
+6. Une journée « En mer (vers Bergen) » garde son dessin.
+
+## Voyages : un seul volet pour un nouveau lieu, l'excursion ouverte en grand
+
+1. Sur une croisière, toucher la pastille « 🧭 Excursion » d'un jour. La page « Nouvelle excursion » s'ouvre directement en plein écran, avec une seule feuille : il n'y a plus de volet dans un volet, ni de deuxième poignée, ni de deuxième carte.
+2. Tirer la feuille vers le bas : la carte du voyage apparaît une seule fois, au-dessus.
+3. Toucher « 🍽️ Resto » sous un jour, puis choisir un restaurant dans la recherche. Le formulaire s'ouvre dans la feuille du milieu, comme avant, avec une seule carte et une seule poignée.
+4. Ajouter un hébergement ou un spot depuis le ＋ du fil : même chose, une seule feuille.
+5. Ouvrir un lieu déjà enregistré : sa fiche ne change pas.
+
+## Voyages : le mot de l'étape dans la carte du jour d'arrivée
+
+1. Ouvrir un voyage en cours et déplier une destination déjà commencée. Dans la carte de son premier jour, sous le premier moment (ou sous « Rien de prévu »), une ligne violette « ✎ Écrire un mot sur cette étape › » apparaît. Toucher n'importe où sur la ligne ouvre « Le mot de l'étape » en écriture.
+2. Écrire le mot et l'enregistrer, puis revenir : la ligne devient rose, avec le rond de l'auteur et « 💬 Le mot de <prénom> sur <étape> › ». La toucher ouvre le mot en lecture.
+3. Sur une destination qui n'a pas encore commencé, il n'y a pas de ligne, parce qu'on n'écrit pas un mot avant le départ.
+4. En suiveur (sans participer) : la ligne rose s'affiche seulement si un mot existe, et elle ouvre la lecture. Il n'y a jamais de ligne violette.
+5. Sur la page d'une destination (« Au programme »), la même ligne apparaît dans la carte du premier jour.
+
+## Voyages : choisir la photo d'une étape (récit 140)
+
+Avant l'essai, il faut publier Firebase (règles et fonctions).
+
+1. Ouvrir la page d'une destination en tant que participant. En haut, la photo de l'étape s'affiche (celle trouvée automatiquement, ou le dessin). Un rond crème en haut à droite ouvre « Photo de l'étape ».
+2. « Choisir dans la galerie » : choisir une photo. Elle remplace la photo de l'étape sur la page et sur la vignette de la liste des étapes, chez tout le monde, avec « Photo de <prénom> ».
+3. « Choisir parmi les photos du voyage » (seulement si l'album du voyage contient des photos) : toucher une photo de la grille. Elle devient la photo de l'étape.
+4. « Remettre la photo automatique » (seulement quand une photo a été choisie) : la photo trouvée automatiquement revient.
+5. En suiveur (sans participer) : on voit la photo choisie, mais pas le rond crème.
+6. Supprimer une étape qui a une photo choisie, puis ajouter une étape au même endroit : elle reprend la photo automatique.
+7. Hors ligne, choisir une photo dans la galerie : un message dit que la photo n'a pas pu être envoyée, et la photo de l'étape ne change pas.
+
+## Voyages : relancer la recherche de la photo d'une étape
+
+1. Ouvrir la page d'une destination restée dessinée, en tant que participant, puis toucher le rond crème en haut à droite. Sous « Choisir dans la galerie », la ligne « Chercher une photo automatiquement » apparaît.
+2. La toucher : la feuille se ferme et « Recherche d'une photo… » s'affiche. Si une photo est trouvée, elle remplace le dessin en haut de la page et sur la vignette de la liste des étapes.
+3. Si rien n'est trouvé, le message « Aucune photo trouvée pour <lieu>… » s'affiche et le dessin reste.
+4. Sur une étape qui a déjà une photo trouvée automatiquement, la ligne est là aussi et relance la recherche.
+5. Sur une étape qui a une photo choisie (galerie ou photos du voyage), la ligne n'apparaît pas : seule « Remettre la photo automatique » est proposée.
+6. En suiveur, il n'y a pas de rond crème, donc pas de ligne.

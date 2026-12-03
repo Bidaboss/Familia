@@ -76,6 +76,21 @@ interface TripRepository {
     /** Takes the photo of their own off the cover: the photo found comes back. */
     suspend fun removeOwnCover(tripId: String) = Unit
 
+    /**
+     * Récit 140: the photo chosen for each step, by step id (trips/{tripId}/covers/{stepId}), by its
+     * path in Storage; a step without one keeps the photo found automatically.
+     */
+    fun observeStepCovers(tripId: String): Flow<Map<String, fr.familia.app.core.place.PlacePhoto>> = kotlinx.coroutines.flow.flowOf(emptyMap())
+
+    /**
+     * [me] puts on [stepId] the photo at [base]: one sent beforehand to Storage ([stepCoverBase]) or
+     * one of the album of the trip ([albumCoverBase]), credited « Photo de » and their first name.
+     */
+    suspend fun chooseStepCover(tripId: String, stepId: String, base: String, me: Member) = Unit
+
+    /** « Remettre la photo automatique »: the photo found comes back. */
+    suspend fun removeStepCover(tripId: String, stepId: String) = Unit
+
     /** The checklist of a trip (récit 13), in [itemOrder], updated live. */
     fun observeItems(tripId: String): Flow<List<TripItem>>
 

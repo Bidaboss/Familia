@@ -212,6 +212,42 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
         db.collection(TRIPS).document(tripId).collection(COVERS).document(OWN_COVER).delete().await()
     }
 
+    override fun observeStepCovers(tripId: String): Flow<Map<String, fr.familia.app.core.place.PlacePhoto>> = callbackFlow {
+        val registration = db.collection(TRIPS).document(tripId).collection(COVERS).addSnapshotListener { snapshot, error ->
+            when {
+                // No longer followed, or rules not yet published: the photos found.
+                error != null -> {
+                    trySend(emptyMap())
+                    close()
+                }
+                snapshot != null -> trySend(
+                    snapshot.documents.filter { it.id != OWN_COVER }.mapNotNull { doc ->
+                        // Older photos chosen with « Autre photo » have no `photo`: they are left out.
+                        doc.getString("photo")?.let { base ->
+                            doc.id to fr.familia.app.core.place.PlacePhoto(fr.familia.app.core.photo.SinglePhoto.photoPath(base), doc.getString("credit").orEmpty())
+                        }
+                    }.toMap(),
+                )
+            }
+        }
+        awaitClose { registration.remove() }
+    }
+
+    override suspend fun chooseStepCover(tripId: String, stepId: String, base: String, me: Member) {
+        db.collection(TRIPS).document(tripId).collection(COVERS).document(stepId).set(
+            mapOf(
+                "photo" to base,
+                "credit" to "Photo de ${me.firstName}",
+                "byId" to me.id,
+                "updatedAt" to FieldValue.serverTimestamp(),
+            ),
+        ).await()
+    }
+
+    override suspend fun removeStepCover(tripId: String, stepId: String) {
+        db.collection(TRIPS).document(tripId).collection(COVERS).document(stepId).delete().await()
+    }
+
     override suspend fun clearArrival(tripId: String, stepId: String) {
         steps(tripId).document(stepId).update(
             mapOf(
