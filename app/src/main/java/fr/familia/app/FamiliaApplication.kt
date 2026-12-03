@@ -35,6 +35,9 @@ class FamiliaApplication : Application(), ImageLoaderFactory {
      */
     override fun newImageLoader(): ImageLoader = ImageLoader.Builder(this)
         .respectCacheHeaders(false)
+        // A photo that arrives fades in (audit design, 03/12): no hard jump from the clay background.
+        // A photo already in the memory cache shows at once, without the fade.
+        .crossfade(PHOTO_FADE_MILLIS)
         .diskCache {
             DiskCache.Builder()
                 .directory(cacheDir.resolve("image_cache"))
@@ -57,6 +60,9 @@ class FamiliaApplication : Application(), ImageLoaderFactory {
 
     companion object {
         const val IMAGE_CACHE_BYTES = 250L * 1024 * 1024
+
+        /** The fade of a photo that arrives: short, so it never feels slow. */
+        const val PHOTO_FADE_MILLIS = 150
 
         /**
          * The Wikimedia sites ask every client for a User-Agent that names it (retour E-47): the
