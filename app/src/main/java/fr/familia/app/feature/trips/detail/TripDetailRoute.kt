@@ -356,6 +356,10 @@ fun TripDetailRoute(
         onOpenPacking = onOpenPacking,
         onOpenDocuments = onOpenDocuments?.takeIf { shown?.isParticipant == true && container?.tripDocumentRepository != null },
         onOpenEnrich = onOpenEnrich?.takeIf { shown?.isParticipant == true && container?.tripPlaceRepository != null },
+        // Pastille « À savoir » (03/12): the same screens as the page of a destination.
+        aboutPlaces = { success, onDismiss ->
+            AboutPlacesSheet(container, success, AboutPlacesLinks(onOpenPhrases, onOpenMoney, onOpenWord), onDismiss)
+        },
         packingCount = packingCount,
         photos = photos,
         photoActions = photoActions,
