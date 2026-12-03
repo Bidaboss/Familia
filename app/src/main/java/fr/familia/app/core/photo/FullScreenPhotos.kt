@@ -133,14 +133,54 @@ class PhotoZoom {
 /**
  * One photo that zooms. One finger on a photo not zoomed is left to the pager, so a swipe still
  * goes to the next photo; two fingers, or one on a zoomed photo, move and zoom it.
+ *
+ * Its 400 px thumbnail, already on the phone from the grid or the card, shows at once, and the big
+ * photo comes over it with a short fade (audit design, 03/12): no wheel on black for a photo already
+ * seen small. The wheel shows only while there is nothing yet, after 0.4 s, or at once for a photo
+ * without thumbnail.
  */
 @Composable
 fun ZoomablePhoto(path: String, contentDescription: String? = null) {
     val description = contentDescription ?: stringResource(R.string.photo_full_screen)
+    val thumb = remember(path) { thumbnailOf(path) }
+    var thumbShown by remember(path) { mutableStateOf(false) }
+    var bigShown by remember(path) { mutableStateOf(false) }
     Zoomable(remember { PhotoZoom() }) { modifier ->
-        StorageImage(path, description, modifier, contentScale = ContentScale.Fit, showLoading = true)
+        Box(modifier) {
+            if (thumb != null && !bigShown) {
+                StorageImage(
+                    thumb,
+                    contentDescription = null,
+                    modifier = Modifier.matchParentSize(),
+                    contentScale = ContentScale.Fit,
+                    showLoading = false,
+                    onLoaded = { thumbShown = true },
+                    placeholder = false,
+                )
+            }
+            StorageImage(
+                path,
+                description,
+                Modifier.matchParentSize(),
+                contentScale = ContentScale.Fit,
+                showLoading = when {
+                    thumb == null -> true
+                    thumbShown -> false
+                    else -> null
+                },
+                onLoaded = { bigShown = true },
+                placeholder = !thumbShown,
+            )
+        }
     }
 }
+
+/**
+ * The 400 px thumbnail kept next to the photo at [path] in Storage: every photo of the app is
+ * `{name}.jpg` with its `{name}-thumb.jpg` (storage.rules). Null for a path of another shape.
+ */
+internal fun thumbnailOf(path: String): String? =
+    if (path.endsWith(".jpg") && !path.endsWith("-thumb.jpg")) path.removeSuffix(".jpg") + "-thumb.jpg" else null
 
 /**
  * [content] (given the modifier that zooms it) fills the screen: pinch up to [maxZoom] times, a
