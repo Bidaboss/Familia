@@ -325,6 +325,7 @@ fun TripDetailRoute(
     val storyRepository = container?.tripStoryRepository
     val tripStories by remember(storyRepository, tripId) { storyRepository?.observe(tripId) ?: kotlinx.coroutines.flow.flowOf(emptyList()) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
+    val seenStories by remember(context) { fr.familia.app.feature.trips.story.StorySeen.observe(context) }.collectAsStateWithLifecycle()
     val storiesEntry = if (onOpenStories != null && storyRepository != null && shown != null) {
         val day = shown.today
         val during = fr.familia.app.feature.trips.story.StoryDay.isDuring(shown.trip, day)
@@ -332,7 +333,8 @@ fun TripDetailRoute(
         val mine = fr.familia.app.feature.trips.story.StoryDay.myPhotosOf(photos.photos, currentMember.id, day, ZoneId.systemDefault())
         TripStoriesEntry(
             onOpen = { onOpenStories(false) },
-            dot = fr.familia.app.feature.trips.story.StoryDay.toComplete(shown.trip, day, shown.isParticipant, tripStories, currentMember.id),
+            dot = fr.familia.app.feature.trips.story.StoryDay.toComplete(shown.trip, day, shown.isParticipant, tripStories, currentMember.id) ||
+                fr.familia.app.feature.trips.story.StoryDay.toSee(tripId, tripStories, seenStories, currentMember.id),
             today = if (during && shown.isParticipant) {
                 TodayStory(
                     photoPaths = mine.map { it.thumbnailPath },
