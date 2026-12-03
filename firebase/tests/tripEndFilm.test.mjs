@@ -1,5 +1,5 @@
 // Le film du voyage (récit 142, fin de voyage): trips/{tripId}/tripFilm/voyage, published once by
-// the creator of the trip from the day after its end. Fictional family: adult1 created the trip and
+// the creator of the trip alone from the day after its end. Fictional family: adult1 created the trip and
 // takes part with adult3; admin1 (admin principal) and adult2 follow it; the neighbour of nothing
 // else. Dates of the trip are relative to today so that the end can be past or to come.
 import { after, before, beforeEach, describe, test } from 'node:test';
@@ -51,8 +51,8 @@ describe('the film of the trip', () => {
     await assertFails(getDoc(doc(as(env, STRANGER), path)));
   });
 
-  test('the admin principal may publish it too', async () => {
-    await assertSucceeds(setDoc(doc(as(env, ADMIN), path), film(ADMIN)));
+  test('never by the admin principal either: only the creator can send its file', async () => {
+    await assertFails(setDoc(doc(as(env, ADMIN), path), film(ADMIN)));
   });
 
   test('never by another participant or a follower, never in someone else\'s name', async () => {

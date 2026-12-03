@@ -186,7 +186,7 @@ service firebase.storage {
 
     // Le film du voyage (récit 142, règle 10): trips/{tripId}/tripfilm/{authorId}/voyage.mp4, made of
     // all the stories once the trip is over, 1 min 40 at about 1,5 Mbit/s: 20 MB at most. The
-    // followers watch it; the creator of the trip (or the admin principal) sends it once, before
+    // followers watch it; the creator of the trip alone sends it once (a 3rd read, isOwner, is over the limit of 2), before
     // the record trips/{tripId}/tripFilm/voyage (firestore.rules). The server removes the file with
     // its record or its trip; the author may remove their own.
     match /trips/{tripId}/tripfilm/{authorId}/{fileName} {
@@ -194,7 +194,7 @@ service firebase.storage {
       allow create: if isMember()
         && resource == null
         && authorId == myMemberId()
-        && (tripData(tripId).creatorId == myMemberId() || isOwner())
+        && tripData(tripId).creatorId == myMemberId()
         && fileName == 'voyage.mp4'
         && request.resource.size > 0 && request.resource.size <= 20 * 1024 * 1024
         && request.resource.contentType == 'video/mp4';

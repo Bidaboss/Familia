@@ -766,8 +766,7 @@ describe('trip film folder (récit 142, fin de voyage)', () => {
     await assertFails(uploadString(ref(storageAs(ADULT), file('adult1')), 'x', 'raw', jpeg));
     await assertFails(uploadString(ref(storageAs(NEIGHBOUR), file('adult3')), 'x', 'raw', mp4));
     await assertFails(uploadString(ref(storageAs(ADULT), file('adult3')), 'x', 'raw', mp4));
-    await assertSucceeds(uploadString(ref(storageAs(ADMIN), file('admin1')), 'x', 'raw', mp4));
-    await deleteObject(ref(storageAs(ADMIN), file('admin1')));
+    await assertFails(uploadString(ref(storageAs(ADMIN), file('admin1')), 'x', 'raw', mp4));
     await uploadString(ref(storageAs(ADULT), file('adult1')), 'x', 'raw', mp4);
     await assertFails(uploadString(ref(storageAs(ADULT), file('adult1')), 'y', 'raw', mp4));
     await assertFails(deleteObject(ref(storageAs(NEIGHBOUR), file('adult1'))));

@@ -3392,15 +3392,15 @@ service cloud.firestore {
     }
 
     // Le film du voyage (récit 142, règle 10): trips/{tripId}/tripFilm/voyage, made of all the stories
-    // once the trip is over (from the day after its end) and published once by its creator (or the
-    // admin principal). The file is in Storage at trips/{tripId}/tripfilm/{authorId}/voyage.mp4, sent
+    // once the trip is over (from the day after its end) and published once by its creator alone (the
+    // file cannot be sent by anyone else: Storage reads 2 documents at most). The file is in Storage at trips/{tripId}/tripfilm/{authorId}/voyage.mp4, sent
     // before. Read by the followers of the trip; never edited; the author or who manages the trip
     // removes it, and the server its file and its thread film:{tripId}:voyage.
     match /trips/{tripId}/tripFilm/{filmId} {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
       allow create: if isMember()
         && filmId == 'voyage'
-        && canManageTrip(tripOf(tripId))
+        && tripOf(tripId).creatorId == myMemberId()
         && exactKeys(['authorId', 'authorName', 'seconds', 'storyCount', 'createdAt'])
         && byMe('authorId')
         && myName('authorName')
