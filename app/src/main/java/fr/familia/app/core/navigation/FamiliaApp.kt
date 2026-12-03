@@ -1313,7 +1313,6 @@ fun FamiliaApp(
                             onEdit = { navController.navigate(EventEditDestination(eventId)) },
                             onOpenAlbum = { navController.navigate(EventAlbumDestination(eventId)) },
                             onOpenRecipe = ({ id -> navController.navigate(RecipeDetailDestination(id)) }),
-                            onNewPoll = { navController.navigate(EventPollEditDestination(eventId)) },
                             onOpenPoll = { id -> navController.navigate(PollDetailDestination(id)) },
                             onBack = { navController.popBackStack() },
                         )
