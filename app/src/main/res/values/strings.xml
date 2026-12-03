@@ -4545,6 +4545,17 @@
     <string name="trip_quick_packing">🧳 Valise</string>
     <string name="trip_quick_documents">📄 Documents</string>
     <string name="trip_quick_map">🗺️ Carte</string>
+    <string name="trip_quick_about">🌍 À savoir</string>
+    <string name="about_places_description">À savoir : urgences, langue, monnaie et anecdote de chaque destination</string>
+    <string name="about_places_title">À savoir</string>
+    <string name="about_places_emergency">Urgences · %1$s</string>
+    <string name="about_places_language">Langue · %1$s</string>
+    <string name="about_places_money">Monnaie · %1$s</string>
+    <string name="about_places_all_phrases">Toutes les phrases</string>
+    <string name="about_places_rate">environ %1$s %2$s</string>
+    <string name="about_places_rate_hint">Cours à titre indicatif, gardé sur le téléphone.</string>
+    <string name="about_places_convert">Convertir un montant</string>
+    <string name="about_places_nothing">Rien de particulier à savoir ici pour l\'instant.</string>
     <string name="timeline_planned_done">%1$d/%2$d</string>
     <!-- Page d'un voyage, refonte 5 : la fiche d'un lieu (01/12) -->
     <string name="place_add_lodging">Ajouter l\'hébergement</string>

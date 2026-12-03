@@ -259,8 +259,11 @@ internal fun TripEnrichPill(onClick: () -> Unit, modifier: Modifier = Modifier) 
 @Composable
 internal fun TripQuickButtons(tools: List<TripTool>, modifier: Modifier = Modifier) {
     if (tools.isEmpty()) return
-    Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        tools.forEach { tool ->
+    // Pastille « À savoir » (03/12): three pills by line at most; « Carte » goes on a line of its own.
+    androidx.compose.foundation.layout.Column(modifier.fillMaxWidth()) {
+    tools.chunked(3).forEach { pills ->
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        pills.forEach { tool ->
             Box(
                 Modifier
                     .weight(1f)
@@ -293,6 +296,8 @@ internal fun TripQuickButtons(tools: List<TripTool>, modifier: Modifier = Modifi
                 }
             }
         }
+    }
+    }
     }
 }
 

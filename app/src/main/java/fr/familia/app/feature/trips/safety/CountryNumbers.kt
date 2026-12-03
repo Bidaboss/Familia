@@ -3,6 +3,7 @@ package fr.familia.app.feature.trips.safety
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -13,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -42,19 +44,55 @@ internal fun CountryBlock(code: String, titled: Boolean = true) {
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .clickable(role = Role.Button) {
-                    // The dialer opens with the number typed: one more tap calls, nothing rings by mistake.
-                    try {
-                        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:${line.number}")))
-                    } catch (_: ActivityNotFoundException) {
-                        // A phone without a dialer: the number stays readable on the screen.
-                    }
-                }
+                .clickable(role = Role.Button) { dial(context, line.number) }
                 .semantics(mergeDescendants = true) { contentDescription = description },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(line.kind.label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             Text(line.number, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
+        }
+    }
+}
+
+/** The dialer opens with [number] typed: one more tap calls, nothing rings by mistake. */
+internal fun dial(context: android.content.Context, number: String) {
+    try {
+        context.startActivity(Intent(Intent.ACTION_DIAL, Uri.parse("tel:$number")))
+    } catch (_: ActivityNotFoundException) {
+        // A phone without a dialer: the number stays readable on the screen.
+    }
+}
+
+/**
+ * Pastille « À savoir » (03/12): the numbers of [code] as buttons of 56 dp, three by line, the number
+ * in red over its kind. Same table as the « Sécurité » tile, kept in the app: readable without network.
+ */
+@Composable
+internal fun EmergencyButtons(code: String) {
+    val context = LocalContext.current
+    androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+        EmergencyNumbers.of(code).chunked(3).forEach { line ->
+            Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)) {
+                line.forEach { number ->
+                    val description = stringResource(R.string.safety_call, number.kind.label, number.number)
+                    androidx.compose.foundation.layout.Column(
+                        Modifier
+                            .weight(1f)
+                            .heightIn(min = 56.dp)
+                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
+                            .background(androidx.compose.ui.graphics.Color(0xFFFDECEC))
+                            .clickable(role = Role.Button) { dial(context, number.number) }
+                            .semantics(mergeDescendants = true) { contentDescription = description }
+                            .padding(horizontal = 6.dp, vertical = 6.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+                    ) {
+                        Text(number.number, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = androidx.compose.ui.graphics.Color(0xFFB3261E))
+                        Text(number.kind.label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = androidx.compose.ui.graphics.Color(0xFF3A2A1A))
+                    }
+                }
+                repeat(3 - line.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }
+            }
         }
     }
 }

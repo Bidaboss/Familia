@@ -3342,3 +3342,17 @@ Avant l'essai, il faut publier Firebase (règles et fonctions).
 4. Si la photo du voyage a été envoyée par un enfant, seul un de ses adultes responsables partage l'image avec la photo ; pour les autres, c'est le globe.
 5. Hors ligne avec une photo : le partage part quand même, avec le globe.
 6. Le message qui accompagne l'image ne change pas : le titre, les dates et le lien.
+
+## Voyages : la pastille « À savoir »
+
+1. Ouvrir un voyage qui a des destinations. Sous le haut, la rangée montre « 🧳 Valise », « 📄 Documents » et « 🌍 À savoir », de la même taille. Un suiveur ne voit que « À savoir ».
+2. Batterie sous 20 % (ou économie d'énergie) : « 🗺️ Carte » apparaît sur une deuxième ligne, seule.
+3. Toucher « À savoir » : une feuille bleue « À savoir » s'ouvre, avec le nom du voyage et une pastille par destination. Pendant le voyage, la destination du jour est la première et elle est choisie.
+4. Pour une destination à l'étranger, les cartes viennent dans cet ordre :
+   - « 🚨 Urgences · {pays} » : chaque bouton montre le numéro en rouge. Un toucher l'affiche dans le téléphone, sans appeler. Mode avion : les numéros restent là.
+   - « 💡 Le saviez-vous ? » : l'anecdote, puis « Tout savoir sur … », qui ouvre la page du mot de l'étape.
+   - « 💬 Langue » : trois phrases avec leur haut-parleur, puis « Toutes les phrases », qui ouvre Phrases utiles.
+   - « 💶 Monnaie » : « 1 € environ … » et « Convertir un montant », qui ouvre Monnaie.
+5. Pour une destination en France, il n'y a ni Urgences, ni Langue, ni Monnaie : seulement « Le saviez-vous ? » et « Tout savoir sur … ».
+6. Toucher une autre pastille de destination : les cartes changent.
+7. Sur la page d'une destination, les tuiles « Phrases utiles » et « Monnaie » ne sont plus là. « Le saviez-vous ? » et « Tout savoir sur … » restent.
