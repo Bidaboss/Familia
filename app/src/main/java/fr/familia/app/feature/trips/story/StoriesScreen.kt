@@ -1,0 +1,441 @@
+package fr.familia.app.feature.trips.story
+
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.R
+import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.data.TripStory
+import fr.familia.app.core.viewas.ViewAsContainer
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.Trip
+import fr.familia.app.core.model.TripStep
+import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.photo.keepPhotoAccess
+import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.video.AndroidVideoPublisher
+import fr.familia.app.feature.trips.TripPage
+import fr.familia.app.feature.trips.detail.TripDays
+import fr.familia.app.feature.trips.detail.TripDetailUiState
+import fr.familia.app.feature.trips.detail.TripDetailViewModel
+import fr.familia.app.feature.trips.detail.TripPathColors
+import fr.familia.app.feature.trips.detail.placeName
+import fr.familia.app.feature.trips.photos.rememberTripAlbum
+import fr.familia.app.feature.trips.photos.tripAlbumFolder
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import java.time.LocalDate
+import java.time.ZoneId
+
+private val Soft = Color(0xFF46606E)
+private val Orange = Color(0xFFE07B39)
+private val TodayCream = Color(0xFFFFF4E8)
+private val PastCard = Color(0xFFF3F8FB)
+private val ComingCard = Color(0xFFE9F1F5)
+
+/**
+ * « Stories » of a trip (récit 142, maquette d'accès écran C): one card per day, the most recent at
+ * the top; today with « Partager ma story » or « Ajouter mes photos » for those who go; the days
+ * before with ▶; the days to come greyed. [share]: « Ma story » opens at once (from the page).
+ * [viewer] plays a story (the visionneuse of the gazette); null: no ▶ yet.
+ */
+@Composable
+fun TripStoriesRoute(
+    container: AppContainer?,
+    currentMember: Member,
+    tripId: String,
+    share: Boolean,
+    onBack: () -> Unit,
+    viewer: (@Composable (TripStory, onClose: () -> Unit) -> Unit)? = null,
+) {
+    val context = LocalContext.current
+    val detail: TripDetailViewModel = viewModel(
+        key = "trip-stories-$tripId",
+        factory = viewModelFactory { initializer { TripDetailViewModel(container?.tripRepository, container?.memberRepository, currentMember.id, tripId) } },
+    )
+    val state by detail.uiState.collectAsStateWithLifecycle()
+    val repository = container?.tripStoryRepository
+    val stories by remember(repository, tripId) { repository?.observe(tripId) ?: flowOf(emptyList()) }.collectAsState(initial = emptyList())
+    val album = rememberTripAlbum(container, currentMember, tripId)
+    val photos by album.uiState.collectAsStateWithLifecycle()
+    val shareModel: StoryShareViewModel = viewModel(
+        key = "trip-story-share-$tripId",
+        factory = viewModelFactory {
+            initializer {
+                StoryShareViewModel(
+                    stories = repository,
+                    videos = repository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(context.applicationContext) },
+                    tripId = tripId,
+                    me = currentMember,
+                )
+            }
+        },
+    )
+    val shareState by shareModel.uiState.collectAsStateWithLifecycle()
+    var sharing by rememberSaveable(tripId) { mutableStateOf(share) }
+    val scope = rememberCoroutineScope()
+    var failed by remember { mutableStateOf(false) }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(maxOf(2, minOf(photos.placesLeft, 10)))) { uris ->
+        val (videos, images) = uris.partition { isVideo(context, it) }
+        if (images.isNotEmpty()) {
+            keepPhotoAccess(context, images)
+            album.addPhotos(images.map { it.toString() })
+        }
+        videos.firstOrNull()?.let { shareModel.addVideo(it.toString()) }
+    }
+
+    val success = state as? TripDetailUiState.Success
+    if (success == null) {
+        TripPage(title = stringResource(R.string.stories_title), onBack = onBack) { LoadingState() }
+        return
+    }
+    val trip = success.trip
+    val today = success.today
+    val todayStory = stories.firstOrNull { it.day == today }
+    val zone = remember { ZoneId.systemDefault() }
+    val mine = remember(photos.photos, today) { StoryDay.myPhotosOf(photos.photos, currentMember.id, today, zone) }
+    val offered = remember(mine, todayStory) { StoryDay.offered(mine, todayStory, currentMember.id) }
+    LaunchedEffect(shareState.done) {
+        if (shareState.done != null) {
+            sharing = false
+            shareModel.reset()
+        }
+    }
+    var playing by remember { mutableStateOf<TripStory?>(null) }
+    playing?.let { story -> viewer?.invoke(story) { playing = null } }
+
+    StoriesScreen(
+        trip = trip,
+        steps = success.steps,
+        today = today,
+        stories = stories,
+        meId = currentMember.id,
+        isParticipant = success.isParticipant,
+        onShare = { sharing = true }.takeIf { success.isParticipant && repository != null },
+        onPlay = viewer?.let { { story: TripStory -> playing = story } },
+        onRemoveMine = { story, photoIds, videoIds ->
+            scope.launch {
+                failed = runCatching { repository?.remove(tripId, story.day, currentMember.id, photoIds, videoIds) }.isFailure
+            }
+        },
+        onCaption = { story, text ->
+            scope.launch { failed = runCatching { repository?.setCaption(tripId, story.day, text) }.isFailure }
+        },
+        onRemoveAll = { story ->
+            scope.launch { failed = runCatching { repository?.delete(tripId, story.day) }.isFailure }
+        },
+        failed = failed,
+        onBack = onBack,
+    )
+    if (sharing && success.isParticipant && StoryDay.isDuring(trip, today)) {
+        StoryShareSheet(
+            content = StoryShareContent(
+                creating = todayStory == null,
+                subtitle = stringResource(R.string.story_share_subtitle, trip.title, StoryDay.dayNumber(trip, today), frenchDate(today, "d MMMM")),
+                offered = offered,
+                already = todayStory?.size ?: 0,
+                followers = success.followers,
+                sending = photos.sending,
+                onFromPhone = {
+                    picker.launch(PickVisualMediaRequest(if (shareModel.canAddVideos) ActivityResultContracts.PickVisualMedia.ImageAndVideo else ActivityResultContracts.PickVisualMedia.ImageOnly))
+                }.takeIf { photos.canAdd && (photos.placesLeft > 0 || shareModel.canAddVideos) },
+            ),
+            state = shareState,
+            viewModel = shareModel,
+            onPublish = { shareModel.share(today, offered.map { it.id }, todayStory) },
+            onDismiss = { sharing = false },
+        )
+    }
+}
+
+private fun isVideo(context: Context, uri: Uri): Boolean = context.contentResolver.getType(uri)?.startsWith("video/") == true
+
+/** Stateless: the cards of « Stories ». */
+@Composable
+fun StoriesScreen(
+    trip: Trip,
+    steps: List<TripStep>,
+    today: LocalDate,
+    stories: List<TripStory>,
+    meId: String,
+    isParticipant: Boolean,
+    onShare: (() -> Unit)?,
+    onPlay: ((TripStory) -> Unit)?,
+    onRemoveMine: (TripStory, photoIds: Set<String>, videoIds: Set<String>) -> Unit,
+    onCaption: (TripStory, String) -> Unit,
+    onRemoveAll: (TripStory) -> Unit,
+    failed: Boolean,
+    onBack: () -> Unit,
+) {
+    val rows = remember(trip, today, stories) { StoryDay.rows(trip, today, stories) }
+    val days = remember(trip.startDate, trip.endDate) { TripDays.of(trip) }
+    val begun = StoryDay.daysBegun(trip, today)
+    val subtitle = pluralStringResource(R.plurals.stories_subtitle, stories.size, trip.title, stories.size, begun)
+    val folder = tripAlbumFolder(trip.id)
+    TripPage(title = stringResource(R.string.stories_title), subtitle = subtitle, onBack = onBack) {
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            if (failed) item(key = "failed") { Text(stringResource(R.string.stories_failed), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB3261E)) }
+            if (rows.none { it !is StoryDay.Row.Coming }) {
+                item(key = "none") { Text(stringResource(R.string.stories_none), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(4.dp)) }
+            }
+            items(rows, key = { it.day.toString() }) { row ->
+                val place = dayPlace(steps, row.day, days)
+                when (row) {
+                    is StoryDay.Row.Today -> TodayCard(trip, row, place, folder, meId, isParticipant, onShare, onPlay, onRemoveMine, onCaption, onRemoveAll)
+                    is StoryDay.Row.Past -> PastCard(trip, row.story, place, folder, onPlay)
+                    is StoryDay.Row.Coming -> ComingCard(trip, row.day)
+                }
+            }
+        }
+    }
+}
+
+/** The name of the place of [day]: its first destination. */
+private fun dayPlace(steps: List<TripStep>, day: LocalDate, days: List<LocalDate>): String? =
+    if (days.isEmpty()) null else TripDays.stepsOf(steps, day, days).firstOrNull()?.let(::placeName)
+
+@Composable
+private fun TodayCard(
+    trip: Trip,
+    row: StoryDay.Row.Today,
+    place: String?,
+    folder: String,
+    meId: String,
+    isParticipant: Boolean,
+    onShare: (() -> Unit)?,
+    onPlay: ((TripStory) -> Unit)?,
+    onRemoveMine: (TripStory, Set<String>, Set<String>) -> Unit,
+    onCaption: (TripStory, String) -> Unit,
+    onRemoveAll: (TripStory) -> Unit,
+) {
+    val story = row.story
+    Column(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(TodayCream).border(2.dp, Orange, RoundedCornerShape(22.dp)).padding(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Cover(story?.let { StoryDay.coverPath(folder, trip.id, it) })
+            Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                Text(stringResource(R.string.stories_today, StoryDay.dayNumber(trip, row.day)), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
+                val elements = story?.let { pluralStringResource(R.plurals.stories_elements, it.size, it.size) } ?: stringResource(R.string.stories_today_empty)
+                Text(place?.let { stringResource(R.string.stories_place_elements, it, elements) } ?: elements, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Soft)
+                if (story != null) Text(StoryDay.contributors(story).joinToString(", "), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (story != null && story.authorId == meId) CreatorMenu(story, onCaption, onRemoveAll)
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (story != null && onPlay != null) DarkButton(stringResource(R.string.stories_see), Modifier.weight(1f), light = true) { onPlay(story) }
+            if (isParticipant && onShare != null) {
+                DarkButton(stringResource(if (story == null) R.string.story_share_mine else R.string.story_add_mine), Modifier.weight(1f), onClick = onShare)
+            }
+        }
+        val mine = story?.entries?.get(meId)
+        if (story != null && mine != null) {
+            Text(
+                stringResource(R.string.stories_mine_title) + " · " + pluralStringResource(R.plurals.stories_mine_count, mine.size, mine.size),
+                fontSize = 13.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(top = 4.dp).semantics { heading() },
+            )
+            val remove = stringResource(R.string.stories_remove_mine)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                mine.photoIds.take(5).forEach { id ->
+                    MineTile(StoryDay.thumbnailOf(folder, id), remove) { onRemoveMine(story, setOf(id), emptySet()) }
+                }
+                mine.videos.take((5 - mine.photoIds.size).coerceAtLeast(0)).forEach { video ->
+                    MineTile(fr.familia.app.core.data.TripStories.thumbnailPath(trip.id, meId, video.id), remove) { onRemoveMine(story, emptySet(), setOf(video.id)) }
+                }
+            }
+            Text(stringResource(R.string.stories_mine_hint), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Soft)
+        }
+    }
+}
+
+/** « ✎ Modifier la légende » and « Retirer toute la story », for its creator. */
+@Composable
+private fun CreatorMenu(story: TripStory, onCaption: (TripStory, String) -> Unit, onRemoveAll: (TripStory) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    var editing by rememberSaveable { mutableStateOf<String?>(null) }
+    var confirm by rememberSaveable { mutableStateOf(false) }
+    Box {
+        IconButton(onClick = { open = true }, modifier = Modifier.size(56.dp)) {
+            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.stories_menu), tint = TripPathColors.Ink)
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.stories_edit_caption), fontWeight = FontWeight.ExtraBold) },
+                onClick = { open = false; editing = story.caption },
+                modifier = Modifier.heightIn(min = 56.dp),
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.stories_remove_all), fontWeight = FontWeight.ExtraBold, color = Color(0xFFB3261E)) },
+                onClick = { open = false; confirm = true },
+                modifier = Modifier.heightIn(min = 56.dp),
+            )
+        }
+    }
+    editing?.let { text ->
+        AlertDialog(
+            onDismissRequest = { editing = null },
+            title = { Text(stringResource(R.string.stories_caption_title)) },
+            text = {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { editing = it.take(fr.familia.app.core.data.TripStories.MAX_CAPTION) },
+                    minLines = 4,
+                    supportingText = { Text("${text.length} / ${fr.familia.app.core.data.TripStories.MAX_CAPTION}") },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = { TextButton(onClick = { onCaption(story, text); editing = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.stories_caption_save)) } },
+            dismissButton = { TextButton(onClick = { editing = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+    if (confirm) {
+        AlertDialog(
+            onDismissRequest = { confirm = false },
+            title = { Text(stringResource(R.string.stories_remove_all_title)) },
+            text = { Text(stringResource(R.string.stories_remove_all_body)) },
+            confirmButton = { TextButton(onClick = { onRemoveAll(story); confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.stories_remove_all_confirm), color = Color(0xFFB3261E)) } },
+            dismissButton = { TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
+        )
+    }
+}
+
+/** One of my elements, its ✕ in red at the corner: the whole tile takes it out (56 dp). */
+@Composable
+private fun MineTile(path: String?, label: String, onRemove: () -> Unit) {
+    Box(Modifier.size(56.dp).clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, onClickLabel = label, onClick = onRemove)) {
+        if (path != null) StorageImage(path = path, contentDescription = label, modifier = Modifier.fillMaxSize())
+        Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(18.dp).clip(CircleShape).background(Color(0xFFD64541)), contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.Close, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
+        }
+    }
+}
+
+@Composable
+private fun PastCard(trip: Trip, story: TripStory, place: String?, folder: String, onPlay: ((TripStory) -> Unit)?) {
+    val day = frenchDate(story.day, "EEE d MMMM").replaceFirstChar { it.titlecase(java.util.Locale.FRANCE) }
+    val elements = pluralStringResource(R.plurals.stories_elements, story.size, story.size)
+    val play = stringResource(R.string.stories_play, day)
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(22.dp))
+            .background(PastCard)
+            .then(if (onPlay != null) Modifier.clickable(role = Role.Button, onClickLabel = play) { onPlay(story) } else Modifier)
+            .padding(10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Cover(StoryDay.coverPath(folder, trip.id, story))
+        Column(Modifier.weight(1f).padding(start = 10.dp)) {
+            Text(stringResource(R.string.stories_day, day, StoryDay.dayNumber(trip, story.day)), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
+            Text(place?.let { stringResource(R.string.stories_place_elements, it, elements) } ?: elements, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Soft)
+            Text(StoryDay.contributors(story).joinToString(", "), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+        if (onPlay != null) Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = TripPathColors.Ink, modifier = Modifier.size(32.dp))
+    }
+}
+
+@Composable
+private fun ComingCard(trip: Trip, day: LocalDate) {
+    val label = frenchDate(day, "EEE d MMMM").replaceFirstChar { it.titlecase(java.util.Locale.FRANCE) }
+    Row(
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(ComingCard).padding(10.dp).alpha(0.6f),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(width = 76.dp, height = 92.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
+            Text("🌅", fontSize = 24.sp)
+        }
+        Column(Modifier.weight(1f).padding(start = 10.dp)) {
+            Text(stringResource(R.string.stories_day, label, StoryDay.dayNumber(trip, day)), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Soft)
+            Text(stringResource(R.string.stories_coming), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Soft)
+        }
+    }
+}
+
+/** The cover of a story, 76 × 92 dp. */
+@Composable
+private fun Cover(path: String?) {
+    Box(Modifier.size(width = 76.dp, height = 92.dp).clip(RoundedCornerShape(14.dp)).background(Color.White)) {
+        if (path != null) StorageImage(path = path, contentDescription = null, modifier = Modifier.fillMaxSize())
+        else Text("📷", fontSize = 24.sp, modifier = Modifier.align(Alignment.Center))
+    }
+}
+
+/** The dark pill of the trips, 56 dp; [light]: white with a dark edge (« ▶ Voir »). */
+@Composable
+internal fun DarkButton(text: String, modifier: Modifier = Modifier, light: Boolean = false, onClick: () -> Unit) {
+    Box(
+        modifier
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(if (light) Color.White else Color(0xFF17333F))
+            .then(if (light) Modifier.border(1.5.dp, Color(0xFF17333F), RoundedCornerShape(28.dp)) else Modifier)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 14.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = if (light) Color(0xFF17333F) else Color.White, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+}

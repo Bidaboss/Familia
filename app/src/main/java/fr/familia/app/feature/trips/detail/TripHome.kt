@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -253,56 +255,158 @@ internal fun TripEnrichPill(onClick: () -> Unit, modifier: Modifier = Modifier) 
 }
 
 /**
- * « 🧳 Valise 8 », « 📄 Documents » and, without the globe, « 🗺️ Carte » (page d'un voyage v1 A et C):
- * side by side right under the top, 42 dp to see in a zone of 56 dp to touch.
+ * « 🧳 Valise 8 », « 📄 Documents », « 🌍 À savoir », « 📷 Stories » and, without the globe, « 🗺️ Carte »
+ * (page d'un voyage v1 A et C, accès à la story D): right under the top, two by two (160 dp each on a
+ * phone of 360 dp, never cut), « Carte » alone on its line; 42 dp to see in a zone of 56 dp to touch.
  */
 @Composable
 internal fun TripQuickButtons(tools: List<TripTool>, modifier: Modifier = Modifier) {
     if (tools.isEmpty()) return
-    // Pastille « À savoir » (03/12): three pills by line at most; « Carte » goes on a line of its own.
-    androidx.compose.foundation.layout.Column(modifier.fillMaxWidth()) {
-    tools.chunked(3).forEach { pills ->
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        pills.forEach { tool ->
-            Box(
-                Modifier
-                    .weight(1f)
-                    .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(21.dp))
-                    .clickable(role = Role.Button, onClick = tool.onClick)
-                    .semantics(mergeDescendants = true) { contentDescription = tool.description },
-                contentAlignment = Alignment.Center,
-            ) {
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .height(42.dp)
-                        .clip(RoundedCornerShape(21.dp))
-                        .background(Color.White)
-                        .border(1.5.dp, Color(0xFFE5DCCF), RoundedCornerShape(21.dp))
-                        .padding(horizontal = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Text(tool.label, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF17333F), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    tool.badge?.takeIf { it > 0 }?.let { count ->
-                        Box(
-                            Modifier.padding(start = 6.dp).height(20.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF17333F)).padding(horizontal = 7.dp),
-                            contentAlignment = Alignment.Center,
-                        ) {
-                            Text(count.coerceAtMost(99).toString(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
-                        }
-                    }
-                }
+    Column(modifier.fillMaxWidth()) {
+        tools.chunked(2).forEach { pills ->
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                pills.forEach { tool -> QuickButton(tool, Modifier.weight(1f)) }
             }
         }
     }
+}
+
+@Composable
+private fun QuickButton(tool: TripTool, modifier: Modifier) {
+    val edge = when (tool.accent) {
+        ToolAccent.None -> Color(0xFFE5DCCF)
+        ToolAccent.Dark -> Color(0xFF17333F)
+        ToolAccent.Orange -> Color(0xFFE07B39)
     }
+    Box(
+        modifier
+            .heightIn(min = 56.dp)
+            .clip(RoundedCornerShape(24.dp))
+            .clickable(role = Role.Button, onClick = tool.onClick)
+            .semantics(mergeDescendants = true) { contentDescription = tool.description },
+        contentAlignment = Alignment.Center,
+    ) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(24.dp))
+                .background(Color.White)
+                .border(if (tool.accent == ToolAccent.None) 1.5.dp else 2.dp, edge, RoundedCornerShape(24.dp))
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                tool.label,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color(0xFF17333F),
+                maxLines = 2,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                modifier = Modifier.weight(1f, fill = false),
+            )
+            tool.badge?.takeIf { it > 0 }?.let { count ->
+                Box(
+                    Modifier.padding(start = 6.dp).height(20.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF17333F)).padding(horizontal = 7.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(count.coerceAtMost(99).toString(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                }
+            }
+        }
+        // The orange dot: a day to see or to complete (spec, DESIGN-4).
+        if (tool.dot) Box(Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 4.dp).size(12.dp).clip(CircleShape).background(Color(0xFFE07B39)).border(2.dp, Color.White, CircleShape))
     }
 }
 
+/** The edge of a pill: « À savoir » dark, « Stories » orange (maquette d'accès D). */
+internal enum class ToolAccent { None, Dark, Orange }
+
 /** A tool of the trip under « Le trajet » (F1 §5.6): a white bordered pill, 56 dp, with a [badge] count. */
-internal data class TripTool(val label: String, val description: String, val onClick: () -> Unit, val badge: Int? = null)
+internal data class TripTool(
+    val label: String,
+    val description: String,
+    val onClick: () -> Unit,
+    val badge: Int? = null,
+    val accent: ToolAccent = ToolAccent.None,
+    val dot: Boolean = false,
+)
+
+/** « 📷 Stories » on the page of a trip (récit 142): the screen, its dot, and the story of today for one who goes. */
+class TripStoriesEntry(
+    val onOpen: () -> Unit,
+    val dot: Boolean,
+    /** Null outside the trip or for who only follows. */
+    val today: TodayStory?,
+)
+
+/** The card « Story du jour » of the page (maquette écran A). */
+class TodayStory(
+    /** The thumbnails of my photos of today, four at most shown. */
+    val photoPaths: List<String>,
+    val mine: Int,
+    /** The first name of who began the story of today; null: none yet. */
+    val startedBy: String?,
+    /** True when I already added to it. */
+    val added: Boolean,
+    val onShare: () -> Unit,
+)
+
+/**
+ * « Story du jour » (récit 142, maquette écran A): my photos of today, « 📷 Partager ma story » (or
+ * « ＋ Ajouter mes photos » once it is begun), and how many I added today.
+ */
+@Composable
+internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
+    Column(
+        modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Text(stringResource(R.string.story_today_title), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, modifier = Modifier.semantics { heading() })
+        if (story.photoPaths.isNotEmpty()) {
+            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                story.photoPaths.take(4).forEachIndexed { i, path ->
+                    Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp))) {
+                        fr.familia.app.core.photo.StorageImage(path = path, contentDescription = null, modifier = Modifier.fillMaxSize())
+                        if (i == 3 && story.photoPaths.size > 4) {
+                            Box(Modifier.fillMaxSize().background(Color(0x99000000)), contentAlignment = Alignment.Center) {
+                                Text("+${story.photoPaths.size - 3}", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                            }
+                        }
+                    }
+                }
+                repeat((4 - story.photoPaths.size).coerceAtLeast(0)) { Box(Modifier.weight(1f)) }
+            }
+        }
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clip(RoundedCornerShape(28.dp))
+                .background(Color(0xFF17333F))
+                .clickable(role = Role.Button, onClick = story.onShare),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                stringResource(if (story.startedBy == null) R.string.story_share_mine else R.string.story_add_mine),
+                fontSize = 16.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White,
+            )
+        }
+        val mine = pluralStringResource(R.plurals.story_today_mine, story.mine, story.mine)
+        val state = story.startedBy?.let { stringResource(R.string.story_today_started, it) } ?: stringResource(R.string.story_today_none_yet)
+        Text(
+            "$mine · $state",
+            fontSize = 12.sp,
+            fontWeight = FontWeight.Bold,
+            color = InkSoft,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
+    }
+}
 
 /**
  * The band that stays at the top of the sheet once the photo has gone up (page d'un voyage v1 A):

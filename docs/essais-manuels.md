@@ -3391,6 +3391,23 @@ Rien ne change à l'écran : ce lot pose les règles, le serveur et le modèle d
 2. Supprimer une photo de l'album d'un voyage : rien d'autre ne bouge (aucune story n'existe encore).
 3. Les tests automatiques couvrent les règles : une seule story par jour, 10 éléments dont 2 vidéos au plus, chacun retire les siens, la légende au créateur, la story entière au créateur et à l'admin.
 
+## Voyages : partager la story du jour (récit 142, 2/4)
+
+Il faut un voyage en cours (aujourd'hui entre ses dates) avec deux participants, et un membre qui le suit sans partir.
+
+1. Page du voyage : sous l'en-tête, les boutons vont deux par deux : « 🧳 Valise », « 📄 Documents », puis « 🌍 À savoir » (contour foncé) et « 📷 Stories » (contour orange). Batterie sous 20 % : « 🗺️ Carte » seule sur une 3e ligne. Police à 130 % : les libellés passent sur deux lignes sans être coupés.
+2. Participant, pas encore de story aujourd'hui : un point orange sur « Stories ». Sous les boutons, la carte « Story du jour » montre mes photos ajoutées aujourd'hui, « 📷 Partager ma story » et « N photos ajoutées par toi aujourd'hui · pas encore de story ».
+3. Toucher « Partager ma story » : « Ma story » s'ouvre en plein écran. Mes photos du jour sont cochées ; un toucher en décoche une (elle pâlit). « 8 sur 10 » en haut à droite.
+4. « Du téléphone » : choisir 2 photos et 1 vidéo de moins d'1 min 30. Les photos entrent dans l'album du voyage puis apparaissent cochées ; la vidéo apparaît avec « ▶ 0:18 ». Une vidéo trop longue est refusée avec un message.
+5. Le cadre « Un mot pour la famille » montre 8 lignes et grandit avec le texte ; compteur « /280 ». En bas : « Visible par ceux qui suivent le voyage · N personnes ».
+6. « Publier ma story » : l'écran se ferme. Les suiveurs reçoivent une notification « <voyage> : la story du 12 juillet ». Le point orange disparaît pour moi.
+7. Second participant, le même jour : le point orange est là ; la carte dit « <prénom> a commencé la story du jour » et le bouton est « ＋ Ajouter mes photos ». L'écran ne demande pas de mot. « Ajouter à la story » : aucune nouvelle notification.
+8. Plus de 10 éléments au total, ou plus de 2 vidéos : le bouton se grise et le message le dit.
+9. « 📷 Stories » : une carte par jour, la plus récente en haut ; les jours à venir grisés « À venir » ; aujourd'hui en carte orangée avec « Ajouter mes photos » ; « Ce que j'ai ajouté » avec un ✕ rouge sur chacun de mes éléments : il le retire de la story, la photo reste dans l'album.
+10. Le créateur de la story touche ⋮ : « Modifier la légende » et « Retirer toute la story » (fenêtre de confirmation qui dit que les photos des autres partent aussi de la story).
+11. Le suiveur qui ne part pas : « 📷 Stories » sans point orange, aucune carte « Story du jour », et l'écran Stories sans bouton d'ajout.
+12. Le ▶ des jours passés viendra avec la visionneuse (lot 3).
+
 ## Voyages : la story du jour, la fin du voyage (récit 142, 4/4)
 
 Avant l'essai, il faut publier Firebase (règles, Storage et fonctions). Il faut un voyage terminé (rentré au moins hier) avec au moins 2 photos ou vidéos dans ses stories.
