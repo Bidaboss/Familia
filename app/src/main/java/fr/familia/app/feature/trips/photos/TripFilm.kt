@@ -33,13 +33,17 @@ import kotlin.math.floor
 
 /** One image of the film of a trip: the name of a step, or one of its photos. */
 sealed interface TripFilmShot {
-    data class Title(val name: String, val number: Int) : TripFilmShot
+    /** [byDay]: the card of a day of the stories (« Jour 3 »), not of a step (récit 142). */
+    data class Title(val name: String, val number: Int, val byDay: Boolean = false) : TripFilmShot
     data class Photo(val photo: AlbumPhoto) : TripFilmShot
+
+    /** An image by its Storage path: the thumbnail of a video of a story (récit 142). */
+    data class Image(val path: String) : TripFilmShot
 }
 
 /** The film of a trip, shot by shot, with the time of each image. */
 data class TripFilmPlan(val shots: List<TripFilmShot>, val secondsPerShot: Double) {
-    val photoCount: Int get() = shots.count { it is TripFilmShot.Photo }
+    val photoCount: Int get() = shots.count { it !is TripFilmShot.Title }
     val seconds: Double get() = shots.size * secondsPerShot
 }
 
@@ -109,7 +113,8 @@ fun writeTitleCard(context: Context, title: TripFilmShot.Title, dir: File): File
         typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
     }
     val name = fitted(title.name, big, 1160f)
-    canvas.drawText(context.getString(fr.familia.app.R.string.trip_film_step_number, title.number), 640f, 300f, small)
+    val numberText = if (title.byDay) fr.familia.app.R.string.story_end_film_day_number else fr.familia.app.R.string.trip_film_step_number
+    canvas.drawText(context.getString(numberText, title.number), 640f, 300f, small)
     canvas.drawText(name, 640f, 420f, big)
     dir.mkdirs()
     val file = File(dir, "titre-${title.number}.jpg")
@@ -154,6 +159,7 @@ class TripFilmViewModel(
                     when (shot) {
                         is TripFilmShot.Title -> withContext(Dispatchers.IO) { titleCard(shot, cards).toURI().toString() }
                         is TripFilmShot.Photo -> files.downloadUrl(shot.photo.photoPath)
+                        is TripFilmShot.Image -> files.downloadUrl(shot.path)
                     }
                 }
                 val output = File(filmsDir, "voyage-$tripId.mp4")

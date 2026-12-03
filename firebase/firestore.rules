@@ -3391,6 +3391,29 @@ service cloud.firestore {
         && (wasByMe('authorId') || canManageTrip(tripOf(tripId)));
     }
 
+    // Le film du voyage (récit 142, règle 10): trips/{tripId}/tripFilm/voyage, made of all the stories
+    // once the trip is over (from the day after its end) and published once by its creator alone (the
+    // file cannot be sent by anyone else: Storage reads 2 documents at most). The file is in Storage at trips/{tripId}/tripfilm/{authorId}/voyage.mp4, sent
+    // before. Read by the followers of the trip; never edited; the author or who manages the trip
+    // removes it, and the server its file and its thread film:{tripId}:voyage.
+    match /trips/{tripId}/tripFilm/{filmId} {
+      allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
+      allow create: if isMember()
+        && filmId == 'voyage'
+        && tripOf(tripId).creatorId == myMemberId()
+        && exactKeys(['authorId', 'authorName', 'seconds', 'storyCount', 'createdAt'])
+        && byMe('authorId')
+        && myName('authorName')
+        && request.time > timestamp.date(int(tripOf(tripId).endDate.split('-')[0]), int(tripOf(tripId).endDate.split('-')[1]), int(tripOf(tripId).endDate.split('-')[2])) + duration.value(1, 'd')
+        && nd().seconds is int
+        && nd().seconds >= 1 && nd().seconds <= 120
+        && nd().storyCount is int
+        && nd().storyCount >= 1 && nd().storyCount <= 100
+        && isNow('createdAt');
+      allow delete: if isMember()
+        && (wasByMe('authorId') || canManageTrip(tripOf(tripId)));
+    }
+
     // La story du jour (récit 142): trips/{tripId}/stories/{day}, ONE story a day for the whole trip,
     // its id the day (AAAA-MM-JJ, within the dates of the trip): the first participant who shares
     // creates it, the next ones of that day add to it, never a second one. items holds one entry per

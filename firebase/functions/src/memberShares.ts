@@ -9,6 +9,7 @@
 //   trips/*/words they wrote           (« Le mot de l'étape »), with their comments and mutes
 //   trips/*/words/*/comments they wrote under the words of the others, and their mute there
 //   trips/*/films they made            → their files go with them (onTripFilmDeleted)
+//   trips/*/tripFilm they published     → its file goes with it (onTripEndFilmDeleted)
 //   trips/*/stories they created       → their videos and thread go with them (onTripStoryDeleted);
 //   their photos and videos in the stories of the others (récit 142)
 //   goodNews/{id} they posted          → with comments, reactions and files (onGoodNewsDeleted)
@@ -120,6 +121,9 @@ export async function deleteSharedBy(db: Firestore, memberId: string, removeFold
       await remove(await authoredIn(db, `trips/${t.id}/stories`, memberId));
       await removeFromStories(db, t.id, memberId, null);
       await folder(`trips/${t.id}/stories/${memberId}/`);
+      // Le film du voyage (récit 142, fin de voyage) they published, and its file (onTripEndFilmDeleted).
+      await remove(await authoredIn(db, `trips/${t.id}/tripFilm`, memberId));
+      await folder(`trips/${t.id}/tripfilm/${memberId}/`);
       await folder(`trips/${t.id}/${memberId}/`);
       // Récit 124 b: their photo for the cover, and its files; the photo found comes back.
       const own = db.doc(`trips/${t.id}/covers/_own`);

@@ -36,6 +36,8 @@ export const FAMILY_OF: Readonly<Record<Channel, Family | null>> = {
   comments: 'comments',
   helpRequests: 'helpRequests',
   trips: 'trips',
+  // Le rappel du soir des stories (récit 142, règle 11): a notice of the trips, its own Android channel.
+  storyReminder: 'trips',
   // « Rendez-vous de la semaine »: souvenirs, défi, récap, question de la semaine, vœux.
   weekly: 'weekly',
   souvenirs: 'weekly',

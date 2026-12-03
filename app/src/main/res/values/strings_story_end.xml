@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- La fin du voyage (récit 142, écrans F et G) : le film fait avec toutes les stories -->
+    <string name="story_end_film_title">🎬 Le film du voyage</string>
+    <string name="story_end_film_watch">Voir le film</string>
+    <!-- « 1 min 40 · fait avec 9 stories » -->
+    <string name="story_end_film_line">%1$s · %2$s</string>
+    <plurals name="story_end_film_stories">
+        <item quantity="one">fait avec %1$d story</item>
+        <item quantity="many">fait avec %1$d stories</item>
+        <item quantity="other">fait avec %1$d stories</item>
+    </plurals>
+    <plurals name="story_end_film_travellers">
+        <item quantity="one">%1$d voyageur a ajouté à ses stories</item>
+        <item quantity="many">%1$d voyageurs ont ajouté à leurs stories</item>
+        <item quantity="other">%1$d voyageurs ont ajouté à leurs stories</item>
+    </plurals>
+    <string name="story_end_film_publish">Publier le film dans la gazette</string>
+    <string name="story_end_film_publishing">Le film part dans la gazette…</string>
+    <string name="story_end_film_done">Le film est dans la gazette.</string>
+    <string name="story_end_film_already">Le film du voyage était déjà publié.</string>
+    <string name="story_end_film_published">Publié dans la gazette par %1$s</string>
+    <string name="story_end_film_failed">Le film n\'a pas pu être publié. Réessaie.</string>
+    <string name="story_end_film_too_big">Le film est trop lourd pour être publié (20 Mo au plus).</string>
+    <string name="story_end_film_download">⬇ Télécharger</string>
+    <string name="story_end_film_ai">✨ Vrai film avec une IA</string>
+    <string name="story_end_film_day_number">Jour %1$d</string>
+    <string name="story_end_stories_title">📖 Les stories</string>
+    <string name="story_end_stories_hint">Touche une story pour la revoir.</string>
+    <string name="story_end_story_open">Revoir la story du %1$s</string>
+    <string name="story_end_ai_voice">Voix off des légendes</string>
+    <!-- La carte du film du voyage dans la gazette -->
+    <string name="feed_action_end_film">a publié le film du voyage</string>
+    <string name="feed_end_film_text">%1$s · %2$s</string>
+    <string name="feed_detail_end_film">Le film du voyage</string>
+    <!-- Le rappel du soir (règle 11), son canal de notification -->
+    <string name="channel_story_reminder">Rappel du soir des stories</string>
+    <string name="channel_story_reminder_description">À 20 h pendant un voyage, si tu as ajouté des photos sans les partager en story.</string>
+</resources>

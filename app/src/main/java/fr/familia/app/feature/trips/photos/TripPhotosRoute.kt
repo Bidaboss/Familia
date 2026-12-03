@@ -29,7 +29,12 @@ import fr.familia.app.core.album.rememberPhotoActions
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.data.currentDayFlow
+import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.share.galleryFilmName
+import fr.familia.app.feature.trips.story.end.TripEndFilmSection
+import fr.familia.app.feature.trips.story.end.isTripOver
+import fr.familia.app.feature.trips.story.end.storyFilmPlan
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
@@ -105,6 +110,14 @@ fun TripPhotosRoute(container: AppContainer?, currentMember: Member, tripId: Str
         stringResource(R.string.trip_photos_subtitle, title, photoCount, pluralStringResource(R.plurals.trip_photos_travellers, travellers, travellers))
     }
     val plan = remember(trip, steps, state.photos) { trip?.let { tripFilmPlan(it, steps, state.photos) } }
+    val stories by remember(container, tripId) {
+        container?.tripStoryRepository?.observe(tripId)?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) } ?: flowOf(emptyList())
+    }.collectAsStateWithLifecycle(emptyList())
+    val today by remember { currentDayFlow() }.collectAsStateWithLifecycle(familyToday())
+    val storyFilm = remember(trip, stories, state.photos, today) {
+        val t = trip
+        t != null && isTripOver(t, today) && storyFilmPlan(t, stories, state.photos.associateBy { it.id }) != null
+    }
     val words by remember(container, tripId) {
         container?.tripWordRepository?.observeWords(tripId)?.catch { e -> if (e is CancellationException) throw e else emit(emptyMap()) } ?: flowOf(emptyMap())
     }.collectAsStateWithLifecycle(emptyMap())
@@ -129,19 +142,25 @@ fun TripPhotosRoute(container: AppContainer?, currentMember: Member, tripId: Str
         tripLook = true,
         top = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                // Like the film of a step (règle 32, DESIGN-79 B): « Voir » first, the rest in the menu.
-                StepFilmTile(
-                    film,
-                    if (plan == null) 0 else state.photos.size,
-                    filmActions,
-                    labels = FilmTileLabels.Trip,
-                    // The big tile (outils A): the first photo of the film, and how long it lasts.
-                    cover = plan?.shots?.firstNotNullOfOrNull { (it as? TripFilmShot.Photo)?.photo?.thumbnailPath },
-                    seconds = plan?.seconds,
-                    downloadName = galleryFilmName("voyage", trip?.title ?: tripId),
-                    // Règle 33: the prompt for an AI, from the steps that have photos.
-                    onAiFilm = aiSubject?.takeIf { it.photos.isNotEmpty() }?.let { { aiOpen = true } },
-                )
+                // La fin du voyage (récit 142, écran F): once the trip is over, its film is made of the
+                // stories. A trip with no story (before the stories) keeps the film of its photos below.
+                val endTrip = trip?.takeIf { storyFilm }
+                if (endTrip != null) {
+                    TripEndFilmSection(container, endTrip, currentMember)
+                } else {
+                    StepFilmTile(
+                        film,
+                        if (plan == null) 0 else state.photos.size,
+                        filmActions,
+                        labels = FilmTileLabels.Trip,
+                        // The big tile (outils A): the first photo of the film, and how long it lasts.
+                        cover = plan?.shots?.firstNotNullOfOrNull { (it as? TripFilmShot.Photo)?.photo?.thumbnailPath },
+                        seconds = plan?.seconds,
+                        downloadName = galleryFilmName("voyage", trip?.title ?: tripId),
+                        // Règle 33: the prompt for an AI, from the steps that have photos.
+                        onAiFilm = aiSubject?.takeIf { it.photos.isNotEmpty() }?.let { { aiOpen = true } },
+                    )
+                }
                 // Le livre photo (récit 59), behind the switch photoBook: the caller gives it or not.
                 if (onMakeBook != null && state.photos.isNotEmpty()) PhotoBookButton(onMakeBook)
             }

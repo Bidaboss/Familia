@@ -45,7 +45,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
-import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.photo.PhotoStorage
 import fr.familia.app.core.share.ShareConsentReminder
 import fr.familia.app.core.share.openUrl
@@ -98,7 +97,7 @@ fun FilmAiSheet(subject: FilmAiSubject, storage: PhotoStorage?, onDismiss: () ->
                 }
             }
             SwitchRow(stringResource(R.string.film_ai_music), music) { music = it; copied = false }
-            SwitchRow(stringResource(R.string.film_ai_voice), voiceOver) { voiceOver = it; copied = false }
+            SwitchRow(stringResource(if (subject.byDay) R.string.story_end_ai_voice else R.string.film_ai_voice), voiceOver) { voiceOver = it; copied = false }
             OutlinedTextField(
                 value = prompt,
                 onValueChange = {},
@@ -119,7 +118,7 @@ fun FilmAiSheet(subject: FilmAiSubject, storage: PhotoStorage?, onDismiss: () ->
             if (copied) Text(stringResource(R.string.film_ai_copied), style = MaterialTheme.typography.bodyMedium)
             TextButton(
                 onClick = { remind = true },
-                enabled = storage != null && subject.photos.isNotEmpty() && !exporting,
+                enabled = storage != null && subject.elementCount > 0 && !exporting,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) {
                 Text(stringResource(R.string.film_ai_export_long))
@@ -142,7 +141,7 @@ fun FilmAiSheet(subject: FilmAiSubject, storage: PhotoStorage?, onDismiss: () ->
                 exportFailed = false
                 scope.launch {
                     val photos = try {
-                        exportAiPhotos(context.cacheDir, files, filmAiExportPhotos(subject))
+                        exportAiPhotos(context.cacheDir, files, filmAiExportPaths(subject))
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -169,12 +168,12 @@ private fun SwitchRow(label: String, checked: Boolean, onChange: (Boolean) -> Un
 }
 
 /** The photos fetched into the cache folder shared with the other apps (xml/file_paths: shares/), emptied each time. */
-private suspend fun exportAiPhotos(cacheDir: File, storage: PhotoStorage, photos: List<AlbumPhoto>): List<File> =
+private suspend fun exportAiPhotos(cacheDir: File, storage: PhotoStorage, paths: List<String>): List<File> =
     withContext(Dispatchers.IO) {
         val dir = File(cacheDir, "shares/film-ia").apply { deleteRecursively(); mkdirs() }
-        photos.mapIndexed { i, photo ->
+        paths.mapIndexed { i, path ->
             val file = File(dir, "photo-${(i + 1).toString().padStart(2, '0')}.jpg")
-            val url = storage.downloadUrl(photo.photoPath)
+            val url = storage.downloadUrl(path)
             openUrl(url).use { input -> file.outputStream().use { input.copyTo(it) } }
             file
         }

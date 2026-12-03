@@ -51,7 +51,7 @@ import { actorUid, changeNotice, EventData, hasVisibleChange, Member, Notice, pa
 import { comingMembers, deleteEventAnswers, loadMembers, deleteMemberData, memberForUid, notify, notifyChange, releaseBringOf, Sender, sendDayBeforeReminders } from './store';
 import { deleteExpenseBook, ExpenseData, historyEntry, writeExpenseHistory } from './expenses';
 import {
-  addTripPhotoToBurst, deleteStepFilms, isEmptyStory, notifyStory, removedStoryVideoFiles, StoryData, storyVideoFiles, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteStepCover, deleteTripContents, isNewArrival, notifyArrival, sendArrivalReminders, StepData,
+  addTripPhotoToBurst, deleteStepFilms, endFilmFile, EndFilmData, notifyEndFilm, sendStoryReminders, isEmptyStory, notifyStory, removedStoryVideoFiles, StoryData, storyVideoFiles, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteStepCover, deleteTripContents, isNewArrival, notifyArrival, sendArrivalReminders, StepData,
   sendTripPhotoDigests, TripDocumentData, tripDocumentFile, voiceNoteFile,
 } from './trips';
 import {
@@ -806,6 +806,18 @@ export const onTripStoryDeleted = onDocumentDeleted('trips/{tripId}/stories/{day
   await deleteGazetteThreadsOfThing(getFirestore(), { story: event.params.day, trip: event.params.tripId });
 });
 
+// Le film du voyage (récit 142, fin de voyage): its publication tells the followers once.
+export const onTripEndFilmCreated = onDocumentCreated('trips/{tripId}/tripFilm/{filmId}', async (event) => {
+  await notifyEndFilm(getFirestore(), send, event.params.tripId, event.data?.data() as EndFilmData | undefined);
+});
+
+// A removed film of the trip takes its file and its J'aime and comments with it.
+export const onTripEndFilmDeleted = onDocumentDeleted('trips/{tripId}/tripFilm/{filmId}', async (event) => {
+  const path = endFilmFile(event.params.tripId, event.params.filmId, event.data?.data() as EndFilmData | undefined);
+  if (path) await getStorage().bucket().file(path).delete({ ignoreNotFound: true });
+  await deleteGazetteThreadsOfThing(getFirestore(), { film: event.params.filmId, trip: event.params.tripId });
+});
+
 export const onTripDeleted = onDocumentDeleted('trips/{tripId}', async (event) => {
   // Albums v2 (récit 130): the photos moved into its album go back where they came from.
   await sendBackMovedPhotos(getFirestore(), `trips:${event.params.tripId}`);
@@ -1106,6 +1118,12 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
     console.error('burstQueue', e);
   }
   await sendArrivalReminders(getFirestore(), send, new Date());
+  // Le rappel du soir des stories (récit 142, règle 11): once, at 20 h. A failure waits for the next evening.
+  try {
+    await sendStoryReminders(getFirestore(), send, new Date());
+  } catch (e) {
+    console.error('storyReminders', e);
+  }
   // And the departures of a flight, a train or a bus, the day before and the morning (récit 112,
   // règle 46). A failure waits for the next run.
   try {
