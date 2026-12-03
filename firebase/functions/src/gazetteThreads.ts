@@ -78,12 +78,12 @@ export async function deleteGazetteThreadsFrom(db: Firestore, prefix: string): P
 
 /**
  * The cards that go when their thing goes (relecture du renfort sur #685, C2): a removed event,
- * recipe, coup de main (asked by sondage too), bon plan, trip, film, publication (récit 121) or « Qui est-ce ? » photo takes the thread of its card with it, so its
+ * recipe, coup de main (asked by sondage too), bon plan, trip, film, story of a day (récit 142), publication (récit 121) or « Qui est-ce ? » photo takes the thread of its card with it, so its
  * comments do not stay readable by the family.
  */
 export async function deleteGazetteThreadsOfThing(
   db: Firestore,
-  thing: { event: string } | { recipe: string } | { help: string } | { poll: string } | { deal: string } | { trip: string } | { film: string; trip: string } | { post: string } | { whoIsIt: string },
+  thing: { event: string } | { recipe: string } | { help: string } | { poll: string } | { deal: string } | { trip: string } | { film: string; trip: string } | { story: string; trip: string } | { post: string } | { whoIsIt: string },
 ): Promise<void> {
   if ('whoIsIt' in thing) {
     await deleteGazetteThread(db, `whoisit:${thing.whoIsIt}`);
@@ -91,9 +91,12 @@ export async function deleteGazetteThreadsOfThing(
     await deleteGazetteThread(db, `post:${thing.post}`);
   } else if ('film' in thing) {
     await deleteGazetteThread(db, `film:${thing.trip}:${thing.film}`);
+  } else if ('story' in thing) {
+    await deleteGazetteThread(db, `story:${thing.trip}:${thing.story}`);
   } else if ('trip' in thing) {
     await deleteGazetteThreadsFrom(db, `album:trips:${thing.trip}:`);
     await deleteGazetteThreadsFrom(db, `film:${thing.trip}:`);
+    await deleteGazetteThreadsFrom(db, `story:${thing.trip}:`);
   } else if ('event' in thing) {
     await deleteGazetteThread(db, `event:${thing.event}`);
     await deleteGazetteThreadsFrom(db, `album:events:${thing.event}:`);

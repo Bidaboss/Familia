@@ -3382,3 +3382,11 @@ Avant l'essai, il faut publier Firebase (règles et fonctions).
 1. En admin principal, ouvrir « Partager Familia » (menu de l'avatar ou Administration). Le partage part avec une image carrée crème : l'arbre 🌳 dans un rond doré, « La famille a son appli », « Agenda, cadeaux, voyages et souvenirs au même endroit » et le bouton brique « Installe Familia ».
 2. L'image ne montre ni lien ni code. Le lien d'installation est seulement dans le message, qui ne change pas.
 3. WhatsApp est toujours proposé en premier.
+
+## Voyages : la story du jour, le socle (récit 142, 1/4)
+
+Rien ne change à l'écran : ce lot pose les règles, le serveur et le modèle de l'appli. Les écrans arrivent avec les lots 2 à 4.
+
+1. Après « Publier Firebase », l'appli s'ouvre comme avant ; un voyage, ses mots d'étape et ses films déjà publiés se lisent toujours.
+2. Supprimer une photo de l'album d'un voyage : rien d'autre ne bouge (aucune story n'existe encore).
+3. Les tests automatiques couvrent les règles : une seule story par jour, 10 éléments dont 2 vidéos au plus, chacun retire les siens, la légende au créateur, la story entière au créateur et à l'admin.

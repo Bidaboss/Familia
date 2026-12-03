@@ -51,7 +51,7 @@ import { actorUid, changeNotice, EventData, hasVisibleChange, Member, Notice, pa
 import { comingMembers, deleteEventAnswers, loadMembers, deleteMemberData, memberForUid, notify, notifyChange, releaseBringOf, Sender, sendDayBeforeReminders } from './store';
 import { deleteExpenseBook, ExpenseData, historyEntry, writeExpenseHistory } from './expenses';
 import {
-  addTripPhotoToBurst, deleteStepFilms, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteStepCover, deleteTripContents, isNewArrival, notifyArrival, sendArrivalReminders, StepData,
+  addTripPhotoToBurst, deleteStepFilms, isEmptyStory, notifyStory, removedStoryVideoFiles, StoryData, storyVideoFiles, deleteStepVoiceNotes, FilmData, filmFile, notifyFilm, deleteStepWord, deleteStepCover, deleteTripContents, isNewArrival, notifyArrival, sendArrivalReminders, StepData,
   sendTripPhotoDigests, TripDocumentData, tripDocumentFile, voiceNoteFile,
 } from './trips';
 import {
@@ -783,6 +783,27 @@ export const onTripFilmDeleted = onDocumentDeleted('trips/{tripId}/films/{filmId
   const path = filmFile(event.params.tripId, event.params.filmId, event.data?.data() as FilmData | undefined);
   if (path) await getStorage().bucket().file(path).delete({ ignoreNotFound: true });
   await deleteGazetteThreadsOfThing(getFirestore(), { film: event.params.filmId, trip: event.params.tripId });
+});
+
+// La story du jour (récit 142): its creation tells the followers once; adding to it tells nobody.
+export const onTripStoryCreated = onDocumentCreated('trips/{tripId}/stories/{day}', async (event) => {
+  await notifyStory(getFirestore(), send, event.params.tripId, event.params.day, event.data?.data() as StoryData | undefined);
+});
+
+// A video taken out of a story takes its files with it; a story left empty goes.
+export const onTripStoryUpdated = onDocumentUpdated('trips/{tripId}/stories/{day}', async (event) => {
+  const before = event.data?.before.data() as StoryData | undefined;
+  const after = event.data?.after.data() as StoryData | undefined;
+  const bucket = getStorage().bucket();
+  for (const path of removedStoryVideoFiles(event.params.tripId, before, after)) await bucket.file(path).delete({ ignoreNotFound: true });
+  if (isEmptyStory(after)) await event.data?.after.ref.delete();
+});
+
+// A removed story takes the files of its videos and its J'aime and comments; its photos stay in the album.
+export const onTripStoryDeleted = onDocumentDeleted('trips/{tripId}/stories/{day}', async (event) => {
+  const bucket = getStorage().bucket();
+  for (const path of storyVideoFiles(event.params.tripId, event.data?.data() as StoryData | undefined)) await bucket.file(path).delete({ ignoreNotFound: true });
+  await deleteGazetteThreadsOfThing(getFirestore(), { story: event.params.day, trip: event.params.tripId });
 });
 
 export const onTripDeleted = onDocumentDeleted('trips/{tripId}', async (event) => {

@@ -8,7 +8,7 @@ import { Member, Notice } from '../src/logic';
 import { Sender } from '../src/store';
 import {
   arrivalNotice, deleteStepCover, deleteStepWord, deleteTripContents, stepCoverFolder, isNewArrival, joinNames, notifyArrival,
-  addTripPhotoToBurst, deleteStepFilms, deleteStepVoiceNotes, filmDay, filmFile, filmNotice, notifyFilm, voiceNoteFile, PHOTO_BURSTS, photoBurstDue, sendArrivalReminders, sendTripPhotoDigests, StepData, TripData, tripDocumentFile, withApp,
+  addTripPhotoToBurst, deleteStepFilms, deleteStepVoiceNotes, filmDay, filmFile, filmNotice, notifyFilm, isEmptyStory, notifyStory, removedStoryVideoFiles, removeFromStories, storyNotice, storyVideoFiles, storyWithout, voiceNoteFile, PHOTO_BURSTS, photoBurstDue, sendArrivalReminders, sendTripPhotoDigests, StepData, TripData, tripDocumentFile, withApp,
 } from '../src/trips';
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Start these tests with the emulator: npm run test:functions');
@@ -364,5 +364,88 @@ describe('film de la journée (récit 108, règle 32)', () => {
     assert.equal(filmFile('t1', 's1_20270712', { authorId: '../x' }), null);
     assert.equal(filmFile('t1', 's1', { authorId: 'lou' }), null);
     assert.equal(filmFile('t1', 's1_20270712', undefined), null);
+  });
+});
+
+describe('la story du jour (récit 142)', () => {
+  beforeEach(async () => {
+    await db.recursiveDelete(db.collection('trips'));
+    await db.recursiveDelete(db.collection('members'));
+  });
+
+  const story = {
+    authorId: 'lou',
+    authorName: 'Lou',
+    caption: 'Le lac',
+    items: {
+      lou: { name: 'Lou', photos: ['lou_1', 'lou_2'], videos: [{ id: 'v1', takenAt: null, seconds: 30 }] },
+      sam: { name: 'Sam', photos: ['sam_1'], videos: [] },
+    },
+    photoCount: 3,
+    videoCount: 1,
+  };
+
+  test('the notice says the trip, the day and who shared it', () => {
+    const notice = storyNotice('t1', corse, '2027-07-12', 'Lou');
+    assert.equal(notice.title, 'Corse : la story du 12 juillet');
+    assert.equal(notice.body, 'Lou a partagé la journée. Touche pour la voir.');
+    assert.equal(notice.tripId, 't1');
+    assert.equal(storyNotice('t1', corse, '2027-07-12', null).body, 'Un participant a partagé la journée. Touche pour la voir.');
+  });
+
+  test('the followers with the app are told once, its creator left out', async () => {
+    await db.doc('members/lou').set(member('Lou', 'adult', 'uid-lou'));
+    await db.doc('members/sam').set(member('Sam'));
+    await db.doc('members/noe').set(member('Noé', 'childWithoutApp'));
+    await db.doc('members/ines').set(member('Inès'));
+    for (const id of ['lou', 'sam', 'ines']) await db.doc(`members/${id}/devices/token-${id}`).set({ updatedAt: new Date() });
+    await db.doc('trips/t1').set({ ...corse, readerIds: ['lou', 'sam', 'noe', 'ines'] });
+    const { sent, send } = fakeSender();
+    const count = await notifyStory(db, send, 't1', '2027-07-12', story);
+    assert.deepEqual(sent.map((s) => s.token).sort(), ['token-ines', 'token-sam']);
+    assert.equal(count, 2);
+    assert.equal(await notifyStory(db, send, 'gone', '2027-07-12', story), 0);
+    assert.equal(await notifyStory(db, send, 't1', '2027-07-12', undefined), 0);
+  });
+
+  test('the files of its videos, at their own place only, and those a change leaves behind', () => {
+    assert.deepEqual(storyVideoFiles('t1', story), ['trips/t1/stories/lou/v1.mp4', 'trips/t1/stories/lou/v1-thumb.jpg']);
+    assert.deepEqual(storyVideoFiles('t1', { items: { '../x': { videos: [{ id: 'v1' }] }, sam: { videos: [{ id: '../v' }] } } }), []);
+    const after = { ...story, items: { ...story.items, lou: { ...story.items.lou, videos: [] } } };
+    assert.deepEqual(removedStoryVideoFiles('t1', story, after), ['trips/t1/stories/lou/v1.mp4', 'trips/t1/stories/lou/v1-thumb.jpg']);
+    assert.deepEqual(removedStoryVideoFiles('t1', story, story), []);
+    assert.deepEqual(removedStoryVideoFiles('t1', story, undefined).length, 2);
+  });
+
+  test('a story is empty once no entry holds anything', () => {
+    assert.equal(isEmptyStory(story), false);
+    assert.equal(isEmptyStory({ items: {} }), true);
+    assert.equal(isEmptyStory({ items: { lou: { photos: [], videos: [] } } }), true);
+  });
+
+  test('a photo removed from the album leaves the story, and an entry left empty goes', () => {
+    const without = storyWithout(story, 'sam', 'sam_1');
+    assert.deepEqual(Object.keys(without?.items ?? {}), ['lou']);
+    assert.equal(without?.photoCount, 2);
+    assert.equal(without?.videoCount, 1);
+    assert.equal(storyWithout(story, 'sam', 'sam_9'), null);
+    assert.equal(storyWithout(story, 'max', null), null);
+    const gone = storyWithout(story, 'lou', null);
+    assert.deepEqual(Object.keys(gone?.items ?? {}), ['sam']);
+    assert.equal(gone?.photoCount, 1);
+    assert.equal(gone?.videoCount, 0);
+  });
+
+  test('every story of the trip loses the photo, the others stay as they are', async () => {
+    await db.doc('trips/t1').set(corse);
+    await db.doc('trips/t1/stories/2027-07-12').set(story);
+    await db.doc('trips/t1/stories/2027-07-13').set({ ...story, items: { lou: story.items.lou }, photoCount: 2 });
+    assert.equal(await removeFromStories(db, 't1', 'sam', 'sam_1'), 1);
+    const day12 = (await db.doc('trips/t1/stories/2027-07-12').get()).data();
+    assert.deepEqual(Object.keys(day12?.items ?? {}), ['lou']);
+    assert.equal(day12?.photoCount, 2);
+    assert.equal(day12?.changedFor, 'sam');
+    assert.equal(await removeFromStories(db, 't1', 'lou', null), 2);
+    assert.deepEqual((await db.doc('trips/t1/stories/2027-07-13').get()).get('items'), {});
   });
 });

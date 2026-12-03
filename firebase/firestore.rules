@@ -1180,7 +1180,7 @@ service cloud.firestore {
     // gazetteThreads/{threadId}: the J'aime of one card of the gazette, and its comments under it.
     // threadId is the key of the card with « / » turned into « : » (« help:r1 », « wishes:m3:2026-11-25 »,
     // « album:trips:t1:2026-11-20 »). Who reads a thread is who sees its card: every member, except
-    // a coup de main and a coup de main asked by sondage (their viewerIds), the photos and the films of a trip (its readerIds), and the
+    // a coup de main and a coup de main asked by sondage (their viewerIds), the photos, the films and the stories of a trip (its readerIds), and the
     // envies of a member, never shown to that member (PRD 67 quater). Unknown kinds are refused.
     //
     // reactions is a map memberId -> one of 💛 🎉 👏 🔥 (PRD 119 f): each member sets or removes only
@@ -1225,6 +1225,8 @@ service cloud.firestore {
                 || isOwner()))
         || (kind == 'photo' && threadPart(threadId, 1) == 'trips' && threadPart(threadId, 3) != '' && seesTripOf(threadPart(threadId, 2)))
         || (kind == 'film' && seesTripOf(threadPart(threadId, 1)))
+        // La story du jour (récit 142): « story:{tripId}:{day} », the followers of the trip.
+        || (kind == 'story' && threadPart(threadId, 2) != '' && seesTripOf(threadPart(threadId, 1)))
         || (kind == 'wishes' && threadPart(threadId, 1) != '' && threadPart(threadId, 1) != myMemberId())
         || (kind == 'help' && threadPart(threadId, 1) != ''
             && exists(/databases/$(database)/documents/helpRequests/$(threadPart(threadId, 1)))
@@ -3387,6 +3389,143 @@ service cloud.firestore {
         && isNow('createdAt');
       allow delete: if isMember()
         && (wasByMe('authorId') || canManageTrip(tripOf(tripId)));
+    }
+
+    // La story du jour (récit 142): trips/{tripId}/stories/{day}, ONE story a day for the whole trip,
+    // its id the day (AAAA-MM-JJ, within the dates of the trip): the first participant who shares
+    // creates it, the next ones of that day add to it, never a second one. items holds one entry per
+    // contributor, {memberId: {name, photos, videos}}: photos are ids of the album of the trip
+    // (« {memberId}_{slot} », they stay in the album), videos are {id, takenAt, seconds}, their files
+    // in Storage at trips/{tripId}/stories/{memberId}/{id}.mp4 and {id}-thumb.jpg (they may arrive
+    // after). 10 elements at most for the whole story, 2 videos among them: photoCount and videoCount
+    // follow each write, checked against the one entry it changes, named in changedFor. A
+    // participant adds to or removes from their own entry; a member removes from their own even off
+    // the trip; an adult who looks after a child removes from that child's, the admin principal from
+    // anyone's. The creator alone changes the caption (280 characters at most, may be empty). The
+    // creator and the admin principal remove the whole story; the server then removes the files of
+    // its videos and its thread story:{tripId}:{day}, and removes a story left empty. Read by the
+    // followers of the trip, as the words. Old words and films stay as they are.
+    function isStoryCaption(text) {
+      return text is string && text.size() <= 280;
+    }
+
+    function isStoryTakenAt(at) {
+      return at == null
+        || (at is timestamp && at <= request.time + duration.value(1, 'd') && at >= timestamp.date(2001, 1, 1));
+    }
+
+    function isStoryVideo(v) {
+      return v is map
+        && v.keys().hasAll(['id', 'takenAt', 'seconds']) && v.keys().hasOnly(['id', 'takenAt', 'seconds'])
+        && v.id is string && v.id.matches('^[A-Za-z0-9]{1,40}$')
+        && isStoryTakenAt(v.takenAt)
+        && v.seconds is int && v.seconds >= 1 && v.seconds <= 90;
+    }
+
+    function isStoryVideos(videos) {
+      return videos is list && videos.size() <= 2
+        && (videos.size() < 1 || isStoryVideo(videos[0]))
+        && (videos.size() < 2 || (isStoryVideo(videos[1]) && videos[1].id != videos[0].id));
+    }
+
+    function isStoryPhotoAt(ids, i, memberId) {
+      return ids.size() <= i
+        || (ids[i] is string && ids[i].matches('^' + memberId + '_([1-9]|[12][0-9]|30)$'));
+    }
+
+    function isStoryPhotos(ids, memberId) {
+      return ids is list && ids.size() <= 10 && ids.toSet().size() == ids.size()
+        && isStoryPhotoAt(ids, 0, memberId) && isStoryPhotoAt(ids, 1, memberId)
+        && isStoryPhotoAt(ids, 2, memberId) && isStoryPhotoAt(ids, 3, memberId)
+        && isStoryPhotoAt(ids, 4, memberId) && isStoryPhotoAt(ids, 5, memberId)
+        && isStoryPhotoAt(ids, 6, memberId) && isStoryPhotoAt(ids, 7, memberId)
+        && isStoryPhotoAt(ids, 8, memberId) && isStoryPhotoAt(ids, 9, memberId);
+    }
+
+    // My own entry, when there is one: my first name, my photos, at least one element.
+    function isMyStoryEntry(items) {
+      let mine = myMemberId();
+      return !(mine in items)
+        || (items[mine] is map
+            && items[mine].keys().hasAll(['name', 'photos', 'videos']) && items[mine].keys().hasOnly(['name', 'photos', 'videos'])
+            && items[mine].name == me().firstName
+            && isStoryPhotos(items[mine].photos, mine)
+            && isStoryVideos(items[mine].videos)
+            && items[mine].photos.size() + items[mine].videos.size() >= 1);
+    }
+
+    function storyPhotoCount(items, who) {
+      return who in items ? items[who].photos.size() : 0;
+    }
+
+    function storyVideoCount(items, who) {
+      return who in items ? items[who].videos.size() : 0;
+    }
+
+    // The counts move by what the entry of [who] gains or loses, and stay within the limits.
+    function isStoryCount(before, after, who) {
+      return after.photoCount is int && after.videoCount is int
+        && after.photoCount == before.photoCount - storyPhotoCount(before.items, who) + storyPhotoCount(after.items, who)
+        && after.videoCount == before.videoCount - storyVideoCount(before.items, who) + storyVideoCount(after.items, who)
+        && after.photoCount + after.videoCount <= 10
+        && after.videoCount <= 2;
+    }
+
+    // The entry of [who] only loses elements, or goes.
+    function isStoryShrink(before, after, who) {
+      return !(who in after.items)
+        || (after.items[who].name == before.items[who].name
+            && after.items[who].photos is list && after.items[who].videos is list
+            && before.items[who].photos.hasAll(after.items[who].photos)
+            && before.items[who].videos.hasAll(after.items[who].videos)
+            && after.items[who].photos.size() + after.items[who].videos.size() >= 1);
+    }
+
+    function isStoryItemsEdit(tripId) {
+      let who = nd().changedFor;
+      let before = resource.data;
+      let after = nd();
+      return who is string
+        && after.caption == before.caption
+        && after.items is map
+        && after.items.diff(before.items).affectedKeys().hasOnly([who])
+        && isStoryCount(before, after, who)
+        && ((who == myMemberId() && isParticipantOf(tripId) && isMyStoryEntry(after.items))
+            || (who in before.items
+                && (who == myMemberId() || isOwner() || caresFor(who))
+                && isStoryShrink(before, after, who)));
+    }
+
+    match /trips/{tripId}/stories/{day} {
+      allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
+
+      allow create: if isMember()
+        && isParticipantOf(tripId)
+        && isDay(day)
+        && day >= tripOf(tripId).startDate
+        && day <= tripOf(tripId).endDate
+        && exactKeys(['authorId', 'authorName', 'caption', 'items', 'photoCount', 'videoCount', 'changedFor', 'createdAt', 'updatedAt'])
+        && byMe('authorId')
+        && myName('authorName')
+        && isStoryCaption(nd().caption)
+        && nd().changedFor == myMemberId()
+        && nd().items is map
+        && nd().items.keys().hasOnly([myMemberId()])
+        && myMemberId() in nd().items
+        && isMyStoryEntry(nd().items)
+        && isStoryCount({'photoCount': 0, 'videoCount': 0, 'items': {}}, nd(), myMemberId())
+        && isNow('createdAt')
+        && isNow('updatedAt');
+
+      allow update: if isMember()
+        && isNow('updatedAt')
+        && ((wasByMe('authorId')
+              && changedOnly(['caption', 'updatedAt'])
+              && isStoryCaption(nd().caption))
+            || (changedOnly(['items', 'photoCount', 'videoCount', 'changedFor', 'updatedAt'])
+              && isStoryItemsEdit(tripId)));
+
+      allow delete: if isMember() && (wasByMe('authorId') || isOwner());
     }
 
     // tripPhotoBursts/{tripId} (récit 104, règle 34): the photos of a trip waiting to be told as one

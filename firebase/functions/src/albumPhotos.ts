@@ -5,12 +5,14 @@
 //   {slot}-thumb.jpg). The phone of its author removes them first; a responsible adult may not
 //   (storage.rules reads no member), so the server always does it too;
 // - its place in « Le mot de l'étape » of a trip (récit 88), which lists up to 4 photos by id;
+// - its place in the story of its day (récit 142), the story going once empty;
 // - the card of the gazette for that album and that day (« album:trips:t1:2026-11-20 »), with its
 //   J'aime and comments, when it was the last photo added that day: the card is gone for everyone.
 // The album itself (a removed event or trip) cleans up on its own: nothing more is read then.
 
 import { FieldValue, Firestore, Timestamp } from 'firebase-admin/firestore';
 import { deleteGazetteThread } from './gazetteThreads';
+import { removeFromStories } from './trips';
 
 /** The two kinds of albums this cleans: an event (récit 41) or a trip (récit 15). */
 export type AlbumKind = 'events' | 'trips';
@@ -67,6 +69,9 @@ export async function cleanAfterAlbumPhoto(
   if (kind === 'trips') {
     const words = await album.collection('words').where('photoIds', 'array-contains', photoId).get();
     for (const word of words.docs) await word.ref.update({ photoIds: FieldValue.arrayRemove(photoId) });
+    // La story du jour (récit 142): the photo leaves the story of its day too.
+    const authorId = typeof data?.authorId === 'string' ? data.authorId : photoId.slice(0, photoId.lastIndexOf('_'));
+    if (authorId) await removeFromStories(db, albumId, authorId, photoId);
   }
 
   const threadId = albumDayThreadId(kind, albumId, data);
