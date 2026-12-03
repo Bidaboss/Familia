@@ -630,6 +630,9 @@
     <string name="feedback_share_chooser">Envoyer la demande et sa capture avec</string>
     <string name="share_app_title">Partager Familia</string>
     <string name="share_app_help">Envoie le lien d\'installation à toute la famille, par WhatsApp ou SMS.</string>
+    <string name="share_app_card_title">La famille a son appli</string>
+    <string name="share_app_card_line">Agenda, cadeaux, voyages et souvenirs au même endroit</string>
+    <string name="share_app_card_button">Installe Familia</string>
     <string name="share_app_chooser">Partager Familia avec</string>
     <string name="share_app_owner_unknown">l\'admin de la famille</string>
     <string name="share_app_message">Bonjour à tous ! On a maintenant Familia, l\'appli rien que pour notre famille.\n\n1. Télécharge l\'appli : %1$s\n2. Ouvre le fichier et accepte l\'installation si ton téléphone le demande.\n3. Ouvre Familia et connecte-toi avec ton compte Google.\n\nSi ton adresse n\'est pas inscrite, demande à %2$s.</string>
@@ -2307,6 +2310,10 @@
     <string name="share_card_place">📍 %1$s</string>
     <string name="share_card_birthday_line">🎂 %1$s · toute la famille est invitée</string>
     <string name="share_card_birthday_of_vowel">Anniversaire d\'%1$s</string>
+    <string name="share_wishes_tag">🎁 Cadeaux</string>
+    <string name="share_wishes_card_title">Les envies de %1$s</string>
+    <string name="share_wishes_card_line">Sa liste est dans Familia</string>
+    <string name="share_wishes_button">Voir la liste</string>
     <string name="share_wishes_text">Les envies de %1$s sont dans Familia. Pour réserver, c\'est ici :</string>
     <string name="help_topic_view_as_title">Si tu as besoin d\'aide</string>
     <string name="help_topic_view_as_body">• L\'admin principal peut voir l\'appli comme toi, pour t\'aider\n• Il ne modifie rien\n• Il ne voit jamais ton carnet de cadeaux</string>
