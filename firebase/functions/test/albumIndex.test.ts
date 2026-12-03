@@ -55,7 +55,13 @@ describe('keys and lines', () => {
     assert.equal(e?.threadId, 'photo:events:e1:lou_3');
     const taken = Timestamp.fromDate(new Date('2026-08-01T10:00:00Z'));
     assert.deepEqual(albumRecordLine('trips', 't1', 'lou_1', { authorId: 'lou', slot: 1, createdAt: NOV, takenAt: taken })?.shotAt, taken);
+    // Places 31 and 32: a video, its MP4 and its length on the line; never without its length.
+    const video = albumRecordLine('trips', 't1', 'lou_31', { authorId: 'lou', slot: 31, createdAt: NOV, videoMs: 42000 });
+    assert.deepEqual([video?.path, video?.thumbPath, video?.videoMs], ['trips/t1/lou/31.mp4', 'trips/t1/lou/31-thumb.jpg', 42000]);
+    assert.equal(e?.videoMs, undefined);
+    assert.equal('videoMs' in (e ?? {}), false);
     assert.equal(albumRecordLine('events', 'e1', 'lou_31', { authorId: 'lou', slot: 31, createdAt: NOV }), null);
+    assert.equal(albumRecordLine('events', 'e1', 'lou_33', { authorId: 'lou', slot: 33, createdAt: NOV, videoMs: 1000 }), null);
     assert.equal(albumRecordLine('events', 'e1', 'lou_1', { authorId: 'lou', slot: 1 }), null);
     const p = postLines('p1', { authorId: 'sam', authorName: 'Sam', photoIds: ['a1', 'b2'], createdAt: NOV });
     assert.deepEqual(p.map((l) => [l.albumKey, l.path, l.threadId]), [

@@ -3211,14 +3211,17 @@ service cloud.firestore {
     // more: the fields one album adds to that shape (a trip: stepId), [] for the others.
     function isValidAlbumPhoto(p, photoId, more) {
       return p.keys().hasAll(['authorId', 'authorName', 'slot', 'createdAt'])
-        && p.keys().hasOnly(['authorId', 'authorName', 'slot', 'createdAt', 'takenAt'].concat(more))
+        && p.keys().hasOnly(['authorId', 'authorName', 'slot', 'createdAt', 'takenAt', 'videoMs'].concat(more))
         && (!('takenAt' in p) || (p.takenAt is timestamp
             // A day of margin: the clock of a phone may be a little ahead of the server's.
             && p.takenAt <= request.time + duration.value(1, 'd')
             && p.takenAt >= timestamp.date(2001, 1, 1)))
         && p.authorId == myMemberId()
         && p.authorName == me().firstName
-        && p.slot is int && p.slot >= 1 && p.slot <= 30
+        && p.slot is int && p.slot >= 1 && p.slot <= 32
+        // Places 31 and 32 are the two videos of a member (videoMs, 1 min 30 at most), 1 to 30 photos.
+        && (p.slot > 30) == ('videoMs' in p)
+        && (!('videoMs' in p) || (p.videoMs is int && p.videoMs > 0 && p.videoMs <= 90000))
         && photoId == p.authorId + '_' + string(p.slot)
         && p.createdAt == request.time;
     }

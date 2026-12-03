@@ -29,6 +29,7 @@ function storageAs(account) {
 }
 
 const jpeg = { contentType: 'image/jpeg' };
+const mp4 = { contentType: 'video/mp4' };
 
 describe('storage closed by default', () => {
   test('a member can neither send nor read a file outside a module folder', async () => {
@@ -179,6 +180,21 @@ describe('trips folder (récit 15)', () => {
     await assertSucceeds(deleteObject(ref(storageAs(ADMIN), file('adult3', '3.jpg'))));
   });
 
+  test('a participant sends two videos, places 31 and 32: an MP4 of 20 Mo at most and its thumbnail', async () => {
+    const storage = storageAs(NEIGHBOUR);
+    await assertSucceeds(uploadString(ref(storage, file('adult3', '31.mp4')), bytes(1024), 'raw', mp4));
+    await assertSucceeds(uploadString(ref(storage, file('adult3', '31-thumb.jpg')), bytes(30 * 1024), 'raw', jpeg));
+    await assertSucceeds(uploadString(ref(storage, file('adult3', '32.mp4')), 'x', 'raw', mp4));
+    await assertSucceeds(getBytes(ref(storageAs(ADULT), file('adult3', '31.mp4'))));
+    await assertFails(getBytes(ref(storageAs(OTHER_ADULT), file('adult3', '31.mp4'))));
+    await assertFails(uploadString(ref(storage, file('adult3', '33.mp4')), 'x', 'raw', mp4));
+    await assertFails(uploadString(ref(storage, file('adult3', '1.mp4')), 'x', 'raw', mp4));
+    await assertFails(uploadString(ref(storage, file('adult3', '31.mp4')), 'x', 'raw', jpeg));
+    await assertFails(uploadString(ref(storage, file('adult3', '32.mp4')), bytes(20 * 1024 * 1024 + 1), 'raw', mp4));
+    await assertFails(uploadString(ref(storageAs(OTHER_ADULT), file('adult2', '31.mp4')), 'x', 'raw', mp4));
+    await assertSucceeds(deleteObject(ref(storageAs(ADMIN), file('adult3', '32.mp4'))));
+  });
+
   test('a participant may send their own place again, never in the folder of someone else', async () => {
     // The rule reads only the trip (two documents at most in production, see storage.rules).
     await assertSucceeds(uploadString(ref(storageAs(NEIGHBOUR), file('adult3', '5.jpg')), 'x', 'raw', jpeg));
@@ -222,6 +238,16 @@ describe('events folder (récit 41)', () => {
     await assertFails(deleteObject(ref(storageAs(ADULT), file('e1', 'adult3', '2.jpg'))));
     await assertSucceeds(deleteObject(ref(storageAs(NEIGHBOUR), file('e1', 'adult3'))));
     await assertSucceeds(deleteObject(ref(storageAs(NEIGHBOUR), file('e1', 'adult3', '2.jpg'))));
+  });
+
+  test('a member who said « je viens » sends two videos, places 31 and 32, and the family watches them', async () => {
+    await assertSucceeds(uploadString(ref(storageAs(NEIGHBOUR), file('e1', 'adult3', '31.mp4')), 'x', 'raw', mp4));
+    await assertSucceeds(uploadString(ref(storageAs(NEIGHBOUR), file('e1', 'adult3', '31-thumb.jpg')), 'x', 'raw', jpeg));
+    await assertSucceeds(getBytes(ref(storageAs(OTHER_ADULT), file('e1', 'adult3', '31.mp4'))));
+    await assertFails(uploadString(ref(storageAs(NEIGHBOUR), file('e1', 'adult3', '33.mp4')), 'x', 'raw', mp4));
+    await assertFails(uploadString(ref(storageAs(OTHER_ADULT), file('e1', 'adult2', '31.mp4')), 'x', 'raw', mp4));
+    await assertFails(deleteObject(ref(storageAs(ADULT), file('e1', 'adult3', '31.mp4'))));
+    await assertSucceeds(deleteObject(ref(storageAs(NEIGHBOUR), file('e1', 'adult3', '31.mp4'))));
   });
 
   test('the admin principal removes them too', async () => {
