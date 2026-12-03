@@ -53,6 +53,8 @@ fun AlbumsRoute(
     onOpenTrips: (() -> Unit)? = null,
     /** « Photos de la gazette » of a month (récit 71): the Bonnes nouvelles, not in the index. */
     onOpenFeedPhotos: (YearMonth) -> Unit = {},
+    /** « Notre année » at the head of the screen (récit 143); null when no year can be opened. */
+    onOpenYear: (() -> Unit)? = null,
 ) {
     val today = familyToday()
     val viewModel: AlbumListViewModel = viewModel(
@@ -76,6 +78,7 @@ fun AlbumsRoute(
     AlbumsByMonthScreen(
         state, today, onBack, viewModel::setFilter, viewModel::setQuery, onOpenAlbum, onOpenMonth, onOpenFeedPhotos, onOpenTrips,
         onNewAlbum = newAlbum.takeIf { container != null && !readOnly },
+        onOpenYear = onOpenYear,
     )
 }
 
