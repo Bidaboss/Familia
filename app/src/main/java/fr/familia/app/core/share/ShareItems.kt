@@ -58,11 +58,19 @@ fun eventShare(context: Context, event: Event, today: LocalDate = familyToday())
     return ShareContent(event.title, lines, text, shareLink(ShareKind.Event, event.id), festiveDate = event.date)
 }
 
+/** A poll (récit 141, carte 1): the question alone, never its answers nor its results. */
 fun pollShare(context: Context, poll: Poll): ShareContent = ShareContent(
     title = poll.question,
     lines = listOf(context.getString(R.string.share_poll_line)),
     text = context.getString(R.string.share_poll_text, poll.question),
     link = shareLink(ShareKind.Poll, poll.id),
+    square = SquareCard(
+        tag = context.getString(R.string.share_poll_tag),
+        icon = "🗳️",
+        body = context.getString(R.string.share_poll_card_line),
+        button = context.getString(R.string.share_poll_button),
+        look = PollLook,
+    ),
 )
 
 /** A birthday, without the member's photo in this first version: a child's photo needs EXPERT-2. */
