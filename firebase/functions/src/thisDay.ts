@@ -1,8 +1,8 @@
 // « Image du jour » et « Ce jour-là » (récit 139): once a day, the featured feed of the French
 // Wikipedia gives the image of the day (Wikimedia Commons) and the events of that date.
 //
-//   thisDay/{AAAA-MM-JJ}   written by the functions only, read by the members. One document a day,
-//                          kept (no purge). It holds the address of the image on Wikimedia (never a
+//   thisDay/{AAAA-MM-JJ}   written by the functions only, read by the members. One document a day.
+//                          It holds the address of the image on Wikimedia (never a
 //                          copy in Storage), its caption in French, its credit (author, licence),
 //                          the page of the file, and three events of that date (year and text).
 //                          Removed once older than [THIS_DAY_KEPT_DAYS] days (accord de l'admin,
@@ -124,14 +124,24 @@ type Json = Record<string, unknown>;
 const dimension = (v: unknown): number | null => (typeof v === 'number' && Number.isInteger(v) && v > 0 ? v : null);
 const obj = (v: unknown): Json | null => (v && typeof v === 'object' && !Array.isArray(v) ? v as Json : null);
 
-/** [count] events spread over the list, from the oldest to the most recent. */
+/**
+ * The children see the card too (relecture renfort C4): an event about a war, an attack, a disaster
+ * or deaths is left out, the card takes another one of that date. A simple list of words, kept wide.
+ */
+const SAD_WORDS = /(?<!\p{L})(guerres?|attentats?|massacres?|g[ée]nocides?|tu[ée]e?s|morts?|meurtres?|assassin[ée]?e?s?|assassinats?|ex[ée]cut[ée]e?s?|ex[ée]cutions?|bombardements?|bombes?|catastrophes?|s[ée]ismes?|tremblements? de terre|tsunamis?|explosions?|accidents?|crash|naufrages?|incendies?|[ée]pid[ée]mies?|victimes?|otages?|terroristes?|fusill[ée]e?s?|d[ée]c[èe]s|bataille|batailles|invasions?|d[ée]portations?|pogroms?|émeutes?|emeutes?|suicides?)(?!\p{L})/iu;
+
+export function isSad(text: string): boolean {
+  return SAD_WORDS.test(text.normalize('NFC'));
+}
+
+/** [count] events spread over the list, from the oldest to the most recent, none of them sad. */
 export function pickEvents(onthisday: unknown, count: number): ThisDayEvent[] {
   if (!Array.isArray(onthisday)) return [];
   const all = onthisday
     .map((e) => obj(e))
     .filter((e): e is Json => e !== null)
     .map((e) => ({ year: typeof e.year === 'number' ? e.year : Number(e.year), text: plain(e.text, 300) }))
-    .filter((e): e is ThisDayEvent => Number.isInteger(e.year) && e.text !== null)
+    .filter((e): e is ThisDayEvent => Number.isInteger(e.year) && e.text !== null && !isSad(e.text))
     .sort((a, b) => a.year - b.year);
   if (all.length <= count) return all;
   // The first, the last, and evenly between: the card tells several centuries.
@@ -182,9 +192,23 @@ export const fetchFeed: FeedFetcher = async (url) => {
   if (!res.ok) throw new Error(`feed ${res.status}`);
   const length = Number(res.headers.get('content-length') ?? 0);
   if (length > MAX_FEED_BYTES) throw new Error('feed too big');
-  const text = await res.text();
-  if (text.length > MAX_FEED_BYTES) throw new Error('feed too big');
-  return JSON.parse(text);
+  // Read piece by piece and stop past the limit, whatever the headers said.
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  const reader = res.body?.getReader();
+  if (reader) {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > MAX_FEED_BYTES) {
+        await reader.cancel();
+        throw new Error('feed too big');
+      }
+      chunks.push(value);
+    }
+  }
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 };
 
 function parisHour(now: Date): number {
@@ -228,8 +252,10 @@ export async function readThisDay(db: Firestore, fetcher: FeedFetcher, now: Date
   if (!found) return null;
   try {
     await ref.create({ ...found, createdAt: FieldValue.serverTimestamp() });
-  } catch {
-    return null; // Another run wrote it in between.
+  } catch (e) {
+    // ALREADY_EXISTS (6): another run wrote it in between. Anything else is said in the logs.
+    if ((e as { code?: unknown })?.code !== 6) console.error('thisDay write', day, e);
+    return null;
   }
   return found;
 }

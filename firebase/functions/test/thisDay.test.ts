@@ -4,8 +4,10 @@ import { after, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { createServer } from 'node:http';
+import type { AddressInfo } from 'node:net';
 import {
-  eventsPageUrl, feedUrl, fileTitle, pickEvents, plain, purgeOldDays, readThisDay, THIS_DAY, thisDayFrom, thumbnailAt, wikimediaUrl, type FeedFetcher,
+  eventsPageUrl, feedUrl, fetchFeed, fileTitle, isSad, MAX_FEED_BYTES, pickEvents, plain, purgeOldDays, readThisDay, THIS_DAY, thisDayFrom, thumbnailAt, wikimediaUrl, type FeedFetcher,
 } from '../src/thisDay';
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Start these tests with the emulator: npm run test:functions');
@@ -71,10 +73,19 @@ describe('the feed made into a card', () => {
     const day = thisDayFrom(feed(), '2026-12-02');
     assert.deepEqual(day?.events, [
       { year: 1804, text: 'Sacre de Napoléon.' },
-      { year: 1918, text: 'Fin de la guerre.' },
+      { year: 1942, text: 'Premier vol.' },
       { year: 1995, text: 'Lancement d’une sonde.' },
     ]);
     assert.deepEqual(pickEvents([{ text: 'Seul', year: 2000 }, { text: '', year: 2001 }, { year: 2002 }, 'x'], 3), [{ year: 2000, text: 'Seul' }]);
+  });
+
+  test('a war, an attack, a disaster or deaths are left out: the children see the card', () => {
+    for (const sad of ['Fin de la guerre.', 'Bataille d’Austerlitz.', 'Un attentat à Paris.', 'Séisme au Japon.', 'Les émeutes de 1968.', 'Trois morts dans un naufrage.']) {
+      assert.equal(isSad(sad), true, sad);
+    }
+    for (const fine of ['Sacre de Napoléon.', 'Premier vol.', 'Ouverture du musée du Louvre.', 'Naissance de Mozart.']) {
+      assert.equal(isSad(fine), false, fine);
+    }
   });
 
   test('a small image is taken whole, never enlarged', () => {
@@ -168,5 +179,23 @@ describe('once a day, in arrivalReminder', () => {
     await db.collection(THIS_DAY).doc('2026-10-31').set({ day: '2026-10-31', imageUrl: null, events: [] });
     await readThisDay(db, async () => { throw new Error('down'); }, MORNING);
     assert.equal((await db.collection(THIS_DAY).get()).size, 0);
+  });
+});
+
+describe('the request', () => {
+  test('a feed past 3 Mo without its size is cut while it comes', async () => {
+    const server = createServer((_, res) => {
+      res.writeHead(200, { 'Content-Type': 'application/json' });
+      const piece = 'x'.repeat(64 * 1024);
+      for (let sent = 0; sent <= MAX_FEED_BYTES; sent += piece.length) res.write(piece);
+      res.end();
+    });
+    await new Promise<void>((done) => server.listen(0, '127.0.0.1', done));
+    try {
+      const { port } = server.address() as AddressInfo;
+      await assert.rejects(fetchFeed(`http://127.0.0.1:${port}/feed`), /feed too big/);
+    } finally {
+      server.close();
+    }
   });
 });
