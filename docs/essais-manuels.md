@@ -3448,3 +3448,10 @@ Avant l'essai, il faut publier Firebase (règles, Storage et fonctions). Il faut
 3. Un autre membre ajoute des photos à une story : le point orange apparaît sur « 📷 Stories » (même pour qui suit sans partir). Ouvrir la story dans la visionneuse, revenir : le point disparaît.
 4. Quelqu'un complète ensuite cette story : le point revient.
 5. Une story où je suis seul à avoir ajouté quelque chose ne fait pas de point.
+
+## Voyages : les photos des étapes gardées sur le téléphone (retour d'essai)
+
+1. Ouvrir un voyage aux nombreuses étapes (une croisière) avec le réseau : les photos arrivent peu à peu, comme avant.
+2. Fermer complètement l'appli, la rouvrir et revenir au voyage : les photos déjà trouvées s'affichent tout de suite, sans attendre.
+3. Mode avion, rouvrir le voyage : les photos déjà vues s'affichent toujours (si l'image est encore dans le cache du téléphone).
+4. « Chercher une photo automatiquement » sur une étape : la recherche repart de zéro pour ce lieu.
