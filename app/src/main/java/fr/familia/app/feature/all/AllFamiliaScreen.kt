@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -107,7 +106,7 @@ enum class ModuleSpec(
     Challenges("challenges", R.string.all_challenges, R.string.all_challenges_phrase, "🏆", ModuleFamily.Treat),
     Albums("albums", R.string.all_albums, R.string.all_albums_phrase, "🖼️", ModuleFamily.Remember),
     Capsule("capsule", R.string.all_capsule, R.string.all_capsule_phrase, "⏳", ModuleFamily.Remember),
-    YearInReview("yearInReview", R.string.all_year_in_review, R.string.all_year_in_review_phrase, "✨", ModuleFamily.Remember),
+    // « Notre année » left the menu for the head of Albums (récit 143, AUDIT-4).
     WhoIsIt("whoIsIt", R.string.all_who_is_it, R.string.all_who_is_it_phrase, "🧐", ModuleFamily.Remember),
 }
 
@@ -224,9 +223,9 @@ fun AllFamiliaScreen(modules: List<AllModule>, onBack: () -> Unit) {
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                                         modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
                                     ) {
+                                        // A tile alone on its line (« Qui est-ce ? » of the 3 of « Se souvenir ») takes the
+                                        // whole width, so the grid of 9 has no hole (récit 143).
                                         row.forEach { module -> ModuleTile(module, Modifier.weight(1f).fillMaxHeight()) }
-                                        // Without « Notre année », a tile alone stays on the left.
-                                        repeat(perLine - row.size) { Spacer(Modifier.weight(1f)) }
                                     }
                                 }
                             }
