@@ -494,9 +494,6 @@ export const onSurpriseTakeWritten = onDocumentWritten('surprises/{sid}/takes/{p
   await syncSurpriseNotebook(getFirestore(), event.params.sid, event.params.pid);
 });
 
-// Still exported, because the deployment refuses to delete a function: onSurpriseTakeWritten does it.
-export const onSurpriseTakeDeleted = onDocumentDeleted('surprises/{sid}/takes/{pid}', async () => {});
-
 export const onSurpriseDeleted = onDocumentDeleted('surprises/{sid}', async (event) => {
   await deleteSurpriseContent(getFirestore(), event.params.sid);
 });
