@@ -82,4 +82,27 @@ class SquareShareCardTest {
         save("bonne_nouvelle", content)
         save("bonne_nouvelle_photo", goodNewsShare(context, news("Premier bain de l'année pour les enfants, l'eau était à 19 degrés…"), "Camille", photo()))
     }
+
+    @Test
+    fun `wishes show the first name only, never a wish nor a reservation`() {
+        val content = wishesShare(context, "wishes-m1", "Gaspard")
+        val card = content.square!!
+        assertEquals("🎁 Cadeaux", card.tag)
+        assertEquals("Les envies de Gaspard", card.title)
+        assertEquals("Sa liste est dans Familia", card.body)
+        assertEquals("Voir la liste", card.button)
+        assertTrue(content.lines.isEmpty())
+        assertEquals("https://familia-93286.web.app/o/list/wishes-m1", content.link)
+        save("envies", content)
+    }
+
+    @Test
+    fun `the invitation shows no token nor link`() {
+        val content = inviteShareContent(context)
+        assertEquals("La famille a son appli", content.title)
+        assertEquals("Installe Familia", content.square!!.button)
+        assertEquals("", content.link)
+        listOf(content.title, content.square!!.body.orEmpty()).forEach { assertFalse(it, it.contains("http")) }
+        save("inviter", content)
+    }
 }

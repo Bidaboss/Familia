@@ -3371,6 +3371,18 @@ Avant l'essai, il faut publier Firebase (règles et fonctions).
 3. La même partagée par un adulte qui n'est pas responsable de l'enfant montré : la carte sans photo.
 4. Le message texte ne change pas (« Actualité de … »).
 
+## Partages : l'image de « Mes envies » (récit 141)
+
+1. Ouvrir la liste d'envies d'un membre → « Partager ». L'image est carrée, sur un dégradé violet vers orange : « 🎁 Cadeaux », 🎁, « Les envies de <prénom> », « Sa liste est dans Familia », le bouton « Voir la liste » et « Familia 🌳 ».
+2. Aucune envie, aucune réservation ni aucun nom de donneur n'apparaît.
+3. Le message texte ne change pas.
+
+## Partages : l'image de « Partager Familia » (récit 141)
+
+1. En admin principal, ouvrir « Partager Familia » (menu de l'avatar ou Administration). Le partage part avec une image carrée crème : l'arbre 🌳 dans un rond doré, « La famille a son appli », « Agenda, cadeaux, voyages et souvenirs au même endroit » et le bouton brique « Installe Familia ».
+2. L'image ne montre ni lien ni code. Le lien d'installation est seulement dans le message, qui ne change pas.
+3. WhatsApp est toujours proposé en premier.
+
 ## Voyages : la story du jour, le socle (récit 142, 1/4)
 
 Rien ne change à l'écran : ce lot pose les règles, le serveur et le modèle de l'appli. Les écrans arrivent avec les lots 2 à 4.
