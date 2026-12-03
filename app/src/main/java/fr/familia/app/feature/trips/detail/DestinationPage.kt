@@ -63,8 +63,6 @@ import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripFormScaffold
 import fr.familia.app.feature.trips.edit.TripDatesDialog
 import fr.familia.app.feature.trips.joinNames
-import fr.familia.app.feature.trips.money.StepMoneyTile
-import fr.familia.app.feature.trips.phrases.StepPhrasesTile
 import fr.familia.app.feature.trips.place.placeKindIcon
 import fr.familia.app.feature.trips.place.placeKindLabel
 import fr.familia.app.feature.trips.word.PlaceAnecdoteTile
@@ -90,8 +88,7 @@ private val EditRound = Color(0xFFEFF3F6)
 /**
  * The page of a destination touched in « Le trajet » (fiche F5), in the sheet over the map zoomed on
  * it: the name and its nights, the weather and the time there, the arrival and the departure (the
- * departure moves its nights, règle 16), « Phrases utiles » and the currency abroad, the
- * accommodation, restaurants and spots, its photos and voice notes, the anecdote, and the bar of
+ * departure moves its nights, règle 16), the accommodation, restaurants and spots, its photos and voice notes, the anecdote, and the bar of
  * the destinations to go from one to the next.
  */
 @Composable
@@ -132,8 +129,6 @@ internal fun DestinationPage(
             // Récit 140: the photo of the step, the one chosen first; « Changer la photo » for who may change the trip.
             StepCoverBanner(row, actions, success.trip.landscape)
             DestinationCard(container, success, line, row, actions, links)
-            StepPhrasesTile(container, row.step, links.onOpenPhrases)
-            StepMoneyTile(container, row.step, links.onOpenMoney)
             Programme(row, actions)
             Souvenirs(row, name, actions)
             PlaceAnecdoteTile(row.step.place, container?.placeAnecdotes)

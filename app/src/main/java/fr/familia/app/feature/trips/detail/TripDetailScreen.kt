@@ -165,6 +165,8 @@ fun TripDetailScreen(
     quickAdd: QuickAdd? = null,
     /** « Enrichir avec une IA » (récit 106, règle 30): a small button under the trip, for those who go; null elsewhere. */
     onOpenEnrich: (() -> Unit)? = null,
+    /** Pastille « À savoir » (03/12): its sheet, for everyone who sees the trip; null: no pill. */
+    aboutPlaces: (@Composable (TripDetailUiState.Success, onDismiss: () -> Unit) -> Unit)? = null,
 ) {
     val success = state as? TripDetailUiState.Success
     val path = illustrated && success != null
@@ -232,6 +234,7 @@ fun TripDetailScreen(
                         onBack = onBack,
                         onEditTrip = onEditTrip.takeIf { state.canManage },
                         onShare = onShare,
+                        aboutPlaces = aboutPlaces,
                     )
                 } else {
                     Content(state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, packing, onOpenMap, onOpenWord)
@@ -340,7 +343,10 @@ private fun PathContent(
     onBack: () -> Unit = {},
     onEditTrip: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null,
+    aboutPlaces: (@Composable (TripDetailUiState.Success, onDismiss: () -> Unit) -> Unit)? = null,
 ) {
+    var aboutOpen by rememberSaveable(state.trip.id) { mutableStateOf(false) }
+    if (aboutOpen && aboutPlaces != null) aboutPlaces(state) { aboutOpen = false }
     val days = remember(state.trip.startDate, state.trip.endDate) { TripDays.of(state.trip) }
     // The day of the card: today during the trip, else its first day (no strip of days any more: « Le trajet » shows them all).
     val chosen = TripDays.firstShown(days, state.today)
@@ -376,9 +382,14 @@ private fun PathContent(
     val documentsDescription = stringResource(R.string.documents_round_description)
     val mapLabel = stringResource(R.string.trip_quick_map)
     val mapDescription = stringResource(R.string.trip_map_open_description)
+    val aboutLabel = stringResource(R.string.trip_quick_about)
+    val aboutDescription = stringResource(R.string.about_places_description)
+    val hasDestinations = remember(state.trip, state.steps) { tripTimeline(state.trip, state.steps).destinations.isNotEmpty() }
     val quickTools = buildList {
         if (onOpenPacking != null && state.isParticipant) add(TripTool(packingLabel, packingDescription, onOpenPacking, badge = packingCount))
         if (onOpenDocuments != null && state.isParticipant) add(TripTool(documentsLabel, documentsDescription, onOpenDocuments))
+        // Pastille « À savoir » (03/12): urgences, the anecdote, the language and the currency of each destination.
+        if (aboutPlaces != null && hasDestinations) add(TripTool(aboutLabel, aboutDescription, { aboutOpen = true }))
         // The satellite map is already above the sheet (règle 23): « Carte » only without it (battery, TalkBack, no map).
         if (onOpenMap != null && state.steps.isNotEmpty() && !satellite) add(TripTool(mapLabel, mapDescription, onOpenMap))
     }
