@@ -85,10 +85,10 @@ class SquareShareCardTest {
 
     @Test
     fun `wishes show the first name only, never a wish nor a reservation`() {
-        val content = wishesShare(context, "wishes-m1", "Léa")
+        val content = wishesShare(context, "wishes-m1", "Gaspard")
         val card = content.square!!
         assertEquals("🎁 Cadeaux", card.tag)
-        assertEquals("Les envies de Léa", card.title)
+        assertEquals("Les envies de Gaspard", card.title)
         assertEquals("Sa liste est dans Familia", card.body)
         assertEquals("Voir la liste", card.button)
         assertTrue(content.lines.isEmpty())
