@@ -147,12 +147,21 @@ fun goodNewsShare(context: Context, news: GoodNews, whoseName: String, photo: Bi
  * reservation, no part and no name of a giver goes out: whoever opens the link sees what the rules
  * let them read, in the app. [title] and [text] are the strings of [wishesShare].
  */
-fun wishesShareContent(listId: String, title: String, text: String): ShareContent =
-    ShareContent(title = title, lines = emptyList(), text = text, link = shareLink(ShareKind.List, listId))
+fun wishesShareContent(listId: String, title: String, text: String, square: SquareCard? = null): ShareContent =
+    ShareContent(title = title, lines = emptyList(), text = text, link = shareLink(ShareKind.List, listId), square = square)
 
+/** Récit 141, carte 4: violet to orange, « Les envies de … », « Sa liste est dans Familia »; no wish, no reservation. */
 fun wishesShare(context: Context, listId: String, beneficiaryName: String): ShareContent {
     val title = context.getString(R.string.gift_wishes_of, beneficiaryName)
-    return wishesShareContent(listId, title, context.getString(R.string.share_wishes_text, beneficiaryName))
+    val square = SquareCard(
+        tag = context.getString(R.string.share_wishes_tag),
+        icon = "🎁",
+        body = context.getString(R.string.share_wishes_card_line),
+        button = context.getString(R.string.share_wishes_button),
+        look = WishesLook,
+        title = context.getString(R.string.share_wishes_card_title, beneficiaryName),
+    )
+    return wishesShareContent(listId, title, context.getString(R.string.share_wishes_text, beneficiaryName), square)
 }
 
 /** Enough of a good news to read on the image and in the message: the rest is in Familia. */
