@@ -3324,3 +3324,12 @@ Avant l'essai, il faut publier Firebase (règles et fonctions).
 5. En suiveur (sans participer) : on voit la photo choisie, mais pas le rond crème.
 6. Supprimer une étape qui a une photo choisie, puis ajouter une étape au même endroit : elle reprend la photo automatique.
 7. Hors ligne, choisir une photo dans la galerie : un message dit que la photo n'a pas pu être envoyée, et la photo de l'étape ne change pas.
+
+## Voyages : relancer la recherche de la photo d'une étape
+
+1. Ouvrir la page d'une destination restée dessinée, en tant que participant, puis toucher le rond crème en haut à droite. Sous « Choisir dans la galerie », la ligne « Chercher une photo automatiquement » apparaît.
+2. La toucher : la feuille se ferme et « Recherche d'une photo… » s'affiche. Si une photo est trouvée, elle remplace le dessin en haut de la page et sur la vignette de la liste des étapes.
+3. Si rien n'est trouvé, le message « Aucune photo trouvée pour <lieu>… » s'affiche et le dessin reste.
+4. Sur une étape qui a déjà une photo trouvée automatiquement, la ligne est là aussi et relance la recherche.
+5. Sur une étape qui a une photo choisie (galerie ou photos du voyage), la ligne n'apparaît pas : seule « Remettre la photo automatique » est proposée.
+6. En suiveur, il n'y a pas de rond crème, donc pas de ligne.

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.PhotoAlbum
 import androidx.compose.material.icons.outlined.PhotoLibrary
+import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,6 +33,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -47,8 +51,10 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.feature.trips.CoverSearch
 import fr.familia.app.feature.trips.PlaceCover
 import fr.familia.app.feature.trips.map.GeoPoint
+import kotlinx.coroutines.launch
 
 private val CoverBlue = Color(0xFF17333F)
 private val CoverCream = Color(0xFFFBF5EA)
@@ -65,12 +71,36 @@ internal fun StepCoverBanner(row: TimelineRow.Destination, actions: TimelineActi
     var sheetOpen by rememberSaveable(step.id) { mutableStateOf(false) }
     var albumOpen by rememberSaveable(step.id) { mutableStateOf(false) }
     val chosen = actions.stepCovers[step.id]
+    val name = placeName(step)
+    val point = step.lat?.let { lat -> step.lng?.let { GeoPoint(lat, it) } }
+    val photos = actions.placePhotos
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var searching by remember(step.id) { mutableStateOf(false) }
+    // « Chercher une photo automatiquement » (DESIGN-3, 03/12): forget the answer kept for the place,
+    // ask again, then every cover of this place shows what was found.
+    val searchAgain: () -> Unit = {
+        if (photos != null && !searching) {
+            searching = true
+            Toast.makeText(context, R.string.step_cover_searching, Toast.LENGTH_SHORT).show()
+            scope.launch {
+                try {
+                    photos.forget(name, point?.lat, point?.lng)
+                    val found = photos.of(name, point?.lat, point?.lng)
+                    CoverSearch.again(name)
+                    if (found == null) Toast.makeText(context, context.getString(R.string.step_cover_none, name), Toast.LENGTH_LONG).show()
+                } finally {
+                    searching = false
+                }
+            }
+        }
+    }
     Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(24.dp))) {
         PlaceCover(
-            place = placeName(step),
-            point = step.lat?.let { lat -> step.lng?.let { GeoPoint(lat, it) } },
+            place = name,
+            point = point,
             landscape = landscape,
-            photos = actions.placePhotos,
+            photos = photos,
             chosen = rememberShownCover(chosen),
             modifier = Modifier.fillMaxWidth().height(170.dp),
             creditAlignment = Alignment.BottomStart,
@@ -94,7 +124,9 @@ internal fun StepCoverBanner(row: TimelineRow.Destination, actions: TimelineActi
         StepCoverSheet(
             hasAlbum = actions.tripPhotos.isNotEmpty(),
             hasChosen = chosen != null,
+            canSearch = photos != null && !searching,
             onGallery = { uri -> change(step.id, StepCoverChoice.Gallery(uri)) },
+            onSearch = searchAgain,
             onAlbum = { albumOpen = true },
             onAuto = { change(step.id, StepCoverChoice.Auto) },
             onDismiss = { sheetOpen = false },
@@ -112,13 +144,15 @@ internal fun StepCoverBanner(row: TimelineRow.Destination, actions: TimelineActi
     }
 }
 
-/** « Photo de l'étape »: the gallery of the phone, the photos of the trip, and the photo found again. */
+/** « Photo de l'étape »: the gallery of the phone, a new automatic search, the photos of the trip, and the photo found again. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun StepCoverSheet(
     hasAlbum: Boolean,
     hasChosen: Boolean,
+    canSearch: Boolean,
     onGallery: (String) -> Unit,
+    onSearch: () -> Unit,
     onAlbum: () -> Unit,
     onAuto: () -> Unit,
     onDismiss: () -> Unit,
@@ -138,6 +172,13 @@ private fun StepCoverSheet(
             )
             SheetRow(Icons.Outlined.PhotoLibrary, stringResource(R.string.trip_cover_sheet_gallery)) {
                 gallery.launch(androidx.activity.result.PickVisualMediaRequest(androidx.activity.result.contract.ActivityResultContracts.PickVisualMedia.ImageOnly))
+            }
+            // DESIGN-3: under the gallery, while the step shows the photo found automatically (or the drawing).
+            if (!hasChosen && canSearch) {
+                SheetRow(Icons.Outlined.Refresh, stringResource(R.string.step_cover_sheet_search)) {
+                    onDismiss()
+                    onSearch()
+                }
             }
             if (hasAlbum) {
                 SheetRow(Icons.Outlined.PhotoAlbum, stringResource(R.string.step_cover_sheet_album)) {
