@@ -9,6 +9,8 @@
 //   trips/*/words they wrote           (« Le mot de l'étape »), with their comments and mutes
 //   trips/*/words/*/comments they wrote under the words of the others, and their mute there
 //   trips/*/films they made            → their files go with them (onTripFilmDeleted)
+//   trips/*/stories they created       → their videos and thread go with them (onTripStoryDeleted);
+//   their photos and videos in the stories of the others (récit 142)
 //   goodNews/{id} they posted          → with comments, reactions and files (onGoodNewsDeleted)
 //   goodNews/*/comments they wrote     → the count of the news follows (onGoodNewsCommentRemoved)
 //   goodDeals/{id} they posted         → with its files (onGoodDealDeleted)
@@ -29,6 +31,7 @@
 
 import { FieldPath, FieldValue } from 'firebase-admin/firestore';
 import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
+import { removeFromStories } from './trips';
 
 /** Removes the files under a Storage folder (prefix ends with « / »). */
 export type FolderRemover = (prefix: string) => Promise<void>;
@@ -112,6 +115,11 @@ export async function deleteSharedBy(db: Firestore, memberId: string, removeFold
         if ((await mute.get()).exists) await remove([mute]);
       }
       await remove(await authoredIn(db, `trips/${t.id}/films`, memberId));
+      // La story du jour (récit 142): the stories they created go (their videos and threads with
+      // them, onTripStoryDeleted); what they added to the stories of the others goes too.
+      await remove(await authoredIn(db, `trips/${t.id}/stories`, memberId));
+      await removeFromStories(db, t.id, memberId, null);
+      await folder(`trips/${t.id}/stories/${memberId}/`);
       await folder(`trips/${t.id}/${memberId}/`);
       // Récit 124 b: their photo for the cover, and its files; the photo found comes back.
       const own = db.doc(`trips/${t.id}/covers/_own`);

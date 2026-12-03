@@ -702,3 +702,38 @@ describe('trip films folder (récit 108, règle 32)', () => {
     await assertSucceeds(deleteObject(ref(storage, file('adult3', 's1_20270718.mp4'))));
   });
 });
+
+describe('trip stories folder (récit 142)', () => {
+  // ADULT created the trip and takes part with adult3; admin1 follows it without going.
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'trips/t1'), {
+        title: 'Clairval', startDate: '2027-07-10', endDate: '2027-07-20',
+        participantIds: ['adult1', 'adult3'], readerIds: ['admin1', 'adult1', 'adult3'],
+        creatorId: 'adult1', creatorName: 'adult1', createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0),
+      });
+    });
+  });
+  const file = (author, name) => `trips/t1/stories/${author}/${name}`;
+  const mp4 = { contentType: 'video/mp4' };
+
+  test('a participant sends a video of 20 MB at most and its thumbnail, and the followers watch', async () => {
+    const storage = storageAs(NEIGHBOUR);
+    await assertSucceeds(uploadString(ref(storage, file('adult3', 'v1.mp4')), 'x'.repeat(20 * 1024 * 1024), 'raw', mp4));
+    await assertSucceeds(uploadString(ref(storage, file('adult3', 'v1-thumb.jpg')), 'x', 'raw', jpeg));
+    await assertSucceeds(getBytes(ref(storageAs(ADMIN), file('adult3', 'v1.mp4'))));
+    await assertFails(getBytes(ref(storageAs(OTHER_ADULT), file('adult3', 'v1.mp4'))));
+  });
+
+  test('never too big, never another name, never for someone else, never by a follower, never replaced', async () => {
+    const storage = storageAs(NEIGHBOUR);
+    await assertFails(uploadString(ref(storage, file('adult3', 'v2.mp4')), 'x'.repeat(20 * 1024 * 1024 + 1), 'raw', mp4));
+    await assertFails(uploadString(ref(storage, file('adult3', 'v_3.mp4')), 'x', 'raw', mp4));
+    await assertFails(uploadString(ref(storage, file('adult1', 'v4.mp4')), 'x', 'raw', mp4));
+    await assertFails(uploadString(ref(storageAs(ADMIN), file('admin1', 'v5.mp4')), 'x', 'raw', mp4));
+    await uploadString(ref(storage, file('adult3', 'v6.mp4')), 'x', 'raw', mp4);
+    await assertFails(uploadString(ref(storage, file('adult3', 'v6.mp4')), 'y', 'raw', mp4));
+    await assertFails(deleteObject(ref(storageAs(ADULT), file('adult3', 'v6.mp4'))));
+    await assertSucceeds(deleteObject(ref(storage, file('adult3', 'v6.mp4'))));
+  });
+});

@@ -3370,3 +3370,11 @@ Avant l'essai, il faut publier Firebase (règles et fonctions).
 2. Une bonne nouvelle avec photo, partagée par un adulte autorisé (aucun enfant montré, ou ses adultes responsables) : la photo remplit l'image, avec un voile sombre en bas, sans l'emoji.
 3. La même partagée par un adulte qui n'est pas responsable de l'enfant montré : la carte sans photo.
 4. Le message texte ne change pas (« Actualité de … »).
+
+## Voyages : la story du jour, le socle (récit 142, 1/4)
+
+Rien ne change à l'écran : ce lot pose les règles, le serveur et le modèle de l'appli. Les écrans arrivent avec les lots 2 à 4.
+
+1. Après « Publier Firebase », l'appli s'ouvre comme avant ; un voyage, ses mots d'étape et ses films déjà publiés se lisent toujours.
+2. Supprimer une photo de l'album d'un voyage : rien d'autre ne bouge (aucune story n'existe encore).
+3. Les tests automatiques couvrent les règles : une seule story par jour, 10 éléments dont 2 vidéos au plus, chacun retire les siens, la légende au créateur, la story entière au créateur et à l'admin.

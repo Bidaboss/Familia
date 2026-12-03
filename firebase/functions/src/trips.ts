@@ -324,3 +324,134 @@ export async function deleteStepFilms(db: Firestore, tripId: string, stepId: str
   await writer.close();
   return films.size;
 }
+
+// --- La story du jour (récit 142) ------------------------------------------------------------------
+//
+// trips/{tripId}/stories/{day}: one story a day for the whole trip (firestore.rules). Its creation
+// tells the followers once; a participant who adds to it tells nobody (the card of the gazette
+// changes, no new notice). A video no longer named takes its files with it; a story left empty
+// goes; a removed story takes the files of its videos and its thread. A photo stays in the album.
+
+export interface StoryVideo {
+  id?: unknown;
+  takenAt?: unknown;
+  seconds?: unknown;
+}
+
+export interface StoryEntry {
+  name?: unknown;
+  photos?: unknown;
+  videos?: unknown;
+}
+
+export interface StoryData {
+  authorId?: unknown;
+  authorName?: unknown;
+  items?: unknown;
+}
+
+const STORY_VIDEO_ID = /^[A-Za-z0-9]{1,40}$/;
+
+function storyEntries(data: StoryData | undefined): Record<string, StoryEntry> {
+  const items = data?.items;
+  return items && typeof items === 'object' ? (items as Record<string, StoryEntry>) : {};
+}
+
+function entryPhotos(entry: StoryEntry | undefined): string[] {
+  return Array.isArray(entry?.photos) ? (entry.photos as unknown[]).filter((p): p is string => typeof p === 'string') : [];
+}
+
+function entryVideos(entry: StoryEntry | undefined): StoryVideo[] {
+  return Array.isArray(entry?.videos) ? (entry.videos as unknown[]).filter((v): v is StoryVideo => !!v && typeof v === 'object') : [];
+}
+
+/** The files of the videos of a story, at their own place only: the mp4 and its thumbnail. */
+export function storyVideoFiles(tripId: string, data: StoryData | undefined): string[] {
+  const files: string[] = [];
+  for (const [memberId, entry] of Object.entries(storyEntries(data))) {
+    if (!SAFE_ID.test(memberId)) continue;
+    for (const video of entryVideos(entry)) {
+      if (typeof video.id !== 'string' || !STORY_VIDEO_ID.test(video.id)) continue;
+      files.push(`trips/${tripId}/stories/${memberId}/${video.id}.mp4`, `trips/${tripId}/stories/${memberId}/${video.id}-thumb.jpg`);
+    }
+  }
+  return files;
+}
+
+/** The files of the videos [before] named and [after] no longer names. */
+export function removedStoryVideoFiles(tripId: string, before: StoryData | undefined, after: StoryData | undefined): string[] {
+  const kept = new Set(storyVideoFiles(tripId, after));
+  return storyVideoFiles(tripId, before).filter((f) => !kept.has(f));
+}
+
+/** True when no entry of the story holds a photo or a video any more. */
+export function isEmptyStory(data: StoryData | undefined): boolean {
+  return Object.values(storyEntries(data)).every((e) => entryPhotos(e).length + entryVideos(e).length === 0);
+}
+
+/** « Corse : la story du 12 juillet », « Lou a partagé sa journée. Touche pour la voir. » */
+export function storyNotice(tripId: string, trip: TripData, day: string, authorName: string | null): Notice {
+  const who = authorName ?? 'Un participant';
+  return { channel: 'trips', title: `${trip.title} : la story du ${filmDay(day)}`, body: `${who} a partagé la journée. Touche pour la voir.`, tripId };
+}
+
+/** A story was created: the followers of the trip with the app are told once, its creator left out. */
+export async function notifyStory(db: Firestore, send: Sender, tripId: string, day: string, data: StoryData | undefined): Promise<number> {
+  if (!data || typeof data.authorId !== 'string') return 0;
+  const tripDoc = await db.collection('trips').doc(tripId).get();
+  if (!tripDoc.exists) return 0;
+  const trip = tripDoc.data() as TripData;
+  const members = await loadMembers(db);
+  const recipients = withApp(members, trip.readerIds ?? [], data.authorId);
+  if (recipients.length === 0) return 0;
+  const author = members.find((m) => m.id === data.authorId)?.firstName ?? (typeof data.authorName === 'string' ? data.authorName : null);
+  return notify(db, send, recipients, storyNotice(tripId, trip, day, author));
+}
+
+/**
+ * The story as it is once the entry of [memberId] loses [photoId] (a photo removed from the album),
+ * or loses everything when [photoId] is null (a member gone): null when nothing changes.
+ */
+export function storyWithout(data: StoryData | undefined, memberId: string, photoId: string | null): { items: Record<string, StoryEntry>; photoCount: number; videoCount: number } | null {
+  const entries = storyEntries(data);
+  const entry = entries[memberId];
+  if (!entry) return null;
+  const items = { ...entries };
+  if (photoId === null) {
+    delete items[memberId];
+  } else {
+    const photos = entryPhotos(entry);
+    if (!photos.includes(photoId)) return null;
+    const left = { ...entry, photos: photos.filter((p) => p !== photoId) };
+    if (left.photos.length + entryVideos(entry).length === 0) delete items[memberId];
+    else items[memberId] = left;
+  }
+  const all = Object.values(items);
+  return {
+    items,
+    photoCount: all.reduce((n, e) => n + entryPhotos(e).length, 0),
+    videoCount: all.reduce((n, e) => n + entryVideos(e).length, 0),
+  };
+}
+
+/**
+ * Takes [photoId] (or everything when null) of [memberId] out of every story of the trip, each in
+ * its own transaction so a participant adding at the same time is never lost. Returns how many
+ * stories changed; one left empty is removed by onTripStoryUpdated.
+ */
+export async function removeFromStories(db: Firestore, tripId: string, memberId: string, photoId: string | null): Promise<number> {
+  const stories = await db.collection('trips').doc(tripId).collection('stories').get();
+  let changed = 0;
+  for (const story of stories.docs) {
+    const done = await db.runTransaction(async (tx) => {
+      const fresh = await tx.get(story.ref);
+      if (!fresh.exists) return false;
+      const next = storyWithout(fresh.data() as StoryData, memberId, photoId);
+      if (!next) return false;
+      tx.update(story.ref, { ...next, changedFor: memberId, updatedAt: Timestamp.now() });
+      return true;
+    });
+    if (done) changed++;
+  }
+  return changed;
+}

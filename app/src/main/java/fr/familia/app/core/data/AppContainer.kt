@@ -119,6 +119,9 @@ interface AppContainer {
 
     /** Films de la journée (récit 108, PRD 156), published for the followers. Null in « Voir comme ». */
     val tripFilmRepository: TripFilmRepository? get() = null
+
+    /** La story du jour (récit 142), one a day for the whole trip. Null in « Voir comme ». */
+    val tripStoryRepository: TripStoryRepository? get() = null
     val expenseRepository: ExpenseRepository?
     val recipeRepository: RecipeRepository?
     val capsuleRepository: CapsuleRepository?
@@ -293,6 +296,10 @@ class FirebaseAppContainer(context: Context) : AppContainer {
 
     override val tripFilmRepository: TripFilmRepository? by lazy {
         firestore?.let { FirestoreTripFilmRepository(it, FirebaseStorage.getInstance()) }
+    }
+
+    override val tripStoryRepository: TripStoryRepository? by lazy {
+        firestore?.let { FirestoreTripStoryRepository(it) }
     }
 
     private val photoLinks: PhotoLinks by lazy {

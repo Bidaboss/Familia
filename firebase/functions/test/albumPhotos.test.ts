@@ -66,6 +66,21 @@ describe('what a removed photo takes with it', () => {
     assert.deepEqual((await db.doc('trips/t1/words/s2').get()).get('photoIds'), ['sam_1']);
   });
 
+  test('its place in the story of its day (récit 142), the photos of the others kept', async () => {
+    await db.doc('trips/t1').set({ title: 'Corse' });
+    await db.doc('trips/t1/stories/2027-07-12').set({
+      authorId: 'sam',
+      items: { sam: { name: 'Sam', photos: ['sam_1'], videos: [] }, lou: { name: 'Lou', photos: ['lou_1', 'lou_2'], videos: [] } },
+      photoCount: 3,
+      videoCount: 0,
+    });
+    await cleanAfterAlbumPhoto(db, 'trips', 't1', 'lou_1', { authorId: 'lou', slot: 1, createdAt: MORNING });
+    const story = (await db.doc('trips/t1/stories/2027-07-12').get()).data();
+    assert.deepEqual(story?.items.lou.photos, ['lou_2']);
+    assert.deepEqual(story?.items.sam.photos, ['sam_1']);
+    assert.equal(story?.photoCount, 2);
+  });
+
   test('the card of its day, with its J\'aime and comments, once no photo of that day is left', async () => {
     await db.doc('events/e1').set({ title: 'Repas' });
     await db.doc('events/e1/photos/lou_2').set({ authorId: 'lou', slot: 2, createdAt: LATE });

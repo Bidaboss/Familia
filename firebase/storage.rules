@@ -184,6 +184,22 @@ service firebase.storage {
       allow delete: if isMember() && authorId == myMemberId();
     }
 
+    // La story du jour (récit 142): trips/{tripId}/stories/{authorId}/{videoId}.mp4, 20 Mo and 1 min 30
+    // at most (the limits of the gazette, récit 120), and its thumbnail {videoId}-thumb.jpg. A
+    // participant sends their own, before or after the story names it (firestore.rules), again
+    // from where it stopped when the network comes back. The followers of the trip watch it. Never
+    // replaced; its author removes it, and the server once the story no longer names it.
+    match /trips/{tripId}/stories/{authorId}/{fileName} {
+      allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
+      allow create: if isMember()
+        && resource == null
+        && authorId == myMemberId()
+        && myMemberId() in tripData(tripId).participantIds
+        && ((fileName.matches('^[A-Za-z0-9]{1,40}[.]mp4$') && isMp4Under(20 * 1024 * 1024))
+            || (fileName.matches('^[A-Za-z0-9]{1,40}-thumb[.]jpg$') && isJpegUnder(64 * 1024)));
+      allow delete: if isMember() && authorId == myMemberId();
+    }
+
     // Récit 124 b: the photo of their own for the cover of a trip, trips/{tripId}/cover/{authorId}/{photoId}.jpg
     // (1600 px, 500 KB at most) and its {photoId}-thumb.jpg. Sent to the sender's own folder before
     // trips/{tripId}/covers/_own names it, where firestore.rules checks who may send one: sending
