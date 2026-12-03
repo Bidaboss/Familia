@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -77,6 +78,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.EventCommentRepository
 import fr.familia.app.core.data.GazetteReactions
@@ -244,7 +246,10 @@ fun FeedSocialBar(
     var choosing by remember { mutableStateOf(false) }
     var whoLiked by remember { mutableStateOf(false) }
     var writing by rememberSaveable(social.threadId) { mutableStateOf(false) }
+    val tick = rememberTick()
     fun react(reaction: String?) {
+        // A J'aime given or a reaction chosen vibrates; taking one back does not.
+        if (reaction != null) tick()
         scope.launch {
             try {
                 env.threads.react(social.threadId, env.me.id, reaction)
@@ -312,6 +317,7 @@ fun FeedSocialBar(
                         Spacer(Modifier.width(6.dp))
                     }
                     Text(likeLabel, style = BarStyle, color = BarInk)
+                    if (!env.readOnly) ChooseReactionChevron(BarInk) { choosing = true }
                 }
                 DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
                     Row {
@@ -457,6 +463,7 @@ private fun DetailLikeButton(count: Int, mine: String?, readOnly: Boolean, onRea
             Text(mine ?: "♡", style = BarStyle, color = ink)
             Spacer(Modifier.width(8.dp))
             Text(if (count > 0) "$count $likeLabel" else likeLabel, style = BarStyle, color = ink)
+            if (!readOnly) ChooseReactionChevron(ink) { choosing = true }
         }
         DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
             Row {
@@ -472,6 +479,26 @@ private fun DetailLikeButton(count: Int, mine: String?, readOnly: Boolean, onRea
                 }
             }
         }
+    }
+}
+
+/**
+ * « ˅ » next to J'aime: opens the choice of the four reactions, so the long press is never the only
+ * way (audit design, 03/12: a hidden gesture always has a visible button). TalkBack already has the
+ * same choice in the actions of the button, so the chevron says nothing of its own.
+ */
+@Composable
+private fun ChooseReactionChevron(ink: Color, onClick: () -> Unit) {
+    Box(
+        Modifier
+            .padding(start = 2.dp)
+            .heightIn(min = 48.dp)
+            .widthIn(min = 40.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text("˅", style = BarStyle, color = ink.copy(alpha = 0.75f))
     }
 }
 

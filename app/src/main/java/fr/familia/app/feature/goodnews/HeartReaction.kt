@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
+import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.R
 import fr.familia.app.core.model.Reaction
 import fr.familia.app.core.viewas.LocalViewAs
@@ -85,6 +86,7 @@ fun HeartReaction(
     val viewing = LocalViewAs.current.viewed != null
     val canTouch = enabled && !viewing
     val context = LocalContext.current
+    val tick = rememberTick()
     var picking by remember { mutableStateOf(false) }
     var hint by remember { mutableStateOf(false) }
     var who by remember { mutableStateOf(false) }
@@ -108,6 +110,8 @@ fun HeartReaction(
                         onLongClickLabel = chooseLabel,
                         onLongClick = { hint = false; picking = true },
                         onClick = {
+                            // A heart given vibrates (audit design); taking it back does not.
+                            if (mine == null) tick()
                             onTouch(tappedReaction(mine))
                             if (!ReactionHint.seen(context)) {
                                 ReactionHint.markSeen(context)
@@ -127,6 +131,7 @@ fun HeartReaction(
                 AboveAnchorPopup(onDismiss = { picking = false }, focusable = true) {
                     ReactionPicker(mine) { touched ->
                         picking = false
+                        tick()
                         onTouch(touched)
                     }
                 }

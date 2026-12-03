@@ -2,7 +2,6 @@ package fr.familia.app.feature.feedback
 
 import android.net.Uri
 import android.os.Build
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
@@ -12,6 +11,7 @@ import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.BuildConfig
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -105,6 +105,7 @@ fun FeedbackListRoute(container: AppContainer?, onBack: () -> Unit) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val actionFailed by viewModel.actionFailed.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val say = LocalSay.current
     val storage = LocalPhotoStorage.current
     val scope = rememberCoroutineScope()
     FeedbackListScreen(
@@ -119,7 +120,7 @@ fun FeedbackListRoute(container: AppContainer?, onBack: () -> Unit) {
                 scope.launch {
                     val saved = saveFeedbackScreenshot(context, storage, item)
                     val message = if (saved) R.string.feedback_screenshot_saved else R.string.feedback_screenshot_save_failed
-                    Toast.makeText(context, message, Toast.LENGTH_LONG).show()
+                    say(message)
                 }
             }
         } else {

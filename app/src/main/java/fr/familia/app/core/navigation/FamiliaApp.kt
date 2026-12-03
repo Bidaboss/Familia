@@ -114,6 +114,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.rememberCoroutineScope
 import fr.familia.app.core.ui.Confirmation
+import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.ui.LocalSnackbarHost
 import fr.familia.app.core.ui.showConfirmation
 import kotlinx.coroutines.launch
@@ -683,6 +684,8 @@ fun FamiliaApp(
     val confirm: (Confirmation) -> Unit = { confirmation ->
         scope.launch { snackbar.showConfirmation(context.getString(confirmation.textRes)) }
     }
+    // The messages of the screens, in the same place (audit design: no Toast).
+    val say: (String) -> Unit = remember(snackbar, scope) { { message -> scope.launch { snackbar.showConfirmation(message) } } }
 
     // Time spent in the app (PRD, récit 1 nonies): counted on this phone, then sent once a day.
     val usageTracker = container?.usageTracker
@@ -731,6 +734,7 @@ fun FamiliaApp(
         LocalDiscoverOrder provides remember(appConfig?.discoverOrder) { Discover.order(appConfig?.discoverOrder.orEmpty()) },
         LocalInAppUpdater provides updater,
         LocalSnackbarHost provides snackbar,
+        LocalSay provides say,
         LocalPhotoStorage provides container?.photoStorage,
         LocalPhotoExtent provides photoExtent,
         // One blur for the screens on the photo (Accueil, Cadeaux): PhotoBackdrop feeds it, photoCard shows it.

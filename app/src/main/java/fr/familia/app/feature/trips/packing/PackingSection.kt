@@ -44,6 +44,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
@@ -197,10 +198,12 @@ internal fun BagCard(bag: BagUiState, actions: PackingActions) {
 
 @Composable
 private fun LineRow(line: PackingLine, onToggle: (Boolean) -> Unit, onRemove: () -> Unit) {
+    // A thing ticked vibrates (audit design); unticked, it does not.
+    val tick = rememberTick()
     val variant = TripPathColors.Ink.copy(alpha = 0.7f)
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).heightIn(min = 56.dp).toggleable(value = line.done, role = Role.Checkbox, onValueChange = onToggle),
+            Modifier.weight(1f).heightIn(min = 56.dp).toggleable(value = line.done, role = Role.Checkbox, onValueChange = { done -> if (done) tick(); onToggle(done) }),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TripPageCheck(line.done)
