@@ -3363,3 +3363,10 @@ Avant l'essai, il faut publier Firebase (règles et fonctions).
 5. Pour une destination en France, il n'y a ni Urgences, ni Langue, ni Monnaie : seulement « Le saviez-vous ? » et « Tout savoir sur … ».
 6. Toucher une autre pastille de destination : les cartes changent.
 7. Sur la page d'une destination, les tuiles « Phrases utiles » et « Monnaie » ne sont plus là. « Le saviez-vous ? » et « Tout savoir sur … » restent.
+
+## Partages : l'image d'une bonne nouvelle (récit 141)
+
+1. Ouvrir une bonne nouvelle sans photo → « Partager ». L'image est carrée, sur un dégradé bordeaux vers orange : « 🎉 Bonne nouvelle », 🥳, « Une bonne nouvelle de <prénom> » (« d'Inès » devant une voyelle), le début du texte (160 caractères au plus, puis « … »), le bouton « Lis la suite » et « Familia 🌳 ».
+2. Une bonne nouvelle avec photo, partagée par un adulte autorisé (aucun enfant montré, ou ses adultes responsables) : la photo remplit l'image, avec un voile sombre en bas, sans l'emoji.
+3. La même partagée par un adulte qui n'est pas responsable de l'enfant montré : la carte sans photo.
+4. Le message texte ne change pas (« Actualité de … »).

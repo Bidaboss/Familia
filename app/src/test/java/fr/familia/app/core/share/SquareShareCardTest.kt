@@ -6,6 +6,7 @@ import fr.familia.app.core.model.Poll
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -50,5 +51,35 @@ class SquareShareCardTest {
         assertEquals("https://familia-93286.web.app/o/poll/p1", content.link)
         save("sondage", content)
         save("sondage_long", pollShare(context, poll("Quel week-end choisir pour la grande cousinade de printemps chez les grands-parents à Val-de-Brume, avec ou sans tente ?")))
+    }
+
+    private fun news(text: String) = fr.familia.app.core.model.GoodNews(
+        id = "g1", text = text, photoIds = listOf("ph1"), authorId = "m1", authorName = "Camille", forMemberId = "m2", householdId = "h1",
+    )
+
+    /** A stand-in for the photo of a good news: a sky over a sea. */
+    private fun photo(): Bitmap = Bitmap.createBitmap(1200, 900, Bitmap.Config.ARGB_8888).also {
+        android.graphics.Canvas(it).drawPaint(
+            android.graphics.Paint().apply {
+                shader = android.graphics.LinearGradient(0f, 0f, 0f, 900f, intArrayOf(0xFF9CC9E8.toInt(), 0xFFE8D9B5.toInt(), 0xFF2F6E8E.toInt()), null, android.graphics.Shader.TileMode.CLAMP)
+            },
+        )
+    }
+
+    @Test
+    fun `a good news says whose it is and the start of its text, the message keeps its words`() {
+        val long = "J'ai eu mon permis du premier coup ! Merci à tous pour les encouragements, on fête ça dimanche midi chez nous, " +
+            "avec les cousins, et on prévoit déjà la première sortie en voiture tous ensemble vers la mer."
+        val content = goodNewsShare(context, news(long), "Noé")
+        val card = content.square!!
+        assertEquals("🎉 Bonne nouvelle", card.tag)
+        assertEquals("Lis la suite", card.button)
+        assertEquals("Une bonne nouvelle de Noé", card.title)
+        assertTrue(card.body!!.length <= 161)
+        assertTrue(card.body!!.endsWith("…"))
+        assertEquals("Actualité de Noé", content.title)
+        assertEquals("Une bonne nouvelle d'Inès", goodNewsShare(context, news("Bravo"), "Inès").square!!.title)
+        save("bonne_nouvelle", content)
+        save("bonne_nouvelle_photo", goodNewsShare(context, news("Premier bain de l'année pour les enfants, l'eau était à 19 degrés…"), "Camille", photo()))
     }
 }

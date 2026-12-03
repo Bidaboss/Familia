@@ -119,7 +119,7 @@ fun tripShare(context: Context, trip: Trip, today: LocalDate = familyToday(), ph
     )
 }
 
-/** A good news: whose it is and its text; [photo] only once [goodNewsPhotoAllowed] said yes (carte EXPERT-2). */
+/** A good news: whose it is and its text; [photo] only once [goodNewsPhotoAllowed] said yes (carte EXPERT-2). The text keeps « Actualité de … ». */
 fun goodNewsShare(context: Context, news: GoodNews, whoseName: String, photo: Bitmap? = null): ShareContent {
     val title = context.getString(R.string.share_goodnews_title, whoseName)
     val text = news.text.trim()
@@ -130,6 +130,15 @@ fun goodNewsShare(context: Context, news: GoodNews, whoseName: String, photo: Bi
         text = context.getString(R.string.share_goodnews_text, title, excerpt),
         link = shareLink(ShareKind.GoodNews, news.id),
         photo = photo,
+        // Récit 141, cartes 2 et 3: the photo full frame when [photo] may go out (EXPERT-2), else bordeaux to orange.
+        square = SquareCard(
+            tag = context.getString(R.string.share_goodnews_tag),
+            icon = "🥳",
+            body = excerpt,
+            button = context.getString(R.string.share_goodnews_button),
+            look = GoodNewsLook,
+            title = context.getString(if (elides(whoseName)) R.string.share_goodnews_card_title_vowel else R.string.share_goodnews_card_title, whoseName),
+        ),
     )
 }
 

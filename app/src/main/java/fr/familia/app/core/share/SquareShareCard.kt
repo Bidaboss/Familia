@@ -58,7 +58,12 @@ data class SquareCard(
     val button: String,
     val look: SquareLook,
     val bodyLines: Int = 3,
+    /** The title on the image when it differs from the one of the message (« Une bonne nouvelle de … »). */
+    val title: String? = null,
 )
+
+/** Bordeaux to orange of a good news (g2 of the mock-up), under its photo when it may go out. */
+val GoodNewsLook = SquareLook.Photo(SquareLook.Gradient(listOf(0xFF8A3A5C.toInt(), 0xFFC2552F.toInt(), 0xFFE8A15A.toInt()), listOf(0f, 0.7f, 1f)))
 
 /** Blue of the poll (g1 of the mock-up). */
 val PollLook = SquareLook.Gradient(listOf(0xFF1F5A7A.toInt(), 0xFF3C8FB0.toInt(), 0xFF7FC4D6.toInt()), listOf(0f, 0.6f, 1f))
@@ -112,7 +117,7 @@ internal fun drawSquareShareCard(context: Context, content: ShareContent, card: 
         logo,
     )
 
-    drawSquareTexts(canvas, content.title, card, nunito, fraunces)
+    drawSquareTexts(canvas, card.title ?: content.title, card, nunito, fraunces)
     canvas.restore()
     return bitmap
 }
