@@ -47,7 +47,7 @@ class DayProgrammeTest {
     }
 
     private val stay = TripStep("s1", StepType.Lodging, "Port-Joie", LocalDate.of(2027, 9, 2), null, LocalDate.of(2027, 9, 4), null, null)
-    private val word = TripWord("s1", "Très beau port.", emptyList(), "m1", "Marie")
+    private val word = TripWord("s1", "Très beau port.", emptyList(), "m1", "Gaspard")
 
     @Test
     fun `who goes writes a word once the step has started, not before`() {
@@ -60,8 +60,8 @@ class DayProgrammeTest {
     fun `a word written is read by all, a follower never writes`() {
         val follows = TimelineActions(onOpenWord = {}, today = LocalDate.of(2027, 9, 3))
         assertNull(wordAccess(stay, follows))
-        assertEquals(WordAccess.Read("Marie"), wordAccess(stay, TimelineActions(onOpenWord = {}, words = mapOf("s1" to word))))
-        assertEquals(WordAccess.Read("Marie"), wordAccess(stay, TimelineActions(onOpenWord = {}, onAddPlace = { _, _, _ -> }, words = mapOf("s1" to word), today = LocalDate.of(2027, 9, 1))))
+        assertEquals(WordAccess.Read("Gaspard"), wordAccess(stay, TimelineActions(onOpenWord = {}, words = mapOf("s1" to word))))
+        assertEquals(WordAccess.Read("Gaspard"), wordAccess(stay, TimelineActions(onOpenWord = {}, onAddPlace = { _, _, _ -> }, words = mapOf("s1" to word), today = LocalDate.of(2027, 9, 1))))
         // No page of the word: no line.
         assertNull(wordAccess(stay, TimelineActions(words = mapOf("s1" to word))))
     }

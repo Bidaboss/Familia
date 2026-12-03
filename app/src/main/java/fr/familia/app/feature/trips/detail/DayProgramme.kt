@@ -522,7 +522,7 @@ internal sealed interface WordAccess {
     /** No word yet: « ✎ Écrire un mot sur cette étape ». */
     data object Write : WordAccess
 
-    /** The word of [author] (one per step): « 💬 Le mot de Marie sur Port-Joie ». */
+    /** The word of [author] (one per step): « 💬 Le mot de Gaspard sur Port-Joie ». */
     data class Read(val author: String) : WordAccess
 }
 
@@ -556,7 +556,7 @@ private val WordFace = Color(0xFFD9667F)
 
 /**
  * Accès au mot de l'étape A: a line of 46 dp drawn in a touch zone of 56, violet « ✎ Écrire un mot
- * sur cette étape › », or pink with the face of its author « 💬 Le mot de Marie sur Port-Joie › ».
+ * sur cette étape › », or pink with the face of its author « 💬 Le mot de Gaspard sur Port-Joie › ».
  */
 @Composable
 private fun WordLine(access: WordAccess, place: String, onOpen: () -> Unit) {
