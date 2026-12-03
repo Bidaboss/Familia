@@ -3441,6 +3441,14 @@ Avant l'essai, il faut publier Firebase (règles, Storage et fonctions). Il faut
 1. Une étape en Norvège : la tuile « Phrases utiles » apparaît, en norvégien (« Hei », « Takk »…), avec la prononciation à la française.
 2. « Toutes les phrases » : 10 phrases ; le haut-parleur les lit si la voix du téléphone est installée (sinon, le bouton est absent, comme pour les autres langues).
 
+## Voyages : l'écran Stories après le voyage et le point « à voir » (récit 142, suite)
+
+1. Voyage terminé, avec des stories d'au moins 2 éléments : « 📷 Stories » s'ouvre avec, tout en haut, « Le film du voyage » puis la bande « Les stories » (écran F). Toucher une story de la bande ouvre la visionneuse sur ce jour.
+2. Voyage en cours ou à venir : rien en haut, l'écran commence par les jours.
+3. Un autre membre ajoute des photos à une story : le point orange apparaît sur « 📷 Stories » (même pour qui suit sans partir). Ouvrir la story dans la visionneuse, revenir : le point disparaît.
+4. Quelqu'un complète ensuite cette story : le point revient.
+5. Une story où je suis seul à avoir ajouté quelque chose ne fait pas de point.
+
 ## Voyages : les photos des étapes gardées sur le téléphone (retour d'essai)
 
 1. Ouvrir un voyage aux nombreuses étapes (une croisière) avec le réseau : les photos arrivent peu à peu, comme avant.
