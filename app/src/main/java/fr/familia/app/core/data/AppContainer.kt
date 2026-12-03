@@ -149,6 +149,9 @@ interface AppContainer {
 
     /** Les défis du mois (récit 35 ter): the list of Administration. */
     val defiRepository: DefiRepository? get() = null
+
+    /** « L'image du jour » et « Ce jour-là » (récit 139): read only, written by the server. */
+    val thisDayRepository: ThisDayRepository? get() = null
     val photoStorage: PhotoStorage?
     val photoUploader: PhotoUploader?
 
@@ -269,6 +272,7 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     override val eventSeriesRepository: EventSeriesRepository? by lazy { firestore?.let { FirestoreEventSeriesRepository(it) } }
     override val treeRepository: TreeRepository? by lazy { firestore?.let { FirestoreTreeRepository(it) } }
     override val defiRepository: DefiRepository? by lazy { firestore?.let { FirestoreDefiRepository(it) } }
+    override val thisDayRepository: ThisDayRepository? by lazy { firestore?.let { FirestoreThisDayRepository(it) } }
 
     /** Photos of the good news and the trips, in Cloud Storage (firebase/storage.rules). */
     override val photoStorage: PhotoStorage? by lazy {

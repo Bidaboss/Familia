@@ -4434,6 +4434,18 @@
     <!-- La photo seule en plein écran, depuis le détail de la gazette (retour du 29/11). -->
     <string name="photo_full_screen">Photo, plein écran</string>
     <string name="feed_photo_open">Voir en plein écran</string>
+    <!-- L'image du jour et Ce jour-là (récit 139) -->
+    <string name="this_day_title">L\'image du jour</string>
+    <string name="this_day_photo_by">Photo : %1$s</string>
+    <string name="this_day_license">Licence %1$s</string>
+    <string name="this_day_commons">Wikimedia Commons</string>
+    <string name="this_day_events">📜 Ce jour-là</string>
+    <string name="this_day_events_count">📜 Ce jour-là · %1$d</string>
+    <string name="this_day_events_source">Source : Wikipédia en français</string>
+    <string name="this_day_folded">replié</string>
+    <string name="this_day_unfolded">déplié</string>
+    <string name="this_day_open_commons">Voir sur Wikimedia Commons ↗</string>
+    <string name="this_day_normal_size">Revenir à la taille normale</string>
     <!-- « Qui est-ce ? » dans la gazette (retour du 29/11). -->
     <string name="feed_detail_who_is_it">Qui est-ce ?</string>
     <string name="feed_action_who_is_it">a posé une photo à deviner</string>
