@@ -3407,3 +3407,17 @@ Il faut un voyage en cours (aujourd'hui entre ses dates) avec deux participants,
 10. Le créateur de la story touche ⋮ : « Modifier la légende » et « Retirer toute la story » (fenêtre de confirmation qui dit que les photos des autres partent aussi de la story).
 11. Le suiveur qui ne part pas : « 📷 Stories » sans point orange, aucune carte « Story du jour », et l'écran Stories sans bouton d'ajout.
 12. Le ▶ des jours passés viendra avec la visionneuse (lot 3).
+
+## Voyages : la story du jour, la fin du voyage (récit 142, 4/4)
+
+Avant l'essai, il faut publier Firebase (règles, Storage et fonctions). Il faut un voyage terminé (rentré au moins hier) avec au moins 2 photos ou vidéos dans ses stories.
+
+1. Ouvrir les photos du voyage terminé : en haut, « 🎬 Le film du voyage » (photo de couverture, ▶, « Voir le film », « 1 min 40 · fait avec N stories »), les visages de ceux qui ont ajouté à leurs stories, puis « 📖 Les stories ».
+2. Toucher ▶ : le film se fabrique puis se lance, jour par jour (« Jour 3 » puis la date), photos et images des vidéos dans l'ordre de prise, 1 min 40 au plus.
+3. « ⬇ Télécharger » : le film arrive dans la galerie du téléphone.
+4. « ✨ Vrai film avec une IA » : le même écran qu'avant (8 ambiances, durée, musique, « Voix off des légendes »). L'aperçu dit « Ordre des séquences (une par journée) » avec la date, le nombre de photos et de vidéos et la légende du jour. « Exporter vers une IA » envoie 20 images au plus (l'image de chaque vidéo comptée).
+5. Le créateur du voyage seul voit « Publier le film dans la gazette ». Il touche : « Le film est dans la gazette. », les autres qui suivent le voyage reçoivent « <voyage> : le film du voyage ». La carte arrive dans la gazette avec 🎬, ♡ et 💬. Le bouton laisse la place à « Publié dans la gazette par … ».
+6. Un autre participant : pas de bouton « Publier ».
+7. Pendant le voyage, sur une étape : plus de « ✎ Écrire un mot sur cette étape », plus de « Publier le film de la journée » ni de rappel « Le film du … n'est pas encore publié ». Les mots et les films déjà publiés se lisent toujours ; l'auteur d'un mot peut encore le modifier ou le retirer.
+8. Un voyage terminé sans story garde son ancien film fait avec les photos de l'album.
+9. Rappel du soir : pendant un voyage, ajouter une photo à l'album sans la partager en story. À 20 h, « <voyage> : ta story du jour ? ». Si la story du jour existe déjà : « Ajoute tes photos à la story de <voyage> ». Une seule fois par soir. Il se coupe dans les réglages Android de Familia, « Rappel du soir des stories ».

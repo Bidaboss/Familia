@@ -67,35 +67,42 @@ class StepWordViewModelTest {
         TripWord("s1", "Bien arrivés", listOf("adult1_2"), author, author, hearts)
 
     @Test
-    fun `a participant writes a first word and publishes it, the photos in the order chosen`() = runTest {
+    fun `no first word since the story of the day`() = runTest {
         val words = FakeWords()
         val vm = model("adult1", words)
-        assertTrue(vm.ready().canWrite)
-        assertFalse(vm.ready().canPublish)
-        vm.setText("  Il fait beau  ")
-        vm.togglePhoto("adult1_3")
-        vm.togglePhoto("adult1_1")
-        assertTrue(vm.ready().canPublish)
+        assertFalse(vm.ready().canWrite)
+        vm.setText("Il fait beau")
         vm.publish()
-        assertEquals(listOf(listOf("s1", "Il fait beau", listOf("adult1_3", "adult1_1"), true)), words.saved)
-        assertTrue(vm.done.value)
+        assertTrue(words.saved.isEmpty())
     }
 
     @Test
-    fun `a blank word is not published, and a fifth photo is not chosen`() = runTest {
-        val words = FakeWords()
+    fun `its author changes a word, the photos in the order chosen`() = runTest {
+        val words = FakeWords(mapOf("s1" to word()))
         val vm = model("adult1", words)
-        vm.setText("   ")
+        assertTrue(vm.ready().canWrite)
+        vm.setText("  Il fait beau  ")
+        vm.togglePhoto("adult1_2")
+        vm.togglePhoto("adult1_3")
         vm.togglePhoto("adult1_1")
         vm.publish()
+        assertEquals(listOf(listOf("s1", "Il fait beau", listOf("adult1_3", "adult1_1"), false)), words.saved)
+    }
+
+    @Test
+    fun `a blank word is not saved, and a fifth photo is not chosen`() = runTest {
+        val words = FakeWords(mapOf("s1" to word()))
+        val vm = model("adult1", words)
+        vm.setText("   ")
+        vm.publish()
         assertTrue(words.saved.isEmpty())
-        listOf("adult1_2", "adult1_3", "adult1_4", "adult1_5").forEach(vm::togglePhoto)
+        listOf("adult1_1", "adult1_3", "adult1_4", "adult1_5").forEach(vm::togglePhoto)
         assertEquals(4, vm.ready().draft.photoIds.size)
     }
 
     @Test
     fun `the word is cut at 280 characters while typing`() = runTest {
-        val vm = model("adult1", FakeWords())
+        val vm = model("adult1", FakeWords(mapOf("s1" to word())))
         vm.setText("a".repeat(400))
         assertEquals(TripWord.MAX_TEXT, vm.ready().draft.text.length)
     }

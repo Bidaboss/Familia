@@ -455,3 +455,126 @@ export async function removeFromStories(db: Firestore, tripId: string, memberId:
   }
   return changed;
 }
+
+// --- La fin du voyage (récit 142, règle 10) ---------------------------------------------------------
+//
+// trips/{tripId}/tripFilm/voyage: the film made of all the stories, published once by the creator of
+// the trip (firestore.rules). Its creation tells the followers once; its removal takes its file and
+// its thread film:{tripId}:voyage.
+
+export interface EndFilmData {
+  authorId?: unknown;
+  authorName?: unknown;
+  storyCount?: unknown;
+}
+
+/** The file of the film of the trip, at its own place only. */
+export function endFilmFile(tripId: string, filmId: string, data: EndFilmData | undefined): string | null {
+  if (filmId !== 'voyage' || !data || typeof data.authorId !== 'string' || !SAFE_ID.test(data.authorId)) return null;
+  return `trips/${tripId}/tripfilm/${data.authorId}/voyage.mp4`;
+}
+
+/** « Clairval : le film du voyage », « Fait avec 5 stories, par Lou. Touche pour le voir. » */
+export function endFilmNotice(tripId: string, trip: TripData, storyCount: number | null, authorName: string | null): Notice {
+  const made = storyCount && storyCount > 0 ? `Fait avec ${storyCount === 1 ? '1 story' : `${storyCount} stories`}, ` : '';
+  const who = authorName ? `par ${authorName}` : 'par le créateur du voyage';
+  const body = `${made}${who}. Touche pour le voir.`;
+  return { channel: 'trips', title: `${trip.title} : le film du voyage`, body: body.charAt(0).toUpperCase() + body.slice(1), tripId };
+}
+
+/** The film of the trip was published: its followers with the app are told once, its author left out. */
+export async function notifyEndFilm(db: Firestore, send: Sender, tripId: string, data: EndFilmData | undefined): Promise<number> {
+  if (!data || typeof data.authorId !== 'string') return 0;
+  const tripDoc = await db.collection('trips').doc(tripId).get();
+  if (!tripDoc.exists) return 0;
+  const trip = tripDoc.data() as TripData;
+  const members = await loadMembers(db);
+  const recipients = withApp(members, trip.readerIds ?? [], data.authorId);
+  if (recipients.length === 0) return 0;
+  const author = members.find((m) => m.id === data.authorId)?.firstName ?? (typeof data.authorName === 'string' ? data.authorName : null);
+  const count = typeof data.storyCount === 'number' ? data.storyCount : null;
+  return notify(db, send, recipients, endFilmNotice(tripId, trip, count, author));
+}
+
+// --- Le rappel du soir (récit 142, règle 11) --------------------------------------------------------
+//
+// At 20 h (Paris), during a trip, a participant who added photos to its album that day and put
+// nothing in the story of the day is reminded once. Sent by arrivalReminder (every 30 min): no new
+// onSchedule. storyReminders/{day} marks the evening done, so a second run of 20 h sends nothing.
+// Its own Android channel (storyReminder) turns it off; it is a notice of the trips for the
+// settings of the app, and keeps the cap of 3 an hour.
+
+export const STORY_REMINDER_HOUR = 20;
+const STORY_REMINDERS = 'storyReminders';
+
+function parisHourOf(now: Date): number {
+  return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' }).format(now));
+}
+
+function parisDayOf(at: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(at);
+}
+
+/** « Clairval : ta story du jour ? » or, the story begun, « Ajoute tes photos à la story de Clairval ». */
+export function storyReminderNotice(tripId: string, trip: TripData, photos: number, storyExists: boolean): Notice {
+  if (storyExists) {
+    return { channel: 'storyReminder', title: trip.title, body: `Ajoute tes photos à la story de ${trip.title}. Touche pour les choisir.`, tripId };
+  }
+  const added = photos === 1 ? '1 photo' : `${photos} photos`;
+  return { channel: 'storyReminder', title: `${trip.title} : ta story du jour ?`, body: `Tu as ajouté ${added} aujourd'hui. Touche pour partager ta story.`, tripId };
+}
+
+/**
+ * Who of [participants] is reminded: the authors of photos added [today], with nothing of their
+ * own in the story of the day. Returns each with how many photos they added.
+ */
+export function storyReminderTargets(participants: string[], photoAuthors: string[], story: StoryData | undefined): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const author of photoAuthors) if (participants.includes(author)) counts.set(author, (counts.get(author) ?? 0) + 1);
+  const entries = storyEntries(story);
+  for (const id of [...counts.keys()]) {
+    const own = entries[id];
+    if (own && entryPhotos(own).length + entryVideos(own).length > 0) counts.delete(id);
+  }
+  return counts;
+}
+
+/** The reminders of the evening, once a day at 20 h; 0 the rest of the time. */
+export async function sendStoryReminders(db: Firestore, send: Sender, now: Date): Promise<number> {
+  if (parisHourOf(now) !== STORY_REMINDER_HOUR) return 0;
+  const today = parisDayOf(now);
+  // Marked first: a run that fails halfway never reminds twice.
+  const marker = db.collection(STORY_REMINDERS).doc(today);
+  const done = await db.runTransaction(async (tx) => {
+    if ((await tx.get(marker)).exists) return true;
+    tx.set(marker, { at: Timestamp.fromDate(now) });
+    return false;
+  });
+  if (done) return 0;
+  const trips = await db.collection('trips').where('endDate', '>=', today).get();
+  let members: Member[] | null = null;
+  let sent = 0;
+  const since = Timestamp.fromMillis(now.getTime() - 24 * 60 * 60 * 1000);
+  for (const tripDoc of trips.docs) {
+    const trip = tripDoc.data() as TripData & { startDate?: unknown };
+    if (typeof trip.startDate !== 'string' || trip.startDate > today) continue;
+    const photos = await tripDoc.ref.collection('photos').where('createdAt', '>=', since).select('authorId', 'createdAt').get();
+    const authors = photos.docs
+      .filter((d) => {
+        const at = d.get('createdAt');
+        return at instanceof Timestamp && parisDayOf(at.toDate()) === today;
+      })
+      .map((d) => d.get('authorId'))
+      .filter((a): a is string => typeof a === 'string');
+    if (authors.length === 0) continue;
+    const story = await tripDoc.ref.collection('stories').doc(today).get();
+    const targets = storyReminderTargets(trip.participantIds ?? [], authors, story.exists ? (story.data() as StoryData) : undefined);
+    if (targets.size === 0) continue;
+    members ??= await loadMembers(db);
+    for (const [memberId, count] of targets) {
+      const recipients = withApp(members, [memberId], null);
+      if (recipients.length > 0) sent += await notify(db, send, recipients, storyReminderNotice(tripDoc.id, trip, count, story.exists));
+    }
+  }
+  return sent;
+}

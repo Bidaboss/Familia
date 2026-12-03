@@ -52,6 +52,8 @@ fun rememberFeedSources(container: AppContainer?, me: Member, family: Family?, t
             if (family != null) add(WordFeedSource(container?.tripRepository, container?.tripWordRepository, family, me.id, today))
             // Film du jour (récit 108, PRD 156): the same trips as the words.
             if (family != null) add(FilmFeedSource(container?.tripRepository, container?.tripFilmRepository, family, me.id, today))
+            // Le film du voyage (récit 142), published by its creator once the trip is over.
+            if (family != null) add(EndFilmFeedSource(container?.tripRepository, container?.tripEndFilmRepository, family, me.id, today))
             // Recettes ajoutées (fil voyage), with their last comment.
             container?.recipeRepository?.let { add(RecipeFeedSource(it, container.albumPhotoRepository)) }
             // Envies (récit 116): one card per person and per day, never the person's own.

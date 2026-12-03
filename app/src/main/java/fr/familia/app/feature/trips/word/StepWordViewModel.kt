@@ -201,7 +201,8 @@ class StepWordViewModel(
             album = source.album,
             followers = source.trip.readerIds.count { it in byId },
             currentMemberId = currentMemberId,
-            canWrite = isParticipant && (word == null || word.authorId == currentMemberId),
+            // La story du jour (récit 142) replaces the word: no new word, its author still changes or removes theirs.
+            canWrite = isParticipant && word != null && word.authorId == currentMemberId,
             isParticipant = isParticipant,
             draft = shown,
             hasChanges = edit != null && edit != saved,
