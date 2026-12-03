@@ -160,6 +160,7 @@ class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIn
             source = PhotoSource.of(getString("source")),
             sourcePath = getString("sourcePath").orEmpty(),
             movable = getBoolean("movable") ?: false,
+            videoMs = getLong("videoMs"),
         )
     }
 

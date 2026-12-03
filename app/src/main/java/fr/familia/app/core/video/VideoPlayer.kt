@@ -4,6 +4,7 @@ import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
@@ -99,7 +100,12 @@ fun VideoThumbnail(thumbnailPath: String, onPlay: () -> Unit, modifier: Modifier
  */
 @OptIn(UnstableApi::class)
 @Composable
-fun VideoPlayerSheet(videoPath: String, onClose: () -> Unit) {
+fun VideoPlayerSheet(
+    videoPath: String,
+    onClose: () -> Unit,
+    /** Drawn over the video, in its box: « Supprimer » in a corner for an album (récit 121). */
+    extra: @Composable BoxScope.() -> Unit = {},
+) {
     Dialog(
         onDismissRequest = onClose,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -137,6 +143,7 @@ fun VideoPlayerSheet(videoPath: String, onClose: () -> Unit) {
             ) {
                 Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.photo_viewer_close))
             }
+            extra()
         }
     }
 }

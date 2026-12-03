@@ -4646,4 +4646,20 @@
     <string name="excursion_ai_mark_description">Rempli par une IA, à vérifier</string>
     <string name="day_chip_excursion">Excursion</string>
     <string name="enrich_kind_excursion">Excursion</string>
+    <!-- Vidéos des albums (récit 120) -->
+    <string name="album_photos_or_videos_add">Ajouter des photos ou vidéos</string>
+    <string name="album_video">Vidéo</string>
+    <string name="album_videos_full">Tu as ajouté tes 2 vidéos. Retire-en une pour en mettre une autre.</string>
+    <plurals name="album_videos_places_left">
+        <item quantity="one">Encore %1$d vidéo possible pour toi, 1 min 30 au plus.</item>
+        <item quantity="many">Encore %1$d vidéos possibles pour toi, 1 min 30 au plus chacune.</item>
+        <item quantity="other">Encore %1$d vidéos possibles pour toi, 1 min 30 au plus chacune.</item>
+    </plurals>
+    <string name="album_video_preparing">Préparation de la vidéo : %1$d %%. Elle partira ensuite toute seule, même si tu fermes l\'appli.</string>
+    <string name="album_video_too_long">Cette vidéo dure plus d\'1 min 30 : elle n\'est pas partie. Coupe-la dans ta galerie, puis réessaie.</string>
+    <string name="album_video_too_big">Cette vidéo reste trop lourde, même réduite : elle n\'est pas partie. Essaie avec une vidéo plus courte.</string>
+    <string name="album_video_too_many">Deux vidéos au plus par personne dans un album : seules les premières sont parties.</string>
+    <string name="album_video_remove">Supprimer la vidéo</string>
+    <string name="album_video_remove_title">Supprimer cette vidéo ?</string>
+    <string name="album_video_remove_body">Elle disparaît définitivement de l\'album, pour tout le monde.</string>
 </resources>

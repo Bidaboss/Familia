@@ -356,6 +356,8 @@ class ReadOnlyPhotoUploader(private val guard: ViewAsGuard) : PhotoUploader {
 
 class ReadOnlyAlbumPhotoRepository(private val inner: AlbumPhotoRepository, private val guard: ViewAsGuard) : AlbumPhotoRepository {
     override fun observePhotos(folder: String): Flow<List<AlbumPhoto>> = inner.observePhotos(folder)
+    override fun observeVideos(folder: String): Flow<List<AlbumPhoto>> = inner.observeVideos(folder)
+    override suspend fun addVideo(folder: String, slot: Int, me: Member, durationMs: Long) = guard.refuse()
     override suspend fun addPhoto(folder: String, slot: Int, me: Member) = guard.refuse()
     override suspend fun deletePhoto(photo: AlbumPhoto) = guard.refuse()
 }

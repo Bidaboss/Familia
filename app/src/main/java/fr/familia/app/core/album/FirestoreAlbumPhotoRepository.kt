@@ -10,13 +10,36 @@ import fr.familia.app.core.photo.PhotoRefusedException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import java.time.Instant
 
 /** Photo records in `{folder}/photos/{authorId}_{slot}` (docs/data-model.md). */
 class FirestoreAlbumPhotoRepository(private val db: FirebaseFirestore) : AlbumPhotoRepository {
 
-    override fun observePhotos(folder: String): Flow<List<AlbumPhoto>> = callbackFlow {
+    override fun observePhotos(folder: String): Flow<List<AlbumPhoto>> = observeAll(folder).map { all -> all.filterNot { it.isVideo } }
+
+    override fun observeVideos(folder: String): Flow<List<AlbumPhoto>> = observeAll(folder).map { all -> all.filter { it.isVideo } }
+
+    override suspend fun addVideo(folder: String, slot: Int, me: Member, durationMs: Long) {
+        require(slot in AlbumPhoto.VIDEO_SLOTS)
+        val record = mapOf(
+            "authorId" to me.id,
+            "authorName" to me.firstName,
+            "slot" to slot,
+            "videoMs" to durationMs.coerceIn(1, 90_000),
+            "createdAt" to FieldValue.serverTimestamp(),
+        )
+        try {
+            photos(folder).document(AlbumPhoto.photoId(me.id, slot)).set(record).await()
+        } catch (e: FirebaseFirestoreException) {
+            if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) throw PhotoRefusedException(e)
+            throw e
+        }
+    }
+
+    /** Photos and videos together: one listener (Firestore shares it between the two flows above). */
+    private fun observeAll(folder: String): Flow<List<AlbumPhoto>> = callbackFlow {
         val registration = photos(folder).addSnapshotListener { snapshot, error ->
             when {
                 // No longer allowed to see the album (unticked from a trip): no photos.
@@ -69,6 +92,7 @@ class FirestoreAlbumPhotoRepository(private val db: FirebaseFirestore) : AlbumPh
             createdAt = getTimestamp("createdAt")?.toDate()?.toInstant(),
             takenAt = getTimestamp("takenAt")?.toDate()?.toInstant(),
             stepId = getString("stepId"),
+            videoMs = getLong("videoMs"),
         )
     }
 

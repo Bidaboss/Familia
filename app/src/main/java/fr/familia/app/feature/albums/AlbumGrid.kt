@@ -1,5 +1,8 @@
 package fr.familia.app.feature.albums
 
+import androidx.compose.material.icons.filled.PlayArrow
+import fr.familia.app.core.video.videoDurationLabel
+import androidx.compose.foundation.layout.Row
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -652,6 +655,17 @@ private fun GridPhoto(
             contentDescription = description,
             modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (selecting && !allowed) 0.4f else 1f },
         )
+        // A video (récit 120): a small ▶ and its length; it plays in the full screen.
+        photo.videoMs?.let { ms ->
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(RoundedCornerShape(8.dp))
+                    .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 4.dp, vertical = 1.dp),
+            ) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.album_video), tint = Color.White, modifier = Modifier.size(16.dp))
+                Text(videoDurationLabel(ms), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White)
+            }
+        }
         if (selecting && selected) {
             Box(
                 Modifier.align(Alignment.TopStart).padding(6.dp).size(24.dp).clip(CircleShape).background(SelectionBrown),

@@ -25,6 +25,10 @@ class AlbumSends(private val scope: CoroutineScope) {
         /** Places taken by photos still being sent, so two quick choices never take the same one. */
         val slots: Set<Int> = emptySet(),
         val problem: PhotoProblem? = null,
+        /** A video being reduced on this phone, from 0 to 1 (récit 120); null when none. */
+        val videoProgress: Float? = null,
+        /** Places of videos taken by a video still being reduced, so two quick choices never take the same one. */
+        val videoSlots: Set<Int> = emptySet(),
     )
 
     private val all = MutableStateFlow<Map<String, Progress>>(emptyMap())
@@ -43,6 +47,17 @@ class AlbumSends(private val scope: CoroutineScope) {
     }
 
     fun setProblem(folder: String, problem: PhotoProblem?) = edit(folder) { it.copy(problem = problem) }
+
+    /** The videos of [slots] start being reduced. */
+    fun startVideos(folder: String, slots: List<Int>) = edit(folder) { it.copy(videoSlots = it.videoSlots + slots, videoProgress = it.videoProgress ?: 0f) }
+
+    fun videoProgress(folder: String, progress: Float) = edit(folder) { it.copy(videoProgress = progress.coerceIn(0f, 1f)) }
+
+    /** The video of [slot] is reduced and handed to the sending in the background, or failed. */
+    fun finishVideo(folder: String, slot: Int) = edit(folder) {
+        val left = it.videoSlots - slot
+        it.copy(videoSlots = left, videoProgress = if (left.isEmpty()) null else 0f)
+    }
 
     fun launch(block: suspend CoroutineScope.() -> Unit): Job = scope.launch(block = block)
 

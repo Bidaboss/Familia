@@ -5,6 +5,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -55,10 +59,14 @@ import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.R
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.keepPhotoAccess
+import fr.familia.app.core.video.VideoPlayerSheet
+import fr.familia.app.core.video.VideoThumbnail
 
 /** What the photo views can ask for. The defaults do nothing, for previews and screenshots. */
 data class PhotoActions(
     val onAdd: (sources: List<String>) -> Unit = {},
+    /** The videos chosen with the photos (récit 120), for an album that takes them. */
+    val onAddVideos: (sources: List<String>) -> Unit = {},
     val onRemove: (AlbumPhoto) -> Unit = {},
     val onSeeAll: () -> Unit = {},
     val onDismissProblem: () -> Unit = {},
@@ -74,30 +82,78 @@ const val PHOTOS_SHOWN_IN_SECTION = 6
 @Composable
 fun AlbumPhotosSection(state: AlbumPhotosUiState, actions: PhotoActions, emptyText: String, showSeeAll: Boolean = true) {
     var openedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var playingId by rememberSaveable { mutableStateOf<String?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        if (state.photos.isEmpty() && state.sending == 0) {
+        if (state.items.isEmpty() && state.sending == 0 && state.videoProgress == null) {
             Text(
                 emptyText,
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        PhotoGrid(state.photos.take(PHOTOS_SHOWN_IN_SECTION), onOpen = { openedId = it.id })
+        PhotoGrid(state.items.take(PHOTOS_SHOWN_IN_SECTION), onOpen = { if (it.isVideo) playingId = it.id else openedId = it.id })
         PhotoStatus(state, actions.onDismissProblem)
         // The full grid is where the film is made, so it opens from the first photo.
-        if (showSeeAll && state.photos.isNotEmpty()) {
+        if (showSeeAll && state.items.isNotEmpty()) {
             TextButton(onClick = actions.onSeeAll, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(pluralStringResource(R.plurals.album_photos_see_all, state.photos.size, state.photos.size))
+                Text(pluralStringResource(R.plurals.album_photos_see_all, state.items.size, state.items.size))
             }
         }
-        if (state.canAdd) AddPhotosButton(state.placesLeft, actions.onAdd, max = state.maxPerMember)
+        if (state.canAdd) AddPhotosButton(state, actions)
     }
     openedId?.let { id ->
         PhotoViewer(state, id, actions.onRemove, onClose = { openedId = null })
     }
+    playingId?.let { id -> AlbumVideoPlayer(state, id, actions.onRemove, onClose = { playingId = null }) }
 }
 
-/** Thumbnails three by three, the newest first. Touching one opens it full size. */
+/**
+ * A video of the album, the whole screen with its sound (récit 120). Who may remove it, as for a
+ * photo (récit 121), finds « Supprimer » in its corner, after a confirmation.
+ */
+@Composable
+fun AlbumVideoPlayer(state: AlbumPhotosUiState, id: String, onRemove: (AlbumPhoto) -> Unit, onClose: () -> Unit) {
+    val video = state.videos.firstOrNull { it.id == id }
+    // Removed meanwhile (here or on another phone): nothing left to play.
+    LaunchedEffect(video) { if (video == null) onClose() }
+    if (video == null) return
+    var confirmRemove by rememberSaveable { mutableStateOf(false) }
+    VideoPlayerSheet(video.videoPath, onClose) {
+        if (state.canRemove(video)) {
+            IconButton(
+                onClick = { confirmRemove = true },
+                colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.55f), contentColor = Color.White),
+                modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(8.dp).size(56.dp).clip(CircleShape),
+            ) {
+                Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.album_video_remove))
+            }
+        }
+        if (confirmRemove) {
+            AlertDialog(
+                onDismissRequest = { confirmRemove = false },
+                title = { Text(stringResource(R.string.album_video_remove_title)) },
+                text = { Text(stringResource(R.string.album_video_remove_body)) },
+                confirmButton = {
+                    TextButton(
+                        onClick = {
+                            confirmRemove = false
+                            onRemove(video)
+                            onClose()
+                        },
+                        modifier = Modifier.heightIn(min = 56.dp),
+                    ) { Text(stringResource(R.string.album_photo_remove)) }
+                },
+                dismissButton = {
+                    TextButton(onClick = { confirmRemove = false }, modifier = Modifier.heightIn(min = 56.dp)) {
+                        Text(stringResource(R.string.album_photo_keep))
+                    }
+                },
+            )
+        }
+    }
+}
+
+/** Thumbnails three by three, the newest first. Touching one opens it full size, or plays a video. */
 @Composable
 fun PhotoGrid(photos: List<AlbumPhoto>, onOpen: (AlbumPhoto) -> Unit) {
     val shape = RoundedCornerShape(16.dp)
@@ -106,12 +162,16 @@ fun PhotoGrid(photos: List<AlbumPhoto>, onOpen: (AlbumPhoto) -> Unit) {
         photos.chunked(3).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { photo ->
-                    StorageImage(
-                        path = photo.thumbnailPath,
-                        contentDescription = stringResource(R.string.album_photo_by, photo.authorName),
-                        modifier = Modifier.weight(1f).aspectRatio(1f).clip(shape)
-                            .clickable(onClickLabel = open) { onOpen(photo) },
-                    )
+                    if (photo.isVideo) {
+                        VideoThumbnail(photo.thumbnailPath, { onOpen(photo) }, Modifier.weight(1f).aspectRatio(1f).clip(shape), photo.videoMs)
+                    } else {
+                        StorageImage(
+                            path = photo.thumbnailPath,
+                            contentDescription = stringResource(R.string.album_photo_by, photo.authorName),
+                            modifier = Modifier.weight(1f).aspectRatio(1f).clip(shape)
+                                .clickable(onClickLabel = open) { onOpen(photo) },
+                        )
+                    }
                 }
                 // A short last row keeps the size of the others.
                 repeat(3 - row.size) { Box(Modifier.weight(1f)) }
@@ -123,6 +183,11 @@ fun PhotoGrid(photos: List<AlbumPhoto>, onOpen: (AlbumPhoto) -> Unit) {
 /** « Encore 2 photos à envoyer » and how far the send is, then what went wrong, if anything. */
 @Composable
 fun PhotoStatus(state: AlbumPhotosUiState, onDismiss: () -> Unit) {
+    state.videoProgress?.let { progress ->
+        // Reduced here before it goes (720p): the longest part on the phone.
+        Text(stringResource(R.string.album_video_preparing, (progress * 100).toInt()), style = MaterialTheme.typography.bodyMedium)
+        LinearProgressIndicator(progress = { progress }, modifier = Modifier.fillMaxWidth())
+    }
     if (state.sending > 0) {
         Text(
             pluralStringResource(R.plurals.album_photos_sending, state.sending, state.sending),
@@ -143,6 +208,9 @@ fun PhotoStatus(state: AlbumPhotosUiState, onDismiss: () -> Unit) {
                 PhotoProblem.Refused -> stringResource(R.string.album_photos_refused)
                 PhotoProblem.TooMany -> stringResource(R.string.album_photos_too_many, state.maxPerMember)
                 PhotoProblem.RemoveFailed -> stringResource(R.string.album_photos_remove_failed)
+                PhotoProblem.VideoTooLong -> stringResource(R.string.album_video_too_long)
+                PhotoProblem.VideoTooBig -> stringResource(R.string.album_video_too_big)
+                PhotoProblem.TooManyVideos -> stringResource(R.string.album_video_too_many)
             },
             color = MaterialTheme.colorScheme.error,
             style = MaterialTheme.typography.bodyMedium,
@@ -154,45 +222,66 @@ fun PhotoStatus(state: AlbumPhotosUiState, onDismiss: () -> Unit) {
     }
 }
 
-/** Opens the photo picker of Android (no permission needed), up to the places left; what is chosen goes to [onAdd]. */
+/**
+ * Opens the photo picker of Android (no permission needed), up to the places left. In an album
+ * that takes videos (récit 120) it shows the videos too: the photos chosen go to
+ * [PhotoActions.onAdd], the videos to [PhotoActions.onAddVideos].
+ */
 @Composable
-fun rememberAddPhotos(placesLeft: Int, onAdd: (List<String>) -> Unit): () -> Unit {
+fun rememberAddPhotos(state: AlbumPhotosUiState, actions: PhotoActions): () -> Unit {
+    val withVideos = state.canAddVideos
     // The picker needs a limit of 2 or more; the ViewModel keeps only what fits.
+    val max = maxOf(2, state.placesLeft + state.videoPlacesLeft)
     val context = LocalContext.current
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(maxOf(2, placesLeft))) { uris ->
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(max)) { uris ->
         keepPhotoAccess(context, uris)
-        onAdd(uris.map { it.toString() })
+        val (videos, photos) = uris.partition { withVideos && context.contentResolver.getType(it)?.startsWith("video/") == true }
+        if (photos.isNotEmpty()) actions.onAdd(photos.map { it.toString() })
+        if (videos.isNotEmpty()) actions.onAddVideos(videos.map { it.toString() })
     }
-    return { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    val kind = if (withVideos) ActivityResultContracts.PickVisualMedia.ImageAndVideo else ActivityResultContracts.PickVisualMedia.ImageOnly
+    return { picker.launch(PickVisualMediaRequest(kind)) }
 }
 
 @Composable
-fun AddPhotosButton(placesLeft: Int, onAdd: (List<String>) -> Unit, max: Int = AlbumPhoto.MAX_PER_MEMBER) {
-    val pick = rememberAddPhotos(placesLeft, onAdd)
+fun AddPhotosButton(state: AlbumPhotosUiState, actions: PhotoActions) {
+    val pick = rememberAddPhotos(state, actions)
     FilledTonalButton(
         onClick = pick,
-        enabled = placesLeft > 0,
+        enabled = state.placesLeft > 0 || state.videoPlacesLeft > 0,
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
         Icon(Icons.Outlined.AddPhotoAlternate, contentDescription = null)
         Spacer(Modifier.width(8.dp))
-        Text(stringResource(R.string.album_photos_add))
+        Text(stringResource(if (state.canAddVideos) R.string.album_photos_or_videos_add else R.string.album_photos_add))
     }
-    PlacesLeftLine(placesLeft, max)
+    PlacesLeftLine(state)
 }
 
-/** « Encore N places » or « 30 photos au plus »: under the button, or alone when the button floats (photos A). */
+/**
+ * « Encore N places » or « 30 photos au plus », and the videos left when the album takes some:
+ * under the button, or alone when the button floats (photos A).
+ */
 @Composable
-fun PlacesLeftLine(placesLeft: Int, max: Int = AlbumPhoto.MAX_PER_MEMBER) {
+fun PlacesLeftLine(state: AlbumPhotosUiState) {
+    val placesLeft = state.placesLeft
     Text(
         if (placesLeft > 0) {
             pluralStringResource(R.plurals.album_photos_places_left, placesLeft, placesLeft)
         } else {
-            stringResource(R.string.album_photos_full, max)
+            stringResource(R.string.album_photos_full, state.maxPerMember)
         },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
+    if (state.canAddVideos) {
+        val left = state.videoPlacesLeft
+        Text(
+            if (left > 0) pluralStringResource(R.plurals.album_videos_places_left, left, left) else stringResource(R.string.album_videos_full),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 /**

@@ -1,5 +1,8 @@
 package fr.familia.app.feature.albums
 
+import fr.familia.app.core.video.VideoPlayerSheet
+import fr.familia.app.core.video.VideoThumbnail
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -120,6 +123,7 @@ fun AlbumPhotoViewer(
         val closeAt = with(LocalDensity.current) { 120.dp.toPx() }
         val photo = photos.getOrNull(page)
         var commenting by rememberSaveable { mutableStateOf<String?>(null) }
+        var playing by rememberSaveable { mutableStateOf<String?>(null) }
         Box(
             Modifier
                 .fillMaxSize()
@@ -137,8 +141,17 @@ fun AlbumPhotoViewer(
                 // The photo before and the one after load too (spec, Performance n° 4).
                 beyondViewportPageCount = 1,
             ) { index ->
-                ZoomablePhoto(photos[index].path, stringResource(R.string.album_photo_by, photos[index].authorName))
+                val shown = photos[index]
+                if (shown.isVideo) {
+                    // A video (récit 120): its thumbnail with ▶, touched it plays with its sound.
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        VideoThumbnail(shown.thumbPath, { playing = shown.path }, Modifier.fillMaxWidth().aspectRatio(1f), shown.videoMs)
+                    }
+                } else {
+                    ZoomablePhoto(shown.path, stringResource(R.string.album_photo_by, shown.authorName))
+                }
             }
+            playing?.let { path -> VideoPlayerSheet(path, onClose = { playing = null }) }
             ViewerButton(
                 onClick = onClose,
                 label = stringResource(R.string.photo_viewer_close),

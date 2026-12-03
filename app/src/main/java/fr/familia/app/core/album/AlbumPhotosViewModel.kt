@@ -12,6 +12,10 @@ import fr.familia.app.core.photo.PhotoRefusedException
 import fr.familia.app.core.photo.PhotoStorage
 import fr.familia.app.core.photo.PhotoUploader
 import fr.familia.app.core.photo.UnreadablePhotoException
+import fr.familia.app.core.video.VideoNotReadableException
+import fr.familia.app.core.video.VideoPublisher
+import fr.familia.app.core.video.VideoTooBigException
+import fr.familia.app.core.video.VideoTooLongException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,6 +61,15 @@ enum class PhotoProblem {
     /** More photos were chosen than places left: only the first ones were kept. */
     TooMany,
     RemoveFailed,
+
+    /** A video over 1 min 30 (récit 120): it was not sent. */
+    VideoTooLong,
+
+    /** A video still over 20 Mo once reduced: it was not sent. */
+    VideoTooBig,
+
+    /** More videos were chosen than the 2 places of videos: only the first ones were kept. */
+    TooManyVideos,
 }
 
 data class AlbumPhotosUiState(
@@ -75,7 +88,23 @@ data class AlbumPhotosUiState(
     val maxPerMember: Int = AlbumPhoto.MAX_PER_MEMBER,
     /** Photos of this send already gone, out of [sent] + [sending]: the bar of progress. */
     val sent: Int = 0,
+    /** The videos of the album (places 31 and 32), newest first; never in [photos]. */
+    val videos: List<AlbumPhoto> = emptyList(),
+    /** This member may add videos here (an album of an event or a trip, outside « Voir comme »). */
+    val canAddVideos: Boolean = false,
+    /** A video being reduced on this phone, from 0 to 1; null when none. */
+    val videoProgress: Float? = null,
+    /** Places of videos taken by videos still being reduced. */
+    val videosPreparing: Int = 0,
 ) {
+    /** Photos and videos together, newest first: the grid of the album. */
+    val items: List<AlbumPhoto>
+        get() = if (videos.isEmpty()) photos else (photos + videos).sortedWith(albumPhotoOrder)
+
+    /** Places of videos left to this member, out of 2. */
+    val videoPlacesLeft: Int
+        get() = if (!canAddVideos) 0 else (AlbumPhoto.MAX_VIDEOS_PER_MEMBER - videos.count { it.authorId == currentMemberId } - videosPreparing).coerceAtLeast(0)
+
     /** From 0 to 1, for the bar of progress. */
     val sendProgress: Float
         get() = if (sending == 0) 0f else sent.toFloat() / (sent + sending)
@@ -106,6 +135,8 @@ class AlbumPhotosViewModel(
     private val savedState: SavedStateHandle = SavedStateHandle(),
     /** [AlbumSends.shared] in the app, so leaving the screen never stops a send; else this screen's own. */
     sends: AlbumSends? = null,
+    /** Reduces and sends the videos (récit 120); null where an album takes none (recipes, « Voir comme »). */
+    private val videos: VideoPublisher? = null,
 ) : ViewModel() {
 
     private val sends: AlbumSends = sends ?: AlbumSends(viewModelScope)
@@ -139,7 +170,7 @@ class AlbumPhotosViewModel(
         if (photos == null || rights == null) {
             MutableStateFlow(empty) // Firebase not configured (previews).
         } else {
-            combine(photos.observePhotos(folder), rights, this.sends.progress(folder)) { list, r, progress ->
+            combine(photos.observePhotos(folder), photos.observeVideos(folder), rights, this.sends.progress(folder)) { list, videoList, r, progress ->
                 me = r.me
                 if (r.me != null && r.canAdd && waiting.isNotEmpty()) {
                     val ready = waiting
@@ -159,6 +190,10 @@ class AlbumPhotosViewModel(
                         problem = progress.problem,
                         maxPerMember = maxPerMember,
                         sent = progress.done,
+                        videos = videoList,
+                        canAddVideos = videos != null && r.canAdd,
+                        videoProgress = progress.videoProgress,
+                        videosPreparing = progress.videoSlots.size,
                     )
                 }
             }
@@ -238,6 +273,54 @@ class AlbumPhotosViewModel(
     }
 
     /**
+     * Adds the videos chosen on the phone ([sources] are content URIs), in the 2 places of videos of
+     * this member: each is reduced here (720p, 1 min 30 and 20 Mo at most), then its record is
+     * written and its files go in the background, even once the app is closed (VideoUploads). Until
+     * they arrive, the album shows « La vidéo arrive ».
+     */
+    fun addVideos(sources: List<String>) {
+        val repo = photos ?: return
+        val publisher = videos ?: return
+        val member = me ?: return
+        val state = uiState.value
+        if (!state.canAddVideos || sources.isEmpty()) return
+        val taken = state.videos.filter { it.authorId == member.id }.map { it.slot }.toSet() + sends.current(folder).videoSlots
+        val free = AlbumPhoto.VIDEO_SLOTS.filterNot { it in taken }
+        val chosen = sources.zip(free)
+        sends.setProblem(folder, if (chosen.size < sources.size) PhotoProblem.TooManyVideos else null)
+        if (chosen.isEmpty()) return
+        sends.startVideos(folder, chosen.map { it.second })
+        // Not on the screen's scope: leaving the album never stops a video being reduced.
+        sends.launch {
+            // One at a time: reducing a video takes the whole processor of the phone.
+            for ((source, slot) in chosen) {
+                try {
+                    val prepared = publisher.prepare(source) { sends.videoProgress(folder, it) }
+                    val video = AlbumPhoto(folder, member.id, member.firstName, slot, createdAt = null, videoMs = prepared.durationMs)
+                    // The record first, then the files (as in the gazette): offline it waits in the queue.
+                    withTimeoutOrNull(writeTimeoutMillis) { repo.addVideo(folder, slot, member, prepared.durationMs) }
+                    publisher.send(prepared, video.videoPath, video.thumbnailPath, "$folder/photos/${video.id}")
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    sends.setProblem(
+                        folder,
+                        when (e) {
+                            is VideoTooLongException -> PhotoProblem.VideoTooLong
+                            is VideoTooBigException -> PhotoProblem.VideoTooBig
+                            is VideoNotReadableException -> PhotoProblem.Unreadable
+                            is PhotoRefusedException -> PhotoProblem.Refused
+                            else -> PhotoProblem.SendFailed
+                        },
+                    )
+                } finally {
+                    sends.finishVideo(folder, slot)
+                }
+            }
+        }
+    }
+
+    /**
      * Removes a photo: its two files first, then its record, so nobody sees a broken photo. A
      * responsible adult removing the photo of a child removes the record only: Storage cannot check
      * who looks after a child, so the server removes the files after the record (récit 121,
@@ -251,7 +334,7 @@ class AlbumPhotosViewModel(
         viewModelScope.launch {
             try {
                 storage?.takeIf { photo.authorId == currentMemberId || state.canManage }?.let { files ->
-                    for (path in listOf(photo.photoPath, photo.thumbnailPath)) {
+                    for (path in listOf(if (photo.isVideo) photo.videoPath else photo.photoPath, photo.thumbnailPath)) {
                         // Already gone (a send cut in the middle): nothing to remove.
                         runCatching { files.delete(path) }.onFailure { if (it is CancellationException) throw it }
                     }
@@ -276,6 +359,7 @@ fun rememberPhotoActions(viewModel: AlbumPhotosViewModel, onSeeAll: () -> Unit =
     remember(viewModel, onSeeAll) {
         PhotoActions(
             onAdd = viewModel::addPhotos,
+            onAddVideos = viewModel::addVideos,
             onRemove = viewModel::removePhoto,
             onSeeAll = onSeeAll,
             onDismissProblem = viewModel::dismissProblem,
