@@ -289,6 +289,7 @@ import fr.familia.app.feature.trips.TripPackingDestination
 import fr.familia.app.feature.trips.TripStoriesDestination
 import fr.familia.app.feature.trips.TripPhrasesDestination
 import fr.familia.app.feature.trips.TripMoneyDestination
+import fr.familia.app.feature.trips.TripAboutDestination
 import fr.familia.app.feature.trips.TripDocumentsDestination
 import fr.familia.app.feature.trips.TripEnrichDestination
 import fr.familia.app.feature.trips.TripPlaceAddDestination
@@ -1123,6 +1124,7 @@ fun FamiliaApp(
                             onOpenPacking = { navController.navigate(TripPackingDestination(tripId)) },
                             onOpenStories = { share -> navController.navigate(TripStoriesDestination(tripId, share)) },
                             onOpenDocuments = { navController.navigate(TripDocumentsDestination(tripId)) },
+                            onOpenAbout = { navController.navigate(TripAboutDestination(tripId)) },
                             onOpenEnrich = { navController.navigate(TripEnrichDestination(tripId)) },
                             onOpenWord = { stepId -> navController.navigate(TripWordDestination(tripId, stepId)) },
                             onOpenPlace = { placeId -> navController.navigate(TripPlaceDestination(tripId, placeId)) },
@@ -1208,6 +1210,23 @@ fun FamiliaApp(
                         val tripId = entry.toRoute<TripDocumentsDestination>().tripId
                         TripScreenOverMap(container, tripId) {
                             TripDocumentsRoute(container = container, currentMember = currentMember, tripId = tripId, onBack = { navController.popBackStack() })
+                        }
+                    }
+                    // « À savoir » (retour d'essai du 03/12): pulled up over the map, like « Documents ».
+                    composable<TripAboutDestination> { entry ->
+                        val tripId = entry.toRoute<TripAboutDestination>().tripId
+                        TripScreenOverMap(container, tripId) {
+                            fr.familia.app.feature.trips.detail.TripAboutRoute(
+                                container = container,
+                                currentMember = currentMember,
+                                tripId = tripId,
+                                links = fr.familia.app.feature.trips.detail.AboutPlacesLinks(
+                                    onOpenPhrases = { country -> navController.navigate(TripPhrasesDestination(tripId, country)) },
+                                    onOpenMoney = { currency -> navController.navigate(TripMoneyDestination(tripId, currency)) },
+                                    onAllAbout = { stepId -> navController.navigate(TripWordDestination(tripId, stepId)) },
+                                ),
+                                onBack = { navController.popBackStack() },
+                            )
                         }
                     }
                     composable<TripMapDestination> { entry ->

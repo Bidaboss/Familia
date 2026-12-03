@@ -3435,3 +3435,9 @@ Avant l'essai, il faut publier Firebase (règles, Storage et fonctions). Il faut
 7. Pendant le voyage, sur une étape : plus de « ✎ Écrire un mot sur cette étape », plus de « Publier le film de la journée » ni de rappel « Le film du … n'est pas encore publié ». Les mots et les films déjà publiés se lisent toujours ; l'auteur d'un mot peut encore le modifier ou le retirer.
 8. Un voyage terminé sans story garde son ancien film fait avec les photos de l'album.
 9. Rappel du soir : pendant un voyage, ajouter une photo à l'album sans la partager en story. À 20 h, « <voyage> : ta story du jour ? ». Si la story du jour existe déjà : « Ajoute tes photos à la story de <voyage> ». Une seule fois par soir. Il se coupe dans les réglages Android de Familia, « Rappel du soir des stories ».
+
+## Voyages : « À savoir » s'ouvre comme « Valise » et « Documents » (retour d'essai)
+
+1. Page d'un voyage → « 🌍 À savoir » : l'écran monte par-dessus la carte du voyage, comme « Valise » et « Documents ». Il n'y a plus de volet ouvert dans le volet.
+2. En haut : « À savoir » et le nom du voyage, puis les destinations (celle du jour en premier), puis Urgences, « Le saviez-vous ? », Langue et Monnaie.
+3. « Phrases utiles », « Monnaie » et « Tout savoir » ouvrent leurs écrans ; le retour revient sur « À savoir », puis sur la page du voyage.

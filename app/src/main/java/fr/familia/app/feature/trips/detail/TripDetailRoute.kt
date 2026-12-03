@@ -59,6 +59,8 @@ fun TripDetailRoute(
     onOpenPacking: (() -> Unit)? = null,
     /** « Documents » (récit 105, règle 41): for those who go, never the followers. */
     onOpenDocuments: (() -> Unit)? = null,
+    /** « À savoir » of the trip, its own screen (retour d'essai du 03/12). */
+    onOpenAbout: (() -> Unit)? = null,
     /** « Enrichir avec une IA » (récit 106): for those who go. */
     onOpenEnrich: (() -> Unit)? = null,
     /** The page of a place programmed under a destination (récit 103, règle 19). */
@@ -386,9 +388,7 @@ fun TripDetailRoute(
         onOpenDocuments = onOpenDocuments?.takeIf { shown?.isParticipant == true && container?.tripDocumentRepository != null },
         onOpenEnrich = onOpenEnrich?.takeIf { shown?.isParticipant == true && container?.tripPlaceRepository != null },
         // Pastille « À savoir » (03/12): the same screens as the page of a destination.
-        aboutPlaces = { success, onDismiss ->
-            AboutPlacesSheet(container, success, AboutPlacesLinks(onOpenPhrases, onOpenMoney, onOpenWord), onDismiss)
-        },
+        onOpenAbout = onOpenAbout,
         stories = storiesEntry,
         packingCount = packingCount,
         photos = photos,
