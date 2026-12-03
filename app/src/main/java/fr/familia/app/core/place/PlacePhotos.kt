@@ -36,6 +36,22 @@ interface PlacePhotos {
      */
     suspend fun near(lat: Double, lng: Double, except: String? = null): PlacePhoto? = null
 
+    /**
+     * « Chercher une photo automatiquement » (DESIGN-3, 03/12): forgets what was kept for [place] and
+     * around [lat], [lng], so that the next search asks Wikipedia again.
+     */
+    fun forget(place: String, lat: Double?, lng: Double?) {}
+}
+
+/**
+ * True when [key], kept by [WikimediaPlacePhotos], belongs to [title] or to its point: its name, the
+ * pages around (« @lat,lng » and « @lat,lng-<image> ») and the towns of OpenStreetMap (« wd10@lat,lng-<name> »).
+ */
+internal fun keptFor(key: String, title: String, lat: Double?, lng: Double?): Boolean {
+    if (key == title) return true
+    if (lat == null || lng == null) return false
+    val at = "@%.3f,%.3f".format(java.util.Locale.ROOT, lat, lng)
+    return key == at || key.startsWith("$at-") || (key.startsWith("wd") && key.contains("$at-"))
 }
 
 /** Before the one more try of a cover left drawn (retour du 02/12): past the pause asked by Wikimedia, spread a little. */
@@ -67,6 +83,11 @@ class WikimediaPlacePhotos(
         if (keepable(found)) known[title] = found!!
         refusal(found)?.let(onRefused)
         return found?.getOrNull()
+    }
+
+    override fun forget(place: String, lat: Double?, lng: Double?) {
+        val title = place.trim().take(MAX_TITLE)
+        known.keys.removeIf { keptFor(it, title, lat, lng) }
     }
 
     override suspend fun of(place: String, lat: Double?, lng: Double?): PlacePhoto? {

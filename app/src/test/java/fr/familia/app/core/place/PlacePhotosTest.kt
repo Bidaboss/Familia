@@ -116,4 +116,16 @@ class PlacePhotosTest {
         assertNull(withoutQualifier("(Norvège)"))
         assertEquals(listOf("En mer (vers Port-Joie)"), titleCandidates("En mer (vers Port-Joie)"))
     }
+
+    @Test
+    fun searchingAgainForgetsTheNameAndThePointOfThePlaceOnly() {
+        val lat = 60.1
+        val lng = 7.25
+        listOf("Port-Joie", "@60.100,7.250", "@60.100,7.250-Quai.jpg", "wd10@60.100,7.250-Port-Joie", "wd40@60.100,7.250-Port-Joie")
+            .forEach { assertTrue(it, keptFor(it, "Port-Joie", lat, lng)) }
+        listOf("Clairval", "@60.101,7.250", "@60.100,7.2501", "wd10@45.000,1.000-Port-Joie")
+            .forEach { assertFalse(it, keptFor(it, "Port-Joie", lat, lng)) }
+        assertTrue(keptFor("Port-Joie", "Port-Joie", null, null))
+        assertFalse(keptFor("@60.100,7.250", "Port-Joie", null, null))
+    }
 }
