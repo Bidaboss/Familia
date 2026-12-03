@@ -162,6 +162,15 @@ describe('la story du jour (récit 142)', () => {
     await assertSucceeds(updateDoc(admin, itemsEdit('adult3', { adult1: items.adult1, adult3: entry(NEIGHBOUR, ['adult3_1']) }, 3, 0)));
   });
 
+  test('a removal keeps the entry as it was, never a photo twice nor a field more (C1 du renfort)', async () => {
+    await sharedStory();
+    const items = { adult1: entry(ADULT, ['adult1_1', 'adult1_2']), adult3: entry(NEIGHBOUR, ['adult3_1'], [video('v1')]), kid1: entry(KID, ['kid1_1']) };
+    const admin = doc(as(env, ADMIN), 'trips/t1/stories/2027-07-12');
+    await assertFails(updateDoc(admin, itemsEdit('adult1', { ...items, adult1: entry(ADULT, ['adult1_1', 'adult1_1']) }, 4, 1)));
+    await assertFails(updateDoc(admin, itemsEdit('adult1', { ...items, adult1: { ...entry(ADULT, ['adult1_1']), extra: 'x' } }, 3, 1)));
+    await assertSucceeds(updateDoc(admin, itemsEdit('adult1', { ...items, adult1: entry(ADULT, ['adult1_1']) }, 3, 1)));
+  });
+
   test('the creator alone changes the caption', async () => {
     await sharedStory();
     await assertSucceeds(updateDoc(doc(as(env, ADULT), 'trips/t1/stories/2027-07-12'), { caption: 'Le lac', updatedAt: serverTimestamp() }));

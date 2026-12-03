@@ -72,6 +72,8 @@ fun TripDetailRoute(
     /** « Phrases utiles » and « Monnaie » from the page of a destination abroad (fiche F5). */
     onOpenPhrases: ((country: String) -> Unit)? = null,
     onOpenMoney: ((String) -> Unit)? = null,
+    /** « Stories » (récit 142); [share]: « Ma story » opens at once. */
+    onOpenStories: ((share: Boolean) -> Unit)? = null,
 ) {
     val viewModel: TripDetailViewModel = viewModel(
         key = "trip-$tripId",
@@ -317,6 +319,33 @@ fun TripDetailRoute(
     // Retour du 25/11 soir : the car and bus lines of « Le trajet » show their time by road.
     androidx.compose.runtime.CompositionLocalProvider(LocalRoadRoutes provides sharedRoadRoutes) {
     val page = pageStay
+    // Récit 142: « 📷 Stories » and the story of today (écran A), from the stories of the trip and my photos of today.
+    val storyRepository = container?.tripStoryRepository
+    val tripStories by remember(storyRepository, tripId) { storyRepository?.observe(tripId) ?: kotlinx.coroutines.flow.flowOf(emptyList()) }
+        .collectAsStateWithLifecycle(initialValue = emptyList())
+    val storiesEntry = if (onOpenStories != null && storyRepository != null && shown != null) {
+        val day = shown.today
+        val during = fr.familia.app.feature.trips.story.StoryDay.isDuring(shown.trip, day)
+        val todayStory = tripStories.firstOrNull { it.day == day }
+        val mine = fr.familia.app.feature.trips.story.StoryDay.myPhotosOf(photos.photos, currentMember.id, day, ZoneId.systemDefault())
+        TripStoriesEntry(
+            onOpen = { onOpenStories(false) },
+            dot = fr.familia.app.feature.trips.story.StoryDay.toComplete(shown.trip, day, shown.isParticipant, tripStories, currentMember.id),
+            today = if (during && shown.isParticipant) {
+                TodayStory(
+                    photoPaths = mine.map { it.thumbnailPath },
+                    mine = mine.size,
+                    startedBy = todayStory?.let { it.entries[it.authorId]?.name ?: it.authorName },
+                    added = todayStory?.entries?.containsKey(currentMember.id) == true,
+                    onShare = { onOpenStories(true) },
+                )
+            } else {
+                null
+            },
+        )
+    } else {
+        null
+    }
     if (page != null && shown != null) {
         androidx.activity.compose.BackHandler { pageStay = null }
         fr.familia.app.feature.trips.map.TripMapBackdrop(
@@ -360,6 +389,7 @@ fun TripDetailRoute(
         aboutPlaces = { success, onDismiss ->
             AboutPlacesSheet(container, success, AboutPlacesLinks(onOpenPhrases, onOpenMoney, onOpenWord), onDismiss)
         },
+        stories = storiesEntry,
         packingCount = packingCount,
         photos = photos,
         photoActions = photoActions,
