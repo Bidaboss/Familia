@@ -311,7 +311,7 @@ private fun WhoButton(count: Int, onClick: () -> Unit) {
         verticalArrangement = Arrangement.Center,
     ) {
         Text("👥", fontSize = 16.sp)
-        Text(label, color = if (on) Color.White else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 12.sp)
+        Text(label, color = if (on) Color.White else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
     }
 }
 
@@ -394,7 +394,7 @@ private fun RecipeCard(row: RecipeRow, photoOf: (String) -> Flow<AlbumPhoto?>, o
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(recipe.title, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = GlassColors.Brown)
                 if (details.isNotEmpty()) Text(details, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlassColors.Soft)
-                row.addedBy?.let { Text(stringResource(R.string.recipes_added_by, it), fontWeight = FontWeight.ExtraBold, fontSize = 13.sp, color = GlassColors.Orange) }
+                row.addedBy?.let { Text(stringResource(R.string.recipes_added_by, it), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = GlassColors.Orange) }
             }
         }
     }

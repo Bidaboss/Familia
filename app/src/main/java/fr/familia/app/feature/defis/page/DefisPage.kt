@@ -257,7 +257,7 @@ private fun DefiCard(defi: MonthDefi, members: List<Member>, today: LocalDate, o
             }
         }
         if (defi.draft.sentence.isNotBlank()) {
-            Text(defi.draft.sentence, color = Color(0xFF3A2A1A), fontSize = 13.5.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(defi.draft.sentence, color = Color(0xFF3A2A1A), fontSize = 14.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (onShare != null) {
             Button(
@@ -293,7 +293,7 @@ private fun NextMonthTile(item: DefiItem, month: YearMonth) {
                 Text(
                     stringResource(R.string.defis_page_next_month, monthName).uppercase(),
                     color = Color.White.copy(alpha = 0.9f),
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.6.sp,
                 )

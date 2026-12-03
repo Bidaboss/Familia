@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.rememberScrollState
@@ -44,7 +45,6 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.core.data.MemberPhotoRepository
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.rememberMemberPhotos
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -179,7 +179,7 @@ fun InAppUpdateDialogs(
             title = {
                 Text(
                     stringResource(R.string.update_downloading_title),
-                    style = TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = 22.sp),
+                    style = TextStyle(fontFamily = titleFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 22.sp),
                 )
             },
             text = { DownloadingContent(step.progress, family, me, photoRepository) },
@@ -227,7 +227,7 @@ private fun DownloadingContent(progress: Float, family: Family?, me: Member?, ph
         FamilyRound(family, me, photos, modifier = Modifier.clearAndSetSemantics {})
         Text(
             stringResource(R.string.update_downloading_percent, percent),
-            style = TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = 30.sp),
+            style = TextStyle(fontFamily = titleFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 30.sp),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.semantics { contentDescription = read },
         )

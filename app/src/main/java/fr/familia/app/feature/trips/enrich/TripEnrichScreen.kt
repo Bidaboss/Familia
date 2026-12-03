@@ -64,12 +64,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.model.TripStep
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.feature.trips.TripFormColors
@@ -264,7 +264,7 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
             Box(Modifier.size(36.dp).background(TripFormColors.IconBackground, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.ContentCopy, contentDescription = null, tint = TripFormColors.Icon, modifier = Modifier.size(20.dp))
             }
-            Text(stringResource(R.string.enrich_copy_title), fontFamily = Fredoka, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.enrich_copy_title), fontFamily = titleFontFamily, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
         }
         Text(stringResource(R.string.enrich_copy_hint), fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
         Button(
@@ -301,7 +301,7 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
         } else {
             // The start of the prompt, readable, fading out (enrichir A).
             Box(Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(max = 132.dp).clipToBounds()) {
-                Text(custom, fontSize = 13.sp, lineHeight = 18.sp, color = TripPathColors.Ink.copy(alpha = 0.85f), maxLines = 7)
+                Text(custom, fontSize = 14.sp, lineHeight = 18.sp, color = TripPathColors.Ink.copy(alpha = 0.85f), maxLines = 7)
                 Box(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(48.dp)
                         .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0f), Color.White))),
@@ -366,7 +366,7 @@ private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle:
     TripPageCard {
         Text(
             stringResource(R.string.enrich_check_title),
-            fontFamily = Fredoka,
+            fontFamily = titleFontFamily,
             fontSize = 18.sp,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(top = 6.dp, bottom = 2.dp).semantics { heading() },
@@ -381,7 +381,7 @@ private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle:
                     bold = true,
                 ) { onToggle(destinationKey(d)) }
             } else {
-                Text(destination.city, fontFamily = Fredoka, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+                Text(destination.city, fontFamily = titleFontFamily, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
             }
             val parentOn = !destination.isNew || destinationKey(d) in state.ticked
             destination.places.forEachIndexed { p, place ->
@@ -401,7 +401,7 @@ private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle:
         TripPageCard {
             Text(
                 stringResource(R.string.enrich_skipped_title),
-                fontFamily = Fredoka,
+                fontFamily = titleFontFamily,
                 fontSize = 17.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 6.dp, bottom = 4.dp).semantics { heading() },
@@ -486,7 +486,7 @@ private fun Line(
         }
         Column(Modifier.padding(start = 12.dp, top = 6.dp, bottom = 6.dp)) {
             Text(title, fontSize = 15.sp, fontWeight = if (bold) FontWeight.ExtraBold else FontWeight.Bold)
-            if (detail != null) Text(detail, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
+            if (detail != null) Text(detail, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
         }
     }
 }

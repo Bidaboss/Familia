@@ -249,11 +249,11 @@ fun CustodyDaysRow(custody: Custody, dates: List<LocalDate>, today: LocalDate, n
                         if (with) "🏠 $withShort" else withoutShort,
                         color = CustodyGoldInk,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 10.sp,
+                        fontSize = 12.sp,
                         maxLines = 1,
                         modifier = Modifier.clearAndSetSemantics { },
                     )
-                    with -> Text("🏠", fontSize = 10.sp, modifier = Modifier.clearAndSetSemantics { })
+                    with -> Text("🏠", fontSize = 12.sp, modifier = Modifier.clearAndSetSemantics { })
                 }
             }
         }

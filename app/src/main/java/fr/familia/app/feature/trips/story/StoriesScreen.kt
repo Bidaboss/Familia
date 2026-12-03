@@ -278,8 +278,8 @@ private fun TodayCard(
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
                 Text(stringResource(R.string.stories_today, StoryDay.dayNumber(trip, row.day)), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
                 val elements = story?.let { pluralStringResource(R.plurals.stories_elements, it.size, it.size) } ?: stringResource(R.string.stories_today_empty)
-                Text(place?.let { stringResource(R.string.stories_place_elements, it, elements) } ?: elements, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Soft)
-                if (story != null) Text(StoryDay.contributors(story).joinToString(", "), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(place?.let { stringResource(R.string.stories_place_elements, it, elements) } ?: elements, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft)
+                if (story != null) Text(StoryDay.contributors(story).joinToString(", "), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (story != null && story.authorId == meId) CreatorMenu(story, onCaption, onRemoveAll)
         }
@@ -293,7 +293,7 @@ private fun TodayCard(
         if (story != null && mine != null) {
             Text(
                 stringResource(R.string.stories_mine_title) + " · " + pluralStringResource(R.plurals.stories_mine_count, mine.size, mine.size),
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp).semantics { heading() },
             )
@@ -306,7 +306,7 @@ private fun TodayCard(
                     MineTile(fr.familia.app.core.data.TripStories.thumbnailPath(trip.id, meId, video.id), remove) { onRemoveMine(story, emptySet(), setOf(video.id)) }
                 }
             }
-            Text(stringResource(R.string.stories_mine_hint), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Soft)
+            Text(stringResource(R.string.stories_mine_hint), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft)
         }
     }
 }
@@ -390,8 +390,8 @@ private fun PastCard(trip: Trip, story: TripStory, place: String?, folder: Strin
         Cover(StoryDay.coverPath(folder, trip.id, story))
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
             Text(stringResource(R.string.stories_day, day, StoryDay.dayNumber(trip, story.day)), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
-            Text(place?.let { stringResource(R.string.stories_place_elements, it, elements) } ?: elements, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Soft)
-            Text(StoryDay.contributors(story).joinToString(", "), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(place?.let { stringResource(R.string.stories_place_elements, it, elements) } ?: elements, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft)
+            Text(StoryDay.contributors(story).joinToString(", "), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (onPlay != null) Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = TripPathColors.Ink, modifier = Modifier.size(32.dp))
     }
@@ -409,7 +409,7 @@ private fun ComingCard(trip: Trip, day: LocalDate) {
         }
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
             Text(stringResource(R.string.stories_day, label, StoryDay.dayNumber(trip, day)), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Soft)
-            Text(stringResource(R.string.stories_coming), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Soft)
+            Text(stringResource(R.string.stories_coming), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft)
         }
     }
 }

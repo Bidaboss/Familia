@@ -169,7 +169,7 @@ fun NowTravellingCard(state: NowTravelling, onOpen: () -> Unit, modifier: Modifi
     ) {
         SmallLandscape()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.now_travelling_label), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TripPathColors.InkSoft)
+            Text(stringResource(R.string.now_travelling_label), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.InkSoft)
             Text(headline, style = MaterialTheme.typography.titleMedium, color = TripPathColors.Ink)
             Text(detail, fontSize = 15.sp, color = TripPathColors.InkSoft)
         }

@@ -148,7 +148,7 @@ fun PlaceSearchScreen(
             }
             Text(
                 stringResource(R.string.place_search_source),
-                fontSize = 11.sp,
+                fontSize = 14.sp,
                 color = TripPathColors.InkSoft,
                 modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
             )
@@ -187,7 +187,7 @@ private fun SearchRow(icon: ImageVector, title: String, detail: String, onClick:
         Icon(icon, contentDescription = null, tint = TripPathColors.Ink)
         Column(Modifier.weight(1f)) {
             Text(title, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = TripPathColors.Ink)
-            Text(detail, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TripPathColors.InkSoft)
+            Text(detail, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.InkSoft)
         }
     }
 }
