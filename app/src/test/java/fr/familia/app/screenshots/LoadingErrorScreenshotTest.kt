@@ -1,5 +1,6 @@
 package fr.familia.app.screenshots
 
+import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,9 +18,11 @@ import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.SkeletonFeed
 import fr.familia.app.core.ui.SkeletonGrid
 import fr.familia.app.core.ui.SkeletonList
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -28,6 +31,12 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
 class LoadingErrorScreenshotTest {
+
+    /** Animations off, as on a phone that asks for it: the skeletons stay still, so the picture is stable. */
+    @Before
+    fun stillSkeletons() {
+        Settings.Global.putFloat(RuntimeEnvironment.getApplication().contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
+    }
 
     @Test
     fun feed() = capture("squelette_gazette") { SkeletonFeed() }
