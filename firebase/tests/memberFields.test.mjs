@@ -19,7 +19,6 @@ describe('surnom (récit 114)', () => {
     await assertSucceeds(updateDoc(mine, { nickname: 'Mamie' }));
     await assertSucceeds(updateDoc(mine, { nickname: 'x'.repeat(24) }));
     await assertFails(updateDoc(mine, { nickname: 'x'.repeat(25) }));
-    await assertFails(updateDoc(mine, { nickname: '' }));
     await assertFails(updateDoc(mine, { nickname: 3 }));
     await assertSucceeds(updateDoc(mine, { nickname: deleteField() }));
   });
