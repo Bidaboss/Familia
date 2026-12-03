@@ -95,4 +95,14 @@ class SquareShareCardTest {
         assertEquals("https://familia-93286.web.app/o/list/wishes-m1", content.link)
         save("envies", content)
     }
+
+    @Test
+    fun `the invitation shows no token nor link`() {
+        val content = inviteShareContent(context)
+        assertEquals("La famille a son appli", content.title)
+        assertEquals("Installe Familia", content.square!!.button)
+        assertEquals("", content.link)
+        listOf(content.title, content.square!!.body.orEmpty()).forEach { assertFalse(it, it.contains("http")) }
+        save("inviter", content)
+    }
 }
