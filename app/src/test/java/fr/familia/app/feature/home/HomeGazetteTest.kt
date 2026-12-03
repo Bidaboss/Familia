@@ -75,7 +75,7 @@ class HomeGazetteTest {
         }
         compose.setContent {
             FamiliaTheme {
-                HomeGazette(state, if (photo) header else null, { Text("Ma journée") }, onPublish = null, pinned = null)
+                HomeGazette(state, if (photo) header else null, { Text("À la une") }, onPublish = null, pinned = null)
             }
         }
         compose.onNode(hasScrollToKeyAction()).performScrollToKey("test:20")
@@ -86,7 +86,7 @@ class HomeGazetteTest {
         photo = false
         compose.waitForIdle()
         compose.onNodeWithText("Carte 20").assertExists()
-        compose.onNodeWithText("Ma journée").assertDoesNotExist()
+        compose.onNodeWithText("À la une").assertDoesNotExist()
         photo = true
         compose.waitForIdle()
         compose.onNodeWithText("Carte 20").assertExists()
