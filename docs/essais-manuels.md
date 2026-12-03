@@ -3342,3 +3342,10 @@ Avant l'essai, il faut publier Firebase (règles et fonctions).
 4. Si la photo du voyage a été envoyée par un enfant, seul un de ses adultes responsables partage l'image avec la photo ; pour les autres, c'est le globe.
 5. Hors ligne avec une photo : le partage part quand même, avec le globe.
 6. Le message qui accompagne l'image ne change pas : le titre, les dates et le lien.
+
+## Partages : l'image d'un sondage (récit 141)
+
+1. Ouvrir un sondage et toucher « Partager ». L'image est carrée, sur un fond bleu dégradé : la pastille « 📊 Sondage », une grande urne 🗳️, la question en gros (deux lignes au plus, puis « … »), « Un sondage de la famille », le bouton crème « Réponds au sondage » et « Familia 🌳 ».
+2. Aucune réponse, aucun résultat ni aucun nom n'apparaît sur l'image.
+3. Avec une question très longue, rien ne passe sur le bas de l'image.
+4. Le message qui accompagne l'image ne change pas.
