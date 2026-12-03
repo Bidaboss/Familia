@@ -1,20 +1,6 @@
 package fr.familia.app.feature.gifts.notebook
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.automirrored.outlined.List
-import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material3.Icon
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.form.FormHint
-import fr.familia.app.core.ui.form.FormTile
-import fr.familia.app.core.ui.form.StickyActionBar
-import fr.familia.app.feature.gifts.giftAccent
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,29 +14,33 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.CardGiftcard
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import fr.familia.app.core.ui.FamiliaTopBar
-import fr.familia.app.core.ui.GlassCard
-import fr.familia.app.core.ui.GlassEmptyState
-import fr.familia.app.core.ui.GlassPage
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
@@ -61,12 +51,23 @@ import fr.familia.app.core.model.GiftStatus
 import fr.familia.app.core.model.NotebookEntry
 import fr.familia.app.core.model.NotebookOccasion
 import fr.familia.app.core.model.NotebookSource
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.form.FormHint
+import fr.familia.app.core.ui.form.FormTile
+import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.feature.gifts.formatEuros
+import fr.familia.app.feature.gifts.giftAccent
 import fr.familia.app.feature.gifts.listSubtitle
 import fr.familia.app.feature.gifts.listTitle
 import fr.familia.app.feature.help.HelpButton
@@ -103,7 +104,7 @@ fun ProposeIdeaScreen(state: ProposeIdeaUiState, actions: ProposeIdeaActions, to
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                ProposeIdeaUiState.Loading, is ProposeIdeaUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                ProposeIdeaUiState.Loading, is ProposeIdeaUiState.Done -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
                 ProposeIdeaUiState.Unavailable -> GlassEmptyState(
                     icon = Icons.Outlined.CardGiftcard,
                     title = stringResource(R.string.notebook_idea_unavailable_title),
@@ -164,7 +165,7 @@ private fun ChoosingContent(state: ProposeIdeaUiState.Choosing, actions: Propose
 private fun ListChoice(list: GiftList, name: String, selected: Boolean, today: LocalDate, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = FamRadius.CardShape,
         color = colors.surface,
         border = BorderStroke(if (selected) 2.dp else 1.5.dp, if (selected) colors.inverseSurface else colors.outlineVariant),
         modifier = Modifier

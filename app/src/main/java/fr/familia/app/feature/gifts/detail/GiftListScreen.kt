@@ -1,19 +1,10 @@
 package fr.familia.app.feature.gifts.detail
 
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.IconButton
-import androidx.compose.foundation.layout.size
-import androidx.compose.ui.graphics.Color
-import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.form.ChipGroup
-import fr.familia.app.core.ui.form.FormChip
-import fr.familia.app.core.photo.CoverBanner
-import fr.familia.app.core.photo.CoverThumbnail
-import androidx.compose.ui.text.style.TextOverflow
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.SkeletonList
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -26,22 +17,26 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.CardGiftcard
+import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -51,7 +46,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -60,9 +54,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
-import coil.compose.AsyncImage
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -70,47 +64,55 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import coil.compose.AsyncImage
 import fr.familia.app.R
 import fr.familia.app.core.model.ClaimType
+import fr.familia.app.core.model.GiftContribution
 import fr.familia.app.core.model.GiftItem
 import fr.familia.app.core.model.GiftList
 import fr.familia.app.core.model.GiftListKind
-import fr.familia.app.core.model.isPermanent
 import fr.familia.app.core.model.GiftOccasion
-import fr.familia.app.core.model.GiftContribution
 import fr.familia.app.core.model.GiftShare
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.model.isPermanent
+import fr.familia.app.core.photo.CoverBanner
+import fr.familia.app.core.photo.CoverThumbnail
+import fr.familia.app.core.share.ShareButton
 import fr.familia.app.core.theme.ClayTint
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.form.ChipGroup
+import fr.familia.app.core.ui.form.FormChip
+import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.gifts.formatEuros
-import fr.familia.app.feature.gifts.rememberLinkImage
-import fr.familia.app.feature.gifts.occasionLabel
 import fr.familia.app.feature.gifts.listSubtitle
 import fr.familia.app.feature.gifts.listTitle
-import fr.familia.app.feature.gifts.wishOccasionLabel
+import fr.familia.app.feature.gifts.occasionLabel
 import fr.familia.app.feature.gifts.parseEuros
+import fr.familia.app.feature.gifts.rememberLinkImage
+import fr.familia.app.feature.gifts.wishOccasionLabel
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.HelpLink
 import fr.familia.app.feature.help.ScreenHelp
-import fr.familia.app.core.share.ShareButton
 import java.time.LocalDate
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import fr.familia.app.core.ui.FamiliaFab
-import fr.familia.app.core.ui.FamiliaFabDefaults
-import fr.familia.app.core.ui.rememberFabScroll
 
 /** What a gift list screen can ask for. Grouped so the screen stays readable. */
 data class GiftListActions(
@@ -210,7 +212,7 @@ fun GiftListScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                GiftListUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                GiftListUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
                 GiftListUiState.Missing -> EmptyState(
                     icon = Icons.Outlined.CardGiftcard,
                     title = stringResource(R.string.gift_list_missing_title),
@@ -221,16 +223,7 @@ fun GiftListScreen(
                         }
                     },
                 )
-                GiftListUiState.Error -> EmptyState(
-                    icon = Icons.Outlined.CardGiftcard,
-                    title = stringResource(R.string.gifts_error_title),
-                    body = stringResource(R.string.gifts_error_body),
-                    action = {
-                        Button(onClick = actions.onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.action_retry))
-                        }
-                    },
-                )
+                GiftListUiState.Error -> ErrorState(onRetry = actions.onRetry)
                 is GiftListUiState.Success -> Content(state, actions)
             }
         }
@@ -394,7 +387,7 @@ private fun WishInSurprise(state: WishSurpriseState, block: Boolean = false) {
     }
     if (block) {
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = FamRadius.CardShape,
             color = MaterialTheme.colorScheme.surface,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.fillMaxWidth(),
@@ -598,7 +591,7 @@ private fun AlreadyBoughtStatus(
                 progress = { gauge },
                 drawStopIndicator = {},
                 gapSize = 0.dp,
-                modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
+                modifier = Modifier.fillMaxWidth().height(8.dp).clip(FamRadius.SmallShape),
             )
         }
         Text(spoken, style = MaterialTheme.typography.bodyMedium, color = color)
