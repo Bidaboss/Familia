@@ -120,7 +120,7 @@ fun FeedbackListRoute(container: AppContainer?, onBack: () -> Unit) {
                 scope.launch {
                     val saved = saveFeedbackScreenshot(context, storage, item)
                     val message = if (saved) R.string.feedback_screenshot_saved else R.string.feedback_screenshot_save_failed
-                    say(message)
+                    say(context.getString(message))
                 }
             }
         } else {
