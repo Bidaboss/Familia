@@ -390,7 +390,9 @@ internal fun myDayLines(
         }
     }
     val todayItems = days.firstOrNull { it.date == today }?.items.orEmpty()
-    val next = nextOfTheDay(days, today)
+    // The event that waits for an answer is already above: it is not repeated as « the next thing » (retour d'essai du 03/12).
+    val answeredEvents = ready.todos.filterIsInstance<HomeTodo.Answer>().map { it.event.id }.toSet()
+    val next = nextOfTheDay(days, today)?.takeUnless { (_, item) -> (item.open as? DayOpen.Event)?.id in answeredEvents }
     val others = buildList {
         custodyLine?.let { add(it) }
         if (todayItems.size >= 2) {
