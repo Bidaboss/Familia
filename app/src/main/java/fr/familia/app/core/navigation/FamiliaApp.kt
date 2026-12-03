@@ -286,6 +286,7 @@ import fr.familia.app.feature.trips.TripGlobeDestination
 import fr.familia.app.feature.trips.TripMapDestination
 import fr.familia.app.feature.trips.map.TripGlobeRoute
 import fr.familia.app.feature.trips.TripPackingDestination
+import fr.familia.app.feature.trips.TripStoriesDestination
 import fr.familia.app.feature.trips.TripPhrasesDestination
 import fr.familia.app.feature.trips.TripMoneyDestination
 import fr.familia.app.feature.trips.TripDocumentsDestination
@@ -1120,6 +1121,7 @@ fun FamiliaApp(
                             onOpenPhoto = { photoId -> navController.navigate(TripPhotosDestination(tripId, photoId)) },
                             onOpenMap = { navController.navigate(TripMapDestination(tripId)) },
                             onOpenPacking = { navController.navigate(TripPackingDestination(tripId)) },
+                            onOpenStories = { share -> navController.navigate(TripStoriesDestination(tripId, share)) },
                             onOpenDocuments = { navController.navigate(TripDocumentsDestination(tripId)) },
                             onOpenEnrich = { navController.navigate(TripEnrichDestination(tripId)) },
                             onOpenWord = { stepId -> navController.navigate(TripWordDestination(tripId, stepId)) },
@@ -1143,6 +1145,13 @@ fun FamiliaApp(
                         // Règle 8 (récit 111): the screens of a trip pull up over its map, like its home.
                         TripScreenOverMap(container, route.tripId) {
                             TripPackingRoute(container = container, currentMember = currentMember, tripId = route.tripId, open = route.open, onBack = { navController.popBackStack() })
+                        }
+                    }
+                    // Récit 142: « Stories » of a trip, over its map like its other screens.
+                    composable<TripStoriesDestination> { entry ->
+                        val route = entry.toRoute<TripStoriesDestination>()
+                        TripScreenOverMap(container, route.tripId) {
+                            fr.familia.app.feature.trips.story.TripStoriesRoute(container = container, currentMember = currentMember, tripId = route.tripId, share = route.share, onBack = { navController.popBackStack() })
                         }
                     }
                     composable<TripPhrasesDestination> { entry ->

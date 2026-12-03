@@ -3474,8 +3474,11 @@ service cloud.firestore {
     // The entry of [who] only loses elements, or goes.
     function isStoryShrink(before, after, who) {
       return !(who in after.items)
-        || (after.items[who].name == before.items[who].name
+        || (after.items[who] is map
+            && after.items[who].keys().hasAll(['name', 'photos', 'videos']) && after.items[who].keys().hasOnly(['name', 'photos', 'videos'])
+            && after.items[who].name == before.items[who].name
             && after.items[who].photos is list && after.items[who].videos is list
+            && after.items[who].photos.toSet().size() == after.items[who].photos.size()
             && before.items[who].photos.hasAll(after.items[who].photos)
             && before.items[who].videos.hasAll(after.items[who].videos)
             && after.items[who].photos.size() + after.items[who].videos.size() >= 1);

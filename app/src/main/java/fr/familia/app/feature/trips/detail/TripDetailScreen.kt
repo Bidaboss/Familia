@@ -167,6 +167,8 @@ fun TripDetailScreen(
     onOpenEnrich: (() -> Unit)? = null,
     /** Pastille « À savoir » (03/12): its sheet, for everyone who sees the trip; null: no pill. */
     aboutPlaces: (@Composable (TripDetailUiState.Success, onDismiss: () -> Unit) -> Unit)? = null,
+    /** « 📷 Stories » (récit 142): the screen of the stories and the story of today; null: neither. */
+    stories: TripStoriesEntry? = null,
 ) {
     val success = state as? TripDetailUiState.Success
     val path = illustrated && success != null
@@ -235,6 +237,7 @@ fun TripDetailScreen(
                         onEditTrip = onEditTrip.takeIf { state.canManage },
                         onShare = onShare,
                         aboutPlaces = aboutPlaces,
+                        stories = stories,
                     )
                 } else {
                     Content(state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, packing, onOpenMap, onOpenWord)
@@ -344,6 +347,7 @@ private fun PathContent(
     onEditTrip: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null,
     aboutPlaces: (@Composable (TripDetailUiState.Success, onDismiss: () -> Unit) -> Unit)? = null,
+    stories: TripStoriesEntry? = null,
 ) {
     var aboutOpen by rememberSaveable(state.trip.id) { mutableStateOf(false) }
     if (aboutOpen && aboutPlaces != null) aboutPlaces(state) { aboutOpen = false }
@@ -384,16 +388,22 @@ private fun PathContent(
     val mapDescription = stringResource(R.string.trip_map_open_description)
     val aboutLabel = stringResource(R.string.trip_quick_about)
     val aboutDescription = stringResource(R.string.about_places_description)
+    val storiesLabel = stringResource(R.string.trip_quick_stories)
+    val storiesDescription = stringResource(R.string.trip_quick_stories_description)
+    val storiesTodo = stringResource(R.string.trip_quick_stories_todo)
     val hasDestinations = remember(state.trip, state.steps) { tripTimeline(state.trip, state.steps).destinations.isNotEmpty() }
     val quickTools = buildList {
         if (onOpenPacking != null && state.isParticipant) add(TripTool(packingLabel, packingDescription, onOpenPacking, badge = packingCount))
         if (onOpenDocuments != null && state.isParticipant) add(TripTool(documentsLabel, documentsDescription, onOpenDocuments))
         // Pastille « À savoir » (03/12): urgences, the anecdote, the language and the currency of each destination.
-        if (aboutPlaces != null && hasDestinations) add(TripTool(aboutLabel, aboutDescription, { aboutOpen = true }))
+        if (aboutPlaces != null && hasDestinations) add(TripTool(aboutLabel, aboutDescription, { aboutOpen = true }, accent = ToolAccent.Dark))
+        // Récit 142 (accès A): « Stories », its orange dot when a day is to complete.
+        if (stories != null) add(TripTool(storiesLabel, if (stories.dot) storiesTodo else storiesDescription, stories.onOpen, accent = ToolAccent.Orange, dot = stories.dot))
         // The satellite map is already above the sheet (règle 23): « Carte » only without it (battery, TalkBack, no map).
         if (onOpenMap != null && state.steps.isNotEmpty() && !satellite) add(TripTool(mapLabel, mapDescription, onOpenMap))
     }
-    val notebookIndex = (if (withCover) 1 else 0) + 2 + (if (quickTools.isNotEmpty()) 1 else 0) + (if (state.sendFailed) 1 else 0) + (if (showNext) 2 else 0)
+    val todayStory = stories?.today
+    val notebookIndex = (if (withCover) 1 else 0) + 2 + (if (quickTools.isNotEmpty()) 1 else 0) + (if (todayStory != null) 1 else 0) + (if (state.sendFailed) 1 else 0) + (if (showNext) 2 else 0)
     // Opened from « Étapes » or « À prévoir » of the list: that part first, once.
     var opened by rememberSaveable(state.trip.id) { mutableStateOf(false) }
     LaunchedEffect(openAt) {
@@ -503,6 +513,10 @@ private fun PathContent(
         }
         if (quickTools.isNotEmpty()) {
             item(key = "quick") { TripQuickButtons(quickTools, Modifier.padding(horizontal = ClaySpacing.screen, vertical = 4.dp)) }
+        }
+        // Récit 142 (écran A): the story of today, for those who go, during the trip.
+        if (todayStory != null) {
+            item(key = "story-today") { TodayStoryCard(todayStory, Modifier.padding(horizontal = ClaySpacing.screen, vertical = 6.dp)) }
         }
         if (state.sendFailed) {
             item(key = "failed") {
