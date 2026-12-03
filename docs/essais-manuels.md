@@ -3356,3 +3356,9 @@ Avant l'essai, il faut publier Firebase (règles et fonctions).
 2. Une bonne nouvelle avec photo, partagée par un adulte autorisé (aucun enfant montré, ou ses adultes responsables) : la photo remplit l'image, avec un voile sombre en bas, sans l'emoji.
 3. La même partagée par un adulte qui n'est pas responsable de l'enfant montré : la carte sans photo.
 4. Le message texte ne change pas (« Actualité de … »).
+
+## Partages : l'image de « Mes envies » (récit 141)
+
+1. Ouvrir la liste d'envies d'un membre → « Partager ». L'image est carrée, sur un dégradé violet vers orange : « 🎁 Cadeaux », 🎁, « Les envies de <prénom> », « Sa liste est dans Familia », le bouton « Voir la liste » et « Familia 🌳 ».
+2. Aucune envie, aucune réservation ni aucun nom de donneur n'apparaît.
+3. Le message texte ne change pas.

@@ -65,6 +65,9 @@ data class SquareCard(
 /** Bordeaux to orange of a good news (g2 of the mock-up), under its photo when it may go out. */
 val GoodNewsLook = SquareLook.Photo(SquareLook.Gradient(listOf(0xFF8A3A5C.toInt(), 0xFFC2552F.toInt(), 0xFFE8A15A.toInt()), listOf(0f, 0.7f, 1f)))
 
+/** Violet to orange of « Mes envies » (g4 of the mock-up). */
+val WishesLook = SquareLook.Gradient(listOf(0xFF4B2F8A.toInt(), 0xFF7A3F8F.toInt(), 0xFFC2552F.toInt()), listOf(0f, 0.55f, 1f))
+
 /** Blue of the poll (g1 of the mock-up). */
 val PollLook = SquareLook.Gradient(listOf(0xFF1F5A7A.toInt(), 0xFF3C8FB0.toInt(), 0xFF7FC4D6.toInt()), listOf(0f, 0.6f, 1f))
 
