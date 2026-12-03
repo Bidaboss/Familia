@@ -492,8 +492,8 @@ private fun ChooseReactionChevron(ink: Color, onClick: () -> Unit) {
     Box(
         Modifier
             .padding(start = 2.dp)
-            .heightIn(min = 48.dp)
-            .widthIn(min = 40.dp)
+            .heightIn(min = 56.dp)
+            .widthIn(min = 56.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
