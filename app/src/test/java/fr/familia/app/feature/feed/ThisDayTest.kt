@@ -5,7 +5,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -96,6 +99,20 @@ class ThisDayTest {
         compose.onNodeWithText("📜 Ce jour-là · 3").performClick()
         compose.onNodeWithText("Sacre à Notre-Dame.").assertIsDisplayed()
         compose.onNodeWithText("Source : Wikipédia en français").assertIsDisplayed()
+    }
+
+    @Test
+    fun `unfolded, a long event shows its whole text`() {
+        val long = "Signature à Ottawa de la convention sur l’interdiction de l’emploi, du stockage, de la production " +
+            "et du transfert des mines antipersonnel et sur leur destruction, par plus de cent pays."
+        compose.setContent {
+            FamiliaTheme { Surface { ThisDayTicket(day.copy(events = listOf(ThisDayEvent(1997, long))), eventsOpen = true, onEvents = {}, onImage = {}) } }
+        }
+        val node = compose.onNodeWithText(long).assertIsDisplayed().fetchSemanticsNode()
+        val layout = mutableListOf<TextLayoutResult>()
+        node.config[SemanticsActions.GetTextLayoutResult].action?.invoke(layout)
+        assertFalse(layout.first().hasVisualOverflow)
+        assertTrue(layout.first().lineCount > 2)
     }
 
     @Test

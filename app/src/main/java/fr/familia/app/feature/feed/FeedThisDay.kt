@@ -274,7 +274,7 @@ private fun ThisDayEvents(day: ThisDay, open: Boolean, onToggle: () -> Unit) {
             day.events.forEach { e ->
                 Row(Modifier.padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(e.year.toString(), color = Year, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 40.dp))
-                    Text(e.text, color = Ink, fontSize = 14.sp, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(e.text, color = Ink, fontSize = 14.sp, lineHeight = 19.sp)
                 }
             }
         }
