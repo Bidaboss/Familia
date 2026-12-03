@@ -1,0 +1,431 @@
+package fr.familia.app.feature.feed
+
+import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import fr.familia.app.R
+import fr.familia.app.core.album.AlbumPhoto
+import fr.familia.app.core.album.AlbumPhotoRepository
+import fr.familia.app.core.data.FAMILY_ZONE
+import fr.familia.app.core.data.TripRepository
+import fr.familia.app.core.data.TripStory
+import fr.familia.app.core.data.TripStoryRepository
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.Trip
+import fr.familia.app.core.model.TripStep
+import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.Fredoka
+import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.formatTime
+import fr.familia.app.feature.trips.detail.TripDays
+import fr.familia.app.feature.trips.detail.placeName
+import fr.familia.app.feature.trips.photos.tripAlbumFolder
+import fr.familia.app.feature.trips.story.StoryElement
+import fr.familia.app.feature.trips.story.StoryElements
+import fr.familia.app.feature.trips.story.StoryShown
+import fr.familia.app.feature.trips.story.StoryViewer
+import fr.familia.app.feature.trips.story.STORY_PHOTO_MILLIS
+import fr.familia.app.feature.trips.story.rememberStorySeen
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import java.time.Instant
+import java.time.LocalDate
+import java.util.Locale
+
+/*
+ * La story du jour dans la gazette (récit 142, lot 3, maquette figée story-journee-FIGE-v1, écran C):
+ * UNE carte par voyage et par jour, la tuile « ticket » de l'Image du jour avec le bandeau bleu des
+ * Voyages, le nom du voyage seul en titre, la pastille jaune « JOUR 3 · PORT-BLEU » et 🎞️. Dessous,
+ * une seule ligne « Publiée par … / avec … » (TOUS les participants), puis directement la photo, qui
+ * défile doucement ; un toucher ouvre la visionneuse. ♡ et 💬 visent la story du jour (fil
+ * story:{t}:{jour}). Pas d'étiquette. La carte change quand quelqu'un complète : jamais une seconde.
+ */
+
+/** The trips whose stories the gazette listens to, at most: three listeners each. */
+const val FEED_STORY_TRIPS_MAX = 10
+
+/**
+ * The trips whose stories the gazette may show: those [meId] follows (the audience of the trip, as
+ * the story itself and its notice, règle 2), started by [today] and not ended before [since] less
+ * a margin, the most recent first.
+ */
+fun feedStoryTrips(trips: List<Trip>, meId: String, since: LocalDate, today: LocalDate): List<Trip> {
+    val from = since.minusDays(FEED_WORD_MARGIN_DAYS)
+    return trips
+        .filter { trip -> meId in trip.readerIds && !trip.startDate.isAfter(today) && !trip.endDate.isBefore(from) }
+        .sortedWith(compareByDescending<Trip> { it.startDate }.thenBy { it.id })
+        .take(FEED_STORY_TRIPS_MAX)
+}
+
+/** « Port-Bleu »: the first step of [day] (as the card of the day of the page of the trip), or null. */
+fun storyPlace(trip: Trip, steps: List<TripStep>, day: LocalDate): String? {
+    val days = TripDays.of(trip)
+    return TripDays.stepsOf(steps, day, days).firstOrNull()?.let(::placeName)
+}
+
+/**
+ * The cards of the stories: one per story created since [since] that still holds something, newest
+ * first, [limit] at most. A story just created, with no server time yet, waits for it.
+ */
+fun storyCards(
+    trips: List<Trip>,
+    stories: List<List<TripStory>>,
+    steps: List<List<TripStep>>,
+    albums: List<List<AlbumPhoto>>,
+    since: Instant,
+    limit: Int,
+): List<StoryFeedCard> =
+    trips.indices.flatMap { i ->
+        val trip = trips[i]
+        stories[i].mapNotNull { story ->
+            val at = story.createdAt
+            if (at == null || at.isBefore(since) || story.size == 0) return@mapNotNull null
+            StoryFeedCard(trip, StoryElements.shown(trip, story, albums[i], storyPlace(trip, steps[i], story.day)), at)
+        }
+    }
+        .sortedWith(compareByDescending<StoryFeedCard> { it.at }.thenBy { it.key })
+        .take(limit)
+
+/** La story du jour (récit 142): the stories of the trips I follow. */
+class StoryFeedSource(
+    private val trips: TripRepository?,
+    private val stories: TripStoryRepository?,
+    private val albums: AlbumPhotoRepository?,
+    private val meId: String,
+    private val today: LocalDate,
+) : FeedSource {
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun cards(window: FeedWindow): Flow<List<FeedCard>> {
+        val repository = trips
+        val storyRepository = stories
+        if (repository == null || storyRepository == null) return flowOf(emptyList())
+        val sinceDay = window.since.atZone(FAMILY_ZONE).toLocalDate()
+        return repository.observeFollowedTrips(meId).catch { emit(emptyList()) }
+            .distinctUntilChanged()
+            .flatMapLatest { followed ->
+                val list = feedStoryTrips(followed, meId, sinceDay, today)
+                if (list.isEmpty()) {
+                    flowOf(emptyList())
+                } else {
+                    // A trip that cannot be read counts as empty: the rest of the gazette still shows.
+                    val perTrip = list.map { trip ->
+                        combine(
+                            storyRepository.observe(trip.id).safe(),
+                            repository.observeSteps(trip.id).safe(),
+                            albums?.observePhotos(tripAlbumFolder(trip.id))?.safe() ?: flowOf(emptyList()),
+                        ) { s, st, a -> Triple(s, st, a) }
+                    }
+                    combine(perTrip) { all ->
+                        storyCards(list, all.map { it.first }, all.map { it.second }, all.map { it.third }, window.since, window.limit)
+                    }
+                }
+            }
+    }
+}
+
+private fun <T> Flow<List<T>>.safe(): Flow<List<T>> = catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
+
+class StoryFeedCard(val trip: Trip, val shown: StoryShown, override val at: Instant) : FeedCard {
+    override val key: String = shown.key
+
+    /** J'aime and comments on the thread of the story (story:{tripId}:{day}), its detail on black. */
+    override val social: FeedSocial = FeedSocial(shown.threadId, title = R.string.story_detail_title, dark = true)
+    override val authorId: String = shown.authorId
+
+    @Composable
+    override fun Content(context: FeedContext) {
+        var open by rememberSaveable(key) { mutableStateOf(false) }
+        val author = context.member(shown.authorId)
+        val companions = StoryElements.companions(trip, shown.authorId, context.family)
+        // The ring stays orange until I open it, again once someone completed it; never for a story of mine alone.
+        val seen = rememberStorySeen(key, shown.size)
+        val unseen = !seen && shown.contributorIds.any { it != context.me.id }
+        val dark = LocalFeedDetailDark.current
+        if (dark) {
+            StoryDarkDetail(shown, author, companions, context, onOpen = { open = true })
+        } else {
+            StoryTicket(
+                shown = shown,
+                author = author,
+                companions = companions,
+                unseen = unseen,
+                member = { context.member(it) },
+                onOpen = { open = true },
+                bar = {
+                    val social = LocalFeedCardSocial.current
+                    val env = LocalFeedSocialEnv.current
+                    if (social != null && env != null) {
+                        CompositionLocalProvider(LocalFeedBarPill provides ActPill) {
+                            FeedSocialBar(social, env, onOpen = { open = true }, onDetail = LocalFeedCardDetail.current)
+                        }
+                    }
+                },
+            )
+        }
+        if (open) StoryViewer(shown, context, LocalFeedSocialEnv.current, onClose = { open = false })
+    }
+}
+
+private val CardCream = Color(0xE6FFFAF2)
+private val Ink = Color(0xFF1B3340)
+private val Soft = Color(0xFF46606E)
+private val BandFrom = Color(0xFF1F6E92)
+private val BandTo = Color(0xFF4C9FC2)
+private val Sticker = Color(0xFFF1BF00)
+private val StickerInk = Color(0xFF3B2412)
+private val RingFrom = Color(0xFFE8743B)
+private val RingMid = Color(0xFFD9487A)
+private val RingSeen = Color(0xFFC9D3DA)
+private val ActPill = Color(0xFFF6EFE4)
+
+/** « JOUR 3 · PORT-BLEU », « JOUR 3 » without a step that day. */
+fun storySticker(dayLabel: String, place: String?): String =
+    listOfNotNull(dayLabel, place).joinToString(" · ").uppercase(Locale.FRENCH)
+
+/**
+ * The ticket of a story, stateless (screenshots): the blue band, the line of who, the cover that
+ * goes from element to element every 5 s when [animate], and [bar] (J'aime, Commenter).
+ */
+@Composable
+fun StoryTicket(
+    shown: StoryShown,
+    author: Member?,
+    companions: List<Member>,
+    unseen: Boolean,
+    member: (String) -> Member?,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+    animate: Boolean = true,
+    bar: @Composable () -> Unit = {},
+) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(20.dp))
+            .background(CardCream),
+    ) {
+        StoryBand(shown)
+        Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 4.dp)) {
+            WhoLine(shown, author, companions, unseen, Ink, Soft)
+            Spacer(Modifier.height(10.dp))
+            StoryCover(shown, member, onOpen, animate, Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(16.dp)))
+            Spacer(Modifier.height(6.dp))
+            bar()
+        }
+    }
+}
+
+/** 84 dp, blue 135°, the yellow sticker leaning −2°, the name of the trip in white, 🎞️ on the right. */
+@Composable
+private fun StoryBand(shown: StoryShown) {
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 84.dp)
+            .background(Brush.linearGradient(listOf(BandFrom, BandTo))),
+    ) {
+        Text(
+            storySticker(stringResource(R.string.story_card_day, shown.dayNumber), shown.place),
+            color = StickerInk,
+            fontSize = 10.sp,
+            fontWeight = FontWeight.Black,
+            letterSpacing = 0.4.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .padding(start = 12.dp, top = 10.dp, end = 72.dp)
+                .rotate(-2f)
+                .clip(RoundedCornerShape(6.dp))
+                .background(Sticker)
+                .padding(horizontal = 8.dp, vertical = 3.dp),
+        )
+        Text(
+            "🎞️",
+            fontSize = 36.sp,
+            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 8.dp).clearAndSetSemantics { },
+        )
+        Text(
+            shown.tripTitle,
+            color = Color.White,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            style = TextStyle(
+                fontFamily = Fredoka,
+                fontSize = 24.sp,
+                lineHeight = 28.sp,
+                fontWeight = FontWeight.SemiBold,
+                shadow = Shadow(Color.Black.copy(alpha = 0.35f), Offset(0f, 1f), 3f),
+            ),
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(start = 14.dp, end = 72.dp, top = 34.dp, bottom = 10.dp)
+                .semantics { heading() },
+        )
+    }
+}
+
+/** The face of the creator in its ring, the faces of the others, « Publiée par … / avec … ». */
+@Composable
+private fun WhoLine(shown: StoryShown, author: Member?, companions: List<Member>, unseen: Boolean, ink: Color, soft: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (author != null) {
+            Box(
+                Modifier
+                    .size(40.dp)
+                    .clip(CircleShape)
+                    .background(if (unseen) Brush.sweepGradient(listOf(RingFrom, RingMid, RingFrom)) else Brush.linearGradient(listOf(RingSeen, RingSeen))),
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(Modifier.size(36.dp).clip(CircleShape).background(CardCream), contentAlignment = Alignment.Center) {
+                    MemberAvatar(author, size = 32.dp)
+                }
+            }
+        }
+        if (companions.isNotEmpty()) {
+            // The others overlap by 8 dp (maquette: 26 dp faces with a white edge of 2 dp).
+            Box {
+                companions.take(4).forEachIndexed { i, m ->
+                    Box(
+                        Modifier
+                            .padding(start = (18 * i).dp)
+                            .clip(CircleShape)
+                            .background(Color.White)
+                            .padding(2.dp),
+                    ) {
+                        MemberAvatar(m, size = 22.dp)
+                    }
+                }
+            }
+        }
+        val by = stringResource(R.string.story_card_by, author?.firstName ?: shown.authorName)
+        val along = companions.takeIf { it.isNotEmpty() }?.let {
+            stringResource(R.string.story_card_with, StoryElements.names(it.map { m -> m.firstName }, stringResource(R.string.story_and)))
+        }
+        Text(
+            buildAnnotatedString {
+                withStyle(SpanStyle(color = ink, fontWeight = FontWeight.ExtraBold)) { append(by) }
+                if (along != null) {
+                    append("\n")
+                    append(along)
+                }
+            },
+            color = soft,
+            fontSize = 12.sp,
+            lineHeight = 15.sp,
+            fontWeight = FontWeight.Bold,
+            maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
+/**
+ * The cover: each element in turn (a video by its first image), its bars at the top, the caption of
+ * the day and « Inès · 19 h 12 · Touche pour voir » on a dark shade. A touch opens the viewer.
+ */
+@Composable
+private fun StoryCover(shown: StoryShown, member: (String) -> Member?, onOpen: () -> Unit, animate: Boolean, modifier: Modifier) {
+    var at by rememberSaveable(shown.key) { mutableIntStateOf(0) }
+    val count = shown.elements.size
+    if (animate && count > 1) {
+        LaunchedEffect(shown.key, count) {
+            while (true) {
+                delay(STORY_PHOTO_MILLIS)
+                at = (at + 1) % count
+            }
+        }
+    }
+    val element = shown.elements.getOrNull(at.coerceIn(0, maxOf(0, count - 1)))
+    val open = stringResource(R.string.story_card_open)
+    Box(modifier.background(Color(0xFF1B1B1B)).clickable(role = Role.Button, onClickLabel = open, onClick = onOpen)) {
+        Crossfade(targetState = element, label = "cover") { shownElement ->
+            if (shownElement != null) {
+                StorageImage(shownElement.imagePath, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            }
+        }
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.65f))))
+        fr.familia.app.feature.trips.story.StoryBars(count, at, 1f, Modifier.padding(10.dp))
+        if (element is StoryElement.Video) {
+            Text("▶", color = Color.White, fontSize = 28.sp, modifier = Modifier.align(Alignment.Center).clearAndSetSemantics { })
+        }
+        Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
+            if (shown.caption.isNotBlank()) {
+                Text(shown.caption, color = Color.White, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(4.dp))
+            }
+            if (element != null) {
+                val name = member(element.authorId)?.firstName ?: element.authorName
+                val time = element.takenAt?.let { formatTime(it.atZone(FAMILY_ZONE).toLocalTime()) }
+                Text(
+                    listOfNotNull(name, time, open).joinToString(" · "),
+                    color = Color.White.copy(alpha = 0.9f),
+                    fontSize = 11.5.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+    }
+}
+
+/** On the black of the detail (its comments): the band, then the cover square, the line of who in white. */
+@Composable
+private fun StoryDarkDetail(shown: StoryShown, author: Member?, companions: List<Member>, context: FeedContext, onOpen: () -> Unit) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        StoryBand(shown)
+        StoryCover(shown, { context.member(it) }, onOpen, animate = true, Modifier.fillMaxWidth().aspectRatio(4f / 5f))
+        Box(Modifier.padding(horizontal = 16.dp)) { WhoLine(shown, author, companions, unseen = false, ink = Color.White, soft = DetailCream) }
+    }
+}

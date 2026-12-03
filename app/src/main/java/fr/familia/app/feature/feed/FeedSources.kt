@@ -50,6 +50,8 @@ fun rememberFeedSources(container: AppContainer?, me: Member, family: Family?, t
             }
             // Le mot de l'étape (fil voyage): never a trip hidden from someone.
             if (family != null) add(WordFeedSource(container?.tripRepository, container?.tripWordRepository, family, me.id, today))
+            // La story du jour (récit 142): one card per trip and per day, for those who follow the trip.
+            add(StoryFeedSource(container?.tripRepository, container?.tripStoryRepository, container?.albumPhotoRepository, me.id, today))
             // Film du jour (récit 108, PRD 156): the same trips as the words.
             if (family != null) add(FilmFeedSource(container?.tripRepository, container?.tripFilmRepository, family, me.id, today))
             // Le film du voyage (récit 142), published by its creator once the trip is over.
