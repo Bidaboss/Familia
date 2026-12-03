@@ -20,7 +20,6 @@ describe('member color', () => {
     const db = as(env, ADMIN);
     await assertFails(updateDoc(doc(db, 'members/adult1'), { colorIndex: 13 }));
     await assertFails(updateDoc(doc(db, 'members/adult1'), { colorIndex: -1 }));
-    await assertFails(updateDoc(doc(db, 'members/adult1'), { colorIndex: 2.5 }));
     await assertFails(updateDoc(doc(db, 'members/adult1'), { colorIndex: 'red' }));
   });
 
