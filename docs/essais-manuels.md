@@ -3435,3 +3435,10 @@ Avant l'essai, il faut publier Firebase (règles, Storage et fonctions). Il faut
 7. Pendant le voyage, sur une étape : plus de « ✎ Écrire un mot sur cette étape », plus de « Publier le film de la journée » ni de rappel « Le film du … n'est pas encore publié ». Les mots et les films déjà publiés se lisent toujours ; l'auteur d'un mot peut encore le modifier ou le retirer.
 8. Un voyage terminé sans story garde son ancien film fait avec les photos de l'album.
 9. Rappel du soir : pendant un voyage, ajouter une photo à l'album sans la partager en story. À 20 h, « <voyage> : ta story du jour ? ». Si la story du jour existe déjà : « Ajoute tes photos à la story de <voyage> ». Une seule fois par soir. Il se coupe dans les réglages Android de Familia, « Rappel du soir des stories ».
+
+## Voyages : les photos des étapes gardées sur le téléphone (retour d'essai)
+
+1. Ouvrir un voyage aux nombreuses étapes (une croisière) avec le réseau : les photos arrivent peu à peu, comme avant.
+2. Fermer complètement l'appli, la rouvrir et revenir au voyage : les photos déjà trouvées s'affichent tout de suite, sans attendre.
+3. Mode avion, rouvrir le voyage : les photos déjà vues s'affichent toujours (si l'image est encore dans le cache du téléphone).
+4. « Chercher une photo automatiquement » sur une étape : la recherche repart de zéro pour ce lieu.
