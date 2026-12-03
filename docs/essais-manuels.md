@@ -3349,3 +3349,10 @@ Avant l'essai, il faut publier Firebase (règles et fonctions).
 2. Aucune réponse, aucun résultat ni aucun nom n'apparaît sur l'image.
 3. Avec une question très longue, rien ne passe sur le bas de l'image.
 4. Le message qui accompagne l'image ne change pas.
+
+## Partages : l'image d'une bonne nouvelle (récit 141)
+
+1. Ouvrir une bonne nouvelle sans photo → « Partager ». L'image est carrée, sur un dégradé bordeaux vers orange : « 🎉 Bonne nouvelle », 🥳, « Une bonne nouvelle de <prénom> » (« d'Inès » devant une voyelle), le début du texte (160 caractères au plus, puis « … »), le bouton « Lis la suite » et « Familia 🌳 ».
+2. Une bonne nouvelle avec photo, partagée par un adulte autorisé (aucun enfant montré, ou ses adultes responsables) : la photo remplit l'image, avec un voile sombre en bas, sans l'emoji.
+3. La même partagée par un adulte qui n'est pas responsable de l'enfant montré : la carte sans photo.
+4. Le message texte ne change pas (« Actualité de … »).

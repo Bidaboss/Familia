@@ -2291,6 +2291,10 @@
     <string name="share_poll_text">Sondage dans Familia : %1$s Réponds ici :</string>
     <string name="share_trip_text">%1$s, %2$s. Le carnet de voyage est dans Familia :</string>
     <string name="share_goodnews_title">Actualité de %1$s</string>
+    <string name="share_goodnews_tag">🎉 Bonne nouvelle</string>
+    <string name="share_goodnews_card_title">Une bonne nouvelle de %1$s</string>
+    <string name="share_goodnews_card_title_vowel">Une bonne nouvelle d\'%1$s</string>
+    <string name="share_goodnews_button">Lis la suite</string>
     <string name="share_goodnews_text">%1$s : « %2$s » Viens réagir dans Familia :</string>
     <string name="share_birthday_text">Anniversaire de %1$s : %2$s le %3$s. On se retrouve dans Familia :</string>
     <!-- Festive image of an event or a birthday (carte C1) -->
