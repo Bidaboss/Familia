@@ -142,6 +142,11 @@ class TimelineActions(
     val choosingStepCover: Boolean = false,
     /** Récit 140: the photos already added to the trip, to choose the one of a step from. */
     val tripPhotos: List<AlbumPhoto> = emptyList(),
+    /** Accès au mot de l'étape A (03/12): the word of each destination, by its step id, and its page; null hides the line. */
+    val words: Map<String, fr.familia.app.core.model.TripWord> = emptyMap(),
+    val onOpenWord: ((stepId: String) -> Unit)? = null,
+    /** Today, for « Écrire un mot »: a word is not written before its step starts (récit 88). */
+    val today: LocalDate? = null,
 )
 
 /**

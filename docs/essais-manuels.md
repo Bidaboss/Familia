@@ -3305,6 +3305,14 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 4. Ajouter un hébergement ou un spot depuis le ＋ du fil : même chose, une seule feuille.
 5. Ouvrir un lieu déjà enregistré : sa fiche ne change pas.
 
+## Voyages : le mot de l'étape dans la carte du jour d'arrivée
+
+1. Ouvrir un voyage en cours et déplier une destination déjà commencée. Dans la carte de son premier jour, sous le premier moment (ou sous « Rien de prévu »), une ligne violette « ✎ Écrire un mot sur cette étape › » apparaît. Toucher n'importe où sur la ligne ouvre « Le mot de l'étape » en écriture.
+2. Écrire le mot et l'enregistrer, puis revenir : la ligne devient rose, avec le rond de l'auteur et « 💬 Le mot de <prénom> sur <étape> › ». La toucher ouvre le mot en lecture.
+3. Sur une destination qui n'a pas encore commencé, il n'y a pas de ligne, parce qu'on n'écrit pas un mot avant le départ.
+4. En suiveur (sans participer) : la ligne rose s'affiche seulement si un mot existe, et elle ouvre la lecture. Il n'y a jamais de ligne violette.
+5. Sur la page d'une destination (« Au programme »), la même ligne apparaît dans la carte du premier jour.
+
 ## Voyages : choisir la photo d'une étape (récit 140)
 
 Avant l'essai, il faut publier Firebase (règles et fonctions).

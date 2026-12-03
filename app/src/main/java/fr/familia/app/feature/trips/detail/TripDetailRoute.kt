@@ -208,6 +208,11 @@ fun TripDetailRoute(
             }
         }
     }
+    val stepWords by remember(tripId) {
+        container?.tripWordRepository?.observeWords(tripId)
+            ?.catch { e -> if (e is kotlinx.coroutines.CancellationException) throw e else emit(emptyMap()) }
+            ?: kotlinx.coroutines.flow.flowOf(emptyMap())
+    }.collectAsStateWithLifecycle(initialValue = emptyMap())
     var voiceStep by rememberSaveable { mutableStateOf<String?>(null) }
     val quickAdd = stay?.let { today ->
         val id = today.step.id
@@ -276,6 +281,10 @@ fun TripDetailRoute(
         choosingStepCover = choosingStep,
         // Only the photos kept in the folder of the trip: the rules name no other (a photo moved in from elsewhere keeps its own).
         tripPhotos = photos.photos.filter { it.folder == fr.familia.app.feature.trips.photos.tripAlbumFolder(tripId) },
+        // Accès au mot de l'étape A (03/12): the line of the word in the card of the day of arrival.
+        words = stepWords,
+        onOpenWord = onOpenWord,
+        today = shown?.today,
     )
     // Retour du 25/11 soir : the car and bus lines of « Le trajet » show their time by road.
     androidx.compose.runtime.CompositionLocalProvider(LocalRoadRoutes provides sharedRoadRoutes) {
