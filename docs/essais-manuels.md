@@ -3312,3 +3312,15 @@ Rien à essayer : un commentaire des règles, un commentaire d'une fonction et d
 3. Sur une destination qui n'a pas encore commencé, il n'y a pas de ligne, parce qu'on n'écrit pas un mot avant le départ.
 4. En suiveur (sans participer) : la ligne rose s'affiche seulement si un mot existe, et elle ouvre la lecture. Il n'y a jamais de ligne violette.
 5. Sur la page d'une destination (« Au programme »), la même ligne apparaît dans la carte du premier jour.
+
+## Voyages : choisir la photo d'une étape (récit 140)
+
+Avant l'essai, il faut publier Firebase (règles et fonctions).
+
+1. Ouvrir la page d'une destination en tant que participant. En haut, la photo de l'étape s'affiche (celle trouvée automatiquement, ou le dessin). Un rond crème en haut à droite ouvre « Photo de l'étape ».
+2. « Choisir dans la galerie » : choisir une photo. Elle remplace la photo de l'étape sur la page et sur la vignette de la liste des étapes, chez tout le monde, avec « Photo de <prénom> ».
+3. « Choisir parmi les photos du voyage » (seulement si l'album du voyage contient des photos) : toucher une photo de la grille. Elle devient la photo de l'étape.
+4. « Remettre la photo automatique » (seulement quand une photo a été choisie) : la photo trouvée automatiquement revient.
+5. En suiveur (sans participer) : on voit la photo choisie, mais pas le rond crème.
+6. Supprimer une étape qui a une photo choisie, puis ajouter une étape au même endroit : elle reprend la photo automatique.
+7. Hors ligne, choisir une photo dans la galerie : un message dit que la photo n'a pas pu être envoyée, et la photo de l'étape ne change pas.

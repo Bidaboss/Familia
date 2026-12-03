@@ -387,6 +387,11 @@
     <string name="trip_cover_sheet_title">Photo du voyage</string>
     <string name="trip_cover_sheet_gallery">Choisir dans la galerie</string>
     <string name="trip_cover_sheet_remove">Retirer la photo envoyée</string>
+    <!-- Récit 140 : la photo choisie pour une étape -->
+    <string name="step_cover_sheet_title">Photo de l\'étape</string>
+    <string name="step_cover_sheet_album">Choisir parmi les photos du voyage</string>
+    <string name="step_cover_sheet_auto">Remettre la photo automatique</string>
+    <string name="step_cover_pick">Mettre cette photo sur l\'étape</string>
     <string name="trip_cover_own_failed">La photo n\'a pas pu être envoyée. Réessaie avec du réseau.</string>
     <string name="place_article_loading">On cherche des infos sur ce lieu…</string>
     <string name="place_article_more">Lire la suite</string>

@@ -35,7 +35,7 @@ data class Member(
     /** Coordonnées (récit 66): optional, for an adult only, set by the member themselves. */
     val phone: String? = null,
     /**
-     * Récit 114: a surnom shown next to the first name (« Marie · Mamie »), never instead of it in
+     * Récit 114: a surnom shown next to the first name (« Gaspard · Papi »), never instead of it in
      * the notices. Set by the member or the admin principal; null when there is none.
      */
     val nickname: String? = null,

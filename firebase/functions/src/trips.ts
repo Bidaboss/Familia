@@ -115,6 +115,20 @@ export async function deleteStepWord(db: Firestore, tripId: string, stepId: stri
   await db.recursiveDelete(db.collection('trips').doc(tripId).collection('words').doc(stepId));
 }
 
+/**
+ * The photo chosen for a deleted step (récit 140): its record, and the files sent for it
+ * (trips/{tripId}/stepcover/{stepId}/). A photo of the album it named stays in the album.
+ */
+export async function deleteStepCover(db: Firestore, tripId: string, stepId: string, removeFiles: (prefix: string) => Promise<void>): Promise<void> {
+  await db.collection('trips').doc(tripId).collection('covers').doc(stepId).delete();
+  await removeFiles(stepCoverFolder(tripId, stepId));
+}
+
+/** Where the photos sent for the cover of a step are, in Storage. */
+export function stepCoverFolder(tripId: string, stepId: string): string {
+  return `trips/${tripId}/stepcover/${stepId}/`;
+}
+
 /** The voice notes of a deleted step (récit 104, règle 35) go with it; their files follow (onTripVoiceNoteDeleted). */
 export async function deleteStepVoiceNotes(db: Firestore, tripId: string, stepId: string): Promise<number> {
   const notes = await db.collection('trips').doc(tripId).collection('voiceNotes').where('stepId', '==', stepId).get();
