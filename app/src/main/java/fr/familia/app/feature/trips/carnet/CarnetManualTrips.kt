@@ -127,7 +127,7 @@ internal fun ManualTripCard(
                             pluralStringResource(R.plurals.carnet_trip_days, trip.days, trip.days),
                             pluralStringResource(R.plurals.carnet_trip_places, trip.places.size, trip.places.size),
                         ).joinToString(" · "),
-                        fontSize = 13.5.sp,
+                        fontSize = 14.sp,
                         color = CarnetColors.Soft,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,

@@ -55,9 +55,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.feature.trips.detail.TripPathColors
 import java.time.DayOfWeek
@@ -199,7 +199,7 @@ fun TripDatesScreen(
                     Surface(shape = CircleShape, color = Color.White, contentColor = Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
                     Text(
                         title ?: stringResource(R.string.trip_dates_title),
-                        fontFamily = Fredoka,
+                        fontFamily = titleFontFamily,
                         fontSize = 24.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
@@ -268,7 +268,7 @@ fun TripDatesScreen(
                     when (line) {
                         is CalendarLine.Month -> Text(
                             line.month.format(monthName),
-                            fontFamily = Fredoka,
+                            fontFamily = titleFontFamily,
                             fontSize = 19.sp,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(start = 18.dp, top = 20.dp, bottom = 6.dp).semantics { heading() },
@@ -322,7 +322,7 @@ private fun HeaderDay(label: String, day: LocalDate?, modifier: Modifier) {
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .semantics(mergeDescendants = true) {},
     ) {
-        Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Ink.copy(alpha = 0.7f))
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ink.copy(alpha = 0.7f))
         Text(
             day?.format(headerDate) ?: stringResource(R.string.trip_dates_none),
             fontSize = 16.sp,

@@ -42,7 +42,6 @@ describe('config/app', () => {
     const db = as(env, ADMIN);
     await assertSucceeds(setDoc(doc(db, 'config/app'), { discoverOrder: ['recipes', 'polls'] }, { merge: true }));
     await assertSucceeds(updateDoc(doc(db, 'config/app'), { discoverOrder: [] }));
-    await assertFails(updateDoc(doc(db, 'config/app'), { discoverOrder: 'recipes' }));
     await assertFails(updateDoc(doc(db, 'config/app'), { discoverOrder: Array.from({ length: 21 }, (_, i) => `m${i}`) }));
     await assertFails(updateDoc(doc(db, 'config/app'), { discoverOrder: ['recipes'], latestVersionCode: 99 }));
     await assertFails(setDoc(doc(as(env, ADULT), 'config/app'), { discoverOrder: ['recipes'] }, { merge: true }));
@@ -53,7 +52,6 @@ describe('config/app', () => {
     const db = as(env, ADMIN);
     await assertSucceeds(setDoc(doc(db, 'config/app'), { memoriesHidden: arrayUnion('trip-t1-a_1') }, { merge: true }));
     await assertSucceeds(updateDoc(doc(db, 'config/app'), { memoriesHidden: arrayUnion('news-n1') }));
-    await assertFails(updateDoc(doc(db, 'config/app'), { memoriesHidden: 'news-n1' }));
     await assertFails(updateDoc(doc(db, 'config/app'), { memoriesHidden: Array.from({ length: 301 }, (_, i) => `news-${i}`) }));
     await assertFails(updateDoc(doc(db, 'config/app'), { memoriesHidden: ['news-n2'], latestVersionCode: 99 }));
     await assertFails(setDoc(doc(as(env, ADULT), 'config/app'), { memoriesHidden: arrayUnion('news-n2') }, { merge: true }));

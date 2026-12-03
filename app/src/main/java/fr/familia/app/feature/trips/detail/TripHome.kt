@@ -42,11 +42,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.share.ShareButton
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.feature.help.HelpButton
@@ -94,7 +94,7 @@ internal fun TripHeader(
         ) {
             countdownBubbleText(countdown)?.let { text ->
                 Box(
-                    Modifier.height(36.dp).shadow(2.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 14.dp),
+                    Modifier.heightIn(min = 36.dp).shadow(2.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1)
@@ -105,7 +105,7 @@ internal fun TripHeader(
                 // A dark shadow under the light text keeps it readable on any satellite tile (C4 of #588).
                 Text(
                     stringResource(R.string.trip_map_credit),
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     color = Color(0xFFDBE7EF),
                     maxLines = 2,
                     textAlign = androidx.compose.ui.text.style.TextAlign.End,
@@ -155,7 +155,7 @@ private fun TitlePill(title: String, participants: List<String>, onEditTrip: (()
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(
                     title,
-                    fontFamily = Fredoka,
+                    fontFamily = titleFontFamily,
                     fontSize = 21.sp,
                     lineHeight = 24.sp,
                     fontWeight = FontWeight.Bold,
@@ -169,7 +169,7 @@ private fun TitlePill(title: String, participants: List<String>, onEditTrip: (()
             if (participants.isNotEmpty()) {
                 Text(
                     names,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = InkSoft,
                     maxLines = 1,
@@ -243,13 +243,13 @@ internal fun TripEnrichPill(onClick: () -> Unit, modifier: Modifier = Modifier) 
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(
-            Modifier.height(36.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFFDEFE6))
+            Modifier.heightIn(min = 36.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFFDEFE6))
                 .border(1.5.dp, Ink, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.trip_enrich_pill_short), fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1)
+            Text(stringResource(R.string.trip_enrich_pill_short), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1)
         }
     }
 }
@@ -399,7 +399,7 @@ internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
         val state = story.startedBy?.let { stringResource(R.string.story_today_started, it) } ?: stringResource(R.string.story_today_none_yet)
         Text(
             "$mine · $state",
-            fontSize = 12.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             color = InkSoft,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -426,7 +426,7 @@ internal fun TripStickyBand(title: String, planned: Int, total: Int, modifier: M
     ) {
         Text(
             title,
-            fontFamily = Fredoka,
+            fontFamily = titleFontFamily,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
             color = Ink,

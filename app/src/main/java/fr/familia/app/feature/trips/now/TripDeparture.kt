@@ -134,7 +134,7 @@ fun TripDepartureCard(state: TripDeparture, onPacking: (() -> Unit)?, onOpen: ()
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 stringResource(if (state.tomorrow) R.string.departure_label_tomorrow else R.string.departure_label_today),
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = TripPathColors.InkSoft,
             )

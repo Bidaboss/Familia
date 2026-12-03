@@ -1,9 +1,11 @@
 package fr.familia.app
 
 import android.content.Intent
+import android.graphics.Color
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
@@ -71,7 +73,11 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        // The app stays light whatever the dark mode of the phone (AUDIT-1): dark icons on the bars.
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.light(LIGHT_SCRIM, DARK_SCRIM),
+        )
         // The tree of the start screen is held only for the short opening: the long one, the
         // welcome, follows at once, and « Aucune » opens as soon as the app is ready (17/11).
         if (WelcomePreferences(this).style == OpeningStyle.Short) holdStartScreen(restored = savedInstanceState != null)
@@ -192,3 +198,7 @@ class MainActivity : ComponentActivity() {
         intent.sharedWish()?.let { sharedWish.value = it }
     }
 }
+
+/** The scrims Android puts behind a 3-button navigation bar (the defaults of enableEdgeToEdge). */
+private val LIGHT_SCRIM = Color.argb(0xE6, 0xFF, 0xFF, 0xFF)
+private val DARK_SCRIM = Color.argb(0x80, 0x1B, 0x1B, 0x1B)

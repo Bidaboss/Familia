@@ -173,7 +173,7 @@ private fun SectionTitle(text: String) {
     Text(
         text.uppercase(),
         color = Label,
-        fontSize = 10.5.sp,
+        fontSize = 14.sp,
         fontWeight = FontWeight.ExtraBold,
         letterSpacing = 0.84.sp,
         modifier = Modifier.padding(start = 4.dp, bottom = 8.dp).semantics { heading() },
@@ -250,7 +250,7 @@ private fun EndFilmCard(
             }
             Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) {
                 Text(stringResource(R.string.story_end_film_watch), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black)
-                Text(line, color = Color.White, fontSize = 11.5.sp, fontWeight = FontWeight.Bold)
+                Text(line, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
         if (film == FilmState.Making || publishing == EndFilmPublish.Working) {
@@ -274,7 +274,7 @@ private fun EndFilmCard(
                 Text(
                     pluralStringResource(R.plurals.story_end_film_travellers, contributors.size, contributors.size),
                     color = Muted,
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
             }
@@ -292,7 +292,7 @@ private fun EndFilmCard(
             published != null -> Text(
                 stringResource(R.string.story_end_film_published, published.authorName),
                 color = Muted,
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(start = 2.dp, top = 10.dp),
             )
@@ -345,7 +345,7 @@ private fun LightButton(text: String, modifier: Modifier, onClick: () -> Unit) {
         colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = Ink),
         modifier = modifier.heightIn(min = 56.dp).padding(vertical = 4.dp),
     ) {
-        Text(text, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, lineHeight = 15.sp)
+        Text(text, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, lineHeight = 18.sp)
     }
 }
 
@@ -377,7 +377,7 @@ private fun StoriesStrip(stories: List<TripStory>, coverOf: (TripStory) -> Story
             }
         }
         if (onOpen != null) {
-            Text(stringResource(R.string.story_end_stories_hint), color = Label, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+            Text(stringResource(R.string.story_end_stories_hint), color = Label, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }

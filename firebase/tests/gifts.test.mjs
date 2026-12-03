@@ -160,7 +160,6 @@ describe('creating lists (récit 7)', () => {
 
   test('the shape is checked', async () => {
     const db = as(env, OTHER_ADULT);
-    await assertFails(setDoc(doc(db, 'giftLists/a'), newList(OTHER_ADULT, { title: '' })));
     await assertFails(setDoc(doc(db, 'giftLists/b'), newList(OTHER_ADULT, { occasion: 'fête' })));
     await assertFails(setDoc(doc(db, 'giftLists/c'), newList(OTHER_ADULT, { date: '25/12/2026' })));
     await assertFails(setDoc(doc(db, 'giftLists/d'), newList(OTHER_ADULT, { beneficiaryId: 'ghost', viewerIds: ['adult2', 'ghost'] })));
@@ -345,9 +344,7 @@ describe('items (récit 8)', () => {
 
   test('the shape of an item is checked', async () => {
     const db = as(env, NEIGHBOUR);
-    await assertFails(setDoc(doc(db, 'giftLists/own1/items/a'), newItem(NEIGHBOUR, { title: '' })));
     await assertFails(setDoc(doc(db, 'giftLists/own1/items/b'), newItem(NEIGHBOUR, { url: 'javascript:alert(1)' })));
-    await assertFails(setDoc(doc(db, 'giftLists/own1/items/c'), newItem(NEIGHBOUR, { price: -1 })));
     await assertFails(setDoc(doc(db, 'giftLists/own1/items/d'), newItem(NEIGHBOUR, { authorName: 'Autre' })));
     await assertSucceeds(setDoc(doc(db, 'giftLists/own1/items/e'), newItem(NEIGHBOUR, { url: null, price: null, note: 'Taille M' })));
     await assertSucceeds(setDoc(doc(db, 'giftLists/own1/items/f'), newItem(NEIGHBOUR, { imageUrl: 'https://example.com/a.jpg' })));

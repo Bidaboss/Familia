@@ -199,7 +199,7 @@ private fun NoveltyCard(card: WhatsNewCard, child: Boolean, isNew: Boolean, onOp
                 stringResource(R.string.whats_new_new_tag).uppercase(java.util.Locale.FRANCE),
                 color = GlassColors.Brown,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 letterSpacing = 0.7.sp,
                 modifier = Modifier
                     .align(Alignment.TopEnd)

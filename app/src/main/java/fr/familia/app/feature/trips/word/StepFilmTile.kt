@@ -358,7 +358,7 @@ private fun FilmCover(cover: String?, title: String, line: String, enabled: Bool
             }
             Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 14.dp, bottom = 10.dp)) {
                 Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                Text(line, color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                Text(line, color = Color.White.copy(alpha = 0.9f), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             }
         }
         if (menu != null) Box(Modifier.align(Alignment.TopEnd)) { menu() }

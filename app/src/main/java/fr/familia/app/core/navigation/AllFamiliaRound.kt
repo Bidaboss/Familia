@@ -83,7 +83,7 @@ fun AllFamiliaRound(news: Int = 0, onClick: () -> Unit, modifier: Modifier = Mod
                     .background(NEWS_YELLOW),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(if (news > 9) "9+" else news.toString(), color = NEWS_INK, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text(if (news > 9) "9+" else news.toString(), color = NEWS_INK, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

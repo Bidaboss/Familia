@@ -1,12 +1,12 @@
 package fr.familia.app.core.theme
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -66,15 +66,16 @@ internal val DarkColors = darkColorScheme(
 )
 
 /**
- * Wraps every Familia screen with its theme and the Argile style, in light or dark mode.
- * [theme] is the one shown on this phone (Réglages › Thème, récit 113): a photo theme, or Contraste
- * fort; Classique, the terracotta Argile while the Thèmes module is off, follows the phone's dark
- * mode, and the others keep their own look (DESIGN-160: the same in dark mode).
+ * Wraps every Familia screen with its theme and the Argile style.
+ * [theme] is the one shown on this phone (Réglages › Thème, récit 113): a photo theme, Contraste
+ * fort or Classique. The app stays light everywhere, whatever the dark mode of the phone (audit
+ * design, AUDIT-1 du 03/12): [darkTheme] is never read from the phone. The dark colors of Classique
+ * are kept for the contrast tests and a dark mode to come, if the family asks for one.
  * Android 12 dynamic color is intentionally not used (see Color.kt).
  */
 @Composable
 fun FamiliaTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
+    darkTheme: Boolean = false,
     theme: FamiliaThemeId = FamiliaThemeId.Classic,
     /** The R1 bis presentation gives Classique its « pépins » (light only); the other themes keep theirs. */
     seeds: Boolean = false,
@@ -131,6 +132,15 @@ object FamiliaClay {
 
 /** The title font chosen on this phone, for the day headers. */
 val LocalTitleFont = staticCompositionLocalOf { TitleFont.Round }
+
+/**
+ * The « Police des titres » chosen on this phone, for a title drawn at its own size (Voyages,
+ * Planning, mises à jour…): never Fredoka written in hard, or Élégante and Sobre would not apply
+ * there (audit design, 03/12).
+ */
+val titleFontFamily: FontFamily
+    @Composable @ReadOnlyComposable
+    get() = LocalTitleFont.current.family
 
 /** Day headers of the planning: the title font and the day color of the theme (Argile: Fredoka, primary). */
 @Composable

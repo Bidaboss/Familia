@@ -83,7 +83,7 @@ internal fun AiLabel(text: String, ai: Boolean) {
             Text(
                 stringResource(R.string.excursion_ai_mark),
                 color = Violet,
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             )
@@ -109,7 +109,7 @@ internal fun ExcursionLinkCard(link: String, onLink: (String) -> Unit, onFill: (
             Text(
                 stringResource(R.string.excursion_ai_link_title),
                 color = Violet,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 0.5.sp,
                 modifier = Modifier.semantics { heading() },
@@ -167,7 +167,7 @@ internal fun ExcursionAiDialog(link: String, currency: String?, onFill: (Excursi
                     Text(stringResource(R.string.excursion_ai_copy_title), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 6.dp).semantics { heading() })
                     Text(stringResource(R.string.excursion_ai_copy_hint), fontSize = 15.sp, fontWeight = FontWeight.Bold)
                     Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().background(Color(0xFFF3F0FB), RoundedCornerShape(14.dp)).padding(12.dp)) {
-                        Text(prompt, fontFamily = FontFamily.Monospace, fontSize = 13.sp, lineHeight = 18.sp, maxLines = 6)
+                        Text(prompt, fontFamily = FontFamily.Monospace, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 6)
                     }
                 }
                 Button(
