@@ -278,7 +278,7 @@ service cloud.firestore {
         && (!('address' in h) || h.address.size() <= 200);
     }
 
-    // Récit 114: a surnom shown next to the first name (« Marie · Mamie »), 1 to 24 characters.
+    // Récit 114: a surnom shown next to the first name (« Gaspard · Papi »), 1 to 24 characters.
     function isNickname(value) {
       return value.size() <= 24;
     }
