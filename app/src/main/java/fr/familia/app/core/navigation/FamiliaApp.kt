@@ -1151,7 +1151,11 @@ fun FamiliaApp(
                     composable<TripStoriesDestination> { entry ->
                         val route = entry.toRoute<TripStoriesDestination>()
                         TripScreenOverMap(container, route.tripId) {
-                            fr.familia.app.feature.trips.story.TripStoriesRoute(container = container, currentMember = currentMember, tripId = route.tripId, share = route.share, onBack = { navController.popBackStack() })
+                            fr.familia.app.feature.trips.story.TripStoriesRoute(
+                                container = container, currentMember = currentMember, tripId = route.tripId, share = route.share, onBack = { navController.popBackStack() },
+                                // ▶ plays the story in the viewer of the gazette (lot 3).
+                                viewer = { story, onClose -> fr.familia.app.feature.trips.story.TripStoryViewer(container, currentMember, route.tripId, story, onClose) },
+                            )
                         }
                     }
                     composable<TripPhrasesDestination> { entry ->

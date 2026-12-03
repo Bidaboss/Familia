@@ -3420,6 +3420,7 @@ Il faut une story : elle se crée depuis l'écran Stories (lot 2). Sans lui, la 
 6. Un deuxième voyageur ajoute ses photos le même jour : la même carte se met à jour, aucune seconde carte.
 7. Un membre qui ne suit pas le voyage ne voit pas la carte.
 8. Avec TalkBack : rien ne défile tout seul ; les actions « Suivante » et « Précédente » sont proposées sur l'élément.
+9. Page du voyage → « Stories » → ▶ d'un jour passé (ou « Voir » de la story du jour) : la même visionneuse s'ouvre, avec ses J'aime et commentaires.
 
 ## Voyages : la story du jour, la fin du voyage (récit 142, 4/4)
 
