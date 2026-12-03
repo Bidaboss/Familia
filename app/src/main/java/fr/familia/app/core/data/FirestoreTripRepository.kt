@@ -197,6 +197,14 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
         awaitClose { registration.remove() }
     }
 
+    override suspend fun ownCoverSenderId(tripId: String): String? = try {
+        db.collection(TRIPS).document(tripId).collection(COVERS).document(OWN_COVER).get().await().getString("byId")
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
     override suspend fun chooseOwnCover(tripId: String, base: String, me: Member) {
         db.collection(TRIPS).document(tripId).collection(COVERS).document(OWN_COVER).set(
             mapOf(

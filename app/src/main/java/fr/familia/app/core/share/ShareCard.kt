@@ -35,6 +35,8 @@ data class ShareContent(
     val link: String,
     val photo: Bitmap? = null,
     val festiveDate: LocalDate? = null,
+    /** A trip (partage d'un voyage v1, 03/12): its kind in the pill of TripShareCard.kt, « ✈️ Voyage » or « 🚢 Croisière ». */
+    val tripTag: String? = null,
 )
 
 /** The text of the message: the text of the item, then the link on its own line, when there is one. */
@@ -55,6 +57,7 @@ private const val ON_SURFACE_VARIANT = 0xFF53443D.toInt()
 /** Draws the image of [content]. No network, no data beyond what the image shows. */
 fun drawShareCard(context: Context, content: ShareContent): Bitmap {
     content.festiveDate?.let { return drawEventShareCard(context, content, it) }
+    content.tripTag?.let { return drawTripShareCard(context, content, it) }
     val bitmap = Bitmap.createBitmap(SIZE, SIZE, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
     canvas.drawColor(BACKGROUND)

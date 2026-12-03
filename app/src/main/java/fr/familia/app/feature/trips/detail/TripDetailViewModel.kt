@@ -67,6 +67,8 @@ sealed interface TripDetailUiState {
         val households: List<fr.familia.app.core.model.Household> = emptyList(),
         /** The participants come from several households: « Comptes » shows (règle 40). */
         val severalHouseholds: Boolean = false,
+        /** The family, for carte EXPERT-2 when the trip is shared with its photo. */
+        val members: List<fr.familia.app.core.model.Member> = emptyList(),
     ) : TripDetailUiState
 }
 
@@ -253,6 +255,7 @@ class TripDetailViewModel(
             people = trip.participantIds.mapNotNull { id -> family.members.firstOrNull { it.id == id } },
             households = family.households,
             severalHouseholds = hasSeveralHouseholds(trip.participantIds.mapNotNull { id -> family.members.firstOrNull { it.id == id } }),
+            members = family.members,
         )
     }
 }

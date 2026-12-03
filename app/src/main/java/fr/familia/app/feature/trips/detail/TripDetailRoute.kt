@@ -208,6 +208,34 @@ fun TripDetailRoute(
             }
         }
     }
+    // Partage d'un voyage v1 (03/12): the photo of the trip on the image when carte EXPERT-2 allows it, else the globe.
+    var sharing by remember { mutableStateOf(false) }
+    val shareTrip: (TripDetailUiState.Success) -> Unit = { success ->
+        if (!sharing) {
+            sharing = true
+            scope.launch {
+                try {
+                    val path = ownCover?.url?.takeUnless { it.startsWith("https://") }
+                    val photo = if (path != null && repo != null &&
+                        fr.familia.app.core.share.tripCoverAllowed(currentMember.id, repo.ownCoverSenderId(tripId), success.members)
+                    ) {
+                        try {
+                            fr.familia.app.core.share.sharePhoto(container?.photoStorage, path)
+                        } catch (e: kotlinx.coroutines.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            null
+                        }
+                    } else {
+                        null
+                    }
+                    share(context, tripShare(context, success.trip, success.today, photo))
+                } finally {
+                    sharing = false
+                }
+            }
+        }
+    }
     val stepWords by remember(tripId) {
         container?.tripWordRepository?.observeWords(tripId)
             ?.catch { e -> if (e is kotlinx.coroutines.CancellationException) throw e else emit(emptyMap()) }
@@ -348,7 +376,7 @@ fun TripDetailRoute(
                 onOwnPhoto = ownPhoto.takeIf { success.canSendCover && repo != null && ownSaver != null },
             )
         },
-        onShare = shown?.takeIf { it.canShare }?.let { success -> { share(context, tripShare(context, success.trip, success.today)) } },
+        onShare = shown?.takeIf { it.canShare }?.let { success -> { shareTrip(success) } },
     )
     }
     val recordAt = voiceStep

@@ -3333,3 +3333,12 @@ Avant l'essai, il faut publier Firebase (règles et fonctions).
 4. Sur une étape qui a déjà une photo trouvée automatiquement, la ligne est là aussi et relance la recherche.
 5. Sur une étape qui a une photo choisie (galerie ou photos du voyage), la ligne n'apparaît pas : seule « Remettre la photo automatique » est proposée.
 6. En suiveur, il n'y a pas de rond crème, donc pas de ligne.
+
+## Voyages : l'image de partage d'un voyage
+
+1. Sur un voyage suivi par toute la famille et qui a une photo (« Photo du voyage », envoyée par un adulte), toucher « Partager ». L'image est carrée : la photo plein cadre, la pastille « ✈️ Voyage » (ou « 🚢 Croisière ») en haut à gauche, le titre en gros sur deux lignes au plus, les dates sur une ligne (« 30 août → 12 septembre 2027 »), puis « Découvre le carnet » et « Familia 🌳 » en bas.
+2. Sur un voyage sans photo : fond bleu clair, un globe avec un trajet en pointillés, le même texte en couleurs sombres, « Familia 🌳 » en brique.
+3. Un titre très long est coupé après deux lignes par « … », et rien ne passe sur le bas de l'image.
+4. Si la photo du voyage a été envoyée par un enfant, seul un de ses adultes responsables partage l'image avec la photo ; pour les autres, c'est le globe.
+5. Hors ligne avec une photo : le partage part quand même, avec le globe.
+6. Le message qui accompagne l'image ne change pas : le titre, les dates et le lien.

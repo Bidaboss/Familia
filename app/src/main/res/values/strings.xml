@@ -2292,6 +2292,9 @@
     <string name="share_birthday_text">Anniversaire de %1$s : %2$s le %3$s. On se retrouve dans Familia :</string>
     <!-- Festive image of an event or a birthday (carte C1) -->
     <string name="share_card_join">Rejoins-nous</string>
+    <string name="share_trip_tag_trip">✈️ Voyage</string>
+    <string name="share_trip_tag_cruise">🚢 Croisière</string>
+    <string name="share_trip_card_open">Découvre le carnet</string>
     <string name="share_card_brand">%1$s 🌳</string>
     <string name="share_card_time">🕑 %1$s</string>
     <string name="share_card_place">📍 %1$s</string>

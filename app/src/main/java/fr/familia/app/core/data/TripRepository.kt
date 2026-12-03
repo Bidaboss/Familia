@@ -67,6 +67,9 @@ interface TripRepository {
     /** The photo added by hand for the cover of the trip (récit 124 b), by its path in Storage; null: none. */
     fun observeOwnCover(tripId: String): Flow<fr.familia.app.core.place.PlacePhoto?> = kotlinx.coroutines.flow.flowOf(null)
 
+    /** Who sent the photo of the cover (byId), for carte EXPERT-2 when the trip is shared; null: none, or not readable. */
+    suspend fun ownCoverSenderId(tripId: String): String? = null
+
     /**
      * [me] puts their own photo, sent beforehand to Storage at [base] (récit 124 b), on the cover of
      * the trip, credited « Photo de » and their first name ([observeOwnCover]).
