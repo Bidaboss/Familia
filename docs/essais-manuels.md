@@ -3378,3 +3378,16 @@ Rien ne change à l'écran : ce lot pose les règles, le serveur et le modèle d
 1. Après « Publier Firebase », l'appli s'ouvre comme avant ; un voyage, ses mots d'étape et ses films déjà publiés se lisent toujours.
 2. Supprimer une photo de l'album d'un voyage : rien d'autre ne bouge (aucune story n'existe encore).
 3. Les tests automatiques couvrent les règles : une seule story par jour, 10 éléments dont 2 vidéos au plus, chacun retire les siens, la légende au créateur, la story entière au créateur et à l'admin.
+
+## Voyages : la story du jour dans la gazette et sa visionneuse (récit 142, 3/4)
+
+Il faut une story : elle se crée depuis l'écran Stories (lot 2). Sans lui, la carte n'apparaît pas encore.
+
+1. Un voyageur partage la story du jour : chez ceux qui suivent le voyage, une carte « ticket » arrive dans la gazette, au groupe du jour : bandeau bleu avec le nom du voyage, pastille jaune « JOUR 3 · LIEU », 🎞️, puis une seule ligne « Publiée par … / avec … » (tous les participants), puis la photo.
+2. L'anneau autour du visage du créateur est orange tant que la story n'a pas été ouverte sur ce téléphone, gris ensuite ; il redevient orange quand quelqu'un la complète.
+3. La photo de la carte change toute seule toutes les 5 s ; un toucher ouvre la visionneuse noire.
+4. Visionneuse : une photo dure 5 s, une vidéo se lit avec le son jusqu'au bout (🔇 coupe le son), toucher à droite = suivante, à gauche = précédente, garder appuyé = pause, glisser vers le bas ou ✕ = fermer. Le visage et le prénom de l'auteur sont sur chaque élément, la légende du jour en bas.
+5. ♥ donne ou retire un J'aime ; 💬 ou « Écrire un commentaire… » ouvre les commentaires de la story (la story attend pendant ce temps). Les mêmes J'aime et commentaires se voient sous la carte.
+6. Un deuxième voyageur ajoute ses photos le même jour : la même carte se met à jour, aucune seconde carte.
+7. Un membre qui ne suit pas le voyage ne voit pas la carte.
+8. Avec TalkBack : rien ne défile tout seul ; les actions « Suivante » et « Précédente » sont proposées sur l'élément.
