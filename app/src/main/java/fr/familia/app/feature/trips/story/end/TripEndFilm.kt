@@ -134,6 +134,6 @@ fun storyContributors(stories: List<TripStory>): List<String> =
     stories.sortedBy { it.day }.flatMap { s -> listOf(s.authorId) + s.entries.keys }.distinct()
         .filter { id -> stories.any { (it.entries[id]?.size ?: 0) > 0 } }
 
-/** The creator of the trip publishes its film once the trip is over, once (DESIGN-3, Kévin 03/12). */
+/** The creator of the trip publishes its film once the trip is over, once (DESIGN-3, validé par l'admin le 03/12). */
 fun canPublishEndFilm(trip: Trip, meId: String, today: LocalDate, published: Boolean): Boolean =
     !published && isTripOver(trip, today) && trip.creatorId == meId
