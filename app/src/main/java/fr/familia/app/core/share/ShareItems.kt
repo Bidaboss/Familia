@@ -2,6 +2,7 @@ package fr.familia.app.core.share
 
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.model.TripKind
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
@@ -90,9 +91,10 @@ internal fun elides(name: String): Boolean =
 
 /**
  * A trip: its title and its dates only. Neither the participants, the steps, the arrivals nor the
- * photos go out; without a photo, the rule of carte EXPERT-2 has nothing to check.
+ * album go out. The image (partage d'un voyage v1, 03/12) shows the photo of the trip when
+ * [tripCoverAllowed] said yes ([photo]), else the blue globe, the same for every trip.
  */
-fun tripShare(context: Context, trip: Trip, today: LocalDate = familyToday()): ShareContent {
+fun tripShare(context: Context, trip: Trip, today: LocalDate = familyToday(), photo: Bitmap? = null): ShareContent {
     val start = lower(formatDay(trip.startDate, today))
     val dates = if (trip.startDate == trip.endDate) {
         context.getString(R.string.trip_dates_one_day, start)
@@ -101,9 +103,11 @@ fun tripShare(context: Context, trip: Trip, today: LocalDate = familyToday()): S
     }
     return ShareContent(
         title = trip.title,
-        lines = listOf(dates),
+        lines = listOf(tripCardDates(trip.startDate, trip.endDate)),
         text = context.getString(R.string.share_trip_text, trip.title, lower(dates)),
         link = shareLink(ShareKind.Trip, trip.id),
+        photo = photo,
+        tripTag = context.getString(if (trip.kind == TripKind.Cruise) R.string.share_trip_tag_cruise else R.string.share_trip_tag_trip),
     )
 }
 

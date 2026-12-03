@@ -83,3 +83,14 @@ fun goodNewsPhotoAllowed(news: GoodNews, sharerId: String, family: Family): Bool
     }
     return photoAllowed(sharerId, shown.filter { it.profile != MemberProfile.Adult }.map { it.parentIds })
 }
+
+/**
+ * Carte EXPERT-2 for the photo of a trip (partage d'un voyage, 03/12): the photo added by hand goes
+ * out with the trip, as the book of recipes does, by who sent it: an adult's photo goes; a child's
+ * only when [sharerId] is one of its responsible adults. When in doubt it stays: no sender known,
+ * or one who left the family.
+ */
+fun tripCoverAllowed(sharerId: String, senderId: String?, members: Collection<fr.familia.app.core.model.Member>): Boolean {
+    val sender = members.firstOrNull { it.id == senderId } ?: return false
+    return sender.profile == MemberProfile.Adult || photoAllowed(sharerId, listOf(sender.parentIds))
+}
