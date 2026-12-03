@@ -178,7 +178,7 @@ jobs:
           {
             echo "### Empreinte de la clé de test"
             echo '```'
-            "$apksigner" verify --print-certs "$apk" | grep -E "SHA-1|SHA-256" | head -n 2
+            "$apksigner" verify --print-certs "$apk" | grep -E "SHA-1|SHA-256" | head -n 2 | tee /dev/stderr
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
