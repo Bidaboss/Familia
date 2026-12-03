@@ -22,6 +22,7 @@ object NotificationChannels {
     const val HELP_REQUESTS = "helpRequests"
     const val GOOD_NEWS = "goodNews"
     const val TRIPS = "trips"
+    const val STORY_REMINDER = "storyReminder"
     const val COMMENTS = "comments"
     const val WEEKLY = "weekly"
     const val ADMIN = "admin"
@@ -43,6 +44,8 @@ object NotificationChannels {
         Spec(HELP_REQUESTS, R.string.channel_help_requests, R.string.channel_help_requests_description, NotificationManager.IMPORTANCE_HIGH),
         Spec(GOOD_NEWS, R.string.channel_good_news, R.string.channel_good_news_description, NotificationManager.IMPORTANCE_DEFAULT),
         Spec(TRIPS, R.string.channel_trips, R.string.channel_trips_description, NotificationManager.IMPORTANCE_DEFAULT),
+        // Le rappel du soir des stories (récit 142, règle 11): turned off here, apart from the trips.
+        Spec(STORY_REMINDER, R.string.channel_story_reminder, R.string.channel_story_reminder_description, NotificationManager.IMPORTANCE_DEFAULT),
         // Grouped reactions to one's Bonnes nouvelles (PRD rév. 174) and the comments of an event (récit 28).
         Spec(
             COMMENTS, R.string.channel_comments, R.string.channel_comments_description, NotificationManager.IMPORTANCE_DEFAULT,

@@ -327,10 +327,8 @@ private fun PickPhoto(photo: AlbumPhoto, rank: Int, modifier: Modifier, onClick:
 @Composable
 private fun ReadWord(state: StepWordUiState.Ready, actions: StepWordActions) {
     val word = state.word
-    if (word == null) {
-        Text(stringResource(R.string.word_empty_follower), style = MaterialTheme.typography.bodyLarge, color = TripPathColors.Ink)
-        return
-    }
+    // No word on this step: nothing to say (the story of the day replaced it, récit 142).
+    if (word == null) return
     FormTile(Icons.Outlined.FavoriteBorder, stringResource(R.string.word_title)) {
         // The face of the author, their name, the day and the hour (photos C).
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {

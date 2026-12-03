@@ -527,16 +527,14 @@ internal sealed interface WordAccess {
 }
 
 /**
- * The line of the word of [step], or none: a word written is read by all who see the trip; who goes
- * writes one once the step has started (récit 88, the same rights as before), never before.
+ * The line of the word of [step], or none: a word written is read by all who see the trip (récit 88).
+ * Since the story of the day (récit 142), no new word is offered.
  */
 internal fun wordAccess(step: TripStep, actions: TimelineActions): WordAccess? {
     if (actions.onOpenWord == null) return null
     actions.words[step.id]?.let { return WordAccess.Read(it.authorName) }
-    val today = actions.today ?: return null
-    // A follower reads, never writes (onAddPlace is null for who does not go).
-    if (actions.onAddPlace == null) return null
-    return WordAccess.Write.takeIf { StepArrivalDay.hasStarted(step, today) }
+    // La story du jour (récit 142) replaces the word of the step: a word written stays readable, no new one.
+    return null
 }
 
 /** The line of the word of [row] for the card of its day of arrival, or null when there is none. */

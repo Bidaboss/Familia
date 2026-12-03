@@ -34,12 +34,30 @@ data class FilmAiOptions(
     val voiceOver: Boolean = false,
 )
 
-/** One sequence of the film: a destination, its photos and its word. */
-data class FilmAiSequence(val place: String, val photos: List<AlbumPhoto>, val comment: String?)
+/**
+ * One sequence of the film: a destination with its photos and its word, or a day of the stories
+ * (récit 142) with its photos, the thumbnails of its videos ([videoThumbnails], Storage paths) and
+ * its caption.
+ */
+data class FilmAiSequence(
+    val place: String,
+    val photos: List<AlbumPhoto>,
+    val comment: String?,
+    val videoThumbnails: List<String> = emptyList(),
+) {
+    /** What is exported for it, in its order: the photos, then the image of each video. */
+    val paths: List<String> get() = photos.map { it.photoPath } + videoThumbnails
+}
 
-/** What the film is of: a step (« la destination « Ajaccio » ») or the whole trip. */
-data class FilmAiSubject(val isTrip: Boolean, val name: String, val sequences: List<FilmAiSequence>) {
+/**
+ * What the film is of: a step (« la destination « Ajaccio » ») or the whole trip; [byDay] when its
+ * sequences are the stories of the trip, one a day (récit 142), the caption of the day for the word.
+ */
+data class FilmAiSubject(val isTrip: Boolean, val name: String, val sequences: List<FilmAiSequence>, val byDay: Boolean = false) {
     val photos: List<AlbumPhoto> get() = sequences.flatMap { it.photos }
+
+    /** Photos and videos: what may be sent along. */
+    val elementCount: Int get() = sequences.sumOf { it.photos.size + it.videoThumbnails.size }
 }
 
 /** The sequences of the trip, in the order of « Le trajet », each with its photos oldest first and its word. */
@@ -67,17 +85,30 @@ private fun oneLine(text: String, max: Int = 160): String {
 /** The prompt, as the prototype writes it (v75). No first name of the family goes in it. */
 fun filmAiPrompt(subject: FilmAiSubject, options: FilmAiOptions): String {
     val what = if (subject.isTrip) "le voyage « ${subject.name} »" else "la destination « ${subject.name} »"
+    // The stories (récit 142): the caption of the day is the word, the videos are counted apart.
+    val said = if (subject.byDay) "légende" else "commentaire"
     val lines = subject.sequences.mapIndexed { i, s ->
-        val count = if (s.photos.size == 1) "1 photo" else "${s.photos.size} photos"
-        val comment = s.comment?.takeIf { it.isNotBlank() }?.let { " — commentaire : « ${oneLine(it)} »" }.orEmpty()
+        val photos = when (s.photos.size) {
+            0 -> null
+            1 -> "1 photo"
+            else -> "${s.photos.size} photos"
+        }
+        val videos = when (s.videoThumbnails.size) {
+            0 -> null
+            1 -> "1 vidéo"
+            else -> "${s.videoThumbnails.size} vidéos"
+        }
+        val count = listOfNotNull(photos, videos).joinToString(" et ").ifEmpty { "0 photo" }
+        val comment = s.comment?.takeIf { it.isNotBlank() }?.let { " — $said : « ${oneLine(it)} »" }.orEmpty()
         "${i + 1}. ${s.place} : $count$comment"
     }
     return buildString {
         appendLine("Tu es monteur vidéo. Crée un film vertical (1080 × 1920, format story) de ${options.length.label} pour $what.")
         appendLine("Ambiance : ${options.ambiance.label} — ${options.ambiance.look}.")
-        appendLine("Musique : ${if (options.music) "oui, adaptée au style" else "non"}. Voix off : ${if (options.voiceOver) "oui, lue à partir des commentaires" else "non"}.")
-        appendLine("Affiche les commentaires en bas des photos.")
-        appendLine("Ordre des séquences (une par destination) :")
+        appendLine("Musique : ${if (options.music) "oui, adaptée au style" else "non"}. Voix off : ${if (options.voiceOver) "oui, lue à partir des ${said}s" else "non"}.")
+        appendLine("Affiche les ${said}s en bas des photos.")
+        if (subject.sequences.any { it.videoThumbnails.isNotEmpty() }) appendLine("Pour chaque vidéo, seule son image est jointe : utilise-la comme un plan fixe.")
+        appendLine(if (subject.byDay) "Ordre des séquences (une par journée) :" else "Ordre des séquences (une par destination) :")
         lines.forEach { appendLine(it) }
         append("Garde l'ordre chronologique, des transitions douces, et termine par le titre ")
         append(if (subject.isTrip) "du voyage." else "de la destination.")
@@ -86,6 +117,19 @@ fun filmAiPrompt(subject: FilmAiSubject, options: FilmAiOptions): String {
 
 /** An AI app takes a few photos at once: at most this many are exported, spread over the sequences. */
 const val FILM_AI_MAX_PHOTOS = 20
+
+/**
+ * What to export, as Storage paths, in the order of the film: [FILM_AI_MAX_PHOTOS] at most, the
+ * image of each video counted as one (récit 142, PRODUIT 03/12), at least one per sequence.
+ */
+fun filmAiExportPaths(subject: FilmAiSubject): List<String> {
+    val total = subject.elementCount
+    if (total <= FILM_AI_MAX_PHOTOS) return subject.sequences.flatMap { it.paths }
+    val room = FILM_AI_MAX_PHOTOS.coerceAtLeast(subject.sequences.size)
+    return subject.sequences.filter { it.paths.isNotEmpty() }.flatMap { s ->
+        thin(s.paths, (s.paths.size.toDouble() * room / total).toInt().coerceIn(1, s.paths.size))
+    }
+}
 
 /** The photos to export, in the order of the film, [FILM_AI_MAX_PHOTOS] at most, at least one per sequence. */
 fun filmAiExportPhotos(subject: FilmAiSubject): List<AlbumPhoto> {

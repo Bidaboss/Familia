@@ -50,9 +50,9 @@ class DayProgrammeTest {
     private val word = TripWord("s1", "Très beau port.", emptyList(), "m1", "Gaspard")
 
     @Test
-    fun `who goes writes a word once the step has started, not before`() {
+    fun `no new word since the story of the day, even for who goes`() {
         val goes = TimelineActions(onOpenWord = {}, onAddPlace = { _, _, _ -> }, today = LocalDate.of(2027, 9, 2))
-        assertEquals(WordAccess.Write, wordAccess(stay, goes))
+        assertNull(wordAccess(stay, goes))
         assertNull(wordAccess(stay, TimelineActions(onOpenWord = {}, onAddPlace = { _, _, _ -> }, today = LocalDate.of(2027, 9, 1))))
     }
 

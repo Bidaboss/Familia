@@ -143,8 +143,9 @@ fun StepFilm(
     // A photo added or taken off since the film was made: it is made again at the next « Voir » (C1).
     LaunchedEffect(stepPhotos) { filmViewModel.keepFor(stepPhotos) }
     val actions = remember(filmViewModel, stepPhotos) { FilmActions(onMake = { filmViewModel.make(stepPhotos) }, onCancel = filmViewModel::cancel) }
-    // Only a participant publishes, as the rules say; never in « Voir comme » (no repository there).
-    val canPublish = trip != null && me != null && me.id in trip.participantIds && publisher.canPublish
+    // La story du jour (récit 142): no film of the day to publish any more, nor its reminder; the films
+    // already published stay to watch below. The film of the trip is made of the stories at the end.
+    val canPublish = false
     val day = if (canPublish && trip != null) dayToPublish(stepPhotos, films, stepId, trip, today) else null
     val publish: (LocalDate) -> Unit = { d -> if (me != null) publisher.publish(me, d, stepPhotos) }
     val repository = container?.tripFilmRepository
