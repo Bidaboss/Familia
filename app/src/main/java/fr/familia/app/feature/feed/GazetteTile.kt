@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.FamGazette
+import fr.familia.app.core.theme.FamGazetteShapes
 import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.ui.LocalMemberPhotos
 
@@ -150,7 +152,7 @@ internal fun gazetteBigFont(): Boolean = LocalDensity.current.fontScale > GAZETT
 @Composable
 internal fun gazetteIconsOnly(): Boolean = gazetteBigFont() || LocalConfiguration.current.screenWidthDp < GAZETTE_NARROW_DP
 
-private val TileShape = RoundedCornerShape(26.dp)
+private val TileShape = FamGazetteShapes.Tile
 
 /** The room between two tiles (spec §1); the margin of the screen is the fil's. */
 val GazetteTileGap = 18.dp
@@ -255,7 +257,7 @@ fun GazetteMemberBand(
                 modifier = Modifier
                     .padding(start = 4.dp)
                     .size(56.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(FamGazetteShapes.Button)
                     .clickable(role = Role.Button, onClick = onMenu)
                     .clearAndSetSemantics {
                         contentDescription = menuLabel
@@ -325,7 +327,7 @@ fun GazetteLabel(label: String, modifier: Modifier = Modifier) {
         maxLines = 1,
         softWrap = false,
         modifier = modifier
-            .clip(RoundedCornerShape(11.dp))
+            .clip(FamGazetteShapes.Label)
             .background(FamGazette.Label)
             .padding(horizontal = 9.dp, vertical = 2.dp),
     )
@@ -378,7 +380,13 @@ fun GazetteAvatar(member: Member?, name: String) {
  * « › » on the right.
  */
 @Composable
-fun GazetteActionFoot(text: String, onClick: (() -> Unit)?, chevron: Boolean = onClick != null) {
+fun GazetteActionFoot(
+    text: String,
+    onClick: (() -> Unit)?,
+    chevron: Boolean = onClick != null,
+    /** « Replié », « Déplié »: what a reader of the screen says of a foot that folds. */
+    state: String? = null,
+) {
     val palette = LocalGazettePalette.current
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -386,6 +394,7 @@ fun GazetteActionFoot(text: String, onClick: (() -> Unit)?, chevron: Boolean = o
             .fillMaxWidth()
             .heightIn(min = if (gazetteBigFont()) 64.dp else 56.dp)
             .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .then(if (state != null) Modifier.semantics { stateDescription = state } else Modifier)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(text, color = palette.text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
@@ -442,7 +451,7 @@ internal fun GazetteMemberFoot(
             modifier = Modifier
                 .heightIn(min = 56.dp)
                 .widthIn(min = 56.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(FamGazetteShapes.Button)
                 .then(if (readOnly) Modifier else Modifier.combinedClickable(onClick = onLike, onLongClick = onChoose))
                 .padding(horizontal = 10.dp)
                 .clearAndSetSemantics {
@@ -467,7 +476,7 @@ internal fun GazetteMemberFoot(
                 modifier = Modifier
                     .heightIn(min = 56.dp)
                     .widthIn(min = 56.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(FamGazetteShapes.Button)
                     .clickable(role = Role.Button, onClick = comment)
                     .padding(horizontal = 10.dp)
                     .clearAndSetSemantics {
@@ -490,7 +499,7 @@ internal fun GazetteMemberFoot(
                 modifier = Modifier
                     .heightIn(min = 56.dp)
                     .widthIn(min = 56.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(FamGazetteShapes.Pill)
                     .then(if (onWho != null) Modifier.clickable(onClickLabel = whoTitle, role = Role.Button, onClick = onWho) else Modifier)
                     .clearAndSetSemantics {
                         contentDescription = "$summary. $whoTitle"
@@ -505,7 +514,7 @@ internal fun GazetteMemberFoot(
                     maxLines = 1,
                     modifier = Modifier
                         .heightIn(min = 40.dp)
-                        .background(palette.reactionsPill, RoundedCornerShape(20.dp))
+                        .background(palette.reactionsPill, FamGazetteShapes.Pill)
                         .wrapContentHeight(Alignment.CenterVertically)
                         .padding(horizontal = 14.dp),
                 )
@@ -532,11 +541,13 @@ fun GazetteMemberTicket(
     onOpen: (() -> Unit)?,
     modifier: Modifier = Modifier,
     onMenu: (() -> Unit)? = null,
+    /** Terracotta; blue for the trip (spec §2). */
+    band: GazetteBand = GazetteBand.Member,
     top: (@Composable () -> Unit)? = null,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     GazetteTile(
-        band = { GazetteMemberBand(member, name, subtitle, emoji, onMenu = onMenu) },
+        band = { GazetteMemberBand(member, name, subtitle, emoji, band = band, onMenu = onMenu) },
         onOpen = onOpen,
         modifier = modifier,
     ) {
@@ -547,7 +558,7 @@ fun GazetteMemberTicket(
 }
 
 /** The text of a publication (spec §5): serif 20 sp, no quotes. */
-val GazettePostStyle = TextStyle(fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 27.sp)
+val GazettePostStyle = TextStyle(fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold)
 
 /**
  * The mosaic of an album under the band (spec §5): full width, 190 high, 3 apart, 1 photo alone, 2
@@ -594,5 +605,86 @@ fun GazetteMosaic(paths: List<String>, modifier: Modifier = Modifier) {
                 }
             }
         }
+    }
+}
+
+/** « VEN. 4 DÉC. »: the yellow label of a day (spec §4). */
+fun gazetteDayLabel(day: java.time.LocalDate): String =
+    java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.FRENCH).format(day).uppercase(java.util.Locale.FRENCH)
+
+/** « DÉCEMBRE », « 3 DÉC. 2025 »: the yellow label of a month, of a day of another year. */
+fun gazetteMonthLabel(month: java.time.YearMonth): String =
+    month.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.FRENCH).uppercase(java.util.Locale.FRENCH)
+
+fun gazetteDateLabel(day: java.time.LocalDate): String =
+    java.time.format.DateTimeFormatter.ofPattern("d MMM yyyy", java.util.Locale.FRENCH).format(day).uppercase(java.util.Locale.FRENCH)
+
+/**
+ * An automatic tile (spec §4, §5, §6): the light band of [band] with [title], the yellow [label]
+ * and [emoji]; the cream body with [content]; the foot with its one [action], « › » on the right.
+ */
+@Composable
+fun GazetteAutoTile(
+    title: String,
+    label: String?,
+    emoji: String,
+    band: GazetteBand,
+    action: String?,
+    onAction: (() -> Unit)?,
+    onOpen: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    GazetteTile(
+        band = { GazetteLightBand(title, label, emoji, band) },
+        onOpen = onOpen,
+        modifier = modifier,
+        foot = action?.let { { GazetteActionFoot(it, onAction) } },
+    ) { GazetteBody(content = content) }
+}
+
+/** The bar of the défi (spec §9): 10 high, the blue of the band on the track, never pale. */
+@Composable
+fun GazetteProgress(fraction: Float, modifier: Modifier = Modifier) {
+    Box(
+        modifier
+            .fillMaxWidth()
+            .height(10.dp)
+            .clip(FamGazetteShapes.Bar)
+            .background(FamGazette.Track),
+    ) {
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().background(FamGazette.Blue))
+    }
+}
+
+/**
+ * A pill of answer (spec §5, §7, §9): 44 high in a touch of 56, white with a beige edge (brown in
+ * dark mode), the text across, centred.
+ */
+@Composable
+fun GazetteAnswer(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    val palette = LocalGazettePalette.current
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(FamGazetteShapes.Answer)
+            .clickable(role = Role.Button, onClick = onClick),
+    ) {
+        Text(
+            text,
+            color = palette.text,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.ExtraBold,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 44.dp)
+                .border(2.dp, palette.chipEdge, FamGazetteShapes.Answer)
+                .background(palette.chip, FamGazetteShapes.Answer)
+                .wrapContentHeight(Alignment.CenterVertically)
+                .padding(horizontal = 14.dp),
+        )
     }
 }

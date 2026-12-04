@@ -49,8 +49,8 @@
     <string name="defis_color_teal">Lagon</string>
     <string name="defis_color_cocoa">Cacao</string>
     <string name="feed_tag_defi">Défi</string>
-    <string name="defi_card_new">NOUVEAU DÉFI !</string>
-    <string name="defi_card_of_month">Défi %1$s</string>
+    <string name="defi_card_title">Défi du mois</string>
+    <string name="defi_card_new_label">NOUVEAU</string>
     <string name="defi_card_took">%1$d / %2$d ont participé</string>
     <string name="defi_card_last_day">dernier jour</string>
     <plurals name="defi_card_days_left">

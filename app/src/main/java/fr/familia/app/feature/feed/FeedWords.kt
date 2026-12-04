@@ -1,5 +1,9 @@
 package fr.familia.app.feature.feed
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
@@ -119,34 +123,32 @@ class WordFeedCard(
         val navigation = LocalFeedNavigation.current
         val tone = FeedTone.Green
         val author = context.member(word.authorId)
-        FeedCardShell(
-            tag = FeedTag.Trip,
-            tone = tone,
+        // The « ticket » v2 (spec-tuiles-gazette-v2 §2): the trip in blue, who wrote in the band.
+        GazetteMemberTicket(
+            member = author,
+            name = author?.firstName ?: word.authorName,
+            subtitle = stringResource(R.string.feed_action_word) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+            emoji = "🧳",
+            band = GazetteBand.Auto,
             onOpen = { navigation.onOpenWord(tripId, word.stepId) },
-            header = {
-                FeedHeader(
-                    member = author,
-                    name = author?.firstName ?: word.authorName,
-                    action = stringResource(R.string.feed_action_word),
-                    emoji = "🧳",
-                    time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
-                )
-            },
         ) {
+            val palette = LocalGazettePalette.current
             Text(
                 stringResource(R.string.feed_word_where, place, tripTitle),
-                style = MaterialTheme.typography.titleSmall,
+                color = palette.softText,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(word.text, style = MaterialTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(word.text, style = GazettePostStyle, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
             if (word.photoIds.isNotEmpty() || word.heartIds.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 6.dp)) {
                     if (word.photoIds.isNotEmpty()) {
-                        Text(pluralStringResource(R.plurals.feed_word_photos, word.photoIds.size, word.photoIds.size), style = MaterialTheme.typography.bodyMedium)
+                        Text(pluralStringResource(R.plurals.feed_word_photos, word.photoIds.size, word.photoIds.size), color = palette.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                     if (word.heartIds.isNotEmpty()) {
-                        Text(pluralStringResource(R.plurals.feed_word_hearts, word.heartIds.size, word.heartIds.size), style = MaterialTheme.typography.bodyMedium)
+                        Text(pluralStringResource(R.plurals.feed_word_hearts, word.heartIds.size, word.heartIds.size), color = palette.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }

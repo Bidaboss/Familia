@@ -104,16 +104,16 @@ class FeedTilesTest {
     }
 
     @Test
-    fun `the event ticket says who planned it, its title once and when`() {
+    fun `the event ticket says who planned it in its band, its title once and when`() {
         val event = Event(
             "e1", "Goûter du dimanche", LocalDate.of(2026, 12, 6), LocalTime.of(15, 30), null, null,
             EventTarget.ForFamily, "b", "Noé", createdAt = Instant.parse("2026-12-04T21:59:00Z"),
         )
         compose.setContent { FamiliaTheme { EventFeedCard(event, canAnswer = false, rsvps = null, comments = null).Content(context) } }
-        compose.onNodeWithText("Noé a planifié un événement").assertIsDisplayed()
+        compose.onNodeWithText("Noé").assertIsDisplayed()
+        compose.onNodeWithText("a planifié un événement · 22\u00A0h\u00A059").assertIsDisplayed()
         assertEquals(1, compose.onAllNodesWithText("Goûter du dimanche", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
         compose.onNodeWithText("Dimanche 6 décembre · 15\u00A0h\u00A030").assertIsDisplayed()
-        compose.onNodeWithText("DIM").assertIsDisplayed()
     }
 
     @Test

@@ -1,9 +1,9 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.theme.FamGazetteShapes
 import fr.familia.app.feature.recipes.recipeDuration
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -92,7 +92,7 @@ class RecipeFeedCard(
                 StorageImage(
                     it.thumbnailPath,
                     null,
-                    Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)),
+                    Modifier.fillMaxWidth().height(160.dp).clip(FamGazetteShapes.Photo),
                     contentScale = ContentScale.Crop,
                 )
                 Spacer(Modifier.height(10.dp))

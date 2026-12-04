@@ -1,5 +1,9 @@
 package fr.familia.app.feature.feed
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.sp
 import fr.familia.app.core.data.gazetteThreadId
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -98,30 +102,29 @@ class FilmFeedCard(
         val navigation = LocalFeedNavigation.current
         val tone = FeedTone.Green
         val author = context.member(film.authorId)
-        FeedCardShell(
-            tag = FeedTag.Trip,
-            tone = tone,
+        // The « ticket » v2 (spec-tuiles-gazette-v2 §2): the film of the day in blue.
+        GazetteMemberTicket(
+            member = author,
+            name = author?.firstName ?: film.authorName,
+            subtitle = stringResource(R.string.feed_action_film) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+            emoji = "🎬",
+            band = GazetteBand.Auto,
             // The step, where the film plays (StepFilm).
             onOpen = { navigation.onOpenWord(tripId, film.stepId) },
-            header = {
-                FeedHeader(
-                    member = author,
-                    name = author?.firstName ?: film.authorName,
-                    action = stringResource(R.string.feed_action_film),
-                    emoji = "🎬",
-                    time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
-                )
-            },
         ) {
+            val palette = LocalGazettePalette.current
             Text(
                 stringResource(R.string.feed_word_where, place, tripTitle),
-                style = MaterialTheme.typography.titleSmall,
+                color = palette.softText,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 stringResource(R.string.feed_film_text, frenchDate(film.day, "d MMMM"), film.photoCount),
-                style = MaterialTheme.typography.bodyLarge,
+                style = GazettePostStyle.copy(fontSize = 18.sp, lineHeight = 24.sp),
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
     }

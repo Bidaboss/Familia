@@ -168,4 +168,11 @@ class GazetteTileTest {
         compose.onNodeWithText("Noé Trop beau !", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("❤️ 1 · 💬 1. Qui a réagi").assertIsDisplayed()
     }
+
+    @Test
+    fun `the yellow labels say the day, the month, a day of another year`() {
+        assertEquals("VEN. 4 DÉC.", gazetteDayLabel(java.time.LocalDate.of(2026, 12, 4)))
+        assertEquals("DÉCEMBRE", gazetteMonthLabel(java.time.YearMonth.of(2026, 12)))
+        assertEquals("3 DÉC. 2025", gazetteDateLabel(java.time.LocalDate.of(2025, 12, 3)))
+    }
 }

@@ -1,6 +1,7 @@
 package fr.familia.app.core.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 /**
  * The colors of the tiles of the gazette, style « ticket » v2 (spec-tuiles-gazette-v2, validated by
@@ -74,4 +75,28 @@ object FamGazette {
         Color(0xFFE2E2F0) to Color(0xFF2E2E52),
         Color(0xFFF3D9E6) to Color(0xFF5C2A43),
     )
+}
+
+/** The roundings of the tiles of the gazette, style « ticket » v2 (spec-tuiles-gazette-v2). */
+object FamGazetteShapes {
+    /** A tile (spec §1). */
+    val Tile = androidx.compose.foundation.shape.RoundedCornerShape(26.dp)
+
+    /** A photo in the body, a recipe, the mystery of a Qui est-ce ? (spec §5). */
+    val Photo = androidx.compose.foundation.shape.RoundedCornerShape(16.dp)
+
+    /** The yellow label of a light band (spec §4). */
+    val Label = androidx.compose.foundation.shape.RoundedCornerShape(11.dp)
+
+    /** A button of the foot, its touch. */
+    val Button = androidx.compose.foundation.shape.RoundedCornerShape(14.dp)
+
+    /** The pill of the reactions, 40 high (spec §6). */
+    val Pill = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)
+
+    /** A pill of answer, 44 high (spec §5). */
+    val Answer = androidx.compose.foundation.shape.RoundedCornerShape(22.dp)
+
+    /** The bar of progress of the défi, 10 high. */
+    val Bar = androidx.compose.foundation.shape.RoundedCornerShape(5.dp)
 }

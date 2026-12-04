@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.theme.FamGazetteShapes
 import fr.familia.app.core.photo.StorageImage
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.text.style.TextAlign
@@ -9,7 +10,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Alignment
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
@@ -143,7 +143,7 @@ class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
                 Text(post.hint, style = GazettePostStyle, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(10.dp))
             }
-            Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(16.dp))) {
+            Box(Modifier.fillMaxWidth().height(190.dp).clip(FamGazetteShapes.Photo)) {
                 StorageImage(post.photoPath, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
                 if (!revealed) {
                     Text(
@@ -168,30 +168,7 @@ class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
                     WhoIsItCardAction.See -> R.string.feed_who_is_it_see
                 }
                 Spacer(Modifier.height(8.dp))
-                // A pill of 44 in its 56 of touch (spec §9), the chip colors of the tile.
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(22.dp))
-                        .clickable(role = Role.Button, onClick = open),
-                ) {
-                    Text(
-                        stringResource(label),
-                        color = inks.text,
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 44.dp)
-                            .border(1.dp, inks.chipEdge, RoundedCornerShape(22.dp))
-                            .background(inks.chip, RoundedCornerShape(22.dp))
-                            .wrapContentHeight(Alignment.CenterVertically)
-                            .padding(horizontal = 14.dp),
-                        textAlign = TextAlign.Center,
-                    )
-                }
+                GazetteAnswer(stringResource(label), onClick = open)
             }
         }
     }
