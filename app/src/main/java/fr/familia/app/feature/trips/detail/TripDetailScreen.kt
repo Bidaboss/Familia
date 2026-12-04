@@ -166,7 +166,8 @@ fun TripDetailScreen(
     /** « Enrichir avec une IA » (récit 106, règle 30): a small button under the trip, for those who go; null elsewhere. */
     onOpenEnrich: (() -> Unit)? = null,
     /** Pastille « À savoir » (03/12): its sheet, for everyone who sees the trip; null: no pill. */
-    aboutPlaces: (@Composable (TripDetailUiState.Success, onDismiss: () -> Unit) -> Unit)? = null,
+    /** « À savoir »: its own screen, like « Documents ». */
+    onOpenAbout: (() -> Unit)? = null,
     /** « 📷 Stories » (récit 142): the screen of the stories and the story of today; null: neither. */
     stories: TripStoriesEntry? = null,
 ) {
@@ -236,7 +237,7 @@ fun TripDetailScreen(
                         onBack = onBack,
                         onEditTrip = onEditTrip.takeIf { state.canManage },
                         onShare = onShare,
-                        aboutPlaces = aboutPlaces,
+                        onOpenAbout = onOpenAbout,
                         stories = stories,
                     )
                 } else {
@@ -346,11 +347,10 @@ private fun PathContent(
     onBack: () -> Unit = {},
     onEditTrip: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null,
-    aboutPlaces: (@Composable (TripDetailUiState.Success, onDismiss: () -> Unit) -> Unit)? = null,
+    /** « À savoir »: its own screen, like « Documents ». */
+    onOpenAbout: (() -> Unit)? = null,
     stories: TripStoriesEntry? = null,
 ) {
-    var aboutOpen by rememberSaveable(state.trip.id) { mutableStateOf(false) }
-    if (aboutOpen && aboutPlaces != null) aboutPlaces(state) { aboutOpen = false }
     val days = remember(state.trip.startDate, state.trip.endDate) { TripDays.of(state.trip) }
     // The day of the card: today during the trip, else its first day (no strip of days any more: « Le trajet » shows them all).
     val chosen = TripDays.firstShown(days, state.today)
@@ -396,7 +396,7 @@ private fun PathContent(
         if (onOpenPacking != null && state.isParticipant) add(TripTool(packingLabel, packingDescription, onOpenPacking, badge = packingCount))
         if (onOpenDocuments != null && state.isParticipant) add(TripTool(documentsLabel, documentsDescription, onOpenDocuments))
         // Pastille « À savoir » (03/12): urgences, the anecdote, the language and the currency of each destination.
-        if (aboutPlaces != null && hasDestinations) add(TripTool(aboutLabel, aboutDescription, { aboutOpen = true }, accent = ToolAccent.Dark))
+        if (onOpenAbout != null && hasDestinations) add(TripTool(aboutLabel, aboutDescription, onOpenAbout, accent = ToolAccent.Dark))
         // Récit 142 (accès A): « Stories », its orange dot when a day is to complete.
         if (stories != null) add(TripTool(storiesLabel, if (stories.dot) storiesTodo else storiesDescription, stories.onOpen, accent = ToolAccent.Orange, dot = stories.dot))
         // The satellite map is already above the sheet (règle 23): « Carte » only without it (battery, TalkBack, no map).
