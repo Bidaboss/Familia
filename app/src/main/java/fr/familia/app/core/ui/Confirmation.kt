@@ -30,6 +30,15 @@ const val CONFIRMATION_MILLIS = 8_000L
 /** The message area of FamiliaApp, so a screen can keep its button above the message. */
 val LocalSnackbarHost = staticCompositionLocalOf { SnackbarHostState() }
 
+/**
+ * Says a short message in the message area at the bottom of the app, in place of an Android Toast
+ * (audit design, 03/12): same place and same look as « C'est enregistré », and it outlives the
+ * screen that asked for it (a screen that closes right after still shows its message). Given once
+ * by FamiliaApp; does nothing in previews and screenshots. A message asked from a full-screen
+ * dialog (photo viewer, publication shown alone) would show behind it: those keep their Toast.
+ */
+val LocalSay = staticCompositionLocalOf<(String) -> Unit> { {} }
+
 /** Shows [message] for [CONFIRMATION_MILLIS], replacing the one on screen. */
 suspend fun SnackbarHostState.showConfirmation(message: String) {
     currentSnackbarData?.dismiss()
