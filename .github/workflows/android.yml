@@ -88,14 +88,20 @@ jobs:
         run: |
           python3 - <<'PY'
           import glob, xml.etree.ElementTree as ET
-          rows = []
+          rows, cases = [], []
           for f in glob.glob("app/build/test-results/**/TEST-*.xml", recursive=True):
               t = ET.parse(f).getroot()
               rows.append((float(t.get("time", 0)), int(t.get("tests", 0)), t.get("name")))
+              for c in t.iter("testcase"):
+                  cases.append((float(c.get("time", 0)), c.get("classname", "").split(".")[-1], c.get("name")))
           rows.sort(reverse=True)
+          cases.sort(reverse=True)
           print(f"{len(rows)} classes, {sum(r[0] for r in rows):.0f} s in all")
           for d, n, name in rows[:20]:
               print(f"{d:7.1f} s  {n:4d} tests  {name}")
+          print("Slowest tests:")
+          for d, cls, name in cases[:30]:
+              print(f"{d:7.1f} s  {cls}.{name}")
           PY
 
       - name: Upload screenshots
