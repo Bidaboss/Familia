@@ -24,6 +24,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -40,6 +41,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.feature.yearago.rememberYearAgoMemory
+import fr.familia.app.feature.yearinreview.openableReviewYear
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.currentDayFlow
@@ -54,13 +61,8 @@ import androidx.compose.ui.zIndex
 import fr.familia.app.core.photo.LocalPhotoRetry
 import fr.familia.app.core.ui.rememberTick
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.onEach
-import androidx.compose.runtime.mutableStateMapOf
 import java.time.Instant
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import fr.familia.app.core.ui.FamiliaFab
@@ -91,9 +93,6 @@ private val PublishBrown = Color(0xFF3A2A1A)
 /** The cream glass of « Voir plus ancien » and of the refresh circle, readable on the photo. */
 private val GlassCream = Color(0xF2FFFAF2)
 
-/** « Voir plus ancien » goes back 14 days each time, 12 weeks at most. */
-private const val MAX_PAGES = 6
-
 /**
  * The end of the gazette: the last « Voir plus ancien » brought no card more than the window before.
  * While the window is still loading, or the one before is not known, there may be more.
@@ -107,42 +106,32 @@ internal fun feedEnded(pages: Int, loaded: Map<Int, Int>): Boolean {
 
 @Composable
 fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
-    val families = remember(container) { container?.memberRepository?.observeFamily()?.catch { } ?: flowOf(null) }
-    val family by families.collectAsStateWithLifecycle(initialValue = null)
-    val days = remember { currentDayFlow() }
-    val today by days.collectAsStateWithLifecycle(initialValue = familyToday())
-    var pages by rememberSaveable(key = "gazette-pages") { mutableIntStateOf(1) }
-    // Pull to refresh (AUDIT-8): a new window, so every source is read again from now.
-    var refreshCount by remember { mutableIntStateOf(0) }
-    var refreshing by remember { mutableStateOf(false) }
-    val now = remember(pages, today, refreshCount) { Instant.now() }
-    val sources = rememberFeedSources(container, me, family, today)
-    // How many cards each window brought: « Voir plus ancien » goes once going back brings nothing
-    // more (l'admin, 29/11: « ne pas mettre "Voir plus ancien" quand c'est la fin »).
-    val loaded = remember { mutableStateMapOf<Int, Int>() }
-    val flow: Flow<List<FeedCard>> = remember(sources, pages, now) {
-        val window = FeedWindow(pages, now)
-        if (sources.isEmpty()) {
-            flowOf(emptyList())
-        } else {
-            combine(sources.map { source -> source.cards(window).catch { emit(emptyList()) } }) { lists -> mergeFeed(lists.toList()) }
-        }.onEach {
-            loaded[window.pages] = it.size
-            refreshing = false
-        }
-    }
-    // The cards are often the same: the circle still shows a short moment, never more than 10 s.
-    LaunchedEffect(refreshing) {
-        if (refreshing) {
-            delay(REFRESH_MAX_MS)
-            refreshing = false
-        }
-    }
-    // Back from a publication the gazette comes back at once, where it was (l'admin, 26/11): the last
-    // cards of this member show while the fresh ones load, so the list is never empty (and scrolled to
-    // the top) for a moment.
-    val cards by flow.collectAsStateWithLifecycle(initialValue = FeedCardsMemory.of(me.id))
-    LaunchedEffect(cards) { cards?.let { FeedCardsMemory.keep(me.id, it) } }
+    // Out of the screen (AUDIT-5): the sources stay open while the member goes to a page and back.
+    val viewModel: FeedViewModel = viewModel(
+        key = "gazette-${me.id}",
+        factory = viewModelFactory {
+            initializer {
+                FeedViewModel(
+                    memberId = me.id,
+                    families = container?.memberRepository?.observeFamily() ?: flowOf(null),
+                    days = currentDayFlow(),
+                    firstDay = familyToday(),
+                    sourcesOf = { inputs -> feedSources(container, inputs.me, inputs.family, inputs.today, inputs.yearAgo, inputs.reviewYear) },
+                    saved = createSavedStateHandle(),
+                    threads = container?.gazetteThreadRepository,
+                )
+            }
+        },
+    )
+    val today by viewModel.today.collectAsStateWithLifecycle()
+    val yearAgo = rememberYearAgoMemory(container, me)
+    val reviewYear = openableReviewYear(today, forCard = true)
+    SideEffect { viewModel.show(me, yearAgo, reviewYear) }
+    val family by viewModel.family.collectAsStateWithLifecycle()
+    val cards by viewModel.cards.collectAsStateWithLifecycle()
+    val canLoadMore by viewModel.canLoadMore.collectAsStateWithLifecycle()
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    val refreshCount by viewModel.refreshes.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val prefs = remember(context) { FeedPreferences(context.applicationContext) }
     var seenAt by remember(me.id) { mutableStateOf(prefs.seenAt(me.id)) }
@@ -152,15 +141,12 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
         cards = cards,
         context = family?.let { FeedContext(me, it, today, readOnly) },
         unseen = cards?.let { unseenCount(it, seenAt, me.id) } ?: 0,
-        canLoadMore = pages < MAX_PAGES && !feedEnded(pages, loaded),
-        social = remember(container, me, readOnly) {
-            container?.gazetteThreadRepository?.let { FeedSocialEnv(it, container.gazetteCommentRepository, me, readOnly, container) }
+        canLoadMore = canLoadMore,
+        social = remember(container, me, readOnly, viewModel) {
+            viewModel.sharedThreads?.let { FeedSocialEnv(it, container?.gazetteCommentRepository, me, readOnly, container) }
         },
-        onMore = { pages += 1 },
-        onRefresh = {
-            refreshing = true
-            refreshCount += 1
-        },
+        onMore = viewModel::more,
+        onRefresh = viewModel::refresh,
         refreshing = refreshing,
         refreshCount = refreshCount,
         onSeen = {
@@ -383,9 +369,6 @@ fun FeedList(
     }
     }
 }
-
-/** The longest the refresh circle turns. */
-private const val REFRESH_MAX_MS = 10_000L
 
 private const val FEED_TOP_KEY = "top"
 private const val FEED_EMPTY_KEY = "empty"
