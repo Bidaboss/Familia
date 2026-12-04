@@ -322,7 +322,7 @@ fun FeedList(
             }
         }
         feedDays(cards).forEach { (day, onDay) ->
-            item(key = feedDayKey(day)) {
+            item(key = feedDayKey(day), contentType = FEED_DAY_TYPE) {
                 val label = feedDayLabel(day, context.today, todayLabel, yesterdayLabel)
                 FeedDayHeader(
                     label,
@@ -332,7 +332,8 @@ fun FeedList(
                     fallback = feedDayShortLabel(day, context.today),
                 )
             }
-            items(onDay, key = { it.key }) { card ->
+            // The type of each card: scrolling reuses a card of the same kind, not any card (lot « appli plus rapide »).
+            items(onDay, key = { it.key }, contentType = { it::class }) { card ->
                 // Only a card whose comments live on its thread has a detail; the others open their page.
                 val openDetail: (() -> Unit)? = if (state.social != null && card.social?.own == null) ({ detailKey = card.key }) else null
                 CompositionLocalProvider(
@@ -389,6 +390,7 @@ private const val REFRESH_MAX_MS = 10_000L
 private const val FEED_TOP_KEY = "top"
 private const val FEED_EMPTY_KEY = "empty"
 private const val FEED_MORE_KEY = "more"
+private const val FEED_DAY_TYPE = "day"
 
 /**
  * How long the gazette waits for the card it was on before following the scroll again. 15 s, not 5

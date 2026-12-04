@@ -39,7 +39,7 @@ class ThisDayScreenshotTest {
         events = listOf(
             ThisDayEvent(1804, "Napoléon Ier est sacré empereur à Notre-Dame de Paris."),
             ThisDayEvent(1805, "Victoire de Napoléon à Austerlitz."),
-            ThisDayEvent(1852, "Début du Second Empire en France."),
+            ThisDayEvent(1997, "Signature à Ottawa de la convention sur l’interdiction de l’emploi, du stockage, de la production et du transfert des mines antipersonnel et sur leur destruction."),
         ),
         eventsUrl = "https://fr.wikipedia.org/wiki/2_d%C3%A9cembre",
     )
