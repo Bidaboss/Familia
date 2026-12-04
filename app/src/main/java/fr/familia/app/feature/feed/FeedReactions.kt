@@ -137,19 +137,19 @@ private class AboveAnchor(private val margin: Int) : PopupPositionProvider {
     }
 }
 
-/** The cream pill, rounded, thin edge and shadow, six targets of 48 × 56 dp (maquette, écran 1). */
+/** The cream pill, rounded, thin edge and shadow, six targets of 56 × 56 dp (maquette, écran 1; 56 dp, rule of the project). */
 @Composable
 fun ReactionPickerPill(mine: String?, onPick: (String) -> Unit) {
     val shape = RoundedCornerShape(34.dp)
     Row(
         Modifier
-            // Room for the shadow inside the popup.
-            .padding(10.dp)
+            // Room for the shadow inside the popup; 6 × 56 + 16 = 352 dp, which fits a screen of 360 dp.
+            .padding(horizontal = 4.dp, vertical = 10.dp)
             .shadow(12.dp, shape)
             .clip(shape)
             .background(ReactionCream)
             .border(1.dp, ReactionEdge, shape)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .padding(horizontal = 4.dp, vertical = 4.dp),
     ) {
         GazetteReactions.forEach { reaction ->
             val label = stringResource(reactionLabel(reaction))
@@ -157,8 +157,8 @@ fun ReactionPickerPill(mine: String?, onPick: (String) -> Unit) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(width = 48.dp, height = 56.dp)
-                    .clip(RoundedCornerShape(24.dp))
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(28.dp))
                     .background(if (chosen) Fam.Sand else Color.Transparent)
                     .clickable(onClick = { onPick(reaction) })
                     .clearAndSetSemantics {
