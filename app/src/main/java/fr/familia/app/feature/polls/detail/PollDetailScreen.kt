@@ -60,6 +60,7 @@ import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.DateAnswer
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.share.ShareButton
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
@@ -69,7 +70,7 @@ import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
-import fr.familia.app.core.ui.LoadingState
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
@@ -129,7 +130,7 @@ fun PollDetailScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                PollDetailUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                PollDetailUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
                 PollDetailUiState.Missing -> GlassInk {
                     EmptyState(
                         icon = Icons.Outlined.Poll,
@@ -307,10 +308,10 @@ private fun HelpContent(
     ) {
         Header(state, today, onOpenEvent)
         GlassSection(stringResource(R.string.poll_help_section_ask)) {
-            Text(helpWhen(poll, today), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
+            Text(helpWhen(poll, today), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
             help?.details?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
             val fraction = (found.size.toFloat() / wanted).coerceIn(0f, 1f)
-            Box(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(GlassColors.Line).clearAndSetSemantics { }) {
+            Box(Modifier.fillMaxWidth().height(10.dp).clip(FamRadius.Circle).background(GlassColors.Line).clearAndSetSemantics { }) {
                 Box(Modifier.fillMaxWidth(fraction).fillMaxHeight().background(GlassColors.Green))
             }
             val count = pluralStringResource(R.plurals.poll_help_found, found.size, found.size, wanted)
@@ -426,9 +427,9 @@ private fun Header(state: PollDetailUiState.Success, today: LocalDate, onOpenEve
         Text(
             kindLabel(poll.kind),
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodySmall,
             color = GlassColors.Lilac,
-            modifier = Modifier.clip(RoundedCornerShape(12.dp)).background(GlassColors.LilacPale).padding(horizontal = 10.dp, vertical = 3.dp),
+            modifier = Modifier.clip(FamRadius.SmallShape).background(GlassColors.LilacPale).padding(horizontal = 10.dp, vertical = 3.dp),
         )
         Text(
             poll.question,
@@ -539,7 +540,7 @@ private fun DateAnswerRow(poll: Poll, index: Int, result: OptionResult?, card: A
                 Text(
                     countsLabel(result),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = GlassColors.Soft,
                     textAlign = TextAlign.End,
                 )
@@ -549,7 +550,7 @@ private fun DateAnswerRow(poll: Poll, index: Int, result: OptionResult?, card: A
             val yes = result.yesNames.size
             val maybe = result.maybeNames.size
             val total = (askedCount(poll) ?: (yes + maybe)).coerceAtLeast(yes + maybe).coerceAtLeast(1)
-            Row(Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)).background(GlassColors.Line).clearAndSetSemantics { }) {
+            Row(Modifier.fillMaxWidth().height(10.dp).clip(FamRadius.Circle).background(GlassColors.Line).clearAndSetSemantics { }) {
                 if (yes > 0) Box(Modifier.weight(yes.toFloat()).fillMaxHeight().background(GlassColors.Lilac))
                 if (maybe > 0) Box(Modifier.weight(maybe.toFloat()).fillMaxHeight().background(GlassColors.LilacLight))
                 val rest = total - yes - maybe
@@ -579,17 +580,17 @@ private fun DateAnswerRow(poll: Poll, index: Int, result: OptionResult?, card: A
 private fun DayAndHour(poll: Poll, index: Int, today: LocalDate, modifier: Modifier = Modifier) {
     val parsed = Poll.dateOption(poll.options.getOrNull(index).orEmpty())
     if (parsed == null) {
-        Text(optionLabel(poll, index, today), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp, modifier = modifier)
+        Text(optionLabel(poll, index, today), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, modifier = modifier)
         return
     }
     val (day, time) = parsed
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(shortDayLabel(day), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+        Text(shortDayLabel(day), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
         if (time != null) {
             Text(
                 if (time.minute == 0) "${time.hour} h" else "${time.hour} h ${"%02d".format(time.minute)}",
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 color = GlassColors.Soft,
             )
         }
@@ -602,16 +603,16 @@ private fun LeaderPill(chosen: Boolean) {
     Text(
         stringResource(if (chosen) R.string.poll_chosen else R.string.poll_leading),
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 14.sp,
+        style = MaterialTheme.typography.bodySmall,
         color = GlassColors.Green,
-        modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(GlassColors.GreenPale).padding(horizontal = 8.dp, vertical = 2.dp),
+        modifier = Modifier.clip(FamRadius.SmallShape).background(GlassColors.GreenPale).padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
 
 /** Oui, Peut-être or Non: brown when chosen, white with a light edge otherwise. 56 dp high. */
 @Composable
 private fun AnswerButton(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = FamRadius.CardShape
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
@@ -625,7 +626,7 @@ private fun AnswerButton(label: String, selected: Boolean, onClick: () -> Unit, 
         Text(
             label,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 16.sp,
+            style = MaterialTheme.typography.bodyMedium,
             color = if (selected) Color.White else GlassColors.Brown,
             textAlign = TextAlign.Center,
         )
@@ -644,7 +645,7 @@ private fun askedCount(poll: Poll): Int? = poll.askedIds.size.takeIf { it > 0 }
 private fun ResultRow(poll: Poll, result: OptionResult, today: LocalDate, canChoose: Boolean, onChoose: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp), modifier = Modifier.padding(top = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(optionLabel(poll, result.index, today), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.weight(1f, fill = false))
+            Text(optionLabel(poll, result.index, today), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f, fill = false))
             if (result.isChosen || result.isLeader) LeaderPill(result.isChosen)
         }
         val counts = if (poll.kind == Poll.Kind.Date) countsLabel(result) else stringResource(R.string.poll_count_choice, result.yesNames.size)

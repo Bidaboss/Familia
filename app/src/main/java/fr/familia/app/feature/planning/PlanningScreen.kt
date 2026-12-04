@@ -1,30 +1,19 @@
 package fr.familia.app.feature.planning
 
-import fr.familia.app.core.ui.rememberFabScroll
-import fr.familia.app.core.ui.FamiliaFabDefaults
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import fr.familia.app.feature.home.DayItem
-import fr.familia.app.feature.home.DayOpen
-import fr.familia.app.feature.home.DayTone
-import fr.familia.app.feature.home.isFestive
-import fr.familia.app.feature.home.shortWord
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material.icons.outlined.Event
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import fr.familia.app.feature.polls.PollsSummary
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Event
-import androidx.compose.material3.Button
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
@@ -33,14 +22,23 @@ import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
-import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.EmptyState
-import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.events.edit.TargetChoice
+import fr.familia.app.feature.home.DayItem
+import fr.familia.app.feature.home.DayOpen
+import fr.familia.app.feature.home.DayTone
+import fr.familia.app.feature.home.isFestive
+import fr.familia.app.feature.home.shortWord
+import fr.familia.app.feature.polls.PollsSummary
 import java.time.LocalDate
 import java.time.LocalTime
-import fr.familia.app.core.ui.LoadingState
 
 /**
  * The Planning tab (PRODUIT-126, the only one since DESIGN-29 / PRODUIT-131): while it loads, a
@@ -75,17 +73,8 @@ fun PlanningScreen(
     val fab = rememberFabScroll()
     Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
         when (state) {
-            PlanningUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-            PlanningUiState.Error -> EmptyState(
-                icon = Icons.Outlined.Event,
-                title = stringResource(R.string.planning_error_title),
-                body = stringResource(R.string.planning_error_body),
-                action = {
-                    Button(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.action_retry))
-                    }
-                },
-            )
+            PlanningUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
+            PlanningUiState.Error -> ErrorState(onRetry = onRetry)
             is PlanningUiState.Success -> {
                 val pollsCard: @Composable () -> Unit = { if (onOpenPolls != null) PlanningPollsCard(polls, onOpenPolls) }
                 PlanningV2(

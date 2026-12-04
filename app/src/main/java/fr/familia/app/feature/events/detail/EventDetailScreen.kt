@@ -64,16 +64,18 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.place.DirectionsButton
 import fr.familia.app.core.share.ShareButton
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.creamGlass
-import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.dayTitle
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
@@ -125,7 +127,7 @@ fun EventDetailScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                EventDetailUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                EventDetailUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
                 EventDetailUiState.Missing -> GlassEmptyState(
                     icon = Icons.Outlined.Event,
                     title = stringResource(R.string.event_detail_missing_title),
@@ -134,14 +136,7 @@ fun EventDetailScreen(
                         GlassButton(stringResource(R.string.event_detail_back_to_planning), onClick = onBack, strong = true)
                     },
                 )
-                EventDetailUiState.Error -> GlassEmptyState(
-                    icon = Icons.Outlined.Event,
-                    title = stringResource(R.string.event_detail_error_title),
-                    body = stringResource(R.string.planning_error_body),
-                    action = {
-                        GlassButton(stringResource(R.string.action_retry), onClick = onRetry, strong = true)
-                    },
-                )
+                EventDetailUiState.Error -> ErrorState(onRetry = onRetry)
                 is EventDetailUiState.Success -> Content(state, onAnswer, onAddToCalendar, album, header)
             }
         }
@@ -263,7 +258,7 @@ private fun HeaderTile(
             FlowRow(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(FamRadius.CardShape)
                     .background(colors.surface)
                     .padding(12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -302,7 +297,7 @@ private fun DayBox(date: LocalDate) {
     val accent = MaterialTheme.colorScheme.onPrimaryContainer
     Column(
         Modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .background(MaterialTheme.colorScheme.primaryContainer)
             .widthIn(min = 60.dp)
             .padding(horizontal = 10.dp, vertical = 8.dp)
@@ -323,7 +318,7 @@ private fun DayBox(date: LocalDate) {
 private fun PillButton(icon: ImageVector, label: String, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = FamRadius.CardShape,
         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
         colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = MaterialTheme.colorScheme.onSurface),
         modifier = Modifier.heightIn(min = 56.dp),

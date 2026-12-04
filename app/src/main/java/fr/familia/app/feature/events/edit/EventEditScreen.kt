@@ -1,8 +1,5 @@
 package fr.familia.app.feature.events.edit
 
-import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.GlassColors
-import fr.familia.app.core.ui.form.FormDeleteButton
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -31,7 +28,6 @@ import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -57,19 +53,25 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
-import fr.familia.app.core.mention.MentionTextField
-import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.data.familyToday
+import fr.familia.app.core.mention.MentionTextField
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.PlaceKind
 import fr.familia.app.core.model.RepeatChoice
 import fr.familia.app.core.photo.PhotoField
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.LocalClayColors
+import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.form.DayChips
+import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.FormTile
@@ -151,7 +153,7 @@ fun EventEditScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 EventEditUiState.Loading, is EventEditUiState.Done ->
-                    CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
                 EventEditUiState.Unavailable -> EmptyState(
                     icon = Icons.Outlined.EventBusy,
                     title = stringResource(R.string.event_unavailable_title),
@@ -204,7 +206,7 @@ private fun EventFormContent(
                 onValueChange = { value -> onChange { it.copy(title = value) } },
                 isError = EventFormError.TitleMissing in errors || EventFormError.TitleTooLong in errors,
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = FamRadius.CardShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -323,7 +325,7 @@ private fun NoteField(
         OutlinedButton(
             onClick = { open = true },
             // A cream pill on the photo (maquette formulaire-evenement-v2).
-            shape = RoundedCornerShape(28.dp),
+            shape = FamRadius.Circle,
             border = BorderStroke(1.5.dp, GlassColors.Line),
             colors = ButtonDefaults.outlinedButtonColors(containerColor = GlassColors.Cream, contentColor = GlassColors.Brown),
             modifier = Modifier.heightIn(min = 56.dp),

@@ -4,66 +4,71 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LocalTextStyle
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.sp
-import fr.familia.app.core.theme.LocalPhotoTheme
-import fr.familia.app.core.theme.PhotoTitleShadow
-import fr.familia.app.core.ui.GlassColors
-import fr.familia.app.core.ui.GlassInk
-import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.creamGlass
-import fr.familia.app.core.ui.frenchDate
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.outlined.Poll
-import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.familia.app.R
-import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.theme.ClayTint
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.theme.LocalPhotoTheme
+import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.ui.ClayCard
-import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.GlassColors
+import fr.familia.app.core.ui.GlassInk
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.polls.closingDayLabel
@@ -72,11 +77,6 @@ import fr.familia.app.feature.polls.lastDayOf
 import fr.familia.app.feature.polls.optionLabel
 import java.time.Instant
 import java.time.LocalDate
-import fr.familia.app.core.ui.LoadingState
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import fr.familia.app.core.ui.FamiliaFab
-import fr.familia.app.core.ui.FamiliaFabDefaults
-import fr.familia.app.core.ui.rememberFabScroll
 
 /**
  * « Sondages », opened from the Planning (récits 2 bis et 2 ter), in the glass of the Planning v2
@@ -100,15 +100,8 @@ fun PollsScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                PollsUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                PollsUiState.Error -> EmptyState(
-                    icon = Icons.Outlined.Poll,
-                    title = stringResource(R.string.polls_error_title),
-                    body = stringResource(R.string.polls_error_body),
-                    action = {
-                        Button(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_retry)) }
-                    },
-                )
+                PollsUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
+                PollsUiState.Error -> ErrorState(onRetry = onRetry)
                 is PollsUiState.Success -> PollList(state, today, onOpen, Modifier.nestedScroll(fab.connection))
             }
             if ((state as? PollsUiState.Success)?.canAsk == true) {
@@ -153,8 +146,7 @@ private fun SectionTitle(text: String) {
         text,
         color = if (photo) Color.White else MaterialTheme.colorScheme.onBackground,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 16.sp,
-        style = if (photo) LocalTextStyle.current.copy(shadow = PhotoTitleShadow) else LocalTextStyle.current,
+        style = if (photo) MaterialTheme.typography.bodyMedium.copy(shadow = PhotoTitleShadow) else MaterialTheme.typography.bodyMedium,
         modifier = Modifier.padding(start = 4.dp, top = 10.dp).semantics { heading() },
     )
 }
@@ -179,14 +171,14 @@ private fun EmptyPolls(canAsk: Boolean) {
             Text(
                 stringResource(R.string.polls_empty_title),
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 20.sp,
+                style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.semantics { heading() },
             )
             Text(
                 stringResource(if (canAsk) R.string.polls_empty_body else R.string.polls_empty_body_child),
                 color = GlassColors.Soft,
                 fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 textAlign = TextAlign.Center,
             )
         }
@@ -215,11 +207,11 @@ internal fun PollListCard(row: PollRow, today: LocalDate, onOpen: (String) -> Un
                 kindLabel(poll.kind),
                 color = GlassColors.Lilac,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.clip(PillShape).background(GlassColors.LilacPale).padding(horizontal = 10.dp, vertical = 2.dp),
             )
-            Text(poll.question, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-            Text(pollMeta(row, today), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(poll.question, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
+            Text(pollMeta(row, today), color = GlassColors.Soft, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
             ParticipationBar(row.answeredCount, row.askedCount)
             val action = stringResource(if (row.needsAnswer) R.string.polls_action_answer else R.string.polls_action_see)
             val status: @Composable () -> Unit = { PollStatus(row) }
@@ -268,7 +260,7 @@ private fun ParticipationBar(answered: Int, asked: Int) {
         Modifier
             .fillMaxWidth()
             .height(8.dp)
-            .clip(RoundedCornerShape(4.dp))
+            .clip(FamRadius.SmallShape)
             .background(BarTrack)
             .clearAndSetSemantics {},
     ) {
@@ -293,7 +285,7 @@ private fun Badge(text: String, background: Color, ink: Color) {
         text,
         color = ink,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 14.sp,
+        style = MaterialTheme.typography.bodySmall,
         modifier = Modifier.clip(PillShape).background(background).padding(horizontal = 10.dp, vertical = 3.dp),
     )
 }
@@ -303,19 +295,19 @@ private fun Badge(text: String, background: Color, ink: Color) {
 private fun CardButton(text: String, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
+        shape = FamRadius.CardShape,
         border = BorderStroke(2.dp, GlassColors.Brown),
         colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = GlassColors.Brown),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
         modifier = Modifier.heightIn(min = 56.dp),
     ) {
-        Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+        Text(text, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodySmall)
     }
 }
 
-private val PillShape = RoundedCornerShape(12.dp)
-private val EmptyRound = Color(0xFFE3EEF8)
-private val BarTrack = Color(0xFFEADFD0)
+private val PillShape = FamRadius.SmallShape
+private val EmptyRound = FamPastels[0]
+private val BarTrack = Fam.Sand
 
 /** One poll of a list: its kind, its question, who asked, what is left to answer or its result. Stateless. */
 @Composable
