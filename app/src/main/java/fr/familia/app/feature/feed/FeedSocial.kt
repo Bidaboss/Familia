@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -193,7 +194,14 @@ val LocalFeedCardSocial = staticCompositionLocalOf<FeedSocial?> { null }
  * two pills of [pillHeight] sharing the width, drawn in their 56 dp of touch, their text [ink]; who
  * reacted and the last comments in [textInk]. No line over the bar.
  */
-data class FeedBarLook(val pill: Color, val ink: Color, val textInk: Color, val pillHeight: androidx.compose.ui.unit.Dp = 48.dp)
+data class FeedBarLook(
+    val pill: Color,
+    val ink: Color,
+    val textInk: Color,
+    val pillHeight: androidx.compose.ui.unit.Dp = 48.dp,
+    /** A thin line over the buttons, 10 dp from them (the event, maquette tuiles-compact-v1). */
+    val divider: Boolean = false,
+)
 
 /** The [FeedBarLook] of the tile being drawn; null: the bar of every card. */
 val LocalFeedBarLook = staticCompositionLocalOf<FeedBarLook?> { null }
@@ -268,7 +276,7 @@ fun FeedSocialBar(
             DetailLikeButton(mine, env.readOnly) { reaction -> react(reaction) }
             // Who reacted (maquette du 04/12): under the button, as on the cards.
             if (thread.reactions.isNotEmpty()) {
-                ReactorsSummary(thread, env.me.id, if (LocalFeedDetailDark.current) DetailCream else BarInk) { whoLiked = true }
+                ReactorsSummary(thread, env.me.id, if (LocalFeedDetailDark.current) DetailCream else BarInk, slim = false) { whoLiked = true }
             }
         }
         if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
@@ -285,7 +293,8 @@ fun FeedSocialBar(
         androidx.compose.material3.LocalContentColor provides (if (look != null) textInk else androidx.compose.material3.LocalContentColor.current),
     ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        if (look == null) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (look == null || look.divider) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (look?.divider == true) Spacer(Modifier.height(4.dp))
         // J'aime and Commenter on one line; who reacted under them (maquette du 04/12).
         // In a cream card (« Question de la semaine »), J'aime and Commenter are pills of 44 dp drawn in their 56 dp.
         val pill = look?.pill ?: LocalFeedBarPill.current

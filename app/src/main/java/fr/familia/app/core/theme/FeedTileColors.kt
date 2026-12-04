@@ -37,4 +37,16 @@ object FamTiles {
     /** The brown of the link « + 4 autres envies » and of J'aime and Commenter on their gold pill. */
     val WishLink = Color(0xFF8A5A0E)
     val WishPill = Color(0xFFFBEFD2)
+
+    /** The blue band of an event, from left to right (maquette tuiles-compact-v1, 04/12). */
+    val EventStart = Color(0xFF2E4A8A)
+    val EventEnd = Color(0xFF5A7FCB)
+
+    /** J'aime and Commenter on their blue pill, and the line over them. */
+    val EventPill = Color(0xFFDDE6F7)
+    val EventInk = Color(0xFF1F3A7A)
+    val EventRule = Color(0xFFEADBC2)
+
+    /** « Dimanche 6 décembre · 15 h 30 » under the title. */
+    val EventWhen = Color(0xFF6B5A46)
 }

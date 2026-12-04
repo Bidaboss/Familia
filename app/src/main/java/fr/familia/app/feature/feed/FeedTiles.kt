@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
@@ -190,7 +191,7 @@ private fun PhotoTileGrid(paths: List<String>, modifier: Modifier) {
 
 /** The avatar of 44 dp in its white ring, who did what in bold, and under it the small line. */
 @Composable
-private fun TileWho(member: Member?, title: String, subtitle: String, titleSize: Int, trailing: (@Composable () -> Unit)? = null) {
+private fun TileWho(member: Member?, title: String, subtitle: String, titleSize: Int, avatar: Dp = 44.dp, trailing: (@Composable () -> Unit)? = null) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.semantics(mergeDescendants = true) { },
@@ -198,7 +199,7 @@ private fun TileWho(member: Member?, title: String, subtitle: String, titleSize:
         if (member != null) {
             MemberAvatar(
                 member,
-                size = 44.dp,
+                size = avatar,
                 modifier = Modifier.border(2.5.dp, Color.White, CircleShape).clip(CircleShape),
             )
             Box(Modifier.size(10.dp))
@@ -256,8 +257,45 @@ internal fun FeedWishesTicket(
     modifier: Modifier = Modifier,
 ) {
     var open by rememberSaveable(key) { mutableStateOf(false) }
+    FeedTicket(
+        band = Brush.horizontalGradient(listOf(WishGoldStart, WishGoldEnd)),
+        emoji = "🎁",
+        member = member,
+        title = title,
+        time = time,
+        rule = WishRule,
+        bar = WishBar,
+        onOpen = onOpen,
+        modifier = modifier,
+    ) {
+        wishesShown(titles, open).forEachIndexed { index, wish -> WishLine(wish, first = index == 0) }
+        if (titles.size > WISHES_SHOWN) {
+            WishesToggle(more = titles.size - WISHES_SHOWN, open = open) { open = !open }
+        }
+    }
+}
+
+/**
+ * A tile as a ticket (maquettes tuiles-envies-v4 and tuiles-compact-v1, 04/12): a band of [band] with
+ * the avatar, [title], « [emoji] [time] » and [emoji] large on the right; then the opaque cream body,
+ * its [content], and J'aime and Commenter in the [bar] look. A touch elsewhere opens [onOpen].
+ */
+@Composable
+private fun FeedTicket(
+    band: Brush,
+    emoji: String,
+    member: Member?,
+    title: String,
+    time: String,
+    rule: Color,
+    bar: FeedBarLook,
+    onOpen: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    avatar: Dp = 44.dp,
+    content: @Composable () -> Unit,
+) {
     // The dark ink of the cream, in light and dark mode alike (the comment field too).
-    val scheme = MaterialTheme.colorScheme.copy(onSurface = TileInk, onSurfaceVariant = TileSoftInk, onBackground = TileInk, outlineVariant = WishRule)
+    val scheme = MaterialTheme.colorScheme.copy(onSurface = TileInk, onSurfaceVariant = TileSoftInk, onBackground = TileInk, outlineVariant = rule)
     Column(
         modifier
             .fillMaxWidth()
@@ -269,24 +307,82 @@ internal fun FeedWishesTicket(
         Box(
             Modifier
                 .fillMaxWidth()
-                .background(Brush.horizontalGradient(listOf(WishGoldStart, WishGoldEnd)))
-                .padding(horizontal = 14.dp, vertical = 12.dp),
+                .background(band)
+                .padding(horizontal = 14.dp, vertical = if (avatar < 44.dp) 10.dp else 12.dp),
         ) {
-            TileWho(member, title, "🎁 $time", titleSize = 15) {
-                Text("🎁", fontSize = 30.sp, modifier = Modifier.padding(start = 8.dp).clearAndSetSemantics { })
+            TileWho(member, title, "$emoji $time", titleSize = 15, avatar = avatar) {
+                Text(emoji, fontSize = if (avatar < 44.dp) 26.sp else 30.sp, modifier = Modifier.padding(start = 8.dp).clearAndSetSemantics { })
             }
         }
         MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
-            CompositionLocalProvider(LocalContentColor provides TileInk, LocalFeedBarLook provides WishBar) {
-                Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp, bottom = 6.dp)) {
-                    wishesShown(titles, open).forEachIndexed { index, wish -> WishLine(wish, first = index == 0) }
-                    if (titles.size > WISHES_SHOWN) {
-                        WishesToggle(more = titles.size - WISHES_SHOWN, open = open) { open = !open }
-                    }
+            CompositionLocalProvider(LocalContentColor provides TileInk, LocalFeedBarLook provides bar) {
+                Column(Modifier.padding(start = 14.dp, end = 14.dp, top = if (avatar < 44.dp) 10.dp else 8.dp, bottom = 8.dp)) {
+                    content()
                     FeedCardSocial(onOpen)
                 }
             }
         }
+    }
+}
+
+/** The blue of an event: its band, J'aime and Commenter on blue pills under a thin line. */
+private val EventBar = FeedBarLook(pill = FamTiles.EventPill, ink = FamTiles.EventInk, textInk = FamTiles.EventWhen, divider = true)
+
+/**
+ * An event as a ticket (maquette tuiles-compact-v1, « Go A » of 04/12): the blue band, « Alix a
+ * planifié un événement », the time and 📅; in the cream, the block of the date, the title in serif
+ * and when. [extra] goes under them (« J'y vais »).
+ */
+@Composable
+internal fun FeedEventTicket(
+    member: Member?,
+    title: String,
+    time: String,
+    weekday: String,
+    dayOfMonth: Int,
+    eventTitle: String,
+    whenLabel: String,
+    dayInk: Color,
+    onOpen: (() -> Unit)?,
+    extra: @Composable () -> Unit,
+) {
+    FeedTicket(
+        band = Brush.horizontalGradient(listOf(FamTiles.EventStart, FamTiles.EventEnd)),
+        emoji = "📅",
+        member = member,
+        title = title,
+        time = time,
+        rule = FamTiles.EventRule,
+        bar = EventBar,
+        onOpen = onOpen,
+        avatar = 40.dp,
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(
+                Modifier
+                    .size(width = 52.dp, height = 56.dp)
+                    .shadow(2.dp, RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color.White),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                Text(weekday, color = dayInk, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+                Text("$dayOfMonth", color = TileInk, fontSize = 24.sp, lineHeight = 26.sp, fontWeight = FontWeight.Black)
+            }
+            Box(Modifier.size(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    eventTitle,
+                    color = TileInk,
+                    style = TextStyle(fontFamily = FontFamily.Serif, fontSize = 19.sp, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold),
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(whenLabel, color = FamTiles.EventWhen, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp))
+            }
+        }
+        extra()
     }
 }
 

@@ -3,15 +3,29 @@ package fr.familia.app.feature.feed
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.performClick
 import fr.familia.app.core.album.AlbumPhoto
+import fr.familia.app.core.data.GazetteThread
+import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.feature.yearago.MemoryAlbum
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -20,6 +34,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * Les tuiles photos et envies de la gazette (maquettes tuiles-membres-v2 et tuiles-envies-v4, 04/12):
@@ -83,5 +98,67 @@ class FeedTilesTest {
         compose.onNodeWithText("Toupie lumineuse").assertIsDisplayed()
         compose.onNodeWithContentDescription("Voir moins").assertDoesNotExist()
         compose.onNodeWithText("+", substring = true).assertDoesNotExist()
+    }
+
+    @Test
+    fun `the event ticket says who planned it, its title once and when`() {
+        val event = Event(
+            "e1", "Goûter du dimanche", LocalDate.of(2026, 12, 6), LocalTime.of(15, 30), null, null,
+            EventTarget.ForFamily, "b", "Noé", createdAt = Instant.parse("2026-12-04T21:59:00Z"),
+        )
+        compose.setContent { FamiliaTheme { EventFeedCard(event, canAnswer = false, rsvps = null, comments = null).Content(context) } }
+        compose.onNodeWithText("Noé a planifié un événement").assertIsDisplayed()
+        assertEquals(1, compose.onAllNodesWithText("Goûter du dimanche", substring = true, useUnmergedTree = true).fetchSemanticsNodes().size)
+        compose.onNodeWithText("Dimanche 6 décembre · 15\u00A0h\u00A030").assertIsDisplayed()
+        compose.onNodeWithText("DIM").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the line of who reacted takes 32 dp, its touch 56`() {
+        compose.setContent {
+            FamiliaTheme {
+                androidx.compose.foundation.layout.Box(
+                    androidx.compose.ui.Modifier
+                        .slimLine(REACTORS_LINE, 56.dp)
+                        .testTag("line"),
+                )
+            }
+        }
+        val node = compose.onNodeWithTag("line").fetchSemanticsNode()
+        assertEquals(56f, node.size.height / compose.density.density, 0.5f)
+    }
+
+    @Test
+    fun `a touch 4 dp from the edges of the 56 dp zone opens who reacted, not the pills above`() {
+        var opened = 0
+        var pills = 0
+        compose.setContent {
+            FamiliaTheme {
+                androidx.compose.foundation.layout.Column {
+                    androidx.compose.foundation.layout.Row {
+                        repeat(2) {
+                            androidx.compose.foundation.layout.Box(
+                                androidx.compose.ui.Modifier
+                                    .size(width = 120.dp, height = 56.dp)
+                                    .clickable { pills++ },
+                            )
+                        }
+                    }
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.testTag("slot")) {
+                        ReactorsSummary(GazetteThread(), meId = "me", ink = androidx.compose.ui.graphics.Color.Black) { opened++ }
+                    }
+                    androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(40.dp))
+                }
+            }
+        }
+        val slot = compose.onNodeWithTag("slot").fetchSemanticsNode().boundsInRoot
+        val dp = compose.density.density
+        assertEquals(32f, slot.height / dp, 0.5f)
+        val zoneTop = slot.center.y - 28f * dp
+        val zoneBottom = slot.center.y + 28f * dp
+        compose.onRoot().performTouchInput { click(Offset(slot.left + 20f * dp, zoneTop + 4f * dp)) }
+        compose.onRoot().performTouchInput { click(Offset(slot.left + 20f * dp, zoneBottom - 4f * dp)) }
+        assertEquals(2, opened)
+        assertEquals(0, pills)
     }
 }
