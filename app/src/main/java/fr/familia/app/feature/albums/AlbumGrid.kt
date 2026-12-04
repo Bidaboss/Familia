@@ -660,7 +660,7 @@ private fun GridPhoto(
         photo.videoMs?.let { ms ->
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(RoundedCornerShape(8.dp))
+                modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(FamRadius.SmallShape)
                     .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 4.dp, vertical = 1.dp),
             ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.album_video), tint = Color.White, modifier = Modifier.size(16.dp))
