@@ -1,11 +1,9 @@
 package fr.familia.app.feature.feed
 
-import fr.familia.app.core.data.gazetteThreadId
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,15 +21,17 @@ import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhotoRepository
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.RecipeRepository
+import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.model.Recipe
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.recipes.recipePhotoFolder
+import java.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import java.time.Instant
 
 /** The recipes added since [since], newest first, [limit] at most; one just sent waits for its server time. */
 fun newRecipes(recipes: List<Recipe>, since: Instant, limit: Int): List<Recipe> =
@@ -88,7 +88,7 @@ class RecipeFeedCard(
             },
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                photo?.let { StorageImage(it.thumbnailPath, null, Modifier.size(56.dp).clip(RoundedCornerShape(12.dp))) }
+                photo?.let { StorageImage(it.thumbnailPath, null, Modifier.size(56.dp).clip(FamRadius.SmallShape)) }
                 Column(Modifier.weight(1f)) {
                     Text(
                         recipe.title,

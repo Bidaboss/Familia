@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.FamRadius
 
 /** The shape of the mosaic of a card (spec-mosaique-v1, 30/11): how many tiles, and the « +N ». */
 data class MosaicLayout(val tiles: Int, val more: Int)
@@ -40,7 +40,7 @@ fun mosaicLayout(count: Int): MosaicLayout? = when {
 
 private val MosaicHeight = 190.dp
 private val MosaicGap = 3.dp
-private val MosaicShape = RoundedCornerShape(14.dp)
+private val MosaicShape = FamRadius.CardShape
 
 /** The brown veil of the « +N » tile (spec: « sur voile brun »). */
 private val MoreVeil = Color(0xB33A2A1A)

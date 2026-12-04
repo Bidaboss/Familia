@@ -9,65 +9,66 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
 import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import fr.familia.app.feature.yearago.rememberYearAgoMemory
-import fr.familia.app.feature.yearinreview.openableReviewYear
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.currentDayFlow
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.viewas.LocalViewAs
-import androidx.compose.ui.semantics.CustomAccessibilityAction
-import androidx.compose.ui.semantics.customActions
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.zIndex
 import fr.familia.app.core.photo.LocalPhotoRetry
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamiliaFab
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.SkeletonFeed
+import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.core.ui.rememberTick
+import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.feature.yearago.rememberYearAgoMemory
+import fr.familia.app.feature.yearinreview.openableReviewYear
+import java.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import java.time.Instant
-import androidx.compose.ui.input.nestedscroll.nestedScroll
-import fr.familia.app.core.ui.FamiliaFab
-import fr.familia.app.core.ui.FamiliaFabDefaults
-import fr.familia.app.core.ui.rememberFabScroll
+import kotlinx.coroutines.launch
 
 /** The fil as the Accueil holds it: the cards (null while they load) and the badge of « Le fil ». */
 class FeedState(
@@ -88,7 +89,7 @@ class FeedState(
 )
 
 /** The brown of « ＋ Publier » (brief §3: « brun très foncé, texte clair »). */
-private val PublishBrown = Color(0xFF3A2A1A)
+private val PublishBrown = Fam.Ink
 
 /** The cream glass of « Voir plus ancien » and of the refresh circle, readable on the photo. */
 private val GlassCream = Color(0xF2FFFAF2)
@@ -195,7 +196,7 @@ fun FeedList(
     var anchorOffset by rememberSaveable(key = "gazette-anchor-offset") { mutableIntStateOf(0) }
     var restoring by remember { mutableStateOf(anchorKey != null) }
     if (cards == null || context == null) {
-        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        SkeletonFeed(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp))
         return
     }
     val todayLabel = stringResource(R.string.feed_day_today)
@@ -337,7 +338,7 @@ fun FeedList(
                 // A button of cream glass, dark brown text (prototype), readable on the photo.
                 Button(
                     onClick = state.onMore,
-                    shape = RoundedCornerShape(24.dp),
+                    shape = FamRadius.LargeShape,
                     colors = ButtonDefaults.buttonColors(containerColor = GlassCream, contentColor = PublishBrown),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 ) {

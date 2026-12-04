@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Apps
 import androidx.compose.material3.Badge
@@ -80,13 +79,16 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 
 /** The colors of the three families of modules (R1 bis, §1): the pill, its pale background, its text. */
 internal data class ToneColors(val pill: Color, val pale: Color, val text: Color)
 
 internal fun toneColors(tone: DayTone): ToneColors = when (tone) {
-    DayTone.Organise -> ToneColors(Color(0xFFC9B8F5), Color(0xFFF4F0FD), Color(0xFF4A3F8C))
-    DayTone.Party -> ToneColors(Color(0xFFF9B99A), Color(0xFFFDF1EA), Color(0xFF8A3A12))
+    DayTone.Organise -> ToneColors(Color(0xFFC9B8F5), FamPastels[3], Fam.Mention)
+    DayTone.Party -> ToneColors(Color(0xFFF9B99A), Fam.AccentPale, Fam.Ink)
 }
 
 /** What the new Accueil opens, beside [HomeActions]. */
@@ -356,7 +358,7 @@ internal fun WeekFrise(days: List<HomeDay>, today: LocalDate, chosen: LocalDate,
 internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, onChoose: (LocalDate) -> Unit, weekday: Boolean = true, minHeight: Dp = 72.dp) {
     val surface = MaterialTheme.colorScheme.surface
     val ink = MaterialTheme.colorScheme.onSurface
-    val shape = RoundedCornerShape(16.dp)
+    val shape = FamRadius.CardShape
     // The boxes are cards (spec §2: « 7 cases blanches »): in the dark themes the background is the card of the theme.
     val background = if (chosen) ink else FamiliaClay.colors.card
     val text = if (chosen) surface else ink
@@ -405,7 +407,7 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
                     overflow = TextOverflow.Clip,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(FamRadius.SmallShape)
                         .background(tone.pill)
                         .padding(horizontal = 4.dp, vertical = 1.dp),
                 )
@@ -482,7 +484,7 @@ internal fun DayLine(item: DayItem, actions: HomeActions) {
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.widthIn(min = 64.dp),
         )
-        Box(Modifier.padding(horizontal = 10.dp).width(4.dp).height(32.dp).clip(RoundedCornerShape(2.dp)).background(tone.pill))
+        Box(Modifier.padding(horizontal = 10.dp).width(4.dp).height(32.dp).clip(FamRadius.Circle).background(tone.pill))
         Column(Modifier.weight(1f)) {
             val what = if (item.open is DayOpen.Birthday) stringResource(R.string.home_r1_birthday, item.what) else item.what
             Text(what, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)

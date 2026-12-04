@@ -1,6 +1,5 @@
 package fr.familia.app.feature.feed
 
-import fr.familia.app.core.data.gazetteThreadId
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -29,16 +27,22 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.data.EventCommentRepository
-import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.EventRepository
+import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.RsvpRepository
+import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.model.nextBirthday
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.frenchDate
+import java.time.Instant
+import java.time.LocalDate
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -48,9 +52,6 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.LocalDate
-import java.util.Locale
 
 /**
  * « Nouvel événement du Planning » (récit 67): the events put in the Planning in the window, read
@@ -127,11 +128,11 @@ fun feedEventDay(event: Event, today: LocalDate): LocalDate =
     if (event.date.isBefore(today.minusYears(1))) nextBirthday(event.date, today) else event.date
 
 /** The day name of the date block (prototype: « SAM » in red) and its number. */
-private val EventDayRed = Color(0xFFC0392B)
-private val EventDayInk = Color(0xFF2B1D12)
+private val EventDayRed = Fam.Danger
+private val EventDayInk = Fam.Ink
 
 /** « ✓ J'y vais » (prototype: brown #3A2A1A, radius 22). */
-private val EventGoingBrown = Color(0xFF3A2A1A)
+private val EventGoingBrown = Fam.Ink
 
 class EventFeedCard(
     val event: Event,
@@ -180,7 +181,7 @@ class EventFeedCard(
                     Modifier
                         .widthIn(min = 46.dp)
                         .heightIn(min = 50.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(FamRadius.SmallShape)
                         .background(Color.White)
                         .padding(horizontal = 6.dp, vertical = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -224,7 +225,7 @@ class EventFeedCard(
                                 }
                             }
                         },
-                        shape = RoundedCornerShape(22.dp),
+                        shape = FamRadius.Circle,
                         colors = ButtonDefaults.buttonColors(containerColor = EventGoingBrown, contentColor = Color.White),
                         modifier = Modifier.heightIn(min = 56.dp),
                     ) { Text("✓ " + stringResource(R.string.feed_event_going), fontWeight = FontWeight.ExtraBold) }

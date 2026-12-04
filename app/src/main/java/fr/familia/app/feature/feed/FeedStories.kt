@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -48,7 +47,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.album.AlbumPhotoRepository
@@ -60,17 +58,22 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.trips.detail.TripDays
 import fr.familia.app.feature.trips.detail.placeName
 import fr.familia.app.feature.trips.photos.tripAlbumFolder
+import fr.familia.app.feature.trips.story.STORY_PHOTO_MILLIS
 import fr.familia.app.feature.trips.story.StoryElement
 import fr.familia.app.feature.trips.story.StoryElements
 import fr.familia.app.feature.trips.story.StoryShown
 import fr.familia.app.feature.trips.story.StoryViewer
-import fr.familia.app.feature.trips.story.STORY_PHOTO_MILLIS
 import fr.familia.app.feature.trips.story.rememberStorySeen
+import java.time.Instant
+import java.time.LocalDate
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
@@ -80,9 +83,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
-import java.time.Instant
-import java.time.LocalDate
-import java.util.Locale
 
 /*
  * La story du jour dans la gazette (récit 142, lot 3, maquette figée story-journee-FIGE-v1, écran C):
@@ -253,14 +253,14 @@ fun StoryTicket(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(20.dp))
+            .clip(FamRadius.LargeShape)
             .background(CardCream),
     ) {
         StoryBand(shown)
         Column(Modifier.padding(start = 12.dp, end = 12.dp, top = 10.dp, bottom = 4.dp)) {
             WhoLine(shown, author, companions, unseen, Ink, Soft)
             Spacer(Modifier.height(10.dp))
-            StoryCover(shown, member, onOpen, animate, Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(16.dp)))
+            StoryCover(shown, member, onOpen, animate, Modifier.fillMaxWidth().height(300.dp).clip(FamRadius.CardShape))
             Spacer(Modifier.height(6.dp))
             bar()
         }
@@ -287,7 +287,7 @@ private fun StoryBand(shown: StoryShown) {
             modifier = Modifier
                 .padding(start = 12.dp, top = 10.dp, end = 72.dp)
                 .rotate(-2f)
-                .clip(RoundedCornerShape(6.dp))
+                .clip(FamRadius.SmallShape)
                 .background(Sticker)
                 .padding(horizontal = 8.dp, vertical = 3.dp),
         )

@@ -21,11 +21,10 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
-import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.ZoomOut
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -66,12 +65,14 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.ThisDayRepository
 import fr.familia.app.core.model.ThisDay
 import fr.familia.app.core.photo.PhotoZoom
 import fr.familia.app.core.photo.Zoomable
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.titleFontFamily
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -112,9 +113,9 @@ class ThisDayFeedCard(val day: ThisDay) : FeedCard {
 }
 
 private val CardCream = Color(0xE6FFFAF2)
-private val Ink = Color(0xFF1E1B18)
-private val Soft = Color(0xFF5B524A)
-private val Line = Color(0xFFEFE7DB)
+private val Ink = Fam.Ink
+private val Soft = Fam.InkSoft
+private val Line = Fam.Line
 private val Year = Color(0xFF7A4B1E)
 private val BandTop = Color(0xFF2E4A57)
 private val BandBottom = Color(0xFF4F7385)
@@ -142,7 +143,7 @@ fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onIma
         modifier
             .fillMaxWidth()
             .padding(bottom = 10.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(FamRadius.LargeShape)
             .background(CardCream),
     ) {
         ThisDayBand(day.day)
@@ -158,7 +159,7 @@ fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onIma
                     .padding(horizontal = 12.dp)
                     .fillMaxWidth()
                     .aspectRatio(16f / 10f)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(FamRadius.CardShape)
                     .background(Line)
                     .clickable(onClickLabel = open, onClick = onImage),
             )
@@ -202,7 +203,7 @@ private fun ThisDayBand(day: LocalDate) {
             modifier = Modifier
                 .padding(start = 14.dp, top = 12.dp)
                 .rotate(-2f)
-                .clip(RoundedCornerShape(5.dp))
+                .clip(FamRadius.SmallShape)
                 .background(Sticker)
                 .padding(horizontal = 8.dp, vertical = 3.dp),
         )

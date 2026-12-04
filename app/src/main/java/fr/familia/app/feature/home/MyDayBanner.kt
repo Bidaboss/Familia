@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -42,6 +41,8 @@ import androidx.core.content.edit
 import fr.familia.app.R
 import fr.familia.app.core.model.Surprise
 import fr.familia.app.core.model.surprisesToConfirm
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.formatTime
 import java.time.LocalDate
@@ -66,10 +67,10 @@ data class MyDayLine(
 
 /** The cream glass of the banner (prototype piste B). */
 private val BannerCream = Color(0xF2FFFAF2)
-private val BannerBrown = Color(0xFF3A2A1A)
-private val BannerSoft = Color(0xFF7A6250)
-private val BannerRed = Color(0xFFD8452F)
-private val BannerLink = Color(0xFFC0461E)
+private val BannerBrown = Fam.Ink
+private val BannerSoft = Fam.InkSoft
+private val BannerRed = Fam.Danger
+private val BannerLink = Fam.Accent
 private val BannerRule = Color(0x1F3A2A1A)
 
 /**
@@ -92,7 +93,7 @@ fun MyDayBanner(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FamRadius.LargeShape)
             .background(BannerCream)
             .animateContentSize(),
     ) {
@@ -227,7 +228,7 @@ private fun BannerRow(line: MyDayLine) {
             contentAlignment = Alignment.Center,
             modifier = Modifier
                 .heightIn(min = 56.dp)
-                .clip(RoundedCornerShape(28.dp))
+                .clip(FamRadius.Circle)
                 .clickable(role = Role.Button, onClickLabel = line.title, onClick = line.onAction)
                 .padding(start = 8.dp, end = 4.dp),
         ) {
@@ -237,7 +238,7 @@ private fun BannerRow(line: MyDayLine) {
                 fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
-                modifier = Modifier.clip(RoundedCornerShape(20.dp)).background(BannerBrown).padding(horizontal = 14.dp, vertical = 8.dp),
+                modifier = Modifier.clip(FamRadius.Circle).background(BannerBrown).padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
     }
@@ -256,8 +257,8 @@ fun MyDayPill(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.Start,
         modifier = modifier
             .fillMaxWidth()
-            .shadow(6.dp, RoundedCornerShape(24.dp))
-            .clip(RoundedCornerShape(24.dp))
+            .shadow(6.dp, FamRadius.LargeShape)
+            .clip(FamRadius.LargeShape)
             .background(BannerCream)
             .clickable(onClick = onClick)
             .clearAndSetSemantics {

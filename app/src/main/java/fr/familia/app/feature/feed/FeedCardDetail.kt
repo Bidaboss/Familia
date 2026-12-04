@@ -41,6 +41,7 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.caresFor
 import fr.familia.app.core.model.isOwner
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
@@ -148,7 +149,7 @@ internal fun FeedCardDetail(
 @Composable
 private fun DetailTitleBar(title: String, ink: Color, onClose: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-        Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.92f), contentColor = Color(0xFF2B1D12)) {
+        Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.92f), contentColor = Fam.Ink) {
             BackButton(onClick = onClose)
         }
         Text(

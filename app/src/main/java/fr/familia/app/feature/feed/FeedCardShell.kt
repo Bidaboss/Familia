@@ -1,13 +1,7 @@
 package fr.familia.app.feature.feed
 
-import androidx.compose.foundation.BorderStroke
 import androidx.annotation.StringRes
-import androidx.compose.foundation.layout.offset
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.isTraversalGroup
-import androidx.compose.ui.semantics.traversalIndex
-import androidx.compose.ui.unit.Dp
-import fr.familia.app.R
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -18,42 +12,51 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.layout.layout
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.Role
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.isTraversalGroup
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import fr.familia.app.R
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.MemberAvatar
@@ -64,13 +67,13 @@ import fr.familia.app.core.ui.MemberAvatar
  */
 enum class FeedTone(val bar: Color, val labelBackground: Color, val label: Color) {
     /** Bonnes nouvelles, albums. */
-    Green(Color(0xFFA8E0C2), Color(0xFFEDF7F0), Color(0xFF1F5C3C)),
+    Green(Color(0xFFA8E0C2), Fam.SuccessPale, Fam.Success),
 
     /** Anniversaires, recettes, question de la semaine. */
-    Peach(Color(0xFFF9B99A), Color(0xFFFDF1EA), Color(0xFF8A3A12)),
+    Peach(Color(0xFFF9B99A), Fam.AccentPale, Fam.Ink),
 
     /** Planning, coups de main. */
-    Lilac(Color(0xFFC9B8F5), Color(0xFFF4F0FD), Color(0xFF4A3F8C)),
+    Lilac(Color(0xFFC9B8F5), FamPastels[3], Fam.Mention),
 }
 
 /**
@@ -172,29 +175,29 @@ private fun PlainOrGlassCard(
  * information, never touched.
  */
 enum class FeedTag(val emoji: String, @StringRes val word: Int, val background: Color, val ink: Color) {
-    Event("📅", R.string.feed_tag_event, Color(0xFFE3DDF5), Color(0xFF4A3A94)),
+    Event("📅", R.string.feed_tag_event, FamPastels[3], Fam.Mention),
     /** A publication shared for the défi of the month (récit 35 ter). */
-    Defi("🏆", R.string.feed_tag_defi, Color(0xFFFFF0C2), Color(0xFF7A5A00)),
-    Poll("📊", R.string.feed_tag_poll, Color(0xFFDCE8F5), Color(0xFF1F5E96)),
-    WhoIsIt("🕵️", R.string.feed_tag_whoisit, Color(0xFFFBE3D6), Color(0xFFA8421C)),
+    Defi("🏆", R.string.feed_tag_defi, FamPastels[4], Color(0xFF7A5A00)),
+    Poll("📊", R.string.feed_tag_poll, FamPastels[0], Color(0xFF1F5E96)),
+    WhoIsIt("🕵️", R.string.feed_tag_whoisit, Fam.AccentPale, Fam.Ink),
     Photos("📷", R.string.feed_tag_photos, Color(0xFFE7DDF3), Color(0xFF6B4FA0)),
     Trip("🧳", R.string.feed_tag_trip, Color(0xFFD5ECF0), Color(0xFF17606F)),
     Recipe("🍳", R.string.feed_tag_recipe, Color(0xFFF6E3C8), Color(0xFF8A4A12)),
-    Help("🤝", R.string.feed_tag_help, Color(0xFFDDE9F5), Color(0xFF2E5E86)),
-    Question("💭", R.string.feed_tag_question, Color(0xFFFBE3D6), Color(0xFFA8421C)),
-    Wishes("🎁", R.string.feed_tag_wishes, Color(0xFFFFF0C2), Color(0xFF7A5A00)),
-    Deal("🏷️", R.string.feed_tag_deal, Color(0xFFE1EFD8), Color(0xFF3C6B22)),
-    Post("✍️", R.string.feed_tag_post, Color(0xFFEEE6DA), Color(0xFF5A4630)),
-    Place("📍", R.string.feed_tag_place, Color(0xFFE1EFD8), Color(0xFF3C6B22)),
+    Help("🤝", R.string.feed_tag_help, FamPastels[0], Color(0xFF2E5E86)),
+    Question("💭", R.string.feed_tag_question, Fam.AccentPale, Fam.Ink),
+    Wishes("🎁", R.string.feed_tag_wishes, FamPastels[4], Color(0xFF7A5A00)),
+    Deal("🏷️", R.string.feed_tag_deal, Fam.SuccessPale, Fam.Success),
+    Post("✍️", R.string.feed_tag_post, Fam.Sand, Fam.Ink),
+    Place("📍", R.string.feed_tag_place, Fam.SuccessPale, Fam.Success),
 }
 
 /** The cream edge of a label, so that it reads on the card as on the photo. */
-private val TagEdge = Color(0xFFFFF8EC)
+private val TagEdge = Fam.Cream
 
 /** « 📅 Événement »: 11,5 sp bold, radius 12, about 26 dp high, a cream edge of 2 dp and a soft shadow. */
 @Composable
 fun FeedTagLabel(tag: FeedTag, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(12.dp)
+    val shape = FamRadius.SmallShape
     val word = stringResource(tag.word)
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -211,7 +214,7 @@ fun FeedTagLabel(tag: FeedTag, modifier: Modifier = Modifier) {
     }
 }
 
-private val TILE_CORNER = 22.dp
+private val TILE_CORNER = FamRadius.Card
 
 /** The bar of J'aime and comments, when the gazette gave one to the card being drawn (récit 115). */
 @Composable
@@ -228,8 +231,8 @@ private fun FeedCardSocial(onOpen: (() -> Unit)?) {
 val LocalFeedGlass = staticCompositionLocalOf { false }
 
 /** The dark ink of the glass cards, the same in light and dark mode (DESIGN-160). */
-private val GlassInk = Color(0xFF2B1D12)
-private val GlassSoftInk = Color(0xFF6B4A1F)
+private val GlassInk = Fam.Ink
+private val GlassSoftInk = Fam.InkSoft
 
 /**
  * A card of the fil on the photo (fiche A2): the glass of the Accueil (radius 24), no shadow nor
@@ -268,7 +271,7 @@ private fun GlassCard(
     }
 }
 
-private val GLASS_CORNER = 24.dp
+private val GLASS_CORNER = FamRadius.Large
 
 /**
  * The colors of a card of its own (spec « Question de la semaine », version B, 30/11): the cream
@@ -409,7 +412,7 @@ fun FeedLabel(label: String, tone: FeedTone) {
         color = tone.label,
         maxLines = 1,
         modifier = Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(FamRadius.SmallShape)
             .background(tone.labelBackground)
             .padding(horizontal = 8.dp, vertical = 2.dp),
     )
@@ -462,15 +465,15 @@ fun FeedDayHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
     ) {
-        Box(Modifier.width(32.dp).height(2.dp).clip(RoundedCornerShape(1.dp)).background(line))
+        Box(Modifier.width(32.dp).height(2.dp).clip(FamRadius.Circle).background(line))
         Spacer(Modifier.width(12.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .weight(1f, fill = false)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(FamRadius.LargeShape)
                 .background(DayBrown)
-                .border(BorderStroke(2.5.dp, DayOrange), RoundedCornerShape(24.dp))
+                .border(BorderStroke(2.5.dp, DayOrange), FamRadius.LargeShape)
                 .then(
                     if (onOpen != null) {
                         Modifier
@@ -510,7 +513,7 @@ fun FeedDayHeader(
             }
         }
         Spacer(Modifier.width(12.dp))
-        Box(Modifier.width(32.dp).height(2.dp).clip(RoundedCornerShape(1.dp)).background(line))
+        Box(Modifier.width(32.dp).height(2.dp).clip(FamRadius.Circle).background(line))
     }
 }
 
