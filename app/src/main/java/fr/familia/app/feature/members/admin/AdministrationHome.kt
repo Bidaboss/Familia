@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -45,12 +46,14 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
@@ -66,14 +69,14 @@ import java.util.Locale
  */
 internal enum class AdminPage(@StringRes val title: Int, @StringRes val help: Int, val emoji: String, val round: Color) {
     Home(R.string.administration_title, R.string.administration_title, "", Color.Transparent),
-    Family(R.string.administration_tile_family, R.string.administration_tile_family_help, "👨‍👩‍👧", Color(0xFFE4EEF7)),
-    Challenges(R.string.administration_tile_challenges, R.string.administration_tile_challenges_help, "🏆", Color(0xFFFFF0C8)),
-    Announcements(R.string.administration_tile_announcements, R.string.administration_tile_announcements_help, "📣", Color(0xFFFFE1D2)),
-    Surprises(R.string.administration_tile_surprises, R.string.administration_tile_surprises_help, "🎁", Color(0xFFECE6FA)),
-    Feedback(R.string.administration_tile_feedback, R.string.administration_tile_feedback_help, "💬", Color(0xFFDDEFE4)),
-    Follow(R.string.administration_tile_follow, R.string.administration_tile_follow_help, "📊", Color(0xFFECE6FA)),
-    Data(R.string.administration_tile_data, R.string.administration_tile_data_help, "💾", Color(0xFFF4EDE3)),
-    ViewAs(R.string.administration_tile_view_as, R.string.administration_tile_view_as_help, "🎭", Color(0xFFE4EEF7)),
+    Family(R.string.administration_tile_family, R.string.administration_tile_family_help, "👨‍👩‍👧", FamPastels[0]),
+    Challenges(R.string.administration_tile_challenges, R.string.administration_tile_challenges_help, "🏆", FamPastels[4]),
+    Announcements(R.string.administration_tile_announcements, R.string.administration_tile_announcements_help, "📣", Fam.AccentPale),
+    Surprises(R.string.administration_tile_surprises, R.string.administration_tile_surprises_help, "🎁", FamPastels[3]),
+    Feedback(R.string.administration_tile_feedback, R.string.administration_tile_feedback_help, "💬", Fam.SuccessPale),
+    Follow(R.string.administration_tile_follow, R.string.administration_tile_follow_help, "📊", FamPastels[3]),
+    Data(R.string.administration_tile_data, R.string.administration_tile_data_help, "💾", Fam.Sand),
+    ViewAs(R.string.administration_tile_view_as, R.string.administration_tile_view_as_help, "🎭", FamPastels[0]),
 }
 
 /** What a line shows at its end: › opens a screen, ↗ opens a site. */
@@ -116,8 +119,8 @@ internal fun AdminSearchField(query: String, onQuery: (String) -> Unit, modifier
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .shadow(4.dp, RoundedCornerShape(28.dp), clip = false)
-            .clip(RoundedCornerShape(28.dp))
+            .shadow(4.dp, FamRadius.Circle, clip = false)
+            .clip(FamRadius.Circle)
             .background(GlassColors.Cream)
             .padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -129,7 +132,7 @@ internal fun AdminSearchField(query: String, onQuery: (String) -> Unit, modifier
                     hint,
                     color = GlassColors.Soft,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     modifier = Modifier.clearAndSetSemantics {},
                 )
@@ -138,7 +141,7 @@ internal fun AdminSearchField(query: String, onQuery: (String) -> Unit, modifier
                 value = query,
                 onValueChange = onQuery,
                 singleLine = true,
-                textStyle = TextStyle(color = GlassColors.Brown, fontWeight = FontWeight.Bold, fontSize = 16.sp),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = GlassColors.Brown, fontWeight = FontWeight.Bold),
                 cursorBrush = SolidColor(GlassColors.Brown),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
@@ -231,8 +234,8 @@ private fun AdminTile(page: AdminPage, badge: Int, onClick: () -> Unit, modifier
             Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 EmojiRound(page.emoji, page.round, 48)
                 Spacer(Modifier.height(4.dp))
-                Text(title, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = GlassColors.Brown)
-                Text(help, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlassColors.Soft)
+                Text(title, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium, color = GlassColors.Brown)
+                Text(help, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = GlassColors.Soft)
             }
             if (badge > 0) {
                 Box(
@@ -246,7 +249,7 @@ private fun AdminTile(page: AdminPage, badge: Int, onClick: () -> Unit, modifier
                         .padding(horizontal = 6.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(badge.toString(), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    Text(badge.toString(), color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
                 }
             }
         }
@@ -277,7 +280,7 @@ private fun BlockTitle(title: String) {
         title.uppercase(Locale.FRANCE),
         color = GlassColors.Soft,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 14.sp,
+        style = MaterialTheme.typography.labelMedium,
         letterSpacing = 0.6.sp,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp).semantics { heading() },
     )
@@ -320,9 +323,9 @@ internal fun AdminLine(
         EmojiRound(emoji, round, 40)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, color = GlassColors.Brown)
+            Text(title, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall, color = GlassColors.Brown)
             if (subtitle != null) {
-                Text(subtitle, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlassColors.Soft)
+                Text(subtitle, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = GlassColors.Soft)
             }
         }
         if (badge > 0) {
@@ -331,7 +334,7 @@ internal fun AdminLine(
                 Modifier.widthIn(min = 26.dp).heightIn(min = 26.dp).clip(CircleShape).background(GlassColors.Danger).padding(horizontal = 6.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(badge.toString(), color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                Text(badge.toString(), color = Color.White, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelMedium)
             }
         }
         when (end) {
@@ -346,7 +349,7 @@ internal fun AdminLine(
 @Composable
 internal fun AdminNote(text: String) {
     Box(Modifier.fillMaxWidth().creamGlass(radius = 18.dp).padding(horizontal = ClaySpacing.screen, vertical = 10.dp)) {
-        GlassInk { Text(text, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlassColors.Soft) }
+        GlassInk { Text(text, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = GlassColors.Soft) }
     }
 }
 

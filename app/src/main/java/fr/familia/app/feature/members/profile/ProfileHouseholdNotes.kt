@@ -33,10 +33,11 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.Household
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.feature.members.RenameHouseholdDialog
 
 /** The dark of the prototype (#3A2A1A), white text on it. */
-private val NoteDark = Color(0xFF3A2A1A)
+private val NoteDark = Fam.Ink
 
 /**
  * « Foyer » (règle 7, F13): the name of the household and how many live in it, and « Renommer le

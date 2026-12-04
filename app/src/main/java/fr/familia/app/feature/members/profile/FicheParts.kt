@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.PhotoSectionShadow
@@ -51,11 +52,11 @@ import fr.familia.app.core.theme.photoCard
  */
 
 /** The ink of the texts inside a glass card: dark on the cream, whatever the theme. */
-private val GlassInk = Color(0xFF1E1B18)
-private val GlassInkSoft = Color(0xFF55493F)
+private val GlassInk = Fam.Ink
+private val GlassInkSoft = Fam.InkSoft
 
 /** The cream round behind the emoji of a row (F6: #F3EADB). */
-private val EmojiRound = Color(0xFFF3EADB)
+private val EmojiRound = Fam.Sand
 
 /** True when the page lies on a photo. */
 @Composable
