@@ -3,12 +3,11 @@ package fr.familia.app.feature.feed
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -17,20 +16,22 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -46,11 +47,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -59,26 +61,21 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
-import fr.familia.app.core.ui.MemberAvatar
-import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.EventCommentRepository
 import fr.familia.app.core.data.GazetteReactions
@@ -86,6 +83,10 @@ import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.data.GazetteThreadRepository
 import fr.familia.app.core.data.RecipeRepository
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.rememberTick
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -286,7 +287,7 @@ fun FeedSocialBar(
                     modifier = Modifier
                         .heightIn(min = 56.dp)
                         .widthIn(min = 56.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(FamRadius.CardShape)
                         .barPill(pill)
                         .then(
                             if (env.readOnly) {
@@ -340,7 +341,7 @@ fun FeedSocialBar(
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier
                         .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(FamRadius.CardShape)
                         .barPill(pill)
                         .then(
                             when {
@@ -381,7 +382,7 @@ fun FeedSocialBar(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(FamRadius.SmallShape)
                             .combinedClickable(onClickLabel = allLabel, onClick = openComments)
                     } else {
                         Modifier
@@ -430,7 +431,7 @@ private fun DetailLikeButton(count: Int, mine: String?, readOnly: Boolean, onRea
     val spoken = if (count > 0) pluralStringResource(R.plurals.feed_social_likes, count, count) else likeLabel
     val chooseLabel = stringResource(R.string.feed_social_choose)
     var choosing by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(28.dp)
+    val shape = FamRadius.Circle
     Box {
         Row(
             horizontalArrangement = Arrangement.Center,
@@ -494,7 +495,7 @@ private fun ChooseReactionChevron(ink: Color, onClick: () -> Unit) {
             .padding(start = 2.dp)
             .heightIn(min = 56.dp)
             .widthIn(min = 56.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(FamRadius.SmallShape)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
@@ -503,7 +504,7 @@ private fun ChooseReactionChevron(ink: Color, onClick: () -> Unit) {
 }
 
 /** The ink and the size of the bar (prototype: 18 sp, 700, #3A2A1A). */
-private val BarInk = Color(0xFF3A2A1A)
+private val BarInk = Fam.Ink
 
 /** The height of a pill of the bar, drawn in the middle of its 56 dp of touch. */
 private val BAR_PILL = 44.dp
@@ -533,7 +534,7 @@ private fun WhoLikedLink(ink: Color, onClick: () -> Unit) {
         textDecoration = TextDecoration.Underline,
         modifier = Modifier
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .combinedClickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 18.dp)
             .semantics { role = Role.Button },
@@ -627,7 +628,7 @@ private fun FeedCommentField(onSend: suspend (String) -> Boolean) {
             }
         },
         maxLines = 4,
-        shape = RoundedCornerShape(18.dp),
+        shape = FamRadius.CardShape,
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp).focusRequester(focus),
     )
 }

@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,6 +33,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.frenchDate
@@ -126,7 +127,7 @@ private fun Greeting(firstName: String) {
 }
 
 /** The brown of the texts on the cream of the photo cards (A1: rgb(90,58,46)). */
-internal val PhotoBrown = Color(0xFF5A3A2E)
+internal val PhotoBrown = Fam.Ink
 
 /**
  * The same pill switch (.seg) for another screen, such as the two tabs of a surprise (fiche C4):
@@ -192,7 +193,7 @@ private fun Segment(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 44.dp)
-                .clip(RoundedCornerShape(20.dp))
+                .clip(FamRadius.Circle)
                 .background(if (chosen) dark else Color.Transparent)
                 .padding(horizontal = 8.dp),
             horizontalArrangement = Arrangement.Center,

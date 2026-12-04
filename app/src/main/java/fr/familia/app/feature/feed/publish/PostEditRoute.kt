@@ -27,13 +27,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
-import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.FamiliaApplication
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.place.AndroidPlaceLocator
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.PaperTheme
+import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.core.video.AndroidVideoPublisher
 import fr.familia.app.core.viewas.ViewAsContainer
 import kotlinx.coroutines.flow.flowOf
@@ -116,7 +117,7 @@ fun PostEditSheet(
     ModalBottomSheet(
         onDismissRequest = onClose,
         sheetState = sheet,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = FamRadius.Large, topEnd = FamRadius.Large),
         containerColor = SheetCream,
         contentColor = SheetBrown,
     ) {
