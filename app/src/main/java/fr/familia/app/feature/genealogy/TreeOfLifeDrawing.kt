@@ -61,13 +61,13 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.GenealogyTree
 import fr.familia.app.core.model.TreeOfLife
 import fr.familia.app.core.model.TreePerson
 import fr.familia.app.core.theme.ClayShadow
 import fr.familia.app.core.theme.ClayStyle
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.theme.LocalClayStyle
 import fr.familia.app.core.theme.Nunito
 import fr.familia.app.core.theme.OnMemberColor
@@ -266,7 +266,7 @@ private fun Medallion(person: TreePerson, name: String, radius: Dp, word: String
                     } else {
                         Text(
                             LocalMemberInitials.current[person.id] ?: person.firstName.take(1).uppercase(),
-                            style = TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = (radius.value * 0.7f).sp, color = OnMemberColor),
+                            style = TextStyle(fontFamily = titleFontFamily, fontWeight = FontWeight.SemiBold, fontSize = (radius.value * 0.7f).sp, color = OnMemberColor),
                         )
                     }
                 }
@@ -290,7 +290,7 @@ private fun Medallion(person: TreePerson, name: String, radius: Dp, word: String
                         // Else the initial, in the sepia of old photos.
                         Text(
                             person.firstName.take(1).uppercase(),
-                            style = TextStyle(fontFamily = Fredoka, fontWeight = FontWeight.SemiBold, fontSize = (radius.value * 0.8f).sp, color = Palette.KinInitial),
+                            style = TextStyle(fontFamily = titleFontFamily, fontWeight = FontWeight.SemiBold, fontSize = (radius.value * 0.8f).sp, color = Palette.KinInitial),
                         )
                     }
                 }
@@ -435,7 +435,7 @@ internal fun TreeOfLifeView(
         // On the photo of the Famille tab: white with a shadow, like the other texts on a photo.
         Text(
             stringResource(R.string.tree_of_life_hint),
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             color = if (onPhoto) PhotoSectionText else Color.Unspecified,
             style = if (onPhoto) LocalTextStyle.current.copy(shadow = PhotoSectionShadow) else LocalTextStyle.current,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),

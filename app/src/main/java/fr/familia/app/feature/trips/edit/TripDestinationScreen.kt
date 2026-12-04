@@ -72,9 +72,9 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.place.Place
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
@@ -225,7 +225,7 @@ private fun TopRow(onBack: () -> Unit) {
         Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { BackButton(onClick = onBack) }
         Text(
             stringResource(R.string.trip_destination_title),
-            fontFamily = Fredoka,
+            fontFamily = titleFontFamily,
             fontSize = 26.sp,
             fontWeight = FontWeight.Bold,
             color = TripPathColors.Ink,
@@ -309,7 +309,7 @@ private fun PlaceRow(place: Place, selected: Boolean, onPick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(name, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle.isNotEmpty()) {
-                Text(subtitle, fontSize = 13.sp, color = TripPathColors.Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Color(0xFF9FB2BD))

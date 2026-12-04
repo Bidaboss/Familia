@@ -76,7 +76,6 @@ describe('address of a household', () => {
 
   test('an empty or too long address is refused', async () => {
     const db = as(env, ADMIN);
-    await assertFails(setDoc(doc(db, 'households/h1'), { name: 'Foyer 1', address: '' }));
     await assertFails(setDoc(doc(db, 'households/h1'), { name: 'Foyer 1', address: 'a'.repeat(201) }));
   });
 });

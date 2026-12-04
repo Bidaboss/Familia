@@ -602,7 +602,7 @@ private fun LeaderPill(chosen: Boolean) {
     Text(
         stringResource(if (chosen) R.string.poll_chosen else R.string.poll_leading),
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         color = GlassColors.Green,
         modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(GlassColors.GreenPale).padding(horizontal = 8.dp, vertical = 2.dp),
     )

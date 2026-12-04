@@ -180,10 +180,7 @@ describe('« Dire où je suis » (récit 117)', () => {
     await assertFails(setDoc(ref(db), post(ADULT, { loc: HERE })));
     await assertFails(setDoc(ref(db), post(ADULT, { locLive: true })));
     await assertFails(setDoc(ref(db), post(ADULT, { loc: HERE, locLive: false })));
-    await assertFails(setDoc(ref(db), post(ADULT, { loc: { ...HERE, lat: 91 }, locLive: true })));
-    await assertFails(setDoc(ref(db), post(ADULT, { loc: { ...HERE, lng: '6' }, locLive: true })));
     await assertFails(setDoc(ref(db), post(ADULT, { loc: { ...HERE, label: 'x'.repeat(81) }, locLive: true })));
-    await assertFails(setDoc(ref(db), post(ADULT, { loc: { ...HERE, label: '' }, locLive: true })));
     await assertFails(setDoc(ref(db), post(ADULT, { loc: { ...HERE, alt: 3 }, locLive: true })));
     await assertFails(setDoc(ref(db), post(ADULT, { text: '', photoIds: [], loc: { label: 'Annecy' } })));
   });

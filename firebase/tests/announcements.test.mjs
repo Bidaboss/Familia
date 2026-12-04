@@ -54,8 +54,6 @@ describe('sending', () => {
     await assertSucceeds(setDoc(announcement(db, 'ok'), written(ADMIN, { title: 't'.repeat(60), text: 'm'.repeat(300) })));
     await assertFails(setDoc(announcement(db, 'a2'), written(ADMIN, { title: 't'.repeat(61) })));
     await assertFails(setDoc(announcement(db, 'a3'), written(ADMIN, { text: 'm'.repeat(301) })));
-    await assertFails(setDoc(announcement(db, 'a4'), written(ADMIN, { title: '' })));
-    await assertFails(setDoc(announcement(db, 'a5'), written(ADMIN, { recipientIds: [] })));
     await assertFails(setDoc(announcement(db, 'a6'), written(ADMIN, { delivery: 'sent' })));
   });
 

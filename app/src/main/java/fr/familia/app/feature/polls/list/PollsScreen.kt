@@ -215,7 +215,7 @@ internal fun PollListCard(row: PollRow, today: LocalDate, onOpen: (String) -> Un
                 kindLabel(poll.kind),
                 color = GlassColors.Lilac,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 modifier = Modifier.clip(PillShape).background(GlassColors.LilacPale).padding(horizontal = 10.dp, vertical = 2.dp),
             )
             Text(poll.question, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
@@ -293,7 +293,7 @@ private fun Badge(text: String, background: Color, ink: Color) {
         text,
         color = ink,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         modifier = Modifier.clip(PillShape).background(background).padding(horizontal = 10.dp, vertical = 3.dp),
     )
 }

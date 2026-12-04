@@ -661,6 +661,11 @@
     <string name="offline_banner">Hors ligne. Tu vois la dernière version enregistrée sur ce téléphone.</string>
     <string name="loading_slow">Le réseau est lent, ça arrive…</string>
     <string name="loading_offline">Pas de réseau pour l\'instant. L\'écran se remplira tout seul dès son retour.</string>
+    <string name="skeleton_loading">Chargement</string>
+    <string name="error_state_title">Ça n\'a pas chargé</string>
+    <string name="error_state_body">Vérifie le réseau, puis réessaie.</string>
+    <string name="error_state_offline_title">Pas de réseau</string>
+    <string name="error_state_offline_body">Ça repartira tout seul.</string>
     <string name="pending_network">En attente du réseau</string>
     <string name="members_me">%1$s (toi)</string>
     <!-- Famille, onglet Foyers (brief Famille-recettes F1, 25/11) -->
@@ -3068,8 +3073,6 @@
     <!-- Form -->
     <string name="poll_new_title">Nouveau sondage</string>
     <string name="event_polls_title">Sondages</string>
-    <string name="event_polls_new">Lancer un sondage</string>
-    <string name="event_polls_hint">Une date, un menu, un lieu : les invités répondent.</string>
     <string name="poll_kind">Quel sondage ?</string>
     <string name="poll_kind_date_hint">oui, peut-être ou non</string>
     <string name="poll_kind_choice_hint">un lieu, un menu…</string>

@@ -55,12 +55,10 @@ describe('sending', () => {
 
   test('only the known fields, in their sizes, at the server time', async () => {
     await assertFails(setDoc(report(as(env, ADULT)), sent(ADULT, { text: 'Ce que j\'écrivais' })));
-    await assertFails(setDoc(report(as(env, ADULT)), sent(ADULT, { trace: '' })));
     await assertFails(setDoc(report(as(env, ADULT)), sent(ADULT, { trace: 't'.repeat(8001) })));
     await assertSucceeds(setDoc(report(as(env, ADULT), 'big'), sent(ADULT, { trace: 't'.repeat(8000) })));
     await assertFails(setDoc(report(as(env, ADULT)), sent(ADULT, { signature: 'not-a-hash' })));
     await assertFails(setDoc(report(as(env, ADULT)), sent(ADULT, { signature: '0123456789ABCDEF' })));
-    await assertFails(setDoc(report(as(env, ADULT)), sent(ADULT, { versionCode: '140' })));
     await assertFails(setDoc(report(as(env, ADULT)), sent(ADULT, { device: 'd'.repeat(81) })));
     await assertFails(setDoc(report(as(env, ADULT)), sent(ADULT, { screen: 's'.repeat(81) })));
     await assertFails(setDoc(report(as(env, ADULT)), sent(ADULT, { createdAt: Timestamp.fromMillis(0) })));

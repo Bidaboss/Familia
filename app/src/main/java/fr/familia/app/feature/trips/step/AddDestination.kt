@@ -1,6 +1,5 @@
 package fr.familia.app.feature.trips.step
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -38,7 +37,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -55,6 +53,7 @@ import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.TravelPlaceRepository
@@ -66,7 +65,7 @@ import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.place.Place
 import fr.familia.app.core.place.PlaceLocator
 import fr.familia.app.core.place.PlaceScale
-import fr.familia.app.core.theme.Fredoka
+import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.feature.trips.carnet.countryName
 import fr.familia.app.feature.trips.carnet.flagOf
@@ -303,11 +302,11 @@ fun AddDestinationRoute(container: AppContainer?, currentMember: Member, tripId:
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val say = LocalSay.current
     val addedText = state.added?.let { stringResource(R.string.add_destination_added, it) }
     LaunchedEffect(addedText) {
         if (addedText != null) {
-            Toast.makeText(context, addedText, Toast.LENGTH_SHORT).show()
+            say(addedText)
             onDone()
         }
     }
@@ -332,7 +331,7 @@ fun AddDestinationScreen(
             Text(
                 // Règle des titres (vague 2): the search screen is « Nouvelle destination »; the menu keeps « Ajouter une destination ».
                 stringResource(R.string.step_destination_new),
-                fontFamily = Fredoka,
+                fontFamily = titleFontFamily,
                 fontSize = 22.sp,
                 fontWeight = FontWeight.Bold,
                 color = Ink,
@@ -453,7 +452,7 @@ private fun ChoiceRow(choice: DestinationChoice, enabled: Boolean, onClick: () -
                 overflow = TextOverflow.Ellipsis,
             )
             if (subtitle.isNotEmpty()) {
-                Text(subtitle, fontSize = 13.sp, color = Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, fontSize = 14.sp, color = Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

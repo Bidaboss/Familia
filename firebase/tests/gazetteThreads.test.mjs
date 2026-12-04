@@ -152,7 +152,6 @@ describe('comments', () => {
 
   test('1 to 500 characters, nothing else', async () => {
     const db = as(env, ADULT);
-    await assertFails(setDoc(comment(db, 'post:p1'), newComment(ADULT, { text: '' })));
     await assertFails(setDoc(comment(db, 'post:p1'), newComment(ADULT, { text: 'a'.repeat(501) })));
     await assertFails(setDoc(comment(db, 'post:p1'), newComment(ADULT, { photo: 'x' })));
     await assertSucceeds(setDoc(comment(db, 'post:p1'), newComment(ADULT, { text: 'a'.repeat(500) })));

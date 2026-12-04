@@ -1,0 +1,98 @@
+package fr.familia.app.core.theme
+
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+
+/**
+ * The one palette of Familia (audit design du 03/12, maquette « palette et états » validée par
+ * l'admin le 04/12, DESIGN-3). It starts from the glass pages, the newest design. Each color has a
+ * role: a screen never picks « an orange », it picks [Accent].
+ *
+ * Contrast is measured on [Cream] (WCAG): text needs 4.5:1. [Highlight], [Line] and [Edge] are never
+ * used for text, only for backgrounds, strokes and badges. The app is always light (AUDIT-1).
+ *
+ * A screen writes `Fam.Ink`, never `Color(0xFF3A2A1A)`: [HardcodedColorsTest] counts the colors
+ * still written by hand outside this folder, and the count only goes down.
+ */
+object Fam {
+    /** Titles, text, strong buttons. 13.0:1. */
+    val Ink = Color(0xFF3A2A1A)
+
+    /** Secondary text, titles in capitals. 6.4:1. */
+    val InkSoft = Color(0xFF4F5D66)
+
+    /** Background of the pages without a photo. */
+    val Cream = Color(0xFFFFF8EC)
+
+    /** The cream glass: at 88 % over a photo, plain without one. */
+    val Glass = Color(0xFFFFF8EC)
+
+    /** Cards, fields, buttons. */
+    val Surface = Color(0xFFFFFFFF)
+
+    /** A chosen option, a chip, a calm area. Never [Accent] on it. */
+    val Sand = Color(0xFFF3E6D8)
+
+    /** The main filled button, a link, an important number. 5.1:1. */
+    val Accent = Color(0xFFB5481F)
+
+    /** Background of a piece of news to notice. */
+    val AccentPale = Color(0xFFFBE6DA)
+
+    /** « C'est fait », yes, present. 7.5:1. */
+    val Success = Color(0xFF1F5C3C)
+
+    /** Background of a success; its text is [Success]. */
+    val SuccessPale = Color(0xFFDDEFE4)
+
+    /** Delete, remove, error. 6.2:1. */
+    val Danger = Color(0xFFB3261E)
+
+    /** Background of a warning; its text is [Danger]. */
+    val DangerPale = Color(0xFFFCE4E1)
+
+    /** An @mention, the challenges (replaces the three lilacs). 6.7:1. */
+    val Mention = Color(0xFF5A45B5)
+
+    /** The tab that is on, the badge of news. Never text. */
+    val Highlight = Color(0xFFF2C14E)
+
+    /** A separator, the border of a calm button. Never text. */
+    val Line = Color(0xFFF0E2D2)
+
+    /** The border of a field: 3.1:1 is enough for a stroke. Never text. */
+    val Edge = Color(0xFF9C8B7D)
+
+    /** A loading block, breathing towards [SkeletonLight]. */
+    val Skeleton = Color(0xFFEFE5D8)
+
+    /** The other end of the breath of [Skeleton]. */
+    val SkeletonLight = Color(0xFFF7F0E6)
+
+    /** Only the sky and the globe of Voyages. */
+    val TripSky = Color(0xFFDDEFF7)
+}
+
+/**
+ * Four corners instead of fifteen (DESIGN-1, 03/12): 12, 16, 24 and round. A button of 56 dp is
+ * round ([Circle]), not « 28 dp ».
+ */
+object FamRadius {
+    /** Thumbnails, photos of a grid, fields, square chips, skeletons. */
+    val Small = 12.dp
+
+    /** White cards, tiles, list rows. */
+    val Card = 16.dp
+
+    /** The glass, bottom sheets, dialogs. */
+    val Large = 24.dp
+
+    val SmallShape = RoundedCornerShape(Small)
+    val CardShape = RoundedCornerShape(Card)
+    val LargeShape = RoundedCornerShape(Large)
+
+    /** Buttons of 56 dp, rounds, badges, avatars, the tab that is on. */
+    val Circle = CircleShape
+}
