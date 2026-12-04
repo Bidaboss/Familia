@@ -26,7 +26,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -53,6 +52,7 @@ import fr.familia.app.feature.trips.TripPageCard
 import fr.familia.app.feature.trips.TripPageCheck
 import fr.familia.app.feature.trips.TripPageLink
 import fr.familia.app.feature.trips.detail.TripPathColors
+import fr.familia.app.core.theme.Fam
 
 /** The ViewModel of the bags I see in [tripId]: mine, and those of my children who come (récit 62). */
 @Composable
@@ -101,7 +101,7 @@ fun PackingBags(state: PackingUiState, actions: PackingActions) {
                     stringResource(R.string.packing_failed),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFFC62828),
+                    color = Fam.Danger,
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(
@@ -259,5 +259,5 @@ private fun AddDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
 internal fun packedShare(total: Int, left: Int): Float =
     if (total <= 0) 0f else ((total - left).coerceIn(0, total).toFloat() / total)
 
-private val ProgressTrack = Color(0xFFE3E9ED)
-private val LineSeparator = Color(0xFFE3E9ED)
+private val ProgressTrack = Fam.Line
+private val LineSeparator = Fam.Line

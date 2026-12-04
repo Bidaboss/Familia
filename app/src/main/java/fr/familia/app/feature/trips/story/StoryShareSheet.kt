@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -59,12 +58,14 @@ import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.data.TripStories
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.feature.trips.detail.TripPathColors
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 private val Card = Color.White
-private val Label = Color(0xFF6A7F8B)
-private val Soft = Color(0xFF46606E)
-private val Cream = Color(0xFFFFF8EC)
-private val Dashed = Color(0xFF9FB2BD)
+private val Label = Fam.InkSoft
+private val Soft = Fam.InkSoft
+private val Cream = Fam.Cream
+private val Dashed = Fam.Edge
 
 /** What « Ma story » shows; the screen decides nothing on its own. */
 class StoryShareContent(
@@ -113,7 +114,7 @@ fun StoryShareSheet(content: StoryShareContent, state: StoryShareUiState, viewMo
                 ) {
                     PhotosCard(content, state, viewModel)
                     if (content.creating) WordCard(state.caption, viewModel::setCaption)
-                    problemText(state.problem)?.let { Text(it, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB3261E)) }
+                    problemText(state.problem)?.let { Text(it, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Fam.Danger) }
                 }
                 val photos = viewModel.chosen(content.offered.map { it.id })
                 val count = photos.size + state.videos.size
@@ -133,9 +134,9 @@ fun StoryShareSheet(content: StoryShareContent, state: StoryShareUiState, viewMo
                         .padding(horizontal = 14.dp, vertical = 8.dp)
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(28.dp))
+                        .clip(FamRadius.Circle)
                         .background(Cream)
-                        .border(2.dp, TripPathColors.Ink, RoundedCornerShape(28.dp))
+                        .border(2.dp, TripPathColors.Ink, FamRadius.Circle)
                         .clickable(enabled = enabled, role = Role.Button, onClick = onPublish)
                         .alpha(if (enabled) 1f else 0.45f),
                     contentAlignment = Alignment.Center,
@@ -182,7 +183,7 @@ private fun PhotosCard(content: StoryShareContent, state: StoryShareUiState, vie
                 color = Label,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
-            Text(stringResource(R.string.story_share_count, count, TripStories.MAX_ELEMENTS), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (count > TripStories.MAX_ELEMENTS) Color(0xFFB3261E) else TripPathColors.Ink)
+            Text(stringResource(R.string.story_share_count, count, TripStories.MAX_ELEMENTS), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (count > TripStories.MAX_ELEMENTS) Fam.Danger else TripPathColors.Ink)
         }
         val tiles: List<@Composable (Modifier) -> Unit> = buildList {
             content.offered.forEach { photo ->
@@ -218,7 +219,7 @@ private fun PhotoTile(path: String, ticked: Boolean, description: String, modifi
     val off = stringResource(R.string.story_share_unchecked)
     Box(
         modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(FamRadius.SmallShape)
             .clickable(role = Role.Checkbox, onClick = onToggle)
             .semantics(mergeDescendants = true) { contentDescription = description; stateDescription = if (ticked) on else off },
     ) {
@@ -236,7 +237,7 @@ private fun VideoTile(draft: StoryVideoDraft, modifier: Modifier, onRemove: () -
     val on = stringResource(R.string.story_share_checked)
     Box(
         modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(FamRadius.SmallShape)
             .background(TripPathColors.Ink)
             .clickable(role = Role.Checkbox, onClick = onRemove)
             .semantics(mergeDescendants = true) { contentDescription = description; stateDescription = on },
@@ -248,7 +249,7 @@ private fun VideoTile(draft: StoryVideoDraft, modifier: Modifier, onRemove: () -
             fontSize = 14.sp,
             fontWeight = FontWeight.ExtraBold,
             color = Color.White,
-            modifier = Modifier.align(Alignment.BottomStart).padding(5.dp).clip(RoundedCornerShape(8.dp)).background(Color(0x99000000)).padding(horizontal = 6.dp, vertical = 2.dp),
+            modifier = Modifier.align(Alignment.BottomStart).padding(5.dp).clip(FamRadius.SmallShape).background(Color(0x99000000)).padding(horizontal = 6.dp, vertical = 2.dp),
         )
     }
 }
@@ -273,7 +274,7 @@ private fun FromPhoneTile(preparing: Float?, sending: Int, modifier: Modifier, o
     val busy = preparing != null || sending > 0
     Box(
         modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(FamRadius.SmallShape)
             .drawBehind {
                 drawRoundRect(
                     color = Dashed,
@@ -312,8 +313,8 @@ private fun WordCard(caption: String, onCaption: (String) -> Unit) {
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 190.dp)
-                .clip(RoundedCornerShape(14.dp))
-                .border(1.5.dp, Color(0xFFD6E2E9), RoundedCornerShape(14.dp))
+                .clip(FamRadius.CardShape)
+                .border(1.5.dp, Fam.Line, FamRadius.CardShape)
                 .padding(12.dp)
                 .semantics { contentDescription = label },
         )
@@ -323,5 +324,5 @@ private fun WordCard(caption: String, onCaption: (String) -> Unit) {
 
 @Composable
 internal fun StoryCard(modifier: Modifier = Modifier, content: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Card).padding(12.dp), content = content)
+    Column(modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Card).padding(12.dp), content = content)
 }

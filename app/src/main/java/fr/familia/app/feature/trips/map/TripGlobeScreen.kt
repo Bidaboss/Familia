@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -43,6 +42,7 @@ import fr.familia.app.feature.trips.detail.TripDetailUiState
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
 import kotlinx.coroutines.delay
+import fr.familia.app.core.theme.FamRadius
 
 /**
  * « Lancer le voyage » (récit 94): the globe, then the camera flies from step to step. Never starts
@@ -134,7 +134,7 @@ private fun GlobeContent(points: List<GeoPoint>, labels: List<Pair<String, Strin
             modifier = Modifier.fillMaxSize(),
         )
         Column(
-            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp).background(Color.White, RoundedCornerShape(24.dp)).padding(16.dp),
+            Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(12.dp).background(Color.White, FamRadius.LargeShape).padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             val index = engine.currentIndex

@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -76,7 +75,6 @@ import fr.familia.app.core.photo.rememberFullScreenPhotos
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
@@ -92,6 +90,9 @@ import fr.familia.app.feature.trips.joinNames
 import fr.familia.app.feature.trips.stepTypeIcon
 import fr.familia.app.feature.trips.stepTypeLabel
 import java.time.Instant
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
 /** What the page of a word can ask for. The defaults do nothing, for previews and tests. */
 data class StepWordActions(
@@ -141,7 +142,7 @@ fun StepWordScreen(
         onAction = { if (ready?.canPublish == true) actions.onPublish() },
     ) {
         when (state) {
-            StepWordUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+            StepWordUiState.Loading -> SkeletonList(Modifier.padding(16.dp))
             StepWordUiState.Missing -> EmptyState(Icons.Outlined.CardTravel, stringResource(R.string.trip_missing_title), stringResource(R.string.trip_missing_body))
             StepWordUiState.Error -> EmptyState(
                 icon = Icons.Outlined.CardTravel,
@@ -168,7 +169,7 @@ private fun WordContent(state: StepWordUiState.Ready, actions: StepWordActions, 
         onSite()
         // The comments come under a published word only (the rules check the same), in their own card (photos C).
         if (state.word != null && !state.busy) {
-            Surface(shape = RoundedCornerShape(20.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
                 Box(Modifier.padding(16.dp)) { comments() }
             }
         }
@@ -179,7 +180,7 @@ private fun WordContent(state: StepWordUiState.Ready, actions: StepWordActions, 
 @Composable
 private fun StepRecap(state: StepWordUiState.Ready, onEditStep: () -> Unit) {
     val step = state.step
-    Surface(shape = RoundedCornerShape(20.dp), color = Color.White, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = Color.White, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 // The round pastille of the type, cream for an accommodation (photos B).
@@ -306,8 +307,8 @@ private fun PickPhoto(photo: AlbumPhoto, rank: Int, modifier: Modifier, onClick:
     Box(
         modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(12.dp))
-            .then(if (chosen) Modifier.border(BorderStroke(3.dp, TripPathColors.Ink), RoundedCornerShape(12.dp)) else Modifier)
+            .clip(FamRadius.SmallShape)
+            .then(if (chosen) Modifier.border(BorderStroke(3.dp, TripPathColors.Ink), FamRadius.SmallShape) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label; selected = chosen },
     ) {
@@ -359,7 +360,7 @@ private fun ReadWord(state: StepWordUiState.Ready, actions: StepWordActions) {
 @Composable
 private fun WordPhotos(photos: List<AlbumPhoto>) {
     if (photos.isEmpty()) return
-    val shape = RoundedCornerShape(12.dp)
+    val shape = FamRadius.SmallShape
     val fullScreen = rememberFullScreenPhotos()
     val paths = photos.map { it.photoPath }
     @Composable
@@ -398,13 +399,13 @@ private fun HeartRow(state: StepWordUiState.Ready, onHeart: () -> Unit) {
             Modifier
                 .heightIn(min = 56.dp)
                 .widthIn(min = 80.dp)
-                .clip(RoundedCornerShape(28.dp))
+                .clip(FamRadius.Circle)
                 .clickable(role = Role.Button, onClick = onHeart)
                 .clearAndSetSemantics { contentDescription = label; role = Role.Button },
             contentAlignment = Alignment.Center,
         ) {
             Row(
-                Modifier.height(44.dp).background(HeartPink, RoundedCornerShape(22.dp)).padding(horizontal = 16.dp),
+                Modifier.height(44.dp).background(HeartPink, FamRadius.LargeShape).padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
@@ -432,8 +433,8 @@ private fun Faces(members: List<Member>) {
     }
 }
 
-private val LodgingCream = Color(0xFFFFF1D6)
-private val HeartPink = Color(0xFFFCE4EC)
+private val LodgingCream = FamPastels[4]
+private val HeartPink = FamPastels[2]
 private val HeartRed = Color(0xFFC2185B)
 
 @Composable

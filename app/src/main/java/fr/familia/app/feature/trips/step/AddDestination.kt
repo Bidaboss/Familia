@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
@@ -89,6 +88,8 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /** A place offered by « Ajouter une destination » (fiche F2 §3): its name, its point, its country, its size. */
 data class DestinationChoice(
@@ -344,7 +345,7 @@ fun AddDestinationScreen(
             singleLine = true,
             placeholder = { Text(stringResource(R.string.add_destination_search), fontSize = 16.sp) },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = Ink, modifier = Modifier.size(24.dp)) },
-            shape = RoundedCornerShape(20.dp),
+            shape = FamRadius.LargeShape,
             colors = TextFieldDefaults.colors(
                 focusedContainerColor = Color.White,
                 unfocusedContainerColor = Color.White,
@@ -390,7 +391,7 @@ fun AddDestinationScreen(
 @Composable
 private fun ScaleSwitch(scale: PlaceScale, onScale: (PlaceScale) -> Unit) {
     Row(Modifier.heightIn(min = 56.dp).selectableGroup(), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.clip(RoundedCornerShape(28.dp)).background(Color.White).padding(horizontal = 4.dp)) {
+        Row(Modifier.clip(FamRadius.Circle).background(Color.White).padding(horizontal = 4.dp)) {
             listOf(
                 PlaceScale.City to R.string.add_destination_cities,
                 PlaceScale.Region to R.string.add_destination_regions,
@@ -401,13 +402,13 @@ private fun ScaleSwitch(scale: PlaceScale, onScale: (PlaceScale) -> Unit) {
                 Box(
                     Modifier
                         .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(24.dp))
+                        .clip(FamRadius.LargeShape)
                         .selectable(selected = chosen, role = Role.Tab, onClick = { onScale(value) }),
                     contentAlignment = Alignment.Center,
                 ) {
                     Box(
                         Modifier
-                            .clip(RoundedCornerShape(18.dp))
+                            .clip(FamRadius.CardShape)
                             .background(if (chosen) Dark else Color.White)
                             .padding(horizontal = 18.dp, vertical = 8.dp),
                         contentAlignment = Alignment.Center,
@@ -430,7 +431,7 @@ private fun ChoiceRow(choice: DestinationChoice, enabled: Boolean, onClick: () -
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .background(Color.White)
             .clickable(enabled = enabled, role = Role.Button, onClickLabel = addLabel, onClick = onClick)
             .clearAndSetSemantics { contentDescription = spoken }
@@ -438,7 +439,7 @@ private fun ChoiceRow(choice: DestinationChoice, enabled: Boolean, onClick: () -
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val flag = choice.countryCode?.let(::flagOf).orEmpty()
-        Box(Modifier.size(28.dp).clip(CircleShape).background(Color(0xFFEFF3F6)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(28.dp).clip(CircleShape).background(Fam.Sand), contentAlignment = Alignment.Center) {
             if (flag.isNotEmpty()) Text(flag, fontSize = 22.sp)
         }
         // Vague 2 E: the name in bold, « région · pays » under it.
@@ -458,5 +459,5 @@ private fun ChoiceRow(choice: DestinationChoice, enabled: Boolean, onClick: () -
     }
 }
 
-private val Ink = Color(0xFF17333F)
-private val Dark = Color(0xFF1E1B18)
+private val Ink = Fam.Ink
+private val Dark = Fam.Ink

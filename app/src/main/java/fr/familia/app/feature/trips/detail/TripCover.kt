@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.PhotoLibrary
@@ -54,6 +53,8 @@ import fr.familia.app.feature.trips.PlaceCover
 import fr.familia.app.feature.trips.list.tripLength
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.trips.map.GeoPoint
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /** One image of the cover: a place and its point, when the step has one; [fromStep] false for the title of a trip without a destination. */
 data class CoverPlace(val name: String, val point: GeoPoint?, val fromStep: Boolean = true)
@@ -135,13 +136,13 @@ fun TripCoverCard(
     }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     // Page d'un voyage v1 A (01/12): the photo carries only the kind, the photo button, the name and where it leaves from.
-    Box(Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(24.dp))) {
+    Box(Modifier.fillMaxWidth().height(210.dp).clip(FamRadius.LargeShape)) {
         // No search: the photo added by hand, else the landscape (photos = null).
         PlaceCover(trip.title, null, trip.landscape, null, Modifier.fillMaxSize(), showCredit = false, chosen = cover)
         // « ● Voyage programmé »: dark blue at 85 %, 24 dp high (F1).
         Row(
             Modifier.align(Alignment.TopStart).padding(start = 12.dp, top = 14.dp).heightIn(min = 24.dp)
-                .clip(RoundedCornerShape(12.dp)).background(CoverBlue.copy(alpha = 0.85f)).padding(horizontal = 10.dp),
+                .clip(FamRadius.SmallShape).background(CoverBlue.copy(alpha = 0.85f)).padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -242,8 +243,8 @@ private fun CoverSheetRow(icon: androidx.compose.ui.graphics.vector.ImageVector,
 }
 
 /** The dark blue of the labels over the photo (F1: rgb(23,51,63)). */
-private val CoverBlue = Color(0xFF17333F)
-private val CoverCream = Color(0xFFFBF5EA)
+private val CoverBlue = Fam.Ink
+private val CoverCream = Fam.Cream
 
 /** « août » over « 2027 », « 8 » over « JOURS » (F1: 19 sp heavy, then 12 sp capitals). */
 /**
@@ -255,7 +256,7 @@ fun TripFiguresBar(trip: Trip, steps: List<TripStep>, modifier: Modifier = Modif
     val days = tripLength(trip)
     val km = tripFigures(trip, steps, 0)?.distanceKm
     Row(
-        modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 12.dp, vertical = 8.dp),
+        modifier.fillMaxWidth().heightIn(min = 56.dp).clip(FamRadius.LargeShape).background(Color.White).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         BarFigure(frenchDate(trip.startDate, "MMMM yyyy"), stringResource(R.string.trip_cover_figure_departure), Modifier.weight(1f))
@@ -270,7 +271,7 @@ fun TripFiguresBar(trip: Trip, steps: List<TripStep>, modifier: Modifier = Modif
 private fun BarFigure(value: String, label: String, modifier: Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, fontSize = 18.sp, fontWeight = FontWeight.Black, color = CoverBlue, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(label.uppercase(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF4F6570), maxLines = 1, letterSpacing = 0.8.sp)
+        Text(label.uppercase(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Fam.InkSoft, maxLines = 1, letterSpacing = 0.8.sp)
     }
 }
 

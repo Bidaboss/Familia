@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +40,7 @@ import fr.familia.app.core.model.TripLandscape
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.drawLandscape
 import fr.familia.app.feature.trips.detail.palette
+import fr.familia.app.core.theme.FamRadius
 
 /** The size of the touch target of a point, as for every control of the app. */
 private val PointTarget = 56.dp
@@ -66,7 +66,7 @@ fun TripMap(
     BoxWithConstraints(
         modifier
             .aspectRatio(MAP_ASPECT)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FamRadius.LargeShape)
             .semantics { contentDescription = description },
     ) {
         background()

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.FilterChip
@@ -45,6 +44,7 @@ import fr.familia.app.core.place.distanceLabel
 import fr.familia.app.core.place.geoLink
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.feature.trips.TripTile
+import fr.familia.app.core.theme.FamRadius
 
 /** What the tile shows for the chosen kind. */
 private sealed interface NearbyState {
@@ -92,7 +92,7 @@ fun NearbyTile(lat: Double, lng: Double, nearby: NearbyPlaces?) {
             NearbyState.Loading -> {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     repeat(3) {
-                        Box(Modifier.fillMaxWidth().height(40.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant))
+                        Box(Modifier.fillMaxWidth().height(40.dp).clip(FamRadius.SmallShape).background(MaterialTheme.colorScheme.surfaceVariant))
                     }
                 }
                 FormHint(stringResource(R.string.nearby_loading))

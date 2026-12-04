@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
@@ -84,6 +83,8 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import java.io.File
 import java.time.LocalDate
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /**
  * La fin du voyage (récit 142, écran F des maquettes figées): « Le film du voyage » made of all the
@@ -163,7 +164,7 @@ fun TripEndFilmSection(
 @Composable
 private fun SectionCard(content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(horizontal = 12.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(horizontal = 12.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(0.dp),
     ) { content() }
 }
@@ -230,7 +231,7 @@ private fun EndFilmCard(
             Modifier
                 .fillMaxWidth()
                 .height(180.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(FamRadius.CardShape)
                 .background(CoverDark)
                 .clickable(role = Role.Button, enabled = film != FilmState.Making) {
                     val f = published
@@ -283,7 +284,7 @@ private fun EndFilmCard(
             canPublish -> Button(
                 onClick = onPublish,
                 enabled = publishing != EndFilmPublish.Working && film != FilmState.Making,
-                shape = RoundedCornerShape(28.dp),
+                shape = FamRadius.Circle,
                 colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 56.dp),
             ) {
@@ -340,7 +341,7 @@ private fun EndFilmCard(
 private fun LightButton(text: String, modifier: Modifier, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
-        shape = RoundedCornerShape(24.dp),
+        shape = FamRadius.LargeShape,
         border = BorderStroke(1.5.dp, Sand),
         colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = Ink),
         modifier = modifier.heightIn(min = 56.dp).padding(vertical = 4.dp),
@@ -367,7 +368,7 @@ private fun StoriesStrip(stories: List<TripStory>, coverOf: (TripStory) -> Story
                     Modifier
                         .width(62.dp)
                         .height(84.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(FamRadius.SmallShape)
                         .background(CoverDark)
                         .then(if (onOpen != null) Modifier.clickable(role = Role.Button, onClickLabel = label) { onOpen(story.day) } else Modifier)
                         .semantics(mergeDescendants = true) { },
@@ -386,8 +387,8 @@ private fun StoriesStrip(stories: List<TripStory>, coverOf: (TripStory) -> Story
 private const val MAX_FACES = 5
 
 /** The colors of the maquettes (story-journee-FIGE-v1, écran F). */
-private val Ink = Color(0xFF1B3340)
-private val Label = Color(0xFF6A7F8B)
-private val Muted = Color(0xFF46606E)
+private val Ink = Fam.Ink
+private val Label = Fam.InkSoft
+private val Muted = Fam.InkSoft
 private val Sand = Color(0xFFCBBBA6)
-private val CoverDark = Color(0xFF1F3B4D)
+private val CoverDark = Fam.Ink

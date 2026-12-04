@@ -83,6 +83,8 @@ import kotlin.math.log2
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.material.icons.outlined.Close
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /** What the satellite home of a trip needs to know about the map (récit 100). */
 internal fun satelliteMapUsable(token: String, usable: Boolean, talkBack: Boolean): Boolean = token.isNotBlank() && usable && !talkBack
@@ -422,7 +424,7 @@ fun TripSatelliteMap(
             androidx.compose.material3.Surface(
                 shape = androidx.compose.foundation.shape.CircleShape,
                 color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.95f),
-                contentColor = androidx.compose.ui.graphics.Color(0xFF1E1B18),
+                contentColor = Fam.Ink,
                 shadowElevation = 3.dp,
                 modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(top = 116.dp, end = 12.dp),
             ) {
@@ -674,9 +676,9 @@ internal fun spinStartLongitude(target: Double): Double {
 private fun SaturatedNotice(onRetry: () -> Unit, onDismiss: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         androidx.compose.material3.Surface(
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp),
+            shape = androidx.compose.foundation.shape.FamRadius.CardShape,
             color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.96f),
-            contentColor = androidx.compose.ui.graphics.Color(0xFF1E1B18),
+            contentColor = Fam.Ink,
             shadowElevation = 3.dp,
             modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 72.dp, start = 16.dp, end = 16.dp),
         ) {

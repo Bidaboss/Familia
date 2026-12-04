@@ -25,6 +25,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import java.util.Locale
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 // The emergency numbers of a country, shown in the « Sécurité » tile of the page of a step abroad
 // (récit 112). The « Sécurité » screen of a trip was removed on 01/12/2026, at the admin's choice.
@@ -79,16 +81,16 @@ internal fun EmergencyButtons(code: String) {
                         Modifier
                             .weight(1f)
                             .heightIn(min = 56.dp)
-                            .clip(androidx.compose.foundation.shape.RoundedCornerShape(16.dp))
-                            .background(androidx.compose.ui.graphics.Color(0xFFFDECEC))
+                            .clip(androidx.compose.foundation.shape.FamRadius.CardShape)
+                            .background(Fam.DangerPale)
                             .clickable(role = Role.Button) { dial(context, number.number) }
                             .semantics(mergeDescendants = true) { contentDescription = description }
                             .padding(horizontal = 6.dp, vertical = 6.dp),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
                     ) {
-                        Text(number.number, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = androidx.compose.ui.graphics.Color(0xFFB3261E))
-                        Text(number.kind.label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = androidx.compose.ui.graphics.Color(0xFF3A2A1A))
+                        Text(number.number, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, color = Fam.Danger)
+                        Text(number.kind.label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center, color = Fam.Ink)
                     }
                 }
                 repeat(3 - line.size) { androidx.compose.foundation.layout.Spacer(Modifier.weight(1f)) }

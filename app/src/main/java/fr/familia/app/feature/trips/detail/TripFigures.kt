@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
@@ -31,6 +30,7 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlin.math.sqrt
+import fr.familia.app.core.theme.FamRadius
 
 /**
  * « Le voyage en chiffres » (récit 89, variante A): what the trip counts by itself, never typed,
@@ -111,7 +111,7 @@ fun TripFiguresTile(figures: TripFigures, modifier: Modifier = Modifier) {
 private fun FigureCell(value: String, label: String, modifier: Modifier = Modifier) {
     Column(
         modifier
-            .clip(RoundedCornerShape(14.dp))
+            .clip(FamRadius.CardShape)
             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.08f))
             .padding(12.dp)
             // One phrase for TalkBack: « 5 étapes ».

@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -102,6 +101,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.launch
+import fr.familia.app.core.theme.FamRadius
 
 /*
  * La visionneuse de la story du jour (récit 142, maquette figée story-journee-FIGE-v1, écran D):
@@ -315,7 +315,7 @@ internal fun StoryBars(count: Int, current: Int, progress: Float, modifier: Modi
                 i == current -> progress
                 else -> 0f
             }
-            Box(Modifier.weight(1f).height(3.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.45f))) {
+            Box(Modifier.weight(1f).height(3.dp).clip(FamRadius.Circle).background(Color.White.copy(alpha = 0.45f))) {
                 if (filled > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(filled).background(Color.White))
             }
         }
@@ -384,7 +384,7 @@ private fun AuthorChip(element: StoryElement, context: FeedContext) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .clip(RoundedCornerShape(20.dp))
+            .clip(FamRadius.LargeShape)
             .background(Color.Black.copy(alpha = 0.45f))
             .padding(start = 3.dp, end = 12.dp, top = 3.dp, bottom = 3.dp),
     ) {
@@ -456,8 +456,8 @@ private fun CommentInvite(onClick: () -> Unit, modifier: Modifier = Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(28.dp))
-            .border(1.5.dp, Color.White.copy(alpha = 0.5f), RoundedCornerShape(28.dp))
+            .clip(FamRadius.Circle)
+            .border(1.5.dp, Color.White.copy(alpha = 0.5f), FamRadius.Circle)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
     ) {

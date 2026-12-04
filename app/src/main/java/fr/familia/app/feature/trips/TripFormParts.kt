@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.ButtonDefaults
@@ -61,12 +60,15 @@ import java.time.LocalDate
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 
 /** The colors of the trip forms (DESIGN-56, DESIGN-57): the sky of the trips, tiles edged in light blue. */
 internal object TripFormColors {
     val Edge = Color(0xFF9FD3F2)
-    val IconBackground = Color(0xFFEAF6FB)
-    val Icon = Color(0xFF2E4A57)
+    val IconBackground = FamPastels[0]
+    val Icon = Fam.InkSoft
 }
 
 /** A question of a trip form: a [FormTile] edged in light blue, its icon on pale blue. */
@@ -151,7 +153,7 @@ private fun MapTitleBar(title: String, subtitle: String, help: ScreenHelp, onBac
             fr.familia.app.core.ui.BackButton(onClick = onBack)
         }
         androidx.compose.material3.Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = FamRadius.Circle,
             color = Color.White.copy(alpha = 0.95f),
             contentColor = TripPathColors.Ink,
             shadowElevation = 2.dp,
@@ -184,7 +186,7 @@ internal fun TripDayBox(
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
-    val shape = RoundedCornerShape(16.dp)
+    val shape = FamRadius.CardShape
     Column(
         modifier
             .heightIn(min = 64.dp)
@@ -226,7 +228,7 @@ internal fun TripDeleteButton(text: String, enabled: Boolean, onClick: () -> Uni
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        shape = RoundedCornerShape(18.dp),
+        shape = FamRadius.CardShape,
         border = BorderStroke(1.5.dp, error.copy(alpha = 0.35f)),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = error, containerColor = LocalClayColors.current.card),
         modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 56.dp),

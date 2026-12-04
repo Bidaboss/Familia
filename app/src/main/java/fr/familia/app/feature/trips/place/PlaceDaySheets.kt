@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -32,6 +31,7 @@ import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.trips.detail.TripPathColors
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import fr.familia.app.core.theme.FamRadius
 
 /** « Dim. 11 », as on a chip of a day. */
 fun shortDayLabel(date: LocalDate): String = frenchDate(date, "EEE d").replaceFirstChar { it.titlecase() }
@@ -78,7 +78,7 @@ fun DayChoiceSheet(
             DayGrid(days, chosen) { onChoose(it) }
             OutlinedButton(
                 onClick = { onChoose(null) },
-                shape = RoundedCornerShape(18.dp),
+                shape = FamRadius.CardShape,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics { selected = chosen == null },
             ) { Text(stringResource(R.string.place_day_none), fontWeight = FontWeight.Bold) }
         }
@@ -121,7 +121,7 @@ fun NightsChoiceSheet(
             DayGrid(stayDays(checkIn.plusDays(1), last), checkOut) { day -> onChoose(checkIn, day) }
             OutlinedButton(
                 onClick = { onChoose(null, null) },
-                shape = RoundedCornerShape(18.dp),
+                shape = FamRadius.CardShape,
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.place_nights_whole), fontWeight = FontWeight.Bold) }
         }
@@ -139,14 +139,14 @@ private fun DayGrid(days: List<LocalDate>, chosen: LocalDate?, onChoose: (LocalD
                 if (isChosen) {
                     Button(
                         onClick = { onChoose(day) },
-                        shape = RoundedCornerShape(18.dp),
+                        shape = FamRadius.CardShape,
                         colors = ButtonDefaults.buttonColors(containerColor = TripPathColors.Ink, contentColor = Color.White),
                         modifier = modifier,
                     ) { Text(shortDayLabel(day), fontWeight = FontWeight.Bold) }
                 } else {
                     OutlinedButton(
                         onClick = { onChoose(day) },
-                        shape = RoundedCornerShape(18.dp),
+                        shape = FamRadius.CardShape,
                         border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = modifier,
                     ) { Text(shortDayLabel(day), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface) }

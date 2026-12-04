@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Map
@@ -57,6 +56,7 @@ import fr.familia.app.feature.trips.detail.palette
 import fr.familia.app.feature.trips.detail.previewTripDetail
 import fr.familia.app.feature.trips.stepTypeIcon
 import fr.familia.app.feature.trips.stepTypeLabel
+import fr.familia.app.core.theme.FamRadius
 
 /**
  * « La carte du voyage » (récit 87): the steps joined in order on the landscape of the trip, with
@@ -217,10 +217,10 @@ private fun UnplacedTile(unplaced: List<MapStop>, canEdit: Boolean, onEditStep: 
 @Composable
 private fun StopCard(stop: MapStop, onOpen: () -> Unit) {
     val step: TripStep = stop.step
-    Surface(shape = RoundedCornerShape(20.dp), color = Color.White, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = Color.White, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Box(Modifier.size(40.dp).background(TripPathColors.Button, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(40.dp).background(TripPathColors.Button, FamRadius.SmallShape), contentAlignment = Alignment.Center) {
                     Icon(stepTypeIcon(step.type), contentDescription = null, tint = TripPathColors.InkSoft)
                 }
                 Column(Modifier.weight(1f)) {

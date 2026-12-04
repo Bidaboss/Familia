@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -30,7 +29,6 @@ import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -91,6 +89,10 @@ import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.map.PlaceLinkKind
 import fr.familia.app.feature.trips.map.placeLinks
 import java.time.LocalTime
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
 /** The icon of each kind of place, as on the panel of a destination. */
 fun placeKindIcon(kind: TripPlaceKind): ImageVector = when (kind) {
@@ -177,7 +179,7 @@ fun PlaceEditScreen(
         menu = editing?.takeIf { fiche && it.canDelete }?.let { e -> { PlaceMoreMenu(e.kind, e.form.name, enabled = !e.isSaving, onDelete) } },
     ) {
         when (state) {
-            PlaceEditUiState.Loading, PlaceEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+            PlaceEditUiState.Loading, PlaceEditUiState.Done -> SkeletonList(Modifier.padding(16.dp), count = 3)
             PlaceEditUiState.Unavailable -> CompositionLocalProvider(LocalContentColor provides TripPathColors.Ink) {
                 EmptyState(
                     icon = Icons.Outlined.CardTravel,
@@ -213,7 +215,7 @@ private fun ExcursionLengthAndWho(state: PlaceEditUiState.Editing, onChange: ((P
             isError = PlaceFormError.DurationInvalid in state.errors,
             singleLine = true,
             placeholder = { Text(stringResource(R.string.place_duration_example)) },
-            shape = RoundedCornerShape(16.dp),
+            shape = FamRadius.CardShape,
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )
         val durationError = errorMessage(state.errors, PlaceFormError.DurationInvalid)
@@ -226,9 +228,9 @@ private fun ExcursionLengthAndWho(state: PlaceEditUiState.Editing, onChange: ((P
                     Modifier
                         .weight(1f)
                         .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(28.dp))
+                        .clip(FamRadius.Circle)
                         .background(if (chosen) TripPathColors.Ink else Color.White)
-                        .border(1.5.dp, if (chosen) TripPathColors.Ink else Color(0xFF9DB7C4), RoundedCornerShape(28.dp))
+                        .border(1.5.dp, if (chosen) TripPathColors.Ink else Fam.Edge, FamRadius.Circle)
                         .selectable(selected = chosen, role = Role.RadioButton) { onChange { it.copy(byShip = ship) } }
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
@@ -285,7 +287,7 @@ private fun ExcursionText(
             minLines = if (lines == 1) 1 else 2,
             maxLines = if (lines == 1) 1 else 5,
             placeholder = { Text(example) },
-            shape = RoundedCornerShape(16.dp),
+            shape = FamRadius.CardShape,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )
@@ -392,7 +394,7 @@ private fun FormContent(
                     onValueChange = { value -> onChange { it.copy(name = value) } },
                     isError = PlaceFormError.NameMissing in errors || PlaceFormError.NameTooLong in errors,
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = FamRadius.CardShape,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
                 )
@@ -459,7 +461,7 @@ private fun FormContent(
                         // Several lines, said clearly, without a field too high (règle 26).
                         minLines = 3,
                         maxLines = 6,
-                        shape = RoundedCornerShape(16.dp),
+                        shape = FamRadius.CardShape,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                         modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
                     )
@@ -482,7 +484,7 @@ private fun FormContent(
                         isError = PlaceFormError.CostInvalid in errors,
                         singleLine = true,
                         placeholder = { Text("0") },
-                        shape = RoundedCornerShape(16.dp),
+                        shape = FamRadius.CardShape,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
                     )
@@ -497,7 +499,7 @@ private fun FormContent(
         if (state.kind != TripPlaceKind.Excursion) TripadvisorLink(form.name, state.destination)
 
         if (state.saveFailed) {
-            Surface(shape = RoundedCornerShape(16.dp), color = LocalClayColors.current.card) {
+            Surface(shape = FamRadius.CardShape, color = LocalClayColors.current.card) {
                 FormHint(stringResource(R.string.trip_save_failed), isError = true, modifier = Modifier.padding(14.dp))
             }
         }
@@ -569,7 +571,7 @@ private fun ChoiceButton(text: String, action: String, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .background(MaterialTheme.colorScheme.surface)
             .clickable(role = Role.Button, onClickLabel = action, onClick = onClick)
             .padding(horizontal = 16.dp),
@@ -591,7 +593,7 @@ private fun TripadvisorLink(name: String, destination: String) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .background(MaterialTheme.colorScheme.surface)
             .clickable(role = Role.Button) { runCatching { uri.openUri(link.url) } }
             .padding(horizontal = 16.dp),
@@ -612,10 +614,10 @@ private fun DeletePlaceButton(kind: TripPlaceKind, name: String, enabled: Boolea
 
 /** The colour of the band of a place without a photo of its own, and of its round (page d'un voyage v1). */
 internal fun placeKindColor(kind: TripPlaceKind): Color = when (kind) {
-    TripPlaceKind.Lodging -> Color(0xFFFCEFD2)
-    TripPlaceKind.Restaurant -> Color(0xFFFBE4E6)
-    TripPlaceKind.Spot -> Color(0xFFE2F1E4)
-    TripPlaceKind.Excursion -> Color(0xFFE8E6F7)
+    TripPlaceKind.Lodging -> FamPastels[4]
+    TripPlaceKind.Restaurant -> Fam.DangerPale
+    TripPlaceKind.Spot -> Fam.SuccessPale
+    TripPlaceKind.Excursion -> FamPastels[3]
 }
 
 /**
@@ -635,7 +637,7 @@ private fun PlaceFiche(state: PlaceEditUiState.Editing) {
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Box(
-            Modifier.fillMaxWidth().height(120.dp).clip(RoundedCornerShape(20.dp)).background(placeKindColor(state.kind)),
+            Modifier.fillMaxWidth().height(120.dp).clip(FamRadius.LargeShape).background(placeKindColor(state.kind)),
             contentAlignment = Alignment.Center,
         ) {
             Box(Modifier.size(64.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.7f)), contentAlignment = Alignment.Center) {

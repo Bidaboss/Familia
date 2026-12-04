@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -29,6 +28,7 @@ import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.feature.trips.TripTile
 import fr.familia.app.feature.trips.map.PlaceLinkKind
 import fr.familia.app.feature.trips.map.placeLinks
+import fr.familia.app.core.theme.FamRadius
 
 /**
  * « Chercher plus loin » (récit 96, DESIGN-69), the last tile of « Sur place »: « Restaurants près
@@ -50,7 +50,7 @@ fun PlaceLinksTile(place: String) {
                 }
                 // A visible zone to touch: tinted, rounded, the text at the start, in the ink colour, with the « opens another app » icon.
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant)
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(FamRadius.CardShape).background(MaterialTheme.colorScheme.surfaceVariant)
                         .clickable(role = Role.Button) { runCatching { uri.openUri(link.url) } }.padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(12.dp),

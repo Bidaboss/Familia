@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.Edit
@@ -56,10 +55,12 @@ import fr.familia.app.feature.trips.headNames
 import fr.familia.app.feature.trips.joinNames
 import fr.familia.app.feature.trips.list.tripLength
 import fr.familia.app.feature.trips.list.tripRangeEnds
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /** The dark ink and the soft ink of the prototype (fiche F1 §6). */
-private val Ink = Color(0xFF1E1B18)
-private val InkSoft = Color(0xFF5B524A)
+private val Ink = Fam.Ink
+private val InkSoft = Fam.InkSoft
 
 /**
  * The top of the screen of a trip (fiche F1 §3): « Retour », the white pill with the name of the trip
@@ -94,7 +95,7 @@ internal fun TripHeader(
         ) {
             countdownBubbleText(countdown)?.let { text ->
                 Box(
-                    Modifier.heightIn(min = 36.dp).shadow(2.dp, RoundedCornerShape(18.dp)).clip(RoundedCornerShape(18.dp)).background(Color.White).padding(horizontal = 14.dp),
+                    Modifier.heightIn(min = 36.dp).shadow(2.dp, FamRadius.CardShape).clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1)
@@ -140,7 +141,7 @@ private fun TitlePill(title: String, participants: List<String>, onEditTrip: (()
     val everyone = joinNames(participants)
     val editLabel = stringResource(R.string.trip_edit_a11y)
     Surface(
-        shape = RoundedCornerShape(28.dp),
+        shape = FamRadius.Circle,
         color = Color.White.copy(alpha = 0.95f),
         contentColor = Ink,
         shadowElevation = 2.dp,
@@ -194,7 +195,7 @@ internal fun TripDatesRow(trip: Trip, onEditTrip: (() -> Unit)?, modifier: Modif
         modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .then(if (onEditTrip != null) Modifier.clickable(role = Role.Button, onClickLabel = editLabel, onClick = onEditTrip) else Modifier)
             .padding(horizontal = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -238,13 +239,13 @@ internal fun TripPeopleRow(people: List<Member>, names: List<String>, modifier: 
 internal fun TripEnrichPill(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val description = stringResource(R.string.trip_enrich_pill)
     Box(
-        modifier.heightIn(min = 56.dp).clip(RoundedCornerShape(18.dp)).clickable(role = Role.Button, onClick = onClick)
+        modifier.heightIn(min = 56.dp).clip(FamRadius.CardShape).clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = description; role = Role.Button },
         contentAlignment = Alignment.CenterStart,
     ) {
         Row(
-            Modifier.heightIn(min = 36.dp).clip(RoundedCornerShape(18.dp)).background(Color(0xFFFDEFE6))
-                .border(1.5.dp, Ink, RoundedCornerShape(18.dp)).padding(horizontal = 14.dp),
+            Modifier.heightIn(min = 36.dp).clip(FamRadius.CardShape).background(Fam.AccentPale)
+                .border(1.5.dp, Ink, FamRadius.CardShape).padding(horizontal = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -274,14 +275,14 @@ internal fun TripQuickButtons(tools: List<TripTool>, modifier: Modifier = Modifi
 @Composable
 private fun QuickButton(tool: TripTool, modifier: Modifier) {
     val edge = when (tool.accent) {
-        ToolAccent.None -> Color(0xFFE5DCCF)
-        ToolAccent.Dark -> Color(0xFF17333F)
-        ToolAccent.Orange -> Color(0xFFE07B39)
+        ToolAccent.None -> Fam.Line
+        ToolAccent.Dark -> Fam.Ink
+        ToolAccent.Orange -> Fam.Accent
     }
     Box(
         modifier
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FamRadius.LargeShape)
             .clickable(role = Role.Button, onClick = tool.onClick)
             .semantics(mergeDescendants = true) { contentDescription = tool.description },
         contentAlignment = Alignment.Center,
@@ -290,9 +291,9 @@ private fun QuickButton(tool: TripTool, modifier: Modifier) {
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(24.dp))
+                .clip(FamRadius.LargeShape)
                 .background(Color.White)
-                .border(if (tool.accent == ToolAccent.None) 1.5.dp else 2.dp, edge, RoundedCornerShape(24.dp))
+                .border(if (tool.accent == ToolAccent.None) 1.5.dp else 2.dp, edge, FamRadius.LargeShape)
                 .padding(horizontal = 8.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
@@ -301,14 +302,14 @@ private fun QuickButton(tool: TripTool, modifier: Modifier) {
                 tool.label,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold,
-                color = Color(0xFF17333F),
+                color = Fam.Ink,
                 maxLines = 2,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.weight(1f, fill = false),
             )
             tool.badge?.takeIf { it > 0 }?.let { count ->
                 Box(
-                    Modifier.padding(start = 6.dp).height(20.dp).clip(RoundedCornerShape(10.dp)).background(Color(0xFF17333F)).padding(horizontal = 7.dp),
+                    Modifier.padding(start = 6.dp).height(20.dp).clip(FamRadius.SmallShape).background(Fam.Ink).padding(horizontal = 7.dp),
                     contentAlignment = Alignment.Center,
                 ) {
                     Text(count.coerceAtMost(99).toString(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
@@ -316,7 +317,7 @@ private fun QuickButton(tool: TripTool, modifier: Modifier) {
             }
         }
         // The orange dot: a day to see or to complete (spec, DESIGN-4).
-        if (tool.dot) Box(Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 4.dp).size(12.dp).clip(CircleShape).background(Color(0xFFE07B39)).border(2.dp, Color.White, CircleShape))
+        if (tool.dot) Box(Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 4.dp).size(12.dp).clip(CircleShape).background(Fam.Accent).border(2.dp, Color.White, CircleShape))
     }
 }
 
@@ -360,14 +361,14 @@ class TodayStory(
 @Composable
 internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(12.dp),
+        modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(stringResource(R.string.story_today_title), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, modifier = Modifier.semantics { heading() })
         if (story.photoPaths.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 story.photoPaths.take(4).forEachIndexed { i, path ->
-                    Box(Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp))) {
+                    Box(Modifier.weight(1f).aspectRatio(1f).clip(FamRadius.SmallShape)) {
                         fr.familia.app.core.photo.StorageImage(path = path, contentDescription = null, modifier = Modifier.fillMaxSize())
                         if (i == 3 && story.photoPaths.size > 4) {
                             Box(Modifier.fillMaxSize().background(Color(0x99000000)), contentAlignment = Alignment.Center) {
@@ -383,8 +384,8 @@ internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 56.dp)
-                .clip(RoundedCornerShape(28.dp))
-                .background(Color(0xFF17333F))
+                .clip(FamRadius.Circle)
+                .background(Fam.Ink)
                 .clickable(role = Role.Button, onClick = story.onShare),
             contentAlignment = Alignment.Center,
         ) {

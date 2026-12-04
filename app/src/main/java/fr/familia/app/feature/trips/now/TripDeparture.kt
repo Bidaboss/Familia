@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +50,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import java.time.LocalDate
+import fr.familia.app.core.theme.FamRadius
 
 /**
  * The card of the Accueil the day before a trip and on its first day (récit 109): « Demain, départ
@@ -126,7 +126,7 @@ fun TripDepartureCard(state: TripDeparture, onPacking: (() -> Unit)?, onOpen: ()
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FamRadius.LargeShape)
             .background(TripPathColors.Sky)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
