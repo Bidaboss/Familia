@@ -318,7 +318,6 @@ fun FeedSocialBar(
                         Spacer(Modifier.width(6.dp))
                     }
                     Text(likeLabel, style = BarStyle, color = BarInk)
-                    if (!env.readOnly) ChooseReactionChevron(BarInk) { choosing = true }
                 }
                 DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
                     Row {
@@ -464,7 +463,6 @@ private fun DetailLikeButton(count: Int, mine: String?, readOnly: Boolean, onRea
             Text(mine ?: "♡", style = BarStyle, color = ink)
             Spacer(Modifier.width(8.dp))
             Text(if (count > 0) "$count $likeLabel" else likeLabel, style = BarStyle, color = ink)
-            if (!readOnly) ChooseReactionChevron(ink) { choosing = true }
         }
         DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
             Row {
@@ -480,26 +478,6 @@ private fun DetailLikeButton(count: Int, mine: String?, readOnly: Boolean, onRea
                 }
             }
         }
-    }
-}
-
-/**
- * « ˅ » next to J'aime: opens the choice of the four reactions, so the long press is never the only
- * way (audit design, 03/12: a hidden gesture always has a visible button). TalkBack already has the
- * same choice in the actions of the button, so the chevron says nothing of its own.
- */
-@Composable
-private fun ChooseReactionChevron(ink: Color, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .padding(start = 2.dp)
-            .heightIn(min = 56.dp)
-            .widthIn(min = 56.dp)
-            .clip(FamRadius.SmallShape)
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text("˅", style = BarStyle, color = ink.copy(alpha = 0.75f))
     }
 }
 
