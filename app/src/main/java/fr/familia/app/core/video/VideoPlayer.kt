@@ -46,7 +46,6 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.media3.common.MediaItem
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import fr.familia.app.R
 import fr.familia.app.core.photo.LocalPhotoStorage
@@ -153,7 +152,8 @@ fun VideoPlayerSheet(
 private fun VideoSurface(url: String) {
     val context = LocalContext.current
     val player = remember(url) {
-        ExoPlayer.Builder(context).build().apply {
+        // From the phone when this video was already seen (VideoCache).
+        VideoCache.player(context, url).apply {
             setMediaItem(MediaItem.fromUri(url))
             // The member touched the video to see it: it starts, once.
             playWhenReady = true
