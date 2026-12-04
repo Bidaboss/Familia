@@ -1620,7 +1620,7 @@ Derrière l'interrupteur `myReminders`, éteint par défaut. Interrupteur étein
 
 ### `gazetteThreads/{threadId}`
 Une carte de la gazette, par sa clé : la clé de la `FeedCard` où « / » devient « : » (`post:p1`, `help:r1`, `wishes:m3:2026-11-25`, `album:trips:t1:2026-11-20`, `film:t1:f1`). Le document naît au premier J'aime ou au premier commentaire.
-- `reactions` : `{ memberId: '💛' | '🎉' | '👏' | '🔥' }`, chacun écrit ou retire seulement la sienne.
+- `reactions` : `{ memberId: '❤️' | '😂' | '👏' | '😮' | '😢' | '🎉' }` (six réactions depuis le 04/12), chacun écrit, change ou retire seulement la sienne. Les règles acceptent encore `'💛'` et `'🔥'` d'avant, que l'appli lit comme `'❤️'` (pas de réécriture de la base) ; une réaction compte comme un J'aime partout.
 - `commentCount`, `last` (les 2 derniers commentaires : `id`, `authorId`, `authorName`, `text` coupé à 200 caractères, `createdAt`) : tenus par le serveur seul (`onGazetteCommentWritten`, `onGazetteCommentRemoved`).
 - Lecture : qui voit la carte. Toute la famille (une publication seulement tant qu'elle existe), sauf un coup de main (`viewerIds` de la demande, et l'admin principal ; `poll:{pollId}` pour un coup de main demandé par sondage, récit 129 bis : `viewerIds` du sondage, et l'admin principal), les photos et le film d'un voyage (`readerIds` du voyage), et les envies d'un membre, jamais lues par ce membre. Un autre type de carte est refusé.
 - Les événements et les recettes gardent leurs propres commentaires : leur fil ne prend que des J'aime. Les mots d'étape (cœurs et commentaires à eux) et les anciennes bonnes nouvelles (retirées au lot 2) n'ont pas de fil.

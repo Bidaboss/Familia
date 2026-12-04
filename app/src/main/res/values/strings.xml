@@ -4147,8 +4147,30 @@
         <item quantity="many">a ajouté %1$d envies</item>
         <item quantity="other">a ajouté %1$d envies</item>
     </plurals>
-    <string name="feed_who_liked">Qui a aimé ?</string>
-    <string name="feed_who_liked_title">Ils aiment</string>
+    <!-- Les six réactions de la gazette (maquette tuiles-reactions-v1, 04/12) -->
+    <string name="feed_who_reacted_title">Qui a réagi</string>
+    <string name="feed_social_reacted">Tu as réagi</string>
+    <string name="feed_social_reacted_spoken">Ta réaction : %1$s. Touche pour la retirer</string>
+    <string name="feed_reaction_heart">Cœur</string>
+    <string name="feed_reaction_laugh">Rire</string>
+    <string name="feed_reaction_clap">Bravo</string>
+    <string name="feed_reaction_wow">Surprise</string>
+    <string name="feed_reaction_sad">Triste</string>
+    <string name="feed_reaction_party">Fête</string>
+    <string name="feed_reactors_you">Toi</string>
+    <string name="feed_reactors_and">%1$s et %2$s</string>
+    <plurals name="feed_reactors_others">
+        <item quantity="one">%1$s et %2$d autre</item>
+        <item quantity="many">%1$s et %2$d autres</item>
+        <item quantity="other">%1$s et %2$d autres</item>
+    </plurals>
+    <plurals name="feed_reactors_count">
+        <item quantity="one">%d réaction</item>
+        <item quantity="many">%d réactions</item>
+        <item quantity="other">%d réactions</item>
+    </plurals>
+    <string name="feed_who_reacted_all">Tous %1$d</string>
+    <string name="feed_who_reacted_tab">%1$s : %2$d</string>
     <string name="feed_event_going">J\'y vais</string>
     <string name="feed_birthday_mine">C\'est ton anniversaire !</string>
     <string name="feed_birthday_mine_a11y">Anniversaire. C\'est ton anniversaire !</string>

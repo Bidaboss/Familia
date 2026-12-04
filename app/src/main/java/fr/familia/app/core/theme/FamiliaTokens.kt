@@ -62,6 +62,9 @@ object Fam {
     /** A separator, the border of a calm button. Never text. */
     val Line = Color(0xFFF0E2D2)
 
+    /** The thin edge of a floating cream pill (the reactions of the gazette, 04/12). Never text. */
+    val Filet = Color(0xFFE4D3B8)
+
     /** The border of a field: 3.1:1 is enough for a stroke. Never text. */
     val Edge = Color(0xFF9C8B7D)
 

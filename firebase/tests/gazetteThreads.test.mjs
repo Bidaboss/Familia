@@ -124,7 +124,16 @@ describe('J\'aime', () => {
     await assertFails(updateDoc(thread(db, 'post:p1'), { 'reactions.adult2': '💛' }));
   });
 
-  test('only the four reactions, never a count or a comment written by the phone', async () => {
+  test('the six reactions of the 04/12, and the two of before for the older APK', async () => {
+    const db = as(env, ADULT);
+    for (const emoji of ['❤️', '😂', '👏', '😮', '😢', '🎉', '💛', '🔥']) {
+      await assertSucceeds(setDoc(thread(db, 'post:p1'), { reactions: { adult1: emoji } }, { merge: true }));
+    }
+    await assertFails(updateDoc(thread(db, 'post:p1'), { 'reactions.adult1': '👍' }));
+    await assertFails(updateDoc(thread(db, 'post:p1'), { 'reactions.adult1': '❤' }));
+  });
+
+  test('only the listed reactions, never a count or a comment written by the phone', async () => {
     const db = as(env, ADULT);
     await assertFails(setDoc(thread(db, 'post:p1'), { reactions: { adult1: '😡' } }));
     await assertFails(setDoc(thread(db, 'post:p1'), { reactions: { adult2: '💛' } }));
