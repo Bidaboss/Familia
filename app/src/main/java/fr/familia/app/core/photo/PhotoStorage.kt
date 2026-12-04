@@ -4,6 +4,8 @@ import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageException
 import com.google.firebase.storage.StorageMetadata
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.tasks.await
 
 /**
@@ -32,6 +34,9 @@ interface PhotoStorage {
 
     suspend fun delete(path: String)
 
+    /** Whether a file is already at [path]: a send that starts again skips what arrived before. */
+    suspend fun exists(path: String): Boolean = false
+
     /** The file itself, for a share that carries the photo (récit 31); null when it is too big or unreadable. */
     suspend fun bytes(path: String, maxBytes: Long = SHARE_PHOTO_MAX_BYTES): ByteArray? = null
 }
@@ -42,6 +47,8 @@ const val SHARE_PHOTO_MAX_BYTES = 3_000_000L
 class FirebasePhotoStorage(
     private val storage: FirebaseStorage,
     private val links: PhotoLinks = PhotoLinks(),
+    /** Where a photo just sent is kept under its link, so it shows without a download (null in tests). */
+    private val sentCache: SentPhotoCache? = null,
 ) : PhotoStorage {
 
     private val jpegMetadata = StorageMetadata.Builder().setContentType("image/jpeg").build()
@@ -63,6 +70,24 @@ class FirebasePhotoStorage(
             if (e.errorCode == StorageException.ERROR_NOT_AUTHORIZED) throw PhotoRefusedException(e)
             throw e
         }
+        keepSent(path, jpeg)
+    }
+
+    /**
+     * The photo is on the server: its link is asked now (kept for the screen, [PhotoLinks]) and its bytes
+     * go in the image cache under it, so the screen shows it without downloading it again from Storage.
+     * Never a failure of the send: without the link, the screen downloads it as before.
+     */
+    private suspend fun keepSent(path: String, jpeg: ByteArray) {
+        val cache = sentCache ?: return
+        try {
+            val url = downloadUrl(path)
+            withContext(Dispatchers.IO) { cache.put(url, jpeg) }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // No link or no room in the cache: the photo is sent all the same.
+        }
     }
 
     override suspend fun downloadUrl(path: String): String = links.fresh(path) {
@@ -75,6 +100,13 @@ class FirebasePhotoStorage(
     }
 
     override fun knownUrl(path: String): String? = links.known(path)
+
+    override suspend fun exists(path: String): Boolean = try {
+        storage.reference.child(path).metadata.await()
+        true
+    } catch (e: StorageException) {
+        if (e.errorCode == StorageException.ERROR_OBJECT_NOT_FOUND) false else throw e
+    }
 
     override suspend fun delete(path: String) {
         storage.reference.child(path).delete().await()

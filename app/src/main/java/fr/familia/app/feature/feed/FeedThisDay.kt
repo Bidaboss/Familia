@@ -1,6 +1,5 @@
 package fr.familia.app.feature.feed
 
-import android.content.Context
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -49,7 +48,6 @@ import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -66,7 +64,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.core.content.edit
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
 import fr.familia.app.core.theme.titleFontFamily
@@ -101,29 +98,16 @@ class ThisDayFeedCard(val day: ThisDay) : FeedCard {
 
     @Composable
     override fun Content(context: FeedContext) {
-        val app = LocalContext.current.applicationContext
-        val prefs = remember(app) { ThisDayPreferences(app) }
-        var open by rememberSaveable { mutableStateOf(prefs.eventsOpen) }
+        // Folded each time the app opens and each new day, never kept on the phone (trial of 4 December).
+        var open by rememberSaveable(day.day) { mutableStateOf(false) }
         var big by rememberSaveable { mutableStateOf(false) }
         ThisDayTicket(
             day = day,
             eventsOpen = open,
-            onEvents = { open = !open; prefs.eventsOpen = open },
+            onEvents = { open = !open },
             onImage = { big = true },
         )
         if (big) ThisDayViewer(day, onClose = { big = false })
-    }
-}
-
-/** « Ce jour-là » unfolded or not, kept on this phone (spec §1: folded by default). */
-class ThisDayPreferences(context: Context) {
-    private val prefs = context.applicationContext.getSharedPreferences("familia", Context.MODE_PRIVATE)
-    var eventsOpen: Boolean
-        get() = prefs.getBoolean(KEY, false)
-        set(value) = prefs.edit { putBoolean(KEY, value) }
-
-    private companion object {
-        const val KEY = "thisDayEventsOpen"
     }
 }
 
@@ -274,7 +258,7 @@ private fun ThisDayEvents(day: ThisDay, open: Boolean, onToggle: () -> Unit) {
             day.events.forEach { e ->
                 Row(Modifier.padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(e.year.toString(), color = Year, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 40.dp))
-                    Text(e.text, color = Ink, fontSize = 14.sp, lineHeight = 19.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(e.text, color = Ink, fontSize = 14.sp, lineHeight = 19.sp)
                 }
             }
         }
