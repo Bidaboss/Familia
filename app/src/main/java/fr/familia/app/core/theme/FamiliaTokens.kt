@@ -76,6 +76,15 @@ object Fam {
 
     /** Only the sky and the globe of Voyages. */
     val TripSky = Color(0xFFDDEFF7)
+
+    /** Only the « économie d'énergie » line of Voyages (maquette economie-energie-v3, 04/12): its text and its « i ». 7.0:1 on [EcoPale]. */
+    val Eco = Color(0xFF25602A)
+
+    /** Background of the « économie d'énergie » line and of the leaf of its sheet. Never text. */
+    val EcoPale = Color(0xFFE4F1E0)
+
+    /** The thin edge of the « économie d'énergie » line. Never text. */
+    val EcoLine = Color(0xFFB9D9B2)
 }
 
 /**
