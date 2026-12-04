@@ -342,7 +342,6 @@ class FirebaseAppContainer(context: Context) : AppContainer {
 
     override val photoUploader: PhotoUploader? by lazy {
         photoStorage?.let { StoragePhotoUploader(PhotoEncoder(appContext), it) }
-        }
     }
 
     /** The photo records of the albums: the trips, and later the events. */
