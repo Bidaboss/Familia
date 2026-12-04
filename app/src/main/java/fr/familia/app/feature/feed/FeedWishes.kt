@@ -87,13 +87,13 @@ class WishesFeedCard(val wishes: WishesDay) : FeedCard {
         val navigation = LocalFeedNavigation.current
         val person = context.member(wishes.beneficiaryId)
         val name = person?.firstName ?: return
-        // The ticket (maquette tuiles-envies-v4, 04/12): the gold band, one wish per line.
+        // The « ticket » v2 (spec-tuiles-gazette-v2, 04/12): one wish per line.
         FeedWishesTicket(
             key = key,
             titles = wishes.titles,
             member = person,
-            title = name + " " + pluralStringResource(R.plurals.feed_action_wishes, wishes.titles.size, wishes.titles.size),
-            time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+            name = name,
+            subtitle = pluralStringResource(R.plurals.feed_action_wishes, wishes.titles.size, wishes.titles.size) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
             onOpen = { navigation.onOpenGiftList(wishes.listId) },
         )
     }

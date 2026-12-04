@@ -284,23 +284,44 @@ fun FeedSocialBar(
         if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
         return
     }
+    val send: suspend (String) -> Boolean = { text ->
+        try {
+            if (social.own != null) {
+                social.own.add(text, env.me)
+            } else {
+                env.comments?.add(social.threadId, text, env.me)
+            }
+            writing = false
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+            false
+        }
+    }
     val look = LocalFeedBarLook.current
-    val ink = look?.ink ?: BarInk
-    val textInk = look?.textInk ?: BarInk
-    val style = if (look != null) BarStyle.copy(fontSize = 16.sp) else BarStyle
-    val pillHeight = look?.pillHeight ?: BAR_PILL
-    // In a tile of its own, J'aime and Commenter share the width and the text under them takes its ink.
-    fun Modifier.wide(scope: androidx.compose.foundation.layout.RowScope): Modifier = if (look != null) with(scope) { this@wide.weight(1f) } else this
-    androidx.compose.runtime.CompositionLocalProvider(
-        androidx.compose.material3.LocalContentColor provides (if (look != null) textInk else androidx.compose.material3.LocalContentColor.current),
-    ) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        if (look == null || look.divider) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        if (look?.divider == true) Spacer(Modifier.height(4.dp))
-        // J'aime and Commenter on one line; who reacted under them (maquette du 04/12).
-        // In a cream card (« Question de la semaine »), J'aime and Commenter are pills of 44 dp drawn in their 56 dp.
-        val pill = look?.pill ?: LocalFeedBarPill.current
-        if (look?.ticket == true) {
+    if (look?.ticket == true) {
+        // The tiles « ticket » v2 (spec-tuiles-gazette-v2 §5 and §6): the last comment under the
+        // content, a thin line over it; then the line of the foot and the foot itself.
+        val palette = LocalGazettePalette.current
+        Column(Modifier.fillMaxWidth()) {
+            comments.last.lastOrNull()?.let { line ->
+                Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(palette.thinRule))
+                Box(
+                    contentAlignment = Alignment.CenterStart,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .then(if (openComments != null) Modifier.combinedClickable(onClick = openComments) else Modifier)
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                ) {
+                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides palette.commentText) {
+                        FeedCommentText(line)
+                    }
+                }
+            }
+            Box(Modifier.fillMaxWidth().height(1.dp).background(palette.rule))
             Box {
                 GazetteMemberFoot(
                     mine = mine,
@@ -326,7 +347,28 @@ fun FeedSocialBar(
                     )
                 }
             }
-        } else {
+            if (writing && canComment) {
+                Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) { FeedCommentField(onSend = send) }
+            }
+        }
+        if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
+        return
+    }
+    val ink = look?.ink ?: BarInk
+    val textInk = look?.textInk ?: BarInk
+    val style = if (look != null) BarStyle.copy(fontSize = 16.sp) else BarStyle
+    val pillHeight = look?.pillHeight ?: BAR_PILL
+    // In a tile of its own, J'aime and Commenter share the width and the text under them takes its ink.
+    fun Modifier.wide(scope: androidx.compose.foundation.layout.RowScope): Modifier = if (look != null) with(scope) { this@wide.weight(1f) } else this
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.material3.LocalContentColor provides (if (look != null) textInk else androidx.compose.material3.LocalContentColor.current),
+    ) {
+    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        if (look == null || look.divider) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (look?.divider == true) Spacer(Modifier.height(4.dp))
+        // J'aime and Commenter on one line; who reacted under them (maquette du 04/12).
+        // In a cream card (« Question de la semaine »), J'aime and Commenter are pills of 44 dp drawn in their 56 dp.
+        val pill = look?.pill ?: LocalFeedBarPill.current
         FlowRow(
             verticalArrangement = Arrangement.Center,
             horizontalArrangement = Arrangement.spacedBy(if (pill != null) 8.dp else 0.dp),
@@ -427,7 +469,6 @@ fun FeedSocialBar(
             // « ❤️😂👏 Noé, Inès et 4 autres »: who gave which reaction.
             ReactorsSummary(thread, env.me.id, textInk) { whoLiked = true }
         }
-        }
         if (!inDetail) {
             // The 2 last comments; a touch opens the card with all of them (brief §4).
             val shown = comments.last.takeLast(FEED_COMMENTS_SHOWN)
@@ -448,26 +489,7 @@ fun FeedSocialBar(
             }
         }
         if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
-        if (!inDetail && writing && canComment) {
-            FeedCommentField(
-                onSend = { text ->
-                    try {
-                        if (social.own != null) {
-                            social.own.add(text, env.me)
-                        } else {
-                            env.comments?.add(social.threadId, text, env.me)
-                        }
-                        writing = false
-                        true
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
-                        false
-                    }
-                },
-            )
-        }
+        if (!inDetail && writing && canComment) FeedCommentField(onSend = send)
     }
     }
 }

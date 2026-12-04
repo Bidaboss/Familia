@@ -54,6 +54,9 @@ object FamGazette {
     /** The shadow of a tile: 0 6 16 at 28 % black. */
     val Shadow = Color(0x47000000)
 
+    /** The veil of the last photo of a mosaic under « +n »: 55 % black, white over any photo. */
+    val MosaicVeil = Color(0x8C000000)
+
     /** The soft shadow of the white texts of a band. */
     val TextShadow = Color(0x4D000000)
 

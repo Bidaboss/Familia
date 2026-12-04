@@ -1,5 +1,23 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.photo.StorageImage
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.Alignment
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.FilledTonalButton
@@ -111,25 +129,37 @@ class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
         val navigation = LocalFeedNavigation.current
         val open = { navigation.onOpenWhoIsIt(post.id) }
         val now = rememberNow(post)
-        FeedCardShell(
-            tag = FeedTag.WhoIsIt,
-            tone = FeedTone.Peach,
+        val revealed = post.isRevealed(now)
+        // The « ticket » v2 (spec-tuiles-gazette-v2 §5, 04/12): the question, the mystery photo, the answer as a pill.
+        GazetteMemberTicket(
+            member = context.member(post.authorId),
+            name = context.member(post.authorId)?.firstName ?: post.authorName,
+            subtitle = stringResource(R.string.gazette_action_who_is_it) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+            emoji = "🕵️",
             onOpen = open,
-            header = {
-                FeedHeader(
-                    member = context.member(post.authorId),
-                    name = context.member(post.authorId)?.firstName ?: post.authorName,
-                    action = stringResource(R.string.feed_action_who_is_it),
-                    emoji = "🕵️",
-                    time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
-                )
-            },
         ) {
+            val inks = LocalGazettePalette.current
             if (post.hint.isNotBlank()) {
-                Text(post.hint, style = MaterialTheme.typography.bodyLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(post.hint, style = GazettePostStyle, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Spacer(Modifier.height(10.dp))
             }
-            FeedPhotos(listOf(post.photoPath))
-            Text(whoIsItStatus(post, now), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+            Box(Modifier.fillMaxWidth().height(190.dp).clip(RoundedCornerShape(16.dp))) {
+                StorageImage(post.photoPath, null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+                if (!revealed) {
+                    Text(
+                        "?",
+                        color = Color.White,
+                        style = androidx.compose.ui.text.TextStyle(
+                            fontSize = 64.sp,
+                            fontWeight = FontWeight.Black,
+                            shadow = androidx.compose.ui.graphics.Shadow(fr.familia.app.core.theme.FamGazette.TextShadow, androidx.compose.ui.geometry.Offset(0f, 2f), 8f),
+                        ),
+                        modifier = Modifier.align(Alignment.Center).clearAndSetSemantics { },
+                    )
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(whoIsItStatus(post, now), color = inks.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             val action = whoIsItCardAction(post, context.me.id, now)
             if (!context.readOnly || action == WhoIsItCardAction.See) {
                 val label = when (action) {
@@ -137,8 +167,30 @@ class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
                     WhoIsItCardAction.Mine -> R.string.feed_who_is_it_mine
                     WhoIsItCardAction.See -> R.string.feed_who_is_it_see
                 }
-                FilledTonalButton(onClick = open, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                    Text(stringResource(label), fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.height(8.dp))
+                // A pill of 44 in its 56 of touch (spec §9), the chip colors of the tile.
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .clip(RoundedCornerShape(22.dp))
+                        .clickable(role = Role.Button, onClick = open),
+                ) {
+                    Text(
+                        stringResource(label),
+                        color = inks.text,
+                        fontSize = 15.sp,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 44.dp)
+                            .border(1.dp, inks.chipEdge, RoundedCornerShape(22.dp))
+                            .background(inks.chip, RoundedCornerShape(22.dp))
+                            .wrapContentHeight(Alignment.CenterVertically)
+                            .padding(horizontal = 14.dp),
+                        textAlign = TextAlign.Center,
+                    )
                 }
             }
         }
