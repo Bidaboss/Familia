@@ -5,10 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,16 +19,18 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Call
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,6 +48,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
@@ -66,6 +65,8 @@ import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.HouseholdGroup
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.PhotoSectionShadow
@@ -74,8 +75,10 @@ import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SkeletonList
 import java.time.LocalDate
 
 /** The two tabs of Famille (brief Famille-recettes, règle 1). */
@@ -111,18 +114,8 @@ fun MembersScreen(
     var tab by rememberSaveable { mutableStateOf(initialTab) }
     when (state) {
         MembersUiState.Loading ->
-            Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-        MembersUiState.Error -> EmptyState(
-            icon = Icons.Outlined.Groups,
-            title = stringResource(R.string.members_error_title),
-            body = stringResource(R.string.members_error_body),
-            modifier = modifier,
-            action = {
-                Button(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_retry))
-                }
-            },
-        )
+            SkeletonList(modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
+        MembersUiState.Error -> ErrorState(onRetry = onRetry, modifier = modifier)
         is MembersUiState.Success -> Column(modifier.fillMaxSize()) {
             FamilyCount(state.groups, onManage = onManage?.takeIf { state.isOwner })
             val showTree = tree != null && tab == FamilyTab.Tree
@@ -221,7 +214,7 @@ private fun FamilyCount(groups: List<HouseholdGroup>, onManage: (() -> Unit)?) {
 private fun FamilyTabs(tab: FamilyTab, onChange: (FamilyTab) -> Unit) {
     val labels = listOf(FamilyTab.Households to R.string.members_tab_households, FamilyTab.Tree to R.string.members_tab_tree)
     val onPhoto = LocalPhotoTheme.current != null
-    val band = RoundedCornerShape(28.dp)
+    val band = FamRadius.Circle
     Row(
         Modifier
             .fillMaxWidth()
@@ -492,7 +485,7 @@ private fun MembersScreenErrorPreview() {
 }
 
 /** The ink of the glass cards, as Cadeaux. */
-private val GlassInk = Color(0xFF1E1B18)
+private val GlassInk = Fam.Ink
 
 /** The chosen tab (F1): dark brown. */
-private val TabActive = Color(0xFF3A2A1A)
+private val TabActive = Fam.Ink

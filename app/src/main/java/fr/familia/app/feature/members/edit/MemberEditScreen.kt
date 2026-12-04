@@ -1,25 +1,7 @@
 package fr.familia.app.feature.members.edit
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.FamilyRestroom
-import androidx.compose.material.icons.outlined.Group
-import androidx.compose.material.icons.outlined.Home
-import androidx.compose.ui.graphics.Color
-import fr.familia.app.core.theme.LocalClayColors
-import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.ClayCard
-import fr.familia.app.core.ui.form.ChoiceTile
-import fr.familia.app.core.ui.form.FormDeleteButton
-import fr.familia.app.core.ui.form.scrollToFirstError
-import fr.familia.app.core.ui.form.ChoiceTiles
-import fr.familia.app.core.ui.form.FormHint
-import fr.familia.app.core.ui.form.FormLabel
-import fr.familia.app.core.ui.form.FormTile
-import fr.familia.app.core.ui.form.StickyActionBar
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -40,17 +22,21 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.FamilyRestroom
+import androidx.compose.material.icons.outlined.Group
+import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
@@ -64,7 +50,6 @@ import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -75,27 +60,43 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import fr.familia.app.core.data.familyToday
-import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.R
-import fr.familia.app.core.ui.HouseholdMemberPicker
-import fr.familia.app.core.ui.pickGroups
-import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.theme.MemberColors
 import fr.familia.app.core.theme.OnMemberColor
+import fr.familia.app.core.theme.themeBackground
+import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.ClayCard
+import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.HouseholdMemberPicker
+import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.form.ChoiceTile
+import fr.familia.app.core.ui.form.ChoiceTiles
+import fr.familia.app.core.ui.form.FormDeleteButton
+import fr.familia.app.core.ui.form.FormHint
+import fr.familia.app.core.ui.form.FormLabel
+import fr.familia.app.core.ui.form.FormTile
+import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.scrollToFirstError
+import fr.familia.app.core.ui.pickGroups
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -175,7 +176,7 @@ fun MemberEditScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 MemberEditUiState.Loading, is MemberEditUiState.Saved ->
-                    CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
                 MemberEditUiState.NotFound -> EmptyState(
                     icon = Icons.Outlined.PersonOff,
                     title = stringResource(R.string.member_not_found_title),
