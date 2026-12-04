@@ -96,3 +96,15 @@ object FamRadius {
     /** Buttons of 56 dp, rounds, badges, avatars, the tab that is on. */
     val Circle = CircleShape
 }
+
+/**
+ * The pastel vignettes of a wish or a member without a photo: blue, green, pink, lilac, yellow.
+ * Backgrounds only, always with [Fam.Ink] on them.
+ */
+val FamPastels: List<Color> = listOf(
+    Color(0xFFE3F1FA),
+    Color(0xFFE6F4E1),
+    Color(0xFFFDECE6),
+    Color(0xFFEDE7F8),
+    Color(0xFFFFF4D6),
+)

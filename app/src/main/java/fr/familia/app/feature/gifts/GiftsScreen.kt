@@ -1,5 +1,7 @@
 package fr.familia.app.feature.gifts
 
+import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Box
@@ -10,9 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.CardGiftcard
-import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -34,12 +33,10 @@ import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.nextBirthday
 import java.time.LocalDate
-import fr.familia.app.core.ui.LoadingState
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
@@ -70,17 +67,8 @@ fun GiftsScreen(
     val fab = rememberFabScroll()
     Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
         when (state) {
-            GiftsUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-            GiftsUiState.Error -> EmptyState(
-                icon = Icons.Outlined.CardGiftcard,
-                title = stringResource(R.string.gifts_error_title),
-                body = stringResource(R.string.gifts_error_body),
-                action = {
-                    Button(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.action_retry))
-                    }
-                },
-            )
+            GiftsUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
+            GiftsUiState.Error -> ErrorState(onRetry = onRetry)
             is GiftsUiState.Success -> LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 state = rememberTopListState(preparingLines(state).map { it.key }),
