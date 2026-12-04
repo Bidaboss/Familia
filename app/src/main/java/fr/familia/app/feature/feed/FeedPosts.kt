@@ -142,6 +142,28 @@ class PostFeedCard(val post: GazettePost, private val posts: GazettePostReposito
             }
         }
         val dark = LocalFeedDetailDark.current
+        val onMenu: (() -> Unit)? = if (canEdit || canRemove) ({ menu = true }) else null
+        if (!dark) {
+            // The « ticket » v2 (spec-tuiles-gazette-v2, 04/12): the terracotta band, the photos full width, the text in serif.
+            val author = context.member(post.authorId)
+            val hasBody = post.text.isNotBlank() || post.videoIds.isNotEmpty() || post.place != null
+            GazetteMemberTicket(
+                member = author,
+                name = author?.firstName ?: post.authorName,
+                subtitle = postSubtitle(post),
+                emoji = postEmoji(post),
+                onOpen = LocalFeedCardDetail.current,
+                onMenu = onMenu,
+                top = if (post.photoIds.isNotEmpty()) ({ GazetteMosaic(post.photoIds.map(post::photoPath)) }) else null,
+                content = if (!hasBody) null else ({
+                    if (post.videoIds.isNotEmpty()) PostVideos(post)
+                    if (post.text.isNotBlank()) {
+                        MentionText(post.text, post.mentionIds, style = GazettePostStyle, maxLines = if (LocalFeedCardDetail.current == null) Int.MAX_VALUE else 6)
+                    }
+                    post.place?.let { place -> PostPlaceLine(post, place, canStop = canRemove, onStop = { label -> stopSharing(label) }) }
+                }),
+            )
+        } else {
         FeedCardShell(
             tag = postTag(post),
             tone = FeedTone.Green,
@@ -156,6 +178,7 @@ class PostFeedCard(val post: GazettePost, private val posts: GazettePostReposito
                 MentionText(post.text, post.mentionIds, style = MaterialTheme.typography.bodyLarge, maxLines = if (LocalFeedCardDetail.current == null) Int.MAX_VALUE else 6)
             }
             post.place?.let { place -> PostPlaceLine(post, place, canStop = canRemove, onStop = { label -> stopSharing(label) }) }
+        }
         }
         if (menu) {
             PostMenu(
@@ -218,12 +241,7 @@ private fun RemoveDialog(onConfirm: () -> Unit, onClose: () -> Unit) {
 private fun PostHeader(post: GazettePost, context: FeedContext, onMenu: (() -> Unit)?) {
     val author = context.member(post.authorId)
     val name = author?.firstName ?: post.authorName
-    val what = when {
-        post.photoIds.isEmpty() && post.videoIds.isNotEmpty() -> pluralStringResource(R.plurals.gazette_post_published_videos, post.videoIds.size, post.videoIds.size)
-        post.photoIds.isEmpty() && post.text.isBlank() && post.place != null -> stringResource(R.string.gazette_post_published_place)
-        post.photoIds.isEmpty() -> stringResource(R.string.gazette_post_published_word)
-        else -> pluralStringResource(R.plurals.gazette_post_published_photos, post.photoIds.size, post.photoIds.size)
-    }
+    val what = postWhat(post)
     val time = formatTime((post.createdAt ?: Instant.now()).atZone(FAMILY_ZONE).toLocalTime())
     val edited = stringResource(R.string.gazette_post_edited)
     val pending = stringResource(R.string.gazette_post_pending)
@@ -247,6 +265,32 @@ private fun PostHeader(post: GazettePost, context: FeedContext, onMenu: (() -> U
             }
         },
     )
+}
+
+/** « a publié 3 photos », « a publié un mot »… */
+@Composable
+private fun postWhat(post: GazettePost): String = when {
+    post.photoIds.isEmpty() && post.videoIds.isNotEmpty() -> pluralStringResource(R.plurals.gazette_post_published_videos, post.videoIds.size, post.videoIds.size)
+    post.photoIds.isEmpty() && post.text.isBlank() && post.place != null -> stringResource(R.string.gazette_post_published_place)
+    post.photoIds.isEmpty() -> stringResource(R.string.gazette_post_published_word)
+    else -> pluralStringResource(R.plurals.gazette_post_published_photos, post.photoIds.size, post.photoIds.size)
+}
+
+/** Under the name in the band: « a publié un mot · 8 h 12 · modifié ». */
+@Composable
+private fun postSubtitle(post: GazettePost): String {
+    val time = formatTime((post.createdAt ?: Instant.now()).atZone(FAMILY_ZONE).toLocalTime())
+    val edited = stringResource(R.string.gazette_post_edited)
+    val pending = stringResource(R.string.gazette_post_pending)
+    return listOfNotNull(postWhat(post), time, edited.takeIf { post.isEdited }, pending.takeIf { post.pending }).joinToString(" · ")
+}
+
+/** The emoji of the band (spec §3): ✍️ a word, 📷 photos, 🎬 videos, 📍 a place. */
+private fun postEmoji(post: GazettePost): String = when {
+    post.photoIds.isNotEmpty() -> "📷"
+    post.videoIds.isNotEmpty() -> "🎬"
+    post.text.isBlank() && post.place != null -> "📍"
+    else -> "✍️"
 }
 
 /**

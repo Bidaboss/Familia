@@ -1,6 +1,11 @@
 package fr.familia.app.feature.feed
 
 import androidx.compose.foundation.Image
+import fr.familia.app.core.photo.StorageImage
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import fr.familia.app.R
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.customActions
@@ -205,7 +210,15 @@ private val BandShadow = Shadow(FamGazette.TextShadow, Offset(0f, 2f), 6f)
  * The text keeps 44 from the right edge, so the name never touches the emoji.
  */
 @Composable
-fun GazetteMemberBand(member: Member?, name: String, subtitle: String, emoji: String, band: GazetteBand = GazetteBand.Member) {
+fun GazetteMemberBand(
+    member: Member?,
+    name: String,
+    subtitle: String,
+    emoji: String,
+    band: GazetteBand = GazetteBand.Member,
+    /** « ⋯ » after the emoji: edit or remove the publication. */
+    onMenu: (() -> Unit)? = null,
+) {
     val big = gazetteBigFont()
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -235,6 +248,23 @@ fun GazetteMemberBand(member: Member?, name: String, subtitle: String, emoji: St
             )
         }
         BandEmoji(emoji, 30)
+        if (onMenu != null) {
+            val menuLabel = stringResource(R.string.gazette_tile_menu)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .padding(start = 4.dp)
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable(role = Role.Button, onClick = onMenu)
+                    .clearAndSetSemantics {
+                        contentDescription = menuLabel
+                        role = Role.Button
+                    },
+            ) {
+                Text("⋯", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+            }
+        }
     }
 }
 
@@ -479,6 +509,89 @@ internal fun GazetteMemberFoot(
                         .wrapContentHeight(Alignment.CenterVertically)
                         .padding(horizontal = 14.dp),
                 )
+            }
+        }
+    }
+}
+
+/** The foot of a member's tile: the pill of reactions on the right (spec §6). */
+private val GazetteTicketBar = FeedBarLook(pill = FamGazette.ReactionsPill, ink = FamGazette.Text, textInk = FamGazette.Text, ticket = true)
+
+/**
+ * A member's publication as a « ticket » v2 (spec §3, §5, §6): the terracotta band with the avatar,
+ * [name] and [subtitle], [emoji] on the right; [top] full width under it (the mosaic of an album);
+ * then the cream body with [content], the last comment and the foot « ♡ J'aime · 💬 Commenter ».
+ * A touch elsewhere opens [onOpen].
+ */
+@Composable
+fun GazetteMemberTicket(
+    member: Member?,
+    name: String,
+    subtitle: String,
+    emoji: String,
+    onOpen: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    onMenu: (() -> Unit)? = null,
+    top: (@Composable () -> Unit)? = null,
+    content: (@Composable ColumnScope.() -> Unit)? = null,
+) {
+    GazetteTile(
+        band = { GazetteMemberBand(member, name, subtitle, emoji, onMenu = onMenu) },
+        onOpen = onOpen,
+        modifier = modifier,
+    ) {
+        top?.invoke()
+        if (content != null) GazetteBody(content = content)
+        CompositionLocalProvider(LocalFeedBarLook provides GazetteTicketBar) { FeedCardSocial(onOpen) }
+    }
+}
+
+/** The text of a publication (spec §5): serif 20 sp, no quotes. */
+val GazettePostStyle = TextStyle(fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 27.sp)
+
+/**
+ * The mosaic of an album under the band (spec §5): full width, 190 high, 3 apart, 1 photo alone, 2
+ * side by side, 3 one large and two small, 4 a grid of 2 × 2 with « +n » on the last.
+ */
+@Composable
+fun GazetteMosaic(paths: List<String>, modifier: Modifier = Modifier) {
+    val more = photoTileMore(paths.size)
+    val spoken = pluralStringResource(R.plurals.feed_mosaic_photos, paths.size, paths.size)
+    val gap = 3.dp
+    val tile: @Composable (Int, Modifier) -> Unit = { index, m ->
+        Box(m) {
+            StorageImage(paths[index], null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
+            if (index == 3 && more > 0) {
+                Box(Modifier.matchParentSize().background(FamGazette.TextShadow), contentAlignment = Alignment.Center) {
+                    Text("+$more", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+                }
+            }
+        }
+    }
+    Box(modifier.fillMaxWidth().height(190.dp).clearAndSetSemantics { contentDescription = spoken }) {
+        when (paths.size.coerceAtMost(4)) {
+            0 -> Unit
+            1 -> tile(0, Modifier.fillMaxSize())
+            2 -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                tile(0, Modifier.weight(1f).fillMaxHeight())
+                tile(1, Modifier.weight(1f).fillMaxHeight())
+            }
+            3 -> Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                tile(0, Modifier.weight(1.4f).fillMaxHeight())
+                Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(gap)) {
+                    tile(1, Modifier.weight(1f).fillMaxWidth())
+                    tile(2, Modifier.weight(1f).fillMaxWidth())
+                }
+            }
+            else -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(gap)) {
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    tile(0, Modifier.weight(1f).fillMaxHeight())
+                    tile(1, Modifier.weight(1f).fillMaxHeight())
+                }
+                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    tile(2, Modifier.weight(1f).fillMaxHeight())
+                    tile(3, Modifier.weight(1f).fillMaxHeight())
+                }
             }
         }
     }

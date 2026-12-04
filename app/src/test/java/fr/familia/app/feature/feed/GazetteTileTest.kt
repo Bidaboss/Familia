@@ -137,4 +137,35 @@ class GazetteTileTest {
         assertEquals(GazettePalette.Dark, dark)
         assertEquals(GazettePalette.Light, light)
     }
+
+    @Test
+    fun `a word of a member is a ticket with its last comment over the foot`() {
+        val me = fr.familia.app.core.model.Member("a", "Camille", null, null, "h1", fr.familia.app.core.model.MemberProfile.Adult, false, emptyList(), null)
+        val family = fr.familia.app.core.model.Family(listOf(fr.familia.app.core.model.Household("h1", "Foyer Un")), listOf(me))
+        val threads = object : fr.familia.app.core.data.GazetteThreadRepository {
+            override fun observe(threadId: String) = kotlinx.coroutines.flow.flowOf(
+                fr.familia.app.core.data.GazetteThread(
+                    reactions = mapOf("b" to "❤️"),
+                    commentCount = 1,
+                    last = listOf(fr.familia.app.core.data.GazetteLastComment("c1", "b", "Noé", "Trop beau !", null)),
+                ),
+            )
+            override suspend fun react(threadId: String, memberId: String, reaction: String?) = Unit
+        }
+        val post = fr.familia.app.core.model.GazettePost("p1", "a", "Camille", "Premier bain de mer", createdAt = java.time.Instant.parse("2026-12-04T17:12:00Z"))
+        val state = FeedState(
+            cards = listOf(PostFeedCard(post, posts = null)),
+            context = FeedContext(me, family, java.time.LocalDate.of(2026, 12, 4), false),
+            unseen = 0,
+            canLoadMore = false,
+            onMore = {},
+            onSeen = {},
+            social = FeedSocialEnv(threads, null, me, false),
+        )
+        compose.setContent { FamiliaTheme { FeedList(state, onPublish = {}) } }
+        compose.onNodeWithText("a publié un mot · 18\u00A0h\u00A012").assertIsDisplayed()
+        compose.onNodeWithText("Premier bain de mer").assertIsDisplayed()
+        compose.onNodeWithText("Noé Trop beau !", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithContentDescription("❤️ 1 · 💬 1. Qui a réagi").assertIsDisplayed()
+    }
 }

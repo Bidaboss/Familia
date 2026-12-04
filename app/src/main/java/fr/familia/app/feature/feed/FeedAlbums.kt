@@ -6,6 +6,9 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -165,21 +168,33 @@ class AlbumFeedCard(
             )
         }
         if (!dark) {
-            // The photo tile (maquette tuiles-membres-v2, 04/12): the photos fill it, the black detail on a touch.
+            // The black detail on a touch.
             val name = if (names.size == 1) names.first() else pluralStringResource(R.plurals.feed_album_authors, names.size - 1, names.first(), names.size - 1)
-            val action = pluralStringResource(
-                if (names.size == 1) R.plurals.feed_action_album_one else R.plurals.feed_action_album_many,
-                photos.size,
-                photos.size,
-            )
             val label = stringResource(R.string.feed_album_label)
-            FeedPhotoTile(
-                paths = photos.map { it.photoPath },
+            // The « ticket » v2 (spec-tuiles-gazette-v2, 04/12): the mosaic full width, the name of the album in serif.
+            GazetteMemberTicket(
                 member = context.member(newest.authorId),
-                title = "$name $action",
+                name = name,
                 subtitle = label + albumCaptionSeparator(album.album.title) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+                emoji = "📷",
                 onOpen = LocalFeedCardDetail.current ?: openAlbum,
-            )
+                top = { GazetteMosaic(photos.map { it.photoPath }) },
+            ) {
+                album.album.title.trim().takeIf { it.isNotEmpty() }?.let { title ->
+                    Text(
+                        title,
+                        style = TextStyle(fontFamily = FontFamily.Serif, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold),
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    pluralStringResource(R.plurals.gazette_album_added, photos.size, photos.size),
+                    color = LocalGazettePalette.current.softText,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
             return
         }
         // In the black detail: the photos large, then who, the album, and the button to the whole album.

@@ -1376,6 +1376,7 @@
     <string name="gazette_post_edited">modifié</string>
     <string name="gazette_post_pending">en attente de réseau</string>
     <string name="gazette_post_photo">Photo %1$d sur %2$d</string>
+    <string name="gazette_tile_menu">Options de la publication</string>
     <string name="gazette_post_menu_mine">Ma publication</string>
     <string name="gazette_post_menu_other">Cette publication</string>
     <string name="gazette_post_menu_edit">✏️ Modifier le texte</string>
@@ -4207,6 +4208,11 @@
         <item quantity="one">%1$d nouvelle photo</item>
         <item quantity="other">%1$d nouvelles photos</item>
     </plurals>
+    <plurals name="gazette_album_added">
+        <item quantity="one">%1$d photo ajoutée</item>
+        <item quantity="many">%1$d photos ajoutées</item>
+        <item quantity="other">%1$d photos ajoutées</item>
+    </plurals>
     <plurals name="feed_album_authors">
         <item quantity="one">%1$s et %2$d autre</item>
         <item quantity="other">%1$s et %2$d autres</item>
@@ -4505,6 +4511,7 @@
     <string name="this_day_normal_size">Revenir à la taille normale</string>
     <!-- « Qui est-ce ? » dans la gazette (retour du 29/11). -->
     <string name="feed_detail_who_is_it">Qui est-ce ?</string>
+    <string name="gazette_action_who_is_it">lance un Qui est-ce\u00A0?</string>
     <string name="feed_action_who_is_it">a posé une photo à deviner</string>
     <string name="feed_comments_after_answer">Les commentaires s\'ouvrent au dévoilement</string>
     <string name="feed_who_is_it_guess">Deviner qui c\'est</string>

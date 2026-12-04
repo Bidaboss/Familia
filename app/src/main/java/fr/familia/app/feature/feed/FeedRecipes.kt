@@ -1,5 +1,12 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.feature.recipes.recipeDuration
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -73,40 +80,34 @@ class RecipeFeedCard(
             photos?.observePhotos(recipePhotoFolder(recipe.id))?.map { it.firstOrNull() }?.catch { emit(null) } ?: flowOf(null)
         }
         val photo by photoFlow.collectAsStateWithLifecycle(initialValue = null)
-        FeedCardShell(
-            tag = FeedTag.Recipe,
-            tone = tone,
+        // The « ticket » v2 (spec-tuiles-gazette-v2 §5, 04/12): the photo rounded 16, the title in serif 20.
+        GazetteMemberTicket(
+            member = context.member(recipe.authorId),
+            name = context.member(recipe.authorId)?.firstName ?: recipe.authorName,
+            subtitle = stringResource(R.string.feed_action_recipe) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+            emoji = "🍳",
             onOpen = { navigation.onOpenRecipe(recipe.id) },
-            header = {
-                FeedHeader(
-                    member = context.member(recipe.authorId),
-                    name = recipe.authorName,
-                    action = stringResource(R.string.feed_action_recipe),
-                    emoji = "🍳",
-                    time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
-                )
-            },
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                photo?.let { StorageImage(it.thumbnailPath, null, Modifier.size(56.dp).clip(FamRadius.SmallShape)) }
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        recipe.title,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.ExtraBold,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    recipe.origin.trim().takeIf { it.isNotEmpty() }?.let { origin ->
-                        Text(
-                            stringResource(R.string.feed_recipe_origin, origin),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+            photo?.let {
+                StorageImage(
+                    it.thumbnailPath,
+                    null,
+                    Modifier.fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)),
+                    contentScale = ContentScale.Crop,
+                )
+                Spacer(Modifier.height(10.dp))
+            }
+            Text(
+                recipe.title,
+                style = GazettePostStyle,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            val origin = recipe.origin.trim().takeIf { it.isNotEmpty() }?.let { stringResource(R.string.feed_recipe_origin, it) }
+            val minutes = recipe.minutes?.let { recipeDuration(it) }
+            listOfNotNull(origin, minutes).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { line ->
+                Text(line, color = LocalGazettePalette.current.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
