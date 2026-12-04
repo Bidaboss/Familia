@@ -53,6 +53,10 @@ data class TripMoneyDestination(val tripId: String, val currency: String? = null
 @Serializable
 data class TripDocumentsDestination(val tripId: String)
 
+/** « À savoir » of a trip: urgences, anecdote, language and currency of each destination. */
+@Serializable
+data class TripAboutDestination(val tripId: String)
+
 /** « Enrichir avec une IA » (récit 106). */
 @Serializable
 data class TripEnrichDestination(val tripId: String)

@@ -1,0 +1,79 @@
+name: Activer la sauvegarde
+
+# Run by hand from the Actions tab ("Run workflow"), from main only (AUDIT-2, 03/12/2026).
+# Asks Google to back up the Firestore database every night and keep each backup 14 days. Google
+# then runs the backups itself: nothing in this repository runs at night. Running it again is
+# harmless: when the nightly schedule already exists, it only shows the schedule and the backups.
+# Needs the role "Cloud Datastore Owner" (roles/datastore.owner) on the github-deploy account
+# (docs/deploiement.md, section "Sauvegardes"). Photos are not concerned: Storage keeps deleted
+# files 7 days.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sauvegarde-firestore
+  cancel-in-progress: false
+
+jobs:
+  schedule:
+    name: Schedule the nightly backup
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Only from main
+        if: ${{ github.ref != 'refs/heads/main' }}
+        run: |
+          echo "::error::Lance ce workflow depuis la branche main."
+          exit 1
+
+      - uses: actions/checkout@v4
+
+      - name: Check the key
+        env:
+          FIREBASE_SECRET_ACCOUNT: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
+        run: |
+          if [ -z "$FIREBASE_SECRET_ACCOUNT" ]; then
+            echo "::error::Le secret FIREBASE_SECRET_ACCOUNT est absent (voir docs/deploiement.md)."
+            exit 1
+          fi
+
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
+          create_credentials_file: true
+          cleanup_credentials: true
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Create the nightly schedule if missing
+        run: |
+          PROJECT_ID=$(jq -r '.projects.default' firebase/.firebaserc)
+          gcloud config set project "$PROJECT_ID" --quiet
+
+          if ! existing=$(gcloud firestore backups schedules list --database='(default)' \
+                --format='value(name)' 2>err.txt); then
+            cat err.txt
+            if grep -qi 'permission\|403' err.txt; then
+              echo "::error::Google refuse l'accès : donne le rôle « Propriétaire Cloud Datastore » au compte github-deploy (docs/deploiement.md, section Sauvegardes), attends 2 minutes, puis relance."
+            fi
+            exit 1
+          fi
+
+          if [ -n "$existing" ]; then
+            echo "La sauvegarde de chaque nuit existe déjà : rien à créer."
+          else
+            gcloud firestore backups schedules create --database='(default)' \
+              --recurrence=daily --retention=14d
+            echo "Sauvegarde de chaque nuit créée, gardée 14 jours."
+          fi
+
+      - name: Show the schedule and the backups
+        run: |
+          echo "=== Planification ==="
+          gcloud firestore backups schedules list --database='(default)'
+          echo
+          echo "=== Sauvegardes déjà faites (vide le premier jour : la première arrive dans les 24 heures) ==="
+          gcloud firestore backups list --format='table(name.basename():label=SAUVEGARDE, state:label=ETAT, snapshotTime:label=PHOTO_DE_LA_BASE, expireTime:label=SUPPRIMEE_LE)'

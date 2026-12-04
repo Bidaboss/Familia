@@ -405,6 +405,7 @@ fun AlbumGridScreen(
         },
         onBack = onBack,
         modifier = Modifier.nestedScroll(fab.connection),
+        fullWidth = true, // A wide grid shows more photos (DESIGN-4).
         navigationIcon = if (choosingCover) {
             {
                 IconButton(onClick = { choosingCover = false }, modifier = Modifier.size(56.dp)) {
