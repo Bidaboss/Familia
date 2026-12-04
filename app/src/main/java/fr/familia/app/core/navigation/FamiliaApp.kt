@@ -36,6 +36,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.ui.platform.LocalDensity
+import fr.familia.app.core.ui.ReadingColumn
+import fr.familia.app.core.ui.TABLET_WIDTH_DP
 import fr.familia.app.core.ui.FamiliaPicto
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.Picto
@@ -746,7 +748,7 @@ fun FamiliaApp(
         // The sheet of my photo (DESIGN-12): my profile and the settings that were under Famille.
         var accountOpen by rememberSaveable { mutableStateOf(false) }
         // A tablet of 7 inches or more, in portrait (600 dp) or landscape: the rail instead of the bar.
-        val useRail = LocalConfiguration.current.screenWidthDp >= 600
+        val useRail = LocalConfiguration.current.screenWidthDp >= TABLET_WIDTH_DP
         // « ＋ Publier » and « Modifier le texte » open a sheet over the gazette (prototype, retour du
         // 26/11), never a page: the id of the publication, or PostSheetNew.
         var postSheet by rememberSaveable { mutableStateOf<String?>(null) }
@@ -884,7 +886,12 @@ fun FamiliaApp(
             Column(Modifier.weight(1f)) {
                 AnimatedVisibility(visible = isOffline) { OfflineBanner() }
                 // A double tap opens one screen, not two (démo du 21).
-                Box(Modifier.weight(1f)) {
+                // On a tablet, the tabs hold in the reading column (DESIGN-4), the photo or the theme on
+                // the sides; the Voyages tab keeps its sky on the whole width.
+                ReadingColumn(
+                    Modifier.weight(1f),
+                    enabled = onTab && useRail && !currentDestination.isOn(TopLevelDestination.Trips),
+                ) {
                 NavHost(
                     navController = navController,
                     startDestination = startTab.route,

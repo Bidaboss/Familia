@@ -59,6 +59,8 @@ fun GlassPage(
     bottomBar: @Composable () -> Unit = {},
     /** In place of « ← » (« ✕ » of a selection); null keeps « ← ». */
     navigationIcon: (@Composable () -> Unit)? = null,
+    /** An album's grid, the photo viewer, a Voyages sky: the whole width, even on a tablet. */
+    fullWidth: Boolean = false,
     content: @Composable (PaddingValues) -> Unit,
 ) {
     val photo = LocalPhotoTheme.current
@@ -84,8 +86,9 @@ fun GlassPage(
                         contentColor = if (photo != null) Color.White else Color.Unspecified,
                     )
                 },
-                bottomBar = bottomBar,
-                content = content,
+                // On a tablet, the content and the button below hold in the reading column (DESIGN-4).
+                bottomBar = { ReadingColumn(enabled = !fullWidth) { bottomBar() } },
+                content = { padding -> ReadingColumn(Modifier.fillMaxSize(), enabled = !fullWidth) { content(padding) } },
             )
         }
     }
