@@ -16,6 +16,8 @@ import fr.familia.app.core.album.AlbumIndexRepository
 import fr.familia.app.core.album.AlbumPhotoRepository
 import fr.familia.app.core.album.FirestoreAlbumIndexRepository
 import fr.familia.app.core.album.FirestoreAlbumPhotoRepository
+import fr.familia.app.core.photo.CoilSentPhotoCache
+import fr.familia.app.core.video.VideoCache
 import fr.familia.app.core.photo.FirebasePhotoStorage
 import fr.familia.app.core.photo.PhotoEncoder
 import fr.familia.app.core.photo.PhotoLinks
@@ -283,7 +285,7 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     /** Photos of the good news and the trips, in Cloud Storage (firebase/storage.rules). */
     override val photoStorage: PhotoStorage? by lazy {
         if (firebaseReady) {
-            FirebasePhotoStorage(FirebaseStorage.getInstance(), photoLinks)
+            FirebasePhotoStorage(FirebaseStorage.getInstance(), photoLinks, CoilSentPhotoCache(appContext))
         } else {
             null
         }
@@ -331,6 +333,8 @@ class FirebaseAppContainer(context: Context) : AppContainer {
             // The last PDF shared (recipe book, photo book…) and the photos of a book.
             File(appContext.cacheDir, "shares").deleteRecursively()
             File(appContext.cacheDir, "photo-book").deleteRecursively()
+            // The videos seen by the member before (lot « appli plus rapide »).
+            VideoCache.clear(appContext)
             // The documents of the member before: at the next start of the app (note C de #306).
             firestoreCacheReset.ask()
         }
