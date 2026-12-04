@@ -562,7 +562,7 @@ fun GazetteMosaic(paths: List<String>, modifier: Modifier = Modifier) {
         Box(m) {
             StorageImage(paths[index], null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
             if (index == 3 && more > 0) {
-                Box(Modifier.matchParentSize().background(FamGazette.TextShadow), contentAlignment = Alignment.Center) {
+                Box(Modifier.matchParentSize().background(FamGazette.MosaicVeil), contentAlignment = Alignment.Center) {
                     Text("+$more", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
                 }
             }
