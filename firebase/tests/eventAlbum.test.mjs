@@ -44,6 +44,21 @@ describe('event album (récit 41)', () => {
     await assertFails(getDocs(collection(as(env, STRANGER), 'events/e1/photos')));
   });
 
+  test('two videos per member, places 31 and 32, 1 min 30 at most', async () => {
+    await assertSucceeds(setDoc(doc(as(env, OTHER_ADULT), 'events/e1/photos/adult2_31'), photo(OTHER_ADULT, 31, { videoMs: 90000 })));
+    await assertSucceeds(setDoc(doc(as(env, KID), 'events/e1/photos/kid1_32'), photo(KID, 32, { videoMs: 1200 })));
+    await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'events/e1/photos/adult2_33'), photo(OTHER_ADULT, 33, { videoMs: 5000 })));
+    await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'events/e1/photos/adult2_32'), photo(OTHER_ADULT, 32, { videoMs: 90001 })));
+    await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'events/e1/photos/adult2_32'), photo(OTHER_ADULT, 32, { videoMs: 0 })));
+    await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'events/e1/photos/adult2_32'), photo(OTHER_ADULT, 32, { videoMs: '5000' })));
+    // Not before the day, not without « je viens », like the photos.
+    await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'events/e2/photos/adult2_31'), photo(OTHER_ADULT, 31, { videoMs: 5000 })));
+    await assertFails(setDoc(doc(as(env, NEIGHBOUR), 'events/e1/photos/adult3_31'), photo(NEIGHBOUR, 31, { videoMs: 5000 })));
+    // Its author or the admin principal removes it, never another adult.
+    await assertFails(deleteDoc(doc(as(env, ADULT), 'events/e1/photos/adult2_31')));
+    await assertSucceeds(deleteDoc(doc(as(env, OTHER_ADULT), 'events/e1/photos/adult2_31')));
+  });
+
   test('not before the day of the event', async () => {
     await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'events/e2/photos/adult2_1'), photo(OTHER_ADULT, 1)));
   });
@@ -51,7 +66,9 @@ describe('event album (récit 41)', () => {
   test('only those who said « je viens », in their own name, with one of the 30 places', async () => {
     await assertFails(setDoc(doc(as(env, NEIGHBOUR), 'events/e1/photos/adult3_1'), photo(NEIGHBOUR, 1)));
     await assertFails(setDoc(doc(as(env, ADULT), 'events/e1/photos/adult1_1'), photo(ADULT, 1)));
+    // Places 31 and 32 are for videos only (videoMs), and a photo never says a length.
     await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'events/e1/photos/adult2_31'), photo(OTHER_ADULT, 31)));
+    await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'events/e1/photos/adult2_1'), photo(OTHER_ADULT, 1, { videoMs: 5000 })));
     await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'events/e1/photos/adult1_1'), photo(ADULT, 1)));
     await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'events/e1/photos/adult2_1'), photo(OTHER_ADULT, 1, { place: 'Ajaccio' })));
     // stepId is for the photos of a trip only (récit 104).

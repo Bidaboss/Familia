@@ -2,7 +2,7 @@
 // by its author, by a responsible adult of the child who added it, or by the admin principal,
 // takes with it everything that was only about it:
 // - its two files in Storage, the photo and its thumbnail ({folder}/{authorId}/{slot}.jpg and
-//   {slot}-thumb.jpg). The phone of its author removes them first; a responsible adult may not
+//   {slot}-thumb.jpg), or the video ({slot}.mp4, places 31 and 32) and its thumbnail. The phone of its author removes them first; a responsible adult may not
 //   (storage.rules reads no member), so the server always does it too;
 // - its place in « Le mot de l'étape » of a trip (récit 88), which lists up to 4 photos by id;
 // - its place in the story of its day (récit 142), the story going once empty;
@@ -27,6 +27,19 @@ export interface AlbumPhotoData {
 /** Ids of the app and of the rules: letters, digits, « _ » and « - ». */
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
+/** Places 1 to 30 are photos, 31 and 32 the two videos of a member (firestore.rules, isValidAlbumPhoto). */
+export const FIRST_VIDEO_SLOT = 31;
+export const LAST_ALBUM_SLOT = 32;
+
+export function isAlbumSlot(slot: unknown): slot is number {
+  return typeof slot === 'number' && Number.isInteger(slot) && slot >= 1 && slot <= LAST_ALBUM_SLOT;
+}
+
+/** « .mp4 » for the place of a video, « .jpg » for a photo. */
+export function albumFileExtension(slot: number): string {
+  return slot >= FIRST_VIDEO_SLOT ? '.mp4' : '.jpg';
+}
+
 /**
  * The two files of a removed photo, at its own place only, named after the record; none for a
  * record that does not look like one the rules let through.
@@ -34,9 +47,9 @@ const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 export function albumPhotoFiles(kind: AlbumKind, albumId: string, data: AlbumPhotoData | undefined): string[] {
   if (!data || typeof data.authorId !== 'string' || !SAFE_ID.test(data.authorId) || !SAFE_ID.test(albumId)) return [];
   const slot = data.slot;
-  if (typeof slot !== 'number' || !Number.isInteger(slot) || slot < 1 || slot > 30) return [];
+  if (!isAlbumSlot(slot)) return [];
   const base = `${kind}/${albumId}/${data.authorId}/${slot}`;
-  return [`${base}.jpg`, `${base}-thumb.jpg`];
+  return [`${base}${albumFileExtension(slot)}`, `${base}-thumb.jpg`];
 }
 
 /** The day in Paris of [at], as AAAA-MM-JJ: the day of the card of the gazette (FAMILY_ZONE in the app). */

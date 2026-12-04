@@ -1,5 +1,7 @@
 package fr.familia.app.feature.events.album
 
+import fr.familia.app.core.video.AndroidVideoPublisher
+import fr.familia.app.core.viewas.ViewAsContainer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
@@ -38,7 +40,9 @@ import java.io.File
 
 /** The album of [eventId], for the event view and for « Voir les photos ». */
 @Composable
-fun rememberEventAlbum(container: AppContainer?, currentMember: Member, eventId: String): AlbumPhotosViewModel = viewModel(
+fun rememberEventAlbum(container: AppContainer?, currentMember: Member, eventId: String): AlbumPhotosViewModel {
+    val app = LocalContext.current.applicationContext
+    return viewModel(
     key = "event-album-$eventId",
     factory = viewModelFactory {
         initializer {
@@ -58,10 +62,13 @@ fun rememberEventAlbum(container: AppContainer?, currentMember: Member, eventId:
                 folder = eventAlbumFolder(eventId),
                 savedState = createSavedStateHandle(),
                 sends = AlbumSends.shared,
+                // Two videos per member (récit 120), never in « Voir comme »: nothing is sent there.
+                videos = container?.albumPhotoRepository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(app) },
             )
         }
     },
-)
+    )
+}
 
 /**
  * The « Photos » part of the event view. Before the day of the event it only says when the album

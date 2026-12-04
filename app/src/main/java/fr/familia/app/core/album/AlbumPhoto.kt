@@ -2,6 +2,7 @@ package fr.familia.app.core.album
 
 import fr.familia.app.core.model.Member
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 import java.time.Instant
 
 /**
@@ -23,14 +24,23 @@ data class AlbumPhoto(
     val takenAt: Instant? = null,
     /** The step of a trip it was added from (récit 104, règle 31); null for older photos and other albums. */
     val stepId: String? = null,
+    /** A video (places 31 and 32): its length; null for a photo. */
+    val videoMs: Long? = null,
 ) {
     val id: String get() = photoId(authorId, slot)
     val photoPath: String get() = "$folder/$authorId/$slot.jpg"
     val thumbnailPath: String get() = "$folder/$authorId/$slot-thumb.jpg"
+    val isVideo: Boolean get() = slot in VIDEO_SLOTS
+    /** The MP4 of a video, reduced on the phone (récit 120). */
+    val videoPath: String get() = "$folder/$authorId/$slot.mp4"
 
     companion object {
         /** As the security rules allow (firestore.rules and storage.rules). */
         const val MAX_PER_MEMBER = 30
+
+        /** The two videos of each member in an album of an event or a trip: places 31 and 32 (firestore.rules). */
+        val VIDEO_SLOTS: IntRange = 31..32
+        const val MAX_VIDEOS_PER_MEMBER = 2
 
         fun photoId(authorId: String, slot: Int): String = "${authorId}_$slot"
 
@@ -50,6 +60,18 @@ val albumPhotoOrder: Comparator<AlbumPhoto> =
 interface AlbumPhotoRepository {
     /** The photos of the album in [folder], in [albumPhotoOrder], updated live. */
     fun observePhotos(folder: String): Flow<List<AlbumPhoto>>
+
+    /**
+     * The videos of the album in [folder] (places 31 and 32), in [albumPhotoOrder], updated live.
+     * [observePhotos] never gives them, so the films, the slideshows and the books stay made of photos.
+     */
+    fun observeVideos(folder: String): Flow<List<AlbumPhoto>> = flowOf(emptyList())
+
+    /**
+     * Records the video of [slot] (31 or 32), [durationMs] long, signed by [me]: written before its
+     * files, which follow in the background (récit 120), so its place is taken at once.
+     */
+    suspend fun addVideo(folder: String, slot: Int, me: Member, durationMs: Long): Unit = throw UnsupportedOperationException()
 
     /** Records a photo whose files are already in Storage, signed by [me]. */
     suspend fun addPhoto(folder: String, slot: Int, me: Member)

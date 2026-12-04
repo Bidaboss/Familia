@@ -1,5 +1,7 @@
 package fr.familia.app.feature.trips.photos
 
+import fr.familia.app.core.video.AndroidVideoPublisher
+import fr.familia.app.core.viewas.ViewAsContainer
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -49,7 +51,9 @@ import kotlinx.coroutines.flow.flowOf
 
 /** The album of [tripId], for the trip view and for « Voir les photos ». */
 @Composable
-fun rememberTripAlbum(container: AppContainer?, currentMember: Member, tripId: String): AlbumPhotosViewModel = viewModel(
+fun rememberTripAlbum(container: AppContainer?, currentMember: Member, tripId: String): AlbumPhotosViewModel {
+    val app = LocalContext.current.applicationContext
+    return viewModel(
     key = "trip-album-$tripId",
     factory = viewModelFactory {
         initializer {
@@ -64,10 +68,13 @@ fun rememberTripAlbum(container: AppContainer?, currentMember: Member, tripId: S
                 folder = tripAlbumFolder(tripId),
                 savedState = createSavedStateHandle(),
                 sends = AlbumSends.shared,
+                // Two videos per member (récit 120), never in « Voir comme »: nothing is sent there.
+                videos = container?.albumPhotoRepository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(app) },
             )
         }
     },
-)
+    )
+}
 
 /** « Voir les photos » of a trip, with its film (récit 16). */
 @Composable
@@ -98,7 +105,7 @@ fun TripPhotosRoute(container: AppContainer?, currentMember: Member, tripId: Str
     }.collectAsStateWithLifecycle(Family(emptyList(), emptyList()))
     val faces = remember(family) { family.members.associateBy { it.id } }
     // Photos A: by day, each under its date and the name of its step.
-    val groups = remember(state.photos, steps) { tripPhotoDays(state.photos, steps) }
+    val groups = remember(state.items, steps) { tripPhotoDays(state.items, steps) }
     val now = stringResource(R.string.trip_photos_day_now)
     val days = groups.map { group ->
         val date = group.day?.let { frenchDate(it, "EEE d MMMM").replaceFirstChar { c -> c.titlecase(Locale.FRANCE) } } ?: now

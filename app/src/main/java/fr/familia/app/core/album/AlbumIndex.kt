@@ -66,7 +66,11 @@ data class IndexedPhoto(
     val sourcePath: String = "",
     /** False in or from an album only some see: it never moves. */
     val movable: Boolean = true,
-)
+    /** A video of an event or a trip (récit 120): its length; [path] is then its MP4. Null for a photo. */
+    val videoMs: Long? = null,
+) {
+    val isVideo: Boolean get() = videoMs != null
+}
 
 /** Where a photo of an album was sent from. */
 enum class PhotoSource(val code: String) {
