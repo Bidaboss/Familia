@@ -678,7 +678,7 @@ private fun countOf(day: PlanningDay?): Int = day?.let { it.birthdays.size + it.
  */
 internal enum class PlanningKind(val tint: Tint) {
     Birthday(Tint(Color(0xFFF8E1EE), Color(0xFF9E3069), Color(0xFFB03A78))),
-    Party(Tint(Fam.AccentPale, Fam.Accent, Fam.Accent)),
+    Party(Tint(Fam.AccentPale, Fam.Ink, Fam.Accent)), // Accent on AccentPale is 4.46:1: the text stays in ink.
     Trip(Tint(Fam.SuccessPale, Fam.Success, Fam.Success)),
     Family(Tint(FamPastels[3], Fam.Mention, Fam.Mention)),
 }

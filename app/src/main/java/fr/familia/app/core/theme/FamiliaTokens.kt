@@ -38,7 +38,7 @@ object Fam {
     /** The main filled button, a link, an important number. 5.1:1. */
     val Accent = Color(0xFFB5481F)
 
-    /** Background of a piece of news to notice. */
+    /** Background of a piece of news to notice. Its text is [Ink]: [Accent] on it is only 4.46:1. */
     val AccentPale = Color(0xFFFBE6DA)
 
     /** « C'est fait », yes, present. 7.5:1. */
