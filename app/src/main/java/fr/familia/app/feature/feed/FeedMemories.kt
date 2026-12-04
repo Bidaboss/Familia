@@ -1,5 +1,12 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.theme.FamGazetteShapes
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -77,19 +84,23 @@ class CapsuleFeedCard(val capsule: Capsule, private val today: LocalDate) : Feed
         val tone = FeedTone.Peach
         val open = { navigation.onOpenCapsule(capsule.id) }
         val months = capsuleMonthsAgo(capsule, today)
-        FeedCardShell(tone = tone, onOpen = open) {
-            MemoryLine(
-                label = stringResource(R.string.feed_label_capsule),
-                tone = tone,
-                text = stringResource(R.string.feed_capsule_opened, capsule.authorName),
-                detail = when {
-                    months == null -> null
-                    months < 12 -> pluralStringResource(R.plurals.feed_capsule_written_months, months.toInt(), months.toInt())
-                    else -> (months / 12).toInt().let { pluralStringResource(R.plurals.feed_capsule_written_years, it, it) }
-                },
-                action = stringResource(R.string.feed_capsule_open),
-                onAction = open,
-            )
+        // The « ticket » v2 (spec-tuiles-gazette-v2 §2): the memories in green, one action in the foot.
+        GazetteAutoTile(
+            title = stringResource(R.string.feed_label_capsule),
+            label = null,
+            emoji = "💌",
+            band = GazetteBand.Memory,
+            action = "💌 " + stringResource(R.string.feed_capsule_open),
+            onAction = open,
+            onOpen = open,
+        ) {
+            Text(stringResource(R.string.feed_capsule_opened, capsule.authorName), style = GazettePostStyle.copy(fontSize = 18.sp, lineHeight = 24.sp))
+            val detail = when {
+                months == null -> null
+                months < 12 -> pluralStringResource(R.plurals.feed_capsule_written_months, months.toInt(), months.toInt())
+                else -> (months / 12).toInt().let { pluralStringResource(R.plurals.feed_capsule_written_years, it, it) }
+            }
+            detail?.let { Text(it, color = LocalGazettePalette.current.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp)) }
         }
     }
 }
@@ -133,18 +144,24 @@ class YearAgoFeedCard(val memory: YearAgoMemory, day: LocalDate) : FeedCard {
                 open = { navigation.onOpenAlbumPhoto(m.album, m.photo.id) }
             }
         }
-        FeedCardShell(tone = tone, onOpen = open) {
-            FeedLabel(yearAgoTitle(memory.years), tone)
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                thumbnail?.let { StorageImage(it, null, Modifier.size(56.dp).clip(FamRadius.SmallShape)) }
-                Column(Modifier.weight(1f)) {
-                    if (title.isNotBlank()) {
-                        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    }
-                    Text(detail, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+        // The « ticket » v2 (spec-tuiles-gazette-v2 §2, §5): green, the photo, the line, « Revoir ».
+        GazetteAutoTile(
+            title = yearAgoTitle(memory.years),
+            label = gazetteDateLabel(at.atZone(FAMILY_ZONE).toLocalDate().minusYears(memory.years.toLong())),
+            emoji = "⏳",
+            band = GazetteBand.Memory,
+            action = "📷 " + stringResource(R.string.feed_year_ago_again),
+            onAction = open,
+            onOpen = open,
+        ) {
+            thumbnail?.let {
+                StorageImage(it, null, Modifier.fillMaxWidth().height(150.dp).clip(FamGazetteShapes.Photo))
+                Spacer(Modifier.height(8.dp))
             }
-            OutlinedButton(onClick = open, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.feed_year_ago_again)) }
+            if (title.isNotBlank()) {
+                Text(title, style = GazettePostStyle.copy(fontSize = 18.sp, lineHeight = 24.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            Text(detail, color = LocalGazettePalette.current.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp))
         }
     }
 }
@@ -166,27 +183,17 @@ class YearInReviewFeedCard(val year: Int) : FeedCard {
         val navigation = LocalFeedNavigation.current
         val tone = FeedTone.Green
         val open = { navigation.onOpenYear(year) }
-        FeedCardShell(tone = tone, onOpen = open) {
-            MemoryLine(
-                label = stringResource(R.string.feed_label_year),
-                tone = tone,
-                text = stringResource(R.string.year_title, year),
-                action = stringResource(R.string.feed_year_watch),
-                onAction = open,
-            )
+        // The « ticket » v2 (spec-tuiles-gazette-v2 §2): green, the year, « Regarder ».
+        GazetteAutoTile(
+            title = stringResource(R.string.feed_label_year),
+            label = year.toString(),
+            emoji = "🎞️",
+            band = GazetteBand.Memory,
+            action = "▶️ " + stringResource(R.string.feed_year_watch),
+            onAction = open,
+            onOpen = open,
+        ) {
+            Text(stringResource(R.string.year_title, year), style = GazettePostStyle.copy(fontSize = 18.sp, lineHeight = 24.sp), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
-    }
-}
-
-/** The label of the card, its sentence (with [detail] below it), and its one button, as on the maquette SF1. */
-@Composable
-private fun MemoryLine(label: String, tone: FeedTone, text: String, action: String, onAction: () -> Unit, detail: String? = null) {
-    FeedLabel(label, tone)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Column(Modifier.weight(1f)) {
-            Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
-            detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        }
-        Button(onClick = onAction, modifier = Modifier.heightIn(min = 56.dp)) { Text(action) }
     }
 }

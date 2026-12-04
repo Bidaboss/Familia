@@ -82,11 +82,6 @@ class DefiFeedSource(
 private fun launchOf(month: YearMonth): Instant = month.atDay(1).atTime(9, 0).atZone(ZoneId.of("Europe/Paris")).toInstant()
 
 /** The ticket's cream body, its ink and the yellow label. */
-private val TicketCream = Fam.Cream
-private val TicketInk = Fam.Ink
-private val TicketSoft = Fam.InkSoft
-private val TicketLabel = Fam.Highlight
-private val DotGrey = Color(0xFFE6DED3)
 
 class DefiFeedCard(
     val defi: MonthDefi,
@@ -122,12 +117,11 @@ fun ofMonthName(month: YearMonth): String {
 }
 
 /**
- * The ticket: a band of the month's dark gradient (round confetti, the yellow label, the white
- * title with a shadow, the big emoji in its corner, never over the text), then the cream body: the
- * sentence, a dot per member with the app (framed: took part, grey: not yet), « 3 / 9 ont
- * participé · encore 21 jours » and the button of the month's color. Stateless.
+ * The « ticket » v2 (spec-tuiles-gazette-v2 §4, §5, §9): the blue light band « Défi du mois », the
+ * month in yellow and the emoji of the défi; the cream body with its title in serif, its sentence,
+ * the blue bar of who took part and « 3 / 9 ont participé · encore 21 jours »; the foot
+ * « ✅ Je relève le défi › ». Stateless.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun DefiTicket(
     defi: MonthDefi,
@@ -138,127 +132,48 @@ fun DefiTicket(
     onShare: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
-    val color = defi.draft.color
-    val shape = FamRadius.CardShape
-    Column(
-        modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(TicketCream)
-            .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier),
+    val action = if (myShares > 0) stringResource(R.string.defi_card_share_another) else defi.draft.button
+    GazetteAutoTile(
+        title = stringResource(R.string.defi_card_title),
+        label = if (defi.isNew(today)) stringResource(R.string.defi_card_new_label) else gazetteMonthLabel(defi.month),
+        emoji = defi.draft.emoji,
+        band = GazetteBand.Auto,
+        action = onShare?.let { "✅ $action" },
+        onAction = onShare,
+        onOpen = onOpen,
+        modifier = modifier,
     ) {
-        // The band.
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 132.dp)
-                .background(Brush.linearGradient(listOf(color.top, color.bottom)))
-                .drawBehind {
-                    val dot = Color.White.copy(alpha = 0.16f)
-                    drawCircle(dot, radius = 18.dp.toPx(), center = Offset(size.width * 0.62f, 22.dp.toPx()))
-                    drawCircle(dot, radius = 11.dp.toPx(), center = Offset(size.width * 0.34f, size.height * 0.8f))
-                    drawCircle(dot, radius = 26.dp.toPx(), center = Offset(4.dp.toPx(), 6.dp.toPx()))
-                },
-        ) {
+        val palette = LocalGazettePalette.current
+        Text(defi.draft.title, style = GazettePostStyle.copy(fontSize = 19.sp, lineHeight = 25.sp), modifier = Modifier.semantics { heading() })
+        if (defi.draft.sentence.isNotBlank()) {
             Text(
-                defi.draft.emoji,
-                fontSize = 64.sp,
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 8.dp).clearAndSetSemantics { },
+                defi.draft.sentence,
+                color = palette.softText,
+                fontSize = 15.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight.SemiBold,
+                maxLines = 3,
+                modifier = Modifier.padding(top = 4.dp),
             )
-            Column(Modifier.padding(start = 18.dp, top = 16.dp, bottom = 16.dp, end = 96.dp)) {
-                Text(
-                    if (defi.isNew(today)) stringResource(R.string.defi_card_new) else stringResource(R.string.defi_card_of_month, ofMonthName(defi.month)),
-                    color = TicketInk,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 0.6.sp,
-                    modifier = Modifier
-                        .rotate(-3f)
-                        .clip(FamRadius.SmallShape)
-                        .background(TicketLabel)
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                )
-                Text(
-                    defi.draft.title,
-                    color = Color.White,
-                    style = TextStyle(
-                        fontSize = 26.sp,
-                        lineHeight = 30.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                        shadow = Shadow(Color.Black.copy(alpha = 0.35f), Offset(0f, 3f), 6f),
-                    ),
-                    modifier = Modifier.padding(top = 10.dp).widthIn(max = 220.dp).semantics { heading() },
-                )
-            }
         }
-        // The body.
-        Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            if (defi.draft.sentence.isNotBlank()) {
-                Text(defi.draft.sentence, color = TicketInk, fontSize = 15.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 3)
-            }
-            val took = defi.took(members)
-            val takenNames = members.filter { it.id in defi.participantIds }.joinToString(", ") { it.firstName }
-            val count = stringResource(R.string.defi_card_took, took, members.size)
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-                modifier = Modifier.clearAndSetSemantics { contentDescription = if (takenNames.isEmpty()) count else "$count : $takenNames" },
-            ) {
-                members.forEach { m -> DefiDot(m, m.id in defi.participantIds) }
-            }
-            val days = defi.daysLeft(today)
-            val left = if (days <= 1) stringResource(R.string.defi_card_last_day) else pluralStringResource(R.plurals.defi_card_days_left, days, days)
-            Text("$count · $left", color = TicketSoft, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            if (myShares > 0) {
-                Text(
-                    pluralStringResource(R.plurals.defi_card_my_shares, myShares, myShares),
-                    color = color.bottom,
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                )
-            }
-            if (onShare != null) {
-                Button(
-                    onClick = onShare,
-                    shape = FamRadius.Circle,
-                    colors = ButtonDefaults.buttonColors(containerColor = color.top, contentColor = Color.White),
-                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) {
-                    Text(
-                        if (myShares > 0) stringResource(R.string.defi_card_share_another) else defi.draft.button,
-                        fontSize = 17.sp,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                }
-            }
-        }
-    }
-}
-
-/**
- * A member: their photo (or initial, through KinAvatar) framed in white when they took part; when
- * not yet, the same photo in grey and faded, or a grey initial without a photo (retour de l'admin, 1/12).
- */
-@Composable
-private fun DefiDot(member: Member, took: Boolean) {
-    if (took) {
-        KinAvatar(member.id, member.firstName, size = 30.dp, modifier = Modifier.border(2.dp, Color.White, CircleShape))
-        return
-    }
-    val photo = LocalMemberPhotos.current[member.id]
-    if (photo != null) {
-        Image(
-            bitmap = photo,
-            contentDescription = null,
-            contentScale = ContentScale.Crop,
-            colorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),
-            alpha = 0.55f,
-            modifier = Modifier.size(30.dp).clip(CircleShape).background(DotGrey),
+        val took = defi.took(members)
+        val takenNames = members.filter { it.id in defi.participantIds }.joinToString(", ") { it.firstName }
+        val count = stringResource(R.string.defi_card_took, took, members.size)
+        GazetteProgress(
+            if (members.isEmpty()) 0f else took.toFloat() / members.size,
+            Modifier.padding(top = 10.dp).clearAndSetSemantics { contentDescription = if (takenNames.isEmpty()) count else "$count : $takenNames" },
         )
-    } else {
-        Box(Modifier.size(30.dp).clip(CircleShape).background(DotGrey), contentAlignment = Alignment.Center) {
-            Text(member.firstName.take(1).uppercase(), color = TicketSoft, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        val days = defi.daysLeft(today)
+        val left = if (days <= 1) stringResource(R.string.defi_card_last_day) else pluralStringResource(R.plurals.defi_card_days_left, days, days)
+        Text("$count · $left", color = palette.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+        if (myShares > 0) {
+            Text(
+                pluralStringResource(R.plurals.defi_card_my_shares, myShares, myShares),
+                color = palette.link,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(top = 4.dp),
+            )
         }
     }
 }

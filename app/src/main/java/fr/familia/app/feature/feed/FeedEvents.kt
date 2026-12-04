@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed
 
+import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -120,10 +121,7 @@ fun feedEventDay(event: Event, today: LocalDate): LocalDate =
     if (event.date.isBefore(today.minusYears(1))) nextBirthday(event.date, today) else event.date
 
 /** The day name of the date block (prototype: « SAM » in red) and its number. */
-private val EventDayRed = Fam.Danger
 
-/** « ✓ J'y vais » (prototype: brown #3A2A1A, radius 22). */
-private val EventGoingBrown = Fam.Ink
 
 class EventFeedCard(
     val event: Event,
@@ -148,36 +146,35 @@ class EventFeedCard(
         val scope = rememberCoroutineScope()
         val author = context.member(event.authorId)
         val dayLabel = dayShortLabel(day, context.today)
-        // The ticket (maquette tuiles-compact-v1, « Go A » of 04/12): the title once, in the body.
-        FeedEventTicket(
+        // The « ticket » v2 (spec-tuiles-gazette-v2 §3, §5, 04/12): who in the band, the title once, in the body.
+        GazetteMemberTicket(
             member = author,
-            title = (author?.firstName ?: event.authorName) + " " + stringResource(R.string.feed_action_planned_event),
-            time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
-            weekday = frenchDate(day, "EEE").removeSuffix(".").uppercase(Locale.FRANCE),
-            dayOfMonth = day.dayOfMonth,
-            eventTitle = event.title,
-            whenLabel = event.time?.let { "$dayLabel · ${formatTime(it)}" } ?: dayLabel,
-            dayInk = EventDayRed,
+            name = author?.firstName ?: event.authorName,
+            subtitle = stringResource(R.string.feed_action_planned_event) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+            emoji = "📅",
             onOpen = { navigation.onOpenEvent(event.id) },
         ) {
+            Text(event.title, style = GazettePostStyle.copy(fontWeight = FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(
+                listOfNotNull(event.time?.let { "$dayLabel · ${formatTime(it)}" } ?: dayLabel, event.place?.trim()?.takeIf { it.isNotEmpty() }).joinToString(" · "),
+                color = LocalGazettePalette.current.text,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.ExtraBold,
+                modifier = Modifier.padding(top = 4.dp),
+            )
             if (canAnswer && !answered && !context.readOnly && rsvps != null && !event.date.isBefore(context.today)) {
-                Button(
-                    onClick = {
-                        answered = true
-                        scope.launch {
-                            try {
-                                rsvps.setRsvp(event.id, context.me.id, RsvpStatus.Yes, context.me.id)
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (_: Exception) {
-                                answered = false
-                            }
+                GazetteAnswer("👍 " + stringResource(R.string.feed_event_going), Modifier.padding(top = 8.dp)) {
+                    answered = true
+                    scope.launch {
+                        try {
+                            rsvps.setRsvp(event.id, context.me.id, RsvpStatus.Yes, context.me.id)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            answered = false
                         }
-                    },
-                    shape = FamRadius.Circle,
-                    colors = ButtonDefaults.buttonColors(containerColor = EventGoingBrown, contentColor = Color.White),
-                    modifier = Modifier.padding(top = 10.dp).heightIn(min = 56.dp),
-                ) { Text("✓ " + stringResource(R.string.feed_event_going), fontWeight = FontWeight.ExtraBold) }
+                    }
+                }
             }
         }
     }

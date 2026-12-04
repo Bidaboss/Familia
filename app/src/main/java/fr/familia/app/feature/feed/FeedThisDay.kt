@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.theme.FamGazetteShapes
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -112,15 +113,6 @@ class ThisDayFeedCard(val day: ThisDay) : FeedCard {
     }
 }
 
-private val CardCream = Color(0xE6FFFAF2)
-private val Ink = Fam.Ink
-private val Soft = Fam.InkSoft
-private val Line = Fam.Line
-private val Year = Color(0xFF7A4B1E)
-private val BandTop = Color(0xFF2E4A57)
-private val BandBottom = Color(0xFF4F7385)
-private val Sticker = Color(0xFFF1BF00)
-private val StickerInk = Color(0xFF3B2412)
 
 /** « MERCREDI 2 DÉC. » */
 internal fun stickerDate(day: LocalDate): String =
@@ -133,141 +125,80 @@ internal fun thisDayCredit(day: ThisDay): String =
         .joinToString(" · ")
 
 /**
- * The ticket, like the défi of the month (spec §5 et §7): the night blue band with its dated yellow
- * sticker, then the cream part: the image 16:10 (centred and cut, whole in the viewer), its
- * caption on 2 lines, its credit always shown, and « 📜 Ce jour-là » that folds. Stateless.
+ * The « ticket » v2 (spec-tuiles-gazette-v2 §4, §5, §6): the blue light band « L'image du jour » with
+ * its yellow date, then the cream body: the image 16:10 rounded 16 (centred and cut, whole in the
+ * viewer), its caption on 2 lines, its credit always shown; the foot « 📜 Ce jour-là · 3 › » folds
+ * and unfolds the three years under it. Read only: no J'aime, no comment. Stateless.
  */
 @Composable
 fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onImage: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier
-            .fillMaxWidth()
-            .padding(bottom = 10.dp)
-            .clip(FamRadius.LargeShape)
-            .background(CardCream),
+    val hasImage = day.imageUrl != null
+    GazetteTile(
+        band = { GazetteLightBand(stringResource(R.string.this_day_title), gazetteDayLabel(day.day), "🖼️", GazetteBand.Auto) },
+        onOpen = null,
+        modifier = modifier,
+        foot = if (day.events.isEmpty()) null else ({ ThisDayEvents(day, eventsOpen, onEvents) }),
     ) {
-        ThisDayBand(day.day)
         var failed by remember(day.imageUrl) { mutableStateOf(false) }
-        if (day.imageUrl != null && !failed) {
-            val open = stringResource(R.string.feed_photo_open)
-            AsyncImage(
-                model = day.imageUrl,
-                contentDescription = day.caption,
-                contentScale = ContentScale.Crop,
-                onState = { if (it is AsyncImagePainter.State.Error) failed = true },
-                modifier = Modifier
-                    .padding(horizontal = 12.dp)
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 10f)
-                    .clip(FamRadius.CardShape)
-                    .background(Line)
-                    .clickable(onClickLabel = open, onClick = onImage),
-            )
-            day.caption?.let {
-                Text(
-                    it,
-                    color = Ink,
-                    fontSize = 15.sp,
-                    lineHeight = 20.sp,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(start = 14.dp, end = 14.dp, top = 10.dp, bottom = 4.dp),
-                )
+        if (hasImage) {
+            val palette = LocalGazettePalette.current
+            GazetteBody {
+                if (!failed) {
+                    val open = stringResource(R.string.feed_photo_open)
+                    AsyncImage(
+                        model = day.imageUrl,
+                        contentDescription = day.caption,
+                        contentScale = ContentScale.Crop,
+                        onState = { if (it is AsyncImagePainter.State.Error) failed = true },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .aspectRatio(16f / 10f)
+                            .clip(FamGazetteShapes.Photo)
+                            .background(palette.rule)
+                            .clickable(onClickLabel = open, onClick = onImage),
+                    )
+                }
+                day.caption?.let {
+                    Text(
+                        it,
+                        color = palette.text,
+                        fontSize = 15.sp,
+                        lineHeight = 20.sp,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 10.dp),
+                    )
+                }
+                Text(thisDayCredit(day), color = palette.softText, fontSize = 14.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp))
             }
-            Text(
-                thisDayCredit(day),
-                color = Soft,
-                fontSize = 14.sp,
-                lineHeight = 18.sp,
-                modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
-            )
         }
-        if (day.events.isNotEmpty()) ThisDayEvents(day, eventsOpen, onEvents)
     }
 }
 
-@Composable
-private fun ThisDayBand(day: LocalDate) {
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 78.dp)
-            .background(Brush.linearGradient(listOf(BandTop, BandBottom))),
-    ) {
-        Text(
-            stickerDate(day),
-            color = StickerInk,
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Black,
-            letterSpacing = 0.4.sp,
-            modifier = Modifier
-                .padding(start = 14.dp, top = 12.dp)
-                .rotate(-2f)
-                .clip(FamRadius.SmallShape)
-                .background(Sticker)
-                .padding(horizontal = 8.dp, vertical = 3.dp),
-        )
-        Text(
-            "🖼️",
-            fontSize = 38.sp,
-            modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = 6.dp).clearAndSetSemantics { },
-        )
-        Text(
-            stringResource(R.string.this_day_title),
-            color = Color.White,
-            style = TextStyle(
-                fontFamily = titleFontFamily,
-                fontSize = 24.sp,
-                lineHeight = 28.sp,
-                fontWeight = FontWeight.SemiBold,
-                shadow = Shadow(Color.Black.copy(alpha = 0.33f), Offset(0f, 1f), 3f),
-            ),
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 16.dp, end = 72.dp, top = 34.dp, bottom = 14.dp)
-                .semantics { heading() },
-        )
-    }
-    Spacer(Modifier.size(12.dp))
-}
-
-/** « 📜 Ce jour-là · 3 » folded, its three years once unfolded, and their source. */
+/** The foot « 📜 Ce jour-là · 3 › », its three years under it once unfolded, and their source. */
 @Composable
 private fun ThisDayEvents(day: ThisDay, open: Boolean, onToggle: () -> Unit) {
-    HorizontalDivider(color = Line)
+    val palette = LocalGazettePalette.current
     val state = stringResource(if (open) R.string.this_day_unfolded else R.string.this_day_folded)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clickable(onClick = onToggle)
-            .semantics { role = Role.Button; stateDescription = state }
-            .padding(horizontal = 14.dp),
-    ) {
-        Text(
-            if (open) stringResource(R.string.this_day_events) else stringResource(R.string.this_day_events_count, day.events.size),
-            color = Ink,
-            fontSize = 14.sp,
-            fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier.weight(1f),
-        )
-        Icon(if (open) Icons.Outlined.KeyboardArrowDown else Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Ink)
-    }
+    GazetteActionFoot(
+        if (open) stringResource(R.string.this_day_events) else stringResource(R.string.this_day_events_count, day.events.size),
+        onClick = onToggle,
+        state = state,
+    )
     if (open) {
-        Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 4.dp)) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) {
             day.events.forEach { e ->
                 Row(Modifier.padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(e.year.toString(), color = Year, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 40.dp))
-                    Text(e.text, color = Ink, fontSize = 14.sp, lineHeight = 19.sp)
+                    Text(e.year.toString(), color = palette.link, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 40.dp))
+                    Text(e.text, color = palette.text, fontSize = 14.sp, lineHeight = 19.sp)
                 }
             }
         }
         Text(
             stringResource(R.string.this_day_events_source),
-            color = Soft,
+            color = palette.softText,
             fontSize = 14.sp,
-            modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
+            modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
         )
     }
 }

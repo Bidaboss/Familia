@@ -1,5 +1,10 @@
 package fr.familia.app.feature.feed
 
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.sp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -101,29 +106,27 @@ class EndFilmFeedCard(
     override fun Content(context: FeedContext) {
         val navigation = LocalFeedNavigation.current
         val author = context.member(film.authorId)
-        FeedCardShell(
-            tag = FeedTag.Trip,
-            tone = FeedTone.Green,
+        // The « ticket » v2 (spec-tuiles-gazette-v2 §2): the film of the trip in blue.
+        GazetteMemberTicket(
+            member = author,
+            name = author?.firstName ?: film.authorName,
+            subtitle = stringResource(R.string.feed_action_end_film) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+            emoji = "🎬",
+            band = GazetteBand.Auto,
             // The trip, where the film plays (« Le film du voyage »).
             onOpen = { navigation.onOpenTrip(tripId) },
-            header = {
-                FeedHeader(
-                    member = author,
-                    name = author?.firstName ?: film.authorName,
-                    action = stringResource(R.string.feed_action_end_film),
-                    emoji = "🎬",
-                    time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
-                )
-            },
         ) {
-            Text(tripTitle, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tripTitle, style = GazettePostStyle.copy(fontWeight = FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(
                 stringResource(
                     R.string.feed_end_film_text,
                     filmDurationText(film.seconds.toDouble()),
                     pluralStringResource(R.plurals.story_end_film_stories, film.storyCount, film.storyCount),
                 ),
-                style = MaterialTheme.typography.bodyLarge,
+                color = LocalGazettePalette.current.softText,
+                fontSize = 15.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 4.dp),
             )
         }
     }
