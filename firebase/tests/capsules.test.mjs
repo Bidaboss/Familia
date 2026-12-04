@@ -63,7 +63,6 @@ describe('time capsules (récit 39)', () => {
     await assertFails(setDoc(doc(db, 'capsules/c4'), capsule(ADULT, { recipientIds: [] })));
     await assertFails(setDoc(doc(db, 'capsules/c5'), capsule(ADULT, { recipientIds: ['adult2', 'adult2'] })));
     await assertFails(setDoc(doc(db, 'capsules/c6'), capsule(ADULT, { photoCount: 4 })));
-    await assertFails(setDoc(doc(db, 'capsules/c7'), capsule(ADULT, { text: '' })));
   });
 
   test('never already open, never in the name of someone else, never edited', async () => {

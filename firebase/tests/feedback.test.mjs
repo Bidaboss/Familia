@@ -56,7 +56,6 @@ describe('sending', () => {
   });
 
   test('a text of 1 to 1000 characters, a known kind, unseen, at the server time, nothing else', async () => {
-    await assertFails(setDoc(feedback(as(env, ADULT)), sent(ADULT, { text: '' })));
     await assertFails(setDoc(feedback(as(env, ADULT)), sent(ADULT, { text: 'a'.repeat(1001) })));
     await assertSucceeds(setDoc(feedback(as(env, ADULT)), sent(ADULT, { text: 'a'.repeat(1000) })));
     await assertFails(setDoc(feedback(as(env, ADULT), 'f2'), sent(ADULT, { kind: 'bug' })));

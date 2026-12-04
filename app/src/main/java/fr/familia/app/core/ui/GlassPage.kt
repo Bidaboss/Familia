@@ -36,6 +36,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.LocalPhotoHaze
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.PhotoBackdrop
@@ -174,30 +175,30 @@ fun GlassButton(
     }
 }
 
-/** The colors of the glass pages (maquettes Planning v2 et Sondages v2). */
+/** The colors of the glass pages (maquettes Planning v2 et Sondages v2), now named by role in [Fam]. */
 object GlassColors {
-    val Brown = Color(0xFF3A2A1A)
-    val Soft = Color(0xFF4F5D66)
+    val Brown = Fam.Ink
+    val Soft = Fam.InkSoft
     val Coral = Color(0xFFE8A98C)
-    val Orange = Color(0xFFB5481F)
-    val Cream = Color(0xFFFFF8EC)
-    val Line = Color(0xFFF0E2D2)
-    val Green = Color(0xFF1F5C3C)
-    val GreenPale = Color(0xFFDDEFE4)
+    val Orange = Fam.Accent
+    val Cream = Fam.Cream
+    val Line = Fam.Line
+    val Green = Fam.Success
+    val GreenPale = Fam.SuccessPale
     val Warning = Color(0xFF9A4413)
-    val Lilac = Color(0xFF5A45B5)
+    val Lilac = Fam.Mention
     val LilacLight = Color(0xFFB9A8F0)
     val LilacPale = Color(0xFFECE6FA)
     val PostIt = Color(0xFFFFE98A)
-    val Danger = Color(0xFFB3261E)
+    val Danger = Fam.Danger
 
     /** [base] with the light colors of the glass: white fields, brown ink, brown when chosen. */
     fun scheme(base: androidx.compose.material3.ColorScheme) = base.copy(
         primary = Brown,
         onPrimary = Color.White,
-        primaryContainer = Color(0xFFF3E6D8),
+        primaryContainer = Fam.Sand,
         onPrimaryContainer = Brown,
-        secondaryContainer = Color(0xFFF3E6D8),
+        secondaryContainer = Fam.Sand,
         onSecondaryContainer = Brown,
         surface = Color.White,
         onSurface = Brown,
@@ -210,7 +211,7 @@ object GlassColors {
         surfaceContainerLowest = Color.White,
         background = Cream,
         onBackground = Brown,
-        outline = Color(0xFF9C8B7D),
+        outline = Fam.Edge,
         outlineVariant = Color(0xFFE3D6C8),
         error = Danger,
         onError = Color.White,

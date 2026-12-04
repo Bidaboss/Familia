@@ -39,16 +39,16 @@ describe('moments, closed to new writes', () => {
     await assertFails(updateDoc(doc(as(env, ADULT), 'moments/waiting'), { status: 'accepted' }));
   });
 
-  test('nobody writes an encouragement any more, even on a moment started today', async () => {
+  test('the encouragements are closed: the app no longer reads them (AUDIT-1, 03/12)', async () => {
     await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'momentCheers/m1-adult2b'), cheer(OTHER_ADULT)));
+    await assertFails(getDoc(doc(as(env, ADULT), 'momentCheers/m1-adult2')));
+    await assertFails(deleteDoc(doc(as(env, OTHER_ADULT), 'momentCheers/m1-adult2')));
   });
 
   test('what is there is still read by the family, and removed by its author or the person', async () => {
     await assertSucceeds(getDoc(doc(as(env, OTHER_ADULT), 'moments/m1')));
-    await assertSucceeds(getDoc(doc(as(env, ADULT), 'momentCheers/m1-adult2')));
     await assertFails(getDoc(doc(as(env, STRANGER), 'moments/m1')));
     await assertFails(deleteDoc(doc(as(env, OTHER_ADULT), 'moments/m1')));
-    await assertSucceeds(deleteDoc(doc(as(env, OTHER_ADULT), 'momentCheers/m1-adult2')));
     await assertSucceeds(deleteDoc(doc(as(env, ADULT), 'moments/m1')));
   });
 });

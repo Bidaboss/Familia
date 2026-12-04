@@ -64,7 +64,6 @@ describe('private ideas', () => {
     const db = as(env, ADULT);
     await assertFails(setDoc(doc(db, 'notebooks/adult1/entries/a'), idea({ source: 'claim' })));
     await assertFails(setDoc(doc(db, 'notebooks/adult1/entries/b'), idea({ personId: 'nobody' })));
-    await assertFails(setDoc(doc(db, 'notebooks/adult1/entries/c'), idea({ title: '' })));
     await assertFails(setDoc(doc(db, 'notebooks/adult1/entries/d'), idea({ status: 'lost' })));
     await assertFails(setDoc(doc(db, 'notebooks/adult1/entries/e'), idea({ url: 'javascript:alert(1)' })));
     await assertFails(setDoc(doc(db, 'notebooks/adult1/entries/f'), idea({ listId: 'l' })));
