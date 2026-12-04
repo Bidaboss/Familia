@@ -139,7 +139,7 @@ fun DefiTicket(
     modifier: Modifier = Modifier,
 ) {
     val color = defi.draft.color
-    val shape = FamRadius.Circle
+    val shape = FamRadius.CardShape
     Column(
         modifier
             .fillMaxWidth()

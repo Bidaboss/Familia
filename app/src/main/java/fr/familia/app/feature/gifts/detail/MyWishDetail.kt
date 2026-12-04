@@ -192,7 +192,7 @@ private fun occasionLabel(occasion: GiftOccasion?): String = stringResource(
 private fun BigPicture(item: GiftItem) {
     val photo = item.photo
     Box(
-        Modifier.fillMaxWidth().height(200.dp).clip(FamRadius.Circle).background(WishLook.pastel(item.title)),
+        Modifier.fillMaxWidth().height(200.dp).clip(FamRadius.CardShape).background(WishLook.pastel(item.title)),
         contentAlignment = Alignment.Center,
     ) {
         if (photo != null) {
