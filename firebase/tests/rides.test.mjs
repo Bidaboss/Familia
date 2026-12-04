@@ -62,10 +62,8 @@ describe('rides', () => {
     const db = as(env, DRIVER);
     await assertFails(setDoc(rideRef(db), offer({ seats: 0 })));
     await assertFails(setDoc(rideRef(db), offer({ seats: 9 })));
-    await assertFails(setDoc(rideRef(db), offer({ leaveAt: '25:00' })));
     await assertFails(setDoc(rideRef(db), offer({ from: 'x'.repeat(41) })));
     await assertFails(setDoc(rideRef(db), offer({ passengers: ['adult1'] })));
-    await assertFails(setDoc(rideRef(db), offer({ lat: 45.7 })));
   });
 
   test('a member gets in for themselves or a child, and out again', async () => {

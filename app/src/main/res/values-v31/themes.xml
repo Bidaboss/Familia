@@ -3,8 +3,8 @@
     <!--
       Android 12 and later: the start screen plays the tree of the icon growing (splash_tree.xml,
       spec DESIGN « animation d'ouverture », part 1), on the cream of the Argile style. It lasts while
-      the app starts and never longer. To go back to the still icon, remove this file and
-      values-night-v31/themes.xml.
+      the app starts and never longer. To go back to the still icon, remove this file. The app stays
+      light whatever the dark mode of the phone (AUDIT-1, 03/12): no values-night.
     -->
     <style name="Theme.Familia" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowSplashScreenBackground">@color/splash_background</item>

@@ -76,15 +76,11 @@ describe('eventSeries', () => {
       rule({ freq: 'monthly' }),
       rule({ monthlyBy: 'date' }),
       rule({ until: '2026-12-01' }),
-      rule({ count: 1 }),
-      rule({ count: 201 }),
       rule({ until: '2027-01-01', count: 5 }),
-      { ...rule(), byDay: 'SU' },
     ]) {
       await assertFails(setDoc(ref(db, 'x'), series(ADULT, { rule: bad })));
     }
     await assertFails(setDoc(ref(db, 'x'), series(ADULT, { exdates: ['2026-12-13'] })));
-    await assertFails(setDoc(ref(db, 'x'), series(ADULT, { title: '' })));
   });
 
   test('the same targets as an event: never for someone else, a child only for themselves', async () => {

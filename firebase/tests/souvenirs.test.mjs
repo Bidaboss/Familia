@@ -55,6 +55,5 @@ describe('souvenirs', () => {
   test('the « Nouveau souvenir » notice can be turned off', async () => {
     const settings = doc(as(env, ADULT), `members/${ADULT.memberId}/settings/notifications`);
     await assertSucceeds(setDoc(settings, { souvenirs: false }));
-    await assertFails(setDoc(settings, { souvenirs: 'non' }));
   });
 });

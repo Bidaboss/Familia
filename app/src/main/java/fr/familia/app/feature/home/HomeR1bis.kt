@@ -388,7 +388,7 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
             if (weekday) {
                 Text(
                     day.date.format(DOW).replace(".", "").replaceFirstChar { it.titlecase(Locale.FRANCE) },
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     color = text,
                     maxLines = 1,
                 )
@@ -399,7 +399,7 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
                 Spacer(Modifier.height(2.dp))
                 Text(
                     first.word,
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     color = tone.text,
                     maxLines = 1,
                     overflow = TextOverflow.Clip,

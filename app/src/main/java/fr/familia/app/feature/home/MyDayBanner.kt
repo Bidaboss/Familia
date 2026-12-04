@@ -186,7 +186,7 @@ private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
     Text(
         count.toString(),
         color = Color.White,
-        fontSize = 13.sp,
+        fontSize = 14.sp,
         fontWeight = FontWeight.ExtraBold,
         modifier = modifier.clip(CircleShape).background(BannerRed).padding(horizontal = 8.dp, vertical = 1.dp),
     )
@@ -220,7 +220,7 @@ private fun BannerRow(line: MyDayLine) {
         Column(Modifier.padding(start = 12.dp).weight(1f)) {
             Text(line.title, color = BannerBrown, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             line.detail?.let {
-                Text(it, color = BannerSoft, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, color = BannerSoft, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Box(
@@ -273,7 +273,7 @@ fun MyDayPill(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
         Text(
             stringResource(R.string.home_banner_to_answer),
             color = BannerSoft,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -390,7 +390,9 @@ internal fun myDayLines(
         }
     }
     val todayItems = days.firstOrNull { it.date == today }?.items.orEmpty()
-    val next = nextOfTheDay(days, today)
+    // The event that waits for an answer is already above: it is not repeated as « the next thing » (retour d'essai du 03/12).
+    val answeredEvents = ready.todos.filterIsInstance<HomeTodo.Answer>().map { it.event.id }.toSet()
+    val next = nextOfTheDay(days, today)?.takeUnless { (_, item) -> (item.open as? DayOpen.Event)?.id in answeredEvents }
     val others = buildList {
         custodyLine?.let { add(it) }
         if (todayItems.size >= 2) {

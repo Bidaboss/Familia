@@ -37,9 +37,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.welcome.OLIVE_RING_RADIUS
@@ -92,7 +92,7 @@ fun UpdateBanner(onUpdate: () -> Unit, onLater: () -> Unit, modifier: Modifier =
                     }
                     Text(
                         stringResource(R.string.update_banner_title),
-                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = Fredoka, fontSize = 20.sp, lineHeight = 24.sp),
+                        style = MaterialTheme.typography.titleMedium.copy(fontFamily = titleFontFamily, fontSize = 20.sp, lineHeight = 24.sp),
                         fontWeight = FontWeight.SemiBold,
                     )
                     Text(
@@ -157,7 +157,7 @@ internal fun UpdateSheetContent(onUpdate: () -> Unit, onLater: () -> Unit, modif
         )
         Text(
             stringResource(R.string.update_banner_title),
-            style = MaterialTheme.typography.headlineSmall.copy(fontFamily = Fredoka, fontSize = 24.sp, lineHeight = 30.sp),
+            style = MaterialTheme.typography.headlineSmall.copy(fontFamily = titleFontFamily, fontSize = 24.sp, lineHeight = 30.sp),
             fontWeight = FontWeight.SemiBold,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },

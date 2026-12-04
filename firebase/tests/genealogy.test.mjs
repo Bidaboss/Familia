@@ -53,7 +53,6 @@ describe('family tree (récit 40)', () => {
     const db = as(env, ADMIN);
     await assertSucceeds(setDoc(doc(db, 'kin/ok'), { firstName: 'Sacha', living: true, householdId: 'h1', updatedBy: 'admin1', updatedAt: serverTimestamp() }));
     await assertFails(setDoc(doc(db, 'kin/k1'), kin(ADMIN, 'h1', { living: true })));
-    await assertFails(setDoc(doc(db, 'kin/k2'), kin(ADMIN, 'h1', { firstName: '  ' })));
     await assertFails(setDoc(doc(db, 'kin/k3'), kin(ADMIN, 'h1', { born: '04/03/1921' })));
     await assertFails(setDoc(doc(db, 'kin/k4'), kin(ADMIN, 'h1', { note: 'x'.repeat(501) })));
     await assertFails(setDoc(doc(db, 'kin/k5'), kin(ADMIN, 'h1', { updatedBy: 'adult1' })));

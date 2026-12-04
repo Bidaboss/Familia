@@ -771,7 +771,7 @@ private fun AlbumHead(album: IndexedAlbum, onOpenRef: (() -> Unit)?) {
                 Text(
                     "${kindLabel(album.kind)} · $count",
                     color = tone.ink,
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     modifier = Modifier

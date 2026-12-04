@@ -35,7 +35,6 @@ import kotlinx.coroutines.flow.map
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import android.widget.Toast
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -67,6 +66,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
+import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -161,9 +161,10 @@ fun HomeRoute(
     val today = familyToday()
     val answerFailed by viewModel.answerFailed.collectAsStateWithLifecycle()
     val context = LocalContext.current
+    val say = LocalSay.current
     LaunchedEffect(answerFailed) {
         if (answerFailed) {
-            Toast.makeText(context, R.string.home_r1_answer_failed, Toast.LENGTH_LONG).show()
+            say(context.getString(R.string.home_r1_answer_failed))
             viewModel.answerFailureShown()
         }
     }

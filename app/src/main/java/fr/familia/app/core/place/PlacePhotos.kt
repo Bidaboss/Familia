@@ -54,6 +54,56 @@ internal fun keptFor(key: String, title: String, lat: Double?, lng: Double?): Bo
     return key == at || key.startsWith("$at-") || (key.startsWith("wd") && key.contains("$at-"))
 }
 
+/**
+ * What a photo search found, kept on the phone between launches (retour du 03/12, « les photos sont
+ * longues à arriver »): a trip opened again shows its photos at once and asks Wikimedia nothing.
+ */
+interface PlacePhotoStore {
+    fun get(key: String): KeptPhoto?
+    fun put(key: String, photo: PlacePhoto?)
+    fun removeIf(predicate: (String) -> Boolean)
+}
+
+/** A search kept on the phone: its photo (null: none was found) and when it was found. */
+data class KeptPhoto(val photo: PlacePhoto?, val atMs: Long) {
+    /** A photo is kept 60 days; « none » only 3 days, so a page given a photo since is found. */
+    fun isFresh(nowMs: Long): Boolean = nowMs - atMs in 0..(if (photo != null) PHOTO_KEPT_MS else NONE_KEPT_MS)
+
+    /** « time\nurl\ncredit », or « time » alone for none. */
+    fun encode(): String = if (photo == null) "$atMs" else "$atMs\n${photo.url}\n${photo.credit}"
+
+    companion object {
+        const val PHOTO_KEPT_MS = 60L * 24 * 3_600_000
+        const val NONE_KEPT_MS = 3L * 24 * 3_600_000
+
+        fun decode(text: String): KeptPhoto? {
+            val parts = text.split('\n', limit = 3)
+            val at = parts[0].toLongOrNull() ?: return null
+            if (parts.size == 1) return KeptPhoto(null, at)
+            val url = parts[1].takeIf { it.startsWith("https://upload.wikimedia.org/") } ?: return null
+            return KeptPhoto(PlacePhoto(url, parts.getOrNull(2)?.takeIf { it.isNotBlank() } ?: DEFAULT_CREDIT), at)
+        }
+    }
+}
+
+/** [PlacePhotoStore] in the preferences of the phone; a search kept too long is asked again. */
+class PreferencesPlacePhotoStore(
+    private val prefs: android.content.SharedPreferences,
+    private val now: () -> Long = System::currentTimeMillis,
+) : PlacePhotoStore {
+    override fun get(key: String): KeptPhoto? =
+        prefs.getString(key, null)?.let(KeptPhoto::decode)?.takeIf { it.isFresh(now()) }
+
+    override fun put(key: String, photo: PlacePhoto?) {
+        prefs.edit().putString(key, KeptPhoto(photo, now()).encode()).apply()
+    }
+
+    override fun removeIf(predicate: (String) -> Boolean) {
+        val gone = prefs.all.keys.filter(predicate)
+        if (gone.isNotEmpty()) prefs.edit().apply { gone.forEach(::remove) }.apply()
+    }
+}
+
 /** Before the one more try of a cover left drawn (retour du 02/12): past the pause asked by Wikimedia, spread a little. */
 fun coverRetryDelayMs(seed: Int): Long = 35_000L + seed.mod(6) * 4_000L
 
@@ -61,11 +111,22 @@ fun coverRetryDelayMs(seed: Int): Long = 35_000L + seed.mod(6) * 4_000L
 class WikimediaPlacePhotos(
     /** Why a photo could not be had (retour du 24/11 soir): « refusé 403 fr.wikipedia.org », for « Plantages ». */
     private val onRefused: (String) -> Unit = {},
+    /** What was found, kept on the phone between launches (retour du 03/12): null keeps it for the session only. */
+    private val store: PlacePhotoStore? = null,
 ) : PlacePhotos {
     private val known = java.util.concurrent.ConcurrentHashMap<String, Result<PlacePhoto?>>()
+
+    /** What is known for [key]: this session first, then the phone. */
+    private fun kept(key: String): Result<PlacePhoto?>? =
+        known[key] ?: store?.get(key)?.let { Result.success(it.photo) }?.also { known[key] = it }
+
+    private fun keep(key: String, found: Result<PlacePhoto?>) {
+        known[key] = found
+        store?.put(key, found.getOrNull())
+    }
     override suspend fun of(place: String): PlacePhoto? {
         val title = place.trim().take(MAX_TITLE).takeIf { it.isNotEmpty() } ?: return null
-        known[title]?.let { return it.getOrNull() }
+        kept(title)?.let { return it.getOrNull() }
         val found = withContext(Dispatchers.IO) {
             withTimeoutOrNull(TIMEOUT_MS) {
                 runCatching {
@@ -80,7 +141,7 @@ class WikimediaPlacePhotos(
             }
         }
         // Only a real answer is kept for the session: no network tries again next time.
-        if (keepable(found)) known[title] = found!!
+        if (keepable(found)) keep(title, found!!)
         refusal(found)?.let(onRefused)
         return found?.getOrNull()
     }
@@ -88,6 +149,7 @@ class WikimediaPlacePhotos(
     override fun forget(place: String, lat: Double?, lng: Double?) {
         val title = place.trim().take(MAX_TITLE)
         known.keys.removeIf { keptFor(it, title, lat, lng) }
+        store?.removeIf { keptFor(it, title, lat, lng) }
     }
 
     override suspend fun of(place: String, lat: Double?, lng: Double?): PlacePhoto? {
@@ -101,7 +163,7 @@ class WikimediaPlacePhotos(
 
     override suspend fun near(lat: Double, lng: Double, except: String?): PlacePhoto? {
         val key = "@%.3f,%.3f".format(java.util.Locale.ROOT, lat, lng) + (except?.let { "-$it" }.orEmpty())
-        known[key]?.let { return it.getOrNull() }
+        kept(key)?.let { return it.getOrNull() }
         val found = withContext(Dispatchers.IO) {
             withTimeoutOrNull(TIMEOUT_MS) {
                 runCatching {
@@ -111,7 +173,7 @@ class WikimediaPlacePhotos(
                 }
             }
         }
-        if (keepable(found)) known[key] = found!!
+        if (keepable(found)) keep(key, found!!)
         refusal(found)?.let(onRefused)
         return found?.getOrNull()
     }
@@ -122,7 +184,7 @@ class WikimediaPlacePhotos(
      */
     private suspend fun wikidataAt(place: String, lat: Double, lng: Double, radius: Int = WIKIDATA_PLACE_RADIUS, wide: Boolean = false): PlacePhoto? {
         val key = "wd$radius@%.3f,%.3f-".format(java.util.Locale.ROOT, lat, lng) + place.trim().take(MAX_TITLE)
-        known[key]?.let { return it.getOrNull() }
+        kept(key)?.let { return it.getOrNull() }
         val found = withContext(Dispatchers.IO) {
             withTimeoutOrNull(WIKIDATA_TIMEOUT_MS) {
                 runCatching {
@@ -138,7 +200,7 @@ class WikimediaPlacePhotos(
             }
         }
         // Kept only when an item was found: OpenStreetMap busy or slow tries again next time.
-        if (found != null && found.getOrNull() != null) known[key] = found
+        if (found != null && found.getOrNull() != null) keep(key, found)
         return found?.getOrNull()
     }
 

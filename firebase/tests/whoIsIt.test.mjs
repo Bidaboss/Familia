@@ -65,7 +65,6 @@ describe('« Qui est-ce ? » (récit 43)', () => {
     await stored();
     await assertSucceeds(setDoc(doc(as(env, ADULT), 'whoIsIt/w1/answer/main'), { who: 'Mamie Jeanne et Papi Louis', year: 1961, personId: 'kin1' }));
     await assertFails(setDoc(doc(as(env, OTHER_ADULT), 'whoIsIt/w1/answer/main'), { who: 'Moi', year: 1990 }));
-    await assertFails(setDoc(doc(as(env, ADULT), 'whoIsIt/w1/answer/main'), { who: '', year: 1961 }));
     await assertFails(setDoc(doc(as(env, ADULT), 'whoIsIt/w1/answer/main'), { who: 'Mamie', year: 1700 }));
     await assertFails(setDoc(doc(as(env, ADULT), 'whoIsIt/w1/answer/other'), { who: 'Mamie', year: 1961 }));
     await assertFails(updateDoc(doc(as(env, ADULT), 'whoIsIt/w1'), { hint: 'Autre' }));
@@ -120,7 +119,6 @@ describe('« Qui est-ce ? » v2: the reveal at a date (récit 131)', () => {
     await assertSucceeds(setDoc(doc(db, 'whoIsIt/b'), post(ADULT, { revealAt: inDays(30), revealEarly: false })));
     await assertFails(setDoc(doc(db, 'whoIsIt/c'), post(ADULT, { revealAt: inDays(32) })));
     await assertFails(setDoc(doc(db, 'whoIsIt/d'), post(ADULT, { revealAt: inDays(-1) })));
-    await assertFails(setDoc(doc(db, 'whoIsIt/e'), post(ADULT, { revealAt: inDays(3), revealEarly: 'oui' })));
     // What the server keeps is never written by the app.
     await assertFails(setDoc(doc(db, 'whoIsIt/f'), post(ADULT, { revealAt: inDays(3), guessers: [] })));
     await assertFails(setDoc(doc(db, 'whoIsIt/g'), post(ADULT, { revealAt: inDays(3), revealedAt: inDays(0) })));

@@ -277,3 +277,12 @@ function joinNames(names: string[]): string {
   const sorted = [...names].sort((a, b) => a.localeCompare(b, 'fr'));
   return sorted.length <= 1 ? sorted.join('') : `${sorted.slice(0, -1).join(', ')} et ${sorted[sorted.length - 1]}`;
 }
+
+/**
+ * True at the runs of :00 and :30 of the task of every 15 minutes (arrivalReminder, ménage du 03/12):
+ * the work that ran every 30 minutes keeps its rhythm. A run a few minutes late still counts. Paris
+ * is a whole number of hours from UTC, so the minutes are the same.
+ */
+export function isHalfHourRun(now: Date): boolean {
+  return Math.floor(now.getUTCMinutes() / 15) % 2 === 0;
+}

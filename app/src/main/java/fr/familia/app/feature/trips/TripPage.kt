@@ -49,7 +49,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import fr.familia.app.core.theme.Fredoka
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.feature.help.HelpButton
@@ -94,14 +94,14 @@ internal fun TripPage(
                 Column(Modifier.weight(1f).then(pick).semantics(mergeDescendants = true) { heading() }, verticalArrangement = Arrangement.Center) {
                     Text(
                         title,
-                        fontFamily = Fredoka,
+                        fontFamily = titleFontFamily,
                         fontSize = if (subtitle == null) 22.sp else 24.sp,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (subtitle != null) {
-                        Text(if (onSubtitle != null) "$subtitle ▾" else subtitle, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (onSubtitle != null) "$subtitle ▾" else subtitle, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 if (help != null) Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { HelpButton(help) }
@@ -179,7 +179,7 @@ internal fun TripPageField(
 ) {
     val shape = RoundedCornerShape(16.dp)
     Column(modifier.fillMaxWidth()) {
-        Text(label, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, modifier = Modifier.padding(bottom = 4.dp))
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, modifier = Modifier.padding(bottom = 4.dp))
         BasicTextField(
             value = value,
             onValueChange = onValueChange,

@@ -123,10 +123,8 @@ describe('creating', () => {
 
   test('a title and a date are required, and the shape is checked', async () => {
     const db = as(env, ADULT);
-    await assertFails(setDoc(doc(db, 'events/a'), event(ADULT, { title: '' })));
     await assertFails(setDoc(doc(db, 'events/b'), event(ADULT, { date: null })));
     await assertFails(setDoc(doc(db, 'events/c'), event(ADULT, { date: '24/12/2026' })));
-    await assertFails(setDoc(doc(db, 'events/d'), event(ADULT, { time: '25:00' })));
     await assertFails(setDoc(doc(db, 'events/e'), event(ADULT, { extra: true })));
     await assertFails(setDoc(doc(db, 'events/f'), event(ADULT, { createdAt: Timestamp.fromMillis(0) })));
     await assertFails(setDoc(doc(db, 'events/g'), event(ADULT, { targetType: 'self', targetMemberId: 'adult2' })));

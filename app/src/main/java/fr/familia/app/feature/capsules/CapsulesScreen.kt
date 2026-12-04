@@ -153,7 +153,7 @@ private fun SectionTitle(text: String, hint: String?) {
     GlassInk {
         Column(Modifier.padding(top = 10.dp).creamGlass(16.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
             Text(text, color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.semantics { heading() })
-            if (hint != null) Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            if (hint != null) Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
     }
 }

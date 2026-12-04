@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.surprise.admin
 
+import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -36,13 +38,13 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.OfferedSurprise
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.isLargeText
@@ -84,7 +86,7 @@ fun OfferedSurprisesScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                OfferedSurprisesState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                OfferedSurprisesState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
                 OfferedSurprisesState.Error -> GlassMessage(
                     stringResource(R.string.offered_surprises_error_title),
                     stringResource(R.string.offered_surprises_error_body),
@@ -146,7 +148,7 @@ private fun OfferedCard(surprise: OfferedSurprise, onCancel: () -> Unit) {
         GlassInk {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(GlassColors.LilacPale),
+                    Modifier.size(48.dp).clip(FamRadius.SmallShape).background(GlassColors.LilacPale),
                     contentAlignment = Alignment.Center,
                 ) { ModuleEmoji("🎁", 24.sp) }
                 Spacer(Modifier.width(12.dp))
@@ -154,7 +156,7 @@ private fun OfferedCard(surprise: OfferedSurprise, onCancel: () -> Unit) {
                     Text(
                         surprise.title,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 17.sp,
+                        style = MaterialTheme.typography.titleMedium,
                         color = GlassColors.Brown,
                         modifier = Modifier.semantics { heading() },
                     )
@@ -162,14 +164,14 @@ private fun OfferedCard(surprise: OfferedSurprise, onCancel: () -> Unit) {
                         surprise.date?.let { stringResource(R.string.offered_surprises_for_on, surprise.beneficiaryName, dayFormat.format(it)) }
                             ?: stringResource(R.string.offered_surprises_for, surprise.beneficiaryName),
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
+                        style = MaterialTheme.typography.bodySmall,
                         color = GlassColors.Soft,
                     )
                     surprise.offeredAt?.let {
                         Text(
                             stringResource(R.string.offered_surprises_offered_on, dayFormat.format(it.atZone(ZoneId.systemDefault()))),
                             fontWeight = FontWeight.Bold,
-                            fontSize = 14.sp,
+                            style = MaterialTheme.typography.bodySmall,
                             color = GlassColors.Soft,
                         )
                     }
@@ -183,7 +185,7 @@ private fun OfferedCard(surprise: OfferedSurprise, onCancel: () -> Unit) {
                 Text(
                     stringResource(R.string.offered_surprises_cancel_asked),
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     color = GlassColors.Warning,
                 )
             } else if (large) {
@@ -197,8 +199,8 @@ private fun OfferedCard(surprise: OfferedSurprise, onCancel: () -> Unit) {
 /** A sentence under the cards, on the glass. */
 @Composable
 private fun GlassNote(text: String) {
-    Box(Modifier.fillMaxWidth().creamGlass(radius = 18.dp).padding(horizontal = 16.dp, vertical = 10.dp)) {
-        GlassInk { Text(text, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlassColors.Soft) }
+    Box(Modifier.fillMaxWidth().creamGlass(radius = FamRadius.Card).padding(horizontal = 16.dp, vertical = 10.dp)) {
+        GlassInk { Text(text, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = GlassColors.Soft) }
     }
 }
 
@@ -219,12 +221,12 @@ private fun GlassMessage(title: String, body: String) {
             Text(
                 title,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 22.sp,
+                style = MaterialTheme.typography.titleLarge,
                 color = GlassColors.Brown,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )
-            Text(body, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = GlassColors.Soft, textAlign = TextAlign.Center)
+            Text(body, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, color = GlassColors.Soft, textAlign = TextAlign.Center)
         }
     }
 }

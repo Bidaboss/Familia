@@ -447,9 +447,8 @@ Une envie offerte, sortie de « Mes envies » le lendemain de l'occasion de son 
 
 | Fonction | Quand | Ce qu'elle fait |
 |---|---|---|
-| `revealGifts` | Chaque jour à 7 h, heure de Paris | Passe `revealed` à vrai pour les listes dont l'occasion est passée (pas « Mes envies »), et prévient leur bénéficiaire s'il a l'appli (PRD, récit 10 bis) |
-| `revealGifts`, ensuite (`wishesReveal.ts`) | Chaque jour à 7 h, heure de Paris, après les listes | Passe dans `received` chaque envie réservée dont l'occasion (`occasion` de la réservation) était la veille ou avant, efface l'article et sa réservation, et prévient le bénéficiaire. Le carnet des donateurs garde le cadeau, et personne ne reçoit « Réservation annulée ». Une envie non réservée reste |
-| `birthdayGiftReminders` | Chaque jour à 10 h, heure de Paris | À J-21 d'un anniversaire, prévient tous les adultes sauf le fêté, avec ses envies. À J-14, recommence si aucun article de ses listes n'est réservé (récit 10) |
+| (ancienne `revealGifts`) | Supprimée le 03/12/2026 | Depuis la bascule vers les surprises (25/11), plus rien n'est révélé. Le seul reste, l'effacement unique des anciennes réservations (`resetOldReservationsOnce`), passe par `birthdayGiftReminders` à 10 h. `revealGiftLists` et `revealWishes` (`wishesReveal.ts`) ne servent plus qu'à leurs tests |
+| `birthdayGiftReminders` | Chaque jour à 10 h, heure de Paris | Efface d'abord une seule fois les anciennes réservations (repère dans `config`). À J-21 d'un anniversaire, prévient tous les adultes sauf le fêté, avec ses envies. À J-14, recommence si aucun article de ses listes n'est réservé (récit 10) |
 | `onGiftItemWritten` | Un article est modifié ou supprimé | S'il était réservé, prévient le réservant et les participants (jamais le bénéficiaire), et met à jour leur carnet. Une suppression efface aussi la réservation et ses parts |
 | `onGiftShareWritten` | Une part est ajoutée, modifiée ou retirée | Recalcule `sharesTotal` et `sharesCount` sur la réservation, et met à jour le carnet du participant |
 | `onGiftClaimCreated` | Une réservation est faite | La reprend dans le carnet de son auteur |
@@ -515,7 +514,7 @@ Depuis le 23/11, l'appli n'a plus d'interrupteur « Liste unique » : elle est t
 
 Écrit par la fonction seule, jamais lu par l'appli. Une liste n'est copiée que si tous ceux qui liraient sa copie la voient déjà (ses `viewerIds` couvrent toute la famille sauf la personne, les enfants sans l'appli mis à part). Sinon elle reste telle quelle : `status: 'skipped'`, `reason: 'audience'`, `missing` (le nombre de membres qui la verraient en plus). Une liste copiée porte `status: 'copied'`, ou `'partial'` si un article a échoué (il est repris au prochain allumage) : tant que l'interrupteur est allumé, la révélation du matin des anciennes listes la laisse de côté dans les deux cas, puisque ses cadeaux sont dévoilés un par un depuis « Mes envies » et les idées. Champ commun : `at`.
 
-Juste après la copie, dans la même passe (`onSingleListSwitched`, PRODUIT-58), le serveur efface les listes `copied` dont chaque article a sa copie (et sa photo quand il en avait une). Sans copie, aucune marque `copied` : rien n'est effacé. L'ancien interrupteur `oldListsCleanup` n'existe plus (`onOldListsCleanupSwitched` reste exportée mais ne fait rien). La marque passe d'abord à `status: 'deleted'` (`deletedAt`) : les articles effacés ne préviennent alors personne, et les anciennes entrées de carnet (`movedTo`) partent aussi. Une liste gardée reçoit `cleanup` : `'item not copied'` ou `'photo not copied'`.
+Juste après la copie, dans la même passe (l'ancienne `onSingleListSwitched`, PRODUIT-58, supprimée le 03/12/2026 : la copie est faite depuis le 19/11), le serveur efface les listes `copied` dont chaque article a sa copie (et sa photo quand il en avait une). Sans copie, aucune marque `copied` : rien n'est effacé. L'ancien interrupteur `oldListsCleanup` n'existe plus (sa fonction est supprimée depuis le 03/12/2026). La marque passe d'abord à `status: 'deleted'` (`deletedAt`) : les articles effacés ne préviennent alors personne, et les anciennes entrées de carnet (`movedTo`) partent aussi. Une liste gardée reçoit `cleanup` : `'item not copied'` ou `'photo not copied'`.
 
 ### `notebooks/{memberId}/budgets/{budgetId}`
 
@@ -602,7 +601,7 @@ Cloud Functions (`functions/src/goodNews.ts`) :
 |---|---|---|
 | `onGoodNewsCreated` | création | Prévient toute la famille qui a l'appli, sauf l'auteur et ceux qui ont coupé `goodNews`. Quand un enfant publie, ses adultes responsables reçoivent « Camille a publié une Bonne nouvelle », même s'ils ont coupé les autres (carte AVIS-12). Canal `goodNews`, donnée `goodNewsId`. |
 | `onGoodNewsUpdated` | modification | Efface dans Storage les photos que l'auteur a retirées. À la première nouvelle réaction, note dans `goodNewsDigests/{postId}` l'envoi groupé prévu une heure plus tard. |
-| `goodNewsReactionDigests` | toutes les 15 min | Envoie à l'auteur les avis groupés arrivés à échéance : « Inès et 3 autres ont réagi à ta Bonne nouvelle » (PRD rév. 174). Chaque personne n'est nommée qu'une fois. Canal `comments`, hors résumé du jour. |
+| `sendReactionDigests`, appelée par `arrivalReminder` | toutes les 15 min | Envoie à l'auteur les avis groupés arrivés à échéance : « Inès et 3 autres ont réagi à ta Bonne nouvelle » (PRD rév. 174). Chaque personne n'est nommée qu'une fois. Canal `comments`, hors résumé du jour. |
 | `onGoodNewsDeleted` | suppression | Efface toutes les photos, quel que soit l'auteur du retrait, et l'avis groupé en attente. |
 | `reportOrphanGoodNewsPhotos`, appelée par `arrivalReminder` | toutes les 30 minutes, agit le dimanche entre 4 h 00 et 4 h 29 | Liste dans les journaux les photos de `goodNews/` reliées à aucune bonne nouvelle (envoi annulé, vignette échouée), plus de 24 h après leur envoi, avec leur taille. Lecture seule : rien n'est supprimé avant le 21/11. Pas de tâche planifiée à part : Cloud Scheduler n'en offre que 3 gratuites. |
 
@@ -679,8 +678,8 @@ Cloud Functions (`functions/src/helpRequests.ts`), qui ne préviennent que les p
 | | Date, heure ou lieu changés sur une demande prise | Le volontaire |
 | | Annulation | Le volontaire, s'il y en a un |
 | | « Merci » | Le volontaire, même après la date |
-| `helpRequestStillOpen` | Chaque jour à 18 h, heure de Paris | Le demandeur d'une demande du lendemain toujours ouverte (récit 18) |
-| `onMemberDeletedHelp` | Un membre est retiré | Ses demandes à venir redeviennent ouvertes, ce qui prévient le demandeur |
+| (ancienne `helpRequestStillOpen`) | Supprimée le 03/12/2026 | L'Entraide est retirée depuis le 30/11 : sa part de 18 h (souvenirs, récap du dimanche) est passée dans `dayBeforeReminder` |
+| (ancienne `onMemberDeletedHelp`) | Supprimée le 03/12/2026 | Plus rien à faire depuis le retrait de l'Entraide |
 
 Une demande passée ne prévient personne, sauf pour le « Merci ». La sauvegarde de l'admin principal inclut les demandes (`helpRequests`).
 
@@ -751,7 +750,7 @@ Un objet écrit avant le 17/11 (avec `status` et `borrowerId`) se lit comme libr
 
 ## À qui le tour ? (PRD, récit 58), supprimé le 20/11
 
-La fonction n'existe plus : plus d'onglet dans Entraide, plus d'icône dans « Tout Familia », plus de ligne dans Administration > Modules, plus de lien de notification (`turnId`). Une clé `features.turns` restée dans `config/app` est ignorée. `onTurnChanged` reste exporté sans rien faire, car « Publier Firebase » déploie sans `--force`. Les règles refusent toute lecture et toute écriture sous `turns/`. Avec l'accord de l'admin (20/11), les données sont effacées une seule fois par `eraseTurns` (`functions/src/turns.ts`) : au premier changement de `config/app` après le déploiement (`onTurnsErase`), sinon par la tâche de 18 h. Le nombre de documents est écrit dans le journal avant l'effacement, puis gardé dans `migrations/turnsErased` (`count`, `at`), qui empêche un second passage.
+La fonction n'existe plus : plus d'onglet dans Entraide, plus d'icône dans « Tout Familia », plus de ligne dans Administration > Modules, plus de lien de notification (`turnId`). Une clé `features.turns` restée dans `config/app` est ignorée. `onTurnChanged` est supprimée depuis le 03/12/2026 (« Publier Firebase » déploie avec `--force`, qui retire les fonctions sorties du code). Les règles refusent toute lecture et toute écriture sous `turns/`. Avec l'accord de l'admin (20/11), les données sont effacées une seule fois par `eraseTurns` (`functions/src/turns.ts`) : par la tâche de 18 h (`dayBeforeReminder`). L'ancien déclencheur sur `config/app` (`onTurnsErase`) est supprimé depuis le 03/12/2026. Le nombre de documents est écrit dans le journal avant l'effacement, puis gardé dans `migrations/turnsErased` (`count`, `at`), qui empêche un second passage.
 
 ## Arbre généalogique (PRD, récit 40)
 

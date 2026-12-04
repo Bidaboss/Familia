@@ -1,7 +1,7 @@
 // La bascule vers les surprises (plan Cadeaux et Surprise, PR 3; décision de l'admin du 25/11).
 //
 // From now on a gift is reserved and shared only inside a surprise. The old system goes:
-// - no more reveal the morning after (revealGifts does nothing but this reset);
+// - no more reveal the morning after (the task of 10 h, birthdayGiftReminders, only runs this reset);
 // - the reservations (giftLists/*/claims, with their parts) and the participations of the
 //   « Déjà acheté » wishes (items/*/contributions and contributors) of the old system are wiped,
 //   ONCE, without a way back (PRODUIT). The wishes and ideas themselves stay.

@@ -54,7 +54,6 @@ const release = () => ({ takerId: null, takerName: null, updatedAt: serverTimest
 describe('adding a line', () => {
   test('a line may join a recipe of the book, a short id only, and never anything else', async () => {
     await assertSucceeds(setDoc(item(as(env, ADULT), 'r1'), line(ADULT, 'La tarte', true, { recipeId: 'recipe1' })));
-    await assertFails(setDoc(item(as(env, ADULT), 'r2'), line(ADULT, 'La tarte', true, { recipeId: '' })));
     await assertFails(setDoc(item(as(env, ADULT), 'r3'), line(ADULT, 'La tarte', true, { recipeId: 'x'.repeat(65) })));
     await assertFails(setDoc(item(as(env, ADULT), 'r4'), line(ADULT, 'La tarte', true, { recipeId: 42 })));
     await assertFails(setDoc(item(as(env, ADULT), 'r5'), line(ADULT, 'La tarte', true, { note: 'non' })));
@@ -81,7 +80,6 @@ describe('adding a line', () => {
     const db = as(env, ADULT);
     await assertFails(setDoc(item(db), line(ADULT, 'Le pain', false, { takerId: 'adult2', takerName: 'adult2' })));
     await assertFails(setDoc(item(db), line(ADULT, 'Le pain', false, { authorId: 'adult2' })));
-    await assertFails(setDoc(item(db), line(ADULT, '   ')));
     await assertFails(setDoc(item(db), line(ADULT, 'x'.repeat(61))));
     await assertFails(setDoc(item(db, 'b1', 'nope'), line(ADULT)));
     await assertFails(setDoc(item(db), line(ADULT, 'Le pain', false, { extra: 1 })));

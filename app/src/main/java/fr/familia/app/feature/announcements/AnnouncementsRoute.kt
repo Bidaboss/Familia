@@ -1,6 +1,5 @@
 package fr.familia.app.feature.announcements
 
-import android.widget.Toast
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -8,9 +7,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Announcement
@@ -50,7 +49,7 @@ fun AnnouncementsRoute(container: AppContainer?, currentMember: Member, onBack: 
     var sending by rememberSaveable { mutableStateOf(false) }
     var failed by rememberSaveable { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
+    val say = LocalSay.current
     val sentToast = stringResource(R.string.announcements_sent_toast)
     val candidates = family?.let { announcementCandidates(it, currentMember) }.orEmpty()
     val out = unticked.split('\n').filter { it.isNotEmpty() }.toSet()
@@ -81,7 +80,7 @@ fun AnnouncementsRoute(container: AppContainer?, currentMember: Member, onBack: 
                         text = ""
                         urgent = false
                         unticked = ""
-                        Toast.makeText(context, sentToast, Toast.LENGTH_SHORT).show()
+                        say(sentToast)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {

@@ -46,6 +46,16 @@ object StoryDay {
         return meId !in story.entries
     }
 
+    /**
+     * The orange dot « à voir » (récit 142, règle 7): a story someone else added to that this phone
+     * has not opened since it last grew. [seen] is [StorySeen]: each story key with its size when seen.
+     */
+    fun toSee(tripId: String, stories: List<TripStory>, seen: Map<String, Int>?, meId: String): Boolean =
+        stories.any { story ->
+            story.size > 0 && story.entries.keys.any { it != meId } &&
+                !StorySeen.isSeen(seen, TripStories.threadId(tripId, story.day), story.size)
+        }
+
     /** What the screen « Stories » lists, the most recent day first. */
     sealed interface Row {
         val day: LocalDate
