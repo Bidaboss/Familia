@@ -352,14 +352,18 @@ internal object PhotoSendData {
  */
 object PhotoSendSweep {
     fun sweep(context: Context) {
+        val sends = File(context.filesDir, "photo-sends").listFiles().orEmpty()
+        val gazette = File(context.filesDir, "gazette-sends").listFiles().orEmpty()
+        // Nothing left on the phone (the usual case): WorkManager is not even woken at the start.
+        if (sends.isEmpty() && gazette.isEmpty()) return
         val manager = WorkManager.getInstance(context)
         val live = setOf(WorkInfo.State.ENQUEUED, WorkInfo.State.RUNNING, WorkInfo.State.BLOCKED)
-        File(context.filesDir, "photo-sends").listFiles()?.forEach { folder ->
+        sends.forEach { folder ->
             val id = runCatching { UUID.fromString(folder.name) }.getOrNull()
             val info = id?.let { runCatching { manager.getWorkInfoById(it).get() }.getOrNull() }
             if (info == null || info.state !in live) folder.deleteRecursively()
         }
-        File(context.filesDir, "gazette-sends").listFiles()?.forEach { folder ->
+        gazette.forEach { folder ->
             val infos = runCatching { manager.getWorkInfosForUniqueWork("gazette:${folder.name}").get() }.getOrNull() ?: return@forEach
             if (infos.none { it.state in live }) folder.deleteRecursively()
         }
