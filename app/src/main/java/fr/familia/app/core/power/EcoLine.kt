@@ -38,12 +38,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -98,29 +96,35 @@ fun EcoLine(modifier: Modifier = Modifier) {
     var open by rememberSaveable { mutableStateOf(false) }
     val text = battery.percent?.let { stringResource(R.string.battery_eco_line_level, it) } ?: stringResource(R.string.battery_eco_line)
     val more = stringResource(R.string.battery_eco_more)
-    Row(
+    // The touch zone is 56 dp (rule of the app); the green pill drawn inside stays at 48 dp, as on the maquette.
+    // No live region: TalkBack would read every percent lost while the list is open (note C de la relecture).
+    Box(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clip(FamRadius.Circle)
-            .background(Fam.EcoPale)
-            .border(BorderStroke(1.5.dp, Fam.EcoLine), FamRadius.Circle)
+            .heightIn(min = 56.dp)
             .clickable(role = Role.Button, onClick = { open = true })
-            .clearAndSetSemantics {
-                contentDescription = "$text. $more"
-                liveRegion = LiveRegionMode.Polite
-            }
-            .padding(horizontal = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
+            .clearAndSetSemantics { contentDescription = "$text. $more" },
+        contentAlignment = Alignment.Center,
     ) {
-        Text("🔋", fontSize = 18.sp)
-        Text(text, color = Fam.Eco, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-        Box(
-            Modifier.size(28.dp).border(2.dp, Fam.Eco, FamRadius.Circle),
-            contentAlignment = Alignment.Center,
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+                .clip(FamRadius.Circle)
+                .background(Fam.EcoPale)
+                .border(BorderStroke(1.5.dp, Fam.EcoLine), FamRadius.Circle)
+                .padding(horizontal = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("i", color = Fam.Eco, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+            Text("🔋", fontSize = 18.sp)
+            Text(text, color = Fam.Eco, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Box(
+                Modifier.size(28.dp).border(2.dp, Fam.Eco, FamRadius.Circle),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("i", color = Fam.Eco, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+            }
         }
     }
     if (open) EcoSheet(battery, onDismiss = { open = false })

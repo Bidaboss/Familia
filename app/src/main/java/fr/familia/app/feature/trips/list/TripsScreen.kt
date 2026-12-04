@@ -252,7 +252,7 @@ fun TripsScreen(
               }
               // Économie d'énergie (maquette economie-energie-v3, validée le 04/12): one green line « 🔋 18 % ·
               // économie d'énergie » and its « i », instead of the big block; the sheet says why.
-              if (saving) EcoLine(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+              if (saving) EcoLine(Modifier.padding(horizontal = 16.dp, vertical = 4.dp))
               Box(Modifier.weight(1f).fillMaxWidth().then(if (globeOn) Modifier.navigationBarsPadding() else Modifier)) {
                 when (state) {
                     TripsUiState.Loading -> SkeletonList(Modifier.padding(16.dp))
