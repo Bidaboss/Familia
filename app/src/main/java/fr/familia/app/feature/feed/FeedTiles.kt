@@ -50,6 +50,8 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamTiles
 import fr.familia.app.core.ui.MemberAvatar
 
 /*
@@ -59,33 +61,33 @@ import fr.familia.app.core.ui.MemberAvatar
  */
 
 /** The cream of the tiles: the edge of the photo tile, the body of the ticket. */
-internal val TileCream = Color(0xFFFFF8EE)
-private val TileInk = Color(0xFF3A2A1A)
-private val TileSoftInk = Color(0xFF6B4A1F)
+internal val TileCream = FamTiles.Cream
+private val TileInk = Fam.Ink
+private val TileSoftInk = FamTiles.SoftInk
 private val TileShape = RoundedCornerShape(24.dp)
 private val TileShadow = Color.Black.copy(alpha = 0.35f)
 
 /** The photo tile: at least 300 dp, its cream outline of 2,5 dp at 90 %. */
 private val PhotoTileHeight = 300.dp
-private val PhotoTileEdge = Color(0xE6FFF8EE)
+private val PhotoTileEdge = FamTiles.PhotoEdge
 private val PhotoTileGap = 3.dp
 
 /** « 📷 Photos · +19 »: lilac, on the top left of the tile. */
-private val PhotoPill = Color(0xFFEFE8FA)
-private val PhotoPillInk = Color(0xFF4B2F8A)
+private val PhotoPill = FamTiles.PhotoPill
+private val PhotoPillInk = FamTiles.PhotoPillInk
 
 /** The veil from the top of the tile (15 % black at 30 %) to a dark plum at the bottom (85 %). */
 private val PhotoVeil = Brush.verticalGradient(
-    0f to Color(0x26000000),
-    0.3f to Color(0x26000000),
-    1f to Color(0xD91E1432),
+    0f to FamTiles.VeilTop,
+    0.3f to FamTiles.VeilTop,
+    1f to FamTiles.VeilBottom,
 )
 
 /** The look of J'aime and Commenter on the veil: cream pills, the last comments in white. */
 private val PhotoBar = FeedBarLook(pill = TileCream, ink = TileInk, textInk = Color.White)
 
 /** The text over the photos, a soft shadow so it reads on a light one. */
-private val OnPhoto = Shadow(Color(0x59000000), Offset(0f, 2f), 6f)
+private val OnPhoto = Shadow(FamTiles.TextShadow, Offset(0f, 2f), 6f)
 
 /** How many photos the pill adds to the 4 of the tile: « +19 » for 23, nothing up to 4. */
 internal fun photoTileMore(count: Int): Int = (count - 4).coerceAtLeast(0)
@@ -222,14 +224,14 @@ private fun TileWho(member: Member?, title: String, subtitle: String, titleSize:
 }
 
 /** The gold of the band of the wishes, from left to right. */
-private val WishGoldStart = Color(0xFFB8761B)
-private val WishGoldEnd = Color(0xFFE5A93C)
-private val WishBullet = Color(0xFFE5A93C)
-private val WishRule = Color(0xFFF1E4C9)
-private val WishLink = Color(0xFF8A5A0E)
+private val WishGoldStart = FamTiles.GoldStart
+private val WishGoldEnd = FamTiles.GoldEnd
+private val WishBullet = FamTiles.GoldEnd
+private val WishRule = FamTiles.WishRule
+private val WishLink = FamTiles.WishLink
 
 /** J'aime and Commenter tinted gold on the cream body. */
-private val WishBar = FeedBarLook(pill = Color(0xFFFBEFD2), ink = WishLink, textInk = TileInk)
+private val WishBar = FeedBarLook(pill = FamTiles.WishPill, ink = WishLink, textInk = TileInk)
 
 /** Up to 2 wishes, all of them; past that, the first 2 and « + n autres envies ». */
 internal const val WISHES_SHOWN = 2
