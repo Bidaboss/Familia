@@ -66,9 +66,9 @@ import fr.familia.app.core.ui.MemberAvatar
 
 /*
  * Les six réactions de la gazette (maquette design/accueil/fil/tuiles/tuiles-reactions-v1, validée
- * par Kévin le 04/12): a long press on « J'aime » opens a floating cream pill of six reactions; once
+ * par l'admin principal le 04/12): a long press on « J'aime » opens a floating cream pill of six reactions; once
  * chosen, the button shows it (« ❤️ Tu as réagi ») and a touch takes it back; under the buttons, the
- * three most given in a pile and « Léa, Alexandrine et 4 autres », which open « Qui a réagi ».
+ * three most given in a pile and « Noé, Inès et 4 autres », which open « Qui a réagi ».
  */
 
 /** The cream of the pill and of the sheet (maquette: #FFF8EE), its thin edge (#E4D3B8). */
@@ -90,7 +90,7 @@ internal fun reactionLabel(reaction: String): Int = when (reaction) {
 data class ReactorsLine(val names: List<String>, val others: Int)
 
 /**
- * « Toi, Léa et 4 autres »: me first ([you]), then the others by first name. Three names when there
+ * « Toi, Noé et 4 autres »: me first ([you]), then the others by first name. Three names when there
  * are three, else two and the rest counted; a member no longer in the family is only counted.
  */
 fun reactorsLine(thread: GazetteThread, meId: String, you: String, memberOf: (String) -> Member?): ReactorsLine {
@@ -101,7 +101,7 @@ fun reactorsLine(thread: GazetteThread, meId: String, you: String, memberOf: (St
     return ReactorsLine(names, total - names.size)
 }
 
-/** The words of [line]: « Léa », « Léa et Noé », « Léa, Noé et Inès », « Léa, Noé et 4 autres », « 3 réactions ». */
+/** The words of [line]: « Noé », « Noé et Inès », « Noé, Inès et Lou », « Noé, Inès et 4 autres », « 3 réactions ». */
 @Composable
 internal fun reactorsText(line: ReactorsLine): String {
     val names = line.names
@@ -193,7 +193,7 @@ private fun EmojiPile(emojis: List<String>) {
     }
 }
 
-/** « ❤️😂👏 Léa, Alexandrine et 4 autres » under the buttons, 56 dp; a touch opens « Qui a réagi ». */
+/** « ❤️😂👏 Noé, Inès et 4 autres » under the buttons, 56 dp; a touch opens « Qui a réagi ». */
 @Composable
 internal fun ReactorsSummary(thread: GazetteThread, meId: String, ink: Color, onClick: () -> Unit) {
     val memberOf = LocalFeedMember.current

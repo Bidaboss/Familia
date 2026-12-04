@@ -351,7 +351,7 @@ fun FeedSocialBar(
             }
         }
         if (thread.reactions.isNotEmpty()) {
-            // « ❤️😂👏 Léa, Alexandrine et 4 autres »: who gave which reaction.
+            // « ❤️😂👏 Noé, Inès et 4 autres »: who gave which reaction.
             ReactorsSummary(thread, env.me.id, BarInk) { whoLiked = true }
         }
         if (!inDetail) {
