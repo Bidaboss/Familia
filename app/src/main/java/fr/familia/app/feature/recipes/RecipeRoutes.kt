@@ -78,6 +78,7 @@ fun RecipeDetailRoute(container: AppContainer?, currentMember: Member, recipeId:
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(state) { if (state == RecipeDetailUiState.Removed) onBack() }
+    val appContext = LocalContext.current.applicationContext
     val album: AlbumPhotosViewModel = viewModel(
         key = "recipe-photos-$recipeId",
         factory = viewModelFactory {
@@ -94,6 +95,7 @@ fun RecipeDetailRoute(container: AppContainer?, currentMember: Member, recipeId:
                     maxPerMember = RECIPE_PHOTOS,
                     savedState = createSavedStateHandle(),
                     sends = AlbumSends.shared,
+                    background = backgroundPhotoSender(container, appContext),
                 )
             }
         },
