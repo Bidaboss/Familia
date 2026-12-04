@@ -1,15 +1,9 @@
 package fr.familia.app.feature.feed
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -17,9 +11,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -129,7 +121,6 @@ fun feedEventDay(event: Event, today: LocalDate): LocalDate =
 
 /** The day name of the date block (prototype: « SAM » in red) and its number. */
 private val EventDayRed = Fam.Danger
-private val EventDayInk = Fam.Ink
 
 /** « ✓ J'y vais » (prototype: brown #3A2A1A, radius 22). */
 private val EventGoingBrown = Fam.Ink
@@ -152,84 +143,41 @@ class EventFeedCard(
     @Composable
     override fun Content(context: FeedContext) {
         val navigation = LocalFeedNavigation.current
-        val tone = FeedTone.Lilac
         val day = feedEventDay(event, context.today)
         var answered by remember(event.id) { mutableStateOf(false) }
         val scope = rememberCoroutineScope()
         val author = context.member(event.authorId)
-        FeedCardShell(
-            tag = FeedTag.Event,
-            tone = tone,
+        val dayLabel = dayShortLabel(day, context.today)
+        // The ticket (maquette tuiles-compact-v1, « Go A » of 04/12): the title once, in the body.
+        FeedEventTicket(
+            member = author,
+            title = (author?.firstName ?: event.authorName) + " " + stringResource(R.string.feed_action_planned_event),
+            time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+            weekday = frenchDate(day, "EEE").removeSuffix(".").uppercase(Locale.FRANCE),
+            dayOfMonth = day.dayOfMonth,
+            eventTitle = event.title,
+            whenLabel = event.time?.let { "$dayLabel · ${formatTime(it)}" } ?: dayLabel,
+            dayInk = EventDayRed,
             onOpen = { navigation.onOpenEvent(event.id) },
-            // The same top as the other cards (prototype): « **Alix** a planifié Repas », « 📅 7 h 40 ».
-            header = author?.let { who ->
-                {
-                    FeedHeader(
-                        member = who,
-                        name = who.firstName,
-                        action = stringResource(R.string.feed_action_planned, event.title),
-                        emoji = "📅",
-                        time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
-                    )
-                }
-            },
         ) {
-            // The white block of the date (prototype: « SAM » in red, « 28 » large, 46 × 50, radius 12),
-            // the title, when, then « J'y vais » for who has not answered.
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Column(
-                    Modifier
-                        .widthIn(min = 46.dp)
-                        .heightIn(min = 50.dp)
-                        .clip(FamRadius.SmallShape)
-                        .background(Color.White)
-                        .padding(horizontal = 6.dp, vertical = 4.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.Center,
-                ) {
-                    Text(
-                        frenchDate(day, "EEE").removeSuffix(".").uppercase(Locale.FRANCE),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.ExtraBold,
-                        color = EventDayRed,
-                    )
-                    Text(day.dayOfMonth.toString(), style = MaterialTheme.typography.titleLarge, color = EventDayInk)
-                }
-                Column(Modifier.weight(1f)) {
-                    Text(
-                        event.title,
-                        style = MaterialTheme.typography.titleMedium,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    val dayLabel = dayShortLabel(day, context.today)
-                    Text(
-                        event.time?.let { "$dayLabel · ${formatTime(it)}" } ?: dayLabel,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-            run {
-                if (canAnswer && !answered && !context.readOnly && rsvps != null && !event.date.isBefore(context.today)) {
-                    Button(
-                        onClick = {
-                            answered = true
-                            scope.launch {
-                                try {
-                                    rsvps.setRsvp(event.id, context.me.id, RsvpStatus.Yes, context.me.id)
-                                } catch (e: CancellationException) {
-                                    throw e
-                                } catch (_: Exception) {
-                                    answered = false
-                                }
+            if (canAnswer && !answered && !context.readOnly && rsvps != null && !event.date.isBefore(context.today)) {
+                Button(
+                    onClick = {
+                        answered = true
+                        scope.launch {
+                            try {
+                                rsvps.setRsvp(event.id, context.me.id, RsvpStatus.Yes, context.me.id)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (_: Exception) {
+                                answered = false
                             }
-                        },
-                        shape = FamRadius.Circle,
-                        colors = ButtonDefaults.buttonColors(containerColor = EventGoingBrown, contentColor = Color.White),
-                        modifier = Modifier.heightIn(min = 56.dp),
-                    ) { Text("✓ " + stringResource(R.string.feed_event_going), fontWeight = FontWeight.ExtraBold) }
-                }
+                        }
+                    },
+                    shape = FamRadius.Circle,
+                    colors = ButtonDefaults.buttonColors(containerColor = EventGoingBrown, contentColor = Color.White),
+                    modifier = Modifier.padding(top = 10.dp).heightIn(min = 56.dp),
+                ) { Text("✓ " + stringResource(R.string.feed_event_going), fontWeight = FontWeight.ExtraBold) }
             }
         }
     }

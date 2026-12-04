@@ -32,6 +32,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
@@ -193,9 +195,13 @@ private fun EmojiPile(emojis: List<String>) {
     }
 }
 
-/** « ❤️😂👏 Noé, Inès et 4 autres » under the buttons, 56 dp; a touch opens « Qui a réagi ». */
+/**
+ * « ❤️😂👏 Noé, Inès et 4 autres » under the buttons, one line of 32 dp in the tile (maquette
+ * tuiles-compact-v1, « Go A » of 04/12); its touch keeps 56 dp, over the room around it. A touch
+ * opens « Qui a réagi ».
+ */
 @Composable
-internal fun ReactorsSummary(thread: GazetteThread, meId: String, ink: Color, onClick: () -> Unit) {
+internal fun ReactorsSummary(thread: GazetteThread, meId: String, ink: Color, slim: Boolean = true, onClick: () -> Unit) {
     val memberOf = LocalFeedMember.current
     val line = reactorsLine(thread, meId, stringResource(R.string.feed_reactors_you), memberOf)
     val text = reactorsText(line)
@@ -203,7 +209,7 @@ internal fun ReactorsSummary(thread: GazetteThread, meId: String, ink: Color, on
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .heightIn(min = 56.dp)
+            .then(if (slim) Modifier.slimLine(REACTORS_LINE, 56.dp) else Modifier.heightIn(min = 56.dp))
             .clip(FamRadius.CardShape)
             .clickable(onClickLabel = title, role = Role.Button, onClick = onClick)
             .padding(horizontal = 8.dp)
@@ -216,6 +222,20 @@ internal fun ReactorsSummary(thread: GazetteThread, meId: String, ink: Color, on
         Spacer(Modifier.width(10.dp))
         Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
+}
+
+/** The height the line of who reacted takes in a tile. */
+internal val REACTORS_LINE = 32.dp
+
+/**
+ * Takes [height] in the layout but is measured and touched [touch] high, centered on its place: the
+ * line stays short in the tile, its touch target keeps the size of the project.
+ */
+internal fun Modifier.slimLine(height: Dp, touch: Dp): Modifier = layout { measurable, constraints ->
+    val tall = touch.roundToPx()
+    val placeable = measurable.measure(constraints.copy(minHeight = tall, maxHeight = maxOf(tall, constraints.maxHeight)))
+    val shown = height.roundToPx().coerceAtMost(placeable.height)
+    layout(placeable.width, shown) { placeable.place(0, (shown - placeable.height) / 2) }
 }
 
 /** « Qui a réagi » in its cream sheet. */

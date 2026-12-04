@@ -4120,7 +4120,8 @@
     <string name="feed_refresh">Actualiser</string>
     <string name="feed_label_planning">Planning</string>
     <!-- The top of a card of la gazette (prototype, .fh): « Prénom » in bold, then what they did. -->
-    <string name="feed_action_planned">a planifié %1$s</string>
+    <!-- Tuile événement compacte (04/12) : le titre n'est plus répété dans le bandeau. -->
+    <string name="feed_action_planned_event">a planifié un événement</string>
     <string name="feed_action_deal">a partagé un bon plan</string>
     <string name="feed_action_address">a partagé une bonne adresse</string>
     <plurals name="feed_mosaic_photos">

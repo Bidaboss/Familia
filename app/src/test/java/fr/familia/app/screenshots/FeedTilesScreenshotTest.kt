@@ -12,12 +12,15 @@ import com.github.takahirom.roborazzi.captureRoboImage
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.data.GazetteThreadRepository
+import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.feature.feed.AlbumFeedCard
+import fr.familia.app.feature.feed.EventFeedCard
 import fr.familia.app.feature.feed.FeedAlbum
 import fr.familia.app.feature.feed.FeedContext
 import fr.familia.app.feature.feed.FeedList
@@ -36,6 +39,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
 import java.time.LocalDate
+import java.time.LocalTime
 
 /**
  * Les tuiles photos et envies (maquettes tuiles-membres-v2 et tuiles-envies-v4, 04/12), on the photo
@@ -61,7 +65,18 @@ class FeedTilesScreenshotTest {
         )
         val two = WishesDay("l1", "b", today.minusDays(1), listOf("Fusée en briques", "Toupie lumineuse"), Instant.parse("2026-12-03T17:48:00Z"))
         return FeedState(
-            cards = listOf(AlbumFeedCard(album, today, photos), WishesFeedCard(many), WishesFeedCard(two)),
+            cards = listOf(
+                EventFeedCard(
+                    Event(
+                        "e2", "Goûter du dimanche", today.plusDays(2), LocalTime.of(15, 30), null, null,
+                        EventTarget.ForFamily, "b", "Noé", createdAt = Instant.parse("2026-12-04T21:59:00Z"),
+                    ),
+                    canAnswer = false, rsvps = null, comments = null,
+                ),
+                AlbumFeedCard(album, today, photos),
+                WishesFeedCard(many),
+                WishesFeedCard(two),
+            ),
             context = FeedContext(adult, family, today, false),
             unseen = 0,
             canLoadMore = false,
@@ -72,7 +87,7 @@ class FeedTilesScreenshotTest {
     }
 
     private object Threads : GazetteThreadRepository {
-        override fun observe(threadId: String): Flow<GazetteThread> = flowOf(GazetteThread(reactions = mapOf("b" to "💛")))
+        override fun observe(threadId: String): Flow<GazetteThread> = flowOf(GazetteThread(reactions = mapOf("a" to "🎉", "b" to "🥳"), commentCount = 1))
         override suspend fun react(threadId: String, memberId: String, reaction: String?) = Unit
     }
 
