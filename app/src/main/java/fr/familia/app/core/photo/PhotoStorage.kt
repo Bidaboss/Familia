@@ -34,6 +34,9 @@ interface PhotoStorage {
 
     suspend fun delete(path: String)
 
+    /** Whether a file is already at [path]: a send that starts again skips what arrived before. */
+    suspend fun exists(path: String): Boolean = false
+
     /** The file itself, for a share that carries the photo (récit 31); null when it is too big or unreadable. */
     suspend fun bytes(path: String, maxBytes: Long = SHARE_PHOTO_MAX_BYTES): ByteArray? = null
 }
@@ -97,6 +100,13 @@ class FirebasePhotoStorage(
     }
 
     override fun knownUrl(path: String): String? = links.known(path)
+
+    override suspend fun exists(path: String): Boolean = try {
+        storage.reference.child(path).metadata.await()
+        true
+    } catch (e: StorageException) {
+        if (e.errorCode == StorageException.ERROR_OBJECT_NOT_FOUND) false else throw e
+    }
 
     override suspend fun delete(path: String) {
         storage.reference.child(path).delete().await()

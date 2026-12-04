@@ -32,6 +32,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.theme.Fam
 
 /**
  * « Ajout rapide » during the trip (récit 104, règle 35, DESIGN-90 A): what is added goes under the
@@ -57,7 +58,7 @@ fun QuickAddButton(quick: QuickAdd) {
         onClick = { open = true },
         shape = androidx.compose.foundation.shape.CircleShape,
         containerColor = androidx.compose.ui.graphics.Color.White,
-        contentColor = androidx.compose.ui.graphics.Color(0xFF17333F),
+        contentColor = Fam.Ink,
     ) {
         Icon(Icons.Outlined.PhotoCamera, contentDescription = label)
     }

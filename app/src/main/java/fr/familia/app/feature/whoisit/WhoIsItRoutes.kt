@@ -29,6 +29,7 @@ import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.home.HomeChip
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.Serializable
+import fr.familia.app.core.photo.backgroundPhotoSender
 
 @Serializable
 data object WhoIsItDestination
@@ -106,6 +107,7 @@ fun WhoIsItPostRoute(container: AppContainer?, currentMember: Member, postId: St
 @Composable
 fun WhoIsItEditRoute(container: AppContainer?, currentMember: Member, onPublished: (String) -> Unit, onBack: () -> Unit) {
     val online = (LocalContext.current.applicationContext as? FamiliaApplication)?.networkMonitor?.isOnline ?: flowOf(true)
+    val context = LocalContext.current.applicationContext
     val viewModel: WhoIsItEditViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
@@ -117,6 +119,7 @@ fun WhoIsItEditRoute(container: AppContainer?, currentMember: Member, onPublishe
                     savedState = createSavedStateHandle(),
                     isOnline = online,
                     storage = container?.photoStorage,
+                    background = backgroundPhotoSender(container, context),
                 )
             }
         },

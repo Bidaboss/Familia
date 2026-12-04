@@ -1,5 +1,8 @@
 package fr.familia.app.feature.albums
 
+import fr.familia.app.core.video.VideoPlayerSheet
+import fr.familia.app.core.video.VideoThumbnail
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
@@ -64,6 +67,7 @@ import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.ZoomablePhoto
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.feed.FeedSocial
 import fr.familia.app.feature.feed.FeedSocialBar
@@ -79,7 +83,7 @@ import kotlinx.coroutines.launch
  * whole width. A swipe goes to the next or the previous photo of the album, never round; the
  * chevrons ‹ › of 56 dp do the same for who does not swipe. Pinch or double touch to zoom; a zoomed
  * photo moves instead of changing. A swipe down closes. Under it, who added it and when, then
- * « ♡ 8 J'aime » and « Qui a aimé ? », the very ones of the gazette on the same thread
+ * « ♡ J'aime » and who reacted, the very ones of the gazette on the same thread
  * (gazetteThreads): one J'aime per photo, wherever it is seen.
  *
  * [photos] are those loaded so far; [total] counts the whole album, and [onLoadMore] is asked for
@@ -94,7 +98,7 @@ fun AlbumPhotoViewer(
     onClose: () -> Unit,
     /** The J'aime of the gazette; null without Firebase (previews): no bar. */
     social: FeedSocialEnv? = null,
-    /** A member of the family, for « Qui a aimé ? ». */
+    /** A member of the family, for « Qui a réagi ». */
     memberOf: (String) -> Member? = { null },
     /** What I may do with each photo: the ⋯ shows only what is allowed (spec Albums v2, Droits). */
     rights: (IndexedPhoto) -> AlbumPhotoRights = { AlbumPhotoRights.None },
@@ -120,6 +124,7 @@ fun AlbumPhotoViewer(
         val closeAt = with(LocalDensity.current) { 120.dp.toPx() }
         val photo = photos.getOrNull(page)
         var commenting by rememberSaveable { mutableStateOf<String?>(null) }
+        var playing by rememberSaveable { mutableStateOf<String?>(null) }
         Box(
             Modifier
                 .fillMaxSize()
@@ -137,8 +142,17 @@ fun AlbumPhotoViewer(
                 // The photo before and the one after load too (spec, Performance n° 4).
                 beyondViewportPageCount = 1,
             ) { index ->
-                ZoomablePhoto(photos[index].path, stringResource(R.string.album_photo_by, photos[index].authorName))
+                val shown = photos[index]
+                if (shown.isVideo) {
+                    // A video (récit 120): its thumbnail with ▶, touched it plays with its sound.
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        VideoThumbnail(shown.thumbPath, { playing = shown.path }, Modifier.fillMaxWidth().aspectRatio(1f), shown.videoMs)
+                    }
+                } else {
+                    ZoomablePhoto(shown.path, stringResource(R.string.album_photo_by, shown.authorName))
+                }
             }
+            playing?.let { path -> VideoPlayerSheet(path, onClose = { playing = null }) }
             ViewerButton(
                 onClick = onClose,
                 label = stringResource(R.string.photo_viewer_close),
@@ -157,7 +171,7 @@ fun AlbumPhotoViewer(
                     color = Color.White,
                     modifier = Modifier
                         .padding(end = 8.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(FamRadius.SmallShape)
                         .background(Color.Black.copy(alpha = 0.55f))
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                 )
@@ -233,7 +247,7 @@ private fun PhotoCommentsButton(threadId: String, social: FeedSocialEnv, onClick
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(28.dp))
+            .clip(FamRadius.Circle)
             .clickable(role = Role.Button, onClick = onClick)
             .wrapContentHeight(Alignment.CenterVertically)
             .padding(horizontal = 16.dp, vertical = 8.dp),

@@ -1,5 +1,19 @@
 package fr.familia.app.feature.feed
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -9,53 +23,66 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.rememberCoroutineScope
-import kotlinx.coroutines.launch
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.createSavedStateHandle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.currentDayFlow
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.photo.LocalPhotoRetry
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.viewas.LocalViewAs
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.onEach
-import androidx.compose.runtime.mutableStateMapOf
-import java.time.Instant
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.SkeletonFeed
 import fr.familia.app.core.ui.rememberFabScroll
+import fr.familia.app.core.ui.rememberTick
+import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.feature.yearago.rememberYearAgoMemory
+import fr.familia.app.feature.yearinreview.openableReviewYear
+import java.time.Instant
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
 
 /** The fil as the Accueil holds it: the cards (null while they load) and the badge of « Le fil ». */
 class FeedState(
@@ -67,13 +94,19 @@ class FeedState(
     val onSeen: () -> Unit,
     /** J'aime and comments under the cards (récit 115); null without Firebase. */
     val social: FeedSocialEnv? = null,
+    /** Pull to refresh (AUDIT-8): reads the gazette again; null where it cannot (previews, tests). */
+    val onRefresh: (() -> Unit)? = null,
+    /** True from the pull until the fresh cards are there. */
+    val refreshing: Boolean = false,
+    /** Goes up at each pull: the photos that could not load try again ([LocalPhotoRetry]). */
+    val refreshCount: Int = 0,
 )
 
 /** The brown of « ＋ Publier » (brief §3: « brun très foncé, texte clair »). */
-private val PublishBrown = Color(0xFF3A2A1A)
+private val PublishBrown = Fam.Ink
 
-/** « Voir plus ancien » goes back 14 days each time, 12 weeks at most. */
-private const val MAX_PAGES = 6
+/** The cream glass of « Voir plus ancien » and of the refresh circle, readable on the photo. */
+private val GlassCream = Color(0xF2FFFAF2)
 
 /**
  * The end of the gazette: the last « Voir plus ancien » brought no card more than the window before.
@@ -88,29 +121,32 @@ internal fun feedEnded(pages: Int, loaded: Map<Int, Int>): Boolean {
 
 @Composable
 fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
-    val families = remember(container) { container?.memberRepository?.observeFamily()?.catch { } ?: flowOf(null) }
-    val family by families.collectAsStateWithLifecycle(initialValue = null)
-    val days = remember { currentDayFlow() }
-    val today by days.collectAsStateWithLifecycle(initialValue = familyToday())
-    var pages by rememberSaveable(key = "gazette-pages") { mutableIntStateOf(1) }
-    val now = remember(pages, today) { Instant.now() }
-    val sources = rememberFeedSources(container, me, family, today)
-    // How many cards each window brought: « Voir plus ancien » goes once going back brings nothing
-    // more (l'admin, 29/11: « ne pas mettre "Voir plus ancien" quand c'est la fin »).
-    val loaded = remember { mutableStateMapOf<Int, Int>() }
-    val flow: Flow<List<FeedCard>> = remember(sources, pages, now) {
-        val window = FeedWindow(pages, now)
-        if (sources.isEmpty()) {
-            flowOf(emptyList())
-        } else {
-            combine(sources.map { source -> source.cards(window).catch { emit(emptyList()) } }) { lists -> mergeFeed(lists.toList()) }
-        }.onEach { loaded[window.pages] = it.size }
-    }
-    // Back from a publication the gazette comes back at once, where it was (l'admin, 26/11): the last
-    // cards of this member show while the fresh ones load, so the list is never empty (and scrolled to
-    // the top) for a moment.
-    val cards by flow.collectAsStateWithLifecycle(initialValue = FeedCardsMemory.of(me.id))
-    LaunchedEffect(cards) { cards?.let { FeedCardsMemory.keep(me.id, it) } }
+    // Out of the screen (AUDIT-5): the sources stay open while the member goes to a page and back.
+    val viewModel: FeedViewModel = viewModel(
+        key = "gazette-${me.id}",
+        factory = viewModelFactory {
+            initializer {
+                FeedViewModel(
+                    memberId = me.id,
+                    families = container?.memberRepository?.observeFamily() ?: flowOf(null),
+                    days = currentDayFlow(),
+                    firstDay = familyToday(),
+                    sourcesOf = { inputs -> feedSources(container, inputs.me, inputs.family, inputs.today, inputs.yearAgo, inputs.reviewYear) },
+                    saved = createSavedStateHandle(),
+                    threads = container?.gazetteThreadRepository,
+                )
+            }
+        },
+    )
+    val today by viewModel.today.collectAsStateWithLifecycle()
+    val yearAgo = rememberYearAgoMemory(container, me)
+    val reviewYear = openableReviewYear(today, forCard = true)
+    SideEffect { viewModel.show(me, yearAgo, reviewYear) }
+    val family by viewModel.family.collectAsStateWithLifecycle()
+    val cards by viewModel.cards.collectAsStateWithLifecycle()
+    val canLoadMore by viewModel.canLoadMore.collectAsStateWithLifecycle()
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    val refreshCount by viewModel.refreshes.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val prefs = remember(context) { FeedPreferences(context.applicationContext) }
     var seenAt by remember(me.id) { mutableStateOf(prefs.seenAt(me.id)) }
@@ -120,11 +156,14 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
         cards = cards,
         context = family?.let { FeedContext(me, it, today, readOnly) },
         unseen = cards?.let { unseenCount(it, seenAt, me.id) } ?: 0,
-        canLoadMore = pages < MAX_PAGES && !feedEnded(pages, loaded),
-        social = remember(container, me, readOnly) {
-            container?.gazetteThreadRepository?.let { FeedSocialEnv(it, container.gazetteCommentRepository, me, readOnly, container) }
+        canLoadMore = canLoadMore,
+        social = remember(container, me, readOnly, viewModel) {
+            viewModel.sharedThreads?.let { FeedSocialEnv(it, container?.gazetteCommentRepository, me, readOnly, container) }
         },
-        onMore = { pages += 1 },
+        onMore = viewModel::more,
+        onRefresh = viewModel::refresh,
+        refreshing = refreshing,
+        refreshCount = refreshCount,
         onSeen = {
             val at = Instant.now()
             seenAt = at
@@ -138,6 +177,7 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
  * « Le fil » (maquette F2 bis): the cards newest first, cut by day, then « Voir plus ancien ». It
  * says when nothing happened in the window.
  */
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun FeedList(
     state: FeedState,
@@ -170,7 +210,7 @@ fun FeedList(
     var anchorOffset by rememberSaveable(key = "gazette-anchor-offset") { mutableIntStateOf(0) }
     var restoring by remember { mutableStateOf(anchorKey != null) }
     if (cards == null || context == null) {
-        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+        SkeletonFeed(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp))
         return
     }
     val todayLabel = stringResource(R.string.feed_day_today)
@@ -234,7 +274,40 @@ fun FeedList(
             }
         }
     }
-    Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
+    val tick = rememberTick()
+    val pull = rememberPullToRefreshState()
+    val refreshLabel = stringResource(R.string.feed_refresh)
+    val onRefresh = state.onRefresh
+    // The card that grows into its detail (maquette « tablette et carte », partie 2).
+    val reduced = rememberReducedMotion()
+    val opening by rememberUpdatedState(detailKey != null)
+    SharedTransitionLayout(modifier.fillMaxSize().nestedScroll(fab.connection)) {
+    val shared = this
+    Box(Modifier.fillMaxSize()) {
+    PullToRefreshBox(
+        isRefreshing = state.refreshing,
+        onRefresh = {
+            tick()
+            onRefresh?.invoke()
+        },
+        state = pull,
+        modifier = Modifier
+            .fillMaxSize()
+            .semantics {
+                if (onRefresh != null) customActions = listOf(CustomAccessibilityAction(refreshLabel) { onRefresh(); true })
+            },
+        // Cream glass and dark brown ink, over the photo of the theme and under nothing.
+        indicator = {
+            PullToRefreshDefaults.Indicator(
+                state = pull,
+                isRefreshing = state.refreshing,
+                containerColor = GlassCream,
+                color = PublishBrown,
+                modifier = Modifier.align(Alignment.TopCenter).zIndex(1f),
+            )
+        },
+    ) {
+    CompositionLocalProvider(LocalPhotoRetry provides state.refreshCount) {
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -275,7 +348,11 @@ fun FeedList(
                     LocalFeedCardSocial provides card.social,
                     LocalFeedCardDetail provides openDetail,
                 ) {
-                    card.Content(context)
+                    if (openDetail != null && !reduced) {
+                        GrowingCard(card.key, detailKey != card.key, shared, { opening }) { card.Content(context) }
+                    } else {
+                        card.Content(context)
+                    }
                 }
             }
         }
@@ -284,14 +361,16 @@ fun FeedList(
                 // A button of cream glass, dark brown text (prototype), readable on the photo.
                 Button(
                     onClick = state.onMore,
-                    shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xF2FFFAF2), contentColor = PublishBrown),
+                    shape = FamRadius.LargeShape,
+                    colors = ButtonDefaults.buttonColors(containerColor = GlassCream, contentColor = PublishBrown),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 ) {
                     Text(stringResource(R.string.feed_more), fontWeight = FontWeight.ExtraBold)
                 }
             }
         }
+    }
+    }
     }
     if (pinned != null && top != null && topGone) {
         Box(Modifier.align(Alignment.TopCenter).padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) {
@@ -308,10 +387,66 @@ fun FeedList(
             modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin),
         )
     }
-    val social = detail?.social
-    if (detail != null && social != null && state.social != null) {
-        FeedCardDetail(detail, social, context, state.social, onClose = { detailKey = null })
+    // The last detail shown, still drawn while it closes (detailKey is already null then).
+    val kept = remember { arrayOfNulls<FeedCard>(1) }
+    if (detail != null) kept[0] = detail
+    val open = detail?.social != null && state.social != null
+    AnimatedVisibility(open, enter = fadeIn(tween(CARD_OPEN_MILLIS)), exit = fadeOut(tween(CARD_CLOSE_MILLIS))) {
+        // The gazette behind darkens by 8 % while the card grows.
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.08f)))
     }
+    AnimatedVisibility(
+        open,
+        enter = if (reduced) detailEnter(true) else EnterTransition.None,
+        exit = if (reduced) detailExit(true) else ExitTransition.None,
+    ) {
+        val card = detail ?: kept[0]
+        val social = card?.social
+        if (card != null && social != null && state.social != null) {
+            val growing = if (reduced) null else FeedShared(shared, this, card.key) { opening }
+            CompositionLocalProvider(LocalFeedShared provides growing) {
+                FeedCardDetail(
+                    card,
+                    social,
+                    context,
+                    state.social,
+                    onClose = { detailKey = null },
+                    modifier = Modifier.feedSharedCard(growing, detail = true),
+                    shown = open,
+                )
+            }
+        }
+    }
+    }
+    }
+}
+
+/**
+ * A card of the list that can grow into its detail: hidden while its detail is open, its place kept
+ * so that the gazette does not move under the detail, and found again when it closes.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun GrowingCard(
+    key: String,
+    visible: Boolean,
+    scope: SharedTransitionScope,
+    opening: () -> Boolean,
+    content: @Composable () -> Unit,
+) {
+    val density = LocalDensity.current
+    var kept by remember { mutableIntStateOf(0) }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .then(if (visible) Modifier.onSizeChanged { kept = it.height } else Modifier.height(with(density) { kept.toDp() })),
+    ) {
+        AnimatedVisibility(visible, enter = EnterTransition.None, exit = ExitTransition.None) {
+            val growing = FeedShared(scope, this, key, opening)
+            CompositionLocalProvider(LocalFeedShared provides growing) {
+                Box(Modifier.feedSharedCard(growing, detail = false)) { content() }
+            }
+        }
     }
 }
 

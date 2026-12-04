@@ -1084,6 +1084,8 @@ Les photos du voyage (récit 15). Chaque participant a 30 places, numérotées d
 
 Photos dans Storage : `trips/{tripId}/{authorId}/{slot}.jpg` (1600 px au plus, environ 300 Ko, 512 Ko au plus) et `{slot}-thumb.jpg` (400 px, environ 30 Ko, 64 Ko au plus), sans données EXIF, donc sans lieu. L'appli envoie les deux fichiers avant d'écrire le document. Si un envoi a été coupé, l'auteur peut renvoyer une place dont le document n'existe pas.
 
+Vidéos des albums (événements et voyages) : les places 31 et 32 de chaque personne sont ses deux vidéos. Le document porte en plus `videoMs` (durée, 1 à 90 000 ms, obligatoire pour 31 et 32, interdit de 1 à 30). Il est écrit avant les fichiers : `{slot}.mp4` (H.264 720p, 20 Mo au plus) et `{slot}-thumb.jpg` (64 Ko au plus), envoyés ensuite en arrière-plan. La ligne de `albumPhotos` d'une vidéo a `path` vers le `.mp4` et `videoMs`.
+
 Droits : les lecteurs du voyage voient les photos, dans Firestore comme dans Storage. Chaque participant, enfant compris, ajoute les siennes. Supprimer une photo (récit 121) : son auteur, les adultes responsables de l'enfant qui l'a ajoutée et l'admin principal, jamais la photo d'un autre adulte, même pour le créateur du voyage. L'auteur et l'admin retirent les fichiers d'abord, puis le document ; un adulte responsable retire le document seul (Storage ne sait pas qui s'occupe d'un enfant). `onTripPhotoDeleted` retire toujours ensuite les deux fichiers, la photo des « mots de l'étape » qui la citent et la carte de la gazette de ce jour (`album:trips:{tripId}:{jour}`) quand il n'y reste plus de photo. Une photo n'est jamais modifiée : une fois son document écrit, ses fichiers ne peuvent plus être renvoyés. Tests : `firebase/tests/trips.test.mjs` et `firebase/tests/storage.test.mjs`.
 
 ### `trips/{tripId}/voiceNotes/{noteId}` (récit 104, règle 35)
@@ -1618,7 +1620,7 @@ Derrière l'interrupteur `myReminders`, éteint par défaut. Interrupteur étein
 
 ### `gazetteThreads/{threadId}`
 Une carte de la gazette, par sa clé : la clé de la `FeedCard` où « / » devient « : » (`post:p1`, `help:r1`, `wishes:m3:2026-11-25`, `album:trips:t1:2026-11-20`, `film:t1:f1`). Le document naît au premier J'aime ou au premier commentaire.
-- `reactions` : `{ memberId: '💛' | '🎉' | '👏' | '🔥' }`, chacun écrit ou retire seulement la sienne.
+- `reactions` : `{ memberId: '❤️' | '😂' | '👏' | '😮' | '😢' | '🎉' }` (six réactions depuis le 04/12), chacun écrit, change ou retire seulement la sienne. Les règles acceptent encore `'💛'` et `'🔥'` d'avant, que l'appli lit comme `'❤️'` (pas de réécriture de la base) ; une réaction compte comme un J'aime partout.
 - `commentCount`, `last` (les 2 derniers commentaires : `id`, `authorId`, `authorName`, `text` coupé à 200 caractères, `createdAt`) : tenus par le serveur seul (`onGazetteCommentWritten`, `onGazetteCommentRemoved`).
 - Lecture : qui voit la carte. Toute la famille (une publication seulement tant qu'elle existe), sauf un coup de main (`viewerIds` de la demande, et l'admin principal ; `poll:{pollId}` pour un coup de main demandé par sondage, récit 129 bis : `viewerIds` du sondage, et l'admin principal), les photos et le film d'un voyage (`readerIds` du voyage), et les envies d'un membre, jamais lues par ce membre. Un autre type de carte est refusé.
 - Les événements et les recettes gardent leurs propres commentaires : leur fil ne prend que des J'aime. Les mots d'étape (cœurs et commentaires à eux) et les anciennes bonnes nouvelles (retirées au lot 2) n'ont pas de fil.

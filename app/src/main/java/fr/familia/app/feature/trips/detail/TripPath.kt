@@ -31,7 +31,6 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -73,6 +72,7 @@ import fr.familia.app.core.ui.frenchDate
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import fr.familia.app.core.theme.FamRadius
 
 private val weekdayShort = DateTimeFormatter.ofPattern("EEE d", Locale.FRANCE)
 
@@ -93,7 +93,7 @@ fun TripDayStrip(days: List<LocalDate>, chosen: LocalDate, today: LocalDate, onC
     ) {
         itemsIndexed(days, key = { _, day -> day.toEpochDay() }) { index, day ->
             val isChosen = day == chosen
-            val shape = RoundedCornerShape(16.dp)
+            val shape = FamRadius.CardShape
             val spoken = stringResource(R.string.trip_day_spoken, index + 1, frenchDate(day, "EEEE d MMMM"))
             Column(
                 modifier = Modifier

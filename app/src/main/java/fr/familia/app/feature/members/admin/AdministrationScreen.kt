@@ -59,14 +59,14 @@ import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.rememberFabScroll
+import fr.familia.app.feature.defis.admin.DefiListSection
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.members.MembersViewModel.Companion.MAX_HOUSEHOLD_NAME
 import fr.familia.app.feature.members.RenameHouseholdDialog
-import fr.familia.app.feature.defis.admin.DefiListSection
 
 /**
  * The Administration menu of the admin principal (PRD, récit 1 ter), v2 (spec
@@ -140,7 +140,7 @@ fun AdministrationScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                AdministrationUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                AdministrationUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
                 AdministrationUiState.Error -> EmptyState(
                     icon = Icons.Outlined.AdminPanelSettings,
                     title = stringResource(R.string.members_error_title),

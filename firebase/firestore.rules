@@ -1069,7 +1069,8 @@ service cloud.firestore {
     // a coup de main and a coup de main asked by sondage (their viewerIds), the photos, the films and the stories of a trip (its readerIds), and the
     // envies of a member, never shown to that member (PRD 67 quater). Unknown kinds are refused.
     //
-    // reactions is a map memberId -> one of 💛 🎉 👏 🔥 (PRD 119 f): each member sets or removes only
+    // reactions is a map memberId -> one of ❤️ 😂 👏 😮 😢 🎉 (maquette du 04/12; 💛 and 🔥 of before
+    // still taken from the older APK, read as ❤️): each member sets or removes only
     // their own. commentCount and last (the 2 latest comments, for the card) are kept by the server
     // alone (onGazetteCommentWritten). The events and the recipes keep their own comments: their
     // thread takes the J'aime only. The words of a step (hearts and comments of their own) and the
@@ -1129,7 +1130,7 @@ service cloud.firestore {
     }
 
     function isReaction(value) {
-      return value in ['💛', '🎉', '👏', '🔥'];
+      return value in ['❤️', '😂', '👏', '😮', '😢', '🎉', '💛', '🔥'];
     }
 
     // Only my own J'aime moves: added, changed or removed, and nothing else of the thread.
@@ -3012,14 +3013,17 @@ service cloud.firestore {
     // from the EXIF of the file; never after now, never before 2001 (a clock never set).
     // more: the fields one album adds to that shape (a trip: stepId), [] for the others.
     function isValidAlbumPhoto(p, photoId, more) {
-      return p.keys().hasOnly(['authorId', 'authorName', 'slot', 'createdAt', 'takenAt'].concat(more))
+      return p.keys().hasOnly(['authorId', 'authorName', 'slot', 'createdAt', 'takenAt', 'videoMs'].concat(more))
         && (!('takenAt' in p) || (p.takenAt is timestamp
             // A day of margin: the clock of a phone may be a little ahead of the server's.
             && p.takenAt <= request.time + duration.value(1, 'd')
             && p.takenAt >= timestamp.date(2001, 1, 1)))
         && p.authorId == myMemberId()
         && p.authorName == me().firstName
-        && p.slot >= 1 && p.slot <= 30
+        && p.slot >= 1 && p.slot <= 32
+        // Places 31 and 32 are the two videos of a member (videoMs, 1 min 30 at most), 1 to 30 photos.
+        && (p.slot > 30) == ('videoMs' in p)
+        && (p.slot <= 30 || (p.videoMs is int && p.videoMs > 0 && p.videoMs <= 90000))
         && photoId == p.authorId + '_' + string(p.slot)
         && p.createdAt == request.time;
     }

@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.PhotoAlbum
@@ -39,7 +38,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -55,9 +53,11 @@ import fr.familia.app.feature.trips.CoverSearch
 import fr.familia.app.feature.trips.PlaceCover
 import fr.familia.app.feature.trips.map.GeoPoint
 import kotlinx.coroutines.launch
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
-private val CoverBlue = Color(0xFF17333F)
-private val CoverCream = Color(0xFFFBF5EA)
+private val CoverBlue = Fam.Ink
+private val CoverCream = Fam.Cream
 
 /**
  * Récit 140: the photo of a step at the top of its page, the one chosen when there is one, else the
@@ -96,7 +96,7 @@ internal fun StepCoverBanner(row: TimelineRow.Destination, actions: TimelineActi
             }
         }
     }
-    Box(Modifier.fillMaxWidth().height(170.dp).clip(RoundedCornerShape(24.dp))) {
+    Box(Modifier.fillMaxWidth().height(170.dp).clip(FamRadius.LargeShape)) {
         PlaceCover(
             place = name,
             point = point,
@@ -220,7 +220,7 @@ private fun AlbumCoverSheet(photos: List<AlbumPhoto>, onPick: (AlbumPhoto) -> Un
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(FamRadius.SmallShape)
                         .clickable(role = Role.Button, onClickLabel = stringResource(R.string.step_cover_pick)) { onPick(photo) },
                 )
             }

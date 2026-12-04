@@ -12,6 +12,7 @@ import fr.familia.app.FamiliaApplication
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import kotlinx.coroutines.flow.flowOf
+import fr.familia.app.core.photo.backgroundPhotoSender
 
 /** Connects the publishing form to its ViewModel, and closes it once published. */
 @Composable
@@ -25,6 +26,7 @@ fun GoodNewsEditRoute(
     onBack: () -> Unit,
 ) {
     val online = (LocalContext.current.applicationContext as? FamiliaApplication)?.networkMonitor?.isOnline ?: flowOf(true)
+    val context = LocalContext.current.applicationContext
     val viewModel: GoodNewsEditViewModel = viewModel(
         key = "goodNewsEdit-$postId-$forChallenge",
         factory = viewModelFactory {
@@ -33,6 +35,7 @@ fun GoodNewsEditRoute(
                     container?.goodNewsRepository, container?.memberRepository, container?.photoUploader,
                     currentMember.id, postId, online,
                     tree = container?.treeRepository, linkToChallenge = forChallenge,
+                    background = backgroundPhotoSender(container, context),
                 )
             }
         },

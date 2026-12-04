@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.MaterialTheme
@@ -29,6 +28,7 @@ import fr.familia.app.core.place.PlaceArticle
 import fr.familia.app.core.place.PlaceArticles
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.feature.trips.TripTile
+import fr.familia.app.core.theme.FamRadius
 
 /** What the tile shows while it asks the web. */
 private sealed interface ArticleState {
@@ -68,7 +68,7 @@ private fun ArticleTile(place: String, articles: PlaceArticles?, title: String, 
         ArticleState.None -> Unit
         ArticleState.Loading -> TripTile(Icons.Outlined.Place, title) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                repeat(3) { Box(Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(7.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) }
+                repeat(3) { Box(Modifier.fillMaxWidth().height(14.dp).clip(FamRadius.SmallShape).background(MaterialTheme.colorScheme.surfaceVariant)) }
             }
             FormHint(stringResource(R.string.place_article_loading))
         }

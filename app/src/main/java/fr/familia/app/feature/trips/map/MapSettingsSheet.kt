@@ -44,6 +44,8 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.R
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /**
  * « Réglages de la carte » (fiche F7, retour E-56): a cream sheet from the bottom over the darkened
@@ -71,7 +73,7 @@ fun MapSettingsSheet(
             Column(
                 Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                    .clip(RoundedCornerShape(topStart = FamRadius.Large, topEnd = FamRadius.Large))
                     .background(SheetCream)
                     // A touch on the sheet itself stays on it.
                     .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {}
@@ -118,7 +120,7 @@ fun MapSettingsSheet(
                         .padding(top = 8.dp)
                         .fillMaxWidth()
                         .height(56.dp)
-                        .clip(RoundedCornerShape(28.dp))
+                        .clip(FamRadius.Circle)
                         .background(SettingsInk)
                         .clickable(role = Role.Button, onClick = onSave),
                     contentAlignment = Alignment.Center,
@@ -138,7 +140,7 @@ private fun SectionTitle(text: String) {
 /** A white tile of the grid, 88 dp high: its preview above, its name below; chosen = a dark border of 3 dp. */
 @Composable
 private fun SettingTile(name: String, chosen: Boolean, modifier: Modifier, onClick: () -> Unit, preview: @Composable () -> Unit) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = FamRadius.CardShape
     Column(
         modifier
             .heightIn(min = 88.dp)
@@ -158,7 +160,7 @@ private fun SettingTile(name: String, chosen: Boolean, modifier: Modifier, onCli
 @Composable
 private fun Preview(flat: Boolean) {
     Box(
-        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(Brush.linearGradient(listOf(Color(0xFFDCE6EC), Color(0xFFB8C7D0)))),
+        Modifier.size(44.dp).clip(FamRadius.SmallShape).background(Brush.linearGradient(listOf(Color(0xFFDCE6EC), Color(0xFFB8C7D0)))),
         contentAlignment = Alignment.Center,
     ) {
         Text(if (flat) "2D" else "3D", color = SettingsInk, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
@@ -167,11 +169,11 @@ private fun Preview(flat: Boolean) {
 
 @Composable
 private fun StylePreview(icon: ImageVector, background: Brush, tint: Color) {
-    Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(background), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(44.dp).clip(FamRadius.SmallShape).background(background), contentAlignment = Alignment.Center) {
         Icon(icon, contentDescription = null, tint = tint)
     }
 }
 
 /** F7: the cream of the sheet and the dark ink, fixed whatever the theme (the sheet sits on the map). */
 private val SheetCream = Color(0xFFFBF4EA)
-private val SettingsInk = Color(0xFF1E1B18)
+private val SettingsInk = Fam.Ink

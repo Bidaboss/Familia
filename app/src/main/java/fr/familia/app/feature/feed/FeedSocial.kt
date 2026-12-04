@@ -3,12 +3,11 @@ package fr.familia.app.feature.feed
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.ui.graphics.Color
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -21,12 +20,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -46,11 +42,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -60,7 +57,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -68,17 +65,9 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
-import fr.familia.app.core.ui.MemberAvatar
-import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.EventCommentRepository
 import fr.familia.app.core.data.GazetteReactions
@@ -86,6 +75,9 @@ import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.data.GazetteThreadRepository
 import fr.familia.app.core.data.RecipeRepository
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.rememberTick
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -198,8 +190,8 @@ val LocalFeedCardSocial = staticCompositionLocalOf<FeedSocial?> { null }
 
 /**
  * The look of the bar in a tile of its own (tuiles photos et envies, 04/12): J'aime and Commenter as
- * two pills of [pillHeight] sharing the width, drawn in their 56 dp of touch, their text [ink]; the
- * links and the last comments in [textInk]. No line over the bar.
+ * two pills of [pillHeight] sharing the width, drawn in their 56 dp of touch, their text [ink]; who
+ * reacted and the last comments in [textInk]. No line over the bar.
  */
 data class FeedBarLook(val pill: Color, val ink: Color, val textInk: Color, val pillHeight: androidx.compose.ui.unit.Dp = 48.dp)
 
@@ -215,7 +207,7 @@ const val FEED_COMMENTS_SHOWN = 2
 /** A comment of the gazette: 1 to 500 characters (règles Firestore, isCommentText). */
 const val FEED_COMMENT_MAX = 500
 
-/** The J'aime of [thread], the most given first: what the bar shows beside the count. */
+/** The reactions of [thread], the most given first, then in the order of the six: the pile under the buttons. */
 fun reactionSummary(thread: GazetteThread): List<String> =
     thread.reactions.values.groupingBy { it }.eachCount().entries
         .sortedWith(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { GazetteReactions.indexOf(it.key) })
@@ -271,13 +263,15 @@ fun FeedSocialBar(
         }
     }
     if (inDetail) {
-        // In the detail (fiche D1, retour du 26/11): one large button « ♡ 8 J'aime ».
+        // In the detail (fiche D1, retour du 26/11): one large button « ♡ J'aime ».
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            DetailLikeButton(thread.reactions.size, mine, env.readOnly) { reaction -> react(reaction) }
-            // Who gave them (retour du 29/11): under the button, as on the cards.
-            if (thread.reactions.isNotEmpty()) WhoLikedLink(if (LocalFeedDetailDark.current) DetailCream else BarInk) { whoLiked = true }
+            DetailLikeButton(mine, env.readOnly) { reaction -> react(reaction) }
+            // Who reacted (maquette du 04/12): under the button, as on the cards.
+            if (thread.reactions.isNotEmpty()) {
+                ReactorsSummary(thread, env.me.id, if (LocalFeedDetailDark.current) DetailCream else BarInk) { whoLiked = true }
+            }
         }
-        if (whoLiked) WhoLikedSheet(thread, onClose = { whoLiked = false })
+        if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
         return
     }
     val look = LocalFeedBarLook.current
@@ -292,7 +286,7 @@ fun FeedSocialBar(
     ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
         if (look == null) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        // J'aime, Commenter and « Qui a aimé ? » on one line, the last one going under when it is narrow.
+        // J'aime and Commenter on one line; who reacted under them (maquette du 04/12).
         // In a cream card (« Question de la semaine »), J'aime and Commenter are pills of 44 dp drawn in their 56 dp.
         val pill = look?.pill ?: LocalFeedBarPill.current
         FlowRow(
@@ -300,9 +294,8 @@ fun FeedSocialBar(
             horizontalArrangement = Arrangement.spacedBy(if (pill != null) 8.dp else 0.dp),
             maxItemsInEachRow = if (look != null) 2 else Int.MAX_VALUE,
         ) {
-            val likeLabel = stringResource(R.string.feed_social_like)
-            val count = thread.reactions.size
-            val spoken = if (count > 0) pluralStringResource(R.plurals.feed_social_likes, count, count) else likeLabel
+            val likeLabel = likeLabel(mine)
+            val spoken = likeSpoken(mine)
             val chooseLabel = stringResource(R.string.feed_social_choose)
             Box(Modifier.wide(this)) {
                 Row(
@@ -312,13 +305,13 @@ fun FeedSocialBar(
                         .then(if (look != null) Modifier.fillMaxWidth() else Modifier)
                         .heightIn(min = 56.dp)
                         .widthIn(min = 56.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(FamRadius.CardShape)
                         .barPill(pill, pillHeight)
                         .then(
                             if (env.readOnly) {
                                 Modifier
                             } else {
-                                // A touch gives (or takes back) 💛; a long press chooses among the four (119 f).
+                                // A touch gives (or takes back) ❤️; a long press chooses among the six (04/12).
                                 Modifier.combinedClickable(
                                     onClick = { react(if (mine == null) GazetteReactions.first() else null) },
                                     onLongClick = { choosing = true },
@@ -330,18 +323,13 @@ fun FeedSocialBar(
                             contentDescription = spoken
                             if (!env.readOnly) {
                                 role = Role.Button
-                                stateDescription = if (mine != null) mine else ""
                                 customActions = listOf(CustomAccessibilityAction(chooseLabel) { choosing = true; true })
                             }
                         },
                 ) {
-                    // « ♡ 8 J'aime » (prototype): 18 sp, bold, dark brown, the count from 1.
+                    // « ♡ J'aime », then « ❤️ Tu as réagi » (maquette du 04/12): 18 sp, bold, dark brown.
                     Text(mine ?: "♡", style = style, color = ink)
                     Spacer(Modifier.width(8.dp))
-                    if (count > 0) {
-                        Text("$count", style = style, color = ink)
-                        Spacer(Modifier.width(6.dp))
-                    }
                     Text(
                         likeLabel,
                         style = style,
@@ -350,21 +338,16 @@ fun FeedSocialBar(
                         overflow = TextOverflow.Ellipsis,
                         modifier = if (look != null) Modifier.weight(1f, fill = false) else Modifier,
                     )
-                    if (!env.readOnly) ChooseReactionChevron(ink) { choosing = true }
                 }
-                DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
-                    Row {
-                        GazetteReactions.forEach { reaction ->
-                            DropdownMenuItem(
-                                text = { Text(reaction, style = MaterialTheme.typography.headlineSmall) },
-                                onClick = {
-                                    choosing = false
-                                    react(if (reaction == mine) null else reaction)
-                                },
-                                modifier = Modifier.widthIn(min = 56.dp).heightIn(min = 56.dp),
-                            )
-                        }
-                    }
+                if (choosing) {
+                    ReactionPicker(
+                        mine = mine,
+                        onPick = { reaction ->
+                            choosing = false
+                            react(if (reaction == mine) null else reaction)
+                        },
+                        onDismiss = { choosing = false },
+                    )
                 }
             }
             if (!inDetail && (social.own != null || social.commentable)) {
@@ -375,7 +358,7 @@ fun FeedSocialBar(
                     modifier = Modifier
                         .wide(this)
                         .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(FamRadius.CardShape)
                         .barPill(pill, pillHeight)
                         .then(
                             when {
@@ -401,13 +384,11 @@ fun FeedSocialBar(
                     Text(commentLabel, style = style, color = ink, maxLines = if (look != null) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
                 }
             }
-            if (!inDetail && count > 0 && look == null) {
-                // « Qui a aimé ? » (prototype): who gave which J'aime.
-                WhoLikedLink(BarInk) { whoLiked = true }
-            }
         }
-        // In a tile of its own, under the two pills that take the whole width.
-        if (look != null && thread.reactions.isNotEmpty()) WhoLikedLink(textInk) { whoLiked = true }
+        if (thread.reactions.isNotEmpty()) {
+            // « ❤️😂👏 Noé, Inès et 4 autres »: who gave which reaction.
+            ReactorsSummary(thread, env.me.id, textInk) { whoLiked = true }
+        }
         if (!inDetail) {
             // The 2 last comments; a touch opens the card with all of them (brief §4).
             val shown = comments.last.takeLast(FEED_COMMENTS_SHOWN)
@@ -418,7 +399,7 @@ fun FeedSocialBar(
                         Modifier
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(FamRadius.SmallShape)
                             .combinedClickable(onClickLabel = allLabel, onClick = openComments)
                     } else {
                         Modifier
@@ -427,7 +408,7 @@ fun FeedSocialBar(
                 ) { shown.forEach { FeedCommentText(it) } }
             }
         }
-        if (whoLiked) WhoLikedSheet(thread, onClose = { whoLiked = false })
+        if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
         if (!inDetail && writing && canComment) {
             FeedCommentField(
                 onSend = { text ->
@@ -452,23 +433,33 @@ fun FeedSocialBar(
     }
 }
 
+/** « J'aime », or « Tu as réagi » once I reacted (maquette du 04/12). */
+@Composable
+private fun likeLabel(mine: String?): String =
+    stringResource(if (mine == null) R.string.feed_social_like else R.string.feed_social_reacted)
+
+/** What a reader of the screen says of the button: « J'aime », or « Ta réaction : Rire. Touche pour la retirer ». */
+@Composable
+private fun likeSpoken(mine: String?): String =
+    if (mine == null) stringResource(R.string.feed_social_like) else stringResource(R.string.feed_social_reacted_spoken, stringResource(reactionLabel(mine)))
+
 /**
- * « ♡ 8 J'aime » across the detail (56 dp, radius 28): very dark grey with a lighter outline on the
- * black, the color of the cards on the background of the theme. A touch gives (or takes back) 💛, a
- * long press chooses among the four.
+ * « ♡ J'aime » across the detail (56 dp, radius 28): very dark grey with a lighter outline on the
+ * black, the color of the cards on the background of the theme. A touch gives (or takes back) ❤️, a
+ * long press chooses among the six.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun DetailLikeButton(count: Int, mine: String?, readOnly: Boolean, onReact: (String?) -> Unit) {
+private fun DetailLikeButton(mine: String?, readOnly: Boolean, onReact: (String?) -> Unit) {
     val dark = LocalFeedDetailDark.current
     val background = if (dark) Color(0xFF2A2622) else MaterialTheme.colorScheme.surfaceVariant
     val outline = if (dark) Color(0xFF4A433C) else MaterialTheme.colorScheme.outlineVariant
     val ink = if (dark) Color.White else MaterialTheme.colorScheme.onSurface
-    val likeLabel = stringResource(R.string.feed_social_like)
-    val spoken = if (count > 0) pluralStringResource(R.plurals.feed_social_likes, count, count) else likeLabel
+    val likeLabel = likeLabel(mine)
+    val spoken = likeSpoken(mine)
     val chooseLabel = stringResource(R.string.feed_social_choose)
     var choosing by remember { mutableStateOf(false) }
-    val shape = RoundedCornerShape(28.dp)
+    val shape = FamRadius.Circle
     Box {
         Row(
             horizontalArrangement = Arrangement.Center,
@@ -493,55 +484,29 @@ private fun DetailLikeButton(count: Int, mine: String?, readOnly: Boolean, onRea
                     contentDescription = spoken
                     if (!readOnly) {
                         role = Role.Button
-                        stateDescription = mine ?: ""
                         customActions = listOf(CustomAccessibilityAction(chooseLabel) { choosing = true; true })
                     }
                 },
         ) {
             Text(mine ?: "♡", style = BarStyle, color = ink)
             Spacer(Modifier.width(8.dp))
-            Text(if (count > 0) "$count $likeLabel" else likeLabel, style = BarStyle, color = ink)
-            if (!readOnly) ChooseReactionChevron(ink) { choosing = true }
+            Text(likeLabel, style = BarStyle, color = ink)
         }
-        DropdownMenu(expanded = choosing, onDismissRequest = { choosing = false }) {
-            Row {
-                GazetteReactions.forEach { reaction ->
-                    DropdownMenuItem(
-                        text = { Text(reaction, style = MaterialTheme.typography.headlineSmall) },
-                        onClick = {
-                            choosing = false
-                            onReact(if (reaction == mine) null else reaction)
-                        },
-                        modifier = Modifier.widthIn(min = 56.dp).heightIn(min = 56.dp),
-                    )
-                }
-            }
+        if (choosing) {
+            ReactionPicker(
+                mine = mine,
+                onPick = { reaction ->
+                    choosing = false
+                    onReact(if (reaction == mine) null else reaction)
+                },
+                onDismiss = { choosing = false },
+            )
         }
-    }
-}
-
-/**
- * « ˅ » next to J'aime: opens the choice of the four reactions, so the long press is never the only
- * way (audit design, 03/12: a hidden gesture always has a visible button). TalkBack already has the
- * same choice in the actions of the button, so the chevron says nothing of its own.
- */
-@Composable
-private fun ChooseReactionChevron(ink: Color, onClick: () -> Unit) {
-    Box(
-        Modifier
-            .padding(start = 2.dp)
-            .heightIn(min = 56.dp)
-            .widthIn(min = 56.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text("˅", style = BarStyle, color = ink.copy(alpha = 0.75f))
     }
 }
 
 /** The ink and the size of the bar (prototype: 18 sp, 700, #3A2A1A). */
-private val BarInk = Color(0xFF3A2A1A)
+private val BarInk = Fam.Ink
 
 /** The height of a pill of the bar, drawn in the middle of its 56 dp of touch. */
 private val BAR_PILL = 44.dp
@@ -557,66 +522,8 @@ private fun Modifier.barPill(pill: Color?, height: androidx.compose.ui.unit.Dp =
 }
 private val BarStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
 
-/** A member of the family, for « Qui a aimé ? »: their photo and first name; given by the gazette. */
+/** A member of the family, for « Qui a réagi »: their photo and first name; given by the gazette. */
 val LocalFeedMember = staticCompositionLocalOf<(String) -> Member?> { { null } }
-
-/** « Qui a aimé ? », underlined, 56 dp high. */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun WhoLikedLink(ink: Color, onClick: () -> Unit) {
-    Text(
-        stringResource(R.string.feed_who_liked),
-        style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
-        color = ink,
-        textDecoration = TextDecoration.Underline,
-        modifier = Modifier
-            .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(16.dp))
-            .combinedClickable(onClick = onClick)
-            .padding(horizontal = 8.dp, vertical = 18.dp)
-            .semantics { role = Role.Button },
-    )
-}
-
-/**
- * « Ils aiment » (retour du 29/11): one row of 56 dp per member, their photo or initial and their
- * first name, the reaction at the end when several kinds were given. Only members of the family:
- * one who left shows no more.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun WhoLikedSheet(thread: GazetteThread, onClose: () -> Unit) {
-    val memberOf = LocalFeedMember.current
-    val order = reactionSummary(thread)
-    val rows = thread.reactions.entries
-        .mapNotNull { (id, emoji) -> memberOf(id)?.let { emoji to it } }
-        .sortedWith(compareBy<Pair<String, Member>> { order.indexOf(it.first) }.thenBy { it.second.firstName })
-    val severalKinds = rows.map { it.first }.distinct().size > 1
-    ModalBottomSheet(
-        onDismissRequest = onClose,
-        containerColor = MaterialTheme.colorScheme.surface,
-        contentColor = MaterialTheme.colorScheme.onSurface,
-    ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding()) {
-            Text(
-                stringResource(R.string.feed_who_liked_title),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(bottom = 8.dp).semantics { heading() },
-            )
-            rows.forEach { (emoji, member) ->
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics(mergeDescendants = true) {},
-                ) {
-                    MemberAvatar(member, size = 40.dp)
-                    Spacer(Modifier.width(12.dp))
-                    Text(member.firstName, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    if (severalKinds) Text(emoji, style = MaterialTheme.typography.titleMedium)
-                }
-            }
-        }
-    }
-}
 
 /** « Camille Trop beau ! »: who in bold, then what, 2 lines at most (brief §4, « texte tronqué »). */
 @Composable
@@ -665,7 +572,7 @@ private fun FeedCommentField(onSend: suspend (String) -> Boolean) {
             }
         },
         maxLines = 4,
-        shape = RoundedCornerShape(18.dp),
+        shape = FamRadius.CardShape,
         modifier = Modifier.fillMaxWidth().padding(top = 4.dp).focusRequester(focus),
     )
 }

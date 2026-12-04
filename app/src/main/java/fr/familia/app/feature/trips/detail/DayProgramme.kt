@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DirectionsBoat
 import androidx.compose.material.icons.filled.Add
@@ -67,6 +66,9 @@ import fr.familia.app.feature.trips.place.LodgingMove
 import androidx.compose.foundation.shape.CircleShape
 import fr.familia.app.feature.trips.place.placeKindLabel
 import fr.familia.app.feature.trips.place.stayDays
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 
 private val Ink = TripSheetColors.Ink
 private val InkSoft = TripSheetColors.InkSoft
@@ -81,12 +83,12 @@ private val ChipYellow = Color(0xFFFFD970)
 private val ChipInk = Color(0xFF4A3500)
 
 /** The rounds of colour of the kinds of place, and the mark of the arrival and of the departure. */
-private val RoundYellow = Color(0xFFFCEFD2)
-private val RoundGreen = Color(0xFFE2F1E4)
-private val RoundPink = Color(0xFFFBE4E6)
+private val RoundYellow = FamPastels[4]
+private val RoundGreen = Fam.SuccessPale
+private val RoundPink = Fam.DangerPale
 /** Récit 138: an excursion in soft violet, its tag in violet or in sand for « À notre façon ». */
-private val RoundViolet = Color(0xFFE8E6F7)
-private val TagViolet = Color(0xFF4A3D8F)
+private val RoundViolet = FamPastels[3]
+private val TagViolet = Fam.Mention
 private val TagSand = Color(0xFFFCE6CC)
 private val TagSandInk = Color(0xFF8A4B12)
 private val MarkBack = Color(0xFFEDE3FA)
@@ -175,13 +177,13 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
 internal val DATE_RAIL = 56.dp
 private val RAIL_X = 24.dp
 private val RailThread = Color(0xFFB8C7D0)
-private val RailDate = Color(0xFF5B6B75)
-private val RailNumber = Color(0xFF8496A0)
-private val Knot = Color(0xFF1B3340)
+private val RailDate = Fam.InkSoft
+private val RailNumber = Fam.InkSoft
+private val Knot = Fam.Ink
 private val ChipBack = Color(0xFFEAF5FA)
-private val ChipBorder = Color(0xFF9DB7C4)
-private val ChipInkBlue = Color(0xFF1B3340)
-private val DayDivider = Color(0xFFE6EDF1)
+private val ChipBorder = Fam.Edge
+private val ChipInkBlue = Fam.Ink
+private val DayDivider = Fam.Line
 
 /** What the pastilles under a day add (ajouter-pastilles, décision finale): a restaurant and a spot, road trips too. */
 internal val DAY_CHIP_KINDS = listOf(TripPlaceKind.Restaurant, TripPlaceKind.Spot)
@@ -241,7 +243,7 @@ private fun DayRow(
                     color = MarkInk,
                     maxLines = 1,
                     softWrap = false,
-                    modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(8.dp)).background(MarkBack).padding(horizontal = 4.dp, vertical = 1.dp),
+                    modifier = Modifier.padding(top = 6.dp).clip(FamRadius.SmallShape).background(MarkBack).padding(horizontal = 4.dp, vertical = 1.dp),
                 )
             }
         }
@@ -287,7 +289,7 @@ private fun MomentDivider() {
 /** The white card of a day. */
 @Composable
 private fun MomentCard(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Color.White).padding(horizontal = 8.dp, vertical = 2.dp)) { content() }
+    Box(Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(horizontal = 8.dp, vertical = 2.dp)) { content() }
 }
 
 /**
@@ -309,7 +311,7 @@ private fun DayChips(day: String, kinds: List<TripPlaceKind>, onAdd: (TripPlaceK
                 Modifier
                     .heightIn(min = 56.dp)
                     .widthIn(min = 56.dp)
-                    .clip(RoundedCornerShape(17.dp))
+                    .clip(FamRadius.CardShape)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) { onAdd(kind) }
                     .semantics { contentDescription = described },
                 contentAlignment = Alignment.CenterStart,
@@ -317,9 +319,9 @@ private fun DayChips(day: String, kinds: List<TripPlaceKind>, onAdd: (TripPlaceK
                 Row(
                     Modifier
                         .heightIn(min = 34.dp)
-                        .clip(RoundedCornerShape(17.dp))
+                        .clip(FamRadius.CardShape)
                         .background(ChipBack)
-                        .border(1.5.dp, ChipBorder, RoundedCornerShape(17.dp))
+                        .border(1.5.dp, ChipBorder, FamRadius.CardShape)
                         .padding(horizontal = 9.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -354,7 +356,7 @@ private fun LodgingTile(lodging: LodgingNights, actions: TimelineActions) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(FamRadius.LargeShape)
             .background(LodgingCream)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = stringResource(R.string.timeline_open, place.name)) { actions.onOpenPlace(place.id) }
             .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -376,7 +378,7 @@ private fun AboardTile(label: String, nights: String) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(FamRadius.LargeShape)
             .background(LodgingCream)
             .semantics(mergeDescendants = true) {}
             .padding(horizontal = 14.dp, vertical = 8.dp),
@@ -408,7 +410,7 @@ private fun ExcursionTag(byShip: Boolean) {
         fontWeight = FontWeight.Bold,
         color = if (byShip) TagViolet else TagSandInk,
         maxLines = 1,
-        modifier = Modifier.padding(top = 2.dp).clip(RoundedCornerShape(10.dp)).background(if (byShip) RoundViolet else TagSand).padding(horizontal = 8.dp, vertical = 2.dp),
+        modifier = Modifier.padding(top = 2.dp).clip(FamRadius.SmallShape).background(if (byShip) RoundViolet else TagSand).padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
 
@@ -440,7 +442,7 @@ private fun LodgingMoveLine(move: LodgingMove, actions: TimelineActions) {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(FamRadius.SmallShape)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = stringResource(R.string.timeline_open, place.name)) { actions.onOpenPlace(place.id) }
             .heightIn(min = 64.dp)
             .padding(horizontal = 4.dp, vertical = 6.dp),
@@ -461,7 +463,7 @@ private fun AddButton(described: String, text: String, onClick: () -> Unit) {
     Row(
         Modifier
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(28.dp))
+            .clip(FamRadius.Circle)
             .background(Color.White)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .semantics(mergeDescendants = true) { contentDescription = described }
@@ -480,7 +482,7 @@ private fun PlaceLine(place: TripPlace, actions: TimelineActions, onChooseDay: (
         Row(
             Modifier
                 .weight(1f)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(FamRadius.SmallShape)
                 .clickable(role = androidx.compose.ui.semantics.Role.Button, onClickLabel = stringResource(R.string.timeline_open, place.name)) { actions.onOpenPlace(place.id) }
                 .heightIn(min = 64.dp)
                 .padding(horizontal = 4.dp, vertical = 6.dp),
@@ -499,7 +501,7 @@ private fun PlaceLine(place: TripPlace, actions: TimelineActions, onChooseDay: (
             Box(
                 Modifier
                     .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(FamRadius.CardShape)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onChooseDay)
                     .semantics { contentDescription = described }
                     .padding(horizontal = 4.dp),
@@ -510,7 +512,7 @@ private fun PlaceLine(place: TripPlace, actions: TimelineActions, onChooseDay: (
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.ExtraBold,
                     color = ChipInk,
-                    modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(ChipYellow).padding(horizontal = 12.dp, vertical = 6.dp),
+                    modifier = Modifier.clip(FamRadius.CardShape).background(ChipYellow).padding(horizontal = 12.dp, vertical = 6.dp),
                 )
             }
         }
@@ -546,7 +548,7 @@ private fun wordLine(row: TimelineRow.Destination, actions: TimelineActions): (@
 
 private val WordWriteBack = Color(0xFFF4F1FB)
 private val WordWriteEdge = Color(0xFFCDBBF0)
-private val WordWriteInk = Color(0xFF4A3D8F)
+private val WordWriteInk = Fam.Mention
 private val WordReadBack = Color(0xFFFFF3F6)
 private val WordReadEdge = Color(0xFFF3C3CF)
 private val WordReadInk = Color(0xFF8A2A4A)
@@ -563,12 +565,12 @@ private fun WordLine(access: WordAccess, place: String, onOpen: () -> Unit) {
         WordAccess.Write -> stringResource(R.string.day_word_write)
         is WordAccess.Read -> stringResource(R.string.day_word_read, access.author, place)
     }
-    val shape = RoundedCornerShape(23.dp)
+    val shape = FamRadius.LargeShape
     Box(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(28.dp))
+            .clip(FamRadius.Circle)
             .clickable(role = Role.Button, onClick = onOpen),
         contentAlignment = Alignment.Center,
     ) {

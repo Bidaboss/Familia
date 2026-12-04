@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.SaveAlt
@@ -28,7 +27,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -64,6 +62,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 
 // --- Film de la journée (récit 108, règle 32, PRD 156 à 158) ---------------------------------------
 
@@ -199,7 +200,7 @@ fun DayFilmsPart(
         if (reminderDay != null && state !is DayFilmState.Working) {
             // In a cream box, with a small « Publier » on the right (outils D).
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ReminderCream).padding(start = 14.dp, end = 4.dp),
+                Modifier.fillMaxWidth().clip(FamRadius.CardShape).background(ReminderCream).padding(start = 14.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
@@ -251,5 +252,5 @@ fun DayFilmsPart(
 }
 
 /** The cream of the reminder (outils D). */
-private val ReminderCream = Color(0xFFFFF6E5)
-private val FilmInk = Color(0xFF3A2A1A)
+private val ReminderCream = FamPastels[4]
+private val FilmInk = Fam.Ink

@@ -9,6 +9,7 @@
 // Where the photos come from (source):
 // - event: events/{eventId}/photos/{authorId}_{slot}, files events/{eventId}/{authorId}/{slot}.jpg;
 // - trip: trips/{tripId}/photos/{authorId}_{slot}, files trips/{tripId}/{authorId}/{slot}.jpg;
+//   in both, places 31 and 32 are videos ({slot}.mp4, videoMs on the line);
 // - post: a photo of a publication of the gazette, gazettePosts/{postId}, files
 //   gazettePosts/{authorId}/{postId}/{photoId}.jpg: into Moments of its month;
 // - whoisit: the photo of a « Qui est-ce ? », once revealed (its date passed, or none: récit 131,
@@ -23,7 +24,7 @@
 // limit of two documents read kept).
 
 import { FieldValue, Firestore, Timestamp } from 'firebase-admin/firestore';
-import { parisDay } from './albumPhotos';
+import { albumFileExtension, FIRST_VIDEO_SLOT, isAlbumSlot, parisDay } from './albumPhotos';
 
 export type AlbumSource = 'event' | 'trip' | 'post' | 'whoisit';
 
@@ -44,6 +45,8 @@ export interface IndexedPhoto {
   createdAt: Timestamp;
   /** The J'aime and comments of this photo (gazetteThreads). */
   threadId: string;
+  /** A video of an album (places 31 and 32): its length in ms; path is then its .mp4. */
+  videoMs?: number;
 }
 
 /** Who sees a line or an album, and whether its photos may move. */
@@ -102,16 +105,20 @@ export function albumRecordLine(kind: 'events' | 'trips', parentId: string, phot
   const authorId = text(data.authorId);
   const slot = data.slot;
   const createdAt = toTimestamp(data.createdAt);
-  if (!SAFE_ID.test(authorId) || typeof slot !== 'number' || !Number.isInteger(slot) || slot < 1 || slot > 30 || !createdAt) return null;
+  if (!SAFE_ID.test(authorId) || !isAlbumSlot(slot) || !createdAt) return null;
   const base = `${kind}/${parentId}/${authorId}/${slot}`;
   const albumKey = `${kind}:${parentId}`;
+  const videoMs = slot >= FIRST_VIDEO_SLOT ? data.videoMs : undefined;
+  if (slot >= FIRST_VIDEO_SLOT && (typeof videoMs !== 'number' || videoMs <= 0)) return null;
   return {
     albumKey,
     originKey: albumKey,
     source: kind === 'events' ? 'event' : 'trip',
     sourcePath: `${kind}/${parentId}/photos/${photoId}`,
-    path: `${base}.jpg`,
+    path: `${base}${albumFileExtension(slot)}`,
     thumbPath: `${base}-thumb.jpg`,
+    // A video (places 31 and 32): the grid shows ▶ and its length, the full screen plays it.
+    ...(typeof videoMs === 'number' ? { videoMs } : {}),
     authorId,
     authorName: text(data.authorName),
     shotAt: toTimestamp(data.takenAt) ?? createdAt,

@@ -8,21 +8,13 @@ import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,11 +22,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
@@ -49,24 +42,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import fr.familia.app.R
-import fr.familia.app.core.photo.FullScreenPhotos
-import fr.familia.app.core.video.VideoPlayerSheet
-import fr.familia.app.core.video.VideoThumbnail
-import androidx.compose.runtime.saveable.rememberSaveable
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.GazettePostRepository
 import fr.familia.app.core.data.gazetteThreadId
@@ -74,16 +70,21 @@ import fr.familia.app.core.mention.MentionText
 import fr.familia.app.core.model.GazettePost
 import fr.familia.app.core.model.PostPlace
 import fr.familia.app.core.model.canRemoveGazettePost
+import fr.familia.app.core.photo.FullScreenPhotos
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.video.VideoPlayerSheet
+import fr.familia.app.core.video.VideoThumbnail
+import java.time.Duration
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.Duration
-import java.time.Instant
 
 /*
  * « Publication » et « Photos » de la gazette (récits 117 et 121, fiches C5, C6, M2, R4): what a
@@ -273,7 +274,7 @@ private fun PostPlaceLine(post: GazettePost, place: PostPlace, canStop: Boolean,
             modifier = Modifier
                 .weight(1f)
                 .heightIn(min = 56.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(FamRadius.CardShape)
                 .then(
                     if (sharing && lat != null && lng != null) {
                         Modifier.clickable(onClickLabel = openLabel) { openOnMap(context, lat, lng, place.label) }
@@ -365,7 +366,8 @@ internal fun FeedPhotos(paths: List<String>) {
     // In the gazette, several photos are a mosaic of 2 to 4 tiles, no carousel to swipe (l'admin,
     // 30/11): a touch opens the publication, where they show large.
     if (!dark && mosaicLayout(paths.size) != null) {
-        FeedMosaic(paths)
+        // The mosaic becomes the large photo of the detail: it morphs (récit de la carte qui grandit).
+        FeedMosaic(paths, Modifier.feedSharedPhoto(morph = true))
         return
     }
     val scope = rememberCoroutineScope()
@@ -376,7 +378,8 @@ internal fun FeedPhotos(paths: List<String>) {
     val openLabel = stringResource(R.string.feed_photo_open)
     Column(Modifier.feedEdgeToEdge().fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         // Edge to edge in the card (prototype: 366 × 200 dp in a card of 368); square on the black.
-        Box(Modifier.fillMaxWidth().aspectRatio(if (dark) 1f else 366f / 200f).then(if (dark) Modifier.background(Color.Black) else Modifier)) {
+        // The same photo in the gazette and in the detail slides to its place; a mosaic morphs.
+        Box(Modifier.feedSharedPhoto(morph = mosaicLayout(count) != null).fillMaxWidth().aspectRatio(if (dark) 1f else 366f / 200f).then(if (dark) Modifier.background(Color.Black) else Modifier)) {
             HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
                 StorageImage(
                     paths[page],
@@ -407,7 +410,7 @@ internal fun FeedPhotos(paths: List<String>) {
                     modifier = Modifier
                         .align(Alignment.BottomEnd)
                         .padding(10.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(FamRadius.SmallShape)
                         .background(Color.Black.copy(alpha = 0.55f))
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
@@ -427,8 +430,8 @@ internal fun FeedPhotos(paths: List<String>) {
                         stringResource(R.string.gazette_post_photo, index + 1, count),
                         Modifier
                             .size(64.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .then(if (on) Modifier.border(2.dp, Color.White, RoundedCornerShape(12.dp)) else Modifier)
+                            .clip(FamRadius.SmallShape)
+                            .then(if (on) Modifier.border(2.dp, Color.White, FamRadius.SmallShape) else Modifier)
                             .clickable { scope.launch { pager.animateScrollToPage(index) } },
                         contentScale = ContentScale.Crop,
                     )
@@ -452,7 +455,7 @@ private fun PhotoArrow(arrow: String, label: String, modifier: Modifier, onClick
             .clickable(onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label; role = Role.Button },
     ) {
-        Text(arrow, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF2B1D12))
+        Text(arrow, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Fam.Ink)
     }
 }
 

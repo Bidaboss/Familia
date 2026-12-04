@@ -13,12 +13,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -38,6 +34,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.model.Member
+import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.money.RatesTable
@@ -51,6 +56,9 @@ import fr.familia.app.feature.trips.phrases.stepPhrases
 import fr.familia.app.feature.trips.safety.EmergencyButtons
 import fr.familia.app.feature.trips.safety.frenchCountryName
 import fr.familia.app.feature.trips.safety.stepSafetyCountry
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
 /*
  * Pastille « À savoir » (validée le 03/12, design/voyages/vague2/pastille-a-savoir-v1): what one
@@ -59,12 +67,11 @@ import fr.familia.app.feature.trips.safety.stepSafetyCountry
  * the top. Nothing new is looked for: the same tables and the same article as the page of a destination.
  */
 
-private val Sky = Color(0xFFDDEFF7)
-private val Deep = Color(0xFF1B3340)
-private val Soft = Color(0xFF46606E)
-private val Label = Color(0xFF6A7F8B)
-private val Line = Color(0xFFEEF2F5)
-private val ChipEdge = Color(0xFFE3D6C2)
+private val Deep = Fam.Ink
+private val Soft = Fam.InkSoft
+private val Label = Fam.InkSoft
+private val Line = Fam.Line
+private val ChipEdge = Fam.Line
 
 /** Where « À savoir » leads: the screens that already exist. */
 class AboutPlacesLinks(
@@ -77,32 +84,45 @@ class AboutPlacesLinks(
 fun aboutPlacesOrder(destinations: List<TimelineRow.Destination>, current: TimelineRow.Destination?): List<TimelineRow.Destination> =
     if (current == null || current !in destinations) destinations else listOf(current) + (destinations - current)
 
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * « À savoir » (retour d'essai du 03/12): its own screen over the map of the trip, pulled up like
+ * « Valise » and « Documents », no more a sheet over the sheet of the page.
+ */
 @Composable
-internal fun AboutPlacesSheet(
+fun TripAboutRoute(
+    container: AppContainer?,
+    currentMember: Member,
+    tripId: String,
+    links: AboutPlacesLinks,
+    onBack: () -> Unit,
+) {
+    val detail: TripDetailViewModel = viewModel(
+        key = "trip-about-$tripId",
+        factory = viewModelFactory { initializer { TripDetailViewModel(container?.tripRepository, container?.memberRepository, currentMember.id, tripId) } },
+    )
+    val state by detail.uiState.collectAsStateWithLifecycle()
+    val success = state as? TripDetailUiState.Success
+    TripPage(title = stringResource(R.string.about_places_title), subtitle = success?.trip?.title, onBack = onBack) {
+        if (success == null) {
+            SkeletonList()
+        } else {
+            AboutPlacesContent(container, success, links)
+        }
+    }
+}
+
+@Composable
+private fun AboutPlacesContent(
     container: AppContainer?,
     success: TripDetailUiState.Success,
     links: AboutPlacesLinks,
-    onDismiss: () -> Unit,
 ) {
     val line = remember(success.trip, success.steps) { tripTimeline(success.trip, success.steps) }
     val places = remember(line, success.today) { aboutPlacesOrder(line.destinations, currentStay(line, success.today)) }
     var chosenId by rememberSaveable(success.trip.id) { mutableStateOf(places.firstOrNull()?.step?.id) }
     val chosen = places.firstOrNull { it.step.id == chosenId } ?: places.firstOrNull()
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = Sky,
-        contentColor = Deep,
-    ) {
-        Column(Modifier.verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
-            Text(
-                stringResource(R.string.about_places_title),
-                fontSize = 22.sp,
-                fontWeight = FontWeight.Black,
-                modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
-            )
-            Text(success.trip.title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Soft, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
+    CompositionLocalProvider(LocalContentColor provides Deep) {
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
             if (places.size > 1) {
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp),
@@ -113,7 +133,7 @@ internal fun AboutPlacesSheet(
                         Box(
                             Modifier
                                 .heightIn(min = 56.dp)
-                                .clip(RoundedCornerShape(28.dp))
+                                .clip(FamRadius.Circle)
                                 .clickable(role = Role.Tab) { chosenId = place.step.id }
                                 .semantics { selected = on },
                             contentAlignment = Alignment.Center,
@@ -125,7 +145,7 @@ internal fun AboutPlacesSheet(
                                 color = if (on) Color.White else Deep,
                                 maxLines = 1,
                                 modifier = Modifier
-                                    .clip(RoundedCornerShape(22.dp))
+                                    .clip(FamRadius.LargeShape)
                                     .background(if (on) Deep else Color.White)
                                     .heightIn(min = 44.dp)
                                     .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -193,7 +213,7 @@ private fun AboutPlace(container: AppContainer?, row: TimelineRow.Destination, l
 @Composable
 private fun AboutCard(title: String, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(12.dp),
+        Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp).fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(12.dp),
     ) {
         Text(title.uppercase(java.util.Locale.FRANCE), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp, color = Label, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
         content()
@@ -204,10 +224,10 @@ private fun AboutCard(title: String, content: @Composable ColumnScope.() -> Unit
 @Composable
 private fun AboutLink(label: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 2.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(FamRadius.SmallShape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF3A2A1A), modifier = Modifier.weight(1f))
-        Text("›", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF3A2A1A))
+        Text(label, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Fam.Ink, modifier = Modifier.weight(1f))
+        Text("›", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Fam.Ink)
     }
 }

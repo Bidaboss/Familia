@@ -41,6 +41,7 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.caresFor
 import fr.familia.app.core.model.isOwner
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
@@ -86,19 +87,22 @@ internal fun FeedCardDetail(
     context: FeedContext,
     env: FeedSocialEnv,
     onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    /** False while it closes: « ← » belongs to the gazette again. */
+    shown: Boolean = true,
 ) {
-    BackHandler(onBack = onClose)
+    BackHandler(enabled = shown, onBack = onClose)
     DisposableEffect(Unit) {
         FeedDetailOpen.shown.value = true
         onDispose { FeedDetailOpen.shown.value = false }
     }
     if (social.dark) {
-        DarkCardDetail(card, social, context, env, onClose)
+        DarkCardDetail(card, social, context, env, onClose, modifier)
         return
     }
     val ink = MaterialTheme.colorScheme.onBackground
     Box(
-        Modifier
+        modifier
             .fillMaxSize()
             .themeBackground()
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },
@@ -148,7 +152,7 @@ internal fun FeedCardDetail(
 @Composable
 private fun DetailTitleBar(title: String, ink: Color, onClose: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
-        Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.92f), contentColor = Color(0xFF2B1D12)) {
+        Surface(shape = CircleShape, color = Color.White.copy(alpha = 0.92f), contentColor = Fam.Ink) {
             BackButton(onClick = onClose)
         }
         Text(
@@ -168,7 +172,7 @@ private fun DetailTitleBar(title: String, ink: Color, onClose: () -> Unit) {
  * the big J'aime, the comments, and the field fixed at the bottom.
  */
 @Composable
-private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedContext, env: FeedSocialEnv, onClose: () -> Unit) {
+private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedContext, env: FeedSocialEnv, onClose: () -> Unit, modifier: Modifier) {
     val photoCount = when (card) {
         is PostFeedCard -> card.post.photoIds.size
         is AlbumFeedCard -> card.photos.size
@@ -193,7 +197,7 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
         surfaceVariant = Color.Black,
     )
     Box(
-        Modifier
+        modifier
             .fillMaxSize()
             .background(DetailBlack)
             .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent() } },

@@ -2,6 +2,8 @@ package fr.familia.app.screenshots
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -30,6 +32,9 @@ import fr.familia.app.feature.feed.FeedSocialEnv
 import fr.familia.app.feature.feed.FeedState
 import fr.familia.app.feature.feed.LocalFeedGlass
 import fr.familia.app.feature.feed.PostFeedCard
+import fr.familia.app.feature.feed.ReactionCream
+import fr.familia.app.feature.feed.ReactionPickerPill
+import fr.familia.app.feature.feed.WhoReacted
 import fr.familia.app.core.theme.PaperTheme
 import fr.familia.app.feature.feed.FeedCardDetail
 import fr.familia.app.feature.feed.LocalFeedSocialEnv
@@ -51,7 +56,7 @@ import java.time.LocalTime
 
 /**
  * Les cartes de la gazette mises au prototype (retour du 26/11): the top on two lines, the day mark
- * in its orange pill, « ♡ 2 J'aime », « 💬 3 Commenter », « Qui a aimé ? » and the 2 last comments.
+ * in its orange pill, « ❤️ Tu as réagi », « 💬 3 Commenter », « ❤️😂 Toi et Noé » and the 2 last comments.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -90,7 +95,7 @@ class GazetteCardsScreenshotTest {
     private object Threads : GazetteThreadRepository {
         override fun observe(threadId: String): Flow<GazetteThread> = flowOf(
             GazetteThread(
-                reactions = mapOf("a" to "💛", "b" to "🎉"),
+                reactions = mapOf("a" to "❤️", "b" to "😂"),
                 commentCount = 3,
                 last = listOf(
                     GazetteLastComment("c1", "b", "Noé", "Trop beau !", null),
@@ -136,6 +141,20 @@ class GazetteCardsScreenshotTest {
         val env = FeedSocialEnv(Threads, null, adult, false)
         CompositionLocalProvider(LocalFeedSocialEnv provides env) {
             FeedCardDetail(card, card.social, FeedContext(adult, family, today, false), env, onClose = {})
+        }
+    }
+
+    @Test
+    fun reactionsPickerAndWhoReacted() = capture("gazette_reactions_selecteur_qui_a_reagi") {
+        // The six reactions (maquette du 04/12), mine chosen, over « Qui a réagi » on its cream.
+        val others = listOf("c" to "Inès", "d" to "Jules", "e" to "Lou").map { (id, name) ->
+            Member(id, name, null, null, "h1", MemberProfile.Adult, false, emptyList(), null)
+        }
+        val everyone = (listOf(adult, other) + others).associateBy { it.id }
+        val thread = GazetteThread(reactions = mapOf("a" to "😂", "b" to "❤️", "c" to "❤️", "d" to "👏", "e" to "❤️"))
+        Column(Modifier.fillMaxSize().background(Color(0xFF4A5A4A))) {
+            ReactionPickerPill(mine = "😂", onPick = {})
+            Box(Modifier.fillMaxWidth().background(ReactionCream)) { WhoReacted(thread, { everyone[it] }) }
         }
     }
 

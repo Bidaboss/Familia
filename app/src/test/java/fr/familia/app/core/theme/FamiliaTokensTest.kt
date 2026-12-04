@@ -39,6 +39,8 @@ class FamiliaTokensTest {
         assertTrue(contrast(Fam.Success, Fam.SuccessPale) >= 4.5f)
         assertTrue(contrast(Fam.Danger, Fam.DangerPale) >= 4.5f)
         assertTrue(contrast(Fam.Ink, Fam.AccentPale) >= 4.5f)
+        // Accent text on AccentPale is 4.46:1: it stays in ink (tile « Fête » of the Planning).
+        assertTrue(contrast(Fam.Accent, Fam.AccentPale) < 4.5f)
         assertTrue(contrast(Fam.Ink, Fam.Sand) >= 4.5f)
         assertTrue(contrast(Fam.Ink, Fam.Highlight) >= 4.5f)
     }

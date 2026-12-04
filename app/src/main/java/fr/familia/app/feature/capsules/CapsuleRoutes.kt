@@ -17,6 +17,7 @@ import fr.familia.app.core.data.PrefsCapsuleReadMarks
 import fr.familia.app.core.model.Member
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.serialization.Serializable
+import fr.familia.app.core.photo.backgroundPhotoSender
 
 /*
  * La capsule temporelle (PRD, récit 39): a message sealed until a day, for chosen members. The
@@ -69,6 +70,7 @@ private fun rememberReadMarks(container: AppContainer?, member: Member): Capsule
 @Composable
 fun CapsuleEditRoute(container: AppContainer?, currentMember: Member, onSealed: (String) -> Unit, onBack: () -> Unit) {
     val online = (LocalContext.current.applicationContext as? FamiliaApplication)?.networkMonitor?.isOnline ?: flowOf(true)
+    val context = LocalContext.current.applicationContext
     val viewModel: CapsuleEditViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
@@ -80,6 +82,7 @@ fun CapsuleEditRoute(container: AppContainer?, currentMember: Member, onSealed: 
                     savedState = createSavedStateHandle(),
                     isOnline = online,
                     storage = container?.photoStorage,
+                    background = backgroundPhotoSender(container, context),
                 )
             }
         },

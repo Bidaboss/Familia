@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
@@ -50,6 +49,8 @@ import fr.familia.app.core.data.DefiRepository
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.model.defiMembers
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.KinAvatar
 import fr.familia.app.core.ui.LocalMemberPhotos
 import java.time.Instant
@@ -81,10 +82,10 @@ class DefiFeedSource(
 private fun launchOf(month: YearMonth): Instant = month.atDay(1).atTime(9, 0).atZone(ZoneId.of("Europe/Paris")).toInstant()
 
 /** The ticket's cream body, its ink and the yellow label. */
-private val TicketCream = Color(0xFFFFF8EC)
-private val TicketInk = Color(0xFF3A2A1A)
-private val TicketSoft = Color(0xFF6B5A48)
-private val TicketLabel = Color(0xFFFFD84D)
+private val TicketCream = Fam.Cream
+private val TicketInk = Fam.Ink
+private val TicketSoft = Fam.InkSoft
+private val TicketLabel = Fam.Highlight
 private val DotGrey = Color(0xFFE6DED3)
 
 class DefiFeedCard(
@@ -138,7 +139,7 @@ fun DefiTicket(
     modifier: Modifier = Modifier,
 ) {
     val color = defi.draft.color
-    val shape = RoundedCornerShape(28.dp)
+    val shape = FamRadius.CardShape
     Column(
         modifier
             .fillMaxWidth()
@@ -173,7 +174,7 @@ fun DefiTicket(
                     letterSpacing = 0.6.sp,
                     modifier = Modifier
                         .rotate(-3f)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(FamRadius.SmallShape)
                         .background(TicketLabel)
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
@@ -219,7 +220,7 @@ fun DefiTicket(
             if (onShare != null) {
                 Button(
                     onClick = onShare,
-                    shape = RoundedCornerShape(28.dp),
+                    shape = FamRadius.Circle,
                     colors = ButtonDefaults.buttonColors(containerColor = color.top, contentColor = Color.White),
                     elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),

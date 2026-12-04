@@ -1,7 +1,5 @@
 package fr.familia.app.feature.members.profile
 
-import fr.familia.app.core.photo.rememberFullScreenPhotos
-import fr.familia.app.core.photo.opensFullScreen
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.border
@@ -75,6 +73,10 @@ import fr.familia.app.core.model.MemberCard
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Souvenir
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.photo.opensFullScreen
+import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.dayShortLabel
@@ -287,12 +289,12 @@ private fun BirthdayPill(days: Int) {
     } else {
         stringResource(R.string.profile_v2_birthday_pill, pluralStringResource(R.plurals.gifts_in_days, days, days))
     }
-    Surface(shape = RoundedCornerShape(16.dp), color = PillYellow, contentColor = Color(0xFF3A2A1A)) {
+    Surface(shape = FamRadius.CardShape, color = PillYellow, contentColor = Fam.Ink) {
         Text("🎂 $text", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp))
     }
 }
 
-private val PillYellow = Color(0xFFFFE7A3)
+private val PillYellow = Fam.Highlight
 
 /**
  * « En ce moment » (récit 114): one free line under the name. On my own page, « Changer » stays on
@@ -387,7 +389,7 @@ private fun FillGauge(member: Member, data: ProfileV2State, hasSouvenir: Boolean
                 trackColor = ficheInk().copy(alpha = 0.15f),
                 drawStopIndicator = {},
                 gapSize = 0.dp,
-                modifier = Modifier.fillMaxWidth().height(10.dp).clip(RoundedCornerShape(5.dp)),
+                modifier = Modifier.fillMaxWidth().height(10.dp).clip(FamRadius.Circle),
             )
             Text(stringResource(R.string.profile_v2_fill_missing, joinNames(missing)), style = MaterialTheme.typography.bodyMedium, color = ficheInkSoft())
         }

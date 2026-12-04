@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Campaign
@@ -54,13 +53,15 @@ import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.carnet.flagOf
 import fr.familia.app.feature.trips.detail.TripDetailUiState
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
 import java.util.Locale
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
 /**
  * « Phrases utiles » of [tripId] (récit 105, règle 44): one block per country abroad, read by anyone who
@@ -93,7 +94,7 @@ fun TripPhrasesScreen(loading: Boolean, countries: List<String>, speaker: Speake
     // The name of the trip under the title (outils A).
     TripPage(title = stringResource(R.string.phrases_title), subtitle = tripTitle, onBack = onBack) {
         if (loading) {
-            LoadingState()
+            SkeletonList()
             return@TripPage
         }
         Column(
@@ -137,7 +138,7 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
         // No screen of voices on this phone (C1 of #568): the button goes, the way through the settings is said.
         var noInstaller by rememberSaveable { mutableStateOf(false) }
         // In a cream box, « Installer » on the right (outils A); the way through the settings stays in the box.
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(VoiceCream).padding(start = 14.dp, end = 4.dp)) {
+        Column(Modifier.fillMaxWidth().clip(FamRadius.CardShape).background(VoiceCream).padding(start = 14.dp, end = 4.dp)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.phrases_voice_missing, language.frenchName),
@@ -165,7 +166,7 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
             }
         }
     }
-    Surface(shape = RoundedCornerShape(16.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.CardShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 14.dp)) {
             PhraseBook.phrases(language).forEachIndexed { index, phrase ->
                 if (index > 0) HorizontalDivider(color = TripPathColors.Ink.copy(alpha = 0.08f))
@@ -176,10 +177,10 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
 }
 
 /** The cream of the speaker (fiche F3). */
-private val SpeakerCream = Color(0xFFFFF1D6)
+private val SpeakerCream = FamPastels[4]
 
 /** The cream box of a voice that is not installed (outils A). */
-private val VoiceCream = Color(0xFFFFF6E5)
+private val VoiceCream = FamPastels[4]
 
 /**
  * A phrase in the language of the country in bold, then « French · pronunciation », with its cream

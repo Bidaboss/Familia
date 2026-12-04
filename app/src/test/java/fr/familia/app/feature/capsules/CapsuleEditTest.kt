@@ -1,6 +1,10 @@
 package fr.familia.app.feature.capsules
 
 import androidx.lifecycle.SavedStateHandle
+import fr.familia.app.core.photo.BackgroundSendFailure
+import fr.familia.app.core.photo.BackgroundSendState
+import fr.familia.app.core.photo.FakePhotoSender
+import fr.familia.app.core.photo.PhotoSendFinish
 import fr.familia.app.core.photo.PhotoStorage
 import fr.familia.app.core.photo.PhotoUploader
 import fr.familia.app.feature.events.FakeMembers
@@ -224,5 +228,59 @@ class CapsuleEditTest {
         assertEquals(CapsuleSaveFailure.PhotoUnreadable, editing(vm).failure)
         assertEquals(listOf("capsules/adult1/k-new/1.jpg", "capsules/adult1/k-new/1-thumb.jpg"), removed)
         assertTrue(repo.capsules.value.isEmpty())
+    }
+}
+
+/** AUDIT-8: the photos and the capsule go to the background; the bar follows the work. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class CapsuleBackgroundSendTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private fun sealed(repo: FakeCapsules, sender: FakePhotoSender) =
+        CapsuleEditViewModel(repo, FakeMembers(), { _, _, _ -> error("the screen sends nothing itself") }, "adult1", SavedStateHandle(), flowOf(true), { LocalDate.of(2026, 11, 16) }, background = sender).apply {
+            setText("Coucou")
+            toggleRecipient("kid1")
+            next()
+            setShortcut(CapsuleShortcut.InOneYear)
+            addPhotos(listOf("content://a", "content://b"))
+            askSeal()
+            seal()
+        }
+
+    @Test
+    fun `the photos and the capsule are handed over, then the work says when it is sealed`() = runTest {
+        val repo = FakeCapsules()
+        val sender = FakePhotoSender()
+        val vm = sealed(repo, sender)
+
+        val (photos, finish) = sender.started.single()
+        assertEquals(listOf("content://a", "content://b"), photos.map { it.source })
+        assertEquals("k-new", (finish as PhotoSendFinish.NewCapsule).capsule.id)
+        assertEquals(2, finish.capsule.photoCount)
+        // The work writes the capsule, not the screen.
+        assertTrue(repo.capsules.value.isEmpty())
+
+        sender.states.value = BackgroundSendState.Sending(0.6f)
+        assertEquals(2, (vm.uiState.value as CapsuleEditUiState.Editing).sendingPhoto)
+        sender.states.value = BackgroundSendState.Done
+        assertEquals(CapsuleEditUiState.Done("k-new"), vm.uiState.value)
+    }
+
+    @Test
+    fun `a send given up leaves the form to try again`() = runTest {
+        val sender = FakePhotoSender()
+        val vm = sealed(FakeCapsules(), sender)
+        sender.states.value = BackgroundSendState.Failed(BackgroundSendFailure.Failed)
+        val editing = vm.uiState.value as CapsuleEditUiState.Editing
+        assertEquals(CapsuleSaveFailure.Failed, editing.failure)
+        assertNull(editing.sendingPhoto)
+    }
+
+    @Test
+    fun `a photo the phone cannot read says so`() = runTest {
+        val vm = sealed(FakeCapsules(), FakePhotoSender(unreadable = true))
+        assertEquals(CapsuleSaveFailure.PhotoUnreadable, (vm.uiState.value as CapsuleEditUiState.Editing).failure)
     }
 }

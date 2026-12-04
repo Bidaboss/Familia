@@ -86,7 +86,6 @@ import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.core.model.TripLandscape
@@ -101,6 +100,8 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.rememberFabScroll
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
 /** A part of a trip that the card of the next trip opens directly. */
 enum class TripPart { Steps, ToBring }
@@ -236,7 +237,7 @@ fun TripsScreen(
               Column(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(sheet)
                     .onGloballyPositioned { sheetTop = it.positionInRoot().y }
-                    .then(if (globeOn) Modifier.clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(TripPathColors.Sky).sheetDrag(level) { level = it.coerceIn(0, 2) } else Modifier),
+                    .then(if (globeOn) Modifier.clip(RoundedCornerShape(topStart = FamRadius.Large, topEnd = FamRadius.Large)).background(TripPathColors.Sky).sheetDrag(level) { level = it.coerceIn(0, 2) } else Modifier),
               ) {
               if (globeOn) SheetHandle(level, onLevel = { level = it.coerceIn(0, 2) })
               // Liste des voyages, option A (décision de l'admin du 01/12): the title of the side shown in big, and one
@@ -252,7 +253,7 @@ fun TripsScreen(
               if (saving) BatterySavingBanner(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
               Box(Modifier.weight(1f).fillMaxWidth().then(if (globeOn) Modifier.navigationBarsPadding() else Modifier)) {
                 when (state) {
-                    TripsUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                    TripsUiState.Loading -> SkeletonList(Modifier.padding(16.dp))
                     TripsUiState.Error -> EmptyState(
                         icon = Icons.Outlined.CardTravel,
                         title = stringResource(R.string.trips_error_title),
@@ -393,7 +394,7 @@ private fun GlobeAnimSwitch(on: Boolean, onToggle: () -> Unit, modifier: Modifie
             color = Color.White.copy(alpha = if (on) 1f else 0.6f),
             textDecoration = if (on) null else androidx.compose.ui.text.style.TextDecoration.LineThrough,
             modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
+                .clip(FamRadius.SmallShape)
                 .background(Color(0xD917333F))
                 .padding(horizontal = 8.dp, vertical = 6.dp),
         )
@@ -438,7 +439,7 @@ private fun Coming(
                         stringResource(if (state.canCreate) R.string.trips_none_coming else R.string.trips_none_coming_child),
                         style = MaterialTheme.typography.bodyLarge,
                         color = TripPathColors.Ink,
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Color.White).padding(16.dp),
+                        modifier = Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(16.dp),
                     )
                 }
             }
@@ -531,7 +532,7 @@ private fun HeroCard(
         Modifier
             .fillMaxWidth()
             .height(240.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FamRadius.LargeShape)
             .clickable(role = Role.Button, onClick = { onOpenTrip(trip.id) })
             .clearAndSetSemantics { contentDescription = "$description. $openLabel" },
     ) {
@@ -550,7 +551,7 @@ private fun HeroCard(
             Modifier
                 .align(Alignment.TopStart)
                 .padding(12.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(FamRadius.CardShape)
                 .background(Color(0xD917333F))
                 .padding(horizontal = 10.dp, vertical = 5.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -582,7 +583,7 @@ private fun HeroCard(
             fontWeight = FontWeight.Bold,
             color = TripPathColors.Ink,
             maxLines = 1,
-            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp).clip(RoundedCornerShape(14.dp)).background(Color.White).padding(horizontal = 10.dp, vertical = 5.dp),
+            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp).clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 10.dp, vertical = 5.dp),
         )
         Column(
             Modifier
@@ -622,7 +623,7 @@ private fun TripRow(summary: TripSummary, today: LocalDate, onClick: () -> Unit)
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FamRadius.LargeShape)
             .background(Color.White)
             .clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = description }
@@ -639,7 +640,7 @@ private fun TripRow(summary: TripSummary, today: LocalDate, onClick: () -> Unit)
                 style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.Bold,
                 color = TripPathColors.Ink,
-                modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(TripPathColors.Sun).padding(horizontal = 12.dp, vertical = 4.dp),
+                modifier = Modifier.clip(FamRadius.CardShape).background(TripPathColors.Sun).padding(horizontal = 12.dp, vertical = 4.dp),
             )
         }
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = TripPathColors.InkSoft)
@@ -649,7 +650,7 @@ private fun TripRow(summary: TripSummary, today: LocalDate, onClick: () -> Unit)
 /** The landscape of the trip in small (récit 81). [pale]: for a past trip, which has no cover. */
 @Composable
 internal fun MiniLandscape(landscape: TripLandscape, modifier: Modifier, pale: Boolean = false) {
-    androidx.compose.foundation.Canvas(modifier.clip(RoundedCornerShape(16.dp)).alpha(if (pale) 0.55f else 1f)) {
+    androidx.compose.foundation.Canvas(modifier.clip(FamRadius.CardShape).alpha(if (pale) 0.55f else 1f)) {
         drawLandscape(landscape)
     }
 }
@@ -716,7 +717,7 @@ private fun SouvenirCard(summary: TripSummary, modifier: Modifier, onClick: () -
     val description = tripDescription(summary, null)
     Column(
         modifier
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FamRadius.LargeShape)
             .background(Color.White)
             .clickable(role = Role.Button, onClick = onClick)
             .clearAndSetSemantics { contentDescription = description },

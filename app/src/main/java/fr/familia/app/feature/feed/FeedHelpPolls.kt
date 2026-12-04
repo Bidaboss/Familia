@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.OutlinedButton
@@ -47,17 +46,19 @@ import fr.familia.app.core.model.DateAnswer
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
 import fr.familia.app.core.model.helpers
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.polls.detail.frenchTime
+import java.time.Instant
+import java.time.format.DateTimeFormatter
+import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import java.time.Instant
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /**
  * « Demander un coup de main » dans la gazette (récit 129 bis, spec du 30/11, image 3): the coups de
@@ -129,7 +130,7 @@ class HelpPollFeedCard(val poll: Poll, private val polls: PollRepository?) : Fee
                         color = HelpGreen,
                         fontWeight = FontWeight.Bold,
                         fontSize = 14.sp,
-                        modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(HelpGreenSoft).padding(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.clip(FamRadius.CardShape).background(HelpGreenSoft).padding(horizontal = 12.dp, vertical = 6.dp),
                     )
                 }
                 val repo = polls
@@ -139,10 +140,10 @@ class HelpPollFeedCard(val poll: Poll, private val polls: PollRepository?) : Fee
     }
 }
 
-private val HelpBrown = Color(0xFF3A2A1A)
+private val HelpBrown = Fam.Ink
 private val HelpCream = Color(0xEBFFF8EC)
-private val HelpGreen = Color(0xFF2E7D4F)
-private val HelpGreenSoft = Color(0xFFE3F2E8)
+private val HelpGreen = Fam.Success
+private val HelpGreenSoft = Fam.SuccessPale
 private val HelpTrack = Color(0x1F3A2A1A)
 private val DayShort = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 
@@ -160,7 +161,7 @@ private fun HelpWhen(poll: Poll) {
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         Column(
-            Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(HelpBrown),
+            Modifier.size(52.dp).clip(FamRadius.CardShape).background(HelpBrown),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
@@ -181,7 +182,7 @@ private fun HelpFound(count: Int, wanted: Int, names: List<String>) {
     val label = pluralStringResource(R.plurals.poll_help_found, count, count, wanted)
     val text = listOfNotNull(label, names.takeIf { it.isNotEmpty() }?.joinToString(", ")).joinToString(" · ")
     Column(Modifier.clearAndSetSemantics { contentDescription = text }, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Box(Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)).background(HelpTrack)) {
+        Box(Modifier.fillMaxWidth().height(8.dp).clip(FamRadius.Circle).background(HelpTrack)) {
             Box(Modifier.fillMaxWidth((count.toFloat() / wanted).coerceIn(0f, 1f)).fillMaxHeight().background(HelpGreen))
         }
         Text(text, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HelpBrown, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -216,7 +217,7 @@ private fun HelpAnswer(poll: Poll, votes: List<PollVote>, polls: PollRepository,
         HelpPollAction.SaidYes -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Button(
                 onClick = onOpen,
-                shape = RoundedCornerShape(28.dp),
+                shape = FamRadius.Circle,
                 colors = ButtonDefaults.buttonColors(containerColor = HelpBrown, contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.feed_help_poll_said_yes), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
@@ -231,7 +232,7 @@ private fun HelpAnswer(poll: Poll, votes: List<PollVote>, polls: PollRepository,
                     OutlinedButton(
                         enabled = !busy,
                         onClick = { answer(DateAnswer.Yes) },
-                        shape = RoundedCornerShape(28.dp),
+                        shape = FamRadius.Circle,
                         border = BorderStroke(2.dp, HelpBrown),
                         colors = ButtonDefaults.outlinedButtonColors(containerColor = HelpCream, contentColor = HelpBrown),
                         modifier = item.heightIn(min = 56.dp),
@@ -239,7 +240,7 @@ private fun HelpAnswer(poll: Poll, votes: List<PollVote>, polls: PollRepository,
                     OutlinedButton(
                         enabled = !busy && mine != DateAnswer.No,
                         onClick = { answer(DateAnswer.No) },
-                        shape = RoundedCornerShape(28.dp),
+                        shape = FamRadius.Circle,
                         border = BorderStroke(2.dp, HelpTrack),
                         colors = ButtonDefaults.outlinedButtonColors(containerColor = HelpCream, contentColor = HelpBrown),
                         modifier = item.heightIn(min = 56.dp),

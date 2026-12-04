@@ -1,39 +1,42 @@
 package fr.familia.app.feature.feed
 
-import fr.familia.app.core.data.gazetteThreadId
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.dp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.album.AlbumPhotoRepository
 import fr.familia.app.core.data.EventRepository
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.TripRepository
+import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.concerns
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.events.album.eventAlbumFolder
 import fr.familia.app.feature.trips.photos.tripAlbumFolder
 import fr.familia.app.feature.yearago.MemoryAlbum
+import java.time.Instant
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -43,8 +46,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
-import java.time.Instant
-import java.time.LocalDate
 
 /** An album the fil may read: an event of the Planning or a trip, and its folder of photos. */
 data class FeedAlbum(val album: MemoryAlbum, val folder: String, val date: LocalDate)
@@ -196,7 +197,7 @@ class AlbumFeedCard(
                 // From the publication, the whole album (spec-mosaique-v1, l'admin 30/11), on its newest photo.
                 Button(
                     onClick = openAlbum,
-                    shape = RoundedCornerShape(28.dp),
+                    shape = FamRadius.Circle,
                     colors = ButtonDefaults.buttonColors(containerColor = AlbumButtonCream, contentColor = AlbumButtonBrown),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 ) {
@@ -213,7 +214,7 @@ class AlbumFeedCard(
 
 /** The button « Voir l'album complet », cream with a dark brown text on the black of the detail. */
 private val AlbumButtonCream = Color(0xF2FFFAF2)
-private val AlbumButtonBrown = Color(0xFF3A2A1A)
+private val AlbumButtonBrown = Fam.Ink
 
 /**
  * « Album · Anniversaire », the name of the event or of the trip as the text of a publication, said to

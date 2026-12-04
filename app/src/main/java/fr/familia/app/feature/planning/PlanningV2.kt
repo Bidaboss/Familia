@@ -30,17 +30,18 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -66,30 +67,34 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Custody
 import fr.familia.app.core.model.CustodyPlace
 import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Family
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.custodyShortName
+import fr.familia.app.core.photo.CoverThumbnail
+import fr.familia.app.core.share.ShareButton
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.theme.LocalPhotoTheme
+import fr.familia.app.core.theme.photoCard
+import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.feature.custody.CustodyBand
 import fr.familia.app.feature.custody.CustodyGold
 import fr.familia.app.feature.custody.CustodyGoldInk
 import fr.familia.app.feature.custody.custodyBandText
-import fr.familia.app.core.model.EventTarget
-import fr.familia.app.core.model.Member
-import fr.familia.app.core.model.MemberProfile
-import fr.familia.app.core.model.Trip
-import fr.familia.app.core.photo.CoverThumbnail
-import fr.familia.app.core.share.ShareButton
-import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalPhotoTheme
-import fr.familia.app.core.theme.photoCard
-import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.FamiliaFabDefaults
-import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.feature.home.DayTone
 import fr.familia.app.feature.home.isFestive
 import java.time.LocalDate
@@ -258,7 +263,7 @@ private fun DayPill(date: LocalDate, today: LocalDate) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(30.dp).clip(CircleShape).background(Coral).clearAndSetSemantics { },
             ) {
-                Text(if (date == today) "☀️" else "📅", fontSize = 15.sp)
+                Text(if (date == today) "☀️" else "📅", style = MaterialTheme.typography.bodyMedium)
             }
             // Always one line (retour du 30/11, grande police) : the date alone, then a smaller letter.
             var step by remember(label) { mutableIntStateOf(0) }
@@ -309,14 +314,14 @@ private fun EmptyDayCard(date: LocalDate, cards: PlanningCards) {
             stringResource(if (date == cards.today) R.string.planning_v3_empty_today else R.string.planning_v3_empty_day),
             color = Brown,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 18.sp,
+            style = MaterialTheme.typography.titleMedium,
             textAlign = TextAlign.Center,
         )
         Text(
             stringResource(R.string.planning_v3_empty_calm),
             color = SoftInk,
             fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodySmall,
             textAlign = TextAlign.Center,
         )
         if (next != null) {
@@ -360,7 +365,7 @@ private fun NextRow(day: PlanningDay, cards: PlanningCards) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .then(if (onClick != null) Modifier.clickable(onClickLabel = stringResource(R.string.planning_open_action), role = Role.Button, onClick = onClick) else Modifier)
             .heightIn(min = 56.dp)
             .padding(vertical = 4.dp)
@@ -380,8 +385,8 @@ private fun NextRow(day: PlanningDay, cards: PlanningCards) {
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(nextDayLabel(day.date, cards.today), color = SoftInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-            Text(title, color = Brown, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, lineHeight = 20.sp)
+            Text(nextDayLabel(day.date, cards.today), color = SoftInk, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
+            Text(title, color = Brown, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyMedium, lineHeight = 20.sp)
         }
     }
 }
@@ -425,7 +430,7 @@ private fun PlanningHeaderCard(
                     title,
                     color = Brown,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 17.sp,
+                    style = MaterialTheme.typography.titleMedium,
                     lineHeight = 21.sp,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.semantics { heading() },
@@ -453,13 +458,13 @@ private fun Segment(label: String, on: Boolean, modifier: Modifier, onClick: () 
         contentAlignment = Alignment.Center,
         modifier = modifier
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(FamRadius.CardShape)
             .background(if (on) Brown else Color.White)
             .clickable(role = Role.Tab, onClick = onClick)
             .semantics { selected = on }
             .padding(horizontal = 8.dp, vertical = 6.dp),
     ) {
-        Text(label, color = if (on) Color.White else Brown, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, textAlign = TextAlign.Center)
+        Text(label, color = if (on) Color.White else Brown, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
     }
 }
 
@@ -673,9 +678,9 @@ private fun countOf(day: PlanningDay?): Int = day?.let { it.birthdays.size + it.
  */
 internal enum class PlanningKind(val tint: Tint) {
     Birthday(Tint(Color(0xFFF8E1EE), Color(0xFF9E3069), Color(0xFFB03A78))),
-    Party(Tint(Color(0xFFFBE6D6), Color(0xFF9A4413), Color(0xFFB5541C))),
-    Trip(Tint(Color(0xFFDDEFE4), Color(0xFF1F5C3C), Color(0xFF1F5C3C))),
-    Family(Tint(Color(0xFFECE6FA), Color(0xFF5A45B5), Color(0xFF6B55C9))),
+    Party(Tint(Fam.AccentPale, Fam.Ink, Fam.Accent)), // Accent on AccentPale is 4.46:1: the text stays in ink.
+    Trip(Tint(Fam.SuccessPale, Fam.Success, Fam.Success)),
+    Family(Tint(FamPastels[3], Fam.Mention, Fam.Mention)),
 }
 
 /** The pale tile, its ink, and the dot under the day. */
@@ -705,7 +710,7 @@ private fun Tile(tint: Tint, size: Dp = 62.dp, spoken: String? = null, content: 
         modifier = Modifier
             .width(size)
             .heightIn(min = size)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(FamRadius.CardShape)
             .background(tint.pale)
             .padding(vertical = 6.dp)
             .then(if (spoken != null) Modifier.clearAndSetSemantics { contentDescription = spoken } else Modifier.clearAndSetSemantics { }),
@@ -737,12 +742,12 @@ private fun CardBody(
     footer: @Composable () -> Unit = {},
 ) {
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Text(title, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold, color = Brown)
+        Text(title, style = MaterialTheme.typography.titleMedium, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold, color = Brown)
         if (!place.isNullOrBlank()) {
             Text("📍 $place", fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = SoftInk)
         }
         if (!note.isNullOrBlank()) {
-            Text(note, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = SoftInk)
+            Text(note, style = MaterialTheme.typography.bodySmall, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = SoftInk)
         }
         footer()
     }
@@ -780,7 +785,7 @@ private fun EventCard(item: PlanningItem, cards: PlanningCards, onClick: () -> U
         ) {
             Going(item.comers, cards.meId)
             if (cards.child && cards.meId != null && event.authorId == cards.meId) {
-                Text(stringResource(R.string.planning_v2_added_by_you), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = SoftInk)
+                Text(stringResource(R.string.planning_v2_added_by_you), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = SoftInk)
             }
         }
         val cover = event.coverPhoto
@@ -800,12 +805,12 @@ private fun Going(comers: List<Member>, meId: String?) {
     val green = PlanningKind.Trip.tint
     Text(
         label,
-        fontSize = 14.sp,
+        style = MaterialTheme.typography.bodySmall,
         fontWeight = FontWeight.ExtraBold,
         color = green.ink,
         modifier = Modifier
             .padding(top = 2.dp)
-            .clip(RoundedCornerShape(10.dp))
+            .clip(FamRadius.SmallShape)
             .background(green.pale)
             .padding(horizontal = 8.dp, vertical = 2.dp),
     )
@@ -855,13 +860,13 @@ private fun TripCard(item: PlanningTrip, date: LocalDate, onClick: () -> Unit) {
 private const val LARGE_TEXT = 1.3f
 
 /** The colors of the maquette: the brown of the gazette, its coral, the soft ink. */
-private val Brown = Color(0xFF3A2A1A)
-private val Coral = Color(0xFFE8A98C)
-private val SoftInk = Color(0xFF4F5D66)
-private val ChosenSoft = Color(0xFFE8CDB9)
-private val GlassCream = Color(0xFFFFF8EC)
-private val LineCream = Color(0xFFF0E2D2)
-private val PillShape = RoundedCornerShape(24.dp)
+private val Brown = Fam.Ink
+private val Coral = GlassColors.Coral
+private val SoftInk = Fam.InkSoft
+private val ChosenSoft = Fam.Sand
+private val GlassCream = Fam.Glass
+private val LineCream = Fam.Line
+private val PillShape = FamRadius.LargeShape
 
 private val SHORT_DAY = DateTimeFormatter.ofPattern("EEE d MMM", Locale.FRANCE)
 private val LONG_DAY = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRANCE)

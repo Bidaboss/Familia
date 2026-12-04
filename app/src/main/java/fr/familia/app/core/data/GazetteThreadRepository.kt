@@ -12,8 +12,22 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import java.time.Instant
 
-/** The four J'aime of the gazette (PRD 119 f): 💛 is the plain « J'aime », the others by a long press. */
-val GazetteReactions = listOf("💛", "🎉", "👏", "🔥")
+/**
+ * The six reactions of the gazette (maquette tuiles-reactions-v1, validée le 04/12): ❤️ is the plain
+ * « J'aime », the others by a long press. One per member and per card, which they may change.
+ */
+val GazetteReactions = listOf("❤️", "😂", "👏", "😮", "😢", "🎉")
+
+/**
+ * A reaction as read from Firestore: one of the six, or one of the four of before (💛 and 🔥 read
+ * as ❤️, 🎉 and 👏 kept); null for anything else. The old values stay in the base until their
+ * author changes them, and the older APK may still write 💛 or 🔥 (the rules accept them).
+ */
+fun gazetteReaction(stored: String): String? = when (stored) {
+    in GazetteReactions -> stored
+    "💛", "🔥", "❤", "♡" -> GazetteReactions.first()
+    else -> null
+}
 
 /** One of the 2 latest comments of a card, as the server keeps them on its thread. */
 data class GazetteLastComment(val id: String, val authorId: String, val authorName: String, val text: String, val at: Instant?)
@@ -68,7 +82,7 @@ internal fun DocumentSnapshot.toThread(): GazetteThread {
     if (!exists()) return GazetteThread()
     @Suppress("UNCHECKED_CAST")
     val reactions = (get("reactions") as? Map<String, Any?>).orEmpty()
-        .mapNotNull { (id, value) -> (value as? String)?.takeIf { it in GazetteReactions }?.let { id to it } }
+        .mapNotNull { (id, value) -> (value as? String)?.let(::gazetteReaction)?.let { id to it } }
         .toMap()
     @Suppress("UNCHECKED_CAST")
     val last = (get("last") as? List<Map<String, Any?>>).orEmpty().mapNotNull { row ->

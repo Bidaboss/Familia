@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -64,6 +63,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import fr.familia.app.core.theme.FamRadius
 
 /**
  * « En ce moment » on the Accueil (R1 bis, §2 point 6): a trip under way that this member follows.
@@ -160,7 +160,7 @@ fun NowTravellingCard(state: NowTravelling, onOpen: () -> Unit, modifier: Modifi
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = 88.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FamRadius.LargeShape)
             .background(TripPathColors.Sky)
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.now_travelling_open), onClick = onOpen)
             .padding(16.dp),
@@ -179,7 +179,7 @@ fun NowTravellingCard(state: NowTravelling, onOpen: () -> Unit, modifier: Modifi
 /** A sun, two dunes and a dotted path, 56 dp: decorative. */
 @Composable
 private fun SmallLandscape() {
-    Canvas(Modifier.size(56.dp).clip(RoundedCornerShape(16.dp)).clearAndSetSemantics { }) {
+    Canvas(Modifier.size(56.dp).clip(FamRadius.CardShape).clearAndSetSemantics { }) {
         val w = size.width
         val h = size.height
         drawRect(Color.White.copy(alpha = 0.5f))

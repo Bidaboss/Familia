@@ -33,7 +33,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -75,6 +74,7 @@ import java.time.LocalDate
 import kotlinx.coroutines.launch
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.theme.FamRadius
 
 /** One place of « Ajouter un voyage »: what is typed, the place chosen, its days. */
 private class StopDraft(query: String = "", place: Place? = null, days: Int = DEFAULT_DAYS) {
@@ -153,7 +153,7 @@ fun AddTravelPlaceSheet(
                 onValueChange = { name = it.take(TravelPlace.MAX_NAME) },
                 singleLine = true,
                 placeholder = { Text(stringResource(R.string.carnet_add_name_hint)) },
-                shape = RoundedCornerShape(16.dp),
+                shape = FamRadius.CardShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -293,7 +293,7 @@ private fun StopCard(
     onRemove: (() -> Unit)?,
     onChange: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = FamRadius.LargeShape
     Column(
         modifier.fillMaxWidth().background(androidx.compose.ui.graphics.Color.White, shape).border(2.dp, CarnetColors.Dash, shape).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -344,7 +344,7 @@ private fun StopCard(
                 onValueChange = { stop.query = it.take(60); stop.search = DestinationSearch.Idle },
                 singleLine = true,
                 label = { Text(stringResource(R.string.carnet_add_field)) },
-                shape = RoundedCornerShape(16.dp),
+                shape = FamRadius.CardShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { onSearch() }),
                 modifier = Modifier.fillMaxWidth(),
@@ -378,7 +378,7 @@ private fun StopCard(
                 onValueChange = { stop.label = it.take(TravelPlace.MAX_NAME) },
                 singleLine = true,
                 label = { Text(stringResource(R.string.carnet_add_stop_name)) },
-                shape = RoundedCornerShape(16.dp),
+                shape = FamRadius.CardShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -421,7 +421,7 @@ private fun DashedAddButton(text: String, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(FamRadius.LargeShape)
             .drawBehind {
                 drawRoundRect(
                     dash,

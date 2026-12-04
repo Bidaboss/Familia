@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -25,6 +24,7 @@ import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.feature.yearago.MemoryAlbum
 import fr.familia.app.feature.yearago.YearAgoMemory
 import fr.familia.app.feature.yearago.yearAgoTitle
@@ -136,7 +136,7 @@ class YearAgoFeedCard(val memory: YearAgoMemory, day: LocalDate) : FeedCard {
         FeedCardShell(tone = tone, onOpen = open) {
             FeedLabel(yearAgoTitle(memory.years), tone)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                thumbnail?.let { StorageImage(it, null, Modifier.size(56.dp).clip(RoundedCornerShape(12.dp))) }
+                thumbnail?.let { StorageImage(it, null, Modifier.size(56.dp).clip(FamRadius.SmallShape)) }
                 Column(Modifier.weight(1f)) {
                     if (title.isNotBlank()) {
                         Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)

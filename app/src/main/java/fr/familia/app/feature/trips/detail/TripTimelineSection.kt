@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -93,6 +92,9 @@ import fr.familia.app.feature.trips.step.StepAddKind
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.delay
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 
 /** What « Le trajet » does: open a step, change the nights of a stay, take back a change. */
 class TimelineActions(
@@ -238,12 +240,12 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
                 style = MaterialTheme.typography.bodyMedium,
                 color = TripSheetColors.OnWarning,
                 // E-57: a band of 40 dp right under the departure.
-                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(RoundedCornerShape(12.dp)).background(TripSheetColors.Warning).padding(horizontal = 12.dp, vertical = 10.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 40.dp).clip(FamRadius.SmallShape).background(TripSheetColors.Warning).padding(horizontal = 12.dp, vertical = 10.dp),
             )
         }
         undo?.let { (name, before) ->
             Row(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(Deep).padding(start = 12.dp),
+                Modifier.fillMaxWidth().clip(FamRadius.SmallShape).background(Deep).padding(start = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(stringResource(R.string.timeline_changed, name), color = Color.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
@@ -257,7 +259,7 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
                 stringResource(R.string.timeline_empty),
                 style = MaterialTheme.typography.bodyLarge,
                 color = Ink,
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).padding(12.dp),
+                modifier = Modifier.fillMaxWidth().clip(FamRadius.CardShape).background(Color.White).padding(12.dp),
             )
         }
         val spots = remember(trip, line) { insertSpots(trip, line.rows) }
@@ -320,7 +322,7 @@ fun TimelineAddMenu(expanded: Boolean, onDismiss: () -> Unit, spot: InsertSpot, 
     DropdownMenu(
         expanded = expanded,
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(24.dp),
+        shape = FamRadius.LargeShape,
         containerColor = Color.White,
     ) {
         MenuGroupTitle(stringResource(R.string.timeline_add_group_route))
@@ -406,7 +408,7 @@ internal fun PlannedPill(planned: Int, total: Int) {
     Row(
         Modifier
             .heightIn(min = 38.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FamRadius.LargeShape)
             .background(if (done) PlannedGreenBack else Color.White.copy(alpha = 0.75f))
             .padding(horizontal = 10.dp)
             .clearAndSetSemantics { contentDescription = description },
@@ -440,8 +442,8 @@ internal fun PlannedPill(planned: Int, total: Int) {
     }
 }
 
-private val PlannedGreen = Color(0xFF1F5C3C)
-private val PlannedGreenBack = Color(0xFFE2F1E4)
+private val PlannedGreen = Fam.Success
+private val PlannedGreenBack = Fam.SuccessPale
 
 /**
  * A destination (F2 §1): a white card 76 dp high, rounded 32 — the photo of the place with its
@@ -462,7 +464,7 @@ private fun DestinationRow(
     val name = placeName(row.step)
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         // Page d'un voyage v1 (carte par jour): the name on the whole width, its dates, then « Nuits − 5 + » on the line under.
-        Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Color.White).padding(6.dp)) {
+        Column(Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(6.dp)) {
         Row(Modifier.fillMaxWidth().heightIn(min = 76.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(64.dp)) {
                 PlaceCover(
@@ -471,7 +473,7 @@ private fun DestinationRow(
                     landscape = trip.landscape,
                     photos = actions.placePhotos,
                     showCredit = false,
-                    modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)),
+                    modifier = Modifier.fillMaxSize().clip(FamRadius.LargeShape),
                     // Récit 140: the photo chosen for this destination, before the one found.
                     chosen = rememberShownCover(actions.stepCovers[row.step.id]),
                 )
@@ -486,7 +488,7 @@ private fun DestinationRow(
                 Modifier
                     .weight(1f)
                     .padding(start = 10.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(FamRadius.SmallShape)
                     .clickable(role = Role.Button, onClickLabel = stringResource(R.string.timeline_open, name)) { actions.onOpen(row.step.id) }
                     .heightIn(min = 56.dp),
                 verticalArrangement = Arrangement.Center,
@@ -569,7 +571,7 @@ private fun DestinationRow(
         // E-50: no card with only the add-photo icon; the photos are added from the page of the destination.
         if (photos.isNotEmpty() || notes.isNotEmpty()) {
             Column(
-                Modifier.padding(start = ROUND_SIZE + 8.dp).fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(Color.White).padding(horizontal = 8.dp, vertical = 4.dp),
+                Modifier.padding(start = ROUND_SIZE + 8.dp).fillMaxWidth().clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 if (photos.isNotEmpty()) StepPhotoStrip(photos, name, actions.onOpenPhoto, actions.onAddPhoto?.let { add -> { add(row.step.id) } })
                 notes.forEach { note -> VoiceNoteRow(note, actions) }
@@ -612,7 +614,7 @@ private fun NightsButton(sign: String, description: String, enabled: Boolean, on
     Box(
         Modifier
             .size(56.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
@@ -629,7 +631,7 @@ private fun NightsButton(sign: String, description: String, enabled: Boolean, on
 @Composable
 internal fun StepPhotoStrip(photos: List<AlbumPhoto>, destination: String, onOpen: (String) -> Unit, onAdd: (() -> Unit)?) {
     if (photos.isEmpty() && onAdd == null) return
-    val shape = RoundedCornerShape(12.dp)
+    val shape = FamRadius.SmallShape
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -832,7 +834,7 @@ private fun MoveRow(row: TimelineRow.Move, onOpen: () -> Unit, modifier: Modifie
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(FamRadius.CardShape)
                 .background(Color.White.copy(alpha = 0.55f))
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -861,16 +863,16 @@ private val Thread = Color(0xFFB8C7D0)
 /** The ＋ between the steps (plus discrets A): 26 dp cream with a dark ring, in a row of 18 dp (34 dp between two steps). */
 private val PLUS_SIZE = 26.dp
 private val PLUS_ROW = 18.dp
-private val PlusCream = Color(0xFFFFF8EC)
-private val PlusRing = Color(0xFF3A2A1A)
-private val EndRound = Color(0xFF9FB2BD)
-private val MenuLine = Color(0xFFE6E9EE)
-private val InkMenuSoft = Color(0xFF55636B)
+private val PlusCream = Fam.Cream
+private val PlusRing = Fam.Ink
+private val EndRound = Fam.Edge
+private val MenuLine = Fam.Line
+private val InkMenuSoft = Fam.InkSoft
 private val MenuBlue = Color(0xFFE3EEF8)
-private val MenuYellow = Color(0xFFFCEFD2)
-private val MenuGreen = Color(0xFFE2F1E4)
-private val MenuPink = Color(0xFFFBE4E6)
-private val MenuExcursion = Color(0xFFE8E6F7)
+private val MenuYellow = FamPastels[4]
+private val MenuGreen = Fam.SuccessPale
+private val MenuPink = Fam.DangerPale
+private val MenuExcursion = FamPastels[3]
 private val MenuPurple = Color(0xFFEFE6FA)
 
 /** What a blocked « − » or « + » says, in few words. */

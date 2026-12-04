@@ -74,6 +74,7 @@ import fr.familia.app.feature.trips.map.wholeGlobeZoom
 import fr.familia.app.feature.trips.map.recordTileError
 import fr.familia.app.feature.trips.map.toPoint
 import kotlinx.coroutines.delay
+import fr.familia.app.core.theme.Fam
 
 /** One point of the globe of the list: where a trip goes. [highlighted]: the next trip, a bigger dot. [name]: its label (E-38). */
 data class GlobeMarker(val point: GeoPoint, val highlighted: Boolean, val tripId: String = "", val name: String = "")
@@ -190,7 +191,7 @@ fun TripsGlobe(
     /** How big the globe is: the zoom of the variant kept (E-48) when null, smaller in a short frame. */
     zoom: Double? = null,
     /** The accent yellow of the app (the pill of the bottom bar): the dots of the coming trips (E-38). */
-    accent: androidx.compose.ui.graphics.Color = androidx.compose.ui.graphics.Color(0xFFF2C14E),
+    accent: androidx.compose.ui.graphics.Color = Fam.Highlight,
     /** E-65: the height of the sheet over the bottom of the globe, in dp; the globe stays whole above it. */
     bottomInsetDp: Float = 0f,
 ) {

@@ -24,10 +24,16 @@ describe('the files of a removed photo', () => {
     assert.deepEqual(albumPhotoFiles('events', 'e1', { authorId: 'noe', slot: 30 }), ['events/e1/noe/30.jpg', 'events/e1/noe/30-thumb.jpg']);
   });
 
+  test('a video of an album (places 31 and 32) takes its MP4 and its thumbnail', () => {
+    assert.deepEqual(albumPhotoFiles('events', 'e1', { authorId: 'noe', slot: 31 }), ['events/e1/noe/31.mp4', 'events/e1/noe/31-thumb.jpg']);
+    assert.deepEqual(albumPhotoFiles('trips', 't1', { authorId: 'lou', slot: 32 }), ['trips/t1/lou/32.mp4', 'trips/t1/lou/32-thumb.jpg']);
+  });
+
   test('none for a record the rules would never let through', () => {
     assert.deepEqual(albumPhotoFiles('trips', 't1', undefined), []);
     assert.deepEqual(albumPhotoFiles('trips', 't1', { authorId: '../x', slot: 1 }), []);
-    assert.deepEqual(albumPhotoFiles('trips', 't1', { authorId: 'lou', slot: 31 }), []);
+    assert.deepEqual(albumPhotoFiles('trips', 't1', { authorId: 'lou', slot: 33 }), []);
+    assert.deepEqual(albumPhotoFiles('trips', 't1', { authorId: 'lou', slot: 0 }), []);
     assert.deepEqual(albumPhotoFiles('trips', 't1', { authorId: 'lou', slot: 1.5 }), []);
     assert.deepEqual(albumPhotoFiles('trips', 't1', { authorId: 'lou', slot: '1' }), []);
     assert.deepEqual(albumPhotoFiles('trips', 'a/b', { authorId: 'lou', slot: 1 }), []);

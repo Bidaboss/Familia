@@ -113,10 +113,12 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.rememberFabScroll
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
 /** One trip: its dates, who takes part, the steps and « bien arrivé ». Stateless. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -166,7 +168,8 @@ fun TripDetailScreen(
     /** « Enrichir avec une IA » (récit 106, règle 30): a small button under the trip, for those who go; null elsewhere. */
     onOpenEnrich: (() -> Unit)? = null,
     /** Pastille « À savoir » (03/12): its sheet, for everyone who sees the trip; null: no pill. */
-    aboutPlaces: (@Composable (TripDetailUiState.Success, onDismiss: () -> Unit) -> Unit)? = null,
+    /** « À savoir »: its own screen, like « Documents ». */
+    onOpenAbout: (() -> Unit)? = null,
     /** « 📷 Stories » (récit 142): the screen of the stories and the story of today; null: neither. */
     stories: TripStoriesEntry? = null,
 ) {
@@ -214,7 +217,7 @@ fun TripDetailScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                TripDetailUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                TripDetailUiState.Loading -> SkeletonList(Modifier.padding(16.dp))
                 TripDetailUiState.Missing -> EmptyState(
                     icon = Icons.Outlined.CardTravel,
                     title = stringResource(R.string.trip_missing_title),
@@ -236,7 +239,7 @@ fun TripDetailScreen(
                         onBack = onBack,
                         onEditTrip = onEditTrip.takeIf { state.canManage },
                         onShare = onShare,
-                        aboutPlaces = aboutPlaces,
+                        onOpenAbout = onOpenAbout,
                         stories = stories,
                     )
                 } else {
@@ -346,11 +349,10 @@ private fun PathContent(
     onBack: () -> Unit = {},
     onEditTrip: (() -> Unit)? = null,
     onShare: (() -> Unit)? = null,
-    aboutPlaces: (@Composable (TripDetailUiState.Success, onDismiss: () -> Unit) -> Unit)? = null,
+    /** « À savoir »: its own screen, like « Documents ». */
+    onOpenAbout: (() -> Unit)? = null,
     stories: TripStoriesEntry? = null,
 ) {
-    var aboutOpen by rememberSaveable(state.trip.id) { mutableStateOf(false) }
-    if (aboutOpen && aboutPlaces != null) aboutPlaces(state) { aboutOpen = false }
     val days = remember(state.trip.startDate, state.trip.endDate) { TripDays.of(state.trip) }
     // The day of the card: today during the trip, else its first day (no strip of days any more: « Le trajet » shows them all).
     val chosen = TripDays.firstShown(days, state.today)
@@ -396,7 +398,7 @@ private fun PathContent(
         if (onOpenPacking != null && state.isParticipant) add(TripTool(packingLabel, packingDescription, onOpenPacking, badge = packingCount))
         if (onOpenDocuments != null && state.isParticipant) add(TripTool(documentsLabel, documentsDescription, onOpenDocuments))
         // Pastille « À savoir » (03/12): urgences, the anecdote, the language and the currency of each destination.
-        if (aboutPlaces != null && hasDestinations) add(TripTool(aboutLabel, aboutDescription, { aboutOpen = true }, accent = ToolAccent.Dark))
+        if (onOpenAbout != null && hasDestinations) add(TripTool(aboutLabel, aboutDescription, onOpenAbout, accent = ToolAccent.Dark))
         // Récit 142 (accès A): « Stories », its orange dot when a day is to complete.
         if (stories != null) add(TripTool(storiesLabel, if (stories.dot) storiesTodo else storiesDescription, stories.onOpen, accent = ToolAccent.Orange, dot = stories.dot))
         // The satellite map is already above the sheet (règle 23): « Carte » only without it (battery, TalkBack, no map).
@@ -473,7 +475,7 @@ private fun PathContent(
         Modifier
             .align(Alignment.BottomCenter)
             .fillMaxWidth()
-            .then(if (mapLayout) Modifier.height(sheetHeight).clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(TripPathColors.Sky).sheetDrag(level) { level = it.coerceIn(0, 2) } else Modifier.fillMaxSize()),
+            .then(if (mapLayout) Modifier.height(sheetHeight).clip(RoundedCornerShape(topStart = FamRadius.Large, topEnd = FamRadius.Large)).background(TripPathColors.Sky).sheetDrag(level) { level = it.coerceIn(0, 2) } else Modifier.fillMaxSize()),
     ) {
     if (!mapLayout) {
         TripHeader(
@@ -594,7 +596,7 @@ internal fun SheetHandle(level: Int, onLevel: (Int) -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         // Fiche F1 §2: a grey bar of 44 × 5 dp; on the whole screen an arrow at the top left instead.
-        if (level < 2) Box(Modifier.size(width = 44.dp, height = 5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF9FB2BD)))
+        if (level < 2) Box(Modifier.size(width = 44.dp, height = 5.dp).clip(FamRadius.Circle).background(Fam.Edge))
         if (level == 2) {
             androidx.compose.material3.IconButton(onClick = { onLevel(1) }, modifier = Modifier.align(Alignment.CenterStart).padding(start = 8.dp).size(56.dp)) {
                 androidx.compose.material3.Icon(

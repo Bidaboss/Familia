@@ -38,7 +38,7 @@ object Fam {
     /** The main filled button, a link, an important number. 5.1:1. */
     val Accent = Color(0xFFB5481F)
 
-    /** Background of a piece of news to notice. */
+    /** Background of a piece of news to notice. Its text is [Ink]: [Accent] on it is only 4.46:1. */
     val AccentPale = Color(0xFFFBE6DA)
 
     /** « C'est fait », yes, present. 7.5:1. */
@@ -61,6 +61,9 @@ object Fam {
 
     /** A separator, the border of a calm button. Never text. */
     val Line = Color(0xFFF0E2D2)
+
+    /** The thin edge of a floating cream pill (the reactions of the gazette, 04/12). Never text. */
+    val Filet = Color(0xFFE4D3B8)
 
     /** The border of a field: 3.1:1 is enough for a stroke. Never text. */
     val Edge = Color(0xFF9C8B7D)

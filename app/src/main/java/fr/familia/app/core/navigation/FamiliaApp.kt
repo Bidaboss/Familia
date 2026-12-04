@@ -36,6 +36,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.NavigationBarDefaults
 import androidx.compose.ui.platform.LocalDensity
+import fr.familia.app.core.ui.ReadingColumn
+import fr.familia.app.core.ui.TABLET_WIDTH_DP
 import fr.familia.app.core.ui.FamiliaPicto
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.Picto
@@ -290,6 +292,7 @@ import fr.familia.app.feature.trips.TripPackingDestination
 import fr.familia.app.feature.trips.TripStoriesDestination
 import fr.familia.app.feature.trips.TripPhrasesDestination
 import fr.familia.app.feature.trips.TripMoneyDestination
+import fr.familia.app.feature.trips.TripAboutDestination
 import fr.familia.app.feature.trips.TripDocumentsDestination
 import fr.familia.app.feature.trips.TripEnrichDestination
 import fr.familia.app.feature.trips.TripPlaceAddDestination
@@ -746,7 +749,7 @@ fun FamiliaApp(
         // The sheet of my photo (DESIGN-12): my profile and the settings that were under Famille.
         var accountOpen by rememberSaveable { mutableStateOf(false) }
         // A tablet of 7 inches or more, in portrait (600 dp) or landscape: the rail instead of the bar.
-        val useRail = LocalConfiguration.current.screenWidthDp >= 600
+        val useRail = LocalConfiguration.current.screenWidthDp >= TABLET_WIDTH_DP
         // « ＋ Publier » and « Modifier le texte » open a sheet over the gazette (prototype, retour du
         // 26/11), never a page: the id of the publication, or PostSheetNew.
         var postSheet by rememberSaveable { mutableStateOf<String?>(null) }
@@ -884,7 +887,12 @@ fun FamiliaApp(
             Column(Modifier.weight(1f)) {
                 AnimatedVisibility(visible = isOffline) { OfflineBanner() }
                 // A double tap opens one screen, not two (démo du 21).
-                Box(Modifier.weight(1f)) {
+                // On a tablet, the tabs hold in the reading column (DESIGN-4), the photo or the theme on
+                // the sides; the Voyages tab keeps its sky on the whole width.
+                ReadingColumn(
+                    Modifier.weight(1f),
+                    enabled = onTab && useRail && !currentDestination.isOn(TopLevelDestination.Trips),
+                ) {
                 NavHost(
                     navController = navController,
                     startDestination = startTab.route,
@@ -1128,6 +1136,7 @@ fun FamiliaApp(
                             onOpenPacking = { navController.navigate(TripPackingDestination(tripId)) },
                             onOpenStories = { share -> navController.navigate(TripStoriesDestination(tripId, share)) },
                             onOpenDocuments = { navController.navigate(TripDocumentsDestination(tripId)) },
+                            onOpenAbout = { navController.navigate(TripAboutDestination(tripId)) },
                             onOpenEnrich = { navController.navigate(TripEnrichDestination(tripId)) },
                             onOpenWord = { stepId -> navController.navigate(TripWordDestination(tripId, stepId)) },
                             onOpenPlace = { placeId -> navController.navigate(TripPlaceDestination(tripId, placeId)) },
@@ -1213,6 +1222,23 @@ fun FamiliaApp(
                         val tripId = entry.toRoute<TripDocumentsDestination>().tripId
                         TripScreenOverMap(container, tripId) {
                             TripDocumentsRoute(container = container, currentMember = currentMember, tripId = tripId, onBack = { navController.popBackStack() })
+                        }
+                    }
+                    // « À savoir » (retour d'essai du 03/12): pulled up over the map, like « Documents ».
+                    composable<TripAboutDestination> { entry ->
+                        val tripId = entry.toRoute<TripAboutDestination>().tripId
+                        TripScreenOverMap(container, tripId) {
+                            fr.familia.app.feature.trips.detail.TripAboutRoute(
+                                container = container,
+                                currentMember = currentMember,
+                                tripId = tripId,
+                                links = fr.familia.app.feature.trips.detail.AboutPlacesLinks(
+                                    onOpenPhrases = { country -> navController.navigate(TripPhrasesDestination(tripId, country)) },
+                                    onOpenMoney = { currency -> navController.navigate(TripMoneyDestination(tripId, currency)) },
+                                    onAllAbout = { stepId -> navController.navigate(TripWordDestination(tripId, stepId)) },
+                                ),
+                                onBack = { navController.popBackStack() },
+                            )
                         }
                     }
                     composable<TripMapDestination> { entry ->

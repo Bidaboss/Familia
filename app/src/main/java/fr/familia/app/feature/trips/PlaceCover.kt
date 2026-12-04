@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import android.util.Log
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -33,6 +32,7 @@ import fr.familia.app.feature.trips.list.MiniLandscape
 import fr.familia.app.feature.trips.map.GeoPoint
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import fr.familia.app.core.theme.FamRadius
 
 /** What the cover shows (DESIGN-104 A): the photo of the place, else the drawn landscape; never a satellite view. */
 internal sealed interface CoverLayer {
@@ -80,7 +80,7 @@ fun PlaceCover(
             photos.of(name, point?.lat, point?.lng)?.let { layer = CoverLayer.Photo(it) }
         }
     }
-    Box(modifier.clip(RoundedCornerShape(16.dp))) {
+    Box(modifier.clip(FamRadius.CardShape)) {
         when (val shown = layer) {
             null, CoverLayer.Drawn -> MiniLandscape(landscape, Modifier.fillMaxSize())
             is CoverLayer.Photo -> {
@@ -116,7 +116,7 @@ fun PlaceCover(
                         modifier = Modifier
                             .align(creditAlignment)
                             .padding(start = 6.dp, end = 6.dp, top = creditTop, bottom = 6.dp)
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(FamRadius.SmallShape)
                             .background(Color.Black.copy(alpha = 0.55f))
                             .padding(horizontal = 6.dp, vertical = 2.dp),
                     )

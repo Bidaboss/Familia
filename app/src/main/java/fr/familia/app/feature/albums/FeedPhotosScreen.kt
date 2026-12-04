@@ -14,11 +14,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -39,11 +37,15 @@ import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.GoodNewsRepository
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.SkeletonGrid
 import fr.familia.app.feature.month.monthName
+import java.time.YearMonth
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -52,7 +54,6 @@ import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.serialization.Serializable
-import java.time.YearMonth
 
 /** « Photos du fil » of one month (récit 71), from Albums. */
 @Serializable
@@ -100,7 +101,7 @@ fun FeedPhotosScreen(state: FeedPhotosUiState, month: YearMonth, onBack: () -> U
         val open = stringResource(R.string.albums_feed_open)
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
-                state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                state.loading -> SkeletonGrid(Modifier.fillMaxSize().padding(4.dp))
                 state.photos.isEmpty() -> EmptyState(
                     icon = Icons.Outlined.PhotoLibrary,
                     title = stringResource(R.string.albums_feed_empty),
@@ -122,7 +123,7 @@ fun FeedPhotosScreen(state: FeedPhotosUiState, month: YearMonth, onBack: () -> U
                                         Modifier
                                             .weight(1f)
                                             .aspectRatio(1f)
-                                            .clip(RoundedCornerShape(12.dp))
+                                            .clip(FamRadius.SmallShape)
                                             .clickable(role = Role.Button, onClickLabel = open) { onOpenNews(photo.newsId) },
                                     )
                                 }

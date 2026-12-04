@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -30,20 +29,22 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
-import fr.familia.app.core.mention.MentionText
-import fr.familia.app.core.mention.MentionTextField
-import fr.familia.app.core.mention.mentionGroups
 import fr.familia.app.core.data.EventCommentRepository
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.GoodNewsRepository
+import fr.familia.app.core.mention.MentionText
+import fr.familia.app.core.mention.MentionTextField
+import fr.familia.app.core.mention.mentionGroups
 import fr.familia.app.core.model.EventComment
 import fr.familia.app.core.model.GoodNews
 import fr.familia.app.core.model.Reaction
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.goodnews.HeartReaction
 import fr.familia.app.feature.goodnews.nextReaction
 import fr.familia.app.feature.goodnews.reactionName
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -51,7 +52,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.time.Instant
 
 /**
  * « Bonne nouvelle » (récit 67, maquette F2 bis): the good news of the window, read like their
@@ -125,7 +125,7 @@ class GoodNewsFeedCard(
                     StorageImage(
                         news.thumbnailPath(photo),
                         stringResource(R.string.feed_good_news_photo),
-                        Modifier.size(84.dp).clip(RoundedCornerShape(14.dp)),
+                        Modifier.size(84.dp).clip(FamRadius.CardShape),
                     )
                 }
                 Column(Modifier.weight(1f)) {

@@ -18,10 +18,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.outlined.PersonAdd
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.PersonAdd
+import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,7 +36,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -50,6 +49,7 @@ import fr.familia.app.R
 import fr.familia.app.core.model.HouseholdGroup
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -59,14 +59,14 @@ import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
-import java.util.Locale
 import fr.familia.app.feature.members.MembersUiState
 import fr.familia.app.feature.members.previewGroups
+import java.util.Locale
 
 /** Who is still to come into the app: an adult or a child with the app, not signed in yet. */
 internal fun pendingInvitations(groups: List<HouseholdGroup>): List<Member> =
@@ -103,7 +103,7 @@ fun ManageFamilyScreen(
         actions = { HelpButton(ScreenHelp.Family) },
     ) { padding ->
         when (state) {
-            MembersUiState.Loading -> Box(Modifier.padding(padding).fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState() }
+            MembersUiState.Loading -> SkeletonList(Modifier.padding(padding).fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
             MembersUiState.Error -> GlassEmptyState(
                 icon = Icons.Outlined.Groups,
                 title = stringResource(R.string.members_error_title),
@@ -155,7 +155,7 @@ private fun ManageContent(
     ) {
         item(key = "owner-only") {
             GlassSection(title = null) {
-                Text(stringResource(R.string.manage_owner_only), fontSize = 16.sp)
+                Text(stringResource(R.string.manage_owner_only), style = MaterialTheme.typography.bodyMedium)
             }
         }
         if (invitations.isNotEmpty()) {
@@ -202,7 +202,7 @@ private fun GlassRows(title: String?, content: @Composable ColumnScope.() -> Uni
                     title.uppercase(Locale.FRANCE),
                     color = GlassColors.Soft,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     letterSpacing = 0.6.sp,
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 2.dp).semantics { heading() },
                 )
@@ -260,7 +260,7 @@ private fun ActionRow(icon: ImageVector, title: String, body: String, danger: Bo
     ) {
         Surface(
             shape = CircleShape,
-            color = if (danger) Color(0xFFFBE3E1) else GlassColors.Line,
+            color = if (danger) Fam.DangerPale else GlassColors.Line,
             modifier = Modifier.size(44.dp),
         ) {
             Box(contentAlignment = Alignment.Center) { Icon(icon, contentDescription = null, tint = ink) }

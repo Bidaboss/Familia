@@ -1,8 +1,7 @@
 package fr.familia.app.feature.feed
 
-import fr.familia.app.core.data.gazetteThreadId
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -14,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
@@ -36,17 +34,20 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.data.FAMILY_ZONE
+import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.upcomingBirthdays
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.dayHeaderTextStyle
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.frenchDate
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.flowOf
 import java.time.Instant
 import java.time.LocalDate
 import java.util.Locale
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * « Anniversaire du jour » (récit 67): the birthdays of [today] only, read from the family like the
@@ -99,7 +100,7 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
             pluralStringResource(R.plurals.feed_birthday_a11y, birthday.age, member.firstName, birthday.age)
         }
         val date = frenchDate(birthday.date, "EEEE d MMMM").replaceFirstChar { it.titlecase(Locale.FRANCE) }
-        val shape = RoundedCornerShape(22.dp)
+        val shape = FamRadius.CardShape
         Surface(
             shape = shape,
             color = BirthdayPeach,
@@ -123,7 +124,7 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
                             fontWeight = FontWeight.ExtraBold,
                             color = FeedTone.Peach.label,
                             modifier = Modifier
-                                .background(Color.White, RoundedCornerShape(50))
+                                .background(Color.White, FamRadius.Circle)
                                 .padding(horizontal = 10.dp, vertical = 4.dp),
                         )
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -158,8 +159,8 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
 /** Kept the same in light and dark, like the tones of the fil: the card sits on its own peach. */
 private val BirthdayPeach = Color(0xFFFDEDE4)
 private val BirthdayRing = Color(0xFFF2A07F)
-private val BirthdayInk = Color(0xFF1F1B18)
-private val BirthdayInkSoft = Color(0xFF5A4A40)
+private val BirthdayInk = Fam.Ink
+private val BirthdayInkSoft = Fam.InkSoft
 
 /** Light confetti along the top, fixed: decorative, nothing moves. */
 private val ConfettiPieces = listOf(

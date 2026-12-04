@@ -1,16 +1,12 @@
 package fr.familia.app.feature.home
 
-import androidx.compose.runtime.remember
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -22,13 +18,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -38,18 +34,24 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.Event
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaThemeId
 import fr.familia.app.core.theme.PhotoSectionShadow
 import fr.familia.app.core.theme.PhotoSectionText
@@ -75,8 +77,8 @@ internal class PhotoColors(val accent: Color, val dark: Color) {
 internal fun contrastWithWhite(color: Color): Double = 1.05 / (color.luminance() + 0.05)
 
 /** The text under the titles of the cards (A1 §7). */
-private val PhotoSoftBrown = Color(0xFF6B4A1F)
-private val BusyDot = Color(0xFFF1BF00)
+private val PhotoSoftBrown = Fam.InkSoft
+private val BusyDot = Fam.Highlight
 
 /** « Rien à répondre » (A1 §6): a mint card. */
 private val Mint = Color(0xE6E3F4EA)
@@ -120,7 +122,7 @@ internal fun PhotoSection(
                     color = PhotoBrown,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold,
-                    modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.92f)).padding(horizontal = 12.dp, vertical = 4.dp),
+                    modifier = Modifier.clip(FamRadius.CardShape).background(Color.White.copy(alpha = 0.92f)).padding(horizontal = 12.dp, vertical = 4.dp),
                 )
             }
         }
@@ -177,7 +179,7 @@ private fun PhotoDayCell(day: HomeDay, chosen: Boolean, colors: PhotoColors, onC
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = modifier
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .background(if (chosen) colors.dark else Color.Transparent)
             .clickable(role = Role.Tab) { onChoose(day.date) }
             .semantics {
@@ -221,7 +223,7 @@ internal fun PhotoAnswerCard(
     }
     Column(Modifier.fillMaxWidth().photoCard().clickable(onClick = onOpen).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF1E6))) {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(FamRadius.CardShape).background(Fam.AccentPale)) {
                 Text(icon, fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics { })
             }
             Column(Modifier.padding(start = 14.dp).weight(1f)) {
@@ -234,7 +236,7 @@ internal fun PhotoAnswerCard(
                 todo is HomeTodo.Answer && answered != null -> {
                     Text(
                         stringResource(if (answered) R.string.home_photo_going_done else R.string.home_photo_not_going_done),
-                        color = if (answered) Color(0xFF1F5C3C) else Color(0xFF8A3B2B),
+                        color = if (answered) Fam.Success else Fam.Danger,
                         fontSize = 15.sp,
                         fontWeight = FontWeight.ExtraBold,
                         modifier = Modifier.align(Alignment.CenterVertically).semantics { liveRegion = LiveRegionMode.Polite },
@@ -253,7 +255,7 @@ internal fun PhotoAnswerCard(
                 }
                 todo is HomeTodo.Answer -> {
                     PhotoButton(stringResource(R.string.home_r1_going), colors.filled, Color.White) { r1.onAnswer(todo.event.id, true) }
-                    PhotoButton(stringResource(R.string.home_r1_not_going), Color.White.copy(alpha = 0.7f), Color(0xFF8A3B2B)) { r1.onAnswer(todo.event.id, false) }
+                    PhotoButton(stringResource(R.string.home_r1_not_going), Color.White.copy(alpha = 0.7f), Fam.Danger) { r1.onAnswer(todo.event.id, false) }
                 }
                 todo is HomeTodo.Vote -> PhotoButton(stringResource(R.string.home_r1_vote), colors.filled, Color.White, onOpen)
             }
@@ -267,7 +269,7 @@ private data class AnswerText(val icon: String, val title: String, val detail: S
 @Composable
 private fun PhotoButton(text: String, background: Color, ink: Color, onClick: () -> Unit) {
     Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp)).background(background).padding(horizontal = 20.dp)) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = 40.dp).clip(FamRadius.Circle).background(background).padding(horizontal = 20.dp)) {
             Text(text, color = ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
         }
     }
@@ -293,9 +295,9 @@ internal fun PhotoMoreLine(more: Int, onClick: () -> Unit) {
 internal fun PhotoNothingToAnswer() {
     Text(
         stringResource(R.string.home_photo_nothing_to_answer),
-        color = Color(0xFF1F5C3C),
+        color = Fam.Success,
         fontSize = 15.sp,
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Mint).padding(18.dp),
+        modifier = Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Mint).padding(18.dp),
     )
 }
 
@@ -344,7 +346,7 @@ internal fun PhotoFeedLine(unseen: Int, onOpenFeed: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().photoCard().clickable(role = Role.Button, onClick = onOpenFeed).padding(16.dp),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFCE4EC))) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(FamRadius.CardShape).background(FamPastels[2])) {
             Text("💬", fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics { })
         }
         Column(Modifier.padding(start = 14.dp).weight(1f)) {
@@ -483,7 +485,7 @@ private fun PhotoSurpriseCard(surprise: fr.familia.app.core.model.SurprisesToCon
             .heightIn(min = 72.dp)
             .padding(16.dp),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFE8D6))) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(FamRadius.CardShape).background(Fam.AccentPale)) {
             Text("🎁", fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics { })
         }
         Column(Modifier.padding(start = 14.dp).weight(1f)) {
@@ -495,7 +497,7 @@ private fun PhotoSurpriseCard(surprise: fr.familia.app.core.model.SurprisesToCon
             color = Color.White,
             fontSize = 14.sp,
             fontWeight = FontWeight.ExtraBold,
-            modifier = Modifier.padding(start = 8.dp).clip(RoundedCornerShape(20.dp)).background(colors.filled).padding(horizontal = 14.dp, vertical = 8.dp),
+            modifier = Modifier.padding(start = 8.dp).clip(FamRadius.Circle).background(colors.filled).padding(horizontal = 14.dp, vertical = 8.dp),
         )
     }
 }
@@ -517,7 +519,7 @@ private fun PhotoSurpriseToRateCard(rate: PhotoSurpriseToRate, onOpen: () -> Uni
             .heightIn(min = 72.dp)
             .padding(16.dp),
     ) {
-        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFFFF1E6))) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(FamRadius.CardShape).background(Fam.AccentPale)) {
             Text("🎁", fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics { })
         }
         Column(Modifier.padding(start = 14.dp).weight(1f)) {

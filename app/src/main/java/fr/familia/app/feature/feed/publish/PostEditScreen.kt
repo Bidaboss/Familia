@@ -1,22 +1,10 @@
 package fr.familia.app.feature.feed.publish
 
-import fr.familia.app.core.model.MonthDefi
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
-import fr.familia.app.core.ui.FormSubmitButton
-import fr.familia.app.core.ui.frenchDate
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,20 +17,25 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,35 +46,46 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.foundation.selection.toggleable
-import androidx.compose.material3.Switch
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import fr.familia.app.R
 import fr.familia.app.core.mention.MentionTextField
 import fr.familia.app.core.model.GazettePost
+import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.keepPhotoAccess
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
-import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.Skeleton
+import fr.familia.app.core.ui.SkeletonCard
+import fr.familia.app.core.ui.SkeletonLine
+import fr.familia.app.core.ui.SkeletonTitle
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormOutlineButton
+import fr.familia.app.core.ui.frenchDate
 
 /** The brown of « Publier » and of the texts of the sheet (prototype, fiche M1): the ink of the glass pages. */
 internal val SheetBrown = GlassColors.Brown
@@ -159,8 +163,12 @@ fun PostEditScreen(
         }
         Box(Modifier.weight(1f, fill = false)) {
             when (state) {
-                PostEditUiState.Loading, PostEditUiState.Done -> Box(Modifier.fillMaxWidth().heightIn(min = 160.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator()
+                PostEditUiState.Loading, PostEditUiState.Done -> Skeleton(Modifier.fillMaxWidth().padding(16.dp)) {
+                    SkeletonCard {
+                        SkeletonTitle()
+                        SkeletonLine(0.9f)
+                        SkeletonLine(0.7f)
+                    }
                 }
                 PostEditUiState.Unavailable -> EmptyState(
                     icon = Icons.Outlined.EditNote,
@@ -215,7 +223,7 @@ class PostVideoActions(
 private fun SheetPill(text: String, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
-        shape = RoundedCornerShape(28.dp),
+        shape = FamRadius.Circle,
         border = BorderStroke(2.dp, SheetLine),
         colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = SheetBrown),
         modifier = Modifier.heightIn(min = 56.dp),
@@ -229,7 +237,7 @@ private fun SheetPill(text: String, onClick: () -> Unit) {
 private fun DefiPill(offer: MonthDefi, on: Boolean, onClick: () -> Unit) {
     OutlinedButton(
         onClick = onClick,
-        shape = RoundedCornerShape(28.dp),
+        shape = FamRadius.Circle,
         border = BorderStroke(2.dp, if (on) offer.draft.color.bottom else SheetLine),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = if (on) offer.draft.color.top else Color.White,
@@ -255,7 +263,7 @@ private fun EventPill(offers: List<PostEventOffer>, chosenId: String?, onChoose:
     Box {
         OutlinedButton(
             onClick = { open = true },
-            shape = RoundedCornerShape(28.dp),
+            shape = FamRadius.Circle,
             border = BorderStroke(2.dp, if (chosen != null) SheetBrown else SheetLine),
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = if (chosen != null) SheetBrown else Color.White,
@@ -365,7 +373,7 @@ private fun Form(
             maxLength = GazettePost.TEXT_MAX,
             enabled = !state.isSaving,
             // Prototype: rounded (24 dp), white, a light outline of 2 dp.
-            shape = RoundedCornerShape(24.dp),
+            shape = FamRadius.LargeShape,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = Color.White,
                 unfocusedContainerColor = Color.White,
@@ -384,7 +392,7 @@ private fun Form(
             if (existing.photoIds.isNotEmpty()) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     existing.photoIds.forEachIndexed { index, id ->
-                        StorageImage(existing.thumbnailPath(id), stringResource(R.string.goodnews_photo_number, index + 1), Modifier.size(84.dp).clip(RoundedCornerShape(14.dp)))
+                        StorageImage(existing.thumbnailPath(id), stringResource(R.string.goodnews_photo_number, index + 1), Modifier.size(84.dp).clip(FamRadius.CardShape))
                     }
                 }
                 FormHint(stringResource(R.string.gazette_post_photos_fixed))
@@ -499,7 +507,7 @@ private fun NewPhotos(state: PostEditUiState.Editing, onRemovePhoto: (String) ->
                     model = uri,
                     contentDescription = stringResource(R.string.goodnews_photo_number, index + 1),
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+                    modifier = Modifier.matchParentSize().clip(FamRadius.CardShape).background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 if (!state.isSaving) {
                     FilledTonalIconButton(onClick = { onRemovePhoto(uri) }, modifier = Modifier.align(Alignment.TopEnd).size(56.dp)) {
@@ -528,7 +536,7 @@ private fun NewVideos(state: PostEditUiState.Editing, actions: PostVideoActions)
         state.form.videos.forEachIndexed { index, uri ->
             val label = stringResource(R.string.gazette_post_video_number, index + 1)
             Box(
-                Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).background(SheetBrown).semantics { contentDescription = label },
+                Modifier.size(96.dp).clip(FamRadius.CardShape).background(SheetBrown).semantics { contentDescription = label },
                 contentAlignment = Alignment.Center,
             ) {
                 Text("🎬", fontSize = 32.sp)

@@ -1,28 +1,20 @@
 package fr.familia.app.feature.polls.edit
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.border
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.height
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawOutline
-import androidx.compose.ui.text.style.TextAlign
-import fr.familia.app.core.model.Event
-import fr.familia.app.core.model.EventTarget
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
@@ -30,30 +22,31 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Groups
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.outlined.Poll
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -71,6 +64,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -83,14 +79,19 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
+import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Poll
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
@@ -101,9 +102,10 @@ import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
-import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
@@ -176,7 +178,7 @@ fun PollEditScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                PollEditUiState.Loading, PollEditUiState.Done, PollEditUiState.Deleted -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                PollEditUiState.Loading, PollEditUiState.Done, PollEditUiState.Deleted -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
                 PollEditUiState.Unavailable -> GlassInk {
                     EmptyState(
                         icon = Icons.Outlined.Poll,
@@ -381,10 +383,10 @@ private fun AnsweredBanner(modify: PollModify) {
         "📌 " + stringResource(R.string.poll_modify_answered, modify.answered, modify.asked),
         color = GlassColors.Brown,
         fontWeight = FontWeight.Bold,
-        fontSize = 15.sp,
+        style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .background(GlassColors.PostIt)
             .padding(horizontal = 16.dp, vertical = 12.dp)
             .semantics { liveRegion = LiveRegionMode.Polite },
@@ -406,7 +408,7 @@ private fun tileOf(error: PollFormError): PollTile = when (error) {
 /** « + Ajouter une date » in a dashed coral frame, and « 3 sur 5 » in it (maquette). */
 @Composable
 private fun AddOptionRow(form: PollForm, label: Int, max: Int, count: Int, onAddOption: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = FamRadius.CardShape
     val text = stringResource(label)
     val countText = stringResource(R.string.poll_options_count, count, max)
     Row(
@@ -420,11 +422,11 @@ private fun AddOptionRow(form: PollForm, label: Int, max: Int, count: Int, onAdd
             .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
         if (form.canAddOption) {
-            Text("＋ $text", color = GlassColors.Orange, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+            Text("＋ $text", color = GlassColors.Orange, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
         } else {
             Spacer(Modifier.weight(1f))
         }
-        Text(countText, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+        Text(countText, color = GlassColors.Soft, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -444,7 +446,7 @@ private fun Modifier.dashedBorder(color: androidx.compose.ui.graphics.Color, sha
 /** « Trouver une date / oui, peut-être ou non » or « Choix libre / un lieu, un menu… », the one chosen with a brown edge. */
 @Composable
 private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = FamRadius.CardShape
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
@@ -464,7 +466,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
             } + kindLabel(kind),
             color = GlassColors.Brown,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 16.sp,
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
         )
         Text(
@@ -477,7 +479,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
             ),
             color = GlassColors.Soft,
             fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
+            style = MaterialTheme.typography.bodySmall,
             textAlign = TextAlign.Center,
         )
     }
@@ -572,7 +574,7 @@ private fun DateCard(
     onTime: () -> Unit,
     onRemove: () -> Unit,
 ) {
-    val shape = RoundedCornerShape(18.dp)
+    val shape = FamRadius.CardShape
     val dayLabel = stringResource(R.string.poll_day_label)
     val hourLabel = stringResource(R.string.poll_hour_label)
     val day = choice.day?.let { shortDayLabel(it) }
@@ -591,7 +593,7 @@ private fun DateCard(
                 modifier = Modifier
                     .weight(1f, fill = false)
                     .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(FamRadius.SmallShape)
                     .clickable(role = Role.Button, onClick = onDay)
                     .clearAndSetSemantics {
                         contentDescription = "$dayLabel ${day ?: ""}".trim()
@@ -611,7 +613,7 @@ private fun DateCard(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(FamRadius.SmallShape)
                     .clickable(enabled = choice.day != null, role = Role.Button, onClick = onTime)
                     .clearAndSetSemantics {
                         contentDescription = "$hourLabel ${hour ?: ""}".trim()
@@ -624,10 +626,10 @@ private fun DateCard(
                     hour ?: stringResource(R.string.poll_add_time),
                     color = if (choice.day != null) GlassColors.Brown else GlassColors.Soft,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(Color(0xFFF6EEE3))
+                        .clip(FamRadius.SmallShape)
+                        .background(Fam.Sand)
                         .padding(horizontal = 10.dp, vertical = 4.dp),
                 )
             }
@@ -635,7 +637,7 @@ private fun DateCard(
             if (canRemove) {
                 val name = day ?: stringResource(R.string.event_pick_date)
                 IconButton(onClick = onRemove, modifier = Modifier.size(56.dp)) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(44.dp).clip(CircleShape).background(Color(0xFFF6EEE3))) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.size(44.dp).clip(CircleShape).background(Fam.Sand)) {
                         Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.poll_remove_option, name), tint = GlassColors.Brown)
                     }
                 }
@@ -644,7 +646,7 @@ private fun DateCard(
         if (choice.day != null && planned != null) {
             PlannedLine(planned, Modifier.padding(start = 4.dp), extra = answers)
         } else if (answers != null) {
-            Text(answers, color = GlassColors.Soft, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, modifier = Modifier.padding(start = 4.dp))
+            Text(answers, color = GlassColors.Soft, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(start = 4.dp))
         }
     }
 }
@@ -658,7 +660,7 @@ internal fun PlannedLine(planned: List<Event>, modifier: Modifier = Modifier, ex
         listOfNotNull(text, extra).joinToString(" · "),
         color = if (free) GlassColors.Green else GlassColors.Warning,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 14.sp,
+        style = MaterialTheme.typography.bodySmall,
         modifier = modifier,
     )
 }
@@ -727,7 +729,7 @@ private fun AskedSection(state: PollEditUiState.Editing, onAsked: (Set<String>) 
     val tone = toneColors(DayTone.Organise)
     if (!open) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(tone.pale).padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+            Modifier.fillMaxWidth().clip(FamRadius.CardShape).background(tone.pale).padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {
@@ -804,7 +806,7 @@ private fun EventHeader(event: PollEvent, today: LocalDate) {
         fontWeight = FontWeight.Bold,
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .creamGlass(18.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         color = GlassColors.Brown,

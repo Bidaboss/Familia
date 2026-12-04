@@ -17,7 +17,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
@@ -70,7 +69,6 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.model.TripStep
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.feature.trips.TripFormColors
 import fr.familia.app.feature.trips.TripPage
@@ -88,6 +86,9 @@ import fr.familia.app.feature.trips.place.placeKindIcon
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
 /** « Enrichir avec une IA » of [tripId] (récit 106), for those who go. */
 @Composable
@@ -184,7 +185,7 @@ fun TripEnrichScreen(
         action = action,
     ) {
         if (loading) {
-            LoadingState()
+            SkeletonList()
             return@TripPage
         }
         Column(
@@ -227,7 +228,7 @@ private fun Steps(step: EnrichStep, canCheck: Boolean, onPick: (EnrichStep) -> U
                 Modifier
                     .weight(1f, fill = false)
                     .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(28.dp))
+                    .clip(FamRadius.Circle)
                     .selectable(selected = on, enabled = each != EnrichStep.Check || canCheck, role = Role.Tab) { onPick(each) }
                     .padding(horizontal = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -261,7 +262,7 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
     var copied by rememberSaveable(prompt) { mutableStateOf(false) }
     TripPageCard {
         Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            Box(Modifier.size(36.dp).background(TripFormColors.IconBackground, RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(36.dp).background(TripFormColors.IconBackground, FamRadius.SmallShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.ContentCopy, contentDescription = null, tint = TripFormColors.Icon, modifier = Modifier.size(20.dp))
             }
             Text(stringResource(R.string.enrich_copy_title), fontFamily = titleFontFamily, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
@@ -272,7 +273,7 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
                 clipboard.setText(AnnotatedString(custom))
                 copied = true
             },
-            shape = RoundedCornerShape(28.dp),
+            shape = FamRadius.Circle,
             colors = ButtonDefaults.buttonColors(containerColor = TripPathColors.Ink, contentColor = Color.White),
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 56.dp),
         ) { Text(stringResource(R.string.enrich_copy), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
@@ -319,7 +320,7 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
     }
     OutlinedButton(
         onClick = onNext,
-        shape = RoundedCornerShape(28.dp),
+        shape = FamRadius.Circle,
         border = BorderStroke(2.dp, TripPathColors.Ink),
         colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = TripPathColors.Ink),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
@@ -348,7 +349,7 @@ private fun PasteStep(state: EnrichUiState, onAnswer: (String) -> Unit) {
     val refused = state.reading as? EnrichReading.Refused
     if (refused != null) {
         // In red, in a pink card (enrichir B).
-        Surface(shape = RoundedCornerShape(18.dp), color = RefusedPink, modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = FamRadius.CardShape, color = RefusedPink, modifier = Modifier.fillMaxWidth()) {
             Text(
                 stringResource(refusedText(refused)),
                 color = ErrorRed,
@@ -491,11 +492,11 @@ private fun Line(
     }
 }
 
-private val StepLine = Color(0xFFC9D6DD)
-private val ErrorRed = Color(0xFFB3261E)
-private val RefusedPink = Color(0xFFFDECEC)
-private val DoneGreen = Color(0xFF3E8E5A)
-private val DoneGreenText = Color(0xFF2B6B41)
+private val StepLine = Fam.Line
+private val ErrorRed = Fam.Danger
+private val RefusedPink = Fam.DangerPale
+private val DoneGreen = Fam.Success
+private val DoneGreenText = Fam.Success
 private const val MAX_PROMPT_CHARS = 20_000
 
 private val HOUR: DateTimeFormatter = DateTimeFormatter.ofPattern("H 'h' mm", Locale.FRANCE)

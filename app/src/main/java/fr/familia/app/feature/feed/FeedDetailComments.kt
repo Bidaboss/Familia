@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material3.AlertDialog
@@ -47,6 +46,8 @@ import fr.familia.app.core.mention.MentionText
 import fr.familia.app.core.mention.MentionTextField
 import fr.familia.app.core.mention.mentionGroups
 import fr.familia.app.core.model.EventComment
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.frenchDateTime
 import fr.familia.app.feature.events.comments.EventCommentRow
@@ -237,7 +238,7 @@ internal fun DetailCommentField(state: EventCommentsUiState, viewModel: EventCom
                     label = null,
                     placeholder = { Text(stringResource(R.string.feed_social_field), color = DetailCream) },
                     maxLength = EventComment.MAX_TEXT,
-                    shape = RoundedCornerShape(28.dp),
+                    shape = FamRadius.Circle,
                     colors = OutlinedTextFieldDefaults.colors(
                         focusedContainerColor = DetailField,
                         unfocusedContainerColor = DetailField,
@@ -254,7 +255,7 @@ internal fun DetailCommentField(state: EventCommentsUiState, viewModel: EventCom
                 enabled = state.canSend,
                 colors = IconButtonDefaults.iconButtonColors(
                     containerColor = Color.White,
-                    contentColor = Color(0xFF2B1D12),
+                    contentColor = Fam.Ink,
                     disabledContainerColor = DetailField,
                     disabledContentColor = Color(0xFF8A8078),
                 ),

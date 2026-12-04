@@ -73,7 +73,7 @@ import java.util.Locale
 
 private val RankBack = Fam.Sand
 private val WishPillBack = Fam.AccentPale
-private val WishPillText = Fam.Accent
+private val WishPillText = Fam.Ink // Accent on AccentPale is only 4.46:1.
 private val IdeaPillBack = Fam.Sand
 private val IdeaPillText = Fam.InkSoft
 private val AverageText = Fam.Accent

@@ -46,6 +46,7 @@ import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.video.VideoThumbnail
 import java.time.Instant
 
 /** The blue of the pages of the trips (photos A), here so the album of the family does not depend on the trips. */
@@ -80,6 +81,8 @@ fun AlbumScreen(
     top: @Composable () -> Unit = {},
 ) {
     var openedId by rememberSaveable { mutableStateOf<String?>(null) }
+    var playingId by rememberSaveable { mutableStateOf<String?>(null) }
+    val open: (AlbumPhoto) -> Unit = { if (it.isVideo) playingId = it.id else openedId = it.id }
     var startDone by rememberSaveable { mutableStateOf(startPhotoId == null) }
     LaunchedEffect(state.photos, startPhotoId) {
         if (!startDone && state.photos.any { it.id == startPhotoId }) {
@@ -87,11 +90,13 @@ fun AlbumScreen(
             startDone = true
         }
     }
-    val pick = rememberAddPhotos(state.placesLeft, actions.onAdd)
+    val pick = rememberAddPhotos(state, actions)
     Scaffold(
         containerColor = if (tripLook) TripSky else MaterialTheme.colorScheme.background,
         floatingActionButton = {
-            if (tripLook && state.canAdd && state.placesLeft > 0) FamiliaFab(stringResource(R.string.album_photos_add), onClick = pick)
+            if (tripLook && state.canAdd && (state.placesLeft > 0 || state.videoPlacesLeft > 0)) {
+                FamiliaFab(stringResource(if (state.canAddVideos) R.string.album_photos_or_videos_add else R.string.album_photos_add), onClick = pick)
+            }
         },
         topBar = {
             FamiliaTopBar(
@@ -115,12 +120,12 @@ fun AlbumScreen(
                     SlideshowButton(state.photos)
                     PhotoStatus(state, actions.onDismissProblem)
                     if (state.canAdd) {
-                        if (tripLook) PlacesLeftLine(state.placesLeft, state.maxPerMember) else AddPhotosButton(state.placesLeft, actions.onAdd, max = state.maxPerMember)
+                        if (tripLook) PlacesLeftLine(state) else AddPhotosButton(state, actions)
                     }
                 }
             }
             if (days == null) {
-                items(state.photos, key = { it.id }) { photo -> AlbumCell(photo, faceOf) { openedId = photo.id } }
+                items(state.items, key = { it.id }) { photo -> AlbumCell(photo, faceOf) { open(photo) } }
             } else {
                 days.forEach { day ->
                     item(key = "day-${day.label}", span = { GridItemSpan(maxLineSpan) }) {
@@ -131,7 +136,7 @@ fun AlbumScreen(
                             modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                         )
                     }
-                    items(day.photos, key = { it.id }) { photo -> AlbumCell(photo, faceOf) { openedId = photo.id } }
+                    items(day.photos, key = { it.id }) { photo -> AlbumCell(photo, faceOf) { open(photo) } }
                 }
                 // Room for the floating button over the last photos.
                 item(key = "end", span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(80.dp)) }
@@ -139,11 +144,20 @@ fun AlbumScreen(
         }
     }
     openedId?.let { id -> PhotoViewer(state, id, actions.onRemove, onClose = { openedId = null }) }
+    playingId?.let { id -> AlbumVideoPlayer(state, id, actions.onRemove, onClose = { playingId = null }) }
 }
 
 /** One photo of the grid, with the small face of who added it when [faceOf] gives one (photos A). */
 @Composable
 private fun AlbumCell(photo: AlbumPhoto, faceOf: ((AlbumPhoto) -> Member?)?, onOpen: () -> Unit) {
+    if (photo.isVideo) {
+        // A video: ▶ and its length (récit 120), touched it plays the whole screen.
+        Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(16.dp))) {
+            VideoThumbnail(photo.thumbnailPath, onOpen, Modifier.matchParentSize(), photo.videoMs)
+            faceOf?.invoke(photo)?.let { MemberAvatar(it, Modifier.align(Alignment.BottomStart).padding(5.dp), size = 22.dp) }
+        }
+        return
+    }
     Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = stringResource(R.string.album_photo_open), onClick = onOpen)) {
         StorageImage(
             path = photo.thumbnailPath,

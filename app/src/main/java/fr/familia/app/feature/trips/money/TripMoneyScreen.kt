@@ -87,6 +87,8 @@ import fr.familia.app.feature.trips.phrases.rememberAbroadCountries
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /** The currency of the step to show above the one of the trip: none when it is the same, or the euro. */
 fun stepOnlyCurrency(step: TripCurrency?, trip: TripCurrency): TripCurrency? = step?.takeIf { it != trip && it != Currencies.EURO }
@@ -172,7 +174,7 @@ fun TripMoneyScreen(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .heightIn(max = maxHeight * 0.92f)
-                .background(TripPathColors.Sky, RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .background(TripPathColors.Sky, RoundedCornerShape(topStart = FamRadius.Large, topEnd = FamRadius.Large))
                 .pointerInput(Unit) { detectTapGestures { } }
                 .navigationBarsPadding()
                 .imePadding(),
@@ -281,14 +283,14 @@ private fun CurrencyPill(option: TripCurrency, selected: Boolean, enabled: Boole
     Box(
         Modifier
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FamRadius.LargeShape)
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Row(
             Modifier
                 .heightIn(min = 48.dp)
-                .background(if (selected) PillDark else Color.White, RoundedCornerShape(24.dp))
+                .background(if (selected) PillDark else Color.White, FamRadius.LargeShape)
                 .padding(horizontal = 16.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -303,7 +305,7 @@ private fun CurrencyPill(option: TripCurrency, selected: Boolean, enabled: Boole
 /** A white card of the sheet (outils C). */
 @Composable
 private fun MoneyCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(20.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), content = content)
     }
 }
@@ -394,8 +396,8 @@ private fun Converter(currency: TripCurrency, perEuro: Double) {
 }
 
 private val Scrim = Color.Black.copy(alpha = 0.45f)
-private val PillDark = Color(0xFF3A2A1A)
-private val ErrorRed = Color(0xFFB3261E)
+private val PillDark = Fam.Ink
+private val ErrorRed = Fam.Danger
 private const val CHIPS_SHOWN = 8
 private const val CHIPS_FOUND = 16
 

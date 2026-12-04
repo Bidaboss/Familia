@@ -53,6 +53,15 @@ service firebase.storage {
         && request.resource.size <= maxBytes;
     }
 
+    // A file of the album of an event or a trip: places 1 to 30 are photos ({slot}.jpg, 500 Ko, and
+    // {slot}-thumb.jpg, 64 Ko), places 31 and 32 the two videos of a member ({slot}.mp4, 20 Mo, and
+    // the JPEG of its thumbnail). Same place, same record in firestore.rules (videoMs for a video).
+    function isAlbumFile(fileName) {
+      return (fileName.matches('^([1-9]|[12][0-9]|30)[.]jpg$') && isJpegUnder(512 * 1024))
+        || (fileName.matches('^([1-9]|[12][0-9]|3[0-2])-thumb[.]jpg$') && isJpegUnder(64 * 1024))
+        || (fileName.matches('^3[12][.]mp4$') && isMp4Under(20 * 1024 * 1024));
+    }
+
     // --- Modules add their folder here, before the closing rule --------------------------------
 
     // La gazette (récits 117 et 119 b): gazettePosts/{authorId}/{postId}/{photoId}.jpg, 500 Ko at
@@ -263,8 +272,7 @@ service firebase.storage {
       allow create, update: if isMember()
         && authorId == myMemberId()
         && myMemberId() in tripData(tripId).participantIds
-        && ((fileName.matches('^([1-9]|[12][0-9]|30)[.]jpg$') && isJpegUnder(512 * 1024))
-            || (fileName.matches('^([1-9]|[12][0-9]|30)-thumb[.]jpg$') && isJpegUnder(64 * 1024)));
+        && isAlbumFile(fileName);
       // Récit 121: its author or the admin principal. A responsible adult of a child removes the
       // record only (firestore.rules): the server then removes the files (onTripPhotoDeleted).
       allow delete: if isMember() && (authorId == myMemberId() || isOwner());
@@ -286,8 +294,7 @@ service firebase.storage {
         // Only the answer is read here (LIMIT above): the day of the event is checked by the rule
         // of the record in firestore.rules, so a file sent too early is never shown.
         && firestore.get(docPath('events/' + eventId + '/rsvps/' + myMemberId())).data.status == 'yes'
-        && ((fileName.matches('^([1-9]|[12][0-9]|30)[.]jpg$') && isJpegUnder(512 * 1024))
-            || (fileName.matches('^([1-9]|[12][0-9]|30)-thumb[.]jpg$') && isJpegUnder(64 * 1024)));
+        && isAlbumFile(fileName);
       // Récit 121: as for a trip, its author or the admin principal; the server does the rest.
       allow delete: if isMember() && (authorId == myMemberId() || isOwner());
     }
