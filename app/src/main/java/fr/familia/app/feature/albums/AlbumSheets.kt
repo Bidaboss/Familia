@@ -59,6 +59,7 @@ import fr.familia.app.R
 import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
@@ -198,7 +199,7 @@ private fun MoveRow(album: IndexedAlbum, title: String, selected: Boolean, onCli
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick),
     ) {
         RadioButton(selected = selected, onClick = null)
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(8.dp)).background(kindTone(album.kind).pale)) {
+        Box(Modifier.size(48.dp).clip(FamRadius.SmallShape).background(kindTone(album.kind).pale)) {
             album.coverThumb?.let { StorageImage(path = it, contentDescription = null, modifier = Modifier.size(48.dp)) }
         }
         Column(Modifier.weight(1f)) {
@@ -239,10 +240,10 @@ fun DeletePhotosSheet(count: Int, fromPosts: Boolean, onDismiss: () -> Unit, onD
                 if (fromPosts) Text(stringResource(R.string.album_delete_from_post), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
                 Button(
                     onClick = onDelete,
-                    shape = RoundedCornerShape(28.dp),
+                    shape = FamRadius.Circle,
                     colors = ButtonDefaults.buttonColors(containerColor = GlassColors.Danger, contentColor = Color.White),
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.album_photo_remove), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
+                ) { Text(stringResource(R.string.album_photo_remove), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyMedium) }
                 GlassButton(stringResource(R.string.album_cancel), onClick = onDismiss, modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp))
             }
         }

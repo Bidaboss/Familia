@@ -16,12 +16,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -33,7 +33,6 @@ import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Slideshow
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -60,7 +59,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -71,6 +69,9 @@ import fr.familia.app.R
 import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.ui.ClayLink
@@ -82,6 +83,7 @@ import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.ModuleEmoji
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.all.ModuleFamily
@@ -140,7 +142,7 @@ fun AlbumsByMonthScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
-                state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                state.loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
                 state.isEmpty -> GlassInk {
                     Column(Modifier.fillMaxSize()) {
                         if (onOpenYear != null) {
@@ -246,8 +248,8 @@ private fun AlbumSearchField(query: String, onQuery: (String) -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .shadow(4.dp, RoundedCornerShape(28.dp), clip = false)
-            .clip(RoundedCornerShape(28.dp))
+            .shadow(4.dp, FamRadius.Circle, clip = false)
+            .clip(FamRadius.Circle)
             .background(GlassColors.Cream)
             .padding(start = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -255,13 +257,13 @@ private fun AlbumSearchField(query: String, onQuery: (String) -> Unit) {
         Icon(Icons.Outlined.Search, contentDescription = null, tint = GlassColors.Soft, modifier = Modifier.size(22.dp))
         Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
             if (query.isEmpty()) {
-                Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
+                Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium, maxLines = 1, modifier = Modifier.clearAndSetSemantics {})
             }
             BasicTextField(
                 value = query,
                 onValueChange = onQuery,
                 singleLine = true,
-                textStyle = TextStyle(color = GlassColors.Brown, fontWeight = FontWeight.Bold, fontSize = 16.sp),
+                textStyle = MaterialTheme.typography.bodyMedium.copy(color = GlassColors.Brown, fontWeight = FontWeight.Bold),
                 cursorBrush = SolidColor(GlassColors.Brown),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
@@ -290,7 +292,7 @@ private fun AlbumFilterTags(selected: AlbumFilter, onFilter: (AlbumFilter) -> Un
         AlbumFilter.entries.forEach { filter ->
             val tone = filterTone(filter)
             val active = filter == selected
-            val shape = RoundedCornerShape(15.dp)
+            val shape = FamRadius.Circle
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
@@ -300,7 +302,7 @@ private fun AlbumFilterTags(selected: AlbumFilter, onFilter: (AlbumFilter) -> Un
             ) {
                 Text(
                     stringResource(filterWord(filter)),
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     color = if (active) Color.White else tone.ink,
@@ -328,8 +330,8 @@ internal data class AlbumTone(val pale: Color, val ink: Color)
 
 private val EventTone = AlbumTone(FeedTag.Event.background, FeedTag.Event.ink)
 private val TripTone = AlbumTone(FeedTag.Trip.background, FeedTag.Trip.ink)
-private val MomentsTone = AlbumTone(Color(0xFFFFF0C2), Color(0xFF7A5A00))
-private val BrownTone = AlbumTone(Color(0xFFEEE6DA), Color(0xFF5A4630))
+private val MomentsTone = AlbumTone(FamPastels[4], Fam.Ink)
+private val BrownTone = AlbumTone(Fam.Sand, Fam.Ink)
 
 private fun filterTone(filter: AlbumFilter): AlbumTone = when (filter) {
     AlbumFilter.All -> BrownTone
@@ -378,7 +380,7 @@ private fun SlideshowButton(month: YearMonth, onClick: () -> Unit) {
             stringResource(R.string.albums_slideshow, monthName(month).lowercase()),
             color = GlassColors.Brown,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 16.sp,
+            style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(start = 8.dp),
         )
@@ -405,13 +407,13 @@ private fun YearInReviewCard(onClick: () -> Unit, modifier: Modifier = Modifier)
             ModuleEmoji("✨", size = 23.sp)
         }
         Column(Modifier.padding(start = 10.dp).weight(1f)) {
-            Text(stringResource(R.string.all_year_in_review), color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
-            Text(stringResource(R.string.all_year_in_review_phrase), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(stringResource(R.string.all_year_in_review), color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyMedium)
+            Text(stringResource(R.string.all_year_in_review_phrase), color = GlassColors.Soft, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
         }
     }
 }
 
-private val COVER = RoundedCornerShape(14.dp)
+private val COVER = FamRadius.SmallShape
 
 @Composable
 private fun AlbumTileView(album: IndexedAlbum, modifier: Modifier, onClick: () -> Unit) {
@@ -491,7 +493,7 @@ private fun Tile(
                 title,
                 color = GlassColors.Brown,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 16.sp,
+                style = MaterialTheme.typography.bodyMedium,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 4.dp),
@@ -500,7 +502,7 @@ private fun Tile(
                 detail,
                 color = GlassColors.Soft,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodySmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp),

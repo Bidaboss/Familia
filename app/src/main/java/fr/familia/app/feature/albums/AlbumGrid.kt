@@ -24,14 +24,12 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.MoreVert
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -60,7 +58,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.familia.app.R
@@ -71,6 +68,8 @@ import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.album.PhotoSource
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
@@ -81,11 +80,13 @@ import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.SkeletonGrid
 import fr.familia.app.core.ui.WriteSent
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.core.ui.sendWrite
 import fr.familia.app.feature.feed.FeedSocialEnv
+import java.time.LocalDate
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -102,7 +103,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
-import java.time.LocalDate
 
 /** One album of Albums v2, any kind (récit 130): its photos in a grid, 30 at a time. */
 @Serializable
@@ -474,7 +474,7 @@ fun AlbumGridScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
-                state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                state.loading -> SkeletonGrid(Modifier.fillMaxSize().padding(4.dp))
                 album == null -> GlassInk {
                     EmptyState(
                         icon = Icons.Outlined.PhotoLibrary,
@@ -638,8 +638,8 @@ private fun GridPhoto(
     Box(
         Modifier
             .aspectRatio(1f)
-            .clip(RoundedCornerShape(6.dp))
-            .then(if (selected) Modifier.border(3.dp, Color.White, RoundedCornerShape(6.dp)) else Modifier)
+            .clip(FamRadius.SmallShape)
+            .then(if (selected) Modifier.border(3.dp, Color.White, FamRadius.SmallShape) else Modifier)
             .combinedClickable(
                 onClickLabel = stringResource(if (selecting) R.string.album_photo_toggle else R.string.album_photo_open),
                 onLongClickLabel = onLongClick?.let { stringResource(R.string.album_photo_select) },
@@ -671,7 +671,7 @@ private fun GridPhoto(
 }
 
 /** The brown of « Argile », for the tick of a selected photo. */
-private val SelectionBrown = Color(0xFF5A4630)
+private val SelectionBrown = Fam.Ink
 
 /** « Touche la photo de couverture », in place of the head while one chooses it. */
 @Composable
@@ -681,7 +681,7 @@ private fun CoverHint() {
             stringResource(R.string.album_cover_hint),
             color = GlassColors.Brown,
             fontWeight = FontWeight.Bold,
-            fontSize = 16.sp,
+            style = MaterialTheme.typography.bodyMedium,
             modifier = Modifier.padding(bottom = 4.dp).fillMaxWidth().creamGlass(20.dp).padding(horizontal = 16.dp, vertical = 12.dp),
         )
     }
@@ -758,12 +758,12 @@ private fun AlbumHead(album: IndexedAlbum, onOpenRef: (() -> Unit)?) {
                 Text(
                     "${kindLabel(album.kind)} · $count",
                     color = tone.ink,
-                    fontSize = 14.sp,
+                    style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     modifier = Modifier
                         .align(Alignment.CenterVertically)
-                        .clip(RoundedCornerShape(15.dp))
+                        .clip(FamRadius.Circle)
                         .background(tone.pale)
                         .heightIn(min = 30.dp)
                         .padding(horizontal = 12.dp, vertical = 6.dp),

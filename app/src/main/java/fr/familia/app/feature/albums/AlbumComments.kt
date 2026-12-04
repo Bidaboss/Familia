@@ -13,13 +13,13 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -49,6 +49,7 @@ import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.GazetteLastComment
 import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.data.gazetteThreadId
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.creamGlass
@@ -58,11 +59,11 @@ import fr.familia.app.feature.events.comments.CommentsSection
 import fr.familia.app.feature.feed.FeedSocialEnv
 import fr.familia.app.feature.feed.canRemoveGazetteComment
 import fr.familia.app.feature.trips.photos.tripAlbumFolder
+import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
-import java.time.LocalDate
 
 /*
  * Les commentaires dans les albums (spec Albums v2, « Commentaires dans les albums », maquette
@@ -121,14 +122,14 @@ fun AlbumCommentsCard(threads: List<CommentThread>, env: FeedSocialEnv, onOpen: 
                 "💬 " + stringResource(R.string.album_comments_title, count).uppercase(java.util.Locale.FRANCE),
                 color = GlassColors.Soft,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 14.sp,
+                style = MaterialTheme.typography.bodySmall,
                 letterSpacing = 0.6.sp,
                 modifier = Modifier.semantics { heading() },
             )
             last.forEach { comment ->
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(comment.authorName, color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
-                    Text(comment.text, color = GlassColors.Brown, fontSize = 15.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(comment.authorName, color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyMedium)
+                    Text(comment.text, color = GlassColors.Brown, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
             }
             if (count > last.size) {
@@ -136,7 +137,7 @@ fun AlbumCommentsCard(threads: List<CommentThread>, env: FeedSocialEnv, onOpen: 
                     pluralStringResource(R.plurals.album_comments_all, count, count) + " ›",
                     color = GlassColors.Orange,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 15.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
@@ -150,18 +151,18 @@ fun AlbumCommentsCard(threads: List<CommentThread>, env: FeedSocialEnv, onOpen: 
                     stringResource(R.string.album_comments_write),
                     color = GlassColors.Soft,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    style = MaterialTheme.typography.bodyMedium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(FamRadius.CardShape)
                         .background(Color.White)
-                        .border(1.5.dp, GlassColors.Line, RoundedCornerShape(16.dp))
+                        .border(1.5.dp, GlassColors.Line, FamRadius.CardShape)
                         .clickable(role = Role.Button, onClick = onOpen)
                         .padding(horizontal = 16.dp, vertical = 16.dp),
                 )
             } else if (count == 0) {
-                Text(stringResource(R.string.feed_detail_no_comment), color = GlassColors.Soft, fontSize = 15.sp)
+                Text(stringResource(R.string.feed_detail_no_comment), color = GlassColors.Soft, style = MaterialTheme.typography.bodyMedium)
             }
         }
     }
@@ -185,11 +186,11 @@ fun AlbumCommentsSheet(threads: List<CommentThread>, env: FeedSocialEnv, onClose
                         Text(
                             "💬 " + stringResource(R.string.album_comments_sheet),
                             fontWeight = FontWeight.ExtraBold,
-                            fontSize = 20.sp,
+                            style = MaterialTheme.typography.titleLarge,
                             color = GlassColors.Brown,
                             modifier = Modifier.semantics { heading() },
                         )
-                        Text(stringResource(R.string.album_comments_same), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        Text(stringResource(R.string.album_comments_same), color = GlassColors.Soft, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall)
                     }
                     IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
                         Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.album_sheet_close))
@@ -205,7 +206,7 @@ fun AlbumCommentsSheet(threads: List<CommentThread>, env: FeedSocialEnv, onClose
                                 stringResource(R.string.album_comments_day, frenchDate(thread.day, "d MMMM")),
                                 color = GlassColors.Brown,
                                 fontWeight = FontWeight.ExtraBold,
-                                fontSize = 16.sp,
+                                style = MaterialTheme.typography.bodyMedium,
                                 modifier = Modifier.semantics { heading() },
                             )
                         }

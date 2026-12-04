@@ -64,6 +64,7 @@ import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.ZoomablePhoto
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.feed.FeedSocial
 import fr.familia.app.feature.feed.FeedSocialBar
@@ -157,7 +158,7 @@ fun AlbumPhotoViewer(
                     color = Color.White,
                     modifier = Modifier
                         .padding(end = 8.dp)
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(FamRadius.SmallShape)
                         .background(Color.Black.copy(alpha = 0.55f))
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                 )
@@ -233,7 +234,7 @@ private fun PhotoCommentsButton(threadId: String, social: FeedSocialEnv, onClick
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(28.dp))
+            .clip(FamRadius.Circle)
             .clickable(role = Role.Button, onClick = onClick)
             .wrapContentHeight(Alignment.CenterVertically)
             .padding(horizontal = 16.dp, vertical = 8.dp),

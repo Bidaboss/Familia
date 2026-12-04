@@ -14,20 +14,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CardTravel
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Slideshow
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,6 +39,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClayCard
@@ -49,6 +47,8 @@ import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.feature.month.monthName
 import java.time.LocalDate
 import java.time.YearMonth
@@ -76,7 +76,7 @@ fun AlbumsScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
-                state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                state.loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
                 state.albums.isEmpty() -> EmptyState(
                     icon = Icons.Outlined.PhotoLibrary,
                     title = stringResource(R.string.albums_empty_title),
@@ -112,7 +112,7 @@ private fun AlbumRow(album: AlbumEntry, onClick: () -> Unit) {
     val open = stringResource(R.string.albums_open)
     ClayCard(Modifier.fillMaxWidth(), onClick = onClick, onClickLabel = open) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            val shape = RoundedCornerShape(12.dp)
+            val shape = FamRadius.SmallShape
             val cover = album.coverThumb
             if (cover != null) {
                 StorageImage(path = cover, contentDescription = null, modifier = Modifier.size(64.dp).clip(shape))
@@ -139,7 +139,7 @@ private fun AlbumRow(album: AlbumEntry, onClick: () -> Unit) {
 @Composable
 private fun Placeholder(icon: ImageVector) {
     Box(
-        Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
+        Modifier.size(64.dp).clip(FamRadius.SmallShape).background(MaterialTheme.colorScheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) { Icon(icon, contentDescription = null) }
 }
@@ -151,7 +151,7 @@ private fun MonthRow(month: YearMonth, onClick: () -> Unit) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .clickable(role = Role.Button, onClickLabel = stringResource(R.string.albums_open_month), onClick = onClick)
             .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
