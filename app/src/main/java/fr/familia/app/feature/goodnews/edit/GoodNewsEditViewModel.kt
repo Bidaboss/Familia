@@ -8,8 +8,14 @@ import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.TreeRepository
 import fr.familia.app.core.model.GoodNews
 import fr.familia.app.core.model.MonthChallenge
+import fr.familia.app.core.photo.BackgroundPhotoSender
+import fr.familia.app.core.photo.BackgroundSendState
 import fr.familia.app.core.photo.PhotoRefusedException
+import fr.familia.app.core.photo.PhotoSendFinish
+import fr.familia.app.core.photo.PhotoToSend
 import fr.familia.app.core.photo.PhotoUploader
+import fr.familia.app.core.photo.follow
+import fr.familia.app.core.photo.photoShown
 import fr.familia.app.feature.goodnews.goodNewsTargets
 import fr.familia.app.feature.goodnews.mentionCandidates
 import kotlinx.coroutines.CancellationException
@@ -45,6 +51,8 @@ class GoodNewsEditViewModel(
     private val month: YearMonth = YearMonth.now(ZoneId.of("Europe/Paris")),
     /** Opened from « Participer au défi »: linked from the start. */
     private val linkToChallenge: Boolean = false,
+    /** Sends the photos then writes the good news in the background, even if the app is closed (AUDIT-8). */
+    private val background: BackgroundPhotoSender? = null,
 ) : ViewModel() {
 
     private val state = MutableStateFlow<GoodNewsEditUiState>(GoodNewsEditUiState.Loading)
@@ -59,6 +67,9 @@ class GoodNewsEditViewModel(
      */
     private var pendingId: String? = null
     private val sentPhotos = mutableMapOf<String, String>()
+
+    /** The send handed to the background, which « Annuler l'envoi » stops too. */
+    private var backgroundSend: String? = null
 
     init {
         viewModelScope.launch {
@@ -157,6 +168,8 @@ class GoodNewsEditViewModel(
         if (!current.isNew || (current.sendingPhoto ?: 0) == 0) return
         sending?.cancel()
         sending = null
+        backgroundSend?.let { background?.cancel(it) }
+        backgroundSend = null
         state.value = current.copy(sendingPhoto = null, progress = null, failure = null)
     }
 
@@ -214,7 +227,8 @@ class GoodNewsEditViewModel(
             id = newsId,
             text = s.form.text.trim(),
             // A photo not fully sent gets a new id: Storage never replaces a file half sent before.
-            photoIds = s.form.photos.map { uri -> sentPhotos[uri] ?: repo.newId() },
+            // In the background, a photo keeps its id from one try to the next: one already in Storage is skipped.
+            photoIds = s.form.photos.map { uri -> sentPhotos[uri] ?: repo.newId().also { if (background != null) sentPhotos[uri] = it } },
             authorId = me.id,
             authorName = me.firstName,
             forMemberId = forMember.id,
@@ -224,6 +238,7 @@ class GoodNewsEditViewModel(
             littleOnes = s.form.littleOnes && forMember.id != me.id,
         )
         val total = s.form.photos.size
+        if (background != null && total > 0) return publishInBackground(s, background, draft)
         return try {
             s.form.photos.zip(draft.photoIds).forEachIndexed { index, (uri, photoId) ->
                 if (sentPhotos[uri] == photoId) return@forEachIndexed
@@ -236,6 +251,31 @@ class GoodNewsEditViewModel(
             // The write reaches the local cache at once; past 10 s it is queued and goes later.
             withTimeoutOrNull(WRITE_TIMEOUT_MS) { repo.publish(draft) }
             GoodNewsEditUiState.Done
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: IOException) {
+            (state.value as? GoodNewsEditUiState.Editing ?: s).copy(sendingPhoto = null, progress = null, failure = PublishFailure.PhotoUnreadable)
+        } catch (e: Exception) {
+            (state.value as? GoodNewsEditUiState.Editing ?: s).copy(sendingPhoto = null, progress = null, failure = PublishFailure.Failed)
+        }
+    }
+
+    /** The photos and the good news go to a work of WorkManager; the bar follows it while the screen is open. */
+    private suspend fun publishInBackground(s: GoodNewsEditUiState.Editing, sender: BackgroundPhotoSender, draft: GoodNews): GoodNewsEditUiState {
+        val total = s.form.photos.size
+        return try {
+            state.value = sendingState(s, 1, 0f)
+            val photos = s.form.photos.zip(draft.photoIds).map { (uri, id) -> PhotoToSend(uri, draft.photoPath(id), draft.thumbnailPath(id)) }
+            val sendId = sender.start(photos, PhotoSendFinish.NewGoodNews(draft)).also { backgroundSend = it }
+            val end = sender.follow(sendId) { st ->
+                if (st is BackgroundSendState.Sending) state.value = sendingState(s, photoShown(st.progress, total), st.progress)
+            }
+            backgroundSend = null
+            if (end is BackgroundSendState.Failed) {
+                (state.value as? GoodNewsEditUiState.Editing ?: s).copy(sendingPhoto = null, progress = null, failure = PublishFailure.Failed)
+            } else {
+                GoodNewsEditUiState.Done
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: IOException) {

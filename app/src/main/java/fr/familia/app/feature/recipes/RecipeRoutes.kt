@@ -24,6 +24,7 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.share.shareText
 import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.core.photo.backgroundPhotoSender
 
 @Composable
 fun RecipesRoute(
@@ -142,6 +143,7 @@ fun RecipeDetailRoute(container: AppContainer?, currentMember: Member, recipeId:
 
 @Composable
 fun RecipeEditRoute(container: AppContainer?, currentMember: Member, recipeId: String?, onSaved: (String) -> Unit, onBack: () -> Unit) {
+    val context = LocalContext.current.applicationContext
     val viewModel: RecipeEditViewModel = viewModel(
         key = "recipe-edit-$recipeId",
         factory = viewModelFactory {
@@ -154,6 +156,7 @@ fun RecipeEditRoute(container: AppContainer?, currentMember: Member, recipeId: S
                     savedState = createSavedStateHandle(),
                     photos = container?.albumPhotoRepository,
                     uploader = container?.photoUploader,
+                    background = backgroundPhotoSender(container, context),
                 )
             }
         },

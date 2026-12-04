@@ -3,6 +3,10 @@ package fr.familia.app.feature.whoisit
 import androidx.lifecycle.SavedStateHandle
 import fr.familia.app.core.data.WhoIsItRepository
 import fr.familia.app.core.model.Family
+import fr.familia.app.core.photo.BackgroundSendFailure
+import fr.familia.app.core.photo.BackgroundSendState
+import fr.familia.app.core.photo.FakePhotoSender
+import fr.familia.app.core.photo.PhotoSendFinish
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.WhoIsItRevealChoice
@@ -280,5 +284,47 @@ class WhoIsItViewModelsTest {
 
         assertEquals("content://photo", form.photo)
         assertEquals("Tonton Paul", form.who)
+    }
+}
+
+/** AUDIT-8: the photo and the post go to the background; the screen waits for the work. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class WhoIsItBackgroundSendTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    private fun published(repo: FakeWhoIsIt, sender: FakePhotoSender) =
+        WhoIsItEditViewModel(repo, { _, _, _ -> error("the screen sends nothing itself") }, "adult1", "Camille", SavedStateHandle(), thisYear = 2026, clock = { NOW }, background = sender).apply {
+            setPhoto("content://photo")
+            setWho("Mamie Jeanne")
+            setYear("1961")
+            publish()
+        }
+
+    @Test
+    fun `the photo and its answer are handed over, then the post opens`() = runTest {
+        val repo = FakeWhoIsIt("adult1")
+        val sender = FakePhotoSender()
+        val vm = published(repo, sender)
+
+        val (photos, finish) = sender.started.single()
+        assertEquals(listOf("whoIsIt/adult1/new/photo.jpg"), photos.map { it.photoPath })
+        assertEquals(WhoIsItAnswer("Mamie Jeanne", 1961), (finish as PhotoSendFinish.NewWhoIsIt).answer)
+        assertTrue(repo.published.isEmpty())
+        assertTrue((vm.uiState.value as WhoIsItEditUiState.Editing).sending)
+
+        sender.states.value = BackgroundSendState.Done
+        assertEquals(WhoIsItEditUiState.Done("new"), vm.uiState.value)
+    }
+
+    @Test
+    fun `a send refused leaves the form to try again`() = runTest {
+        val sender = FakePhotoSender()
+        val vm = published(FakeWhoIsIt("adult1"), sender)
+        sender.states.value = BackgroundSendState.Failed(BackgroundSendFailure.Refused)
+        val editing = vm.uiState.value as WhoIsItEditUiState.Editing
+        assertEquals(WhoIsItSaveFailure.Failed, editing.failure)
+        assertFalse(editing.sending)
     }
 }

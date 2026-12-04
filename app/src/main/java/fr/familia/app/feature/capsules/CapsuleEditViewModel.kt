@@ -9,8 +9,14 @@ import fr.familia.app.core.data.CapsuleRepository
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.photo.BackgroundPhotoSender
+import fr.familia.app.core.photo.BackgroundSendState
+import fr.familia.app.core.photo.PhotoSendFinish
 import fr.familia.app.core.photo.PhotoStorage
+import fr.familia.app.core.photo.PhotoToSend
 import fr.familia.app.core.photo.PhotoUploader
+import fr.familia.app.core.photo.follow
+import fr.familia.app.core.photo.photoShown
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -121,6 +127,8 @@ class CapsuleEditViewModel(
     private val writeTimeoutMillis: Long = 10_000,
     /** Removes the photos already sent when the capsule could not be sealed, so none stays orphan. */
     private val storage: PhotoStorage? = null,
+    /** Sends the photos then seals the capsule in the background, even if the app is closed (AUDIT-8). */
+    private val background: BackgroundPhotoSender? = null,
 ) : ViewModel() {
 
     private val state = MutableStateFlow<CapsuleEditUiState>(CapsuleEditUiState.Loading)
@@ -258,6 +266,18 @@ class CapsuleEditViewModel(
         )
         var sent = 0
         return try {
+            if (background != null && photos.isNotEmpty()) {
+                val toSend = photos.mapIndexed { index, uri -> PhotoToSend(uri, capsule.photoPath(index + 1), capsule.photoPath(index + 1, thumbnail = true)) }
+                state.value = s.copy(sendingPhoto = 1, failure = null)
+                val sendId = background.start(toSend, PhotoSendFinish.NewCapsule(capsule))
+                sent = photos.size
+                val end = background.follow(sendId) { st ->
+                    if (st is BackgroundSendState.Sending) state.value = s.copy(sendingPhoto = photoShown(st.progress, photos.size), failure = null)
+                }
+                if (end is BackgroundSendState.Failed) throw IllegalStateException(end.reason.name)
+                listOf(TEXT, RECIPIENTS, OPEN_AT, PHOTOS, STEP).forEach { savedState.remove<Any>(it) }
+                return CapsuleEditUiState.Done(capsule.id)
+            }
             photos.forEachIndexed { index, uri ->
                 state.value = s.copy(sendingPhoto = index + 1, failure = null)
                 // Counted before the upload: a half-sent photo is removed too.

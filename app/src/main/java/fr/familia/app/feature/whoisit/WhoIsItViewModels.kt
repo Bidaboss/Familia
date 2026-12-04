@@ -18,7 +18,12 @@ import fr.familia.app.core.model.WhoIsItGuess
 import fr.familia.app.core.model.WhoIsItPost
 import fr.familia.app.core.model.parseWhoIsItYear
 import fr.familia.app.core.photo.PhotoStorage
+import fr.familia.app.core.photo.BackgroundPhotoSender
+import fr.familia.app.core.photo.BackgroundSendState
+import fr.familia.app.core.photo.PhotoSendFinish
+import fr.familia.app.core.photo.PhotoToSend
 import fr.familia.app.core.photo.PhotoUploader
+import fr.familia.app.core.photo.follow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -403,6 +408,8 @@ class WhoIsItEditViewModel(
     private val thisYear: Int = Year.now().value,
     private val writeTimeoutMillis: Long = 10_000,
     private val clock: () -> Instant = Instant::now,
+    /** Sends the photo then writes the post in the background, even if the app is closed (AUDIT-8). */
+    private val background: BackgroundPhotoSender? = null,
 ) : ViewModel() {
 
     private val state = MutableStateFlow<WhoIsItEditUiState>(
@@ -485,8 +492,14 @@ class WhoIsItEditViewModel(
         val answer = WhoIsItAnswer(s.form.who.trim(), parseWhoIsItYear(s.form.year, thisYear).getOrNull())
         state.value = s.copy(sending = true, failure = null)
         return try {
-            upload.upload(photo, post.photoPath, post.thumbPath)
-            withTimeoutOrNull(writeTimeoutMillis) { r.publish(post, answer) } ?: throw IOException("timeout")
+            if (background != null) {
+                val sendId = background.start(listOf(PhotoToSend(photo, post.photoPath, post.thumbPath)), PhotoSendFinish.NewWhoIsIt(post, answer))
+                val end = background.follow(sendId)
+                if (end is BackgroundSendState.Failed) throw IllegalStateException(end.reason.name)
+            } else {
+                upload.upload(photo, post.photoPath, post.thumbPath)
+                withTimeoutOrNull(writeTimeoutMillis) { r.publish(post, answer) } ?: throw IOException("timeout")
+            }
             listOf(HINT, WHO, YEAR, PHOTO, REVEAL, REVEAL_DAY, REVEAL_EARLY).forEach { savedState.remove<Any>(it) }
             WhoIsItEditUiState.Done(post.id)
         } catch (e: CancellationException) {
