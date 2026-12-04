@@ -71,6 +71,9 @@ class SessionViewModel(
                     throw e // Never swallow coroutine cancellation.
                 } catch (e: IOException) {
                     _uiState.value = SessionUiState.SignedOut(SignInError.Network)
+                } catch (e: NotInFamilyException) {
+                    // Refused by the server before any account exists: nothing to sign out.
+                    _uiState.value = SessionUiState.NotAMember(e.email.orEmpty())
                 } catch (e: Exception) {
                     _uiState.value = SessionUiState.SignedOut(SignInError.Unknown)
                 }
