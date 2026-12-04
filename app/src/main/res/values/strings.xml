@@ -7,8 +7,6 @@
 
     <string name="planning_empty_title">Rien de prévu pour l\'instant</string>
     <string name="planning_empty_body">Les événements de la famille apparaîtront ici. Touche « Ajouter » pour créer le premier.</string>
-    <string name="planning_error_title">Le planning ne s\'affiche pas</string>
-    <string name="planning_error_body">L\'appli n\'a pas pu lire le planning. Réessaie, et si ça continue, préviens un chef de famille.</string>
     <string name="planning_add">Ajouter</string>
     <!-- Récit 75 : le « + Ajouter » du bas du Planning, et la carte des sondages. -->
     <string name="planning_add_what">Que veux-tu ajouter ?</string>
@@ -33,7 +31,6 @@
     <string name="event_detail_missing_title">Cet événement n\'existe plus</string>
     <string name="event_detail_missing_body">Il a sans doute été supprimé.</string>
     <string name="event_detail_back_to_planning">Retour au planning</string>
-    <string name="event_detail_error_title">L\'événement ne s\'affiche pas</string>
     <string name="rsvp_title">Tu viens&#160;?</string>
     <string name="rsvp_me">Toi</string>
     <string name="rsvp_yes">Je viens</string>
@@ -3055,8 +3052,6 @@
     <string name="polls_empty_title">Aucun sondage</string>
     <string name="polls_empty_body">Pour trouver une date qui arrange tout le monde, ou faire choisir la famille, lance un sondage.</string>
     <string name="polls_empty_body_child">Quand un adulte te posera une question, elle arrivera ici.</string>
-    <string name="polls_error_title">Les sondages ne s\'affichent pas</string>
-    <string name="polls_error_body">Vérifie ta connexion, puis réessaie.</string>
     <string name="poll_kind_date">Trouver une date</string>
     <string name="poll_kind_choice">Choix libre</string>
     <string name="poll_by">Par %1$s</string>
