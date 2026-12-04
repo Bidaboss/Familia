@@ -54,6 +54,7 @@ import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.detail.TripPathColors
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 
 /** The bottom button of a [TripPage]: the one full button of the screen (fiche F3). */
@@ -234,7 +235,7 @@ internal fun TripSearchField(label: String, value: String, onValueChange: (Strin
             ) {
                 Icon(Icons.Outlined.Search, contentDescription = null, tint = TripPathColors.Ink)
                 Box(Modifier.weight(1f)) {
-                    if (value.isEmpty()) Text(label, fontSize = 16.sp, color = TripPathColors.Ink.copy(alpha = 0.6f))
+                    if (value.isEmpty()) Text(label, fontSize = 16.sp, color = Fam.InkSoft)
                     field()
                 }
             }

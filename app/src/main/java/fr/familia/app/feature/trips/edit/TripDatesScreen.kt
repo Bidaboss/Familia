@@ -372,7 +372,7 @@ private fun DayCell(day: LocalDate, range: DateRange, past: Boolean, enabled: Bo
             fontWeight = FontWeight.ExtraBold,
             color = when {
                 isStart || isEnd -> Color.White
-                past -> Ink.copy(alpha = 0.6f)
+                past -> Fam.InkSoft
                 else -> Ink
             },
             modifier = Modifier.clearAndSetSemantics { },

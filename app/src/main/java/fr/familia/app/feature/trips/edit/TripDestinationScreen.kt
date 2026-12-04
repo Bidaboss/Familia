@@ -278,7 +278,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onSearch
             ) {
                 Icon(Icons.Outlined.Search, contentDescription = null, tint = TripPathColors.Ink)
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text(label, fontSize = 16.sp, color = TripPathColors.Ink.copy(alpha = 0.6f))
+                    if (query.isEmpty()) Text(label, fontSize = 16.sp, color = Fam.InkSoft)
                     field()
                 }
             }
