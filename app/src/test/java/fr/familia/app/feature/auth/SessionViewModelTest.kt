@@ -70,6 +70,15 @@ class SessionViewModelTest {
     }
 
     @Test
+    fun `an address the server refuses to sign up is shown as outside the family`() {
+        val auth = FakeAuth(current = null, failWith = NotInFamilyException("stranger@example.com"))
+        val vm = SessionViewModel(auth, FakeMembers(member))
+        vm.onGoogleTokenResult(GoogleTokenResult.Success("token"))
+        assertEquals(SessionUiState.NotAMember("stranger@example.com"), vm.uiState.value)
+        assertNull(auth.currentUser())
+    }
+
+    @Test
     fun `an unverified address is refused`() {
         val auth = FakeAuth(current = null, next = user("alex@example.com", verified = false))
         val vm = SessionViewModel(auth, FakeMembers(member))

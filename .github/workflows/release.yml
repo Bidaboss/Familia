@@ -105,7 +105,7 @@ jobs:
             echo "### Familia $version"
             echo "Empreinte de la clé :"
             echo '```'
-            grep "SHA-256" signature.txt
+            grep -E "SHA-256|SHA-1" signature.txt
             echo '```'
             echo "L'APK est déposé dans le dossier Drive et annoncé à la famille (étape « Publish to the family »)."
             echo "Il reste aussi téléchargeable 24 h dans l'artefact **familia-apk** ci-dessous."
