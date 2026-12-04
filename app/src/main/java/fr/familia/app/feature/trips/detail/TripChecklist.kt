@@ -188,12 +188,12 @@ private fun PageTake(item: TripItem, actions: ChecklistActions, isParticipant: B
                 )
             }
         item.assigneeName != null -> Column(horizontalAlignment = Alignment.End) {
-            Text(item.assigneeName, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
+            Text(item.assigneeName, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
             if (isParticipant && !item.done && item.assigneeId == actions.myId && release != null) {
                 Box(Modifier.heightIn(min = 56.dp).clickable(role = Role.Button, onClick = { release(item) }), contentAlignment = Alignment.CenterEnd) {
                     Text(
                         stringResource(R.string.packing_release),
-                        fontSize = 13.sp,
+                        fontSize = 14.sp,
                         fontWeight = FontWeight.Bold,
                         color = TripPathColors.Ink,
                         textDecoration = TextDecoration.Underline,
@@ -231,7 +231,7 @@ private fun ItemRow(
                         textDecoration = if (item.done) TextDecoration.LineThrough else null,
                     )
                     if (trailing == null) {
-                        item.assigneeName?.let { Text(stringResource(R.string.trip_checklist_in_charge, it), fontSize = 13.sp, color = variant) }
+                        item.assigneeName?.let { Text(stringResource(R.string.trip_checklist_in_charge, it), fontSize = 14.sp, color = variant) }
                     }
                 } else {
                     Text(

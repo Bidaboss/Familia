@@ -41,3 +41,11 @@ Secrets GitHub du dépôt (`Settings → Secrets and variables → Actions`) pou
 Les secrets de la clé de publication (`FAMILIA_KEYSTORE_*`) arriveront avec le lot 10.
 
 Garde une copie des deux fichiers et de leurs mots de passe dans ton gestionnaire de mots de passe : si la clé de publication est perdue, chacun doit désinstaller et réinstaller l'appli.
+
+## Clé d'API restreinte aux applis Android (AUDIT-7)
+
+La clé d'API de `google-services.json` est publique (dépôt public). Dans Google Cloud, **API et services → Identifiants**, elle est restreinte à **Applications Android** : `fr.familia.app` avec l'empreinte SHA-1 de la clé de publication (affichée dans le résumé de « APK de publication »), et `fr.familia.app.test` avec celle de la clé de test (résumé du job « Build debug and release APKs » de la CI). Pas de restriction par API. Pour revenir en arrière : remettre « Aucune » dans « Restrictions relatives aux applications ». Si la clé de signature change un jour, ajoute la nouvelle empreinte ici avant de publier.
+
+## Inscriptions réservées à la famille (AUDIT-7)
+
+La fonction `beforeFamilySignUp` (`firebase/functions/src/signupGate.ts`) refuse la création d'un compte dont l'adresse Google n'est pas dans `memberEmails`. Un membre ajouté depuis l'appli y est inscrit dans la même écriture que sa fiche, donc avant sa première connexion ; le premier admin aussi (« Créer le premier admin »). Les comptes déjà créés ne sont pas concernés. Elle exige que le projet soit passé à **Firebase Authentication avec Identity Platform** (console Firebase, Authentication, Paramètres), sinon « Publier Firebase » échoue sur cette fonction. Le passage est gratuit jusqu'à 50 000 utilisateurs actifs par mois en offre Blaze, et la documentation de Google ne décrit aucun retour en arrière : il est à considérer comme définitif. Pour couper le blocage sans revenir en arrière : retirer l'export `beforeFamilySignUp` d'`index.ts` puis publier.

@@ -27,6 +27,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.FamiliaApplication
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -102,7 +103,14 @@ fun PostEditSheet(
     )
     val scope = rememberCoroutineScope()
     val close: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { onClose() } }
-    LaunchedEffect(state) { if (state == PostEditUiState.Done) close() }
+    // Published: a short vibration as the sheet goes (audit design).
+    val tick = rememberTick()
+    LaunchedEffect(state) {
+        if (state == PostEditUiState.Done) {
+            tick()
+            close()
+        }
+    }
     ModalBottomSheet(
         onDismissRequest = onClose,
         sheetState = sheet,

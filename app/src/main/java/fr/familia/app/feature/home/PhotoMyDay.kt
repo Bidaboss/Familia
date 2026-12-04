@@ -118,7 +118,7 @@ internal fun PhotoSection(
                 Text(
                     pill,
                     color = PhotoBrown,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.92f)).padding(horizontal = 12.dp, vertical = 4.dp),
                 )
@@ -226,7 +226,7 @@ internal fun PhotoAnswerCard(
             }
             Column(Modifier.padding(start = 14.dp).weight(1f)) {
                 Text(title, color = PhotoBrown, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(detail, color = PhotoSoftBrown, fontSize = 13.sp)
+                Text(detail, color = PhotoSoftBrown, fontSize = 14.sp)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(start = 56.dp, top = 4.dp)) {
@@ -329,7 +329,7 @@ internal fun PhotoUpcoming(events: List<Event>, today: LocalDate, onOpenEvent: (
                 Text(
                     if (days == 1) stringResource(R.string.day_tomorrow).lowercase(Locale.FRANCE) else pluralStringResource(R.plurals.home_photo_in_days, days, days),
                     color = PhotoSoftBrown,
-                    fontSize = 13.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold,
                 )
             }
@@ -352,7 +352,7 @@ internal fun PhotoFeedLine(unseen: Int, onOpenFeed: () -> Unit) {
             Text(
                 if (unseen > 0) pluralStringResource(R.plurals.home_photo_feed_news, unseen, unseen) else stringResource(R.string.home_photo_feed_none),
                 color = PhotoSoftBrown,
-                fontSize = 13.sp,
+                fontSize = 14.sp,
             )
         }
         Text("›", color = PhotoBrown, fontSize = 20.sp, modifier = Modifier.width(16.dp).clearAndSetSemantics { })
@@ -522,7 +522,7 @@ private fun PhotoSurpriseToRateCard(rate: PhotoSurpriseToRate, onOpen: () -> Uni
         }
         Column(Modifier.padding(start = 14.dp).weight(1f)) {
             Text(title, color = PhotoBrown, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(pluralStringResource(R.plurals.home_photo_surprise_rate_count, rate.count, rate.count), color = PhotoSoftBrown, fontSize = 13.sp)
+            Text(pluralStringResource(R.plurals.home_photo_surprise_rate_count, rate.count, rate.count), color = PhotoSoftBrown, fontSize = 14.sp)
         }
         Text("›", color = PhotoBrown, fontSize = 20.sp, modifier = Modifier.width(16.dp).clearAndSetSemantics { })
     }

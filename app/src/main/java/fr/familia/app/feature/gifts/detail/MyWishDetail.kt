@@ -52,6 +52,8 @@ import fr.familia.app.R
 import fr.familia.app.core.model.GiftItem
 import fr.familia.app.core.model.GiftOccasion
 import fr.familia.app.core.photo.CoverBanner
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.feature.gifts.PictureOver
@@ -109,7 +111,7 @@ internal fun MyWishDetail(
                 )
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     item.price?.let { Text(formatEuros(it), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold) }
-                    Surface(shape = RoundedCornerShape(20.dp), color = Color(0xFFF1E8DA), contentColor = WishLook.Ink) {
+                    Surface(shape = FamRadius.CardShape, color = Fam.Sand, contentColor = WishLook.Ink) {
                         Text(
                             occasionLabel(item.occasion),
                             style = MaterialTheme.typography.titleSmall,
@@ -121,10 +123,10 @@ internal fun MyWishDetail(
             }
             item.whereToFind?.let { Text(stringResource(R.string.wish_where, it), style = MaterialTheme.typography.bodyLarge) }
             item.url?.let { url -> LinkCard(url) }
-            Surface(shape = RoundedCornerShape(24.dp), color = WishLook.Field, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = FamRadius.LargeShape, color = WishLook.Field, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        Box(Modifier.size(44.dp).clip(CircleShape).background(Color(0xFFF1E8DA)), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(44.dp).clip(CircleShape).background(Fam.Sand), contentAlignment = Alignment.Center) {
                             Text("🎉", fontSize = 20.sp)
                         }
                         Text(stringResource(R.string.wish_detail_occasion), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
@@ -140,7 +142,7 @@ internal fun MyWishDetail(
                     }
                 }
             }
-            Surface(shape = RoundedCornerShape(20.dp), color = WishLook.InfoYellow, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
+            Surface(shape = FamRadius.CardShape, color = WishLook.InfoYellow, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
                 Text("👪 " + stringResource(R.string.wish_detail_family_sees), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
             }
             Button(
@@ -190,7 +192,7 @@ private fun occasionLabel(occasion: GiftOccasion?): String = stringResource(
 private fun BigPicture(item: GiftItem) {
     val photo = item.photo
     Box(
-        Modifier.fillMaxWidth().height(200.dp).clip(RoundedCornerShape(28.dp)).background(WishLook.pastel(item.title)),
+        Modifier.fillMaxWidth().height(200.dp).clip(FamRadius.Circle).background(WishLook.pastel(item.title)),
         contentAlignment = Alignment.Center,
     ) {
         if (photo != null) {
@@ -206,7 +208,7 @@ private fun BigPicture(item: GiftItem) {
 private fun LinkCard(url: String) {
     val uriHandler = LocalUriHandler.current
     val host = linkHost(url)
-    Surface(shape = RoundedCornerShape(20.dp), color = WishLook.Field, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.CardShape, color = WishLook.Field, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
         Row(
             Modifier
                 .fillMaxWidth()
@@ -216,7 +218,7 @@ private fun LinkCard(url: String) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Box(Modifier.size(52.dp).clip(RoundedCornerShape(14.dp)).background(Color(0xFFF1E8DA)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(52.dp).clip(FamRadius.SmallShape).background(Fam.Sand), contentAlignment = Alignment.Center) {
                 Text("🔗", fontSize = 22.sp)
             }
             Column(Modifier.weight(1f)) {

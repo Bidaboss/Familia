@@ -1,0 +1,236 @@
+package fr.familia.app.core.ui
+
+import android.provider.Settings
+import androidx.compose.animation.animateColor
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import fr.familia.app.R
+import fr.familia.app.core.photo.LocalOnline
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamiliaTheme
+import kotlinx.coroutines.delay
+
+/*
+ * Loading in grey cards instead of the wheel (AUDIT-4, maquette « palette et états », partie 3).
+ * The skeleton has the shape of what comes: a list, photos, posts. It breathes slowly (1.2 s, back
+ * and forth) and stays still when the phone turned animations off. The wheel stays only in a button
+ * while something is being sent.
+ */
+
+/** Past this, a skeleton says that the network is slow, under its first block. */
+internal const val SKELETON_SLOW_MILLIS = 8_000L
+
+private const val BREATH_MILLIS = 1_200
+
+/** The color of every block of one skeleton, so they breathe together. */
+private val LocalSkeletonColor = compositionLocalOf { Fam.Skeleton }
+
+/**
+ * A whole loading screen: [content] drawn with the blocks below, read by TalkBack as one element,
+ * « Chargement », and nothing to touch. After [SKELETON_SLOW_MILLIS], the slow line comes under the
+ * first block. Offline, the grey olive tree waits instead, like today ([LoadingState]).
+ */
+@Composable
+fun Skeleton(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    if (!LocalOnline.current) {
+        Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) { LoadingState() }
+        return
+    }
+    val color = skeletonColor()
+    var slow by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        delay(SKELETON_SLOW_MILLIS)
+        slow = true
+    }
+    val loading = stringResource(R.string.skeleton_loading)
+    Column(modifier) {
+        if (slow) {
+            Text(
+                stringResource(R.string.loading_slow),
+                style = MaterialTheme.typography.bodyMedium,
+                color = Fam.InkSoft,
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 12.dp)
+                    .semantics { liveRegion = LiveRegionMode.Polite },
+            )
+        }
+        CompositionLocalProvider(LocalSkeletonColor provides color) {
+            Column(Modifier.clearAndSetSemantics { contentDescription = loading }, content = content)
+        }
+    }
+}
+
+/** #EFE5D8 to #F7F0E6 and back in 1.2 s; still when animations are off, or in a preview. */
+@Composable
+private fun skeletonColor(): Color {
+    val context = LocalContext.current
+    val still = LocalInspectionMode.current ||
+        remember { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+    if (still) return Fam.Skeleton
+    val breath = rememberInfiniteTransition(label = "skeleton")
+    val color by breath.animateColor(
+        initialValue = Fam.Skeleton,
+        targetValue = Fam.SkeletonLight,
+        animationSpec = infiniteRepeatable(tween(BREATH_MILLIS), RepeatMode.Reverse),
+        label = "skeletonColor",
+    )
+    return color
+}
+
+/** One grey block, of any shape. */
+@Composable
+fun SkeletonBlock(modifier: Modifier = Modifier, shape: Shape = FamRadius.SmallShape) {
+    Box(modifier.clip(shape).background(LocalSkeletonColor.current))
+}
+
+/** A line of text: 14 dp high and round. Use 70, 90 and 45 % of the width to look natural. */
+@Composable
+fun SkeletonLine(fraction: Float, modifier: Modifier = Modifier, height: Dp = 14.dp) {
+    SkeletonBlock(modifier.fillMaxWidth(fraction).height(height), RoundedCornerShape(50))
+}
+
+/** A title: 20 dp high, 55 % of the width by default. */
+@Composable
+fun SkeletonTitle(modifier: Modifier = Modifier, fraction: Float = 0.55f) = SkeletonLine(fraction, modifier, height = 20.dp)
+
+/** An avatar: a circle of 44 dp. */
+@Composable
+fun SkeletonAvatar(modifier: Modifier = Modifier, size: Dp = 44.dp) = SkeletonBlock(modifier.size(size), FamRadius.Circle)
+
+/** The real white card ([FamRadius.Card], padding 14 × 16) that holds grey content. */
+@Composable
+fun SkeletonCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(
+        modifier
+            .fillMaxWidth()
+            .shadow(1.dp, FamRadius.CardShape)
+            .background(Fam.Surface, FamRadius.CardShape)
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+        content = content,
+    )
+}
+
+/** A row of a list (Cadeaux, Sondages…): a circle and two lines in a white card. */
+@Composable
+fun SkeletonListRow(modifier: Modifier = Modifier) {
+    SkeletonCard(modifier) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            SkeletonAvatar()
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SkeletonTitle(fraction = 0.6f)
+                SkeletonLine(0.4f)
+            }
+        }
+    }
+}
+
+/** A post of the gazette: avatar, name, time, a 4:3 photo, two lines. */
+@Composable
+fun SkeletonPost(modifier: Modifier = Modifier) {
+    SkeletonCard(modifier) {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+            SkeletonAvatar()
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                SkeletonTitle()
+                SkeletonLine(0.35f)
+            }
+        }
+        SkeletonBlock(Modifier.fillMaxWidth().aspectRatio(4f / 3f))
+        SkeletonLine(0.9f)
+        SkeletonLine(0.7f)
+    }
+}
+
+/** A list loading: [count] list rows, 12 dp apart. */
+@Composable
+fun SkeletonList(modifier: Modifier = Modifier, count: Int = 4) {
+    Skeleton(modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { repeat(count) { SkeletonListRow() } }
+    }
+}
+
+/** The gazette loading: two grey posts. */
+@Composable
+fun SkeletonFeed(modifier: Modifier = Modifier, count: Int = 2) {
+    Skeleton(modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { repeat(count) { SkeletonPost() } }
+    }
+}
+
+/** An album loading: 3 columns 4 dp apart, [count] square cells (4 rows). */
+@Composable
+fun SkeletonGrid(modifier: Modifier = Modifier, count: Int = 12, columns: Int = 3) {
+    Skeleton(modifier) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            repeat((count + columns - 1) / columns) { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    repeat(columns) { column ->
+                        if (row * columns + column < count) {
+                            SkeletonBlock(Modifier.weight(1f).aspectRatio(1f))
+                        } else {
+                            Box(Modifier.weight(1f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@FamiliaPreviews
+@Composable
+private fun SkeletonPreview() {
+    FamiliaTheme {
+        Column(Modifier.background(Fam.Cream).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            SkeletonFeed(count = 1)
+            SkeletonList(count = 2)
+            SkeletonGrid(count = 6)
+        }
+    }
+}

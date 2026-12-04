@@ -43,11 +43,12 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.PackingLine
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.feature.trips.TripPageCard
 import fr.familia.app.feature.trips.TripPageCheck
 import fr.familia.app.feature.trips.TripPageLink
@@ -126,7 +127,7 @@ internal fun BagCard(bag: BagUiState, actions: PackingActions) {
     // Fiche F3: the title in Fredoka over the white card of the lines, on the light blue page.
     Text(
         if (bag.owner.isMe) stringResource(R.string.packing_my_bag) else stringResource(R.string.packing_bag_of, bag.owner.firstName),
-        fontFamily = Fredoka,
+        fontFamily = titleFontFamily,
         fontSize = 17.sp,
         fontWeight = FontWeight.Bold,
         color = TripPathColors.Ink,
@@ -158,7 +159,7 @@ internal fun BagCard(bag: BagUiState, actions: PackingActions) {
         TripPageLink(stringResource(R.string.packing_add), onClick = { adding = true })
         if (bag.owner.isMe) {
             if (kept) {
-                Text(stringResource(R.string.packing_kept), fontSize = 13.sp, color = variant)
+                Text(stringResource(R.string.packing_kept), fontSize = 14.sp, color = variant)
             } else {
                 TextButton(
                     onClick = { actions.onKeepAsMyList(); kept = true },
@@ -197,10 +198,12 @@ internal fun BagCard(bag: BagUiState, actions: PackingActions) {
 
 @Composable
 private fun LineRow(line: PackingLine, onToggle: (Boolean) -> Unit, onRemove: () -> Unit) {
+    // A thing ticked vibrates (audit design); unticked, it does not.
+    val tick = rememberTick()
     val variant = TripPathColors.Ink.copy(alpha = 0.7f)
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(
-            Modifier.weight(1f).heightIn(min = 56.dp).toggleable(value = line.done, role = Role.Checkbox, onValueChange = onToggle),
+            Modifier.weight(1f).heightIn(min = 56.dp).toggleable(value = line.done, role = Role.Checkbox, onValueChange = { done -> if (done) tick(); onToggle(done) }),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             TripPageCheck(line.done)
@@ -220,7 +223,7 @@ private fun LineRow(line: PackingLine, onToggle: (Boolean) -> Unit, onRemove: ()
             modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = removeLabel },
             colors = ButtonDefaults.textButtonColors(contentColor = variant),
         ) {
-            Text(stringResource(R.string.packing_remove), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.packing_remove), fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

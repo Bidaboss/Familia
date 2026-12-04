@@ -216,7 +216,7 @@ private fun MeCard(member: Member, onClick: (() -> Unit)?) {
         Box(Modifier.clearAndSetSemantics { }) { MemberAvatar(member, size = 52.dp) }
         Column(Modifier.weight(1f)) {
             Text(member.firstName, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(R.string.account_profile_sub), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Text(stringResource(R.string.account_profile_sub), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 14.sp)
         }
         if (onClick != null) Chevron()
     }
@@ -264,7 +264,7 @@ private fun AccountRow(emoji: String, @StringRes labelRes: Int, onClick: () -> U
                 stringResource(R.string.whats_new_new_tag).uppercase(java.util.Locale.FRANCE),
                 color = GlassColors.Brown,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 letterSpacing = 0.5.sp,
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))

@@ -24,7 +24,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, color: Color = Mat
     }
     Text(
         text = text.uppercase(),
-        style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp, lineHeight = 18.sp, letterSpacing = 0.8.sp),
+        style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, lineHeight = 18.sp, letterSpacing = 0.8.sp),
         fontWeight = FontWeight.SemiBold,
         color = color,
         modifier = modifier.semantics { heading() },

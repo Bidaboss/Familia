@@ -70,13 +70,13 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.money.Currencies
 import fr.familia.app.core.money.OpenExchangeRates
 import fr.familia.app.core.money.TripCurrency
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.feature.trips.TripPageField
@@ -181,7 +181,7 @@ fun TripMoneyScreen(
                 Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 10.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.money_currency_heading),
-                        fontFamily = Fredoka,
+                        fontFamily = titleFontFamily,
                         fontSize = 22.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f).semantics { heading() },
@@ -255,7 +255,7 @@ private fun CloseRound(onClose: () -> Unit) {
 
 @Composable
 private fun SheetHeading(text: String) {
-    Text(text, fontFamily = Fredoka, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp).semantics { heading() })
+    Text(text, fontFamily = titleFontFamily, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp).semantics { heading() })
 }
 
 /** The search by name or code, then the currencies in pills: without a search, the current one, those of the trip, then the most common. */
@@ -295,7 +295,7 @@ private fun CurrencyPill(option: TripCurrency, selected: Boolean, enabled: Boole
         ) {
             val ink = if (selected) Color.White else TripPathColors.Ink
             Text(option.name, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink)
-            Text(option.code, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink.copy(alpha = 0.85f))
+            Text(option.code, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink.copy(alpha = 0.85f))
         }
     }
 }

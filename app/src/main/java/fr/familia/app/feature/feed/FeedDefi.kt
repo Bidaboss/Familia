@@ -168,7 +168,7 @@ fun DefiTicket(
                 Text(
                     if (defi.isNew(today)) stringResource(R.string.defi_card_new) else stringResource(R.string.defi_card_of_month, ofMonthName(defi.month)),
                     color = TicketInk,
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold,
                     letterSpacing = 0.6.sp,
                     modifier = Modifier

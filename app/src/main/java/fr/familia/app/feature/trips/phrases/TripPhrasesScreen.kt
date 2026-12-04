@@ -50,10 +50,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.carnet.flagOf
@@ -125,7 +125,7 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
         }
         Text(
             stringResource(R.string.phrases_language, countries, language.frenchName),
-            fontFamily = Fredoka,
+            fontFamily = titleFontFamily,
             fontSize = 19.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() },
@@ -200,7 +200,7 @@ internal fun PhraseRow(phrase: Phrase, language: PhraseLanguage, speaker: Speake
                     append(" · ")
                     withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(phrase.pronunciation) }
                 },
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 color = LocalContentColor.current.copy(alpha = 0.75f),
             )
         }

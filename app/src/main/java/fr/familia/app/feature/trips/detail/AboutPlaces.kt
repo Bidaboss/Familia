@@ -102,7 +102,7 @@ internal fun AboutPlacesSheet(
                 fontWeight = FontWeight.Black,
                 modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
             )
-            Text(success.trip.title, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold, color = Soft, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
+            Text(success.trip.title, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Soft, modifier = Modifier.padding(horizontal = 16.dp, vertical = 2.dp))
             if (places.size > 1) {
                 Row(
                     Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp),
@@ -120,7 +120,7 @@ internal fun AboutPlacesSheet(
                         ) {
                             Text(
                                 placeName(place.step),
-                                fontSize = 13.sp,
+                                fontSize = 14.sp,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = if (on) Color.White else Deep,
                                 maxLines = 1,
@@ -180,7 +180,7 @@ private fun AboutPlace(container: AppContainer?, row: TimelineRow.Destination, l
                     Text("1 €", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.weight(1f))
                     Text(stringResource(R.string.about_places_rate, number(perEuro), currency.code), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                 }
-                Text(stringResource(R.string.about_places_rate_hint), fontSize = 11.sp, fontWeight = FontWeight.Bold, color = Label, modifier = Modifier.padding(top = 4.dp))
+                Text(stringResource(R.string.about_places_rate_hint), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Label, modifier = Modifier.padding(top = 4.dp))
             }
             links.onOpenMoney?.let { open -> AboutLink(stringResource(R.string.about_places_convert)) { open(currency.code) } }
         }
@@ -195,7 +195,7 @@ private fun AboutCard(title: String, content: @Composable ColumnScope.() -> Unit
     Column(
         Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp).fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White).padding(12.dp),
     ) {
-        Text(title.uppercase(java.util.Locale.FRANCE), fontSize = 11.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp, color = Label, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
+        Text(title.uppercase(java.util.Locale.FRANCE), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp, color = Label, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
         content()
     }
 }

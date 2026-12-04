@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  actorUid, addDays, changeNotice, changeRecipients, concerns, EventData, formatWhen, hasVisibleChange, Member, parisDay, reminders, RsvpStatus,
+  actorUid, addDays, changeNotice, changeRecipients, concerns, EventData, formatWhen, hasVisibleChange, isHalfHourRun, Member, parisDay, reminders, RsvpStatus,
 } from '../src/logic';
 
 const NBSP = ' ';
@@ -158,4 +158,14 @@ test('the author of a change is read from authId, whatever authType says (« api
   const to = changeRecipients(members, 'camille', event, '2026-12-01');
   assert.ok(!to.includes('camille'));
   assert.ok(to.includes('ines'));
+});
+
+test('isHalfHourRun: the work of every 30 minutes runs at :00 and :30, not at :15 and :45', () => {
+  assert.equal(isHalfHourRun(new Date('2026-12-03T17:00:00Z')), true);
+  assert.equal(isHalfHourRun(new Date('2026-12-03T17:15:00Z')), false);
+  assert.equal(isHalfHourRun(new Date('2026-12-03T17:30:00Z')), true);
+  assert.equal(isHalfHourRun(new Date('2026-12-03T17:45:00Z')), false);
+  // A run a few minutes late keeps its quarter.
+  assert.equal(isHalfHourRun(new Date('2026-12-03T17:03:40Z')), true);
+  assert.equal(isHalfHourRun(new Date('2026-12-03T17:18:10Z')), false);
 });

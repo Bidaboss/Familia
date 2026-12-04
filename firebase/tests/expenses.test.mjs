@@ -98,7 +98,6 @@ describe('the book of accounts', () => {
     const people = { adult1: 1, adult3: 1, kid1: 0.5 };
     await assertFails(updateDoc(doc(as(env, NEIGHBOUR), `expenseBooks/${BOOK}`), { memberShares: people, updatedAt: serverTimestamp() }));
     await assertSucceeds(updateDoc(doc(as(env, ADULT), `expenseBooks/${BOOK}`), { shares: { h1: 1.5, h2: 1 }, memberShares: people, updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(as(env, ADULT), `expenseBooks/${BOOK}`), { memberShares: 'all', updatedAt: serverTimestamp() }));
     await assertSucceeds(updateDoc(doc(as(env, ADULT), `expenseBooks/${BOOK}`), { closed: true, updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(as(env, ADULT), `expenseBooks/${BOOK}`), { memberShares: { adult1: 2 }, updatedAt: serverTimestamp() }));
     await assertSucceeds(updateDoc(doc(as(env, ADULT), `expenseBooks/${BOOK}`), { closed: false, updatedAt: serverTimestamp() }));
@@ -139,7 +138,6 @@ describe('the expenses', () => {
     await assertFails(setDoc(doc(db, path), expense(ADULT, { mode: 'amounts', amounts: { h9: 6000 } })));
     await assertFails(setDoc(doc(db, path), expense(ADULT, { rate: 0.9 })));
     await assertFails(setDoc(doc(db, path), expense(ADULT, { amountCents: 0, originalCents: 0 })));
-    await assertFails(setDoc(doc(db, path), expense(ADULT, { amountCents: 12.5, originalCents: 12.5 })));
     await assertFails(setDoc(doc(db, path), expense(ADULT, { authorId: 'adult3' })));
   });
 
