@@ -188,6 +188,16 @@ val LocalFeedSocialEnv = staticCompositionLocalOf<FeedSocialEnv?> { null }
 /** The social part of the card being drawn, set by the gazette around each card. */
 val LocalFeedCardSocial = staticCompositionLocalOf<FeedSocial?> { null }
 
+/**
+ * The look of the bar in a tile of its own (tuiles photos et envies, 04/12): J'aime and Commenter as
+ * two pills of [pillHeight] sharing the width, drawn in their 56 dp of touch, their text [ink]; who
+ * reacted and the last comments in [textInk]. No line over the bar.
+ */
+data class FeedBarLook(val pill: Color, val ink: Color, val textInk: Color, val pillHeight: androidx.compose.ui.unit.Dp = 48.dp)
+
+/** The [FeedBarLook] of the tile being drawn; null: the bar of every card. */
+val LocalFeedBarLook = staticCompositionLocalOf<FeedBarLook?> { null }
+
 /** Opens the detail of the card being drawn, with all its comments; null: the card has no detail of its own. */
 val LocalFeedCardDetail = staticCompositionLocalOf<(() -> Unit)?> { null }
 
@@ -264,23 +274,39 @@ fun FeedSocialBar(
         if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
         return
     }
+    val look = LocalFeedBarLook.current
+    val ink = look?.ink ?: BarInk
+    val textInk = look?.textInk ?: BarInk
+    val style = if (look != null) BarStyle.copy(fontSize = 16.sp) else BarStyle
+    val pillHeight = look?.pillHeight ?: BAR_PILL
+    // In a tile of its own, J'aime and Commenter share the width and the text under them takes its ink.
+    fun Modifier.wide(scope: androidx.compose.foundation.layout.RowScope): Modifier = if (look != null) with(scope) { this@wide.weight(1f) } else this
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.material3.LocalContentColor provides (if (look != null) textInk else androidx.compose.material3.LocalContentColor.current),
+    ) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (look == null) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         // J'aime and Commenter on one line; who reacted under them (maquette du 04/12).
         // In a cream card (« Question de la semaine »), J'aime and Commenter are pills of 44 dp drawn in their 56 dp.
-        val pill = LocalFeedBarPill.current
-        FlowRow(verticalArrangement = Arrangement.Center, horizontalArrangement = Arrangement.spacedBy(if (pill != null) 8.dp else 0.dp)) {
+        val pill = look?.pill ?: LocalFeedBarPill.current
+        FlowRow(
+            verticalArrangement = Arrangement.Center,
+            horizontalArrangement = Arrangement.spacedBy(if (pill != null) 8.dp else 0.dp),
+            maxItemsInEachRow = if (look != null) 2 else Int.MAX_VALUE,
+        ) {
             val likeLabel = likeLabel(mine)
             val spoken = likeSpoken(mine)
             val chooseLabel = stringResource(R.string.feed_social_choose)
-            Box {
+            Box(Modifier.wide(this)) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = if (look != null) Arrangement.Center else Arrangement.Start,
                     modifier = Modifier
+                        .then(if (look != null) Modifier.fillMaxWidth() else Modifier)
                         .heightIn(min = 56.dp)
                         .widthIn(min = 56.dp)
                         .clip(FamRadius.CardShape)
-                        .barPill(pill)
+                        .barPill(pill, pillHeight)
                         .then(
                             if (env.readOnly) {
                                 Modifier
@@ -302,9 +328,16 @@ fun FeedSocialBar(
                         },
                 ) {
                     // « ♡ J'aime », then « ❤️ Tu as réagi » (maquette du 04/12): 18 sp, bold, dark brown.
-                    Text(mine ?: "♡", style = BarStyle, color = BarInk)
+                    Text(mine ?: "♡", style = style, color = ink)
                     Spacer(Modifier.width(8.dp))
-                    Text(likeLabel, style = BarStyle, color = BarInk)
+                    Text(
+                        likeLabel,
+                        style = style,
+                        color = ink,
+                        maxLines = if (look != null) 1 else Int.MAX_VALUE,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = if (look != null) Modifier.weight(1f, fill = false) else Modifier,
+                    )
                 }
                 if (choosing) {
                     ReactionPicker(
@@ -321,10 +354,12 @@ fun FeedSocialBar(
                 val commentLabel = stringResource(R.string.feed_comment)
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = if (look != null) Arrangement.Center else Arrangement.Start,
                     modifier = Modifier
+                        .wide(this)
                         .heightIn(min = 56.dp)
                         .clip(FamRadius.CardShape)
-                        .barPill(pill)
+                        .barPill(pill, pillHeight)
                         .then(
                             when {
                                 // 💬 opens the field in the card (brief §4); without it, the card.
@@ -340,19 +375,19 @@ fun FeedSocialBar(
                         },
                 ) {
                     // « 💬 2 Commenter » (prototype).
-                    Text("💬", style = BarStyle, color = BarInk)
+                    Text("💬", style = style, color = ink)
                     Spacer(Modifier.width(8.dp))
                     if (comments.count > 0) {
-                        Text("${comments.count}", style = BarStyle, color = BarInk)
+                        Text("${comments.count}", style = style, color = ink)
                         Spacer(Modifier.width(6.dp))
                     }
-                    Text(commentLabel, style = BarStyle, color = BarInk)
+                    Text(commentLabel, style = style, color = ink, maxLines = if (look != null) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
         if (thread.reactions.isNotEmpty()) {
             // « ❤️😂👏 Noé, Inès et 4 autres »: who gave which reaction.
-            ReactorsSummary(thread, env.me.id, BarInk) { whoLiked = true }
+            ReactorsSummary(thread, env.me.id, textInk) { whoLiked = true }
         }
         if (!inDetail) {
             // The 2 last comments; a touch opens the card with all of them (brief §4).
@@ -394,6 +429,7 @@ fun FeedSocialBar(
                 },
             )
         }
+    }
     }
 }
 
@@ -476,11 +512,11 @@ private val BarInk = Fam.Ink
 private val BAR_PILL = 44.dp
 
 /** A pill of [pill] (44 dp high, rounded) behind a button of the bar, with room on its sides. */
-private fun Modifier.barPill(pill: Color?): Modifier = if (pill == null) {
+private fun Modifier.barPill(pill: Color?, height: androidx.compose.ui.unit.Dp = BAR_PILL): Modifier = if (pill == null) {
     this
 } else {
     drawBehind {
-        val h = BAR_PILL.toPx().coerceAtMost(size.height)
+        val h = height.toPx().coerceAtMost(size.height)
         drawRoundRect(pill, topLeft = Offset(0f, (size.height - h) / 2), size = Size(size.width, h), cornerRadius = CornerRadius(h / 2))
     }.padding(horizontal = 6.dp)
 }

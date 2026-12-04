@@ -1409,6 +1409,8 @@
     <string name="feed_tag_poll">Sondage</string>
     <string name="feed_tag_whoisit">Qui est-ce ?</string>
     <string name="feed_tag_photos">Photos</string>
+    <!-- Tuile envies (04/12) : après 2 envies, le lien qui replie la liste. -->
+    <string name="feed_wishes_less">Voir moins</string>
     <string name="feed_tag_trip">Voyage</string>
     <string name="feed_tag_recipe">Recette</string>
     <string name="feed_tag_help">Coup de main</string>
@@ -4151,6 +4153,12 @@
     <string name="feed_help_poll_change">Tu peux changer d\'avis tant que ce n\'est pas complet.</string>
     <string name="feed_help_poll_complete">✓ Complet</string>
     <string name="feed_help_poll_complete_event">✓ Complet · événement créé</string>
+    <!-- Tuile envies (04/12) : « + 4 autres envies », sous les deux premières. -->
+    <plurals name="feed_wishes_more">
+        <item quantity="one">+ %1$d autre envie</item>
+        <item quantity="many">+ %1$d autres envies</item>
+        <item quantity="other">+ %1$d autres envies</item>
+    </plurals>
     <plurals name="feed_action_wishes">
         <item quantity="one">a ajouté %1$d envie</item>
         <item quantity="many">a ajouté %1$d envies</item>
