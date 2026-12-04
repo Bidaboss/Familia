@@ -65,7 +65,9 @@ jobs:
     needs: changes
     if: ${{ needs.changes.outputs.android == 'true' }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # 45 minutes, not 30 (04/12): since #918 the tests take 18 to 27 minutes and two pull requests
+    # were cut at 30. To lower again once the slow test classes (step below) are fixed.
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
 
@@ -78,6 +80,23 @@ jobs:
 
       - name: Unit tests and screenshots
         run: scripts/gradle-reessai.sh recordRoborazziDebug
+
+      # The 20 slowest test classes, in the log: the test reports cannot be downloaded from where
+      # Claude works, so this is how a slow test is found.
+      - name: Slowest test classes
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, xml.etree.ElementTree as ET
+          rows = []
+          for f in glob.glob("app/build/test-results/**/TEST-*.xml", recursive=True):
+              t = ET.parse(f).getroot()
+              rows.append((float(t.get("time", 0)), int(t.get("tests", 0)), t.get("name")))
+          rows.sort(reverse=True)
+          print(f"{len(rows)} classes, {sum(r[0] for r in rows):.0f} s in all")
+          for d, n, name in rows[:20]:
+              print(f"{d:7.1f} s  {n:4d} tests  {name}")
+          PY
 
       - name: Upload screenshots
         uses: actions/upload-artifact@v4
