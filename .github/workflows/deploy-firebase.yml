@@ -88,3 +88,19 @@ jobs:
             [ "$try" -lt 6 ] && sleep 120
           done
           exit 1
+
+      # The old images of the functions (Artifact Registry, europe-west1) go after 1 day, instead of
+      # piling up at each publication (AUDIT-4, 03/12). It needs the role « Administrateur Artifact
+      # Registry » on github-deploy (docs/deploiement.md). Without it, or if Google refuses, only a
+      # warning: the publication above is already done. Once the policy is set, this only checks it.
+      - name: Clean up the old images of the functions
+        env:
+          FIREBASE_SECRET_ACCOUNT: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
+        run: |
+          key="$RUNNER_TEMP/firebase-key.json"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$FIREBASE_SECRET_ACCOUNT" > "$key"
+          if ! GOOGLE_APPLICATION_CREDENTIALS="$key" npx firebase functions:artifacts:setpolicy \
+            --location europe-west1 --days 1 --non-interactive --force; then
+            echo "::warning::Nettoyage des anciennes images non réglé (rôle « Administrateur Artifact Registry » manquant sur github-deploy ?). Voir docs/deploiement.md."
+          fi

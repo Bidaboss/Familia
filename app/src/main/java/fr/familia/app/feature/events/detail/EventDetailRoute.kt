@@ -42,8 +42,7 @@ fun EventDetailRoute(
     onOpenAlbum: () -> Unit = {},
     /** Opens a recipe joined to a line of « Qui apporte quoi », while the Recettes module is on. */
     onOpenRecipe: ((recipeId: String) -> Unit)? = null,
-    /** « Lancer un sondage » and its polls (récit 2 quater). */
-    onNewPoll: () -> Unit = {},
+    /** The polls of the event (récit 2 quater). */
     onOpenPoll: (pollId: String) -> Unit = {},
 ) {
     val viewModel: EventDetailViewModel = viewModel(
@@ -120,7 +119,7 @@ fun EventDetailRoute(
             }
             // Its polls (récit 2 quater): a date, a menu, a place, asked to its guests.
             if (success != null) {
-                EventPollsSection(container, currentMember, eventId, success.today, onNewPoll, onOpenPoll, tile = { content ->
+                EventPollsSection(container, currentMember, eventId, success.today, onOpenPoll, tile = { content ->
                     EventSectionTile { content() }
                 })
             }

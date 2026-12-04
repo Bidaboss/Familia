@@ -5,8 +5,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -64,26 +64,28 @@ import fr.familia.app.R
 import fr.familia.app.core.model.ProposalKind
 import fr.familia.app.core.model.SurpriseTake
 import fr.familia.app.core.model.TakeKind
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.form.FormHint
 import java.text.NumberFormat
 import java.util.Locale
 
-private val RankBack = Color(0xFFF3EADB)
-private val WishPillBack = Color(0xFFFBE3EE)
-private val WishPillText = Color(0xFF9B2F63)
-private val IdeaPillBack = Color(0xFFE3EEFB)
-private val IdeaPillText = Color(0xFF2F4F7A)
-private val AverageText = Color(0xFFB5651D)
-private val BestBack = Color(0xFFFFF1C9)
-private val BestText = Color(0xFF7A4B00)
-private val BarBack = Color(0xFFE4D9C4)
-private val ChipBack = Color(0xFFF1E8DA)
-private val DoneBack = Color(0xFFE4F0DA)
-private val DoneText = Color(0xFF2F6B4A)
-private val HintBack = Color(0xFFFFF3C4)
-private val HintText = Color(0xFF5A3A12)
-private val QuietText = Color(0xFF8A7B68)
+private val RankBack = Fam.Sand
+private val WishPillBack = Fam.AccentPale
+private val WishPillText = Fam.Accent
+private val IdeaPillBack = Fam.Sand
+private val IdeaPillText = Fam.InkSoft
+private val AverageText = Fam.Accent
+private val BestBack = Fam.AccentPale
+private val BestText = Fam.Ink
+private val BarBack = Fam.Line
+private val ChipBack = Fam.Sand
+private val DoneBack = Fam.SuccessPale
+private val DoneText = Fam.Success
+private val HintBack = Fam.AccentPale
+private val HintText = Fam.Ink
+private val QuietText = Fam.InkSoft
 
 /**
  * « Résultats » (brief §4, fiches C5 and C6): the proposals ranked by average, with ✕ to take one out
@@ -166,7 +168,7 @@ internal fun Results(state: SurpriseUiState.Ready, actions: SurpriseActions, tab
 
 @Composable
 private fun ReadyBanner() {
-    Surface(color = DoneBack, contentColor = DoneText, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+    Surface(color = DoneBack, contentColor = DoneText, shape = FamRadius.SmallShape, modifier = Modifier.fillMaxWidth()) {
         Text(
             "✓ " + stringResource(R.string.surprise_ready),
             style = MaterialTheme.typography.bodyMedium,
@@ -184,7 +186,7 @@ private fun ResultTile(state: SurpriseUiState.Ready, row: ResultRow, actions: Su
     Surface(
         color = if (wish) WishPink else Color.White,
         contentColor = Ink,
-        shape = RoundedCornerShape(20.dp),
+        shape = FamRadius.CardShape,
         border = if (wish) BorderStroke(1.dp, WishEdge) else null,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -250,7 +252,7 @@ private fun averageLine(average: Double?, count: Int, members: Int): String = wh
 
 @Composable
 private fun Pill(text: String, back: Color, text2: Color) {
-    Surface(shape = RoundedCornerShape(50), color = back, contentColor = text2) {
+    Surface(shape = FamRadius.Circle, color = back, contentColor = text2) {
         Text(text, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
     }
 }
@@ -261,13 +263,13 @@ private fun TakeButtons(state: SurpriseUiState.Ready, row: ResultRow, actions: S
     Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
             onClick = { actions.onTakeAlone(row) },
-            shape = RoundedCornerShape(24.dp),
+            shape = FamRadius.LargeShape,
             modifier = Modifier.weight(1f).heightIn(min = 56.dp),
         ) { Text("🎁 " + stringResource(R.string.surprise_take_alone), fontWeight = FontWeight.ExtraBold, color = Brown, textAlign = TextAlign.Center) }
         if (state.isAdult) {
             OutlinedButton(
                 onClick = { actions.onTakeTogether(row) },
-                shape = RoundedCornerShape(24.dp),
+                shape = FamRadius.LargeShape,
                 modifier = Modifier.weight(1f).heightIn(min = 56.dp),
             ) { Text("👪 " + stringResource(R.string.surprise_take_together), fontWeight = FontWeight.ExtraBold, color = Brown, textAlign = TextAlign.Center) }
         }
@@ -307,8 +309,8 @@ private fun JointGift(state: SurpriseUiState.Ready, row: ResultRow, take: Surpri
             Text(stringResource(R.string.surprise_joint_by, row.ownerName.orEmpty()), style = MaterialTheme.typography.bodyMedium)
         }
         val part = if (goal > 0) (take.sharesTotal.toFloat() / goal).coerceIn(0f, 1f) else 0f
-        Box(Modifier.fillMaxWidth().height(12.dp).clip(RoundedCornerShape(6.dp)).background(BarBack)) {
-            Box(Modifier.fillMaxWidth(part).height(12.dp).clip(RoundedCornerShape(6.dp)).background(Accent))
+        Box(Modifier.fillMaxWidth().height(12.dp).clip(FamRadius.SmallShape).background(BarBack)) {
+            Box(Modifier.fillMaxWidth(part).height(12.dp).clip(FamRadius.SmallShape).background(Accent))
         }
         Text(
             if (take.missing > 0) {
@@ -323,7 +325,7 @@ private fun JointGift(state: SurpriseUiState.Ready, row: ResultRow, take: Surpri
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 val me = stringResource(R.string.surprise_me)
                 chips.forEach { (who, amount) ->
-                    Surface(shape = RoundedCornerShape(50), color = ChipBack) {
+                    Surface(shape = FamRadius.Circle, color = ChipBack) {
                         Text(
                             "${who.ifEmpty { me }} · $amount €",
                             style = MaterialTheme.typography.labelLarge,
@@ -388,7 +390,7 @@ private fun MyPart(row: ResultRow, actions: SurpriseActions) {
 /** One taken out of the list, with « Remettre ». */
 @Composable
 private fun RemovedRow(row: ResultRow, enabled: Boolean, onPutBack: () -> Unit) {
-    Surface(color = Color.White, contentColor = Ink, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+    Surface(color = Color.White, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(row.proposal.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
             if (enabled) {
@@ -401,11 +403,11 @@ private fun RemovedRow(row: ResultRow, enabled: Boolean, onPutBack: () -> Unit) 
 /** « Valider ma participation » (fiche C6): what it means, the reminders, who stands where, the button. */
 @Composable
 private fun ValidationCard(state: SurpriseUiState.Ready, actions: SurpriseActions, onDecline: () -> Unit) {
-    Surface(color = Color.White, contentColor = Ink, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
+    Surface(color = Color.White, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth().padding(top = 8.dp)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             SectionTitle("✅ " + stringResource(R.string.surprise_validate_title))
             Text(stringResource(R.string.surprise_validate_body), style = MaterialTheme.typography.bodyMedium)
-            Surface(color = HintBack, contentColor = HintText, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = HintBack, contentColor = HintText, shape = FamRadius.SmallShape, modifier = Modifier.fillMaxWidth()) {
                 Text(
                     "🔔 " + stringResource(R.string.surprise_validate_reminders),
                     style = MaterialTheme.typography.bodyMedium,
@@ -417,14 +419,14 @@ private fun ValidationCard(state: SurpriseUiState.Ready, actions: SurpriseAction
             state.statuses.forEach { MemberLine(it, reinvite) }
             if (state.validated) {
                 Text("✓ " + stringResource(R.string.surprise_validated), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = DoneText)
-                OutlinedButton(onClick = { actions.onValidate(false) }, shape = RoundedCornerShape(24.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                OutlinedButton(onClick = { actions.onValidate(false) }, shape = FamRadius.LargeShape, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.surprise_unvalidate), fontWeight = FontWeight.ExtraBold)
                 }
             } else {
                 Button(
                     onClick = { actions.onValidate(true) },
                     enabled = state.participates,
-                    shape = RoundedCornerShape(24.dp),
+                    shape = FamRadius.LargeShape,
                     colors = ButtonDefaults.buttonColors(containerColor = Brown, contentColor = Color.White),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 ) { Text(stringResource(R.string.surprise_validate_action), fontWeight = FontWeight.ExtraBold) }

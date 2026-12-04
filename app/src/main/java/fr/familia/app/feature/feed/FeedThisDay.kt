@@ -66,12 +66,12 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
 import coil.compose.AsyncImagePainter
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.ThisDayRepository
 import fr.familia.app.core.model.ThisDay
 import fr.familia.app.core.photo.PhotoZoom
 import fr.familia.app.core.photo.Zoomable
-import fr.familia.app.core.theme.Fredoka
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -176,8 +176,8 @@ fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onIma
             Text(
                 thisDayCredit(day),
                 color = Soft,
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
+                fontSize = 14.sp,
+                lineHeight = 18.sp,
                 modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp),
             )
         }
@@ -196,7 +196,7 @@ private fun ThisDayBand(day: LocalDate) {
         Text(
             stickerDate(day),
             color = StickerInk,
-            fontSize = 10.sp,
+            fontSize = 12.sp,
             fontWeight = FontWeight.Black,
             letterSpacing = 0.4.sp,
             modifier = Modifier
@@ -215,7 +215,7 @@ private fun ThisDayBand(day: LocalDate) {
             stringResource(R.string.this_day_title),
             color = Color.White,
             style = TextStyle(
-                fontFamily = Fredoka,
+                fontFamily = titleFontFamily,
                 fontSize = 24.sp,
                 lineHeight = 28.sp,
                 fontWeight = FontWeight.SemiBold,
@@ -265,7 +265,7 @@ private fun ThisDayEvents(day: ThisDay, open: Boolean, onToggle: () -> Unit) {
         Text(
             stringResource(R.string.this_day_events_source),
             color = Soft,
-            fontSize = 11.sp,
+            fontSize = 14.sp,
             modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 10.dp),
         )
     }
@@ -323,11 +323,11 @@ fun ThisDayViewer(day: ThisDay, onClose: () -> Unit) {
                             .padding(start = 16.dp, end = 16.dp, top = 60.dp, bottom = 20.dp),
                     ) {
                         day.caption?.let { Text(it, color = Color.White, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 6.dp)) }
-                        day.author?.let { Text(stringResource(R.string.this_day_photo_by, it), color = Color(0xFFCFC8BD), fontSize = 12.sp, lineHeight = 18.sp) }
+                        day.author?.let { Text(stringResource(R.string.this_day_photo_by, it), color = Color(0xFFCFC8BD), fontSize = 14.sp, lineHeight = 18.sp) }
                         Text(
                             listOfNotNull(day.license?.let { stringResource(R.string.this_day_license, it) }, stringResource(R.string.this_day_commons)).joinToString(" · "),
                             color = Color(0xFFCFC8BD),
-                            fontSize = 12.sp,
+                            fontSize = 14.sp,
                             lineHeight = 18.sp,
                         )
                         day.pageUrl?.let { page ->

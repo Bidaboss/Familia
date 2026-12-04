@@ -17,6 +17,7 @@ enum class PhraseLanguage(val frenchName: String, val locale: Locale) {
     German("allemand", Locale("de", "DE")),
     English("anglais", Locale("en", "GB")),
     Dutch("néerlandais", Locale("nl", "NL")),
+    Norwegian("norvégien", Locale("nb", "NO")),
 }
 
 object PhraseBook {
@@ -28,6 +29,7 @@ object PhraseBook {
         "DE", "AT", "LI" -> PhraseLanguage.German
         "GB", "IE", "US", "AU", "NZ", "MT" -> PhraseLanguage.English
         "NL" -> PhraseLanguage.Dutch
+        "NO", "SJ" -> PhraseLanguage.Norwegian
         else -> null
     }
 
@@ -42,6 +44,7 @@ object PhraseBook {
         PhraseLanguage.German -> GERMAN
         PhraseLanguage.English -> ENGLISH
         PhraseLanguage.Dutch -> DUTCH
+        PhraseLanguage.Norwegian -> NORWEGIAN
     }
 
     const val COUNT = 10
@@ -122,5 +125,18 @@ object PhraseBook {
         Phrase("Je ne comprends pas", "Ik begrijp het niet", "ik be-rhraïp hèt nit"),
         Phrase("À l'aide !", "Help!", "hèlp"),
         Phrase("Une table pour deux", "Een tafel voor twee", "én ta-fel vor tvé"),
+    )
+
+    private val NORWEGIAN = listOf(
+        Phrase("Bonjour", "Hei", "haï"),
+        Phrase("Merci", "Takk", "tak"),
+        Phrase("S'il vous plaît", "Vær så snill", "vèr so snil"),
+        Phrase("Excusez-moi", "Unnskyld", "unn-chul"),
+        Phrase("Combien ça coûte ?", "Hvor mye koster det?", "vour mu-é kos-ter dé"),
+        Phrase("L'addition, s'il vous plaît", "Regningen, takk", "raï-ning-en, tak"),
+        Phrase("Où est… ?", "Hvor er…?", "vour èr"),
+        Phrase("Je ne comprends pas", "Jeg forstår ikke", "yaï for-stor i-ke"),
+        Phrase("À l'aide !", "Hjelp!", "yèlp"),
+        Phrase("Une table pour deux", "Et bord til to", "èt bour til tou"),
     )
 }

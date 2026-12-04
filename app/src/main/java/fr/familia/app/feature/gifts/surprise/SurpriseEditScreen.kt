@@ -23,7 +23,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -59,6 +58,8 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.OpenSurprise
 import fr.familia.app.core.model.SurpriseOccasion
 import fr.familia.app.core.model.ageOn
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
@@ -69,10 +70,9 @@ import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.feature.help.HelpButton
-import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormDeleteButton
@@ -80,6 +80,8 @@ import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.feature.gifts.giftAccent
+import fr.familia.app.feature.help.HelpButton
+import fr.familia.app.feature.help.ScreenHelp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -88,8 +90,8 @@ import java.time.format.FormatStyle
 import java.util.Locale
 
 /** The yellow of information of the fiches Cadeaux (§0): background and text. */
-private val NoticeBackground = Color(0xFFFFF3C4)
-private val NoticeText = Color(0xFF5A3A12)
+private val NoticeBackground = Fam.AccentPale
+private val NoticeText = Fam.Ink
 
 /**
  * « Nouvelle surprise » / « Modifier la surprise » (brief §3, fiche C3): title, occasion, date, the
@@ -133,7 +135,7 @@ fun SurpriseEditScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                SurpriseEditUiState.Loading, is SurpriseEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                SurpriseEditUiState.Loading, is SurpriseEditUiState.Done -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
                 SurpriseEditUiState.Unavailable -> GlassEmptyState(
                     icon = Icons.Outlined.CardGiftcard,
                     title = stringResource(R.string.surprise_unavailable_title),
@@ -194,7 +196,7 @@ private fun FormContent(
                     null
                 },
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = FamRadius.CardShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -248,7 +250,7 @@ private fun dateError(errors: Set<SurpriseFormError>): String? = when {
 /** The yellow message of the fiche C3: the person never sees the surprise. */
 @Composable
 internal fun SurpriseNotice(text: String, modifier: Modifier = Modifier) {
-    Surface(color = NoticeBackground, shape = RoundedCornerShape(14.dp), modifier = modifier.fillMaxWidth()) {
+    Surface(color = NoticeBackground, shape = FamRadius.SmallShape, modifier = modifier.fillMaxWidth()) {
         Text(
             text,
             style = MaterialTheme.typography.bodyMedium,
@@ -262,7 +264,7 @@ internal fun SurpriseNotice(text: String, modifier: Modifier = Modifier) {
 /** A surprise already in preparation for the same person, to open (mine) or to join (someone else's). */
 @Composable
 private fun AlreadyThere(beneficiary: Member, title: String, open: OpenSurprise?, action: String, enabled: Boolean = true, onClick: () -> Unit) {
-    Surface(color = NoticeBackground, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+    Surface(color = NoticeBackground, shape = FamRadius.SmallShape, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
                 stringResource(R.string.surprise_exists_title, beneficiary.firstName),
@@ -318,7 +320,7 @@ private fun DateField(date: LocalDate?, error: String?, onPick: (LocalDate) -> U
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
             onClick = { picker = true },
-            shape = RoundedCornerShape(16.dp),
+            shape = FamRadius.CardShape,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         ) {
             Text(date?.format(dateFormatter) ?: stringResource(R.string.surprise_pick_date), fontWeight = FontWeight.Bold)

@@ -25,7 +25,26 @@ Ces étapes ont été faites pour le projet `familia-93286` le 14/11/2026. Il fa
    - `<numéro>-compute@developer.gserviceaccount.com` : **Demandeur Cloud Run** et **Destinataire d'événements Eventarc**.
 3. Au premier lancement, les fonctions liées à la base peuvent échouer avec « Permission denied while using the Eventarc Service Agent ». Google met quelques minutes à préparer ce service : relance simplement 5 minutes plus tard.
 
-À chaque publication, un avertissement « Unhandled error cleaning up build images » peut apparaître. Les anciennes images des fonctions restent alors stockées dans Artifact Registry. C'est quelques Mo, sous la part gratuite de 0,5 Go, et l'alerte de budget à 1 € préviendrait si ça grossissait. Pour les supprimer automatiquement, il faudrait donner à `github-deploy` le rôle **Administrateur Artifact Registry**, puis lancer `npx firebase functions:artifacts:setpolicy`.
+### Nettoyer les anciennes images des fonctions (une fois)
+
+À chaque publication, Google range une image de chaque fonction dans Artifact Registry. Sans règle de nettoyage, les anciennes s'empilent et finissent par coûter (au-delà de 0,5 Go gratuit). Depuis le 03/12/2026, « Publier Firebase » règle lui-même une politique qui efface les images de plus d'un jour (`firebase functions:artifacts:setpolicy --location europe-west1 --days 1`, dernière étape du workflow). Il faut seulement donner une fois à `github-deploy` le droit de le faire :
+
+1. Ouvre https://console.cloud.google.com/iam-admin/iam?project=familia-93286 (connecte-toi avec le compte Google du projet).
+2. Dans la liste, trouve la ligne `github-deploy@familia-93286.iam.gserviceaccount.com`, puis touche le crayon (« Modifier le compte principal ») au bout de la ligne.
+3. Touche **Ajouter un autre rôle**, tape `Artifact Registry` dans la case, puis choisis **Administrateur Artifact Registry**.
+4. Touche **Enregistrer**.
+
+À la publication suivante, l'étape « Clean up the old images of the functions » écrit « Successfully set up cleanup policy » (ou « A cleanup policy already exists » les fois d'après). Sans le rôle, elle affiche seulement un avertissement jaune : la publication, elle, est faite. Ensuite, l'avertissement « Unhandled error cleaning up build images » peut encore apparaître : il est sans effet, la politique s'en charge.
+
+## Les tâches planifiées : 3, pas plus
+
+Google Cloud Scheduler offre 3 tâches gratuites par compte de facturation, puis 0,10 $ par tâche et par mois. Depuis le 03/12/2026, Familia en a exactement 3 (`functions/src/index.ts`) :
+
+- `arrivalReminder`, toutes les 15 minutes : les réactions groupées et les photos groupées des voyages, puis, à :00 et :30, tout ce qui tournait toutes les 30 minutes (rappels, résumé du jour, sondages, défis, garde…).
+- `birthdayGiftReminders`, chaque jour à 10 h : anniversaires et surprises.
+- `dayBeforeReminder`, chaque jour à 18 h : rappel de la veille, souvenirs, récap du dimanche.
+
+Une nouvelle tâche périodique va dans l'une des trois, dans son propre `try/catch` pour qu'une erreur n'arrête pas les autres. Une fonction retirée du code est supprimée chez Google à la publication suivante (`--force`) : inutile de la laisser vide.
 
 ## Publier
 
@@ -41,8 +60,10 @@ Ces étapes ont été faites pour le projet `familia-93286` le 14/11/2026. Il fa
 
 Google refuse d'activer des règles trop grosses, sans le dire : « Publier Firebase » échoue alors avec un faux « 409, Release … cloud.firestore already exists » (29 et 30/11/2026). Le seuil n'est pas publié. Mesuré en jetons de code, commentaires exclus : 37 776 passaient, 37 913 étaient refusés. Les fonctions ne comptent qu'une fois.
 
-- La CI mesure la taille (`scripts/taille-regles.mjs`) et échoue au-delà de 36 000 jetons.
-- Avant d'ajouter des règles, réutiliser les formes courtes en tête de `firestore.rules` : `nd()`, `onlyKeys`, `allKeys`, `exactKeys`, `hasExactly`, `changedOnly`, `isNow`, `same`, `byMe`, `wasByMe`, `myName`. Si la limite approche, factoriser un motif répété dans une fonction.
+- La CI mesure la taille (`scripts/taille-regles.mjs`) et échoue au-delà de 31 000 jetons. Le 03/12/2026 (carte AUDIT-1), les règles sont passées de 34 179 à environ 29 600 jetons en retirant les contrôles de forme.
+- **Ce que vérifient les règles :** les droits (qui lit, qui écrit, foyer, enfants, auteur, champs qu'un autre ne peut pas changer, dates du serveur avec `isNow`), les limites qui protègent le coût (longueur des textes, taille des listes, nombre de photos) et la sécurité des liens et chemins (`https://`, chemins de photos). **Ce qu'elles ne vérifient plus :** le type des champs ordinaires (`is string`, `is int`…), les textes non vides, les formats d'heure, de pays ou de devise, les bornes des nombres sans effet sur les droits ni le coût (prix, coordonnées, durées), et la liste exacte des champs des documents sans champ réservé au serveur. L'appli écrit toujours des documents bien formés ; une nouvelle règle n'ajoute pas ces contrôles.
+- Garder `onlyKeys` (ou `exactKeys`) quand un document porte un champ que seul le serveur écrit (totaux, notes, dates de traitement) : sinon un téléphone pourrait le remplir.
+- Avant d'ajouter des règles, réutiliser les formes courtes en tête de `firestore.rules` : `nd()`, `onlyKeys`, `exactKeys`, `changedOnly`, `isNow`, `same`, `byMe`, `wasByMe`, `myName`. Si la limite approche, factoriser un motif répété dans une fonction.
 - La publication compacte les règles (sans commentaires ni indentation, `scripts/compacter-regles.mjs`), et la CI les teste sous cette forme.
 - Si la publication échoue encore, le journal affiche la vraie réponse de Google (`scripts/diagnostic-release.mjs`). Attention : ce script redemande vraiment l'activation, mais seulement pour un ruleset identique aux règles compactées de ce main. Quand ces règles sont en ligne, les essais suivants publient le reste (index, storage, fonctions, hébergement) sans elles.
 - Google refuse aussi par intermittence (503 sur les règles, 429 de quota sur les fonctions, 30/11/2026) : la publication fait 6 essais espacés de 2 minutes.

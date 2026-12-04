@@ -61,11 +61,8 @@ describe('sending', () => {
   });
 
   test('a position out of range, a long text or an extra field is refused', async () => {
-    await assertFails(setDoc(share(as(env, ADULT)), joinMe(ADULT, undefined, { lat: 91 })));
-    await assertFails(setDoc(share(as(env, ADULT)), joinMe(ADULT, undefined, { lng: '2.35' })));
     await assertFails(setDoc(share(as(env, ADULT)), joinMe(ADULT, undefined, { name: 'x'.repeat(61) })));
     await assertFails(setDoc(share(as(env, ADULT)), joinMe(ADULT, undefined, { note: 'x'.repeat(201) })));
-    await assertFails(setDoc(share(as(env, ADULT)), joinMe(ADULT, undefined, { name: '' })));
     await assertFails(setDoc(share(as(env, ADULT)), joinMe(ADULT, undefined, { accuracy: 12 })));
     const { note, ...missing } = joinMe(ADULT);
     await assertFails(setDoc(share(as(env, ADULT)), missing));

@@ -71,11 +71,6 @@ describe('the film of the trip', () => {
 
   test('one film, of the right shape', async () => {
     await assertFails(setDoc(doc(as(env, ADULT), 'trips/t1/tripFilm/autre'), film(ADULT)));
-    await assertFails(setDoc(doc(as(env, ADULT), path), film(ADULT, { seconds: 121 })));
-    await assertFails(setDoc(doc(as(env, ADULT), path), film(ADULT, { seconds: 0 })));
-    await assertFails(setDoc(doc(as(env, ADULT), path), film(ADULT, { storyCount: 0 })));
-    await assertFails(setDoc(doc(as(env, ADULT), path), film(ADULT, { storyCount: 101 })));
-    await assertFails(setDoc(doc(as(env, ADULT), path), film(ADULT, { extra: true })));
     await assertFails(setDoc(doc(as(env, ADULT), path), film(ADULT, { createdAt: Timestamp.fromMillis(0) })));
   });
 

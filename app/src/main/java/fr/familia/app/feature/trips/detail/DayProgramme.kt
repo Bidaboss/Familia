@@ -230,13 +230,13 @@ private fun DayRow(
         Column(Modifier.width(DATE_RAIL).padding(top = 6.dp).semantics(mergeDescendants = true) { contentDescription = said; heading() }) {
             Column(Modifier.background(TripPathColors.Sky).padding(2.dp)) {
                 Text(railDate(day.date), fontSize = 12.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = RailDate, maxLines = 1, softWrap = false)
-                Text(stringResource(R.string.day_rail_number, day.number), fontSize = 10.sp, lineHeight = 11.sp, fontWeight = FontWeight.SemiBold, color = RailNumber)
+                Text(stringResource(R.string.day_rail_number, day.number), fontSize = 12.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, color = RailNumber)
             }
             Box(Modifier.padding(start = RAIL_X + 1.dp - 4.5.dp, top = 6.dp).size(9.dp).clip(CircleShape).background(Knot))
             if (mark != null) {
                 Text(
                     stringResource(mark),
-                    fontSize = 10.sp,
+                    fontSize = 12.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = MarkInk,
                     maxLines = 1,
@@ -316,7 +316,7 @@ private fun DayChips(day: String, kinds: List<TripPlaceKind>, onAdd: (TripPlaceK
             ) {
                 Row(
                     Modifier
-                        .height(34.dp)
+                        .heightIn(min = 34.dp)
                         .clip(RoundedCornerShape(17.dp))
                         .background(ChipBack)
                         .border(1.5.dp, ChipBorder, RoundedCornerShape(17.dp))
@@ -327,8 +327,8 @@ private fun DayChips(day: String, kinds: List<TripPlaceKind>, onAdd: (TripPlaceK
                     Text(chipEmoji(kind), fontSize = 14.sp, lineHeight = 16.sp, modifier = Modifier.clearAndSetSemantics {})
                     Text(
                         stringResource(short),
-                        fontSize = 12.sp,
-                        lineHeight = 14.sp,
+                        fontSize = 14.sp,
+                        lineHeight = 18.sp,
                         letterSpacing = 0.sp,
                         fontWeight = FontWeight.Bold,
                         color = ChipInkBlue,
@@ -403,8 +403,8 @@ internal fun placeLineDetail(place: TripPlace, kind: String, symbol: String): St
 private fun ExcursionTag(byShip: Boolean) {
     Text(
         stringResource(if (byShip) R.string.excursion_by_ship else R.string.excursion_our_way),
-        fontSize = 10.sp,
-        lineHeight = 13.sp,
+        fontSize = 12.sp,
+        lineHeight = 15.sp,
         fontWeight = FontWeight.Bold,
         color = if (byShip) TagViolet else TagSandInk,
         maxLines = 1,

@@ -2,7 +2,6 @@ package fr.familia.app.feature.calendarfeed
 
 import android.content.Context
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +40,7 @@ import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.CalendarFeedRepository
 import fr.familia.app.core.data.calendarFeedUrl
+import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassCard
@@ -143,12 +143,12 @@ fun CalendarFeedRoute(container: AppContainer?, memberId: String, onBack: () -> 
     val busy by viewModel.busy.collectAsStateWithLifecycle()
     val failed by viewModel.failed.collectAsStateWithLifecycle()
     val removeFailed by viewModel.removeFailed.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val say = LocalSay.current
     val refused = stringResource(R.string.calendar_feed_failed)
     val notRemoved = stringResource(R.string.calendar_feed_remove_failed)
     LaunchedEffect(failed, removeFailed) {
         if (failed || removeFailed) {
-            Toast.makeText(context, if (removeFailed) notRemoved else refused, Toast.LENGTH_LONG).show()
+            say(if (removeFailed) notRemoved else refused)
             viewModel.failureShown()
         }
     }
@@ -161,6 +161,7 @@ fun CalendarFeedScreen(state: CalendarFeedState, busy: Boolean, onRenew: () -> U
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
     val clipboard = LocalClipboardManager.current
     val context = LocalContext.current
+    val say = LocalSay.current
     val copied = stringResource(R.string.calendar_feed_copied)
     // Habillage « photo + verre » (brief du 01/12, lot 4): the photo of the theme, « ← » in a cream
     // round, each part on the cream glass, the buttons of the glass (56 dp). No rule changes.
@@ -196,7 +197,7 @@ fun CalendarFeedScreen(state: CalendarFeedState, busy: Boolean, onRenew: () -> U
                                 stringResource(R.string.calendar_feed_copy),
                                 onClick = {
                                     clipboard.setText(AnnotatedString(url))
-                                    Toast.makeText(context, copied, Toast.LENGTH_SHORT).show()
+                                    say(copied)
                                 },
                                 strong = true,
                                 modifier = Modifier.fillMaxWidth(),

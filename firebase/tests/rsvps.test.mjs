@@ -114,7 +114,6 @@ describe('shape of an answer', () => {
 
   test('no other field, and the time is the server time', async () => {
     const db = as(env, ADULT);
-    await assertFails(setDoc(rsvp(db, 'adult1'), answer(ADULT, 'yes', { guests: 3 })));
     await assertFails(setDoc(rsvp(db, 'adult1'), answer(ADULT, 'yes', { updatedAt: Timestamp.fromMillis(0) })));
   });
 

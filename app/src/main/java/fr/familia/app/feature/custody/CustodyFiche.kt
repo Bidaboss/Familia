@@ -1,6 +1,5 @@
 package fr.familia.app.feature.custody
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -29,6 +28,7 @@ import fr.familia.app.core.model.CustodyPlace
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.custodyChildren
+import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
@@ -54,6 +54,7 @@ fun CustodyChooserHost(container: AppContainer?, custody: Custody, open: Boolean
     if (!open) return
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val say = LocalSay.current
     val today = familyToday()
     val write: (suspend CustodyRepository.() -> Unit) -> Unit = { action ->
         scope.launch {
@@ -62,7 +63,7 @@ fun CustodyChooserHost(container: AppContainer?, custody: Custody, open: Boolean
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                Toast.makeText(context, R.string.custody_failed, Toast.LENGTH_LONG).show()
+                say(context.getString(R.string.custody_failed))
             }
         }
     }
