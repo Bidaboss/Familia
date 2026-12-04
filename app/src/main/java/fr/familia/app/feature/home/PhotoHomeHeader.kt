@@ -98,7 +98,7 @@ private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate) {
         Greeting(firstName)
         Text(
             frenchDate(today, "EEEE d MMMM").replaceFirstChar { it.titlecase(Locale.FRANCE) },
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, shadow = PhotoTitleShadow),
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, shadow = PhotoTitleShadow),
             fontWeight = FontWeight.Bold,
             color = DateCream,
         )

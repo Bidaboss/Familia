@@ -424,7 +424,7 @@ private fun AddOptionRow(form: PollForm, label: Int, max: Int, count: Int, onAdd
         } else {
             Spacer(Modifier.weight(1f))
         }
-        Text(countText, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        Text(countText, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 14.sp)
     }
 }
 
@@ -477,7 +477,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
             ),
             color = GlassColors.Soft,
             fontWeight = FontWeight.Bold,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             textAlign = TextAlign.Center,
         )
     }

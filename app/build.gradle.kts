@@ -188,6 +188,9 @@ val copyRobolectricJars by tasks.registering(Sync::class) {
 // A failing test prints its message in the CI log (which screen, which button), not only its line:
 // the reports of the CI cannot be downloaded from here.
 tasks.withType<Test>().configureEach {
+    // Gradle gives a test JVM 512 MB by default: with ~2,300 tests and Robolectric screenshots in one
+    // JVM, the last screenshot classes ran out of memory (« Java heap space », 03-04/12).
+    maxHeapSize = "2g"
     testLogging {
         exceptionFormat = TestExceptionFormat.FULL
         showStackTraces = false

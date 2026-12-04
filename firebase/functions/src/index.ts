@@ -49,7 +49,7 @@ import {
   deleteReactionDigest, FileRemover, GoodNewsData, GoodNewsNotice, GoodNewsSender, onGoodNewsEdited, onGoodNewsPublished,
   newReactorIds, onGoodNewsReacted, onGoodNewsRemoved, sendReactionDigests,
 } from './goodNews';
-import { actorUid, changeNotice, EventData, hasVisibleChange, Member, Notice, parisDay } from './logic';
+import { actorUid, changeNotice, EventData, hasVisibleChange, isHalfHourRun, Member, Notice, parisDay } from './logic';
 import { comingMembers, deleteEventAnswers, loadMembers, deleteMemberData, memberForUid, notify, notifyChange, releaseBringOf, Sender, sendDayBeforeReminders } from './store';
 import { deleteExpenseBook, ExpenseData, historyEntry, writeExpenseHistory } from './expenses';
 import {
@@ -356,22 +356,37 @@ export const onCrashSent = onDocumentCreated('crashReports/{reportId}', async (e
   if (data) await onCrashReported(getFirestore(), send, event.params.reportId, data);
 });
 
-export const dayBeforeReminder = onSchedule({ schedule: '0 18 * * *', timeZone: 'Europe/Paris' }, async () => {
-  await sendDayBeforeReminders(getFirestore(), send, new Date());
-});
+// --- Les tâches planifiées : 3 au plus (ménage du 03/12, AUDIT-4) ------------------------------
+//
+// Google Cloud Scheduler gives 3 tasks free per billing account, then 0,10 $ per task and per
+// month. So there are 3 of them, and no more: a new periodic job goes into one of them, in its own
+// try/catch, so that a failure never stops the others.
+// - dayBeforeReminder: every day at 18 h.
+// - birthdayGiftReminders: every day at 10 h.
+// - arrivalReminder: every 15 minutes (its old 30-minute work runs every other quarter).
 
-// At 18 h (kept under its old name, from the coups de main of Entraide, removed on 30/11): the
-// souvenirs of the day (récit 34), the challenge of the month, the recap of Sunday.
-export const helpRequestStillOpen = onSchedule({ schedule: '0 18 * * *', timeZone: 'Europe/Paris' }, async () => {
+// Every day at 18 h: the reminder of the day before, the souvenirs of the day (récit 34), the recap
+// of Sunday, and the turns of « À qui le tour ? » erased once.
+export const dayBeforeReminder = onSchedule({ schedule: '0 18 * * *', timeZone: 'Europe/Paris' }, async () => {
   const now = new Date();
-  await giveYearSouvenirs(getFirestore(), send, now);
+  try {
+    await sendDayBeforeReminders(getFirestore(), send, now);
+  } catch (e) {
+    console.error('day before reminders', e);
+  }
+  try {
+    await giveYearSouvenirs(getFirestore(), send, now);
+  } catch (e) {
+    console.error('souvenirs', e);
+  }
   // On Sunday, « La semaine de la famille » (récit 36).
   try {
     await sendWeeklyRecap(getFirestore(), send, now);
   } catch (e) {
     console.error('weekly recap', e);
   }
-  // À qui le tour ? is removed: its data goes once, if Administration did not do it first.
+  // À qui le tour ? is removed (20/11): its data goes once. After the first time, a single read of
+  // migrations/turnsErased.
   try {
     await eraseTurns(getFirestore(), now);
   } catch (e) {
@@ -379,30 +394,8 @@ export const helpRequestStillOpen = onSchedule({ schedule: '0 18 * * *', timeZon
   }
 });
 
-// --- Entraide et question de la semaine, supprimées le 30/11 ---------------------------------
-//
-// Their data is purged (entraidePurge.ts, weeklyQuestionPurge.ts). The triggers stay, empty, under
-// their names: the deploy runs --non-interactive and would rather stop than delete a function that
-// left the code (same as onTurnChanged below).
-export const onHelpRequestWrite = onDocumentWrittenWithAuthContext('helpRequests/{requestId}', async () => {});
-export const onGoodDealDeleted = onDocumentDeleted('goodDeals/{dealId}', async () => {});
-export const onLendLoanChanged = onDocumentWrittenWithAuthContext('lendLoans/{itemId}', async () => {});
-export const onLendItemChanged = onDocumentUpdatedWithAuthContext('lendItems/{itemId}', async () => {});
-export const onLendItemDeleted = onDocumentDeleted('lendItems/{itemId}', async () => {});
-export const onMemberDeletedHelp = onDocumentDeleted('members/{memberId}', async () => {});
-export const onWeeklyAnswerWritten = onDocumentWritten('weeklyQuestions/{weekId}/answers/{memberId}', async () => {});
-
-// --- À qui le tour ? (récit 58), supprimé le 20/11 ------------------------------------------
-
-// Nothing is sent any more. Kept, empty: the deploy runs --non-interactive and would stop rather
-// than delete a function that left the code.
-export const onTurnChanged = onDocumentWrittenWithAuthContext('turns/{turnId}', async () => {});
-
-// The turns are erased once (l'admin, 20/11), at the first change in Administration > Modules after
-// the deploy (any switch), or else by the task of 18 h. migrations/turnsErased keeps it to once.
-export const onTurnsErase = onDocumentWritten({ document: 'config/app', timeoutSeconds: 300 }, async () => {
-  await eraseTurns(getFirestore(), new Date());
-});
+// Functions that left the code are deleted from Google at the next « Publier Firebase », which runs
+// with --force (deploy-firebase.yml): no empty trigger needs to stay exported for it (ménage du 03/12).
 
 // --- Listes et cadeaux (V2) --------------------------------------------------------------------
 
@@ -471,28 +464,9 @@ export const onGiftItemWritten = onDocumentWritten('giftLists/{listId}/items/{it
   if (before && !after) await deleteItemContributions(getFirestore(), event.params.listId, event.params.itemId);
 });
 
-// The switches of Administration are gone (l'admin, 29/11): « Liste unique » is the only list, its
-// copy of the old lists was done on 19/11. Both still exported, because the deployment (non
-// interactive) refuses to delete a function; they do nothing.
-export const onSingleListSwitched = onDocumentWritten({ document: 'config/app', timeoutSeconds: 540 }, async () => {});
-
-export const onOldListsCleanupSwitched = onDocumentWritten('config/app', async () => {});
-
 export const onMemberDeletedGifts = onDocumentDeleted('members/{memberId}', async (event) => {
   await deleteMemberGiftLists(getFirestore(), event.params.memberId);
   await deleteMemberNotebook(getFirestore(), event.params.memberId);
-});
-
-// La bascule vers les surprises (plan Cadeaux et Surprise, PR 3): the beneficiary never sees what
-// they get any more, so nothing is revealed. The morning task only wipes the old reservations,
-// once (décision de l'admin du 25/11), then does nothing. revealGiftLists and revealWishes stay for
-// their tests, unused.
-export const revealGifts = onSchedule({ schedule: '0 7 * * *', timeZone: 'Europe/Paris', timeoutSeconds: 540 }, async () => {
-  try {
-    await resetOldReservationsOnce(getFirestore());
-  } catch (e) {
-    console.error('surpriseReset', e);
-  }
 });
 
 // « Merci » on « On m'a offert »: its givers are told, once (PRD rév. 189).
@@ -521,9 +495,6 @@ export const onSurpriseTakeWritten = onDocumentWritten('surprises/{sid}/takes/{p
   if (!event.data?.after.exists) await deleteTakeShares(getFirestore(), event.params.sid, event.params.pid);
   await syncSurpriseNotebook(getFirestore(), event.params.sid, event.params.pid);
 });
-
-// Still exported, because the deployment refuses to delete a function: onSurpriseTakeWritten does it.
-export const onSurpriseTakeDeleted = onDocumentDeleted('surprises/{sid}/takes/{pid}', async () => {});
 
 export const onSurpriseDeleted = onDocumentDeleted('surprises/{sid}', async (event) => {
   await deleteSurpriseContent(getFirestore(), event.params.sid);
@@ -557,9 +528,19 @@ export const onMemberDeletedSurprises = onDocumentDeleted('members/{memberId}', 
   await deleteMemberSurprises(getFirestore(), event.params.memberId);
 });
 
-// D-21 and D-14 before a birthday (PRD, récit 10).
-export const birthdayGiftReminders = onSchedule({ schedule: '0 10 * * *', timeZone: 'Europe/Paris' }, async () => {
+// Every day at 10 h: D-21 and D-14 before a birthday (PRD, récit 10), the surprises, and the old
+// reservations wiped once (it was the task of 7 h, revealGifts, until the ménage du 03/12).
+export const birthdayGiftReminders = onSchedule({ schedule: '0 10 * * *', timeZone: 'Europe/Paris', timeoutSeconds: 540 }, async () => {
   const now = new Date();
+  // La bascule vers les surprises (plan Cadeaux et Surprise, PR 3): the beneficiary never sees what
+  // they get any more, so nothing is revealed. The old reservations are wiped once (décision de
+  // l'admin du 25/11); after that, a single read of the marker. revealGiftLists and revealWishes
+  // stay for their tests, unused.
+  try {
+    await resetOldReservationsOnce(getFirestore());
+  } catch (e) {
+    console.error('surpriseReset', e);
+  }
   // Cadeaux et Surprise: D-14, D-7, D-3, the day before, then every day from the day itself. Who got
   // one gets no birthday reminder today (one a day at most).
   let told = new Set<string>();
@@ -576,10 +557,6 @@ export const birthdayGiftReminders = onSchedule({ schedule: '0 10 * * *', timeZo
 export const onMomentDeleted = onDocumentDeleted('moments/{momentId}', async (event) => {
   await deleteCheersOf(getFirestore(), event.params.momentId);
 });
-
-// « Pensez à moi » is retired (PRODUIT-136): this one does nothing any more. It stays exported, as
-// « Publier Firebase » deploys without --force and would stop on a function to remove.
-export const onMomentCheerWritten = onDocumentCreated('momentCheers/{cheerId}', async () => {});
 
 // Each card of vœux tells the person celebrated (récit 36).
 export const onBirthdayCardWritten = onDocumentCreated('birthdayCards/{cardId}', async (event) => {
@@ -711,17 +688,6 @@ export const onGazetteCommentWritten = onDocumentCreated('gazetteThreads/{thread
 
 export const onGazetteCommentRemoved = onDocumentDeleted('gazetteThreads/{threadId}/comments/{commentId}', async (event) => {
   await refreshGazetteThread(getFirestore(), event.params.threadId);
-});
-
-// Grouped reactions (PRD rév. 174): every 15 minutes, the notices due an hour after a first reaction.
-export const goodNewsReactionDigests = onSchedule({ schedule: '*/15 * * * *', timeZone: 'Europe/Paris' }, async () => {
-  // And the photos groupées of the trips (récit 104, règle 34), with no schedule of their own: one
-  // failing never holds the other.
-  const results = await Promise.allSettled([
-    sendReactionDigests(getFirestore(), sendGoodNews, new Date()),
-    sendTripPhotoDigests(getFirestore(), send, new Date()),
-  ]);
-  for (const r of results) if (r.status === 'rejected') throw r.reason;
 });
 
 // --- Trips (V3, récit 14) ---------------------------------------------------------------------
@@ -1027,7 +993,25 @@ export const onCustodyWritten = onDocumentWritten('custody/{docId}', async (even
   await readCustody(getFirestore(), fetchIcs, new Date());
 });
 
-export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZone: 'Europe/Paris' }, async () => {
+// Every 15 minutes. First the grouped reactions (PRD rév. 174: the notices due an hour after a first
+// reaction) and the photos groupées of the trips (récit 104, règle 34): until the ménage du 03/12,
+// they were the task goodNewsReactionDigests. Then, every other quarter (at :00 and :30), the work
+// that ran every 30 minutes, unchanged.
+export const arrivalReminder = onSchedule({ schedule: '*/15 * * * *', timeZone: 'Europe/Paris', timeoutSeconds: 300 }, async () => {
+  try {
+    await sendReactionDigests(getFirestore(), sendGoodNews, new Date());
+  } catch (e) {
+    console.error('reactionDigests', e);
+  }
+  try {
+    await sendTripPhotoDigests(getFirestore(), send, new Date());
+  } catch (e) {
+    console.error('tripPhotoDigests', e);
+  }
+  if (isHalfHourRun(new Date())) await everyHalfHour();
+});
+
+async function everyHalfHour(): Promise<void> {
   // Les défis du mois (récit 35 ter): the list filled once, the défi launched the 1st from 9 h,
   // the reminder of the 15th in the résumé of the day.
   try {
@@ -1119,7 +1103,11 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
   } catch (e) {
     console.error('burstQueue', e);
   }
-  await sendArrivalReminders(getFirestore(), send, new Date());
+  try {
+    await sendArrivalReminders(getFirestore(), send, new Date());
+  } catch (e) {
+    console.error('arrivalReminders', e);
+  }
   // Le rappel du soir des stories (récit 142, règle 11): once, at 20 h. A failure waits for the next evening.
   try {
     await sendStoryReminders(getFirestore(), send, new Date());
@@ -1147,9 +1135,17 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
   }
   // No question of the week any more (l'admin, 30/11): nothing is published on Monday.
   // And the consumption of the day before, once from 8 h (récit 1 sexies).
-  await checkConsumptionIfDue(getFirestore(), cloudMonitoring, send, new Date());
+  try {
+    await checkConsumptionIfDue(getFirestore(), cloudMonitoring, send, new Date());
+  } catch (e) {
+    console.error('consumption', e);
+  }
   // And the time capsules whose day has come (récit 39).
-  await openDueCapsules(getFirestore(), send, new Date());
+  try {
+    await openDueCapsules(getFirestore(), send, new Date());
+  } catch (e) {
+    console.error('capsules', e);
+  }
   // And, before it, the invitations to yesterday's albums (récit 41), once a day. A failure is
   // logged and tried again next time: it never stops the résumé or the polls.
   try {
@@ -1158,9 +1154,17 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
     console.error('albumInvites', e);
   }
   // And the résumé of the day, once from 18 h (AVIS-14).
-  await sendDigests(getFirestore(), send, new Date());
+  try {
+    await sendDigests(getFirestore(), send, new Date());
+  } catch (e) {
+    console.error('digests', e);
+  }
   // And the polls whose end date has passed (récits 2 bis et 2 ter).
-  await closeDuePolls(getFirestore(), new Date());
+  try {
+    await closeDuePolls(getFirestore(), new Date());
+  } catch (e) {
+    console.error('polls', e);
+  }
   // The day's notice of the accounts (récit 16 bis) is no longer sent: the accounts left the app on
   // 01/12/2026 (the family uses Tricount). The expenses already written stay in the base.
   // And, on Sunday at 4 h, the list of the good news photos linked to nothing (note C de #263).
@@ -1172,7 +1176,7 @@ export const arrivalReminder = onSchedule({ schedule: 'every 30 minutes', timeZo
       console.error('orphanPhotos', e);
     }
   }
-});
+}
 
 /** Every file under [prefix] in Storage goes; returns how many. */
 const removeStoragePrefix = async (prefix: string): Promise<number> => {

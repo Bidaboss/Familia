@@ -334,7 +334,7 @@ private fun ColumnScope.PostSections(state: WhoIsItPostUiState.Ready, actions: W
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(GlassColors.GreenPale).padding(16.dp),
                 ) {
-                    Text(stringResource(R.string.who_is_it_answer).uppercase(Locale.FRANCE), color = GlassColors.Green, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp)
+                    Text(stringResource(R.string.who_is_it_answer).uppercase(Locale.FRANCE), color = GlassColors.Green, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
                     Text(
                         answer.year?.let { stringResource(R.string.who_is_it_answer_year, answer.who, it) } ?: answer.who,
                         color = GlassColors.Brown,
@@ -357,7 +357,7 @@ private fun ColumnScope.PostSections(state: WhoIsItPostUiState.Ready, actions: W
                         }
                         WhoIsItBadges(guess, state.answer)
                     }
-                    Text(stringResource(R.string.who_is_it_no_score), color = GlassColors.Soft, fontSize = 13.sp)
+                    Text(stringResource(R.string.who_is_it_no_score), color = GlassColors.Soft, fontSize = 14.sp)
                 }
             }
         }
@@ -551,7 +551,7 @@ private fun PostRow(post: WhoIsItPost, meId: String, now: Instant, onClick: () -
                     stringResource(R.string.who_is_it_tag),
                     color = GlassColors.Orange,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(GlassColors.Line).padding(horizontal = 8.dp, vertical = 2.dp),
                 )
                 Text(

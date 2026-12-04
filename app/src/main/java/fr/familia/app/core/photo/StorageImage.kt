@@ -65,6 +65,11 @@ fun StorageImage(
     onLoaded: () -> Unit = {},
     /** Shown only, the file never changes: the light sepia of the old photos (récit 131). */
     colorFilter: ColorFilter? = null,
+    /**
+     * The clay background while the photo comes and the drawing when it cannot load. False for a
+     * layer over or under another photo (the thumbnail under the big photo of [ZoomablePhoto]).
+     */
+    placeholder: Boolean = true,
 ) {
     val storage = LocalPhotoStorage.current
     val online = LocalOnline.current
@@ -114,7 +119,7 @@ fun StorageImage(
         modifier
             .then(described)
             .onSizeChanged { size -> big = with(density) { minOf(size.width, size.height).toDp() } >= LOADING_MIN_SIZE }
-            .background(MaterialTheme.colorScheme.surfaceVariant),
+            .then(if (placeholder) Modifier.background(MaterialTheme.colorScheme.surfaceVariant) else Modifier),
         contentAlignment = Alignment.Center,
     ) {
         val shown = url
@@ -132,7 +137,7 @@ fun StorageImage(
                     onLoaded()
                 },
             )
-        } else if (showFailed) {
+        } else if (showFailed && placeholder) {
             PhotoMissing()
         }
         if (wheel && !loaded && !showFailed && storage != null) {

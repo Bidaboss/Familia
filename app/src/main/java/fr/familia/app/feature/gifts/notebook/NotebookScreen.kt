@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.notebook
 
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
@@ -82,7 +83,6 @@ import fr.familia.app.feature.gifts.parseEuros
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.HelpLink
 import fr.familia.app.feature.help.ScreenHelp
-import fr.familia.app.core.ui.LoadingState
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
@@ -124,7 +124,7 @@ fun NotebookScreen(state: NotebookUiState, actions: NotebookActions, modifier: M
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize().nestedScroll(fab.connection)) {
             when (state) {
-                NotebookUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                NotebookUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
                 NotebookUiState.Error -> GlassEmptyState(
                     icon = Icons.Outlined.CardGiftcard,
                     title = stringResource(R.string.gifts_error_title),

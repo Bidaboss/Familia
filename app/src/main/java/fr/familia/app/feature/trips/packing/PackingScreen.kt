@@ -37,10 +37,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.detail.ChecklistActions
@@ -132,17 +132,17 @@ fun TripPackingScreen(
             if (shown == PACKING_EVERYONE) {
                 Text(
                     stringResource(R.string.packing_everyone),
-                    fontFamily = Fredoka,
+                    fontFamily = titleFontFamily,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.semantics { heading() },
                 )
-                Text(stringResource(R.string.packing_everyone_note), fontSize = 13.sp, color = TripPathColors.Ink.copy(alpha = 0.75f))
+                Text(stringResource(R.string.packing_everyone_note), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.75f))
                 TripChecklist(success.items, success.assignees, true, checklist, onPage = true)
             } else {
                 val bag = bags.bags.first { it.owner.memberId == shown }
                 if (bag.owner.isMe) {
-                    Text(stringResource(R.string.packing_private_note), fontSize = 13.sp, color = TripPathColors.Ink.copy(alpha = 0.75f))
+                    Text(stringResource(R.string.packing_private_note), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.75f))
                 }
                 PackingBags(PackingUiState(listOf(bag), bags.sendFailed), actions)
             }

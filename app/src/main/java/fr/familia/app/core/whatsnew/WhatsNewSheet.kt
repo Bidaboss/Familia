@@ -204,7 +204,7 @@ private fun WhatsNewPage(shown: ShownCard, child: Boolean, onTry: (WhatsNewTarge
             label.uppercase(java.util.Locale.FRANCE),
             color = if (card.fixes) GlassColors.Green else GlassColors.Orange,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             letterSpacing = 1.5.sp,
             textAlign = TextAlign.Center,
         )

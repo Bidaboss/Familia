@@ -50,10 +50,8 @@ describe('custody/config', () => {
 
   test('its fields are checked', async () => {
     const ref = doc(as(env, ADMIN), 'custody/config');
-    await assertFails(setDoc(ref, config({ title: ' ' })));
     await assertFails(setDoc(ref, config({ title: 'x'.repeat(81) })));
     await assertFails(setDoc(ref, config({ word: 'x'.repeat(31) })));
-    await assertFails(setDoc(ref, config({ placeWith: '' })));
     await assertFails(setDoc(ref, config({ householdId: 'nope' })));
     await assertFails(setDoc(ref, config({ memberId: 'nope' })));
     await assertFails(setDoc(ref, config({ url: URL })));

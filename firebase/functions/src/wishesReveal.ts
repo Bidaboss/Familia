@@ -4,7 +4,7 @@
 // the archive « On m'a offert », with the first names of the givers and never their amounts. A
 // wish released before the day is not revealed; a wish nobody took stays as it is.
 //
-// Called by revealGifts (index.ts), after the lists.
+// No longer called: the task revealGifts left on 03/12 (it did nothing but the reset since 25/11).
 //
 // « Idées de la famille » (récit 9 ter): the ideas taken
 // for a member are revealed the same way, into the same « On m'a offert » of their « Mes envies »,

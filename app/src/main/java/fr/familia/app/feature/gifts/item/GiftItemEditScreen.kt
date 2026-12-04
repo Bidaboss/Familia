@@ -1,9 +1,5 @@
 package fr.familia.app.feature.gifts.item
 
-import fr.familia.app.core.ui.FormSubmitButton
-import fr.familia.app.core.ui.GlassCard
-import fr.familia.app.core.ui.GlassEmptyState
-import fr.familia.app.core.ui.GlassPage
 import android.content.ActivityNotFoundException
 import android.content.pm.PackageManager
 import androidx.activity.compose.BackHandler
@@ -86,11 +82,19 @@ import fr.familia.app.core.photo.SinglePhoto
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.photo.newCameraUri
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.GlassEmptyState
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormDeleteButton
@@ -148,7 +152,7 @@ fun GiftItemEditScreen(
     GlassPage(title = title, onBack = leave, actions = { HelpButton(ScreenHelp.GiftItemEdit) }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                GiftItemEditUiState.Loading, GiftItemEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                GiftItemEditUiState.Loading, GiftItemEditUiState.Done -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
                 GiftItemEditUiState.Unavailable -> GlassEmptyState(
                     icon = Icons.Outlined.CardGiftcard,
                     title = stringResource(R.string.gift_item_unavailable_title),
@@ -334,7 +338,7 @@ internal fun Label(text: String) {
 
 @Composable
 private fun InfoBox(text: String) {
-    Surface(shape = RoundedCornerShape(20.dp), color = WishLook.InfoBlue, contentColor = WishLook.InfoBlueInk, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.CardShape, color = WishLook.InfoBlue, contentColor = WishLook.InfoBlueInk, modifier = Modifier.fillMaxWidth()) {
         Text(text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(16.dp))
     }
 }
@@ -410,11 +414,11 @@ internal fun LinkField(url: String, errors: Set<GiftItemFormError>, enabled: Boo
 @Composable
 internal fun LinkPreviewCard(title: String, price: String, url: String, imageUrl: String?, photo: Shown? = null) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Surface(shape = RoundedCornerShape(20.dp), color = WishLook.Field, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = FamRadius.CardShape, color = WishLook.Field, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 PictureOver(
                     imageUrl.takeIf { photo == null },
-                    Modifier.size(84.dp).clip(RoundedCornerShape(16.dp)).background(WishLook.pastel(title)),
+                    Modifier.size(84.dp).clip(FamRadius.CardShape).background(WishLook.pastel(title)),
                 ) {
                     if (photo != null) PhotoThumb(photo) else Text("🎁", style = MaterialTheme.typography.headlineMedium)
                 }
@@ -439,10 +443,10 @@ private fun LinkPreview(state: GiftItemEditUiState.Editing) {
     val form = state.form
     val photo = shownPhoto(form.photo, state.storedPhoto)
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Surface(shape = RoundedCornerShape(20.dp), color = WishLook.Field, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = FamRadius.CardShape, color = WishLook.Field, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
                 Box(
-                    Modifier.size(84.dp).clip(RoundedCornerShape(16.dp)).background(WishLook.pastel(form.title)),
+                    Modifier.size(84.dp).clip(FamRadius.CardShape).background(WishLook.pastel(form.title)),
                     contentAlignment = Alignment.Center,
                 ) {
                     when {
@@ -510,9 +514,9 @@ internal fun PhotoField(edit: PhotoEdit, stored: String?, title: String, hasLink
     val hasCamera = remember { context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY) }
     val photo = shownPhoto(edit, stored)
     if (photo != null) {
-        Surface(shape = RoundedCornerShape(20.dp), color = WishLook.Field, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = FamRadius.CardShape, color = WishLook.Field, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
             Row(Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Box(Modifier.size(84.dp).clip(RoundedCornerShape(16.dp)).background(WishLook.pastel(title))) { PhotoThumb(photo) }
+                Box(Modifier.size(84.dp).clip(FamRadius.CardShape).background(WishLook.pastel(title))) { PhotoThumb(photo) }
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.wish_form_your_photo), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     if (hasLink) {
@@ -522,7 +526,7 @@ internal fun PhotoField(edit: PhotoEdit, stored: String?, title: String, hasLink
                 Button(
                     onClick = { onEdit(if (stored == null) PhotoEdit.Unchanged else PhotoEdit.Removed) },
                     enabled = enabled,
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFFF1E8DA), contentColor = WishLook.Ink),
+                    colors = ButtonDefaults.buttonColors(containerColor = Fam.Sand, contentColor = WishLook.Ink),
                     modifier = Modifier.heightIn(min = 56.dp),
                 ) { Text(stringResource(R.string.wish_form_photo_remove), fontWeight = FontWeight.Bold) }
             }
@@ -549,11 +553,11 @@ internal fun PhotoField(edit: PhotoEdit, stored: String?, title: String, hasLink
 
 @Composable
 private fun DashedButton(text: String, enabled: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val edge = Color(0xFFCDBA9C)
+    val edge = Fam.Edge
     Box(
         modifier
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(20.dp))
+            .clip(FamRadius.CardShape)
             .drawBehind {
                 drawRoundRect(
                     edge,
@@ -569,7 +573,7 @@ private fun DashedButton(text: String, enabled: Boolean, modifier: Modifier, onC
     }
 }
 
-private val FieldShape = RoundedCornerShape(20.dp)
+private val FieldShape = FamRadius.CardShape
 
 /**
  * « Je l'ai déjà acheté, une participation me ferait plaisir » (récit 68), as a switch. Once
@@ -579,7 +583,7 @@ private val FieldShape = RoundedCornerShape(20.dp)
 private fun AlreadyBoughtBox(checked: Boolean, locked: Boolean, enabled: Boolean, onChange: (Boolean) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = FamRadius.CardShape,
             color = WishLook.Field,
             contentColor = WishLook.Ink,
             border = BorderStroke(2.dp, WishLook.Edge),

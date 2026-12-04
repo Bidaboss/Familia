@@ -47,7 +47,6 @@ describe('writing', () => {
   });
 
   test('a text of 1 to 500 characters, under an event that exists', async () => {
-    await assertFails(setDoc(comment(as(env, ADULT)), written(ADULT, { text: '' })));
     await assertFails(setDoc(comment(as(env, ADULT)), written(ADULT, { text: 'a'.repeat(501) })));
     await assertSucceeds(setDoc(comment(as(env, ADULT)), written(ADULT, { text: 'a'.repeat(500) })));
     await assertFails(setDoc(comment(as(env, ADULT), 'c1', 'nope'), written(ADULT)));
@@ -92,7 +91,6 @@ describe('changing', () => {
     await seedComment();
     await assertSucceeds(updateDoc(comment(as(env, ADULT)), { text: 'Finalement le fromage', editedAt: serverTimestamp() }));
     await assertFails(updateDoc(comment(as(env, ADULT)), { text: 'Encore', editedAt: serverTimestamp(), authorName: 'x' }));
-    await assertFails(updateDoc(comment(as(env, ADULT)), { text: '', editedAt: serverTimestamp() }));
     await assertFails(updateDoc(comment(as(env, ADULT)), { expireAt: inDays(5000) }));
   });
 

@@ -1,6 +1,5 @@
 package fr.familia.app.feature.yearago
 
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -39,6 +38,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.ClayTint
 import fr.familia.app.core.theme.FamiliaClay
+import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.viewas.LocalViewAs
@@ -60,11 +60,11 @@ fun YearAgoHomeCard(
     val viewModel = yearAgoViewModel(container, currentMember)
     val memory by viewModel.memory.collectAsStateWithLifecycle()
     val hideFailed by viewModel.hideFailed.collectAsStateWithLifecycle()
-    val context = LocalContext.current
+    val say = LocalSay.current
     val refused = stringResource(R.string.year_ago_hide_failed)
     LaunchedEffect(hideFailed) {
         if (hideFailed) {
-            Toast.makeText(context, refused, Toast.LENGTH_LONG).show()
+            say(refused)
             viewModel.hideFailureShown()
         }
     }
