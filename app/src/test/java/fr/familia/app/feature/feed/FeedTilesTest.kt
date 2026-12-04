@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.performClick
 import fr.familia.app.core.album.AlbumPhoto
+import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Family
@@ -18,6 +19,13 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.feature.yearago.MemoryAlbum
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.click
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.height
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
@@ -118,5 +126,39 @@ class FeedTilesTest {
         }
         val node = compose.onNodeWithTag("line").fetchSemanticsNode()
         assertEquals(56f, node.size.height / compose.density.density, 0.5f)
+    }
+
+    @Test
+    fun `a touch 4 dp from the edges of the 56 dp zone opens who reacted, not the pills above`() {
+        var opened = 0
+        var pills = 0
+        compose.setContent {
+            FamiliaTheme {
+                androidx.compose.foundation.layout.Column {
+                    androidx.compose.foundation.layout.Row {
+                        repeat(2) {
+                            androidx.compose.foundation.layout.Box(
+                                androidx.compose.ui.Modifier
+                                    .size(width = 120.dp, height = 56.dp)
+                                    .clickable { pills++ },
+                            )
+                        }
+                    }
+                    androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.testTag("slot")) {
+                        ReactorsSummary(GazetteThread(), meId = "me", ink = androidx.compose.ui.graphics.Color.Black) { opened++ }
+                    }
+                    androidx.compose.foundation.layout.Spacer(androidx.compose.ui.Modifier.height(40.dp))
+                }
+            }
+        }
+        val slot = compose.onNodeWithTag("slot").fetchSemanticsNode().boundsInRoot
+        val dp = compose.density.density
+        assertEquals(32f, slot.height / dp, 0.5f)
+        val zoneTop = slot.center.y - 28f * dp
+        val zoneBottom = slot.center.y + 28f * dp
+        compose.onRoot().performTouchInput { click(Offset(slot.left + 20f * dp, zoneTop + 4f * dp)) }
+        compose.onRoot().performTouchInput { click(Offset(slot.left + 20f * dp, zoneBottom - 4f * dp)) }
+        assertEquals(2, opened)
+        assertEquals(0, pills)
     }
 }
