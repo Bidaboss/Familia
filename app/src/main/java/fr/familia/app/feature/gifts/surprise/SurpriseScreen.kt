@@ -1,13 +1,8 @@
 package fr.familia.app.feature.gifts.surprise
 
-import androidx.compose.foundation.clickable
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.Button
-import androidx.compose.material3.AlertDialog
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.draw.clip
+import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,11 +10,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -29,22 +27,32 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -58,38 +66,32 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.runtime.remember
-import androidx.compose.foundation.layout.height
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Switch
 import fr.familia.app.R
-import fr.familia.app.feature.home.PhotoSegmentedSwitch
-import fr.familia.app.feature.gifts.surpriseAccent
-import fr.familia.app.feature.gifts.surpriseDark
 import fr.familia.app.core.model.GiftHistoryItem
 import fr.familia.app.core.model.ProposalKind
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
-import fr.familia.app.core.ui.FamiliaTopBar
-import fr.familia.app.core.ui.form.FormHint
-import java.text.NumberFormat
-import java.util.Locale
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
+import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.rememberFabScroll
+import fr.familia.app.feature.gifts.surpriseAccent
+import fr.familia.app.feature.gifts.surpriseDark
+import fr.familia.app.feature.home.PhotoSegmentedSwitch
+import java.text.NumberFormat
+import java.util.Locale
 
 /** The pink of the wishes and its edge (fiches §0). */
-internal val WishPink = Color(0xFFFFF0F6)
-internal val WishEdge = Color(0xFFF6CADD)
-internal val Ink = Color(0xFF1E1B18)
-private val StarOff = Color(0xFFD9C9A8)
-internal val StarOn = Color(0xFFD98A2B)
+internal val WishPink = Fam.AccentPale
+internal val WishEdge = Fam.Line
+internal val Ink = Fam.Ink
+private val StarOff = Fam.Edge
+internal val StarOn = Fam.Highlight
 
 /** The dark brown of the full buttons and of the tab on, the orange of the counts (fiches §0). */
 // The dark and the accent follow the photo theme chosen (fiches, § 0).
@@ -178,7 +180,7 @@ fun SurpriseScreen(state: SurpriseUiState, actions: SurpriseActions) {
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                SurpriseUiState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                SurpriseUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
                 SurpriseUiState.Unavailable -> EmptyState(
                     icon = Icons.Outlined.CardGiftcard,
                     title = stringResource(R.string.surprise_unavailable_title),
@@ -211,7 +213,7 @@ private fun DayCard(name: String, onOffered: () -> Unit) {
     var asking by rememberSaveable { mutableStateOf(false) }
     Box(
         Modifier.fillMaxWidth()
-            .clip(RoundedCornerShape(24.dp))
+            .clip(FamRadius.LargeShape)
             .background(Brush.linearGradient(listOf(DayFrom, DayTo)))
             .padding(16.dp),
     ) {
@@ -220,7 +222,7 @@ private fun DayCard(name: String, onOffered: () -> Unit) {
             Text(stringResource(R.string.surprise_day_question, name), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Brown)
             Button(
                 onClick = { asking = true },
-                shape = RoundedCornerShape(36.dp),
+                shape = FamRadius.Circle,
                 colors = ButtonDefaults.buttonColors(containerColor = Brown, contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp),
             ) { Text("🎁 " + stringResource(R.string.surprise_offered_action), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold) }
@@ -245,8 +247,8 @@ private fun DayCard(name: String, onOffered: () -> Unit) {
 }
 
 /** The orange of the day itself (fiches §0). */
-private val DayFrom = Color(0xFFF7B955)
-private val DayTo = Color(0xFFE08A3C)
+private val DayFrom = Fam.Highlight
+private val DayTo = Fam.Accent
 
 /** The two tabs of a surprise. */
 enum class SurpriseTab { Proposals, Results }
@@ -366,7 +368,7 @@ private fun ProposalTile(row: ProposalRow, by: String?, members: Int, onRate: (P
     Surface(
         color = if (wish) WishPink else Color.White,
         contentColor = Ink,
-        shape = RoundedCornerShape(20.dp),
+        shape = FamRadius.CardShape,
         border = if (wish) androidx.compose.foundation.BorderStroke(1.dp, WishEdge) else null,
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -420,7 +422,7 @@ private fun Stars(row: ProposalRow, onRate: (ProposalRow, Int) -> Unit) {
 @Composable
 private fun MyIdea(row: MyIdeaRow, onToggle: (MyIdeaRow) -> Unit) {
     val action = stringResource(if (row.added) R.string.surprise_idea_remove_action else R.string.surprise_idea_add_action, row.entry.title)
-    Surface(color = Color.White, contentColor = Ink, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+    Surface(color = Color.White, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth()) {
         Row(
             Modifier.heightIn(min = 56.dp)
                 .toggleable(value = row.added, role = Role.Switch) { onToggle(row) }
@@ -443,7 +445,7 @@ private fun MyIdea(row: MyIdeaRow, onToggle: (MyIdeaRow) -> Unit) {
 
 @Composable
 private fun HistoryRow(item: GiftHistoryItem) {
-    Surface(color = Color.White, contentColor = Ink, shape = RoundedCornerShape(20.dp), modifier = Modifier.fillMaxWidth()) {
+    Surface(color = Color.White, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
             Text(item.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             Text("${occasionLabel(item.occasion)} ${item.year}", style = MaterialTheme.typography.bodyMedium)

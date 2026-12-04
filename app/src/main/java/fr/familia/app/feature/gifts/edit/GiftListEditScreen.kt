@@ -1,6 +1,5 @@
 package fr.familia.app.feature.gifts.edit
 
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,14 +18,19 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.CardGiftcard
+import androidx.compose.material.icons.outlined.Celebration
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -39,7 +43,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,43 +51,41 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import fr.familia.app.feature.gifts.giftAccent
-import fr.familia.app.core.ui.form.scrollToFirstError
-import fr.familia.app.core.ui.form.StickyActionBar
-import fr.familia.app.core.ui.form.FormTile
-import fr.familia.app.core.ui.form.FormHint
-import fr.familia.app.core.ui.form.FormDeleteButton
-import fr.familia.app.core.ui.form.FormChip
-import fr.familia.app.core.ui.form.ChipGroup
-import fr.familia.app.core.theme.themeBackground
-import androidx.compose.ui.semantics.liveRegion
-import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.graphics.Color
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.Celebration
-import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.foundation.shape.RoundedCornerShape
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.GiftOccasion
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.HouseholdMemberPicker
-import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.HouseholdMemberPicker
+import fr.familia.app.core.ui.PickGroup
+import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.form.ChipGroup
+import fr.familia.app.core.ui.form.FormChip
+import fr.familia.app.core.ui.form.FormDeleteButton
+import fr.familia.app.core.ui.form.FormHint
+import fr.familia.app.core.ui.form.FormTile
+import fr.familia.app.core.ui.form.StickyActionBar
+import fr.familia.app.core.ui.form.scrollToFirstError
+import fr.familia.app.feature.gifts.giftAccent
 import fr.familia.app.feature.gifts.occasionLabel
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
@@ -146,7 +147,7 @@ fun GiftListEditScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                GiftListEditUiState.Loading, GiftListEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                GiftListEditUiState.Loading, GiftListEditUiState.Done -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
                 GiftListEditUiState.Unavailable -> EmptyState(
                     icon = Icons.Outlined.CardGiftcard,
                     title = stringResource(R.string.gift_list_missing_title),
@@ -190,7 +191,7 @@ private fun FormContent(
                 isError = GiftListFormError.TitleMissing in state.errors || GiftListFormError.TitleTooLong in state.errors,
                 supportingText = titleError(state.errors),
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = FamRadius.CardShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -311,7 +312,7 @@ private fun DateField(date: LocalDate?, missing: Boolean, onPick: (LocalDate) ->
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         OutlinedButton(
             onClick = { picker = true },
-            shape = RoundedCornerShape(16.dp),
+            shape = FamRadius.CardShape,
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         ) {
             Text(date?.format(dateFormatter) ?: stringResource(R.string.event_pick_date))

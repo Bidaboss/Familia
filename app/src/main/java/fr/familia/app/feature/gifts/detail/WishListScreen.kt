@@ -49,8 +49,8 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
@@ -67,6 +67,9 @@ import fr.familia.app.core.model.GiftItem
 import fr.familia.app.core.model.NotebookEntry
 import fr.familia.app.core.photo.CoverThumbnail
 import fr.familia.app.core.share.ShareButton
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.PhotoBackdrop
 import fr.familia.app.core.theme.PhotoScroll
@@ -252,7 +255,7 @@ private fun LazyListScope.wishesTab(
 
 private fun LazyListScope.ideasTab(name: String, ideas: List<NotebookEntry>, actions: GiftListActions) {
     item(key = "lock") {
-        Surface(shape = RoundedCornerShape(20.dp), color = IdeasBanner, contentColor = GlassText, modifier = Modifier.fillMaxWidth()) {
+        Surface(shape = FamRadius.CardShape, color = IdeasBanner, contentColor = GlassText, modifier = Modifier.fillMaxWidth()) {
             Text("🔒 " + stringResource(R.string.wishlist_ideas_private, name), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(16.dp))
         }
     }
@@ -281,7 +284,7 @@ private fun LazyListScope.ideasTab(name: String, ideas: List<NotebookEntry>, act
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .clip(RoundedCornerShape(20.dp))
+                    .clip(FamRadius.CardShape)
                     .background(Color.White.copy(alpha = 0.55f))
                     .drawBehind {
                         drawRoundRect(
@@ -389,7 +392,7 @@ private fun OnPhotoText(text: String) {
 /** A row of glass, 64 dp at least (fiche K2): the whole row is one touch. */
 @Composable
 private fun GlassRow(onClick: (() -> Unit)?, onClickLabel: String?, content: @Composable androidx.compose.foundation.layout.RowScope.() -> Unit) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = FamRadius.CardShape
     val surface = if (LocalPhotoTheme.current != null) {
         Modifier.photoCard(20.dp)
     } else {
@@ -419,7 +422,7 @@ private fun RowTitle(title: String) {
 @Composable
 private fun Vignette(seed: String, size: Int, content: @Composable () -> Unit) {
     Box(
-        Modifier.size(size.dp).clip(RoundedCornerShape(12.dp)).background(Pastels[Math.floorMod(seed.hashCode(), Pastels.size)]),
+        Modifier.size(size.dp).clip(FamRadius.SmallShape).background(Pastels[Math.floorMod(seed.hashCode(), Pastels.size)]),
         contentAlignment = Alignment.Center,
     ) { content() }
 }
@@ -442,19 +445,13 @@ internal fun freshWishIds(items: List<GiftItem>, since: Long?, meId: String): Se
 }
 
 /** The ink of the glass (A5). */
-private val GlassText = Color(0xFF1E1B18)
-private val IdeasBanner = Color(0xFFFBF0C2)
+private val GlassText = Fam.Ink
+private val IdeasBanner = Fam.AccentPale
 
 // The colors of the states (fiche K2), dark enough on the glass (4.5:1).
-private val StatusFree = Color(0xFF1E6B34)
-private val StatusTaken = Color(0xFF9A4A0B)
-private val StatusJoint = Color(0xFF5B3A99)
-private val StatusBought = Color(0xFF1D4E6E)
+private val StatusFree = Fam.Success
+private val StatusTaken = Fam.Accent
+private val StatusJoint = Fam.Mention
+private val StatusBought = Fam.InkSoft
 
-private val Pastels = listOf(
-    Color(0xFFE3F1FA),
-    Color(0xFFE6F4E1),
-    Color(0xFFFDECE6),
-    Color(0xFFEDE7F8),
-    Color(0xFFFFF4D6),
-)
+private val Pastels = FamPastels
