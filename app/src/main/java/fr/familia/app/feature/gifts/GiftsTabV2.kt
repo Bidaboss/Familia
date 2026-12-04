@@ -1,18 +1,12 @@
 package fr.familia.app.feature.gifts
 
-import fr.familia.app.core.ui.FamiliaFabDefaults
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.runtime.CompositionLocalProvider
-import fr.familia.app.core.theme.LocalPhotoTheme
-import fr.familia.app.core.theme.PhotoSectionShadow
-import fr.familia.app.core.theme.PhotoSectionText
-import fr.familia.app.core.theme.photoCard
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -20,8 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -29,10 +21,12 @@ import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -49,13 +43,21 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.ideasListId
 import fr.familia.app.core.model.wishesListId
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.LocalPhotoTheme
+import fr.familia.app.core.theme.PhotoSectionShadow
+import fr.familia.app.core.theme.PhotoSectionText
+import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SectionLabel
 import fr.familia.app.core.ui.memberColor
@@ -203,7 +205,7 @@ private fun inDays(today: LocalDate, date: LocalDate): String {
 @Composable
 private fun SurpriseBar(lines: List<PreparingLine>, canPrepare: Boolean, onPrepare: (() -> Unit)?, onOpenList: (String) -> Unit) {
     var open by rememberSaveable { mutableStateOf(false) }
-    Surface(shape = RoundedCornerShape(24.dp), color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface, modifier = Modifier.fillMaxWidth()) {
         Column {
             if (lines.isNotEmpty()) {
                 BarRow(
@@ -223,7 +225,7 @@ private fun SurpriseTileCard(tile: SurpriseTile, today: java.time.LocalDate, onO
     // From the day itself: « 🎉 Surprise à confirmer », a yellow edge, until « C'est offert » (brief §2).
     val due = !today.isBefore(tile.date)
     Surface(
-        shape = RoundedCornerShape(20.dp),
+        shape = FamRadius.CardShape,
         color = MaterialTheme.colorScheme.inverseSurface,
         contentColor = MaterialTheme.colorScheme.inverseOnSurface,
         border = if (due) androidx.compose.foundation.BorderStroke(3.dp, Sun) else null,
@@ -262,7 +264,7 @@ private fun BarRow(text: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Box(Modifier.size(36.dp).background(Sun, RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(36.dp).background(Sun, FamRadius.SmallShape), contentAlignment = Alignment.Center) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Ink, modifier = Modifier.size(20.dp))
         }
         Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -294,7 +296,7 @@ private fun MyWishesCard(state: GiftsUiState.Success, mine: GiftPersonSection, a
     val listId = mine.wishes?.id ?: wishesListId(mine.member.id)
     val count = mine.wishes?.let { state.wishPreviews[it.id]?.count } ?: 0
     GiftCard(
-        Modifier.fillMaxWidth().border(2.dp, Sun, RoundedCornerShape(20.dp)),
+        Modifier.fillMaxWidth().border(2.dp, Sun, FamRadius.CardShape),
         onClick = { actions.onOpenList(listId) },
         onClickLabel = stringResource(R.string.gifts_v2_open_my_wishes),
     ) {
@@ -342,7 +344,7 @@ private fun SoonRow(state: GiftsUiState.Success, birthday: Birthday, onOpenList:
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Surface(shape = RoundedCornerShape(50), color = Sun) {
+            Surface(shape = FamRadius.Circle, color = Sun) {
                 Text(
                     inDays(state.today, birthday.date),
                     style = MaterialTheme.typography.labelLarge,
@@ -375,7 +377,7 @@ private fun PersonRow(state: GiftsUiState.Success, section: GiftPersonSection, f
                 )
             }
             if (fresh > 0) {
-                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface) {
+                Surface(shape = FamRadius.Circle, color = MaterialTheme.colorScheme.inverseSurface, contentColor = MaterialTheme.colorScheme.inverseOnSurface) {
                     Text(
                         pluralStringResource(R.plurals.gifts_new_wishes, fresh, fresh),
                         style = MaterialTheme.typography.labelLarge,
@@ -433,8 +435,8 @@ private fun ArchivedRow(state: GiftsUiState.Success, onOpenList: (String) -> Uni
 }
 
 /** The yellow of « Mes envies » and of the surprise pictogram, and the ink drawn on it. */
-private val Sun = Color(0xFFF5C451)
-private val Ink = Color(0xFF2B1D10)
+private val Sun = Fam.Highlight
+private val Ink = Fam.Ink
 
 /** The text on the glass tiles (fiche C1: #1E1B18). */
-private val GlassInk = Color(0xFF1E1B18)
+private val GlassInk = Fam.Ink
