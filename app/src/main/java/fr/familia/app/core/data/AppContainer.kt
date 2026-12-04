@@ -16,7 +16,6 @@ import fr.familia.app.core.album.AlbumIndexRepository
 import fr.familia.app.core.album.AlbumPhotoRepository
 import fr.familia.app.core.album.FirestoreAlbumIndexRepository
 import fr.familia.app.core.album.FirestoreAlbumPhotoRepository
-import fr.familia.app.core.cache.CacheSweep
 import fr.familia.app.core.photo.CoilSentPhotoCache
 import fr.familia.app.core.video.VideoCache
 import fr.familia.app.core.photo.FirebasePhotoStorage
@@ -342,11 +341,7 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     }
 
     override val photoUploader: PhotoUploader? by lazy {
-        photoStorage?.let { storage ->
-            StoragePhotoUploader(PhotoEncoder(appContext), storage) { source ->
-                // The picture taken with the camera, full size, is no use once sent (lot « appli plus rapide »).
-                CacheSweep.forgetTakenPhoto(source, appContext.packageName, File(appContext.cacheDir, "photos"))
-            }
+        photoStorage?.let { StoragePhotoUploader(PhotoEncoder(appContext), it) }
         }
     }
 

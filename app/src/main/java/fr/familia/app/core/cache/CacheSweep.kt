@@ -12,7 +12,10 @@ object CacheSweep {
     /** The two folders of the cache emptied at each start of the app. */
     val FOLDERS = listOf("photos", "films")
 
-    /** A file untouched for a week is removed: a film is made again when asked, a photo is already sent. */
+    /**
+     * A file untouched for a week is removed: a film is made again when asked, a photo taken was sent
+     * long ago (kept until then: a « Réessayer » after a failed save sends it again, note B de #907).
+     */
     val MAX_AGE_MILLIS: Long = TimeUnit.DAYS.toMillis(7)
 
     /**
@@ -36,24 +39,4 @@ object CacheSweep {
         }
         return removed
     }
-
-    /**
-     * The name of the file behind [source] when it is a picture taken with the camera for a photo of
-     * the app (PhotoField.newCameraUri: content://{package}.photos/photos/taken-{id}.jpg), else null.
-     * Only those are removed once sent: a photo of the gallery belongs to the member.
-     */
-    fun takenPhotoName(source: String, packageName: String): String? {
-        val prefix = "content://$packageName.photos/photos/"
-        if (!source.startsWith(prefix)) return null
-        val name = source.removePrefix(prefix)
-        return name.takeIf { TAKEN.matches(it) }
-    }
-
-    /** Removes the camera picture behind [source] from [photosFolder] (cache/photos), once it is sent. */
-    fun forgetTakenPhoto(source: String, packageName: String, photosFolder: File): Boolean {
-        val name = takenPhotoName(source, packageName) ?: return false
-        return File(photosFolder, name).delete()
-    }
-
-    private val TAKEN = Regex("taken-[A-Za-z0-9_-]+\\.jpg")
 }

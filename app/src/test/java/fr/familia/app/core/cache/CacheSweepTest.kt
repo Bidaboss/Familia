@@ -2,7 +2,6 @@ package fr.familia.app.core.cache
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -74,30 +73,5 @@ class CacheSweepTest {
         file(films, "album-e1.mp4", 8.0)
 
         assertEquals(2, CacheSweep.sweep(listOf(photos, films, File(tmp.root, "absent")), now))
-    }
-
-    @Test
-    fun `only a picture taken with the camera for the app is recognised`() {
-        val pkg = "fr.familia.app"
-        assertEquals("taken-abc123.jpg", CacheSweep.takenPhotoName("content://fr.familia.app.photos/photos/taken-abc123.jpg", pkg))
-        // A photo of the gallery belongs to the member.
-        assertNull(CacheSweep.takenPhotoName("content://media/external/images/media/42", pkg))
-        // The profile photo of the editor is replaced by the next one, not removed here.
-        assertNull(CacheSweep.takenPhotoName("content://fr.familia.app.photos/photos/camera.jpg", pkg))
-        // Never a path that leaves the folder.
-        assertNull(CacheSweep.takenPhotoName("content://fr.familia.app.photos/photos/../taken-a.jpg", pkg))
-        assertNull(CacheSweep.takenPhotoName("content://other.app.photos/photos/taken-a.jpg", pkg))
-    }
-
-    @Test
-    fun `a picture taken is removed once sent, nothing else`() {
-        val photos = tmp.newFolder("photos")
-        val taken = file(photos, "taken-abc.jpg", 0.0)
-        val other = file(photos, "camera.jpg", 0.0)
-
-        assertTrue(CacheSweep.forgetTakenPhoto("content://fr.familia.app.photos/photos/taken-abc.jpg", "fr.familia.app", photos))
-        assertFalse(CacheSweep.forgetTakenPhoto("content://fr.familia.app.photos/photos/camera.jpg", "fr.familia.app", photos))
-        assertFalse(taken.exists())
-        assertTrue(other.exists())
     }
 }

@@ -52,6 +52,7 @@ object VideoCache {
 
     /** Another member signs in on this phone: none of the videos stay (as the images, LocalTraces). */
     fun clear(context: Context) {
+        // Never made yet in this launch: it is made, so the videos of the member before go too.
         val videos = cache(context)
         try {
             videos.keys.toList().forEach { videos.removeResource(it) }
