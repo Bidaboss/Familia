@@ -2630,6 +2630,15 @@
     <string name="battery_saving_reason_saver">Économiseur de batterie d\'Android activé.</string>
     <string name="battery_saving_reason_level">Batterie à %1$d %%.</string>
     <string name="battery_saving_banner">Économie de batterie : sous %1$d %% ou en mode économie, la carte satellite, le globe et les animations sont coupés. Ils reviennent une fois le téléphone branché.</string>
+    <!-- Voyages en économie d'énergie (maquette economie-energie-v3, validée le 04/12) -->
+    <string name="battery_eco_line_level">%1$d %% · économie d\'énergie</string>
+    <string name="battery_eco_line">Économie d\'énergie</string>
+    <string name="battery_eco_more">Ouvrir l\'explication du mode éco</string>
+    <string name="battery_eco_title">Mode éco</string>
+    <string name="battery_eco_level">Batterie à %1$d %%</string>
+    <string name="battery_eco_saver">Économiseur de batterie d\'Android activé</string>
+    <string name="battery_eco_body">Pour économiser ta batterie, le globe, la carte satellite et les animations se reposent : tes voyages passent en tuiles. Tout revient dès que le téléphone est branché.</string>
+    <string name="battery_eco_ok">Compris</string>
     <string name="trip_step_type_car">Voiture</string>
     <string name="trip_step_type_boat">Bateau</string>
     <string name="trip_step_type_lodging">Destination</string>

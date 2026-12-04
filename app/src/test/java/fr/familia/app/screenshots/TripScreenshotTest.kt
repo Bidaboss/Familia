@@ -2,12 +2,14 @@ package fr.familia.app.screenshots
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import fr.familia.app.core.album.AlbumScreen
 import fr.familia.app.core.album.FilmActions
 import fr.familia.app.core.album.FilmState
 import fr.familia.app.core.album.PhotoActions
 import fr.familia.app.core.album.previewAlbumPhotos
+import fr.familia.app.core.power.LocalBatterySaving
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.feature.trips.detail.TripDetailScreen
 import fr.familia.app.feature.trips.detail.previewTripDetail
@@ -32,6 +34,10 @@ import org.robolectric.annotation.GraphicsMode
 class TripScreenshotTest {
 
     private val list: @Composable () -> Unit = { Surface { TripsScreen(previewTrips(), {}, {}, {}, {}) } }
+    // Économie d'énergie (maquette economie-energie-v3, 04/12): no landscape, the tiles come up, one green line.
+    private val listEco: @Composable () -> Unit = {
+        CompositionLocalProvider(LocalBatterySaving provides true) { Surface { TripsScreen(previewTrips(), {}, {}, {}, {}) } }
+    }
     private val detail: @Composable () -> Unit = { Surface { TripDetailScreen(previewTripDetail(), {}, {}, {}, {}, {}, {}, {}) } }
     private val follower: @Composable () -> Unit = {
         Surface { TripDetailScreen(previewTripDetail(isParticipant = false), {}, {}, {}, {}, {}, {}, {}) }
@@ -62,6 +68,13 @@ class TripScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun tripsFontScale200() = capture("voyages_police_200", content = list)
+
+    @Test
+    fun tripsEcoLight() = capture("voyages_eco_clair", content = listEco)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun tripsEcoFontScale200() = capture("voyages_eco_police_200", content = listEco)
 
     @Test
     fun tripLight() = capture("voyage_clair", content = detail)

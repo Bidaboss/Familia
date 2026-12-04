@@ -51,7 +51,7 @@ import androidx.compose.material.icons.outlined.BarChart
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.sp
-import fr.familia.app.core.power.BatterySavingBanner
+import fr.familia.app.core.power.EcoLine
 import fr.familia.app.core.power.rememberBatterySaving
 import fr.familia.app.feature.trips.map.GeoPoint
 import fr.familia.app.core.model.TravelPlace
@@ -250,7 +250,9 @@ fun TripsScreen(
                       Modifier.padding(start = 16.dp, end = 16.dp, top = if (globeOn) 0.dp else 8.dp, bottom = 4.dp),
                   )
               }
-              if (saving) BatterySavingBanner(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+              // Économie d'énergie (maquette economie-energie-v3, validée le 04/12): one green line « 🔋 18 % ·
+              // économie d'énergie » and its « i », instead of the big block; the sheet says why.
+              if (saving) EcoLine(Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
               Box(Modifier.weight(1f).fillMaxWidth().then(if (globeOn) Modifier.navigationBarsPadding() else Modifier)) {
                 when (state) {
                     TripsUiState.Loading -> SkeletonList(Modifier.padding(16.dp))
@@ -273,7 +275,9 @@ fun TripsScreen(
                             mascot = true,
                         )
                         souvenirs -> Souvenirs(state, openTrip, handAdded, onOpenCarnet)
-                        else -> Coming(state, openTrip, withLandscape = !globeOn)
+                        // Économie d'énergie: neither globe nor drawn landscape, the tiles of the trips come up
+                        // in their place, in the order of the dates (04/12). Both come back once plugged in.
+                        else -> Coming(state, openTrip, withLandscape = !globeOn && !saving)
                     }
                 }
               }
