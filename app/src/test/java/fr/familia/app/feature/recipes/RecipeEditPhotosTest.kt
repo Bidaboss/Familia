@@ -5,6 +5,8 @@ import androidx.lifecycle.SavedStateHandle
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.album.AlbumPhotoRepository
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.photo.FakePhotoSender
+import fr.familia.app.core.photo.PhotoSendFinish
 import fr.familia.app.core.photo.PhotoUploader
 import fr.familia.app.core.photo.UnreadablePhotoException
 import fr.familia.app.feature.events.FakeMembers
@@ -109,5 +111,44 @@ class RecipeEditPhotosTest {
         assertFalse(vm.editing.canAddPhotos)
         vm.addPhotos(listOf("content://a"))
         assertEquals(emptyList<String>(), vm.editing.photos)
+    }
+}
+
+/** AUDIT-8: the photos of a new recipe go to the background, one send each, and the recipe opens at once. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class RecipeEditBackgroundPhotosTest {
+
+    @get:Rule
+    val mainDispatcherRule = MainDispatcherRule()
+
+    @Test
+    fun `each photo goes in the background to its place of the album`() = runTest {
+        val sender = FakePhotoSender()
+        val vm = RecipeEditViewModel(
+            FakeRecipes(), FakeMembers(), "adult2", recipeId = null,
+            uploader = PhotoUploader { _, _, _ -> error("the screen sends nothing itself") },
+            background = sender,
+        )
+        vm.update { it.copy(title = "Crêpes", category = RecipeCategory.Dessert, ingredients = listOf("farine"), steps = listOf("Cuire.")) }
+        vm.addPhotos(listOf("content://a", "content://b"))
+        vm.save()
+
+        assertEquals(RecipeEditUiState.Done("r-new"), vm.uiState.value)
+        assertEquals(listOf("content://a", "content://b"), sender.started.map { it.first.single().source })
+        assertEquals(listOf("recipes/r-new/adult2/1.jpg", "recipes/r-new/adult2/2.jpg"), sender.started.map { it.first.single().photoPath })
+        assertEquals(
+            listOf(1, 2),
+            sender.started.map { (it.second as PhotoSendFinish.AlbumPhoto).slot },
+        )
+        assertEquals("recipes/r-new", (sender.started[0].second as PhotoSendFinish.AlbumPhoto).folder)
+    }
+
+    @Test
+    fun `a photo the phone cannot read leaves the recipe saved`() = runTest {
+        val vm = RecipeEditViewModel(FakeRecipes(), FakeMembers(), "adult2", recipeId = null, background = FakePhotoSender(unreadable = true))
+        vm.update { it.copy(title = "Crêpes", category = RecipeCategory.Dessert, ingredients = listOf("farine"), steps = listOf("Cuire.")) }
+        vm.addPhotos(listOf("content://a"))
+        vm.save()
+        assertEquals(RecipeEditUiState.Done("r-new"), vm.uiState.value)
     }
 }

@@ -10,6 +10,9 @@ import fr.familia.app.core.data.RecipeRepository
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Recipe
 import fr.familia.app.core.model.RecipeCategory
+import fr.familia.app.core.photo.BackgroundPhotoSender
+import fr.familia.app.core.photo.PhotoSendFinish
+import fr.familia.app.core.photo.PhotoToSend
 import fr.familia.app.core.photo.PhotoUploader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -137,6 +140,8 @@ class RecipeEditViewModel(
     /** The photos of a new recipe go to its album once it is written (retour de l'admin, 17/11). */
     private val photos: AlbumPhotoRepository? = null,
     private val uploader: PhotoUploader? = null,
+    /** Each photo goes to the album in the background, even if the app is closed (AUDIT-8). */
+    private val background: BackgroundPhotoSender? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<RecipeEditUiState>(RecipeEditUiState.Loading)
@@ -248,6 +253,24 @@ class RecipeEditViewModel(
      * can still be added from the recipe.
      */
     private suspend fun sendPhotos(recipeId: String, author: Member, sources: List<String>) {
+        background?.let { sender ->
+            sources.take(RECIPE_PHOTOS).forEachIndexed { index, source ->
+                (_uiState.value as? RecipeEditUiState.Editing)?.let { _uiState.value = it.copy(sendingPhoto = index + 1) }
+                val photo = AlbumPhoto(recipePhotoFolder(recipeId), author.id, author.firstName, index + 1, createdAt = null)
+                try {
+                    // Reduced here, then sent and written by the work: the recipe opens at once.
+                    sender.start(
+                        listOf(PhotoToSend(source, photo.photoPath, photo.thumbnailPath)),
+                        PhotoSendFinish.AlbumPhoto(photo.folder, photo.slot, author.id, author.firstName),
+                    )
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    // Unreadable: the recipe is there, the photo can be added from it.
+                }
+            }
+            return
+        }
         val repo = photos ?: return
         val upload = uploader ?: return
         sources.take(RECIPE_PHOTOS).forEachIndexed { index, source ->
