@@ -83,24 +83,28 @@ internal object GazetteSendData {
         }
         .build()
 
-    fun post(data: Data): GazettePost? = GazettePost(
-        id = data.getString(ID) ?: return null,
-        authorId = data.getString(AUTHOR) ?: return null,
-        authorName = data.getString(AUTHOR_NAME).orEmpty(),
-        text = data.getString(TEXT).orEmpty(),
-        photoIds = data.getStringArray(PHOTOS)?.toList().orEmpty(),
-        mentionIds = data.getStringArray(MENTIONS)?.toList().orEmpty(),
-        place = data.getString(PLACE_LABEL)?.let { label ->
-            PostPlace(
-                label,
-                data.takeIf { it.hasKeyWithValueOfType(PLACE_LAT, Double::class.javaObjectType) }?.getDouble(PLACE_LAT, 0.0),
-                data.takeIf { it.hasKeyWithValueOfType(PLACE_LNG, Double::class.javaObjectType) }?.getDouble(PLACE_LNG, 0.0),
-            )
-        },
-        defi = data.getString(DEFI),
-        videoIds = data.getStringArray(VIDEOS)?.toList().orEmpty(),
-        eventId = data.getString(EVENT),
-    )
+    fun post(data: Data): GazettePost? {
+        val id = data.getString(ID) ?: return null
+        val author = data.getString(AUTHOR) ?: return null
+        return GazettePost(
+            id = id,
+            authorId = author,
+            authorName = data.getString(AUTHOR_NAME).orEmpty(),
+            text = data.getString(TEXT).orEmpty(),
+            photoIds = data.getStringArray(PHOTOS)?.toList().orEmpty(),
+            mentionIds = data.getStringArray(MENTIONS)?.toList().orEmpty(),
+            place = data.getString(PLACE_LABEL)?.let { label ->
+                PostPlace(
+                    label,
+                    data.takeIf { it.hasKeyWithValueOfType(PLACE_LAT, Double::class.javaObjectType) }?.getDouble(PLACE_LAT, 0.0),
+                    data.takeIf { it.hasKeyWithValueOfType(PLACE_LNG, Double::class.javaObjectType) }?.getDouble(PLACE_LNG, 0.0),
+                )
+            },
+            defi = data.getString(DEFI),
+            videoIds = data.getStringArray(VIDEOS)?.toList().orEmpty(),
+            eventId = data.getString(EVENT),
+        )
+    }
 
     /** The reduced videos, by the id each one takes in the publication. */
     fun videos(data: Data): List<Pair<String, PreparedVideo>> {
