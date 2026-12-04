@@ -154,18 +154,39 @@ jobs:
           echo "$FAMILIA_TEST_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/familia-test.jks"
           echo "FAMILIA_TEST_KEYSTORE_PATH=$RUNNER_TEMP/familia-test.jks" >> "$GITHUB_ENV"
 
-      # Both APKs in one Gradle call (one start-up, one configuration). The release build is shrunk by R8 (audit du 22/11) and left unsigned here: it shows on every
-      # PR that R8 still builds, and gives the size the family will download. lintVitalRelease is
-      # skipped here only: the « Android lint » job runs the full lint (a superset of it) on the same
-      # code, and « APK de publication » still runs it before the family gets an APK.
-      - name: Build debug APK and release APK with R8 (unsigned)
+      # The two APKs are built one after the other, in two Gradle calls (04/12). In one call, Gradle
+      # compiled the debug and release Kotlin at the same time in one Kotlin daemon: its memory ran out
+      # (« Java heap space », then « Daemon compilation failed: null ») and the job crawled past its
+      # 30 minutes. One compilation at a time fits. The release build is shrunk by R8 (audit du 22/11)
+      # and left unsigned here: it shows on every PR that R8 still builds, and gives the size the family
+      # will download. lintVitalRelease is skipped here only: the « Android lint » job runs the full
+      # lint (a superset of it) on the same code, and « APK de publication » still runs it before the
+      # family gets an APK.
+      - name: Build debug APK
+        run: scripts/gradle-reessai.sh assembleDebug
+
+      - name: Build release APK with R8 (unsigned)
         run: |
-          scripts/gradle-reessai.sh assembleDebug assembleRelease -x lintVitalRelease
+          scripts/gradle-reessai.sh assembleRelease -x lintVitalRelease
           {
             echo "### Taille des APK"
             for apk in app/build/outputs/apk/debug/*.apk app/build/outputs/apk/release/*.apk; do
               echo "- $(basename "$apk") : $(du -h "$apk" | cut -f1)"
             done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Public by nature (AUDIT-7): the SHA-1 of the test key, to restrict the Android API key of
+      # google-services.json to fr.familia.app.test signed with it (docs/firebase-setup.md).
+      - name: Show the fingerprint of the test key
+        if: ${{ env.FAMILIA_TEST_KEYSTORE_BASE64 != '' }}
+        run: |
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          apk=$(ls app/build/outputs/apk/debug/*.apk | head -n 1)
+          {
+            echo "### Empreinte de la clé de test"
+            echo '```'
+            "$apksigner" verify --print-certs "$apk" | grep -E "SHA-1|SHA-256" | head -n 2 | tee /dev/stderr
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload test APK
