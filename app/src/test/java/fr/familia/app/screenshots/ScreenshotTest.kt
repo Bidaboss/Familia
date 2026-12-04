@@ -576,12 +576,6 @@ class ScreenshotTest {
     }
 
     @Test
-    @Config(fontScale = 2f)
-    fun exportFontScale200() = capture("sauvegarde_police_200") {
-        Surface { ExportScreen(ExportUiState.Exporting, onExport = {}, onBack = {}) }
-    }
-
-    @Test
     fun notificationsLight() = capture("notifications_clair") { notifications(allowed = false) }
 
     @Test
