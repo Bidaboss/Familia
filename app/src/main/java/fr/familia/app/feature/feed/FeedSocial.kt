@@ -201,6 +201,8 @@ data class FeedBarLook(
     val pillHeight: androidx.compose.ui.unit.Dp = 48.dp,
     /** A thin line over the buttons, 10 dp from them (the event, maquette tuiles-compact-v1). */
     val divider: Boolean = false,
+    /** The foot of a « ticket » v2 tile (spec-tuiles-gazette-v2 §6): one line, the pill of reactions on the right. */
+    val ticket: Boolean = false,
 )
 
 /** The [FeedBarLook] of the tile being drawn; null: the bar of every card. */
@@ -298,6 +300,33 @@ fun FeedSocialBar(
         // J'aime and Commenter on one line; who reacted under them (maquette du 04/12).
         // In a cream card (« Question de la semaine »), J'aime and Commenter are pills of 44 dp drawn in their 56 dp.
         val pill = look?.pill ?: LocalFeedBarPill.current
+        if (look?.ticket == true) {
+            Box {
+                GazetteMemberFoot(
+                    mine = mine,
+                    likeLabel = likeLabel(mine),
+                    spoken = likeSpoken(mine),
+                    readOnly = env.readOnly,
+                    comment = if (social.own != null || social.commentable) (if (canComment) ({ writing = true }) else openComments ?: {}) else null,
+                    reactions = reactionSummary(thread),
+                    reactionCount = thread.reactions.size,
+                    commentCount = comments.count,
+                    onLike = { react(if (mine == null) GazetteReactions.first() else null) },
+                    onChoose = { choosing = true },
+                    onWho = if (thread.reactions.isNotEmpty()) ({ whoLiked = true }) else openComments,
+                )
+                if (choosing) {
+                    ReactionPicker(
+                        mine = mine,
+                        onPick = { reaction ->
+                            choosing = false
+                            react(if (reaction == mine) null else reaction)
+                        },
+                        onDismiss = { choosing = false },
+                    )
+                }
+            }
+        } else {
         FlowRow(
             verticalArrangement = Arrangement.Center,
             horizontalArrangement = Arrangement.spacedBy(if (pill != null) 8.dp else 0.dp),
@@ -397,6 +426,7 @@ fun FeedSocialBar(
         if (thread.reactions.isNotEmpty()) {
             // « ❤️😂👏 Noé, Inès et 4 autres »: who gave which reaction.
             ReactorsSummary(thread, env.me.id, textInk) { whoLiked = true }
+        }
         }
         if (!inDetail) {
             // The 2 last comments; a touch opens the card with all of them (brief §4).
