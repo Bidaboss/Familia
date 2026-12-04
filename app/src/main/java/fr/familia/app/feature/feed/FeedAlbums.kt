@@ -163,8 +163,25 @@ class AlbumFeedCard(
                 time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
             )
         }
-        // Like a publication of photos (retour du 26/11, §11): the photo edge to edge in the card and
-        // the black detail on a touch; there, a touch on the photo opens the album.
+        if (!dark) {
+            // The photo tile (maquette tuiles-membres-v2, 04/12): the photos fill it, the black detail on a touch.
+            val name = if (names.size == 1) names.first() else pluralStringResource(R.plurals.feed_album_authors, names.size - 1, names.first(), names.size - 1)
+            val action = pluralStringResource(
+                if (names.size == 1) R.plurals.feed_action_album_one else R.plurals.feed_action_album_many,
+                photos.size,
+                photos.size,
+            )
+            val label = stringResource(R.string.feed_album_label)
+            FeedPhotoTile(
+                paths = photos.map { it.photoPath },
+                member = context.member(newest.authorId),
+                title = "$name $action",
+                subtitle = label + albumCaptionSeparator(album.album.title) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+                onOpen = LocalFeedCardDetail.current ?: openAlbum,
+            )
+            return
+        }
+        // In the black detail: the photos large, then who, the album, and the button to the whole album.
         FeedCardShell(
             tag = FeedTag.Photos,
             tone = tone,

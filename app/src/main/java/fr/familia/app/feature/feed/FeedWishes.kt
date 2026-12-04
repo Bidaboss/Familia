@@ -1,10 +1,7 @@
 package fr.familia.app.feature.feed
 
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.pluralStringResource
-import androidx.compose.ui.text.style.TextOverflow
 import fr.familia.app.R
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.GiftRepository
@@ -88,31 +85,16 @@ class WishesFeedCard(val wishes: WishesDay) : FeedCard {
     @Composable
     override fun Content(context: FeedContext) {
         val navigation = LocalFeedNavigation.current
-        val tone = FeedTone.Peach
         val person = context.member(wishes.beneficiaryId)
         val name = person?.firstName ?: return
-        FeedCardShell(
-            tag = FeedTag.Wishes,
-            tone = tone,
+        // The ticket (maquette tuiles-envies-v4, 04/12): the gold band, one wish per line.
+        FeedWishesTicket(
+            key = key,
+            titles = wishes.titles,
+            member = person,
+            title = name + " " + pluralStringResource(R.plurals.feed_action_wishes, wishes.titles.size, wishes.titles.size),
+            time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
             onOpen = { navigation.onOpenGiftList(wishes.listId) },
-            header = {
-                FeedHeader(
-                    member = person,
-                    name = name,
-                    action = pluralStringResource(R.plurals.feed_action_wishes, wishes.titles.size, wishes.titles.size),
-                    emoji = "🎁",
-                    time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
-                )
-            },
-        ) {
-            // The header says « a ajouté 6 envies »: here only what they are (prototype).
-            Text(
-                wishes.titles.joinToString(" · "),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        )
     }
 }
