@@ -72,8 +72,8 @@ import fr.familia.app.core.ui.MemberAvatar
  */
 
 /** The cream of the pill and of the sheet (maquette: #FFF8EE), its thin edge (#E4D3B8). */
-val ReactionCream = Color(0xFFFFF8EE)
-internal val ReactionEdge = Color(0xFFE4D3B8)
+val ReactionCream = Fam.Cream
+internal val ReactionEdge = Fam.Filet
 
 /** The name a reader of the screen says for [reaction]. */
 @StringRes
