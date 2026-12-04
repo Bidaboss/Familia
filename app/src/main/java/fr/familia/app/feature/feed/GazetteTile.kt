@@ -1,0 +1,485 @@
+package fr.familia.app.feature.feed
+
+import androidx.compose.foundation.Image
+import fr.familia.app.R
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.res.stringResource
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.FamGazette
+import fr.familia.app.core.theme.LocalClayColors
+import fr.familia.app.core.ui.LocalMemberPhotos
+
+/*
+ * The tiles of the gazette, style « ticket » v2 (spec-tuiles-gazette-v2 and maquette
+ * gazette-2jours-v10, validated by the admin on 04/12/2026): a band of color, a cream body, a foot
+ * under a thin line. The band has NO maximum height: it grows with the font, never cuts its text.
+ */
+
+/** The three colors of band (spec §2), white text on each. Never gold nor violet. */
+enum class GazetteBand(val color: Color) {
+    /** What a member publishes. */
+    Member(FamGazette.Terracotta),
+
+    /** Image du jour, Défi du mois, the trip. */
+    Auto(FamGazette.Blue),
+
+    /** The memories. */
+    Memory(FamGazette.Green),
+}
+
+/** The colors of the body and of the foot, light or dark (spec §7); the bands do not change. */
+@Immutable
+data class GazettePalette(
+    val body: Color,
+    val text: Color,
+    val softText: Color,
+    val rule: Color,
+    val thinRule: Color,
+    val commentText: Color,
+    val reactionsPill: Color,
+    val reactionsInk: Color,
+    val link: Color,
+    val chip: Color,
+    val chipEdge: Color,
+) {
+    companion object {
+        val Light = GazettePalette(
+            body = FamGazette.Body,
+            text = FamGazette.Text,
+            softText = FamGazette.SoftText,
+            rule = FamGazette.Rule,
+            thinRule = FamGazette.ThinRule,
+            commentText = FamGazette.CommentText,
+            reactionsPill = FamGazette.ReactionsPill,
+            reactionsInk = FamGazette.ReactionsInk,
+            link = FamGazette.Link,
+            chip = FamGazette.Chip,
+            chipEdge = FamGazette.ChipEdge,
+        )
+        val Dark = GazettePalette(
+            body = FamGazette.DarkBody,
+            text = FamGazette.DarkText,
+            softText = FamGazette.DarkSoftText,
+            rule = FamGazette.DarkRule,
+            thinRule = FamGazette.DarkRule,
+            commentText = FamGazette.DarkCommentText,
+            reactionsPill = FamGazette.DarkReactionsPill,
+            reactionsInk = FamGazette.DarkReactionsInk,
+            link = FamGazette.DarkLink,
+            chip = FamGazette.DarkChip,
+            chipEdge = FamGazette.DarkChipEdge,
+        )
+    }
+}
+
+/** The palette of the tile being drawn. */
+val LocalGazettePalette = staticCompositionLocalOf { GazettePalette.Light }
+
+/** Dark mode follows the cards of the theme, as the other cards of the fil. */
+@Composable
+internal fun gazettePalette(): GazettePalette =
+    if (LocalClayColors.current.card.luminance() < 0.5f) GazettePalette.Dark else GazettePalette.Light
+
+/** Past 115 % of font, the band and the foot change their layout (spec §3, §4, §6). */
+internal const val GAZETTE_BIG_FONT = 1.15f
+
+/** Under 340 dp of screen the foot keeps only its icons (spec §6). */
+internal const val GAZETTE_NARROW_DP = 340
+
+@Composable
+internal fun gazetteBigFont(): Boolean = LocalDensity.current.fontScale > GAZETTE_BIG_FONT
+
+/** The words of the foot give way to the icons on a narrow screen or with a large font. */
+@Composable
+internal fun gazetteIconsOnly(): Boolean = gazetteBigFont() || LocalConfiguration.current.screenWidthDp < GAZETTE_NARROW_DP
+
+private val TileShape = RoundedCornerShape(26.dp)
+
+/** The room between two tiles (spec §1); the margin of the screen is the fil's. */
+val GazetteTileGap = 18.dp
+
+/**
+ * A tile: radius 26, the cream body (brown in dark mode), the shadow 0 6 16 at 28 %. [band] on top,
+ * then [content], then [foot] under a thin line. A touch elsewhere opens [onOpen]. The tile is as
+ * high as what it holds, no more (spec §5 bis).
+ */
+@Composable
+fun GazetteTile(
+    band: @Composable () -> Unit,
+    onOpen: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    foot: (@Composable () -> Unit)? = null,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val palette = gazettePalette()
+    val scheme = MaterialTheme.colorScheme.copy(
+        onSurface = palette.text,
+        onSurfaceVariant = palette.softText,
+        onBackground = palette.text,
+        outlineVariant = palette.rule,
+    )
+    Column(
+        modifier
+            .fillMaxWidth()
+            .shadow(elevation = 8.dp, shape = TileShape, ambientColor = FamGazette.Shadow, spotColor = FamGazette.Shadow)
+            .clip(TileShape)
+            .background(palette.body)
+            .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier),
+    ) {
+        band()
+        MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
+            CompositionLocalProvider(LocalContentColor provides palette.text, LocalGazettePalette provides palette) {
+                content()
+                if (foot != null) {
+                    Box(Modifier.fillMaxWidth().height(1.dp).background(palette.rule))
+                    foot()
+                }
+            }
+        }
+    }
+}
+
+/** The body of a tile: 14 on top, 16 on the sides, 12 at the bottom (spec §5). */
+@Composable
+fun GazetteBody(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    Column(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp), content = content)
+}
+
+private val BandShadow = Shadow(FamGazette.TextShadow, Offset(0f, 2f), 6f)
+
+/**
+ * The band of a member's publication (spec §3): at least 68 high and no maximum; the round avatar of
+ * 58, the name in 22 sp and what they did in 14 sp, the emoji of the kind in 30 sp on the right.
+ * The text keeps 44 from the right edge, so the name never touches the emoji.
+ */
+@Composable
+fun GazetteMemberBand(member: Member?, name: String, subtitle: String, emoji: String, band: GazetteBand = GazetteBand.Member) {
+    val big = gazetteBigFont()
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 68.dp)
+            .background(band.color)
+            .padding(start = 10.dp, end = 14.dp, top = if (big) 10.dp else 5.dp, bottom = if (big) 10.dp else 5.dp)
+            .semantics(mergeDescendants = true) { heading() },
+    ) {
+        GazetteAvatar(member, name)
+        Spacer(Modifier.width(14.dp))
+        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+            Text(
+                name,
+                style = TextStyle(fontSize = 22.sp, lineHeight = 24.sp, fontWeight = FontWeight.Black, shadow = BandShadow),
+                color = Color.White,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                subtitle,
+                style = TextStyle(fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold),
+                color = Color.White.copy(alpha = 0.95f),
+                maxLines = if (big) 3 else 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        BandEmoji(emoji, 30)
+    }
+}
+
+/**
+ * The light band of an automatic tile (spec §4): one line of at least 52, the title in 19 sp, the
+ * yellow [label] (a date or a place, always whole) and the emoji in 26 sp. With a large font the
+ * band grows and the label goes under the title.
+ */
+@Composable
+fun GazetteLightBand(title: String, label: String?, emoji: String, band: GazetteBand) {
+    val big = gazetteBigFont()
+    val titleStyle = TextStyle(fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow)
+    if (big) {
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 52.dp)
+                .background(band.color)
+                .padding(horizontal = 14.dp, vertical = 10.dp)
+                .semantics(mergeDescendants = true) { heading() },
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, style = titleStyle, color = Color.White, modifier = Modifier.weight(1f))
+                BandEmoji(emoji, 26)
+            }
+            if (label != null) GazetteLabel(label)
+        }
+        return
+    }
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .background(band.color)
+            .padding(horizontal = 14.dp, vertical = 8.dp)
+            .semantics(mergeDescendants = true) { heading() },
+    ) {
+        // The label and the emoji are measured first: the title takes what is left, cut by « … ».
+        Text(title, style = titleStyle, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (label != null) {
+            Spacer(Modifier.width(8.dp))
+            GazetteLabel(label)
+        }
+        BandEmoji(emoji, 26)
+    }
+}
+
+/** « VEN. 4 DÉC. »: yellow, radius 11, 14 sp (the smallest text of the app), never cut nor turned (spec §4). */
+@Composable
+fun GazetteLabel(label: String, modifier: Modifier = Modifier) {
+    Text(
+        label,
+        color = FamGazette.LabelInk,
+        fontSize = 14.sp,
+        fontWeight = FontWeight.Black,
+        maxLines = 1,
+        softWrap = false,
+        modifier = modifier
+            .clip(RoundedCornerShape(11.dp))
+            .background(FamGazette.Label)
+            .padding(horizontal = 9.dp, vertical = 2.dp),
+    )
+}
+
+@Composable
+private fun RowScope.BandEmoji(emoji: String, size: Int) {
+    Text(emoji, fontSize = size.sp, modifier = Modifier.padding(start = 8.dp).clearAndSetSemantics { })
+}
+
+/** The pastel of a member without a photo, always the same for them. */
+internal fun gazettePastel(memberId: String): Pair<Color, Color> =
+    FamGazette.Pastels[Math.floorMod(memberId.hashCode(), FamGazette.Pastels.size)]
+
+/**
+ * The round avatar of 58 in a band (spec §3): the member's photo, or their pastel and dark initial,
+ * in a cream rim of 3 with a light shadow. Fixed in size: the band grows around it.
+ */
+@Composable
+fun GazetteAvatar(member: Member?, name: String) {
+    val photo = member?.let { LocalMemberPhotos.current[it.id] }
+    val modifier = Modifier
+        .size(58.dp)
+        .shadow(3.dp, CircleShape)
+        .clip(CircleShape)
+        .border(3.dp, FamGazette.AvatarRim, CircleShape)
+        .clearAndSetSemantics { }
+    if (photo != null) {
+        Box(modifier) {
+            Image(photo, null, Modifier.matchParentSize().padding(3.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+        }
+        return
+    }
+    val (background, ink) = gazettePastel(member?.id ?: name)
+    Box(modifier.background(background), contentAlignment = Alignment.Center) {
+        Text(
+            name.trim().take(1).uppercase(),
+            color = ink,
+            fontSize = 26.sp,
+            fontWeight = FontWeight.Black,
+            // The initial stays inside its round, whatever the font.
+            style = TextStyle(lineHeight = 26.sp),
+            maxLines = 1,
+        )
+    }
+}
+
+/**
+ * The foot of an automatic tile (spec §6): one action, « 📷 Revoir l'album », at least 56 high, and
+ * « › » on the right.
+ */
+@Composable
+fun GazetteActionFoot(text: String, onClick: (() -> Unit)?, chevron: Boolean = onClick != null) {
+    val palette = LocalGazettePalette.current
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = if (gazetteBigFont()) 64.dp else 56.dp)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Text(text, color = palette.text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+        if (chevron) Text("›", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.clearAndSetSemantics { })
+    }
+}
+
+/**
+ * « 💬 2 · ❤️😮 4 »: the pill of the foot of a member's tile (spec §6), the two first reactions and
+ * their count, then the comments. Empty when nobody reacted nor commented.
+ */
+internal fun gazetteReactionsText(reactions: List<String>, reactionCount: Int, commentCount: Int): String = buildList {
+    if (reactionCount > 0) add(reactions.take(2).joinToString("") + " " + reactionCount)
+    if (commentCount > 0) add("💬 $commentCount")
+}.joinToString(" · ")
+
+/**
+ * The foot of a member's tile (spec §6): « ♡ J'aime » and « 💬 Commenter » on the left, the cream
+ * pill « ❤️😮 4 · 💬 2 » on the right, 40 high in a touch of 56 that opens « Qui a réagi ». On a
+ * narrow screen or with a large font, the words go and the icons stay. A long press on J'aime chooses
+ * among the six reactions.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun GazetteMemberFoot(
+    mine: String?,
+    likeLabel: String,
+    spoken: String,
+    readOnly: Boolean,
+    /** Opens the field or the comments; null: the tile takes no comment. */
+    comment: (() -> Unit)?,
+    reactions: List<String>,
+    reactionCount: Int,
+    commentCount: Int,
+    onLike: () -> Unit,
+    onChoose: () -> Unit,
+    onWho: (() -> Unit)?,
+) {
+    val palette = LocalGazettePalette.current
+    val iconsOnly = gazetteIconsOnly()
+    val chooseLabel = stringResource(R.string.feed_social_choose)
+    val commentLabel = stringResource(R.string.feed_comment)
+    val whoTitle = stringResource(R.string.feed_who_reacted_title)
+    val style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = palette.text)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .padding(horizontal = 6.dp),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .heightIn(min = 56.dp)
+                .widthIn(min = 56.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .then(if (readOnly) Modifier else Modifier.combinedClickable(onClick = onLike, onLongClick = onChoose))
+                .padding(horizontal = 10.dp)
+                .clearAndSetSemantics {
+                    contentDescription = spoken
+                    if (!readOnly) {
+                        role = Role.Button
+                        customActions = listOf(CustomAccessibilityAction(chooseLabel) { onChoose(); true })
+                    }
+                },
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Text(mine ?: "♡", style = style.copy(fontSize = 18.sp))
+            if (!iconsOnly) {
+                Spacer(Modifier.width(6.dp))
+                Text(likeLabel, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (comment != null) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center,
+                modifier = Modifier
+                    .heightIn(min = 56.dp)
+                    .widthIn(min = 56.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .clickable(role = Role.Button, onClick = comment)
+                    .padding(horizontal = 10.dp)
+                    .clearAndSetSemantics {
+                        contentDescription = commentLabel
+                        role = Role.Button
+                    },
+            ) {
+                Text("💬", style = style.copy(fontSize = 17.sp))
+                if (!iconsOnly) {
+                    Spacer(Modifier.width(6.dp))
+                    Text(commentLabel, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        Spacer(Modifier.weight(1f))
+        val summary = gazetteReactionsText(reactions, reactionCount, commentCount)
+        if (summary.isNotEmpty()) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .heightIn(min = 56.dp)
+                    .widthIn(min = 56.dp)
+                    .clip(RoundedCornerShape(20.dp))
+                    .then(if (onWho != null) Modifier.clickable(onClickLabel = whoTitle, role = Role.Button, onClick = onWho) else Modifier)
+                    .clearAndSetSemantics {
+                        contentDescription = "$summary. $whoTitle"
+                        if (onWho != null) role = Role.Button
+                    },
+            ) {
+                Text(
+                    summary,
+                    color = palette.reactionsInk,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    maxLines = 1,
+                    modifier = Modifier
+                        .heightIn(min = 40.dp)
+                        .background(palette.reactionsPill, RoundedCornerShape(20.dp))
+                        .wrapContentHeight(Alignment.CenterVertically)
+                        .padding(horizontal = 14.dp),
+                )
+            }
+        }
+    }
+}
