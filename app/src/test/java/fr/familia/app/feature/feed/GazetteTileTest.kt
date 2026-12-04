@@ -117,8 +117,12 @@ class GazetteTileTest {
         val label = compose.onNodeWithText("VEN. 4 DÉC.", useUnmergedTree = true).fetchSemanticsNode()
         val layout = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
         label.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(layout)
-        assertEquals(false, layout.first().hasVisualOverflow)
-        assertEquals(1, layout.first().lineCount)
+        // One line, not cut: the label is drawn as wide as its whole text.
+        val text = layout.first()
+        assertEquals(1, text.lineCount)
+        assertEquals(false, text.isLineEllipsized(0))
+        val whole = kotlin.math.ceil(text.multiParagraph.intrinsics.maxIntrinsicWidth).toInt()
+        assertTrue("label of ${label.size.width} px for a text of $whole px", label.size.width >= whole)
     }
 
     @Test
