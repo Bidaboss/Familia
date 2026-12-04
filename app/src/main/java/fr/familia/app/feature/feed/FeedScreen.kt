@@ -88,6 +88,9 @@ class FeedState(
 /** The brown of « ＋ Publier » (brief §3: « brun très foncé, texte clair »). */
 private val PublishBrown = Color(0xFF3A2A1A)
 
+/** The cream glass of « Voir plus ancien » and of the refresh circle, readable on the photo. */
+private val GlassCream = Color(0xF2FFFAF2)
+
 /** « Voir plus ancien » goes back 14 days each time, 12 weeks at most. */
 private const val MAX_PAGES = 6
 
@@ -292,7 +295,7 @@ fun FeedList(
             PullToRefreshDefaults.Indicator(
                 state = pull,
                 isRefreshing = state.refreshing,
-                containerColor = Color(0xF2FFFAF2),
+                containerColor = GlassCream,
                 color = PublishBrown,
                 modifier = Modifier.align(Alignment.TopCenter).zIndex(1f),
             )
@@ -348,7 +351,7 @@ fun FeedList(
                 Button(
                     onClick = state.onMore,
                     shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xF2FFFAF2), contentColor = PublishBrown),
+                    colors = ButtonDefaults.buttonColors(containerColor = GlassCream, contentColor = PublishBrown),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 ) {
                     Text(stringResource(R.string.feed_more), fontWeight = FontWeight.ExtraBold)
