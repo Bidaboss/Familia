@@ -1069,7 +1069,8 @@ service cloud.firestore {
     // a coup de main and a coup de main asked by sondage (their viewerIds), the photos, the films and the stories of a trip (its readerIds), and the
     // envies of a member, never shown to that member (PRD 67 quater). Unknown kinds are refused.
     //
-    // reactions is a map memberId -> one of 💛 🎉 👏 🔥 (PRD 119 f): each member sets or removes only
+    // reactions is a map memberId -> one of ❤️ 😂 👏 😮 😢 🎉 (maquette du 04/12; 💛 and 🔥 of before
+    // still taken from the older APK, read as ❤️): each member sets or removes only
     // their own. commentCount and last (the 2 latest comments, for the card) are kept by the server
     // alone (onGazetteCommentWritten). The events and the recipes keep their own comments: their
     // thread takes the J'aime only. The words of a step (hearts and comments of their own) and the
@@ -1129,7 +1130,7 @@ service cloud.firestore {
     }
 
     function isReaction(value) {
-      return value in ['💛', '🎉', '👏', '🔥'];
+      return value in ['❤️', '😂', '👏', '😮', '😢', '🎉', '💛', '🔥'];
     }
 
     // Only my own J'aime moves: added, changed or removed, and nothing else of the thread.

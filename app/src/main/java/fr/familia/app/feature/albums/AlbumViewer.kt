@@ -83,7 +83,7 @@ import kotlinx.coroutines.launch
  * whole width. A swipe goes to the next or the previous photo of the album, never round; the
  * chevrons ‹ › of 56 dp do the same for who does not swipe. Pinch or double touch to zoom; a zoomed
  * photo moves instead of changing. A swipe down closes. Under it, who added it and when, then
- * « ♡ 8 J'aime » and « Qui a aimé ? », the very ones of the gazette on the same thread
+ * « ♡ J'aime » and who reacted, the very ones of the gazette on the same thread
  * (gazetteThreads): one J'aime per photo, wherever it is seen.
  *
  * [photos] are those loaded so far; [total] counts the whole album, and [onLoadMore] is asked for
@@ -98,7 +98,7 @@ fun AlbumPhotoViewer(
     onClose: () -> Unit,
     /** The J'aime of the gazette; null without Firebase (previews): no bar. */
     social: FeedSocialEnv? = null,
-    /** A member of the family, for « Qui a aimé ? ». */
+    /** A member of the family, for « Qui a réagi ». */
     memberOf: (String) -> Member? = { null },
     /** What I may do with each photo: the ⋯ shows only what is allowed (spec Albums v2, Droits). */
     rights: (IndexedPhoto) -> AlbumPhotoRights = { AlbumPhotoRights.None },

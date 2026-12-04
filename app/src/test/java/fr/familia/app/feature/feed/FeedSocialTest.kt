@@ -1,6 +1,8 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.data.GazetteReactions
 import fr.familia.app.core.data.GazetteThread
+import fr.familia.app.core.data.gazetteReaction
 import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.model.EventComment
 import fr.familia.app.core.model.Family
@@ -20,10 +22,38 @@ class FeedSocialTest {
     }
 
     @Test
-    fun `the J'aime shown first are the most given, then in the order of the four`() {
-        val thread = GazetteThread(reactions = mapOf("a" to "🔥", "b" to "💛", "c" to "🔥", "d" to "🎉"))
-        assertEquals(listOf("🔥", "💛", "🎉"), reactionSummary(thread))
+    fun `the reactions shown first are the most given, then in the order of the six`() {
+        val thread = GazetteThread(reactions = mapOf("a" to "😂", "b" to "❤️", "c" to "😂", "d" to "🎉", "e" to "😮"))
+        assertEquals(listOf("😂", "❤️", "😮", "🎉"), reactionSummary(thread))
         assertEquals(emptyList<String>(), reactionSummary(GazetteThread()))
+    }
+
+    @Test
+    fun `the six reactions, the plain J'aime first`() {
+        assertEquals(listOf("❤️", "😂", "👏", "😮", "😢", "🎉"), GazetteReactions)
+    }
+
+    @Test
+    fun `the reactions of before read as the heart, unknown ones dropped`() {
+        assertEquals("❤️", gazetteReaction("💛"))
+        assertEquals("❤️", gazetteReaction("🔥"))
+        assertEquals("👏", gazetteReaction("👏"))
+        assertEquals("🎉", gazetteReaction("🎉"))
+        assertEquals("😢", gazetteReaction("😢"))
+        assertEquals(null, gazetteReaction("👍"))
+    }
+
+    @Test
+    fun `who reacted, me first, then two names and how many others`() {
+        val names = mapOf("b" to "Noé", "c" to "Inès", "d" to "Jules", "e" to "Lou", "f" to "Ana")
+        val memberOf = { id: String -> names[id]?.let { member(id).copy(firstName = it) } }
+        val mine = GazetteThread(reactions = mapOf("a" to "❤️", "b" to "😂", "c" to "❤️", "d" to "👏", "e" to "❤️", "f" to "🎉"))
+        assertEquals(ReactorsLine(listOf("Toi", "Ana"), 4), reactorsLine(mine, "a", "Toi", memberOf))
+        val three = GazetteThread(reactions = mapOf("b" to "😂", "c" to "❤️", "d" to "👏"))
+        assertEquals(ReactorsLine(listOf("Inès", "Jules", "Noé"), 0), reactorsLine(three, "a", "Toi", memberOf))
+        // One who left the family is only counted.
+        val gone = GazetteThread(reactions = mapOf("b" to "😂", "x" to "❤️"))
+        assertEquals(ReactorsLine(listOf("Noé"), 1), reactorsLine(gone, "a", "Toi", memberOf))
     }
 
     @Test
