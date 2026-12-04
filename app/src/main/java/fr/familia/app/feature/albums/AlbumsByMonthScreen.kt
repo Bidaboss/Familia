@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
@@ -80,8 +81,10 @@ import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.rememberFabScroll
+import fr.familia.app.feature.all.ModuleFamily
 import fr.familia.app.feature.feed.FeedTag
 import fr.familia.app.feature.feed.FeedTone
 import fr.familia.app.feature.month.monthName
@@ -109,6 +112,8 @@ fun AlbumsByMonthScreen(
     onOpenTrips: (() -> Unit)? = null,
     /** « ＋ Nouvel album » (Q3 de PRODUIT): its name, then it opens; null in « Voir comme ». */
     onNewAlbum: ((String) -> Unit)? = null,
+    /** « Notre année », its card at the head (récit 143): it left Tout Familia; null: no year to open. */
+    onOpenYear: (() -> Unit)? = null,
 ) {
     var naming by rememberSaveable { mutableStateOf(false) }
     val fab = rememberFabScroll()
@@ -137,16 +142,21 @@ fun AlbumsByMonthScreen(
             when {
                 state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
                 state.isEmpty -> GlassInk {
-                    EmptyState(
-                        icon = Icons.Outlined.PhotoLibrary,
-                        title = stringResource(R.string.albums_empty_title),
-                        body = stringResource(R.string.albums_empty_body),
-                        action = {
-                            if (onOpenTrips != null) ClayLink(stringResource(R.string.albums_empty_trips), onClick = onOpenTrips)
-                            else ClayLink(stringResource(R.string.empty_go_back), onClick = onBack)
-                        },
-                        modifier = Modifier.padding(16.dp).creamGlass(),
-                    )
+                    Column(Modifier.fillMaxSize()) {
+                        if (onOpenYear != null) {
+                            YearInReviewCard(onOpenYear, Modifier.padding(start = ClaySpacing.screen, end = ClaySpacing.screen, top = 4.dp))
+                        }
+                        EmptyState(
+                            icon = Icons.Outlined.PhotoLibrary,
+                            title = stringResource(R.string.albums_empty_title),
+                            body = stringResource(R.string.albums_empty_body),
+                            action = {
+                                if (onOpenTrips != null) ClayLink(stringResource(R.string.albums_empty_trips), onClick = onOpenTrips)
+                                else ClayLink(stringResource(R.string.empty_go_back), onClick = onBack)
+                            },
+                            modifier = Modifier.padding(16.dp).creamGlass(),
+                        )
+                    }
                 }
                 else -> LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -158,6 +168,9 @@ fun AlbumsByMonthScreen(
                     ),
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
+                    if (onOpenYear != null && state.query.isBlank()) {
+                        item(key = "yearInReview") { YearInReviewCard(onOpenYear) }
+                    }
                     item(key = "search") { AlbumSearchField(state.query, onQuery) }
                     item(key = "filters") { AlbumFilterTags(state.filter, onFilter) }
                     // The diaporama reads the albums of the events and the trips: the newest month that has one.
@@ -287,7 +300,7 @@ private fun AlbumFilterTags(selected: AlbumFilter, onFilter: (AlbumFilter) -> Un
             ) {
                 Text(
                     stringResource(filterWord(filter)),
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     color = if (active) Color.White else tone.ink,
@@ -369,6 +382,32 @@ private fun SlideshowButton(month: YearMonth, onClick: () -> Unit) {
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(start = 8.dp),
         )
+    }
+}
+
+/**
+ * « Notre année · Le récap de l'année » (récit 143): the cream glass of the diaporama, the ✨ in its
+ * green round of « Se souvenir », the name in bold and its phrase, as on the tiles of Tout Familia.
+ */
+@Composable
+private fun YearInReviewCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier
+            .fillMaxWidth()
+            .heightIn(min = 64.dp)
+            .creamGlass(28.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(46.dp).clip(CircleShape).background(ModuleFamily.Remember.round)) {
+            ModuleEmoji("✨", size = 23.sp)
+        }
+        Column(Modifier.padding(start = 10.dp).weight(1f)) {
+            Text(stringResource(R.string.all_year_in_review), color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+            Text(stringResource(R.string.all_year_in_review_phrase), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+        }
     }
 }
 

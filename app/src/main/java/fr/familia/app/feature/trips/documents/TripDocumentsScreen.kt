@@ -71,6 +71,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.data.AppContainer
@@ -86,7 +87,6 @@ import fr.familia.app.core.data.TripDocuments
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.viewas.LocalViewAs
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.PickGroup
@@ -287,7 +287,7 @@ fun TripDocumentsScreen(
                 return@Column
             }
             Text(stringResource(R.string.documents_intro), fontSize = 15.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
-            Text(stringResource(R.string.documents_limits), fontSize = 13.sp, color = TripPathColors.Ink.copy(alpha = 0.7f))
+            Text(stringResource(R.string.documents_limits), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.7f))
             offline?.let { OfflineLine(it, onKeepOffline) }
             problem?.let { shownProblem ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
@@ -317,7 +317,7 @@ fun TripDocumentsScreen(
                         if (ofKind.isNotEmpty()) {
                             Text(
                                 stringResource(kindHeading(kind)),
-                                fontFamily = Fredoka,
+                                fontFamily = titleFontFamily,
                                 fontSize = 17.sp,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(top = 8.dp).semantics { heading() },
@@ -380,11 +380,11 @@ fun offlineLook(trip: Trip, meId: String, today: LocalDate, kept: Set<String>, d
 @Composable
 private fun OfflineLine(look: OfflineLook, onKeep: () -> Unit) {
     when {
-        look.reason == OfflineReason.Soon -> Text(stringResource(R.string.documents_offline_soon_hint), fontSize = 13.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
-        look.reason == OfflineReason.Kept -> Text(stringResource(R.string.documents_offline_kept_hint), fontSize = 13.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
+        look.reason == OfflineReason.Soon -> Text(stringResource(R.string.documents_offline_soon_hint), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
+        look.reason == OfflineReason.Kept -> Text(stringResource(R.string.documents_offline_kept_hint), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
         look.canKeep -> Surface(shape = RoundedCornerShape(16.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.documents_offline_keep_hint), fontSize = 13.sp)
+                Text(stringResource(R.string.documents_offline_keep_hint), fontSize = 14.sp)
                 OutlinedButton(
                     onClick = onKeep,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
@@ -437,15 +437,15 @@ private fun DocumentRow(
                     Text(document.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
                         stringResource(R.string.documents_by, document.ownerName, documentDay(document.createdAt) ?: document.type.extension.uppercase()),
-                        fontSize = 12.sp,
+                        fontSize = 14.sp,
                         color = variant,
                     )
-                    Text(sharingText(document, faces, meId), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = variant)
+                    Text(sharingText(document, faces, meId), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = variant)
                     // Never a spinning wheel: the copy is there, or it is being prepared.
                     if (offline != null) {
                         Text(
                             stringResource(if (offline) R.string.documents_offline_ready else R.string.documents_offline_preparing),
-                            fontSize = 12.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = if (offline) OfflineGreen else variant,
                         )

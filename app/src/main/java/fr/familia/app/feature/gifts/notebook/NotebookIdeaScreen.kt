@@ -24,7 +24,6 @@ import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -53,15 +52,18 @@ import fr.familia.app.core.model.GiftOccasion
 import fr.familia.app.core.model.GiftStatus
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.themeBackground
+import fr.familia.app.core.ui.BackButton
+import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.EmptyState
-import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.scrollToFirstError
@@ -124,7 +126,7 @@ fun NotebookIdeaScreen(
     GlassPage(title = title, onBack = leave, actions = { HelpButton(ScreenHelp.Notebook) }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                NotebookIdeaUiState.Loading, NotebookIdeaUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                NotebookIdeaUiState.Loading, NotebookIdeaUiState.Done -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
                 NotebookIdeaUiState.Unavailable -> GlassEmptyState(
                     icon = Icons.Outlined.CardGiftcard,
                     title = stringResource(R.string.notebook_idea_unavailable_title),
@@ -302,12 +304,12 @@ private fun LockBox(state: NotebookIdeaUiState.Editing) {
         name != null -> stringResource(R.string.notebook_idea_lock, name)
         else -> stringResource(R.string.notebook_idea_lock_nobody)
     }
-    Surface(shape = RoundedCornerShape(20.dp), color = WishLook.InfoYellow, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.CardShape, color = WishLook.InfoYellow, contentColor = WishLook.Ink, modifier = Modifier.fillMaxWidth()) {
         Text(text, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(16.dp))
     }
 }
 
-private val FieldShape = RoundedCornerShape(16.dp)
+private val FieldShape = FamRadius.CardShape
 
 @Composable
 private fun DeleteButton(title: String, enabled: Boolean, onDelete: () -> Unit) {

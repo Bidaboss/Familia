@@ -54,10 +54,10 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.TripPlaceKind
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripFormScaffold
@@ -166,7 +166,7 @@ private fun DestinationCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 name,
-                fontFamily = Fredoka,
+                fontFamily = titleFontFamily,
                 fontSize = 26.sp,
                 fontWeight = FontWeight.Bold,
                 color = Ink,
@@ -183,7 +183,7 @@ private fun DestinationCard(
                 }
             }
         }
-        Text(pluralStringResource(R.plurals.destination_nights, row.nights, row.nights), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = InkSoft)
+        Text(pluralStringResource(R.plurals.destination_nights, row.nights, row.nights), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InkSoft)
         val lat = row.step.lat
         val lng = row.step.lng
         if (lat != null && lng != null) WeatherTimeLine(lat, lng, container?.placeWeather, InkSoft)
@@ -202,14 +202,14 @@ private fun DestinationCard(
         val first = line.destinations.firstOrNull()?.step?.id == row.step.id
         Text(
             stringResource(if (first) R.string.destination_arrival_first else R.string.destination_arrival_follows),
-            fontSize = 12.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             color = InkSoft,
         )
         blocked?.let { why ->
             Text(
                 stringResource(nightsBlockText(why)),
-                fontSize = 13.sp,
+                fontSize = 14.sp,
                 color = InkSoft,
             )
         }
@@ -255,7 +255,7 @@ private fun DayField(label: String, day: String, onClick: (() -> Unit)?, modifie
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(label, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InkSoft)
+            Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InkSoft)
             Text(day, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

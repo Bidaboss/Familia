@@ -105,7 +105,7 @@ private fun ThemeThumb(choice: ThemeChoice, selected: Boolean, today: LocalDate,
             Box(Modifier.size(10.dp).clip(CircleShape).background(accent))
             Text(
                 name,
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,

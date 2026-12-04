@@ -66,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Custody
@@ -84,7 +85,6 @@ import fr.familia.app.core.model.Trip
 import fr.familia.app.core.photo.CoverThumbnail
 import fr.familia.app.core.share.ShareButton
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.ClaySpacing
@@ -373,14 +373,14 @@ private fun NextRow(day: PlanningDay, cards: PlanningCards) {
                 trip != null -> Text("🧳", fontSize = 22.sp)
                 time != null -> {
                     val (hours, minutes) = hourParts(time)
-                    Text(hours, fontFamily = Fredoka, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 24.sp, color = tint.ink)
+                    Text(hours, fontFamily = titleFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = 22.sp, lineHeight = 24.sp, color = tint.ink)
                     Text(minutes, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = tint.ink)
                 }
                 else -> Text(stringResource(R.string.planning_all_day), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = tint.ink)
             }
         }
         Column(Modifier.weight(1f)) {
-            Text(nextDayLabel(day.date, cards.today), color = SoftInk, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(nextDayLabel(day.date, cards.today), color = SoftInk, fontWeight = FontWeight.Bold, fontSize = 14.sp)
             Text(title, color = Brown, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, lineHeight = 20.sp)
         }
     }
@@ -538,7 +538,7 @@ private fun MonthDays(
                         name,
                         color = SoftInk,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 11.sp,
+                        fontSize = 12.sp,
                         textAlign = TextAlign.Center,
                         maxLines = 1,
                         overflow = TextOverflow.Clip,
@@ -611,7 +611,7 @@ private fun DayCell(
                 date.format(SHORT_WEEKDAY).replace(".", "").replaceFirstChar { it.titlecase(Locale.FRANCE) },
                 color = if (chosen) ChosenSoft else SoftInk,
                 fontWeight = FontWeight.Bold,
-                fontSize = 11.sp,
+                fontSize = 12.sp,
                 maxLines = 1,
                 modifier = Modifier.clearAndSetSemantics { },
             )
@@ -635,7 +635,7 @@ private fun DayCell(
                 if (gold) "🏠 $it" else it,
                 color = if (chosen) Color.White else CustodyGoldInk,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 10.sp,
+                fontSize = 12.sp,
                 maxLines = 1,
                 overflow = TextOverflow.Clip,
                 modifier = Modifier.clearAndSetSemantics { },
@@ -722,7 +722,7 @@ private fun HourTile(time: LocalTime?, tint: Tint) {
     }
     val (hours, minutes) = hourParts(time)
     Tile(tint, spoken = fr.familia.app.core.ui.formatTime(time)) {
-        Text(hours, fontFamily = Fredoka, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, lineHeight = 28.sp, color = tint.ink)
+        Text(hours, fontFamily = titleFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = 26.sp, lineHeight = 28.sp, color = tint.ink)
         Text(minutes, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = tint.ink)
     }
 }
@@ -739,10 +739,10 @@ private fun CardBody(
     Column(modifier, verticalArrangement = Arrangement.spacedBy(3.dp)) {
         Text(title, fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.ExtraBold, color = Brown)
         if (!place.isNullOrBlank()) {
-            Text("📍 $place", fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = SoftInk)
+            Text("📍 $place", fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = SoftInk)
         }
         if (!note.isNullOrBlank()) {
-            Text(note, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = SoftInk)
+            Text(note, fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = SoftInk)
         }
         footer()
     }
@@ -780,7 +780,7 @@ private fun EventCard(item: PlanningItem, cards: PlanningCards, onClick: () -> U
         ) {
             Going(item.comers, cards.meId)
             if (cards.child && cards.meId != null && event.authorId == cards.meId) {
-                Text(stringResource(R.string.planning_v2_added_by_you), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = SoftInk)
+                Text(stringResource(R.string.planning_v2_added_by_you), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = SoftInk)
             }
         }
         val cover = event.coverPhoto
@@ -800,7 +800,7 @@ private fun Going(comers: List<Member>, meId: String?) {
     val green = PlanningKind.Trip.tint
     Text(
         label,
-        fontSize = 12.sp,
+        fontSize = 14.sp,
         fontWeight = FontWeight.ExtraBold,
         color = green.ink,
         modifier = Modifier
@@ -837,9 +837,9 @@ private fun TripCard(item: PlanningTrip, date: LocalDate, onClick: () -> Unit) {
     CardRow(onClick, stringResource(R.string.trips_open_action)) {
         val (day, of) = tripDay(trip, date)
         Tile(tint, spoken = stringResource(R.string.planning_v2_trip_day_spoken, day, of)) {
-            Text(stringResource(R.string.planning_v2_trip_day), color = tint.ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
-            Text(day.toString(), fontFamily = Fredoka, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, lineHeight = 26.sp, color = tint.ink)
-            Text(stringResource(R.string.planning_v2_trip_of, of), color = tint.ink, fontWeight = FontWeight.Bold, fontSize = 11.sp)
+            Text(stringResource(R.string.planning_v2_trip_day), color = tint.ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(day.toString(), fontFamily = titleFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, lineHeight = 26.sp, color = tint.ink)
+            Text(stringResource(R.string.planning_v2_trip_of, of), color = tint.ink, fontWeight = FontWeight.Bold, fontSize = 12.sp)
         }
         val (from, to) = tripRange(trip)
         CardBody(

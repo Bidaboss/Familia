@@ -6,6 +6,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -131,6 +132,15 @@ object FamiliaClay {
 
 /** The title font chosen on this phone, for the day headers. */
 val LocalTitleFont = staticCompositionLocalOf { TitleFont.Round }
+
+/**
+ * The « Police des titres » chosen on this phone, for a title drawn at its own size (Voyages,
+ * Planning, mises à jour…): never Fredoka written in hard, or Élégante and Sobre would not apply
+ * there (audit design, 03/12).
+ */
+val titleFontFamily: FontFamily
+    @Composable @ReadOnlyComposable
+    get() = LocalTitleFont.current.family
 
 /** Day headers of the planning: the title font and the day color of the theme (Argile: Fredoka, primary). */
 @Composable

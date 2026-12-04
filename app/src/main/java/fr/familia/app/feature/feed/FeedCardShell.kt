@@ -207,7 +207,7 @@ fun FeedTagLabel(tag: FeedTag, modifier: Modifier = Modifier) {
             .padding(horizontal = 10.dp, vertical = 4.dp)
             .clearAndSetSemantics { contentDescription = word },
     ) {
-        Text("${tag.emoji} $word", color = tag.ink, fontSize = 11.5.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text("${tag.emoji} $word", color = tag.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
     }
 }
 

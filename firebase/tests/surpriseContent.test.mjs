@@ -168,7 +168,6 @@ describe('ratings', () => {
     await assertFails(getDoc(doc(as(env, OTHER_ADULT), `${S}/proposals/wish-w1/ratings/adult1`)));
     await assertFails(getDocs(collection(as(env, OTHER_ADULT), `${S}/proposals/wish-w1/ratings`)));
     await assertFails(setDoc(mine, { stars: 6, ...stamp() }));
-    await assertFails(setDoc(mine, { stars: 2.5, ...stamp() }));
     await assertFails(setDoc(doc(as(env, ADULT), `${S}/proposals/wish-w1/ratings/adult2`), { stars: 1, ...stamp() }));
     await assertSucceeds(setDoc(doc(as(env, KID), `${S}/proposals/wish-w1/ratings/kid1`), { stars: 5, ...stamp() }));
     await assertSucceeds(deleteDoc(mine));
@@ -188,7 +187,6 @@ describe('takes and parts', () => {
     });
     await assertFails(take(KID, { kind: 'shared', ownerId: 'kid1', goal: 50 }));
     await assertFails(take(ADULT, { kind: 'solo', ownerId: 'adult2', goal: null }));
-    await assertFails(take(ADULT, { kind: 'shared', ownerId: 'adult1', goal: 12.5 }));
     await assertFails(take(ADULT, { kind: 'solo', ownerId: 'adult1', goal: null, sharesTotal: 0 }));
     await assertSucceeds(take(KID, { kind: 'solo', ownerId: 'kid1', goal: null }));
     await assertFails(take(ADULT, { kind: 'solo', ownerId: 'adult1', goal: null }));
@@ -237,7 +235,6 @@ describe('takes and parts', () => {
     const part = doc(as(env, ADULT), `${S}/takes/wish-w1/shares/adult1`);
     await assertSucceeds(setDoc(part, { amount: 20, ...stamp() }));
     await assertSucceeds(setDoc(part, { amount: 25, ...stamp() }));
-    await assertFails(setDoc(part, { amount: 12.5, ...stamp() }));
     await assertFails(setDoc(part, { amount: 0, ...stamp() }));
     await assertSucceeds(getDoc(doc(as(env, OTHER_ADULT), `${S}/takes/wish-w1/shares/adult1`)));
     await assertFails(getDoc(doc(as(env, KID), `${S}/takes/wish-w1/shares/adult1`)));

@@ -21,6 +21,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -168,41 +173,69 @@ fun DefisScreen(
             state.next?.let { (item, month) -> NextMonthTile(item, month) }
         }
     }
-    if (forestOpen && state != null) {
-        ForestSheet(state, onTree = { forestTree = it }, onDismiss = { forestOpen = false })
-    }
-    forestTree?.let { index ->
-        state?.forest?.firstOrNull { it.index == index }?.let { year ->
-            ModalBottomSheet(onDismissRequest = { forestTree = null }) {
-                Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    val species = DefiTreeSpecies.ofYear(year.index)
-                    Text(
-                        stringResource(R.string.defis_forest_year, stringResource(species.nameRes), year.start.year, year.end.year),
-                        style = MaterialTheme.typography.titleLarge,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
-                    )
-                    DefiTreeDrawing(species, 12, year.fruitedStages, year.animals, onAnimalTap = { animal = it }, modifier = Modifier.fillMaxWidth())
+    // One sheet whose content changes, with « ← » to go back (audit design, 03/12): never a sheet over
+    // a sheet. Forest → tree of a year → animal; an animal of the page opens alone, without « ← ».
+    if (state != null && (forestOpen || forestTree != null || animal != null)) {
+        val closeAll = {
+            animal = null
+            forestTree = null
+            forestOpen = false
+        }
+        val year = forestTree?.let { index -> state.forest.firstOrNull { it.index == index } }
+        val back: (() -> Unit)? = when {
+            animal != null && (year != null || forestOpen) -> ({ animal = null })
+            animal == null && year != null && forestOpen -> ({ forestTree = null })
+            else -> null
+        }
+        ModalBottomSheet(onDismissRequest = closeAll) {
+            BackHandler(enabled = back != null) { back?.invoke() }
+            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 24.dp)) {
+                if (back != null) {
+                    IconButton(onClick = back, modifier = Modifier.padding(start = 8.dp).size(56.dp)) {
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.action_back))
+                    }
+                }
+                val shown = animal
+                when {
+                    shown != null -> AnimalContent(shown)
+                    year != null -> YearTreeContent(year, onAnimal = { animal = it })
+                    else -> ForestContent(state, onTree = { forestTree = it })
                 }
             }
         }
     }
-    animal?.let { shown ->
-        ModalBottomSheet(onDismissRequest = { animal = null }) {
-            Column(
-                Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp).padding(bottom = 32.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Image(painterResource(shown.iconRes), contentDescription = null, modifier = Modifier.size(96.dp))
-                Text(
-                    stringResource(shown.nameRes),
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.semantics { heading() },
-                )
-            }
-        }
+}
+
+/** An animal of the tree, big, with its funny name. */
+@Composable
+private fun AnimalContent(shown: DefiAnimal) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Image(painterResource(shown.iconRes), contentDescription = null, modifier = Modifier.size(96.dp))
+        Text(
+            stringResource(shown.nameRes),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
+}
+
+/** The tree of a year of « Notre forêt », whole, its animals to touch. */
+@Composable
+private fun YearTreeContent(year: DefiYear, onAnimal: (DefiAnimal) -> Unit) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        val species = DefiTreeSpecies.ofYear(year.index)
+        Text(
+            stringResource(R.string.defis_forest_year, stringResource(species.nameRes), year.start.year, year.end.year),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() },
+        )
+        DefiTreeDrawing(species, 12, year.fruitedStages, year.animals, onAnimalTap = onAnimal, modifier = Modifier.fillMaxWidth())
     }
 }
 
@@ -257,7 +290,7 @@ private fun DefiCard(defi: MonthDefi, members: List<Member>, today: LocalDate, o
             }
         }
         if (defi.draft.sentence.isNotBlank()) {
-            Text(defi.draft.sentence, color = Color(0xFF3A2A1A), fontSize = 13.5.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(defi.draft.sentence, color = Color(0xFF3A2A1A), fontSize = 14.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (onShare != null) {
             Button(
@@ -293,7 +326,7 @@ private fun NextMonthTile(item: DefiItem, month: YearMonth) {
                 Text(
                     stringResource(R.string.defis_page_next_month, monthName).uppercase(),
                     color = Color.White.copy(alpha = 0.9f),
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.6.sp,
                 )
@@ -309,36 +342,34 @@ private fun NextMonthTile(item: DefiItem, month: YearMonth) {
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun ForestSheet(state: DefisPageState, onTree: (Int) -> Unit, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
-        Column(
-            Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+private fun ForestContent(state: DefisPageState, onTree: (Int) -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Text(
+            "🌲 " + stringResource(R.string.defis_page_forest),
+            style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics { heading() },
+        )
+        Row(
+            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(
-                "🌲 " + stringResource(R.string.defis_page_forest),
-                style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.semantics { heading() },
-            )
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                state.forest.forEach { year ->
-                    val species = DefiTreeSpecies.ofYear(year.index)
-                    val label = stringResource(R.string.defis_forest_year, stringResource(species.nameRes), year.start.year, year.end.year)
-                    Column(
-                        Modifier.width(150.dp).clip(RoundedCornerShape(20.dp)).clickable(onClickLabel = label) { onTree(year.index) },
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        DefiTreeDrawing(species, 12, year.fruitedStages, year.animals, onAnimalTap = { onTree(year.index) }, modifier = Modifier.fillMaxWidth())
-                        Text("${year.start.year}-${year.end.year}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
-                    }
+            state.forest.forEach { year ->
+                val species = DefiTreeSpecies.ofYear(year.index)
+                val label = stringResource(R.string.defis_forest_year, stringResource(species.nameRes), year.start.year, year.end.year)
+                Column(
+                    Modifier.width(150.dp).clip(RoundedCornerShape(20.dp)).clickable(onClickLabel = label) { onTree(year.index) },
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    DefiTreeDrawing(species, 12, year.fruitedStages, year.animals, onAnimalTap = { onTree(year.index) }, modifier = Modifier.fillMaxWidth())
+                    Text("${year.start.year}-${year.end.year}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                 }
             }
-            Text(stringResource(R.string.defis_forest_now), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
-            DefiTreeDrawing(state.species, state.year.stage, state.year.fruitedStages, state.year.animals, onAnimalTap = {}, modifier = Modifier.fillMaxWidth(0.6f))
         }
+        Text(stringResource(R.string.defis_forest_now), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        DefiTreeDrawing(state.species, state.year.stage, state.year.fruitedStages, state.year.animals, onAnimalTap = {}, modifier = Modifier.fillMaxWidth(0.6f))
     }
 }

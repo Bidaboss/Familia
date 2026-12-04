@@ -114,6 +114,7 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.rememberCoroutineScope
 import fr.familia.app.core.ui.Confirmation
+import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.ui.LocalSnackbarHost
 import fr.familia.app.core.ui.showConfirmation
 import kotlinx.coroutines.launch
@@ -684,6 +685,8 @@ fun FamiliaApp(
     val confirm: (Confirmation) -> Unit = { confirmation ->
         scope.launch { snackbar.showConfirmation(context.getString(confirmation.textRes)) }
     }
+    // The messages of the screens, in the same place (audit design: no Toast).
+    val say: (String) -> Unit = remember(snackbar, scope) { { message -> scope.launch { snackbar.showConfirmation(message) } } }
 
     // Time spent in the app (PRD, récit 1 nonies): counted on this phone, then sent once a day.
     val usageTracker = container?.usageTracker
@@ -732,6 +735,7 @@ fun FamiliaApp(
         LocalDiscoverOrder provides remember(appConfig?.discoverOrder) { Discover.order(appConfig?.discoverOrder.orEmpty()) },
         LocalInAppUpdater provides updater,
         LocalSnackbarHost provides snackbar,
+        LocalSay provides say,
         LocalPhotoStorage provides container?.photoStorage,
         LocalPhotoExtent provides photoExtent,
         // One blur for the screens on the photo (Accueil, Cadeaux): PhotoBackdrop feeds it, photoCard shows it.
@@ -959,10 +963,7 @@ fun FamiliaApp(
                         // Se souvenir en un seul lieu (récit 71): only with the fil on; off, nothing moves.
                         // No green note about the memories that moved (l'admin le 18/11, 23 h 47).
                         AllFamiliaScreen(
-                            modules = allModules(
-                                navController,
-                                reviewYear = openableReviewYear(LocalDate.now(), forCard = true),
-                            ),
+                            modules = allModules(navController),
                             onBack = { navController.popBackStack() },
                         )
                     }
@@ -984,6 +985,10 @@ fun FamiliaApp(
                             onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
                             onOpenTrips = ({ navController.navigate(TripsDestination) { launchSingleTop = true } }),
                             onOpenFeedPhotos = { month -> navController.navigate(FeedPhotosDestination(month.year, month.monthValue)) },
+                            // « Notre année » at the head of Albums (récit 143), on the same days it showed in Tout Familia.
+                            onOpenYear = openableReviewYear(LocalDate.now(), forCard = true)?.let { year ->
+                                { navController.navigate(YearInReviewDestination(year)) { launchSingleTop = true } }
+                            },
                         )
                     }
                     composable<AlbumGridDestination> { entry ->
@@ -1332,7 +1337,6 @@ fun FamiliaApp(
                             onEdit = { navController.navigate(EventEditDestination(eventId)) },
                             onOpenAlbum = { navController.navigate(EventAlbumDestination(eventId)) },
                             onOpenRecipe = ({ id -> navController.navigate(RecipeDetailDestination(id)) }),
-                            onNewPoll = { navController.navigate(EventPollEditDestination(eventId)) },
                             onOpenPoll = { id -> navController.navigate(PollDetailDestination(id)) },
                             onBack = { navController.popBackStack() },
                         )
@@ -2048,11 +2052,7 @@ private fun CompactNavigationBar(content: @Composable RowScope.() -> Unit) {
  * The modules of « Tout Familia » (récit 120). Comptes stays out for the 21 (DESIGN); Entraide, Bons
  * plans and On se prête are gone (récit 129 bis): a coup de main is asked by sondage.
  */
-private fun allModules(
-    navController: NavHostController,
-    /** « Notre année », findable all year long under « Se souvenir » (PRD rév. 259); null: not yet. */
-    reviewYear: Int? = null,
-): List<AllModule> = buildList {
+private fun allModules(navController: NavHostController): List<AllModule> = buildList {
     // Récit 120: one screen, in the order of ModuleSpec. Gone from the menu: La gazette (the Accueil),
     // Actualités, Souvenirs (it only opened my own page); « Qui est-ce ? » stays in « Se souvenir ».
     fun module(spec: ModuleSpec, badge: Int = 0, open: () -> Unit) {
@@ -2082,11 +2082,6 @@ private fun allModules(
     // No « Arbre » here any more: the tree lives in Famille > Arbre (brief Famille-recettes, règle 15 bis).
     module(ModuleSpec.Capsule) {
         navController.navigate(CapsulesDestination) { launchSingleTop = true }
-    }
-    reviewYear?.let { year ->
-        module(ModuleSpec.YearInReview) {
-            navController.navigate(YearInReviewDestination(year)) { launchSingleTop = true }
-        }
     }
     module(ModuleSpec.WhoIsIt) {
         navController.navigate(WhoIsItDestination) { launchSingleTop = true }

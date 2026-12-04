@@ -30,11 +30,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.Souvenir
 import fr.familia.app.core.model.SouvenirCounters
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.Fredoka
 import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.clayRelief
@@ -86,7 +86,7 @@ fun SouvenirMedal(
                     border = BorderStroke(2.dp, Color.White),
                     modifier = Modifier.align(Alignment.BottomCenter).offset(y = 0.dp),
                 ) {
-                    Text(stringResource(kind.badge), fontFamily = Fredoka, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
+                    Text(stringResource(kind.badge), fontFamily = titleFontFamily, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
                 }
             }
         }

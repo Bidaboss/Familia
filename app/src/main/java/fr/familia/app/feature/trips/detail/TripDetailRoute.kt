@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.feature.trips.list.TripPart
 
 import fr.familia.app.core.share.tripShare
@@ -25,7 +26,6 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.TripPlaceKind
 import java.time.ZoneId
-import android.widget.Toast
 import androidx.compose.runtime.rememberCoroutineScope
 import fr.familia.app.R
 import fr.familia.app.feature.trips.voice.VoiceNoteDialog
@@ -91,6 +91,7 @@ fun TripDetailRoute(
     val packingCount = (state as? TripDetailUiState.Success)?.let { success -> packingCount(success.items, bags) } ?: 0
     val album = rememberTripAlbum(container, currentMember, tripId)
     val context = LocalContext.current
+    val say = LocalSay.current
     val photos by album.uiState.collectAsStateWithLifecycle()
     val photoActions = rememberPhotoActions(album, onSeePhotos)
     // « Ajouter des photos » under a destination (récit 104, partie 2): the photos chosen are filed under it.
@@ -165,7 +166,7 @@ fun TripDetailRoute(
                 } catch (e: Exception) {
                     // The cover was not written: the file just sent is no longer needed.
                     saver.cleanUp(previous = sent, saved = before)
-                    Toast.makeText(context, R.string.trip_cover_own_failed, Toast.LENGTH_LONG).show()
+                    say(context.getString(R.string.trip_cover_own_failed))
                 } finally {
                     choosing = false
                 }
@@ -205,7 +206,7 @@ fun TripDetailRoute(
                     throw e
                 } catch (e: Exception) {
                     saver.cleanUp(previous = sent, saved = null)
-                    Toast.makeText(context, R.string.trip_cover_own_failed, Toast.LENGTH_LONG).show()
+                    say(context.getString(R.string.trip_cover_own_failed))
                 } finally {
                     choosingStep = false
                 }
@@ -276,7 +277,7 @@ fun TripDetailRoute(
                     } catch (e: kotlinx.coroutines.CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        Toast.makeText(context, R.string.day_choose_failed, Toast.LENGTH_LONG).show()
+                        say(context.getString(R.string.day_choose_failed))
                     }
                 }
             }
@@ -428,7 +429,7 @@ fun TripDetailRoute(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
-                        Toast.makeText(context, R.string.voice_send_failed, Toast.LENGTH_LONG).show()
+                        say(context.getString(R.string.voice_send_failed))
                     } finally {
                         file.delete()
                     }

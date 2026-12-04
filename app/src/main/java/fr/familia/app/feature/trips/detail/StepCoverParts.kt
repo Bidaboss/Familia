@@ -1,6 +1,5 @@
 package fr.familia.app.feature.trips.detail
 
-import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -48,6 +47,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.photo.StorageImage
@@ -75,6 +75,7 @@ internal fun StepCoverBanner(row: TimelineRow.Destination, actions: TimelineActi
     val point = step.lat?.let { lat -> step.lng?.let { GeoPoint(lat, it) } }
     val photos = actions.placePhotos
     val context = LocalContext.current
+    val say = LocalSay.current
     val scope = rememberCoroutineScope()
     var searching by remember(step.id) { mutableStateOf(false) }
     // « Chercher une photo automatiquement » (DESIGN-3, 03/12): forget the answer kept for the place,
@@ -82,13 +83,13 @@ internal fun StepCoverBanner(row: TimelineRow.Destination, actions: TimelineActi
     val searchAgain: () -> Unit = {
         if (photos != null && !searching) {
             searching = true
-            Toast.makeText(context, R.string.step_cover_searching, Toast.LENGTH_SHORT).show()
+            say(context.getString(R.string.step_cover_searching))
             scope.launch {
                 try {
                     photos.forget(name, point?.lat, point?.lng)
                     val found = photos.of(name, point?.lat, point?.lng)
                     CoverSearch.again(name)
-                    if (found == null) Toast.makeText(context, context.getString(R.string.step_cover_none, name), Toast.LENGTH_LONG).show()
+                    if (found == null) say(context.getString(R.string.step_cover_none, name))
                 } finally {
                     searching = false
                 }
