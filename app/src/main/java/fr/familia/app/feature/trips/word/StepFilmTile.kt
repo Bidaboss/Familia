@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.AutoAwesome
@@ -83,6 +82,8 @@ import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /** Each photo of the film of a step stays this long (récit 108, PRD 158). */
 const val STEP_FILM_SECONDS = 2.5
@@ -325,7 +326,7 @@ private fun AiFilmItem(onClick: () -> Unit) {
 }
 
 /** The dark of the tile when there is no photo yet. */
-private val CoverDark = Color(0xFF1F3B4D)
+private val CoverDark = Fam.Ink
 
 /**
  * The big tile of a film (outils D): its first photo, 150 dp high, a white ▶ in the middle, « Voir le
@@ -338,7 +339,7 @@ private fun FilmCover(cover: String?, title: String, line: String, enabled: Bool
         Modifier
             .fillMaxWidth()
             .height(150.dp)
-            .clip(RoundedCornerShape(18.dp))
+            .clip(FamRadius.CardShape)
             .background(CoverDark)
             .alpha(if (enabled) 1f else 0.55f),
     ) {

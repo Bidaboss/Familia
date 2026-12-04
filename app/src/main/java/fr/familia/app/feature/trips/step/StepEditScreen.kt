@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -25,7 +24,6 @@ import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -80,6 +78,9 @@ import fr.familia.app.feature.trips.stepTypeIcon
 import fr.familia.app.feature.trips.stepTypeLabel
 import java.time.LocalDate
 import java.time.LocalTime
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
 /** The parts of the form, in their order on the page, to go up to the first one to fix. */
 private enum class StepPart { Where, When, Note }
@@ -134,7 +135,7 @@ fun StepEditScreen(
         subtitle = editing?.takeIf { it.isNew }?.let { listOfNotNull(stepTypeLabel(it.form.type), it.trip?.title).joinToString(" · ") },
     ) {
         when (state) {
-            StepEditUiState.Loading, StepEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+            StepEditUiState.Loading, StepEditUiState.Done -> SkeletonList(Modifier.padding(16.dp), count = 3)
             StepEditUiState.Unavailable -> CompositionLocalProvider(LocalContentColor provides TripPathColors.Ink) {
                 EmptyState(
                     icon = Icons.Outlined.CardTravel,
@@ -261,7 +262,7 @@ private fun FormContent(
                 // Several lines, said by the hint, but never a field taller than 6 lines: it scrolls (règle 26).
                 minLines = 3,
                 maxLines = 6,
-                shape = RoundedCornerShape(16.dp),
+                shape = FamRadius.CardShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             )
@@ -270,7 +271,7 @@ private fun FormContent(
         }
 
         if (state.saveFailed) {
-            Surface(shape = RoundedCornerShape(16.dp), color = LocalClayColors.current.card) {
+            Surface(shape = FamRadius.CardShape, color = LocalClayColors.current.card) {
                 FormHint(stringResource(R.string.trip_save_failed), isError = true, modifier = Modifier.padding(14.dp))
             }
         }
@@ -280,9 +281,9 @@ private fun FormContent(
 }
 
 /** The cream edge of a field at rest, and its dark blue edge while typed (E-64 a): red only after a refused save. */
-private val FieldCream = Color(0xFFE6D9C6)
-private val FieldFocus = Color(0xFF1F3B4D)
-private val FieldExample = Color(0xFF5B6770)
+private val FieldCream = Fam.Sand
+private val FieldFocus = Fam.Ink
+private val FieldExample = Fam.InkSoft
 
 @Composable
 private fun tripFieldColors() = OutlinedTextFieldDefaults.colors(
@@ -312,7 +313,7 @@ private fun PlaceField(label: String, example: String, value: String, onValue: (
         isError = isError,
         singleLine = true,
         placeholder = { Text(example) },
-        shape = RoundedCornerShape(16.dp),
+        shape = FamRadius.CardShape,
         colors = tripFieldColors(),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics { contentDescription = label },
@@ -329,12 +330,12 @@ private fun TripReminder(trip: Trip) {
         stringResource(R.string.trip_step_in_trip, trip.title, dates),
         style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
         fontWeight = FontWeight.Bold,
-        color = Color(0xFF5B6770),
+        color = Fam.InkSoft,
         // E-64 (d): the whole line, never cut, however long the name of the trip.
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 40.dp)
-            .clip(RoundedCornerShape(26.dp))
+            .clip(FamRadius.LargeShape)
             .background(Color.White)
             .padding(horizontal = 16.dp, vertical = 9.dp),
     )
@@ -385,7 +386,7 @@ private fun ReminderBand() {
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(FamRadius.CardShape)
             .background(TripFormColors.IconBackground)
             .padding(12.dp),
         verticalAlignment = Alignment.Top,

@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
@@ -68,6 +67,8 @@ import fr.familia.app.feature.trips.place.placeKindLabel
 import fr.familia.app.feature.trips.word.PlaceAnecdoteTile
 import fr.familia.app.feature.trips.word.WeatherTimeLine
 import java.time.temporal.ChronoUnit
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /** What the page of a destination opens besides the timeline (fiche F5). */
 class DestinationLinks(
@@ -82,8 +83,8 @@ class DestinationLinks(
 private val Ink = TripSheetColors.Ink
 private val InkSoft = TripSheetColors.InkSoft
 private val Deep = TripSheetColors.Deep
-private val FieldBorder = Color(0xFFEDE3D5)
-private val EditRound = Color(0xFFEFF3F6)
+private val FieldBorder = Fam.Line
+private val EditRound = Fam.Sand
 
 /**
  * The page of a destination touched in « Le trajet » (fiche F5), in the sheet over the map zoomed on
@@ -238,7 +239,7 @@ private fun DestinationCard(
 private fun DayField(label: String, day: String, onClick: (() -> Unit)?, modifier: Modifier, described: String? = null) {
     // Vague 2: the label inside the field, as on « Dates du voyage »; the departure, which can change, has the dark edge.
     Column(modifier) {
-        val shape = RoundedCornerShape(14.dp)
+        val shape = FamRadius.CardShape
         Column(
             Modifier
                 .fillMaxWidth()
@@ -299,7 +300,7 @@ private fun Souvenirs(row: TimelineRow.Destination, name: String, actions: Timel
 
 @Composable
 private fun WhiteCard(content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(24.dp), color = Color.White, contentColor = Ink, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = Ink, modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
     }
 }
@@ -325,8 +326,8 @@ private fun DestinationBar(destinations: List<TimelineRow.Destination>, stayId: 
         Row(
             Modifier
                 .fillMaxWidth()
-                .shadow(6.dp, RoundedCornerShape(32.dp))
-                .background(Color.White.copy(alpha = 0.96f), RoundedCornerShape(32.dp))
+                .shadow(6.dp, FamRadius.LargeShape)
+                .background(Color.White.copy(alpha = 0.96f), FamRadius.LargeShape)
                 .padding(4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

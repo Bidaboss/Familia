@@ -113,10 +113,12 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Locale
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.rememberFabScroll
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
 /** One trip: its dates, who takes part, the steps and « bien arrivé ». Stateless. */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -215,7 +217,7 @@ fun TripDetailScreen(
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
-                TripDetailUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
+                TripDetailUiState.Loading -> SkeletonList(Modifier.padding(16.dp))
                 TripDetailUiState.Missing -> EmptyState(
                     icon = Icons.Outlined.CardTravel,
                     title = stringResource(R.string.trip_missing_title),
@@ -473,7 +475,7 @@ private fun PathContent(
         Modifier
             .align(Alignment.BottomCenter)
             .fillMaxWidth()
-            .then(if (mapLayout) Modifier.height(sheetHeight).clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(TripPathColors.Sky).sheetDrag(level) { level = it.coerceIn(0, 2) } else Modifier.fillMaxSize()),
+            .then(if (mapLayout) Modifier.height(sheetHeight).clip(RoundedCornerShape(topStart = FamRadius.Large, topEnd = FamRadius.Large)).background(TripPathColors.Sky).sheetDrag(level) { level = it.coerceIn(0, 2) } else Modifier.fillMaxSize()),
     ) {
     if (!mapLayout) {
         TripHeader(
@@ -594,7 +596,7 @@ internal fun SheetHandle(level: Int, onLevel: (Int) -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         // Fiche F1 §2: a grey bar of 44 × 5 dp; on the whole screen an arrow at the top left instead.
-        if (level < 2) Box(Modifier.size(width = 44.dp, height = 5.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFF9FB2BD)))
+        if (level < 2) Box(Modifier.size(width = 44.dp, height = 5.dp).clip(FamRadius.Circle).background(Fam.Edge))
         if (level == 2) {
             androidx.compose.material3.IconButton(onClick = { onLevel(1) }, modifier = Modifier.align(Alignment.CenterStart).padding(start = 8.dp).size(56.dp)) {
                 androidx.compose.material3.Icon(

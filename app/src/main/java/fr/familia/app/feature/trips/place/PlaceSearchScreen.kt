@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -48,6 +47,7 @@ import fr.familia.app.feature.trips.TripFormScaffold
 import fr.familia.app.feature.trips.TripSearchField
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.map.LocalBackdropHeader
+import fr.familia.app.core.theme.FamRadius
 
 /**
  * The search dedicated to each kind of place (récit 103, règle 20): a field, the places found
@@ -119,7 +119,7 @@ fun PlaceSearchScreen(
             when (val results = state.results) {
                 PlaceSearchResults.Loading -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     repeat(3) {
-                        Box(Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(16.dp)).background(Color.White.copy(alpha = 0.6f)))
+                        Box(Modifier.fillMaxWidth().height(56.dp).clip(FamRadius.CardShape).background(Color.White.copy(alpha = 0.6f)))
                     }
                     SkyHint(stringResource(R.string.place_search_loading))
                 }
@@ -177,7 +177,7 @@ private fun SearchRow(icon: ImageVector, title: String, detail: String, onClick:
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(16.dp))
+            .clip(FamRadius.CardShape)
             .background(Color.White)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),

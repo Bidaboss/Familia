@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
@@ -70,7 +69,6 @@ import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.keepPhotoAccess
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.video.AndroidVideoPublisher
 import fr.familia.app.feature.trips.TripPage
@@ -86,9 +84,12 @@ import kotlinx.coroutines.launch
 import fr.familia.app.feature.trips.story.end.TripEndFilmSection
 import java.time.LocalDate
 import java.time.ZoneId
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
-private val Soft = Color(0xFF46606E)
-private val Orange = Color(0xFFE07B39)
+private val Soft = Fam.InkSoft
+private val Orange = Fam.Accent
 private val TodayCream = Color(0xFFFFF4E8)
 private val PastCard = Color(0xFFF3F8FB)
 private val ComingCard = Color(0xFFE9F1F5)
@@ -147,7 +148,7 @@ fun TripStoriesRoute(
 
     val success = state as? TripDetailUiState.Success
     if (success == null) {
-        TripPage(title = stringResource(R.string.stories_title), onBack = onBack) { LoadingState() }
+        TripPage(title = stringResource(R.string.stories_title), onBack = onBack) { SkeletonList() }
         return
     }
     val trip = success.trip
@@ -247,7 +248,7 @@ fun StoriesScreen(
     TripPage(title = stringResource(R.string.stories_title), subtitle = subtitle, onBack = onBack) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (top != null) item(key = "end") { top() }
-            if (failed) item(key = "failed") { Text(stringResource(R.string.stories_failed), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFB3261E)) }
+            if (failed) item(key = "failed") { Text(stringResource(R.string.stories_failed), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Fam.Danger) }
             if (rows.none { it !is StoryDay.Row.Coming }) {
                 item(key = "none") { Text(stringResource(R.string.stories_none), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(4.dp)) }
             }
@@ -283,7 +284,7 @@ private fun TodayCard(
 ) {
     val story = row.story
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(TodayCream).border(2.dp, Orange, RoundedCornerShape(22.dp)).padding(10.dp),
+        Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(TodayCream).border(2.dp, Orange, FamRadius.LargeShape).padding(10.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -341,7 +342,7 @@ private fun CreatorMenu(story: TripStory, onCaption: (TripStory, String) -> Unit
                 modifier = Modifier.heightIn(min = 56.dp),
             )
             DropdownMenuItem(
-                text = { Text(stringResource(R.string.stories_remove_all), fontWeight = FontWeight.ExtraBold, color = Color(0xFFB3261E)) },
+                text = { Text(stringResource(R.string.stories_remove_all), fontWeight = FontWeight.ExtraBold, color = Fam.Danger) },
                 onClick = { open = false; confirm = true },
                 modifier = Modifier.heightIn(min = 56.dp),
             )
@@ -369,7 +370,7 @@ private fun CreatorMenu(story: TripStory, onCaption: (TripStory, String) -> Unit
             onDismissRequest = { confirm = false },
             title = { Text(stringResource(R.string.stories_remove_all_title)) },
             text = { Text(stringResource(R.string.stories_remove_all_body)) },
-            confirmButton = { TextButton(onClick = { onRemoveAll(story); confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.stories_remove_all_confirm), color = Color(0xFFB3261E)) } },
+            confirmButton = { TextButton(onClick = { onRemoveAll(story); confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.stories_remove_all_confirm), color = Fam.Danger) } },
             dismissButton = { TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
@@ -378,9 +379,9 @@ private fun CreatorMenu(story: TripStory, onCaption: (TripStory, String) -> Unit
 /** One of my elements, its ✕ in red at the corner: the whole tile takes it out (56 dp). */
 @Composable
 private fun MineTile(path: String?, label: String, onRemove: () -> Unit) {
-    Box(Modifier.size(56.dp).clip(RoundedCornerShape(10.dp)).clickable(role = Role.Button, onClickLabel = label, onClick = onRemove)) {
+    Box(Modifier.size(56.dp).clip(FamRadius.SmallShape).clickable(role = Role.Button, onClickLabel = label, onClick = onRemove)) {
         if (path != null) StorageImage(path = path, contentDescription = label, modifier = Modifier.fillMaxSize())
-        Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(18.dp).clip(CircleShape).background(Color(0xFFD64541)), contentAlignment = Alignment.Center) {
+        Box(Modifier.align(Alignment.TopEnd).padding(3.dp).size(18.dp).clip(CircleShape).background(Fam.Danger), contentAlignment = Alignment.Center) {
             Icon(Icons.Filled.Close, contentDescription = null, tint = Color.White, modifier = Modifier.size(12.dp))
         }
     }
@@ -394,7 +395,7 @@ private fun PastCard(trip: Trip, story: TripStory, place: String?, folder: Strin
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(22.dp))
+            .clip(FamRadius.LargeShape)
             .background(PastCard)
             .then(if (onPlay != null) Modifier.clickable(role = Role.Button, onClickLabel = play) { onPlay(story) } else Modifier)
             .padding(10.dp),
@@ -414,10 +415,10 @@ private fun PastCard(trip: Trip, story: TripStory, place: String?, folder: Strin
 private fun ComingCard(trip: Trip, day: LocalDate) {
     val label = frenchDate(day, "EEE d MMMM").replaceFirstChar { it.titlecase(java.util.Locale.FRANCE) }
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(ComingCard).padding(10.dp).alpha(0.6f),
+        Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(ComingCard).padding(10.dp).alpha(0.6f),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(width = 76.dp, height = 92.dp).clip(RoundedCornerShape(14.dp)).background(Color.White.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(width = 76.dp, height = 92.dp).clip(FamRadius.CardShape).background(Color.White.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
             Text("🌅", fontSize = 24.sp)
         }
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
@@ -430,7 +431,7 @@ private fun ComingCard(trip: Trip, day: LocalDate) {
 /** The cover of a story, 76 × 92 dp. */
 @Composable
 private fun Cover(path: String?) {
-    Box(Modifier.size(width = 76.dp, height = 92.dp).clip(RoundedCornerShape(14.dp)).background(Color.White)) {
+    Box(Modifier.size(width = 76.dp, height = 92.dp).clip(FamRadius.CardShape).background(Color.White)) {
         if (path != null) StorageImage(path = path, contentDescription = null, modifier = Modifier.fillMaxSize())
         else Text("📷", fontSize = 24.sp, modifier = Modifier.align(Alignment.Center))
     }
@@ -442,13 +443,13 @@ internal fun DarkButton(text: String, modifier: Modifier = Modifier, light: Bool
     Box(
         modifier
             .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(28.dp))
-            .background(if (light) Color.White else Color(0xFF17333F))
-            .then(if (light) Modifier.border(1.5.dp, Color(0xFF17333F), RoundedCornerShape(28.dp)) else Modifier)
+            .clip(FamRadius.Circle)
+            .background(if (light) Color.White else Fam.Ink)
+            .then(if (light) Modifier.border(1.5.dp, Fam.Ink, FamRadius.Circle) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = if (light) Color(0xFF17333F) else Color.White, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = if (light) Fam.Ink else Color.White, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

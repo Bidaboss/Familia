@@ -41,7 +41,6 @@ import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.detail.ChecklistActions
 import fr.familia.app.feature.trips.detail.TripChecklist
@@ -49,6 +48,7 @@ import fr.familia.app.feature.trips.detail.TripDetailUiState
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.checklistActions
+import fr.familia.app.core.ui.SkeletonList
 
 /** The number on the round « Valise »: what is left in my bag, plus the lines nobody has taken. */
 fun packingCount(items: List<fr.familia.app.core.model.TripItem>, bags: PackingUiState): Int =
@@ -95,7 +95,7 @@ fun TripPackingScreen(
     val success = state as? TripDetailUiState.Success
     TripPage(title = stringResource(R.string.packing_screen_title), subtitle = success?.trip?.title, onBack = onBack) {
         if (success == null) {
-            LoadingState()
+            SkeletonList()
             return@TripPage
         }
         // « À prévoir » is for those who go (récit 86).

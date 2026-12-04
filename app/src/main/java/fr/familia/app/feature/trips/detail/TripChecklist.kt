@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.IconButton
-import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
@@ -61,6 +60,7 @@ import fr.familia.app.core.ui.form.PersonChoice
 import fr.familia.app.feature.trips.TripPageCard
 import fr.familia.app.feature.trips.TripPageCheck
 import fr.familia.app.feature.trips.TripPageLink
+import fr.familia.app.core.theme.Fam
 
 /** What the checklist can do; only a participant gets the changing ones. */
 data class ChecklistActions(
@@ -204,8 +204,8 @@ private fun PageTake(item: TripItem, actions: ChecklistActions, isParticipant: B
     }
 }
 
-private val TakePill = Color(0xFFEFF3F6)
-private val PageLine = Color(0xFFE3E9ED)
+private val TakePill = Fam.Sand
+private val PageLine = Fam.Line
 
 @Composable
 private fun ItemRow(

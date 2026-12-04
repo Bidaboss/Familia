@@ -21,7 +21,6 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -30,7 +29,6 @@ import androidx.compose.material.icons.outlined.CardTravel
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -107,6 +105,9 @@ import fr.familia.app.feature.trips.list.MiniLandscape
 import fr.familia.app.feature.trips.list.tripLength
 import fr.familia.app.feature.trips.list.tripRangeEnds
 import java.time.LocalDate
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
 /** The parts of the form, in their order on the page, to go up to the first one to fix. */
 private enum class TripPart { Trip, Who }
@@ -159,7 +160,7 @@ fun TripEditScreen(
         inSheet = inSheet,
     ) {
         when (state) {
-            TripEditUiState.Loading, is TripEditUiState.Done -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+            TripEditUiState.Loading, is TripEditUiState.Done -> SkeletonList(Modifier.padding(16.dp), count = 3)
             TripEditUiState.Unavailable -> CompositionLocalProvider(LocalContentColor provides TripPathColors.Ink) {
                 EmptyState(
                     icon = Icons.Outlined.CardTravel,
@@ -208,7 +209,7 @@ private fun FormContent(
                 onValueChange = { value -> onChange { it.copy(title = value) } },
                 isError = TripFormError.TitleMissing in errors || TripFormError.TitleTooLong in errors,
                 singleLine = true,
-                shape = RoundedCornerShape(16.dp),
+                shape = FamRadius.CardShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = titleLabel },
             )
@@ -237,7 +238,7 @@ private fun FormContent(
                     value = form.shipName,
                     onValueChange = { value -> onChange { it.copy(shipName = value.take(fr.familia.app.core.model.MAX_SHIP_NAME)) } },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = FamRadius.CardShape,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = shipLabel },
                 )
@@ -282,7 +283,7 @@ private fun FormContent(
         }
 
         if (state.saveFailed) {
-            Surface(shape = RoundedCornerShape(16.dp), color = LocalClayColors.current.card) {
+            Surface(shape = FamRadius.CardShape, color = LocalClayColors.current.card) {
                 FormHint(stringResource(R.string.trip_save_failed), isError = true, modifier = Modifier.padding(14.dp))
             }
         }
@@ -300,7 +301,7 @@ private fun PreviewBanner(form: TripForm, cover: (@Composable (Modifier) -> Unit
             Modifier
                 .align(Alignment.BottomStart)
                 .padding(12.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(FamRadius.CardShape)
                 .background(Color.White)
                 .padding(horizontal = 14.dp, vertical = 8.dp),
         ) {
@@ -408,9 +409,9 @@ internal fun tripActionEnabled(form: TripForm, isNew: Boolean, hasChanges: Boole
 internal fun openedHouseholds(groups: List<PickGroup>, locked: Set<String>, isNew: Boolean): Set<String> =
     if (!isNew) emptySet() else groups.filter { group -> group.members.any { it.id in locked } }.map { it.name }.toSet()
 
-private val PillChosen = Color(0xFFDDEFF7)
-private val PillChosenBorder = Color(0xFF8A5A3C)
-private val PillBorder = Color(0xFFE5DCCF)
+private val PillChosen = Fam.TripSky
+private val PillChosenBorder = Fam.Accent
+private val PillBorder = Fam.Line
 
 /**
  * « Qui part ? » (formulaire du voyage v1): a household per line, folded, its box for the whole
@@ -482,9 +483,9 @@ private fun PersonPill(member: Member, chosen: Boolean, enabled: Boolean, onClic
         Row(
             Modifier
                 .heightIn(min = 44.dp)
-                .clip(RoundedCornerShape(22.dp))
+                .clip(FamRadius.LargeShape)
                 .background(if (chosen) PillChosen else Color.White)
-                .border(if (chosen) 2.dp else 1.dp, if (chosen) PillChosenBorder else PillBorder, RoundedCornerShape(22.dp))
+                .border(if (chosen) 2.dp else 1.dp, if (chosen) PillChosenBorder else PillBorder, FamRadius.LargeShape)
                 .padding(start = 5.dp, end = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),

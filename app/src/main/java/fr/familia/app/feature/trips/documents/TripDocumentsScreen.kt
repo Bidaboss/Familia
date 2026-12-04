@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.triStateToggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.MoreHoriz
@@ -88,7 +87,6 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.core.ui.HouseholdMemberPicker
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.householdState
 import fr.familia.app.core.ui.toggleHousehold
@@ -107,6 +105,10 @@ import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
 /** « Documents » of [tripId] (récit 105, règle 41), for those who go only. */
 @Composable
@@ -275,7 +277,7 @@ fun TripDocumentsScreen(
     }
     TripPage(title = stringResource(R.string.documents_title), onBack = onBack, action = action) {
         if (loading && allowed) {
-            LoadingState()
+            SkeletonList()
             return@TripPage
         }
         Column(
@@ -382,7 +384,7 @@ private fun OfflineLine(look: OfflineLook, onKeep: () -> Unit) {
     when {
         look.reason == OfflineReason.Soon -> Text(stringResource(R.string.documents_offline_soon_hint), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
         look.reason == OfflineReason.Kept -> Text(stringResource(R.string.documents_offline_kept_hint), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
-        look.canKeep -> Surface(shape = RoundedCornerShape(16.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+        look.canKeep -> Surface(shape = FamRadius.CardShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(stringResource(R.string.documents_offline_keep_hint), fontSize = 14.sp)
                 OutlinedButton(
@@ -396,11 +398,11 @@ private fun OfflineLine(look: OfflineLook, onKeep: () -> Unit) {
 }
 
 /** The green of « ✓ Disponible sans réseau », readable on white. */
-private val OfflineGreen = Color(0xFF1F5C3C)
+private val OfflineGreen = Fam.Success
 
 /** The pale blue of the square behind the icon, and the red of the ✕ (fiche F3). */
-private val DocumentIconBlue = Color(0xFFEAF6FB)
-private val DocumentRed = Color(0xFFC62828)
+private val DocumentIconBlue = FamPastels[0]
+private val DocumentRed = Fam.Danger
 
 /**
  * A white row (vague 2 C): the round pastille of its kind, the title, « Ajouté par … · 2 déc. », who
@@ -419,7 +421,7 @@ private fun DocumentRow(
 ) {
     val open = stringResource(R.string.documents_open, document.title)
     val variant = TripPathColors.Ink.copy(alpha = 0.7f)
-    Surface(shape = RoundedCornerShape(20.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 72.dp)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -505,7 +507,7 @@ internal fun documentDay(createdAt: Instant?, zone: ZoneId = ZoneId.systemDefaul
     createdAt?.atZone(zone)?.format(DocumentDay)
 
 private val DocumentDay: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMM", Locale.FRENCH)
-private val MenuRound = Color(0xFFEFF3F6)
+private val MenuRound = Fam.Sand
 
 
 /**

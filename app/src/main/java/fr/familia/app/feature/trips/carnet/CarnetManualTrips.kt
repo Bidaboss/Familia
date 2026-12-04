@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
@@ -50,6 +49,8 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /** « sept. 2026 » under the name of a trip. */
 private val shortMonthYear = DateTimeFormatter.ofPattern("MMM yyyy", Locale.FRENCH)
@@ -58,7 +59,7 @@ private val shortMonthYear = DateTimeFormatter.ofPattern("MMM yyyy", Locale.FREN
 private const val FOLDED = 3
 
 /** The liseré of a trip's card. */
-private val Rim = Color(0xFFF0E2D2)
+private val Rim = Fam.Line
 
 /**
  * The name of a place as the carnet shows it: without the postal code the geocoder sometimes gives
@@ -89,7 +90,7 @@ internal fun ManualTripCard(
 ) {
     key(trip.places.first().id) {
         var open by rememberSaveable { mutableStateOf(false) }
-        val shape = RoundedCornerShape(24.dp)
+        val shape = FamRadius.LargeShape
         val editDescribed = stringResource(R.string.carnet_edit_described, trip.title)
         Column(
             Modifier.fillMaxWidth().clip(shape).background(CarnetColors.Paper).border(1.5.dp, Rim, shape)
@@ -209,7 +210,7 @@ private fun StopLine(name: String, days: Int, first: Boolean, last: Boolean) {
         }
         Text(name, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, color = CarnetColors.Ink, modifier = Modifier.weight(1f).padding(start = 10.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.width(8.dp))
-        Box(Modifier.clip(RoundedCornerShape(10.dp)).background(CarnetColors.Sand.copy(alpha = 0.7f)).padding(horizontal = 8.dp, vertical = 2.dp)) {
+        Box(Modifier.clip(FamRadius.SmallShape).background(CarnetColors.Sand.copy(alpha = 0.7f)).padding(horizontal = 8.dp, vertical = 2.dp)) {
             Text(daysText, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = CarnetColors.Ink)
         }
     }

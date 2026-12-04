@@ -85,9 +85,11 @@ import fr.familia.app.feature.trips.list.TripsGlobe
 import fr.familia.app.feature.trips.list.talkBackOn
 import fr.familia.app.feature.trips.map.GeoPoint
 import fr.familia.app.feature.trips.map.GlobeHealth
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /** The grey blue of « Continuer » while no place is chosen (fiche F4). */
-private val ContinueOff = Color(0xFF8E979D)
+private val ContinueOff = Fam.Edge
 private val Night = Brush.verticalGradient(listOf(Color(0xFF0B1F45), Color(0xFF050B1A)))
 
 /**
@@ -146,7 +148,7 @@ fun TripDestinationScreen(
                 .align(Alignment.BottomCenter)
                 .fillMaxWidth()
                 .height(sheetHeight)
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                .clip(RoundedCornerShape(topStart = FamRadius.Large, topEnd = FamRadius.Large))
                 .background(TripPathColors.Sky)
                 .then(if (full) Modifier.statusBarsPadding() else Modifier)
                 .imePadding(),
@@ -162,7 +164,7 @@ fun TripDestinationScreen(
                 when (search) {
                     DestinationSearch.Searching -> SheetHint(stringResource(R.string.trip_destination_searching))
                     DestinationSearch.NothingFound -> SheetHint(stringResource(R.string.trip_destination_none), isError = true)
-                    is DestinationSearch.Found -> Surface(shape = RoundedCornerShape(20.dp), color = Color.White, contentColor = TripPathColors.Ink) {
+                    is DestinationSearch.Found -> Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = TripPathColors.Ink) {
                         Column(Modifier.selectableGroup()) {
                             search.places.forEachIndexed { index, place ->
                                 if (index > 0) HorizontalDivider(color = RowLine)
@@ -188,7 +190,7 @@ fun TripDestinationScreen(
                 Button(
                     onClick = onContinue,
                     enabled = chosen != null,
-                    shape = RoundedCornerShape(28.dp),
+                    shape = FamRadius.Circle,
                     colors = ButtonDefaults.buttonColors(
                         containerColor = TripPathColors.Ink,
                         contentColor = Color.White,
@@ -209,7 +211,7 @@ private fun SheetHint(text: String, isError: Boolean = false) {
         text,
         fontSize = 14.sp,
         fontWeight = if (isError) FontWeight.Bold else FontWeight.Normal,
-        color = if (isError) Color(0xFFB3261E) else TripPathColors.Ink.copy(alpha = 0.8f),
+        color = if (isError) Fam.Danger else TripPathColors.Ink.copy(alpha = 0.8f),
         modifier = if (isError) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
     )
 }
@@ -245,7 +247,7 @@ private fun Grip(raised: Boolean, onToggle: () -> Unit) {
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Box(Modifier.size(width = 44.dp, height = 5.dp).background(Color(0xFF9FB2BD), RoundedCornerShape(3.dp)))
+        Box(Modifier.size(width = 44.dp, height = 5.dp).background(Fam.Edge, FamRadius.Circle))
     }
 }
 
@@ -267,16 +269,16 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onSearch
                 Modifier
                     .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .background(Color.White, RoundedCornerShape(28.dp))
+                    .background(Color.White, FamRadius.Circle)
                     // Vague 2 C: the dark edge of the search, as in « Nouvelle destination ».
-                    .border(2.dp, TripPathColors.Ink, RoundedCornerShape(28.dp))
+                    .border(2.dp, TripPathColors.Ink, FamRadius.Circle)
                     .padding(horizontal = 16.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Icon(Icons.Outlined.Search, contentDescription = null, tint = TripPathColors.Ink)
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text(label, fontSize = 16.sp, color = TripPathColors.Ink.copy(alpha = 0.6f))
+                    if (query.isEmpty()) Text(label, fontSize = 16.sp, color = Fam.InkSoft)
                     field()
                 }
             }
@@ -312,10 +314,10 @@ private fun PlaceRow(place: Place, selected: Boolean, onPick: () -> Unit) {
                 Text(subtitle, fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Color(0xFF9FB2BD))
+        Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Fam.Edge)
     }
 }
 
-private val PinBackground = Color(0xFFEFF3F6)
-private val PinRed = Color(0xFFD9534F)
-private val RowLine = Color(0xFFE3E9ED)
+private val PinBackground = Fam.Sand
+private val PinRed = Fam.Danger
+private val RowLine = Fam.Line

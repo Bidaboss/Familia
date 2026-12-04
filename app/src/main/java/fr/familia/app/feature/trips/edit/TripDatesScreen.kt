@@ -20,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Surface
@@ -68,6 +67,8 @@ import java.time.format.TextStyle
 import java.time.temporal.ChronoUnit
 import java.util.Locale
 import kotlinx.coroutines.delay
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /** The days chosen so far: the start alone after one touch, both after two. */
 data class DateRange(val start: LocalDate?, val end: LocalDate?) {
@@ -126,11 +127,11 @@ fun calendarLines(first: YearMonth, last: YearMonth): List<CalendarLine> {
  * the first and last days in dark blue.
  */
 private val Cream = TripPathColors.Sky
-private val Ink = Color(0xFF1E1B18)
-private val InRange = Color(0xFFDDEFF7)
-private val Ends = Color(0xFF1F3B4D)
-private val FieldEdge = Color(0xFF1F3B4D)
-private val SaveDisabled = Color(0xFF8E979D)
+private val Ink = Fam.Ink
+private val InRange = Fam.TripSky
+private val Ends = Fam.Ink
+private val FieldEdge = Fam.Ink
+private val SaveDisabled = Fam.Edge
 
 private val headerDate = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.FRANCE)
 private val monthName = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRANCE)
@@ -213,7 +214,7 @@ fun TripDatesScreen(
                     Button(
                         onClick = { if (chosenStart != null && chosenEnd != null) onSave(chosenStart, chosenEnd) },
                         enabled = range.complete && !closing,
-                        shape = RoundedCornerShape(28.dp),
+                        shape = FamRadius.Circle,
                         colors = ButtonDefaults.buttonColors(
                             containerColor = Ink,
                             contentColor = Color.White,
@@ -226,7 +227,7 @@ fun TripDatesScreen(
                 // Vague 2 D: « Départ » and « Retour » as two fields on a white card, the nights always under them.
                 Column(
                     Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp)
-                        .clip(RoundedCornerShape(20.dp)).background(Color.White).padding(12.dp),
+                        .clip(FamRadius.LargeShape).background(Color.White).padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -261,7 +262,7 @@ fun TripDatesScreen(
                 }
             }
             LazyColumn(
-                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).clip(RoundedCornerShape(20.dp)).background(Color.White),
+                Modifier.weight(1f).fillMaxWidth().padding(horizontal = 16.dp).clip(FamRadius.LargeShape).background(Color.White),
                 state = listState,
             ) {
                 items(lines, key = { line -> line.key() }) { line ->
@@ -297,7 +298,7 @@ fun TripDatesScreen(
                         onClick = { closing = false; range = DateRange(null, null) },
                         enabled = range.start != null && !fixedStart,
                         modifier = Modifier.heightIn(min = 56.dp),
-                        colors = ButtonDefaults.textButtonColors(contentColor = Color(0xFF1F3B4D)),
+                        colors = ButtonDefaults.textButtonColors(contentColor = Fam.Ink),
                     ) {
                         Text(stringResource(R.string.trip_dates_clear), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline)
                     }
@@ -318,7 +319,7 @@ private fun HeaderDay(label: String, day: LocalDate?, modifier: Modifier) {
     Column(
         modifier
             .heightIn(min = 56.dp)
-            .border(1.5.dp, FieldEdge, RoundedCornerShape(14.dp))
+            .border(1.5.dp, FieldEdge, FamRadius.CardShape)
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .semantics(mergeDescendants = true) {},
     ) {
@@ -371,7 +372,7 @@ private fun DayCell(day: LocalDate, range: DateRange, past: Boolean, enabled: Bo
             fontWeight = FontWeight.ExtraBold,
             color = when {
                 isStart || isEnd -> Color.White
-                past -> Ink.copy(alpha = 0.6f)
+                past -> Fam.InkSoft
                 else -> Ink
             },
             modifier = Modifier.clearAndSetSemantics { },

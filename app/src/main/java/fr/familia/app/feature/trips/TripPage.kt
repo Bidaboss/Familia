@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -55,6 +54,8 @@ import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.detail.TripPathColors
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
 
 /** The bottom button of a [TripPage]: the one full button of the screen (fiche F3). */
 class TripPageAction(val text: String, val onClick: () -> Unit, val enabled: Boolean = true, val busy: Boolean = false)
@@ -122,7 +123,7 @@ internal fun TripPage(
 /** The white card of a [TripPage] (fiche F3: radius 26), in the ink of the trips. */
 @Composable
 internal fun TripPageCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = RoundedCornerShape(26.dp), color = Color.White, contentColor = TripPathColors.Ink, modifier = modifier.fillMaxWidth()) {
+    Surface(shape = FamRadius.LargeShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = modifier.fillMaxWidth()) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 10.dp), content = content)
     }
 }
@@ -133,7 +134,7 @@ internal fun TripPageCard(modifier: Modifier = Modifier, content: @Composable Co
  */
 @Composable
 internal fun TripPageCheck(checked: Boolean) {
-    val shape = RoundedCornerShape(7.dp)
+    val shape = FamRadius.SmallShape
     Box(
         Modifier
             .size(24.dp)
@@ -177,7 +178,7 @@ internal fun TripPageField(
     /** A pasted answer is easier to read in a font of fixed width (enrichir B). */
     monospace: Boolean = false,
 ) {
-    val shape = RoundedCornerShape(16.dp)
+    val shape = FamRadius.CardShape
     Column(modifier.fillMaxWidth()) {
         Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, modifier = Modifier.padding(bottom = 4.dp))
         BasicTextField(
@@ -212,7 +213,7 @@ internal fun TripPageField(
  */
 @Composable
 internal fun TripSearchField(label: String, value: String, onValueChange: (String) -> Unit, modifier: Modifier = Modifier) {
-    val shape = RoundedCornerShape(20.dp)
+    val shape = FamRadius.LargeShape
     BasicTextField(
         value = value,
         onValueChange = onValueChange,
@@ -234,7 +235,7 @@ internal fun TripSearchField(label: String, value: String, onValueChange: (Strin
             ) {
                 Icon(Icons.Outlined.Search, contentDescription = null, tint = TripPathColors.Ink)
                 Box(Modifier.weight(1f)) {
-                    if (value.isEmpty()) Text(label, fontSize = 16.sp, color = TripPathColors.Ink.copy(alpha = 0.6f))
+                    if (value.isEmpty()) Text(label, fontSize = 16.sp, color = Fam.InkSoft)
                     field()
                 }
             }

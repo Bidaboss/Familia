@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.EmojiEvents
@@ -67,7 +66,6 @@ import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.TravelPlace
 import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.LoadingState
 import java.text.NumberFormat
 import java.time.format.DateTimeFormatter
 import java.util.Locale
@@ -75,6 +73,9 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.rememberFabScroll
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.SkeletonList
 
 /**
  * The colors of the carnet (règle 36): « moins jaune », the cream, night blue and coral of the
@@ -82,8 +83,8 @@ import fr.familia.app.core.ui.rememberFabScroll
  */
 internal object CarnetColors {
     val Page = Color(0xFFFBF3E6)
-    val Ink = Color(0xFF1F3B4D)
-    val Soft = Color(0xFF56696F)
+    val Ink = Fam.Ink
+    val Soft = Fam.InkSoft
     val Coral = Color(0xFFD9604A)
     val Peach = Color(0xFFF3A98B)
     val Sand = Color(0xFFEAD9C4)
@@ -124,7 +125,7 @@ fun CarnetScreen(
         },
     ) { padding ->
         when (state) {
-            CarnetUiState.Loading -> LoadingState(Modifier.padding(padding))
+            CarnetUiState.Loading -> SkeletonList(Modifier.padding(padding).padding(16.dp))
             is CarnetUiState.Ready -> Column(
                 Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState())
                     .padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = FamiliaFabDefaults.ListBottomSpace),
@@ -178,7 +179,7 @@ internal fun rankName(rank: CarnetRank): String = stringResource(
 /** The postcard at the top: a drawn landscape, the compass, the rank, the countries and the way to the next rank. */
 @Composable
 private fun Hero(carnet: Carnet) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(26.dp)).background(CarnetColors.Paper)) {
+    Column(Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(CarnetColors.Paper)) {
         Box(Modifier.fillMaxWidth().height(150.dp)) {
             Landscape(Modifier.fillMaxSize())
             Compass(Modifier.align(Alignment.TopEnd).padding(12.dp).size(64.dp))
@@ -197,7 +198,7 @@ private fun Hero(carnet: Carnet) {
                 horizontalArrangement = Arrangement.spacedBy(5.dp),
             ) {
                 repeat(goal.coerceAtLeast(1)) { k ->
-                    Box(Modifier.weight(1f).height(10.dp).clip(RoundedCornerShape(5.dp)).background(if (k < carnet.countries) CarnetColors.Coral else CarnetColors.Sand))
+                    Box(Modifier.weight(1f).height(10.dp).clip(FamRadius.SmallShape).background(if (k < carnet.countries) CarnetColors.Coral else CarnetColors.Sand))
                 }
             }
             Text(
@@ -255,8 +256,8 @@ private fun Compass(modifier: Modifier) {
 @Composable
 private fun CarnetPart(title: String, content: @Composable () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(22.dp)).background(Color.White)
-            .border(BorderStroke(2.dp, CarnetColors.Dash), RoundedCornerShape(22.dp)).padding(14.dp),
+        Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White)
+            .border(BorderStroke(2.dp, CarnetColors.Dash), FamRadius.LargeShape).padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Text(
@@ -298,8 +299,8 @@ private fun StampCell(stamp: Stamp, color: Color, tilt: Float, modifier: Modifie
     val date = stamp.first?.format(monthYear) ?: stringResource(R.string.carnet_home)
     val described = stringResource(R.string.carnet_stamp, name, date)
     Column(
-        modifier.padding(4.dp).rotate(tilt).clip(RoundedCornerShape(14.dp)).background(CarnetColors.Paper)
-            .border(BorderStroke(3.dp, color), RoundedCornerShape(14.dp)).padding(vertical = 8.dp, horizontal = 6.dp)
+        modifier.padding(4.dp).rotate(tilt).clip(FamRadius.CardShape).background(CarnetColors.Paper)
+            .border(BorderStroke(3.dp, color), FamRadius.CardShape).padding(vertical = 8.dp, horizontal = 6.dp)
             .semantics(mergeDescendants = true) { contentDescription = described },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -312,13 +313,13 @@ private fun StampCell(stamp: Stamp, color: Color, tilt: Float, modifier: Modifie
 @Composable
 private fun EmptyStamp(modifier: Modifier) {
     Column(
-        modifier.padding(4.dp).heightIn(min = 88.dp).clip(RoundedCornerShape(14.dp))
-            .border(BorderStroke(2.dp, Color(0xFF9A8A6A).copy(alpha = 0.7f)), RoundedCornerShape(14.dp)).padding(8.dp),
+        modifier.padding(4.dp).heightIn(min = 88.dp).clip(FamRadius.CardShape)
+            .border(BorderStroke(2.dp, Fam.InkSoft.copy(alpha = 0.7f)), FamRadius.CardShape).padding(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("?", fontSize = 28.sp, color = Color(0xFF9A8A6A))
-        Text(stringResource(R.string.carnet_coming).uppercase(), color = Color(0xFF9A8A6A), fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
+        Text("?", fontSize = 28.sp, color = Fam.InkSoft)
+        Text(stringResource(R.string.carnet_coming).uppercase(), color = Fam.InkSoft, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium)
     }
 }
 
@@ -345,7 +346,7 @@ private fun Continents(carnet: Carnet) {
             carnet.tripPoints.size,
             carnet.manualPoints.size,
         )
-        Planisphere(carnet, Modifier.fillMaxWidth().aspectRatio(1.8f).clip(RoundedCornerShape(14.dp)).semantics { contentDescription = description })
+        Planisphere(carnet, Modifier.fillMaxWidth().aspectRatio(1.8f).clip(FamRadius.CardShape).semantics { contentDescription = description })
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             names.forEach { Chip(it, filled = true) }
             Chip(stringResource(R.string.carnet_continents_count, visited.size), filled = false)
@@ -360,8 +361,8 @@ private fun Chip(text: String, filled: Boolean) {
         color = if (filled) Color.White else CarnetColors.Soft,
         fontWeight = FontWeight.ExtraBold,
         style = MaterialTheme.typography.labelLarge,
-        modifier = Modifier.clip(RoundedCornerShape(12.dp))
-            .then(if (filled) Modifier.background(CarnetColors.Ink) else Modifier.border(BorderStroke(2.dp, CarnetColors.Dash), RoundedCornerShape(12.dp)))
+        modifier = Modifier.clip(FamRadius.SmallShape)
+            .then(if (filled) Modifier.background(CarnetColors.Ink) else Modifier.border(BorderStroke(2.dp, CarnetColors.Dash), FamRadius.SmallShape))
             .padding(horizontal = 10.dp, vertical = 4.dp),
     )
 }
@@ -444,7 +445,7 @@ private fun Counter(carnet: Carnet) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 row.forEach { (value, label) ->
                     Column(
-                        Modifier.weight(1f).clip(RoundedCornerShape(14.dp)).background(CarnetColors.Page).padding(horizontal = 12.dp, vertical = 10.dp)
+                        Modifier.weight(1f).clip(FamRadius.CardShape).background(CarnetColors.Page).padding(horizontal = 12.dp, vertical = 10.dp)
                             .semantics(mergeDescendants = true) {},
                     ) {
                         Text(value, fontSize = 30.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
