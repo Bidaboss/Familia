@@ -48,6 +48,7 @@ import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
+import fr.familia.app.core.photo.backgroundPhotoSender
 
 /** The album of [tripId], for the trip view and for « Voir les photos ». */
 @Composable
@@ -70,6 +71,8 @@ fun rememberTripAlbum(container: AppContainer?, currentMember: Member, tripId: S
                 sends = AlbumSends.shared,
                 // Two videos per member (récit 120), never in « Voir comme »: nothing is sent there.
                 videos = container?.albumPhotoRepository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(app) },
+                // Each photo arrives even once the app is closed (AUDIT-8).
+                background = backgroundPhotoSender(container, app),
             )
         }
     },

@@ -21,6 +21,7 @@ import fr.familia.app.core.viewas.ViewAsContainer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withTimeoutOrNull
@@ -68,6 +69,12 @@ interface BackgroundPhotoSender {
     fun state(sendId: String): Flow<BackgroundSendState?>
 
     fun cancel(sendId: String)
+
+    /**
+     * The places of the album [folder] that sends of [memberId] still hold, even started before the
+     * app was closed: a new choice never takes one of them.
+     */
+    fun pendingAlbumSlots(folder: String, memberId: String): Flow<Set<Int>> = flowOf(emptySet())
 }
 
 /** Follows a send until it is over, telling [onEach] how it goes: its last state, Done or Failed. */
@@ -97,7 +104,8 @@ class WorkManagerPhotoSender(context: Context) : BackgroundPhotoSender {
             throw e
         }
         val input = PhotoSendData.of(photos, finish)
-        val request = BackgroundSends.request<PhotoSendWorker>(input, TAG, id)
+        val tags = (finish as? PhotoSendFinish.AlbumPhoto)?.let { listOf(albumTag(it.folder, it.memberId) + it.slot) }.orEmpty()
+        val request = BackgroundSends.request<PhotoSendWorker>(input, TAG, id, tags)
         WorkManager.getInstance(app).enqueueUniqueWork(id.toString(), ExistingWorkPolicy.KEEP, request).await()
         return id.toString()
     }
@@ -109,6 +117,9 @@ class WorkManagerPhotoSender(context: Context) : BackgroundPhotoSender {
         WorkManager.getInstance(app).cancelWorkById(UUID.fromString(sendId))
     }
 
+    override fun pendingAlbumSlots(folder: String, memberId: String): Flow<Set<Int>> =
+        WorkManager.getInstance(app).getWorkInfosByTagFlow(TAG).map { infos -> albumSlots(infos.filter { !it.state.isFinished }.map { it.tags }, folder, memberId) }
+
     companion object {
         const val TAG = "photo-send"
     }
@@ -117,6 +128,15 @@ class WorkManagerPhotoSender(context: Context) : BackgroundPhotoSender {
 /** None in « Voir comme » (nothing is written there) nor without Firebase (previews, tests). */
 fun backgroundPhotoSender(container: AppContainer?, context: Context): BackgroundPhotoSender? =
     container?.photoStorage?.takeIf { container !is ViewAsContainer }?.let { WorkManagerPhotoSender(context) }
+
+/** The tag of a send to an album, before its place: « album|{folder}|{member}|{slot} ». */
+internal fun albumTag(folder: String, memberId: String) = "album|$folder|$memberId|"
+
+/** The places of [folder] held by the sends of [memberId], from the tags of the live sends. Pure, tested on the JVM. */
+internal fun albumSlots(tagsOfSends: List<Set<String>>, folder: String, memberId: String): Set<Int> {
+    val prefix = albumTag(folder, memberId)
+    return tagsOfSends.flatten().filter { it.startsWith(prefix) }.mapNotNull { it.removePrefix(prefix).toIntOrNull() }.toSet()
+}
 
 internal fun photoSendFolder(context: Context, sendId: String): File = File(context.filesDir, "photo-sends/$sendId")
 

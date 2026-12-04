@@ -51,13 +51,14 @@ object BackgroundSends {
      * notification); before, a foreground service would need a notification: a plain work, which
      * starts within seconds while the app is open.
      */
-    inline fun <reified W : CoroutineWorker> request(input: Data, tag: String, id: UUID? = null): OneTimeWorkRequest =
+    inline fun <reified W : CoroutineWorker> request(input: Data, tag: String, id: UUID? = null, tags: List<String> = emptyList()): OneTimeWorkRequest =
         OneTimeWorkRequestBuilder<W>()
             .apply { id?.let { setId(it) } }
             .setInputData(input)
             .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
             .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, 15, TimeUnit.SECONDS)
             .addTag(tag)
+            .apply { tags.forEach { addTag(it) } }
             .apply { if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST) }
             .build()
 

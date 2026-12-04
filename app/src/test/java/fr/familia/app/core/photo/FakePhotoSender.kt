@@ -9,6 +9,9 @@ class FakePhotoSender(private val unreadable: Boolean = false) : BackgroundPhoto
     val states = MutableStateFlow<BackgroundSendState?>(null)
     val cancelled = mutableListOf<String>()
 
+    /** Places of an album held by sends started before (the app was closed meanwhile). */
+    val pending = MutableStateFlow<Set<Int>>(emptySet())
+
     override suspend fun start(photos: List<PhotoToSend>, finish: PhotoSendFinish): String {
         if (unreadable) throw UnreadablePhotoException("unreadable")
         started += photos to finish
@@ -20,4 +23,6 @@ class FakePhotoSender(private val unreadable: Boolean = false) : BackgroundPhoto
     override fun cancel(sendId: String) {
         cancelled += sendId
     }
+
+    override fun pendingAlbumSlots(folder: String, memberId: String): Flow<Set<Int>> = pending
 }

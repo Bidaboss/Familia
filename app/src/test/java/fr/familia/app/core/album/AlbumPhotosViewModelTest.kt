@@ -5,7 +5,13 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.ViewModelStore
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.photo.BackgroundSendFailure
+import fr.familia.app.core.photo.BackgroundSendState
+import fr.familia.app.core.photo.FakePhotoSender
 import fr.familia.app.core.photo.PhotoRefusedException
+import fr.familia.app.core.photo.PhotoSendFinish
+import fr.familia.app.core.photo.albumSlots
+import fr.familia.app.core.photo.albumTag
 import fr.familia.app.core.photo.PhotoStorage
 import fr.familia.app.core.photo.PhotoUploader
 import fr.familia.app.core.photo.UnreadablePhotoException
@@ -404,5 +410,55 @@ class AlbumPhotosViewModelTest {
         repeat(3) { uploader.gate.send(Unit) }
         assertEquals(listOf(1, 2, 3, 4), photos.added.map { it.first }.sorted())
         assertEquals(0, again.uiState.value.sending)
+    }
+
+    @Test
+    fun `in the background each photo is handed over with its place, and the place stays held while it goes`() = runTest {
+        val photos = FakeAlbum(listOf(photo("adult2", 1)))
+        val sender = FakePhotoSender()
+        // A send started before the app was closed still holds the place 2.
+        sender.pending.value = setOf(2)
+        val dates = mapOf("content://a" to Instant.ofEpochSecond(1_780_000_000))
+        val rights = tripAlbumRights(FakeTrips(), FakeMembers(TestFamily.family), "t1", "adult2")
+        val vm = AlbumPhotosViewModel(photos, rights, FakeUploader(dates = dates), FakeStorage(), "adult2", "trips/t1", background = sender)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+
+        vm.addPhotos(listOf("content://a", "content://b"), "s1")
+
+        val finishes = sender.started.map { it.second as PhotoSendFinish.AlbumPhoto }
+        assertEquals(listOf(3, 4), finishes.map { it.slot })
+        assertEquals(listOf("content://a", "content://b"), sender.started.map { it.first.single().source })
+        assertEquals(dates["content://a"], finishes[0].takenAt)
+        assertEquals(listOf("s1", "s1"), finishes.map { it.stepId })
+        // The work writes the records, not the screen; the bar waits for it.
+        assertTrue(photos.added.isEmpty())
+        assertEquals(2, vm.uiState.value.sending)
+
+        sender.states.value = BackgroundSendState.Done
+        assertEquals(0, vm.uiState.value.sending)
+        assertNull(vm.uiState.value.problem)
+    }
+
+    @Test
+    fun `a send refused in the background says so`() = runTest {
+        val sender = FakePhotoSender()
+        val rights = tripAlbumRights(FakeTrips(), FakeMembers(TestFamily.family), "t1", "adult2")
+        val vm = AlbumPhotosViewModel(FakeAlbum(), rights, FakeUploader(), FakeStorage(), "adult2", "trips/t1", background = sender)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.addPhotos(listOf("content://a"))
+        sender.states.value = BackgroundSendState.Failed(BackgroundSendFailure.Refused)
+        assertEquals(PhotoProblem.Refused, vm.uiState.value.problem)
+        assertEquals(0, vm.uiState.value.sending)
+    }
+
+    @Test
+    fun `the places held come from the tags of the live sends`() {
+        val tags = listOf(
+            setOf("photo-send", albumTag("trips/t1", "adult2") + 2),
+            setOf("photo-send", albumTag("trips/t1", "adult1") + 3),
+            setOf("photo-send", albumTag("trips/t2", "adult2") + 4),
+            setOf("photo-send"),
+        )
+        assertEquals(setOf(2), albumSlots(tags, "trips/t1", "adult2"))
     }
 }

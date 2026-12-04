@@ -37,6 +37,7 @@ import fr.familia.app.core.ui.form.FormTileHeading
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import java.io.File
+import fr.familia.app.core.photo.backgroundPhotoSender
 
 /** The album of [eventId], for the event view and for « Voir les photos ». */
 @Composable
@@ -64,6 +65,8 @@ fun rememberEventAlbum(container: AppContainer?, currentMember: Member, eventId:
                 sends = AlbumSends.shared,
                 // Two videos per member (récit 120), never in « Voir comme »: nothing is sent there.
                 videos = container?.albumPhotoRepository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(app) },
+                // Each photo arrives even once the app is closed (AUDIT-8).
+                background = backgroundPhotoSender(container, app),
             )
         }
     },
