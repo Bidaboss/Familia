@@ -27,6 +27,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
 import java.time.LocalDate
 
@@ -102,6 +103,7 @@ class ThisDayTest {
     }
 
     @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE) // real text measure, to count the lines
     fun `unfolded, a long event shows its whole text`() {
         val long = "Signature à Ottawa de la convention sur l’interdiction de l’emploi, du stockage, de la production " +
             "et du transfert des mines antipersonnel et sur leur destruction, par plus de cent pays."
