@@ -41,6 +41,9 @@ val LocalPhotoStorage = staticCompositionLocalOf<PhotoStorage?> { null }
 /** Whether the phone has the network, given once by MainActivity: a photo that failed tries again when it comes back. */
 val LocalOnline = compositionLocalOf { true }
 
+/** Goes up when the member pulls to refresh (AUDIT-8): a photo that could not load asks its link again. */
+val LocalPhotoRetry = compositionLocalOf { 0 }
+
 /**
  * A photo kept in Storage at [path]. A photo already seen shows at once from the phone, even with a
  * weak or no network: its last link is kept ([PhotoStorage.knownUrl]) and the image cache does not
@@ -73,6 +76,7 @@ fun StorageImage(
 ) {
     val storage = LocalPhotoStorage.current
     val online = LocalOnline.current
+    val retry = LocalPhotoRetry.current
     var url by remember(path, storage) { mutableStateOf(storage?.knownUrl(path)) }
     var asked by remember(path, storage) { mutableStateOf(false) }
     var failed by remember(path, storage) { mutableStateOf(false) }
@@ -89,7 +93,7 @@ fun StorageImage(
     val failedNow by rememberUpdatedState(onFailed)
     LaunchedEffect(showFailed) { if (showFailed) failedNow() }
     // Asked again when the network comes back: a photo never seen then shows without leaving the screen.
-    LaunchedEffect(path, storage, online) {
+    LaunchedEffect(path, storage, online, retry) {
         val photos = storage ?: return@LaunchedEffect
         if (online) failed = false
         val link = try {

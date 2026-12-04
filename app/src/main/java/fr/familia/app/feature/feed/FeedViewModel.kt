@@ -10,6 +10,8 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.feature.yearago.YearAgoMemory
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -56,6 +58,14 @@ class FeedViewModel(
     /** How many cards each window brought: « Voir plus ancien » goes once going back brings nothing more. */
     private val loaded = MutableStateFlow<Map<Int, Int>>(emptyMap())
 
+    /** Pull to refresh (AUDIT-8): goes up at each pull; the photos that failed try again with it. */
+    val refreshes: StateFlow<Int> get() = refreshCount
+    private val refreshCount = MutableStateFlow(0)
+
+    /** True from the pull until the fresh cards are there, [REFRESH_MAX_MS] at most. */
+    val refreshing: StateFlow<Boolean> get() = refreshingNow
+    private val refreshingNow = MutableStateFlow(false)
+
     /** The family once read (null inside: no family, without Firebase); null: not read yet. */
     private val knownFamily: StateFlow<Known?> = families.map { Known(it) }.catch { emit(Known(null)) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MS), null)
@@ -71,12 +81,12 @@ class FeedViewModel(
      */
     val cards: StateFlow<List<FeedCard>?> =
         // The family is awaited: the sources are built once with it, not first without it then again.
-        combine(knownFamily, today, pages, screen) { known, today, pages, screen ->
-            if (known == null || screen == null) null else FeedInputs(screen.me, known.family, today, screen.yearAgo, screen.reviewYear) to pages
+        combine(knownFamily, today, pages, screen, refreshCount) { known, today, pages, screen, refresh ->
+            if (known == null || screen == null) null else Triple(FeedInputs(screen.me, known.family, today, screen.yearAgo, screen.reviewYear), pages, refresh)
         }
             .filterNotNull()
             .distinctUntilChanged()
-            .flatMapLatest { (what, pages) ->
+            .flatMapLatest { (what, pages, _) ->
                 // A new « now » with each change: a publication of a moment ago is in the window.
                 val window = FeedWindow(pages, clock())
                 val sources = sourcesOf(what)
@@ -84,7 +94,10 @@ class FeedViewModel(
                     flowOf(emptyList())
                 } else {
                     combine(sources.map { source -> source.cards(window).catch { emit(emptyList()) } }) { lists -> mergeFeed(lists.toList()) }
-                }.onEach { list -> loaded.update { it + (window.pages to list.size) } }
+                }.onEach { list ->
+                    loaded.update { it + (window.pages to list.size) }
+                    refreshingNow.value = false
+                }
             }
             .onEach { list -> FeedCardsMemory.keep(memberId, list) }
             .stateIn<List<FeedCard>?>(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MS), FeedCardsMemory.of(memberId))
@@ -108,6 +121,16 @@ class FeedViewModel(
         saved[PAGES_KEY] = pages.value + 1
     }
 
+    /** Pull to refresh: a new window from now, so every source is read again. */
+    fun refresh() {
+        refreshingNow.value = true
+        refreshCount.update { it + 1 }
+        viewModelScope.launch {
+            delay(REFRESH_MAX_MS)
+            refreshingNow.value = false
+        }
+    }
+
     private class Known(val family: Family?)
 
     private class ScreenInputs(val me: Member, val yearAgo: Flow<YearAgoMemory?>?, val reviewYear: Int?)
@@ -115,6 +138,9 @@ class FeedViewModel(
     companion object {
         /** Away from the Accueil less than this (a page, the app put aside): nothing is closed. */
         const val STOP_AFTER_MS = 5_000L
+
+        /** The longest the refresh circle turns. */
+        const val REFRESH_MAX_MS = 10_000L
         private const val PAGES_KEY = "gazette-pages"
     }
 }

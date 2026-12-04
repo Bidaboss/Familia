@@ -18,6 +18,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -50,6 +54,12 @@ import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.viewas.LocalViewAs
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.zIndex
+import fr.familia.app.core.photo.LocalPhotoRetry
+import fr.familia.app.core.ui.rememberTick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
@@ -69,10 +79,19 @@ class FeedState(
     val onSeen: () -> Unit,
     /** J'aime and comments under the cards (récit 115); null without Firebase. */
     val social: FeedSocialEnv? = null,
+    /** Pull to refresh (AUDIT-8): reads the gazette again; null where it cannot (previews, tests). */
+    val onRefresh: (() -> Unit)? = null,
+    /** True from the pull until the fresh cards are there. */
+    val refreshing: Boolean = false,
+    /** Goes up at each pull: the photos that could not load try again ([LocalPhotoRetry]). */
+    val refreshCount: Int = 0,
 )
 
 /** The brown of « ＋ Publier » (brief §3: « brun très foncé, texte clair »). */
 private val PublishBrown = Color(0xFF3A2A1A)
+
+/** The cream glass of « Voir plus ancien » and of the refresh circle, readable on the photo. */
+private val GlassCream = Color(0xF2FFFAF2)
 
 /**
  * The end of the gazette: the last « Voir plus ancien » brought no card more than the window before.
@@ -111,6 +130,8 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
     val family by viewModel.family.collectAsStateWithLifecycle()
     val cards by viewModel.cards.collectAsStateWithLifecycle()
     val canLoadMore by viewModel.canLoadMore.collectAsStateWithLifecycle()
+    val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
+    val refreshCount by viewModel.refreshes.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val prefs = remember(context) { FeedPreferences(context.applicationContext) }
     var seenAt by remember(me.id) { mutableStateOf(prefs.seenAt(me.id)) }
@@ -125,6 +146,9 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
             viewModel.sharedThreads?.let { FeedSocialEnv(it, container?.gazetteCommentRepository, me, readOnly, container) }
         },
         onMore = viewModel::more,
+        onRefresh = viewModel::refresh,
+        refreshing = refreshing,
+        refreshCount = refreshCount,
         onSeen = {
             val at = Instant.now()
             seenAt = at
@@ -138,6 +162,7 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
  * « Le fil » (maquette F2 bis): the cards newest first, cut by day, then « Voir plus ancien ». It
  * says when nothing happened in the window.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FeedList(
     state: FeedState,
@@ -234,7 +259,35 @@ fun FeedList(
             }
         }
     }
+    val tick = rememberTick()
+    val pull = rememberPullToRefreshState()
+    val refreshLabel = stringResource(R.string.feed_refresh)
+    val onRefresh = state.onRefresh
     Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
+    PullToRefreshBox(
+        isRefreshing = state.refreshing,
+        onRefresh = {
+            tick()
+            onRefresh?.invoke()
+        },
+        state = pull,
+        modifier = Modifier
+            .fillMaxSize()
+            .semantics {
+                if (onRefresh != null) customActions = listOf(CustomAccessibilityAction(refreshLabel) { onRefresh(); true })
+            },
+        // Cream glass and dark brown ink, over the photo of the theme and under nothing.
+        indicator = {
+            PullToRefreshDefaults.Indicator(
+                state = pull,
+                isRefreshing = state.refreshing,
+                containerColor = GlassCream,
+                color = PublishBrown,
+                modifier = Modifier.align(Alignment.TopCenter).zIndex(1f),
+            )
+        },
+    ) {
+    CompositionLocalProvider(LocalPhotoRetry provides state.refreshCount) {
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -285,13 +338,15 @@ fun FeedList(
                 Button(
                     onClick = state.onMore,
                     shape = RoundedCornerShape(24.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xF2FFFAF2), contentColor = PublishBrown),
+                    colors = ButtonDefaults.buttonColors(containerColor = GlassCream, contentColor = PublishBrown),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 ) {
                     Text(stringResource(R.string.feed_more), fontWeight = FontWeight.ExtraBold)
                 }
             }
         }
+    }
+    }
     }
     if (pinned != null && top != null && topGone) {
         Box(Modifier.align(Alignment.TopCenter).padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) {
