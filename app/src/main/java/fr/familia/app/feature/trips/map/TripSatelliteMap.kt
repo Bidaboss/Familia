@@ -676,7 +676,7 @@ internal fun spinStartLongitude(target: Double): Double {
 private fun SaturatedNotice(onRetry: () -> Unit, onDismiss: () -> Unit) {
     Box(Modifier.fillMaxSize()) {
         androidx.compose.material3.Surface(
-            shape = androidx.compose.foundation.shape.FamRadius.CardShape,
+            shape = FamRadius.CardShape,
             color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.96f),
             contentColor = Fam.Ink,
             shadowElevation = 3.dp,

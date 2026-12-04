@@ -81,7 +81,7 @@ internal fun EmergencyButtons(code: String) {
                         Modifier
                             .weight(1f)
                             .heightIn(min = 56.dp)
-                            .clip(androidx.compose.foundation.shape.FamRadius.CardShape)
+                            .clip(FamRadius.CardShape)
                             .background(Fam.DangerPale)
                             .clickable(role = Role.Button) { dial(context, number.number) }
                             .semantics(mergeDescendants = true) { contentDescription = description }
