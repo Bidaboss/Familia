@@ -118,6 +118,47 @@ Sans ce rôle, rien ne casse : la carte affiche « Familia n'a pas pu lire la co
 
 Pour une famille de 13 personnes, les notifications et le rappel restent dans la part gratuite. Les fonctions sont limitées à une seule instance, ce qui plafonne le coût même en cas de bug.
 
+## Sauvegardes
+
+Depuis la carte AUDIT-2 (03/12/2026), Google sauvegarde la base Firestore chaque nuit et garde chaque sauvegarde 14 jours. Google fait ces sauvegardes lui-même, une fois la planification créée : rien ne tourne dans GitHub la nuit. Pour quelques Mo de données, le coût reste sous 1 centime par mois.
+
+Les photos et vidéos ne sont pas concernées : Storage garde déjà 7 jours les fichiers supprimés.
+
+### Activer, une seule fois
+
+1. Donne au compte `github-deploy` le droit de gérer les sauvegardes. Ouvre console.cloud.google.com sur le projet Familia, puis **IAM et administration** et **IAM**. Sur la ligne de `github-deploy`, touche le crayon, puis **Ajouter un autre rôle**. Cherche **Propriétaire Cloud Datastore** (`roles/datastore.owner`), choisis-le, puis **Enregistrer**.
+2. Attends 2 minutes, le temps que Google applique le rôle.
+3. Dans GitHub, ouvre l'onglet **Actions**, puis **Activer la sauvegarde**, puis **Run workflow** sur la branche `main`.
+4. Attends la coche verte, moins d'une minute. Dans l'étape « Show the schedule and the backups », la planification apparaît avec `DAILY` et une rétention de `1209600s` (14 jours).
+
+Relancer le workflow ne crée rien de plus : il affiche seulement la planification et la liste des sauvegardes. C'est donc aussi le moyen de vérifier que les sauvegardes se font. La première arrive dans les 24 heures qui suivent l'activation.
+
+### Où les voir
+
+Dans console.cloud.google.com, sur le projet Familia, ouvre **Firestore**, puis la base **(default)**, puis l'onglet **Reprise après sinistre** (« Disaster recovery » en anglais). On y voit la planification et chaque sauvegarde, avec sa date et sa date de suppression.
+
+### Restaurer
+
+Une restauration crée toujours une **nouvelle** base à partir d'une sauvegarde. Elle ne touche jamais à la base en ligne, que l'appli continue d'utiliser.
+
+1. Choisis la sauvegarde dans l'onglet **Reprise après sinistre**, ou relance le workflow pour lire son nom (colonne `SAUVEGARDE`).
+2. Ouvre **Cloud Shell** (l'icône `>_` en haut de la console), puis lance, en remplaçant `<lieu>` et `<sauvegarde>` :
+
+   ```
+   gcloud firestore databases restore \
+     --source-backup=projects/familia-93286/locations/<lieu>/backups/<sauvegarde> \
+     --destination-database=restauration-jjmm
+   ```
+
+   Le lieu est celui de la base, `europe-west1`. Remplace `jjmm` par la date du jour, par exemple `restauration-0412`.
+3. Attends la fin (quelques minutes pour quelques Mo), puis ouvre la base `restauration-jjmm` dans la console Firestore pour vérifier qu'elle contient ce qu'il faut.
+4. La bascule se décide ensuite avec l'admin principal, et jamais sans son accord, car elle remplace ce que la famille voit :
+   - le plus sûr : recopier à la main, depuis `restauration-jjmm`, seulement les documents perdus vers la base en ligne ;
+   - si toute la base est à reprendre : supprimer la base `(default)` puis restaurer la sauvegarde avec `--destination-database='(default)'`. L'appli ne fonctionne pas entre les deux, et tout ce qui a été écrit depuis la sauvegarde est perdu.
+5. Une fois fini, supprime la base `restauration-jjmm` : chaque base garde son stockage facturé.
+
+Une restauration est facturée selon la taille de la sauvegarde, quelques centimes au plus pour Familia.
+
 ## Revenir en arrière
 
 Si une nouvelle version pose problème, redéploie la version précédente : annule la PR fautive dans `main` (bouton « Revert » de GitHub), puis relance « Publier Firebase ».
