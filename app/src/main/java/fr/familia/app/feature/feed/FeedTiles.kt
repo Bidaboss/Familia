@@ -124,7 +124,7 @@ internal fun FeedPhotoTile(
         Text(
             if (more > 0) "📷 $word · +$more" else "📷 $word",
             color = PhotoPillInk,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.ExtraBold,
             maxLines = 1,
             modifier = Modifier
@@ -213,7 +213,7 @@ private fun TileWho(member: Member?, title: String, subtitle: String, titleSize:
             )
             Text(
                 subtitle,
-                style = TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Bold, shadow = OnPhoto),
+                style = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Bold, shadow = OnPhoto),
                 color = Color.White.copy(alpha = 0.95f),
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -326,7 +326,7 @@ private fun WishesToggle(more: Int, open: Boolean, onToggle: () -> Unit) {
                 role = Role.Button
             },
     ) {
-        Text(label, color = WishLink, fontSize = 13.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
-        Text(if (open) " ˄" else " ˅", color = WishLink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = WishLink, fontSize = 14.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
+        Text(if (open) " ˄" else " ˅", color = WishLink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
 }
