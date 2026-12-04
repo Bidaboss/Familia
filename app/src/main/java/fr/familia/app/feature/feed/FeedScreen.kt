@@ -18,6 +18,10 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
+import androidx.compose.material3.pulltorefresh.PullToRefreshDefaults
+import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -43,6 +47,12 @@ import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.viewas.LocalViewAs
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.zIndex
+import fr.familia.app.core.photo.LocalPhotoRetry
+import fr.familia.app.core.ui.rememberTick
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -67,6 +77,12 @@ class FeedState(
     val onSeen: () -> Unit,
     /** J'aime and comments under the cards (récit 115); null without Firebase. */
     val social: FeedSocialEnv? = null,
+    /** Pull to refresh (AUDIT-8): reads the gazette again; null where it cannot (previews, tests). */
+    val onRefresh: (() -> Unit)? = null,
+    /** True from the pull until the fresh cards are there. */
+    val refreshing: Boolean = false,
+    /** Goes up at each pull: the photos that could not load try again ([LocalPhotoRetry]). */
+    val refreshCount: Int = 0,
 )
 
 /** The brown of « ＋ Publier » (brief §3: « brun très foncé, texte clair »). */
@@ -93,7 +109,10 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
     val days = remember { currentDayFlow() }
     val today by days.collectAsStateWithLifecycle(initialValue = familyToday())
     var pages by rememberSaveable(key = "gazette-pages") { mutableIntStateOf(1) }
-    val now = remember(pages, today) { Instant.now() }
+    // Pull to refresh (AUDIT-8): a new window, so every source is read again from now.
+    var refreshCount by remember { mutableIntStateOf(0) }
+    var refreshing by remember { mutableStateOf(false) }
+    val now = remember(pages, today, refreshCount) { Instant.now() }
     val sources = rememberFeedSources(container, me, family, today)
     // How many cards each window brought: « Voir plus ancien » goes once going back brings nothing
     // more (l'admin, 29/11: « ne pas mettre "Voir plus ancien" quand c'est la fin »).
@@ -104,7 +123,17 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
             flowOf(emptyList())
         } else {
             combine(sources.map { source -> source.cards(window).catch { emit(emptyList()) } }) { lists -> mergeFeed(lists.toList()) }
-        }.onEach { loaded[window.pages] = it.size }
+        }.onEach {
+            loaded[window.pages] = it.size
+            refreshing = false
+        }
+    }
+    // The cards are often the same: the circle still shows a short moment, never more than 10 s.
+    LaunchedEffect(refreshing) {
+        if (refreshing) {
+            delay(REFRESH_MAX_MS)
+            refreshing = false
+        }
     }
     // Back from a publication the gazette comes back at once, where it was (l'admin, 26/11): the last
     // cards of this member show while the fresh ones load, so the list is never empty (and scrolled to
@@ -125,6 +154,12 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
             container?.gazetteThreadRepository?.let { FeedSocialEnv(it, container.gazetteCommentRepository, me, readOnly, container) }
         },
         onMore = { pages += 1 },
+        onRefresh = {
+            refreshing = true
+            refreshCount += 1
+        },
+        refreshing = refreshing,
+        refreshCount = refreshCount,
         onSeen = {
             val at = Instant.now()
             seenAt = at
@@ -138,6 +173,7 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
  * « Le fil » (maquette F2 bis): the cards newest first, cut by day, then « Voir plus ancien ». It
  * says when nothing happened in the window.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FeedList(
     state: FeedState,
@@ -234,7 +270,35 @@ fun FeedList(
             }
         }
     }
+    val tick = rememberTick()
+    val pull = rememberPullToRefreshState()
+    val refreshLabel = stringResource(R.string.feed_refresh)
+    val onRefresh = state.onRefresh
     Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
+    PullToRefreshBox(
+        isRefreshing = state.refreshing,
+        onRefresh = {
+            tick()
+            onRefresh?.invoke()
+        },
+        state = pull,
+        modifier = Modifier
+            .fillMaxSize()
+            .semantics {
+                if (onRefresh != null) customActions = listOf(CustomAccessibilityAction(refreshLabel) { onRefresh(); true })
+            },
+        // Cream glass and dark brown ink, over the photo of the theme and under nothing.
+        indicator = {
+            PullToRefreshDefaults.Indicator(
+                state = pull,
+                isRefreshing = state.refreshing,
+                containerColor = Color(0xF2FFFAF2),
+                color = PublishBrown,
+                modifier = Modifier.align(Alignment.TopCenter).zIndex(1f),
+            )
+        },
+    ) {
+    CompositionLocalProvider(LocalPhotoRetry provides state.refreshCount) {
     LazyColumn(
         state = listState,
         modifier = Modifier.fillMaxSize(),
@@ -292,6 +356,8 @@ fun FeedList(
             }
         }
     }
+    }
+    }
     if (pinned != null && top != null && topGone) {
         Box(Modifier.align(Alignment.TopCenter).padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) {
             pinned { scope.launch { listState.animateScrollToItem(0) } }
@@ -313,6 +379,9 @@ fun FeedList(
     }
     }
 }
+
+/** The longest the refresh circle turns. */
+private const val REFRESH_MAX_MS = 10_000L
 
 private const val FEED_TOP_KEY = "top"
 private const val FEED_EMPTY_KEY = "empty"

@@ -4110,6 +4110,8 @@
     <string name="feed_day_yesterday">Hier</string>
     <string name="feed_empty">Rien de nouveau dans la famille ces deux dernières semaines.</string>
     <string name="feed_more">Voir plus ancien</string>
+    <!-- Pull to refresh the gazette (AUDIT-8): the action TalkBack reads. -->
+    <string name="feed_refresh">Actualiser</string>
     <string name="feed_label_planning">Planning</string>
     <!-- The top of a card of la gazette (prototype, .fh): « Prénom » in bold, then what they did. -->
     <string name="feed_action_planned">a planifié %1$s</string>
