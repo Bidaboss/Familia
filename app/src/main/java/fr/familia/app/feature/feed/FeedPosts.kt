@@ -366,7 +366,8 @@ internal fun FeedPhotos(paths: List<String>) {
     // In the gazette, several photos are a mosaic of 2 to 4 tiles, no carousel to swipe (l'admin,
     // 30/11): a touch opens the publication, where they show large.
     if (!dark && mosaicLayout(paths.size) != null) {
-        FeedMosaic(paths)
+        // The mosaic becomes the large photo of the detail: it morphs (récit de la carte qui grandit).
+        FeedMosaic(paths, Modifier.feedSharedPhoto(morph = true))
         return
     }
     val scope = rememberCoroutineScope()
@@ -377,7 +378,8 @@ internal fun FeedPhotos(paths: List<String>) {
     val openLabel = stringResource(R.string.feed_photo_open)
     Column(Modifier.feedEdgeToEdge().fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         // Edge to edge in the card (prototype: 366 × 200 dp in a card of 368); square on the black.
-        Box(Modifier.fillMaxWidth().aspectRatio(if (dark) 1f else 366f / 200f).then(if (dark) Modifier.background(Color.Black) else Modifier)) {
+        // The same photo in the gazette and in the detail slides to its place; a mosaic morphs.
+        Box(Modifier.feedSharedPhoto(morph = mosaicLayout(count) != null).fillMaxWidth().aspectRatio(if (dark) 1f else 366f / 200f).then(if (dark) Modifier.background(Color.Black) else Modifier)) {
             HorizontalPager(pager, Modifier.fillMaxSize()) { page ->
                 StorageImage(
                     paths[page],

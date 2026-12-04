@@ -1,5 +1,19 @@
 package fr.familia.app.feature.feed
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.SharedTransitionScope
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -163,7 +177,7 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
  * « Le fil » (maquette F2 bis): the cards newest first, cut by day, then « Voir plus ancien ». It
  * says when nothing happened in the window.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun FeedList(
     state: FeedState,
@@ -264,7 +278,12 @@ fun FeedList(
     val pull = rememberPullToRefreshState()
     val refreshLabel = stringResource(R.string.feed_refresh)
     val onRefresh = state.onRefresh
-    Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
+    // The card that grows into its detail (maquette « tablette et carte », partie 2).
+    val reduced = rememberReducedMotion()
+    val opening by rememberUpdatedState(detailKey != null)
+    SharedTransitionLayout(modifier.fillMaxSize().nestedScroll(fab.connection)) {
+    val shared = this
+    Box(Modifier.fillMaxSize()) {
     PullToRefreshBox(
         isRefreshing = state.refreshing,
         onRefresh = {
@@ -329,7 +348,11 @@ fun FeedList(
                     LocalFeedCardSocial provides card.social,
                     LocalFeedCardDetail provides openDetail,
                 ) {
-                    card.Content(context)
+                    if (openDetail != null && !reduced) {
+                        GrowingCard(card.key, detailKey != card.key, shared, { opening }) { card.Content(context) }
+                    } else {
+                        card.Content(context)
+                    }
                 }
             }
         }
@@ -364,10 +387,66 @@ fun FeedList(
             modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin),
         )
     }
-    val social = detail?.social
-    if (detail != null && social != null && state.social != null) {
-        FeedCardDetail(detail, social, context, state.social, onClose = { detailKey = null })
+    // The last detail shown, still drawn while it closes (detailKey is already null then).
+    val kept = remember { arrayOfNulls<FeedCard>(1) }
+    if (detail != null) kept[0] = detail
+    val open = detail?.social != null && state.social != null
+    AnimatedVisibility(open, enter = fadeIn(tween(CARD_OPEN_MILLIS)), exit = fadeOut(tween(CARD_CLOSE_MILLIS))) {
+        // The gazette behind darkens by 8 % while the card grows.
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.08f)))
     }
+    AnimatedVisibility(
+        open,
+        enter = if (reduced) detailEnter(true) else EnterTransition.None,
+        exit = if (reduced) detailExit(true) else ExitTransition.None,
+    ) {
+        val card = detail ?: kept[0]
+        val social = card?.social
+        if (card != null && social != null && state.social != null) {
+            val growing = if (reduced) null else FeedShared(shared, this, card.key) { opening }
+            CompositionLocalProvider(LocalFeedShared provides growing) {
+                FeedCardDetail(
+                    card,
+                    social,
+                    context,
+                    state.social,
+                    onClose = { detailKey = null },
+                    modifier = Modifier.feedSharedCard(growing, detail = true),
+                    shown = open,
+                )
+            }
+        }
+    }
+    }
+    }
+}
+
+/**
+ * A card of the list that can grow into its detail: hidden while its detail is open, its place kept
+ * so that the gazette does not move under the detail, and found again when it closes.
+ */
+@OptIn(ExperimentalSharedTransitionApi::class)
+@Composable
+private fun GrowingCard(
+    key: String,
+    visible: Boolean,
+    scope: SharedTransitionScope,
+    opening: () -> Boolean,
+    content: @Composable () -> Unit,
+) {
+    val density = LocalDensity.current
+    var kept by remember { mutableIntStateOf(0) }
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .then(if (visible) Modifier.onSizeChanged { kept = it.height } else Modifier.height(with(density) { kept.toDp() })),
+    ) {
+        AnimatedVisibility(visible, enter = EnterTransition.None, exit = ExitTransition.None) {
+            val growing = FeedShared(scope, this, key, opening)
+            CompositionLocalProvider(LocalFeedShared provides growing) {
+                Box(Modifier.feedSharedCard(growing, detail = false)) { content() }
+            }
+        }
     }
 }
 
