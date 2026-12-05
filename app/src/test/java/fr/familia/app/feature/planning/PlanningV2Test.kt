@@ -44,7 +44,7 @@ class PlanningV2Test {
 
     @Test
     fun `a trip shows on every day it covers`() {
-        val trip = Trip("t", "Palmyre", LocalDate.of(2027, 4, 11), LocalDate.of(2027, 4, 16), listOf("a"), listOf("a"), "a", "Camille")
+        val trip = Trip("t", "Mer", LocalDate.of(2027, 4, 11), LocalDate.of(2027, 4, 16), listOf("a"), listOf("a"), "a", "Camille")
         val byDay = tripsByDay(listOf(trip), LocalDate.of(2026, 12, 5))
         assertEquals((11..16).map { LocalDate.of(2027, 4, it) }, byDay.keys.sorted())
         assertTrue(byDay.values.all { it == listOf(trip) })
