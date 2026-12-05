@@ -10,8 +10,6 @@ import fr.familia.app.core.welcome.welcomeFruits
 import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
 import fr.familia.app.core.data.OfflineDocuments
-import fr.familia.app.core.data.FAMILY_ZONE
-import fr.familia.app.core.data.familyToday
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -75,8 +73,6 @@ import fr.familia.app.feature.update.LocalInAppUpdater
 import fr.familia.app.feature.update.rememberInAppUpdater
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.memberInitials
-import fr.familia.app.core.model.MemberProfile
-import fr.familia.app.core.notifications.NotificationChannels
 import fr.familia.app.core.model.UsageScreen
 import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.feature.update.UpdateCheckRoute
@@ -101,14 +97,9 @@ import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.theme.LocalClayColors
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Celebration
-import androidx.compose.material.icons.outlined.QuestionAnswer
-import androidx.compose.material3.IconButton
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.Scaffold
@@ -147,9 +138,6 @@ import fr.familia.app.feature.feed.publish.PostEditSheet
 import fr.familia.app.feature.goodnews.feed.GoodNewsFeedRoute
 import fr.familia.app.feature.members.profile.MemberProfileRoute
 import fr.familia.app.feature.members.profile.ProfileGiftActions
-import fr.familia.app.feature.gifts.surprise.SurprisePickRoute
-import fr.familia.app.feature.gifts.surprise.SurpriseEditRoute
-import fr.familia.app.feature.gifts.surprise.SurpriseRoute
 import fr.familia.app.feature.help.LocalOpenHelp
 import fr.familia.app.feature.help.ScreenHelp
 import androidx.compose.runtime.LaunchedEffect
@@ -168,7 +156,6 @@ import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
-import androidx.compose.ui.window.DialogProperties
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -178,9 +165,7 @@ import fr.familia.app.feature.members.edit.MemberEditRoute
 import fr.familia.app.feature.events.detail.EventDetailRoute
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.photo.LocalPhotoStorage
-import fr.familia.app.core.model.GiftOccasion
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.model.NotebookOccasion
 import fr.familia.app.core.model.wishesListId
 import fr.familia.app.core.ui.LocalMemberInitials
 import fr.familia.app.core.ui.LocalMemberPhotos
@@ -232,8 +217,6 @@ import fr.familia.app.core.theme.PhotoScroll
 import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.feature.home.PhotoHome
 import fr.familia.app.feature.home.PhotoHomeHeader
-import fr.familia.app.core.theme.TitleFont
-import fr.familia.app.core.theme.BodyFont
 import fr.familia.app.core.theme.LocalClayStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TopAppBarDefaults
@@ -246,24 +229,16 @@ import fr.familia.app.feature.home.HomeRoute as HomeTab
 import fr.familia.app.feature.discover.Discover
 import fr.familia.app.feature.discover.DiscoverModule
 import fr.familia.app.feature.discover.LocalDiscoverOrder
-import fr.familia.app.feature.polls.PollsSummary
 import fr.familia.app.feature.polls.canAskPoll
 import fr.familia.app.feature.polls.rememberPollsSummary
 import fr.familia.app.core.share.shareApp
-import androidx.compose.ui.semantics.contentDescription
 import fr.familia.app.feature.settings.NotificationSettingsRoute
 import fr.familia.app.feature.export.ExportRoute
 import fr.familia.app.feature.members.admin.AdministrationRoute
 import fr.familia.app.feature.onboarding.OnboardingPreferences
 import fr.familia.app.feature.onboarding.OnboardingRoute
 import kotlinx.coroutines.CancellationException
-import fr.familia.app.feature.gifts.GiftsRoute
-import fr.familia.app.feature.gifts.detail.GiftListRoute
-import fr.familia.app.feature.gifts.edit.GiftListEditRoute
-import fr.familia.app.feature.gifts.item.GiftItemEditRoute
-import fr.familia.app.feature.gifts.notebook.NotebookIdeaRoute
-import fr.familia.app.feature.gifts.notebook.NotebookRoute
-import fr.familia.app.feature.gifts.notebook.ProposeIdeaRoute
+import fr.familia.app.feature.gifts.giftsGraph
 import fr.familia.app.feature.events.answerableMembers
 import fr.familia.app.feature.events.album.EventAlbumDestination
 import fr.familia.app.feature.events.album.EventAlbumRoute
@@ -285,44 +260,12 @@ import fr.familia.app.feature.trips.TripDetailDestination
 import fr.familia.app.feature.trips.TripEditDestination
 import fr.familia.app.feature.trips.TripPhotosDestination
 import fr.familia.app.feature.yearago.MemoryAlbum
-import fr.familia.app.feature.trips.TripGlobeDestination
-import fr.familia.app.feature.trips.TripMapDestination
-import fr.familia.app.feature.trips.map.TripGlobeRoute
 import fr.familia.app.feature.trips.TripPackingDestination
-import fr.familia.app.feature.trips.TripStoriesDestination
-import fr.familia.app.feature.trips.TripPhrasesDestination
-import fr.familia.app.feature.trips.TripMoneyDestination
-import fr.familia.app.feature.trips.TripAboutDestination
-import fr.familia.app.feature.trips.TripDocumentsDestination
-import fr.familia.app.feature.trips.TripEnrichDestination
-import fr.familia.app.feature.trips.TripPlaceAddDestination
-import fr.familia.app.feature.trips.TripPlaceDestination
-import fr.familia.app.feature.trips.place.PlaceEditRoute
-import fr.familia.app.core.model.TripPlaceKind
-import fr.familia.app.feature.trips.phrases.TripPhrasesRoute
-import fr.familia.app.feature.trips.money.TripMoneyRoute
-import fr.familia.app.feature.trips.documents.TripDocumentsRoute
-import fr.familia.app.feature.trips.enrich.TripEnrichRoute
-import fr.familia.app.feature.trips.packing.TripPackingRoute
 import fr.familia.app.feature.trips.TripWordDestination
-import fr.familia.app.feature.trips.word.StepWordRoute
-import fr.familia.app.feature.trips.TripStepEditDestination
-import fr.familia.app.feature.trips.map.TripMapRoute
 import fr.familia.app.feature.trips.map.MapJournal
-import fr.familia.app.feature.trips.map.TripScreenOverMap
+import fr.familia.app.feature.trips.tripsGraph
 import fr.familia.app.feature.trips.TripsDestination
-import fr.familia.app.feature.trips.carnet.CarnetRoute
-import fr.familia.app.feature.trips.carnet.TripCarnetDestination
-import fr.familia.app.feature.trips.list.TripPart
-import fr.familia.app.feature.trips.detail.TripDetailRoute
-import fr.familia.app.feature.trips.edit.TripEditRoute
-import fr.familia.app.feature.trips.list.TripsRoute
-import fr.familia.app.feature.trips.photos.TripPhotosRoute
-import fr.familia.app.feature.trips.step.StepEditRoute
-import androidx.compose.material.icons.outlined.CardTravel
-import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import fr.familia.app.feature.whoisit.WhoIsItDestination
 import fr.familia.app.feature.whoisit.WhoIsItEditDestination
@@ -331,7 +274,6 @@ import fr.familia.app.feature.whoisit.WhoIsItListRoute
 import fr.familia.app.feature.whoisit.WhoIsItPostDestination
 import fr.familia.app.feature.whoisit.WhoIsItPostRoute
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.time.YearMonth
 
 
@@ -1106,235 +1048,7 @@ fun FamiliaApp(
                         JoinMeRoute(container = container, currentMember = currentMember, onDone = { navController.popBackStack() })
                     }
                     // Trips (V3): no tab (carte DESIGN-4), they open from the planning.
-                    composable<TripsDestination> {
-                        TripsRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            globeToken = BuildConfig.MAPBOX_PUBLIC_TOKEN,
-                            onOpenTrip = { id -> navController.navigate(TripDetailDestination(id)) },
-                            onAddTrip = { navController.navigate(TripEditDestination()) },
-                            onOpenCarnet = { navController.navigate(TripCarnetDestination) { launchSingleTop = true } },
-                            onAccount = { accountOpen = true },
-                            // A tab of the bar: no « Retour » then.
-                            onBack = if (TopLevelDestination.Trips in tabs) null else ({ navController.popBackStack() }),
-                            onOpenAlbums = { navController.navigate(AlbumsDestination) { launchSingleTop = true } },
-                        )
-                    }
-                    composable<TripDetailDestination> { entry ->
-                        val tripId = entry.toRoute<TripDetailDestination>().tripId
-                        TripDetailRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            tripId = tripId,
-                            openAt = entry.toRoute<TripDetailDestination>().open?.let { name -> TripPart.entries.firstOrNull { it.name == name } },
-                            onEditTrip = { navController.navigate(TripEditDestination(tripId)) },
-                            onAddStep = { navController.navigate(TripStepEditDestination(tripId)) },
-                            onEditStep = { stepId -> navController.navigate(TripStepEditDestination(tripId, stepId)) },
-                            onSeePhotos = { navController.navigate(TripPhotosDestination(tripId)) },
-                            onOpenPhoto = { photoId -> navController.navigate(TripPhotosDestination(tripId, photoId)) },
-                            onOpenMap = { navController.navigate(TripMapDestination(tripId)) },
-                            onOpenPacking = { navController.navigate(TripPackingDestination(tripId)) },
-                            onOpenStories = { share -> navController.navigate(TripStoriesDestination(tripId, share)) },
-                            onOpenDocuments = { navController.navigate(TripDocumentsDestination(tripId)) },
-                            onOpenAbout = { navController.navigate(TripAboutDestination(tripId)) },
-                            onOpenEnrich = { navController.navigate(TripEnrichDestination(tripId)) },
-                            onOpenWord = { stepId -> navController.navigate(TripWordDestination(tripId, stepId)) },
-                            onOpenPlace = { placeId -> navController.navigate(TripPlaceDestination(tripId, placeId)) },
-                            onOpenPhrases = { country -> navController.navigate(TripPhrasesDestination(tripId, country)) },
-                            onOpenMoney = { currency -> navController.navigate(TripMoneyDestination(tripId, currency)) },
-                            onAddPlace = { stepId, kind, day -> navController.navigate(TripPlaceAddDestination(tripId, stepId, kind = kind.name, day = day?.toString())) },
-                            onInsertStep = { kind, day ->
-                                // Fiche F2 §3: a destination is chosen in its own screen and added in one touch; a transport keeps the form.
-                                if (kind == fr.familia.app.feature.trips.step.StepAddKind.Destination) {
-                                    navController.navigate(fr.familia.app.feature.trips.TripAddDestinationDestination(tripId, day.toString()))
-                                } else {
-                                    navController.navigate(TripStepEditDestination(tripId, kind = kind.name, day = day.toString()))
-                                }
-                            },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<TripPackingDestination> { entry ->
-                        val route = entry.toRoute<TripPackingDestination>()
-                        // Règle 8 (récit 111): the screens of a trip pull up over its map, like its home.
-                        TripScreenOverMap(container, route.tripId) {
-                            TripPackingRoute(container = container, currentMember = currentMember, tripId = route.tripId, open = route.open, onBack = { navController.popBackStack() })
-                        }
-                    }
-                    // Récit 142: « Stories » of a trip, over its map like its other screens.
-                    composable<TripStoriesDestination> { entry ->
-                        val route = entry.toRoute<TripStoriesDestination>()
-                        TripScreenOverMap(container, route.tripId) {
-                            fr.familia.app.feature.trips.story.TripStoriesRoute(
-                                container = container, currentMember = currentMember, tripId = route.tripId, share = route.share, onBack = { navController.popBackStack() },
-                                // ▶ plays the story in the viewer of the gazette (lot 3).
-                                viewer = { story, onClose -> fr.familia.app.feature.trips.story.TripStoryViewer(container, currentMember, route.tripId, story, onClose) },
-                            )
-                        }
-                    }
-                    composable<TripPhrasesDestination> { entry ->
-                        val route = entry.toRoute<TripPhrasesDestination>()
-                        TripScreenOverMap(container, route.tripId) {
-                            TripPhrasesRoute(container = container, currentMember = currentMember, tripId = route.tripId, onBack = { navController.popBackStack() }, country = route.country)
-                        }
-                    }
-                    // Fiche F6: « Monnaie du voyage » is a sheet over the dimmed trip, the screen under it stays drawn.
-                    dialog<TripMoneyDestination>(dialogProperties = DialogProperties(usePlatformDefaultWidth = false)) { entry ->
-                        val route = entry.toRoute<TripMoneyDestination>()
-                        TripMoneyRoute(container = container, currentMember = currentMember, tripId = route.tripId, onBack = { navController.popBackStack() }, stepCurrency = route.currency)
-                    }
-                    // Règle 8: « Enrichir avec une IA » pulls up over the map too, like the other screens of the trip.
-                    composable<TripEnrichDestination> { entry ->
-                        val tripId = entry.toRoute<TripEnrichDestination>().tripId
-                        TripScreenOverMap(container, tripId) {
-                            TripEnrichRoute(container = container, currentMember = currentMember, tripId = tripId, onBack = { navController.popBackStack() })
-                        }
-                    }
-                    // Récit 103: the page of an accommodation, a restaurant or a spot of a destination.
-                    composable<TripPlaceDestination> { entry ->
-                        val route = entry.toRoute<TripPlaceDestination>()
-                        TripScreenOverMap(container, route.tripId) {
-                            PlaceEditRoute(container, currentMember, route.tripId, route.placeId, onDone = { navController.popBackStack() })
-                        }
-                    }
-                    composable<TripPlaceAddDestination> { entry ->
-                        val route = entry.toRoute<TripPlaceAddDestination>()
-                        // Retour du 02/12: a new excursion opens with the sheet pulled all the way up.
-                        val excursion = route.kind == TripPlaceKind.Excursion.name
-                        TripScreenOverMap(container, route.tripId, focusId = route.stepId, startLevel = if (excursion) 2 else 1) {
-                            PlaceEditRoute(
-                                container = container,
-                                currentMember = currentMember,
-                                tripId = route.tripId,
-                                placeId = null,
-                                onDone = { navController.popBackStack() },
-                                stepId = route.stepId,
-                                kind = TripPlaceKind.entries.firstOrNull { it.name == route.kind },
-                                presetName = route.name,
-                                presetDay = route.day?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() },
-                            )
-                        }
-                    }
-                    composable<TripCarnetDestination> {
-                        CarnetRoute(container = container, currentMember = currentMember, onBack = { navController.popBackStack() })
-                    }
-                    composable<TripDocumentsDestination> { entry ->
-                        val tripId = entry.toRoute<TripDocumentsDestination>().tripId
-                        TripScreenOverMap(container, tripId) {
-                            TripDocumentsRoute(container = container, currentMember = currentMember, tripId = tripId, onBack = { navController.popBackStack() })
-                        }
-                    }
-                    // « À savoir » (retour d'essai du 03/12): pulled up over the map, like « Documents ».
-                    composable<TripAboutDestination> { entry ->
-                        val tripId = entry.toRoute<TripAboutDestination>().tripId
-                        TripScreenOverMap(container, tripId) {
-                            fr.familia.app.feature.trips.detail.TripAboutRoute(
-                                container = container,
-                                currentMember = currentMember,
-                                tripId = tripId,
-                                links = fr.familia.app.feature.trips.detail.AboutPlacesLinks(
-                                    onOpenPhrases = { country -> navController.navigate(TripPhrasesDestination(tripId, country)) },
-                                    onOpenMoney = { currency -> navController.navigate(TripMoneyDestination(tripId, currency)) },
-                                    onAllAbout = { stepId -> navController.navigate(TripWordDestination(tripId, stepId)) },
-                                ),
-                                onBack = { navController.popBackStack() },
-                            )
-                        }
-                    }
-                    composable<TripMapDestination> { entry ->
-                        val tripId = entry.toRoute<TripMapDestination>().tripId
-                        TripMapRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            tripId = tripId,
-                            onOpenStep = { stepId -> navController.navigate(TripWordDestination(tripId, stepId)) },
-                            onEditStep = { stepId -> navController.navigate(TripStepEditDestination(tripId, stepId)) },
-                            onLaunch = { navController.navigate(TripGlobeDestination(tripId)) },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<TripGlobeDestination> { entry ->
-                        val tripId = entry.toRoute<TripGlobeDestination>().tripId
-                        TripGlobeRoute(container, currentMember, tripId, BuildConfig.MAPBOX_PUBLIC_TOKEN, onBack = { navController.popBackStack() })
-                    }
-                    composable<TripWordDestination> { entry ->
-                        val route = entry.toRoute<TripWordDestination>()
-                        TripScreenOverMap(container, route.tripId, focusId = route.stepId) {
-                            StepWordRoute(
-                                container = container,
-                                currentMember = currentMember,
-                                tripId = route.tripId,
-                                stepId = route.stepId,
-                                onEditStep = { navController.navigate(TripStepEditDestination(route.tripId, route.stepId)) },
-                                onBack = { navController.popBackStack() },
-                                onOpenPhrases = { country -> navController.navigate(TripPhrasesDestination(route.tripId, country)) },
-                                onOpenMoney = { currency -> navController.navigate(TripMoneyDestination(route.tripId, currency)) },
-                            )
-                        }
-                    }
-                    // Les comptes d'un voyage ou d'un événement sont retirés (01/12/2026) : la famille passe par Tricount.
-                    // Les dépenses déjà saisies restent dans la base ; feature/expenses n'a plus d'entrée.
-                    composable<TripPhotosDestination> { entry ->
-                        val route = entry.toRoute<TripPhotosDestination>()
-                        val tripId = route.tripId
-                        TripPhotosRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            tripId = tripId,
-                            startPhotoId = route.photoId,
-                            onBack = { navController.popBackStack() },
-                            onMakeBook = if (!viewingAs) {
-                                { navController.navigate(PhotoBookDestination(PhotoBookDestination.TRIP, tripId)) }
-                            } else {
-                                null
-                            },
-                        )
-                    }
-                    composable<TripEditDestination> { entry ->
-                        val tripId = entry.toRoute<TripEditDestination>().tripId
-                        TripEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            tripId = tripId,
-                            onSaved = { savedId, _ ->
-                                if (tripId == null) {
-                                    // A new trip opens at once, in place of its form, its destination already on the
-                                    // timeline (retour du 25/11 soir: no more « Nouvel élément » form after it).
-                                    navController.navigate(TripDetailDestination(savedId)) {
-                                        popUpTo<TripEditDestination> { inclusive = true }
-                                    }
-                                } else {
-                                    navController.popBackStack()
-                                }
-                            },
-                            // The trip is gone: back past its view too.
-                            onDeleted = { navController.popBackStack<TripDetailDestination>(inclusive = true) },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<fr.familia.app.feature.trips.TripAddDestinationDestination> { entry ->
-                        val route = entry.toRoute<fr.familia.app.feature.trips.TripAddDestinationDestination>()
-                        fr.familia.app.feature.trips.step.AddDestinationRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            tripId = route.tripId,
-                            day = runCatching { java.time.LocalDate.parse(route.day) }.getOrElse { java.time.LocalDate.now() },
-                            onDone = { navController.popBackStack() },
-                        )
-                    }
-                    composable<TripStepEditDestination> { entry ->
-                        val route = entry.toRoute<TripStepEditDestination>()
-                        StepEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            tripId = route.tripId,
-                            stepId = route.stepId,
-                            presetPlace = route.place,
-                            presetKind = route.kind?.let { name -> fr.familia.app.feature.trips.step.StepAddKind.entries.firstOrNull { it.name == name } },
-                            presetDay = route.day?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() },
-                            onDone = { navController.popBackStack() },
-                        )
-                    }
+                    tripsGraph(navController, container, currentMember, viewingAs = viewingAs, onAccount = { accountOpen = true })
                     composable<EventDetailDestination> { entry ->
                         val eventId = entry.toRoute<EventDetailDestination>().eventId
                         EventDetailRoute(
@@ -1499,147 +1213,7 @@ fun FamiliaApp(
                         )
                     }
                     // --- Listes et cadeaux (V2) ---
-                    composable<GiftsRoute> {
-                        GiftsRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onOpenList = { id -> navController.navigate(GiftListDestination(id)) },
-                            onOpenMyPage = { navController.navigate(MemberProfileDestination(currentMember.id)) },
-                            onOpenSurprisePicker = { navController.navigate(SurprisePickDestination) },
-                            onOpenSurprise = { id -> navController.navigate(SurpriseDestination(id)) },
-                            onAddWish = { id -> navController.navigate(GiftItemEditDestination(id)) },
-                        )
-                    }
-                    composable<SurprisePickDestination> {
-                        SurprisePickRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onBack = { navController.popBackStack() },
-                            // « Nouvelle surprise » for this person (brief §3), in place of the picker.
-                            onPick = { id ->
-                                navController.popBackStack()
-                                navController.navigate(SurpriseEditDestination(beneficiaryId = id))
-                            },
-                        )
-                    }
-                    composable<SurpriseEditDestination> { entry ->
-                        val args = entry.toRoute<SurpriseEditDestination>()
-                        SurpriseEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            beneficiaryId = args.beneficiaryId,
-                            surpriseId = args.surpriseId,
-                            onDone = { id ->
-                                if (id == null) {
-                                    // Deleted: the surprise behind closes too.
-                                    navController.popBackStack<SurpriseDestination>(inclusive = true)
-                                } else if (args.surpriseId == null) {
-                                    // Created or joined: the surprise opens in place of the form.
-                                    navController.popBackStack()
-                                    navController.navigate(SurpriseDestination(id))
-                                } else {
-                                    navController.popBackStack()
-                                }
-                            },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<SurpriseDestination> { entry ->
-                        val args = entry.toRoute<SurpriseDestination>()
-                        SurpriseRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            surpriseId = args.surpriseId,
-                            onBack = { navController.popBackStack() },
-                            onSettings = { navController.navigate(SurpriseEditDestination(surpriseId = args.surpriseId)) },
-                            onAddIdea = { personId -> navController.navigate(NotebookIdeaDestination(personId = personId, fromSurprise = true)) },
-                        )
-                    }
-                    composable<NotebookDestination> {
-                        NotebookRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onBack = { navController.popBackStack() },
-                            onOpenList = { id -> navController.navigate(GiftListDestination(id)) },
-                            onAddIdea = { at -> navController.navigate(NotebookIdeaDestination(occasion = at?.occasion?.name, year = at?.year)) },
-                            onEditIdea = { id -> navController.navigate(NotebookIdeaDestination(entryId = id)) },
-                            onProposeIdea = { id -> navController.navigate(ProposeIdeaDestination(id)) },
-                            onAddPurchase = { at -> navController.navigate(NotebookIdeaDestination(occasion = at.occasion?.name, year = at.year, bought = true)) },
-                        )
-                    }
-                    composable<ProposeIdeaDestination> { entry ->
-                        ProposeIdeaRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            entryId = entry.toRoute<ProposeIdeaDestination>().entryId,
-                            onBack = { navController.popBackStack() },
-                            onDone = { listId ->
-                                navController.popBackStack()
-                                navController.navigate(GiftListDestination(listId))
-                            },
-                        )
-                    }
-                    composable<NotebookIdeaDestination> { entry ->
-                        val route = entry.toRoute<NotebookIdeaDestination>()
-                        NotebookIdeaRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            entryId = route.entryId,
-                            startOccasion = NotebookOccasion(GiftOccasion.entries.firstOrNull { it.name == route.occasion }, route.year),
-                            onDone = { navController.popBackStack() },
-                            startBought = route.bought,
-                            startPersonId = route.personId,
-                            startNote = route.note,
-                            fromSurprise = route.fromSurprise,
-                        )
-                    }
-                    composable<GiftListDestination> { entry ->
-                        val listId = entry.toRoute<GiftListDestination>().listId
-                        GiftListRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            listId = listId,
-                            onEditList = { navController.navigate(GiftListEditDestination(listId)) },
-                            onAddItem = { navController.navigate(GiftItemEditDestination(listId)) },
-                            onEditItem = { itemId -> navController.navigate(GiftItemEditDestination(listId, itemId)) },
-                            onBack = { navController.popBackStack() },
-                            onOpenList = { other -> navController.navigate(GiftListDestination(other)) },
-                            onOpenSurprise = { id -> navController.navigate(SurpriseDestination(id)) },
-                            onPrepareSurprise = { id -> navController.navigate(SurpriseEditDestination(beneficiaryId = id)) },
-                            // « Mes idées » of a list of wishes (correctif E4): my notebook, for that person.
-                            onAddIdea = ({ id -> navController.navigate(NotebookIdeaDestination(personId = id)) }),
-                            onOpenIdea = { id -> navController.navigate(NotebookIdeaDestination(entryId = id)) },
-                            showClaimOccasion = true,
-                            onOpenBeneficiary = { id -> navController.navigate(MemberProfileDestination(id)) },
-                        )
-                    }
-                    composable<GiftListEditDestination> { entry ->
-                        val route = entry.toRoute<GiftListEditDestination>()
-                        GiftListEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            listId = route.listId,
-                            forMemberId = route.forMemberId,
-                            nearestOccasion = route.nearestOccasion,
-                            onDone = { deleted ->
-                                // A deleted list closes its screen too.
-                                if (deleted) navController.popBackStack(GiftsRoute, inclusive = false) else navController.popBackStack()
-                            },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<GiftItemEditDestination> { entry ->
-                        val route = entry.toRoute<GiftItemEditDestination>()
-                        GiftItemEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            listId = route.listId,
-                            itemId = route.itemId,
-                            shared = route.sharedUrl?.let { url -> SharedWish(url, route.sharedTitle.orEmpty()) },
-                            fromShare = route.fromShare,
-                            onDone = { navController.popBackStack() },
-                        )
-                    }
+                    giftsGraph(navController, container, currentMember)
                     composable<GoodNewsFeedDestination> {
                         GoodNewsFeedRoute(
                             container = container,
