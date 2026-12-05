@@ -28,7 +28,7 @@ data class PlanningDay(
     val date: LocalDate,
     val items: List<PlanningItem>,
     val birthdays: List<Birthday> = emptyList(),
-    /** Trips (V3) shown on their first day, or today while they are ongoing. */
+    /** Trips (V3) shown on every day they cover. */
     val trips: List<PlanningTrip> = emptyList(),
 )
 
