@@ -113,6 +113,7 @@ private fun rememberCommentsLanding(): BringIntoViewRequester {
 }
 
 /** Over the gazette, full size: every touch stays on it; back closes it. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun FeedCardDetail(
     card: FeedCard,
@@ -207,6 +208,7 @@ private fun DetailTitleBar(title: String, ink: Color, onClose: () -> Unit) {
  * Photos and films on black (fiche D1, retour du 26/11): the photo whole, every text white or cream,
  * the big J'aime, the comments, and the field fixed at the bottom.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedContext, env: FeedSocialEnv, onClose: () -> Unit, modifier: Modifier) {
     val photoCount = when (card) {
