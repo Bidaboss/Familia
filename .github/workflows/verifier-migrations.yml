@@ -34,9 +34,9 @@ jobs:
           trap 'rm -f "$key"' EXIT
           printf '%s' "$FIREBASE_SECRET_ACCOUNT" > "$key"
           PROJECT_ID=$(node -p "JSON.parse(require('fs').readFileSync('../.firebaserc', 'utf8')).projects.default")
-          cat > "$RUNNER_TEMP/check.cjs" <<'JS'
-          const { initializeApp } = require(process.cwd() + '/node_modules/firebase-admin/app');
-          const { getFirestore } = require(process.cwd() + '/node_modules/firebase-admin/firestore');
+          cat > ./.check.cjs <<'JS'
+          const { initializeApp } = require('firebase-admin/app');
+          const { getFirestore } = require('firebase-admin/firestore');
           initializeApp({ projectId: process.env.PROJECT_ID });
           const db = getFirestore();
           const markers = [
@@ -53,4 +53,4 @@ jobs:
             }
           })().catch((e) => { console.error('Lecture impossible :', e.code ?? e.message); process.exit(1); });
           JS
-          PROJECT_ID="$PROJECT_ID" GOOGLE_APPLICATION_CREDENTIALS="$key" node "$RUNNER_TEMP/check.cjs"
+          PROJECT_ID="$PROJECT_ID" GOOGLE_APPLICATION_CREDENTIALS="$key" node ./.check.cjs
