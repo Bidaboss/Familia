@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -15,7 +16,7 @@ class FirestoreBringRepository(private val db: FirebaseFirestore) : BringReposit
     private fun lines(eventId: String) = db.collection("events").document(eventId).collection("bring")
 
     override fun observe(eventId: String): Flow<List<BringItem>> = callbackFlow {
-        val registration = lines(eventId).addSnapshotListener { snapshot, error ->
+        val registration = lines(eventId).meteredListener("FirestoreBringRepository:19") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {

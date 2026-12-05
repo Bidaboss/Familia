@@ -37,6 +37,18 @@ class UsageTracker(
     private var screen: UsageScreen? = null
     private var segmentStart: Long? = null
 
+    init {
+        // The documents read from the server (AUDIT-13) go with the time spent.
+        ReadMeter.sink = ::addReads
+    }
+
+    /** [count] documents read from the server on [screen] by [source]; saved with the next stop. */
+    @Synchronized
+    fun addReads(screen: String, source: String, count: Int) {
+        if (log.memberId == null) return
+        log = log.addReads(today(), screen, source, count)
+    }
+
     /** The app came to the foreground with [memberId] signed in. */
     @Synchronized
     fun start(memberId: String) {

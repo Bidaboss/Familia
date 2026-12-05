@@ -3695,7 +3695,12 @@ service cloud.firestore {
     }
 
     function isValidUsageDay(d, day) {
-      return hasExactly(d, ['day', 'opens', 'seconds', 'expireAt'])
+      // reads and readSources (AUDIT-13): documents read by screen and by place in the code,
+      // numbers only, 40 keys at most each.
+      return d.keys().hasAll(['day', 'opens', 'seconds', 'expireAt'])
+        && d.keys().hasOnly(['day', 'opens', 'seconds', 'expireAt', 'reads', 'readSources'])
+        && (!('reads' in d) || (d.reads is map && d.reads.size() <= 40))
+        && (!('readSources' in d) || (d.readSources is map && d.readSources.size() <= 40))
         && isDay(day) && d.day == day
         && d.opens >= 0 && d.opens <= 500
         && d.seconds is map

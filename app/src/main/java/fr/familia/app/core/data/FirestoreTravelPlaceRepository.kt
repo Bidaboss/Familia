@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -18,7 +19,7 @@ class FirestoreTravelPlaceRepository(private val db: FirebaseFirestore) : Travel
     private fun places(memberId: String) = db.collection("members").document(memberId).collection("travelPlaces")
 
     override fun observePlaces(memberId: String): Flow<List<TravelPlace>> = callbackFlow {
-        val registration = places(memberId).addSnapshotListener { snapshot, error ->
+        val registration = places(memberId).meteredListener("FirestoreTravelPlaceRepository:22") { snapshot, error ->
             when {
                 // Someone else's carnet (« Voir comme »): nothing to show, not a failure.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> {

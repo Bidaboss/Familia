@@ -77,4 +77,33 @@ class UsageLogTest {
         assertEquals(setOf(older.toString()), log.days.keys)
         assertEquals(setOf(older), log.toSend(today, 0).keys)
     }
+
+    @Test
+    fun readsAddUpByScreenAndSourceAndAreSentWithTheDay() {
+        val log = UsageLog(memberId = "m1")
+            .addSeconds(today, UsageScreen.Home, 10)
+            .addReads(today, "HomeDestination", "FirestoreEventRepository:81", 12)
+            .addReads(today, "HomeDestination", "FirestoreMemberRepository:44", 3)
+            .addReads(today, "PlanningDestination", "FirestoreEventRepository:81", 5)
+            .addReads(today, "PlanningDestination", "FirestoreEventRepository:81", 0)
+        val usage = log.toSend(today, 4 * hour)[today]!!
+        assertEquals(mapOf("HomeDestination" to 15, "PlanningDestination" to 5), usage.reads)
+        assertEquals(mapOf("FirestoreEventRepository:81" to 17, "FirestoreMemberRepository:44" to 3), usage.readSources)
+        assertEquals(mapOf("home" to 10), usage.seconds)
+        // Sent: the same counts are not sent again.
+        val sent = log.markSent(today, usage, today, 4 * hour)
+        assertTrue(sent.toSend(today.plusDays(1), 10 * hour).isEmpty())
+    }
+
+    @Test
+    fun readsKeepFortyKeysAtMostTheRestGoesUnderAutres() {
+        var usage = DayUsage()
+        repeat(60) { usage = usage.withReads("Ecran$it", "Source$it", 1) }
+        assertEquals(DayUsage.MAX_READ_KEYS, usage.reads.size)
+        assertEquals(DayUsage.MAX_READ_KEYS, usage.readSources.size)
+        assertEquals(60, usage.reads.values.sum())
+        assertEquals(60 - (DayUsage.MAX_READ_KEYS - 1), usage.reads[DayUsage.OTHER_READS])
+        // A screen already counted keeps its own line.
+        assertEquals(2, usage.withReads("Ecran0", "Source0", 1).reads["Ecran0"])
+    }
 }

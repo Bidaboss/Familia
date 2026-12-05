@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.MetadataChanges
@@ -21,7 +22,7 @@ class FirestoreRsvpRepository(private val db: FirebaseFirestore) : RsvpRepositor
     /** With the metadata, so an answer waiting for the network shows « en attente », then not. */
     override fun observeRsvps(eventId: String): Flow<List<Rsvp>> = callbackFlow {
         val registration = db.collection("events").document(eventId).collection("rsvps")
-            .addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+            .meteredListener("FirestoreRsvpRepository:25", MetadataChanges.INCLUDE) { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else if (snapshot != null) {
@@ -41,7 +42,7 @@ class FirestoreRsvpRepository(private val db: FirebaseFirestore) : RsvpRepositor
         val one: List<Flow<Pair<String, List<Rsvp>>>> = eventIds.distinct().map { eventId ->
             callbackFlow<Pair<String, List<Rsvp>>> {
                 val registration = db.collection("events").document(eventId).collection("rsvps")
-                    .addSnapshotListener { snapshot, error ->
+                    .meteredListener("FirestoreRsvpRepository:45") { snapshot, error ->
                         if (error != null) {
                             close(error)
                         } else if (snapshot != null) {
@@ -67,7 +68,7 @@ class FirestoreRsvpRepository(private val db: FirebaseFirestore) : RsvpRepositor
         val one: List<Flow<Pair<String, List<Rsvp>?>>> = eventIds.distinct().map { eventId ->
             callbackFlow<Pair<String, List<Rsvp>?>> {
                 val registration = db.collection("events").document(eventId).collection("rsvps").document(memberId)
-                    .addSnapshotListener { doc, error ->
+                    .meteredListener("FirestoreRsvpRepository:71") { doc, error ->
                         if (error != null) {
                             close(error)
                         } else {

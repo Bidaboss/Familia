@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.channels.awaitClose
@@ -40,7 +41,7 @@ class FirestoreCalendarFeedRepository(private val db: FirebaseFirestore) : Calen
     private fun ref(memberId: String) = db.collection("calendarFeeds").document(memberId)
 
     override fun observeToken(memberId: String): Flow<String?> = callbackFlow {
-        val registration = ref(memberId).addSnapshotListener { snapshot, error ->
+        val registration = ref(memberId).meteredListener("CalendarFeedRepository:44") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.getString("token"))
         }
         awaitClose { registration.remove() }

@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -48,7 +49,7 @@ class FirestoreGazettePostRepository(private val db: FirebaseFirestore) : Gazett
             .orderBy("createdAt", Query.Direction.DESCENDING)
             .limit(limit.toLong())
             // Told again once a publication sent offline reaches the server.
-            .addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+            .meteredListener("GazettePostRepository:52", MetadataChanges.INCLUDE) { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else if (snapshot != null) {
@@ -59,7 +60,7 @@ class FirestoreGazettePostRepository(private val db: FirebaseFirestore) : Gazett
     }
 
     override fun observePost(id: String): Flow<GazettePost?> = callbackFlow {
-        val registration = posts().document(id).addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+        val registration = posts().document(id).meteredListener("GazettePostRepository:63", MetadataChanges.INCLUDE) { snapshot, error ->
             if (error != null) {
                 trySend(null)
             } else if (snapshot != null) {

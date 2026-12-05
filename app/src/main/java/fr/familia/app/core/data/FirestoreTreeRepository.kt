@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FirebaseFirestore
 import fr.familia.app.core.model.FamilyTree
 import fr.familia.app.core.model.ChallengeMeasure
@@ -13,7 +14,7 @@ import java.time.YearMonth
 class FirestoreTreeRepository(private val db: FirebaseFirestore) : TreeRepository {
 
     override fun observeTree(): Flow<FamilyTree> = callbackFlow {
-        val registration = db.collection("familyTree").document("current").addSnapshotListener { snapshot, _ ->
+        val registration = db.collection("familyTree").document("current").meteredListener("FirestoreTreeRepository:17") { snapshot, _ ->
             trySend(
                 FamilyTree(
                     leaves = snapshot?.getLong("leaves")?.toInt() ?: 0,
@@ -25,9 +26,13 @@ class FirestoreTreeRepository(private val db: FirebaseFirestore) : TreeRepositor
     }
 
     override fun observeChallenge(month: YearMonth): Flow<MonthChallenge?> = callbackFlow {
-        val registration = db.collection("challenges").document(month.toString()).addSnapshotListener { snapshot, _ ->
-            val title = snapshot?.getString("title")
-            val target = snapshot?.getLong("target")?.toInt()
+        val registration = db.collection("challenges").document(month.toString()).meteredListener("FirestoreTreeRepository:29") { snapshot, _ ->
+            if (snapshot == null) {
+                trySend(null)
+                return@meteredListener
+            }
+            val title = snapshot.getString("title")
+            val target = snapshot.getLong("target")?.toInt()
             trySend(
                 if (title == null || target == null) {
                     null

@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import kotlinx.coroutines.channels.awaitClose
@@ -30,7 +31,7 @@ class FirestoreMemberNoteRepository(private val db: FirebaseFirestore) : MemberN
         db.collection("members").document(authorId).collection("notes").document(aboutId)
 
     override fun observe(authorId: String, aboutId: String): Flow<String> = callbackFlow {
-        val registration = note(authorId, aboutId).addSnapshotListener { snapshot, error ->
+        val registration = note(authorId, aboutId).meteredListener("MemberNoteRepository:34") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.getString("text").orEmpty())
         }
         awaitClose { registration.remove() }

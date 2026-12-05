@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -22,7 +23,7 @@ class FirestoreNotebookRepository(private val db: FirebaseFirestore) : NotebookR
     private fun entries(memberId: String) = db.collection(NOTEBOOKS).document(memberId).collection(ENTRIES)
 
     override fun observeEntries(memberId: String): Flow<List<NotebookEntry>> = callbackFlow {
-        val registration = entries(memberId).addSnapshotListener { snapshot, error ->
+        val registration = entries(memberId).meteredListener("FirestoreNotebookRepository:26") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {
@@ -85,7 +86,7 @@ class FirestoreNotebookRepository(private val db: FirebaseFirestore) : NotebookR
     }
 
     override fun observeBudgets(memberId: String): Flow<List<NotebookBudget>> = callbackFlow {
-        val registration = db.collection(NOTEBOOKS).document(memberId).collection(BUDGETS).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(NOTEBOOKS).document(memberId).collection(BUDGETS).meteredListener("FirestoreNotebookRepository:89") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {

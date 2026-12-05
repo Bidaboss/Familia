@@ -92,4 +92,23 @@ class UsageReportTest {
         assertEquals(WeekHealth(LocalDate.of(2026, 11, 9), 1, 0), weeks[2])
         assertEquals(0, weeks.first().posts)
     }
+
+    @Test
+    fun readsOverSevenDaysByScreenAndSource() {
+        fun reads(member: Member, back: Long, screens: Map<String, Int>, sources: Map<String, Int>) =
+            UsageDay(member.id, today.minusDays(back), DayUsage(0, emptyMap(), screens, sources))
+        val days = listOf(
+            reads(adult, 0, mapOf("HomeDestination" to 100, "PlanningDestination" to 10), mapOf("Events:1" to 110)),
+            reads(child, 1, mapOf("HomeDestination" to 50), mapOf("Members:2" to 50)),
+            // Older than 7 days: left out.
+            reads(adult, 7, mapOf("TripsDestination" to 999), mapOf("Trips:3" to 999)),
+        )
+        val report = UsageReport.reads(days, today)
+        assertEquals(160, report.total)
+        assertEquals(7, report.perDay.size)
+        assertEquals(today to 110, report.perDay.last())
+        assertEquals(listOf("HomeDestination" to 150, "PlanningDestination" to 10), report.screens)
+        assertEquals(listOf("Events:1" to 110, "Members:2" to 50), report.sources)
+        assertEquals(0, UsageReport.reads(listOf(day(adult, 0, 2, UsageScreen.Home to 60)), today).total)
+    }
 }

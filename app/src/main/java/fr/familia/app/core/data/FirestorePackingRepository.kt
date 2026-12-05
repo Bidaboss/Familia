@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import fr.familia.app.core.model.PackingBag
@@ -18,7 +19,7 @@ class FirestorePackingRepository(private val db: FirebaseFirestore) : PackingRep
         db.collection("members").document(memberId).collection("settings").document("packing")
 
     override fun observeBag(tripId: String, memberId: String): Flow<PackingBag?> = callbackFlow {
-        val registration = bag(tripId, memberId).addSnapshotListener { snapshot, error ->
+        val registration = bag(tripId, memberId).meteredListener("FirestorePackingRepository:22") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
@@ -39,7 +40,7 @@ class FirestorePackingRepository(private val db: FirebaseFirestore) : PackingRep
     }
 
     override fun observeTemplate(memberId: String): Flow<List<String>?> = callbackFlow {
-        val registration = template(memberId).addSnapshotListener { snapshot, error ->
+        val registration = template(memberId).meteredListener("FirestorePackingRepository:43") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {

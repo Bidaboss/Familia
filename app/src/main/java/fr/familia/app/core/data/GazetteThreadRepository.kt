@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldPath
@@ -60,7 +61,7 @@ class FirestoreGazetteThreadRepository(private val db: FirebaseFirestore) : Gaze
     private fun thread(threadId: String) = db.collection("gazetteThreads").document(threadId)
 
     override fun observe(threadId: String): Flow<GazetteThread> = callbackFlow {
-        val registration = thread(threadId).addSnapshotListener { snapshot, error ->
+        val registration = thread(threadId).meteredListener("GazetteThreadRepository:64") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.toThread() ?: GazetteThread())
         }
         awaitClose { registration.remove() }

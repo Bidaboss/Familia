@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import android.net.Uri
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -77,7 +79,7 @@ class FirestoreTripFilmRepository(
     private fun films(tripId: String) = db.collection("trips").document(tripId).collection("films")
 
     override fun observe(tripId: String): Flow<List<TripFilm>> = callbackFlow {
-        val registration = films(tripId).addSnapshotListener { snapshot, error ->
+        val registration = films(tripId).meteredListener("TripFilmRepository:82") { snapshot, error ->
             if (error != null) {
                 if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
                     trySend(emptyList())
@@ -85,7 +87,7 @@ class FirestoreTripFilmRepository(
                 } else {
                     close(error)
                 }
-                return@addSnapshotListener
+                return@meteredListener
             }
             trySend(
                 snapshot?.documents.orEmpty().mapNotNull { doc ->
@@ -110,7 +112,7 @@ class FirestoreTripFilmRepository(
         val filmId = TripFilms.id(stepId, day)
         val ref = films(tripId).document(filmId)
         // Someone was first: nothing is sent (C2 of #559).
-        if (ref.get().await().exists()) return FilmPublication.AlreadyThere
+        if (ref.get().metered("TripFilmRepository:115").await().exists()) return FilmPublication.AlreadyThere
         val fileRef = storage.reference.child(TripFilms.path(tripId, me.id, filmId))
         // A file of ours left by an earlier try cut off before its record: Storage refuses to replace it.
         deleteQuietly(fileRef)
@@ -132,7 +134,7 @@ class FirestoreTripFilmRepository(
             // Refused (someone published at the same time) or cut off: our file does not stay alone.
             withContext(NonCancellable) { deleteQuietly(fileRef) }
             if (e is CancellationException) throw e
-            if (runCatching { ref.get().await().exists() }.getOrDefault(false)) return FilmPublication.AlreadyThere
+            if (runCatching { ref.get().metered("TripFilmRepository:137").await().exists() }.getOrDefault(false)) return FilmPublication.AlreadyThere
             throw e
         }
         return FilmPublication.Published

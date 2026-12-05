@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -29,7 +30,7 @@ class FirestoreGenealogyRepository(private val db: FirebaseFirestore) : Genealog
     }
 
     override fun observeWords(memberId: String): Flow<Map<String, String>> = callbackFlow {
-        val registration = db.collection(WORDS).document(memberId).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(WORDS).document(memberId).meteredListener("FirestoreGenealogyRepository:33") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
@@ -94,7 +95,7 @@ class FirestoreGenealogyRepository(private val db: FirebaseFirestore) : Genealog
     )
 
     private fun <T : Any> observe(query: Query, read: (DocumentSnapshot) -> T?): Flow<List<T>> = callbackFlow {
-        val registration = query.addSnapshotListener { snapshot, error ->
+        val registration = query.meteredListener("FirestoreGenealogyRepository:98") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {

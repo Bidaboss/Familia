@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -61,7 +62,7 @@ class FirestoreTripVoiceNoteRepository(
     private fun notes(tripId: String) = db.collection("trips").document(tripId).collection("voiceNotes")
 
     override fun observe(tripId: String): Flow<List<TripVoiceNote>> = callbackFlow {
-        val registration = notes(tripId).orderBy("createdAt", Query.Direction.ASCENDING).addSnapshotListener { snapshot, error ->
+        val registration = notes(tripId).orderBy("createdAt", Query.Direction.ASCENDING).meteredListener("TripVoiceNoteRepository:65") { snapshot, error ->
             if (error != null) {
                 if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
                     trySend(emptyList())
@@ -69,7 +70,7 @@ class FirestoreTripVoiceNoteRepository(
                 } else {
                     close(error)
                 }
-                return@addSnapshotListener
+                return@meteredListener
             }
             trySend(
                 snapshot?.documents.orEmpty().mapNotNull { doc ->

@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.metered
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
@@ -24,11 +25,11 @@ class FirestoreExportRepository(private val db: FirebaseFirestore) : ExportRepos
     }
 
     private suspend fun load(memberId: String): FamilyData = coroutineScope {
-        val households = async { db.collection("households").get(Source.SERVER).await().documents.map(::toExport) }
-        val members = async { db.collection("members").get(Source.SERVER).await().documents.map(::toExport) }
-        val events = async { db.collection("events").get(Source.SERVER).await().documents.map(::toExport) }
+        val households = async { db.collection("households").get(Source.SERVER).metered("FirestoreExportRepository:28").await().documents.map(::toExport) }
+        val members = async { db.collection("members").get(Source.SERVER).metered("FirestoreExportRepository:29").await().documents.map(::toExport) }
+        val events = async { db.collection("events").get(Source.SERVER).metered("FirestoreExportRepository:30").await().documents.map(::toExport) }
         val answers = async {
-            db.collectionGroup("rsvps").get(Source.SERVER).await().documents.mapNotNull { doc ->
+            db.collectionGroup("rsvps").get(Source.SERVER).metered("FirestoreExportRepository:32").await().documents.mapNotNull { doc ->
                 val eventId = doc.reference.parent.parent?.id ?: return@mapNotNull null
                 ExportAnswer(eventId, doc.id, plain(doc.data.orEmpty()))
             }
@@ -37,7 +38,7 @@ class FirestoreExportRepository(private val db: FirebaseFirestore) : ExportRepos
         val trips = async { trips(memberId) }
         // Carnet de baroudeur (récit 112): only the admin's own; the others' are private.
         val travelPlaces = async {
-            db.collection("members").document(memberId).collection("travelPlaces").get(Source.SERVER).await().documents.map(::toExport)
+            db.collection("members").document(memberId).collection("travelPlaces").get(Source.SERVER).metered("FirestoreExportRepository:41").await().documents.map(::toExport)
         }
         val (tripDocs, tripSteps, tripItems) = trips.await()
         FamilyData(
@@ -50,8 +51,8 @@ class FirestoreExportRepository(private val db: FirebaseFirestore) : ExportRepos
     /** The rules let one read only the capsules one wrote and those opened for one: two queries. */
     private suspend fun capsules(memberId: String): List<ExportDocument> = coroutineScope {
         val capsules = db.collection("capsules")
-        val written = async { capsules.whereEqualTo("authorId", memberId).get(Source.SERVER).await().documents }
-        val opened = async { capsules.whereArrayContains("openedFor", memberId).get(Source.SERVER).await().documents }
+        val written = async { capsules.whereEqualTo("authorId", memberId).get(Source.SERVER).metered("FirestoreExportRepository:54").await().documents }
+        val opened = async { capsules.whereArrayContains("openedFor", memberId).get(Source.SERVER).metered("FirestoreExportRepository:55").await().documents }
         (written.await() + opened.await()).distinctBy { it.id }.map(::toExport)
     }
 
@@ -62,13 +63,13 @@ class FirestoreExportRepository(private val db: FirebaseFirestore) : ExportRepos
      */
     private suspend fun trips(memberId: String): Triple<List<ExportDocument>, List<ExportTripChild>, List<ExportTripChild>> =
         coroutineScope {
-            val docs = db.collection("trips").whereArrayContains("readerIds", memberId).get(Source.SERVER).await().documents
+            val docs = db.collection("trips").whereArrayContains("readerIds", memberId).get(Source.SERVER).metered("FirestoreExportRepository:66").await().documents
             val children = docs.map { trip ->
                 async {
-                    val steps = trip.reference.collection("steps").get(Source.SERVER).await().documents
+                    val steps = trip.reference.collection("steps").get(Source.SERVER).metered("FirestoreExportRepository:69").await().documents
                     val participants = (trip.get("participantIds") as? List<*>).orEmpty()
                     val items = if (memberId in participants) {
-                        trip.reference.collection("items").get(Source.SERVER).await().documents
+                        trip.reference.collection("items").get(Source.SERVER).metered("FirestoreExportRepository:72").await().documents
                     } else {
                         emptyList()
                     }

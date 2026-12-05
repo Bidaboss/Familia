@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -23,7 +25,7 @@ class FirestorePollRepository(private val db: FirebaseFirestore) : PollRepositor
 
     override fun observeMine(memberId: String): Flow<List<Poll>> = callbackFlow {
         val registration = polls.whereArrayContains("viewerIds", memberId)
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestorePollRepository:28") { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else if (snapshot != null) {
@@ -35,14 +37,14 @@ class FirestorePollRepository(private val db: FirebaseFirestore) : PollRepositor
     }
 
     override fun observePoll(id: String): Flow<Poll?> = callbackFlow {
-        val registration = polls.document(id).addSnapshotListener { snapshot, error ->
+        val registration = polls.document(id).meteredListener("FirestorePollRepository:40") { snapshot, error ->
             if (error != null) trySend(null) else if (snapshot != null) trySend(snapshot.takeIf { it.exists() }?.toPoll())
         }
         awaitClose { registration.remove() }
     }
 
     override fun observeVotes(pollId: String): Flow<List<PollVote>> = callbackFlow {
-        val registration = polls.document(pollId).collection("votes").addSnapshotListener { snapshot, error ->
+        val registration = polls.document(pollId).collection("votes").meteredListener("FirestorePollRepository:47") { snapshot, error ->
             if (error != null) trySend(emptyList()) else if (snapshot != null) trySend(snapshot.documents.mapNotNull { it.toVote() })
         }
         awaitClose { registration.remove() }
@@ -85,7 +87,7 @@ class FirestorePollRepository(private val db: FirebaseFirestore) : PollRepositor
     }
 
     override suspend fun vote(pollId: String, vote: PollVote) {
-        val poll = polls.document(pollId).get().await().toPoll() ?: return
+        val poll = polls.document(pollId).get().metered("FirestorePollRepository:90").await().toPoll() ?: return
         val data = mutableMapOf<String, Any>(
             "memberId" to vote.memberId,
             "votedBy" to vote.votedBy,

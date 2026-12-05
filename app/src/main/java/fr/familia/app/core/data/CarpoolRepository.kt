@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -39,14 +40,14 @@ class FirestoreCarpoolRepository(private val db: FirebaseFirestore) : CarpoolRep
     private fun needs(eventId: String) = event(eventId).collection("rideNeeds")
 
     override fun observeRides(eventId: String): Flow<List<Ride>> = callbackFlow {
-        val registration = rides(eventId).addSnapshotListener { snapshot, error ->
+        val registration = rides(eventId).meteredListener("CarpoolRepository:43") { snapshot, error ->
             if (error != null) close(error) else if (snapshot != null) trySend(snapshot.documents.mapNotNull { it.toRide() })
         }
         awaitClose { registration.remove() }
     }
 
     override fun observeNeeds(eventId: String): Flow<List<RideNeed>> = callbackFlow {
-        val registration = needs(eventId).addSnapshotListener { snapshot, error ->
+        val registration = needs(eventId).meteredListener("CarpoolRepository:50") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {

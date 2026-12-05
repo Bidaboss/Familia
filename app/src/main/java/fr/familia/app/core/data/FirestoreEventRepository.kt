@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.Query
@@ -24,7 +26,7 @@ class FirestoreEventRepository(private val db: FirebaseFirestore) : EventReposit
         // Dates are stored as AAAA-MM-JJ, so text order is date order.
         val registration = db.collection(EVENTS)
             .whereGreaterThanOrEqualTo("date", from.toString())
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestoreEventRepository:29") { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else if (snapshot != null) {
@@ -39,7 +41,7 @@ class FirestoreEventRepository(private val db: FirebaseFirestore) : EventReposit
         val registration = db.collection(EVENTS)
             .whereGreaterThanOrEqualTo("date", from.toString())
             .whereLessThanOrEqualTo("date", to.toString())
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestoreEventRepository:44") { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else if (snapshot != null) {
@@ -52,7 +54,7 @@ class FirestoreEventRepository(private val db: FirebaseFirestore) : EventReposit
     override fun observeOnDays(days: List<LocalDate>): Flow<List<Event>> = callbackFlow {
         val registration = db.collection(EVENTS)
             .whereIn("date", days.take(MAX_DAYS).map { it.toString() })
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestoreEventRepository:57") { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else if (snapshot != null) {
@@ -67,7 +69,7 @@ class FirestoreEventRepository(private val db: FirebaseFirestore) : EventReposit
             .whereGreaterThanOrEqualTo("createdAt", Timestamp(Date.from(since)))
             .orderBy("createdAt", Query.Direction.DESCENDING)
             .limit(limit.toLong())
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestoreEventRepository:72") { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else if (snapshot != null) {
@@ -78,10 +80,10 @@ class FirestoreEventRepository(private val db: FirebaseFirestore) : EventReposit
     }
 
     override suspend fun getEvent(id: String): Event? =
-        db.collection(EVENTS).document(id).get().await().takeIf { it.exists() }?.toEvent()
+        db.collection(EVENTS).document(id).get().metered("FirestoreEventRepository:83").await().takeIf { it.exists() }?.toEvent()
 
     override fun observeEvent(id: String): Flow<Event?> = callbackFlow {
-        val registration = db.collection(EVENTS).document(id).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(EVENTS).document(id).meteredListener("FirestoreEventRepository:86") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {

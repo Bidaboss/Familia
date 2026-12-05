@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -26,10 +27,10 @@ class FirestoreMemberPhotoRepository(private val db: FirebaseFirestore) : Member
      * empty, so a refused read of the relatives' photos never takes the members' ones away.
      */
     private fun listen(collection: String, required: Boolean): Flow<Map<String, MemberPhoto>> = callbackFlow {
-        val registration = db.collection(collection).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(collection).meteredListener("FirestoreMemberPhotoRepository:30") { snapshot, error ->
             if (error != null) {
                 if (required) close(error) else trySend(emptyMap())
-                return@addSnapshotListener
+                return@meteredListener
             }
             val photos = snapshot?.documents.orEmpty().mapNotNull { doc ->
                 val jpeg = doc.getBlob("jpeg")?.toBytes() ?: return@mapNotNull null

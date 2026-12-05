@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -19,7 +21,7 @@ class FirestoreTripPlaceRepository(private val db: FirebaseFirestore) : TripPlac
     private fun places(tripId: String) = db.collection("trips").document(tripId).collection("places")
 
     override fun observePlaces(tripId: String): Flow<List<TripPlace>> = callbackFlow {
-        val registration = places(tripId).addSnapshotListener { snapshot, error ->
+        val registration = places(tripId).meteredListener("FirestoreTripPlaceRepository:24") { snapshot, error ->
             when {
                 // Not a follower (any more): there is nothing to show, not a failure.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
@@ -34,7 +36,7 @@ class FirestoreTripPlaceRepository(private val db: FirebaseFirestore) : TripPlac
     }
 
     override suspend fun getPlace(tripId: String, placeId: String): TripPlace? =
-        places(tripId).document(placeId).get().await().takeIf { it.exists() }?.toPlace()
+        places(tripId).document(placeId).get().metered("FirestoreTripPlaceRepository:39").await().takeIf { it.exists() }?.toPlace()
 
     override fun newPlaceId(tripId: String): String = places(tripId).document().id
 

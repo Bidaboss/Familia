@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -31,13 +33,13 @@ import java.util.Date
 class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepository {
 
     override suspend fun followedTripsFromServer(memberId: String): List<Trip> =
-        db.collection(TRIPS).whereArrayContains("readerIds", memberId).get(Source.SERVER).await().documents.mapNotNull { it.toTrip() }
+        db.collection(TRIPS).whereArrayContains("readerIds", memberId).get(Source.SERVER).metered("FirestoreTripRepository:36").await().documents.mapNotNull { it.toTrip() }
 
     override fun observeFollowedTrips(memberId: String): Flow<List<Trip>> = callbackFlow {
         // The rules only let a member read the trips they follow, so the query must say so.
         val registration = db.collection(TRIPS)
             .whereArrayContains("readerIds", memberId)
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestoreTripRepository:42") { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else if (snapshot != null) {
@@ -48,7 +50,7 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
     }
 
     override fun observeTrip(id: String): Flow<Trip?> = callbackFlow {
-        val registration = db.collection(TRIPS).document(id).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(TRIPS).document(id).meteredListener("FirestoreTripRepository:53") { snapshot, error ->
             when {
                 // Unticked from the followers meanwhile: for this member, the trip is gone.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
@@ -63,7 +65,7 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
     }
 
     override fun observeSteps(tripId: String): Flow<List<TripStep>> = callbackFlow {
-        val registration = steps(tripId).addSnapshotListener { snapshot, error ->
+        val registration = steps(tripId).meteredListener("FirestoreTripRepository:68") { snapshot, error ->
             when {
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
                     trySend(emptyList())
@@ -77,10 +79,10 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
     }
 
     override suspend fun getTrip(id: String): Trip? =
-        db.collection(TRIPS).document(id).get().await().takeIf { it.exists() }?.toTrip()
+        db.collection(TRIPS).document(id).get().metered("FirestoreTripRepository:82").await().takeIf { it.exists() }?.toTrip()
 
     override suspend fun getStep(tripId: String, stepId: String): TripStep? =
-        steps(tripId).document(stepId).get().await().takeIf { it.exists() }?.toStep()
+        steps(tripId).document(stepId).get().metered("FirestoreTripRepository:85").await().takeIf { it.exists() }?.toStep()
 
     override fun newTripId(): String = db.collection(TRIPS).document().id
 
@@ -179,7 +181,7 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
     }
 
     override fun observeOwnCover(tripId: String): Flow<fr.familia.app.core.place.PlacePhoto?> = callbackFlow {
-        val registration = db.collection(TRIPS).document(tripId).collection(COVERS).document(OWN_COVER).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(TRIPS).document(tripId).collection(COVERS).document(OWN_COVER).meteredListener("FirestoreTripRepository:184") { snapshot, error ->
             when {
                 // No longer followed, or rules not yet published: the drawn landscape.
                 error != null -> {
@@ -198,7 +200,7 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
     }
 
     override suspend fun ownCoverSenderId(tripId: String): String? = try {
-        db.collection(TRIPS).document(tripId).collection(COVERS).document(OWN_COVER).get().await().getString("byId")
+        db.collection(TRIPS).document(tripId).collection(COVERS).document(OWN_COVER).get().metered("FirestoreTripRepository:203").await().getString("byId")
     } catch (e: kotlinx.coroutines.CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -221,7 +223,7 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
     }
 
     override fun observeStepCovers(tripId: String): Flow<Map<String, fr.familia.app.core.place.PlacePhoto>> = callbackFlow {
-        val registration = db.collection(TRIPS).document(tripId).collection(COVERS).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(TRIPS).document(tripId).collection(COVERS).meteredListener("FirestoreTripRepository:226") { snapshot, error ->
             when {
                 // No longer followed, or rules not yet published: the photos found.
                 error != null -> {
@@ -268,7 +270,7 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
     }
 
     override fun observeItems(tripId: String): Flow<List<TripItem>> = callbackFlow {
-        val registration = items(tripId).addSnapshotListener { snapshot, error ->
+        val registration = items(tripId).meteredListener("FirestoreTripRepository:273") { snapshot, error ->
             when {
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
                     trySend(emptyList())

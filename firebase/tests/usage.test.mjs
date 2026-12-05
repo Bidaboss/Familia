@@ -77,3 +77,16 @@ test('nobody deletes a day: the TTL does', async () => {
   await assertFails(deleteDoc(doc(as(env, CHILD), `usage/${CHILD.memberId}/days/2026-11-20`)));
   await assertFails(deleteDoc(doc(as(env, ADMIN), `usage/${CHILD.memberId}/days/2026-11-20`)));
 });
+
+test('a day may carry the documents read, by screen and by source, 40 keys at most each (AUDIT-13)', async () => {
+  const db = as(env, ADULT);
+  const path = `usage/${ADULT.memberId}/days/2026-11-21`;
+  const reads = { HomeDestination: 120, PlanningDestination: 30 };
+  const readSources = { 'FirestoreEventRepository:81': 100, 'FirestoreMemberRepository:44': 50 };
+  await assertSucceeds(setDoc(doc(db, path), day('2026-11-21', { reads, readSources })));
+  await assertSucceeds(setDoc(doc(db, path), day('2026-11-21', { reads })));
+  const tooMany = Object.fromEntries(Array.from({ length: 41 }, (_, i) => [`Ecran${i}`, 1]));
+  await assertFails(setDoc(doc(db, path), day('2026-11-21', { reads: tooMany })));
+  await assertFails(setDoc(doc(db, path), day('2026-11-21', { readSources: tooMany })));
+  await assertFails(setDoc(doc(db, path), day('2026-11-21', { reads: ['HomeDestination'] })));
+});

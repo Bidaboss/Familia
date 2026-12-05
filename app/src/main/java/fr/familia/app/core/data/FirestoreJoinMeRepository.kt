@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -28,7 +29,7 @@ class FirestoreJoinMeRepository(
 
     // Sorted on the phone: an orderBy would need a composite index for each query.
     private fun observe(query: Query): Flow<List<JoinMe>> = callbackFlow {
-        val registration = query.addSnapshotListener { snapshot, error ->
+        val registration = query.meteredListener("FirestoreJoinMeRepository:32") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {

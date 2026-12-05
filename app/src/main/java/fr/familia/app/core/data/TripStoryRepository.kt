@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -154,7 +155,7 @@ class FirestoreTripStoryRepository(private val db: FirebaseFirestore) : TripStor
     private fun stories(tripId: String) = db.collection("trips").document(tripId).collection("stories")
 
     override fun observe(tripId: String): Flow<List<TripStory>> = callbackFlow {
-        val registration = stories(tripId).addSnapshotListener { snapshot, error ->
+        val registration = stories(tripId).meteredListener("TripStoryRepository:158") { snapshot, error ->
             if (error != null) {
                 if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
                     trySend(emptyList())
@@ -162,7 +163,7 @@ class FirestoreTripStoryRepository(private val db: FirebaseFirestore) : TripStor
                 } else {
                     close(error)
                 }
-                return@addSnapshotListener
+                return@meteredListener
             }
             trySend(
                 snapshot?.documents.orEmpty().mapNotNull { doc ->

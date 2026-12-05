@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -17,7 +19,7 @@ import kotlinx.coroutines.tasks.await
 class FirestoreRecipeRepository(private val db: FirebaseFirestore) : RecipeRepository {
 
     override fun observeRecipes(): Flow<List<Recipe>> = callbackFlow {
-        val registration = db.collection(RECIPES).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(RECIPES).meteredListener("FirestoreRecipeRepository:22") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {
@@ -28,14 +30,14 @@ class FirestoreRecipeRepository(private val db: FirebaseFirestore) : RecipeRepos
     }
 
     override fun observeRecipe(id: String): Flow<Recipe?> = callbackFlow {
-        val registration = db.collection(RECIPES).document(id).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(RECIPES).document(id).meteredListener("FirestoreRecipeRepository:33") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.takeIf { it.exists() }?.toRecipe())
         }
         awaitClose { registration.remove() }
     }
 
     override suspend fun getRecipe(id: String): Recipe? =
-        db.collection(RECIPES).document(id).get().await().takeIf { it.exists() }?.toRecipe()
+        db.collection(RECIPES).document(id).get().metered("FirestoreRecipeRepository:40").await().takeIf { it.exists() }?.toRecipe()
 
     override fun newRecipeId(): String = db.collection(RECIPES).document().id
 
@@ -68,10 +70,10 @@ class FirestoreRecipeRepository(private val db: FirebaseFirestore) : RecipeRepos
     }
 
     override fun observeFavorites(memberId: String): Flow<Set<String>> = callbackFlow {
-        val registration = favorites(memberId).addSnapshotListener { snapshot, error ->
+        val registration = favorites(memberId).meteredListener("FirestoreRecipeRepository:73") { snapshot, error ->
             if (error != null) {
                 close(error)
-                return@addSnapshotListener
+                return@meteredListener
             }
             val ids = (snapshot?.get("favoriteIds") as? List<*>)?.filterIsInstance<String>().orEmpty()
             trySend(ids.toSet())
@@ -91,7 +93,7 @@ class FirestoreRecipeRepository(private val db: FirebaseFirestore) : RecipeRepos
     }
 
     override fun observeComments(recipeId: String): Flow<List<RecipeComment>> = callbackFlow {
-        val registration = comments(recipeId).addSnapshotListener { snapshot, error ->
+        val registration = comments(recipeId).meteredListener("FirestoreRecipeRepository:96") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {

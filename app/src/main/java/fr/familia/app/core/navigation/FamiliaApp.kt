@@ -66,6 +66,7 @@ import fr.familia.app.feature.update.rememberInAppUpdater
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.memberInitials
 import fr.familia.app.core.model.UsageScreen
+import fr.familia.app.core.usage.ReadMeter
 import fr.familia.app.core.ui.LocalIsOwner
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
@@ -572,6 +573,9 @@ fun FamiliaApp(
     }
     // The messages of the screens, in the same place (audit design: no Toast).
     val say: (String) -> Unit = remember(snackbar, scope) { { message -> scope.launch { snackbar.showConfirmation(message) } } }
+
+    // Relevé des lectures Firestore by screen (AUDIT-13), sent with the time spent.
+    LaunchedEffect(currentDestination?.route) { ReadMeter.show(currentDestination?.route) }
 
     // Time spent in the app (PRD, récit 1 nonies): counted on this phone, then sent once a day.
     val usageTracker = container?.usageTracker

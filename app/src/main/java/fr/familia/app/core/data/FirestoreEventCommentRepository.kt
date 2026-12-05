@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -36,7 +37,7 @@ class FirestoreEventCommentRepository(
         val registration = comments(eventId)
             .orderBy("createdAt", Query.Direction.DESCENDING)
             .limit(limit.toLong() + 1)
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestoreEventCommentRepository:40") { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else if (snapshot != null) {
@@ -74,7 +75,7 @@ class FirestoreEventCommentRepository(
         comments(eventId).count().get(com.google.firebase.firestore.AggregateSource.SERVER).await().count.toInt()
 
     override fun observeMuted(eventId: String, memberId: String): Flow<Boolean> = if (!mutes) kotlinx.coroutines.flow.flowOf(false) else callbackFlow {
-        val registration = event(eventId).collection("commentMutes").document(memberId).addSnapshotListener { snapshot, error ->
+        val registration = event(eventId).collection("commentMutes").document(memberId).meteredListener("FirestoreEventCommentRepository:78") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.exists() == true)
         }
         awaitClose { registration.remove() }

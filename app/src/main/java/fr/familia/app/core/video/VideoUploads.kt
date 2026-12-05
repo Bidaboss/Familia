@@ -1,5 +1,6 @@
 package fr.familia.app.core.video
 
+import fr.familia.app.core.usage.metered
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.Uri
@@ -208,7 +209,7 @@ class VideoUploadWorker(context: Context, params: WorkerParameters) : CoroutineW
 
     private suspend fun stillShown(upload: VideoUpload): Boolean {
         val path = upload.documentPath ?: return true
-        return FirebaseFirestore.getInstance().document(path).get().await().exists()
+        return FirebaseFirestore.getInstance().document(path).get().metered("VideoUploads:212").await().exists()
     }
 
     /** Given up: nothing half sent stays in Storage, nothing stays on the phone. */

@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
@@ -15,7 +16,7 @@ class FirestoreConsumptionRepository(private val db: FirebaseFirestore) : Consum
         val registration = db.collection("consumption")
             .orderBy("day", Query.Direction.DESCENDING)
             .limit(1)
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestoreConsumptionRepository:19") { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else {

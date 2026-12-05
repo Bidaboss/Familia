@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -30,7 +31,7 @@ class FirestoreExpenseRepository(private val db: FirebaseFirestore) : ExpenseRep
     private fun book(bookId: String) = db.collection(BOOKS).document(bookId)
 
     override fun observeBook(container: ExpenseContainer): Flow<ExpenseBook?> = callbackFlow {
-        val registration = book(container.bookId).addSnapshotListener { snapshot, error ->
+        val registration = book(container.bookId).meteredListener("FirestoreExpenseRepository:34") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.takeIf { it.exists() }?.toBook())
         }
         awaitClose { registration.remove() }
@@ -116,7 +117,7 @@ class FirestoreExpenseRepository(private val db: FirebaseFirestore) : ExpenseRep
     }
 
     private fun <T> observe(query: Query, map: (DocumentSnapshot) -> T?): Flow<List<T>> = callbackFlow {
-        val registration = query.addSnapshotListener { snapshot, error ->
+        val registration = query.meteredListener("FirestoreExpenseRepository:120") { snapshot, error ->
             if (error != null) close(error) else if (snapshot != null) trySend(snapshot.documents.mapNotNull(map))
         }
         awaitClose { registration.remove() }
