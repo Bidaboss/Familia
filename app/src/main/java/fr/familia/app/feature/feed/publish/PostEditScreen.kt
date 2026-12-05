@@ -626,8 +626,6 @@ private fun SendingProgress(state: PostEditUiState.Editing, onCancel: () -> Unit
 }
 
 @FamiliaPreviews
-
-@FamiliaPreviews
 @Composable
 private fun PostEditScreenPreview() {
     val family = fr.familia.app.feature.goodnews.previewGoodNewsFamily()
