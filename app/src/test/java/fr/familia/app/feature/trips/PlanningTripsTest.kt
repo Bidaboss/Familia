@@ -18,7 +18,7 @@ import org.junit.Test
 import java.io.IOException
 import java.time.LocalDate
 
-/** Trips in the planning (PRD, récit 11): on their first day, or today while ongoing. */
+/** Trips in the planning (PRD, récit 11): on every day they cover (l'admin, 05/12). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlanningTripsTest {
 
@@ -26,21 +26,21 @@ class PlanningTripsTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     @Test
-    fun `an upcoming trip shows on its first day, and the month view marks all its days`() = runTest {
+    fun `an upcoming trip shows on every day it covers`() = runTest {
         val today = LocalDate.of(2027, 7, 1)
         val trips = FakeTrips(listOf(TestTrips.trip(start = LocalDate.of(2027, 7, 10), end = LocalDate.of(2027, 7, 12))))
         val vm = PlanningViewModel(FakeEvents(), FakeMembers(), "kid1", today = flowOf(today), trips = trips)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         val state = vm.uiState.value as PlanningUiState.Success
-        val day = state.days.single()
-        assertEquals(LocalDate.of(2027, 7, 10), day.date)
+        assertEquals((10..12).map { LocalDate.of(2027, 7, it) }, state.days.map { it.date })
+        val day = state.days.first()
         assertEquals(listOf("Adult1", "Adult2"), day.trips.single().participants)
         assertEquals(false, day.trips.single().ongoing)
         assertEquals((10..12).map { LocalDate.of(2027, 7, it) }.toSet(), state.tripDays)
     }
 
     @Test
-    fun `an ongoing trip shows today, a past one of the last months on its first day, one not followed never`() = runTest {
+    fun `an ongoing trip and a past one of the last months show on all their days, one not followed never`() = runTest {
         val today = LocalDate.of(2027, 7, 15)
         val trips = FakeTrips(
             listOf(
@@ -52,11 +52,11 @@ class PlanningTripsTest {
         val vm = PlanningViewModel(FakeEvents(), FakeMembers(), "kid1", today = flowOf(today), trips = trips)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
         val state = vm.uiState.value as PlanningUiState.Success
-        assertEquals(listOf(LocalDate.of(2027, 7, 1), today), state.days.map { it.date })
+        assertEquals((1..2).plus(10..20).map { LocalDate.of(2027, 7, it) }, state.days.map { it.date })
         val past = state.days.first()
         assertEquals(listOf("past"), past.trips.map { it.trip.id })
         assertFalse(past.trips.single().ongoing)
-        val day = state.days.last()
+        val day = state.days.first { it.date == today }
         assertEquals(listOf("now"), day.trips.map { it.trip.id })
         assertTrue(day.trips.single().ongoing)
         assertEquals((1..2).plus(10..20).map { LocalDate.of(2027, 7, it) }.toSet(), state.tripDays)
