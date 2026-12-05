@@ -38,7 +38,7 @@ L'API Google Drive s'active toute seule au premier lancement. Ce lancement atten
 2. C'est tout. En 5 à 10 minutes, le workflow fait tout seul :
    - il numérote la version, sans rien à modifier ni pull request à faire ;
    - il fabrique et signe l'APK ;
-   - il remplace l'APK du dossier Drive, sous le nom `familia-0.2.<numéro>.apk` ; le lien ne change pas ;
+   - il remplace l'APK du dossier Drive, sous le nom `familia-1.0.<numéro>.apk` ; le lien ne change pas ;
    - il annonce la version dans `config/app`, avec l'identifiant, la taille et l'empreinte de l'APK.
    - il envoie aussi les textes de « Quoi de neuf ? » (`docs/whats-new`, voir son README) dans `config/app.whatsNew`. Si un de ces textes a un problème, il s'arrête avant de toucher au Drive : corrige ou retire le fichier signalé, puis relance.
 
@@ -47,7 +47,8 @@ L'API Google Drive s'active toute seule au premier lancement. Ce lancement atten
 ### Détails techniques
 
 - **Le numéro de version** (`versionCode`) est le nombre de commits de `main`. Il monte à chaque fusion. Relancer le workflow sans nouvelle fusion est refusé, avec un message clair, car il n'y a rien de nouveau à publier.
-- **Le nom de version** est `0.2.<numéro>`. Pour marquer une étape (par exemple 1.0 à Noël), change la base dans `app/build.gradle.kts`.
+- **Le nom de version** est `1.0.<N>` depuis la V1 (05/12/2026) : `1.0` vient du fichier `VERSION` à la racine du dépôt, et `N` est le nombre de commits de `main` depuis le dernier changement de ce fichier (le commit qui l'a posé donne `1.0.0`). Pour marquer une nouvelle étape, change `VERSION` (par exemple `1.1`) : le compteur repart à 0. Avant la V1, c'était `0.2.<numéro>`.
+- **La première version d'une étape** (`1.0.0`, `1.1.0`…) n'a pas de carte « Corrections », et l'historique de « Quoi de neuf ? » repart à zéro à chaque nouvelle version majeure (`docs/whats-new/README.md`).
 - **L'ordre des étapes protège la famille :** l'APK est déposé sur le Drive avant d'être annoncé. Si le dépôt échoue, personne ne voit l'encadré.
 - **Copie de secours :** l'APK reste téléchargeable 30 jours dans l'artefact **familia-apk** de l'exécution.
 - **Les APK de test** des pull requests ont une autre clé et un autre nom (`fr.familia.app.test`). Ils ne peuvent pas remplacer l'appli de la famille.

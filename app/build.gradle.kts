@@ -32,11 +32,13 @@ android {
         minSdk = 26
         targetSdk = 35
         // The workflow « APK de publication » numbers each release by itself (docs/mise-a-jour.md):
-        // versionCode is the number of commits on main, so it always goes up, and versionName adds
-        // it to the base below (« 0.2.57 »). Change the base only to mark a milestone.
+        // versionCode is the number of commits on main, so it always goes up. versionName is the
+        // milestone of the file VERSION (« 1.0 ») and the number of commits since it changed
+        // (« 1.0.3 »), computed by the workflow. Change VERSION only to mark a milestone.
         val releaseCode = (findProperty("familiaVersionCode") as String?)?.toInt()
         versionCode = releaseCode ?: 1
-        versionName = if (releaseCode != null) "0.2.$releaseCode" else "0.2.0-dev"
+        versionName = (findProperty("familiaVersionName") as String?)
+            ?: "${rootProject.file("VERSION").readText().trim()}.0-dev"
         // The Drive folder where the main admin puts each new APK (DEV-6). It is in the invitation
         // and behind the "Mettre à jour" button. It comes from the GitHub secret FAMILIA_DOWNLOAD_URL
         // (or keystore.properties), so the public repository does not show it. Empty otherwise: the

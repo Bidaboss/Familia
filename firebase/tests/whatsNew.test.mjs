@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { checkFile, correctionsRelease, correctionTitles, CORRECTIONS_KEPT, dueFiles, mergeWhatsNew, parisToday, readWhatsNew } from '../functions/scripts/whats-new.mjs';
+import { checkFile, correctionsRelease, correctionTitles, CORRECTIONS_KEPT, dueFiles, isMilestone, majorOf, mergeWhatsNew, parisToday, readWhatsNew } from '../functions/scripts/whats-new.mjs';
 
 const card = (id, more = {}) => ({ id, title: `Titre ${id}`, body: `Une phrase pour ${id}.`, ...more });
 
@@ -111,4 +111,26 @@ test('a title about gifts or surprises never reaches the card', () => {
     'Coup de main : jamais « Dire merci » à soi-même (#423)',
   ]);
   assert.deepEqual(titles, ['Coup de main : jamais « Dire merci » à soi-même']);
+});
+
+test('a new major version starts a clean history: the corrections of the old one leave', () => {
+  const history = [
+    { id: '2026-12-02', versionCode: 930, versionName: '0.2.930', cards: [card('ancienne')] },
+    { id: 'corrections-930', versionCode: 930, versionName: '0.2.930', fixes: true, cards: [card('corrections-930')] },
+    { id: 'corrections-12', versionCode: 12, versionName: '', fixes: true, cards: [card('corrections-12')] },
+  ];
+  const files = [{ id: 'v1', cards: [card('familia-v1')] }];
+  const v1 = mergeWhatsNew(history, files, 950, '1.0.0', null);
+  assert.deepEqual(v1.map((entry) => [entry.id, entry.versionName]), [['v1', '1.0.0']]);
+  const next = mergeWhatsNew(v1, files, 952, '1.0.2', correctionsRelease(['a'], 952, '1.0.2'));
+  assert.deepEqual(next.map((entry) => entry.id), ['v1', 'corrections-952']);
+});
+
+test('the first version of a milestone has no card of corrections', () => {
+  assert.equal(majorOf('1.0.12'), '1');
+  assert.equal(majorOf(undefined), '');
+  assert.ok(isMilestone('1.0.0'));
+  assert.ok(isMilestone('1.1.0'));
+  assert.ok(!isMilestone('1.0.3'));
+  assert.ok(!isMilestone('0.2.940'));
 });

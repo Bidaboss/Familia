@@ -99,8 +99,9 @@ export function parisToday(now = new Date()) {
 /**
  * The new config/app.whatsNew. A file already published keeps its version number, with its texts
  * brought up to date; a new file takes the version being published; a removed file leaves the
- * history. The corrections of the earlier versions stay (the last [CORRECTIONS_KEPT]), and
- * [corrections] (correctionsRelease) joins them. Oldest first.
+ * history. The corrections of the earlier versions of the same major version stay (the last
+ * [CORRECTIONS_KEPT]), and [corrections] (correctionsRelease) joins them: a new major version
+ * (« 1.0.0 » after « 0.2.940 », V1 du 05/12/2026) starts a clean history. Oldest first.
  */
 export function mergeWhatsNew(history, files, versionCode, versionName, corrections = null) {
   const past = Array.isArray(history) ? history : [];
@@ -113,10 +114,24 @@ export function mergeWhatsNew(history, files, versionCode, versionName, correcti
   });
   const keptFixes = past
     .filter((entry) => entry?.fixes === true && entry.id !== corrections?.id)
+    .filter((entry) => majorOf(entry.versionName) === majorOf(versionName))
     .sort((a, b) => a.versionCode - b.versionCode)
     .slice(corrections ? 1 - CORRECTIONS_KEPT : -CORRECTIONS_KEPT);
   return [...fromFiles, ...keptFixes, ...(corrections ? [corrections] : [])]
     .sort((a, b) => a.versionCode - b.versionCode || a.id.localeCompare(b.id));
+}
+
+/** « 1 » for « 1.0.12 »; empty for an entry written without a name. */
+export function majorOf(versionName) {
+  return String(versionName ?? '').split('.')[0];
+}
+
+/**
+ * The first version of a milestone (« 1.0.0 », « 1.1.0 ») has no card of corrections: its own
+ * « Quoi de neuf ? » page says it all (V1 du 05/12/2026).
+ */
+export function isMilestone(versionName) {
+  return /^\d+\.\d+\.0$/.test(String(versionName ?? ''));
 }
 
 // --- Corrections (l'admin le 20/11) ---------------------------------------------------------------

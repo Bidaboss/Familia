@@ -14,7 +14,7 @@ import { createHash, createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import { correctionsRelease, correctionTitles, dueFiles, mergeWhatsNew, parisToday, readWhatsNew } from './whats-new.mjs';
+import { correctionsRelease, correctionTitles, dueFiles, isMilestone, mergeWhatsNew, parisToday, readWhatsNew } from './whats-new.mjs';
 
 const apkPath = process.env.APK_PATH;
 const versionCode = Number(process.env.VERSION_CODE);
@@ -60,8 +60,12 @@ try {
   const since = current.get('latestCommit');
   const range = since ? [`${since}..HEAD`] : ['--since=24 hours ago', 'HEAD'];
   const titles = correctionTitles(git('log', '--format=%s', ...range).split('\n'));
-  corrections = correctionsRelease(titles, versionCode, versionName);
-  console.log(`Corrections de cette version : ${titles.length}.`);
+  if (isMilestone(versionName)) {
+    console.log(`Version ${versionName} : première d'une étape, sans carte de corrections.`);
+  } else {
+    corrections = correctionsRelease(titles, versionCode, versionName);
+    console.log(`Corrections de cette version : ${titles.length}.`);
+  }
 } catch (error) {
   console.log(`Corrections non calculées (${error.message.split('\n')[0]}) : la version part sans elles.`);
 }

@@ -4,6 +4,8 @@ La feuille « Quoi de neuf ? » s'ouvre à la première ouverture après une mis
 
 ## Comment ça marche
 
+Depuis la V1 (05/12/2026), le dossier ne garde que `v1.json`, la page de la version 1 : tout l'historique d'avant a été retiré, et l'appli ne le montre plus.
+
 1. Ajoute un fichier `.json` dans ce dossier, dans la même PR que la nouveauté ou juste après. Nomme-le par la date à partir de laquelle il peut partir, par exemple `2026-11-28.json`. Un fichier daté d'un jour à venir attend : la publication qui le prend est la première faite ce jour-là ou après (heure de Paris). Chaque version a ainsi ses propres cartes et son propre numéro.
 2. L'admin lance « APK de publication » comme d'habitude. Le workflow donne au nouveau fichier le numéro de la version publiée, puis il écrit tout l'historique dans `config/app.whatsNew`. L'admin n'a aucun geste de plus à faire.
 3. Un fichier déjà publié garde son numéro de version. Tu peux corriger une faute dedans : la correction part à la publication suivante.
@@ -52,4 +54,8 @@ Un test vérifie chaque fichier à chaque PR (`firebase/tests/whatsNew.test.mjs`
 
 ## Corrections (automatique)
 
-À chaque « APK de publication », le workflow ajoute aussi une carte « Corrections » pour cette version, sans fichier à écrire : la liste des PR fusionnées depuis la version précédente (leur titre, sans le numéro ni les références comme « (PRODUIT-12) »), six lignes au plus. L'appli la dessine à part des nouveautés et la montre après elles. Le dernier commit publié est gardé dans `config/app.latestCommit` ; la première fois, ce sont les commits des dernières 24 heures. Un titre de PR est donc lu par la famille : l'écrire en français simple, sans prénom.
+À chaque « APK de publication », le workflow ajoute aussi une carte « Corrections » pour cette version, sans fichier à écrire : la liste des PR fusionnées depuis la version précédente (leur titre, sans le numéro ni les références comme « (PRODUIT-12) »), six lignes au plus. L'appli la dessine à part des nouveautés et la montre après elles. Le dernier commit publié est gardé dans `config/app.latestCommit` ; la première fois, ce sont les commits des dernières 24 heures. La première version d'une étape (`1.0.0`, `1.1.0`…) n'a pas de carte « Corrections ».
+
+## Nouvelle version majeure
+
+Quand la version majeure change (`0.2.940` puis `1.0.0`), l'historique repart à zéro : les cartes « Corrections » des versions d'avant sortent de `config/app.whatsNew`, comme les fichiers retirés de ce dossier. Le numéro vient du fichier `VERSION` (`docs/mise-a-jour.md`). Un titre de PR est donc lu par la famille : l'écrire en français simple, sans prénom.
