@@ -50,4 +50,17 @@ class SquareCropTest {
         assertEquals(2, PhotoProcessing.sampleSize(4096, 3072, 2048))
         assertEquals(4, PhotoProcessing.sampleSize(9000, 6000, 2048))
     }
+
+    @Test
+    fun `a pinch or a drag never throws, whatever the size of the picture`() {
+        // Float rounding can draw the short side at 0.99999994 of the frame: the offsets must stay 0 then
+        // (plantage IllegalArgumentException de coerceIn, 05/12).
+        for (w in 1000..1100) {
+            for (h in listOf(1037, 3023, 4000, 1999)) {
+                val crop = SquareCrop(w, h).transform(0.01f, -0.01f, 1f).transform(0f, 0f, 0.5f).transform(0.3f, 0.3f, Float.NaN)
+                assertEquals(1f, crop.zoom, 0f)
+                crop.sourceSquare()
+            }
+        }
+    }
 }
