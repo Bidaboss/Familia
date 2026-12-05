@@ -38,7 +38,12 @@ jobs:
         run: |
           code=$(git rev-list --count HEAD)
           echo "VERSION_CODE=$code" >> "$GITHUB_ENV"
-          echo "Version numéro $code"
+          # The name is the milestone of the file VERSION (« 1.0 ») and the number of commits since
+          # VERSION last changed: « 1.0.0 » for the commit that set it, then 1.0.1, 1.0.2… (V1, 05/12/2026).
+          base=$(git log -1 --format=%H -- VERSION)
+          name="$(tr -d '[:space:]' < VERSION).$(git rev-list --count "$base"..HEAD)"
+          echo "FAMILIA_VERSION_NAME=$name" >> "$GITHUB_ENV"
+          echo "Version numéro $code, nom $name"
 
       - name: Check that everything needed is there
         env:
@@ -84,7 +89,7 @@ jobs:
           FAMILIA_DOWNLOAD_URL: ${{ secrets.FAMILIA_DOWNLOAD_URL }}
           # Optional: the public token (pk.) of the street map. Without it the drawn map stays.
           MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
-        run: ./gradlew --no-daemon assembleRelease -PfamiliaVersionCode="$VERSION_CODE"
+        run: ./gradlew --no-daemon assembleRelease -PfamiliaVersionCode="$VERSION_CODE" -PfamiliaVersionName="$FAMILIA_VERSION_NAME"
 
       - name: Check the signature and name the file
         run: |
