@@ -13,6 +13,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -257,72 +261,62 @@ internal fun TripEnrichPill(onClick: () -> Unit, modifier: Modifier = Modifier) 
 
 /**
  * « 🧳 Valise 8 », « 📄 Documents », « 🌍 À savoir », « 📷 Stories » and, without the globe, « 🗺️ Carte »
- * (page d'un voyage v1 A et C, accès à la story D): right under the top, two by two (160 dp each on a
- * phone of 360 dp, never cut), « Carte » alone on its line; 42 dp to see in a zone of 56 dp to touch.
+ * (page d'un voyage v1 A et C, accès à la story D): right under the top, two by two of equal width,
+ * 12 dp apart, « Carte » alone on its line. All strictly the same (version B validée par l'admin le
+ * 05/12): white, 56 dp, radius 28, an edge of 2 dp in the blue of Voyages, the label in 16 sp bold,
+ * never cut (the button grows with the font). No blue fill: it would look chosen.
  */
 @Composable
 internal fun TripQuickButtons(tools: List<TripTool>, modifier: Modifier = Modifier) {
     if (tools.isEmpty()) return
-    Column(modifier.fillMaxWidth()) {
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         tools.chunked(2).forEach { pills ->
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                pills.forEach { tool -> QuickButton(tool, Modifier.weight(1f)) }
+            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                pills.forEach { tool -> QuickButton(tool, Modifier.weight(1f).fillMaxHeight()) }
             }
         }
     }
 }
 
+private val QuickShape = RoundedCornerShape(28.dp)
+
 @Composable
 private fun QuickButton(tool: TripTool, modifier: Modifier) {
-    val edge = when (tool.accent) {
-        ToolAccent.None -> Fam.Line
-        ToolAccent.Dark -> Fam.Ink
-        ToolAccent.Orange -> Fam.Accent
-    }
-    Box(
-        modifier
-            .heightIn(min = 56.dp)
-            .clip(FamRadius.LargeShape)
-            .clickable(role = Role.Button, onClick = tool.onClick)
-            .semantics(mergeDescendants = true) { contentDescription = tool.description },
-        contentAlignment = Alignment.Center,
-    ) {
+    Box(modifier) {
         Row(
             Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .clip(FamRadius.LargeShape)
+                .fillMaxSize()
+                .heightIn(min = 56.dp)
+                .clip(QuickShape)
                 .background(Color.White)
-                .border(if (tool.accent == ToolAccent.None) 1.5.dp else 2.dp, edge, FamRadius.LargeShape)
-                .padding(horizontal = 8.dp, vertical = 4.dp),
+                .border(2.dp, Fam.TripBlue, QuickShape)
+                .clickable(role = Role.Button, onClick = tool.onClick)
+                .semantics(mergeDescendants = true) { contentDescription = tool.description }
+                .padding(horizontal = 10.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
             Text(
                 tool.label,
-                fontSize = 15.sp,
-                fontWeight = FontWeight.ExtraBold,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
                 color = Fam.Ink,
-                maxLines = 2,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier.weight(1f, fill = false),
             )
             tool.badge?.takeIf { it > 0 }?.let { count ->
                 Box(
-                    Modifier.padding(start = 6.dp).height(20.dp).clip(FamRadius.SmallShape).background(Fam.Ink).padding(horizontal = 7.dp),
+                    Modifier.padding(start = 8.dp).heightIn(min = 28.dp).widthIn(min = 28.dp).clip(CircleShape).background(Fam.TripNavy).padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(count.coerceAtMost(99).toString(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                    Text(count.coerceAtMost(99).toString(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                 }
             }
         }
-        // The orange dot: a day to see or to complete (spec, DESIGN-4).
-        if (tool.dot) Box(Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 4.dp).size(12.dp).clip(CircleShape).background(Fam.Accent).border(2.dp, Color.White, CircleShape))
+        // The orange dot: a day to see or to complete (spec, DESIGN-4); the edge never changes.
+        if (tool.dot) Box(Modifier.align(Alignment.TopEnd).padding(top = 2.dp, end = 6.dp).size(12.dp).clip(CircleShape).background(Fam.Accent).border(2.dp, Color.White, CircleShape))
     }
 }
-
-/** The edge of a pill: « À savoir » dark, « Stories » orange (maquette d'accès D). */
-internal enum class ToolAccent { None, Dark, Orange }
 
 /** A tool of the trip under « Le trajet » (F1 §5.6): a white bordered pill, 56 dp, with a [badge] count. */
 internal data class TripTool(
@@ -330,7 +324,6 @@ internal data class TripTool(
     val description: String,
     val onClick: () -> Unit,
     val badge: Int? = null,
-    val accent: ToolAccent = ToolAccent.None,
     val dot: Boolean = false,
 )
 
