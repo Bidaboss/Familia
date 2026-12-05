@@ -32,6 +32,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.FamiliaApplication
 import fr.familia.app.R
+import fr.familia.app.core.theme.PublishColors
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.place.AndroidPlaceLocator

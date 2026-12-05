@@ -73,6 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import fr.familia.app.R
+import fr.familia.app.core.theme.PublishColors
 import fr.familia.app.core.mention.MentionTextField
 import fr.familia.app.core.model.GazettePost
 import fr.familia.app.core.photo.StorageImage

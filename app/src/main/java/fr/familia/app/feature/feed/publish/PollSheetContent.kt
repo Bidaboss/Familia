@@ -61,6 +61,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.PublishColors
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Member
@@ -332,7 +333,7 @@ private fun ChoiceLine(index: Int, text: String, canRemove: Boolean, onChange: (
             .border(1.5.dp, if (wrong) MaterialTheme.colorScheme.error else PublishColors.Line, PublishTileShape)
             .padding(start = 14.dp),
     ) {
-        Box(Modifier.size(26.dp).clip(CircleShape).background(Color(0xFFFBEFD8)), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(26.dp).clip(CircleShape).background(PublishColors.NumberPale), contentAlignment = Alignment.Center) {
             Text("${index + 1}", color = PublishColors.Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         }
         val style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PublishColors.Ink)

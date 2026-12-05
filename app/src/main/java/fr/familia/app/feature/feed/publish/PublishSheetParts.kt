@@ -42,28 +42,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.PublishColors
 import fr.familia.app.core.ui.MemberAvatar
-
-/**
- * The colors of « Publier dans la gazette » v1, version A « Ticket guidé » (validée par Kévin le
- * 05/12, design/accueil/publier/v1/spec-publier-v1.md). The app is light everywhere (AUDIT-1 du 03/12),
- * so the sheet has no dark variant.
- */
-internal object PublishColors {
-    val Cream = Color(0xFFFFF8EE)
-    val Terracotta = Color(0xFFA8552E)
-    val TerracottaPale = Color(0xFFFBEBDD)
-    val Ink = Color(0xFF3A2A1A)
-    val Soft = Color(0xFF7A6650)
-    val Orange = Color(0xFFF0A030)
-    val Line = Color(0xFFE6D8C3)
-
-    // « Publier » while nothing is written: still touchable, it says what is missing.
-    val OffFill = Color(0xFFEFE5D6)
-    val OffEdge = Color(0xFFD8C6A8)
-    val OffText = Color(0xFFA8967C)
-    val OffDot = Color(0xFFDCCDB4)
-}
 
 internal val PublishTileShape = RoundedCornerShape(16.dp)
 
