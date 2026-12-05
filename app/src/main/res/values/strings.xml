@@ -426,6 +426,10 @@
     <string name="usage_7_days">7 jours</string>
     <string name="usage_30_days">30 jours</string>
     <string name="usage_screen_line">%1$s : %2$s sur 7 jours, %3$s sur 30 jours</string>
+    <string name="usage_reads_title">Lectures de la base (7 jours)</string>
+    <string name="usage_reads_total">%1$d documents lus par les téléphones de la famille</string>
+    <string name="usage_reads_screens">Par écran</string>
+    <string name="usage_reads_sources">Par endroit du code</string>
     <string name="usage_health_title">Santé de la famille</string>
     <string name="usage_health_week">Semaine du %1$s : %2$s, %3$s</string>
     <plurals name="usage_health_posts">

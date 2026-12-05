@@ -691,7 +691,7 @@ fun FamiliaApp(
     // The messages of the screens, in the same place (audit design: no Toast).
     val say: (String) -> Unit = remember(snackbar, scope) { { message -> scope.launch { snackbar.showConfirmation(message) } } }
 
-    // Relevé des lectures Firestore by screen, in the test app only (AUDIT-13).
+    // Relevé des lectures Firestore by screen (AUDIT-13), sent with the time spent.
     LaunchedEffect(currentDestination?.route) { ReadMeter.show(currentDestination?.route) }
 
     // Time spent in the app (PRD, récit 1 nonies): counted on this phone, then sent once a day.

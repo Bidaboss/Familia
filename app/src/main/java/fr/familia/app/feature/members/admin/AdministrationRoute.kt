@@ -1,7 +1,5 @@
 package fr.familia.app.feature.members.admin
 
-import androidx.compose.runtime.CompositionLocalProvider
-import fr.familia.app.core.usage.ReadMeter
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
 import fr.familia.app.feature.custody.rememberCustody
@@ -73,37 +71,34 @@ fun AdministrationRoute(
         container?.crashRepository?.observeAll()?.map { crashGroups(it).size }?.catch { emit(0) } ?: flowOf(0)
     }
     val crashCount by crashKinds.collectAsStateWithLifecycle(initialValue = 0)
-    // Relevé des lectures in « Suivi et coûts », in the test app only (AUDIT-13).
-    CompositionLocalProvider(LocalShowReadMeter provides ReadMeter.enabled) {
-        AdministrationScreen(
-            state = state,
-            onBack = onBack,
-            onRetry = viewModel::retry,
-            onSetChef = viewModel::setChef,
-            onAddHousehold = viewModel::addHousehold,
-            onDeleteHousehold = viewModel::deleteHousehold,
-            onOpenExport = onOpenExport,
-            onOpenUsage = onOpenUsage,
-            actionFailed = failed,
-            onFailureShown = viewModel::failureShown,
-            onRenameHousehold = viewModel::renameHousehold,
-            consumption = consumption,
-            capsuleLeftovers = leftovers,
-            onDeleteCapsuleLeftovers = viewModel::deleteCapsuleLeftovers,
-            viewAsMembers = viewAsMembers,
-            onViewAs = startViewAs,
-            // Only the admin principal opens Administration: the name in the message is their own.
-            onShareApp = if (hasInstallLink()) { { shareApp(context, currentMember.firstName) } } else null,
-            onOpenFeedback = onOpenFeedback,
-            feedbackUnseen = newCount(feedback),
-            onOpenCrashes = onOpenCrashes.takeIf { container?.crashRepository != null },
-            crashCount = crashCount,
-            onOpenAnnouncements = onOpenAnnouncements.takeIf { container?.announcementRepository != null },
-            onOpenOfferedSurprises = onOpenOfferedSurprises.takeIf { container?.surpriseRepository != null },
-            // No « Ordre d'À découvrir » any more (l'admin, 1/12): the section hides without its callback.
-            calendarLinks = dataCards(container, currentMember, family),
-        )
-    }
+    AdministrationScreen(
+        state = state,
+        onBack = onBack,
+        onRetry = viewModel::retry,
+        onSetChef = viewModel::setChef,
+        onAddHousehold = viewModel::addHousehold,
+        onDeleteHousehold = viewModel::deleteHousehold,
+        onOpenExport = onOpenExport,
+        onOpenUsage = onOpenUsage,
+        actionFailed = failed,
+        onFailureShown = viewModel::failureShown,
+        onRenameHousehold = viewModel::renameHousehold,
+        consumption = consumption,
+        capsuleLeftovers = leftovers,
+        onDeleteCapsuleLeftovers = viewModel::deleteCapsuleLeftovers,
+        viewAsMembers = viewAsMembers,
+        onViewAs = startViewAs,
+        // Only the admin principal opens Administration: the name in the message is their own.
+        onShareApp = if (hasInstallLink()) { { shareApp(context, currentMember.firstName) } } else null,
+        onOpenFeedback = onOpenFeedback,
+        feedbackUnseen = newCount(feedback),
+        onOpenCrashes = onOpenCrashes.takeIf { container?.crashRepository != null },
+        crashCount = crashCount,
+        onOpenAnnouncements = onOpenAnnouncements.takeIf { container?.announcementRepository != null },
+        onOpenOfferedSurprises = onOpenOfferedSurprises.takeIf { container?.surpriseRepository != null },
+        // No « Ordre d'À découvrir » any more (l'admin, 1/12): the section hides without its callback.
+        calendarLinks = dataCards(container, currentMember, family),
+    )
 }
 
 /**

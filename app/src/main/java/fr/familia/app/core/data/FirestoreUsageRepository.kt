@@ -16,15 +16,17 @@ class FirestoreUsageRepository(private val db: FirebaseFirestore) : UsageReposit
     private fun days(memberId: String) = db.collection("usage").document(memberId).collection("days")
 
     override suspend fun saveDay(memberId: String, day: LocalDate, usage: DayUsage) {
-        days(memberId).document(day.toString()).set(
-            mapOf(
-                "day" to day.toString(),
-                "opens" to usage.opens,
-                "seconds" to usage.seconds,
-                // Erased by the TTL policy of firestore.indexes.json (PRD: 13 months).
-                "expireAt" to Timestamp(day.plusMonths(KEEP_MONTHS).atStartOfDay(ZoneId.systemDefault()).toInstant()),
-            ),
-        ).await()
+        val fields = mutableMapOf<String, Any>(
+            "day" to day.toString(),
+            "opens" to usage.opens,
+            "seconds" to usage.seconds,
+            // Erased by the TTL policy of firestore.indexes.json (PRD: 13 months).
+            "expireAt" to Timestamp(day.plusMonths(KEEP_MONTHS).atStartOfDay(ZoneId.systemDefault()).toInstant()),
+        )
+        // Relevé des lectures (AUDIT-13): numbers only, in the same document, so no write more.
+        if (usage.reads.isNotEmpty()) fields["reads"] = usage.reads
+        if (usage.readSources.isNotEmpty()) fields["readSources"] = usage.readSources
+        days(memberId).document(day.toString()).set(fields).await()
     }
 
     override suspend fun fetchDays(memberId: String, since: LocalDate): List<UsageDay> =
@@ -40,8 +42,12 @@ class FirestoreUsageRepository(private val db: FirebaseFirestore) : UsageReposit
         val seconds = (doc.get("seconds") as? Map<*, *>).orEmpty()
             .mapNotNull { (k, v) -> (k as? String)?.let { key -> (v as? Number)?.toInt()?.let { key to it } } }
             .toMap()
-        return UsageDay(memberId, day, DayUsage((doc.getLong("opens") ?: 0).toInt(), seconds))
+        return UsageDay(memberId, day, DayUsage((doc.getLong("opens") ?: 0).toInt(), seconds, counts(doc.get("reads")), counts(doc.get("readSources"))))
     }
+
+    private fun counts(value: Any?): Map<String, Int> = (value as? Map<*, *>).orEmpty()
+        .mapNotNull { (k, v) -> (k as? String)?.let { key -> (v as? Number)?.toInt()?.let { key to it } } }
+        .toMap()
 
     private companion object {
         const val KEEP_MONTHS = 13L

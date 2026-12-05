@@ -48,8 +48,17 @@ enum class UsageScreen(val key: String, @StringRes val labelRes: Int) {
     }
 }
 
-/** One day of use on one phone: how many times the app was opened and the seconds per screen key. */
-data class DayUsage(val opens: Int = 0, val seconds: Map<String, Int> = emptyMap()) {
+/**
+ * One day of use on one phone: how many times the app was opened and the seconds per screen key.
+ * [reads] and [readSources] (AUDIT-13): the documents read from the server by screen (route name)
+ * and by place in the code, at most [MAX_READ_KEYS] keys each, the rest under [OTHER_READS].
+ */
+data class DayUsage(
+    val opens: Int = 0,
+    val seconds: Map<String, Int> = emptyMap(),
+    val reads: Map<String, Int> = emptyMap(),
+    val readSources: Map<String, Int> = emptyMap(),
+) {
     val totalSeconds: Int get() = seconds.values.sum()
 
     fun withSeconds(screen: UsageScreen, added: Int): DayUsage =
@@ -57,7 +66,23 @@ data class DayUsage(val opens: Int = 0, val seconds: Map<String, Int> = emptyMap
 
     fun withOpen(): DayUsage = copy(opens = (opens + 1).coerceAtMost(MAX_OPENS))
 
+    /** [count] more documents read on [screen] by [source]. */
+    fun withReads(screen: String, source: String, count: Int): DayUsage =
+        if (count <= 0) this else copy(reads = reads.plusRead(screen, count), readSources = readSources.plusRead(source, count))
+
     companion object {
+        /** The keys of [reads] and [readSources] the security rules let through, each. */
+        const val MAX_READ_KEYS = 40
+        const val OTHER_READS = "Autres"
+
+        private fun Map<String, Int>.plusRead(key: String, count: Int): Map<String, Int> {
+            val k = if (key in this || size < MAX_READ_KEYS - 1) key else OTHER_READS
+            return this + (k to ((this[k] ?: 0) + count).coerceAtMost(MAX_READS))
+        }
+
+        /** Far above a day of the family (the free quota is 50 000 for everyone). */
+        const val MAX_READS = 10_000_000
+
         /** The bounds the security rules also check. */
         const val MAX_SECONDS = 86_400
         const val MAX_OPENS = 500

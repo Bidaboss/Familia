@@ -23,19 +23,30 @@ data class UsageLog(
     val stoppedAt: Long = 0,
 ) {
     @Serializable
-    data class Counts(val opens: Int = 0, val seconds: Map<String, Int> = emptyMap()) {
-        fun toDayUsage() = DayUsage(opens, seconds)
+    data class Counts(
+        val opens: Int = 0,
+        val seconds: Map<String, Int> = emptyMap(),
+        val reads: Map<String, Int> = emptyMap(),
+        val readSources: Map<String, Int> = emptyMap(),
+    ) {
+        fun toDayUsage() = DayUsage(opens, seconds, reads, readSources)
     }
 
     private fun counts(day: LocalDate) = days[day.toString()] ?: Counts()
 
-    private fun with(day: LocalDate, usage: DayUsage) = copy(days = days + (day.toString() to Counts(usage.opens, usage.seconds)))
+    private fun with(day: LocalDate, usage: DayUsage) = copy(days = days + (day.toString() to usage.toCounts()))
+
+    private fun DayUsage.toCounts() = Counts(opens, seconds, reads, readSources)
 
     /** The counts start over when another member signs in on this phone. */
     fun forMember(id: String): UsageLog = if (memberId == id) this else UsageLog(memberId = id)
 
     fun addSeconds(day: LocalDate, screen: UsageScreen, seconds: Int): UsageLog =
         if (seconds <= 0) this else with(day, counts(day).toDayUsage().withSeconds(screen, seconds))
+
+    /** Documents read from the server (AUDIT-13), sent with the time spent. */
+    fun addReads(day: LocalDate, screen: String, source: String, count: Int): UsageLog =
+        if (count <= 0) this else with(day, counts(day).toDayUsage().withReads(screen, source, count))
 
     /** Counts an opening, unless the app was in the background for less than [REOPEN_AFTER_MILLIS]. */
     fun started(day: LocalDate, nowMillis: Long): UsageLog =
@@ -62,7 +73,7 @@ data class UsageLog(
      */
     fun markSent(day: LocalDate, usage: DayUsage, today: LocalDate, nowMillis: Long): UsageLog {
         val key = day.toString()
-        val newSent = sent + (key to Counts(usage.opens, usage.seconds))
+        val newSent = sent + (key to usage.toCounts())
         val kept = days.filter { (k, c) -> keep(k, today) || newSent[k] != c }
         return copy(
             days = kept,

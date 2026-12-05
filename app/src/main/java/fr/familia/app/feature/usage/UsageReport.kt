@@ -38,7 +38,25 @@ data class FamilyUsage(
     val screens: List<ScreenTime>,
     /** The last 4 weeks, oldest first. */
     val health: List<WeekHealth>,
+    /** Relevé des lectures (AUDIT-13): documents read from the server over 7 days; empty before the first count. */
+    val reads: ReadsReport = ReadsReport(),
 )
+
+/** Documents read from the server by the family's phones over the last 7 days (AUDIT-13). */
+data class ReadsReport(
+    /** Per day, oldest first. */
+    val perDay: List<Pair<LocalDate, Int>> = emptyList(),
+    /** The screens that read the most first, [TOP] at most. */
+    val screens: List<Pair<String, Int>> = emptyList(),
+    /** The places in the code that read the most first, [TOP] at most. */
+    val sources: List<Pair<String, Int>> = emptyList(),
+) {
+    val total: Int get() = perDay.sumOf { it.second }
+
+    companion object {
+        const val TOP = 15
+    }
+}
 
 sealed interface UsageUiState {
     data object Loading : UsageUiState
@@ -114,8 +132,25 @@ object UsageReport {
             },
             screens = screenTimes(ours, today),
             health = health(goodNews, today, zone),
+            reads = reads(days.filter { it.memberId in ids }, today),
         )
         return UsageUiState.Ready(family, people)
+    }
+
+    /** The documents read over 7 days (AUDIT-13), from every day counted, even one with no time spent. */
+    fun reads(days: List<UsageDay>, today: LocalDate): ReadsReport {
+        val week = days.filter { within(it.day, today, 7) }
+        if (week.all { it.usage.reads.isEmpty() }) return ReadsReport()
+        fun top(maps: List<Map<String, Int>>) = maps.flatMap { it.entries }.groupBy({ it.key }, { it.value })
+            .map { (key, counts) -> key to counts.sum() }.sortedByDescending { it.second }.take(ReadsReport.TOP)
+        return ReadsReport(
+            perDay = (6L downTo 0).map { back ->
+                val day = today.minusDays(back)
+                day to week.filter { it.day == day }.sumOf { it.usage.reads.values.sum() }
+            },
+            screens = top(week.map { it.usage.reads }),
+            sources = top(week.map { it.usage.readSources }),
+        )
     }
 
     /** Weeks start on Monday, as in the planning. */

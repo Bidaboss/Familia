@@ -94,6 +94,7 @@ private fun ReadyContent(state: UsageUiState.Ready, today: LocalDate) {
         if (family != null) {
             item(key = "family") { FamilyCard(family) }
             item(key = "health") { HealthCard(family.health) }
+            if (family.reads.total > 0) item(key = "reads") { ReadsCard(family.reads) }
             item(key = "people-title") { GlassCard { SectionTitle(stringResource(R.string.usage_people_title)) } }
         }
         if (state.people.isEmpty()) {
@@ -203,6 +204,30 @@ private fun HeaderCell(text: String) {
 @Composable
 private fun ValueCell(text: String) {
     Text(text, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.End, modifier = Modifier.padding(start = 12.dp))
+}
+
+/** Relevé des lectures (AUDIT-13): for the admin principal, to see which screens cost the most. */
+@Composable
+private fun ReadsCard(reads: ReadsReport) {
+    GlassCard {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SectionTitle(stringResource(R.string.usage_reads_title))
+            Text(stringResource(R.string.usage_reads_total, reads.total), style = MaterialTheme.typography.bodyLarge)
+            reads.perDay.forEach { (day, count) -> CountLine(shortDate(day), count) }
+            Text(stringResource(R.string.usage_reads_screens), style = MaterialTheme.typography.titleMedium)
+            reads.screens.forEach { (screen, count) -> CountLine(screen.removeSuffix("Destination"), count) }
+            Text(stringResource(R.string.usage_reads_sources), style = MaterialTheme.typography.titleMedium)
+            reads.sources.forEach { (source, count) -> CountLine(source, count) }
+        }
+    }
+}
+
+@Composable
+private fun CountLine(label: String, count: Int) {
+    Row(Modifier.clearAndSetSemantics { contentDescription = "$label : $count" }) {
+        Text(label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+        ValueCell(count.toString())
+    }
 }
 
 @Composable

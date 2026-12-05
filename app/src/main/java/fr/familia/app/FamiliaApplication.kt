@@ -11,7 +11,6 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.FirebaseAppContainer
 import fr.familia.app.core.data.NetworkMonitor
 import fr.familia.app.core.notifications.NotificationChannels
-import fr.familia.app.core.usage.ReadMeter
 import fr.familia.app.core.place.WIKIMEDIA_USER_AGENT
 import okhttp3.OkHttpClient
 
@@ -25,8 +24,6 @@ class FamiliaApplication : Application(), ImageLoaderFactory {
         super.onCreate()
         // First, so a crash during the start is kept too (« Plantages », récit 6 sexies).
         CrashCatcher.install(this)
-        // Relevé des lectures Firestore, in the test app only (AUDIT-13).
-        ReadMeter.init(this)
         container = FirebaseAppContainer(this)
         networkMonitor = NetworkMonitor(this)
         NotificationChannels.create(this)

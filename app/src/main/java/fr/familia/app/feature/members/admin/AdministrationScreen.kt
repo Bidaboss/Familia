@@ -405,9 +405,6 @@ private fun FollowPage(onOpenUsage: (() -> Unit)?, consumption: ConsumptionCard?
     if (consumption != null) {
         AdminBlock(stringResource(R.string.administration_consumption_title)) { ConsumptionSection(consumption) }
     }
-    if (LocalShowReadMeter.current) {
-        AdminBlock("Relevé des lectures") { ReadMeterSection() }
-    }
     AdminNote(stringResource(R.string.administration_budget_note))
 }
 
