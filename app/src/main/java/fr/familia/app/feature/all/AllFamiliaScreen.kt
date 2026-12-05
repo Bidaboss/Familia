@@ -342,8 +342,8 @@ private fun ModuleTile(module: AllModule, large: Boolean, modifier: Modifier) {
                 // Never cut: 2 or 3 lines are fine.
                 Text(
                     stringResource(module.spec.phraseRes),
-                    fontSize = if (large) 12.5.sp else 12.sp,
-                    lineHeight = 15.sp,
+                    fontSize = 14.sp,
+                    lineHeight = 17.sp,
                     fontWeight = FontWeight.Bold,
                     color = TilePhrase,
                     modifier = Modifier.padding(top = 2.dp),
