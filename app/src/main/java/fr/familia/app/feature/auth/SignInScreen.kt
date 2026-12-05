@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import fr.familia.app.BuildConfig
 import fr.familia.app.R
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -43,6 +44,13 @@ fun SignInScreen(
 ) {
     // The photo of the theme behind and one glass card, with the button style D (brief habillage verre, 01/12).
     GlassBackdrop(modifier) {
+        // The version, discreet at the bottom, also while the session loads (just after the tree of the start screen).
+        Text(
+            text = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
+            style = MaterialTheme.typography.labelMedium,
+            color = GlassColors.Soft,
+            modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding().padding(bottom = 12.dp),
+        )
         if (state is SessionUiState.Loading) {
             CircularProgressIndicator(Modifier.align(Alignment.Center))
             return@GlassBackdrop
