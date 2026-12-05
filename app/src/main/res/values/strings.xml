@@ -1329,15 +1329,22 @@
     <string name="gazette_post_hint">Un mot, une nouvelle, une photo à partager…</string>
     <string name="gazette_post_close">Fermer</string>
     <string name="gazette_post_add_photo">📷 Ajouter une photo</string>
-    <string name="gazette_post_mention">＠ Mentionner</string>
-    <string name="gazette_post_locate">📍 Dire où je suis</string>
-    <string name="gazette_post_poll">📊 Sondage</string>
+    <string name="publish_text_count">%1$d / %2$,d</string>
+    <string name="publish_add">Ajouter</string>
+    <string name="publish_tile_photo">Photo</string>
+    <string name="publish_tile_video">Vidéo</string>
+    <string name="publish_tile_place">Où je suis</string>
+    <string name="publish_tile_mention">Mention</string>
+    <string name="publish_poll_row">Faire un sondage</string>
+    <string name="publish_defi_check">Je participe au défi du mois</string>
+    <string name="publish_poll_back">Revenir au mot simple</string>
+    <string name="publish_poll_subtitle">Sondage · 👪 Toute la famille</string>
+    <string name="publish_closes_pick">Choisir un jour</string>
     <string name="post_event_chip">📅 Événement</string>
     <string name="post_event_chosen">✓ 📅 %1$s</string>
     <string name="post_event_help">Les photos iront dans l’album de cet événement, au lieu des photos du mois.</string>
     <string name="post_event_none">Aucun événement</string>
     <!-- Vidéos dans la gazette (récit 120) -->
-    <string name="gazette_post_add_video">🎬 Ajouter une vidéo</string>
     <string name="gazette_post_video_number">Vidéo %1$d</string>
     <string name="gazette_post_video_remove">Retirer la vidéo %1$d</string>
     <string name="gazette_post_video_hint">1 min 30 au plus, 2 vidéos par publication. Elle est réduite sur ton téléphone puis s\'envoie toute seule, même si tu fermes l\'appli.</string>
@@ -1364,7 +1371,6 @@
     <string name="gazette_post_place_stop">Arrêter</string>
     <string name="gazette_post_place_stop_failed">Le partage n\'a pas pu s\'arrêter. Réessaie.</string>
     <string name="gazette_post_published_place">a partagé sa position</string>
-    <string name="gazette_post_photo_count">%1$d sur %2$d photos</string>
     <string name="gazette_post_photos_fixed">Les photos restent comme elles sont : seul le texte se modifie.</string>
     <string name="gazette_post_error_empty">Écris un mot, ajoute une photo ou dis où tu es.</string>
     <string name="gazette_post_leave_title">Abandonner cette publication ?</string>

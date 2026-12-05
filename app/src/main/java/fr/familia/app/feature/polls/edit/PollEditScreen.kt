@@ -491,7 +491,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun DatesSection(
+internal fun DatesSection(
     form: PollForm,
     errors: Set<PollFormError>,
     today: LocalDate,
@@ -722,7 +722,7 @@ private fun ChoicesSection(
  * shortcuts and the households (each household ticks all its members, règle de l'admin, 17/11).
  */
 @Composable
-private fun AskedSection(state: PollEditUiState.Editing, onAsked: (Set<String>) -> Unit, onShortcut: (AskShortcut) -> Unit) {
+internal fun AskedSection(state: PollEditUiState.Editing, onAsked: (Set<String>) -> Unit, onShortcut: (AskShortcut) -> Unit) {
     val asked = state.form.askedIds
     val everyone = state.shortcuts.firstOrNull { it.label == null }
     var open by rememberSaveable { mutableStateOf(everyone == null || asked != everyone.memberIds) }
