@@ -57,6 +57,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.layoutId
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import fr.familia.app.R
 import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.theme.LocalPhotoHaze
@@ -166,66 +172,73 @@ fun AllFamiliaScreen(modules: List<AllModule>, onBack: () -> Unit) {
                     )
                 },
             ) { padding ->
-                Column(
-                    Modifier
-                        .fillMaxSize()
-                        .padding(padding)
-                        .nestedScroll(scroll.connection)
-                        .verticalScroll(rememberScrollState())
-                        .padding(horizontal = ClaySpacing.screen)
-                        .padding(bottom = 24.dp),
-                ) {
-                    OutlinedTextField(
-                        value = query,
-                        onValueChange = { query = it },
-                        leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
-                        placeholder = { Text(stringResource(R.string.all_search)) },
-                        singleLine = true,
-                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedContainerColor = LocalClayColors.current.card,
-                            unfocusedContainerColor = LocalClayColors.current.card,
-                        ),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    )
-                    if (shown.isEmpty()) {
-                        Text(
-                            stringResource(R.string.all_none),
-                            style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold, shadow = if (photo != null) PhotoSectionShadow else null),
-                            color = if (photo != null) PhotoSectionText else MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
+                BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+                    // Tall phone at the usual size: the 5 lines of tiles share the free height (validé par
+                    // l'admin le 05/12, spec tout-familia/etirement). Small phone or text at 130 %: no stretch,
+                    // the screen scrolls as before.
+                    val stretch = perLine == 2 && maxHeight >= STRETCH_FROM
+                    val viewport = maxHeight - 24.dp
+                    StretchColumn(
+                        minHeight = if (stretch) viewport else 0.dp,
+                        rowMax = TILE_MAX,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .nestedScroll(scroll.connection)
+                            .verticalScroll(rememberScrollState())
+                            .padding(horizontal = ClaySpacing.screen)
+                            .padding(bottom = 24.dp),
+                    ) {
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                            placeholder = { Text(stringResource(R.string.all_search)) },
+                            singleLine = true,
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                            shape = RoundedCornerShape(24.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = LocalClayColors.current.card,
+                                unfocusedContainerColor = LocalClayColors.current.card,
+                            ),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                         )
-                    }
-                    ModuleFamily.entries.forEach { family ->
-                        val inFamily = shown.filter { it.family == family }
-                        if (inFamily.isNotEmpty()) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 6.dp).semantics(mergeDescendants = true) { heading() },
-                            ) {
-                                Box(Modifier.size(10.dp).clip(CircleShape).background(family.dot))
-                                Text(
-                                    stringResource(family.labelRes),
-                                    style = MaterialTheme.typography.titleMedium.copy(
-                                        fontSize = 18.sp,
-                                        fontWeight = FontWeight.ExtraBold,
-                                        shadow = if (photo != null) PhotoSectionShadow else null,
-                                    ),
-                                    color = if (photo != null) PhotoSectionText else MaterialTheme.colorScheme.onBackground,
-                                    modifier = Modifier.padding(start = 8.dp),
-                                )
-                            }
-                            Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                                inFamily.chunked(perLine).forEach { row ->
+                        if (shown.isEmpty()) {
+                            Text(
+                                stringResource(R.string.all_none),
+                                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold, shadow = if (photo != null) PhotoSectionShadow else null),
+                                color = if (photo != null) PhotoSectionText else MaterialTheme.colorScheme.onBackground,
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 12.dp),
+                            )
+                        }
+                        ModuleFamily.entries.forEach { family ->
+                            val inFamily = shown.filter { it.family == family }
+                            if (inFamily.isNotEmpty()) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    modifier = Modifier.padding(start = 4.dp, top = 14.dp, bottom = 6.dp).semantics(mergeDescendants = true) { heading() },
+                                ) {
+                                    Box(Modifier.size(10.dp).clip(CircleShape).background(family.dot))
+                                    Text(
+                                        stringResource(family.labelRes),
+                                        style = MaterialTheme.typography.titleMedium.copy(
+                                            fontSize = 18.sp,
+                                            fontWeight = FontWeight.ExtraBold,
+                                            shadow = if (photo != null) PhotoSectionShadow else null,
+                                        ),
+                                        color = if (photo != null) PhotoSectionText else MaterialTheme.colorScheme.onBackground,
+                                        modifier = Modifier.padding(start = 8.dp),
+                                    )
+                                }
+                                inFamily.chunked(perLine).forEachIndexed { index, row ->
+                                    if (index > 0) Spacer(Modifier.height(8.dp))
                                     // Same height for the two tiles of a line, the tallest phrase leading.
                                     Row(
                                         horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                                        modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min).layoutId(TILE_ROW),
                                     ) {
                                         // A tile alone on its line (« Qui est-ce ? » of the 3 of « Se souvenir ») takes the
                                         // whole width, so the grid of 9 has no hole (récit 143).
-                                        row.forEach { module -> ModuleTile(module, Modifier.weight(1f).fillMaxHeight()) }
+                                        row.forEach { module -> ModuleTile(module, large = stretch, modifier = Modifier.weight(1f).fillMaxHeight()) }
                                     }
                                 }
                             }
@@ -237,6 +250,58 @@ fun AllFamiliaScreen(modules: List<AllModule>, onBack: () -> Unit) {
     }
 }
 
+/** From this height free under the title bar (phones of about 720 dp and more), the tiles fill the screen. */
+private val STRETCH_FROM = 640.dp
+
+/** A tile stretches up to about 120 dp; beyond, the space stays under the last one. */
+private val TILE_MAX = 120.dp
+
+private const val TILE_ROW = "tileRow"
+
+/**
+ * A column whose lines of tiles ([TILE_ROW]) share what is left of [minHeight] once everything is
+ * laid out at its natural height, each up to [rowMax] (never shorter than its natural height).
+ */
+@Composable
+private fun StretchColumn(minHeight: Dp, rowMax: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Layout(content, modifier) { measurables, constraints ->
+        val width = constraints.maxWidth
+        val loose = Constraints(minWidth = width, maxWidth = width)
+        val isRow = measurables.map { it.layoutId == TILE_ROW }
+        // The others first, then the natural height of each line of tiles.
+        val others = measurables.mapIndexed { i, m -> if (isRow[i]) null else m.measure(Constraints(maxWidth = width)) }
+        val natural = measurables.mapIndexed { i, m -> if (isRow[i]) m.minIntrinsicHeight(width) else 0 }
+        val used = others.sumOf { it?.height ?: 0 } + natural.sum()
+        val heights = stretchedRowHeights(
+            natural = natural.filterIndexed { i, _ -> isRow[i] },
+            free = minHeight.roundToPx() - used,
+            max = rowMax.roundToPx(),
+        )
+        var next = 0
+        val placeables = measurables.mapIndexed { i, m ->
+            others[i] ?: m.measure(loose.copy(minHeight = heights[next], maxHeight = heights[next++]))
+        }
+        val height = maxOf(placeables.sumOf { it.height }, constraints.minHeight)
+        layout(width, height) {
+            var y = 0
+            placeables.forEach {
+                it.placeRelative(0, y)
+                y += it.height
+            }
+        }
+    }
+}
+
+/**
+ * The height of each line of tiles: the [free] space shared equally, each line growing up to [max]
+ * at most (a line already taller keeps its own height). Nothing free: the natural heights.
+ */
+internal fun stretchedRowHeights(natural: List<Int>, free: Int, max: Int): List<Int> {
+    if (free <= 0 || natural.isEmpty()) return natural
+    val share = free / natural.size
+    return natural.map { h -> if (h >= max) h else minOf(h + share, max) }
+}
+
 /** The yellow of the badge of what is new, with its white edge of 2 dp. */
 private val NewsYellow = Color(0xFFF2C14E)
 
@@ -246,7 +311,7 @@ private val TileName = Color(0xFF3A2A1A)
 private val TilePhrase = Color(0xFF6B5D4E)
 
 @Composable
-private fun ModuleTile(module: AllModule, modifier: Modifier) {
+private fun ModuleTile(module: AllModule, large: Boolean, modifier: Modifier) {
     val news = if (module.badge > 0) pluralStringResource(R.plurals.home_r1_all_news, module.badge, module.badge) else null
     // The badge leans out of the corner of the tile, so it sits outside its clip.
     Box(modifier) {
@@ -260,23 +325,24 @@ private fun ModuleTile(module: AllModule, modifier: Modifier) {
                 .clickable(role = Role.Button, onClick = module.onOpen)
                 // TalkBack reads « Sondages, Une date, un choix, un coup de main, 1 nouveauté »: emoji and badge are decorative.
                 .semantics(mergeDescendants = true) { if (news != null) stateDescription = news }
-                .padding(horizontal = 10.dp, vertical = 8.dp),
+                .padding(horizontal = 10.dp, vertical = if (large) 10.dp else 8.dp),
         ) {
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(46.dp).clip(CircleShape).background(module.family.round)) {
-                ModuleEmoji(module.spec.emoji, size = if (module.spec.double) 22.sp else 23.sp, double = module.spec.double)
+            // On a tall phone: a round of 52 and a name of 16 sp (spec du 05/12).
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(if (large) 52.dp else 46.dp).clip(CircleShape).background(module.family.round)) {
+                ModuleEmoji(module.spec.emoji, size = if (large) 26.sp else if (module.spec.double) 22.sp else 23.sp, double = module.spec.double)
             }
-            Column(Modifier.padding(start = 9.dp).weight(1f)) {
+            Column(Modifier.padding(start = if (large) 10.dp else 9.dp).weight(1f)) {
                 Text(
                     stringResource(module.spec.labelRes),
-                    fontSize = 14.5.sp,
-                    lineHeight = 16.sp,
+                    fontSize = if (large) 16.sp else 14.5.sp,
+                    lineHeight = if (large) 19.sp else 16.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = TileName,
                 )
                 // Never cut: 2 or 3 lines are fine.
                 Text(
                     stringResource(module.spec.phraseRes),
-                    fontSize = 12.sp,
+                    fontSize = if (large) 12.5.sp else 12.sp,
                     lineHeight = 15.sp,
                     fontWeight = FontWeight.Bold,
                     color = TilePhrase,
