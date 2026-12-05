@@ -50,6 +50,8 @@ class PollEditViewModel(
     private val now: () -> Instant = Instant::now,
     /** The kind tile chosen at first: « Demander un coup de main » from « Publier » (récit 129 bis). */
     private val initialKind: Poll.Kind? = null,
+    /** « Fin des réponses » chosen at first: « Dans 3 jours » in the sheet of « Publier » (spec v1 du 05/12). */
+    private val defaultClosesInDays: Long? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<PollEditUiState>(PollEditUiState.Loading)
@@ -95,6 +97,7 @@ class PollEditViewModel(
             // A child with the app asks only a coup de main (PRODUIT, 30/11).
             kind = pollKinds(current).singleOrNull() ?: initialKind?.takeIf { event == null } ?: PollForm().kind,
             askedIds = eventGuests(loaded, event) ?: everyone,
+            closesOn = defaultClosesInDays?.let { today().plusDays(it) },
         )
         // My household first, then the others; in each, the adults then the children.
         val households = loaded.households.sortedWith(compareBy({ it.id != current.householdId }, { it.name.lowercase() }))

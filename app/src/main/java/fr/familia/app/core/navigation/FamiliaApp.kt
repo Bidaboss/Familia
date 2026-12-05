@@ -648,8 +648,8 @@ fun FamiliaApp(
                 onClose = { postSheet = null },
                 // « Partager … » of the défi of the month (récit 35 ter): its chip on from the start.
                 withDefi = which == PostSheetDefi,
-                // « 📊 Sondage » (l'admin, 30/11): the polls come in by « Publier ».
-                onNewPoll = if (canAskPoll(currentMember)) ({ navController.navigate(PollEditDestination) }) else null,
+                // « 📊 Faire un sondage » (l'admin, 30/11): drawn in the sheet itself since the v1 of 05/12.
+                canPoll = canAskPoll(currentMember),
             )
         }
         if (accountOpen) {

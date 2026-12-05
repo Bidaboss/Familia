@@ -90,6 +90,8 @@ fun MentionTextField(
     /** The field of « Publier dans la gazette » is rounder and white (prototype, fiche M1). */
     shape: Shape? = null,
     colors: TextFieldColors? = null,
+    /** The serif text of « Publier » v1 (spec du 05/12); null: the usual style. */
+    textStyle: androidx.compose.ui.text.TextStyle? = null,
 ) {
     val style = mentionStyle()
     val transformation = remember(chosen, style) { MentionTransformation(chosen, style) }
@@ -112,6 +114,7 @@ fun MentionTextField(
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             shape = shape ?: OutlinedTextFieldDefaults.shape,
             colors = colors ?: OutlinedTextFieldDefaults.colors(),
+            textStyle = textStyle ?: androidx.compose.material3.LocalTextStyle.current,
             modifier = Modifier.fillMaxWidth(),
         )
         if (query != null) {

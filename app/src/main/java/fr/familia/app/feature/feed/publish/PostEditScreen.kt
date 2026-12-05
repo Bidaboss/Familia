@@ -5,19 +5,26 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
@@ -27,7 +34,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -48,19 +54,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.toggleableState
-import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -68,17 +75,12 @@ import coil.compose.AsyncImage
 import fr.familia.app.R
 import fr.familia.app.core.mention.MentionTextField
 import fr.familia.app.core.model.GazettePost
-import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.keepPhotoAccess
-import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassColors
-import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.Skeleton
 import fr.familia.app.core.ui.SkeletonCard
 import fr.familia.app.core.ui.SkeletonLine
@@ -91,15 +93,10 @@ import fr.familia.app.core.ui.frenchDate
 internal val SheetBrown = GlassColors.Brown
 
 /**
- * The cream of the sheet, and the light outline of its field and its pills: the same as the glass
- * tiles of the other pages (habillage verre, l'admin 01/12). The sheet stays a sheet over the
- * gazette (retour du 26/11: never a page of its own).
+ * The cream of the sheet (#FFF8EE, spec v1 du 05/12). The sheet stays a sheet over the gazette
+ * (retour du 26/11: never a page of its own).
  */
-internal val SheetCream = GlassColors.Cream
-private val SheetLine = GlassColors.Line
-
-/** The count of the characters shows from 900 of the 1 000 (fiche M1, tranché le 26/11). */
-internal const val COUNT_SHOWN_FROM = 900
+internal val SheetCream = PublishColors.Cream
 
 /** Whether leaving now would lose what was written. */
 fun hasChanges(state: PostEditUiState): Boolean {
@@ -112,11 +109,12 @@ fun hasChanges(state: PostEditUiState): Boolean {
 }
 
 /**
- * « Publier dans la gazette » (récit 117, fiche M1): the content of the sheet that rises over the
- * gazette (prototype, retour du 26/11: never a page of its own). Its title and ✕, a word, « 📷 Ajouter
- * une photo », « 📍 Dire où je suis », « ＠ Mentionner », « 📊 Sondage » (a « @ » typed in the text proposes the members
- * too), then « Publier » across the bottom, on as soon as there is a word or a photo. « Modifier le
- * texte » of one's own publication (fiche R4) is the same sheet, filled, its photos fixed. Stateless.
+ * « Publier dans la gazette » v1, version A « Ticket guidé » (validée par Kévin le 05/12, spec
+ * design/accueil/publier/v1/spec-publier-v1.md): the terracotta band with my photo and who will see
+ * it, the text in serif without a frame, « AJOUTER » and its 4 tiles (Photo, Vidéo, Où je suis,
+ * Mention), « 📊 Faire un sondage › », the défi of the month as a check box, then « Publier » fixed at
+ * the bottom, above the keyboard. « Modifier le texte » (fiche R4) is the same sheet, filled, its
+ * photos fixed. Stateless.
  */
 @Composable
 fun PostEditScreen(
@@ -130,14 +128,14 @@ fun PostEditScreen(
     onCancelSending: () -> Unit,
     /** The ✕: the sheet asks first when something would be lost. */
     onClose: () -> Unit,
-    /** « 📍 Dire où je suis » (récit 117); null: no position on this phone. */
+    /** « Où je suis » (récit 117); null: no position on this phone. */
     onLocate: (() -> Unit)? = null,
     onRemovePlace: () -> Unit = {},
-    /** « 📊 Sondage » (l'admin, 30/11): leaves the sheet for « Nouveau sondage »; null: not offered. */
+    /** « 📊 Faire un sondage »: the sheet becomes the poll, the text kept; null: not offered. */
     onPoll: (() -> Unit)? = null,
-    /** « 🏆 Défi · … » (récit 35 ter): on or off. */
+    /** « Je participe au défi du mois » (récit 35 ter): ticked or not. */
     onToggleDefi: () -> Unit = {},
-    /** « 🎬 Ajouter une vidéo » (récit 120); null: no video on this phone. */
+    /** « Vidéo » (récit 120); null: no video on this phone. */
     videos: PostVideoActions? = null,
     /** « 📅 Événement » (Albums v2): the photos go to the album of that event; null: none. */
     onChooseEvent: (String?) -> Unit = {},
@@ -145,20 +143,20 @@ fun PostEditScreen(
 ) {
     val editing = state as? PostEditUiState.Editing
     Column(modifier.fillMaxWidth().imePadding()) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.fillMaxWidth().padding(start = ClaySpacing.screen, end = 4.dp),
-        ) {
-            Text(
-                stringResource(if (editing?.isNew == false) R.string.gazette_post_edit_title else R.string.gazette_post_title),
-                style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp),
-                color = SheetBrown,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f).semantics { heading() },
+        val heading = stringResource(if (editing?.isNew == false) R.string.gazette_post_edit_title else R.string.gazette_post_title)
+        if (editing != null) {
+            PublishHeader(
+                me = editing.me,
+                subtitle = if (editing.isNew) stringResource(R.string.gazette_post_audience) else heading,
+                heading = heading,
+                closeLabel = stringResource(R.string.gazette_post_close),
+                onClose = { if (!editing.isSaving) onClose() },
             )
-            IconButton(onClick = { if (editing?.isSaving != true) onClose() }, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.gazette_post_close), tint = SheetBrown)
+        } else {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
+                    Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.gazette_post_close), tint = SheetBrown)
+                }
             }
         }
         Box(Modifier.weight(1f, fill = false)) {
@@ -179,13 +177,13 @@ fun PostEditScreen(
             }
         }
         editing?.let {
-            // « Publier » across the bottom of the sheet: the form button, style D « verre crème » (DESIGN-GAZETTE-4).
-            FormSubmitButton(
+            // « Publier » style B, fixed at the bottom of the sheet; pale but touchable while empty.
+            PublishButton(
                 stringResource(if (it.isNew) R.string.gazette_post_publish else R.string.gazette_post_save),
-                onClick = onSave,
-                enabled = it.canPublish,
+                on = it.canPublish,
                 busy = it.isSaving,
-                modifier = Modifier.padding(horizontal = ClaySpacing.screen, vertical = 12.dp),
+                onClick = onSave,
+                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 10.dp, bottom = 22.dp),
             )
         }
     }
@@ -218,38 +216,6 @@ class PostVideoActions(
     val onWifiOnly: (Boolean) -> Unit,
 )
 
-/** A pill of the sheet (prototype): light outline of 2 dp, brown bold text, 56 dp high. */
-@Composable
-private fun SheetPill(text: String, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        shape = FamRadius.Circle,
-        border = BorderStroke(2.dp, SheetLine),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = SheetBrown),
-        modifier = Modifier.heightIn(min = 56.dp),
-    ) {
-        Text(text, fontSize = 16.sp, fontWeight = FontWeight.Bold)
-    }
-}
-
-/** The chip of the défi of the month: a toggle, in the color of its ticket when on. */
-@Composable
-private fun DefiPill(offer: MonthDefi, on: Boolean, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        shape = FamRadius.Circle,
-        border = BorderStroke(2.dp, if (on) offer.draft.color.bottom else SheetLine),
-        colors = ButtonDefaults.outlinedButtonColors(
-            containerColor = if (on) offer.draft.color.top else Color.White,
-            contentColor = if (on) Color.White else SheetBrown,
-        ),
-        modifier = Modifier
-            .heightIn(min = 56.dp)
-            .semantics { toggleableState = if (on) ToggleableState.On else ToggleableState.Off },
-    ) {
-        Text((if (on) "✓ " else "") + offer.chipLabel, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2)
-    }
-}
 
 /**
  * « 📅 Événement »: a menu of the events of the last days (title · date), and « Aucun événement ».
@@ -263,13 +229,13 @@ private fun EventPill(offers: List<PostEventOffer>, chosenId: String?, onChoose:
     Box {
         OutlinedButton(
             onClick = { open = true },
-            shape = FamRadius.Circle,
-            border = BorderStroke(2.dp, if (chosen != null) SheetBrown else SheetLine),
+            shape = PublishTileShape,
+            border = BorderStroke(1.5.dp, if (chosen != null) SheetBrown else PublishColors.Line),
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = if (chosen != null) SheetBrown else Color.White,
                 contentColor = if (chosen != null) Color.White else SheetBrown,
             ),
-            modifier = Modifier.heightIn(min = 56.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         ) {
             Text(
                 chosen?.let { stringResource(R.string.post_event_chosen, it.title) } ?: stringResource(R.string.post_event_chip),
@@ -317,6 +283,7 @@ private fun EventPill(offers: List<PostEventOffer>, chosenId: String?, onChoose:
     }
 }
 
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Form(
@@ -334,23 +301,26 @@ private fun Form(
     onChooseEvent: (String?) -> Unit,
 ) {
     val form = state.form
+    val context = LocalContext.current
+    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(GazettePost.PHOTOS_MAX)) { uris ->
+        keepPhotoAccess(context, uris)
+        onAddPhotos(uris.map { it.toString() })
+    }
+    val pickPhotos = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
+    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(GazettePost.VIDEOS_MAX)) { uris ->
+        keepPhotoAccess(context, uris)
+        videos?.onAdd?.invoke(uris.map { it.toString() })
+    }
     Column(
         modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
-            .padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(ClaySpacing.between),
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // « Alix · Toute la famille le verra » (fiche M1).
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MemberAvatar(state.me, size = 40.dp)
-            Column {
-                Text(state.me.firstName, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = SheetBrown)
-                Text(stringResource(R.string.gazette_post_audience), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-        }
-
         val named = state.candidates.filter { it.id in form.mentionIds }
         var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(form.text, TextRange(form.text.length))) }
         val value = if (field.text == form.text) field else TextFieldValue(form.text, TextRange(form.text.length))
+        val serif = TextStyle(fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 27.sp, color = PublishColors.Ink)
+        // The text in serif, without a frame (version A).
         MentionTextField(
             value = value,
             onChange = { next, stillNamed ->
@@ -362,102 +332,235 @@ private fun Form(
             groups = state.mentionGroups,
             chosen = named,
             label = null,
-            placeholder = { Text(stringResource(R.string.gazette_post_hint)) },
+            placeholder = { Text(stringResource(R.string.gazette_post_hint), style = serif.copy(color = PublishColors.Soft)) },
             isError = PostFormError.TextTooLong in state.errors,
-            supportingText = if (form.text.length >= COUNT_SHOWN_FROM) {
-                { Text(stringResource(R.string.goodnews_text_count, form.text.length, GazettePost.TEXT_MAX)) }
-            } else {
-                null
-            },
-            minLines = 4,
+            minLines = 3,
             maxLength = GazettePost.TEXT_MAX,
             enabled = !state.isSaving,
-            // Prototype: rounded (24 dp), white, a light outline of 2 dp.
-            shape = FamRadius.LargeShape,
+            textStyle = serif,
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
-                disabledContainerColor = Color.White,
-                unfocusedBorderColor = SheetLine,
-                focusedBorderColor = SheetBrown,
+                focusedContainerColor = Color.Transparent,
+                unfocusedContainerColor = Color.Transparent,
+                disabledContainerColor = Color.Transparent,
+                errorContainerColor = Color.Transparent,
+                unfocusedBorderColor = Color.Transparent,
+                focusedBorderColor = Color.Transparent,
+                disabledBorderColor = Color.Transparent,
+                errorBorderColor = Color.Transparent,
+                cursorColor = PublishColors.Terracotta,
             ),
+            // The text starts where the band and the tiles start: the field's own inner margin is taken back.
+            modifier = Modifier.layout { measurable, constraints ->
+                val extra = 24.dp.roundToPx()
+                val placeable = measurable.measure(
+                    if (constraints.hasBoundedWidth) constraints.copy(minWidth = constraints.minWidth + extra, maxWidth = constraints.maxWidth + extra) else constraints,
+                )
+                layout((placeable.width - extra).coerceAtLeast(0), placeable.height) { placeable.place(-extra / 2, 0) }
+            },
         )
-        if (PostFormError.Empty in state.errors) FormHint(stringResource(R.string.gazette_post_error_empty), isError = true)
 
         if (state.isNew) {
-            NewPhotos(state, onRemovePhoto)
-            if (videos != null) NewVideos(state, videos)
+            NewMedia(state, onRemovePhoto, videos, onAddMore = if (state.canAddPhotos && !state.isSaving) pickPhotos else null)
         } else {
             val existing = state.existing!!
             if (existing.photoIds.isNotEmpty()) {
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     existing.photoIds.forEachIndexed { index, id ->
-                        StorageImage(existing.thumbnailPath(id), stringResource(R.string.goodnews_photo_number, index + 1), Modifier.size(84.dp).clip(FamRadius.CardShape))
+                        StorageImage(existing.thumbnailPath(id), stringResource(R.string.goodnews_photo_number, index + 1), Modifier.size(64.dp).clip(ThumbShape))
                     }
                 }
                 FormHint(stringResource(R.string.gazette_post_photos_fixed))
             }
         }
 
+        // « 57 / 1 000 », small, on the right.
+        Text(
+            stringResource(R.string.publish_text_count, form.text.length, GazettePost.TEXT_MAX),
+            color = if (PostFormError.TextTooLong in state.errors) MaterialTheme.colorScheme.error else PublishColors.Soft,
+            fontSize = 12.5.sp,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.End,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        if (PostFormError.Empty in state.errors) FormHint(stringResource(R.string.gazette_post_error_empty), isError = true)
+
         PlaceRow(state, onRemovePlace)
+        if (state.isNew && form.videos.isNotEmpty() && videos != null) VideosWifi(state, videos)
 
         if (!state.isSaving) {
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                // « 🏆 Défi · Le mois de Noël » (récit 35 ter): first, filled with the color of the month when on.
-                val offer = state.defiOffer
-                if (state.isNew && offer != null) DefiPill(offer, on = form.defi == offer.month, onClick = onToggleDefi)
-                // « 📅 Événement » (Albums v2): with photos, they go to the album of an event of the last days.
-                if (state.isNew && form.photos.isNotEmpty() && state.eventOffers.isNotEmpty()) {
-                    EventPill(state.eventOffers, form.eventId, onChooseEvent)
-                }
-                if (state.canAddPhotos) {
-                    val context = LocalContext.current
-                    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(GazettePost.PHOTOS_MAX)) { uris ->
-                        keepPhotoAccess(context, uris)
-                        onAddPhotos(uris.map { it.toString() })
+            val mention = if (state.candidates.isNotEmpty()) {
+                {
+                    // « Mention »: a « @ » at the cursor, and the field proposes the members.
+                    val at = value.selection.start.coerceIn(0, value.text.length)
+                    val before = value.text.substring(0, at)
+                    val insert = if (before.isEmpty() || before.last().isWhitespace()) "@" else " @"
+                    val text = before + insert + value.text.substring(at)
+                    if (text.length <= GazettePost.TEXT_MAX) {
+                        field = TextFieldValue(text, TextRange(at + insert.length))
+                        onText(text)
                     }
-                    SheetPill(
-                        stringResource(R.string.gazette_post_add_photo),
-                        onClick = { picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                    )
                 }
-                if (videos != null && state.canAddVideos) {
-                    val context = LocalContext.current
-                    val videoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickMultipleVisualMedia(GazettePost.VIDEOS_MAX)) { uris ->
-                        keepPhotoAccess(context, uris)
-                        videos.onAdd(uris.map { it.toString() })
+            } else {
+                null
+            }
+            val tiles = buildList {
+                if (state.isNew) {
+                    add(TileSpec("📷", R.string.publish_tile_photo, form.photos.isNotEmpty(), state.canAddPhotos, pickPhotos))
+                    if (videos != null) {
+                        add(
+                            TileSpec("🎬", R.string.publish_tile_video, form.videos.isNotEmpty(), state.canAddVideos) {
+                                videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly))
+                            },
+                        )
                     }
-                    SheetPill(
-                        stringResource(R.string.gazette_post_add_video),
-                        onClick = { videoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.VideoOnly)) },
-                    )
+                    if (onLocate != null) {
+                        add(TileSpec("📍", R.string.publish_tile_place, form.place != null || state.locating, form.place == null && !state.locating, onLocate))
+                    }
                 }
-                if (state.isNew && onLocate != null && form.place == null && !state.locating) {
-                    SheetPill(stringResource(R.string.gazette_post_locate), onClick = onLocate)
+                if (mention != null) add(TileSpec("＠", R.string.publish_tile_mention, form.mentionIds.isNotEmpty(), true, mention))
+            }
+            if (tiles.isNotEmpty()) {
+                PublishSectionTitle(stringResource(R.string.publish_add))
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                    tiles.forEach { tile ->
+                        PublishTile(
+                            tile.icon, stringResource(tile.label), selected = tile.selected, enabled = tile.enabled, onClick = tile.onClick,
+                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                        )
+                    }
                 }
-                if (state.candidates.isNotEmpty()) {
-                    // « ＠ Mentionner »: a « @ » at the cursor, and the field proposes the members.
-                    SheetPill(
-                        stringResource(R.string.gazette_post_mention),
-                        onClick = {
-                            val at = value.selection.start.coerceIn(0, value.text.length)
-                            val before = value.text.substring(0, at)
-                            val insert = if (before.isEmpty() || before.last().isWhitespace()) "@" else " @"
-                            val text = before + insert + value.text.substring(at)
-                            if (text.length <= GazettePost.TEXT_MAX) {
-                                field = TextFieldValue(text, TextRange(at + insert.length))
-                                onText(text)
-                            }
-                        },
-                    )
-                }
-                // « 📊 Sondage »: a new publication only, never while a photo or a place is on it.
-                if (state.isNew && onPoll != null) {
-                    SheetPill(stringResource(R.string.gazette_post_poll), onClick = onPoll)
-                }
+            }
+            // « 📅 Événement » (Albums v2): with photos, they go to the album of an event of the last days.
+            if (state.isNew && form.photos.isNotEmpty() && state.eventOffers.isNotEmpty()) {
+                EventPill(state.eventOffers, form.eventId, onChooseEvent)
+            }
+            // « 📊 Faire un sondage »: a new publication only, never once a photo, a video or a place is on it.
+            if (state.isNew && onPoll != null && form.photos.isEmpty() && form.videos.isEmpty() && form.place == null && !state.locating) {
+                PublishLinkRow("📊", stringResource(R.string.publish_poll_row), onClick = onPoll)
+            }
+            // « Je participe au défi du mois » (récit 35 ter): a check box (Kévin, 05/12).
+            val offer = state.defiOffer
+            if (state.isNew && offer != null) {
+                DefiCheckRow(
+                    stringResource(R.string.publish_defi_check),
+                    offer.draft.title,
+                    checked = form.defi == offer.month,
+                    enabled = true,
+                    onToggle = onToggleDefi,
+                )
             }
         }
         SendingProgress(state, onCancelSending)
+    }
+}
+
+/** One of the « AJOUTER » tiles. */
+private class TileSpec(val icon: String, val label: Int, val selected: Boolean, val enabled: Boolean, val onClick: () -> Unit)
+
+/** The thumbnails of the sheet: 64 × 64, radius 14. */
+private val ThumbShape = RoundedCornerShape(14.dp)
+
+/**
+ * The photos and videos chosen, 64 × 64, each with its round brown ✕, then « ＋ » in dashes to add
+ * more (6 at most).
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun NewMedia(state: PostEditUiState.Editing, onRemovePhoto: (String) -> Unit, videos: PostVideoActions?, onAddMore: (() -> Unit)?) {
+    val form = state.form
+    if (form.photos.isEmpty() && form.videos.isEmpty()) return
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        form.photos.forEachIndexed { index, uri ->
+            Thumb(
+                removeLabel = stringResource(R.string.goodnews_photo_remove, index + 1),
+                onRemove = if (state.isSaving) null else ({ onRemovePhoto(uri) }),
+            ) {
+                AsyncImage(
+                    model = uri,
+                    contentDescription = stringResource(R.string.goodnews_photo_number, index + 1),
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.matchParentSize().background(PublishColors.TerracottaPale),
+                )
+            }
+        }
+        form.videos.forEachIndexed { index, uri ->
+            val label = stringResource(R.string.gazette_post_video_number, index + 1)
+            Thumb(
+                removeLabel = stringResource(R.string.gazette_post_video_remove, index + 1),
+                onRemove = if (state.isSaving || videos == null) null else ({ videos.onRemove(uri) }),
+            ) {
+                Box(
+                    Modifier.matchParentSize().background(PublishColors.Ink).semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center,
+                ) { Text("🎬", fontSize = 26.sp) }
+            }
+        }
+        if (onAddMore != null) {
+            val label = stringResource(R.string.gazette_post_add_photo)
+            Box(Modifier.padding(top = 12.dp, end = 12.dp)) {
+                Box(
+                    Modifier
+                        .size(64.dp)
+                        .clip(ThumbShape)
+                        .dashedEdge(PublishColors.OffEdge, ThumbShape)
+                        .clickable(role = Role.Button, onClickLabel = label, onClick = onAddMore)
+                        .semantics { contentDescription = label },
+                    contentAlignment = Alignment.Center,
+                ) { Text("＋", color = PublishColors.Soft, fontSize = 24.sp) }
+            }
+        }
+    }
+    if (form.videos.isNotEmpty()) FormHint(stringResource(R.string.gazette_post_video_hint))
+}
+
+/** A thumbnail of 64 with its round brown ✕ on the top right corner (touch zone 48). */
+@Composable
+private fun Thumb(removeLabel: String, onRemove: (() -> Unit)?, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
+    Box(Modifier.padding(top = 12.dp, end = 12.dp)) {
+        Box(Modifier.size(64.dp).clip(ThumbShape), content = content)
+        if (onRemove != null) {
+            Box(
+                Modifier
+                    .align(Alignment.TopEnd)
+                    .offset(x = 24.dp, y = (-24).dp)
+                    .size(48.dp)
+                    .clip(CircleShape)
+                    .clickable(role = Role.Button, onClick = onRemove)
+                    .semantics { contentDescription = removeLabel },
+                contentAlignment = Alignment.Center,
+            ) {
+                Box(
+                    Modifier.size(22.dp).clip(CircleShape).background(PublishColors.Ink),
+                    contentAlignment = Alignment.Center,
+                ) { Text("✕", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+            }
+        }
+    }
+}
+
+/** « Envoyer les vidéos seulement en Wi-Fi », a setting kept on the phone (récit 120). */
+@Composable
+private fun VideosWifi(state: PostEditUiState.Editing, actions: PostVideoActions) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .toggleable(value = state.videosWifiOnly, enabled = !state.isSaving, role = Role.Switch, onValueChange = actions.onWifiOnly),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.gazette_post_videos_wifi), style = MaterialTheme.typography.titleSmall, color = SheetBrown)
+            Text(
+                stringResource(R.string.gazette_post_videos_wifi_help),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        Switch(checked = state.videosWifiOnly, onCheckedChange = null, enabled = !state.isSaving)
     }
 }
 
@@ -496,78 +599,6 @@ private fun PlaceRow(state: PostEditUiState.Editing, onRemove: () -> Unit) {
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun NewPhotos(state: PostEditUiState.Editing, onRemovePhoto: (String) -> Unit) {
-    if (state.form.photos.isEmpty()) return
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        state.form.photos.forEachIndexed { index, uri ->
-            Box(Modifier.size(96.dp)) {
-                AsyncImage(
-                    model = uri,
-                    contentDescription = stringResource(R.string.goodnews_photo_number, index + 1),
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize().clip(FamRadius.CardShape).background(MaterialTheme.colorScheme.surfaceVariant),
-                )
-                if (!state.isSaving) {
-                    FilledTonalIconButton(onClick = { onRemovePhoto(uri) }, modifier = Modifier.align(Alignment.TopEnd).size(56.dp)) {
-                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.goodnews_photo_remove, index + 1))
-                    }
-                }
-            }
-        }
-    }
-    Text(
-        stringResource(R.string.gazette_post_photo_count, state.form.photos.size, GazettePost.PHOTOS_MAX),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
-}
-
-/**
- * The videos chosen (récit 120): a dark tile 🎬 for each, with its ✕, then what happens to them and
- * « Envoyer les vidéos seulement en Wi-Fi », a setting kept on the phone.
- */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun NewVideos(state: PostEditUiState.Editing, actions: PostVideoActions) {
-    if (state.form.videos.isEmpty()) return
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        state.form.videos.forEachIndexed { index, uri ->
-            val label = stringResource(R.string.gazette_post_video_number, index + 1)
-            Box(
-                Modifier.size(96.dp).clip(FamRadius.CardShape).background(SheetBrown).semantics { contentDescription = label },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text("🎬", fontSize = 32.sp)
-                if (!state.isSaving) {
-                    FilledTonalIconButton(onClick = { actions.onRemove(uri) }, modifier = Modifier.align(Alignment.TopEnd).size(56.dp)) {
-                        Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.gazette_post_video_remove, index + 1))
-                    }
-                }
-            }
-        }
-    }
-    FormHint(stringResource(R.string.gazette_post_video_hint))
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .toggleable(value = state.videosWifiOnly, enabled = !state.isSaving, role = Role.Switch, onValueChange = actions.onWifiOnly),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(R.string.gazette_post_videos_wifi), style = MaterialTheme.typography.titleSmall, color = SheetBrown)
-            Text(
-                stringResource(R.string.gazette_post_videos_wifi_help),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        Switch(checked = state.videosWifiOnly, onCheckedChange = null, enabled = !state.isSaving)
-    }
-}
 
 /** While the videos are made, then the photos go: a bar that fills, a line without network, and « Annuler l'envoi ». */
 @Composable
@@ -595,16 +626,18 @@ private fun SendingProgress(state: PostEditUiState.Editing, onCancel: () -> Unit
 }
 
 @FamiliaPreviews
+
+@FamiliaPreviews
 @Composable
 private fun PostEditScreenPreview() {
     val family = fr.familia.app.feature.goodnews.previewGoodNewsFamily()
     val me = family.members.first()
     val others = family.members.drop(1)
     FamiliaTheme {
-        Surface {
+        Surface(color = SheetCream) {
             PostEditScreen(
                 PostEditUiState.Editing(PostForm(text = "Belle journée au parc"), null, me, others),
-                {}, {}, {}, {}, {}, {}, {}, onClose = {},
+                {}, {}, {}, {}, {}, {}, {}, onClose = {}, onPoll = {},
             )
         }
     }
