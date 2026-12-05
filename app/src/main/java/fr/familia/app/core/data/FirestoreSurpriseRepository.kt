@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -30,7 +31,7 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
     private val open get() = db.collection("openSurprises")
 
     override fun observeMine(memberId: String): Flow<List<Surprise>> = callbackFlow {
-        val registration = surprises.whereArrayContains("memberIds", memberId).addSnapshotListener { snapshot, error ->
+        val registration = surprises.whereArrayContains("memberIds", memberId).meteredListener("FirestoreSurpriseRepository:34") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
@@ -41,7 +42,7 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
     }
 
     override fun observeSurprise(id: String): Flow<Surprise?> = callbackFlow {
-        val registration = surprises.document(id).addSnapshotListener { snapshot, error ->
+        val registration = surprises.document(id).meteredListener("FirestoreSurpriseRepository:45") { snapshot, error ->
             when {
                 // Not a member any more: the rules refuse the read, the surprise is simply gone for them.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(null)
@@ -53,7 +54,7 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
     }
 
     override fun observeOpenFor(beneficiaryId: String): Flow<List<OpenSurprise>> = callbackFlow {
-        val registration = open.whereEqualTo("beneficiaryId", beneficiaryId).addSnapshotListener { snapshot, error ->
+        val registration = open.whereEqualTo("beneficiaryId", beneficiaryId).meteredListener("FirestoreSurpriseRepository:57") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
@@ -118,7 +119,7 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
     private fun proposals(surpriseId: String) = surprises.document(surpriseId).collection("proposals")
 
     override fun observeProposals(surpriseId: String): Flow<List<SurpriseProposal>> = callbackFlow {
-        val registration = proposals(surpriseId).addSnapshotListener { snapshot, error ->
+        val registration = proposals(surpriseId).meteredListener("FirestoreSurpriseRepository:122") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
@@ -132,10 +133,10 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
         // A collection group would need an index; the notes of one surprise are few, read one by one.
         val registrations = mutableMapOf<String, com.google.firebase.firestore.ListenerRegistration>()
         val notes = mutableMapOf<String, Int>()
-        val list = proposals(surpriseId).addSnapshotListener { snapshot, error ->
+        val list = proposals(surpriseId).meteredListener("FirestoreSurpriseRepository:136") { snapshot, error ->
             if (error != null) {
                 close(error)
-                return@addSnapshotListener
+                return@meteredListener
             }
             val ids = snapshot?.documents.orEmpty().map { it.id }.toSet()
             (registrations.keys - ids).forEach { gone ->
@@ -144,7 +145,7 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
             }
             (ids - registrations.keys).forEach { id ->
                 registrations[id] = proposals(surpriseId).document(id).collection("ratings").document(memberId)
-                    .addSnapshotListener { note, noteError ->
+                    .meteredListener("FirestoreSurpriseRepository:148") { note, noteError ->
                         if (noteError == null) {
                             val stars = note?.getLong("stars")?.toInt()
                             if (stars != null) notes[id] = stars else notes.remove(id)
@@ -185,7 +186,7 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
     }
 
     override fun observeHistory(beneficiaryId: String): Flow<List<GiftHistoryItem>> = callbackFlow {
-        val registration = db.collection("giftHistory").document(beneficiaryId).collection("items").addSnapshotListener { snapshot, error ->
+        val registration = db.collection("giftHistory").document(beneficiaryId).collection("items").meteredListener("FirestoreSurpriseRepository:189") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
@@ -215,7 +216,7 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
     private fun takes(surpriseId: String) = surprises.document(surpriseId).collection("takes")
 
     override fun observeTakes(surpriseId: String): Flow<List<SurpriseTake>> = callbackFlow {
-        val registration = takes(surpriseId).addSnapshotListener { snapshot, error ->
+        val registration = takes(surpriseId).meteredListener("FirestoreSurpriseRepository:219") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
@@ -266,7 +267,7 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
         }
 
     override fun observeShares(surpriseId: String, proposalId: String): Flow<Map<String, Int>> = callbackFlow {
-        val registration = takes(surpriseId).document(proposalId).collection("shares").addSnapshotListener { snapshot, error ->
+        val registration = takes(surpriseId).document(proposalId).collection("shares").meteredListener("FirestoreSurpriseRepository:270") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
@@ -286,7 +287,7 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
     }
 
     override fun observeMemberRows(surpriseId: String): Flow<List<SurpriseMemberRow>> = callbackFlow {
-        val registration = surprises.document(surpriseId).collection("members").addSnapshotListener { snapshot, error ->
+        val registration = surprises.document(surpriseId).collection("members").meteredListener("FirestoreSurpriseRepository:290") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
@@ -338,7 +339,7 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
     override fun observeOffered(adminId: String): Flow<List<OfferedSurprise>> = callbackFlow {
         // The rules let the admin read only what was not offered to them: the query says so.
         val registration = db.collection("offeredSurprises").whereNotEqualTo("beneficiaryId", adminId)
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestoreSurpriseRepository:342") { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else {
@@ -377,10 +378,10 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
     ): Flow<Map<String, Int>> = callbackFlow {
         val registrations = mutableMapOf<String, ListenerRegistration>()
         val values = mutableMapOf<String, Int>()
-        val list = parent.addSnapshotListener { snapshot, error ->
+        val list = parent.meteredListener("FirestoreSurpriseRepository:381") { snapshot, error ->
             if (error != null) {
                 close(error)
-                return@addSnapshotListener
+                return@meteredListener
             }
             val ids = snapshot?.documents.orEmpty().filter(keep).map { it.id }.toSet()
             (registrations.keys - ids).forEach { gone ->
@@ -388,7 +389,7 @@ class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseR
                 values.remove(gone)
             }
             (ids - registrations.keys).forEach { id ->
-                registrations[id] = childOf(id).addSnapshotListener { child, childError ->
+                registrations[id] = childOf(id).meteredListener("FirestoreSurpriseRepository:392") { child, childError ->
                     if (childError == null) {
                         val amount = child?.getLong("amount")?.toInt()
                         if (amount != null) values[id] = amount else values.remove(id)

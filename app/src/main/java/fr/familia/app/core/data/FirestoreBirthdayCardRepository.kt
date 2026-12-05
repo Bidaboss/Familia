@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -16,7 +17,7 @@ class FirestoreBirthdayCardRepository(private val db: FirebaseFirestore) : Birth
 
     override fun observeFor(memberId: String, year: Int): Flow<List<BirthdayCard>> = callbackFlow {
         val registration = cards.whereEqualTo("forMemberId", memberId).whereEqualTo("year", year)
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestoreBirthdayCardRepository:20") { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else if (snapshot != null) {

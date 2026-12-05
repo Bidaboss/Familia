@@ -1,5 +1,6 @@
 package fr.familia.app.core.album
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -40,7 +41,7 @@ class FirestoreAlbumPhotoRepository(private val db: FirebaseFirestore) : AlbumPh
 
     /** Photos and videos together: one listener (Firestore shares it between the two flows above). */
     private fun observeAll(folder: String): Flow<List<AlbumPhoto>> = callbackFlow {
-        val registration = photos(folder).addSnapshotListener { snapshot, error ->
+        val registration = photos(folder).meteredListener("FirestoreAlbumPhotoRepository:44") { snapshot, error ->
             when {
                 // No longer allowed to see the album (unticked from a trip): no photos.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> {

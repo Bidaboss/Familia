@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentReference
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -53,7 +55,7 @@ class FirestoreGiftRepository(private val db: FirebaseFirestore) : GiftRepositor
 
     override fun observeList(listId: String): Flow<GiftList?> = callbackFlow {
         // Metadata changes too: the server's answer arrives even when it says the same as the cache.
-        val registration = db.collection(LISTS).document(listId).addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+        val registration = db.collection(LISTS).document(listId).meteredListener("FirestoreGiftRepository:58", MetadataChanges.INCLUDE) { snapshot, error ->
             if (error != null) {
                 // A list that is not visible (or deleted with its rights) reads as missing.
                 trySend(null)
@@ -61,7 +63,7 @@ class FirestoreGiftRepository(private val db: FirebaseFirestore) : GiftRepositor
                 // Not on the phone yet: wait for the server rather than show an empty list for a
                 // moment (retour du 17/11, « ses envies mettent du temps à arriver »). Offline, the
                 // screen keeps its wheel and says the network is gone.
-                if (!snapshot.exists() && snapshot.metadata.isFromCache) return@addSnapshotListener
+                if (!snapshot.exists() && snapshot.metadata.isFromCache) return@meteredListener
                 trySend(snapshot.takeIf { it.exists() }?.toGiftList())
             }
         }
@@ -203,7 +205,7 @@ class FirestoreGiftRepository(private val db: FirebaseFirestore) : GiftRepositor
     }
 
     private fun DocumentReference.observeClaim(): Flow<GiftClaim?> = callbackFlow {
-        val registration = addSnapshotListener { snapshot, error ->
+        val registration = meteredListener("FirestoreGiftRepository:208") { snapshot, error ->
             trySend(if (error != null) null else snapshot?.takeIf { it.exists() }?.toGiftClaim())
         }
         awaitClose { registration.remove() }
@@ -322,7 +324,7 @@ class FirestoreGiftRepository(private val db: FirebaseFirestore) : GiftRepositor
         if (!checkedContributors.add(item.path)) return
         try {
             val name = item.collection(CONTRIBUTORS).document(part.memberId)
-            if (!name.get().await().exists()) {
+            if (!name.get().metered("FirestoreGiftRepository:327").await().exists()) {
                 name.set(mapOf("memberName" to part.memberName, "updatedAt" to FieldValue.serverTimestamp())).await()
             }
         } catch (e: CancellationException) {
@@ -399,7 +401,7 @@ class FirestoreGiftRepository(private val db: FirebaseFirestore) : GiftRepositor
 
     /** One live document as a list of zero or one item: a part that does not exist yet is empty. */
     private fun DocumentReference.observeOne(): Flow<List<GiftShare>> = callbackFlow {
-        val registration = addSnapshotListener { snapshot, error ->
+        val registration = meteredListener("FirestoreGiftRepository:404") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {
@@ -411,7 +413,7 @@ class FirestoreGiftRepository(private val db: FirebaseFirestore) : GiftRepositor
 
     /** One part of a wish already bought, as a list of zero or one (récit 68). */
     private fun DocumentReference.observeOneContribution(): Flow<List<GiftContribution>> = callbackFlow {
-        val registration = addSnapshotListener { snapshot, error ->
+        val registration = meteredListener("FirestoreGiftRepository:416") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {
@@ -429,11 +431,11 @@ class FirestoreGiftRepository(private val db: FirebaseFirestore) : GiftRepositor
     private fun <T> Query.observe(waitForServerWhenEmpty: Boolean = false, map: (DocumentSnapshot) -> T?): Flow<List<T>> = callbackFlow {
         // Metadata changes too, when waiting: the server's « still empty » then arrives as well.
         val changes = if (waitForServerWhenEmpty) MetadataChanges.INCLUDE else MetadataChanges.EXCLUDE
-        val registration = addSnapshotListener(changes) { snapshot, error ->
+        val registration = meteredListener("FirestoreGiftRepository:434", changes) { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {
-                if (waitForServerWhenEmpty && snapshot.isEmpty && snapshot.metadata.isFromCache) return@addSnapshotListener
+                if (waitForServerWhenEmpty && snapshot.isEmpty && snapshot.metadata.isFromCache) return@meteredListener
                 trySend(snapshot.documents.mapNotNull(map))
             }
         }

@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -25,16 +27,16 @@ import java.time.LocalDate
 class FirestoreMemberRepository(private val db: FirebaseFirestore) : MemberRepository {
 
     override suspend fun findByEmail(email: String): Member? {
-        val index = db.collection(MEMBER_EMAILS).document(normalizeEmail(email)).get().await()
+        val index = db.collection(MEMBER_EMAILS).document(normalizeEmail(email)).get().metered("FirestoreMemberRepository:30").await()
         val memberId = index.getString("memberId") ?: return null
-        val doc = db.collection(MEMBERS).document(memberId).get().await()
+        val doc = db.collection(MEMBERS).document(memberId).get().metered("FirestoreMemberRepository:32").await()
         return if (doc.exists()) doc.toMember() else null
     }
 
     override suspend fun findCachedByEmail(email: String): Member? = try {
-        val index = db.collection(MEMBER_EMAILS).document(normalizeEmail(email)).get(Source.CACHE).await()
+        val index = db.collection(MEMBER_EMAILS).document(normalizeEmail(email)).get(Source.CACHE).metered("FirestoreMemberRepository:37").await()
         index.getString("memberId")?.let { memberId ->
-            val doc = db.collection(MEMBERS).document(memberId).get(Source.CACHE).await()
+            val doc = db.collection(MEMBERS).document(memberId).get(Source.CACHE).metered("FirestoreMemberRepository:39").await()
             if (doc.exists()) doc.toMember() else null
         }
     } catch (e: CancellationException) {
@@ -60,7 +62,7 @@ class FirestoreMemberRepository(private val db: FirebaseFirestore) : MemberRepos
      * read (rules not published yet), nobody is admin principal and the family list still shows.
      */
     private fun ownerId(): Flow<String?> = callbackFlow {
-        val registration = db.collection(CONFIG).document(FAMILY).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(CONFIG).document(FAMILY).meteredListener("FirestoreMemberRepository:65") { snapshot, error ->
             trySend(if (error != null) null else snapshot?.getString("ownerMemberId"))
         }
         awaitClose { registration.remove() }
@@ -113,7 +115,7 @@ class FirestoreMemberRepository(private val db: FirebaseFirestore) : MemberRepos
 
     /** Live list of a whole collection; the listener is removed when the screen stops collecting. */
     private fun <T> snapshots(collection: String, map: (DocumentSnapshot) -> T): Flow<List<T>> = callbackFlow {
-        val registration = db.collection(collection).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(collection).meteredListener("FirestoreMemberRepository:118") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {

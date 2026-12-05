@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -26,7 +27,7 @@ class FirestoreCapsuleRepository(private val db: FirebaseFirestore) : CapsuleRep
         observe(db.collection(CAPSULES).whereArrayContains("openedFor", memberId))
 
     override fun observeCapsule(id: String): Flow<Capsule?> = callbackFlow {
-        val registration = db.collection(CAPSULES).document(id).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(CAPSULES).document(id).meteredListener("FirestoreCapsuleRepository:30") { snapshot, error ->
             when {
                 // Removed meanwhile, or still sealed for this member: nothing to show.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(null)
@@ -59,7 +60,7 @@ class FirestoreCapsuleRepository(private val db: FirebaseFirestore) : CapsuleRep
     }
 
     override fun observeLeftovers(): Flow<List<CapsuleLeftover>> = callbackFlow {
-        val registration = db.collection(LEFTOVERS).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(LEFTOVERS).meteredListener("FirestoreCapsuleRepository:63") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {
@@ -80,7 +81,7 @@ class FirestoreCapsuleRepository(private val db: FirebaseFirestore) : CapsuleRep
     }
 
     private fun observe(query: Query): Flow<List<Capsule>> = callbackFlow {
-        val registration = query.addSnapshotListener { snapshot, error ->
+        val registration = query.meteredListener("FirestoreCapsuleRepository:84") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {

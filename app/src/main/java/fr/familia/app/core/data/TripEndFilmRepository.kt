@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import android.net.Uri
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -66,7 +68,7 @@ class FirestoreTripEndFilmRepository(
     private fun ref(tripId: String) = db.collection("trips").document(tripId).collection("tripFilm").document(TripEndFilms.ID)
 
     override fun observe(tripId: String): Flow<TripEndFilm?> = callbackFlow {
-        val registration = ref(tripId).addSnapshotListener { doc, error ->
+        val registration = ref(tripId).meteredListener("TripEndFilmRepository:71") { doc, error ->
             if (error != null) {
                 if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
                     trySend(null)
@@ -74,7 +76,7 @@ class FirestoreTripEndFilmRepository(
                 } else {
                     close(error)
                 }
-                return@addSnapshotListener
+                return@meteredListener
             }
             val film = doc?.takeIf { it.exists() }?.let {
                 TripEndFilm(
@@ -93,7 +95,7 @@ class FirestoreTripEndFilmRepository(
     override suspend fun publish(tripId: String, me: Member, file: File, seconds: Int, storyCount: Int): FilmPublication {
         require(file.length() in 1..TripEndFilms.MAX_BYTES && seconds in 1..TripEndFilms.MAX_SECONDS && storyCount in 1..TripEndFilms.MAX_STORIES)
         val ref = ref(tripId)
-        if (ref.get().await().exists()) return FilmPublication.AlreadyThere
+        if (ref.get().metered("TripEndFilmRepository:98").await().exists()) return FilmPublication.AlreadyThere
         val fileRef = storage.reference.child(TripEndFilms.path(tripId, me.id))
         // A file of ours left by an earlier try cut off before its record: Storage refuses to replace it.
         deleteQuietly(fileRef)
@@ -112,7 +114,7 @@ class FirestoreTripEndFilmRepository(
         } catch (e: Exception) {
             withContext(NonCancellable) { deleteQuietly(fileRef) }
             if (e is CancellationException) throw e
-            if (runCatching { ref.get().await().exists() }.getOrDefault(false)) return FilmPublication.AlreadyThere
+            if (runCatching { ref.get().metered("TripEndFilmRepository:117").await().exists() }.getOrDefault(false)) return FilmPublication.AlreadyThere
             throw e
         }
         return FilmPublication.Published

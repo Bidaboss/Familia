@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -46,7 +48,7 @@ class FirestoreCrashRepository(private val db: FirebaseFirestore) : CrashReposit
     }
 
     override fun observeAll(): Flow<List<CrashReport>> = callbackFlow {
-        val registration = all.addSnapshotListener { snapshot, error ->
+        val registration = all.meteredListener("CrashRepository:51") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
@@ -57,7 +59,7 @@ class FirestoreCrashRepository(private val db: FirebaseFirestore) : CrashReposit
     }
 
     override suspend fun settle(signature: String) {
-        val same = all.whereEqualTo("signature", signature).get().await()
+        val same = all.whereEqualTo("signature", signature).get().metered("CrashRepository:62").await()
         // A family has few: one batch (500 writes at most) is plenty.
         val batch = db.batch()
         same.documents.take(450).forEach { batch.delete(it.reference) }

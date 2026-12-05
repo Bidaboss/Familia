@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.metered
 import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
@@ -38,7 +39,7 @@ suspend fun missingOnServer(db: FirebaseFirestore, paths: List<String>): Set<Str
         var known = true
         for (path in paths) {
             try {
-                if (!db.document(path).get(Source.SERVER).await().exists()) missing += path
+                if (!db.document(path).get(Source.SERVER).metered("FirestoreSendJournal:42").await().exists()) missing += path
             } catch (e: FirebaseFirestoreException) {
                 when (e.code) {
                     FirebaseFirestoreException.Code.PERMISSION_DENIED, FirebaseFirestoreException.Code.NOT_FOUND -> missing += path

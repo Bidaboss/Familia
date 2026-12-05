@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
@@ -36,18 +37,18 @@ class FirestoreEventReminderRepository(private val db: FirebaseFirestore) : Even
     private fun settings(memberId: String) = db.collection("members").document(memberId).collection("settings").document("notifications")
 
     private fun observeOffsets(memberId: String, id: String): Flow<Set<ReminderOffset>?> = callbackFlow {
-        val registration = reminders(memberId).document(id).addSnapshotListener { snapshot, error ->
+        val registration = reminders(memberId).document(id).meteredListener("EventReminderRepository:40") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
-                trySend(if (snapshot?.exists() == true) ReminderOffset.fromKeys(snapshot.get("offsets") as? List<*>) else null)
+                trySend(if (snapshot != null && snapshot.exists()) ReminderOffset.fromKeys(snapshot.get("offsets") as? List<*>) else null)
             }
         }
         awaitClose { registration.remove() }
     }
 
     override fun observeDefaults(memberId: String): Flow<Set<ReminderOffset>> = callbackFlow {
-        val registration = settings(memberId).addSnapshotListener { snapshot, error ->
+        val registration = settings(memberId).meteredListener("EventReminderRepository:51") { snapshot, error ->
             if (error != null) close(error) else trySend(ReminderOffset.fromKeys(snapshot?.get("defaultReminders") as? List<*>))
         }
         awaitClose { registration.remove() }

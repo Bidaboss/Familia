@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -105,10 +107,10 @@ class FirestoreTripDocumentRepository(
     // Only what is shared with the reader: the rules can prove it, and refuse the whole folder. Sorted
     // here rather than with orderBy, which would need an index with array-contains.
     override fun observe(tripId: String, memberId: String): Flow<List<TripDocument>> = callbackFlow {
-        val registration = documents(tripId).whereArrayContains("sharedWith", memberId).addSnapshotListener { snapshot, error ->
+        val registration = documents(tripId).whereArrayContains("sharedWith", memberId).meteredListener("TripDocumentRepository:110") { snapshot, error ->
             if (error != null) {
                 close(error)
-                return@addSnapshotListener
+                return@meteredListener
             }
             trySend(snapshot?.documents.orEmpty().toDocuments())
         }
@@ -116,7 +118,7 @@ class FirestoreTripDocumentRepository(
     }
 
     override suspend fun listFromServer(tripId: String, memberId: String): List<TripDocument> =
-        documents(tripId).whereArrayContains("sharedWith", memberId).get(Source.SERVER).await().documents.toDocuments()
+        documents(tripId).whereArrayContains("sharedWith", memberId).get(Source.SERVER).metered("TripDocumentRepository:121").await().documents.toDocuments()
 
     private fun List<DocumentSnapshot>.toDocuments(): List<TripDocument> = mapNotNull { doc ->
         val kind = TripDocumentKind.of(doc.getString("kind")) ?: return@mapNotNull null

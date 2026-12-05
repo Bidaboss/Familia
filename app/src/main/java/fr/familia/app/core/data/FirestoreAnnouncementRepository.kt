@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -33,7 +34,7 @@ class FirestoreAnnouncementRepository(private val db: FirebaseFirestore) : Annou
 
     override fun observeSent(): Flow<List<Announcement>> = callbackFlow {
         val registration = all.orderBy("createdAt", Query.Direction.DESCENDING).limit(Announcement.HISTORY)
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestoreAnnouncementRepository:37") { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else {
@@ -44,7 +45,7 @@ class FirestoreAnnouncementRepository(private val db: FirebaseFirestore) : Annou
     }
 
     override fun observe(id: String): Flow<Announcement?> = callbackFlow {
-        val registration = all.document(id).addSnapshotListener { snapshot, error ->
+        val registration = all.document(id).meteredListener("FirestoreAnnouncementRepository:48") { snapshot, error ->
             // Refused by the rules (not for me) reads as gone, not as a crash.
             trySend(if (error != null) null else snapshot?.let(::toAnnouncement))
         }

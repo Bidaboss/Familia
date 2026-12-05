@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import fr.familia.app.core.model.MemberCard
@@ -20,10 +21,10 @@ interface MemberCardRepository {
 class FirestoreMemberCardRepository(private val db: FirebaseFirestore) : MemberCardRepository {
 
     override fun observeCard(memberId: String): Flow<MemberCard?> = callbackFlow {
-        val registration = db.collection(MEMBER_CARDS).document(memberId).addSnapshotListener { doc, error ->
+        val registration = db.collection(MEMBER_CARDS).document(memberId).meteredListener("MemberCardRepository:24") { doc, error ->
             if (error != null) {
                 close(error)
-                return@addSnapshotListener
+                return@meteredListener
             }
             trySend(
                 doc?.takeIf { it.exists() }?.let {

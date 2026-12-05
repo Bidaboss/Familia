@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldPath
 import com.google.firebase.firestore.FieldValue
@@ -18,7 +19,7 @@ class FirestoreTripWordRepository(private val db: FirebaseFirestore) : TripWordR
     private fun words(tripId: String) = db.collection("trips").document(tripId).collection("words")
 
     override fun observeWords(tripId: String): Flow<Map<String, TripWord>> = callbackFlow {
-        val registration = words(tripId).addSnapshotListener { snapshot, error ->
+        val registration = words(tripId).meteredListener("FirestoreTripWordRepository:22") { snapshot, error ->
             when {
                 // Not a follower (any more): there is nothing to show, not a failure.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
@@ -33,7 +34,7 @@ class FirestoreTripWordRepository(private val db: FirebaseFirestore) : TripWordR
     }
 
     override fun observeWord(tripId: String, stepId: String): Flow<TripWord?> = callbackFlow {
-        val registration = words(tripId).document(stepId).addSnapshotListener { snapshot, error ->
+        val registration = words(tripId).document(stepId).meteredListener("FirestoreTripWordRepository:37") { snapshot, error ->
             when {
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
                     trySend(null)

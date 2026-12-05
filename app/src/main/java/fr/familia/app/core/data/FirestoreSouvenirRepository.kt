@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
@@ -20,14 +21,14 @@ class FirestoreSouvenirRepository(private val db: FirebaseFirestore) : SouvenirR
     override fun observeShown(memberId: String): Flow<List<Souvenir>> = observe(souvenirs(memberId))
 
     private fun observe(query: Query): Flow<List<Souvenir>> = callbackFlow {
-        val registration = query.addSnapshotListener { snapshot, error ->
+        val registration = query.meteredListener("FirestoreSouvenirRepository:24") { snapshot, error ->
             if (error != null) trySend(emptyList()) else if (snapshot != null) trySend(snapshot.documents.mapNotNull { it.toSouvenir() })
         }
         awaitClose { registration.remove() }
     }
 
     override fun observeCounters(memberId: String): Flow<SouvenirCounters> = callbackFlow {
-        val registration = db.collection("souvenirCounters").document(memberId).addSnapshotListener { snapshot, _ ->
+        val registration = db.collection("souvenirCounters").document(memberId).meteredListener("FirestoreSouvenirRepository:31") { snapshot, _ ->
             trySend(
                 SouvenirCounters(
                     reactions = snapshot?.getLong("reactions")?.toInt() ?: 0,

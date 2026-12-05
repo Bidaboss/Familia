@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -26,7 +27,7 @@ class FirestoreGoodNewsRepository(
             .orderBy("createdAt", Query.Direction.DESCENDING)
             .limit(count.toLong())
             // Told again once a good news published offline reaches the server, for « En attente ».
-            .addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+            .meteredListener("FirestoreGoodNewsRepository:30", MetadataChanges.INCLUDE) { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else if (snapshot != null) {
@@ -40,7 +41,7 @@ class FirestoreGoodNewsRepository(
         val registration = db.collection(GOOD_NEWS)
             .whereGreaterThanOrEqualTo("createdAt", Timestamp(Date.from(from)))
             .whereLessThan("createdAt", Timestamp(Date.from(to)))
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestoreGoodNewsRepository:44") { snapshot, error ->
                 if (error != null) {
                     close(error)
                 } else if (snapshot != null) {
@@ -51,7 +52,7 @@ class FirestoreGoodNewsRepository(
     }
 
     override fun observePost(id: String): Flow<GoodNews?> = callbackFlow {
-        val registration = db.collection(GOOD_NEWS).document(id).addSnapshotListener(MetadataChanges.INCLUDE) { snapshot, error ->
+        val registration = db.collection(GOOD_NEWS).document(id).meteredListener("FirestoreGoodNewsRepository:55", MetadataChanges.INCLUDE) { snapshot, error ->
             if (error != null) {
                 trySend(null)
             } else if (snapshot != null) {

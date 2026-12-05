@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.metered
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
@@ -27,11 +28,11 @@ class FirestoreUsageRepository(private val db: FirebaseFirestore) : UsageReposit
     }
 
     override suspend fun fetchDays(memberId: String, since: LocalDate): List<UsageDay> =
-        days(memberId).whereGreaterThanOrEqualTo("day", since.toString()).get().await().documents
+        days(memberId).whereGreaterThanOrEqualTo("day", since.toString()).get().metered("FirestoreUsageRepository:31").await().documents
             .mapNotNull { toDay(memberId, it) }
 
     override suspend fun fetchLastDay(memberId: String): LocalDate? =
-        days(memberId).orderBy("day", Query.Direction.DESCENDING).limit(1).get().await().documents
+        days(memberId).orderBy("day", Query.Direction.DESCENDING).limit(1).get().metered("FirestoreUsageRepository:35").await().documents
             .firstNotNullOfOrNull { toDay(memberId, it)?.day }
 
     private fun toDay(memberId: String, doc: DocumentSnapshot): UsageDay? {

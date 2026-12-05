@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -32,7 +33,7 @@ class FirestoreEventSeriesRepository(private val db: FirebaseFirestore) : EventS
     private fun doc(id: String) = db.collection(SERIES).document(id)
 
     override suspend fun getSeries(id: String): EventSeries? =
-        doc(id).get().await().takeIf { it.exists() }?.toSeries()
+        doc(id).get().metered("EventSeriesRepository:36").await().takeIf { it.exists() }?.toSeries()
 
     override fun newSeriesId(): String = db.collection(SERIES).document().id
 

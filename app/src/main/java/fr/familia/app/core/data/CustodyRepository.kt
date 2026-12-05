@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -64,7 +65,7 @@ class FirestoreCustodyRepository(private val db: FirebaseFirestore) : CustodyRep
     private fun doc(id: String) = db.collection("custody").document(id)
 
     private fun <T> watch(id: String, read: (DocumentSnapshot) -> T?): Flow<T?> = callbackFlow<T?> {
-        val registration = doc(id).addSnapshotListener { snapshot, error ->
+        val registration = doc(id).meteredListener("CustodyRepository:68") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.takeIf { it.exists() }?.let(read))
         }
         awaitClose { registration.remove() }

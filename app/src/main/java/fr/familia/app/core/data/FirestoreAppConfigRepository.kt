@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -15,7 +17,7 @@ import kotlinx.coroutines.tasks.await
 class FirestoreAppConfigRepository(private val db: FirebaseFirestore) : AppConfigRepository {
 
     override fun observeAppConfig(): Flow<AppConfig> = callbackFlow {
-        val registration = db.collection("config").document("app").addSnapshotListener { snapshot, error ->
+        val registration = db.collection("config").document("app").meteredListener("FirestoreAppConfigRepository:20") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
@@ -26,7 +28,7 @@ class FirestoreAppConfigRepository(private val db: FirebaseFirestore) : AppConfi
     }
 
     override suspend fun fetchAppConfig(): AppConfig = try {
-        toConfig(db.collection("config").document("app").get(Source.SERVER).await())
+        toConfig(db.collection("config").document("app").get(Source.SERVER).metered("FirestoreAppConfigRepository:31").await())
     } catch (e: FirebaseFirestoreException) {
         if (e.code == FirebaseFirestoreException.Code.UNAVAILABLE) throw AppConfigOfflineException(e) else throw e
     }

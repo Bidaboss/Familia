@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.SetOptions
@@ -25,7 +26,7 @@ class FirestoreNotificationRepository(
     }
 
     override fun observeDayBeforeReminder(memberId: String): Flow<Boolean> = callbackFlow {
-        val registration = settings(memberId).addSnapshotListener { snapshot, error ->
+        val registration = settings(memberId).meteredListener("FirestoreNotificationRepository:29") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {
@@ -42,7 +43,7 @@ class FirestoreNotificationRepository(
     }
 
     override fun observeGoodNews(memberId: String): Flow<Boolean> = callbackFlow {
-        val registration = settings(memberId).addSnapshotListener { snapshot, error ->
+        val registration = settings(memberId).meteredListener("FirestoreNotificationRepository:46") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.getBoolean("goodNews") != false)
         }
         awaitClose { registration.remove() }
@@ -53,7 +54,7 @@ class FirestoreNotificationRepository(
     }
 
     override fun observeWeekly(memberId: String): Flow<Boolean> = callbackFlow {
-        val registration = settings(memberId).addSnapshotListener { snapshot, error ->
+        val registration = settings(memberId).meteredListener("FirestoreNotificationRepository:57") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.getBoolean("weekly") != false)
         }
         awaitClose { registration.remove() }
@@ -64,7 +65,7 @@ class FirestoreNotificationRepository(
     }
 
     override fun observeSouvenirs(memberId: String): Flow<Boolean> = callbackFlow {
-        val registration = settings(memberId).addSnapshotListener { snapshot, error ->
+        val registration = settings(memberId).meteredListener("FirestoreNotificationRepository:68") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.getBoolean("souvenirs") != false)
         }
         awaitClose { registration.remove() }
@@ -75,7 +76,7 @@ class FirestoreNotificationRepository(
     }
 
     override fun observeTree(memberId: String): Flow<Boolean> = callbackFlow {
-        val registration = settings(memberId).addSnapshotListener { snapshot, error ->
+        val registration = settings(memberId).meteredListener("FirestoreNotificationRepository:79") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.getBoolean("tree") != false)
         }
         awaitClose { registration.remove() }
@@ -86,7 +87,7 @@ class FirestoreNotificationRepository(
     }
 
     override fun observeRecap(memberId: String): Flow<Boolean> = callbackFlow {
-        val registration = settings(memberId).addSnapshotListener { snapshot, error ->
+        val registration = settings(memberId).meteredListener("FirestoreNotificationRepository:90") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.getBoolean("recap") != false)
         }
         awaitClose { registration.remove() }
@@ -97,7 +98,7 @@ class FirestoreNotificationRepository(
     }
 
     override fun observeBirthdayWishes(memberId: String): Flow<Boolean> = callbackFlow {
-        val registration = settings(memberId).addSnapshotListener { snapshot, error ->
+        val registration = settings(memberId).meteredListener("FirestoreNotificationRepository:101") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.getBoolean("birthdayWishes") != false)
         }
         awaitClose { registration.remove() }
@@ -108,7 +109,7 @@ class FirestoreNotificationRepository(
     }
 
     override fun observePackingReminder(memberId: String): Flow<Boolean> = callbackFlow {
-        val registration = settings(memberId).addSnapshotListener { snapshot, error ->
+        val registration = settings(memberId).meteredListener("FirestoreNotificationRepository:112") { snapshot, error ->
             if (error != null) close(error) else trySend(snapshot?.getBoolean("packingReminder") != false)
         }
         awaitClose { registration.remove() }
@@ -119,7 +120,7 @@ class FirestoreNotificationRepository(
     }
 
     override fun observePrefs(memberId: String): Flow<NotificationPrefs> = callbackFlow {
-        val registration = settings(memberId).addSnapshotListener { snapshot, error ->
+        val registration = settings(memberId).meteredListener("FirestoreNotificationRepository:123") { snapshot, error ->
             if (error != null) close(error) else trySend(NotificationPrefs.from(snapshot?.data))
         }
         awaitClose { registration.remove() }

@@ -1,5 +1,7 @@
 package fr.familia.app.core.album
 
+import fr.familia.app.core.usage.meteredListener
+import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -29,7 +31,7 @@ class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIn
     }
 
     override fun observeAlbum(albumKey: String): Flow<IndexedAlbum?> = callbackFlow {
-        val registration = db.collection(ALBUMS).document(albumKey).addSnapshotListener { snapshot, error ->
+        val registration = db.collection(ALBUMS).document(albumKey).meteredListener("FirestoreAlbumIndexRepository:34") { snapshot, error ->
             when {
                 // Not mine to see (any more): as if it were gone.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(null)
@@ -49,7 +51,7 @@ class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIn
         }
         query = query.orderBy(SHOT_AT, Query.Direction.DESCENDING).limit(size.toLong())
         (after as? DocumentSnapshot)?.let { query = query.startAfter(it) }
-        val docs = query.get().await().documents
+        val docs = query.get().metered("FirestoreAlbumIndexRepository:54").await().documents
         return AlbumPhotoPage(docs.mapNotNull { it.toPhoto() }, docs.lastOrNull()?.takeIf { docs.size >= size })
     }
 
@@ -114,7 +116,7 @@ class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIn
     }
 
     private fun listen(query: Query): Flow<List<IndexedAlbum>> = callbackFlow {
-        val registration = query.addSnapshotListener { snapshot, error ->
+        val registration = query.meteredListener("FirestoreAlbumIndexRepository:119") { snapshot, error ->
             when {
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(emptyList())
                 error != null -> close(error)

@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -49,7 +50,7 @@ class FirestoreFeedbackRepository(private val db: FirebaseFirestore, private val
     override fun observeMine(memberId: String): Flow<List<Feedback>> = observe(all.whereEqualTo("authorId", memberId))
 
     private fun observe(query: Query): Flow<List<Feedback>> = callbackFlow {
-        val registration = query.addSnapshotListener { snapshot, error ->
+        val registration = query.meteredListener("FirestoreFeedbackRepository:53") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else {

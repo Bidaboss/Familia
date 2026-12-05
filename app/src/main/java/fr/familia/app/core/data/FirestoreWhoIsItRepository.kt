@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -27,14 +28,14 @@ class FirestoreWhoIsItRepository(private val db: FirebaseFirestore) : WhoIsItRep
 
     override fun observeLatest(count: Int): Flow<List<WhoIsItPost>> = callbackFlow {
         val registration = db.collection(WHO_IS_IT).orderBy("createdAt", Query.Direction.DESCENDING).limit(count.toLong())
-            .addSnapshotListener { snapshot, error ->
+            .meteredListener("FirestoreWhoIsItRepository:31") { snapshot, error ->
                 if (error != null) close(error) else if (snapshot != null) trySend(snapshot.documents.mapNotNull { it.toPost() })
             }
         awaitClose { registration.remove() }
     }
 
     override fun observePost(id: String): Flow<WhoIsItPost?> = callbackFlow {
-        val registration = post(id).addSnapshotListener { snapshot, error ->
+        val registration = post(id).meteredListener("FirestoreWhoIsItRepository:38") { snapshot, error ->
             when {
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(null)
                 error != null -> close(error)
@@ -45,7 +46,7 @@ class FirestoreWhoIsItRepository(private val db: FirebaseFirestore) : WhoIsItRep
     }
 
     override fun observeAnswer(id: String): Flow<WhoIsItAnswer?> = callbackFlow {
-        val registration = post(id).collection(ANSWER).document(MAIN).addSnapshotListener { snapshot, error ->
+        val registration = post(id).collection(ANSWER).document(MAIN).meteredListener("FirestoreWhoIsItRepository:49") { snapshot, error ->
             when {
                 // Not revealed yet: the answer stays hidden. The reveal reopens the listener.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(null)
@@ -59,7 +60,7 @@ class FirestoreWhoIsItRepository(private val db: FirebaseFirestore) : WhoIsItRep
     }
 
     override fun observeGuesses(id: String): Flow<List<WhoIsItGuess>> = callbackFlow {
-        val registration = post(id).collection(GUESSES).addSnapshotListener { snapshot, error ->
+        val registration = post(id).collection(GUESSES).meteredListener("FirestoreWhoIsItRepository:63") { snapshot, error ->
             when {
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(emptyList())
                 error != null -> close(error)
@@ -70,7 +71,7 @@ class FirestoreWhoIsItRepository(private val db: FirebaseFirestore) : WhoIsItRep
     }
 
     override fun observeMyGuess(id: String, memberId: String): Flow<WhoIsItGuess?> = callbackFlow {
-        val registration = post(id).collection(GUESSES).document(memberId).addSnapshotListener { snapshot, error ->
+        val registration = post(id).collection(GUESSES).document(memberId).meteredListener("FirestoreWhoIsItRepository:74") { snapshot, error ->
             when {
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(null)
                 error != null -> close(error)

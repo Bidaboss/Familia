@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import fr.familia.app.core.model.DefiColor
@@ -19,10 +20,10 @@ class FirestoreDefiRepository(private val db: FirebaseFirestore) : DefiRepositor
     private val list get() = db.collection("defiList")
 
     override fun observeList(): Flow<List<DefiItem>> = callbackFlow {
-        val registration = list.addSnapshotListener { snapshot, error ->
+        val registration = list.meteredListener("FirestoreDefiRepository:23") { snapshot, error ->
             if (error != null) {
                 close(error)
-                return@addSnapshotListener
+                return@meteredListener
             }
             trySend(
                 snapshot?.documents.orEmpty().mapNotNull { d ->
@@ -77,7 +78,7 @@ class FirestoreDefiRepository(private val db: FirebaseFirestore) : DefiRepositor
     }
 
     override fun observeDefi(month: YearMonth): Flow<MonthDefi?> = callbackFlow {
-        val registration = db.collection("defis").document(month.toString()).addSnapshotListener { d, _ ->
+        val registration = db.collection("defis").document(month.toString()).meteredListener("FirestoreDefiRepository:81") { d, _ ->
             val title = d?.getString("title")
             trySend(
                 if (d == null || title == null) {
@@ -109,7 +110,7 @@ class FirestoreDefiRepository(private val db: FirebaseFirestore) : DefiRepositor
         val registration = db.collection("gazettePosts")
             .whereEqualTo("authorId", memberId)
             .whereEqualTo("defi", month.toString())
-            .addSnapshotListener { snapshot, _ -> trySend(snapshot?.size() ?: 0) }
+            .meteredListener("FirestoreDefiRepository:113") { snapshot, _ -> trySend(snapshot?.size() ?: 0) }
         awaitClose { registration.remove() }
     }
 
