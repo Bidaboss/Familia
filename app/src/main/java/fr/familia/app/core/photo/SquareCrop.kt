@@ -33,13 +33,15 @@ data class SquareCrop(
 
     /** Applies a drag of ([panX], [panY]) frame units and a pinch of [zoomChange]. */
     fun transform(panX: Float, panY: Float, zoomChange: Float = 1f): SquareCrop {
-        val newZoom = (zoom * zoomChange).coerceIn(1f, MAX_ZOOM)
+        val newZoom = (zoom * zoomChange).takeIf { it.isFinite() }?.coerceIn(1f, MAX_ZOOM) ?: zoom
         return copy(zoom = newZoom, offsetX = offsetX + panX, offsetY = offsetY + panY).clamped()
     }
 
     private fun clamped(): SquareCrop {
-        val maxX = (drawnWidth - 1f) / 2f
-        val maxY = (drawnHeight - 1f) / 2f
+        // Never below 0: with float rounding the short side can draw at 0.99999994 of the frame, and
+        // coerceIn(-max, max) then throws (plantage MembersRoute, 05/12).
+        val maxX = ((drawnWidth - 1f) / 2f).coerceAtLeast(0f)
+        val maxY = ((drawnHeight - 1f) / 2f).coerceAtLeast(0f)
         return copy(offsetX = offsetX.coerceIn(-maxX, maxX), offsetY = offsetY.coerceIn(-maxY, maxY))
     }
 

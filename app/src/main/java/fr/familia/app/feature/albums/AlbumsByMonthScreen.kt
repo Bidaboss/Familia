@@ -423,7 +423,7 @@ private fun AlbumTileView(album: IndexedAlbum, modifier: Modifier, onClick: () -
         cover = album.coverThumb,
         placeholder = { Icon(if (album.kind == AlbumKind.Trip) Icons.Outlined.CardTravel else Icons.Outlined.Event, contentDescription = null) },
         title = albumTitle(album),
-        detail = album.coverAuthor?.let { stringResource(R.string.albums_tile_detail, count, it) } ?: count,
+        detail = count,
         pill = kindLabel(album.kind),
         pillColors = tone.pale to tone.ink,
         modifier = modifier,
@@ -434,13 +434,11 @@ private fun AlbumTileView(album: IndexedAlbum, modifier: Modifier, onClick: () -
 @Composable
 private fun FeedTileView(album: FeedPhotoAlbum, modifier: Modifier, onClick: () -> Unit) {
     val count = pluralStringResource(R.plurals.trip_photo_count, album.photos.size, album.photos.size)
-    val names = album.authorNames
-    val who = if (names.size == 1) names.first() else pluralStringResource(R.plurals.feed_album_authors, names.size - 1, names.first(), names.size - 1)
     Tile(
         cover = album.cover.thumbnailPath,
         placeholder = {},
         title = stringResource(R.string.albums_feed_title),
-        detail = stringResource(R.string.albums_tile_detail, count, who),
+        detail = count,
         pill = stringResource(R.string.albums_feed_pill),
         pillColors = FeedTone.Green.labelBackground to FeedTone.Green.label,
         modifier = modifier,
@@ -448,7 +446,7 @@ private fun FeedTileView(album: FeedPhotoAlbum, modifier: Modifier, onClick: () 
     )
 }
 
-/** A cream card: the square cover and its pill, the title, then « n photos · auteur »; the whole card opens. */
+/** A cream card: the square cover and its pill, the title, then « n photos »; the whole card opens. */
 @Composable
 private fun Tile(
     cover: String?,
