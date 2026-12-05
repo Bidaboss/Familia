@@ -9,16 +9,13 @@
 // A photo without revealAt was published before v2: it counts as revealed, nobody is told.
 // No scheduled task of its own: arrivalReminder (every 30 minutes) looks for the dates passed.
 
-import { FieldValue, Firestore, Timestamp } from 'firebase-admin/firestore';
+import { Firestore, Timestamp } from 'firebase-admin/firestore';
 import { isWhoIsItRevealed, revealWhoIsItIfDue } from './albumIndex';
 import { Notice } from './logic';
 import { deliver } from './prefs';
 import { Sender } from './store';
 
 const WHO_IS_IT = 'whoIsIt';
-/** Written once the photos from before v2 are in Moments (relaunch: delete it). */
-export const WHO_IS_IT_V2_MARKER = 'config/whoIsItRevealV2';
-
 /** The members with the app (a phone signed in), [authorId] left out. */
 async function playersOf(db: Firestore, authorId: string): Promise<string[]> {
   const members = await db.collection('members').get();
@@ -116,17 +113,3 @@ export async function announceDueWhoIsIt(db: Firestore, send: Sender, now: Date)
   return told;
 }
 
-/**
- * Once: the photos from before v2 (no date) count as revealed, so they all go into Moments, even
- * those Q2 kept waiting. Nobody is told. Returns how many lines were added, or null when done.
- */
-export async function revealOldWhoIsItOnce(db: Firestore, now: Date): Promise<number | null> {
-  const marker = db.doc(WHO_IS_IT_V2_MARKER);
-  if ((await marker.get()).exists) return null;
-  let added = 0;
-  for (const d of (await db.collection(WHO_IS_IT).select('revealAt').get()).docs) {
-    if (d.get('revealAt') === undefined && (await revealWhoIsItIfDue(db, d.id, now))) added++;
-  }
-  await marker.set({ added, at: FieldValue.serverTimestamp() });
-  return added;
-}

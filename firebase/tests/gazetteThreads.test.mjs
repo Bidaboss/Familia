@@ -1,7 +1,7 @@
 // La gazette (récits 115, 116): J'aime and comments of a card, gazetteThreads/{threadId}. Fictional
 // family of helpers.mjs: adult1, adult2, admin2 in h1, admin1 (admin principal), adult3 in h2; kid1
-// (child with the app, parent adult1). Trip t1 is read by adult1 and adult2 only; help request r1
-// is seen by adult1 and adult2 only.
+// (child with the app, parent adult1). Trip t1 is read by adult1 and adult2 only; the coup de main
+// poll k1 is seen by adult1 and adult2 only.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { collection, deleteDoc, deleteField, doc, getDoc, getDocs, serverTimestamp, setDoc, Timestamp, updateDoc } from 'firebase/firestore';
@@ -38,7 +38,6 @@ beforeEach(async () => {
     await setDoc(doc(db, `memberEmails/${KID.email}`), { memberId: KID.memberId });
     await setDoc(doc(db, `members/${KID.memberId}`), adultDoc(KID, { profile: 'childWithApp', parentIds: ['adult1'] }));
     await setDoc(doc(db, 'trips/t1'), { readerIds: ['adult1', 'adult2'], participantIds: ['adult1'] });
-    await setDoc(doc(db, 'helpRequests/r1'), { viewerIds: ['adult1', 'adult2'], authorId: 'adult1' });
     await setDoc(doc(db, 'polls/k1'), { kind: 'help', viewerIds: ['adult1', 'adult2'], authorId: 'adult1' });
     await setDoc(doc(db, 'polls/k2'), { kind: 'date', viewerIds: ['adult1', 'adult2'], authorId: 'adult1' });
     await setDoc(doc(db, 'gazettePosts/p1'), { authorId: 'adult2', authorName: 'adult2', text: 'Coucou', photoIds: [], mentionIds: [], createdAt: Timestamp.fromMillis(0) });
@@ -48,7 +47,7 @@ beforeEach(async () => {
 
 describe('who reads a thread: who sees its card', () => {
   test('a publication, an event, a recipe, a birthday: every member', async () => {
-    for (const id of ['post:p1', 'event:e1', 'recipe:r1', 'birthday:adult2:2026-11-25', 'weekly:q1', 'deal:d1', 'album:events:e1:2026-11-20', 'whoisit:w1']) {
+    for (const id of ['post:p1', 'event:e1', 'recipe:r1', 'birthday:adult2:2026-11-25', 'album:events:e1:2026-11-20', 'whoisit:w1']) {
       await stored(id, { reactions: {} });
       await assertSucceeds(getDoc(thread(as(env, NEIGHBOUR), id)));
       await assertSucceeds(getDocs(collection(as(env, KID), `gazetteThreads/${id}/comments`)));
@@ -66,12 +65,11 @@ describe('who reads a thread: who sees its card', () => {
     await assertFails(getDoc(thread(as(env, ADULT), 'album:trips:nope:2026-11-20')));
   });
 
-  test('a coup de main: who sees it, and the admin principal', async () => {
-    await stored('help:r1', { reactions: {} });
-    await assertSucceeds(getDoc(thread(as(env, OTHER_ADULT), 'help:r1')));
-    await assertSucceeds(getDoc(thread(as(env, ADMIN), 'help:r1')));
-    await assertFails(getDoc(thread(as(env, NEIGHBOUR), 'help:r1')));
-    await assertFails(getDoc(thread(as(env, ADULT), 'help:gone')));
+  test('the cards of Entraide, the bons plans and the question of the week are gone (05/12): nobody reads them', async () => {
+    for (const id of ['help:r1', 'deal:d1', 'weekly:q1']) {
+      await stored(id, { reactions: {} });
+      await assertFails(getDoc(thread(as(env, ADMIN), id)));
+    }
   });
 
   test('a coup de main asked by sondage: who sees the poll, and the admin principal', async () => {
@@ -145,7 +143,7 @@ describe('J\'aime', () => {
   });
 
   test('no J\'aime on a card one does not see', async () => {
-    await assertFails(setDoc(thread(as(env, NEIGHBOUR), 'help:r1'), { reactions: { adult3: '💛' } }));
+    await assertFails(setDoc(thread(as(env, NEIGHBOUR), 'poll:k1'), { reactions: { adult3: '💛' } }));
     await assertFails(setDoc(thread(as(env, OTHER_ADULT), 'wishes:adult2:2026-11-25'), { reactions: { adult2: '💛' } }));
     await assertFails(deleteDoc(thread(as(env, ADMIN), 'post:p1')));
   });
@@ -172,7 +170,7 @@ describe('comments', () => {
   });
 
   test('never on a card one does not see', async () => {
-    await assertFails(setDoc(comment(as(env, NEIGHBOUR), 'help:r1'), newComment(NEIGHBOUR)));
+    await assertFails(setDoc(comment(as(env, NEIGHBOUR), 'poll:k1'), newComment(NEIGHBOUR)));
     await assertFails(setDoc(comment(as(env, NEIGHBOUR), 'film:t1:f1'), newComment(NEIGHBOUR)));
     await assertFails(setDoc(comment(as(env, OTHER_ADULT), 'wishes:adult2:2026-11-25'), newComment(OTHER_ADULT)));
     await assertSucceeds(setDoc(comment(as(env, ADULT), 'wishes:adult2:2026-11-25'), newComment(ADULT)));

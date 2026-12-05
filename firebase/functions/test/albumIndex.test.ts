@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import {
-  addLine, albumAccess, albumRecordLine, ALBUM_INDEX_MARKER, indexExistingPhotosOnce, momentsKey, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums,
+  addLine, albumAccess, albumRecordLine, momentsKey, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums,
   parseAlbumKey, postLines, refreshAlbum, isWhoIsItRevealed, removeLinesOf, removePostPhoto, revealWhoIsItIfDue, sendBackMovedPhotos, whoIsItLine,
   wholeFamily,
 } from '../src/albumIndex';
@@ -262,30 +262,6 @@ describe('« Qui est-ce ? » in Moments (récit 131, replaces Q2)', () => {
     await db.doc('whoIsIt/old').set({ authorId: 'ines', authorName: 'Inès', hint: '', createdAt: NOV });
     assert.equal(await revealWhoIsItIfDue(db, 'old', NOW), true);
     assert.equal(await revealWhoIsItIfDue(db, 'old', NOW), false);
-  });
-});
-
-describe('the photos from before Albums v2', () => {
-  beforeEach(clear);
-
-  test('go into the index once, and a second run adds nothing', async () => {
-    await db.doc('members/lou').set({ firstName: 'Lou', uid: 'uid-lou' });
-    await db.doc('events/e1').set({ title: 'Repas', date: '2026-11-21' });
-    await db.doc('events/e1/photos/lou_1').set({ authorId: 'lou', authorName: 'Lou', slot: 1, createdAt: NOV });
-    await db.doc('trips/t1').set({ title: 'Corse', startDate: '2026-11-10', readerIds: ['lou'] });
-    await db.doc('trips/t1/photos/lou_2').set({ authorId: 'lou', authorName: 'Lou', slot: 2, createdAt: NOV });
-    await db.doc('gazettePosts/p1').set({ authorId: 'lou', authorName: 'Lou', photoIds: ['a', 'b'], text: '', createdAt: NOV });
-    await db.doc('gazettePosts/p2').set({ authorId: 'lou', authorName: 'Lou', photoIds: [], text: 'Coucou', createdAt: NOV });
-    await db.doc('whoIsIt/w1').set({ authorId: 'lou', authorName: 'Lou', hint: '', createdAt: NOV });
-
-    assert.equal(await indexExistingPhotosOnce(db, NOW), 5);
-    assert.equal(await indexExistingPhotosOnce(db, NOW), null);
-    // Relaunched by hand (marker deleted): nothing twice.
-    await db.doc(ALBUM_INDEX_MARKER).delete();
-    assert.equal(await indexExistingPhotosOnce(db, NOW), 0);
-    assert.deepEqual((await db.collection('albumPhotos').get()).docs.map((d) => d.id).sort(), [
-      'event~e1~lou_1', 'post~p1~a', 'post~p1~b', 'trip~t1~lou_2', 'whoisit~w1~photo',
-    ]);
   });
 });
 
