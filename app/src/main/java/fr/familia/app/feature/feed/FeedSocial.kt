@@ -236,7 +236,14 @@ fun FeedSocialBar(
     inDetail: Boolean = false,
 ) {
     // Where the counter of comments leads (brief §4): the detail with all of them, or the page that has them.
-    val openComments = if (social.own == null) onDetail ?: onOpen else onOpen
+    val openComments: (() -> Unit)? = if (social.own == null && onDetail != null) {
+        // The detail opened from a comment lands on the comments (l'admin, 06/12).
+        { FeedDetailOpen.toComments = true; onDetail() }
+    } else if (social.own == null) {
+        onOpen
+    } else {
+        onOpen
+    }
     val threadFlow = remember(social.threadId, env.threads) { env.threads.observe(social.threadId).catch { emit(GazetteThread()) } }
     val thread by threadFlow.collectAsStateWithLifecycle(initialValue = GazetteThread())
     val ownFlow: Flow<FeedCommentsState?> = remember(social) { social.own?.observe()?.catch { emit(FeedCommentsState(0, emptyList())) } ?: flowOf(null) }

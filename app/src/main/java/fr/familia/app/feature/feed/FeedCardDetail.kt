@@ -1,7 +1,10 @@
 package fr.familia.app.feature.feed
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -22,6 +25,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.Alignment
@@ -46,6 +51,7 @@ import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.feature.events.comments.CommentsSection
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /*
@@ -77,6 +83,33 @@ fun canRemoveGazetteComment(family: Family, comment: EventComment, me: Member): 
  */
 object FeedDetailOpen {
     val shown = MutableStateFlow(false)
+
+    /** Set just before the detail opens from a comment (« Commenter », the last comment, the count): the page lands on the comments. */
+    @Volatile
+    var toComments = false
+}
+
+/**
+ * Where the comments of the detail are: when it was opened from a comment (l'admin, 06/12), the page
+ * scrolls to them as it opens, so a long page does not start at its top.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun rememberCommentsLanding(): BringIntoViewRequester {
+    val requester = remember { BringIntoViewRequester() }
+    val toComments = remember { FeedDetailOpen.toComments.also { FeedDetailOpen.toComments = false } }
+    LaunchedEffect(Unit) {
+        if (toComments) {
+            // A moment for the card and the comments to be laid out.
+            delay(300)
+            try {
+                requester.bringIntoView()
+            } catch (_: IllegalStateException) {
+                // No comments on this card: nothing to land on.
+            }
+        }
+    }
+    return requester
 }
 
 /** Over the gazette, full size: every touch stays on it; back closes it. */
@@ -101,6 +134,7 @@ internal fun FeedCardDetail(
         return
     }
     val ink = MaterialTheme.colorScheme.onBackground
+    val commentsAt = rememberCommentsLanding()
     Box(
         modifier
             .fillMaxSize()
@@ -131,6 +165,7 @@ internal fun FeedCardDetail(
                 if (social.commentable && env.comments != null && !commentsOpen(social, env)) {
                     FeedCommentsClosed()
                 } else if (social.commentable && env.comments != null) {
+                    Box(Modifier.bringIntoViewRequester(commentsAt)) {
                     CommentsSection(
                         repository = env.comments,
                         container = env.container,
@@ -142,6 +177,7 @@ internal fun FeedCardDetail(
                         // No notice of the comments of the gazette yet (PR 7): nothing to mute.
                         canMute = false,
                     )
+                    }
                 }
             }
         }
@@ -185,6 +221,7 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
     val commentable = social.commentable && env.comments != null && !closed
     val comments = if (commentable) rememberDetailComments(env, social) else null
     val commentState = comments?.uiState?.collectAsStateWithLifecycle()?.value
+    val commentsAt = rememberCommentsLanding()
     val scheme = MaterialTheme.colorScheme.copy(
         onSurface = Color.White,
         onSurfaceVariant = DetailCream,
@@ -229,7 +266,9 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
                                 FeedSocialBar(social, env, onOpen = null, inDetail = true)
                             }
                             if (comments != null && commentState != null) {
-                                DetailCommentList(commentState, comments, context, env.readOnly)
+                                Box(Modifier.bringIntoViewRequester(commentsAt)) {
+                                    DetailCommentList(commentState, comments, context, env.readOnly)
+                                }
                             }
                             if (closed) FeedCommentsClosed()
                         }
