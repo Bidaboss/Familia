@@ -30,15 +30,9 @@ class HomeReadsTest {
     private val today = LocalDate.of(2026, 11, 21)
     private val me = TestFamily.adult
 
-    /** Records what the home screen asks, and never gives every answer of the family. */
+    /** Records what the home screen asks (the repository has no « every answer » to ask for). */
     private class Spy(private val inner: FakeRsvps) : RsvpRepository by inner {
         val asked = mutableListOf<List<String>>()
-        var allCalls = 0
-
-        override fun observeAllRsvps(): Flow<Map<String, List<Rsvp>>> {
-            allCalls++
-            return inner.observeAllRsvps()
-        }
 
         override fun observeAnswersOf(memberId: String, eventIds: List<String>): Flow<Map<String, List<Rsvp>>> {
             asked += eventIds
@@ -66,7 +60,6 @@ class HomeReadsTest {
         val ready = vm.uiState.first { it is HomeUiState.Ready && it.todos.size == 1 } as HomeUiState.Ready
         assertEquals(listOf("soon"), ready.todos.map { (it as HomeTodo.Answer).event.id })
         assertEquals(listOf("soon", "answered"), spy.asked.last())
-        assertEquals(0, spy.allCalls)
     }
 
     @Test

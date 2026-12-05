@@ -735,7 +735,8 @@ service cloud.firestore {
       allow delete: if isMember() && memberId == myMemberId();
     }
 
-    // The answers of all events at once, for the counters of the planning (collectionGroup query).
+    // The answers of all events at once, for the export of the family data only (collectionGroup
+    // query). The screens read one event's answers, or one member's answer, never the whole group.
     // Read only: writes go through events/{eventId}/rsvps/{memberId} above.
     match /{path=**}/rsvps/{memberId} {
       allow read: if isMember();

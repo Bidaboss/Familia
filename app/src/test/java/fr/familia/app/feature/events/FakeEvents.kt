@@ -85,7 +85,12 @@ class FakeRsvps(
     /** Answers by event id. */
     val answers = MutableStateFlow<Map<String, List<Rsvp>>>(emptyMap())
     override fun observeRsvps(eventId: String): Flow<List<Rsvp>> = answers.map { it[eventId].orEmpty() }
-    override fun observeAllRsvps(): Flow<Map<String, List<Rsvp>>> = allFailWith?.let { e -> flow { throw e } } ?: answers
+    override fun observeRsvpsOf(eventIds: List<String>): Flow<Map<String, List<Rsvp>>> =
+        allFailWith?.let { e -> flow { throw e } } ?: answers.map { all -> all.filterKeys { it in eventIds } }
+    override fun observeAnswersOf(memberId: String, eventIds: List<String>): Flow<Map<String, List<Rsvp>>> =
+        answers.map { all ->
+            eventIds.associateWith { id -> all[id].orEmpty().filter { it.memberId == memberId } }.filterValues { it.isNotEmpty() }
+        }
     override suspend fun setRsvp(eventId: String, memberId: String, status: RsvpStatus, answeredBy: String) {
         failWith?.let { throw it }
         // Like Firestore offline: the cache shows the answer at once, the server never confirms.

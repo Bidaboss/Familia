@@ -170,12 +170,7 @@ class PlanningViewModelTest {
         val fake = FakeRsvps()
         fake.answers.value = mapOf("meal" to listOf(Rsvp("adult1", RsvpStatus.Yes, "adult1")))
         val asked = mutableListOf<List<String>>()
-        var allCalls = 0
         val spy = object : RsvpRepository by fake {
-            override fun observeAllRsvps(): Flow<Map<String, List<Rsvp>>> {
-                allCalls++
-                return fake.observeAllRsvps()
-            }
             override fun observeRsvpsOf(eventIds: List<String>): Flow<Map<String, List<Rsvp>>> {
                 asked += eventIds
                 return fake.answers.map { all -> all.filterKeys { it in eventIds } }
@@ -186,7 +181,6 @@ class PlanningViewModelTest {
         val item = (vm.uiState.value as PlanningUiState.Success).days.single().items.single()
         assertEquals(1, item.coming)
         assertEquals(listOf("meal"), asked.last())
-        assertEquals(0, allCalls)
     }
 
     @Test
