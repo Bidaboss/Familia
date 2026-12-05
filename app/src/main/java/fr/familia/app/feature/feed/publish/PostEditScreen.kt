@@ -110,7 +110,7 @@ fun hasChanges(state: PostEditUiState): Boolean {
 }
 
 /**
- * « Publier dans la gazette » v1, version A « Ticket guidé » (validée par Kévin le 05/12, spec
+ * « Publier dans la gazette » v1, version A « Ticket guidé » (validée par l'admin le 05/12, spec
  * design/accueil/publier/v1/spec-publier-v1.md): the terracotta band with my photo and who will see
  * it, the text in serif without a frame, « AJOUTER » and its 4 tiles (Photo, Vidéo, Où je suis,
  * Mention), « 📊 Faire un sondage › », the défi of the month as a check box, then « Publier » fixed at
@@ -378,7 +378,7 @@ private fun Form(
         Text(
             stringResource(R.string.publish_text_count, form.text.length, GazettePost.TEXT_MAX),
             color = if (PostFormError.TextTooLong in state.errors) MaterialTheme.colorScheme.error else PublishColors.Soft,
-            fontSize = 12.5.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.End,
             modifier = Modifier.fillMaxWidth(),
@@ -439,7 +439,7 @@ private fun Form(
             if (state.isNew && onPoll != null && form.photos.isEmpty() && form.videos.isEmpty() && form.place == null && !state.locating) {
                 PublishLinkRow("📊", stringResource(R.string.publish_poll_row), onClick = onPoll)
             }
-            // « Je participe au défi du mois » (récit 35 ter): a check box (Kévin, 05/12).
+            // « Je participe au défi du mois » (récit 35 ter): a check box (l'admin, 05/12).
             val offer = state.defiOffer
             if (state.isNew && offer != null) {
                 DefiCheckRow(
@@ -517,7 +517,7 @@ private fun NewMedia(state: PostEditUiState.Editing, onRemovePhoto: (String) -> 
     if (form.videos.isNotEmpty()) FormHint(stringResource(R.string.gazette_post_video_hint))
 }
 
-/** A thumbnail of 64 with its round brown ✕ on the top right corner (touch zone 48). */
+/** A thumbnail of 64 with its round brown ✕ on the top right corner (touch zone 56). */
 @Composable
 private fun Thumb(removeLabel: String, onRemove: (() -> Unit)?, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
     Box(Modifier.padding(top = 12.dp, end = 12.dp)) {
@@ -526,8 +526,8 @@ private fun Thumb(removeLabel: String, onRemove: (() -> Unit)?, content: @Compos
             Box(
                 Modifier
                     .align(Alignment.TopEnd)
-                    .offset(x = 24.dp, y = (-24).dp)
-                    .size(48.dp)
+                    .offset(x = 28.dp, y = (-28).dp)
+                    .size(56.dp)
                     .clip(CircleShape)
                     .clickable(role = Role.Button, onClick = onRemove)
                     .semantics { contentDescription = removeLabel },
@@ -536,7 +536,7 @@ private fun Thumb(removeLabel: String, onRemove: (() -> Unit)?, content: @Compos
                 Box(
                     Modifier.size(22.dp).clip(CircleShape).background(PublishColors.Ink),
                     contentAlignment = Alignment.Center,
-                ) { Text("✕", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+                ) { Icon(Icons.Outlined.Close, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp)) }
             }
         }
     }

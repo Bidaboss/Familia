@@ -3,7 +3,7 @@ package fr.familia.app.core.theme
 import androidx.compose.ui.graphics.Color
 
 /**
- * The colors of « Publier dans la gazette » v1, version A « Ticket guidé » (validée par Kévin le
+ * The colors of « Publier dans la gazette » v1, version A « Ticket guidé » (validée par l'admin le
  * 05/12, design/accueil/publier/v1/spec-publier-v1.md). The app is light everywhere (AUDIT-1 du 03/12),
  * so the sheet has no dark variant.
  */

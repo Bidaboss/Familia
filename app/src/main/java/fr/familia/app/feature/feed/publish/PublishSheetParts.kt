@@ -76,7 +76,7 @@ internal fun PublishHeader(me: Member, subtitle: String, heading: String, closeL
                 },
         ) {
             Text(me.firstName, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, lineHeight = 26.sp)
-            Text(subtitle, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, lineHeight = 17.sp)
+            Text(subtitle, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
         }
         if (onClose != null) {
             IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
@@ -89,7 +89,7 @@ internal fun PublishHeader(me: Member, subtitle: String, heading: String, closeL
 }
 
 /**
- * « Publier » style B (choisi par Kévin) : across the width, 56 high, round, an orange edge of 2, brown
+ * « Publier » style B (choisi par l'admin) : across the width, 56 high, round, an orange edge of 2, brown
  * with an orange dot ➤ when on; pale while nothing is written, but still touchable so the sheet can
  * say what is missing.
  */
@@ -138,12 +138,12 @@ internal fun PublishSectionTitle(text: String, modifier: Modifier = Modifier, en
         Text(
             text.uppercase(java.util.Locale.FRANCE),
             color = PublishColors.Soft,
-            fontSize = 13.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.4.sp,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        if (end != null) Text(end, color = PublishColors.Soft, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        if (end != null) Text(end, color = PublishColors.Soft, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -165,10 +165,10 @@ internal fun PublishTile(icon: String, label: String, selected: Boolean, enabled
         Text(
             label,
             color = PublishColors.Ink.copy(alpha = if (enabled) 1f else 0.4f),
-            fontSize = 12.5.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
-            lineHeight = 15.sp,
+            lineHeight = 17.sp,
         )
     }
 }
@@ -224,7 +224,7 @@ internal fun DefiCheckRow(title: String, month: String, checked: Boolean, enable
         Text("🏆", fontSize = 18.sp, modifier = Modifier.padding(start = 14.dp))
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
             Text(title, color = PublishColors.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            Text(month, color = PublishColors.Soft, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+            Text(month, color = PublishColors.Soft, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

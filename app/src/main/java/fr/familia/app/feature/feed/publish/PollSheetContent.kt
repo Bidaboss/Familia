@@ -164,10 +164,10 @@ private fun BackToPost(onClick: () -> Unit) {
         fontSize = 15.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .clip(MaterialTheme.shapes.small)
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp),
+            .padding(horizontal = 16.dp, vertical = 16.dp),
     )
 }
 
@@ -274,7 +274,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
                 },
             ),
             color = PublishColors.Soft,
-            fontSize = 12.5.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
         )
     }
@@ -293,7 +293,7 @@ private fun QuestionField(form: PollForm, errors: Set<PollFormError>, onChange: 
             .border(1.5.dp, if (wrong) MaterialTheme.colorScheme.error else PublishColors.Line, PublishTileShape)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
-        Text(label.uppercase(java.util.Locale.FRANCE), color = PublishColors.Soft, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+        Text(label.uppercase(java.util.Locale.FRANCE), color = PublishColors.Soft, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         val style = TextStyle(fontFamily = FontFamily.Serif, fontSize = 19.sp, lineHeight = 25.sp, color = PublishColors.Ink, fontWeight = FontWeight.Bold)
         BasicTextField(
             value = form.question,
@@ -333,8 +333,8 @@ private fun ChoiceLine(index: Int, text: String, canRemove: Boolean, onChange: (
             .border(1.5.dp, if (wrong) MaterialTheme.colorScheme.error else PublishColors.Line, PublishTileShape)
             .padding(start = 14.dp),
     ) {
-        Box(Modifier.size(26.dp).clip(CircleShape).background(PublishColors.NumberPale), contentAlignment = Alignment.Center) {
-            Text("${index + 1}", color = PublishColors.Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Box(Modifier.size(30.dp).clip(CircleShape).background(PublishColors.NumberPale), contentAlignment = Alignment.Center) {
+            Text("${index + 1}", color = PublishColors.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
         val style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PublishColors.Ink)
         BasicTextField(
@@ -400,7 +400,7 @@ private fun MultipleRow(on: Boolean, onToggle: (Boolean) -> Unit) {
     }
 }
 
-/** « FIN DES RÉPONSES » in 4 pills of 48: Sans fin, Dans 3 jours, Dans une semaine, Choisir un jour. */
+/** « FIN DES RÉPONSES » in 4 pills (56 to touch): Sans fin, Dans 3 jours, Dans une semaine, Choisir un jour. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ClosesPills(form: PollForm, errors: Set<PollFormError>, today: LocalDate, onChange: ((PollForm) -> PollForm) -> Unit) {
@@ -438,13 +438,13 @@ private fun ClosePill(text: String, selected: Boolean, modifier: Modifier, onCli
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .clip(shape)
             .background(if (selected) PublishColors.TerracottaPale else Color.White)
             .border(if (selected) 2.dp else 1.5.dp, if (selected) PublishColors.Terracotta else PublishColors.Line, shape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 6.dp),
     ) {
-        Text(text, color = PublishColors.Ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 16.sp)
+        Text(text, color = PublishColors.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 17.sp)
     }
 }

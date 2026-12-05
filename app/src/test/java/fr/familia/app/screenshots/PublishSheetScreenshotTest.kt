@@ -29,7 +29,7 @@ import java.time.LocalDate
 import java.time.YearMonth
 
 /**
- * La fenêtre « Publier dans la gazette » v1, version A « Ticket guidé » (validée par Kévin le 05/12,
+ * La fenêtre « Publier dans la gazette » v1, version A « Ticket guidé » (validée par l'admin le 05/12,
  * design/accueil/publier/v1/publier-v3.png et sondage-v1.png): vide, remplie avec le défi coché, en
  * police 130 %, et le sondage dessiné dans le volet (choix libre et dates).
  */
