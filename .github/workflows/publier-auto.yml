@@ -8,7 +8,8 @@ name: Publication automatique
 # may rely on a new rule), unless a commit of the batch says [apk-d-abord] (the app must be out
 # before a rule that would lock out the old version).
 # A merge lot is grouped: the run waits a few minutes for the next merges, then publishes once.
-# Switch off: Settings, Secrets and variables, Actions, Variables, PUBLICATION_AUTO = off.
+# OFF since V1 (05/12/2026): l'admin publishes by hand (docs/deploiement.md, « Publier »).
+# Switch back on: Settings, Secrets and variables, Actions, Variables, PUBLICATION_AUTO = on.
 # This workflow holds no secret: the keys stay in the two workflows it starts.
 on:
   push:
@@ -29,7 +30,7 @@ concurrency:
 jobs:
   publish:
     name: Publish what changed
-    if: ${{ vars.PUBLICATION_AUTO != 'off' }}
+    if: ${{ vars.PUBLICATION_AUTO == 'on' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:

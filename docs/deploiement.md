@@ -48,9 +48,24 @@ Une nouvelle tâche périodique va dans l'une des trois, dans son propre `try/ca
 
 ## Publier
 
-1. La CI de la pull request doit être verte, car elle a déjà testé les règles et les fonctions. La PR doit aussi être fusionnée dans `main`.
-2. Dans GitHub, ouvre l'onglet **Actions**, puis **Publier Firebase**, puis **Run workflow** sur la branche `main`.
-3. Attends la coche verte, environ 5 minutes la première fois.
+Depuis la V1 (05/12/2026), **rien ne part tout seul après une fusion** : c'est toi qui publies, quand tu le décides. Le workflow « Publication automatique » existe encore mais ne fait plus rien, sauf si la variable de dépôt `PUBLICATION_AUTO` vaut `on` (pour le rallumer : **Settings**, **Secrets and variables**, **Actions**, onglet **Variables**, `PUBLICATION_AUTO` = `on`).
+
+Toujours dans cet ordre : **d'abord Firebase, puis l'APK**. Une nouvelle version de l'appli peut avoir besoin d'une nouvelle règle ou d'une nouvelle fonction ; l'inverse n'arrive pas.
+
+### Depuis le téléphone, pas à pas
+
+1. La PR doit être fusionnée dans `main`, avec sa CI verte (elle a déjà testé les règles et les fonctions).
+2. Ouvre `github.com/Bidaboss/Familia` dans Chrome (pas l'appli GitHub, qui ne lance pas les workflows). Si la page est trop petite, menu ⋮ de Chrome, coche **Version pour ordinateur**.
+3. Touche l'onglet **Actions**. À gauche (ou dans le menu **All workflows**), choisis **Publier Firebase**.
+4. Touche le bouton **Run workflow**, laisse la branche `main`, puis touche le bouton vert **Run workflow**.
+5. Attends la coche verte, environ 5 à 10 minutes (rafraîchis la page). Si c'est une croix rouge, voir « Taille des règles Firestore » plus bas ; relancer 15 minutes plus tard suffit souvent.
+6. Reviens dans **Actions**, choisis **APK de publication**, puis **Run workflow** sur `main`, et le bouton vert.
+7. Attends la coche verte, environ 8 minutes. Le nouvel APK est sur le Drive et chacun voit « Nouvelle version disponible » en ouvrant l'appli.
+
+- Si la PR n'a touché que l'appli (rien sous `firebase/`), tu peux sauter les étapes 3 à 5. Si elle n'a touché que `firebase/`, tu peux sauter les étapes 6 et 7. Dans le doute, lance les deux : « Publier Firebase » sans changement ne casse rien, et « APK de publication » refuse poliment s'il n'y a rien de nouveau.
+- Exception rare : une PR qui dit **[apk-d-abord]** demande l'ordre inverse (l'APK d'abord, puis Firebase), parce qu'une règle nouvelle bloquerait l'ancienne version de l'appli.
+
+### Détails
 
 - Les règles de Storage (`storage.rules`) partent avec le reste, vers le bucket par défaut `familia-93286.firebasestorage.app` (US-WEST1, Oregon, activé le 15/11/2026, vérifié dans la console le 17/11).
 - Les fonctions tournent en **Europe (europe-west1)**. C'est réglé dans le code (`functions/src/index.ts`).
