@@ -169,8 +169,15 @@ fun PlanningV2(
         }
         if (custody != null) {
             // A mere indication (l'admin, 30/11): nothing to touch, no card, no page.
-            val week = weekStart(chosenDate).let { monday -> (0L until 7L).map { monday.plusDays(it) } }
-            custody.custody.runsTouching(week).forEach { run ->
+            // The band follows what is on screen: the week shown, or the whole month shown (l'admin, 05/12: the
+            // change of month did not refresh it).
+            val shownDates = if (mode == PlanningMode.Month) {
+                val month = YearMonth.from(chosenDate)
+                (1..month.lengthOfMonth()).map { month.atDay(it) }
+            } else {
+                weekStart(chosenDate).let { monday -> (0L until 7L).map { monday.plusDays(it) } }
+            }
+            custody.custody.runsTouching(shownDates).forEach { run ->
                 item(key = "v2-custody-${run.start}") {
                     CustodyBand(
                         custodyBandText(custody.custody, custody.family, run),
