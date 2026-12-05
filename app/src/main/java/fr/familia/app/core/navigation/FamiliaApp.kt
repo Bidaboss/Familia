@@ -17,8 +17,6 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRail
-import fr.familia.app.feature.albums.FeedPhotosDestination
-import fr.familia.app.feature.albums.FeedPhotosRoute
 import fr.familia.app.feature.all.AllFamiliaScreen
 import fr.familia.app.feature.all.AllModule
 import fr.familia.app.feature.all.ModuleSpec
@@ -53,13 +51,7 @@ import fr.familia.app.core.crash.PendingCrashStore
 import fr.familia.app.core.crash.crashScreenName
 import fr.familia.app.core.crash.sendPendingCrashes
 import fr.familia.app.feature.announcements.AnnouncementDestination
-import fr.familia.app.feature.announcements.AnnouncementRoute
-import fr.familia.app.feature.announcements.AnnouncementsDestination
-import fr.familia.app.feature.gifts.surprise.admin.OfferedSurprisesDestination
-import fr.familia.app.feature.gifts.surprise.admin.OfferedSurprisesRoute
-import fr.familia.app.feature.announcements.AnnouncementsRoute
 import fr.familia.app.feature.crashes.CrashesDestination
-import fr.familia.app.feature.crashes.CrashesRoute
 import fr.familia.app.core.whatsnew.WhatsNewHost
 import fr.familia.app.core.whatsnew.WhatsNewRoute
 import fr.familia.app.core.whatsnew.WhatsNewTarget
@@ -75,7 +67,6 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.memberInitials
 import fr.familia.app.core.model.UsageScreen
 import fr.familia.app.core.ui.LocalIsOwner
-import fr.familia.app.feature.update.UpdateCheckRoute
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
@@ -117,27 +108,13 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.TopAppBar
 import fr.familia.app.feature.capsules.CapsuleDetailDestination
-import fr.familia.app.feature.recap.RecapRoute
-import fr.familia.app.feature.capsules.CapsuleDetailRoute
-import fr.familia.app.feature.capsules.CapsuleEditDestination
-import fr.familia.app.feature.capsules.CapsuleEditRoute
 import fr.familia.app.feature.capsules.CapsulesDestination
-import fr.familia.app.feature.capsules.CapsulesRoute
 import fr.familia.app.feature.genealogy.GenealogyDestination
-import fr.familia.app.feature.genealogy.GenealogyRoute
-import fr.familia.app.feature.genealogy.GenealogyTab
-import fr.familia.app.core.album.book.PhotoBookDestination
-import fr.familia.app.feature.albums.book.PhotoBookRoute
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.HelpRoute
-import fr.familia.app.feature.goodnews.detail.GoodNewsDetailRoute
-import fr.familia.app.feature.goodnews.edit.GoodNewsEditRoute
 import fr.familia.app.feature.feed.FeedOpenRequest
 import fr.familia.app.feature.feed.FeedDetailOpen
 import fr.familia.app.feature.feed.publish.PostEditSheet
-import fr.familia.app.feature.goodnews.feed.GoodNewsFeedRoute
-import fr.familia.app.feature.members.profile.MemberProfileRoute
-import fr.familia.app.feature.members.profile.ProfileGiftActions
 import fr.familia.app.feature.help.LocalOpenHelp
 import fr.familia.app.feature.help.ScreenHelp
 import androidx.compose.runtime.LaunchedEffect
@@ -160,9 +137,6 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.dialog
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.toRoute
-import fr.familia.app.feature.members.edit.MemberEditRoute
-import fr.familia.app.feature.events.detail.EventDetailRoute
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.photo.LocalPhotoStorage
 import fr.familia.app.core.model.Member
@@ -171,35 +145,16 @@ import fr.familia.app.core.ui.LocalMemberInitials
 import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.core.ui.OfflineBanner
 import fr.familia.app.core.ui.rememberMemberPhotos
-import fr.familia.app.feature.members.MembersRoute
-import fr.familia.app.feature.members.manage.ManageFamilyDestination
-import fr.familia.app.feature.members.manage.ManageFamilyRoute
-import fr.familia.app.feature.events.edit.EventEditRoute
 import fr.familia.app.feature.planning.LocalOpenPlanningOn
-import fr.familia.app.feature.planning.PlanningRoute
-import fr.familia.app.feature.polls.detail.PollDetailRoute
-import fr.familia.app.feature.joinme.JoinMeRoute
-import fr.familia.app.feature.polls.edit.PollEditRoute
-import fr.familia.app.feature.polls.list.PollsRoute
-import fr.familia.app.feature.home.HomeActions
 import fr.familia.app.feature.settings.appearance.AppIconSwitcher
 import fr.familia.app.feature.gifts.share.SharedWish
 import fr.familia.app.feature.gifts.share.ShareEntry
 import fr.familia.app.feature.gifts.share.ShareTargetSwitch
-import fr.familia.app.feature.usage.UsageRoute
-import fr.familia.app.feature.calendarfeed.CalendarFeedRoute
 import fr.familia.app.feature.feedback.FeedbackFormDestination
-import fr.familia.app.feature.feedback.FeedbackFormRoute
 import fr.familia.app.feature.feedback.FeedbackListDestination
-import fr.familia.app.feature.feedback.FeedbackListRoute
 import fr.familia.app.feature.feedback.MyFeedbackDestination
-import fr.familia.app.feature.feedback.MyFeedbackRoute
 import fr.familia.app.core.model.FeedbackOrigin
 import fr.familia.app.feature.albums.AlbumsDestination
-import fr.familia.app.feature.albums.AlbumGridDestination
-import fr.familia.app.feature.albums.AlbumGridRoute
-import fr.familia.app.core.album.AlbumKind
-import fr.familia.app.feature.albums.AlbumsRoute
 import fr.familia.app.feature.settings.appearance.AppearanceScreen
 import fr.familia.app.core.welcome.OpeningStyle
 import fr.familia.app.core.welcome.WelcomeHost
@@ -225,56 +180,42 @@ import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.draw.drawBehind
-import fr.familia.app.feature.home.HomeRoute as HomeTab
 import fr.familia.app.feature.discover.Discover
-import fr.familia.app.feature.discover.DiscoverModule
 import fr.familia.app.feature.discover.LocalDiscoverOrder
 import fr.familia.app.feature.polls.canAskPoll
-import fr.familia.app.feature.polls.rememberPollsSummary
 import fr.familia.app.core.share.shareApp
-import fr.familia.app.feature.settings.NotificationSettingsRoute
-import fr.familia.app.feature.export.ExportRoute
-import fr.familia.app.feature.members.admin.AdministrationRoute
 import fr.familia.app.feature.onboarding.OnboardingPreferences
 import fr.familia.app.feature.onboarding.OnboardingRoute
 import kotlinx.coroutines.CancellationException
+import fr.familia.app.feature.home.homeGraph
+import fr.familia.app.feature.planning.planningGraph
+import fr.familia.app.feature.polls.pollsGraph
+import fr.familia.app.feature.joinme.joinMeGraph
+import fr.familia.app.feature.events.eventsGraph
+import fr.familia.app.feature.albums.albumsGraph
+import fr.familia.app.feature.defis.defisGraph
+import fr.familia.app.feature.recipes.recipesGraph
+import fr.familia.app.feature.capsules.capsulesGraph
+import fr.familia.app.feature.whoisit.whoIsItGraph
+import fr.familia.app.feature.genealogy.genealogyGraph
+import fr.familia.app.feature.goodnews.goodNewsGraph
+import fr.familia.app.feature.members.membersGraph
+import fr.familia.app.feature.members.admin.administrationGraph
+import fr.familia.app.feature.feedback.feedbackGraph
+import fr.familia.app.feature.settings.settingsGraph
 import fr.familia.app.feature.gifts.giftsGraph
 import fr.familia.app.feature.events.answerableMembers
-import fr.familia.app.feature.events.album.EventAlbumDestination
-import fr.familia.app.feature.events.album.EventAlbumRoute
 import fr.familia.app.feature.month.MonthSlideshowDestination
-import fr.familia.app.feature.month.MonthSlideshowRoute
-import fr.familia.app.feature.yearinreview.YearInReviewDestination
-import fr.familia.app.feature.yearinreview.openableReviewYear
-import fr.familia.app.feature.yearinreview.YearInReviewRoute
 import fr.familia.app.feature.month.slideshowMonthOf
-import fr.familia.app.feature.recipes.RecipeDetailDestination
-import fr.familia.app.feature.recipes.RecipeDetailRoute
-import fr.familia.app.feature.recipes.RecipeEditDestination
-import fr.familia.app.feature.recipes.RecipeEditRoute
 import fr.familia.app.feature.recipes.RecipesDestination
-import fr.familia.app.feature.recipes.book.RecipeBookDestination
-import fr.familia.app.feature.recipes.book.RecipeBookRoute
-import fr.familia.app.feature.recipes.RecipesRoute
 import fr.familia.app.feature.trips.TripDetailDestination
-import fr.familia.app.feature.trips.TripEditDestination
-import fr.familia.app.feature.trips.TripPhotosDestination
-import fr.familia.app.feature.yearago.MemoryAlbum
-import fr.familia.app.feature.trips.TripPackingDestination
-import fr.familia.app.feature.trips.TripWordDestination
 import fr.familia.app.feature.trips.map.MapJournal
 import fr.familia.app.feature.trips.tripsGraph
 import fr.familia.app.feature.trips.TripsDestination
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import fr.familia.app.feature.whoisit.WhoIsItDestination
-import fr.familia.app.feature.whoisit.WhoIsItEditDestination
-import fr.familia.app.feature.whoisit.WhoIsItEditRoute
-import fr.familia.app.feature.whoisit.WhoIsItListRoute
-import fr.familia.app.feature.whoisit.WhoIsItPostDestination
-import fr.familia.app.feature.whoisit.WhoIsItPostRoute
 import java.time.LocalDate
-import java.time.YearMonth
 
 
 /** Root of the UI: bottom navigation bar plus the single NavHost of the app. */
@@ -845,11 +786,11 @@ fun FamiliaApp(
                     enterTransition = { if (touchesPhotoPage()) EnterTransition.None else fadeIn(tween(NAV_FADE_MS)) },
                     exitTransition = { if (touchesPhotoPage()) ExitTransition.None else fadeOut(tween(NAV_FADE_MS)) },
                 ) {
-                    composable<HomeRoute> {
-                        HomeTab(
-                            container = container,
-                            currentMember = currentMember,
-                            photo = photoTheme?.let { theme ->
+                    // The screens of each module, in their own file (AUDIT-12).
+                    homeGraph(
+                        navController, container, currentMember,
+                        photo = {
+                            photoTheme?.let { theme ->
                                 PhotoHome(theme, photoScroll) { summary ->
                                     PhotoHomeHeader(
                                         firstName = currentMember.firstName,
@@ -858,439 +799,42 @@ fun FamiliaApp(
                                         summary = summary,
                                     )
                                 }
-                            },
-                            actions = HomeActions(
-                                onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
-                                onOpenPlanning = { navController.navigateToTab(TopLevelDestination.Planning) },
-                                onOpenWishes = { id -> navController.navigate(GiftListDestination(wishesListId(id))) },
-                                onOpenList = { id -> navController.navigate(GiftListDestination(id)) },
-                                onOpenSurprise = ({ id -> navController.navigate(SurpriseDestination(id)) }),
-                                onOpenGifts = { navController.navigateToTab(TopLevelDestination.Gifts) },
-                                onOpenTrip = { id -> navController.navigate(TripDetailDestination(id)) },
-                                onOpenPacking = { id -> navController.navigate(TripPackingDestination(id)) },
-                                onOpenWord = { tripId, stepId -> navController.navigate(TripWordDestination(tripId, stepId)) },
-                                onOpenAlbumPhoto = { album, photoId ->
-                                    when (album.kind) {
-                                        MemoryAlbum.Kind.Trip -> navController.navigate(TripPhotosDestination(album.id, photoId))
-                                        MemoryAlbum.Kind.Event -> navController.navigate(EventAlbumDestination(album.id, photoId))
-                                    }
-                                },
-                                onOpenPoll = { id -> navController.navigate(PollDetailDestination(id)) },
-                                onOpenPolls = { navController.navigate(PollsDestination) { launchSingleTop = true } },
-                                onNewPoll = { navController.navigate(PollEditDestination) },
-                                onNewTrip = { navController.navigate(TripEditDestination()) },
-                                onOpenTrips = { navController.navigate(TripsDestination) { launchSingleTop = true } },
-                            ),
-                            onOpenGoodNewsFeed = { navController.navigate(GoodNewsFeedDestination) },
-                            onOpenGoodNews = { id -> navController.navigate(GoodNewsDetailDestination(id)) },
-                            onPublishGoodNews = { navController.navigate(GoodNewsEditDestination()) },
-                            onPublishPost = { postSheet = PostSheetNew },
-                            onEditPost = { id -> postSheet = id },
-                            onOpenWhoIsIt = { id -> navController.navigate(WhoIsItPostDestination(id)) },
-                            onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
-                            onJoinMe = { navController.navigate(JoinMeDestination) { launchSingleTop = true } },
-                            onJoinChallenge = { postSheet = PostSheetDefi },
-                            onOpenRecipe = { id -> navController.navigate(RecipeDetailDestination(id)) },
-                            onOpenAll = { navController.navigate(AllFamiliaDestination) { launchSingleTop = true } },
-                            onOpenChallenges = { navController.navigate(ChallengesDestination) { launchSingleTop = true } },
-                            onOpenYear = { year -> navController.navigate(YearInReviewDestination(year)) { launchSingleTop = true } },
-                            onOpenMyProfile = { navController.navigate(MemberProfileDestination(currentMember.id)) { launchSingleTop = true } },
-                            onOpenMember = { id -> navController.navigate(MemberProfileDestination(id)) },
-                            onOpenCapsule = { id -> navController.navigate(CapsuleDetailDestination(id)) },
-                            onOpenDiscover = { module ->
-                                when (module) {
-                                    DiscoverModule.Polls -> navController.navigate(PollsDestination) { launchSingleTop = true }
-                                    DiscoverModule.Recipes -> navController.navigate(RecipesDestination())
-                                    DiscoverModule.Trips -> navController.navigate(TripsDestination) { launchSingleTop = true }
-                                    DiscoverModule.Capsules -> navController.navigate(CapsulesDestination) { launchSingleTop = true }
-                                    DiscoverModule.Genealogy -> navController.navigate(GenealogyDestination) { launchSingleTop = true }
-                                }
-                            },
-                        )
-                    }
+                            }
+                        },
+                        onPublishPost = { postSheet = PostSheetNew },
+                        onEditPost = { id -> postSheet = id },
+                        onJoinChallenge = { postSheet = PostSheetDefi },
+                    )
+                    planningGraph(navController, container, currentMember, planningStart = { planningStart }, onPlanningStartShown = { planningStart = null })
+                    pollsGraph(navController, container, currentMember)
+                    joinMeGraph(navController, container, currentMember)
+                    eventsGraph(navController, container, currentMember, viewingAs = viewingAs, confirm = confirm)
+                    albumsGraph(navController, container, currentMember)
+                    defisGraph(navController, container, onShare = { postSheet = PostSheetDefi })
+                    recipesGraph(navController, container, currentMember)
+                    capsulesGraph(navController, container, currentMember)
+                    whoIsItGraph(navController, container, currentMember)
+                    genealogyGraph(navController, container, currentMember)
+                    goodNewsGraph(navController, container, currentMember)
+                    membersGraph(
+                        navController, container, currentMember,
+                        confirm = confirm,
+                        onMemberRemoved = { name -> scope.launch { snackbar.showConfirmation(context.getString(R.string.profile_removed, name)) } },
+                    )
+                    administrationGraph(navController, container, currentMember)
+                    feedbackGraph(navController, container, currentMember)
+                    settingsGraph(navController, container, currentMember)
+                    // --- Listes et cadeaux (V2) ---
+                    giftsGraph(navController, container, currentMember)
+                    // Trips (V3): no tab (carte DESIGN-4), they open from the planning.
+                    tripsGraph(navController, container, currentMember, viewingAs = viewingAs, onAccount = { accountOpen = true })
+                    // The screens of the app itself, tied to its state (Tout Familia, Quoi de neuf, the tutorial, the theme).
                     composable<AllFamiliaDestination> {
                         // Se souvenir en un seul lieu (récit 71): only with the fil on; off, nothing moves.
                         // No green note about the memories that moved (l'admin le 18/11, 23 h 47).
                         AllFamiliaScreen(
                             modules = allModules(navController),
                             onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<RecapDestination> {
-                        RecapRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onBack = { navController.popBackStack() },
-                            onOpenGoodNews = { id -> navController.navigate(GoodNewsDetailDestination(id)) },
-                            onOpenTrip = { id -> navController.navigate(TripDetailDestination(id)) },
-                        )
-                    }
-                    composable<AlbumsDestination> {
-                        AlbumsRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onBack = { navController.popBackStack() },
-                            onOpenAlbum = { album -> navController.navigate(AlbumGridDestination(album.key)) },
-                            onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
-                            onOpenTrips = ({ navController.navigate(TripsDestination) { launchSingleTop = true } }),
-                            onOpenFeedPhotos = { month -> navController.navigate(FeedPhotosDestination(month.year, month.monthValue)) },
-                            // « Notre année » at the head of Albums (récit 143), on the same days it showed in Tout Familia.
-                            onOpenYear = openableReviewYear(LocalDate.now(), forCard = true)?.let { year ->
-                                { navController.navigate(YearInReviewDestination(year)) { launchSingleTop = true } }
-                            },
-                        )
-                    }
-                    composable<AlbumGridDestination> { entry ->
-                        AlbumGridRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            albumKey = entry.toRoute<AlbumGridDestination>().albumKey,
-                            onBack = { navController.popBackStack() },
-                            onOpenRef = { album ->
-                                when (album.kind) {
-                                    AlbumKind.Trip -> navController.navigate(TripDetailDestination(album.refId))
-                                    else -> navController.navigate(EventDetailDestination(album.refId))
-                                }
-                            },
-                            // Photos are still sent from the album of the event or the trip (récits 15 et 41).
-                            onAdd = { album ->
-                                when (album.kind) {
-                                    AlbumKind.Trip -> navController.navigate(TripPhotosDestination(album.refId))
-                                    else -> navController.navigate(EventAlbumDestination(album.refId))
-                                }
-                            },
-                        )
-                    }
-                    composable<FeedPhotosDestination> { entry ->
-                        val route = entry.toRoute<FeedPhotosDestination>()
-                        FeedPhotosRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            month = YearMonth.of(route.year, route.month),
-                            onBack = { navController.popBackStack() },
-                            onOpenNews = { id -> navController.navigate(GoodNewsDetailDestination(id)) },
-                        )
-                    }
-                    composable<ChallengesDestination> {
-                        // La page Défis (récit 35 ter): the tree, the défi of the month, the next one.
-                        fr.familia.app.feature.defis.page.DefisRoute(
-                            container = container,
-                            onBack = { navController.popBackStack() },
-                            onShare = { postSheet = PostSheetDefi },
-                            readOnly = LocalViewAs.current.viewed != null,
-                        )
-                    }
-                    composable<PlanningRoute> {
-                        PlanningRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onAddEvent = { navController.navigate(EventEditDestination()) },
-                            onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
-                            onOpenTrip = { id -> navController.navigate(TripDetailDestination(id)) },
-                            // « + Ajouter » and the card « Sondages » replace the buttons of the bar (récit 75).
-                            onAddPoll = if (canAskPoll(currentMember)) ({ navController.navigate(PollEditDestination) }) else null,
-                            onOpenPolls = ({ navController.navigate(PollsDestination) { launchSingleTop = true } }),
-                            polls = rememberPollsSummary(container, currentMember.id),
-                            startDay = planningStart?.let(LocalDate::ofEpochDay),
-                            onStartShown = { planningStart = null },
-                        )
-                    }
-                    // --- Sondages (récits 2 bis et 2 ter), from the Planning bar ---
-                    composable<PollsDestination> {
-                        PollsRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onNew = { navController.navigate(PollEditDestination) },
-                            onOpen = { id -> navController.navigate(PollDetailDestination(id)) },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<PollDetailDestination> { entry ->
-                        PollDetailRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            pollId = entry.toRoute<PollDetailDestination>().pollId,
-                            onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
-                            onBack = { navController.popBackStack() },
-                            onModify = { id -> navController.navigate(PollModifyDestination(id)) },
-                        )
-                    }
-                    composable<PollModifyDestination> { entry ->
-                        // Deleted from here: back to its page, which then sees it gone and goes back too.
-                        PollEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onDone = { navController.popBackStack() },
-                            pollId = entry.toRoute<PollModifyDestination>().pollId,
-                        )
-                    }
-                    composable<PollEditDestination> {
-                        PollEditRoute(container = container, currentMember = currentMember, onDone = { navController.popBackStack() })
-                    }
-                    composable<PollNewDestination> { entry ->
-                        val key = entry.toRoute<PollNewDestination>().kind
-                        PollEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onDone = { navController.popBackStack() },
-                            initialKind = fr.familia.app.core.model.Poll.Kind.entries.firstOrNull { it.key == key },
-                        )
-                    }
-                    composable<EventPollEditDestination> { entry ->
-                        PollEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onDone = { navController.popBackStack() },
-                            eventId = entry.toRoute<EventPollEditDestination>().eventId,
-                        )
-                    }
-                    composable<JoinMeDestination> {
-                        JoinMeRoute(container = container, currentMember = currentMember, onDone = { navController.popBackStack() })
-                    }
-                    // Trips (V3): no tab (carte DESIGN-4), they open from the planning.
-                    tripsGraph(navController, container, currentMember, viewingAs = viewingAs, onAccount = { accountOpen = true })
-                    composable<EventDetailDestination> { entry ->
-                        val eventId = entry.toRoute<EventDetailDestination>().eventId
-                        EventDetailRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            eventId = eventId,
-                            onEdit = { navController.navigate(EventEditDestination(eventId)) },
-                            onOpenAlbum = { navController.navigate(EventAlbumDestination(eventId)) },
-                            onOpenRecipe = ({ id -> navController.navigate(RecipeDetailDestination(id)) }),
-                            onOpenPoll = { id -> navController.navigate(PollDetailDestination(id)) },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<RecipesDestination> { entry ->
-                        RecipesRoute(
-                            container = container,
-                            memberId = entry.toRoute<RecipesDestination>().memberId,
-                            currentMemberId = currentMember.id,
-                            onOpen = { id -> navController.navigate(RecipeDetailDestination(id)) },
-                            onAdd = { navController.navigate(RecipeEditDestination()) },
-                            onBack = { navController.popBackStack() },
-                            onMakeBook = { navController.navigate(RecipeBookDestination) },
-                        )
-                    }
-                    composable<RecipeBookDestination> {
-                        RecipeBookRoute(container = container, currentMember = currentMember, onBack = { navController.popBackStack() })
-                    }
-                    composable<CapsulesDestination> {
-                        CapsulesRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onOpen = { id -> navController.navigate(CapsuleDetailDestination(id)) },
-                            onBack = { navController.popBackStack() },
-                            onAdd = { navController.navigate(CapsuleEditDestination) },
-                        )
-                    }
-                    composable<WhoIsItDestination> {
-                        WhoIsItListRoute(
-                            container = container,
-                            meId = currentMember.id,
-                            onOpen = { id -> navController.navigate(WhoIsItPostDestination(id)) },
-                            onAdd = { navController.navigate(WhoIsItEditDestination) },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<WhoIsItEditDestination> {
-                        WhoIsItEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onPublished = { id -> navController.navigate(WhoIsItPostDestination(id)) { popUpTo<WhoIsItEditDestination> { inclusive = true } } },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<WhoIsItPostDestination> { entry ->
-                        WhoIsItPostRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            postId = entry.toRoute<WhoIsItPostDestination>().postId,
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<GenealogyDestination> {
-                        GenealogyRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onBack = { navController.popBackStack() },
-                            onOpenProfile = ({ id -> navController.navigate(MemberProfileDestination(id)) }),
-                        )
-                    }
-                    composable<PhotoBookDestination> { entry ->
-                        PhotoBookRoute(
-                            container = container,
-                            album = entry.toRoute<PhotoBookDestination>(),
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<CapsuleEditDestination> {
-                        CapsuleEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            // The sealed capsule opens in place of the form.
-                            onSealed = { id -> navController.navigate(CapsuleDetailDestination(id)) { popUpTo<CapsuleEditDestination> { inclusive = true } } },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<CapsuleDetailDestination> { entry ->
-                        CapsuleDetailRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            capsuleId = entry.toRoute<CapsuleDetailDestination>().capsuleId,
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<RecipeDetailDestination> { entry ->
-                        val recipeId = entry.toRoute<RecipeDetailDestination>().recipeId
-                        RecipeDetailRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            recipeId = recipeId,
-                            onEdit = { navController.navigate(RecipeEditDestination(recipeId)) },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<RecipeEditDestination> { entry ->
-                        val recipeId = entry.toRoute<RecipeEditDestination>().recipeId
-                        RecipeEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            recipeId = recipeId,
-                            onSaved = { id ->
-                                // A new recipe opens at once; a changed one goes back to itself.
-                                if (recipeId == null) {
-                                    navController.navigate(RecipeDetailDestination(id)) { popUpTo<RecipeEditDestination> { inclusive = true } }
-                                } else {
-                                    navController.popBackStack()
-                                }
-                            },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<MonthSlideshowDestination> { entry ->
-                        val route = entry.toRoute<MonthSlideshowDestination>()
-                        MonthSlideshowRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            month = YearMonth.of(route.year, route.month),
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<EventAlbumDestination> { entry ->
-                        val route = entry.toRoute<EventAlbumDestination>()
-                        val eventId = route.eventId
-                        EventAlbumRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            eventId = eventId,
-                            startPhotoId = route.photoId,
-                            onBack = { navController.popBackStack() },
-                            onMakeBook = if (!viewingAs) {
-                                { navController.navigate(PhotoBookDestination(PhotoBookDestination.EVENT, eventId)) }
-                            } else {
-                                null
-                            },
-                        )
-                    }
-                    composable<EventEditDestination> { entry ->
-                        val destination = entry.toRoute<EventEditDestination>()
-                        EventEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            eventId = destination.eventId,
-                            prefillTitle = destination.title,
-                            onDone = { confirmation ->
-                                // A deleted event has no detail left: back to the planning.
-                                val deleted = confirmation == Confirmation.Deleted
-                                if (!deleted || !navController.popBackStack<EventDetailDestination>(inclusive = true)) {
-                                    navController.popBackStack()
-                                }
-                                confirm(confirmation)
-                            },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    // --- Listes et cadeaux (V2) ---
-                    giftsGraph(navController, container, currentMember)
-                    composable<GoodNewsFeedDestination> {
-                        GoodNewsFeedRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onPublish = { navController.navigate(GoodNewsEditDestination()) },
-                            onOpen = { id -> navController.navigate(GoodNewsDetailDestination(id)) },
-                            onEdit = { id -> navController.navigate(GoodNewsEditDestination(id)) },
-                            onBack = { navController.popBackStack() },
-                            onOpenYear = { year -> navController.navigate(YearInReviewDestination(year)) { launchSingleTop = true } },
-                        )
-                    }
-                    composable<YearInReviewDestination> { entry ->
-                        YearInReviewRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            year = entry.toRoute<YearInReviewDestination>().year,
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<GoodNewsDetailDestination> { entry ->
-                        val postId = entry.toRoute<GoodNewsDetailDestination>().postId
-                        GoodNewsDetailRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            postId = postId,
-                            onEdit = { navController.navigate(GoodNewsEditDestination(postId)) },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<MemberProfileDestination> { entry ->
-                        val route = entry.toRoute<MemberProfileDestination>()
-                        val memberId = route.memberId
-                        MemberProfileRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            memberId = memberId,
-                            onBack = { navController.popBackStack() },
-                            startEditing = route.edit,
-                            onRemoved = { name ->
-                                navController.popBackStack()
-                                scope.launch { snackbar.showConfirmation(context.getString(R.string.profile_removed, name)) }
-                            },
-                            onOpenRecipes = ({ navController.navigate(RecipesDestination(memberId)) }),
-                            onAddRecipe = ({ navController.navigate(RecipeEditDestination()) }),
-                            giftActions = ProfileGiftActions(
-                                onOpenList = { id -> navController.navigate(GiftListDestination(id)) },
-                                onPrepareSurprise = { id -> navController.navigate(SurpriseEditDestination(beneficiaryId = id)) },
-                                onMakeIdea = { id, note -> navController.navigate(NotebookIdeaDestination(personId = id, note = note)) },
-                            ),
-                            onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
-                        )
-                    }
-                    composable<GoodNewsEditDestination> { entry ->
-                        GoodNewsEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            postId = entry.toRoute<GoodNewsEditDestination>().postId,
-                            forChallenge = entry.toRoute<GoodNewsEditDestination>().forChallenge,
-                            onDone = { navController.popBackStack() },
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<MembersRoute> {
-                        MembersRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onEditMember = { id -> if (id == null) navController.navigate(MemberEditDestination()) else navController.navigate(MemberProfileDestination(id, edit = true)) },
-                            onOpenProfile = ({ id -> navController.navigate(MemberProfileDestination(id)) }),
-                            onManage = { navController.navigate(ManageFamilyDestination) { launchSingleTop = true } },
-                            // Famille > Arbre (brief Famille-recettes, règle 1), while the module Arbre is on.
-                            tree = {
-                                GenealogyTab(
-                                    container = container,
-                                    currentMember = currentMember,
-                                    onOpenProfile = ({ id -> navController.navigate(MemberProfileDestination(id)) }),
-                                )
-                            },
                         )
                     }
                     composable<WhatsNewDestination> {
@@ -1312,68 +856,6 @@ fun FamiliaApp(
                             onOpenFeedback = { navController.navigate(FeedbackFormDestination(FeedbackOrigin.Help.key)) },
                             onOpenWhatsNew = { navController.navigate(WhatsNewDestination) { launchSingleTop = true } },
                         )
-                    }
-                    composable<UpdateCheckDestination> {
-                        UpdateCheckRoute(container = container, onBack = { navController.popBackStack() })
-                    }
-                    composable<CalendarFeedDestination> {
-                        CalendarFeedRoute(container = container, memberId = currentMember.id, onBack = { navController.popBackStack() })
-                    }
-                    composable<AdministrationDestination> {
-                        AdministrationRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onOpenExport = { navController.navigate(ExportDestination) },
-                            onBack = { navController.popBackStack() },
-                            onOpenUsage = { navController.navigate(UsageDestination) },
-                            onOpenFeedback = { navController.navigate(FeedbackListDestination) },
-                            onOpenCrashes = { navController.navigate(CrashesDestination) { launchSingleTop = true } },
-                            onOpenAnnouncements = { navController.navigate(AnnouncementsDestination) { launchSingleTop = true } },
-                            onOpenOfferedSurprises = { navController.navigate(OfferedSurprisesDestination) { launchSingleTop = true } },
-                        )
-                    }
-                    composable<OfferedSurprisesDestination> {
-                        OfferedSurprisesRoute(container = container, currentMember = currentMember, onBack = { navController.popBackStack() })
-                    }
-                    composable<AnnouncementsDestination> {
-                        AnnouncementsRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onBack = { navController.popBackStack() },
-                            onOpen = { id -> navController.navigate(AnnouncementDestination(id)) },
-                        )
-                    }
-                    composable<AnnouncementDestination> { entry ->
-                        AnnouncementRoute(
-                            container = container,
-                            announcementId = entry.toRoute<AnnouncementDestination>().announcementId,
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<CrashesDestination> {
-                        CrashesRoute(container = container, onBack = { navController.popBackStack() })
-                    }
-                    composable<FeedbackListDestination> {
-                        FeedbackListRoute(container = container, onBack = { navController.popBackStack() })
-                    }
-                    composable<FeedbackFormDestination> { entry ->
-                        val origin = FeedbackOrigin.fromKey(entry.toRoute<FeedbackFormDestination>().origin)
-                        FeedbackFormRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            origin = origin,
-                            onBack = { navController.popBackStack() },
-                            onOpenMine = { navController.navigate(MyFeedbackDestination) { launchSingleTop = true } },
-                        )
-                    }
-                    composable<MyFeedbackDestination> {
-                        MyFeedbackRoute(container = container, currentMember = currentMember, onBack = { navController.popBackStack() })
-                    }
-                    composable<UsageDestination> {
-                        UsageRoute(container = container, currentMember = currentMember, onBack = { navController.popBackStack() })
-                    }
-                    composable<ExportDestination> {
-                        ExportRoute(container = container, memberId = currentMember.id, onBack = { navController.popBackStack() })
                     }
                     composable<AppearanceDestination> {
                         var chosenIcon by remember { mutableStateOf(iconSwitcher.current) }
@@ -1415,33 +897,6 @@ fun FamiliaApp(
                                 openingStyle = style
                                 welcome.style = style
                             },
-                        )
-                    }
-                    composable<NotificationSettingsDestination> {
-                        NotificationSettingsRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
-                    composable<ManageFamilyDestination> {
-                        ManageFamilyRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            onBack = { navController.popBackStack() },
-                            onEditMember = { id -> if (id == null) navController.navigate(MemberEditDestination()) else navController.navigate(MemberProfileDestination(id, edit = true)) },
-                        )
-                    }
-                    composable<MemberEditDestination> { entry ->
-                        MemberEditRoute(
-                            container = container,
-                            currentMember = currentMember,
-                            memberId = entry.toRoute<MemberEditDestination>().memberId,
-                            onDone = { confirmation ->
-                                navController.popBackStack()
-                                confirm(confirmation)
-                            },
-                            onBack = { navController.popBackStack() },
                         )
                     }
                 }
@@ -1704,7 +1159,7 @@ private fun NavHostController.leaveAllFamiliaFor(destination: TopLevelDestinatio
     navigateToTab(destination)
 }
 
-private fun NavHostController.navigateToTab(destination: TopLevelDestination) {
+internal fun NavHostController.navigateToTab(destination: TopLevelDestination) {
     navigate(destination.route) {
         // Keep one copy of each tab and remember where the user was in it.
         popUpTo(graph.findStartDestination().id) { saveState = true }
