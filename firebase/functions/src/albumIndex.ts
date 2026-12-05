@@ -58,8 +58,6 @@ export interface AlbumAccess {
 
 export const ALBUM_PHOTOS = 'albumPhotos';
 export const ALBUMS = 'albums';
-/** Written once the photos that existed before Albums v2 are in the index (relaunch: delete it). */
-export const ALBUM_INDEX_MARKER = 'config/albumIndexV1';
 
 const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const MONTH = /^[0-9]{4}-(0[1-9]|1[0-2])$/;
@@ -401,35 +399,6 @@ export async function revealWhoIsItIfDue(db: Firestore, postId: string, now: Dat
   if (!post.exists || !isWhoIsItRevealed(post.data(), now)) return false;
   const line = whoIsItLine(postId, post.data());
   return line ? addLine(db, line) : false;
-}
-
-/**
- * The photos that existed before Albums v2 go into the index, once (marker config/albumIndexV1):
- * the albums of the events and the trips, the photos of the publications, the « Qui est-ce ? »
- * already revealed. Idempotent: a line already there is kept, so it may run again after the
- * marker is deleted. Returns how many lines were added, or null when already done.
- */
-export async function indexExistingPhotosOnce(db: Firestore, now: Date): Promise<number | null> {
-  const marker = db.doc(ALBUM_INDEX_MARKER);
-  if ((await marker.get()).exists) return null;
-  let added = 0;
-  for (const kind of ['events', 'trips'] as const) {
-    for (const parent of (await db.collection(kind).select().get()).docs) {
-      for (const photo of (await parent.ref.collection('photos').get()).docs) {
-        const line = albumRecordLine(kind, parent.id, photo.id, photo.data());
-        if (line && (await addLine(db, line))) added++;
-      }
-    }
-  }
-  for (const post of (await db.collection('gazettePosts').get()).docs) {
-    for (const line of postLines(post.id, post.data())) if (await addLine(db, line)) added++;
-  }
-  for (const post of (await db.collection('whoIsIt').select().get()).docs) {
-    if (await revealWhoIsItIfDue(db, post.id, now)) added++;
-  }
-  await marker.set({ added, at: Timestamp.fromDate(now) });
-  console.log(`albumIndex: ${added} photos indexed`);
-  return added;
 }
 
 /**

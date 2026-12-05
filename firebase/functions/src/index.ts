@@ -19,12 +19,10 @@ import { mayCreateAccount, NOT_IN_FAMILY } from './signupGate';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
 import {
-  addLine, albumRecordLine, indexExistingPhotosOnce, onAlbumAccessChanged, onLineWritten, removePostPhoto, onTripChangedForAlbums, postLines,
+  addLine, albumRecordLine, onAlbumAccessChanged, onLineWritten, removePostPhoto, onTripChangedForAlbums, postLines,
   refreshAlbum, removeLinesOf, sendBackMovedPhotos,
 } from './albumIndex';
-import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess, revealOldWhoIsItOnce } from './whoIsItReveal';
-import { purgeWeeklyQuestionsOnce } from './weeklyQuestionPurge';
-import { purgeEntraideOnce } from './entraidePurge';
+import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess } from './whoIsItReveal';
 import { custodyNeedsRead, fetchIcs, readCustody } from './custody';
 import { fetchFeed, readThisDay } from './thisDay';
 import { ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
@@ -57,7 +55,7 @@ import {
   sendTripPhotoDigests, TripDocumentData, tripDocumentFile, voiceNoteFile,
 } from './trips';
 import {
-  countGesture, deleteSouvenirsOf, giveSouvenir, giveYearSouvenirs, makeSouvenirsPublicOnce, souvenirMark,
+  countGesture, deleteSouvenirsOf, giveSouvenir, giveYearSouvenirs, souvenirMark,
 } from './souvenirs';
 import { queueAlbumInvitations } from './albumInvites';
 import { deleteDigestOf, sendDigests } from './digest';
@@ -72,9 +70,8 @@ import { capBursts, deleteQuietQueueOf, PRIVATE_CHANNELS, sendBurstHeld, sendHel
 import { deleteBirthdayCardsOf, onBirthdayCardCreated, startBirthdays, type BirthdayCard } from './birthdayWishes';
 import { deleteWelcomeOf, isFirstSignIn, sendQueuedWelcomes, welcomeMember } from './welcome';
 import { deleteCheersOf, deleteMomentsOf } from './thinkOfMe';
-import { eraseTurns } from './turns';
-import { shareOldDocuments, unshareDocuments } from './documentsShared';
-import { dropOriginMember, migrateRecipesOnce } from './recipes';
+import { unshareDocuments } from './documentsShared';
+import { dropOriginMember } from './recipes';
 import { deleteSharedBy } from './memberShares';
 import { keepReceivedPhoto, thankGivers } from './wishesReveal';
 import { deleteEventReminders, deleteSeriesReminders, sendMyReminders } from './reminders';
@@ -384,13 +381,6 @@ export const dayBeforeReminder = onSchedule({ schedule: '0 18 * * *', timeZone: 
     await sendWeeklyRecap(getFirestore(), send, now);
   } catch (e) {
     console.error('weekly recap', e);
-  }
-  // À qui le tour ? is removed (20/11): its data goes once. After the first time, a single read of
-  // migrations/turnsErased.
-  try {
-    await eraseTurns(getFirestore(), now);
-  } catch (e) {
-    console.error('turns erase', e);
   }
 });
 
@@ -1025,44 +1015,12 @@ async function everyHalfHour(): Promise<void> {
   } catch (e) {
     console.error('postPlaces', e);
   }
-  // DESIGN-105: the documents written before « Privé / Partagé » stay shared with those who go,
-  // once, at the first run after the rules are published (then a single read of the marker).
+  // « Qui est-ce ? » v2 (récit 131): the photos whose date passed (18 h) are revealed to the family,
+  // one notice each.
   try {
-    await shareOldDocuments(getFirestore(), new Date());
-  } catch (e) {
-    console.error('documentsShared', e);
-  }
-  // Récit 114 (lot A1): the old recipes get « divers » and their person of origin as text, once.
-  try {
-    await migrateRecipesOnce(getFirestore(), new Date());
-  } catch (e) {
-    console.error('recipeCategories', e);
-  }
-  // Albums v2 (récit 130): the photos from before go into the index, once.
-  try {
-    await indexExistingPhotosOnce(getFirestore(), new Date());
-  } catch (e) {
-    console.error('albumIndex', e);
-  }
-  // « Qui est-ce ? » v2 (récit 131): the photos from before v2 go into Moments, once; then the
-  // photos whose date passed (18 h) are revealed to the family, one notice each.
-  try {
-    await revealOldWhoIsItOnce(getFirestore(), new Date());
     await announceDueWhoIsIt(getFirestore(), send, new Date());
   } catch (e) {
     console.error('whoIsItReveal', e);
-  }
-  // The question of the week is gone (l'admin, 30/11): its data goes, once (accord de l'admin, 30/11 21 h 56).
-  try {
-    await purgeWeeklyQuestionsOnce(getFirestore(), removeStoragePrefix, new Date());
-  } catch (e) {
-    console.error('weeklyPurge', e);
-  }
-  // Entraide is gone (coups de main by sondage, 30/11): its data goes, once (accord de l'admin, 30/11 21 h 57).
-  try {
-    await purgeEntraideOnce(getFirestore(), removeStoragePrefix, new Date());
-  } catch (e) {
-    console.error('entraidePurge', e);
   }
   // Où est l'admin (récit 135): the calendar of custody, read again every 30 minutes. A failure
   // is written for Administration › Données and never stops the rest.
@@ -1077,12 +1035,6 @@ async function everyHalfHour(): Promise<void> {
     await readThisDay(getFirestore(), fetchFeed, new Date());
   } catch (e) {
     console.error('thisDay', e);
-  }
-  // Récit 114 (lot A3): the souvenirs given while private become public « Réussites », once.
-  try {
-    await makeSouvenirsPublicOnce(getFirestore(), new Date());
-  } catch (e) {
-    console.error('souvenirsPublic', e);
   }
   // First what was held during the quiet hours (récit 6 quinquies), from 8 h. A failure waits
   // for the next run and never stops the rest.
@@ -1177,13 +1129,6 @@ async function everyHalfHour(): Promise<void> {
     }
   }
 }
-
-/** Every file under [prefix] in Storage goes; returns how many. */
-const removeStoragePrefix = async (prefix: string): Promise<number> => {
-  const [files] = await getStorage().bucket().getFiles({ prefix });
-  await Promise.all(files.map((f) => f.delete({ ignoreNotFound: true })));
-  return files.length;
-};
 
 /** The files under a prefix of the default bucket, with their date and size. */
 const listStoredFiles = async (prefix: string): Promise<StoredFile[]> => {

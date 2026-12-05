@@ -1,7 +1,7 @@
 // Carnet de recettes, récit 114 (décisions de l'admin du 25/11, lot A1).
 //
 // - Each recipe has one of 8 categories. Those written before have none: they go to « divers »,
-//   once, a little after the rules are published (migrations/recipeCategories marks it).
+//   once (done on 25/11, marker migrations/recipeCategories; the code left on 05/12, AUDIT-11).
 // - A recipe belongs to its author only. The « personne d'origine » (originMemberId) goes: its
 //   first name is copied into the free text « D'où vient la recette ? » (origin), and the id is
 //   set to null. Done for the old recipes in the same run, then for each recipe written with an
@@ -11,7 +11,6 @@ import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
 
 export const RECIPE_CATEGORIES = ['aperitif', 'entree', 'plat', 'accompagnement', 'dessert', 'boisson', 'sauce', 'divers'] as const;
 export const DEFAULT_CATEGORY = 'divers';
-export const RECIPE_MIGRATION = 'migrations/recipeCategories';
 
 /** The rules bound origin to 80 characters. */
 const MAX_ORIGIN = 80;
@@ -41,45 +40,6 @@ export function recipeChange(data: Record<string, unknown>, names: Map<string, s
     if (text === '' && name) change.origin = name.slice(0, MAX_ORIGIN);
   }
   return Object.keys(change).length > 0 ? change : null;
-}
-
-async function memberNames(db: Firestore): Promise<Map<string, string>> {
-  const members = await db.collection('members').get();
-  const names = new Map<string, string>();
-  for (const m of members.docs) {
-    const name = m.get('firstName');
-    if (typeof name === 'string' && name.trim() !== '') names.set(m.id, name.trim());
-  }
-  return names;
-}
-
-/**
- * Gives every old recipe a category and its origin as text, once. Returns how many recipes
- * changed, or null when already done.
- */
-export async function migrateRecipesOnce(db: Firestore, now: Date): Promise<number | null> {
-  const marker = db.doc(RECIPE_MIGRATION);
-  if ((await marker.get()).exists) return null;
-  const names = await memberNames(db);
-  let count = 0;
-  let writer = db.batch();
-  let pending = 0;
-  for (const recipe of (await db.collection('recipes').get()).docs) {
-    const change = recipeChange(recipe.data(), names);
-    if (!change) continue;
-    writer.update(recipe.ref, { ...change });
-    count++;
-    pending++;
-    if (pending === 400) {
-      await writer.commit();
-      writer = db.batch();
-      pending = 0;
-    }
-  }
-  if (pending > 0) await writer.commit();
-  await marker.set({ count, at: now });
-  console.log(`recipeCategories: ${count} recipes changed`);
-  return count;
 }
 
 /**

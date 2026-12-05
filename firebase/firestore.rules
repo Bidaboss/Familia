@@ -1094,7 +1094,7 @@ service cloud.firestore {
 
     function seesThread(threadId) {
       let kind = threadKind(threadId);
-      return kind in ['event', 'recipe', 'birthday', 'weekly', 'deal']
+      return kind in ['event', 'recipe', 'birthday']
         // A publication (récit 117): only while it exists, so a removed one never comes back.
         || (kind == 'post' && threadPart(threadId, 1) != ''
             && exists(/databases/$(database)/documents/gazettePosts/$(threadPart(threadId, 1))))
@@ -1115,9 +1115,6 @@ service cloud.firestore {
         // La story du jour (récit 142): « story:{tripId}:{day} », the followers of the trip.
         || (kind == 'story' && threadPart(threadId, 2) != '' && seesTripOf(threadPart(threadId, 1)))
         || (kind == 'wishes' && threadPart(threadId, 1) != '' && threadPart(threadId, 1) != myMemberId())
-        || (kind == 'help' && threadPart(threadId, 1) != ''
-            && exists(/databases/$(database)/documents/helpRequests/$(threadPart(threadId, 1)))
-            && (myMemberId() in get(/databases/$(database)/documents/helpRequests/$(threadPart(threadId, 1))).data.viewerIds || isOwner()))
         // A coup de main asked by sondage (récit 129 bis), and no other kind of poll: who sees it, and the admin principal.
         || (kind == 'poll' && threadPart(threadId, 1) != ''
             && exists(/databases/$(database)/documents/polls/$(threadPart(threadId, 1)))

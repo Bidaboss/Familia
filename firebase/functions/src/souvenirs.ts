@@ -2,7 +2,7 @@
 // server gives them: members/{memberId}/souvenirs/{key}, never written by the app. No score, no
 // total, no ranking (carte EXPERT-3). Since récit 114 they are « Réussites », public for the family:
 // each is given with shown = true (the apps not yet updated read only those), and those given
-// before are turned public once (makeSouvenirsPublicOnce). A gift souvenir never tells a reservation, so none comes from the claims.
+// before were turned public once (25/11, code removed on 05/12, AUDIT-11). A gift souvenir never tells a reservation, so none comes from the claims.
 
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import type { Notice } from './logic';
@@ -101,30 +101,6 @@ export async function giveYearSouvenirs(db: Firestore, send: Sender, now: Date):
     if (await giveSouvenir(db, send, m.id, 'oneYear', now)) given.push(m.id);
   }
   return given;
-}
-
-/** Written once the souvenirs given before récit 114 are public. */
-export const SOUVENIRS_PUBLIC = 'migrations/souvenirsPublic';
-
-/**
- * Récit 114 (lot A3): every souvenir given while they were private becomes public, once. Returns
- * how many changed, or null when already done.
- */
-export async function makeSouvenirsPublicOnce(db: Firestore, now: Date): Promise<number | null> {
-  const marker = db.doc(SOUVENIRS_PUBLIC);
-  if ((await marker.get()).exists) return null;
-  let count = 0;
-  for (const member of (await db.collection('members').select().get()).docs) {
-    const hidden = await member.ref.collection('souvenirs').where('shown', '==', false).get();
-    if (hidden.empty) continue;
-    const batch = db.batch();
-    hidden.docs.forEach((s) => batch.update(s.ref, { shown: true }));
-    await batch.commit();
-    count += hidden.size;
-  }
-  await marker.set({ count, at: now });
-  console.log(`souvenirsPublic: ${count} souvenirs made public`);
-  return count;
 }
 
 /** A member removed from the family takes their souvenirs, counters and gesture marks with them (EXPERT-1). */
