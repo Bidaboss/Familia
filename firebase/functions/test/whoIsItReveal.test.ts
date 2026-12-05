@@ -8,8 +8,8 @@ import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { Notice } from '../src/logic';
 import { Sender } from '../src/store';
 import {
-  announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess, revealEarlyIfAllAnswered, revealNotice, revealOldWhoIsItOnce,
-  syncGuessers, WHO_IS_IT_V2_MARKER,
+  announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess, revealEarlyIfAllAnswered, revealNotice,
+  syncGuessers,
 } from '../src/whoIsItReveal';
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Start these tests with the emulator: npm run test:functions');
@@ -155,17 +155,12 @@ describe('the reveal at the date', () => {
     assert.equal((await db.doc('quietQueue/lou').get()).get('items').length, 1);
   });
 
-  test('a photo from before v2 tells nobody, and goes into Moments once', async () => {
+  test('a photo from before v2 tells nobody', async () => {
     const { sent, send } = fakeSender();
     await db.doc('whoIsIt/old').set({ authorId: 'ines', authorName: 'Inès', hint: '', createdAt: Timestamp.fromDate(new Date('2026-11-29T09:00:00Z')) });
     await photo();
     assert.equal(await announceWhoIsItIfRevealed(db, send, 'old', NOW), null);
     assert.equal(await announceDueWhoIsIt(db, send, NOW), 0);
-    assert.equal(await revealOldWhoIsItOnce(db, NOW), 1);
-    assert.equal(await revealOldWhoIsItOnce(db, NOW), null);
-    assert.ok((await db.doc(WHO_IS_IT_V2_MARKER).get()).exists);
-    assert.equal((await db.doc('albumPhotos/whoisit~old~photo').get()).exists, true);
-    assert.equal((await db.doc('albumPhotos/whoisit~w1~photo').get()).exists, false);
     assert.equal(sent.length, 0);
   });
 });
