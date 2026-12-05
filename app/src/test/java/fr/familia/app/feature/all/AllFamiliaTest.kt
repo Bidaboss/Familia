@@ -64,4 +64,13 @@ class AllFamiliaTest {
         assertEquals(ModuleSpec.entries.size, ModuleSpec.entries.map { it.phraseRes }.toSet().size)
         assertTrue(ModuleSpec.entries.none { it.phraseRes == it.labelRes })
     }
+
+    @Test
+    fun `the lines of tiles share the free height, up to the maximum`() {
+        assertEquals(listOf(100, 100), stretchedRowHeights(listOf(76, 76), free = 48, max = 120))
+        assertEquals(listOf(120, 120), stretchedRowHeights(listOf(76, 76), free = 400, max = 120))
+        // A taller line (a phrase on 3 lines) keeps its height; nothing free: no change.
+        assertEquals(listOf(130, 96), stretchedRowHeights(listOf(130, 76), free = 40, max = 120))
+        assertEquals(listOf(76, 90), stretchedRowHeights(listOf(76, 90), free = -10, max = 120))
+    }
 }

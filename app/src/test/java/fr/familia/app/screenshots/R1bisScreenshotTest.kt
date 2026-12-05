@@ -165,6 +165,16 @@ class R1bisScreenshotTest {
     @Config(fontScale = 2f)
     fun allFamiliaFontScale200() = capture("r1bis_tout_familia_police_200", content = all)
 
+    /** A tall phone (900 dp): the 5 lines of tiles share the height (spec du 05/12). */
+    @Test
+    @Config(qualifiers = "w360dp-h900dp-xxhdpi")
+    fun allFamiliaTall() = capture("r1bis_tout_familia_grand", theme = FamiliaThemeId.Lake, content = all)
+
+    /** A small phone (640 dp): no stretch, tiles of 76 dp and the screen scrolls. */
+    @Test
+    @Config(qualifiers = "w360dp-h640dp-xxhdpi")
+    fun allFamiliaSmall() = capture("r1bis_tout_familia_petit", theme = FamiliaThemeId.Lake, content = all)
+
     private fun capture(
         name: String,
         theme: FamiliaThemeId = FamiliaThemeId.Classic,
