@@ -398,9 +398,9 @@ private fun PathContent(
         if (onOpenPacking != null && state.isParticipant) add(TripTool(packingLabel, packingDescription, onOpenPacking, badge = packingCount))
         if (onOpenDocuments != null && state.isParticipant) add(TripTool(documentsLabel, documentsDescription, onOpenDocuments))
         // Pastille « À savoir » (03/12): urgences, the anecdote, the language and the currency of each destination.
-        if (onOpenAbout != null && hasDestinations) add(TripTool(aboutLabel, aboutDescription, onOpenAbout, accent = ToolAccent.Dark))
+        if (onOpenAbout != null && hasDestinations) add(TripTool(aboutLabel, aboutDescription, onOpenAbout))
         // Récit 142 (accès A): « Stories », its orange dot when a day is to complete.
-        if (stories != null) add(TripTool(storiesLabel, if (stories.dot) storiesTodo else storiesDescription, stories.onOpen, accent = ToolAccent.Orange, dot = stories.dot))
+        if (stories != null) add(TripTool(storiesLabel, if (stories.dot) storiesTodo else storiesDescription, stories.onOpen, dot = stories.dot))
         // The satellite map is already above the sheet (règle 23): « Carte » only without it (battery, TalkBack, no map).
         if (onOpenMap != null && state.steps.isNotEmpty() && !satellite) add(TripTool(mapLabel, mapDescription, onOpenMap))
     }

@@ -77,6 +77,12 @@ object Fam {
     /** Only the sky and the globe of Voyages. */
     val TripSky = Color(0xFFDDEFF7)
 
+    /** The blue of what is chosen in Voyages, and the edge of the 4 buttons of a trip (spec du 05/12). */
+    val TripBlue = Color(0xFF2F6F8F)
+
+    /** The navy of the count of « Valise ». */
+    val TripNavy = Color(0xFF1B3340)
+
     /** Only the « économie d'énergie » line of Voyages (maquette economie-energie-v3, 04/12): its text and its « i ». 7.0:1 on [EcoPale]. */
     val Eco = Color(0xFF25602A)
 
