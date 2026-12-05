@@ -1,0 +1,56 @@
+name: Vérifier les migrations
+
+# Temporary, read only (AUDIT-11, 05/12/2026): reads the 8 « once » markers and prints only their
+# name, whether they exist and their date. Nothing personal: the repository is public.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-ns4qy2]
+    paths: [.github/workflows/verifier-migrations.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: firebase/functions
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: firebase/functions/package-lock.json
+      - run: npm ci
+      - name: Read the markers
+        env:
+          FIREBASE_SECRET_ACCOUNT: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
+        run: |
+          key="$RUNNER_TEMP/firebase-key.json"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$FIREBASE_SECRET_ACCOUNT" > "$key"
+          PROJECT_ID=$(node -p "JSON.parse(require('fs').readFileSync('../.firebaserc', 'utf8')).projects.default")
+          cat > "$RUNNER_TEMP/check.cjs" <<'JS'
+          const { initializeApp } = require(process.cwd() + '/node_modules/firebase-admin/app');
+          const { getFirestore } = require(process.cwd() + '/node_modules/firebase-admin/firestore');
+          initializeApp({ projectId: process.env.PROJECT_ID });
+          const db = getFirestore();
+          const markers = [
+            'migrations/documentsShared', 'migrations/recipeCategories', 'config/albumIndexV1',
+            'config/whoIsItRevealV2', 'config/weeklyQuestionsPurged', 'config/entraidePurged',
+            'migrations/souvenirsPublic', 'migrations/turnsErased',
+          ];
+          const day = (v) => (v && typeof v.toDate === 'function' ? v.toDate() : v instanceof Date ? v : null)?.toISOString() ?? '-';
+          (async () => {
+            for (const path of markers) {
+              const snap = await db.doc(path).get();
+              const at = snap.exists ? day(snap.get('at')) !== '-' ? day(snap.get('at')) : day(snap.get('ranAt')) : '-';
+              console.log(`${path.padEnd(32)} ${snap.exists ? 'FAIT    ' : 'ABSENT  '} ${at}`);
+            }
+          })().catch((e) => { console.error('Lecture impossible :', e.code ?? e.message); process.exit(1); });
+          JS
+          PROJECT_ID="$PROJECT_ID" GOOGLE_APPLICATION_CREDENTIALS="$key" node "$RUNNER_TEMP/check.cjs"
