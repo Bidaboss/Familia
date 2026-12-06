@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import java.time.LocalDate
+import fr.familia.app.core.family.FamilyTag
 
 sealed interface TripsUiState {
     data object Loading : TripsUiState
@@ -56,6 +57,14 @@ class TripsViewModel(
 
     private val attempt = MutableStateFlow(0)
 
+    /** Plusieurs familles (récit 145): the open family's mark and the member's other families. */
+    private val others = MutableStateFlow<Pair<FamilyTag?, List<TripsSource>>>(null to emptyList())
+
+    /** The other families of a member of several, found once signed in; never for a member of one. */
+    fun setOtherFamilies(open: FamilyTag, sources: List<TripsSource>) {
+        others.value = open to sources
+    }
+
     val uiState: StateFlow<TripsUiState> = attempt
         .flatMapLatest { n ->
             if (trips == null || members == null) {
@@ -71,11 +80,35 @@ class TripsViewModel(
                     }
             }
         }
+        .flatMapLatest { state ->
+            // Plusieurs familles: the trips followed in the other families beside the open one's.
+            if (state !is TripsUiState.Success) flowOf(state) else otherTrips().map { (openTag, extra) -> withOtherFamilies(state, openTag, extra) }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TripsUiState.Loading)
 
     fun retry() {
         attempt.update { it + 1 }
     }
+
+    /** The trips the member follows in each other family, as there; a family that cannot be read is left out. */
+    private fun otherTrips(): Flow<Pair<FamilyTag?, List<Pair<FamilyTag, TripsUiState.Success>>>> =
+        others.flatMapLatest { (openTag, sources) ->
+            if (sources.isEmpty()) {
+                flowOf(openTag to emptyList())
+            } else {
+                combine(
+                    sources.map { source ->
+                        source.trips.observeFollowedTrips(source.meId).flatMapLatest { list ->
+                            combine(placesOf(source.trips, list), source.members.observeFamily(), today) { places, family, day ->
+                                (summaries(list, family, day, places, source.meId) as? TripsUiState.Success)?.let { source.tag to it }
+                            }
+                        }
+                            .onStart { emit(null) }
+                            .catch { e -> if (e is CancellationException) throw e else emit(null) }
+                    },
+                ) { parts -> openTag to parts.filterNotNull() }
+            }
+        }
 
     /** Where it goes (its first destination with a position, else its first step with one) and how far (E-31). A trip whose steps cannot be read has neither. */
     private fun placesOf(repo: TripRepository, list: List<Trip>): Flow<Map<String, TripWhere>> =
@@ -102,7 +135,10 @@ class TripsViewModel(
             ) { pairs -> pairs.toMap() }
         }
 
-    private fun state(list: List<Trip>, family: Family, day: LocalDate, places: Map<String, TripWhere>): TripsUiState {
+    private fun state(list: List<Trip>, family: Family, day: LocalDate, places: Map<String, TripWhere>): TripsUiState =
+        summaries(list, family, day, places, currentMemberId)
+
+    private fun summaries(list: List<Trip>, family: Family, day: LocalDate, places: Map<String, TripWhere>, currentMemberId: String): TripsUiState {
         val byId = family.members.associateBy { it.id }
         val byPhase = list.map { trip ->
             TripSummary(
@@ -125,6 +161,23 @@ class TripsViewModel(
             canCreate = family.members.firstOrNull { it.id == currentMemberId }?.let(::canCreateTrip) == true,
         )
     }
+}
+
+/** Another family of a member of several (récit 145): its trips and members, and who the member is there. */
+class TripsSource(val tag: FamilyTag, val trips: TripRepository, val members: MemberRepository, val meId: String)
+
+/**
+ * Plusieurs familles (récit 145): the trips the member follows in each family, each marked with its
+ * family, in the order of the list. Nothing changes for a member of one family.
+ */
+internal fun withOtherFamilies(state: TripsUiState.Success, openTag: FamilyTag?, extra: List<Pair<FamilyTag, TripsUiState.Success>>): TripsUiState.Success {
+    if (openTag == null || extra.isEmpty()) return state
+    fun mark(list: List<TripSummary>, tag: FamilyTag) = list.map { it.copy(family = tag) }
+    return state.copy(
+        ongoing = (mark(state.ongoing, openTag) + extra.flatMap { (tag, s) -> mark(s.ongoing, tag) }).sortedBy { it.trip.startDate },
+        upcoming = (mark(state.upcoming, openTag) + extra.flatMap { (tag, s) -> mark(s.upcoming, tag) }).sortedBy { it.trip.startDate },
+        past = (mark(state.past, openTag) + extra.flatMap { (tag, s) -> mark(s.past, tag) }).sortedByDescending { it.trip.startDate },
+    )
 }
 
 /** What the steps of a trip tell the list: where it goes, its name, how far it goes. */

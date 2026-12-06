@@ -598,6 +598,7 @@ private fun HeroCard(
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Text(trip.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            summary.family?.let { fr.familia.app.feature.families.FamilyMark(it, Modifier.clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 8.dp, vertical = 2.dp)) }
             // Large text (19 sp bold): over a pale photo or the sand, white keeps the 3:1 of large text.
             Text(dates, style = MaterialTheme.typography.titleMedium, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Row(horizontalArrangement = Arrangement.spacedBy(26.dp)) {
@@ -639,6 +640,7 @@ private fun TripRow(summary: TripSummary, today: LocalDate, onClick: () -> Unit)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(trip.title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.SemiBold, color = TripPathColors.Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(dates, style = MaterialTheme.typography.bodyMedium, color = TripPathColors.InkSoft)
+            summary.family?.let { fr.familia.app.feature.families.FamilyMark(it) }
             Text(
                 pill,
                 style = MaterialTheme.typography.labelLarge,
