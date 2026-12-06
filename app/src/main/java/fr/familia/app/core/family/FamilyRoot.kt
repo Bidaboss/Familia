@@ -1,6 +1,5 @@
 package fr.familia.app.core.family
 
-import fr.familia.app.core.family.FamilyRoot
 import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.CollectionReference
 import com.google.firebase.firestore.DocumentReference
@@ -19,11 +18,16 @@ import com.google.firebase.firestore.WriteBatch
  * family restarts the screens ([OpenFamily]), so no listener stays on the family left.
  */
 class FamilyRoot(
-    val db: FamilyRoot,
-    private val openFamilyId: () -> String? = { null },
+    val db: FirebaseFirestore,
+    private val open: OpenFamily? = null,
 ) {
     /** The open family, [ROOT_FAMILY] for the family of today. */
-    val familyId: String get() = openFamilyId()?.takeIf { it != ROOT_FAMILY } ?: ROOT_FAMILY
+    val familyId: String get() = open?.familyId?.takeIf { it != ROOT_FAMILY } ?: ROOT_FAMILY
+
+    /** Opens another family: only before the screens start (sign-in), or followed by their restart. */
+    fun openFamily(familyId: String?) {
+        open?.open(familyId)
+    }
 
     /** The folder of the open family, "" for the family of today, "families/{fid}/" otherwise. */
     val prefix: String get() = familyId.let { if (it == ROOT_FAMILY) "" else "$FAMILIES/$it/" }
