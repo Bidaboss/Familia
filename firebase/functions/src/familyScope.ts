@@ -146,7 +146,12 @@ export const onDocumentWrittenWithAuthContext = wrap('onDocumentWrittenWithAuthC
 /** A scheduled function runs for the family of today, then once for each other family. */
 export function onSchedule(options: ScheduleOptions, handler: (event: ScheduledEvent) => Promise<void>) {
   return adminOnSchedule(options, async (event) => {
-    await handler(event);
+    // An error of one family never keeps the others from their run.
+    try {
+      await handler(event);
+    } catch (e) {
+      console.error('Famille d\'aujourd\'hui :', e);
+    }
     for (const fid of await otherFamilies()) {
       try {
         await asFamily(fid, () => handler(event));
@@ -160,7 +165,8 @@ export function onSchedule(options: ScheduleOptions, handler: (event: ScheduledE
 /** The twin of a trigger: the same code on families/{fid}/<path>, run for that family. */
 export function twinOf(fn: unknown): unknown | null {
   const r = registered.get(fn);
-  if (!r) return null;
+  // A document shared by every family (config/…) has no copy under families/{fid}: no twin.
+  if (!r || SHARED.has(r.document.split('/')[0])) return null;
   const document = `families/{fid}/${r.document}`;
   const handler = (event: { params: { fid: string } }) => asFamily(event.params.fid, async () => r.handler(event as never));
   const factory = fs[r.kind] as unknown as (o: unknown, h: unknown) => unknown;
