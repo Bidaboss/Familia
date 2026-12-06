@@ -2,15 +2,15 @@
 // store.ts; this file only wires it to Firebase.
 
 import { initializeApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
-import { getMessaging } from 'firebase-admin/messaging';
-import { getStorage } from 'firebase-admin/storage';
 import { setGlobalOptions } from 'firebase-functions/v2';
+// Plusieurs familles (récit 145): these come from familyScope.ts, which gives every trigger its twin
+// for another family (families/{fid}/…) and runs the scheduled ones for each family; outside a
+// twin they are the plain Firebase ones (see exportTwins at the end of this file).
 import {
+  exportTwins, getFirestore, getMessaging, getStorage,
   onDocumentCreated, onDocumentCreatedWithAuthContext, onDocumentDeleted, onDocumentDeletedWithAuthContext, onDocumentUpdated,
-  onDocumentUpdatedWithAuthContext, onDocumentWritten, onDocumentWrittenWithAuthContext,
-} from 'firebase-functions/v2/firestore';
-import { onSchedule } from 'firebase-functions/v2/scheduler';
+  onDocumentUpdatedWithAuthContext, onDocumentWritten, onDocumentWrittenWithAuthContext, onSchedule,
+} from './familyScope';
 import { catchUpTravelPlaceCopies, syncTravelPlaceCopies } from './travelPlaces';
 import { sendDepartureReminders } from './departures';
 import { onRequest } from 'firebase-functions/v2/https';
@@ -1260,3 +1260,7 @@ export const beforeFamilySignUp = beforeUserCreated(async (event) => {
     throw new HttpsError('permission-denied', NOT_IN_FAMILY);
   }
 });
+
+// Plusieurs familles (récit 145): each trigger above also answers for another family, as
+// « <name>Fam » on families/{fid}/<same path> (familyScope.ts).
+exportTwins(exports);
