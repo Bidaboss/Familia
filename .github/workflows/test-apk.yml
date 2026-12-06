@@ -9,9 +9,6 @@ name: APK de test
 # exists. Same Firebase project as Familia (DEV-1): what is done in Familia Test is real.
 on:
   workflow_dispatch:
-  # TEMPORAIRE, retiré avant la relecture : vérifier le workflow sur la branche de la PR.
-  push:
-    branches: [claude/project-thread-vntarp]
 
 permissions:
   contents: read
