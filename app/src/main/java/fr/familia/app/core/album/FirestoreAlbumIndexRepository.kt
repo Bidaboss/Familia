@@ -144,6 +144,7 @@ class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIn
             movable = getBoolean("movable") ?: false,
             creatorId = getString("creatorId"),
             coverPhotoKey = getString("coverPhotoKey"),
+            updatedAt = getTimestamp("updatedAt")?.toDate()?.toInstant(),
         )
     }
 
@@ -163,6 +164,7 @@ class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIn
             sourcePath = getString("sourcePath").orEmpty(),
             movable = getBoolean("movable") ?: false,
             videoMs = getLong("videoMs"),
+            createdAt = getTimestamp("createdAt")?.toDate()?.toInstant(),
         )
     }
 

@@ -1,5 +1,8 @@
 package fr.familia.app.feature.auth
 
+import fr.familia.app.core.photo.GalleryCopies
+import fr.familia.app.core.photo.GalleryCopySettings
+import fr.familia.app.core.photo.canCopyToGallery
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -43,6 +46,7 @@ fun SessionRoute(
     LaunchedEffect(state) {
         if (state is SessionUiState.SignedOut || state is SessionUiState.NotAMember) {
             ShareTargetSwitch(context.applicationContext).set(null)
+            GalleryCopies.stop(context.applicationContext)
         }
     }
 
@@ -52,6 +56,16 @@ fun SessionRoute(
         val id = signedInId ?: return@LaunchedEffect
         withContext(Dispatchers.IO) { container.localTraces?.signedIn(id) }
     }
+
+    // Récit 148: the photos of the others go in the gallery by themselves, on Wi-Fi.
+    LaunchedEffect(signedInId) {
+        val id = signedInId ?: return@LaunchedEffect
+        withContext(Dispatchers.IO) { GalleryCopies.schedule(context.applicationContext, id) }
+    }
+
+    // Récit 148: the sentence of the first opening, once, while the copies are on.
+    val galleryCopy = remember(context) { GalleryCopySettings(context.applicationContext) }
+    var galleryIntro by remember { mutableStateOf(canCopyToGallery() && galleryCopy.enabled && !galleryCopy.explained) }
 
     // What a former launch created without network and the server refused: said once (note C de #331).
     var lostSends by remember { mutableStateOf<List<SendEntry>>(emptyList()) }
@@ -63,7 +77,23 @@ fun SessionRoute(
 
     (state as? SessionUiState.SignedIn)?.let {
         signedInContent(it.member)
-        if (lostSends.isNotEmpty()) LostSendsDialog(lostSends) { lostSends = emptyList() }
+        if (lostSends.isNotEmpty()) {
+            LostSendsDialog(lostSends) { lostSends = emptyList() }
+        } else if (galleryIntro) {
+            val signedIn = it.member.id
+            GalleryCopyIntroDialog(
+                onOk = {
+                    galleryCopy.explained = true
+                    galleryIntro = false
+                },
+                onTurnOff = {
+                    galleryCopy.explained = true
+                    galleryCopy.enabled = false
+                    GalleryCopies.schedule(context.applicationContext, signedIn)
+                    galleryIntro = false
+                },
+            )
+        }
         return
     }
     Surface {
