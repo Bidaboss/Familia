@@ -800,8 +800,9 @@ describe('trip film folder (récit 142, fin de voyage)', () => {
   });
 });
 
-// Plusieurs familles (récit 145): the files of another family live under families/{fid}/, with the
-// rights of that family only (non-fuite, both ways).
+// Plusieurs familles (récit 145): the files of another family live under families/{fid}/. The
+// storage rules by family are back to those of main (06/12: in production they hid the photos from
+// the other households); until they come back, nobody reads or sends there (non-fuite, both ways).
 describe('files of another family', () => {
   const ONLY_F2 = { memberId: 'adult9', email: 'adult9@example.com', uid: 'uid-adult9' };
   const photo = (folder, n) => `${folder}gazettePosts/${folder ? 'adult9' : 'adult1'}/q${n}/a.jpg`;
@@ -813,9 +814,11 @@ describe('files of another family', () => {
     });
   });
 
-  test('a member of family f2 sends and reads in its folder, a member of the root family does not read it', async () => {
-    await assertSucceeds(uploadString(ref(storageAs(ONLY_F2), photo('families/f2/', 1)), 'x'.repeat(1000), 'raw', jpeg));
-    await assertSucceeds(getBytes(ref(storageAs(ONLY_F2), photo('families/f2/', 1))));
+  test('the folder of family f2 stays closed to everyone for now, a member of the root family included', async () => {
+    await assertFails(uploadString(ref(storageAs(ONLY_F2), photo('families/f2/', 1)), 'x'.repeat(1000), 'raw', jpeg));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.storage().ref(photo('families/f2/', 1)).putString('x'.repeat(1000), 'raw', { contentType: 'image/jpeg' });
+    });
     await assertFails(getBytes(ref(storageAs(ADULT), photo('families/f2/', 1))));
     await assertFails(uploadString(ref(storageAs(ADULT), 'families/f2/gazettePosts/adult1/q2/a.jpg'), 'x', 'raw', jpeg));
   });
