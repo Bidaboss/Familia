@@ -43,6 +43,12 @@ interface FamiliesRepository {
      * Returns the id of the family.
      */
     suspend fun createFamily(name: String, colorIndex: Int, householdName: String, owner: Member): String
+
+    /**
+     * Carte 168: deletes family [id], only when empty (no member left but [owner], who created it).
+     * Returns false, and changes nothing, while someone else is in it. Never the family of today.
+     */
+    suspend fun deleteFamily(id: String, owner: Member): Boolean = false
 }
 
 class FirestoreFamiliesRepository(private val root: FamilyRoot) : FamiliesRepository {
@@ -133,6 +139,21 @@ class FirestoreFamiliesRepository(private val root: FamilyRoot) : FamiliesReposi
             // Nothing: see above.
         }
         return family.id
+    }
+
+    override suspend fun deleteFamily(id: String, owner: Member): Boolean {
+        val email = owner.email ?: return false
+        if (id == FamilyRoot.ROOT_FAMILY || id.isBlank()) return false
+        val folder = "${FamilyRoot.FAMILIES}/$id"
+        val members = db.collection("$folder/members").get().metered("FirestoreFamiliesRepository:delete").await().documents
+        if (members.any { it.getString("email") != email }) return false
+        // Only the card and the address's access: what is left inside (the admin's card, the first
+        // household) is out of everyone's reach, nothing is erased, and comes back with the card.
+        val batch = db.batch()
+        batch.set(db.collection("familyAccess").document(email), mapOf("families" to FieldValue.arrayRemove(id)), SetOptions.merge())
+        batch.delete(db.collection(FamilyRoot.FAMILIES).document(id))
+        batch.commit().await()
+        return true
     }
 
     private companion object {

@@ -33,6 +33,8 @@ fun FamiliesRoute(container: AppContainer?, currentMember: Member, onBack: () ->
     var message by remember { mutableStateOf<String?>(null) }
     val failed = stringResource(R.string.families_failed)
     val createdText = stringResource(R.string.families_created, "%s")
+    val deletedText = stringResource(R.string.families_deleted, "%s")
+    val notEmptyText = stringResource(R.string.families_not_empty)
     fun run(block: suspend () -> String?) {
         scope.launch {
             message = try {
@@ -59,6 +61,11 @@ fun FamiliesRoute(container: AppContainer?, currentMember: Member, onBack: () ->
         onOpen = { card ->
             container?.openFamily(card.id)
             restartOnFamily(context)
+        },
+        onDelete = { card ->
+            run {
+                if (repository?.deleteFamily(card.id, currentMember) == true) deletedText.replace("%s", card.name) else notEmptyText
+            }
         },
         message = message,
         onMessageShown = { message = null },

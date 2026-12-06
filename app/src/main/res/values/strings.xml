@@ -239,6 +239,11 @@
     <string name="families_empty">Ta famille actuelle n\'a pas encore de nom. Donne-lui un nom, puis crée la nouvelle famille.</string>
     <string name="families_failed">Ça n\'a pas marché. Vérifie le réseau et réessaie.</string>
     <string name="families_created">« %1$s » est créée. Ouvre-la pour y ajouter ses foyers et ses membres.</string>
+    <string name="families_delete_action">Supprimer</string>
+    <string name="families_delete_title">Supprimer « %1$s » ?</string>
+    <string name="families_delete_body">Seulement si plus personne d\'autre que toi n\'y est. Elle disparaît de l\'appli ; les autres familles ne changent pas.</string>
+    <string name="families_deleted">« %1$s » est supprimée.</string>
+    <string name="families_not_empty">Cette famille a encore des membres. Retire-les d\'abord depuis Membres, en l\'ouvrant.</string>
     <string name="administration_tile_view_as_help">Essayer l\'appli d\'un autre</string>
     <string name="administration_invite_title">Inviter à installer l\'appli</string>
     <string name="administration_usage_line">Temps passé dans l\'appli</string>

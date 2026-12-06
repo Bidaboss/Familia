@@ -65,6 +65,8 @@ fun FamiliesScreen(
     onSaveCard: (FamilyCard) -> Unit,
     onCreate: (name: String, colorIndex: Int, householdName: String) -> Unit,
     onOpen: (FamilyCard) -> Unit,
+    /** Carte 168: deletes a family, only when empty; never the family of today nor the open one. */
+    onDelete: ((FamilyCard) -> Unit)? = null,
     message: String? = null,
     onMessageShown: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -72,6 +74,7 @@ fun FamiliesScreen(
     var creating by rememberSaveable { mutableStateOf(false) }
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var openingId by rememberSaveable { mutableStateOf<String?>(null) }
+    var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
     val root = families.firstOrNull { it.isRoot }
     GlassPage(title = stringResource(R.string.families_title), onBack = onBack, modifier = modifier) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
@@ -97,6 +100,7 @@ fun FamiliesScreen(
                         isOpen = card.id == openFamilyId,
                         onOpen = { if (card.id != openFamilyId) openingId = card.id },
                         onRename = { editingId = card.id },
+                        onDelete = if (onDelete != null && !card.isRoot && card.id != openFamilyId) ({ deletingId = card.id }) else null,
                     )
                 }
             }
@@ -150,6 +154,28 @@ fun FamiliesScreen(
             )
         }
     }
+    deletingId?.let { id ->
+        val card = families.firstOrNull { it.id == id }
+        if (card == null || onDelete == null) {
+            deletingId = null
+        } else {
+            AlertDialog(
+                onDismissRequest = { deletingId = null },
+                title = { Text(stringResource(R.string.families_delete_title, card.name)) },
+                text = { Text(stringResource(R.string.families_delete_body)) },
+                confirmButton = {
+                    TextButton(onClick = { deletingId = null; onDelete(card) }, modifier = Modifier.heightIn(min = 56.dp)) {
+                        Text(stringResource(R.string.families_delete_action))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { deletingId = null }, modifier = Modifier.heightIn(min = 56.dp)) {
+                        Text(stringResource(R.string.action_cancel))
+                    }
+                },
+            )
+        }
+    }
     if (message != null) {
         AlertDialog(
             onDismissRequest = onMessageShown,
@@ -164,7 +190,7 @@ fun FamiliesScreen(
 }
 
 @Composable
-private fun FamilyRow(card: FamilyCard, isOpen: Boolean, onOpen: () -> Unit, onRename: () -> Unit) {
+private fun FamilyRow(card: FamilyCard, isOpen: Boolean, onOpen: () -> Unit, onRename: () -> Unit, onDelete: (() -> Unit)? = null) {
     val color = familyColor(card.colorIndex)
     Row(
         Modifier
@@ -183,6 +209,11 @@ private fun FamilyRow(card: FamilyCard, isOpen: Boolean, onOpen: () -> Unit, onR
         }
         TextButton(onClick = onRename, modifier = Modifier.heightIn(min = 56.dp)) {
             Text(stringResource(R.string.families_rename))
+        }
+        if (onDelete != null) {
+            TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.families_delete_action))
+            }
         }
     }
 }

@@ -171,6 +171,21 @@ describe('only the admin principal administers the families (carte 169)', () => 
     await assertFails(getDoc(doc(as(env, ADULT), `families/f4/memberPhotos/${ADMIN.memberId}`)));
   });
 
+  test('an empty family is deleted by the admin principal: its card and the access (carte 168)', async () => {
+    const db = as(env, ADMIN);
+    await assertSucceeds(setDoc(doc(db, 'families/f5'), { name: 'Famille 5', colorIndex: 1, createdAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(db, 'families/f5/households/h1'), { name: 'Foyer' }));
+    const create = writeBatch(db);
+    create.set(doc(db, `families/f5/members/${ADMIN.memberId}`), adultDoc(ADMIN, { householdId: 'h1', isAdmin: true }));
+    create.set(doc(db, `families/f5/memberEmails/${ADMIN.email}`), { memberId: ADMIN.memberId });
+    create.set(doc(db, `familyAccess/${ADMIN.email}`), { families: ['f5'] }, { merge: true });
+    await assertSucceeds(create.commit());
+    // Only its card and the access go: what is left inside is out of reach, and comes back if the card is made again.
+    await assertFails(deleteDoc(doc(as(env, ADULT), 'families/f5')));
+    await assertSucceeds(setDoc(doc(db, `familyAccess/${ADMIN.email}`), { families: [] }, { merge: true }));
+    await assertSucceeds(deleteDoc(doc(db, 'families/f5')));
+  });
+
   test('creates a family, its household, a member and their access in one batch', async () => {
     const db = as(env, ADMIN);
     await assertSucceeds(setDoc(doc(db, 'families/f3'), { name: 'Famille 3', colorIndex: 2 }));
