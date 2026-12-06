@@ -63,7 +63,7 @@ import { onDefiPost, onDefiPostEdited, runDefis } from './defis';
 import { sendWeeklyRecap } from './recap';
 import { deleteGazetteThreadsOfThing, refreshGazetteThread } from './gazetteThreads';
 import { clearEndedPostPlaces, GazettePostData, onGazettePostRemoved } from './gazettePosts';
-import { GazetteCommentData, GazettePostNoticeData, notifyGazetteComment, notifyGazettePostMentions } from './gazetteNotices';
+import { GazetteCommentData, GazettePostNoticeData, notifyGazetteComment, notifyGazettePostMentions, notifyGazetteReactions, sendHeldGazetteReactions } from './gazetteNotices';
 import { deleteGoodNewsComments, GoodNewsCommentData, onGoodNewsCommentCreated, onGoodNewsCommentDeleted } from './goodNewsComments';
 import { orphanReportDue, reportOrphanGoodNewsPhotos, type StoredFile } from './orphanPhotos';
 import { capBursts, deleteQuietQueueOf, PRIVATE_CHANNELS, sendBurstHeld, sendHeldNotices } from './prefs';
@@ -682,6 +682,17 @@ export const onGazetteCommentWritten = onDocumentCreated('gazetteThreads/{thread
   if (comment) await notifyGazetteComment(getFirestore(), send, event.params.threadId, event.params.commentId, comment);
 });
 
+// The J'aime of a card (récit 147): the author of the publication hears who reacted, once an hour at most.
+export const onGazetteThreadWritten = onDocumentWritten('gazetteThreads/{threadId}', async (event) => {
+  const before = event.data?.before.data()?.reactions as Record<string, unknown> | undefined;
+  const after = event.data?.after.data()?.reactions as Record<string, unknown> | undefined;
+  try {
+    await notifyGazetteReactions(getFirestore(), send, event.params.threadId, before, after);
+  } catch (e) {
+    console.error('gazetteReactions', e);
+  }
+});
+
 export const onGazetteCommentRemoved = onDocumentDeleted('gazetteThreads/{threadId}/comments/{commentId}', async (event) => {
   await refreshGazetteThread(getFirestore(), event.params.threadId);
 });
@@ -1055,6 +1066,12 @@ async function everyHalfHour(): Promise<void> {
     await sendQueuedWelcomes(getFirestore(), send, new Date());
   } catch (e) {
     console.error('welcomeQueue', e);
+  }
+  // The J'aime of the gazette that waited the end of their hour (récit 147).
+  try {
+    await sendHeldGazetteReactions(getFirestore(), send, new Date());
+  } catch (e) {
+    console.error('gazetteReactions', e);
   }
   try {
     await sendBurstHeld(getFirestore(), sendHeld, new Date());

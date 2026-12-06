@@ -86,6 +86,10 @@ export interface Notice {
   gazetteThreadId?: string;
   /** A member named « @Prénom » (gazette): sleeps at night like the rest. */
   named?: boolean;
+  /** A new publication of the gazette told to the family (récit 147): never held back by the cap. */
+  newPost?: boolean;
+  /** « Inès a réagi à ta publication » (récit 147). */
+  reaction?: boolean;
 }
 
 export type ChangeKind = 'added' | 'edited' | 'deleted';
