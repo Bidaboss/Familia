@@ -23,20 +23,12 @@ describe('surnom (récit 114)', () => {
     await assertSucceeds(updateDoc(mine, { nickname: deleteField() }));
   });
 
-  test('with it, never their first name, profile or household', async () => {
+  test('with it, never their first name, birth date, profile or household', async () => {
     const mine = doc(as(env, ADULT), 'members/adult1');
     await assertFails(updateDoc(mine, { nickname: 'Mamie', firstName: 'Autre' }));
+    await assertFails(updateDoc(mine, { birthDate: '1960-01-01' }));
     await assertFails(updateDoc(mine, { householdId: 'h2' }));
     await assertFails(updateDoc(mine, { profile: 'childWithApp' }));
-  });
-
-  test('a member changes their own birth date, a real day only, and nobody else does', async () => {
-    const mine = doc(as(env, ADULT), 'members/adult1');
-    await assertSucceeds(updateDoc(mine, { birthDate: '1960-01-01' }));
-    await assertFails(updateDoc(mine, { birthDate: 'hier' }));
-    await assertFails(updateDoc(mine, { birthDate: 1960 }));
-    await assertFails(updateDoc(mine, { birthDate: '1960-01-01', firstName: 'Autre' }));
-    await assertFails(updateDoc(doc(as(env, OTHER_ADULT), 'members/adult1'), { birthDate: '1961-02-02' }));
   });
 
   test('nobody else sets it but the admin principal, not even a chef of the household', async () => {
