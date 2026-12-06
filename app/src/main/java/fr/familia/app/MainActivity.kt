@@ -55,6 +55,7 @@ class MainActivity : ComponentActivity() {
 
     /** The poll of a tapped notification (récits 2 bis et 2 ter). */
     private val openPollId = mutableStateOf<String?>(null)
+    private val openRecipeId = mutableStateOf<String?>(null)
 
     /** A « Rejoignez-moi » was tapped: the Accueil shows it (récit 33). */
     private val openJoinMe = mutableStateOf(false)
@@ -105,6 +106,7 @@ class MainActivity : ComponentActivity() {
             val weeklyToOpen by openWeeklyQuestionId
             val souvenirToOpen by openSouvenir
             val pollToOpen by openPollId
+            val recipeToOpen by openRecipeId
             val joinMeToOpen by openJoinMe
             val capsuleToOpen by openCapsuleId
             val recapToOpen by openRecap
@@ -141,6 +143,8 @@ class MainActivity : ComponentActivity() {
                                 onSouvenirOpened = { openSouvenir.value = false },
                                 openPollId = pollToOpen,
                                 onPollOpened = { openPollId.value = null },
+                                openRecipeId = recipeToOpen,
+                                onRecipeOpened = { openRecipeId.value = null },
                                 openJoinMe = joinMeToOpen,
                                 onJoinMeOpened = { openJoinMe.value = false },
                                 openCapsuleId = capsuleToOpen,
@@ -200,6 +204,7 @@ class MainActivity : ComponentActivity() {
                 is DeepLink.WeeklyQuestion -> openWeeklyQuestionId.value = link.id
                 DeepLink.Souvenir -> openSouvenir.value = true
                 is DeepLink.Poll -> openPollId.value = link.id
+                is DeepLink.Recipe -> openRecipeId.value = link.id
                 DeepLink.JoinMe -> {
                     openJoinMe.value = true
                     TodayOpenRequest.ask()

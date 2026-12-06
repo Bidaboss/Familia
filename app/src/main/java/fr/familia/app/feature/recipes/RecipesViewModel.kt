@@ -4,6 +4,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.RecipeRepository
+import fr.familia.app.core.family.FamilyTag
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.onStart
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Recipe
 import fr.familia.app.core.model.RecipeCategory
@@ -25,7 +28,19 @@ import kotlinx.coroutines.withTimeoutOrNull
  * A recipe of the list, with whose recipe it is (« De … »: its origin, or who noted it) and
  * [addedBy], who noted it by today's first name (« Ajoutée par … », liste v2).
  */
-data class RecipeRow(val recipe: Recipe, val origin: String?, val addedBy: String? = null)
+data class RecipeRow(
+    val recipe: Recipe,
+    val origin: String?,
+    val addedBy: String? = null,
+    /** Plusieurs familles (récit 145): the family of the recipe, for a member of several; null otherwise. */
+    val family: FamilyTag? = null,
+)
+
+/** Another family of a member of several (récit 145): its recipes and members. */
+class RecipesSource(val tag: FamilyTag, val recipes: RecipeRepository, val members: MemberRepository)
+
+/** The recipes of another family as read, with its members for « De … » and the search. */
+class OtherRecipes(val tag: FamilyTag, val family: Family, val recipes: List<Recipe>)
 
 sealed interface RecipesUiState {
     data object Loading : RecipesUiState
@@ -97,12 +112,37 @@ private data class RecipeFilters(
 class RecipesViewModel(
     recipes: RecipeRepository?,
     members: MemberRepository?,
-    memberId: String? = null,
+    private val memberId: String? = null,
     currentMemberId: String? = null,
 ) : ViewModel() {
 
     private val query = MutableStateFlow("")
     private val filters = MutableStateFlow(RecipeFilters())
+
+    /** Plusieurs familles (récit 145): the open family's mark and the member's other families. */
+    private val others = MutableStateFlow<Pair<FamilyTag?, List<RecipesSource>>>(null to emptyList())
+
+    /** The other families of a member of several, found once signed in; never for a member of one. */
+    fun setOtherFamilies(open: FamilyTag, sources: List<RecipesSource>) {
+        if (memberId == null) others.value = open to sources
+    }
+
+    /** The recipes of each other family; a family that cannot be read is left out. */
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private fun otherRecipes(): kotlinx.coroutines.flow.Flow<Pair<FamilyTag?, List<OtherRecipes>>> =
+        others.flatMapLatest { (openTag, sources) ->
+            if (sources.isEmpty()) {
+                flowOf(openTag to emptyList())
+            } else {
+                combine(
+                    sources.map { source ->
+                        combine(source.recipes.observeRecipes(), source.members.observeFamily()) { list, family -> OtherRecipes(source.tag, family, list) }
+                            .onStart<OtherRecipes?> { emit(null) }
+                            .catch { e -> if (e is CancellationException) throw e else emit(null) }
+                    },
+                ) { parts -> openTag to parts.filterNotNull() }
+            }
+        }
 
     val uiState: StateFlow<RecipesUiState> =
         if (recipes == null || members == null) {
@@ -110,7 +150,9 @@ class RecipesViewModel(
         } else {
             // My hearts; none in « Voir comme » (the rules keep them to their owner) or when unknown.
             val favorites = currentMemberId?.let { me -> recipes.observeFavorites(me).catch { e -> if (e is CancellationException) throw e else emit(emptySet()) } } ?: flowOf(emptySet())
-            combine(recipes.observeRecipes(), members.observeFamily(), query, filters, favorites) { all, family, q, f, hearts ->
+            combine(combine(recipes.observeRecipes(), otherRecipes()) { a, b -> a to b }, members.observeFamily(), query, filters, favorites) { (all, extra), family, q, f, hearts ->
+                val (openTag, elsewhere) = extra
+                val tag = openTag.takeIf { elsewhere.isNotEmpty() }
                 val book = if (memberId == null) all else all.filter { it.authorId == memberId }
                 val memberName = memberId?.let { id -> family.members.firstOrNull { it.id == id }?.firstName ?: book.firstOrNull()?.authorName ?: "" }
                 val isMine = memberId != null && memberId == currentMemberId
@@ -120,19 +162,27 @@ class RecipesViewModel(
                     .filter { f.category == null || it.category == f.category }
                     .filter { !f.favorites || it.id in hearts }
                     .filter { matches(it, q, family, withNames = memberId == null) }
-                    .map { RecipeRow(it, fromLabel(it, family), authorLabel(it, family)) }
+                    .map { RecipeRow(it, fromLabel(it, family), authorLabel(it, family), tag) } +
+                    // Plusieurs familles: the recipes of the other families, without a selector.
+                    elsewhere.flatMap { other ->
+                        other.recipes
+                            .filter { f.category == null || it.category == f.category }
+                            .filter { !f.favorites && f.authorIds.isEmpty() }
+                            .filter { matches(it, q, other.family) }
+                            .map { RecipeRow(it, fromLabel(it, other.family), authorLabel(it, other.family), other.tag) }
+                    }
                 val rows = candidates.filter { authorIds.isEmpty() || it.recipe.authorId in authorIds }
                 val me = family.members.firstOrNull { it.id == currentMemberId }
                 val ready: RecipesUiState = RecipesUiState.Ready(
                     groups = groupByCategory(rows),
                     query = q,
-                    total = book.size,
+                    total = book.size + elsewhere.sumOf { it.recipes.size },
                     memberName = memberName,
                     isMine = isMine,
                     canAdd = memberId == null || isMine,
                     category = f.category,
                     authorIds = authorIds,
-                    categories = pillCategories(book),
+                    categories = pillCategories(book + elsewhere.flatMap { it.recipes }),
                     people = if (memberId == null) pickGroups(family.members, family, me?.householdId) else emptyList(),
                     recipeCounts = book.groupingBy { it.authorId }.eachCount(),
                     candidates = candidates,

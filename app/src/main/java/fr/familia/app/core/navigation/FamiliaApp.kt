@@ -250,6 +250,9 @@ fun FamiliaApp(
     /** The poll of a tapped notification, to open. */
     openPollId: String? = null,
     onPollOpened: () -> Unit = {},
+    /** Plusieurs familles (récit 145): a recipe of the family just opened, to open. */
+    openRecipeId: String? = null,
+    onRecipeOpened: () -> Unit = {},
     openJoinMe: Boolean = false,
     onJoinMeOpened: () -> Unit = {},
     /** The time capsule of a tapped notification, to open (récit 39). */
@@ -458,6 +461,12 @@ fun FamiliaApp(
         if (openPollId != null) {
             navController.navigate(PollDetailDestination(openPollId))
             onPollOpened()
+        }
+    }
+    LaunchedEffect(openRecipeId) {
+        if (openRecipeId != null) {
+            navController.navigate(fr.familia.app.feature.recipes.RecipeDetailDestination(openRecipeId))
+            onRecipeOpened()
         }
     }
 

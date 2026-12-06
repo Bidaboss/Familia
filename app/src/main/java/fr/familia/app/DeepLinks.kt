@@ -15,6 +15,7 @@ sealed interface DeepLink {
     data class WeeklyQuestion(val id: String) : DeepLink
     data object Souvenir : DeepLink
     data class Poll(val id: String) : DeepLink
+    data class Recipe(val id: String) : DeepLink
     data object JoinMe : DeepLink
     data class Capsule(val id: String) : DeepLink
     /** The Sunday of the recap (AAAA-MM-JJ). */
@@ -47,6 +48,7 @@ fun deepLinks(extra: (String) -> String?, action: String?, scheme: String?, host
     extra(FamiliaMessagingService.EXTRA_WEEKLY_QUESTION_ID)?.let { add(DeepLink.WeeklyQuestion(it)) }
     if (extra(FamiliaMessagingService.EXTRA_SOUVENIR_KEY) != null) add(DeepLink.Souvenir)
     extra(FamiliaMessagingService.EXTRA_POLL_ID)?.let { add(DeepLink.Poll(it)) }
+    extra(FamiliaMessagingService.EXTRA_RECIPE_ID)?.let { add(DeepLink.Recipe(it)) }
     if (extra(FamiliaMessagingService.EXTRA_JOIN_ME_ID) != null) add(DeepLink.JoinMe)
     extra(FamiliaMessagingService.EXTRA_CAPSULE_ID)?.let { add(DeepLink.Capsule(it)) }
     extra(FamiliaMessagingService.EXTRA_RECAP_WEEK)?.let { add(DeepLink.Recap(it)) }

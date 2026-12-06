@@ -140,6 +140,9 @@ class FamiliaMessagingService : FirebaseMessagingService() {
 
         /** Same key as the `data` of functions/src/polls.ts. */
         const val EXTRA_POLL_ID = "pollId"
+
+        /** Plusieurs familles (récit 145): a recipe of another family, opened after the switch. */
+        const val EXTRA_RECIPE_ID = "recipeId"
         const val EXTRA_JOIN_ME_ID = "joinMeId"
 
         /** Same key as the `data` of functions/src/index.ts for a capsule notice. */
