@@ -102,6 +102,10 @@ class FirestoreMemberRepository(private val db: FirebaseFirestore) : MemberRepos
         db.collection(MEMBERS).document(memberId).update("nickname", value ?: FieldValue.delete()).await()
     }
 
+    override suspend fun saveBirthDate(memberId: String, birthDate: LocalDate?) {
+        db.collection(MEMBERS).document(memberId).update("birthDate", birthDate?.toString()).await()
+    }
+
     override fun newHouseholdId(): String = db.collection(HOUSEHOLDS).document().id
 
     override suspend fun saveHousehold(household: Household) {

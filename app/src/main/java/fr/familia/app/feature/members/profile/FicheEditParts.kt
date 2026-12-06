@@ -83,6 +83,11 @@ internal fun IdentityEdit(member: Member, edit: FicheEdit, hasCard: Boolean, onD
                 ColorChoices(form.colorIndex) { index -> onDraft(draft.copy(form = form.copy(colorIndex = index))) }
                 Text(stringResource(R.string.member_color_hint), style = MaterialTheme.typography.bodyMedium, color = ficheInkSoft())
             }
+        } else if (draft.ownBirth) {
+            val today = LocalDate.now(ZoneId.of("Europe/Paris"))
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                BirthDateField(draft.birthDate, draft.birthDate?.isAfter(today) == true, today) { date -> onDraft(draft.copy(birthDate = date)) }
+            }
         } else {
             FicheLockedRow(
                 "🎂",

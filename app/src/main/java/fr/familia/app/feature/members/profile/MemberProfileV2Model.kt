@@ -126,6 +126,9 @@ data class FicheDraft(
     val card: MemberCard,
     /** The address of the household: the admin principal's only. */
     val address: String = "",
+    /** My own birth date, which I can change myself; [ownBirth] is false on anyone else's page (the admin principal edits it in [form]). */
+    val birthDate: java.time.LocalDate? = null,
+    val ownBirth: Boolean = false,
     /** Profil, first name, birth date, household, parents and color: the admin principal's only (règle 4), null for anyone else. */
     val form: MemberForm? = null,
 )
@@ -437,6 +440,8 @@ class MemberProfileV2ViewModel(
             phone = member.phone.orEmpty(),
             card = current.card ?: MemberCard(memberId),
             address = current.household?.address.orEmpty(),
+            birthDate = member.birthDate,
+            ownBirth = memberId == readerId && !owner,
             form = if (owner) MemberForm.from(member) else null,
         )
         draftStart = start
@@ -452,6 +457,8 @@ class MemberProfileV2ViewModel(
             phone = typed.phone.take(PHONE_MAX),
             card = typed.card.copy(memberId = memberId),
             address = typed.address.take(ADDRESS_MAX),
+            birthDate = typed.birthDate.takeIf { draftStart?.ownBirth == true } ?: draftStart?.birthDate,
+            ownBirth = draftStart?.ownBirth == true,
             form = typed.form?.copy(firstName = typed.form.firstName.take(MAX_FIRST_NAME)).takeIf { draftStart?.form != null },
         )
     }
@@ -490,6 +497,10 @@ class MemberProfileV2ViewModel(
         if (phone.isNotEmpty() && !isPhone(phone)) return
         val card = typed.card.cleaned() ?: return run { failed.value = true }
         val nickname = typed.nickname.trim()
+        if (typed.ownBirth && typed.birthDate?.isAfter(java.time.LocalDate.now(java.time.ZoneId.of("Europe/Paris"))) == true) {
+            tried.value = true
+            return
+        }
         val fam = lastFamily
         val original = fam?.members?.firstOrNull { it.id == memberId }
         val adult = original?.let(::hasCoordinates) == true
@@ -513,6 +524,7 @@ class MemberProfileV2ViewModel(
                     if (member != original) add(sendWrite(WRITE_TIMEOUT) { repo.saveMember(member, original.email) })
                 } else {
                     if (repo != null && nickname != start.nickname.trim()) add(sendWrite(WRITE_TIMEOUT) { repo.saveNickname(memberId, nickname.ifEmpty { null }) })
+                    if (repo != null && typed.ownBirth && typed.birthDate != start.birthDate) add(sendWrite(WRITE_TIMEOUT) { repo.saveBirthDate(memberId, typed.birthDate) })
                     if (repo != null && adult && phone != start.phone.trim()) add(sendWrite(WRITE_TIMEOUT) { repo.savePhone(memberId, phone.ifEmpty { null }) })
                 }
                 if (repo != null && household != null) add(sendWrite(WRITE_TIMEOUT) { repo.saveHousehold(household) })

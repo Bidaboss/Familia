@@ -226,10 +226,11 @@ service cloud.firestore {
 
       // Coordonnées (récit 66): an adult sets or removes their own phone. Récit 114: anyone with the
       // app sets or removes their own surnom (« Mamie »). Nothing else of their own card: first
-      // name, birth date, profile, household and parents are the admin principal's.
+      // name, profile, household and parents are the admin principal's.
       allow update: if isMember()
         && myMemberId() == memberId
-        && changedOnly(['phone', 'nickname'])
+        && changedOnly(['phone', 'nickname', 'birthDate'])
+        && (!changedAny(['birthDate']) || nd().birthDate == null || (nd().birthDate is string && isDay(nd().birthDate)))
         && (!changedAny(['phone'])
             || (resource.data.profile == 'adult'
                 && (!('phone' in nd()) || isPhone(nd().phone))))

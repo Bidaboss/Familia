@@ -34,6 +34,7 @@ class FicheEditModelTest {
     private class Members(family: Family = TestFamily.family) : MemberRepository by FakeMembers(family) {
         val nicknames = mutableListOf<String?>()
         val phones = mutableListOf<String?>()
+        val births = mutableListOf<LocalDate?>()
         var refuse = false
         override suspend fun saveNickname(memberId: String, nickname: String?) {
             if (refuse) error("refused")
@@ -41,6 +42,9 @@ class FicheEditModelTest {
         }
         override suspend fun savePhone(memberId: String, phone: String?) {
             phones += phone
+        }
+        override suspend fun saveBirthDate(memberId: String, birthDate: LocalDate?) {
+            births += birthDate
         }
     }
 
@@ -64,12 +68,29 @@ class FicheEditModelTest {
     fun `Modifier opens on my own page only`() = runTest {
         val mine = model("adult1", "adult1")
         mine.startEdit()
-        assertEquals(FicheDraft("", "", MemberCard("adult1")), mine.edit.value!!.draft)
+        val own = TestFamily.family.members.first { it.id == "adult1" }.birthDate
+        assertEquals(FicheDraft("", "", MemberCard("adult1"), birthDate = own, ownBirth = true), mine.edit.value!!.draft)
         assertFalse(mine.edit.value!!.canSave)
 
         val theirs = model("adult1", "adult2")
         theirs.startEdit()
         assertNull(theirs.edit.value)
+    }
+
+    @Test
+    fun `I change my own birth date, never to a day to come`() = runTest {
+        val members = Members()
+        val vm = model("adult1", "adult1", members)
+        vm.startEdit()
+        vm.updateDraft(vm.edit.value!!.draft.copy(birthDate = LocalDate.of(2030, 1, 1)))
+        vm.saveEdit()
+        runCurrent()
+        assertTrue(members.births.isEmpty())
+        vm.updateDraft(vm.edit.value!!.draft.copy(birthDate = LocalDate.of(1961, 3, 4)))
+        vm.saveEdit()
+        runCurrent()
+        assertEquals(listOf<LocalDate?>(LocalDate.of(1961, 3, 4)), members.births)
+        assertNull(vm.edit.value)
     }
 
     @Test
