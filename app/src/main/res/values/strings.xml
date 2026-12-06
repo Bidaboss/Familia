@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Familia</string>
+    <!-- The name under the icon. « Familia Test » in the test APK (src/essai). -->
+    <string name="launcher_name">Familia</string>
 
     <string name="nav_planning">Planning</string>
     <string name="nav_members">Famille</string>

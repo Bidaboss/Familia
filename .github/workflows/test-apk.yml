@@ -1,0 +1,180 @@
+name: APK de test
+
+# Run by hand from the Actions tab ("Run workflow"), from any branch: main, or the branch of a pull
+# request to try it before it is merged (docs/apk-de-test.md). It builds « Familia Test », the
+# release build installed NEXT TO the family's Familia (fr.familia.app.test, signed with the test
+# key). It never touches the family: no release key, no change to config/app, and never the Drive
+# folder of the family (FAMILIA_DOWNLOAD_URL is not given to it). The APK goes to the artifact
+# « familia-test-apk », and to the separate Drive folder FAMILIA_TEST_DOWNLOAD_URL if that secret
+# exists. Same Firebase project as Familia (DEV-1): what is done in Familia Test is real.
+on:
+  workflow_dispatch:
+  # TEMPORAIRE, retiré avant la relecture : vérifier le workflow sur la branche de la PR.
+  push:
+    branches: [claude/project-thread-vntarp]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test-apk:
+    name: Build Familia Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Each secret is given only to the steps of ours that need it, never to the external actions
+    # (checkout, setup-java, setup-gradle, upload-artifact).
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The whole history, to number the version like « APK de publication ».
+          fetch-depth: 0
+
+      # Same numbers as « APK de publication » would give this commit, so « Quoi de neuf ? » behaves
+      # like in the family's app. The name ends with the commit, then « -test » (app/build.gradle.kts).
+      - name: Number the version
+        run: |
+          code=$(git rev-list --count HEAD)
+          base=$(git log -1 --format=%H -- VERSION)
+          short=$(git rev-parse --short=7 HEAD)
+          name="$(tr -d '[:space:]' < VERSION).$(git rev-list --count "$base"..HEAD)-$short"
+          branch=$(printf '%s' "$GITHUB_REF_NAME" | tr -c 'A-Za-z0-9._-' '-' | cut -c1-40)
+          {
+            echo "VERSION_CODE=$code"
+            echo "FAMILIA_VERSION_NAME=$name"
+            echo "APK_FILE=familia-test-$branch-$short.apk"
+          } >> "$GITHUB_ENV"
+          echo "Version numéro $code, nom $name-test, branche $GITHUB_REF_NAME"
+
+      - name: Check that everything needed is there
+        env:
+          FAMILIA_TEST_KEYSTORE_BASE64: ${{ secrets.FAMILIA_TEST_KEYSTORE_BASE64 }}
+          FAMILIA_TEST_KEYSTORE_PASSWORD: ${{ secrets.FAMILIA_TEST_KEYSTORE_PASSWORD }}
+          FAMILIA_TEST_KEY_ALIAS: ${{ secrets.FAMILIA_TEST_KEY_ALIAS }}
+          FAMILIA_TEST_KEY_PASSWORD: ${{ secrets.FAMILIA_TEST_KEY_PASSWORD }}
+        run: |
+          missing=0
+          # The test key: without it each APK would have a new key, and could not update the last one.
+          for name in FAMILIA_TEST_KEYSTORE_BASE64 FAMILIA_TEST_KEYSTORE_PASSWORD FAMILIA_TEST_KEY_ALIAS FAMILIA_TEST_KEY_PASSWORD; do
+            if [ -z "${!name}" ]; then
+              echo "::error::Le secret GitHub $name manque (Settings, Secrets and variables, Actions)."
+              missing=1
+            fi
+          done
+          if [ ! -f app/google-services.json ]; then
+            echo "::error::app/google-services.json manque : sans lui, l'appli n'a pas de données (docs/firebase-setup.md)."
+            missing=1
+          fi
+          exit $missing
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Restore the test key
+        env:
+          FAMILIA_TEST_KEYSTORE_BASE64: ${{ secrets.FAMILIA_TEST_KEYSTORE_BASE64 }}
+        run: |
+          echo "$FAMILIA_TEST_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/familia-test.jks"
+          echo "FAMILIA_TEST_KEYSTORE_PATH=$RUNNER_TEMP/familia-test.jks" >> "$GITHUB_ENV"
+
+      # No FAMILIA_DOWNLOAD_URL and no MAPBOX_PUBLIC_TOKEN: the artifact can be downloaded by anyone
+      # signed in to GitHub (public repository, audit 2.4), like the test APKs of the pull requests.
+      - name: Build Familia Test
+        env:
+          FAMILIA_TEST_KEYSTORE_PASSWORD: ${{ secrets.FAMILIA_TEST_KEYSTORE_PASSWORD }}
+          FAMILIA_TEST_KEY_ALIAS: ${{ secrets.FAMILIA_TEST_KEY_ALIAS }}
+          FAMILIA_TEST_KEY_PASSWORD: ${{ secrets.FAMILIA_TEST_KEY_PASSWORD }}
+        run: scripts/gradle-reessai.sh assembleEssai -PfamiliaVersionCode="$VERSION_CODE" -PfamiliaVersionName="$FAMILIA_VERSION_NAME"
+
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/familia-test.jks"
+
+      - name: Check the APK and name the file
+        run: |
+          apk=app/build/outputs/apk/essai/app-essai.apk
+          if [ ! -f "$apk" ]; then
+            echo "::error::L'APK signé n'a pas été produit (le fichier est-il resté non signé ?)."
+            exit 1
+          fi
+          aapt=$(ls "$ANDROID_HOME"/build-tools/*/aapt2 | sort -V | tail -n 1)
+          badging=$("$aapt" dump badging "$apk")
+          package=$(printf '%s\n' "$badging" | grep -oP "package: name='\K[^']+")
+          label=$(printf '%s\n' "$badging" | grep -oP "application-label:'\K[^']+")
+          version=$(printf '%s\n' "$badging" | grep -oP "versionName='\K[^']+")
+          # The safety of the family: this APK must never be able to replace Familia.
+          if [ "$package" != "fr.familia.app.test" ]; then
+            echo "::error::L'APK de test porte le nom $package au lieu de fr.familia.app.test : arrêt."
+            exit 1
+          fi
+          apksigner=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -n 1)
+          mkdir -p out
+          cp "$apk" "out/$APK_FILE"
+          echo "APK_PATH=$PWD/out/$APK_FILE" >> "$GITHUB_ENV"
+          {
+            echo "### $label $version"
+            echo "- Branche : \`$GITHUB_REF_NAME\`, commit \`$(git rev-parse --short=7 HEAD)\`"
+            echo "- Paquet : \`$package\` (s'installe à côté de Familia, sans la remplacer)"
+            echo "- Taille : $(du -h "$apk" | cut -f1)"
+            echo "- Données : les vraies données de la famille. Ce que tu publies ici, la famille le voit."
+            echo ""
+            echo "Empreinte de la clé de test :"
+            echo '```'
+            "$apksigner" verify --print-certs "$apk" | grep -E "SHA-1|SHA-256" | head -n 2
+            echo '```'
+            echo "L'APK est dans l'artefact **familia-test-apk** ci-dessous, gardé 3 jours."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: familia-test-apk
+          path: out/*.apk
+          retention-days: 3
+
+      # Optional: the separate Drive folder « Familia Test » (docs/apk-de-test.md), easier to open from
+      # the phone than a GitHub artifact. Never the family's folder.
+      - name: Check the Drive folder of the tests
+        id: drive
+        env:
+          FAMILIA_TEST_DOWNLOAD_URL: ${{ secrets.FAMILIA_TEST_DOWNLOAD_URL }}
+          FAMILIA_DOWNLOAD_URL: ${{ secrets.FAMILIA_DOWNLOAD_URL }}
+        run: |
+          test_folder=$(printf '%s' "$FAMILIA_TEST_DOWNLOAD_URL" | grep -oP 'drive/folders/\K[A-Za-z0-9_-]+' || true)
+          family_folder=$(printf '%s' "$FAMILIA_DOWNLOAD_URL" | grep -oP 'drive/folders/\K[A-Za-z0-9_-]+' || true)
+          if [ -z "$test_folder" ]; then
+            echo "Pas de secret FAMILIA_TEST_DOWNLOAD_URL : l'APK reste dans l'artefact (docs/apk-de-test.md)."
+            echo "- Pas de dossier Drive de test : télécharge l'artefact (docs/apk-de-test.md pour en ajouter un)." >> "$GITHUB_STEP_SUMMARY"
+            echo "deposit=false" >> "$GITHUB_OUTPUT"
+          elif [ "$test_folder" = "$family_folder" ]; then
+            echo "::error::FAMILIA_TEST_DOWNLOAD_URL est le dossier Drive de la famille. Donne-lui un dossier à part (docs/apk-de-test.md)."
+            exit 1
+          else
+            echo "deposit=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: ${{ steps.drive.outputs.deposit == 'true' }}
+        with:
+          node-version: "22"
+
+      - name: Put the APK in the Drive folder of the tests
+        if: ${{ steps.drive.outputs.deposit == 'true' }}
+        env:
+          FIREBASE_SECRET_ACCOUNT: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
+          FAMILIA_TEST_DOWNLOAD_URL: ${{ secrets.FAMILIA_TEST_DOWNLOAD_URL }}
+        run: |
+          key="$RUNNER_TEMP/firebase-key.json"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$FIREBASE_SECRET_ACCOUNT" > "$key"
+          FOLDER_ID=$(printf '%s' "$FAMILIA_TEST_DOWNLOAD_URL" | grep -oP 'drive/folders/\K[A-Za-z0-9_-]+')
+          FOLDER_ID="$FOLDER_ID" GOOGLE_APPLICATION_CREDENTIALS="$key" \
+            node scripts/deposit-test-apk.mjs
+          echo "- Déposé dans le dossier Drive « Familia Test » sous le nom \`$APK_FILE\`." >> "$GITHUB_STEP_SUMMARY"
