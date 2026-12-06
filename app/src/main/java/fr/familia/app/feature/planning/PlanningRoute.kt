@@ -1,6 +1,7 @@
 package fr.familia.app.feature.planning
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import fr.familia.app.feature.custody.rememberCustody
@@ -51,6 +52,10 @@ fun PlanningRoute(
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val screenContext = LocalContext.current
+    // Plusieurs familles (récit 145): a member of several families sees the events of each.
+    LaunchedEffect(container, currentMember.email) {
+        loadOtherFamilies(container, currentMember)?.let { (open, sources) -> viewModel.setOtherFamilies(open, sources) }
+    }
     // Récit 135: shown of course in the Planning of the household of the calendar of custody only
     // (l'admin, 30/11); the other households see it on the member's page.
     val custody = rememberCustody(container)
@@ -74,5 +79,7 @@ fun PlanningRoute(
         startDay = startDay,
         onStartShown = onStartShown,
         custody = shownCustody,
+        onFamilyFilter = viewModel::setFamilyFilter,
+        onOpenOtherEvent = { familyId, eventId -> openInFamily(screenContext, container, familyId, eventId) },
     )
 }

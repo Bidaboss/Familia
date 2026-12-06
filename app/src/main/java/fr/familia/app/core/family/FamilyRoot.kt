@@ -20,9 +20,11 @@ import com.google.firebase.firestore.WriteBatch
 class FamilyRoot(
     val db: FirebaseFirestore,
     private val open: OpenFamily? = null,
+    /** A root bound to one family whatever is open (another family of a member of several). */
+    private val fixed: String? = null,
 ) {
     /** The open family, [ROOT_FAMILY] for the family of today. */
-    val familyId: String get() = open?.familyId?.takeIf { it != ROOT_FAMILY } ?: ROOT_FAMILY
+    val familyId: String get() = fixed ?: open?.familyId?.takeIf { it != ROOT_FAMILY } ?: ROOT_FAMILY
 
     /** Opens another family: only before the screens start (sign-in), or followed by their restart. */
     fun openFamily(familyId: String?) {

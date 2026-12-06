@@ -69,6 +69,12 @@ interface AppContainer {
     /** Opens [familyId] for the next start; the caller restarts the app ([restartOnFamily]). */
     fun openFamily(familyId: String?) {}
 
+    /**
+     * The repositories of another family of the member ([familyId]), for the modules that show
+     * both families (récit 145): reads and writes go to that family only. Null when unavailable.
+     */
+    fun forFamily(familyId: String): AppContainer? = null
+
     val authRepository: AuthRepository?
     val memberRepository: MemberRepository?
     val linkPreviewRepository: LinkPreviewRepository
@@ -209,7 +215,13 @@ interface AppContainer {
 }
 
 /** The real container, on Firebase. */
-class FirebaseAppContainer(context: Context) : AppContainer {
+class FirebaseAppContainer(
+    context: Context,
+    /** Plusieurs familles (récit 145): a container bound to this family ([forFamily]); null: the open one. */
+    private val fixedFamily: String? = null,
+    /** The Firestore of the main container, for a [fixedFamily] one: its settings are set once only. */
+    private val sharedFirestore: FirebaseFirestore? = null,
+) : AppContainer {
 
     private val appContext: Context = context.applicationContext
 
@@ -217,6 +229,7 @@ class FirebaseAppContainer(context: Context) : AppContainer {
 
     private val firestore: FirebaseFirestore? by lazy {
         if (!firebaseReady) return@lazy null
+        if (sharedFirestore != null) return@lazy sharedFirestore
         FirebaseFirestore.getInstance().apply {
             // Keeps the planning readable offline and queues writes until the network is back.
             firestoreSettings = firestoreSettings { setLocalCacheSettings(persistentCacheSettings {}) }
@@ -232,7 +245,15 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     }
 
     /** Every repository reads and writes the open family through this root. */
-    private val familyRoot: FamilyRoot? by lazy { firestore?.let { FamilyRoot(it, openFamilyStore) } }
+    private val familyRoot: FamilyRoot? by lazy { firestore?.let { FamilyRoot(it, openFamilyStore, fixedFamily) } }
+
+    private val otherFamilies = mutableMapOf<String, AppContainer>()
+
+    override fun forFamily(familyId: String): AppContainer? = when {
+        familyId == openFamilyId -> this
+        fixedFamily != null -> null
+        else -> synchronized(otherFamilies) { otherFamilies.getOrPut(familyId) { FirebaseAppContainer(appContext, familyId, firestore) } }
+    }
 
     override val familiesRepository: FamiliesRepository? by lazy { familyRoot?.let { FirestoreFamiliesRepository(it) } }
 
