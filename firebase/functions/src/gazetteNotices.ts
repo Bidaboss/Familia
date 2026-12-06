@@ -249,6 +249,8 @@ async function sendReactions(db: Firestore, send: Sender, threadId: string, auth
 export async function notifyGazetteReactions(
   db: Firestore, send: Sender, threadId: string, before: Record<string, unknown> | undefined, after: Record<string, unknown> | undefined, now: Date = noticeTime(),
 ): Promise<number> {
+  // The server writes the thread too (commentCount, last): nothing new, no read.
+  if (newReactors(before, after, '').length === 0) return 0;
   const authorId = await postAuthor(db, threadId);
   if (!authorId) return 0;
   const added = newReactors(before, after, authorId);

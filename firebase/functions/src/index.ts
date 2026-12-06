@@ -1015,6 +1015,13 @@ export const arrivalReminder = onSchedule({ schedule: '*/15 * * * *', timeZone: 
   } catch (e) {
     console.error('tripPhotoDigests', e);
   }
+  // The J'aime of the gazette that waited the end of their hour (récit 147): every quarter, so
+  // never more than 1 h 15 after the first.
+  try {
+    await sendHeldGazetteReactions(getFirestore(), send, new Date());
+  } catch (e) {
+    console.error('gazetteReactions', e);
+  }
   if (isHalfHourRun(new Date())) await everyHalfHour();
 });
 
@@ -1066,12 +1073,6 @@ async function everyHalfHour(): Promise<void> {
     await sendQueuedWelcomes(getFirestore(), send, new Date());
   } catch (e) {
     console.error('welcomeQueue', e);
-  }
-  // The J'aime of the gazette that waited the end of their hour (récit 147).
-  try {
-    await sendHeldGazetteReactions(getFirestore(), send, new Date());
-  } catch (e) {
-    console.error('gazetteReactions', e);
   }
   try {
     await sendBurstHeld(getFirestore(), sendHeld, new Date());
