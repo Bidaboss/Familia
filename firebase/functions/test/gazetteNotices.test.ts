@@ -5,9 +5,10 @@ import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import {
-  GazetteCommentData, gazetteCommentMessages, gazettePostMentionMessage, gazetteTag, gazetteThreadViewers,
-  notifyGazetteComment, notifyGazettePostMentions,
+  GazetteCommentData, gazetteCommentMessages, gazetteNewPostMessage, gazettePostMentionMessage, gazetteReactionTitle, gazetteTag,
+  gazetteThreadViewers, newReactors, notifyGazetteComment, notifyGazettePostMentions, notifyGazetteReactions, sendHeldGazetteReactions,
 } from '../src/gazetteNotices';
+import { cappable } from '../src/prefs';
 import type { Notice } from '../src/logic';
 import type { Sender } from '../src/store';
 
@@ -86,6 +87,41 @@ describe('who is told of a publication', () => {
   });
 });
 
+describe('a new publication and the reactions (récit 147)', () => {
+  const post = { ...byCamille, text: 'Au parc avec @Inès', mentionIds: ['ines'] };
+
+  test('the whole family hears of a new publication, but its author and who it names', () => {
+    const message = gazetteNewPostMessage('p1', post, everyone);
+    assert.deepEqual(message?.recipientIds, ['jules', 'lou', 'noe']);
+    assert.equal(message?.notice.title, 'Camille a publié dans la gazette');
+    assert.equal(message?.notice.body, 'Au parc avec @Inès');
+    assert.equal(message?.notice.gazetteThreadId, 'post:p1');
+    assert.equal(message?.notice.channel, 'comments');
+  });
+
+  test('a new publication is never held back by the cap of 3 an hour, a comment is', () => {
+    assert.equal(cappable(gazetteNewPostMessage('p1', post, everyone)!.notice), false);
+    assert.equal(cappable(gazetteCommentMessages('post:p1', comment(), everyone, [], byCamille)[0].notice), true);
+  });
+
+  test('only the new reactions count, never one\'s own', () => {
+    assert.deepEqual(newReactors({ ines: '❤️' }, { ines: '😂', jules: '❤️', camille: '❤️', lou: '👏' }, 'camille'), ['jules', 'lou']);
+    assert.deepEqual(newReactors({ ines: '❤️' }, {}, 'camille'), []);
+    assert.deepEqual(newReactors(undefined, { ines: '❤️' }, 'camille'), ['ines']);
+  });
+
+  test('« Inès a réagi », « Inès et 2 autres ont réagi »', () => {
+    assert.equal(gazetteReactionTitle(['Inès']), 'Inès a réagi à ta publication');
+    assert.equal(gazetteReactionTitle(['Inès', 'Jules']), 'Inès et 1 autre ont réagi à ta publication');
+    assert.equal(gazetteReactionTitle(['Inès', 'Jules', 'Lou']), 'Inès et 2 autres ont réagi à ta publication');
+  });
+
+  test('who reacted follows the comments', () => {
+    const messages = gazetteCommentMessages('post:p1', comment(), everyone, ['lou'], byCamille);
+    assert.deepEqual(messages.map((m) => m.recipientIds), [['camille'], ['lou']]);
+  });
+});
+
 describe('against the emulator', () => {
   const app = initializeApp({ projectId: 'demo-familia' }, 'gazetteNotices');
   const db = getFirestore(app);
@@ -103,7 +139,7 @@ describe('against the emulator', () => {
   }
 
   beforeEach(async () => {
-    for (const c of ['members', 'gazettePosts', 'gazetteThreads', 'trips', 'helpRequests', 'quietQueue', 'whoIsIt', 'polls']) await db.recursiveDelete(db.collection(c));
+    for (const c of ['members', 'gazettePosts', 'gazetteThreads', 'trips', 'helpRequests', 'quietQueue', 'whoIsIt', 'polls', 'gazetteReactNotices', 'notifyLog', 'burstQueue']) await db.recursiveDelete(db.collection(c));
     for (const id of people) {
       await db.doc(`members/${id}`).set({ firstName: id, profile: 'adult', householdId: 'h1', parentIds: [] });
       await db.doc(`members/${id}/devices/phone-${id}`).set({});
@@ -166,7 +202,61 @@ describe('against the emulator', () => {
   test('a publication tells who it names, never a child without the app', async () => {
     const { sent, send } = fakeSender();
     await notifyGazettePostMentions(db, send, 'p2', undefined, { ...byCamille, text: 'Coucou', mentionIds: ['jules', 'nina'] }, NOON);
-    assert.deepEqual(sent.map(([token]) => token), ['phone-jules']);
+    assert.deepEqual(sent.filter(([, n]) => n.named).map(([token]) => token), ['phone-jules']);
+    assert.ok(!sent.some(([token]) => token === 'phone-nina'));
     assert.equal(sent[0][1].tag, gazetteTag('post:p2'));
+  });
+
+  test('a new publication rings for the whole family at noon, an edit does not again', async () => {
+    const { sent, send } = fakeSender();
+    const post = { ...byCamille, text: 'Coucou', mentionIds: [] };
+    await notifyGazettePostMentions(db, send, 'p2', undefined, post, NOON);
+    assert.deepEqual(sent.map(([token, n]) => [token, n.title]), [
+      ['phone-ines', 'Camille a publié dans la gazette'],
+      ['phone-jules', 'Camille a publié dans la gazette'],
+      ['phone-noe', 'Camille a publié dans la gazette'],
+    ]);
+    sent.length = 0;
+    await notifyGazettePostMentions(db, send, 'p2', post, { ...post, text: 'Coucou !' }, NOON);
+    assert.equal(sent.length, 0);
+  });
+
+  test('at night a new publication waits for 8 h', async () => {
+    const { sent, send } = fakeSender();
+    await notifyGazettePostMentions(db, send, 'p2', undefined, { ...byCamille, text: 'Bonne nuit', mentionIds: [] }, NIGHT);
+    assert.equal(sent.length, 0);
+    const held = (await db.doc('quietQueue/jules').get()).get('items') as { title: string }[];
+    assert.deepEqual(held.map((n) => n.title), ['Camille a publié dans la gazette']);
+  });
+
+  test('a comment reaches who reacted too', async () => {
+    const { sent, send } = fakeSender();
+    await db.doc('gazetteThreads/post:p1').set({ reactions: { noe: '❤️' } });
+    await notifyGazetteComment(db, send, 'post:p1', 'c1', comment(), NOON);
+    assert.deepEqual(sent.map(([token]) => token), ['phone-camille', 'phone-ines', 'phone-noe']);
+  });
+
+  test('the first reaction rings at once, the next of the hour wait and go together', async () => {
+    const { sent, send } = fakeSender();
+    await notifyGazetteReactions(db, send, 'post:p1', {}, { ines: '❤️' }, NOON);
+    assert.deepEqual(sent.map(([token, n]) => [token, n.title]), [['phone-camille', 'ines a réagi à ta publication']]);
+    sent.length = 0;
+    const later = new Date(NOON.getTime() + 10 * 60 * 1000);
+    await notifyGazetteReactions(db, send, 'post:p1', { ines: '❤️' }, { ines: '❤️', jules: '😂' }, later);
+    await notifyGazetteReactions(db, send, 'post:p1', { ines: '❤️', jules: '😂' }, { ines: '❤️', jules: '😂', noe: '👏' }, later);
+    assert.equal(sent.length, 0);
+    await db.doc('gazetteThreads/post:p1').set({ reactions: { ines: '❤️', jules: '😂', noe: '👏' } });
+    await sendHeldGazetteReactions(db, send, new Date(NOON.getTime() + 30 * 60 * 1000));
+    assert.equal(sent.length, 0);
+    await sendHeldGazetteReactions(db, send, new Date(NOON.getTime() + 61 * 60 * 1000));
+    assert.deepEqual(sent.map(([token, n]) => [token, n.title]), [['phone-camille', 'jules et 1 autre ont réagi à ta publication']]);
+  });
+
+  test('one\'s own reaction, a reaction on another card, a reaction taken back tell nobody', async () => {
+    const { sent, send } = fakeSender();
+    await notifyGazetteReactions(db, send, 'post:p1', {}, { camille: '❤️' }, NOON);
+    await notifyGazetteReactions(db, send, 'event:e1', {}, { ines: '❤️' }, NOON);
+    await notifyGazetteReactions(db, send, 'post:p1', { ines: '❤️' }, {}, NOON);
+    assert.equal(sent.length, 0);
   });
 });
