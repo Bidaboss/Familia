@@ -2,6 +2,7 @@ package fr.familia.app.core.family
 
 import android.content.Context
 import android.os.Bundle
+import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.notifications.FamiliaMessagingService
@@ -43,7 +44,7 @@ suspend fun familyTagOf(container: AppContainer, familyId: String): FamilyTag {
     } catch (e: Exception) {
         null
     }
-    val fallback = if (familyId == FamilyRoot.ROOT_FAMILY) "Ma famille" else "Autre famille"
+    val fallback = container.text(if (familyId == FamilyRoot.ROOT_FAMILY) R.string.family_tag_mine else R.string.family_tag_other).orEmpty()
     return FamilyTag(familyId, card?.name?.takeIf { it.isNotBlank() } ?: fallback, card?.colorIndex ?: 0)
 }
 

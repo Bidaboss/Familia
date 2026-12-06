@@ -1021,7 +1021,7 @@ private fun FamilyChip(label: String, colorIndex: Int?, on: Boolean, onClick: ()
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         modifier = Modifier
-            .heightIn(min = 48.dp)
+            .heightIn(min = 56.dp)
             .planningGlass(radius = 24.dp)
             .then(if (on) Modifier.border(2.dp, color, RoundedCornerShape(24.dp)) else Modifier)
             .clickable(role = Role.Button, onClick = onClick)

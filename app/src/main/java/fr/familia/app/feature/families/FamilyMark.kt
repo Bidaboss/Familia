@@ -24,6 +24,6 @@ fun FamilyMark(tag: FamilyTag, modifier: Modifier = Modifier) {
     val color = familyColor(tag.colorIndex)
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         Box(Modifier.size(9.dp).background(color, CircleShape))
-        Text(tag.name, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = color)
+        Text(tag.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color)
     }
 }

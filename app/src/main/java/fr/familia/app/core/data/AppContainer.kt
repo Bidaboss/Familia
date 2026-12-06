@@ -63,6 +63,9 @@ interface AppContainer {
     /** Plusieurs familles (récit 145): the family cards, for the admin principal. */
     val familiesRepository: FamiliesRepository? get() = null
 
+    /** A text of the app, in the phone's language; null without Android (tests, previews). */
+    fun text(id: Int): String? = null
+
     /** The open family, « racine » for the family of today. */
     val openFamilyId: String get() = FamilyRoot.ROOT_FAMILY
 
@@ -254,6 +257,8 @@ class FirebaseAppContainer(
         fixedFamily != null -> null
         else -> synchronized(otherFamilies) { otherFamilies.getOrPut(familyId) { FirebaseAppContainer(appContext, familyId, firestore) } }
     }
+
+    override fun text(id: Int): String? = appContext.getString(id)
 
     override val familiesRepository: FamiliesRepository? by lazy { familyRoot?.let { FirestoreFamiliesRepository(it) } }
 

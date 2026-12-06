@@ -223,6 +223,8 @@
     <string name="administration_tile_families_help">Créer et ouvrir une autre famille</string>
     <string name="planning_families_both">Les deux</string>
     <string name="planning_families_all">Toutes</string>
+    <string name="family_tag_mine">Ma famille</string>
+    <string name="family_tag_other">Autre famille</string>
     <string name="families_title">Familles</string>
     <string name="families_switch">Ouvrir la gazette de %1$s</string>
     <string name="families_open">Ouverte</string>
