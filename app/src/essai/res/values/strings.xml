@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The name under the icon of the test APK (workflow « APK de test »), so it is never mistaken for
+     the family's Familia. Only the launcher name: the share images keep « Familia ». -->
+<resources>
+    <string name="launcher_name">Familia Test</string>
+</resources>

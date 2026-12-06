@@ -90,6 +90,22 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             if (signingValue("FAMILIA_KEYSTORE_PATH") != null) signingConfig = signingConfigs.getByName("release")
         }
+        // « Familia Test » (06/12): the release build, same speed and same R8, installed next to the
+        // family's app. It takes the id and the test key of the debug APKs (fr.familia.app.test), so it
+        // can never replace Familia, and it is named « Familia Test » on the phone (src/essai). Built
+        // only by the workflow « APK de test »: no Drive link, so it never offers « Mettre à jour », and
+        // nothing is announced to the family. Same Firebase project as Familia (DEV-1).
+        create("essai") {
+            initWith(getByName("release"))
+            applicationIdSuffix = ".test"
+            versionNameSuffix = "-test"
+            matchingFallbacks += listOf("release")
+            signingConfig = if (signingValue("FAMILIA_TEST_KEYSTORE_PATH") != null) {
+                signingConfigs.getByName("test")
+            } else {
+                null
+            }
+        }
     }
 
     compileOptions {

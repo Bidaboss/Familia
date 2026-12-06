@@ -52,6 +52,7 @@ L'API Google Drive s'active toute seule au premier lancement. Ce lancement atten
 - **L'ordre des étapes protège la famille :** l'APK est déposé sur le Drive avant d'être annoncé. Si le dépôt échoue, personne ne voit l'encadré.
 - **Copie de secours :** l'APK reste téléchargeable 30 jours dans l'artefact **familia-apk** de l'exécution.
 - **Les APK de test** des pull requests ont une autre clé et un autre nom (`fr.familia.app.test`). Ils ne peuvent pas remplacer l'appli de la famille.
+- **Essayer avant de publier :** le workflow **APK de test** fabrique « Familia Test », installée à côté de Familia, sans rien annoncer à la famille (`docs/apk-de-test.md`).
 - **En cas d'échec,** le message dit ce qui manque : un secret, le partage du dossier, ou un deuxième APK dans le dossier.
 - **Coût :** environ 8 minutes de GitHub Actions par publication, sous le plafond de 5 $.
 
