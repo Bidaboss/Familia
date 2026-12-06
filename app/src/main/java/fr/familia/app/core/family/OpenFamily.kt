@@ -1,5 +1,6 @@
 package fr.familia.app.core.family
 
+import android.content.Context
 import android.content.SharedPreferences
 
 /**
@@ -22,7 +23,14 @@ class OpenFamily(private val prefs: SharedPreferences) {
         prefs.edit().apply { if (id == null) remove(KEY) else putString(KEY, id) }.commit()
     }
 
-    private companion object {
-        const val KEY = "familyId"
+    /** The folder of the open family, "" for the family of today, "families/{fid}/" otherwise. */
+    val folder: String get() = cached?.let { "${FamilyRoot.FAMILIES}/$it/" }.orEmpty()
+
+    companion object {
+        const val PREFS = "open-family"
+        private const val KEY = "familyId"
+
+        /** For the workers that run outside the screens (videos sent in the background). */
+        fun of(context: Context): OpenFamily = OpenFamily(context.getSharedPreferences(PREFS, Context.MODE_PRIVATE))
     }
 }

@@ -2,6 +2,7 @@ package fr.familia.app.core.data
 
 import fr.familia.app.core.family.FamiliesRepository
 import fr.familia.app.core.family.FamilyRoot
+import fr.familia.app.core.family.FamilyStorage
 import fr.familia.app.core.family.FirestoreFamiliesRepository
 import fr.familia.app.core.family.OpenFamily
 import fr.familia.app.core.money.ExchangeRates
@@ -227,7 +228,7 @@ class FirebaseAppContainer(context: Context) : AppContainer {
 
     /** Plusieurs familles (récit 145): the open family, remembered on the phone. */
     private val openFamilyStore: OpenFamily by lazy {
-        OpenFamily(appContext.getSharedPreferences("open-family", Context.MODE_PRIVATE))
+        OpenFamily.of(appContext)
     }
 
     /** Every repository reads and writes the open family through this root. */
@@ -314,22 +315,22 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     /** Photos of the good news and the trips, in Cloud Storage (firebase/storage.rules). */
     override val photoStorage: PhotoStorage? by lazy {
         if (firebaseReady) {
-            FirebasePhotoStorage(FirebaseStorage.getInstance(), photoLinks, CoilSentPhotoCache(appContext))
+            FirebasePhotoStorage(FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore), photoLinks, CoilSentPhotoCache(appContext))
         } else {
             null
         }
     }
 
     override val tripDocumentRepository: TripDocumentRepository? by lazy {
-        familyRoot?.let { FirestoreTripDocumentRepository(it, FirebaseStorage.getInstance()) }
+        familyRoot?.let { FirestoreTripDocumentRepository(it, FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore)) }
     }
 
     override val tripVoiceNoteRepository: TripVoiceNoteRepository? by lazy {
-        familyRoot?.let { FirestoreTripVoiceNoteRepository(it, FirebaseStorage.getInstance()) }
+        familyRoot?.let { FirestoreTripVoiceNoteRepository(it, FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore)) }
     }
 
     override val tripFilmRepository: TripFilmRepository? by lazy {
-        familyRoot?.let { FirestoreTripFilmRepository(it, FirebaseStorage.getInstance()) }
+        familyRoot?.let { FirestoreTripFilmRepository(it, FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore)) }
     }
 
     override val tripStoryRepository: TripStoryRepository? by lazy {
@@ -337,7 +338,7 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     }
 
     override val tripEndFilmRepository: TripEndFilmRepository? by lazy {
-        familyRoot?.let { FirestoreTripEndFilmRepository(it, FirebaseStorage.getInstance()) }
+        familyRoot?.let { FirestoreTripEndFilmRepository(it, FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore)) }
     }
 
     private val photoLinks: PhotoLinks by lazy {

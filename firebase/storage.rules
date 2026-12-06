@@ -20,9 +20,25 @@ service firebase.storage {
         && request.auth.token.email_verified == true;
     }
 
-    function docPath(path) {
-      return /databases/(default)/documents/$(path);
+    // Plusieurs familles (récit 145): a file of another family than today's lives under
+    // families/{fid}/ (same folders), and its rights come from that family's documents
+    // (firestore.rules, fd()). A read of a missing file is checked against the family of today.
+    function objectName() {
+      return request.resource != null ? request.resource.name : (resource != null ? resource.name : '');
     }
+
+    function familyFolder() {
+      let parts = objectName().split('/');
+      return parts.size() > 2 && parts[0] == 'families' ? 'families/' + parts[1] + '/' : '';
+    }
+
+    function docPath(path) {
+      return /databases/(default)/documents/$(familyFolder() + path);
+    }
+
+    // Each folder is declared once, prefixed by {f=**}: it answers at the root (the family of
+    // today) and under families/{fid}/. A deeper path borrows the rights of the family it is in,
+    // so it never opens anything of another family.
 
     function emailIndexPath() {
       return docPath('memberEmails/' + request.auth.token.email.lower());
@@ -70,7 +86,7 @@ service firebase.storage {
     // deletes them with the publication, whoever removes it (récit 121). A video (récit 120) is
     // {videoId}.mp4, 20 Mo at most, with its thumbnail {videoId}-thumb.jpg; it may arrive after the
     // document, sent again from where it stopped when the network comes back.
-    match /gazettePosts/{authorId}/{postId}/{fileName} {
+    match /{f=**}/gazettePosts/{authorId}/{postId}/{fileName} {
       allow read: if isMember();
       allow create: if isMember()
         && resource == null
@@ -86,7 +102,7 @@ service firebase.storage {
     // its thumbnail {photoId}-thumb.jpg, about 30 KB. The author sends the photos before writing
     // the document goodNews/{postId}, so the rules only check that the folder is theirs. A photo
     // is never replaced. The Cloud Function deletes the photos of a removed good news.
-    match /goodNews/{authorId}/{postId}/{fileName} {
+    match /{f=**}/goodNews/{authorId}/{postId}/{fileName} {
       allow read: if isMember();
       allow create: if isMember()
         && resource == null
@@ -110,14 +126,14 @@ service firebase.storage {
 
     // The owner of the family, as in firestore.rules (config/family.ownerMemberId).
     function isOwner() {
-      return firestore.get(docPath('config/family')).data.ownerMemberId == myMemberId();
+      return firestore.get(/databases/(default)/documents/config/family).data.ownerMemberId == myMemberId();
     }
 
     // « Une idée ? Un souci ? » (PRD, récit 6 sexies): one optional screenshot per request,
     // feedback/{authorId}/{feedbackId}.jpg, at most 150 KB, sent by its author just before the
     // document feedback/{feedbackId} that names it. Only the author and the admin principal see it,
     // as for the request. Either removes it with the request.
-    match /feedback/{authorId}/{fileName} {
+    match /{f=**}/feedback/{authorId}/{fileName} {
       allow read: if isMember() && (authorId == myMemberId() || isOwner());
       allow create: if isMember()
         && resource == null
@@ -146,7 +162,7 @@ service firebase.storage {
       return firestore.get(docPath('trips/' + tripId + '/documents/' + fileName.split('[.]')[0])).data;
     }
 
-    match /trips/{tripId}/documents/{ownerId}/{fileName} {
+    match /{f=**}/trips/{tripId}/documents/{ownerId}/{fileName} {
       allow read: if isMember()
         && fileName.matches('^[A-Za-z0-9]{1,40}[.](pdf|jpg|png)$')
         && myMemberId() in tripDocumentData(tripId, fileName).sharedWith
@@ -164,7 +180,7 @@ service firebase.storage {
     // MPEG-4, 2 MB at most (2 min at 48 kb/s is about 720 KB). The followers listen; a participant
     // sends their own once, before the record that names it (firestore.rules). The server removes
     // the file with its record, its step or its trip; the author may remove their own.
-    match /trips/{tripId}/voice/{authorId}/{fileName} {
+    match /{f=**}/trips/{tripId}/voice/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
       allow create: if isMember()
         && resource == null
@@ -181,7 +197,7 @@ service firebase.storage {
     // about 8 MB). The followers watch it; a participant sends their own once, before the record
     // that names it (firestore.rules, one film a step and a day). The server removes the file with
     // its record, its step or its trip; the author may remove their own.
-    match /trips/{tripId}/films/{authorId}/{fileName} {
+    match /{f=**}/trips/{tripId}/films/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
       allow create: if isMember()
         && resource == null
@@ -198,7 +214,7 @@ service firebase.storage {
     // followers watch it; the creator of the trip alone sends it once (a 3rd read, isOwner, is over the limit of 2), before
     // the record trips/{tripId}/tripFilm/voyage (firestore.rules). The server removes the file with
     // its record or its trip; the author may remove their own.
-    match /trips/{tripId}/tripfilm/{authorId}/{fileName} {
+    match /{f=**}/trips/{tripId}/tripfilm/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
       allow create: if isMember()
         && resource == null
@@ -215,7 +231,7 @@ service firebase.storage {
     // participant sends their own, before or after the story names it (firestore.rules), again
     // from where it stopped when the network comes back. The followers of the trip watch it. Never
     // replaced; its author removes it, and the server once the story no longer names it.
-    match /trips/{tripId}/stories/{authorId}/{fileName} {
+    match /{f=**}/trips/{tripId}/stories/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
       allow create: if isMember()
         && resource == null
@@ -233,7 +249,7 @@ service firebase.storage {
     // included (the trip is the one document read besides the caller). Never replaced; its sender
     // removes it, and any member removes a photo the cover no longer names (the old one, after
     // another replaced it). Deleting the trip removes them all.
-    match /trips/{tripId}/cover/{authorId}/{fileName} {
+    match /{f=**}/trips/{tripId}/cover/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
       allow create: if isMember()
         && resource == null
@@ -252,7 +268,7 @@ service firebase.storage {
     // before trips/{tripId}/covers/{stepId} names it (firestore.rules). Read by the followers. Its sender
     // removes it, and any member a photo the step no longer names. The step or the trip removed, the
     // server removes them.
-    match /trips/{tripId}/stepcover/{stepId}/{authorId}/{fileName} {
+    match /{f=**}/trips/{tripId}/stepcover/{stepId}/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
       allow create: if isMember()
         && resource == null
@@ -267,7 +283,7 @@ service firebase.storage {
                 != 'trips/' + tripId + '/stepcover/' + stepId + '/' + authorId + '/' + fileName.split('[-.]')[0]);
     }
 
-    match /trips/{tripId}/{authorId}/{fileName} {
+    match /{f=**}/trips/{tripId}/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
       allow create, update: if isMember()
         && authorId == myMemberId()
@@ -287,7 +303,7 @@ service firebase.storage {
     }
 
 
-    match /events/{eventId}/{authorId}/{fileName} {
+    match /{f=**}/events/{eventId}/{authorId}/{fileName} {
       allow read: if isMember();
       allow create, update: if isMember()
         && authorId == myMemberId()
@@ -305,7 +321,7 @@ service firebase.storage {
     // sending reads no other document (LIMIT above). A cover is never replaced, a new one has a new
     // name. Its sender removes it, and any member removes a cover that the event no longer names
     // (the old one, after a chef de famille changed it). The server removes them with the event.
-    match /events/{eventId}/cover/{authorId}/{fileName} {
+    match /{f=**}/events/{eventId}/cover/{authorId}/{fileName} {
       allow read: if isMember();
       allow create: if isMember()
         && resource == null
@@ -322,7 +338,7 @@ service firebase.storage {
     // and its {photoId}-thumb.jpg. Private as the notebook itself: only its owner sends, reads and
     // removes it, the idea names it (isValidNotebookIdea in firestore.rules), and the server removes
     // it once the idea no longer names it.
-    match /notebooks/{memberId}/photos/{fileName} {
+    match /{f=**}/notebooks/{memberId}/photos/{fileName} {
       allow read: if isMember() && memberId == myMemberId();
       allow create: if isMember()
         && resource == null
@@ -355,7 +371,7 @@ service firebase.storage {
       return l.beneficiaryId == myMemberId() && l.revealed != true;
     }
 
-    match /giftLists/{listId}/{folder}/{authorId}/{fileName} {
+    match /{f=**}/giftLists/{listId}/{folder}/{authorId}/{fileName} {
       allow read: if isMember()
         && folder in ['shared', 'hidden']
         && canSeeList(giftList(listId))
@@ -378,14 +394,14 @@ service firebase.storage {
     // person (keepsListsOf in firestore.rules), but its photo by every member. Checking the parents
     // of a child without the app would read members/{id}, a third document (see LIMIT above). The
     // photo shows nothing new: the family saw it on the list. See docs/security-audit.md.
-    match /giftLists/{listId}/received/{receivedId}/{fileName} {
+    match /{f=**}/giftLists/{listId}/received/{receivedId}/{fileName} {
       allow read: if isMember() && giftList(listId).kind == 'wishes';
     }
 
     // Capsule temporelle (PRD, récit 39): capsules/{authorId}/{capsuleId}/{n}.jpg and {n}-thumb.jpg,
     // n from 1 to 3, sent by the author before the document capsules/{capsuleId}. The author reads
     // them; the recipients only once the server opened the capsule. Deleting it removes them.
-    match /capsules/{authorId}/{capsuleId}/{fileName} {
+    match /{f=**}/capsules/{authorId}/{capsuleId}/{fileName} {
       // The capsule must be this author's too, so a folder can never borrow another one's opening.
       allow read: if isMember()
         && (authorId == myMemberId()
@@ -410,7 +426,7 @@ service firebase.storage {
 
     // « Qui est-ce ? » (récit 43): the old photo and its thumbnail, sent by its author before the
     // post, which must then be theirs. The server removes them with the post.
-    match /whoIsIt/{authorId}/{postId}/{fileName} {
+    match /{f=**}/whoIsIt/{authorId}/{postId}/{fileName} {
       allow read: if isMember();
       allow create: if isMember()
         && resource == null
@@ -422,7 +438,7 @@ service firebase.storage {
       allow delete: if isMember() && (authorId == myMemberId() || isOwner());
     }
 
-    match /recipes/{recipeId}/{authorId}/{fileName} {
+    match /{f=**}/recipes/{recipeId}/{authorId}/{fileName} {
       allow read: if isMember();
       allow create, update: if isMember()
         && authorId == myMemberId()
