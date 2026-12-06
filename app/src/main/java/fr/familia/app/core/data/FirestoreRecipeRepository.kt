@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
@@ -16,7 +17,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
 /** Recipes live in `recipes/{recipeId}`. See docs/data-model.md for the fields and the rights. */
-class FirestoreRecipeRepository(private val db: FirebaseFirestore) : RecipeRepository {
+class FirestoreRecipeRepository(private val db: FamilyRoot) : RecipeRepository {
 
     override fun observeRecipes(): Flow<List<Recipe>> = callbackFlow {
         val registration = db.collection(RECIPES).meteredListener("FirestoreRecipeRepository:22") { snapshot, error ->

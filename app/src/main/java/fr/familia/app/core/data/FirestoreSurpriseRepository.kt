@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -25,7 +26,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
 
-class FirestoreSurpriseRepository(private val db: FirebaseFirestore) : SurpriseRepository {
+class FirestoreSurpriseRepository(private val db: FamilyRoot) : SurpriseRepository {
 
     private val surprises get() = db.collection("surprises")
     private val open get() = db.collection("openSurprises")

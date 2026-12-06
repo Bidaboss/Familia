@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
@@ -16,7 +17,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /** `trips/{tripId}/places/{placeId}` (récit 103). The hour is « HH:mm », as for the steps. */
-class FirestoreTripPlaceRepository(private val db: FirebaseFirestore) : TripPlaceRepository {
+class FirestoreTripPlaceRepository(private val db: FamilyRoot) : TripPlaceRepository {
 
     private fun places(tripId: String) = db.collection("trips").document(tripId).collection("places")
 

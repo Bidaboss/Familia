@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
@@ -18,7 +19,7 @@ import java.util.Date
 
 /** Good news live in `goodNews/{id}`. See docs/data-model.md for the fields and the rights. */
 class FirestoreGoodNewsRepository(
-    private val db: FirebaseFirestore,
+    private val db: FamilyRoot,
     private val journal: SendJournal? = null,
 ) : GoodNewsRepository {
 

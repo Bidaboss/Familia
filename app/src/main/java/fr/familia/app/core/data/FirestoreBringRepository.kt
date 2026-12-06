@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
@@ -11,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
-class FirestoreBringRepository(private val db: FirebaseFirestore) : BringRepository {
+class FirestoreBringRepository(private val db: FamilyRoot) : BringRepository {
 
     private fun lines(eventId: String) = db.collection("events").document(eventId).collection("bring")
 

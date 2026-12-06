@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -15,7 +16,7 @@ import kotlinx.coroutines.tasks.await
 import java.time.YearMonth
 
 /** defiList/{id}. See docs/data-model.md, « Les défis du mois ». */
-class FirestoreDefiRepository(private val db: FirebaseFirestore) : DefiRepository {
+class FirestoreDefiRepository(private val db: FamilyRoot) : DefiRepository {
 
     private val list get() = db.collection("defiList")
 

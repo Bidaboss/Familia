@@ -1,5 +1,6 @@
 package fr.familia.app.core.album
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
@@ -20,7 +21,7 @@ import java.time.YearMonth
  * so the rules can prove it: `visibility == 'family'`, or `visibility == 'trip'` with
  * `readerIds array-contains` me (a trip, an event « pour quelques membres »).
  */
-class FirestoreAlbumIndexRepository(private val db: FirebaseFirestore) : AlbumIndexRepository {
+class FirestoreAlbumIndexRepository(private val db: FamilyRoot) : AlbumIndexRepository {
 
     override fun observeAlbums(memberId: String): Flow<List<IndexedAlbum>> {
         val albums = db.collection(ALBUMS)

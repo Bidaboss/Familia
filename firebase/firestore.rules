@@ -3742,7 +3742,7 @@ service cloud.firestore {
         && d.expireAt is timestamp;
     }
 
-    match /usage/{memberId}/days/{day} {
+    match /{f=**}/usage/{memberId}/days/{day} {
       allow read: if isMember()
         && (isOwner() || myMemberId() in get(memberPath(memberId)).data.parentIds);
       allow create, update: if isMember()
@@ -3814,7 +3814,7 @@ service cloud.firestore {
       return note == null || (note.size() <= 300);
     }
 
-    match /feedback/{feedbackId} {
+    match /{f=**}/feedback/{feedbackId} {
       allow read: if isMember() && (wasByMe('authorId') || isOwner());
       allow create: if isMember()
         && onlyKeys(['kind', 'text', 'authorId', 'authorName', 'appVersion', 'android', 'device', 'screen', 'createdAt', 'status', 'note', 'statusAt', 'screenshot'])
@@ -3847,7 +3847,7 @@ service cloud.firestore {
     // class names and lines, no message. Only the admin principal reads them, and « Marquer comme
     // réglé » removes the reports of one kind. The id is chosen on the phone: sent twice, it is
     // refused the second time, never counted twice.
-    match /crashReports/{reportId} {
+    match /{f=**}/crashReports/{reportId} {
       allow read, delete: if isOwner();
       allow create: if isMember()
         && reportId.size() <= 64
@@ -4047,7 +4047,9 @@ service cloud.firestore {
     }
 
     match /config/{docId} {
-      allow read: if isMember() && docId in ['app', 'family'];
+      // Plusieurs familles (récit 145): common to every family, read by a member of any of them.
+      allow read: if docId in ['app', 'family']
+        && (isMember() || (hasVerifiedEmail() && exists(/databases/$(database)/documents/familyAccess/$(myEmail()))));
       // The admin principal orders « À découvrir » (discoverOrder, AVIS-19 partie 2: the module
       // keys, 20 at most). memoriesHidden (récit 36): the souvenirs of « Il y a N ans » the admin
       // principal took away for everyone, 300 at most.

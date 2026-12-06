@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
@@ -10,7 +11,7 @@ import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
-class FirestoreConsumptionRepository(private val db: FirebaseFirestore) : ConsumptionRepository {
+class FirestoreConsumptionRepository(private val db: FamilyRoot) : ConsumptionRepository {
 
     override fun observeLatest(): Flow<Consumption?> = callbackFlow {
         val registration = db.collection("consumption")

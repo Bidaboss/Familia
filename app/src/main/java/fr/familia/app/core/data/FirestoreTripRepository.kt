@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.core.usage.metered
 import com.google.firebase.Timestamp
@@ -30,7 +31,7 @@ import java.util.Date
  * Trips live in `trips/{tripId}` and their steps in `trips/{tripId}/steps/{stepId}`. See
  * docs/data-model.md for the fields and the rights.
  */
-class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepository {
+class FirestoreTripRepository(private val db: FamilyRoot) : TripRepository {
 
     override suspend fun followedTripsFromServer(memberId: String): List<Trip> =
         db.collection(TRIPS).whereArrayContains("readerIds", memberId).get(Source.SERVER).metered("FirestoreTripRepository:36").await().documents.mapNotNull { it.toTrip() }

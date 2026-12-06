@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -28,7 +29,7 @@ interface EventSeriesRepository {
     suspend fun deleteSeries(id: String)
 }
 
-class FirestoreEventSeriesRepository(private val db: FirebaseFirestore) : EventSeriesRepository {
+class FirestoreEventSeriesRepository(private val db: FamilyRoot) : EventSeriesRepository {
 
     private fun doc(id: String) = db.collection(SERIES).document(id)
 

@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
@@ -22,7 +23,7 @@ import java.util.Date
  * (récit 67, [expires] false: they go with the news).
  */
 class FirestoreEventCommentRepository(
-    private val db: FirebaseFirestore,
+    private val db: FamilyRoot,
     private val parent: String = "events",
     private val expires: Boolean = true,
     /** False for la gazette: no « ne plus être prévenu » there yet (its notices come with PR 7). */

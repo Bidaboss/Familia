@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.FieldValue
@@ -150,7 +151,7 @@ interface TripStoryRepository {
     suspend fun delete(tripId: String, day: LocalDate)
 }
 
-class FirestoreTripStoryRepository(private val db: FirebaseFirestore) : TripStoryRepository {
+class FirestoreTripStoryRepository(private val db: FamilyRoot) : TripStoryRepository {
 
     private fun stories(tripId: String) = db.collection("trips").document(tripId).collection("stories")
 

@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FirebaseFirestore
 import fr.familia.app.core.model.FamilyTree
@@ -11,7 +12,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import java.time.YearMonth
 
 /** familyTree/current and challenges/{AAAA-MM}. See docs/data-model.md. */
-class FirestoreTreeRepository(private val db: FirebaseFirestore) : TreeRepository {
+class FirestoreTreeRepository(private val db: FamilyRoot) : TreeRepository {
 
     override fun observeTree(): Flow<FamilyTree> = callbackFlow {
         val registration = db.collection("familyTree").document("current").meteredListener("FirestoreTreeRepository:17") { snapshot, _ ->

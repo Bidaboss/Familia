@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FirebaseFirestore
 import fr.familia.app.core.model.ThisDay
@@ -16,7 +17,7 @@ fun interface ThisDayRepository {
 }
 
 /** thisDay/{AAAA-MM-JJ}: one document a day. A failure reads as no card, never as an error. */
-class FirestoreThisDayRepository(private val db: FirebaseFirestore) : ThisDayRepository {
+class FirestoreThisDayRepository(private val db: FamilyRoot) : ThisDayRepository {
     override fun observe(day: LocalDate): Flow<ThisDay?> = callbackFlow {
         val registration = db.collection(COLLECTION).document(day.toString()).meteredListener("ThisDayRepository:21") { d, _ ->
             trySend(d?.data?.let { thisDayOf(day, it) })

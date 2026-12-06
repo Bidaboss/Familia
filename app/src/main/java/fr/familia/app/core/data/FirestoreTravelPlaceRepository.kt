@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -14,7 +15,7 @@ import java.time.LocalDate
 import java.util.Locale
 
 /** `members/{memberId}/travelPlaces/{placeId}` (récit 107). The date is « yyyy-MM-dd », as for the trips. */
-class FirestoreTravelPlaceRepository(private val db: FirebaseFirestore) : TravelPlaceRepository {
+class FirestoreTravelPlaceRepository(private val db: FamilyRoot) : TravelPlaceRepository {
 
     private fun places(memberId: String) = db.collection("members").document(memberId).collection("travelPlaces")
 

@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.metered
 import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.FirebaseFirestore
@@ -31,7 +32,7 @@ suspend fun SendJournal?.track(entry: SendEntry, write: () -> Task<Void>) {
  * Which of [paths] the server does not have, once the writes this phone still holds have had their
  * answer. A document the rules no longer let read is gone too. Null when it cannot tell (no network).
  */
-suspend fun missingOnServer(db: FirebaseFirestore, paths: List<String>): Set<String>? = try {
+suspend fun missingOnServer(db: FamilyRoot, paths: List<String>): Set<String>? = try {
     if (withTimeoutOrNull(PENDING_WAIT_MILLIS) { db.waitForPendingWrites().await() } == null) {
         null
     } else {

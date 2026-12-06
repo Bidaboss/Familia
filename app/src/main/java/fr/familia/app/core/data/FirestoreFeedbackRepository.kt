@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -17,7 +18,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
-class FirestoreFeedbackRepository(private val db: FirebaseFirestore, private val photos: PhotoStorage?) : FeedbackRepository {
+class FirestoreFeedbackRepository(private val db: FamilyRoot, private val photos: PhotoStorage?) : FeedbackRepository {
 
     private val all = db.collection("feedback")
 

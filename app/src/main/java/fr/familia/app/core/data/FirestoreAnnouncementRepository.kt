@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -13,7 +14,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
-class FirestoreAnnouncementRepository(private val db: FirebaseFirestore) : AnnouncementRepository {
+class FirestoreAnnouncementRepository(private val db: FamilyRoot) : AnnouncementRepository {
 
     private val all = db.collection("announcements")
 

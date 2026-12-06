@@ -1,5 +1,6 @@
 package fr.familia.app.core.album
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
@@ -16,7 +17,7 @@ import kotlinx.coroutines.tasks.await
 import java.time.Instant
 
 /** Photo records in `{folder}/photos/{authorId}_{slot}` (docs/data-model.md). */
-class FirestoreAlbumPhotoRepository(private val db: FirebaseFirestore) : AlbumPhotoRepository {
+class FirestoreAlbumPhotoRepository(private val db: FamilyRoot) : AlbumPhotoRepository {
 
     override fun observePhotos(folder: String): Flow<List<AlbumPhoto>> = observeAll(folder).map { all -> all.filterNot { it.isVideo } }
 

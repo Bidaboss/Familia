@@ -17,6 +17,12 @@ interface MemberRepository {
      */
     suspend fun findCachedByEmail(email: String): Member? = null
 
+    /**
+     * Plusieurs familles (récit 145): the ids of the families of [email] (« racine » for the family
+     * of today), empty when it is in none. Only the sign-in reads it.
+     */
+    suspend fun familiesOf(email: String): List<String> = emptyList()
+
     /** Remembers which Firebase account belongs to [memberId], on the member's first sign-in. */
     suspend fun linkAccount(memberId: String, uid: String)
 

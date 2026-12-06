@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
@@ -60,7 +61,7 @@ fun isCustodyUrl(url: String): Boolean {
 private val CUSTODY_URL = Regex("^https://calendar\\.google\\.com/calendar/ical/[^\\s]+\\.ics$")
 private const val CUSTODY_URL_MAX = 500
 
-class FirestoreCustodyRepository(private val db: FirebaseFirestore) : CustodyRepository {
+class FirestoreCustodyRepository(private val db: FamilyRoot) : CustodyRepository {
 
     private fun doc(id: String) = db.collection("custody").document(id)
 

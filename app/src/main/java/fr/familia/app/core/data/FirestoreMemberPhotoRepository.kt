@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.FieldValue
@@ -16,7 +17,7 @@ import kotlinx.coroutines.tasks.await
  * Firestore rather than Storage: 13 photos of 100 KB fit easily, they work offline like the rest of
  * the app, and the same security rules protect them.
  */
-class FirestoreMemberPhotoRepository(private val db: FirebaseFirestore) : MemberPhotoRepository {
+class FirestoreMemberPhotoRepository(private val db: FamilyRoot) : MemberPhotoRepository {
 
     /** Members' photos, and those of the relatives of the tree (récit 79): their ids never meet. */
     override fun observePhotos(): Flow<Map<String, MemberPhoto>> =

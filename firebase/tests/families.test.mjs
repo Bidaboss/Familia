@@ -123,6 +123,21 @@ describe('a member of both families', () => {
   });
 });
 
+describe('what every family shares', () => {
+  test('a member of any family reads the version of the app, a stranger does not', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), 'config/app'), { latestVersionCode: 1 }); });
+    await assertSucceeds(getDoc(doc(as(env, ONLY_F2), 'config/app')));
+    await assertSucceeds(getDoc(doc(as(env, ADULT), 'config/app')));
+    await assertFails(getDoc(doc(as(env, STRANGER), 'config/app')));
+  });
+
+  test('a member of family f2 only finds their families at sign-in, and nobody else\'s', async () => {
+    await assertSucceeds(getDoc(doc(as(env, ONLY_F2), `familyAccess/${ONLY_F2.email}`)));
+    await assertFails(getDoc(doc(as(env, ONLY_F2), `familyAccess/${OTHER_ADULT.email}`)));
+    await assertSucceeds(getDoc(doc(as(env, ONLY_F2), `memberEmails/${ONLY_F2.email}`)));
+  });
+});
+
 describe('only the admin principal administers the families (carte 169)', () => {
   test('creates a family, its household, a member and their access in one batch', async () => {
     const db = as(env, ADMIN);

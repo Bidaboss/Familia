@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
@@ -98,7 +99,7 @@ interface TripDocumentRepository {
 }
 
 class FirestoreTripDocumentRepository(
-    private val db: FirebaseFirestore,
+    private val db: FamilyRoot,
     private val storage: FirebaseStorage,
 ) : TripDocumentRepository {
 

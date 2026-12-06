@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -36,7 +37,7 @@ fun newCalendarFeedToken(random: SecureRandom = SecureRandom()): String {
     return Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
 }
 
-class FirestoreCalendarFeedRepository(private val db: FirebaseFirestore) : CalendarFeedRepository {
+class FirestoreCalendarFeedRepository(private val db: FamilyRoot) : CalendarFeedRepository {
 
     private fun ref(memberId: String) = db.collection("calendarFeeds").document(memberId)
 

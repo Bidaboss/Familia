@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.metered
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
@@ -16,7 +17,7 @@ import kotlinx.coroutines.tasks.await
  * part of the data, and a backup must be complete or not be made. Left out on purpose: the capsules the admin principal cannot read, the trips they do not follow (and the photos of trips), the answers of the question of the week before they show to everyone, memberEmails (rebuilt from the members), and each member's
  * phones and settings, and the other members' destinations of the carnet, which only they can read.
  */
-class FirestoreExportRepository(private val db: FirebaseFirestore) : ExportRepository {
+class FirestoreExportRepository(private val db: FamilyRoot) : ExportRepository {
 
     override suspend fun loadFamilyData(memberId: String): FamilyData = try {
         load(memberId)
@@ -30,6 +31,8 @@ class FirestoreExportRepository(private val db: FirebaseFirestore) : ExportRepos
         val events = async { db.collection("events").get(Source.SERVER).metered("FirestoreExportRepository:30").await().documents.map(::toExport) }
         val answers = async {
             db.collectionGroup("rsvps").get(Source.SERVER).metered("FirestoreExportRepository:32").await().documents.mapNotNull { doc ->
+                // Plusieurs familles (récit 145): the group spans every family; keep the open one.
+                if (!doc.reference.path.startsWith(db.prefix) || (db.prefix.isEmpty() && doc.reference.path.startsWith("families/"))) return@mapNotNull null
                 val eventId = doc.reference.parent.parent?.id ?: return@mapNotNull null
                 ExportAnswer(eventId, doc.id, plain(doc.data.orEmpty()))
             }

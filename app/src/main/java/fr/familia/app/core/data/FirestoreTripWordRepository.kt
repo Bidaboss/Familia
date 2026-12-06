@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldPath
@@ -14,7 +15,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
 /** `trips/{tripId}/words/{stepId}`, and under it the comments, as for an event (they do not expire). */
-class FirestoreTripWordRepository(private val db: FirebaseFirestore) : TripWordRepository {
+class FirestoreTripWordRepository(private val db: FamilyRoot) : TripWordRepository {
 
     private fun words(tripId: String) = db.collection("trips").document(tripId).collection("words")
 

@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
+import fr.familia.app.core.family.OpenFamily
 import fr.familia.app.core.money.ExchangeRates
 import fr.familia.app.core.money.OpenExchangeRates
 import android.content.Context
@@ -212,6 +214,14 @@ class FirebaseAppContainer(context: Context) : AppContainer {
         }
     }
 
+    /** Plusieurs familles (récit 145): the open family, remembered on the phone. */
+    val openFamily: OpenFamily by lazy {
+        OpenFamily(appContext.getSharedPreferences("open-family", Context.MODE_PRIVATE))
+    }
+
+    /** Every repository reads and writes the open family through this root. */
+    private val familyRoot: FamilyRoot? by lazy { firestore?.let { FamilyRoot(it, openFamily) } }
+
     private val firestoreCacheReset: FirestoreCacheReset by lazy {
         FirestoreCacheReset(appContext.getSharedPreferences("local-traces", Context.MODE_PRIVATE))
     }
@@ -220,67 +230,67 @@ class FirebaseAppContainer(context: Context) : AppContainer {
         if (firebaseReady) FirebaseAuthRepository(FirebaseAuth.getInstance()) else null
     }
 
-    override val memberRepository: MemberRepository? by lazy { firestore?.let { FirestoreMemberRepository(it) } }
+    override val memberRepository: MemberRepository? by lazy { familyRoot?.let { FirestoreMemberRepository(it) } }
 
     /** Reads the preview of a link shared to « Mes envies » (récit 8 bis), from the phone. */
     override val linkPreviewRepository: LinkPreviewRepository by lazy { HttpLinkPreviewRepository() }
 
-    override val memberPhotoRepository: MemberPhotoRepository? by lazy { firestore?.let { FirestoreMemberPhotoRepository(it) } }
+    override val memberPhotoRepository: MemberPhotoRepository? by lazy { familyRoot?.let { FirestoreMemberPhotoRepository(it) } }
 
-    override val memberCardRepository: MemberCardRepository? by lazy { firestore?.let { FirestoreMemberCardRepository(it) } }
+    override val memberCardRepository: MemberCardRepository? by lazy { familyRoot?.let { FirestoreMemberCardRepository(it) } }
 
-    override val eventRepository: EventRepository? by lazy { firestore?.let { FirestoreEventRepository(it) } }
+    override val eventRepository: EventRepository? by lazy { familyRoot?.let { FirestoreEventRepository(it) } }
 
-    override val rsvpRepository: RsvpRepository? by lazy { firestore?.let { FirestoreRsvpRepository(it) } }
+    override val rsvpRepository: RsvpRepository? by lazy { familyRoot?.let { FirestoreRsvpRepository(it) } }
 
     /** « Qui apporte quoi » of an event (PRD, récit 4 bis). */
-    override val bringRepository: BringRepository? by lazy { firestore?.let { FirestoreBringRepository(it) } }
-    override val packingRepository: PackingRepository? by lazy { firestore?.let { FirestorePackingRepository(it) } }
-    override val surpriseRepository: SurpriseRepository? by lazy { firestore?.let { FirestoreSurpriseRepository(it) } }
+    override val bringRepository: BringRepository? by lazy { familyRoot?.let { FirestoreBringRepository(it) } }
+    override val packingRepository: PackingRepository? by lazy { familyRoot?.let { FirestorePackingRepository(it) } }
+    override val surpriseRepository: SurpriseRepository? by lazy { familyRoot?.let { FirestoreSurpriseRepository(it) } }
 
     /** The comments of an event (PRD, récit 28). */
-    override val eventCommentRepository: EventCommentRepository? by lazy { firestore?.let { FirestoreEventCommentRepository(it) } }
+    override val eventCommentRepository: EventCommentRepository? by lazy { familyRoot?.let { FirestoreEventCommentRepository(it) } }
     override val goodNewsCommentRepository: EventCommentRepository? by lazy {
-        firestore?.let { FirestoreEventCommentRepository(it, parent = "goodNews", expires = false) }
+        familyRoot?.let { FirestoreEventCommentRepository(it, parent = "goodNews", expires = false) }
     }
-    override val gazetteThreadRepository: GazetteThreadRepository? by lazy { firestore?.let { FirestoreGazetteThreadRepository(it) } }
+    override val gazetteThreadRepository: GazetteThreadRepository? by lazy { familyRoot?.let { FirestoreGazetteThreadRepository(it) } }
     override val gazetteCommentRepository: EventCommentRepository? by lazy {
-        firestore?.let { FirestoreEventCommentRepository(it, parent = "gazetteThreads", expires = false, mutes = false) }
+        familyRoot?.let { FirestoreEventCommentRepository(it, parent = "gazetteThreads", expires = false, mutes = false) }
     }
-    override val gazettePostRepository: GazettePostRepository? by lazy { firestore?.let { FirestoreGazettePostRepository(it) } }
+    override val gazettePostRepository: GazettePostRepository? by lazy { familyRoot?.let { FirestoreGazettePostRepository(it) } }
 
-    override val tripRepository: TripRepository? by lazy { firestore?.let { FirestoreTripRepository(it) } }
-    override val tripWordRepository: TripWordRepository? by lazy { firestore?.let { FirestoreTripWordRepository(it) } }
-    override val tripPlaceRepository: TripPlaceRepository? by lazy { firestore?.let { FirestoreTripPlaceRepository(it) } }
-    override val travelPlaceRepository: TravelPlaceRepository? by lazy { firestore?.let { FirestoreTravelPlaceRepository(it) } }
+    override val tripRepository: TripRepository? by lazy { familyRoot?.let { FirestoreTripRepository(it) } }
+    override val tripWordRepository: TripWordRepository? by lazy { familyRoot?.let { FirestoreTripWordRepository(it) } }
+    override val tripPlaceRepository: TripPlaceRepository? by lazy { familyRoot?.let { FirestoreTripPlaceRepository(it) } }
+    override val travelPlaceRepository: TravelPlaceRepository? by lazy { familyRoot?.let { FirestoreTravelPlaceRepository(it) } }
 
     /** The accounts of a trip (récit 16 bis). */
-    override val expenseRepository: ExpenseRepository? by lazy { firestore?.let { FirestoreExpenseRepository(it) } }
+    override val expenseRepository: ExpenseRepository? by lazy { familyRoot?.let { FirestoreExpenseRepository(it) } }
 
     /** The recipe book (récit 38). */
-    override val recipeRepository: RecipeRepository? by lazy { firestore?.let { FirestoreRecipeRepository(it) } }
+    override val recipeRepository: RecipeRepository? by lazy { familyRoot?.let { FirestoreRecipeRepository(it) } }
 
     /** The time capsules (récit 39). */
-    override val capsuleRepository: CapsuleRepository? by lazy { firestore?.let { FirestoreCapsuleRepository(it) } }
+    override val capsuleRepository: CapsuleRepository? by lazy { familyRoot?.let { FirestoreCapsuleRepository(it) } }
 
-    override val goodNewsRepository: GoodNewsRepository? by lazy { firestore?.let { FirestoreGoodNewsRepository(it, sendJournal) } }
+    override val goodNewsRepository: GoodNewsRepository? by lazy { familyRoot?.let { FirestoreGoodNewsRepository(it, sendJournal) } }
 
     /** L'arbre généalogique (récit 40). */
-    override val genealogyRepository: GenealogyRepository? by lazy { firestore?.let { FirestoreGenealogyRepository(it) } }
+    override val genealogyRepository: GenealogyRepository? by lazy { familyRoot?.let { FirestoreGenealogyRepository(it) } }
 
-    override val whoIsItRepository: WhoIsItRepository? by lazy { firestore?.let { FirestoreWhoIsItRepository(it) } }
+    override val whoIsItRepository: WhoIsItRepository? by lazy { familyRoot?.let { FirestoreWhoIsItRepository(it) } }
 
-    override val souvenirRepository: SouvenirRepository? by lazy { firestore?.let { FirestoreSouvenirRepository(it) } }
-    override val birthdayCardRepository: BirthdayCardRepository? by lazy { firestore?.let { FirestoreBirthdayCardRepository(it) } }
-    override val calendarFeedRepository: CalendarFeedRepository? by lazy { firestore?.let { FirestoreCalendarFeedRepository(it) } }
-    override val custodyRepository: CustodyRepository? by lazy { firestore?.let { FirestoreCustodyRepository(it) } }
-    override val carpoolRepository: CarpoolRepository? by lazy { firestore?.let { FirestoreCarpoolRepository(it) } }
-    override val eventReminderRepository: EventReminderRepository? by lazy { firestore?.let { FirestoreEventReminderRepository(it) } }
-    override val memberNoteRepository: MemberNoteRepository? by lazy { firestore?.let { FirestoreMemberNoteRepository(it) } }
-    override val eventSeriesRepository: EventSeriesRepository? by lazy { firestore?.let { FirestoreEventSeriesRepository(it) } }
-    override val treeRepository: TreeRepository? by lazy { firestore?.let { FirestoreTreeRepository(it) } }
-    override val defiRepository: DefiRepository? by lazy { firestore?.let { FirestoreDefiRepository(it) } }
-    override val thisDayRepository: ThisDayRepository? by lazy { firestore?.let { FirestoreThisDayRepository(it) } }
+    override val souvenirRepository: SouvenirRepository? by lazy { familyRoot?.let { FirestoreSouvenirRepository(it) } }
+    override val birthdayCardRepository: BirthdayCardRepository? by lazy { familyRoot?.let { FirestoreBirthdayCardRepository(it) } }
+    override val calendarFeedRepository: CalendarFeedRepository? by lazy { familyRoot?.let { FirestoreCalendarFeedRepository(it) } }
+    override val custodyRepository: CustodyRepository? by lazy { familyRoot?.let { FirestoreCustodyRepository(it) } }
+    override val carpoolRepository: CarpoolRepository? by lazy { familyRoot?.let { FirestoreCarpoolRepository(it) } }
+    override val eventReminderRepository: EventReminderRepository? by lazy { familyRoot?.let { FirestoreEventReminderRepository(it) } }
+    override val memberNoteRepository: MemberNoteRepository? by lazy { familyRoot?.let { FirestoreMemberNoteRepository(it) } }
+    override val eventSeriesRepository: EventSeriesRepository? by lazy { familyRoot?.let { FirestoreEventSeriesRepository(it) } }
+    override val treeRepository: TreeRepository? by lazy { familyRoot?.let { FirestoreTreeRepository(it) } }
+    override val defiRepository: DefiRepository? by lazy { familyRoot?.let { FirestoreDefiRepository(it) } }
+    override val thisDayRepository: ThisDayRepository? by lazy { familyRoot?.let { FirestoreThisDayRepository(it) } }
 
     /** Photos of the good news and the trips, in Cloud Storage (firebase/storage.rules). */
     override val photoStorage: PhotoStorage? by lazy {
@@ -292,23 +302,23 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     }
 
     override val tripDocumentRepository: TripDocumentRepository? by lazy {
-        firestore?.let { FirestoreTripDocumentRepository(it, FirebaseStorage.getInstance()) }
+        familyRoot?.let { FirestoreTripDocumentRepository(it, FirebaseStorage.getInstance()) }
     }
 
     override val tripVoiceNoteRepository: TripVoiceNoteRepository? by lazy {
-        firestore?.let { FirestoreTripVoiceNoteRepository(it, FirebaseStorage.getInstance()) }
+        familyRoot?.let { FirestoreTripVoiceNoteRepository(it, FirebaseStorage.getInstance()) }
     }
 
     override val tripFilmRepository: TripFilmRepository? by lazy {
-        firestore?.let { FirestoreTripFilmRepository(it, FirebaseStorage.getInstance()) }
+        familyRoot?.let { FirestoreTripFilmRepository(it, FirebaseStorage.getInstance()) }
     }
 
     override val tripStoryRepository: TripStoryRepository? by lazy {
-        firestore?.let { FirestoreTripStoryRepository(it) }
+        familyRoot?.let { FirestoreTripStoryRepository(it) }
     }
 
     override val tripEndFilmRepository: TripEndFilmRepository? by lazy {
-        firestore?.let { FirestoreTripEndFilmRepository(it, FirebaseStorage.getInstance()) }
+        familyRoot?.let { FirestoreTripEndFilmRepository(it, FirebaseStorage.getInstance()) }
     }
 
     private val photoLinks: PhotoLinks by lazy {
@@ -316,7 +326,7 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     }
 
     override val sendJournal: SendJournal? by lazy {
-        firestore?.let { db ->
+        familyRoot?.let { db ->
             SendJournal(PreferencesSendStore(appContext.getSharedPreferences("send-journal", Context.MODE_PRIVATE))) { paths ->
                 missingOnServer(db, paths)
             }
@@ -345,38 +355,38 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     }
 
     /** The photo records of the albums: the trips, and later the events. */
-    override val albumPhotoRepository: AlbumPhotoRepository? by lazy { firestore?.let { FirestoreAlbumPhotoRepository(it) } }
-    override val albumIndexRepository: AlbumIndexRepository? by lazy { firestore?.let { FirestoreAlbumIndexRepository(it) } }
+    override val albumPhotoRepository: AlbumPhotoRepository? by lazy { familyRoot?.let { FirestoreAlbumPhotoRepository(it) } }
+    override val albumIndexRepository: AlbumIndexRepository? by lazy { familyRoot?.let { FirestoreAlbumIndexRepository(it) } }
 
     /** The films of the albums (récit 16), made on the phone with Media3. */
     override val filmMaker: PhotoFilmMaker by lazy { Media3PhotoFilmMaker(appContext) }
 
-    override val appConfigRepository: AppConfigRepository? by lazy { firestore?.let { FirestoreAppConfigRepository(it) } }
+    override val appConfigRepository: AppConfigRepository? by lazy { familyRoot?.let { FirestoreAppConfigRepository(it) } }
 
-    override val giftRepository: GiftRepository? by lazy { firestore?.let { FirestoreGiftRepository(it) } }
-    override val notebookRepository: NotebookRepository? by lazy { firestore?.let { FirestoreNotebookRepository(it) } }
+    override val giftRepository: GiftRepository? by lazy { familyRoot?.let { FirestoreGiftRepository(it) } }
+    override val notebookRepository: NotebookRepository? by lazy { familyRoot?.let { FirestoreNotebookRepository(it) } }
 
     /** Time spent in the app (PRD, récit 1 nonies). */
-    override val usageRepository: UsageRepository? by lazy { firestore?.let { FirestoreUsageRepository(it) } }
+    override val usageRepository: UsageRepository? by lazy { familyRoot?.let { FirestoreUsageRepository(it) } }
 
     /** One counter for the whole app, so a rotation is not a new opening. */
     override val usageTracker: UsageTracker? by lazy { usageRepository?.let { UsageTracker(appContext, it) } }
 
     /** The daily use of the database, for the admin principal (PRD, récit 1 sexies). */
-    override val consumptionRepository: ConsumptionRepository? by lazy { firestore?.let { FirestoreConsumptionRepository(it) } }
+    override val consumptionRepository: ConsumptionRepository? by lazy { familyRoot?.let { FirestoreConsumptionRepository(it) } }
 
     /** Sondages (PRD, récits 2 bis et 2 ter). */
-    override val pollRepository: PollRepository? by lazy { firestore?.let { FirestorePollRepository(it) } }
+    override val pollRepository: PollRepository? by lazy { familyRoot?.let { FirestorePollRepository(it) } }
 
     /** « Une idée ? Un souci ? » (PRD, récit 6 sexies). */
-    override val feedbackRepository: FeedbackRepository? by lazy { firestore?.let { FirestoreFeedbackRepository(it, photoStorage) } }
-    override val crashRepository: CrashRepository? by lazy { firestore?.let { FirestoreCrashRepository(it) } }
+    override val feedbackRepository: FeedbackRepository? by lazy { familyRoot?.let { FirestoreFeedbackRepository(it, photoStorage) } }
+    override val crashRepository: CrashRepository? by lazy { familyRoot?.let { FirestoreCrashRepository(it) } }
 
     /** Annonces de l'admin (PRD, récit 69). */
-    override val announcementRepository: AnnouncementRepository? by lazy { firestore?.let { FirestoreAnnouncementRepository(it) } }
+    override val announcementRepository: AnnouncementRepository? by lazy { familyRoot?.let { FirestoreAnnouncementRepository(it) } }
 
     /** « Rejoignez-moi » (PRD, récit 33). */
-    override val joinMeRepository: JoinMeRepository? by lazy { firestore?.let { FirestoreJoinMeRepository(it) } }
+    override val joinMeRepository: JoinMeRepository? by lazy { familyRoot?.let { FirestoreJoinMeRepository(it) } }
 
     /** The position of the moment and the geocoder of the phone, for every place (récit 33). */
     override val placeLocator: AndroidPlaceLocator by lazy { AndroidPlaceLocator(appContext) }
@@ -394,10 +404,10 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     override val placeSearch: PlaceSearch? by lazy { OverpassPlaceSearch() }
     override val exchangeRates: ExchangeRates? by lazy { OpenExchangeRates(appContext.getSharedPreferences("exchange-rates", Context.MODE_PRIVATE)) }
 
-    override val exportRepository: ExportRepository? by lazy { firestore?.let { FirestoreExportRepository(it) } }
+    override val exportRepository: ExportRepository? by lazy { familyRoot?.let { FirestoreExportRepository(it) } }
 
     override val notificationRepository: NotificationRepository? by lazy {
-        firestore?.let { FirestoreNotificationRepository(it, FirebaseMessaging.getInstance()) }
+        familyRoot?.let { FirestoreNotificationRepository(it, FirebaseMessaging.getInstance()) }
     }
 
     /** The web client id is generated from google-services.json by the Google services plugin. */
