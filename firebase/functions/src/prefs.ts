@@ -64,6 +64,11 @@ export interface Filtered {
    * keeps the quiet hours (récit 119, « mentions comprises ») and the settings of the comments.
    */
   named?: boolean;
+  /**
+   * A new publication of the gazette, told to the whole family (récit 147): it keeps the quiet
+   * hours and the settings of the comments, but is never held back by the burst cap.
+   */
+  newPost?: boolean;
 }
 
 export interface Prefs {
@@ -212,7 +217,8 @@ export function capBursts(on = true): void {
 
 export function cappable(notice: Filtered): boolean {
   // The good news of the admin principal (the photo of the meal) rings at once.
-  return !NEVER_CAPPED.has(notice.channel) && notice.fromOwner !== true;
+  // A new publication of the gazette rings at once too (récit 147), the night apart.
+  return !NEVER_CAPPED.has(notice.channel) && notice.fromOwner !== true && notice.newPost !== true;
 }
 
 /** Takes one of [memberId]'s places of the hour, if one is left (a transaction, so two sends never take the same). */

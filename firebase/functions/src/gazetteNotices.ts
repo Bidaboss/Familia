@@ -1,8 +1,11 @@
-// La gazette, les notifications (brief §6, récits 117 et 119, PR 7 du brief). Grouped, never one ring
-// per comment:
+// La gazette, les notifications (brief §6, récits 117, 119 et 147). Grouped, never one ring per comment:
+// - a new publication tells the whole family (récit 147, « Camille a publié dans la gazette »), never
+//   held back by the cap of 3 an hour; the members it names hear « t'a nommé » instead, and an edit
+//   tells only those it newly names, never the family again;
 // - a comment on a card tells the members it names (« t'a nommé »), the author of the publication
-//   (« a commenté ta publication ») and those who already commented (« a aussi commenté »);
-// - a publication tells the members it names, and an edit only those it newly names.
+//   (« a commenté ta publication ») and those who already commented or reacted (« a aussi commenté »);
+// - a reaction tells the author of the publication, one notice an hour at most for a publication
+//   (récit 147): the first at once, the next ones of the hour together when the hour is over.
 // Only the members who see the card are told (the same as seesThread in firestore.rules): never the
 // member of a card « wishes:{him} », never a trip one does not read. Never the one who wrote it, never
 // a child without the app. Each notice carries the tag of its card, so a second comment replaces the
@@ -51,12 +54,14 @@ function gazetteNotice(threadId: string, title: string, body: string, named: boo
 /**
  * Who is told of a comment of [comment] on the card [threadId]: among [viewers] (who see the card
  * and have the app), the members it names, then the author of the publication ([postAuthorId], for
- * a card « post:{id} »), then the earlier commenters. Each member once, never the commenter.
+ * a card « post:{id} »), then the earlier commenters and those who reacted. Each member once, never
+ * the commenter.
  */
 export function gazetteCommentMessages(
   threadId: string,
   comment: GazetteCommentData,
   viewers: Set<string>,
+  /** Who commented before, and who reacted (récit 147): they follow the card. */
   earlierIds: string[],
   post: { authorId: string; authorName: string } | null,
 ): GazetteMessage[] {
@@ -84,12 +89,47 @@ export function gazetteCommentMessages(
 export function gazettePostMentionMessage(postId: string, before: GazettePostNoticeData | undefined, after: GazettePostNoticeData, viewers: Set<string>): GazetteMessage | null {
   const named = newlyNamed(before, after, after.authorId, viewers);
   if (named.length === 0) return null;
-  const text = preview(after.text ?? '');
-  const photos = after.photoIds?.length ?? 0;
-  const body = text || (photos > 0 ? (photos === 1 ? '📷 Une photo' : `📷 ${photos} photos`) : after.loc?.label ? `📍 ${after.loc.label}` : '');
   const threadId = `post:${postId}`;
-  return { recipientIds: named, notice: gazetteNotice(threadId, `${after.authorName} t'a nommé dans sa publication`, body, true) };
+  return { recipientIds: named, notice: gazetteNotice(threadId, `${after.authorName} t'a nommé dans sa publication`, postBody(after), true) };
 }
+
+/** The start of a publication: its text, or « 📷 2 photos », or its place. */
+function postBody(post: GazettePostNoticeData): string {
+  const text = preview(post.text ?? '');
+  const photos = post.photoIds?.length ?? 0;
+  return text || (photos > 0 ? (photos === 1 ? '📷 Une photo' : `📷 ${photos} photos`) : post.loc?.label ? `📍 ${post.loc.label}` : '');
+}
+
+/**
+ * « Camille a publié dans la gazette » to the whole family (récit 147): every member of [viewers]
+ * but its author and the members it names (they hear « t'a nommé »). Never held back by the cap.
+ */
+export function gazetteNewPostMessage(postId: string, post: GazettePostNoticeData, viewers: Set<string>): GazetteMessage | null {
+  const named = new Set(newlyNamed(undefined, post, post.authorId, viewers));
+  const recipientIds = [...viewers].filter((id) => id !== post.authorId && !named.has(id)).sort();
+  if (recipientIds.length === 0) return null;
+  const threadId = `post:${postId}`;
+  return { recipientIds, notice: { ...gazetteNotice(threadId, `${post.authorName} a publié dans la gazette`, postBody(post), false), newPost: true } };
+}
+
+/** « Inès a réagi à ta publication », « Inès et 2 autres ont réagi à ta publication ». */
+export function gazetteReactionTitle(names: string[]): string {
+  if (names.length <= 1) return `${names[0] ?? 'Quelqu\'un'} a réagi à ta publication`;
+  const others = names.length - 1;
+  return `${names[0]} et ${others} ${others === 1 ? 'autre' : 'autres'} ont réagi à ta publication`;
+}
+
+/** Who reacted in [after] and had not in [before], never [authorId] (one's own J'aime tells nobody). */
+export function newReactors(before: Record<string, unknown> | undefined, after: Record<string, unknown> | undefined, authorId: string): string[] {
+  const had = new Set(Object.keys(before ?? {}));
+  return Object.keys(after ?? {}).filter((id) => !had.has(id) && id !== authorId).sort();
+}
+
+/** One notice of reactions an hour at most for a publication (récit 147). */
+export const REACTION_NOTICE_MS = 60 * 60 * 1000;
+
+/** gazetteReactNotices/{threadId}: when its author was last told, and who reacted since. Server only. */
+const REACT_NOTICES = 'gazetteReactNotices';
 
 /** The members with the app: a child without it is never told. */
 async function membersWithApp(db: Firestore): Promise<string[]> {
@@ -146,7 +186,11 @@ export async function notifyGazetteComment(
   if (viewers.size === 0) return 0;
   const thread = db.collection('gazetteThreads').doc(threadId);
   const earlier = await thread.collection('comments').select('authorId').get();
-  const earlierIds = earlier.docs.filter((d) => d.id !== commentId).map((d) => d.get('authorId')).filter((id): id is string => typeof id === 'string');
+  const commenters = earlier.docs.filter((d) => d.id !== commentId).map((d) => d.get('authorId')).filter((id): id is string => typeof id === 'string');
+  // Those who reacted follow the card too (récit 147).
+  const reactions = (await thread.get()).get('reactions');
+  const reactors = reactions && typeof reactions === 'object' ? Object.keys(reactions as Record<string, unknown>) : [];
+  const earlierIds = [...commenters, ...reactors];
   let post: { authorId: string; authorName: string } | null = null;
   if (threadId.startsWith('post:')) {
     const doc = await db.collection('gazettePosts').doc(threadId.slice('post:'.length)).get();
@@ -160,11 +204,96 @@ export async function notifyGazetteComment(
   return sent;
 }
 
-/** A publication written or edited: the members it newly names are told. */
+/**
+ * A publication written or edited: the members it newly names are told; a new one tells the whole
+ * family besides (récit 147), an edit never does.
+ */
 export async function notifyGazettePostMentions(
   db: Firestore, send: Sender, postId: string, before: GazettePostNoticeData | undefined, after: GazettePostNoticeData | undefined, now: Date = noticeTime(),
 ): Promise<number> {
   if (!after || typeof after.authorId !== 'string') return 0;
-  const message = gazettePostMentionMessage(postId, before, after, new Set(await membersWithApp(db)));
-  return message ? deliver(db, send, message.recipientIds, message.notice, now) : 0;
+  const viewers = new Set(await membersWithApp(db));
+  let sent = 0;
+  const message = gazettePostMentionMessage(postId, before, after, viewers);
+  if (message) sent += await deliver(db, send, message.recipientIds, message.notice, now);
+  const family = before === undefined ? gazetteNewPostMessage(postId, after, viewers) : null;
+  if (family) sent += await deliver(db, send, family.recipientIds, family.notice, now);
+  return sent;
+}
+
+/** The author of the publication of [threadId], if it is a publication still there. */
+async function postAuthor(db: Firestore, threadId: string): Promise<string | null> {
+  if (!threadId.startsWith('post:')) return null;
+  const doc = await db.collection('gazettePosts').doc(threadId.slice('post:'.length)).get();
+  const authorId = doc.get('authorId');
+  return doc.exists && typeof authorId === 'string' ? authorId : null;
+}
+
+async function firstNames(db: Firestore, ids: string[]): Promise<string[]> {
+  if (ids.length === 0) return [];
+  const docs = await db.getAll(...ids.map((id) => db.collection('members').doc(id)));
+  return docs.map((d, i) => String(d.get('firstName') ?? ids[i]));
+}
+
+async function sendReactions(db: Firestore, send: Sender, threadId: string, authorId: string, reactorIds: string[], now: Date): Promise<number> {
+  const names = await firstNames(db, reactorIds);
+  const notice = gazetteNotice(threadId, gazetteReactionTitle(names), '', false);
+  return deliver(db, send, [authorId], { ...notice, body: names.join(', '), reaction: true }, now);
+}
+
+/**
+ * The J'aime of a card changed: the author of the publication hears who reacted (récit 147), at
+ * once if not told in the last hour, else with the others of the hour when it is over
+ * ([sendHeldGazetteReactions]). One's own reaction tells nobody; a reaction taken back neither.
+ */
+export async function notifyGazetteReactions(
+  db: Firestore, send: Sender, threadId: string, before: Record<string, unknown> | undefined, after: Record<string, unknown> | undefined, now: Date = noticeTime(),
+): Promise<number> {
+  const authorId = await postAuthor(db, threadId);
+  if (!authorId) return 0;
+  const added = newReactors(before, after, authorId);
+  if (added.length === 0) return 0;
+  if (!(await membersWithApp(db)).includes(authorId)) return 0;
+  const ref = db.collection(REACT_NOTICES).doc(threadId);
+  const ringNow = await db.runTransaction(async (tx) => {
+    const doc = await tx.get(ref);
+    const last = Date.parse(String(doc.get('at') ?? ''));
+    if (Number.isNaN(last) || now.getTime() - last >= REACTION_NOTICE_MS) {
+      tx.set(ref, { at: now.toISOString(), authorId, pending: [] });
+      return true;
+    }
+    const pending = (doc.get('pending') as string[] | undefined) ?? [];
+    tx.set(ref, { pending: [...new Set([...pending, ...added])] }, { merge: true });
+    return false;
+  });
+  return ringNow ? sendReactions(db, send, threadId, authorId, added, now) : 0;
+}
+
+/**
+ * Every quarter of an hour (arrivalReminder): the reactions that waited, once the hour of their
+ * publication is over, in one notice. Those taken back since, or of a publication removed, go.
+ */
+export async function sendHeldGazetteReactions(db: Firestore, send: Sender, now: Date): Promise<number> {
+  const waiting = await db.collection(REACT_NOTICES).get();
+  let sent = 0;
+  for (const doc of waiting.docs) {
+    const pending = (doc.get('pending') as string[] | undefined) ?? [];
+    const last = Date.parse(String(doc.get('at') ?? ''));
+    if (!Number.isNaN(last) && now.getTime() - last < REACTION_NOTICE_MS) continue;
+    const authorId = await postAuthor(db, doc.id);
+    if (!authorId) {
+      await doc.ref.delete();
+      continue;
+    }
+    if (pending.length === 0) {
+      // Nothing waited during the hour: the next reaction rings at once.
+      await doc.ref.delete();
+      continue;
+    }
+    const reactions = (await db.collection('gazetteThreads').doc(doc.id).get()).get('reactions') as Record<string, unknown> | undefined;
+    const still = pending.filter((id) => reactions && id in reactions);
+    await doc.ref.set({ at: now.toISOString(), authorId, pending: [] });
+    if (still.length > 0) sent += await sendReactions(db, send, doc.id, authorId, still, now);
+  }
+  return sent;
 }
