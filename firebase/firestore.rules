@@ -4027,7 +4027,10 @@ service cloud.firestore {
     // families/{fid}. Only the admin principal creates, changes or deletes a family (carte 169);
     // the app only deletes an empty one (carte 168). Its members read it, and nobody else.
     match /families/{fid} {
-      allow read: if isOwner()
+      // The list (écran Familles) for the admin principal only: a list never names one family, so
+      // the rights of a member (fd() reads the family in the path) cannot answer it.
+      allow list: if isOwner();
+      allow get: if isOwner()
         || (fid != 'racine' && isMember())
         || (fid == 'racine' && hasVerifiedEmail()
             && exists(/databases/$(database)/documents/memberEmails/$(myEmail())));

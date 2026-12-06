@@ -149,6 +149,14 @@ describe('what every family shares', () => {
 });
 
 describe('only the admin principal administers the families (carte 169)', () => {
+  test('lists the families and names the family of today (écran Familles)', async () => {
+    const db = as(env, ADMIN);
+    await assertSucceeds(getDocs(collection(db, 'families')));
+    await assertSucceeds(setDoc(doc(db, 'families/racine'), { name: 'Famille 1 bis', colorIndex: 3 }, { merge: true }));
+    await assertFails(getDocs(collection(as(env, ADULT), 'families')));
+    await assertFails(getDocs(collection(as(env, ONLY_F2), 'families')));
+  });
+
   test('creates a family, its household, a member and their access in one batch', async () => {
     const db = as(env, ADMIN);
     await assertSucceeds(setDoc(doc(db, 'families/f3'), { name: 'Famille 3', colorIndex: 2 }));
