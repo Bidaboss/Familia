@@ -80,7 +80,9 @@ service cloud.firestore {
     }
 
     function emailIndexPath(email) {
-      return /databases/$(database)/documents/memberEmails/$(email);
+      return request.path[3] == 'families'
+        ? /databases/$(database)/documents/families/$(request.path[4])/memberEmails/$(email)
+        : /databases/$(database)/documents/memberEmails/$(email);
     }
 
     // A member is recognised by their verified Google address, which works before the first
@@ -94,7 +96,9 @@ service cloud.firestore {
     }
 
     function memberPath(memberId) {
-      return /databases/$(database)/documents/members/$(memberId);
+      return request.path[3] == 'families'
+        ? /databases/$(database)/documents/families/$(request.path[4])/members/$(memberId)
+        : /databases/$(database)/documents/members/$(memberId);
     }
 
     // The admin principal (PRD, récit 1 ter): named in config/family, which only the GitHub
@@ -104,9 +108,31 @@ service cloud.firestore {
     }
 
     // Without config/family the get fails: nobody is admin principal, and an "isOwner() || …"
-    // falls back on the other rights.
+    // falls back on the other rights. Plusieurs familles (récit 145): the admin principal is the
+    // member of the root family named there, and administers every family (carte 169).
+    function ownerId() {
+      return get(familyConfigPath()).data.ownerMemberId;
+    }
+
     function isOwner() {
-      return isMember() && get(familyConfigPath()).data.ownerMemberId == myMemberId();
+      return hasVerifiedEmail()
+        && exists(/databases/$(database)/documents/memberEmails/$(myEmail()))
+        && ownerId() == get(/databases/$(database)/documents/memberEmails/$(myEmail())).data.memberId;
+    }
+
+    // --- Plusieurs familles (récit 145) ---------------------------------------------------------
+    // The family of today stays at the root; every other family keeps the same collections under
+    // families/{fid}. fd() is the folder of the family the request reads or writes: every check
+    // looks in that family only, so a member of one family never reads or writes another's.
+    function fd() {
+      return '/databases/' + database + '/documents/'
+        + (request.path[3] == 'families' ? 'families/' + request.path[4] + '/' : '');
+    }
+
+    // A match prefixed by {f=**} also answers deeper paths (surprises/{id}/members/…): the
+    // collections whose name a subcollection reuses only answer at the root of a family.
+    function inSpace(f) {
+      return string(f).matches('(/?families/[^/]+)?/?');
     }
 
     // A chef de famille (the member flag isAdmin) manages the members and events of their own
@@ -177,7 +203,7 @@ service cloud.firestore {
         && m.firstName.size() <= 40
         && (m.email == null || (m.email == m.email.lower()))
         && (m.birthDate == null || isDay(m.birthDate))
-        && m.householdId is string && exists(/databases/$(database)/documents/households/$(m.householdId))
+        && m.householdId is string && exists(path(fd() + 'households/' + m.householdId))
         && m.profile in ['adult', 'childWithApp', 'childWithoutApp']
         && m.isAdmin is bool && (!m.isAdmin || m.profile == 'adult')
         && hasValidParents(m)
@@ -197,28 +223,26 @@ service cloud.firestore {
     // always in the same batch as
     // the member document it points to. Anyone signed in may read the entry for their own address,
     // so the app can tell "not in the family" apart from a permission error.
-    match /memberEmails/{email} {
+    match /{f=**}/memberEmails/{email} {
       allow read: if hasVerifiedEmail() && (email == myEmail() || isMember());
-      allow create: if isMember()
-        && onlyKeys(['memberId'])
+      allow create: if onlyKeys(['memberId'])
         && getAfter(memberPath(nd().memberId)).data.email == email
         // Récit 114 (C2): adding a member and their invitation is for the admin principal only.
         && isOwner();
       // Removing a member or changing their address must drop the old entry, otherwise the
       // person would keep access.
-      allow delete: if isMember()
-        && (!existsAfter(memberPath(resource.data.memberId))
+      allow delete: if (!existsAfter(memberPath(resource.data.memberId))
             || getAfter(memberPath(resource.data.memberId)).data.email != email)
         && isOwner();
       allow update: if false;
     }
 
     // members/{memberId}. Readable by the whole family.
-    match /members/{memberId} {
-      allow read: if isMember();
+    match /{f=**}/members/{memberId} {
+      allow read: if inSpace(f) && isMember();
 
       // First sign-in: a member links their own Firebase UID, once, and nothing else.
-      allow update: if isMember()
+      allow update: if inSpace(f) && isMember()
         && myMemberId() == memberId
         && resource.data.get('uid', null) == null
         && nd().uid == request.auth.uid
@@ -227,7 +251,7 @@ service cloud.firestore {
       // Coordonnées (récit 66): an adult sets or removes their own phone. Récit 114: anyone with the
       // app sets or removes their own surnom (« Mamie »). Nothing else of their own card: first
       // name, birth date, profile, household and parents are the admin principal's.
-      allow update: if isMember()
+      allow update: if inSpace(f) && isMember()
         && myMemberId() == memberId
         && changedOnly(['phone', 'nickname'])
         && (!changedAny(['phone'])
@@ -237,13 +261,13 @@ service cloud.firestore {
 
       // Récit 114 (l'admin, 25/11 19 h 52): whoever looks after a child sets or removes its surnom.
       // Its first name, birth date, profile, household and parents stay the admin principal's.
-      allow update: if caresFor(memberId)
+      allow update: if inSpace(f) && caresFor(memberId)
         && changedOnly(['nickname'])
         && (!('nickname' in nd()) || isNickname(nd().nickname));
 
       // Only the admin principal adds a member (the family rarely grows, so the chefs have no
       // button for it). No linked account yet.
-      allow create: if isOwner()
+      allow create: if inSpace(f) && isOwner()
         && isValidMember(nd())
         && nd().uid == null
         && emailIndexMatches(memberId, nd().email);
@@ -251,7 +275,7 @@ service cloud.firestore {
       // Only the admin principal edits a member and names the chefs (récit 114, C2: a chef de
       // famille no longer edits the members of their household, children included; they only
       // rename it). Nobody changes the linked account.
-      allow update: if isOwner()
+      allow update: if inSpace(f) && isOwner()
         && isValidMember(nd())
         && same('uid')
         // Coordonnées (récit 66): the phone is the member's own. Whoever edits the rest of the
@@ -266,8 +290,8 @@ service cloud.firestore {
 
       // Only the admin principal removes a member (a separation, for example; récit 114, C2),
       // never themselves. The email entry goes in the same batch.
-      allow delete: if isOwner()
-        && memberId != myMemberId()
+      allow delete: if inSpace(f) && isOwner()
+        && memberId != ownerId()
         && (resource.data.email == null || !existsAfter(emailIndexPath(resource.data.email)));
     }
 
@@ -291,7 +315,7 @@ service cloud.firestore {
     // households/{householdId}. Readable by the whole family. The admin principal creates and
     // deletes them (the app only offers to delete an empty one) and sets their address; a chef
     // only renames their own (récit 114, C2).
-    match /households/{householdId} {
+    match /{f=**}/households/{householdId} {
       allow read: if isMember();
       allow create: if isOwner() && isValidHousehold(nd());
       allow update: if isValidHousehold(nd())
@@ -339,7 +363,7 @@ service cloud.firestore {
                 && exists(memberPath(e.targetMemberId))
                 && get(memberPath(e.targetMemberId)).data.profile != 'adult')
             || (e.targetType == 'household' && e.targetMemberId == null && e.householdId is string
-                && exists(/databases/$(database)/documents/households/$(e.householdId)))
+                && exists(path(fd() + 'households/' + e.householdId)))
             || (e.targetType == 'family' && e.targetMemberId == null && e.householdId == null)
             || (e.targetType == 'members' && e.targetMemberId == null && e.householdId == null))
         && isValidMemberIds(e);
@@ -364,7 +388,7 @@ service cloud.firestore {
       return (kind == null && householdId == null)
         || (kind == 'address' && householdId == null && e.place.size() > 0)
         || (kind == 'household' && householdId is string && e.place.size() > 0
-            && exists(/databases/$(database)/documents/households/$(householdId)));
+            && exists(path(fd() + 'households/' + householdId)));
     }
 
     // Plus de photos (PRD, récit 44): coverPhoto, optional, names the cover sent to Storage beforehand,
@@ -403,7 +427,7 @@ service cloud.firestore {
     }
 
     // events/{eventId}. The whole family sees the planning.
-    match /events/{eventId} {
+    match /{f=**}/events/{eventId} {
       allow read: if isMember();
 
       allow create: if isMember()
@@ -473,7 +497,7 @@ service cloud.firestore {
         && isValidEventContent(e);
     }
 
-    match /eventSeries/{seriesId} {
+    match /{f=**}/eventSeries/{seriesId} {
       allow read: if isMember();
 
       allow create: if isMember()
@@ -516,10 +540,10 @@ service cloud.firestore {
     // events/{eventId}/rsvps/{memberId}: one answer per member, written by that member or one of
     // their responsible adults. When an event is deleted, its answers are cleaned up on the server
     // (lot 8), which also warns the members who said they were coming.
-    match /events/{eventId}/rsvps/{memberId} {
+    match /{f=**}/events/{eventId}/rsvps/{memberId} {
       allow read: if isMember();
       allow create, update: if isMember()
-        && exists(/databases/$(database)/documents/events/$(eventId))
+        && exists(path(fd() + 'events/' + eventId))
         && exists(memberPath(memberId))
         && (canAnswerFor(memberId) || caresFor(memberId))
         && isValidRsvp(nd());
@@ -533,7 +557,7 @@ service cloud.firestore {
     // go. The label never changes: a wrong line is deleted by its author or by those who manage the event.
 
     function eventPath(eventId) {
-      return /databases/$(database)/documents/events/$(eventId);
+      return path(fd() + 'events/' + eventId);
     }
 
     function isBringTaker(b) {
@@ -550,7 +574,7 @@ service cloud.firestore {
         && b.updatedAt == request.time;
     }
 
-    match /events/{eventId}/bring/{itemId} {
+    match /{f=**}/events/{eventId}/bring/{itemId} {
       allow read: if isMember();
 
       allow create: if isMember()
@@ -599,7 +623,7 @@ service cloud.firestore {
             && exists(memberPath(added[0])) && canAnswerFor(added[0]));
     }
 
-    match /events/{eventId}/rides/{driverId} {
+    match /{f=**}/events/{eventId}/rides/{driverId} {
       allow read: if isMember();
 
       allow create: if isMember()
@@ -631,7 +655,7 @@ service cloud.firestore {
     }
 
     // events/{eventId}/rideNeeds/{memberId}: « J'ai besoin d'une place », without a driver yet.
-    match /events/{eventId}/rideNeeds/{memberId} {
+    match /{f=**}/events/{eventId}/rideNeeds/{memberId} {
       allow read: if isMember();
       allow create, update: if isMember()
         && exists(eventPath(eventId))
@@ -647,19 +671,19 @@ service cloud.firestore {
     // midnight in France in summer, 23:00 in winter (an hour before the app, harmless).
     // Its photos have the shape of the trip photos (isValidAlbumPhoto in the trips section): 30 places per person, files in Storage at events/{eventId}/{authorId}/.
     function albumIsOpen(eventId) {
-      let day = get(/databases/$(database)/documents/events/$(eventId)).data.date.split('-');
+      let day = get(path(fd() + 'events/' + eventId)).data.date.split('-');
       return request.time >= timestamp.date(int(day[0]), int(day[1]), int(day[2])) - duration.value(2, 'h');
     }
 
     function saidComing(eventId) {
-      return get(/databases/$(database)/documents/events/$(eventId)/rsvps/$(myMemberId())).data.status == 'yes';
+      return get(path(fd() + 'events/' + eventId + '/rsvps/' + myMemberId())).data.status == 'yes';
     }
 
     // events/{eventId}/photos/{photoId}. Everyone who sees the event sees its album; a member who
     // said « je viens » adds photos of their own from the day of the event. Who removes a photo
     // (récit 121, isAlbumPhotoRemover): its author, a responsible adult of the child who added it,
     // the admin principal. Deleting the event deletes them.
-    match /events/{eventId}/photos/{photoId} {
+    match /{f=**}/events/{eventId}/photos/{photoId} {
       allow read: if isMember();
       allow create: if isMember()
         && albumIsOpen(eventId)
@@ -702,10 +726,10 @@ service cloud.firestore {
         && d.editedAt == request.time;
     }
 
-    match /events/{eventId}/comments/{commentId} {
+    match /{f=**}/events/{eventId}/comments/{commentId} {
       allow read: if isMember();
       allow create: if isMember()
-        && exists(/databases/$(database)/documents/events/$(eventId))
+        && exists(path(fd() + 'events/' + eventId))
         && onlyKeys(['text', 'authorId', 'authorName', 'createdAt', 'expireAt', 'mentionIds'])
         && isCommentText(nd().text)
         && hasCommentMentions(nd())
@@ -726,7 +750,7 @@ service cloud.firestore {
 
     // « Ne plus être prévenu » for the comments of an event: events/{eventId}/commentMutes/{memberId},
     // written and removed by that member only. The server reads them before telling anyone.
-    match /events/{eventId}/commentMutes/{memberId} {
+    match /{f=**}/events/{eventId}/commentMutes/{memberId} {
       allow read: if isMember() && memberId == myMemberId();
       allow create: if isMember()
         && memberId == myMemberId()
@@ -736,10 +760,12 @@ service cloud.firestore {
     }
 
     // The answers of all events at once, for the export of the family data only (collectionGroup
-    // query). The screens read one event's answers, or one member's answer, never the whole group.
-    // Read only: writes go through events/{eventId}/rsvps/{memberId} above.
+    // query), which only the admin principal makes. The screens read one event's answers, or one
+    // member's answer, never the whole group. Plusieurs familles (récit 145): the group spans every
+    // family, so only the admin principal of them all reads it. Read only: writes go through
+    // events/{eventId}/rsvps/{memberId} above.
     match /{path=**}/rsvps/{memberId} {
-      allow read: if isMember();
+      allow read: if isOwner();
     }
 
     // --- Notifications (lot 8) --------------------------------------------------------------------
@@ -747,7 +773,7 @@ service cloud.firestore {
     // members/{memberId}/devices/{token}: the phones of a member, one document per notification
     // token. Only that member reads or writes them. The Cloud Functions read them with their own
     // server access, and delete the token of an uninstalled app.
-    match /members/{memberId}/devices/{token} {
+    match /{f=**}/members/{memberId}/devices/{token} {
       allow read, delete: if isMember() && myMemberId() == memberId;
       allow create, update: if isMember()
         && myMemberId() == memberId
@@ -767,12 +793,12 @@ service cloud.firestore {
     // not yet updated, which still ask for shown == true. souvenirCounters/{memberId} holds the
     // counted gestures, read by its member only for « Encore 5 coups de main ».
     // souvenirMarks stays closed: only the Cloud Functions use it.
-    match /members/{memberId}/souvenirs/{key} {
+    match /{f=**}/members/{memberId}/souvenirs/{key} {
       allow read: if isMember();
       allow create, update, delete: if false;
     }
 
-    match /souvenirCounters/{memberId} {
+    match /{f=**}/souvenirCounters/{memberId} {
       allow read: if isMember() && memberId == myMemberId();
       allow write: if false;
     }
@@ -785,7 +811,7 @@ service cloud.firestore {
       return offsets.size() <= 5 && offsets.toSet().hasOnly(['h1', 'h3', 'morning', 'd2', 'w1']);
     }
 
-    match /members/{memberId}/reminders/{reminderId} {
+    match /{f=**}/members/{memberId}/reminders/{reminderId} {
       allow read, delete: if isMember() && myMemberId() == memberId;
       allow create, update: if isMember()
         && myMemberId() == memberId
@@ -803,7 +829,7 @@ service cloud.firestore {
     // author reads and writes it: never the person it is about, nor the admin principal, nor
     // « Voir comme ». One per person, 2000 characters at most. The server deletes it with its
     // author or with the person it is about.
-    match /members/{memberId}/notes/{aboutId} {
+    match /{f=**}/members/{memberId}/notes/{aboutId} {
       allow read, delete: if isMember() && myMemberId() == memberId;
       allow create, update: if isMember()
         && myMemberId() == memberId
@@ -814,7 +840,7 @@ service cloud.firestore {
         && isNow('updatedAt');
     }
 
-    match /members/{memberId}/settings/{settingId} {
+    match /{f=**}/members/{memberId}/settings/{settingId} {
       allow read: if isMember() && myMemberId() == memberId;
       allow create, update: if isMember()
         && myMemberId() == memberId
@@ -854,12 +880,12 @@ service cloud.firestore {
     // challenges/{AAAA-MM}, written by the Cloud Functions only, read by the whole family. They
     // hold no name: nobody sees who gave the most (carte EXPERT-3). treeMarks and treeDays stay
     // closed: only the functions use them, for the cap of 5 leaves a day.
-    match /familyTree/{treeId} {
+    match /{f=**}/familyTree/{treeId} {
       allow read: if isMember();
       allow write: if false;
     }
 
-    match /challenges/{month} {
+    match /{f=**}/challenges/{month} {
       allow read: if isMember();
       allow write: if false;
     }
@@ -892,7 +918,7 @@ service cloud.firestore {
         && (d.proposedMonth == null || isDefiMonth(d.proposedMonth));
     }
 
-    match /defiList/{id} {
+    match /{f=**}/defiList/{id} {
       allow read: if isMember();
       allow create: if isOwner()
         && id.matches('^[A-Za-z0-9]{1,40}$')
@@ -904,18 +930,18 @@ service cloud.firestore {
       allow delete: if isOwner();
     }
 
-    match /defis/{month} {
+    match /{f=**}/defis/{month} {
       allow read: if isMember();
       allow write: if false;
+    }
 
-      match /posts/{postId} {
-        allow read, write: if false;
-      }
+    match /{f=**}/defis/{month}/posts/{postId} {
+      allow read, write: if false;
     }
 
     // --- Image du jour et Ce jour-là (récit 139) ---------------------------------------------
     // One document a day, written by the functions from the feed of Wikipedia; the family reads.
-    match /thisDay/{day} {
+    match /{f=**}/thisDay/{day} {
       allow read: if isMember();
       allow write: if false;
     }
@@ -1008,7 +1034,7 @@ service cloud.firestore {
         && isValidGoodNews(nd());
     }
 
-    match /goodNews/{postId} {
+    match /{f=**}/goodNews/{postId} {
       allow read: if isMember();
 
       allow create: if isMember()
@@ -1034,13 +1060,13 @@ service cloud.firestore {
     // author, a chef de famille of the household of the news and the admin principal remove it.
     // The server counts them on the news (commentCount) and tells who is concerned.
     function newsOf(postId) {
-      return get(/databases/$(database)/documents/goodNews/$(postId)).data;
+      return get(path(fd() + 'goodNews/' + postId)).data;
     }
 
-    match /goodNews/{postId}/comments/{commentId} {
+    match /{f=**}/goodNews/{postId}/comments/{commentId} {
       allow read: if isMember();
       allow create: if isMember()
-        && exists(/databases/$(database)/documents/goodNews/$(postId))
+        && exists(path(fd() + 'goodNews/' + postId))
         && isMyNewComment(nd());
       allow update: if isMember()
         && wasByMe('authorId')
@@ -1053,7 +1079,7 @@ service cloud.firestore {
     }
 
     // « Ne plus être prévenu » for the comments of a good news, as for an event.
-    match /goodNews/{postId}/commentMutes/{memberId} {
+    match /{f=**}/goodNews/{postId}/commentMutes/{memberId} {
       allow read: if isMember() && memberId == myMemberId();
       allow create: if isMember()
         && memberId == myMemberId()
@@ -1089,8 +1115,8 @@ service cloud.firestore {
     }
 
     function seesTripOf(tripId) {
-      let path = /databases/$(database)/documents/trips/$(tripId);
-      return tripId != '' && exists(path) && myMemberId() in get(path).data.readerIds;
+      let tp = path(fd() + 'trips/' + tripId);
+      return tripId != '' && exists(tp) && myMemberId() in get(tp).data.readerIds;
     }
 
     function seesThread(threadId) {
@@ -1098,18 +1124,18 @@ service cloud.firestore {
       return kind in ['event', 'recipe', 'birthday']
         // A publication (récit 117): only while it exists, so a removed one never comes back.
         || (kind == 'post' && threadPart(threadId, 1) != ''
-            && exists(/databases/$(database)/documents/gazettePosts/$(threadPart(threadId, 1))))
+            && exists(path(fd() + 'gazettePosts/' + (threadPart(threadId, 1)))))
         || (kind == 'album' && threadPart(threadId, 1) == 'events')
         // « Qui est-ce ? » (29/11): every member, while its photo exists.
         || (kind == 'whoisit' && threadPart(threadId, 1) != ''
-            && exists(/databases/$(database)/documents/whoIsIt/$(threadPart(threadId, 1))))
+            && exists(path(fd() + 'whoIsIt/' + (threadPart(threadId, 1)))))
         || (kind == 'album' && threadPart(threadId, 1) == 'trips' && seesTripOf(threadPart(threadId, 2)))
         // One photo of an album (Albums v2, récit 130): « photo:events:e1:m1_3 », « photo:trips:t1:m1_3 ».
         // An event « pour quelques membres » (récit 129 bis): those named and the admin principal.
         || (kind == 'photo' && threadPart(threadId, 1) == 'events' && threadPart(threadId, 3) != ''
-            && exists(/databases/$(database)/documents/events/$(threadPart(threadId, 2)))
-            && (get(/databases/$(database)/documents/events/$(threadPart(threadId, 2))).data.get('targetType', null) != 'members'
-                || myMemberId() in get(/databases/$(database)/documents/events/$(threadPart(threadId, 2))).data.memberIds
+            && exists(path(fd() + 'events/' + (threadPart(threadId, 2))))
+            && (get(path(fd() + 'events/' + (threadPart(threadId, 2)))).data.get('targetType', null) != 'members'
+                || myMemberId() in get(path(fd() + 'events/' + (threadPart(threadId, 2)))).data.memberIds
                 || isOwner()))
         || (kind == 'photo' && threadPart(threadId, 1) == 'trips' && threadPart(threadId, 3) != '' && seesTripOf(threadPart(threadId, 2)))
         || (kind == 'film' && seesTripOf(threadPart(threadId, 1)))
@@ -1118,9 +1144,9 @@ service cloud.firestore {
         || (kind == 'wishes' && threadPart(threadId, 1) != '' && threadPart(threadId, 1) != myMemberId())
         // A coup de main asked by sondage (récit 129 bis), and no other kind of poll: who sees it, and the admin principal.
         || (kind == 'poll' && threadPart(threadId, 1) != ''
-            && exists(/databases/$(database)/documents/polls/$(threadPart(threadId, 1)))
-            && get(/databases/$(database)/documents/polls/$(threadPart(threadId, 1))).data.kind == 'help'
-            && (myMemberId() in get(/databases/$(database)/documents/polls/$(threadPart(threadId, 1))).data.viewerIds || isOwner()));
+            && exists(path(fd() + 'polls/' + (threadPart(threadId, 1))))
+            && get(path(fd() + 'polls/' + (threadPart(threadId, 1)))).data.kind == 'help'
+            && (myMemberId() in get(path(fd() + 'polls/' + (threadPart(threadId, 1)))).data.viewerIds || isOwner()));
     }
 
     function takesComments(threadId) {
@@ -1138,7 +1164,7 @@ service cloud.firestore {
         && (!(myMemberId() in after) || isReaction(after[myMemberId()]));
     }
 
-    match /gazetteThreads/{threadId} {
+    match /{f=**}/gazetteThreads/{threadId} {
       allow read: if isMember() && seesThread(threadId);
       allow create: if isMember()
         && seesThread(threadId)
@@ -1152,7 +1178,7 @@ service cloud.firestore {
         && isMyReaction(resource.data.get('reactions', {}), nd().reactions);
     }
 
-    match /gazetteThreads/{threadId}/comments/{commentId} {
+    match /{f=**}/gazetteThreads/{threadId}/comments/{commentId} {
       allow read: if isMember() && seesThread(threadId);
       allow create: if isMember()
         && seesThread(threadId)
@@ -1235,7 +1261,7 @@ service cloud.firestore {
         && (wasByMe('authorId') || caresFor(resource.data.authorId) || isOwner());
     }
 
-    match /gazettePosts/{postId} {
+    match /{f=**}/gazettePosts/{postId} {
       allow read: if isMember();
       allow create: if isMember()
         && postId.matches('^[A-Za-z0-9]{1,40}$')
@@ -1278,11 +1304,11 @@ service cloud.firestore {
 
     // The day: the Bonne nouvelle of Familia exists and was published less than 24 h ago.
     function isBirthdayToday(year, forMemberId) {
-      let news = /databases/$(database)/documents/goodNews/$('birthday-' + string(year) + '-' + forMemberId);
+      let news = path(fd() + 'goodNews/' + ('birthday-' + string(year) + '-' + forMemberId));
       return exists(news) && get(news).data.createdAt > request.time - duration.value(24, 'h');
     }
 
-    match /birthdayCards/{cardId} {
+    match /{f=**}/birthdayCards/{cardId} {
       allow read: if isMember();
 
       allow create: if isMember()
@@ -1311,7 +1337,7 @@ service cloud.firestore {
     // moments/{id} stay in the database, closed to any new write. What is there is still read as
     // before, and removed by its author (or the person). momentCheers/ is closed: nobody reads it.
 
-    match /moments/{momentId} {
+    match /{f=**}/moments/{momentId} {
       allow read: if isMember()
         && (resource.data.status == 'accepted'
             || wasByMe('forMemberId')
@@ -1349,7 +1375,7 @@ service cloud.firestore {
         && ((h.placeKind == null && h.placeHouseholdId == null)
             || (h.placeKind == 'address' && h.placeHouseholdId == null && h.place.size() > 0)
             || (h.placeKind == 'household' && h.placeHouseholdId is string && h.place.size() > 0
-                && exists(/databases/$(database)/documents/households/$(h.placeHouseholdId))));
+                && exists(path(fd() + 'households/' + h.placeHouseholdId))));
     }
 
     // The 15 fields exactly, and « help » for a coup de main. createdEventId is the event made from
@@ -1368,7 +1394,7 @@ service cloud.firestore {
         && p.askedIds is list && p.askedIds.size() >= 1 && p.askedIds.size() <= 30
         && p.viewerIds is list && p.viewerIds.size() <= 40 && p.viewerIds[0] == p.authorId
         && p.viewerIds.hasAll(p.askedIds)
-        && (p.eventId == null || (p.eventId is string && exists(/databases/$(database)/documents/events/$(p.eventId))))
+        && (p.eventId == null || (p.eventId is string && exists(path(fd() + 'events/' + p.eventId))))
         && (p.closesAt == null || p.closesAt is timestamp)
         && (p.chosen == null || (p.chosen >= 0 && p.chosen < p.options.size()))
         && p.authorName.size() <= 40
@@ -1376,7 +1402,7 @@ service cloud.firestore {
     }
 
     function pollPath(pollId) {
-      return /databases/$(database)/documents/polls/$(pollId);
+      return path(fd() + 'polls/' + pollId);
     }
 
     // Votes are taken until the author closes the poll, or until its end date.
@@ -1395,7 +1421,7 @@ service cloud.firestore {
             || (resource.data.kind == 'date' && resource.data.chosen == null
                 && nd().chosen != null
                 && nd().createdEventId is string
-                && get(/databases/$(database)/documents/events/$(nd().createdEventId)).data.authorId == myMemberId()))
+                && get(path(fd() + 'events/' + (nd().createdEventId))).data.authorId == myMemberId()))
         && isValidPoll(nd());
     }
 
@@ -1412,7 +1438,7 @@ service cloud.firestore {
         && isValidPoll(nd());
     }
 
-    match /polls/{pollId} {
+    match /{f=**}/polls/{pollId} {
       allow read: if isMember() && (myMemberId() in resource.data.viewerIds || isOwner());
 
       // A child with the app votes, and asks only for a coup de main (PRODUIT, 30/11): their
@@ -1477,7 +1503,7 @@ service cloud.firestore {
 
     // polls/{pollId}/votes/{memberId}: visible to everyone who sees the poll (votes are named,
     // PRD 2 ter), written by the member asked or one of their responsible adults while it is open.
-    match /polls/{pollId}/votes/{memberId} {
+    match /{f=**}/polls/{pollId}/votes/{memberId} {
       allow read: if isMember()
         && (myMemberId() in get(pollPath(pollId)).data.viewerIds || isOwner());
       allow create, update: if isMember()
@@ -1508,7 +1534,7 @@ service cloud.firestore {
     // occasion (`revealed`, written only by the Cloud Function). Data model: docs/data-model.md.
 
     function giftListPath(listId) {
-      return /databases/$(database)/documents/giftLists/$(listId);
+      return path(fd() + 'giftLists/' + listId);
     }
 
     // The caller keeps the lists of [memberId]: their own, or those of a child without the app
@@ -1546,7 +1572,7 @@ service cloud.firestore {
     }
 
     function itemDocPath(listId, itemId) {
-      return /databases/$(database)/documents/giftLists/$(listId)/items/$(itemId);
+      return path(fd() + 'giftLists/' + listId + '/items/' + itemId);
     }
 
     // The caller shares the wish [itemId] of [listId]. A removed wish is shared with nobody.
@@ -1611,7 +1637,7 @@ service cloud.firestore {
     // reads it, before, on the day or after, even as admin principal: no owner exception here.
     // The beneficiary is never in memberIds, so « a member reads » is enough.
     function surprisePath(surpriseId) {
-      return /databases/$(database)/documents/surprises/$(surpriseId);
+      return path(fd() + 'surprises/' + surpriseId);
     }
 
     function isValidSurprise(s) {
@@ -1642,7 +1668,7 @@ service cloud.firestore {
         && o.updatedAt == request.time;
     }
 
-    match /surprises/{surpriseId} {
+    match /{f=**}/surprises/{surpriseId} {
       allow read: if isMember() && myMemberId() in resource.data.memberIds;
 
       // Only an adult starts a surprise (PRODUIT, 25/11), for someone else who exists.
@@ -1703,7 +1729,7 @@ service cloud.firestore {
     }
 
     function surpriseRowPath(surpriseId, memberId) {
-      return /databases/$(database)/documents/surprises/$(surpriseId)/members/$(memberId);
+      return path(fd() + 'surprises/' + surpriseId + '/members/' + memberId);
     }
 
     // « Je ne participe pas » is final (brief § 4): no more rating, taking or part.
@@ -1727,7 +1753,7 @@ service cloud.firestore {
     // surprises/{sid}/members/{memberId}: my line, « Valider ma participation », « Je ne participe
     // pas » (final) and the mute of the reminders. Each writes their own; the creator may remove a
     // line to invite someone again (« seul le créateur réinvite »).
-    match /surprises/{surpriseId}/members/{memberId} {
+    match /{f=**}/surprises/{surpriseId}/members/{memberId} {
       allow read: if readsSurprise(surpriseId);
 
       allow create, update: if readsSurprise(surpriseId)
@@ -1748,9 +1774,9 @@ service cloud.firestore {
     // surprises/{sid}/proposals/{pid}: a wish of the person (wish-{itemId}, live from « Mes envies »,
     // created by the first member who rates it) or an idea a member added (idea-{entryId}, from their
     // notebook, by its author alone). ratingSum and ratingCount are the server's: never a phone.
-    match /surprises/{surpriseId}/proposals/{proposalId} {
+    match /{f=**}/surprises/{surpriseId}/proposals/{proposalId} {
       function wishItemPath(itemId) {
-        return /databases/$(database)/documents/giftLists/$('wishes-' + surpriseOf(surpriseId).beneficiaryId)/items/$(itemId);
+        return path(fd() + 'giftLists/' + ('wishes-' + surpriseOf(surpriseId).beneficiaryId) + '/items/' + itemId);
       }
 
       function isWishProposal(p) {
@@ -1774,7 +1800,7 @@ service cloud.firestore {
           && proposalId == 'idea-' + p.notebookEntryId
           && p.authorId == myMemberId()
           && p.authorName == me().firstName
-          && exists(/databases/$(database)/documents/notebooks/$(myMemberId())/entries/$(p.notebookEntryId))
+          && exists(path(fd() + 'notebooks/' + myMemberId() + '/entries/' + p.notebookEntryId))
           && p.title.size() <= 80
           && isPrice(p.price)
           && (p.url == null || (p.url.size() <= 500 && p.url.matches('^https?://.+')))
@@ -1800,7 +1826,7 @@ service cloud.firestore {
         && nd().get('ratingCount', 0) == resource.data.get('ratingCount', 0)
         // Taken, it stays in (C4 renfort #624): the owner releases it first.
         && (nd().get('removed', false) == false
-            || !exists(/databases/$(database)/documents/surprises/$(surpriseId)/takes/$(proposalId)))
+            || !exists(path(fd() + 'surprises/' + surpriseId + '/takes/' + proposalId)))
         && (changedOnly(['removed'])
             || (resource.data.kind == 'wish'
                 && changedOnly(['title', 'price', 'url', 'authorName'])
@@ -1815,18 +1841,18 @@ service cloud.firestore {
       allow delete: if actsInSurprise(surpriseId)
         && resource.data.kind == 'idea'
         && wasByMe('authorId')
-        && !exists(/databases/$(database)/documents/surprises/$(surpriseId)/takes/$(proposalId));
+        && !exists(path(fd() + 'surprises/' + surpriseId + '/takes/' + proposalId));
     }
 
     // …/proposals/{pid}/ratings/{memberId}: my stars, read by me alone (anonymat des notes); the server
     // keeps the sum (from 3 ratings) and the count on the proposal.
-    match /surprises/{surpriseId}/proposals/{proposalId}/ratings/{memberId} {
+    match /{f=**}/surprises/{surpriseId}/proposals/{proposalId}/ratings/{memberId} {
       allow read: if readsSurprise(surpriseId) && memberId == myMemberId();
 
       allow create, update: if actsInSurprise(surpriseId)
         && memberId == myMemberId()
         // In the same batch as the wish it rates, the first time.
-        && existsAfter(/databases/$(database)/documents/surprises/$(surpriseId)/proposals/$(proposalId))
+        && existsAfter(path(fd() + 'surprises/' + surpriseId + '/proposals/' + proposalId))
         && onlyKeys(['stars', 'updatedAt'])
         && nd().stars >= 1 && nd().stars <= 5
         && isNow('updatedAt');
@@ -1836,16 +1862,16 @@ service cloud.firestore {
 
     // …/takes/{pid}: « Je le prends » (solo) or a joint gift (shared, adults only: a child takes alone,
     // PRODUIT-19), one per proposal. sharesTotal and sharesCount are the server's.
-    match /surprises/{surpriseId}/takes/{proposalId} {
+    match /{f=**}/surprises/{surpriseId}/takes/{proposalId} {
       // After the write: a wish never rated is taken in the same batch as its proposal (C1 de #624).
       function proposal() {
-        return getAfter(/databases/$(database)/documents/surprises/$(surpriseId)/proposals/$(proposalId)).data;
+        return getAfter(path(fd() + 'surprises/' + surpriseId + '/proposals/' + proposalId)).data;
       }
 
       allow read: if readsSurprise(surpriseId);
 
       allow create: if actsInSurprise(surpriseId)
-        && existsAfter(/databases/$(database)/documents/surprises/$(surpriseId)/proposals/$(proposalId))
+        && existsAfter(path(fd() + 'surprises/' + surpriseId + '/proposals/' + proposalId))
         && proposal().get('removed', false) == false
         && onlyKeys(['kind', 'ownerId', 'boughtBy', 'goal', 'createdAt', 'updatedAt'])
         && byMe('ownerId')
@@ -1875,9 +1901,9 @@ service cloud.firestore {
 
     // …/takes/{pid}/shares/{memberId}: my part of a joint gift, in whole euros. Read by me and by the
     // owner of the gift; the others see the total the server keeps on the take.
-    match /surprises/{surpriseId}/takes/{proposalId}/shares/{memberId} {
+    match /{f=**}/surprises/{surpriseId}/takes/{proposalId}/shares/{memberId} {
       function take() {
-        return get(/databases/$(database)/documents/surprises/$(surpriseId)/takes/$(proposalId)).data;
+        return get(path(fd() + 'surprises/' + surpriseId + '/takes/' + proposalId)).data;
       }
 
       allow read: if readsSurprise(surpriseId) && (memberId == myMemberId() || take().ownerId == myMemberId());
@@ -1901,7 +1927,7 @@ service cloud.firestore {
     // offeredSurprises/{surpriseId}: Administration > Surprises offertes récemment (brief § 9), written
     // by the server at « C'est offert ». The admin principal alone reads it, never when they are the
     // person, and asks once for « Annuler C'est offert »; the server does the rest (surprises.ts).
-    match /offeredSurprises/{surpriseId} {
+    match /{f=**}/offeredSurprises/{surpriseId} {
       allow read: if isOwner() && resource.data.beneficiaryId != myMemberId();
       allow update: if isOwner()
         && resource.data.beneficiaryId != myMemberId()
@@ -1913,13 +1939,13 @@ service cloud.firestore {
 
     // giftHistory/{beneficiaryId}/items: « Déjà offert à X », written by the server. The whole family
     // reads it but the person: they never learn what they were given in a surprise.
-    match /giftHistory/{beneficiaryId}/items/{itemId} {
+    match /{f=**}/giftHistory/{beneficiaryId}/items/{itemId} {
       allow read: if isMember() && myMemberId() != beneficiaryId;
     }
 
     // openSurprises/{surpriseId}: the title of a surprise in preparation, readable by the whole family
     // but its beneficiary, written by its creator with the surprise itself.
-    match /openSurprises/{surpriseId} {
+    match /{f=**}/openSurprises/{surpriseId} {
       allow read: if isMember() && resource.data.beneficiaryId != myMemberId();
       allow create, update: if isMember()
         && getAfter(surprisePath(surpriseId)).data.creatorId == myMemberId()
@@ -1931,7 +1957,7 @@ service cloud.firestore {
     }
 
     // giftLists/{listId}. « Mes envies » of a member has the id wishes-{memberId}, so there is one.
-    match /giftLists/{listId} {
+    match /{f=**}/giftLists/{listId} {
       allow read: if isMember() && canSeeList(resource.data);
 
       allow create: if isMember()
@@ -2005,17 +2031,17 @@ service cloud.firestore {
     // giftLists/{listId}/items/{itemId}. An item added by someone other than the keeper of the
     // beneficiary is a surprise idea: visibleToBeneficiary is false, and the beneficiary never
     // reads it before the reveal (PRD, récit 8).
-    match /giftLists/{listId}/items/{itemId} {
+    match /{f=**}/giftLists/{listId}/items/{itemId} {
       function list() {
         return get(giftListPath(listId)).data;
       }
 
       function claimPath() {
-        return /databases/$(database)/documents/giftLists/$(listId)/claims/$(itemId);
+        return path(fd() + 'giftLists/' + listId + '/claims/' + itemId);
       }
 
       function myContributionPath() {
-        return /databases/$(database)/documents/giftLists/$(listId)/items/$(itemId)/contributions/$(myMemberId());
+        return path(fd() + 'giftLists/' + listId + '/items/' + itemId + '/contributions/' + myMemberId());
       }
 
       // Récit 73: absent or null, or another member of the household, whom the list names in the same
@@ -2142,7 +2168,7 @@ service cloud.firestore {
     // giftLists/{listId}/claims/{itemId}: the reservation of an item, one at most (PRD, récit 9).
     // « Je le prends » (solo) or a joint gift (shared) opened by its responsible, the holder.
     // A child with the app reserves alone, never a joint gift (carte PRODUIT-19).
-    match /giftLists/{listId}/claims/{itemId} {
+    match /{f=**}/giftLists/{listId}/claims/{itemId} {
       function list() {
         return get(giftListPath(listId)).data;
       }
@@ -2162,7 +2188,7 @@ service cloud.firestore {
         && list().revealed == false
         && list().beneficiaryId != myMemberId()
         && !sharesWish(listId, itemId)
-        && exists(/databases/$(database)/documents/giftLists/$(listId)/items/$(itemId))
+        && exists(path(fd() + 'giftLists/' + listId + '/items/' + itemId))
         && exactKeys(['type', 'holderId', 'holderName', 'createdAt'])
         && nd().type in ['solo', 'shared']
         && byMe('holderId')
@@ -2170,7 +2196,7 @@ service cloud.firestore {
         && isNow('createdAt')
         && (nd().type == 'solo' || me().profile == 'adult')
         // Récit 68: a wish already bought is never reserved, one only takes part in it.
-        && get(/databases/$(database)/documents/giftLists/$(listId)/items/$(itemId)).data.get('alreadyBought', false) != true;
+        && get(path(fd() + 'giftLists/' + listId + '/items/' + itemId)).data.get('alreadyBought', false) != true;
 
       // On « Mes envies », the holder chooses the occasion the gift is meant for (PRD rév. 186):
       // the next birthday or the next Christmas after the reservation, revealed the day after.
@@ -2197,13 +2223,13 @@ service cloud.firestore {
     // declares their own; the responsible (the holder) marks it received. No real payment.
     // The amount of a part is read by its author and the responsible only, even after the reveal
     // (PRD rév. 151): the others see the total that the server keeps on the reservation.
-    match /giftLists/{listId}/claims/{itemId}/shares/{memberId} {
+    match /{f=**}/giftLists/{listId}/claims/{itemId}/shares/{memberId} {
       function list() {
         return get(giftListPath(listId)).data;
       }
 
       function claim() {
-        return get(/databases/$(database)/documents/giftLists/$(listId)/claims/$(itemId)).data;
+        return get(path(fd() + 'giftLists/' + listId + '/claims/' + itemId)).data;
       }
 
       allow read: if isMember() && canSeeList(list()) && !isKeptFromMe(list())
@@ -2242,13 +2268,13 @@ service cloud.firestore {
     // alone (récit 93): whoever keeps the lists of the person sees the total on the item and, in
     // contributors/ below, the first names, never an amount. Each write changes the total of the
     // item by the same amount, in one batch.
-    match /giftLists/{listId}/items/{itemId}/contributions/{memberId} {
+    match /{f=**}/giftLists/{listId}/items/{itemId}/contributions/{memberId} {
       function list() {
         return get(giftListPath(listId)).data;
       }
 
       function itemPath() {
-        return /databases/$(database)/documents/giftLists/$(listId)/items/$(itemId);
+        return path(fd() + 'giftLists/' + listId + '/items/' + itemId);
       }
 
       function totalBefore() {
@@ -2289,13 +2315,13 @@ service cloud.firestore {
     // giftLists/{listId}/items/{itemId}/contributors/{memberId}: who takes part in a wish already
     // bought, a first name and no amount (récit 93). Read by the one concerned and by whoever keeps
     // the lists of the person; written by the one concerned in the batch of their part.
-    match /giftLists/{listId}/items/{itemId}/contributors/{memberId} {
+    match /{f=**}/giftLists/{listId}/items/{itemId}/contributors/{memberId} {
       function list() {
         return get(giftListPath(listId)).data;
       }
 
       function partPath() {
-        return /databases/$(database)/documents/giftLists/$(listId)/items/$(itemId)/contributions/$(memberId);
+        return path(fd() + 'giftLists/' + listId + '/items/' + itemId + '/contributions/' + memberId);
       }
 
       allow read: if isMember()
@@ -2334,7 +2360,7 @@ service cloud.firestore {
         && r.thanked == false && r.revealedAt == request.time && r.self == true;
     }
 
-    match /giftLists/{listId}/received/{itemId} {
+    match /{f=**}/giftLists/{listId}/received/{itemId} {
       function list() {
         return get(giftListPath(listId)).data;
       }
@@ -2347,11 +2373,11 @@ service cloud.firestore {
       allow create: if isMember()
         && list().kind == 'wishes'
         && keepsListsOf(list().beneficiaryId)
-        && exists(/databases/$(database)/documents/giftLists/$(listId)/items/$(itemId))
-        && get(/databases/$(database)/documents/giftLists/$(listId)/items/$(itemId)).data.visibleToBeneficiary == true
-        && !existsAfter(/databases/$(database)/documents/giftLists/$(listId)/items/$(itemId))
+        && exists(path(fd() + 'giftLists/' + listId + '/items/' + itemId))
+        && get(path(fd() + 'giftLists/' + listId + '/items/' + itemId)).data.visibleToBeneficiary == true
+        && !existsAfter(path(fd() + 'giftLists/' + listId + '/items/' + itemId))
         && isSelfReceived(nd(),
-                          get(/databases/$(database)/documents/giftLists/$(listId)/items/$(itemId)).data);
+                          get(path(fd() + 'giftLists/' + listId + '/items/' + itemId)).data);
 
       allow update: if isMember()
         && list().beneficiaryId == myMemberId()
@@ -2399,7 +2425,7 @@ service cloud.firestore {
         && isValidNotebookFollowUp(e);
     }
 
-    match /notebooks/{memberId}/entries/{entryId} {
+    match /{f=**}/notebooks/{memberId}/entries/{entryId} {
       allow read: if isNotebookOwner(memberId);
 
       allow create: if isNotebookOwner(memberId)
@@ -2431,7 +2457,7 @@ service cloud.firestore {
 
     // notebooks/{memberId}/budgets/{budgetId}: what the member means to spend for one person and
     // one occasion. The id is chosen by the app, one per person and occasion.
-    match /notebooks/{memberId}/budgets/{budgetId} {
+    match /{f=**}/notebooks/{memberId}/budgets/{budgetId} {
       allow read: if isNotebookOwner(memberId);
 
       allow create, update: if isNotebookOwner(memberId)
@@ -2469,7 +2495,7 @@ service cloud.firestore {
     // app. Kept in Firestore rather than Storage: 13 small photos fit easily, they are served from
     // the offline cache like the rest, and these rules stay the only ones to check. Only the
     // family reads them. Removing the photo deletes the document.
-    match /memberPhotos/{memberId} {
+    match /{f=**}/memberPhotos/{memberId} {
       allow read: if isMember();
       allow create, update: if canChangePhoto(memberId)
         && exists(memberPath(memberId))
@@ -2498,7 +2524,7 @@ service cloud.firestore {
       return v.size() <= 300;
     }
 
-    match /memberCards/{memberId} {
+    match /{f=**}/memberCards/{memberId} {
       allow read: if isMember();
       allow create, update: if canChangePhoto(memberId)
         && exists(memberPath(memberId))
@@ -2565,7 +2591,7 @@ service cloud.firestore {
       return r.authorId == myMemberId();
     }
 
-    match /recipes/{recipeId} {
+    match /{f=**}/recipes/{recipeId} {
       allow read: if isMember();
 
       allow create: if isMember()
@@ -2589,10 +2615,10 @@ service cloud.firestore {
     // adds and removes them; the files are in Storage at recipes/{recipeId}/{authorId}/.
     // Deleting the recipe deletes them on the server (onRecipeDeleted).
     function recipeOf(recipeId) {
-      return get(/databases/$(database)/documents/recipes/$(recipeId)).data;
+      return get(path(fd() + 'recipes/' + recipeId)).data;
     }
 
-    match /recipes/{recipeId}/photos/{photoId} {
+    match /{f=**}/recipes/{recipeId}/photos/{photoId} {
       allow read: if isMember();
       allow create: if isMember()
         && canManageRecipe(recipeOf(recipeId))
@@ -2605,10 +2631,10 @@ service cloud.firestore {
     // recipes/{recipeId}/comments/{commentId} (récit 38): every member reads and writes comments in
     // their own name, 1 to 500 characters, never edited. Its author or the author of the recipe
     // removes one (récit 114: the admin principal no longer). Deleting the recipe deletes them on the server.
-    match /recipes/{recipeId}/comments/{commentId} {
+    match /{f=**}/recipes/{recipeId}/comments/{commentId} {
       allow read: if isMember();
       allow create: if isMember()
-        && exists(/databases/$(database)/documents/recipes/$(recipeId))
+        && exists(path(fd() + 'recipes/' + recipeId))
         && isMyNewComment(nd());
       allow delete: if isMember()
         && (wasByMe('authorId') || canManageRecipe(recipeOf(recipeId)));
@@ -2617,7 +2643,9 @@ service cloud.firestore {
     // --- Trips (V3, récits 11 à 15) ----------------------------------------------------------------
 
     function tripPath(tripId) {
-      return /databases/$(database)/documents/trips/$(tripId);
+      return request.path[3] == 'families'
+        ? /databases/$(database)/documents/families/$(request.path[4])/trips/$(tripId)
+        : /databases/$(database)/documents/trips/$(tripId);
     }
 
     function tripOf(tripId) {
@@ -2667,7 +2695,7 @@ service cloud.firestore {
     // A member reads a trip only if they follow it: an unticked member sees nothing
     // of it, not even its steps (récit 12). The creator, or the admin principal, edits and deletes it.
     // Deleting a trip deletes its steps on the server.
-    match /trips/{tripId} {
+    match /{f=**}/trips/{tripId} {
       // The admin principal also reads every trip (and its steps, places, words, covers, photos, notes, films):
       // « Voir comme » asks for the trips a member follows. Documents, bags, items and alerts stay private.
       allow read: if isMember() && (isOwner() || myMemberId() in resource.data.readerIds);
@@ -2719,7 +2747,7 @@ service cloud.firestore {
 
     // trips/{tripId}/steps/{stepId}. The followers of the trip read the steps; each participant adds,
     // edits and deletes them, and says « bien arrivé » (or takes it back) for everyone of the trip.
-    match /trips/{tripId}/steps/{stepId} {
+    match /{f=**}/trips/{tripId}/steps/{stepId} {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
 
       allow create: if isMember()
@@ -2771,7 +2799,7 @@ service cloud.firestore {
         && d.createdAt == request.time;
     }
 
-    match /trips/{tripId}/documents/{docId} {
+    match /{f=**}/trips/{tripId}/documents/{docId} {
       allow read: if isMember() && myMemberId() in resource.data.sharedWith && isParticipantOf(tripId);
       allow create: if isMember() && isParticipantOf(tripId) && isValidTripDocument(nd(), docId, tripId);
       // « Partager… »: the owner, still going, changes who reads it, and nothing else.
@@ -2797,7 +2825,7 @@ service cloud.firestore {
     // trips/{tripId}/items/{itemId}. Only the participants read the checklist (récit 86: a follower
     // sees the steps, the photos and « bien arrivé », not what to bring) and add, tick, edit and
     // delete its lines. Deleting the trip deletes them on the server.
-    match /trips/{tripId}/items/{itemId} {
+    match /{f=**}/trips/{tripId}/items/{itemId} {
       allow read: if isMember() && isParticipantOf(tripId);
       allow create, update: if isMember() && isParticipantOf(tripId) && isValidItem(nd(), tripId);
       allow delete: if isMember() && (isParticipantOf(tripId) || isOwner());
@@ -2817,12 +2845,12 @@ service cloud.firestore {
       return text.size() <= 280;
     }
 
-    match /trips/{tripId}/words/{stepId} {
+    match /{f=**}/trips/{tripId}/words/{stepId} {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
 
       allow create: if isMember()
         && isParticipantOf(tripId)
-        && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(stepId))
+        && exists(path(fd() + 'trips/' + tripId + '/steps/' + stepId))
         && exactKeys(['text', 'photoIds', 'authorId', 'authorName', 'hearts', 'createdAt', 'updatedAt'])
         && isWordText(nd().text)
         && isValidWordPhotos(nd().photoIds)
@@ -2846,33 +2874,33 @@ service cloud.firestore {
           && (!(myMemberId() in nd().hearts) || nd().hearts[myMemberId()] == true)));
 
       allow delete: if isMember() && (wasByMe('authorId') || isOwner());
+    }
 
-      // The comments under a word: every follower reads and writes their own (1 to 500 characters,
-      // with « @Prénom »), as under a good news. They go with the word.
-      match /comments/{commentId} {
-        allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
-        allow create: if isMember()
-          && myMemberId() in tripOf(tripId).readerIds
-          && exists(/databases/$(database)/documents/trips/$(tripId)/words/$(stepId))
-          && isMyNewComment(nd());
-        allow update: if isMember()
-          && wasByMe('authorId')
-          && isCommentEdit(nd(), resource.data);
-        allow delete: if isMember()
-          && (wasByMe('authorId')
-              || isOwner()
-              || get(/databases/$(database)/documents/trips/$(tripId)/words/$(stepId)).data.authorId == myMemberId());
-      }
+    // The comments under a word: every follower reads and writes their own (1 to 500 characters,
+    // with « @Prénom »), as under a good news. They go with the word.
+    match /{f=**}/trips/{tripId}/words/{stepId}/comments/{commentId} {
+      allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
+      allow create: if isMember()
+        && myMemberId() in tripOf(tripId).readerIds
+        && exists(path(fd() + 'trips/' + tripId + '/words/' + stepId))
+        && isMyNewComment(nd());
+      allow update: if isMember()
+        && wasByMe('authorId')
+        && isCommentEdit(nd(), resource.data);
+      allow delete: if isMember()
+        && (wasByMe('authorId')
+            || isOwner()
+            || get(path(fd() + 'trips/' + tripId + '/words/' + stepId)).data.authorId == myMemberId());
+    }
 
-      // « Ne plus être prévenu » for the comments of a word, as for an event.
-      match /commentMutes/{memberId} {
-        allow read: if isMember() && memberId == myMemberId();
-        allow create: if isMember()
-          && memberId == myMemberId()
-          && onlyKeys(['mutedAt'])
-          && isNow('mutedAt');
-        allow delete: if isMember() && memberId == myMemberId();
-      }
+    // « Ne plus être prévenu » for the comments of a word, as for an event.
+    match /{f=**}/trips/{tripId}/words/{stepId}/commentMutes/{memberId} {
+      allow read: if isMember() && memberId == myMemberId();
+      allow create: if isMember()
+        && memberId == myMemberId()
+        && onlyKeys(['mutedAt'])
+        && isNow('mutedAt');
+      allow delete: if isMember() && memberId == myMemberId();
     }
 
     // Places programmed under a destination (récit 103): trips/{tripId}/places/{placeId}, an
@@ -2918,13 +2946,13 @@ service cloud.firestore {
         && (!('checkIn' in p) || !('checkOut' in p) || p.checkIn < p.checkOut);
     }
 
-    match /trips/{tripId}/places/{placeId} {
+    match /{f=**}/trips/{tripId}/places/{placeId} {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
 
       allow create: if isMember()
         && isParticipantOf(tripId)
         && isValidTripPlace(nd())
-        && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(nd().stepId));
+        && exists(path(fd() + 'trips/' + tripId + '/steps/' + (nd().stepId)));
 
       allow update: if isMember()
         && isParticipantOf(tripId)
@@ -2969,7 +2997,7 @@ service cloud.firestore {
     // once chosen with « Autre photo » are only read and removed by a participant. Récit 140: a
     // participant puts a photo of their own on a step (its id), and anyone of them takes it back.
     // Everything goes with the trip; the cover of a step goes with the step (server).
-    match /trips/{tripId}/covers/{stepId} {
+    match /{f=**}/trips/{tripId}/covers/{stepId} {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
 
       allow create, update: if isMember()
@@ -2978,7 +3006,7 @@ service cloud.firestore {
               && isValidTripOwnCover(tripId, nd()))
             || (stepId != '_own'
               && isParticipantOf(tripId)
-              && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(stepId))
+              && exists(path(fd() + 'trips/' + tripId + '/steps/' + stepId))
               && isValidStepCover(tripId, stepId, nd())));
 
       allow delete: if isMember()
@@ -2995,7 +3023,7 @@ service cloud.firestore {
         && b.updatedBy == myMemberId();
     }
 
-    match /trips/{tripId}/bags/{memberId} {
+    match /{f=**}/trips/{tripId}/bags/{memberId} {
       // Who looks after a child: a responsible adult or the chef de famille of its household (caresFor).
       allow read, delete: if isMember() && (canAnswerFor(memberId) || caresFor(memberId));
       allow create, update: if isMember()
@@ -3033,7 +3061,7 @@ service cloud.firestore {
     function isValidTripPhoto(p, photoId, tripId) {
       return isValidAlbumPhoto(p, photoId, ['stepId'])
         && (!('stepId' in p) || (p.stepId is string && p.stepId.matches('^[A-Za-z0-9_-]{1,64}$')
-            && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(p.stepId))));
+            && exists(path(fd() + 'trips/' + tripId + '/steps/' + p.stepId))));
     }
 
     // Supprimer une photo d'album (récit 121, l'admin, 25/11): its author, a responsible adult of the
@@ -3068,15 +3096,15 @@ service cloud.firestore {
       let id = key.split(':').size() == 2 ? key.split(':')[1] : '';
       return key.matches('^moments:[0-9]{4}-(0[1-9]|1[0-2])$')
         || (kind == 'events' && id.matches('^[A-Za-z0-9_-]{1,64}$')
-            && exists(/databases/$(database)/documents/events/$(id))
+            && exists(path(fd() + 'events/' + id))
             // Never into a coup de main (récit 129 bis): its album is kept to those named.
-            && get(/databases/$(database)/documents/events/$(id)).data.get('targetType', null) != 'members')
+            && get(path(fd() + 'events/' + id)).data.get('targetType', null) != 'members')
         || ((kind == 'trips' || kind == 'custom') && id.matches('^[A-Za-z0-9_-]{1,64}$')
-            && exists(/databases/$(database)/documents/albums/$(key))
-            && get(/databases/$(database)/documents/albums/$(key)).data.movable == true);
+            && exists(path(fd() + 'albums/' + key))
+            && get(path(fd() + 'albums/' + key)).data.movable == true);
     }
 
-    match /albumPhotos/{key} {
+    match /{f=**}/albumPhotos/{key} {
       allow read: if isMember() && seesAlbumLine(resource.data);
       allow update: if isAlbumPhotoRemover(resource.data)
         && resource.data.movable == true
@@ -3113,11 +3141,11 @@ service cloud.firestore {
 
     function isAlbumCover(albumKey, key) {
       return key.matches('^[A-Za-z0-9_~.-]{1,200}$')
-        && exists(/databases/$(database)/documents/albumPhotos/$(key))
-        && get(/databases/$(database)/documents/albumPhotos/$(key)).data.albumKey == albumKey;
+        && exists(path(fd() + 'albumPhotos/' + key))
+        && get(path(fd() + 'albumPhotos/' + key)).data.albumKey == albumKey;
     }
 
-    match /albums/{albumKey} {
+    match /{f=**}/albums/{albumKey} {
       allow read: if isMember() && seesAlbumLine(resource.data);
       allow create: if isMember() && isNewCustomAlbum(albumKey, nd()) && byMe('creatorId') && isNow('createdAt');
       allow update: if isMember() && resource.data.kind == 'custom' && wasByMe('creatorId')
@@ -3134,7 +3162,7 @@ service cloud.firestore {
     // trips/{tripId}/photos/{photoId}. The followers see the photos; each participant adds their own.
     // Who removes one: isAlbumPhotoRemover (récit 121). A photo is never edited. Deleting the trip
     // deletes the photos and their files on the server.
-    match /trips/{tripId}/photos/{photoId} {
+    match /{f=**}/trips/{tripId}/photos/{photoId} {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
       allow create: if isMember() && isParticipantOf(tripId) && isValidTripPhoto(nd(), photoId, tripId);
       allow delete: if isAlbumPhotoRemover(resource.data);
@@ -3146,7 +3174,7 @@ service cloud.firestore {
     // at most. The followers listen; a participant adds their own; the author or who manages the
     // trip removes one, and the server removes its file. Never edited. A removed step takes its
     // notes with it (server), and a removed trip everything.
-    match /trips/{tripId}/voiceNotes/{noteId} {
+    match /{f=**}/trips/{tripId}/voiceNotes/{noteId} {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
       allow create: if isMember()
         && isParticipantOf(tripId)
@@ -3154,7 +3182,7 @@ service cloud.firestore {
         && byMe('authorId')
         && myName('authorName')
         && nd().stepId is string
-        && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(nd().stepId))
+        && exists(path(fd() + 'trips/' + tripId + '/steps/' + (nd().stepId)))
         && isNow('createdAt');
       allow delete: if isMember()
         && (wasByMe('authorId') || canManageTrip(tripOf(tripId)));
@@ -3166,14 +3194,14 @@ service cloud.firestore {
     // Storage at trips/{tripId}/films/{authorId}/{filmId}.mp4, sent before. The followers watch;
     // a participant publishes in their own name; never edited; the author or who manages the trip
     // removes it, and the server its file. A removed step takes its films, a removed trip everything.
-    match /trips/{tripId}/films/{filmId} {
+    match /{f=**}/trips/{tripId}/films/{filmId} {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
       allow create: if isMember()
         && isParticipantOf(tripId)
         && byMe('authorId')
         && myName('authorName')
         && nd().stepId is string
-        && exists(/databases/$(database)/documents/trips/$(tripId)/steps/$(nd().stepId))
+        && exists(path(fd() + 'trips/' + tripId + '/steps/' + (nd().stepId)))
         && isDay(nd().day)
         && nd().day >= tripOf(tripId).startDate
         && nd().day <= tripOf(tripId).endDate
@@ -3188,7 +3216,7 @@ service cloud.firestore {
     // file cannot be sent by anyone else: Storage reads 2 documents at most). The file is in Storage at trips/{tripId}/tripfilm/{authorId}/voyage.mp4, sent
     // before. Read by the followers of the trip; never edited; the author or who manages the trip
     // removes it, and the server its file and its thread film:{tripId}:voyage.
-    match /trips/{tripId}/tripFilm/{filmId} {
+    match /{f=**}/trips/{tripId}/tripFilm/{filmId} {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
       allow create: if isMember()
         && filmId == 'voyage'
@@ -3309,7 +3337,7 @@ service cloud.firestore {
                 && isStoryShrink(before, after, who)));
     }
 
-    match /trips/{tripId}/stories/{day} {
+    match /{f=**}/trips/{tripId}/stories/{day} {
       allow read: if isMember() && (isOwner() || myMemberId() in tripOf(tripId).readerIds);
 
       allow create: if isMember()
@@ -3371,7 +3399,7 @@ service cloud.firestore {
         && p.createdAt == request.time;
     }
 
-    match /members/{memberId}/travelPlaces/{placeId} {
+    match /{f=**}/members/{memberId}/travelPlaces/{placeId} {
       allow read, delete: if isMember() && myMemberId() == memberId;
       allow create: if isMember() && myMemberId() == memberId && isValidTravelPlace(nd(), memberId);
       allow update: if false;
@@ -3379,7 +3407,7 @@ service cloud.firestore {
 
     // members/{memberId}/travelPlaceLeft/{tripKey} (récit 123 suite): a trip shared by another member
     // that this member took out of their carnet; the server does not copy it to them again. Private.
-    match /members/{memberId}/travelPlaceLeft/{tripKey} {
+    match /{f=**}/members/{memberId}/travelPlaceLeft/{tripKey} {
       allow read, delete: if isMember() && myMemberId() == memberId;
       allow create: if isMember() && myMemberId() == memberId
         && tripKey.matches('^[A-Za-z0-9_-]{1,160}$')
@@ -3419,7 +3447,7 @@ service cloud.firestore {
         && c.createdAt == request.time;
     }
 
-    match /capsules/{capsuleId} {
+    match /{f=**}/capsules/{capsuleId} {
       allow read: if isMember()
         && (wasByMe('authorId') || myMemberId() in resource.data.openedFor);
       allow create: if isMember() && isValidCapsule(nd());
@@ -3430,7 +3458,7 @@ service cloud.firestore {
     // capsuleLeftovers/{memberId}: written by the server when an author leaves the family, with how
     // many sealed capsules they left (PRD rév. 184). The admin principal reads it, without seeing
     // the capsules, and may only ask for their deletion; the server does it (functions/capsules.ts).
-    match /capsuleLeftovers/{memberId} {
+    match /{f=**}/capsuleLeftovers/{memberId} {
       allow read: if isOwner();
       allow update: if isOwner()
         && changedOnly(['deleteAsked'])
@@ -3446,15 +3474,15 @@ service cloud.firestore {
     // add up; the history of each expense is written by the server alone.
 
     function bookPath(bookId) {
-      return /databases/$(database)/documents/expenseBooks/$(bookId);
+      return path(fd() + 'expenseBooks/' + bookId);
     }
 
     // An event (PRODUIT-57): those who said « Je viens », and its author. « Peut-être » does not
     // share costs with the others.
     function comesToEvent(eventId, memberId) {
       return (exists(eventPath(eventId)) && get(eventPath(eventId)).data.authorId == memberId)
-        || (exists(/databases/$(database)/documents/events/$(eventId)/rsvps/$(memberId))
-            && get(/databases/$(database)/documents/events/$(eventId)/rsvps/$(memberId)).data.status == 'yes');
+        || (exists(path(fd() + 'events/' + eventId + '/rsvps/' + memberId))
+            && get(path(fd() + 'events/' + eventId + '/rsvps/' + memberId)).data.status == 'yes');
     }
 
     // Who takes part in a container: the participants of a trip, those who come to an event.
@@ -3496,7 +3524,7 @@ service cloud.firestore {
 
     // Any adult participant opens the book; the creator of the trip keeps the right to correct
     // everything, to change the shares of each household and to close the accounts.
-    match /expenseBooks/{bookId} {
+    match /{f=**}/expenseBooks/{bookId} {
       allow read: if isMember() && (resource == null || canUseBook(resource.data));
       allow create: if canUseAccounts(nd().containerType, nd().containerId)
         && isValidBook(nd(), bookId)
@@ -3533,7 +3561,7 @@ service cloud.firestore {
 
     // Each adult participant adds expenses, and changes or deletes their own; the creator of the
     // trip corrects any of them. Nothing changes once the accounts are closed.
-    match /expenseBooks/{bookId}/expenses/{expenseId} {
+    match /{f=**}/expenseBooks/{bookId}/expenses/{expenseId} {
       allow read: if canUseBook(bookOf(bookId));
       allow create: if canUseBook(bookOf(bookId))
         && bookOf(bookId).closed == false
@@ -3554,13 +3582,13 @@ service cloud.firestore {
     }
 
     // The history of an expense, written by the server on each change.
-    match /expenseBooks/{bookId}/expenses/{expenseId}/history/{entryId} {
+    match /{f=**}/expenseBooks/{bookId}/expenses/{expenseId}/history/{entryId} {
       allow read: if canUseBook(bookOf(bookId));
     }
 
     // « C'est remboursé », ticked by an adult of the household that received the money. It can be
     // taken back by who ticked it, until the accounts are closed. No reminder is ever sent.
-    match /expenseBooks/{bookId}/settlements/{settlementId} {
+    match /{f=**}/expenseBooks/{bookId}/settlements/{settlementId} {
       allow read: if canUseBook(bookOf(bookId));
       allow create: if canUseBook(bookOf(bookId))
         && bookOf(bookId).closed == false
@@ -3589,7 +3617,7 @@ service cloud.firestore {
     // Data model: docs/data-model.md.
 
     function kinPath(kinId) {
-      return /databases/$(database)/documents/kin/$(kinId);
+      return path(fd() + 'kin/' + kinId);
     }
 
     // The household a person of the tree belongs to: a member's, or the one a relative was added to.
@@ -3611,12 +3639,12 @@ service cloud.firestore {
         && (!('born' in k) || isKinDate(k.born))
         && (!('died' in k) || (!k.living && isKinDate(k.died)))
         && (!('note' in k) || k.note.size() <= 500)
-        && k.householdId is string && exists(/databases/$(database)/documents/households/$(k.householdId))
+        && k.householdId is string && exists(path(fd() + 'households/' + k.householdId))
         && k.updatedBy == myMemberId()
         && k.updatedAt == request.time;
     }
 
-    match /kin/{kinId} {
+    match /{f=**}/kin/{kinId} {
       allow read: if isMember();
       allow create: if isMember() && isValidKin(nd())
         && managesHousehold(nd().householdId);
@@ -3635,7 +3663,7 @@ service cloud.firestore {
         && managesHousehold(getAfter(kinPath(kinId)).data.householdId);
     }
 
-    match /kinPhotos/{kinId} {
+    match /{f=**}/kinPhotos/{kinId} {
       allow read: if isMember();
       allow create, update: if canChangeKinPhoto(kinId)
         && onlyKeys(['jpeg', 'updatedAt'])
@@ -3670,13 +3698,13 @@ service cloud.firestore {
         || (l.kind == 'partner' && isChefOf(personHousehold(l.aId)));
     }
 
-    match /kinLinks/{linkId} {
+    match /{f=**}/kinLinks/{linkId} {
       allow read: if isMember();
       allow create: if isMember() && isValidKinLink(nd(), linkId) && managesLink(nd());
       allow delete: if isMember() && managesLink(resource.data);
     }
 
-    match /kinWords/{memberId} {
+    match /{f=**}/kinWords/{memberId} {
       allow read, delete: if isMember() && memberId == myMemberId();
       allow create, update: if isMember() && memberId == myMemberId()
         && onlyKeys(['words', 'updatedAt'])
@@ -3740,7 +3768,7 @@ service cloud.firestore {
         && (d.note == null || (d.note.size() >= 1 && d.note.size() <= 200));
     }
 
-    match /joinMe/{shareId} {
+    match /{f=**}/joinMe/{shareId} {
       allow read: if isMember()
         && (wasByMe('authorId') || myMemberId() in resource.data.recipientIds);
       allow create: if isMember()
@@ -3761,7 +3789,7 @@ service cloud.firestore {
     // a title of 1 to 60 characters, a message of 1 to 300, « Urgent », and the members ticked. Each
     // member ticked reads it (the notification opens it), the admin principal reads them all. Never
     // changed by the app: the server writes back `delivery` (sent, morning, refused).
-    match /announcements/{announcementId} {
+    match /{f=**}/announcements/{announcementId} {
       allow read: if isMember() && (isOwner() || myMemberId() in resource.data.recipientIds);
       allow create: if isOwner()
         && exactKeys(['title', 'text', 'urgent', 'recipientIds', 'authorId', 'authorName', 'createdAt'])
@@ -3860,13 +3888,13 @@ service cloud.firestore {
     }
 
     function whoIsItOf(postId) {
-      return get(/databases/$(database)/documents/whoIsIt/$(postId)).data;
+      return get(path(fd() + 'whoIsIt/' + postId)).data;
     }
 
     // The post as it stands once the write is done: the app writes the post and its answer in one
     // batch, and get() would not see a post written in the same batch.
     function whoIsItAfter(postId) {
-      return getAfter(/databases/$(database)/documents/whoIsIt/$(postId)).data;
+      return getAfter(path(fd() + 'whoIsIt/' + postId)).data;
     }
 
     // Revealed: no date (published before v2) or its date passed.
@@ -3878,7 +3906,7 @@ service cloud.firestore {
       return y == null || (y >= 1850 && y <= 2100);
     }
 
-    match /whoIsIt/{postId} {
+    match /{f=**}/whoIsIt/{postId} {
       allow read: if isMember();
       allow create: if isMember() && postId.matches('^[A-Za-z0-9]{1,40}$') && isValidWhoIsIt(nd());
       // Its author, until it is revealed: another date (now, or later) and the early reveal.
@@ -3897,7 +3925,7 @@ service cloud.firestore {
     // whoIsIt/{postId}/answer/main: who is on it and the year, written by the author with the
     // photo; [personId] points to someone of the tree (a member or a relative, récit 40). Read by
     // the author, and by everyone once revealed.
-    match /whoIsIt/{postId}/answer/{docId} {
+    match /{f=**}/whoIsIt/{postId}/answer/{docId} {
       allow read: if isMember() && (whoIsItOf(postId).authorId == myMemberId() || isWhoIsItRevealed(whoIsItOf(postId)));
       allow create, update: if isMember()
         && docId == 'main'
@@ -3915,7 +3943,7 @@ service cloud.firestore {
     // nothing, « Je ne sais pas ») and maybe a year. The author does not guess their own photo.
     // One reads one's own guess and changes it until the reveal; the others' once revealed. A
     // photo from before v2 (no date) keeps its guesses as they were: given once, never changed.
-    match /whoIsIt/{postId}/guesses/{memberId} {
+    match /{f=**}/whoIsIt/{postId}/guesses/{memberId} {
       allow read: if isMember() && (memberId == myMemberId() || isWhoIsItRevealed(whoIsItOf(postId)));
       allow create: if isMember()
         && memberId == myMemberId()
@@ -3953,7 +3981,7 @@ service cloud.firestore {
     // (`features`) left the app on 30/11: nobody writes them any more.
     // « Voir dans mon agenda » (récit 49): the secret token of my calendar link. Only I read it and
     // write it (a new one cuts the old link), never a child; the admin principal may cut it.
-    match /calendarFeeds/{memberId} {
+    match /{f=**}/calendarFeeds/{memberId} {
       allow read: if isMember() && memberId == myMemberId();
       allow create, update: if isMember() && memberId == myMemberId()
         && me().profile == 'adult'
@@ -3969,15 +3997,15 @@ service cloud.firestore {
     // secret: the iCal address, which only the server reads; days: what the server read; override:
     // « Je suis à… » of the member concerned, for one day.
     function isCustodyMember() {
-      return get(/databases/$(database)/documents/custody/config).data.memberId == myMemberId();
+      return get(path(fd() + 'custody/config')).data.memberId == myMemberId();
     }
 
-    match /custody/{docId} {
+    match /{f=**}/custody/{docId} {
       allow read: if isMember() && docId in ['config', 'days', 'override'];
       allow create, update: if docId == 'config' && isOwner() && isNow('updatedAt')
         && onlyKeys(['title', 'placeWith', 'placeWithout', 'word', 'householdId', 'memberId', 'requestedAt', 'updatedAt'])
         && isText(nd().title, 80) && isText(nd().placeWith, 60) && isText(nd().placeWithout, 60) && isText(nd().word, 30)
-        && exists(/databases/$(database)/documents/households/$(nd().householdId))
+        && exists(path(fd() + 'households/' + (nd().householdId)))
         && exists(memberPath(nd().memberId))
         && (!('requestedAt' in nd()) || nd().requestedAt == request.time
             || (resource != null && same('requestedAt')));
@@ -3991,6 +4019,31 @@ service cloud.firestore {
       allow delete: if (docId == 'secret' && isOwner())
         || (docId == 'override' && isMember()
             && (isOwner() || isCustodyMember()));
+    }
+
+    // --- Plusieurs familles (récit 145) ---------------------------------------------------------
+    // families/{fid}: the name, color and background of a family. The family of today has its card
+    // at families/racine but its data at the root; every other family has its data under
+    // families/{fid}. Only the admin principal creates, changes or deletes a family (carte 169);
+    // the app only deletes an empty one (carte 168). Its members read it, and nobody else.
+    match /families/{fid} {
+      allow read: if isOwner()
+        || (fid != 'racine' && isMember())
+        || (fid == 'racine' && hasVerifiedEmail()
+            && exists(/databases/$(database)/documents/memberEmails/$(myEmail())));
+      allow create, update: if isOwner()
+        && onlyKeys(['name', 'colorIndex', 'background', 'createdAt'])
+        && nd().name.size() <= 40;
+      allow delete: if isOwner() && fid != 'racine';
+    }
+
+    // familyAccess/{email} -> { families: [fid, …] }: the other families of an address, so the app
+    // finds them at sign-in. Written by the admin principal with the member and memberEmails of
+    // that family; read by its owner only.
+    match /familyAccess/{email} {
+      allow read: if hasVerifiedEmail() && (email == myEmail() || isOwner());
+      allow write: if isOwner()
+        && (request.method == 'delete' || (onlyKeys(['families']) && nd().families.size() <= 10));
     }
 
     match /config/{docId} {
