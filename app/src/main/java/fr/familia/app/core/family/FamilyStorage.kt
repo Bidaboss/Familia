@@ -9,8 +9,16 @@ import com.google.firebase.storage.StorageReference
  * the same folders under families/{fid}/ (storage.rules). The paths kept in the documents stay
  * relative to the family, so they never name another one.
  */
-class FamilyStorage(private val storage: FirebaseStorage, private val open: OpenFamily) {
+class FamilyStorage(
+    private val storage: FirebaseStorage,
+    private val open: OpenFamily,
+    /** A storage bound to this family (AppContainer.forFamily), whatever family is open; null: the open one. */
+    private val fixed: String? = null,
+) {
+    private val folder: String
+        get() = fixed?.let { if (it == FamilyRoot.ROOT_FAMILY) "" else "${FamilyRoot.FAMILIES}/$it/" } ?: open.folder
+
     /** The folder of the open family, as [FirebaseStorage.getReference] for the family of today. */
     val reference: StorageReference
-        get() = open.folder.trimEnd('/').let { folder -> if (folder.isEmpty()) storage.reference else storage.reference.child(folder) }
+        get() = folder.trimEnd('/').let { folder -> if (folder.isEmpty()) storage.reference else storage.reference.child(folder) }
 }

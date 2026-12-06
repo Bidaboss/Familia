@@ -336,22 +336,22 @@ class FirebaseAppContainer(
     /** Photos of the good news and the trips, in Cloud Storage (firebase/storage.rules). */
     override val photoStorage: PhotoStorage? by lazy {
         if (firebaseReady) {
-            FirebasePhotoStorage(FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore), photoLinks, CoilSentPhotoCache(appContext))
+            FirebasePhotoStorage(FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore, fixedFamily), photoLinks, CoilSentPhotoCache(appContext))
         } else {
             null
         }
     }
 
     override val tripDocumentRepository: TripDocumentRepository? by lazy {
-        familyRoot?.let { FirestoreTripDocumentRepository(it, FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore)) }
+        familyRoot?.let { FirestoreTripDocumentRepository(it, FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore, fixedFamily)) }
     }
 
     override val tripVoiceNoteRepository: TripVoiceNoteRepository? by lazy {
-        familyRoot?.let { FirestoreTripVoiceNoteRepository(it, FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore)) }
+        familyRoot?.let { FirestoreTripVoiceNoteRepository(it, FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore, fixedFamily)) }
     }
 
     override val tripFilmRepository: TripFilmRepository? by lazy {
-        familyRoot?.let { FirestoreTripFilmRepository(it, FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore)) }
+        familyRoot?.let { FirestoreTripFilmRepository(it, FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore, fixedFamily)) }
     }
 
     override val tripStoryRepository: TripStoryRepository? by lazy {
@@ -359,7 +359,7 @@ class FirebaseAppContainer(
     }
 
     override val tripEndFilmRepository: TripEndFilmRepository? by lazy {
-        familyRoot?.let { FirestoreTripEndFilmRepository(it, FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore)) }
+        familyRoot?.let { FirestoreTripEndFilmRepository(it, FamilyStorage(FirebaseStorage.getInstance(), openFamilyStore, fixedFamily)) }
     }
 
     private val photoLinks: PhotoLinks by lazy {

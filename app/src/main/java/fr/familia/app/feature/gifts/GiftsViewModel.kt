@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.GiftRepository
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.currentDayFlow
+import fr.familia.app.core.family.FamilyTag
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.GiftItem
@@ -47,6 +48,8 @@ data class GiftPersonSection(
      * Famille tab; null for a member without a known household, under « Autres ». Unused for [keptByMe].
      */
     val householdName: String? = null,
+    /** Plusieurs familles (récit 145): the family of this person's lists, for a member of several; null otherwise. */
+    val family: FamilyTag? = null,
 )
 
 sealed interface GiftsUiState {
@@ -99,6 +102,14 @@ class GiftsViewModel(
 
     private val attempt = MutableStateFlow(0)
 
+    /** Plusieurs familles (récit 145): the open family's mark and the member's other families. */
+    private val others = MutableStateFlow<Pair<FamilyTag?, List<GiftsSource>>>(null to emptyList())
+
+    /** The other families of a member of several, found once signed in; never for a member of one. */
+    fun setOtherFamilies(open: FamilyTag, sources: List<GiftsSource>) {
+        others.value = open to sources
+    }
+
     val uiState: StateFlow<GiftsUiState> = attempt
         .flatMapLatest { n ->
             if (gifts == null || members == null) {
@@ -120,11 +131,37 @@ class GiftsViewModel(
                     }
             }
         }
+        .flatMapLatest { state ->
+            // Plusieurs familles: the people of the other families below the open one's.
+            if (state !is GiftsUiState.Success) flowOf(state) else otherSections().map { (openTag, extra) -> withOtherFamilies(state, openTag, extra) }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GiftsUiState.Loading)
 
     fun retry() {
         attempt.update { it + 1 }
     }
+
+    /** What each other family shows, as the open one's (its members, its rights); a failure leaves it out. */
+    private fun otherSections(): Flow<Pair<FamilyTag?, List<Pair<FamilyTag, GiftsUiState.Success>>>> =
+        others.flatMapLatest { (openTag, sources) ->
+            if (sources.isEmpty()) {
+                flowOf(openTag to emptyList())
+            } else {
+                combine(
+                    sources.map { source ->
+                        combine(source.members.observeFamily(), source.gifts.observeVisibleLists(source.meId), today) { family, lists, day ->
+                            giftsState(family, lists, source.meId, day) as? GiftsUiState.Success
+                        }
+                            .onStart { emit(null) }
+                            .catch { e ->
+                                if (e is CancellationException) throw e
+                                emit(null)
+                            }
+                            .map { part -> part?.let { source.tag to it } }
+                    },
+                ) { parts -> openTag to parts.filterNotNull() }
+            }
+        }
 
     /**
      * Adds what each « Envies » holds: one live read of its items, never more than the list screen
@@ -197,6 +234,34 @@ internal fun withWishPreviews(state: GiftsUiState): GiftsUiState {
     if (state !is GiftsUiState.Success) return state
     val wishesIds = state.sections.mapNotNull { it.wishes?.id }.toSet()
     return state.copy(wishPreviews = state.listItems.filterKeys { it in wishesIds }.mapValues { (_, items) -> wishPreview(items) })
+}
+
+/** Another family of a member of several (récit 145): its repositories, and who the member is there. */
+class GiftsSource(
+    val tag: FamilyTag,
+    val gifts: GiftRepository,
+    val members: MemberRepository,
+    val meId: String,
+)
+
+/**
+ * Plusieurs familles (récit 145): the people of the other families after the open one's, each
+ * marked with its family, their wishes belonging to that family only. The member themselves shows
+ * there as one of the others: « Mes envies » stays the open family's. The next birthdays of all,
+ * one line for a person in two families. Nothing changes for a member of one family.
+ */
+internal fun withOtherFamilies(
+    state: GiftsUiState.Success,
+    openTag: FamilyTag?,
+    extra: List<Pair<FamilyTag, GiftsUiState.Success>>,
+): GiftsUiState.Success {
+    if (openTag == null || extra.isEmpty()) return state
+    val sections = state.sections.map { it.copy(family = openTag) } +
+        extra.flatMap { (tag, other) -> other.sections.map { it.copy(isMe = false, keptByMe = false, ideas = null, family = tag) } }
+    // A person in both families (the member included) is known by first name and birth date.
+    val seen = state.sections.map { it.member.firstName to it.member.birthDate }.toMutableSet()
+    val birthdays = state.birthdays + extra.flatMap { it.second.birthdays }.filter { seen.add(it.member.firstName to it.member.birthDate) }
+    return state.copy(sections = sections, birthdays = birthdays.sortedBy { it.date })
 }
 
 /** What a list of wishes holds: how many, and the first titles for the card. */

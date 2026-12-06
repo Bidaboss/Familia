@@ -109,6 +109,12 @@ import fr.familia.app.feature.gifts.parseEuros
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 
+/**
+ * Plusieurs familles (récit 145): a wish belongs to one family, chosen when it is added by a member
+ * of several ([families], the open one first and chosen by default).
+ */
+class FamilyChoice(val families: List<fr.familia.app.core.family.FamilyTag>, val chosen: String, val onChoose: (String) -> Unit)
+
 /** Form of a gift item (add, edit, remove), after the prototype (correctif E6 à E8, fiche K8). Stateless. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -122,6 +128,8 @@ fun GiftItemEditScreen(
     onChooseTarget: (String?) -> Unit = {},
     /** « Coller »: the link of the clipboard, whose image, title and price are then read. */
     onPasteLink: (String) -> Unit = { url -> onChange { it.copy(url = url) } },
+    /** Plusieurs familles (récit 145): « Pour quelle famille ? », on a new wish of a member of several. */
+    familyChoice: FamilyChoice? = null,
 ) {
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
     val hasChanges = (state as? GiftItemEditUiState.Editing)?.hasChanges == true
@@ -158,7 +166,7 @@ fun GiftItemEditScreen(
                     title = stringResource(R.string.gift_item_unavailable_title),
                     body = stringResource(R.string.gift_item_unavailable_body),
                 )
-                is GiftItemEditUiState.Editing -> FormContent(state, onChange, onDelete, onChooseTarget, onPasteLink, onSave, leave)
+                is GiftItemEditUiState.Editing -> FormContent(state, onChange, onDelete, onChooseTarget, onPasteLink, onSave, leave, familyChoice?.takeIf { state.isNew })
             }
         }
     }
@@ -193,6 +201,7 @@ private fun FormContent(
     onPasteLink: (String) -> Unit,
     onSave: () -> Unit,
     onCancel: () -> Unit,
+    familyChoice: FamilyChoice? = null,
 ) {
     val form = state.form
     val errors = state.errors
@@ -207,6 +216,16 @@ private fun FormContent(
             // The surprise idea keeps its sentence: the person will not see it.
             state.hiddenFromBeneficiary -> InfoBox(stringResource(R.string.gift_item_hidden_hint, state.beneficiaryName))
             wish && state.forMe -> InfoBox("👪 " + stringResource(R.string.wish_form_family_sees))
+        }
+        if (familyChoice != null) {
+            GlassCard {
+                Label(stringResource(R.string.wish_form_family))
+                ChipGroup {
+                    familyChoice.families.forEach { tag ->
+                        FormChip(label = tag.name, selected = familyChoice.chosen == tag.id, onClick = { familyChoice.onChoose(tag.id) }, enabled = !state.isSaving)
+                    }
+                }
+            }
         }
         if (state.targets.isNotEmpty()) {
             GlassCard {

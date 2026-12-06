@@ -812,7 +812,7 @@ private fun EventCard(item: PlanningItem, cards: PlanningCards, onClick: () -> U
             modifier = Modifier.weight(1f),
         ) {
             Going(item.comers, cards.meId)
-            item.family?.let { FamilyMark(it) }
+            item.family?.let { fr.familia.app.feature.families.FamilyMark(it) }
             if (cards.child && cards.meId != null && event.authorId == cards.meId) {
                 Text(stringResource(R.string.planning_v2_added_by_you), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = SoftInk)
             }
@@ -995,16 +995,6 @@ private fun PlanningV2WeekPreview() {
 private fun PlanningV2MonthPreview() {
     val me = Member("c", "Noé", null, null, "h1", MemberProfile.ChildWithApp, false, listOf("a"), null)
     FamiliaTheme { Surface { PlanningV2(previewPlanning(), me, {}, {}, null, initialMode = PlanningMode.Month) } }
-}
-
-/** Plusieurs familles (récit 145): « ● Famille 2 », in its color, under an event of a member of several. */
-@Composable
-private fun FamilyMark(tag: fr.familia.app.core.family.FamilyTag) {
-    val color = fr.familia.app.feature.families.familyColor(tag.colorIndex)
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-        Box(Modifier.size(9.dp).background(color, CircleShape))
-        Text(tag.name, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = color)
-    }
 }
 
 /** « Les deux » and each family, in the glass of the Planning; the one chosen is filled. */

@@ -133,6 +133,8 @@ class GiftItemEditViewModel(
     private val fromShare: Boolean = false,
     /** « Déjà acheté » (récit 68). */
     private val alreadyBought: Boolean = false,
+    /** Plusieurs familles (récit 145): what was typed before « Pour quelle famille ? » changed, kept as it is. */
+    private val carried: GiftItemForm? = null,
 ) : ViewModel() {
 
     /** Récit 50 reads nothing from the shop: no network call on a link from « Ajouter à mes envies ». */
@@ -230,7 +232,7 @@ class GiftItemEditViewModel(
                 whereToFind = it.whereToFind.orEmpty(),
             )
         } ?: GiftItemForm()
-        val form = restoredDraft() ?: shared?.takeIf { existing == null } ?: initialForm
+        val form = restoredDraft() ?: carried?.takeIf { existing == null } ?: shared?.takeIf { existing == null } ?: initialForm
         _uiState.value = GiftItemEditUiState.Editing(
             form = form,
             hasChanges = form != initialForm,
@@ -238,7 +240,7 @@ class GiftItemEditViewModel(
             hiddenFromBeneficiary = !visible && beneficiary.id != current.id,
             beneficiaryName = beneficiary.firstName,
             imageUrl = existing?.imageUrl,
-            previewLoading = shared != null && existing == null && previews != null,
+            previewLoading = shared != null && existing == null && previews != null && carried == null,
             showOccasion = target.kind == GiftListKind.Wishes,
             forMe = beneficiary.id == current.id,
             showPhoto = photos != null,
@@ -252,7 +254,7 @@ class GiftItemEditViewModel(
             sharedWith = if (sharedEditor) beneficiary.firstName else coEditorName(loadedFamily, existing),
             sharedByOther = if (sharedEditor) beneficiary.firstName else null,
         )
-        if (shared != null && existing == null) readPreview(shared.url)
+        if (shared != null && existing == null && carried == null) readPreview(shared.url)
         // A wish saved with a link but no picture (typed by hand before): its page gives one now.
         if (existing != null && existing.imageUrl == null && existing.photo == null && existing.url != null) readPreview(existing.url, fillForm = false)
     }

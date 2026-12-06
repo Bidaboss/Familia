@@ -1054,6 +1054,7 @@
     <string name="gift_surprise_for">Surprise pour %1$s</string>
     <string name="gift_item_occasion_label">C\'est pour quand ?</string>
     <string name="gift_item_target_label">C\'est pour qui ?</string>
+    <string name="wish_form_family">Pour quelle famille ?</string>
     <string name="gift_item_target_me">Pour moi</string>
     <string name="gift_item_target_idea">Une idée pour %1$s</string>
     <string name="gift_wish_anytime">Quand tu veux</string>

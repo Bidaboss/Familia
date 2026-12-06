@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts
 
+import fr.familia.app.feature.families.FamilyMark
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -304,6 +305,7 @@ private fun MyWishesCard(state: GiftsUiState.Success, mine: GiftPersonSection, a
             MemberAvatar(mine.member, size = 48.dp)
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.gift_my_wishes), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+                mine.family?.let { FamilyMark(it) }
                 Text(
                     if (count == 0) stringResource(R.string.gifts_v2_my_wishes_none) else pluralStringResource(R.plurals.gifts_v2_my_wishes_line, count, count),
                     style = MaterialTheme.typography.bodyMedium,
@@ -338,6 +340,7 @@ private fun SoonRow(state: GiftsUiState.Success, birthday: Birthday, onOpenList:
             MemberAvatar(member, size = 48.dp)
             Column(Modifier.weight(1f)) {
                 Text(name, style = MaterialTheme.typography.titleMedium)
+                state.sections.firstOrNull { it.member.id == member.id }?.family?.let { FamilyMark(it) }
                 Text(
                     stringResource(R.string.gifts_birthday_of, name),
                     style = MaterialTheme.typography.bodyMedium,
@@ -370,6 +373,7 @@ private fun PersonRow(state: GiftsUiState.Success, section: GiftPersonSection, f
             MemberAvatar(member, size = 48.dp)
             Column(Modifier.weight(1f)) {
                 Text(member.firstName, style = MaterialTheme.typography.titleMedium)
+                section.family?.let { FamilyMark(it) }
                 Text(
                     if (count > 0) pluralStringResource(R.plurals.gifts_wishes_count, count, count) else stringResource(R.string.gifts_next_no_wish),
                     style = MaterialTheme.typography.bodyMedium,
