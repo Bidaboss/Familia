@@ -115,6 +115,17 @@ fun isRateLimited(message: String): Boolean = Regex("\\b429\\b").containsMatchIn
 /** The satellite imagery, the source Mapbox limits (the streets are vector tiles, they still come). */
 fun isSatelliteSource(sourceId: String?): Boolean = sourceId?.contains("satellite", ignoreCase = true) == true
 
+/** The id of the Esri imagery source (see putEsriImagery). */
+internal const val ESRI_SOURCE = "esri-imagery"
+
+/**
+ * Whether a refused tile counts toward « imagerie saturée ». Retour d'essai du 06/12: Mapbox asks for its own satellite tiles
+ * as soon as the style is set, before Esri imagery takes their place, and its 429s of that second tripped « Rues » although
+ * the Esri imagery then came. Once Esri is in place ([esriShown]) only Esri's own refusals count, the Mapbox ones are history.
+ */
+internal fun countsTowardSaturation(sourceId: String?, limited: Boolean, esriShown: Boolean): Boolean =
+    limited && (sourceId == ESRI_SOURCE || (!esriShown && isSatelliteSource(sourceId)))
+
 /**
  * The satellite map of the home of a trip (récits 100, 101): the steps as round markers (the
  * departure without number, then 1 to n, a tick once arrived) joined by a dotted line, framed
@@ -179,6 +190,8 @@ fun TripSatelliteMap(
     val restyling = remember { booleanArrayOf(false) }
     // Satellite tiles refused for their rate (HTTP 429) in this opening: past [SATURATED_TILES], « Rues » for now.
     val refusedTiles = remember { intArrayOf(0) }
+    // Esri imagery is in the place of the Mapbox raster: the tiles Mapbox asked for before that no longer count.
+    val esriShown = remember { booleanArrayOf(false) }
     var saturated by rememberSaveable { mutableStateOf(false) }
     val fail: (Throwable?, Boolean) -> Unit = { viewError, timedOut ->
         if (!gaveUp[0]) {
@@ -331,7 +344,7 @@ fun TripSatelliteMap(
                         listener[3] = map.mapboxMap.subscribeMapLoadingError { error ->
                             lastError[0] = mapErrorLine(error.type.toString(), error.message)
                             val limited = isRateLimited(error.message)
-                            if (limited) refusedTiles[0]++
+                            if (countsTowardSaturation(error.sourceId, limited, esriShown[0])) refusedTiles[0]++
                             // A burst of refused tiles is said once, then every 20, not 80 lines in 2 s.
                             if (!limited || refusedTiles[0] == 1 || refusedTiles[0] % 20 == 0) {
                                 val count = if (limited) " (${refusedTiles[0]} refusées)" else ""
@@ -339,7 +352,7 @@ fun TripSatelliteMap(
                             }
                             if (!limited || refusedTiles[0] == 1) recordTileError(context, "TripSatelliteMap", error.type.toString(), error.sourceId, error.message)
                             // The imagery is saturated: « Rues » for this opening, without retrying the satellite in a loop.
-                            if (limited && isSatelliteSource(error.sourceId) && refusedTiles[0] >= SATURATED_TILES && look == MapLook.Satellite && !saturated) {
+                            if (countsTowardSaturation(error.sourceId, limited, esriShown[0]) && refusedTiles[0] >= SATURATED_TILES && look == MapLook.Satellite && !saturated) {
                                 saturated = true
                                 look = MapLook.Streets
                                 MapJournal.note("imagerie satellite saturée : passage en Rues pour cette ouverture")
@@ -355,7 +368,7 @@ fun TripSatelliteMap(
                             }
                             memory.keep(camera.center.longitude(), camera.center.latitude(), camera.zoom, camera.bearing, camera.pitch)
                         }
-                        loadLook(map, look, points, names, arrived, nextIndex, selected, { fail(it, false) }, labels, onRefused = { MapFailureLog.record(context, MapUnavailable.SdkError("couche $it".take(60))) }) { style -> showPhotos(style, points, names, arrived, nextIndex, labels, photoMarkers.toMap()) }
+                        loadLook(map, look, points, names, arrived, nextIndex, selected, { fail(it, false) }, labels, onRefused = { MapFailureLog.record(context, MapUnavailable.SdkError("couche $it".take(60))) }, onImagery = { on -> esriShown[0] = on; if (on) refusedTiles[0] = 0 }) { style -> showPhotos(style, points, names, arrived, nextIndex, labels, photoMarkers.toMap()) }
                         applied[0] = look; applied[1] = tilted; applied[2] = sheetHigh; applied[3] = selected; applied[4] = photoMarkers.toMap()
                         map.gestures.addOnMapClickListener(
                             OnMapClickListener { point ->
@@ -397,7 +410,7 @@ fun TripSatelliteMap(
                     applied[0] = look
                     restyling[0] = true
                     applied[4] = shownPhotos
-                    loadLook(map, look, points, names, arrived, nextIndex, selected, { fail(it, false) }, labels, onRefused = { MapFailureLog.record(context, MapUnavailable.SdkError("couche $it".take(60))) }) { style -> showPhotos(style, points, names, arrived, nextIndex, labels, shownPhotos) }
+                    loadLook(map, look, points, names, arrived, nextIndex, selected, { fail(it, false) }, labels, onRefused = { MapFailureLog.record(context, MapUnavailable.SdkError("couche $it".take(60))) }, onImagery = { on -> esriShown[0] = on; if (on) refusedTiles[0] = 0 }) { style -> showPhotos(style, points, names, arrived, nextIndex, labels, shownPhotos) }
                 } else if (applied[4] != shownPhotos) {
                     applied[4] = shownPhotos
                     map.mapboxMap.getStyle()?.let { style -> runCatching { showPhotos(style, points, names, arrived, nextIndex, labels, shownPhotos) } }
@@ -539,11 +552,12 @@ internal fun styleShowsLook(loaded: String?, look: MapLook): Boolean = loaded ==
 /** The layers without which there is no map of the trip: the rounds of the steps and their sources. */
 internal val ESSENTIAL_LAYERS = listOf("home-steps", "home-next", "home-steps-dots", "home-done-dots", "home-next-dot")
 
-private fun loadLook(view: MapView, look: MapLook, points: List<GeoPoint>, names: List<String>, arrived: List<Boolean>, next: Int, selected: Int?, onFailed: (Throwable) -> Unit, labels: List<String>?, onRefused: (String) -> Unit = {}, afterDraw: (Style) -> Unit = {}) {
+private fun loadLook(view: MapView, look: MapLook, points: List<GeoPoint>, names: List<String>, arrived: List<Boolean>, next: Int, selected: Int?, onFailed: (Throwable) -> Unit, labels: List<String>?, onRefused: (String) -> Unit = {}, onImagery: (Boolean) -> Unit = {}, afterDraw: (Style) -> Unit = {}) {
     val satellite = look == MapLook.Satellite
     // E-49: Standard Satellite showed only its neutral vector background on the phones of the family;
     // the classic Satellite Streets has the imagery in its own colours, with the roads and the names.
     MapJournal.note("style demandé : ${styleName(styleOfLook(look))} (${look.name})")
+    onImagery(false)
     view.mapboxMap.loadStyle(styleOfLook(look)) { style ->
         MapJournal.note("loadStyle terminé : ${styleName(style.styleURI)}")
         runCatching {
@@ -551,7 +565,7 @@ private fun loadLook(view: MapView, look: MapLook, points: List<GeoPoint>, names
             // Retour d'essai du 02/12: Mapbox refuses its satellite tiles for their rate (HTTP 429) although the account is far
             // from its quota. The imagery under the roads and names comes from Esri World Imagery; Mapbox still draws the globe.
             if (satellite) runCatching { putEsriImagery(style) }
-                .onSuccess { MapJournal.note("imagerie satellite : Esri") }
+                .onSuccess { MapJournal.note("imagerie satellite : Esri"); onImagery(true) }
                 .onFailure { MapJournal.note("imagerie Esri refusée : ${viewErrorLine(it)}") }
             // E-54: the names of the map in French (continents, countries, towns), as the app.
             runCatching { style.localizeLabels(java.util.Locale.FRENCH) }
