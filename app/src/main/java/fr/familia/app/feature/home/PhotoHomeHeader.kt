@@ -133,7 +133,7 @@ private fun HomeLogo() {
 
 /**
  * Plusieurs familles (DESIGN-1 B): the tree in a ring of the color of the family open, with a dot of
- * the color of the next one hung on it; a touch opens the next family at once (no sheet, Kévin
+ * the color of the next one hung on it; a touch opens the next family at once (no sheet, l'admin
  * 06/12 0 h 29).
  */
 @Composable

@@ -12,6 +12,7 @@ import type { Firestore } from 'firebase-admin/firestore';
 import { Timestamp } from 'firebase-admin/firestore';
 import { addDays, formatTime, parisDay, type EventData } from './logic';
 import { deliver, isQuietHour, prefsFrom, type AnySender } from './prefs';
+import { inRootFamily } from './families';
 
 export type ReminderOffset = 'h1' | 'h3' | 'morning' | 'd2' | 'w1';
 export const OFFSETS: readonly ReminderOffset[] = ['h1', 'h3', 'morning', 'd2', 'w1'];
@@ -135,7 +136,7 @@ export async function sendMyReminders(db: Firestore, send: AnySender<ReminderNot
   for (const doc of asked.docs) {
     const memberRef = doc.ref.parent.parent;
     // Only members/{id}/reminders: another collection called « reminders » is never read.
-    if (!memberRef || memberRef.parent.id !== 'members') continue;
+    if (!memberRef || memberRef.parent.id !== 'members' || !inRootFamily(doc.ref)) continue;
     const choice = choices.get(memberRef.id);
     if (!choice) continue;
     const offsets = offsetsFrom(doc.get('offsets'));
@@ -183,7 +184,7 @@ export async function sendMyReminders(db: Firestore, send: AnySender<ReminderNot
 /** A deleted event takes its reminders with it, in every member's list. */
 export async function deleteEventReminders(db: Firestore, eventId: string): Promise<void> {
   const asked = await db.collectionGroup('reminders').where('eventId', '==', eventId).get();
-  await Promise.all(asked.docs.filter((d) => d.ref.parent.parent?.parent.id === 'members').map((d) => d.ref.delete()));
+  await Promise.all(asked.docs.filter((d) => d.ref.parent.parent?.parent.id === 'members' && inRootFamily(d.ref)).map((d) => d.ref.delete()));
 }
 
 /**

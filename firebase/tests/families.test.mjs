@@ -1,12 +1,12 @@
 // Plusieurs familles (récit 145): the family of today stays at the root, every other family keeps
-// the same collections under families/{fid}. Règle de Kévin (06/12): what a member publishes stays
+// the same collections under families/{fid}. Règle de l'admin (06/12): what a member publishes stays
 // in the family where it was published. These tests check that nothing crosses from one family to
 // the other, in either direction, and that a member of both reads each in its own place.
 // Fictional families of helpers.mjs at the root; family f2: adult2 (also at the root), adult9 and
 // kid9 (only in f2), household h9.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { collection, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
+import { collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
 import { ADMIN, ADULT, OTHER_ADULT, STRANGER, adultDoc, as, createEnv, seed } from './helpers.mjs';
 
 let env;
@@ -88,6 +88,16 @@ describe('a member of one family never reads the other (non-fuite)', () => {
     const db = as(env, ADULT);
     await assertFails(setDoc(doc(db, `${F2}/gazettePosts/x`), post(ADULT)));
     await assertFails(setDoc(doc(db, `${F2}/events/x`), event(ADULT)));
+  });
+
+  test('no group query reaches into another family, whoever asks', async () => {
+    // A future rule must never open a collectionGroup query across the families by mistake.
+    for (const who of [ADULT, ONLY_F2]) {
+      const db = as(env, who);
+      for (const name of ['gazettePosts', 'events', 'members', 'steps', 'reminders', 'votes', 'bring', 'rsvps']) {
+        await assertFails(getDocs(collectionGroup(db, name)));
+      }
+    }
   });
 
   test('a stranger reads neither family', async () => {
