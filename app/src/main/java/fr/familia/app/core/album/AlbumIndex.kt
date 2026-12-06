@@ -45,6 +45,8 @@ data class IndexedAlbum(
     val creatorId: String? = null,
     /** « Changer la couverture » (récit 136): the line of the photo chosen; null, the newest (automatic). */
     val coverPhotoKey: String? = null,
+    /** When the server last read it again (a photo added, moved or removed): récit 148. */
+    val updatedAt: Instant? = null,
 )
 
 /** One photo of an album, as the server indexed it. */
@@ -68,6 +70,8 @@ data class IndexedPhoto(
     val movable: Boolean = true,
     /** A video of an event or a trip (récit 120): its length; [path] is then its MP4. Null for a photo. */
     val videoMs: Long? = null,
+    /** When its line was written, so when it arrived in the albums (récit 148); null for an old line. */
+    val createdAt: Instant? = null,
 ) {
     val isVideo: Boolean get() = videoMs != null
 }

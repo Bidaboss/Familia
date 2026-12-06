@@ -3,6 +3,7 @@ package fr.familia.app.core.navigation
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,10 +29,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.Switch
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -53,6 +58,9 @@ import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.photo.GalleryCopies
+import fr.familia.app.core.photo.GalleryCopySettings
+import fr.familia.app.core.photo.canCopyToGallery
 import fr.familia.app.core.share.canShareApp
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
@@ -129,6 +137,19 @@ fun AccountSheet(
     val hasChildWithApp = family?.members.orEmpty().any { it.profile == MemberProfile.ChildWithApp && member.id in it.parentIds }
     val ownerName = family?.members?.firstOrNull { it.id == family?.ownerId }?.firstName
     val sheet = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val appContext = LocalContext.current.applicationContext
+    // Never in « Voir comme »: it is the setting of this phone, for the member signed in.
+    val viewingAs = LocalViewAs.current.viewed != null
+    val galleryCopy = remember(appContext, viewingAs) {
+        GalleryCopySettings(appContext).takeIf { canCopyToGallery() && !viewingAs }
+    }
+    var galleryOn by remember(galleryCopy) { mutableStateOf(galleryCopy?.enabled ?: false) }
+    LaunchedEffect(galleryOn) {
+        val settings = galleryCopy ?: return@LaunchedEffect
+        if (settings.enabled == galleryOn) return@LaunchedEffect
+        settings.enabled = galleryOn
+        if (galleryOn) GalleryCopies.schedule(appContext, member.id) else GalleryCopies.stop(appContext)
+    }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheet,
@@ -157,6 +178,10 @@ fun AccountSheet(
                     buildList {
                         actions.onOpenAppearance?.let { add(AccountItem("🎨", R.string.appearance_title, go(it))) }
                         add(AccountItem("🔔", R.string.notifications_title, go(actions.onOpenNotifications)))
+                        // Récit 148: the photos of the others in the gallery, on by default; turned off here.
+                        if (galleryCopy != null) {
+                            add(AccountItem("🖼️", R.string.gallery_copy_title, { galleryOn = !galleryOn }, checked = galleryOn))
+                        }
                         // A child has no link (récit 49): the rules refuse it too.
                         if (calendarFeed != null && member.profile == MemberProfile.Adult) {
                             add(AccountItem("📅", R.string.account_calendar_feed, go(calendarFeed)))
@@ -207,7 +232,14 @@ fun AccountSheet(
 }
 
 /** A line of the sheet: its emoji, its label, and « NOUVEAU » in place of the chevron when [badge]. */
-private class AccountItem(val emoji: String, @StringRes val labelRes: Int, val onClick: () -> Unit, val badge: Boolean = false)
+private class AccountItem(
+    val emoji: String,
+    @StringRes val labelRes: Int,
+    val onClick: () -> Unit,
+    val badge: Boolean = false,
+    /** A setting turned on and off in place (a switch instead of the chevron); null for a page. */
+    val checked: Boolean? = null,
+)
 
 /** My photo and first name, « Ma fiche · voir et modifier »: the whole card opens my fiche. */
 @Composable
@@ -251,18 +283,24 @@ private fun AccountGroup(@StringRes titleRes: Int?, items: List<AccountItem>) {
     ) {
         items.forEachIndexed { index, item ->
             if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 4.dp), thickness = 1.dp, color = RowLine)
-            AccountRow(item.emoji, item.labelRes, item.onClick, item.badge)
+            AccountRow(item.emoji, item.labelRes, item.onClick, item.badge, item.checked)
         }
     }
 }
 
 @Composable
-private fun AccountRow(emoji: String, @StringRes labelRes: Int, onClick: () -> Unit, badge: Boolean = false) {
+private fun AccountRow(emoji: String, @StringRes labelRes: Int, onClick: () -> Unit, badge: Boolean = false, checked: Boolean? = null) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(14.dp))
-            .clickable(role = Role.Button, onClick = onClick)
+            .then(
+                if (checked != null) {
+                    Modifier.toggleable(value = checked, role = Role.Switch, onValueChange = { onClick() })
+                } else {
+                    Modifier.clickable(role = Role.Button, onClick = onClick)
+                },
+            )
             .heightIn(min = 56.dp)
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -270,7 +308,9 @@ private fun AccountRow(emoji: String, @StringRes labelRes: Int, onClick: () -> U
         Box(Modifier.width(30.dp), contentAlignment = Alignment.Center) { ModuleEmoji(emoji, 20.sp) }
         Spacer(Modifier.width(14.dp))
         Text(stringResource(labelRes), fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
-        if (badge) {
+        if (checked != null) {
+            Switch(checked = checked, onCheckedChange = null)
+        } else if (badge) {
             Text(
                 stringResource(R.string.whats_new_new_tag).uppercase(java.util.Locale.FRANCE),
                 color = GlassColors.Brown,

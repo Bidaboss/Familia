@@ -834,6 +834,11 @@
     <string name="account_open">Mon compte et réglages</string>
     <string name="account_profile_sub">Ma fiche · voir et modifier</string>
     <string name="account_group_mine">Mon espace</string>
+    <string name="gallery_copy_title">Photos dans ma galerie</string>
+    <string name="gallery_copy_intro_title">📸 Les photos de la famille dans ta galerie</string>
+    <string name="gallery_copy_intro_text">Les photos publiées par les autres membres s\'enregistrent maintenant toutes seules dans le dossier « Familia » de ta galerie, seulement en Wi-Fi. Google Photos peut les sauvegarder si tu actives la sauvegarde de ce dossier. Tu peux l\'éteindre quand tu veux dans ton compte, « Photos dans ma galerie ».</string>
+    <string name="gallery_copy_intro_ok">D\'accord</string>
+    <string name="gallery_copy_intro_off">Éteindre</string>
     <string name="account_group_familia">Familia</string>
     <string name="account_group_help">Aide et retours</string>
     <string name="account_whats_new">Quoi de neuf ?</string>
