@@ -203,7 +203,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         intent.sharedWish()?.let { sharedWish.value = it }
-        intent.sharedPhotos()?.let { sharedPhotos.value = it }
+        intent.sharedPhotos(packageName)?.let { sharedPhotos.value = it }
     }
 }
 
