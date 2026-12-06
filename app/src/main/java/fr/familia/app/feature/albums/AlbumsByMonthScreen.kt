@@ -428,6 +428,7 @@ private fun AlbumTileView(album: IndexedAlbum, modifier: Modifier, onClick: () -
         pillColors = tone.pale to tone.ink,
         modifier = modifier,
         onClick = onClick,
+        family = album.family,
     )
 }
 
@@ -457,6 +458,8 @@ private fun Tile(
     pillColors: Pair<Color, Color>,
     modifier: Modifier,
     onClick: () -> Unit,
+    /** Plusieurs familles (récit 145): the family of the album, for a member of several. */
+    family: fr.familia.app.core.family.FamilyTag? = null,
 ) {
     GlassInk {
         Column(
@@ -496,6 +499,7 @@ private fun Tile(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
+            family?.let { fr.familia.app.feature.families.FamilyMark(it, Modifier.padding(horizontal = 4.dp)) }
             Text(
                 detail,
                 color = GlassColors.Soft,

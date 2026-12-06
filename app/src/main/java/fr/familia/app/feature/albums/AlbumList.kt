@@ -13,6 +13,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -31,7 +32,7 @@ sealed interface AlbumListTile {
     val key: String
 
     data class Indexed(val album: IndexedAlbum) : AlbumListTile {
-        override val key: String get() = album.key
+        override val key: String get() = album.family?.let { "${it.id}/${album.key}" } ?: album.key
     }
 
     data class Feed(val album: FeedPhotoAlbum) : AlbumListTile {
@@ -109,7 +110,22 @@ fun albumListSections(
     }
 }
 
+/** Another family of a member of several (récit 145): its albums, and who the member is there. */
+class AlbumsSource(val tag: fr.familia.app.core.family.FamilyTag, val index: AlbumIndexRepository, val meId: String)
+
+/**
+ * Plusieurs familles (récit 145): the albums of each family, marked with it; those of another family
+ * show without their cover (its photos are read once that family is open). Nothing changes for a
+ * member of one family.
+ */
+internal fun withOtherFamilies(
+    mine: List<IndexedAlbum>,
+    openTag: fr.familia.app.core.family.FamilyTag?,
+    extra: List<IndexedAlbum>,
+): List<IndexedAlbum> = if (openTag == null || extra.isEmpty()) mine else mine.map { it.copy(family = openTag) } + extra
+
 /** « Albums » v2 (récit 130): the albums the server keeps, read live, a cover and a count each. */
+@OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
 class AlbumListViewModel(
     private val index: AlbumIndexRepository?,
     goodNews: GoodNewsRepository?,
@@ -120,11 +136,32 @@ class AlbumListViewModel(
     private val filter = MutableStateFlow(AlbumFilter.All)
     private val query = MutableStateFlow("")
 
+    /** Plusieurs familles (récit 145): the open family's mark and the member's other families. */
+    private val others = MutableStateFlow<Pair<fr.familia.app.core.family.FamilyTag?, List<AlbumsSource>>>(null to emptyList())
+
+    /** The other families of a member of several, found once signed in; never for a member of one. */
+    fun setOtherFamilies(open: fr.familia.app.core.family.FamilyTag, sources: List<AlbumsSource>) {
+        others.value = open to sources
+    }
+
     val uiState: StateFlow<AlbumListUiState> = if (index == null) {
         MutableStateFlow(AlbumListUiState(loading = false)) // Firebase not configured (previews).
     } else {
-        val albums = index.observeAlbums(memberId)
+        val own = index.observeAlbums(memberId)
             .catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
+        val albums = combine(own, others.flatMapLatest { (openTag, sources) ->
+            if (sources.isEmpty()) {
+                flowOf(openTag to emptyList())
+            } else {
+                combine(
+                    sources.map { source ->
+                        source.index.observeAlbums(source.meId)
+                            .map { list -> list.map { it.copy(family = source.tag, coverThumb = null) } }
+                            .catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
+                    },
+                ) { parts -> openTag to parts.flatMap { it } }
+            }
+        }) { mine, (openTag, extra) -> withOtherFamilies(mine, openTag, extra) }
         val fromFeed = goodNews?.observeBetween(
             today.minusMonths(FEED_MONTHS_BACK).withDayOfMonth(1).atStartOfDay(FAMILY_ZONE).toInstant(),
             now.plusSeconds(DAY_SECONDS),
