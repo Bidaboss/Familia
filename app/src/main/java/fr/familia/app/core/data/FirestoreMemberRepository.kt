@@ -1,10 +1,12 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
@@ -24,13 +26,48 @@ import java.time.LocalDate
  * its member, so security rules can recognise an invited member before they have a Firebase UID.
  * See docs/data-model.md.
  */
-class FirestoreMemberRepository(private val db: FirebaseFirestore) : MemberRepository {
+class FirestoreMemberRepository(private val db: FamilyRoot) : MemberRepository {
 
     override suspend fun findByEmail(email: String): Member? {
+        findInOpenFamily(email)?.let { return it }
+        // Plusieurs familles (récit 145): not (or no longer) in the open family. If the address
+        // belongs to another family, that family opens; a member of one family never gets here
+        // with a family to open, and the app behaves as before.
+        val other = familiesOf(email).firstOrNull { it != db.familyId } ?: return null
+        db.openFamily(other)
+        return findInOpenFamily(email)
+    }
+
+    private suspend fun findInOpenFamily(email: String): Member? {
         val index = db.collection(MEMBER_EMAILS).document(normalizeEmail(email)).get().metered("FirestoreMemberRepository:30").await()
         val memberId = index.getString("memberId") ?: return null
         val doc = db.collection(MEMBERS).document(memberId).get().metered("FirestoreMemberRepository:32").await()
         return if (doc.exists()) doc.toMember() else null
+    }
+
+    /**
+     * The families of [email]: the family of today when its address is there, then the others named
+     * in familyAccess/{email}. Read from the server; a refusal or a missing entry counts as none.
+     */
+    override suspend fun familiesOf(email: String): List<String> {
+        val address = normalizeEmail(email)
+        val root = try {
+            db.db.collection(MEMBER_EMAILS).document(address).get().metered("FirestoreMemberRepository:familiesOf").await().exists()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+        val others = try {
+            @Suppress("UNCHECKED_CAST")
+            (db.collection(FAMILY_ACCESS).document(address).get().metered("FirestoreMemberRepository:familyAccess").await()
+                .get("families") as? List<String>).orEmpty()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptyList()
+        }
+        return (if (root) listOf(FamilyRoot.ROOT_FAMILY) else emptyList()) + others.filter { it != FamilyRoot.ROOT_FAMILY }
     }
 
     override suspend fun findCachedByEmail(email: String): Member? = try {
@@ -80,6 +117,16 @@ class FirestoreMemberRepository(private val db: FirebaseFirestore) : MemberRepos
         if (member.email != null && member.email != previousEmail) {
             batch.set(db.collection(MEMBER_EMAILS).document(member.email), mapOf("memberId" to member.id))
         }
+        // Plusieurs familles (récit 145): in another family than today's, the address also names
+        // this family in familyAccess, so its member finds it at sign-in.
+        if (db.prefix.isNotEmpty()) {
+            if (previousEmail != null && previousEmail != member.email) {
+                batch.set(db.collection(FAMILY_ACCESS).document(previousEmail), mapOf("families" to FieldValue.arrayRemove(db.familyId)), SetOptions.merge())
+            }
+            if (member.email != null && member.email != previousEmail) {
+                batch.set(db.collection(FAMILY_ACCESS).document(member.email), mapOf("families" to FieldValue.arrayUnion(db.familyId)), SetOptions.merge())
+            }
+        }
         batch.commit().await()
     }
 
@@ -87,6 +134,10 @@ class FirestoreMemberRepository(private val db: FirebaseFirestore) : MemberRepos
         val batch = db.batch()
         batch.delete(db.collection(MEMBERS).document(member.id))
         member.email?.let { batch.delete(db.collection(MEMBER_EMAILS).document(it)) }
+        // Plusieurs familles (récit 145): the address no longer leads to this family.
+        if (db.prefix.isNotEmpty()) {
+            member.email?.let { batch.set(db.collection(FAMILY_ACCESS).document(it), mapOf("families" to FieldValue.arrayRemove(db.familyId)), SetOptions.merge()) }
+        }
         updatedChildren.forEach { batch.set(db.collection(MEMBERS).document(it.id), it.toFirestore()) }
         // No photo outlives its member (PRD, récit 3 bis). Deleting a missing document is fine.
         batch.delete(db.collection(MEMBER_PHOTOS).document(member.id))
@@ -160,6 +211,7 @@ class FirestoreMemberRepository(private val db: FirebaseFirestore) : MemberRepos
     private companion object {
         const val MEMBERS = "members"
         const val MEMBER_EMAILS = "memberEmails"
+        const val FAMILY_ACCESS = "familyAccess"
         const val HOUSEHOLDS = "households"
         const val MEMBER_PHOTOS = FirestoreMemberPhotoRepository.MEMBER_PHOTOS
         const val CONFIG = "config"

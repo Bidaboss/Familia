@@ -433,6 +433,36 @@ service firebase.storage {
         && (authorId == myMemberId() || recipeData(recipeId).authorId == myMemberId());
     }
 
+    // --- Plusieurs familles (récit 145) ----------------------------------------------------------
+    // The folders of the family of today above stay exactly as they were. Another family keeps the
+    // same folders under families/{fid}/, with one simpler block for now: only a member of THAT
+    // family reads a file (by its exact path, never a listing) or sends one; nobody of another
+    // family, the family of today included (non-fuite). A file is sent once, under its sender's
+    // own folder, with the same kinds and sizes as above; its sender removes it. One document read
+    // (the family's email index, read again for free), as LIMIT allows. Only documented fields:
+    // request.resource on a write, resource on a delete.
+    match /families/{fid}/{path=**} {
+      function famIndex() {
+        return /databases/(default)/documents/families/$(fid)/memberEmails/$(request.auth.token.email.lower());
+      }
+      function isFamMember() {
+        return hasVerifiedEmail() && firestore.exists(famIndex());
+      }
+      function famMemberId() {
+        return firestore.get(famIndex()).data.memberId;
+      }
+      allow get: if isFamMember();
+      allow create: if isFamMember()
+        && resource == null
+        && famMemberId() in request.resource.name.split('/')
+        && request.resource.size > 0
+        && ((request.resource.contentType == 'image/jpeg' && request.resource.size <= 512 * 1024)
+          || (request.resource.contentType == 'video/mp4' && request.resource.size <= 20 * 1024 * 1024)
+          || (request.resource.contentType in ['application/pdf', 'image/png'] && request.resource.size <= 5 * 1024 * 1024)
+          || (request.resource.contentType == 'audio/mp4' && request.resource.size <= 2 * 1024 * 1024));
+      allow delete: if isFamMember() && famMemberId() in resource.name.split('/');
+    }
+
     // --- Everything else is closed --------------------------------------------------------------
     match /{allPaths=**} {
       allow read, write: if false;

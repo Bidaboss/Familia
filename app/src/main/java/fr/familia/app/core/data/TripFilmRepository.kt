@@ -1,5 +1,7 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyStorage
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.core.usage.metered
 import android.net.Uri
@@ -72,8 +74,8 @@ interface TripFilmRepository {
 }
 
 class FirestoreTripFilmRepository(
-    private val db: FirebaseFirestore,
-    private val storage: FirebaseStorage,
+    private val db: FamilyRoot,
+    private val storage: FamilyStorage,
 ) : TripFilmRepository {
 
     private fun films(tripId: String) = db.collection("trips").document(tripId).collection("films")

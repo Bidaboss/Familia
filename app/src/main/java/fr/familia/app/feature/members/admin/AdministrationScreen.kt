@@ -113,6 +113,8 @@ fun AdministrationScreen(
     onOpenOfferedSurprises: (() -> Unit)? = null,
     /** « Liens d'agenda » (audit du 17/11): cut an adult's calendar link; hidden when null. */
     calendarLinks: (@Composable () -> Unit)? = null,
+    /** « Familles » (récit 145): create and open another family; hidden when null. */
+    onOpenFamilies: (() -> Unit)? = null,
     /** The screen open at first (screenshots of a tile). */
     initialPage: String = AdminPage.Home.name,
 ) {
@@ -128,7 +130,7 @@ fun AdministrationScreen(
         onOpenExport, onOpenUsage, consumption, capsuleLeftovers, onDeleteCapsuleLeftovers,
         viewAsMembers.takeIf { onViewAs != null && it.isNotEmpty() }?.let { { choosingViewAs = true } },
         onShareApp, onOpenFeedback, feedbackUnseen, onOpenCrashes, crashCount, onOpenAnnouncements, onOpenOfferedSurprises,
-        calendarLinks,
+        calendarLinks, onOpenFamilies,
     )
     val fab = rememberFabScroll()
     GlassPage(
@@ -178,7 +180,7 @@ fun AdministrationScreen(
                         AdminPage.Follow -> FollowPage(onOpenUsage, consumption)
                         AdminPage.Data -> DataPage(links)
                         // Opened straight from their tile: never a screen of their own.
-                        AdminPage.Surprises, AdminPage.ViewAs -> Unit
+                        AdminPage.Surprises, AdminPage.ViewAs, AdminPage.Families -> Unit
                     }
                 }
             }
@@ -232,6 +234,7 @@ private class AdminLinks(
     val onOpenAnnouncements: (() -> Unit)?,
     val onOpenOfferedSurprises: (() -> Unit)?,
     val calendarLinks: (@Composable () -> Unit)?,
+    val onOpenFamilies: (() -> Unit)? = null,
 ) {
     /** The tiles of the home, in the order of the maquette; a tile with nothing behind it is not shown. */
     fun tiles(): List<AdminPage> = AdminPage.entries.filter { page ->
@@ -241,6 +244,7 @@ private class AdminLinks(
             AdminPage.Surprises -> onOpenOfferedSurprises != null
             AdminPage.Feedback -> onOpenFeedback != null || onOpenCrashes != null
             AdminPage.ViewAs -> onViewAs != null
+            AdminPage.Families -> onOpenFamilies != null
             else -> true
         }
     }
@@ -255,6 +259,7 @@ private fun openTile(page: AdminPage, links: AdminLinks, show: (AdminPage) -> Un
     when (page) {
         AdminPage.Surprises -> links.onOpenOfferedSurprises?.invoke()
         AdminPage.ViewAs -> links.onViewAs?.invoke()
+        AdminPage.Families -> links.onOpenFamilies?.invoke()
         else -> show(page)
     }
 }

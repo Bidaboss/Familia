@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -18,7 +19,7 @@ import java.time.LocalDate
  * Capsules live in `capsules/{capsuleId}`. The rules let a member read only those they wrote and
  * those opened for them, so each list is its own query. See docs/data-model.md.
  */
-class FirestoreCapsuleRepository(private val db: FirebaseFirestore) : CapsuleRepository {
+class FirestoreCapsuleRepository(private val db: FamilyRoot) : CapsuleRepository {
 
     override fun observeWrittenBy(memberId: String): Flow<List<Capsule>> =
         observe(db.collection(CAPSULES).whereEqualTo("authorId", memberId))

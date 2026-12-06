@@ -23,8 +23,9 @@ export function familyKey(email: string | null | undefined): string | null {
 }
 
 /**
- * True when the account may be created: a verified address present in memberEmails. One read of
- * one document, well inside the 7 seconds Google gives a blocking function.
+ * True when the account may be created: a verified address present in memberEmails, or invited
+ * to another family only (familyAccess/{email}, plusieurs familles, récit 145). At most two reads
+ * of one document, well inside the 7 seconds Google gives a blocking function.
  */
 export async function mayCreateAccount(
   db: Firestore,
@@ -33,5 +34,8 @@ export async function mayCreateAccount(
 ): Promise<boolean> {
   const key = familyKey(email);
   if (key === null || emailVerified !== true) return false;
-  return (await db.collection('memberEmails').doc(key).get()).exists;
+  if ((await db.collection('memberEmails').doc(key).get()).exists) return true;
+  const access = await db.collection('familyAccess').doc(key).get();
+  const families = access.get('families');
+  return Array.isArray(families) && families.length > 0;
 }

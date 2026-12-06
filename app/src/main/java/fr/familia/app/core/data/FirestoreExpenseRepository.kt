@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -26,7 +27,7 @@ import java.time.LocalDate
  * The accounts live in `expenseBooks/{type}_{id}`, with `expenses/` and `settlements/` under the
  * book, out of the trip (firestore.rules, bloc « Comptes »). Amounts are whole euro cents.
  */
-class FirestoreExpenseRepository(private val db: FirebaseFirestore) : ExpenseRepository {
+class FirestoreExpenseRepository(private val db: FamilyRoot) : ExpenseRepository {
 
     private fun book(bookId: String) = db.collection(BOOKS).document(bookId)
 

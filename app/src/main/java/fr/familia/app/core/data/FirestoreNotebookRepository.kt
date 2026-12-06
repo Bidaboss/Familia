@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -18,7 +19,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
 /** The notebook lives in `notebooks/{memberId}/entries`. See docs/data-model.md. */
-class FirestoreNotebookRepository(private val db: FirebaseFirestore) : NotebookRepository {
+class FirestoreNotebookRepository(private val db: FamilyRoot) : NotebookRepository {
 
     private fun entries(memberId: String) = db.collection(NOTEBOOKS).document(memberId).collection(ENTRIES)
 

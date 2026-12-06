@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -11,7 +12,7 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
 /** birthdayCards/{year}-{forMemberId}-{authorId}. See docs/data-model.md for the fields and the rights. */
-class FirestoreBirthdayCardRepository(private val db: FirebaseFirestore) : BirthdayCardRepository {
+class FirestoreBirthdayCardRepository(private val db: FamilyRoot) : BirthdayCardRepository {
 
     private val cards = db.collection("birthdayCards")
 

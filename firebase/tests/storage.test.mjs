@@ -799,3 +799,44 @@ describe('trip film folder (récit 142, fin de voyage)', () => {
     await assertSucceeds(deleteObject(ref(storageAs(ADULT), file('adult1'))));
   });
 });
+
+// Plusieurs familles (récit 145): the files of another family live under families/{fid}/, with a
+// block of their own (the folders of the family of today are unchanged). Only a member of that
+// family reads or sends there; non-fuite both ways.
+describe('files of another family', () => {
+  const ONLY_F2 = { memberId: 'adult9', email: 'adult9@example.com', uid: 'uid-adult9' };
+  const OTHER_F2 = { memberId: 'adult8', email: 'adult8@example.com', uid: 'uid-adult8' };
+  const photo = (folder, n) => `${folder}gazettePosts/${folder ? 'adult9' : 'adult1'}/q${n}/a.jpg`;
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      for (const who of [ONLY_F2, OTHER_F2]) {
+        await setDoc(doc(db, `families/f2/memberEmails/${who.email}`), { memberId: who.memberId });
+        await setDoc(doc(db, `families/f2/members/${who.memberId}`), { firstName: who.memberId, householdId: 'h9', profile: 'adult' });
+      }
+    });
+  });
+
+  test('a member of family f2 sends and reads in its folder, a member of the root family does not read it', async () => {
+    await assertSucceeds(uploadString(ref(storageAs(ONLY_F2), photo('families/f2/', 1)), 'x'.repeat(1000), 'raw', jpeg));
+    await assertSucceeds(getBytes(ref(storageAs(ONLY_F2), photo('families/f2/', 1))));
+    await assertSucceeds(getBytes(ref(storageAs(OTHER_F2), photo('families/f2/', 1))));
+    await assertFails(getBytes(ref(storageAs(ADULT), photo('families/f2/', 1))));
+    await assertFails(uploadString(ref(storageAs(ADULT), 'families/f2/gazettePosts/adult1/q2/a.jpg'), 'x', 'raw', jpeg));
+  });
+
+  test('in family f2: only in one\'s own folder, never replaced, removed by its sender only', async () => {
+    await assertFails(uploadString(ref(storageAs(OTHER_F2), photo('families/f2/', 5)), 'x'.repeat(1000), 'raw', jpeg));
+    await assertSucceeds(uploadString(ref(storageAs(ONLY_F2), photo('families/f2/', 5)), 'x'.repeat(1000), 'raw', jpeg));
+    await assertFails(uploadString(ref(storageAs(ONLY_F2), photo('families/f2/', 5)), 'x'.repeat(1000), 'raw', jpeg));
+    await assertFails(uploadString(ref(storageAs(ONLY_F2), 'families/f2/gazettePosts/adult9/q6/a.gif'), 'x', 'raw', { contentType: 'image/gif' }));
+    await assertFails(deleteObject(ref(storageAs(OTHER_F2), photo('families/f2/', 5))));
+    await assertSucceeds(deleteObject(ref(storageAs(ONLY_F2), photo('families/f2/', 5))));
+  });
+
+  test('a member of family f2 only neither sends nor reads in the root family', async () => {
+    await assertSucceeds(uploadString(ref(storageAs(ADULT), photo('', 3)), 'x'.repeat(1000), 'raw', jpeg));
+    await assertFails(getBytes(ref(storageAs(ONLY_F2), photo('', 3))));
+    await assertFails(uploadString(ref(storageAs(ONLY_F2), 'gazettePosts/adult9/q4/a.jpg'), 'x', 'raw', jpeg));
+  });
+});

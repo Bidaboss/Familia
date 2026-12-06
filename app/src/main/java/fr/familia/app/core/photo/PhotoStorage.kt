@@ -1,5 +1,6 @@
 package fr.familia.app.core.photo
 
+import fr.familia.app.core.family.FamilyStorage
 import com.google.firebase.storage.FirebaseStorage
 import com.google.firebase.storage.StorageException
 import com.google.firebase.storage.StorageMetadata
@@ -45,7 +46,7 @@ interface PhotoStorage {
 const val SHARE_PHOTO_MAX_BYTES = 3_000_000L
 
 class FirebasePhotoStorage(
-    private val storage: FirebaseStorage,
+    private val storage: FamilyStorage,
     private val links: PhotoLinks = PhotoLinks(),
     /** Where a photo just sent is kept under its link, so it shows without a download (null in tests). */
     private val sentCache: SentPhotoCache? = null,

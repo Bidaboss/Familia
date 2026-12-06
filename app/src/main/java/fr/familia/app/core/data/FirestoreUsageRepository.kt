@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.metered
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
@@ -11,7 +12,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.tasks.await
 
-class FirestoreUsageRepository(private val db: FirebaseFirestore) : UsageRepository {
+class FirestoreUsageRepository(private val db: FamilyRoot) : UsageRepository {
 
     private fun days(memberId: String) = db.collection("usage").document(memberId).collection("days")
 

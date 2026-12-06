@@ -218,6 +218,25 @@
     <string name="administration_tile_data">Données</string>
     <string name="administration_tile_data_help">Agenda, sauvegarde</string>
     <string name="administration_tile_view_as">Voir comme…</string>
+    <!-- Plusieurs familles (récit 145) -->
+    <string name="administration_tile_families">Familles</string>
+    <string name="administration_tile_families_help">Créer et ouvrir une autre famille</string>
+    <string name="families_title">Familles</string>
+    <string name="families_switch">Ouvrir la gazette de %1$s</string>
+    <string name="families_open">Ouverte</string>
+    <string name="families_new">Nouvelle famille</string>
+    <string name="families_name">Nom de la famille</string>
+    <string name="families_color">Couleur</string>
+    <string name="families_first_household">Ton foyer dans cette famille</string>
+    <string name="families_first_household_default">Foyer de %1$s</string>
+    <string name="families_name_root_title">Nommer ta famille actuelle</string>
+    <string name="families_rename">Renommer</string>
+    <string name="families_open_title">Ouvrir « %1$s » ?</string>
+    <string name="families_open_body">L\'appli redémarre sur cette famille : sa gazette, ses foyers et ses membres. Tu reviens à l\'autre famille d\'ici.</string>
+    <string name="families_open_action">Ouvrir</string>
+    <string name="families_empty">Ta famille actuelle n\'a pas encore de nom. Donne-lui un nom, puis crée la nouvelle famille.</string>
+    <string name="families_failed">Ça n\'a pas marché. Vérifie le réseau et réessaie.</string>
+    <string name="families_created">« %1$s » est créée. Ouvre-la pour y ajouter ses foyers et ses membres.</string>
     <string name="administration_tile_view_as_help">Essayer l\'appli d\'un autre</string>
     <string name="administration_invite_title">Inviter à installer l\'appli</string>
     <string name="administration_usage_line">Temps passé dans l\'appli</string>

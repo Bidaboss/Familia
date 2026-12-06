@@ -10,6 +10,7 @@ import { loadRides, rideLines } from './carpool';
 import { topUpSeries } from './series';
 import { deliver, noticeTime } from './prefs';
 import { deleteTravelPlaceCopiesOf } from './travelPlaces';
+import { inRootFamily } from './families';
 
 /** Sends one notification to one phone. "unregistered" means the app was uninstalled. */
 export type Sender = (token: string, notice: Notice) => Promise<'ok' | 'unregistered' | 'error'>;
@@ -90,6 +91,7 @@ export async function releaseBringOf(db: Firestore, memberId: string): Promise<v
   const taken = await db.collectionGroup('bring').where('takerId', '==', memberId).get();
   const writer = db.bulkWriter();
   for (const item of taken.docs) {
+    if (!inRootFamily(item.ref)) continue;
     writer.update(item.ref, { takerId: null, takerName: null, updatedAt: FieldValue.serverTimestamp() });
   }
   await writer.close();

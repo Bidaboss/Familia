@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
@@ -40,7 +41,7 @@ interface GazettePostRepository {
     suspend fun remove(id: String)
 }
 
-class FirestoreGazettePostRepository(private val db: FirebaseFirestore) : GazettePostRepository {
+class FirestoreGazettePostRepository(private val db: FamilyRoot) : GazettePostRepository {
     private fun posts() = db.collection(POSTS)
 
     override fun observeSince(since: Instant, limit: Int): Flow<List<GazettePost>> = callbackFlow {

@@ -1,5 +1,7 @@
 package fr.familia.app.core.video
 
+import fr.familia.app.core.family.FamilyRoot
+import fr.familia.app.core.family.OpenFamily
 import fr.familia.app.core.usage.metered
 import android.content.Context
 import android.content.SharedPreferences
@@ -102,7 +104,21 @@ object VideoUploads {
 
     private fun workName(videoPath: String) = "video:$videoPath"
 
-    fun enqueue(context: Context, upload: VideoUpload) {
+    /**
+     * Plusieurs familles (récit 145): the paths given are those of the open family; the work keeps
+     * them with its folder, so a video still sending after a change of family stays in its own.
+     */
+    private fun inFamily(context: Context, path: String): String {
+        val folder = OpenFamily.of(context).folder
+        return if (folder.isEmpty() || path.startsWith("${FamilyRoot.FAMILIES}/")) path else folder + path
+    }
+
+    fun enqueue(context: Context, given: VideoUpload) {
+        val upload = given.copy(
+            videoPath = inFamily(context, given.videoPath),
+            thumbnailPath = inFamily(context, given.thumbnailPath),
+            documentPath = given.documentPath?.let { inFamily(context, it) },
+        )
         val request = OneTimeWorkRequestBuilder<VideoUploadWorker>()
             .setInputData(upload.toData())
             .setConstraints(Constraints.Builder().setRequiredNetworkType(videoNetwork(VideoSettings.of(context).wifiOnly)).build())
@@ -114,7 +130,7 @@ object VideoUploads {
 
     /** Where the video of [videoPath] stands on this phone; null when this phone is not sending it. */
     fun state(context: Context, videoPath: String): Flow<VideoUploadState?> =
-        WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(workName(videoPath)).map { infos ->
+        WorkManager.getInstance(context).getWorkInfosForUniqueWorkFlow(workName(inFamily(context, videoPath))).map { infos ->
             infos.firstOrNull()?.let(::stateOf)
         }
 

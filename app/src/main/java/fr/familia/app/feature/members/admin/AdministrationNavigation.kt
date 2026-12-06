@@ -16,6 +16,8 @@ import fr.familia.app.feature.announcements.AnnouncementsRoute
 import fr.familia.app.feature.crashes.CrashesDestination
 import fr.familia.app.feature.crashes.CrashesRoute
 import fr.familia.app.feature.export.ExportRoute
+import fr.familia.app.feature.families.FamiliesDestination
+import fr.familia.app.feature.families.FamiliesRoute
 import fr.familia.app.feature.feedback.FeedbackListDestination
 import fr.familia.app.feature.gifts.surprise.admin.OfferedSurprisesDestination
 import fr.familia.app.feature.gifts.surprise.admin.OfferedSurprisesRoute
@@ -38,7 +40,11 @@ fun NavGraphBuilder.administrationGraph(
             onOpenCrashes = { navController.navigate(CrashesDestination) { launchSingleTop = true } },
             onOpenAnnouncements = { navController.navigate(AnnouncementsDestination) { launchSingleTop = true } },
             onOpenOfferedSurprises = { navController.navigate(OfferedSurprisesDestination) { launchSingleTop = true } },
+            onOpenFamilies = { navController.navigate(FamiliesDestination) { launchSingleTop = true } },
         )
+    }
+    composable<FamiliesDestination> {
+        FamiliesRoute(container = container, currentMember = currentMember, onBack = { navController.popBackStack() })
     }
     composable<OfferedSurprisesDestination> {
         OfferedSurprisesRoute(container = container, currentMember = currentMember, onBack = { navController.popBackStack() })

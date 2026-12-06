@@ -5,6 +5,7 @@
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { Member, Notice } from './logic';
 import { loadMembers, memberForUid, notify, Sender } from './store';
+import { inRootFamily } from './families';
 
 export interface TripData {
   title: string;
@@ -90,7 +91,7 @@ export async function sendArrivalReminders(db: Firestore, send: Sender, now: Dat
   for (const stepDoc of due.docs) {
     const tripRef = stepDoc.ref.parent.parent;
     // Only the steps of a trip: another collection called « steps » would never be touched.
-    if (!tripRef || tripRef.parent.id !== 'trips') continue;
+    if (!tripRef || tripRef.parent.id !== 'trips' || !inRootFamily(stepDoc.ref)) continue;
     const step = stepDoc.data() as StepData;
     await stepDoc.ref.update({ remindAt: null });
     if (step.arrivedAt != null) continue;

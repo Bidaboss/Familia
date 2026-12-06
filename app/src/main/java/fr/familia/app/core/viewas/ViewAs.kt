@@ -53,6 +53,7 @@ class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminI
     override val authRepository = base.authRepository?.let { ReadOnlyAuthRepository(it, guard) }
     override val memberRepository = base.memberRepository?.let { ReadOnlyMemberRepository(it, guard) }
     override val linkPreviewRepository = base.linkPreviewRepository
+    override val openFamilyId: String get() = base.openFamilyId
     override val memberPhotoRepository = base.memberPhotoRepository?.let { ReadOnlyMemberPhotoRepository(it, guard) }
     override val memberCardRepository = base.memberCardRepository?.let { ReadOnlyMemberCardRepository(it, guard) }
     override val eventRepository = base.eventRepository?.let { ReadOnlyEventRepository(it, guard) }

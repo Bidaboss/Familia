@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
@@ -22,7 +23,7 @@ import java.util.Date
  * (the answer to its author too, one's own guess at any time): a refusal there means « not yet »,
  * never an error.
  */
-class FirestoreWhoIsItRepository(private val db: FirebaseFirestore) : WhoIsItRepository {
+class FirestoreWhoIsItRepository(private val db: FamilyRoot) : WhoIsItRepository {
 
     private fun post(id: String) = db.collection(WHO_IS_IT).document(id)
 

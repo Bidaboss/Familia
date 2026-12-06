@@ -1,0 +1,125 @@
+package fr.familia.app.core.family
+
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.SetOptions
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.usage.metered
+import fr.familia.app.core.usage.meteredListener
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
+import kotlinx.coroutines.tasks.await
+
+/** Plusieurs familles (récit 145): a family as the app shows it, its name and its color. */
+data class FamilyCard(
+    val id: String,
+    val name: String,
+    /** One of the 13 member colors of the app (MemberColors). */
+    val colorIndex: Int,
+) {
+    val isRoot: Boolean get() = id == FamilyRoot.ROOT_FAMILY
+}
+
+/**
+ * The families, for the admin principal (carte 169: they alone create and name them). The cards
+ * live at families/{fid}; « racine » is the card of the family of today, whose data stays at the
+ * root (docs/data-model.md).
+ */
+interface FamiliesRepository {
+    /** Every family card, the family of today first; empty while none was ever named. */
+    fun observeFamilies(): Flow<List<FamilyCard>>
+
+    /** The card of family [id], read by its members; null when it has none or cannot be read. */
+    suspend fun card(id: String): FamilyCard?
+
+    /** Names the family of today, or renames or recolors a family. */
+    suspend fun saveCard(card: FamilyCard)
+
+    /**
+     * Creates a family named [name], with a first household [householdName] where [owner] (the
+     * admin principal) is an adult chef: they administer it from inside, like the family of today.
+     * Returns the id of the family.
+     */
+    suspend fun createFamily(name: String, colorIndex: Int, householdName: String, owner: Member): String
+}
+
+class FirestoreFamiliesRepository(private val root: FamilyRoot) : FamiliesRepository {
+
+    private val db get() = root.db
+
+    override fun observeFamilies(): Flow<List<FamilyCard>> = callbackFlow {
+        val registration = db.collection(FamilyRoot.FAMILIES).meteredListener("FirestoreFamiliesRepository:observe") { snapshot, error ->
+            if (error != null) {
+                trySend(emptyList())
+                return@meteredListener
+            }
+            val cards = snapshot?.documents.orEmpty().map { doc ->
+                FamilyCard(
+                    id = doc.id,
+                    name = doc.getString("name").orEmpty(),
+                    colorIndex = (doc.getLong("colorIndex") ?: 0L).toInt(),
+                )
+            }
+            trySend(cards.sortedWith(compareBy<FamilyCard> { !it.isRoot }.thenBy { it.name.lowercase() }))
+        }
+        awaitClose { registration.remove() }
+    }
+
+    override suspend fun card(id: String): FamilyCard? = try {
+        val doc = db.collection(FamilyRoot.FAMILIES).document(id).get().metered("FirestoreFamiliesRepository:card").await()
+        if (doc.exists()) FamilyCard(id, doc.getString("name").orEmpty(), (doc.getLong("colorIndex") ?: 0L).toInt()) else null
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    }
+
+    override suspend fun saveCard(card: FamilyCard) {
+        db.collection(FamilyRoot.FAMILIES).document(card.id)
+            .set(mapOf("name" to card.name.trim().take(NAME_MAX), "colorIndex" to card.colorIndex), SetOptions.merge())
+            .await()
+    }
+
+    override suspend fun createFamily(name: String, colorIndex: Int, householdName: String, owner: Member): String {
+        val family = db.collection(FamilyRoot.FAMILIES).document()
+        val folder = family.path
+        family.set(
+            mapOf("name" to name.trim().take(NAME_MAX), "colorIndex" to colorIndex, "createdAt" to FieldValue.serverTimestamp()),
+        ).await()
+        // The rules check that a member's household exists before the member: two writes.
+        val household = db.collection("$folder/households").document()
+        household.set(mapOf("name" to householdName.trim().take(NAME_MAX))).await()
+        val email = owner.email
+        val batch = db.batch()
+        batch.set(
+            db.collection("$folder/members").document(owner.id),
+            buildMap {
+                put("firstName", owner.firstName)
+                put("email", email)
+                put("birthDate", owner.birthDate?.toString())
+                put("householdId", household.id)
+                put("profile", MemberProfile.Adult.firestoreValue)
+                put("isAdmin", true)
+                put("parentIds", emptyList<String>())
+                put("uid", null)
+                owner.colorIndex?.let { put("colorIndex", it) }
+            },
+        )
+        if (email != null) {
+            batch.set(db.collection("$folder/memberEmails").document(email), mapOf("memberId" to owner.id))
+            batch.set(
+                db.collection("familyAccess").document(email),
+                mapOf("families" to FieldValue.arrayUnion(family.id)),
+                SetOptions.merge(),
+            )
+        }
+        batch.commit().await()
+        return family.id
+    }
+
+    private companion object {
+        const val NAME_MAX = 40
+    }
+}

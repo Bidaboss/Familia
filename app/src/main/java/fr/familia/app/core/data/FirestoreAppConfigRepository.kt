@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
@@ -14,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 
-class FirestoreAppConfigRepository(private val db: FirebaseFirestore) : AppConfigRepository {
+class FirestoreAppConfigRepository(private val db: FamilyRoot) : AppConfigRepository {
 
     override fun observeAppConfig(): Flow<AppConfig> = callbackFlow {
         val registration = db.collection("config").document("app").meteredListener("FirestoreAppConfigRepository:20") { snapshot, error ->
