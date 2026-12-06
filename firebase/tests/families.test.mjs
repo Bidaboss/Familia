@@ -6,7 +6,7 @@
 // kid9 (only in f2), household h9.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
+import { Bytes, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
 import { ADMIN, ADULT, OTHER_ADULT, STRANGER, adultDoc, as, createEnv, seed } from './helpers.mjs';
 
 let env;
@@ -155,6 +155,20 @@ describe('only the admin principal administers the families (carte 169)', () => 
     await assertSucceeds(setDoc(doc(db, 'families/racine'), { name: 'Famille 1 bis', colorIndex: 3 }, { merge: true }));
     await assertFails(getDocs(collection(as(env, ADULT), 'families')));
     await assertFails(getDocs(collection(as(env, ONLY_F2), 'families')));
+  });
+
+  test('the admin principal creates a family with their own card, phone, surname and photo (as the app)', async () => {
+    const db = as(env, ADMIN);
+    await assertSucceeds(setDoc(doc(db, 'families/f4'), { name: 'Famille 4', colorIndex: 1, createdAt: serverTimestamp() }));
+    await assertSucceeds(setDoc(doc(db, 'families/f4/households/h1'), { name: 'Foyer' }));
+    const batch = writeBatch(db);
+    batch.set(doc(db, `families/f4/members/${ADMIN.memberId}`), adultDoc(ADMIN, { householdId: 'h1', isAdmin: true, phone: '0600000000', nickname: 'Papa' }));
+    batch.set(doc(db, `families/f4/memberEmails/${ADMIN.email}`), { memberId: ADMIN.memberId });
+    batch.set(doc(db, `familyAccess/${ADMIN.email}`), { families: ['f4'] }, { merge: true });
+    await assertSucceeds(batch.commit());
+    await assertSucceeds(setDoc(doc(db, `families/f4/memberPhotos/${ADMIN.memberId}`), { jpeg: Bytes.fromUint8Array(new Uint8Array([1, 2, 3])), updatedAt: serverTimestamp() }));
+    await assertSucceeds(getDoc(doc(db, `families/f4/memberPhotos/${ADMIN.memberId}`)));
+    await assertFails(getDoc(doc(as(env, ADULT), `families/f4/memberPhotos/${ADMIN.memberId}`)));
   });
 
   test('creates a family, its household, a member and their access in one batch', async () => {

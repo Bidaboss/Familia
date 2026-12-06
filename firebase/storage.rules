@@ -435,13 +435,17 @@ service firebase.storage {
 
     // --- Plusieurs familles (récit 145) ----------------------------------------------------------
     // The folders of the family of today above stay exactly as they were. Another family keeps the
-    // same folders under families/{fid}/, with one simpler block for now: only a member of THAT
-    // family reads a file (by its exact path, never a listing) or sends one; nobody of another
-    // family, the family of today included (non-fuite). A file is sent once, under its sender's
-    // own folder, with the same kinds and sizes as above; its sender removes it. One document read
-    // (the family's email index, read again for free), as LIMIT allows. Only documented fields:
-    // request.resource on a write, resource on a delete.
-    match /families/{fid}/{path=**} {
+    // same folders under families/{fid}/, in this block of its own: only a member of THAT family
+    // reads a file (by its exact path, never a listing) or sends one; nobody of another family, the
+    // family of today included (non-fuite). For now only the shared folders open: the gazette, the
+    // good news, « Qui est-ce ? », the events and the recipes (any member of the family, as above),
+    // and the media of a trip (its followers, readerIds, as above). The private folders (documents
+    // of a trip, notebooks, gift lists, feedback, capsules) stay closed there until they get their
+    // own rights. A file is sent once, in its sender's folder (the author's place in the path, as
+    // above), with the same kinds and sizes; its sender removes it. At most two documents read
+    // (the family's email index, and the trip), as LIMIT allows. Only documented fields:
+    // request.resource on a write, resource on a read or a delete.
+    match /families/{fid}/{folder}/{path=**} {
       function famIndex() {
         return /databases/(default)/documents/families/$(fid)/memberEmails/$(request.auth.token.email.lower());
       }
@@ -451,16 +455,32 @@ service firebase.storage {
       function famMemberId() {
         return firestore.get(famIndex()).data.memberId;
       }
-      allow get: if isFamMember();
-      allow create: if isFamMember()
-        && resource == null
-        && famMemberId() in request.resource.name.split('/')
+      // families/{fid}/{folder}/… split on « / »: the author's place, '' for a closed folder.
+      function authorIn(parts) {
+        return folder in ['gazettePosts', 'goodNews', 'whoIsIt'] ? parts[3]
+          : folder in ['recipes', 'events'] && parts.size() == 6 ? parts[4]
+          : folder == 'events' && parts.size() == 7 && parts[4] == 'cover' ? parts[5]
+          : folder == 'trips' && parts.size() == 6 ? parts[4]
+          : folder == 'trips' && parts.size() == 7 && parts[4] in ['voice', 'films', 'tripfilm', 'stories', 'cover'] ? parts[5]
+          : folder == 'trips' && parts.size() == 8 && parts[4] == 'stepcover' ? parts[6]
+          : '';
+      }
+      function isFamTripReader(parts) {
+        return famMemberId() in firestore.get(/databases/(default)/documents/families/$(fid)/trips/$(parts[3])).data.readerIds;
+      }
+      function mayRead(parts) {
+        return isFamMember() && authorIn(parts) != ''
+          && (folder != 'trips' || isFamTripReader(parts));
+      }
+      allow get: if mayRead(resource.name.split('/'));
+      allow create: if resource == null
+        && mayRead(request.resource.name.split('/'))
+        && authorIn(request.resource.name.split('/')) == famMemberId()
         && request.resource.size > 0
         && ((request.resource.contentType == 'image/jpeg' && request.resource.size <= 512 * 1024)
           || (request.resource.contentType == 'video/mp4' && request.resource.size <= 20 * 1024 * 1024)
-          || (request.resource.contentType in ['application/pdf', 'image/png'] && request.resource.size <= 5 * 1024 * 1024)
           || (request.resource.contentType == 'audio/mp4' && request.resource.size <= 2 * 1024 * 1024));
-      allow delete: if isFamMember() && famMemberId() in resource.name.split('/');
+      allow delete: if isFamMember() && authorIn(resource.name.split('/')) == famMemberId();
     }
 
     // --- Everything else is closed --------------------------------------------------------------

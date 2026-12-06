@@ -105,6 +105,9 @@ class FirestoreFamiliesRepository(private val root: FamilyRoot) : FamiliesReposi
                 put("parentIds", emptyList<String>())
                 put("uid", null)
                 owner.colorIndex?.let { put("colorIndex", it) }
+                // The card is common to every family (récit 145): phone and surname come along.
+                owner.phone?.let { put("phone", it) }
+                owner.nickname?.let { put("nickname", it) }
             },
         )
         if (email != null) {
@@ -116,6 +119,19 @@ class FirestoreFamiliesRepository(private val root: FamilyRoot) : FamiliesReposi
             )
         }
         batch.commit().await()
+        // And the photo, once the member exists (the rules check it). A failure keeps the family:
+        // the photo can be set again from the card.
+        try {
+            val photo = db.collection("memberPhotos").document(owner.id).get().metered("FirestoreFamiliesRepository:photo").await()
+            photo.getBlob("jpeg")?.let { jpeg ->
+                db.collection("$folder/memberPhotos").document(owner.id)
+                    .set(mapOf("jpeg" to jpeg, "updatedAt" to FieldValue.serverTimestamp())).await()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Nothing: see above.
+        }
         return family.id
     }
 
