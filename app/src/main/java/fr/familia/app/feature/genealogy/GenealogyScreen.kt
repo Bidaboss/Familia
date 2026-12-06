@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -51,6 +52,7 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
@@ -75,6 +77,7 @@ import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.KinAvatar
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.LocalMemberPhotos
+import fr.familia.app.feature.members.photo.MemberPhotoViewer
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.feature.help.HelpButton
@@ -493,12 +496,23 @@ internal fun PersonCard(
 ) {
     // Removing a link changes the tree for the whole family: asked once more.
     var confirm by remember { mutableStateOf<KinLink?>(null) }
+    // A touch on the photo opens it large, as in the Famille tab (l'admin, 06/12).
+    val photo = LocalMemberPhotos.current[person.id]
+    var fullPhoto by remember { mutableStateOf(false) }
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            Avatar(person)
+            if (photo != null) {
+                val open = stringResource(R.string.photo_of, person.firstName)
+                Box(
+                    Modifier.size(56.dp).clickable(role = Role.Button, onClickLabel = open) { fullPhoto = true },
+                    contentAlignment = Alignment.Center,
+                ) { Avatar(person) }
+            } else {
+                Avatar(person)
+            }
             Column {
                 Text(fullName(person), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                 val line = when (person) {
@@ -513,6 +527,7 @@ internal fun PersonCard(
             lifeLine(person)?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
             kin.note?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
         }
+        if (fullPhoto && photo != null) MemberPhotoViewer(person.firstName, photo, onDismiss = { fullPhoto = false })
         val mine = tree.links.filter { it.aId == person.id || it.bId == person.id }
         val sections = listOf(
             R.string.genealogy_parents to mine.filter { it.kind == KinLinkKind.Parent && it.bId == person.id },
