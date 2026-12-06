@@ -2,7 +2,10 @@ package fr.familia.app.feature.families
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.family.FamilyCard
@@ -28,8 +31,9 @@ data class FamilySwitch(
 fun rememberFamilySwitch(container: AppContainer?, member: Member): FamilySwitch? {
     val context = LocalContext.current
     val email = member.email
-    val state by produceState<FamilySwitch?>(initialValue = null, container, email) {
-        value = readFamilySwitch(container, email) { nextId ->
+    var state by remember { mutableStateOf<FamilySwitch?>(null) }
+    LaunchedEffect(container, email) {
+        state = readFamilySwitch(container, email) { nextId ->
             container?.openFamily(nextId)
             restartOnFamily(context)
         }
