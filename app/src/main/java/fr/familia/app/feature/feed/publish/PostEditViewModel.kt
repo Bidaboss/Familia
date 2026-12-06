@@ -68,6 +68,8 @@ class PostEditViewModel(
      * closed meanwhile. Null (tests, « Voir comme »): sent from this screen, as before.
      */
     private val background: GazetteSender? = null,
+    /** Photos shared from another app (récit 146): already in a new publication, as if just picked. */
+    private val sharedPhotos: List<String> = emptyList(),
 ) : ViewModel() {
 
     private val state = MutableStateFlow<PostEditUiState>(PostEditUiState.Loading)
@@ -105,7 +107,7 @@ class PostEditViewModel(
                 ?.takeIf { !it.ended }
         if (postId == null) {
             val offer = defiInProgress()
-            val form = PostForm(defi = offer?.month?.takeIf { withDefi })
+            val form = PostForm(defi = offer?.month?.takeIf { withDefi }).withPhotos(sharedPhotos)
             val eventOffers = events?.let { repo ->
                 withTimeoutOrNull(DEFI_READ_MS) {
                     runCatching { postEventOffers(repo.observeBetween(today.minusDays(POST_EVENT_DAYS_BACK), today).first(), today) }.getOrNull()

@@ -22,6 +22,7 @@ import fr.familia.app.feature.gifts.LinkImages
 import fr.familia.app.feature.gifts.LocalLinkImages
 import fr.familia.app.feature.gifts.share.SharedWish
 import fr.familia.app.feature.gifts.share.sharedWish
+import fr.familia.app.feature.feed.publish.sharedPhotos
 import fr.familia.app.feature.auth.SessionRoute
 import fr.familia.app.feature.feed.GazetteThreadRequest
 import fr.familia.app.feature.home.TodayOpenRequest
@@ -71,6 +72,9 @@ class MainActivity : ComponentActivity() {
     /** A link shared from another app, for « Mes envies » (récit 8 bis). */
     private val sharedWish = mutableStateOf<SharedWish?>(null)
 
+    /** Récit 146: photos shared from another app, waiting for the member to be signed in. */
+    private val sharedPhotos = mutableStateOf<List<String>?>(null)
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         // The app stays light whatever the dark mode of the phone (AUDIT-1): dark icons on the bars.
@@ -106,6 +110,7 @@ class MainActivity : ComponentActivity() {
             val announcementToOpen by openAnnouncementId
             val gazetteToOpen by openGazette
             val wishToAdd by sharedWish
+            val photosToPublish by sharedPhotos
             val memberToOpen by openMemberId
             FamiliaTheme {
                 CompositionLocalProvider(LocalOnline provides isOnline, LocalLinkImages provides linkImages) {
@@ -150,6 +155,8 @@ class MainActivity : ComponentActivity() {
                                 onGazetteOpened = { openGazette.value = false },
                                 sharedWish = wishToAdd,
                                 onSharedWishOpened = { sharedWish.value = null },
+                                sharedPhotos = photosToPublish,
+                                onSharedPhotosOpened = { sharedPhotos.value = null },
                                 openMemberId = memberToOpen,
                                 onMemberOpened = { openMemberId.value = null },
                             )
@@ -196,6 +203,7 @@ class MainActivity : ComponentActivity() {
             }
         }
         intent.sharedWish()?.let { sharedWish.value = it }
+        intent.sharedPhotos(packageName)?.let { sharedPhotos.value = it }
     }
 }
 
