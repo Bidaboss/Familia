@@ -158,6 +158,25 @@
                 <data android:mimeType="text/plain" />
             </intent-filter>
         </activity-alias>
+        <!-- Récit 146: photos shared from the gallery or another app open Publier with them already
+             in. On from install, so a member who is not signed in sees the login first. -->
+        <activity-alias
+            android:name=".ShareToGazette"
+            android:enabled="true"
+            android:exported="true"
+            android:label="@string/share_to_gazette"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.SEND_MULTIPLE" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="image/*" />
+            </intent-filter>
+        </activity-alias>
     </application>
 
 </manifest>

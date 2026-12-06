@@ -276,6 +276,9 @@ fun FamiliaApp(
     /** A link shared from another app, to add to « Mes envies » once (récit 8 bis). */
     sharedWish: SharedWish? = null,
     onSharedWishOpened: () -> Unit = {},
+    /** Photos shared from the gallery or another app (récit 146): « Publier » opens with them, once. */
+    sharedPhotos: List<String>? = null,
+    onSharedPhotosOpened: () -> Unit = {},
     /** The member of a shared birthday link (récit 31): their page opens once. */
     openMemberId: String? = null,
     onMemberOpened: () -> Unit = {},
@@ -640,16 +643,30 @@ fun FamiliaApp(
         // « ＋ Publier » and « Modifier le texte » open a sheet over the gazette (prototype, retour du
         // 26/11), never a page: the id of the publication, or PostSheetNew.
         var postSheet by rememberSaveable { mutableStateOf<String?>(null) }
+        // « Publier dans Familia » from the share menu of the phone (récit 146): a new publication
+        // with the photos already in, over what was open.
+        var sheetPhotos by rememberSaveable { mutableStateOf(emptyList<String>()) }
+        LaunchedEffect(sharedPhotos) {
+            if (sharedPhotos != null) {
+                sheetPhotos = sharedPhotos
+                postSheet = PostSheetNew
+                onSharedPhotosOpened()
+            }
+        }
         postSheet?.let { which ->
             PostEditSheet(
                 container = container,
                 currentMember = currentMember,
                 postId = which.takeIf { it != PostSheetNew && it != PostSheetDefi },
-                onClose = { postSheet = null },
+                onClose = {
+                    postSheet = null
+                    sheetPhotos = emptyList()
+                },
                 // « Partager … » of the défi of the month (récit 35 ter): its chip on from the start.
                 withDefi = which == PostSheetDefi,
                 // « 📊 Faire un sondage » (l'admin, 30/11): drawn in the sheet itself since the v1 of 05/12.
                 canPoll = canAskPoll(currentMember),
+                sharedPhotos = sheetPhotos,
             )
         }
         if (accountOpen) {
