@@ -29,20 +29,23 @@ fun rememberFamilySwitch(container: AppContainer?, member: Member): FamilySwitch
     val context = LocalContext.current
     val email = member.email
     val state by produceState<FamilySwitch?>(initialValue = null, container, email) {
-        val members = container?.memberRepository ?: return@produceState
-        val cards = container.familiesRepository ?: return@produceState
-        if (email == null) return@produceState
-        val ids = members.familiesOf(email)
-        if (ids.size < 2) return@produceState
-        val open = container.openFamilyId
-        val index = ids.indexOf(open).coerceAtLeast(0)
-        val nextId = ids[(index + 1) % ids.size]
-        val current = cards.card(ids[index]) ?: FamilyCard(ids[index], "", 0)
-        val next = cards.card(nextId) ?: FamilyCard(nextId, "", 3)
-        value = FamilySwitch(current, next) {
-            container.openFamily(nextId)
+        value = readFamilySwitch(container, email) { nextId ->
+            container?.openFamily(nextId)
             restartOnFamily(context)
         }
     }
     return state
+}
+
+private suspend fun readFamilySwitch(container: AppContainer?, email: String?, open: (String) -> Unit): FamilySwitch? {
+    val members = container?.memberRepository ?: return null
+    val cards = container.familiesRepository ?: return null
+    if (email == null) return null
+    val ids = members.familiesOf(email)
+    if (ids.size < 2) return null
+    val index = ids.indexOf(container.openFamilyId).coerceAtLeast(0)
+    val nextId = ids[(index + 1) % ids.size]
+    val current = cards.card(ids[index]) ?: FamilyCard(ids[index], "", 0)
+    val next = cards.card(nextId) ?: FamilyCard(nextId, "", 3)
+    return FamilySwitch(current, next) { open(nextId) }
 }
