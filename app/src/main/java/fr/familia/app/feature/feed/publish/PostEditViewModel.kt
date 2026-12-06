@@ -100,7 +100,7 @@ class PostEditViewModel(
         val candidates = gazetteMentionCandidates(me, family)
         val groups = pickGroups(candidates, family, me.householdId)
         // The défi of the month, if the server launched it and it is not over: read once, from the cache at worst.
-        suspend fun offer(): MonthDefi? =
+        suspend fun offer(): fr.familia.app.core.model.MonthDefi? =
             defis?.let { repo -> withTimeoutOrNull(DEFI_READ_MS) { runCatching { repo.observeDefi(month).first() }.getOrNull() } }
                 ?.takeIf { !it.ended }
         if (postId == null) {
