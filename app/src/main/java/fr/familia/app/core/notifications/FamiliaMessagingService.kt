@@ -83,6 +83,8 @@ class FamiliaMessagingService : FirebaseMessagingService() {
         // La gazette: the card of a comment or of a mention, opened on its detail.
         val gazetteThreadId = message.data[EXTRA_GAZETTE_THREAD_ID]
         gazetteThreadId?.let { open.putExtra(EXTRA_GAZETTE_THREAD_ID, it) }
+        // Plusieurs familles (récit 145): a notice of another family opens that family.
+        message.data[EXTRA_FAMILY_ID]?.let { open.putExtra(EXTRA_FAMILY_ID, it) }
         val pending = PendingIntent.getActivity(
             this,
             (eventId ?: listId ?: helpRequestId ?: tripId ?: goodNewsId ?: weeklyQuestionId ?: souvenirKey ?: pollId ?: joinMeId ?: capsuleId ?: recapWeek ?: birthdayOf ?: welcomeOf ?: feedback ?: goodDeals ?: lendItemId ?: announcementId ?: gazetteThreadId).hashCode(),
@@ -155,6 +157,7 @@ class FamiliaMessagingService : FirebaseMessagingService() {
         const val EXTRA_GAZETTE_THREAD_ID = "gazetteThreadId"
         /** "list", "mine" or "crashes", same key as functions/src/feedback.ts and crashes.ts. */
         const val EXTRA_FEEDBACK = "feedback"
+        const val EXTRA_FAMILY_ID = "familyId"
         /** "list", same key as functions/src/goodDeals.ts (récit 45). */
         const val EXTRA_GOOD_DEALS = "goodDeals"
         /** Same key as functions/src/lendItems.ts (récit 51). */

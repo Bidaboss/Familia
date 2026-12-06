@@ -11,7 +11,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.familia.app.core.family.OpenFamily
+import fr.familia.app.core.family.mustSwitchFor
+import fr.familia.app.core.family.restartOnFamily
 import fr.familia.app.core.navigation.FamiliaApp
+import fr.familia.app.core.notifications.FamiliaMessagingService
 import fr.familia.app.core.splash.holdStartScreen
 import fr.familia.app.core.welcome.OpeningStyle
 import fr.familia.app.core.welcome.WelcomePreferences
@@ -175,7 +179,18 @@ class MainActivity : ComponentActivity() {
 
     /** Each door of [intent] (see [deepLinks]) is opened once the member is signed in. */
     private fun open(intent: Intent) {
-        intent.deepLinks().forEach { link ->
+        // Plusieurs familles (récit 145): a notice of another family than the open one opens it first.
+        val links = intent.deepLinks()
+        if (links.isNotEmpty()) {
+            val notice = intent.getStringExtra(FamiliaMessagingService.EXTRA_FAMILY_ID)
+            val opened = OpenFamily.of(this)
+            if (mustSwitchFor(notice, opened.familyId)) {
+                opened.open(notice)
+                restartOnFamily(this, intent.extras)
+                return
+            }
+        }
+        links.forEach { link ->
             when (link) {
                 is DeepLink.Event -> openEventId.value = link.id
                 is DeepLink.GiftList -> openListId.value = link.id
