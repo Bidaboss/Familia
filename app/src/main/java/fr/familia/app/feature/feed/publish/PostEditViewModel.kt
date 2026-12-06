@@ -100,11 +100,11 @@ class PostEditViewModel(
         val candidates = gazetteMentionCandidates(me, family)
         val groups = pickGroups(candidates, family, me.householdId)
         // The défi of the month, if the server launched it and it is not over: read once, from the cache at worst.
-        suspend fun offer(): fr.familia.app.core.model.MonthDefi? =
+        suspend fun defiInProgress(): fr.familia.app.core.model.MonthDefi? =
             defis?.let { repo -> withTimeoutOrNull(DEFI_READ_MS) { runCatching { repo.observeDefi(month).first() }.getOrNull() } }
                 ?.takeIf { !it.ended }
         if (postId == null) {
-            val offer = offer()
+            val offer = defiInProgress()
             val form = PostForm(defi = offer?.month?.takeIf { withDefi })
             val eventOffers = events?.let { repo ->
                 withTimeoutOrNull(DEFI_READ_MS) {
@@ -119,7 +119,7 @@ class PostEditViewModel(
         val post = posts?.observePost(postId)?.first()
         if (post == null || post.authorId != me.id) return PostEditUiState.Unavailable
         // « 🏆 Défi » can be ticked or unticked on an existing publication too (l'admin, 06/12).
-        val offer = offer()
+        val offer = defiInProgress()
         val form = PostForm(
             text = post.text,
             mentionIds = post.mentionIds.toSet(),
