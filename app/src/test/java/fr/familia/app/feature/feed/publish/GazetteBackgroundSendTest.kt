@@ -43,7 +43,7 @@ class GazetteBackgroundSendTest {
         override suspend fun publish(post: GazettePost) {
             published += post
         }
-        override suspend fun edit(id: String, text: String, mentionIds: List<String>) = Unit
+        override suspend fun edit(id: String, text: String, mentionIds: List<String>, defi: String?) = Unit
         override suspend fun stopSharing(id: String, label: String) = Unit
         override suspend fun remove(id: String) = Unit
     }

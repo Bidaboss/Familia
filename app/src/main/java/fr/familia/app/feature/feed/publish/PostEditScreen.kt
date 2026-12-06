@@ -441,7 +441,7 @@ private fun Form(
             }
             // « Je participe au défi du mois » (récit 35 ter): a check box (l'admin, 05/12).
             val offer = state.defiOffer
-            if (state.isNew && offer != null) {
+            if (offer != null && state.defiToggleable()) {
                 DefiCheckRow(
                     stringResource(R.string.publish_defi_check),
                     offer.draft.title,

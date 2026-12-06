@@ -51,7 +51,12 @@ import fr.familia.app.core.model.Member
  * [onChange] offers « Changer la photo » to those who may change it.
  */
 @Composable
-fun MemberPhotoViewer(member: Member, photo: ImageBitmap, onDismiss: () -> Unit, onChange: (() -> Unit)? = null) {
+fun MemberPhotoViewer(member: Member, photo: ImageBitmap, onDismiss: () -> Unit, onChange: (() -> Unit)? = null) =
+    MemberPhotoViewer(member.firstName, photo, onDismiss, onChange)
+
+/** The same for anyone with a photo, a relative of the tree too: only the first name is needed. */
+@Composable
+fun MemberPhotoViewer(firstName: String, photo: ImageBitmap, onDismiss: () -> Unit, onChange: (() -> Unit)? = null) {
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
@@ -73,7 +78,7 @@ fun MemberPhotoViewer(member: Member, photo: ImageBitmap, onDismiss: () -> Unit,
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             Image(
                 bitmap = photo,
-                contentDescription = stringResource(R.string.photo_of, member.firstName),
+                contentDescription = stringResource(R.string.photo_of, firstName),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()
@@ -109,7 +114,7 @@ fun MemberPhotoViewer(member: Member, photo: ImageBitmap, onDismiss: () -> Unit,
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                Text(member.firstName, style = MaterialTheme.typography.titleLarge, color = Color.White)
+                Text(firstName, style = MaterialTheme.typography.titleLarge, color = Color.White)
                 if (onChange != null) {
                     Button(onClick = onChange, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                         Text(stringResource(R.string.photo_viewer_change))

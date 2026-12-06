@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -236,7 +237,14 @@ fun FeedSocialBar(
     inDetail: Boolean = false,
 ) {
     // Where the counter of comments leads (brief §4): the detail with all of them, or the page that has them.
-    val openComments = if (social.own == null) onDetail ?: onOpen else onOpen
+    val openComments: (() -> Unit)? = if (social.own == null && onDetail != null) {
+        // The detail opened from a comment lands on the comments (l'admin, 06/12).
+        { FeedDetailOpen.toComments = true; onDetail() }
+    } else if (social.own == null) {
+        onOpen
+    } else {
+        onOpen
+    }
     val threadFlow = remember(social.threadId, env.threads) { env.threads.observe(social.threadId).catch { emit(GazetteThread()) } }
     val thread by threadFlow.collectAsStateWithLifecycle(initialValue = GazetteThread())
     val ownFlow: Flow<FeedCommentsState?> = remember(social) { social.own?.observe()?.catch { emit(FeedCommentsState(0, emptyList())) } ?: flowOf(null) }
@@ -257,7 +265,8 @@ fun FeedSocialBar(
     val failed = stringResource(R.string.feed_social_failed)
     var choosing by remember { mutableStateOf(false) }
     var whoLiked by remember { mutableStateOf(false) }
-    var writing by rememberSaveable(social.threadId) { mutableStateOf(false) }
+    // Not saved: leaving the gazette for another menu closes an unused field (l'admin, 06/12).
+    var writing by remember(social.threadId) { mutableStateOf(false) }
     val tick = rememberTick()
     fun react(reaction: String?) {
         // A J'aime given or a reaction chosen vibrates; taking one back does not.
@@ -348,7 +357,7 @@ fun FeedSocialBar(
                 }
             }
             if (writing && canComment) {
-                Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) { FeedCommentField(onSend = send) }
+                Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) { FeedCommentField(onSend = send, onClose = { writing = false }) }
             }
         }
         if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
@@ -489,7 +498,7 @@ fun FeedSocialBar(
             }
         }
         if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
-        if (!inDetail && writing && canComment) FeedCommentField(onSend = send)
+        if (!inDetail && writing && canComment) FeedCommentField(onSend = send, onClose = { writing = false })
     }
     }
 }
@@ -605,12 +614,14 @@ fun FeedCommentText(line: FeedCommentLine) {
 
 /** « Écrire un commentaire… » in the card, focused at once, with its send button (56 dp). */
 @Composable
-private fun FeedCommentField(onSend: suspend (String) -> Boolean) {
+private fun FeedCommentField(onSend: suspend (String) -> Boolean, onClose: () -> Unit) {
     var text by rememberSaveable { mutableStateOf("") }
     var sending by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    // Focus once given, then lost with nothing written (a tap elsewhere): the field goes away.
+    var hadFocus by remember { mutableStateOf(false) }
     val send = {
         val trimmed = text.trim()
         if (trimmed.isNotEmpty() && !sending) {
@@ -634,6 +645,12 @@ private fun FeedCommentField(onSend: suspend (String) -> Boolean) {
         },
         maxLines = 4,
         shape = FamRadius.CardShape,
-        modifier = Modifier.fillMaxWidth().padding(top = 4.dp).focusRequester(focus),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 4.dp)
+            .focusRequester(focus)
+            .onFocusChanged { state ->
+                if (state.isFocused) hadFocus = true else if (hadFocus && text.isBlank() && !sending) onClose()
+            },
     )
 }

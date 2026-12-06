@@ -31,7 +31,7 @@ interface GazettePostRepository {
     suspend fun publish(post: GazettePost)
 
     /** Its author changes the text and the members named (« modifié »). */
-    suspend fun edit(id: String, text: String, mentionIds: List<String>)
+    suspend fun edit(id: String, text: String, mentionIds: List<String>, defi: String?)
 
     /** « Arrêter » (récit 117): the point goes, the name of the place stays (« était à Clairval »). */
     suspend fun stopSharing(id: String, label: String)
@@ -88,9 +88,14 @@ class FirestoreGazettePostRepository(private val db: FirebaseFirestore) : Gazett
         ).await()
     }
 
-    override suspend fun edit(id: String, text: String, mentionIds: List<String>) {
+    override suspend fun edit(id: String, text: String, mentionIds: List<String>, defi: String?) {
         posts().document(id).update(
-            mapOf("text" to text, "mentionIds" to mentionIds, "editedAt" to FieldValue.serverTimestamp()),
+            mapOf(
+                "text" to text,
+                "mentionIds" to mentionIds,
+                "defi" to (defi ?: FieldValue.delete()),
+                "editedAt" to FieldValue.serverTimestamp(),
+            ),
         ).await()
     }
 
