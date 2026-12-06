@@ -4,7 +4,9 @@ import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.SetOptions
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.usage.metered
 import fr.familia.app.core.usage.meteredListener
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -28,6 +30,9 @@ data class FamilyCard(
 interface FamiliesRepository {
     /** Every family card, the family of today first; empty while none was ever named. */
     fun observeFamilies(): Flow<List<FamilyCard>>
+
+    /** The card of family [id], read by its members; null when it has none or cannot be read. */
+    suspend fun card(id: String): FamilyCard?
 
     /** Names the family of today, or renames or recolors a family. */
     suspend fun saveCard(card: FamilyCard)
@@ -60,6 +65,15 @@ class FirestoreFamiliesRepository(private val root: FamilyRoot) : FamiliesReposi
             trySend(cards.sortedWith(compareBy<FamilyCard> { !it.isRoot }.thenBy { it.name.lowercase() }))
         }
         awaitClose { registration.remove() }
+    }
+
+    override suspend fun card(id: String): FamilyCard? = try {
+        val doc = db.collection(FamilyRoot.FAMILIES).document(id).get().metered("FirestoreFamiliesRepository:card").await()
+        if (doc.exists()) FamilyCard(id, doc.getString("name").orEmpty(), (doc.getLong("colorIndex") ?: 0L).toInt()) else null
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
     }
 
     override suspend fun saveCard(card: FamilyCard) {

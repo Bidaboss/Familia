@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRail
+import fr.familia.app.feature.families.rememberFamilySwitch
 import fr.familia.app.feature.all.AllFamiliaScreen
 import fr.familia.app.feature.all.AllModule
 import fr.familia.app.feature.all.ModuleSpec
@@ -635,6 +636,8 @@ fun FamiliaApp(
         val topBarScroll = TopAppBarDefaults.pinnedScrollBehavior()
         // The sheet of my photo (DESIGN-12): my profile and the settings that were under Famille.
         var accountOpen by rememberSaveable { mutableStateOf(false) }
+        // Plusieurs familles (récit 145): the tree of the Accueil opens the other family (null for one family).
+        val familySwitch = rememberFamilySwitch(container, currentMember)
         // A tablet of 7 inches or more, in portrait (600 dp) or landscape: the rail instead of the bar.
         val useRail = LocalConfiguration.current.screenWidthDp >= TABLET_WIDTH_DP
         // « ＋ Publier » and « Modifier le texte » open a sheet over the gazette (prototype, retour du
@@ -801,6 +804,7 @@ fun FamiliaApp(
                                         today = today,
                                         avatar = { AccountButton(currentMember) { accountOpen = true } },
                                         summary = summary,
+                                        familySwitch = familySwitch,
                                     )
                                 }
                             }

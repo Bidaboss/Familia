@@ -222,6 +222,7 @@
     <string name="administration_tile_families">Familles</string>
     <string name="administration_tile_families_help">Créer et ouvrir une autre famille</string>
     <string name="families_title">Familles</string>
+    <string name="families_switch">Ouvrir la gazette de %1$s</string>
     <string name="families_open">Ouverte</string>
     <string name="families_new">Nouvelle famille</string>
     <string name="families_name">Nom de la famille</string>
