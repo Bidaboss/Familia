@@ -29,6 +29,7 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -507,7 +508,9 @@ private fun PhotoArrow(arrow: String, label: String, modifier: Modifier, onClick
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun PostMenu(mine: Boolean, onEdit: (() -> Unit)?, onRemove: (() -> Unit)?, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss) {
+    // White and dark ink whatever the screen behind: on the black detail of a photo the colors of the
+    // theme are light, and « Modifier le texte » was pale on white (l'admin, 06/12).
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color.White, contentColor = Fam.Ink) {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding(),
             verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -515,15 +518,24 @@ private fun PostMenu(mine: Boolean, onEdit: (() -> Unit)?, onRemove: (() -> Unit
             Text(
                 stringResource(if (mine) R.string.gazette_post_menu_mine else R.string.gazette_post_menu_other),
                 style = MaterialTheme.typography.titleLarge,
+                color = Fam.Ink,
                 modifier = Modifier.semantics { heading() },
             )
             onEdit?.let {
-                OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                OutlinedButton(
+                    onClick = it,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Fam.Ink),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                ) {
                     Text(stringResource(R.string.gazette_post_menu_edit))
                 }
             }
             onRemove?.let {
-                OutlinedButton(onClick = it, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+                OutlinedButton(
+                    onClick = it,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Fam.Ink),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                ) {
                     Text(stringResource(R.string.gazette_post_menu_remove), color = MaterialTheme.colorScheme.error)
                 }
             }

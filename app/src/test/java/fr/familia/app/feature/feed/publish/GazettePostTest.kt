@@ -50,12 +50,13 @@ class GazettePostTest {
         val posts = MutableStateFlow(initial)
         val published = mutableListOf<GazettePost>()
         val edits = mutableListOf<Triple<String, String, List<String>>>()
+        val defis = mutableListOf<Pair<String, String?>>()
         private var next = 0
         override fun observeSince(since: Instant, limit: Int): Flow<List<GazettePost>> = posts
         override fun observePost(id: String): Flow<GazettePost?> = posts.map { list -> list.firstOrNull { it.id == id } }
         override fun newId(): String = "id${next++}"
         override suspend fun publish(post: GazettePost) { published += post }
-        override suspend fun edit(id: String, text: String, mentionIds: List<String>) { edits += Triple(id, text, mentionIds) }
+        override suspend fun edit(id: String, text: String, mentionIds: List<String>, defi: String?) { edits += Triple(id, text, mentionIds); defis += id to defi }
         override suspend fun remove(id: String) { posts.value = posts.value.filter { it.id != id } }
         val stopped = mutableListOf<Pair<String, String>>()
         override suspend fun stopSharing(id: String, label: String) { stopped += id to label }
@@ -344,5 +345,29 @@ class GazettePostTest {
         advanceUntilIdle()
         assertEquals(null, (over.uiState.value as PostEditUiState.Editing).defiOffer)
         assertEquals(null, (over.uiState.value as PostEditUiState.Editing).form.defi)
+    }
+
+    @Test
+    fun `editing a publication, the défi box can be ticked and unticked, a past month stays`() = runTest {
+        val posts = FakePosts(listOf(post("p1", "kid1"), post("p2", "kid1").copy(defi = "2026-12"), post("p3", "kid1").copy(defi = "2026-11")))
+        fun edit(id: String) = PostEditViewModel(posts, FakeMembers(), FakeUploader(), "kid1", id, defis = OneDefi(noel), month = december)
+        val tick = edit("p1")
+        advanceUntilIdle()
+        tick.toggleDefi()
+        tick.save()
+        advanceUntilIdle()
+        val untick = edit("p2")
+        advanceUntilIdle()
+        assertEquals(december, (untick.uiState.value as PostEditUiState.Editing).form.defi)
+        untick.toggleDefi()
+        untick.save()
+        advanceUntilIdle()
+        val past = edit("p3")
+        advanceUntilIdle()
+        assertEquals(false, (past.uiState.value as PostEditUiState.Editing).defiToggleable())
+        past.toggleDefi()
+        past.save()
+        advanceUntilIdle()
+        assertEquals(listOf("p1" to "2026-12", "p2" to null, "p3" to "2026-11"), posts.defis)
     }
 }

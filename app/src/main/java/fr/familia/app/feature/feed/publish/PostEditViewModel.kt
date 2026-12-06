@@ -99,10 +99,12 @@ class PostEditViewModel(
         val me = family.members.firstOrNull { it.id == currentMemberId } ?: return PostEditUiState.Unavailable
         val candidates = gazetteMentionCandidates(me, family)
         val groups = pickGroups(candidates, family, me.householdId)
-        if (postId == null) {
-            // The défi of the month, if the server launched it and it is not over: read once, from the cache at worst.
-            val offer = defis?.let { repo -> withTimeoutOrNull(DEFI_READ_MS) { runCatching { repo.observeDefi(month).first() }.getOrNull() } }
+        // The défi of the month, if the server launched it and it is not over: read once, from the cache at worst.
+        suspend fun offer(): MonthDefi? =
+            defis?.let { repo -> withTimeoutOrNull(DEFI_READ_MS) { runCatching { repo.observeDefi(month).first() }.getOrNull() } }
                 ?.takeIf { !it.ended }
+        if (postId == null) {
+            val offer = offer()
             val form = PostForm(defi = offer?.month?.takeIf { withDefi })
             val eventOffers = events?.let { repo ->
                 withTimeoutOrNull(DEFI_READ_MS) {
@@ -116,8 +118,14 @@ class PostEditViewModel(
         }
         val post = posts?.observePost(postId)?.first()
         if (post == null || post.authorId != me.id) return PostEditUiState.Unavailable
-        val form = PostForm(text = post.text, mentionIds = post.mentionIds.toSet())
-        return PostEditUiState.Editing(form, post, me, candidates, groups)
+        // « 🏆 Défi » can be ticked or unticked on an existing publication too (l'admin, 06/12).
+        val offer = offer()
+        val form = PostForm(
+            text = post.text,
+            mentionIds = post.mentionIds.toSet(),
+            defi = post.defi?.let { runCatching { YearMonth.parse(it) }.getOrNull() },
+        )
+        return PostEditUiState.Editing(form, post, me, candidates, groups, defiOffer = offer)
     }
 
     private fun edit(change: (PostEditUiState.Editing) -> PostEditUiState.Editing) {
@@ -151,7 +159,7 @@ class PostEditViewModel(
     /** « 🏆 Défi · … »: on or off, for a new publication while a défi is in progress. */
     fun toggleDefi() = edit { s ->
         val offer = s.defiOffer
-        if (!s.isNew || offer == null) s else s.copy(form = s.form.copy(defi = if (s.form.defi == null) offer.month else null))
+        if (offer == null || !s.defiToggleable()) s else s.copy(form = s.form.copy(defi = if (s.form.defi == null) offer.month else null))
     }
 
     /** « 📅 Événement »: the event whose album takes the photos, or none (Moments). */
@@ -363,7 +371,9 @@ class PostEditViewModel(
         val repo = posts ?: return s.copy(failure = PostFailure.Failed)
         return try {
             state.value = s.copy(sendingPhoto = 0)
-            withTimeoutOrNull(WRITE_TIMEOUT_MS) { repo.edit(existing.id, s.form.text.trim(), mentionsOf(s)) }
+            // The défi: what the box says when it can be changed, else what the publication already had.
+            val defi = if (s.defiToggleable()) s.form.defi?.takeIf { it == s.defiOffer?.month }?.toString() else existing.defi
+            withTimeoutOrNull(WRITE_TIMEOUT_MS) { repo.edit(existing.id, s.form.text.trim(), mentionsOf(s), defi) }
             PostEditUiState.Done
         } catch (e: CancellationException) {
             throw e

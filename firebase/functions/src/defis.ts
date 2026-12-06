@@ -172,6 +172,44 @@ export async function countDefiPost(
 }
 
 /**
+ * The chip « 🏆 Défi » unticked on a publication already counted (l'admin, 06/12): its mark goes,
+ * the count goes down, and its author stops taking part unless another of their publications is
+ * linked. A tree that has bloomed stays in bloom. Only for the month in progress.
+ */
+export async function uncountDefiPost(db: Firestore, month: string, postId: string, now: Date): Promise<void> {
+  if (month !== parisMonthOf(now)) return;
+  const ref = db.collection('defis').doc(month);
+  const mark = ref.collection('posts').doc(postId);
+  await db.runTransaction(async (t) => {
+    const [doc, seen] = await Promise.all([t.get(ref), t.get(mark)]);
+    if (!doc.exists || !seen.exists || doc.get('endedAt')) return;
+    const authorId = String(seen.get('authorId'));
+    const theirs = await t.get(ref.collection('posts').where('authorId', '==', authorId));
+    t.delete(mark);
+    const stillTakesPart = theirs.docs.some((d) => d.id !== postId);
+    t.update(ref, {
+      posts: FieldValue.increment(-1),
+      ...(stillTakesPart ? {} : { participantIds: FieldValue.arrayRemove(authorId) }),
+    });
+  });
+}
+
+/**
+ * A gazette publication was edited: the chip « 🏆 Défi » ticked counts it, unticked takes it back.
+ * Returns the défi that just bloomed, or null.
+ */
+export async function onDefiPostEdited(
+  db: Firestore, send: Sender, postId: string,
+  before: { authorId?: unknown; defi?: unknown } | undefined, after: { authorId?: unknown; defi?: unknown } | undefined, now: Date,
+): Promise<DefiBloom | null> {
+  const was = defiOf(before);
+  const is = defiOf(after);
+  if (is && is !== was) return onDefiPost(db, send, postId, after, now);
+  if (was && !is) await uncountDefiPost(db, was, postId, now);
+  return null;
+}
+
+/**
  * The 15th, once: the members with the app who have not taken part yet. The caller puts them in
  * their résumé of the day. Returns who to remind (empty when done, too early, or no défi).
  */

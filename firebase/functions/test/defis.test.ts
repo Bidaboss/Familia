@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import {
-  bloomThreshold, countDefiPost, defiOf, defiReminderOnce, launchDefiOfMonth, onDefiPost, previousMonth, runDefis, seedDefiListOnce,
-  STARTING_LIST,
+  bloomThreshold, countDefiPost, defiOf, defiReminderOnce, launchDefiOfMonth, onDefiPost, onDefiPostEdited, previousMonth, runDefis, seedDefiListOnce,
+  STARTING_LIST, uncountDefiPost,
 } from '../src/defis';
 import type { Sender } from '../src/store';
 
@@ -114,6 +114,28 @@ describe('taking part', () => {
     assert.ok(defi.get('bloomedAt'));
     assert.equal(defi.get('posts'), 4);
     assert.deepEqual((await db.doc('familyTree/current').get()).get('bloomedMonths'), ['2026-12']);
+  });
+
+  test('unticked on an edit, a post is taken back, its author stays while another of theirs counts', async () => {
+    await list('Premier');
+    await launchDefiOfMonth(db, FIRST);
+    const send = (async () => undefined) as unknown as Sender;
+    const NOW = new Date('2026-12-03T10:00:00Z');
+    await onDefiPostEdited(db, send, 'p1', { authorId: 'm1' }, { authorId: 'm1', defi: '2026-12' }, NOW);
+    await onDefiPostEdited(db, send, 'p2', { authorId: 'm1' }, { authorId: 'm1', defi: '2026-12' }, NOW);
+    let defi = await db.doc('defis/2026-12').get();
+    assert.equal(defi.get('posts'), 2);
+    await onDefiPostEdited(db, send, 'p1', { authorId: 'm1', defi: '2026-12' }, { authorId: 'm1' }, NOW);
+    defi = await db.doc('defis/2026-12').get();
+    assert.equal(defi.get('posts'), 1);
+    assert.deepEqual(defi.get('participantIds'), ['m1']);
+    await uncountDefiPost(db, '2026-12', 'p2', NOW);
+    defi = await db.doc('defis/2026-12').get();
+    assert.equal(defi.get('posts'), 0);
+    assert.deepEqual(defi.get('participantIds'), []);
+    // Ticked again: counted again.
+    await onDefiPostEdited(db, send, 'p1', { authorId: 'm1' }, { authorId: 'm1', defi: '2026-12' }, NOW);
+    assert.equal((await db.doc('defis/2026-12').get()).get('posts'), 1);
   });
 
   test('a post for a past month or a month with no défi counts nothing', async () => {

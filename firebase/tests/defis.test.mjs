@@ -2,7 +2,7 @@
 // and the chip « 🏆 Défi » of a gazette publication. Fictional family from helpers.mjs.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { deleteDoc, deleteField, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
 import { ADMIN, ADULT, SECOND_ADMIN, STRANGER, as, createEnv, seed } from './helpers.mjs';
 
 let env;
@@ -72,7 +72,7 @@ describe('the défi of the month', () => {
     await assertFails(getDoc(doc(as(env, ADULT), 'defis/2026-12/posts/p1')));
   });
 
-  test('a gazette publication carries the month of its défi, once, never changed after', async () => {
+  test('a gazette publication carries the month of its défi; its author can tick or untick it afterwards', async () => {
     const db = as(env, ADULT);
     const post = (defi) => ({
       authorId: ADULT.memberId, authorName: ADULT.memberId, text: 'Notre sapin', photoIds: [], mentionIds: [],
@@ -81,8 +81,11 @@ describe('the défi of the month', () => {
     await assertFails(setDoc(doc(db, 'gazettePosts/p0'), post('décembre')));
     await assertFails(setDoc(doc(db, 'gazettePosts/p0'), post(true)));
     await assertSucceeds(setDoc(doc(db, 'gazettePosts/p1'), post('2026-12')));
-    await assertFails(updateDoc(doc(db, 'gazettePosts/p1'), { defi: '2027-01', editedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'gazettePosts/p1'), { defi: 'décembre', editedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'gazettePosts/p1'), { defi: deleteField(), editedAt: serverTimestamp() }));
     await assertSucceeds(setDoc(doc(db, 'gazettePosts/p2'), post(undefined)));
-    await assertFails(updateDoc(doc(db, 'gazettePosts/p2'), { defi: '2026-12', editedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'gazettePosts/p2'), { defi: '2026-12', editedAt: serverTimestamp() }));
+    // Only its author.
+    await assertFails(updateDoc(doc(as(env, ADMIN), 'gazettePosts/p2'), { defi: deleteField(), editedAt: serverTimestamp() }));
   });
 });

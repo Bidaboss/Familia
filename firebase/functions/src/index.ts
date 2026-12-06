@@ -59,7 +59,7 @@ import {
 } from './souvenirs';
 import { queueAlbumInvitations } from './albumInvites';
 import { deleteDigestOf, sendDigests } from './digest';
-import { onDefiPost, runDefis } from './defis';
+import { onDefiPost, onDefiPostEdited, runDefis } from './defis';
 import { sendWeeklyRecap } from './recap';
 import { deleteGazetteThreadsOfThing, refreshGazetteThread } from './gazetteThreads';
 import { clearEndedPostPlaces, GazettePostData, onGazettePostRemoved } from './gazettePosts';
@@ -655,6 +655,12 @@ export const onGazettePostUpdated = onDocumentUpdated('gazettePosts/{postId}', a
     getFirestore(), send, event.params.postId,
     event.data?.before.data() as GazettePostNoticeData | undefined, event.data?.after.data() as GazettePostNoticeData | undefined,
   );
+  // « 🏆 Défi » ticked or unticked when the publication is edited: counted, or taken back.
+  try {
+    await onDefiPostEdited(getFirestore(), send, event.params.postId, event.data?.before.data(), event.data?.after.data(), new Date());
+  } catch (e) {
+    console.error('defiPostEdited', e);
+  }
 });
 
 // Commentaires des bonnes nouvelles (récit 67): the count of the news, and who is told.

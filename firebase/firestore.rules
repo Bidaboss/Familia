@@ -1251,7 +1251,8 @@ service cloud.firestore {
         && isNow('createdAt');
       allow update: if isMember() && (isPostPlaceStop() || (
         wasByMe('authorId')
-        && changedOnly(['text', 'mentionIds', 'editedAt'])
+        // « 🏆 Défi » ticked or unticked when it is changed (l'admin, 06/12): isGazettePost checks the month.
+        && changedOnly(['text', 'mentionIds', 'editedAt', 'defi'])
         && isGazettePost(nd())
         && isNow('editedAt')));
       // Récit 121, as for the photos of an album (règle du 25/11): its author, an adult who looks

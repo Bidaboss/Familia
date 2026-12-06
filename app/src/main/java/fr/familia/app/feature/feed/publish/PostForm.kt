@@ -99,6 +99,15 @@ sealed interface PostEditUiState {
         val eventOffers: List<PostEventOffer> = emptyList(),
     ) : PostEditUiState {
         val isNew: Boolean get() = existing == null
+        /**
+         * « 🏆 Défi » can be ticked: a new publication, or an existing one that has no défi or the one in
+         * progress (never one of a past month: it keeps it). Needs a défi in progress.
+         */
+        fun defiToggleable(): Boolean {
+            val offer = defiOffer ?: return false
+            val linked = existing?.defi
+            return isNew || linked == null || linked == offer.month.toString()
+        }
         val isSaving: Boolean get() = sendingPhoto != null || preparingVideo != null
         val canAddPhotos: Boolean get() = isNew && form.photos.size + form.videos.size < GazettePost.PHOTOS_MAX
         val canAddVideos: Boolean get() = canAddPhotos && form.videos.size < GazettePost.VIDEOS_MAX
