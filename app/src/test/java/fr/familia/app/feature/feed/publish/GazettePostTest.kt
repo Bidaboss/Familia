@@ -165,6 +165,18 @@ class GazettePostTest {
     }
 
     @Test
+    fun `photos shared from another app are already in a new publication, never in a modification`() = runTest {
+        val shared = listOf("content://g/1", "content://g/2")
+        val vm = PostEditViewModel(FakePosts(), FakeMembers(), FakeUploader(), "adult1", null, sharedPhotos = shared)
+        advanceUntilIdle()
+        assertEquals(shared, (vm.uiState.value as PostEditUiState.Editing).form.photos)
+        val mine = post("p1", "adult1")
+        val edit = PostEditViewModel(FakePosts(listOf(mine)), FakeMembers(), FakeUploader(), "adult1", "p1", sharedPhotos = shared)
+        advanceUntilIdle()
+        assertTrue((edit.uiState.value as PostEditUiState.Editing).form.photos.isEmpty())
+    }
+
+    @Test
     fun `the gazette shows the publications of its window, newest first`() {
         val list = listOf(post("old", "adult1", 10), post("new", "adult1", 300), post("mid", "adult2", 200), GazettePost("pending", "adult1", "a", "x"))
         assertEquals(listOf("new", "mid"), postsForFeed(list, Instant.ofEpochSecond(100), 10).map { it.id })
