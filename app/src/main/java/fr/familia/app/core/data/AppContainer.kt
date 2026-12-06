@@ -1,6 +1,8 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamiliesRepository
 import fr.familia.app.core.family.FamilyRoot
+import fr.familia.app.core.family.FirestoreFamiliesRepository
 import fr.familia.app.core.family.OpenFamily
 import fr.familia.app.core.money.ExchangeRates
 import fr.familia.app.core.money.OpenExchangeRates
@@ -57,6 +59,15 @@ import java.io.File
  * ViewAsContainer (the compiler asks for all three), with a read-only version there.
  */
 interface AppContainer {
+    /** Plusieurs familles (récit 145): the family cards, for the admin principal. */
+    val familiesRepository: FamiliesRepository? get() = null
+
+    /** The open family, « racine » for the family of today. */
+    val openFamilyId: String get() = FamilyRoot.ROOT_FAMILY
+
+    /** Opens [familyId] for the next start; the caller restarts the app ([restartOnFamily]). */
+    fun openFamily(familyId: String?) {}
+
     val authRepository: AuthRepository?
     val memberRepository: MemberRepository?
     val linkPreviewRepository: LinkPreviewRepository
@@ -215,12 +226,20 @@ class FirebaseAppContainer(context: Context) : AppContainer {
     }
 
     /** Plusieurs familles (récit 145): the open family, remembered on the phone. */
-    val openFamily: OpenFamily by lazy {
+    private val openFamilyStore: OpenFamily by lazy {
         OpenFamily(appContext.getSharedPreferences("open-family", Context.MODE_PRIVATE))
     }
 
     /** Every repository reads and writes the open family through this root. */
-    private val familyRoot: FamilyRoot? by lazy { firestore?.let { FamilyRoot(it, openFamily) } }
+    private val familyRoot: FamilyRoot? by lazy { firestore?.let { FamilyRoot(it, openFamilyStore) } }
+
+    override val familiesRepository: FamiliesRepository? by lazy { familyRoot?.let { FirestoreFamiliesRepository(it) } }
+
+    override val openFamilyId: String get() = familyRoot?.familyId ?: FamilyRoot.ROOT_FAMILY
+
+    override fun openFamily(familyId: String?) {
+        openFamilyStore.open(familyId)
+    }
 
     private val firestoreCacheReset: FirestoreCacheReset by lazy {
         FirestoreCacheReset(appContext.getSharedPreferences("local-traces", Context.MODE_PRIVATE))

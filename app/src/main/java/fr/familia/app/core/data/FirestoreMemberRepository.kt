@@ -6,6 +6,7 @@ import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.SetOptions
 import com.google.firebase.firestore.Source
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
@@ -116,6 +117,16 @@ class FirestoreMemberRepository(private val db: FamilyRoot) : MemberRepository {
         if (member.email != null && member.email != previousEmail) {
             batch.set(db.collection(MEMBER_EMAILS).document(member.email), mapOf("memberId" to member.id))
         }
+        // Plusieurs familles (récit 145): in another family than today's, the address also names
+        // this family in familyAccess, so its member finds it at sign-in.
+        if (db.prefix.isNotEmpty()) {
+            if (previousEmail != null && previousEmail != member.email) {
+                batch.set(db.collection(FAMILY_ACCESS).document(previousEmail), mapOf("families" to FieldValue.arrayRemove(db.familyId)), SetOptions.merge())
+            }
+            if (member.email != null && member.email != previousEmail) {
+                batch.set(db.collection(FAMILY_ACCESS).document(member.email), mapOf("families" to FieldValue.arrayUnion(db.familyId)), SetOptions.merge())
+            }
+        }
         batch.commit().await()
     }
 
@@ -123,6 +134,10 @@ class FirestoreMemberRepository(private val db: FamilyRoot) : MemberRepository {
         val batch = db.batch()
         batch.delete(db.collection(MEMBERS).document(member.id))
         member.email?.let { batch.delete(db.collection(MEMBER_EMAILS).document(it)) }
+        // Plusieurs familles (récit 145): the address no longer leads to this family.
+        if (db.prefix.isNotEmpty()) {
+            member.email?.let { batch.set(db.collection(FAMILY_ACCESS).document(it), mapOf("families" to FieldValue.arrayRemove(db.familyId)), SetOptions.merge()) }
+        }
         updatedChildren.forEach { batch.set(db.collection(MEMBERS).document(it.id), it.toFirestore()) }
         // No photo outlives its member (PRD, récit 3 bis). Deleting a missing document is fine.
         batch.delete(db.collection(MEMBER_PHOTOS).document(member.id))
