@@ -85,7 +85,7 @@ class GuestTripPhotoStorage(
                 .call(mapOf("familyId" to familyId, "tripId" to tripId, "paths" to paths))
                 .await()
             @Suppress("UNCHECKED_CAST")
-            val found = (result.data as? Map<String, Any?>)?.get("links") as? Map<String, Any?>
+            val found = (result.getData() as? Map<String, Any?>)?.get("links") as? Map<String, Any?>
             found.orEmpty().mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap()
         })
     }
