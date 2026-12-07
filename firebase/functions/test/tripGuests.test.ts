@@ -7,7 +7,7 @@ import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore as adminFirestore } from 'firebase-admin/firestore';
 import { asFamily, inFamilyOf, servedFamily } from '../src/familyScope';
 import type { Notice } from '../src/logic';
-import { guestsByFamily, notifyTripGuests } from '../src/tripGuests';
+import { dropGuests, guestsByFamily, guestsChanged, guestsToDrop, notifyTripGuests } from '../src/tripGuests';
 import { guestName, guestThreadTrip } from '../src/gazetteNotices';
 
 describe('tripGuests, without the emulator', () => {
@@ -34,7 +34,7 @@ describe('tripGuests against the emulator', () => {
   const notice: Notice = { channel: 'trips', title: 'Arrivée à Oslo', body: 'Norvège : Lou a signalé son arrivée.', tripId: 't1' };
 
   beforeEach(async () => {
-    for (const c of ['families', 'members']) await db.recursiveDelete(db.collection(c));
+    for (const c of ['families', 'members', 'familyAccess', 'memberEmails', 'trips']) await db.recursiveDelete(db.collection(c));
     await db.doc('families/racine').set({ name: 'Famille 1' });
     await db.doc('families/f2').set({ name: 'Famille 2' });
     await db.doc('members/sam').set({ firstName: 'Sam', uid: 'uid-sam', profile: 'adult' });
@@ -72,6 +72,29 @@ describe('tripGuests against the emulator', () => {
     assert.equal(await guestName(db, 'story:t1:2027-07-11', 'guest:uid-x'), 'Un suiveur du voyage');
     assert.equal(await guestName(db, 'post:p1', 'guest:uid-ali'), 'Un suiveur du voyage');
     await db.recursiveDelete(db.collection('trips'));
+  });
+
+  test('audit M1: only the guests of a family the creator is in, and members there, stay', async () => {
+    assert.equal(guestsChanged({ guestUids: ['a'] }, { guestUids: ['a'] }), false);
+    assert.equal(guestsChanged({}, { guestUids: ['a'] }), true);
+    // Sam (family of today) is also in f2; Noé is in the family of today only.
+    await db.doc('members/sam').set({ email: 'sam@example.com' }, { merge: true });
+    await db.doc('members/noe').set({ email: 'noe@example.com' }, { merge: true });
+    await db.doc('memberEmails/sam@example.com').set({ memberId: 'sam' });
+    await db.doc('memberEmails/noe@example.com').set({ memberId: 'noe' });
+    await db.doc('familyAccess/sam@example.com').set({ families: ['f2'] });
+    const guests = { guestUids: ['uid-ali', 'uid-x'], guestNames: { 'uid-ali': 'Ali', 'uid-x': 'X' }, guestFamilies: { 'uid-ali': 'f2', 'uid-x': 'f2' } };
+    assert.deepEqual(await guestsToDrop({ creatorId: 'sam', ...guests }), ['uid-x']);
+    assert.deepEqual(await guestsToDrop({ creatorId: 'noe', ...guests }), ['uid-ali', 'uid-x']);
+    // A member of f2 only names someone of the family of today: refused.
+    await db.doc('families/f2/members/ali').set({ email: 'ali@example.com' }, { merge: true });
+    await db.doc('familyAccess/ali@example.com').set({ families: ['f2'] });
+    const toRoot = { guestUids: ['uid-noe'], guestNames: { 'uid-noe': 'Noé' }, guestFamilies: { 'uid-noe': 'racine' } };
+    assert.deepEqual(await asFamily('f2', () => guestsToDrop({ creatorId: 'ali', ...toRoot })), ['uid-noe']);
+    await db.doc('trips/t1').set({ creatorId: 'noe', ...guests });
+    await dropGuests(db.doc('trips/t1'), ['uid-x']);
+    const left = (await db.doc('trips/t1').get()).data();
+    assert.deepEqual([left?.guestUids, left?.guestNames, left?.guestFamilies], [['uid-ali'], { 'uid-ali': 'Ali' }, { 'uid-ali': 'f2' }]);
   });
 
   test('inFamilyOf racine leaves the scope of another family', async () => {

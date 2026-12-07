@@ -16,6 +16,7 @@ import { sendDepartureReminders } from './departures';
 import { onRequest } from 'firebase-functions/v2/https';
 import { beforeUserCreated, HttpsError } from 'firebase-functions/v2/identity';
 import { mayCreateAccount, NOT_IN_FAMILY } from './signupGate';
+import { dropGuests, guestsChanged, guestsToDrop } from './tripGuests';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
 import {
@@ -810,6 +811,15 @@ export const onTripParticipantsChanged = onDocumentUpdated('trips/{tripId}', asy
   const gone = leftTheTrip(event.data?.before.get('participantIds'), event.data?.after.get('participantIds'));
   await dropBags(getFirestore(), event.params.tripId, gone);
   await unshareDocuments(getFirestore(), event.params.tripId, gone);
+});
+
+// Voyage partagé (DEV-9, audit M1): a follower of another family stays only if the creator of the
+// trip is in that family and the account is a member there.
+export const onTripGuestsWritten = onDocumentWritten('trips/{tripId}', async (event) => {
+  const before = event.data?.before.data();
+  const after = event.data?.after;
+  if (!after?.exists || !guestsChanged(before, after.data())) return;
+  await dropGuests(after.ref, await guestsToDrop(after.data() as Parameters<typeof guestsToDrop>[0]));
 });
 
 // Les comptes du voyage (récit 16 bis) live out of the trip: they go with it.

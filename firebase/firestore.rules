@@ -1160,7 +1160,7 @@ service cloud.firestore {
       let kind = threadKind(threadId);
       return request.auth != null
         && ((kind in ['album', 'photo'] && threadPart(threadId, 1) == 'trips' && guestOfTrip(threadPart(threadId, 2)))
-            || (kind in ['film', 'story'] && guestOfTrip(threadPart(threadId, 1))));
+            || (kind == 'film' && guestOfTrip(threadPart(threadId, 1))));
     }
 
     function guestKey() {
@@ -3409,7 +3409,6 @@ service cloud.firestore {
 
     match /{f=**}/trips/{tripId}/stories/{day} {
       allow read: if readsTrip(tripOf(tripId));
-      allow read: if isGuestOf(tripOf(tripId));
 
       allow create: if isMember()
         && isParticipantOf(tripId)
