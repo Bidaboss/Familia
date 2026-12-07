@@ -22,28 +22,14 @@ jobs:
       run:
         working-directory: firebase
     steps:
-      # Essai « plusieurs familles » (DEV-4, accord de l'admin du 06/12) : cette seule branche d'essai
-      # peut aussi publier, et seulement si elle contient tout main. À retirer à la fusion.
-      - name: Only from main (or the trial branch)
-        if: ${{ github.ref != 'refs/heads/main' && github.ref != 'refs/heads/claude/project-thread-cn33yl' }}
+      - name: Only from main
+        if: ${{ github.ref != 'refs/heads/main' }}
         working-directory: .
         run: |
           echo "::error::Lance ce workflow depuis la branche main."
           exit 1
 
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: The trial branch contains all of main
-        if: ${{ github.ref != 'refs/heads/main' }}
-        working-directory: .
-        run: |
-          git fetch --no-tags origin main
-          if ! git merge-base --is-ancestor origin/main HEAD; then
-            echo "::error::La branche d'essai doit d'abord intégrer main, sinon elle effacerait ce qui est en ligne."
-            exit 1
-          fi
 
       - uses: actions/setup-node@v4
         with:
