@@ -2737,9 +2737,8 @@ service cloud.firestore {
         && t.creatorId in t.participantIds
         && t.creatorName.size() <= 40
         // Followers of another family (DEV-9): set or changed only by someone in several families.
-        && (t.get('guestUids', []).size() == 0 || (isIdList(t.guestUids, 1, 40) && t.guestNames is map && t.guestFamilies is map
-            && t.guestNames.size() <= 40 && t.guestFamilies.size() <= 40
-            && (isOwner() || (resource != null && !t.diff(resource.data).affectedKeys().hasAny(['guestUids', 'guestNames', 'guestFamilies']))
+        && (t.get('guestUids', []).size() == 0 || (isIdList(t.guestUids, 1, 40)
+            && (isOwner() || (resource != null && !t.diff(resource.data).affectedKeys().hasAny(['guestUids']))
                 || exists(/databases/$(database)/documents/familyAccess/$(myEmail())))))
         && t.updatedAt == request.time;
     }
@@ -2774,6 +2773,15 @@ service cloud.firestore {
         && same('createdAt');
 
       allow delete: if isMember() && canManageTrip(resource.data);
+    }
+
+    // Audit F1 (07/12): the names and families of the followers of another family, read and written
+    // by those who manage the trip only (getAfter: in the batch that creates the trip). The server
+    // checks each one (M1). The old guestNames and guestFamilies of the trip are only ever removed.
+    match /{f=**}/trips/{tripId}/guests/{uid} {
+      allow read: if isMember() && canManageTrip(tripOf(tripId));
+      allow write: if isMember() && canManageTrip(getAfter(tripPath(tripId)).data)
+        && (request.method == 'delete' || (onlyKeys(['name', 'familyId']) && nd().name.size() <= 40 && nd().familyId.size() <= 40));
     }
 
     // Shape of a step (récit 11). remindAt is the planned arrival plus 3 hours: the server reminds

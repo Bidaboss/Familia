@@ -189,8 +189,11 @@ export function guestThreadTrip(threadId: string): string | null {
 export async function guestName(db: Firestore, threadId: string, authorId: string): Promise<string> {
   const tripId = guestThreadTrip(threadId);
   const uid = authorId.slice('guest:'.length);
-  const names = tripId ? (await db.collection('trips').doc(tripId).get()).get('guestNames') : null;
-  const name = names && typeof names === 'object' ? (names as Record<string, unknown>)[uid] : null;
+  // trips/{t}/guests/{uid} (audit F1), else the old guestNames of the trip.
+  const trip = tripId ? db.collection('trips').doc(tripId) : null;
+  const own = trip ? (await trip.collection('guests').doc(uid).get()).get('name') : null;
+  const names = trip && typeof own !== 'string' ? (await trip.get()).get('guestNames') : null;
+  const name = typeof own === 'string' ? own : names && typeof names === 'object' ? (names as Record<string, unknown>)[uid] : null;
   return typeof name === 'string' && name.trim() !== '' ? name.trim().slice(0, 40) : 'Un suiveur du voyage';
 }
 

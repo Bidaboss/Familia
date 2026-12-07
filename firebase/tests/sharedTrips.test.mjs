@@ -3,7 +3,7 @@
 // one thread of its photos and stories, signed « guest:{uid} »; nothing else of the family.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { Timestamp, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
+import { Timestamp, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { ADMIN, ADULT, OTHER_ADULT, adultDoc, as, createEnv, seed } from './helpers.mjs';
 
 let env;
@@ -123,8 +123,27 @@ describe('choosing followers of another family', () => {
     });
     const db = as(env, ADULT);
     await assertSucceeds(updateDoc(doc(db, 'trips/t7'), { title: 'Sardaigne', updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(db, 'trips/t7'), { guestNames: { [ONLY_F2.uid]: 'Autre' }, updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(db, 'trips/t7'), { guestUids: [ONLY_F2.uid, 'uid-x'], updatedAt: serverTimestamp() }));
+  });
+
+  test('audit F1: the names and families of the guests, for those who manage the trip only', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'trips/t10'), { ...trip(OTHER_ADULT, { readerIds: ['adult2', 'adult1', 'admin1'] }), guestUids: [ONLY_F2.uid], createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0) });
+      await setDoc(doc(db, `trips/t10/guests/${ONLY_F2.uid}`), { name: 'Neuf', familyId: 'f2' });
+    });
+    await assertSucceeds(getDoc(doc(as(env, ADULT), 'trips/t10')));
+    await assertFails(getDoc(doc(as(env, ADULT), `trips/t10/guests/${ONLY_F2.uid}`)));
+    await assertFails(getDoc(doc(as(env, ONLY_F2), `trips/t10/guests/${ONLY_F2.uid}`)));
+    await assertFails(setDoc(doc(as(env, ADULT), `trips/t10/guests/${ONLY_F2.uid}`), { name: 'Autre', familyId: 'f2' }));
+    await assertSucceeds(getDoc(doc(as(env, OTHER_ADULT), `trips/t10/guests/${ONLY_F2.uid}`)));
+    // The trip and its guests in one batch, as the app saves them.
+    const db = as(env, OTHER_ADULT);
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'trips/t11'), trip(OTHER_ADULT, { guestUids: [ONLY_F2.uid] }));
+    batch.set(doc(db, `trips/t11/guests/${ONLY_F2.uid}`), { name: 'Neuf', familyId: 'f2' });
+    await assertSucceeds(batch.commit());
+    await assertFails(setDoc(doc(db, `trips/t11/guests/${ONLY_F2.uid}`), { name: 'Neuf', familyId: 'f2', extra: 1 }));
   });
 
   test('a guest of one trip never edits it', async () => {

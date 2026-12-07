@@ -100,8 +100,25 @@ class FirestoreTripRepository(private val db: FamilyRoot) : TripRepository {
         awaitClose { registration.remove() }
     }
 
-    override suspend fun getTrip(id: String): Trip? =
-        db.collection(TRIPS).document(id).get().metered("FirestoreTripRepository:82").await().takeIf { it.exists() }?.toTrip()
+    override suspend fun getTrip(id: String): Trip? {
+        val trip = db.collection(TRIPS).document(id).get().metered("FirestoreTripRepository:82").await().takeIf { it.exists() }?.toTrip()
+            ?: return null
+        if (trip.guests.isEmpty()) return trip
+        // Audit F1: the names and families of the guests are read by those who manage the trip only.
+        val details = try {
+            guests(id).get().metered("FirestoreTripRepository:guests").await().documents.associateBy { it.id }
+        } catch (e: FirebaseFirestoreException) {
+            emptyMap()
+        }
+        return trip.copy(
+            guests = trip.guests.map { g ->
+                val d = details[g.uid] ?: return@map g
+                g.copy(name = d.getString("name") ?: g.name, familyId = d.getString("familyId") ?: g.familyId)
+            },
+        )
+    }
+
+    private fun guests(tripId: String) = db.collection(TRIPS).document(tripId).collection(GUESTS)
 
     override suspend fun getStep(tripId: String, stepId: String): TripStep? =
         steps(tripId).document(stepId).get().metered("FirestoreTripRepository:85").await().takeIf { it.exists() }?.toStep()
@@ -124,21 +141,34 @@ class FirestoreTripRepository(private val db: FamilyRoot) : TripRepository {
         ) + guestFields(trip, isNew) + mapOf(
             "updatedAt" to FieldValue.serverTimestamp(),
         )
+        // Audit F1: the guests' names and families go in trips/{t}/guests/{uid}, in the same batch.
+        val kept = trip.guests.distinctBy { it.uid }.take(MAX_GUESTS)
+        val gone = if (isNew) emptyList() else try {
+            guests(trip.id).get().metered("FirestoreTripRepository:guests").await().documents.map { it.id }.filter { id -> kept.none { it.uid == id } }
+        } catch (e: FirebaseFirestoreException) {
+            emptyList()
+        }
+        val batch = db.batch()
         if (isNew) {
-            ref.set(
+            batch.set(
+                ref,
                 fields + (if (trip.kind == TripKind.Classic) emptyMap() else mapOf("kind" to trip.kind.key)) +
                     (ship?.let { mapOf("shipName" to it) } ?: emptyMap()) + mapOf(
                     "creatorId" to trip.creatorId,
                     "creatorName" to trip.creatorName,
                     "createdAt" to FieldValue.serverTimestamp(),
                 ),
-            ).await()
+            )
         } else {
-            ref.update(
+            batch.update(
+                ref,
                 fields + ("kind" to if (trip.kind == TripKind.Classic) FieldValue.delete() else trip.kind.key) +
                     ("shipName" to (ship ?: FieldValue.delete())),
-            ).await()
+            )
         }
+        kept.forEach { g -> batch.set(guests(trip.id).document(g.uid), mapOf("name" to g.name.take(40), "familyId" to g.familyId)) }
+        gone.forEach { batch.delete(guests(trip.id).document(it)) }
+        batch.commit().await()
     }
 
     override suspend fun setCurrency(tripId: String, code: String?) {
@@ -428,16 +458,24 @@ internal fun familyOfPath(path: String): String {
     return if (parts.size >= 4 && parts[0] == fr.familia.app.core.family.FamilyRoot.FAMILIES) parts[1] else fr.familia.app.core.family.FamilyRoot.ROOT_FAMILY
 }
 
-/** The three fields of the guests of a trip; none on a new trip without guests, removed once there are none. */
-internal fun guestFields(trip: Trip, isNew: Boolean): Map<String, Any> = if (trip.guests.isEmpty()) {
-    if (isNew) emptyMap() else mapOf("guestUids" to FieldValue.delete(), "guestNames" to FieldValue.delete(), "guestFamilies" to FieldValue.delete())
-} else {
-    val guests = trip.guests.distinctBy { it.uid }.take(40)
-    mapOf(
-        "guestUids" to guests.map { it.uid },
-        "guestNames" to guests.associate { it.uid to it.name.take(40) },
-        "guestFamilies" to guests.associate { it.uid to it.familyId },
-    )
+/** At most 40 followers of other families (the rules). */
+internal const val MAX_GUESTS = 40
+
+/** The subcollection of the names and families of the guests (audit F1). */
+internal const val GUESTS = "guests"
+
+/**
+ * The guests on the trip itself: their accounts only (guestUids). Their names and families live in
+ * trips/{t}/guests/{uid}, read by those who manage the trip only (audit F1): a member of one family
+ * never learns there that a relative is elsewhere. The old fields of an earlier version go.
+ */
+internal fun guestFields(trip: Trip, isNew: Boolean): Map<String, Any> {
+    val old = if (isNew) emptyMap() else mapOf("guestNames" to FieldValue.delete(), "guestFamilies" to FieldValue.delete())
+    return if (trip.guests.isEmpty()) {
+        if (isNew) emptyMap() else old + ("guestUids" to FieldValue.delete())
+    } else {
+        old + ("guestUids" to trip.guests.distinctBy { it.uid }.take(MAX_GUESTS).map { it.uid })
+    }
 }
 
 private fun guestsOf(d: DocumentSnapshot): List<fr.familia.app.core.model.TripGuest> {

@@ -32,8 +32,10 @@ export function guestsByFamily(trip: GuestFields, origin: string, exceptUid: str
 export async function notifyTripGuests(
   send: Sender, tripId: string, trip: GuestFields, notice: Notice, exceptUid: string | null = null, now?: Date,
 ): Promise<number> {
+  if (!Array.isArray(trip.guestUids) || trip.guestUids.length === 0) return 0;
   const origin = servedFamily()?.fid ?? ROOT_FAMILY;
-  const byFamily = guestsByFamily(trip, origin, exceptUid);
+  const details = await guestDetails(getFirestore().collection('trips').doc(tripId), trip);
+  const byFamily = guestsByFamily({ guestUids: trip.guestUids, guestFamilies: familiesOf(details) }, origin, exceptUid);
   let sent = 0;
   for (const [fid, uids] of byFamily) {
     sent += await inFamilyOf(fid, async () => {
@@ -58,6 +60,40 @@ export async function notifyTripGuests(
 
 const GUEST_FIELDS = ['guestUids', 'guestNames', 'guestFamilies'] as const;
 
+/** trips/{t}/guests/{uid}: the name and the family of a guest, read by those who manage the trip only (audit F1). */
+export const GUESTS = 'guests';
+
+export interface GuestDetail { name: string; familyId: string }
+
+/** The name and family of each guest of [ref]: trips/{t}/guests, else the old fields of the trip. */
+export async function guestDetails(ref: DocumentReference, trip?: GuestFields & { guestNames?: unknown }): Promise<Map<string, GuestDetail>> {
+  const details = new Map<string, GuestDetail>();
+  const names = trip?.guestNames && typeof trip.guestNames === 'object' ? trip.guestNames as Record<string, unknown> : {};
+  const families = trip?.guestFamilies && typeof trip.guestFamilies === 'object' ? trip.guestFamilies as Record<string, unknown> : {};
+  for (const uid of new Set([...Object.keys(names), ...Object.keys(families)])) {
+    details.set(uid, { name: typeof names[uid] === 'string' ? names[uid] as string : '', familyId: typeof families[uid] === 'string' ? families[uid] as string : '' });
+  }
+  for (const d of (await ref.collection(GUESTS).get()).docs) {
+    details.set(d.id, { name: String(d.get('name') ?? ''), familyId: String(d.get('familyId') ?? '') });
+  }
+  return details;
+}
+
+function familiesOf(details: Map<string, GuestDetail>): Record<string, string> {
+  return Object.fromEntries([...details].filter(([, d]) => d.familyId !== '').map(([uid, d]) => [uid, d.familyId]));
+}
+
+/** The old guestNames and guestFamilies of [ref] (before audit F1) move to trips/{t}/guests. */
+export async function moveOldGuestFields(ref: DocumentReference, trip: GuestFields & { guestNames?: unknown }): Promise<void> {
+  if (trip.guestNames === undefined && trip.guestFamilies === undefined) return;
+  const details = await guestDetails(ref, trip);
+  const uids = new Set(Array.isArray(trip.guestUids) ? trip.guestUids.filter((u): u is string => typeof u === 'string') : []);
+  const batch = ref.firestore.batch();
+  for (const [uid, d] of details) if (uids.has(uid)) batch.set(ref.collection(GUESTS).doc(uid), { name: d.name.slice(0, 40), familyId: d.familyId });
+  batch.update(ref, { guestNames: FieldValue.delete(), guestFamilies: FieldValue.delete() });
+  await batch.commit();
+}
+
 /** True when the followers of another family changed between [before] and [after]. */
 export function guestsChanged(before: Record<string, unknown> | undefined, after: Record<string, unknown> | undefined): boolean {
   return GUEST_FIELDS.some((k) => JSON.stringify(before?.[k] ?? null) !== JSON.stringify(after?.[k] ?? null));
@@ -77,13 +113,13 @@ async function creatorFamilies(creatorId: unknown): Promise<Set<string>> {
   return families;
 }
 
-/** The guests of [trip] (of the family being served) who may not follow it. */
-export async function guestsToDrop(trip: GuestFields & { creatorId?: unknown }): Promise<string[]> {
+/** The guests of the trip [ref] (of the family being served) who may not follow it. */
+export async function guestsToDrop(ref: DocumentReference, trip: GuestFields & { creatorId?: unknown }): Promise<string[]> {
   const uids = Array.isArray(trip.guestUids) ? trip.guestUids : [];
   if (uids.length === 0) return [];
   const origin = servedFamily()?.fid ?? ROOT_FAMILY;
   const allowed = await creatorFamilies(trip.creatorId);
-  const families = trip.guestFamilies && typeof trip.guestFamilies === 'object' ? trip.guestFamilies as Record<string, unknown> : {};
+  const families: Record<string, unknown> = familiesOf(await guestDetails(ref, trip));
   const drop: string[] = [];
   for (const uid of uids) {
     const fid = typeof uid === 'string' ? families[uid] : null;
@@ -94,9 +130,10 @@ export async function guestsToDrop(trip: GuestFields & { creatorId?: unknown }):
   return drop;
 }
 
-/** Takes [drop] off the followers of [ref]. */
+/** Takes [drop] off the followers of [ref], with their names and families. */
 export async function dropGuests(ref: DocumentReference, drop: string[]): Promise<void> {
   if (drop.length === 0) return;
+  for (const uid of drop) await ref.collection(GUESTS).doc(uid).delete();
   const update: unknown[] = ['guestUids', FieldValue.arrayRemove(...drop)];
   for (const uid of drop) {
     update.push(new FieldPath('guestNames', uid), FieldValue.delete(), new FieldPath('guestFamilies', uid), FieldValue.delete());

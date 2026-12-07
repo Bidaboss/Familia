@@ -16,7 +16,7 @@ import { sendDepartureReminders } from './departures';
 import { onRequest } from 'firebase-functions/v2/https';
 import { beforeUserCreated, HttpsError } from 'firebase-functions/v2/identity';
 import { mayCreateAccount, NOT_IN_FAMILY } from './signupGate';
-import { dropGuests, guestsChanged, guestsToDrop } from './tripGuests';
+import { dropGuests, guestsChanged, guestsToDrop, moveOldGuestFields } from './tripGuests';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
 import {
@@ -819,7 +819,28 @@ export const onTripGuestsWritten = onDocumentWritten('trips/{tripId}', async (ev
   const before = event.data?.before.data();
   const after = event.data?.after;
   if (!after?.exists || !guestsChanged(before, after.data())) return;
-  await dropGuests(after.ref, await guestsToDrop(after.data() as Parameters<typeof guestsToDrop>[0]));
+  const trip = after.data() as Parameters<typeof guestsToDrop>[1] & { guestNames?: unknown };
+  await dropGuests(after.ref, await guestsToDrop(after.ref, trip));
+  // Audit F1: names and families of the guests leave the trip, readable by all its followers.
+  await moveOldGuestFields(after.ref, (await after.ref.get()).data() ?? {});
+});
+
+// Audit F1: a name or a family of a guest written apart from the trip is checked the same way.
+export const onTripGuestDetailWritten = onDocumentWritten('trips/{tripId}/guests/{uid}', async (event) => {
+  const tripRef = event.data?.after.ref.parent.parent ?? event.data?.before.ref.parent.parent;
+  if (!tripRef || !event.data?.after.exists) return;
+  const trip = await tripRef.get();
+  if (!trip.exists) {
+    await event.data.after.ref.delete();
+    return;
+  }
+  const data = trip.data() as Parameters<typeof guestsToDrop>[1];
+  const uids = Array.isArray(data.guestUids) ? data.guestUids : [];
+  if (!uids.includes(event.params.uid)) {
+    await event.data.after.ref.delete();
+    return;
+  }
+  await dropGuests(tripRef, (await guestsToDrop(tripRef, data)).filter((u) => u === event.params.uid));
 });
 
 // Les comptes du voyage (récit 16 bis) live out of the trip: they go with it.
