@@ -154,7 +154,8 @@ describe('trips folder (récit 15)', () => {
     await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), file('adult3'))));
   });
 
-  test('plusieurs familles (DEV-9): a follower from another family reads the photos of the trip, never sends one', async () => {
+  // Root files: guests left out again (07/12, covers gone in prod after the root guest reads).
+  test('plusieurs familles (DEV-9): a follower from another family reads the photos of a trip of another family, never sends one', async () => {
     const guest = { email: 'adult9@example.com', uid: 'uid-adult9' };
     await uploadString(ref(storageAs(NEIGHBOUR), file('adult3')), 'x', 'raw', jpeg);
     await assertFails(getBytes(ref(storageAs(guest), file('adult3'))));
@@ -167,7 +168,7 @@ describe('trips folder (récit 15)', () => {
       await setDoc(doc(ctx.firestore(), 'families/f2/trips/t9'), { readerIds: ['adult2'] });
       await ctx.storage().ref('families/f2/trips/t9/adult2/1.jpg').putString('x', 'raw', jpeg);
     });
-    await assertSucceeds(getBytes(ref(storageAs(guest), file('adult3'))));
+    await assertFails(getBytes(ref(storageAs(guest), file('adult3'))));
     await assertFails(getBytes(ref(storageAs(guest), 'trips/t1/documents/adult3/d1.pdf')));
     await assertFails(uploadString(ref(storageAs(guest), file('adult9')), 'x', 'raw', jpeg));
     await assertSucceeds(getBytes(ref(storageAs(guest), 'families/f2/trips/t8/adult2/1.jpg')));

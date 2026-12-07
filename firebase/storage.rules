@@ -108,11 +108,6 @@ service firebase.storage {
       return firestore.get(docPath('trips/' + tripId)).data;
     }
 
-    // Plusieurs familles (DEV-9): a follower of the trip from another family, by their account.
-    function isTripGuest(tripId) {
-      return request.auth != null && request.auth.uid in tripData(tripId).get('guestUids', []);
-    }
-
     // The owner of the family, as in firestore.rules (config/family.ownerMemberId).
     function isOwner() {
       return firestore.get(docPath('config/family')).data.ownerMemberId == myMemberId();
@@ -171,7 +166,6 @@ service firebase.storage {
     // the file with its record, its step or its trip; the author may remove their own.
     match /trips/{tripId}/voice/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
-      allow read: if isTripGuest(tripId);
       allow create: if isMember()
         && resource == null
         && authorId == myMemberId()
@@ -189,7 +183,6 @@ service firebase.storage {
     // its record, its step or its trip; the author may remove their own.
     match /trips/{tripId}/films/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
-      allow read: if isTripGuest(tripId);
       allow create: if isMember()
         && resource == null
         && authorId == myMemberId()
@@ -207,7 +200,6 @@ service firebase.storage {
     // its record or its trip; the author may remove their own.
     match /trips/{tripId}/tripfilm/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
-      allow read: if isTripGuest(tripId);
       allow create: if isMember()
         && resource == null
         && authorId == myMemberId()
@@ -225,7 +217,6 @@ service firebase.storage {
     // replaced; its author removes it, and the server once the story no longer names it.
     match /trips/{tripId}/stories/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
-      allow read: if isTripGuest(tripId);
       allow create: if isMember()
         && resource == null
         && authorId == myMemberId()
@@ -244,7 +235,6 @@ service firebase.storage {
     // another replaced it). Deleting the trip removes them all.
     match /trips/{tripId}/cover/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
-      allow read: if isTripGuest(tripId);
       allow create: if isMember()
         && resource == null
         && authorId == myMemberId()
@@ -264,7 +254,6 @@ service firebase.storage {
     // server removes them.
     match /trips/{tripId}/stepcover/{stepId}/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
-      allow read: if isTripGuest(tripId);
       allow create: if isMember()
         && resource == null
         && authorId == myMemberId()
@@ -280,7 +269,6 @@ service firebase.storage {
 
     match /trips/{tripId}/{authorId}/{fileName} {
       allow read: if isMember() && myMemberId() in tripData(tripId).readerIds;
-      allow read: if isTripGuest(tripId);
       allow create, update: if isMember()
         && authorId == myMemberId()
         && myMemberId() in tripData(tripId).participantIds
