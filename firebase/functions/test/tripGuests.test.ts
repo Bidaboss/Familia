@@ -1,0 +1,63 @@
+// Voyage partagé (DEV-9): the followers of a trip from another family are told in THEIR family,
+// with the family of the trip (tripFamilyId) so the app opens it there. Non-fuite: nothing is told
+// to anyone else of their family, and nothing is written there.
+import assert from 'node:assert/strict';
+import { after, beforeEach, describe, test } from 'node:test';
+import { deleteApp, initializeApp } from 'firebase-admin/app';
+import { getFirestore as adminFirestore } from 'firebase-admin/firestore';
+import { asFamily, inFamilyOf, servedFamily } from '../src/familyScope';
+import type { Notice } from '../src/logic';
+import { guestsByFamily, notifyTripGuests } from '../src/tripGuests';
+
+describe('tripGuests, without the emulator', () => {
+  test('the guests to tell, by family: the author, the family of the trip and broken entries left out', () => {
+    const trip = { guestUids: ['u1', 'u2', 'u3', 'u4', 'u5'], guestFamilies: { u1: 'f2', u2: 'f2', u3: 'racine', u4: 'f3', u5: 7 } };
+    assert.deepEqual([...guestsByFamily(trip, 'f3', 'u2')], [['f2', ['u1']], ['racine', ['u3']]]);
+    assert.deepEqual([...guestsByFamily({}, 'racine', null)], []);
+  });
+});
+
+describe('tripGuests against the emulator', () => {
+  assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Start these tests with the emulator: npm run test:functions');
+  const app = initializeApp({ projectId: 'demo-familia' });
+  const db = adminFirestore(app);
+  after(() => deleteApp(app));
+  const notice: Notice = { channel: 'trips', title: 'Arrivée à Oslo', body: 'Norvège : Lou a signalé son arrivée.', tripId: 't1' };
+
+  beforeEach(async () => {
+    for (const c of ['families', 'members']) await db.recursiveDelete(db.collection(c));
+    await db.doc('families/racine').set({ name: 'Famille 1' });
+    await db.doc('families/f2').set({ name: 'Famille 2' });
+    await db.doc('members/sam').set({ firstName: 'Sam', uid: 'uid-sam', profile: 'adult' });
+    await db.doc('members/sam/devices/phone-sam').set({});
+    await db.doc('members/noe').set({ firstName: 'Noé', uid: 'uid-noe', profile: 'adult' });
+    await db.doc('members/noe/devices/phone-noe').set({});
+    await db.doc('families/f2/members/ali').set({ firstName: 'Ali', uid: 'uid-ali', profile: 'adult' });
+    await db.doc('families/f2/members/ali/devices/phone-ali').set({});
+  });
+
+  test('a trip of family f2 tells its guest of the family of today there, with tripFamilyId', async () => {
+    const sent: [string, Notice][] = [];
+    const send = async (token: string, n: Notice) => { sent.push([token, n]); return 'ok' as const; };
+    const trip = { guestUids: ['uid-sam'], guestFamilies: { 'uid-sam': 'racine' } };
+    const told = await asFamily('f2', () => notifyTripGuests(send, 't1', trip, notice, null, new Date('2026-12-07T12:00:00Z')));
+    assert.equal(told, 1);
+    assert.deepEqual(sent.map(([t, n]) => [t, n.tripId, n.tripFamilyId]), [['phone-sam', 't1', 'f2']]);
+  });
+
+  test('a trip of the family of today tells its guest of f2 in f2; the author is never told', async () => {
+    const sent: [string, Notice][] = [];
+    const seen: (string | null)[] = [];
+    const send = async (token: string, n: Notice) => { sent.push([token, n]); seen.push(servedFamily()?.fid ?? null); return 'ok' as const; };
+    const trip = { guestUids: ['uid-ali'], guestFamilies: { 'uid-ali': 'f2' } };
+    assert.equal(await notifyTripGuests(send, 't1', trip, notice, 'uid-ali', new Date('2026-12-07T12:00:00Z')), 0);
+    assert.equal(await notifyTripGuests(send, 't1', trip, notice, null, new Date('2026-12-07T12:00:00Z')), 1);
+    assert.deepEqual(sent.map(([t, n]) => [t, n.tripFamilyId]), [['phone-ali', 'racine']]);
+    // Sent inside the scope of f2: the app prefixes « Famille 2 · » and opens f2 first.
+    assert.deepEqual(seen, ['f2']);
+  });
+
+  test('inFamilyOf racine leaves the scope of another family', async () => {
+    await asFamily('f2', () => inFamilyOf('racine', async () => assert.equal(servedFamily(), null)));
+  });
+});

@@ -53,6 +53,8 @@ export interface Notice {
   eventId?: string;
   listId?: string;
   tripId?: string;
+  /** Voyage partagé (DEV-9): the family of the trip, for a follower from another family. */
+  tripFamilyId?: string;
   weeklyQuestionId?: string;
   /** A new souvenir (récit 34): the app opens the member's own page. */
   souvenirKey?: string;

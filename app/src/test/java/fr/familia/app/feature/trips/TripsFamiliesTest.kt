@@ -89,4 +89,11 @@ class TripsFamiliesTest {
         assertEquals("guest:u1", me.id)
         assertEquals("Léo · Famille 2", me.firstName)
     }
+
+    @Test
+    fun `a notification of a guest trip opens its page, a plain trip its usual one`() {
+        val link = fr.familia.app.feature.trips.guest.guestTripLink("f2", "t1")
+        assertEquals(fr.familia.app.feature.trips.guest.GuestTripDestination("f2", "t1"), fr.familia.app.feature.trips.guest.guestTripOf(link))
+        assertEquals(null, fr.familia.app.feature.trips.guest.guestTripOf("t1"))
+    }
 }

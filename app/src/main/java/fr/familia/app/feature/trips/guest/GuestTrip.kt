@@ -59,6 +59,15 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class GuestTripDestination(val familyId: String, val tripId: String)
 
+/** A guest trip of a tapped notification, in the one string the app passes on: « famille/voyage » (no « / » in an id). */
+fun guestTripLink(familyId: String, tripId: String): String = "$familyId/$tripId"
+
+/** The page of [link] when it is a guest trip (see [guestTripLink]), else null: a trip of the open family. */
+fun guestTripOf(link: String): GuestTripDestination? {
+    val parts = link.split('/')
+    return if (parts.size == 2 && parts.all { it.isNotBlank() }) GuestTripDestination(parts[0], parts[1]) else null
+}
+
 /**
  * A trip of another family, for one of its followers there (a guest, DEV-9): its dates, its steps,
  * its photos, and the one thread of its photos where both families comment. Read only, but for the

@@ -24,6 +24,7 @@ class DeepLinksTest {
         assertEquals(listOf(DeepLink.HelpRequest("h1")), fromExtras("helpRequestId" to "h1"))
         assertEquals(listOf(DeepLink.GoodNews("g1")), fromExtras("goodNewsId" to "g1"))
         assertEquals(listOf(DeepLink.Trip("t1")), fromExtras("tripId" to "t1"))
+        assertEquals(listOf(DeepLink.GuestTrip("f2", "t1")), fromExtras("tripId" to "t1", "tripFamilyId" to "f2"))
         assertEquals(listOf(DeepLink.WeeklyQuestion("q1")), fromExtras("weeklyQuestionId" to "q1"))
         assertEquals(listOf(DeepLink.Souvenir), fromExtras("souvenirKey" to "first-event"))
         assertEquals(listOf(DeepLink.Poll("p1")), fromExtras("pollId" to "p1"))

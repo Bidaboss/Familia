@@ -37,6 +37,7 @@ class FamiliaMessagingService : FirebaseMessagingService() {
                 eventId?.let { putExtra(EXTRA_EVENT_ID, it) }
                 listId?.let { putExtra(EXTRA_LIST_ID, it) }
                 tripId?.let { putExtra(EXTRA_TRIP_ID, it) }
+                message.data[EXTRA_TRIP_FAMILY_ID]?.let { putExtra(EXTRA_TRIP_FAMILY_ID, it) }
             }
         // Coups de main: the request to open, when the notification is about one.
         val helpRequestId = message.data[EXTRA_HELP_REQUEST_ID]
@@ -133,6 +134,8 @@ class FamiliaMessagingService : FirebaseMessagingService() {
         const val EXTRA_GOOD_NEWS_ID = "goodNewsId"
         /** The trip of a « bien arrivé » or of its reminder (V3). */
         const val EXTRA_TRIP_ID = "tripId"
+        /** Voyage partagé (DEV-9): the family of the trip, for a follower from another family. */
+        const val EXTRA_TRIP_FAMILY_ID = "tripFamilyId"
 
         /** Same key as the `data` of functions/src/weeklyQuestion.ts. */
         const val EXTRA_WEEKLY_QUESTION_ID = "weeklyQuestionId"

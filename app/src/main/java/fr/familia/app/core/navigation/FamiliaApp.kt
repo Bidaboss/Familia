@@ -417,7 +417,8 @@ fun FamiliaApp(
     }
     LaunchedEffect(openTripId) {
         if (openTripId != null) {
-            navController.navigate(TripDetailDestination(openTripId))
+            val guest = fr.familia.app.feature.trips.guest.guestTripOf(openTripId)
+            if (guest != null) navController.navigate(guest) else navController.navigate(TripDetailDestination(openTripId))
             onTripOpened()
         }
     }

@@ -42,6 +42,14 @@ export async function asFamily<T>(fid: string, block: () => Promise<T>): Promise
   return current.run({ fid, name }, block);
 }
 
+/**
+ * Runs [block] for [fid], whatever family is being served: the family of today (racine) leaves the
+ * scope, any other enters it. For what crosses families on purpose (a shared trip, DEV-9).
+ */
+export async function inFamilyOf<T>(fid: string, block: () => Promise<T>): Promise<T> {
+  return fid === ROOT_FAMILY ? current.exit(block) : asFamily(fid, block);
+}
+
 /** The other families than today's (families/{fid}, racine excepted). */
 export async function otherFamilies(db: Firestore = adminFirestore()): Promise<string[]> {
   const cards = await db.collection('families').get();
