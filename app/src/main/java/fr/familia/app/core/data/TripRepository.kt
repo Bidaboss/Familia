@@ -27,6 +27,12 @@ interface TripRepository {
 
     suspend fun getTrip(id: String): Trip?
 
+    /**
+     * The members of another family ticked as followers of the trip [tripId] before they have the
+     * app: they follow it at their first sign-in. Read by those who manage the trip only.
+     */
+    suspend fun pendingGuests(tripId: String): List<fr.familia.app.core.model.TripGuest> = emptyList()
+
     suspend fun getStep(tripId: String, stepId: String): TripStep?
 
     fun newTripId(): String
