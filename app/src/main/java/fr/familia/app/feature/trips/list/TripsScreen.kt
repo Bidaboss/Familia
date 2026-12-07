@@ -5,6 +5,7 @@ import fr.familia.app.feature.trips.detail.SheetHandle
 import fr.familia.app.feature.trips.detail.sheetDrag
 import fr.familia.app.feature.trips.map.backdropSheetShare
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.ui.layout.positionInRoot
@@ -604,7 +605,8 @@ private fun HeroCard(
             summary.family?.let { fr.familia.app.feature.families.FamilyMark(it, Modifier.clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 8.dp, vertical = 2.dp)) }
             // Large text (19 sp bold): over a pale photo or the sand, white keeps the 3:1 of large text.
             Text(dates, style = MaterialTheme.typography.titleMedium, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Row(horizontalArrangement = Arrangement.spacedBy(26.dp)) {
+            Row(verticalAlignment = Alignment.Bottom) {
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(26.dp)) {
                 figures.forEach { figure ->
                     Column {
                         Text(figure.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
@@ -612,9 +614,43 @@ private fun HeroCard(
                     }
                 }
             }
+            // Ceux qui partent (demande du 07/12): the participants of the trip, informative only (the card opens it).
+            HeroFaces(summary.people)
+            }
         }
     }
 }
+
+/**
+ * Up to [MAX_HERO_FACES] rounds of 36 dp, ringed with white and overlapping a little, then « +n » in a
+ * white round (demande du 07/12). Read with the card: the names are already in its description.
+ */
+@Composable
+private fun HeroFaces(people: List<fr.familia.app.core.model.Member>) {
+    if (people.isEmpty()) return
+    val shown = heroFaces(people.size)
+    Row(Modifier.clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy((-8).dp)) {
+        people.take(shown.faces).forEach { member ->
+            fr.familia.app.core.ui.MemberAvatar(member, size = 36.dp, modifier = Modifier.border(2.dp, Color.White, CircleShape))
+        }
+        if (shown.more > 0) {
+            Box(
+                Modifier.size(36.dp).clip(CircleShape).background(Color.White).border(2.dp, Color.White, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("+${shown.more}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, maxLines = 1)
+            }
+        }
+    }
+}
+
+/** How many faces show and how many more are counted in « +n ». */
+internal data class HeroFacesCount(val faces: Int, val more: Int)
+
+internal const val MAX_HERO_FACES = 4
+
+internal fun heroFaces(count: Int): HeroFacesCount =
+    if (count <= MAX_HERO_FACES) HeroFacesCount(count, 0) else HeroFacesCount(MAX_HERO_FACES, count - MAX_HERO_FACES)
 
 /** A figure under the name of the next trip: « avril » over « 2027 », « 6 » over « JOURS ». */
 private data class HeroFigure(val value: String, val label: String)
