@@ -70,7 +70,7 @@ class TripsFamiliesTest {
     }
 
     @Test
-    fun `the guests of a trip: those ticked, and those this phone could not offer stay`() {
+    fun `the guests of a trip, those ticked, and those this phone could not offer stay`() {
         val choices = listOf(GuestChoice("m1", "u1", "Léo", "f2"), GuestChoice("m2", "u2", "Zoé", "f2"))
         val before = listOf(TripGuest("u2", "Zoé", "f2"), TripGuest("u9", "Max", "f3"))
         assertEquals(listOf(TripGuest("u1", "Léo", "f2"), TripGuest("u9", "Max", "f3")), tripGuests(setOf("m1"), choices, before))
