@@ -4,7 +4,7 @@
 // is told in THEIR family (its name before the title, its settings and cap), and the notice carries
 // tripFamilyId so the app opens the trip where it is. Nothing is ever written in the guest's family.
 
-import { FieldPath, FieldValue, type DocumentReference } from 'firebase-admin/firestore';
+import { FieldPath, FieldValue, type DocumentReference, type Firestore } from 'firebase-admin/firestore';
 import type { Notice } from './logic';
 import { familyKey } from './signupGate';
 import { getFirestore, inFamilyOf, ROOT_FAMILY, servedFamily } from './familyScope';
@@ -139,4 +139,54 @@ export async function dropGuests(ref: DocumentReference, drop: string[]): Promis
     update.push(new FieldPath('guestNames', uid), FieldValue.delete(), new FieldPath('guestFamilies', uid), FieldValue.delete());
   }
   await (ref.update as (...args: unknown[]) => Promise<unknown>)(...update);
+}
+
+// --- Followers without the app yet (07/12) --------------------------------------------------------
+// A member of another family who has no account yet can be ticked too: their line waits in
+// trips/{t}/guests/m-{memberId} ({name, familyId}), nothing on the trip itself, so they read
+// nothing. At their first sign-in in that family, the line becomes a real follower (guestUids).
+
+/** The id of the waiting line of [memberId] in trips/{t}/guests. */
+export const PENDING_PREFIX = 'm-';
+
+export function pendingMemberId(guestId: string): string | null {
+  return guestId.startsWith(PENDING_PREFIX) && guestId.length > PENDING_PREFIX.length ? guestId.slice(PENDING_PREFIX.length) : null;
+}
+
+/**
+ * True when the waiting line of [memberId] of family [familyId] may stay on the trip [trip] (of the
+ * family being served): another family the creator is in, where that member exists.
+ */
+export async function pendingGuestAllowed(trip: { creatorId?: unknown }, memberId: string, familyId: string): Promise<boolean> {
+  const origin = servedFamily()?.fid ?? ROOT_FAMILY;
+  if (familyId === '' || familyId === origin) return false;
+  if (!(await creatorFamilies(trip.creatorId)).has(familyId)) return false;
+  return inFamilyOf(familyId, async () => (await getFirestore().collection('members').doc(memberId).get()).exists);
+}
+
+/**
+ * [memberId] of the family being served just linked the account [uid]: each trip of another family
+ * where they wait becomes one they follow. Returns how many trips. [db] is the unscoped database.
+ */
+export async function adoptPendingGuest(db: Firestore, memberId: string, uid: string): Promise<number> {
+  const fid = servedFamily()?.fid ?? ROOT_FAMILY;
+  const id = `${PENDING_PREFIX}${memberId}`;
+  const lines = (await db.collectionGroup(GUESTS).get()).docs.filter((d) => d.id === id && d.get('familyId') === fid);
+  let adopted = 0;
+  for (const line of lines) {
+    const trip = line.ref.parent.parent;
+    if (!trip) continue;
+    const batch = db.batch();
+    batch.set(trip.collection(GUESTS).doc(uid), { name: String(line.get('name') ?? '').slice(0, 40), familyId: fid });
+    batch.update(trip, { guestUids: FieldValue.arrayUnion(uid) });
+    batch.delete(line.ref);
+    try {
+      await batch.commit();
+      adopted++;
+    } catch {
+      // The trip is gone: its line goes with it.
+      await line.ref.delete().catch(() => undefined);
+    }
+  }
+  return adopted;
 }

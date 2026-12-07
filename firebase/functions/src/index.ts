@@ -17,7 +17,8 @@ import { HttpsError as CallError, onCall, onRequest } from 'firebase-functions/v
 import { GuestMediaRefused, guestTripLinks } from './guestMedia';
 import { beforeUserCreated, HttpsError } from 'firebase-functions/v2/identity';
 import { mayCreateAccount, NOT_IN_FAMILY } from './signupGate';
-import { dropGuests, guestsChanged, guestsToDrop, moveOldGuestFields } from './tripGuests';
+import { adoptPendingGuest, dropGuests, guestsChanged, guestsToDrop, moveOldGuestFields, pendingGuestAllowed, pendingMemberId } from './tripGuests';
+import { getFirestore as adminFirestore } from 'firebase-admin/firestore';
 import { CARD_FIELDS, syncCard, syncPhoto } from './cardSync';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
@@ -581,6 +582,14 @@ export const onBirthdayCardLikedTrigger = onDocumentUpdated('birthdayCards/{card
   );
 });
 
+// Followers without the app yet: at the first sign-in, the trips of another family where the
+// member waited (trips/{t}/guests/m-{id}) become trips they follow.
+export const onMemberSignedInGuest = onDocumentUpdated('members/{memberId}', async (event) => {
+  const after = event.data?.after.data();
+  if (!isFirstSignIn(event.data?.before.data(), after)) return;
+  await adoptPendingGuest(adminFirestore(), event.params.memberId, String(after?.uid));
+});
+
 // La bienvenue (récit 43): the first sign-in of a member links their Google account (uid).
 export const onMemberSignedIn = onDocumentUpdated('members/{memberId}', async (event) => {
   if (!isFirstSignIn(event.data?.before.data(), event.data?.after.data())) return;
@@ -859,7 +868,13 @@ export const onTripGuestDetailWritten = onDocumentWritten('trips/{tripId}/guests
     await event.data.after.ref.delete();
     return;
   }
-  const data = trip.data() as Parameters<typeof guestsToDrop>[1];
+  const data = trip.data() as Parameters<typeof guestsToDrop>[1] & { creatorId?: unknown };
+  // A member without the app yet waits here (m-{memberId}), off the trip, until their first sign-in.
+  const waiting = pendingMemberId(event.params.uid);
+  if (waiting !== null) {
+    if (!(await pendingGuestAllowed(data, waiting, String(event.data.after.get('familyId') ?? '')))) await event.data.after.ref.delete();
+    return;
+  }
   const uids = Array.isArray(data.guestUids) ? data.guestUids : [];
   if (!uids.includes(event.params.uid)) {
     await event.data.after.ref.delete();

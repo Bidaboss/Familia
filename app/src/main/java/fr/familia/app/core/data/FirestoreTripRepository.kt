@@ -120,6 +120,14 @@ class FirestoreTripRepository(private val db: FamilyRoot) : TripRepository {
 
     private fun guests(tripId: String) = db.collection(TRIPS).document(tripId).collection(GUESTS)
 
+    override suspend fun pendingGuests(tripId: String): List<fr.familia.app.core.model.TripGuest> = try {
+        guests(tripId).get().metered("FirestoreTripRepository:pendingGuests").await().documents
+            .filter { it.id.startsWith(fr.familia.app.core.model.PENDING_GUEST_PREFIX) }
+            .map { fr.familia.app.core.model.TripGuest(it.id, it.getString("name").orEmpty(), it.getString("familyId").orEmpty()) }
+    } catch (e: FirebaseFirestoreException) {
+        emptyList()
+    }
+
     override suspend fun getStep(tripId: String, stepId: String): TripStep? =
         steps(tripId).document(stepId).get().metered("FirestoreTripRepository:85").await().takeIf { it.exists() }?.toStep()
 
@@ -471,10 +479,12 @@ internal const val GUESTS = "guests"
  */
 internal fun guestFields(trip: Trip, isNew: Boolean): Map<String, Any> {
     val old = if (isNew) emptyMap() else mapOf("guestNames" to FieldValue.delete(), "guestFamilies" to FieldValue.delete())
-    return if (trip.guests.isEmpty()) {
+    // Members without the app yet only have their waiting line in trips/{t}/guests (07/12).
+    val accounts = trip.guests.filterNot { it.isPending }.distinctBy { it.uid }
+    return if (accounts.isEmpty()) {
         if (isNew) emptyMap() else old + ("guestUids" to FieldValue.delete())
     } else {
-        old + ("guestUids" to trip.guests.distinctBy { it.uid }.take(MAX_GUESTS).map { it.uid })
+        old + ("guestUids" to accounts.take(MAX_GUESTS).map { it.uid })
     }
 }
 

@@ -224,6 +224,7 @@ class ReadOnlyTripRepository(private val inner: TripRepository, private val guar
     override fun observeTrip(id: String): Flow<Trip?> = inner.observeTrip(id)
     override fun observeSteps(tripId: String): Flow<List<TripStep>> = inner.observeSteps(tripId)
     override suspend fun getTrip(id: String): Trip? = inner.getTrip(id)
+    override suspend fun pendingGuests(tripId: String) = inner.pendingGuests(tripId)
     override suspend fun getStep(tripId: String, stepId: String): TripStep? = inner.getStep(tripId, stepId)
     override fun newTripId(): String = inner.newTripId()
     override fun newStepId(tripId: String): String = inner.newStepId(tripId)

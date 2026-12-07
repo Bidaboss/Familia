@@ -134,12 +134,14 @@ class TripEditViewModel(
     }
 
     /**
-     * Plusieurs familles (DEV-9): the members of the creator's other families (with the app). The
-     * guests already following the trip come ticked.
+     * Plusieurs familles (DEV-9): the members of the creator's other families, with the app or not
+     * yet ([pending]: those waiting for their first sign-in). The guests already following the trip,
+     * or waiting to, come ticked.
      */
-    fun setGuestChoices(groups: List<GuestGroup>) {
+    fun setGuestChoices(groups: List<GuestGroup>, pending: List<fr.familia.app.core.model.TripGuest> = emptyList()) {
         val state = _uiState.value as? TripEditUiState.Editing ?: return
         if (groups.isEmpty()) return
+        original?.let { trip -> original = trip.copy(guests = (trip.guests + pending).distinctBy { it.uid }) }
         val known = original?.guests.orEmpty().map { it.uid }.toSet()
         val ticked = groups.flatMap { it.people }.filter { it.uid in known }.map { it.memberId }.toSet()
         guestChoices = groups.flatMap { it.people }

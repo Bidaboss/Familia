@@ -61,7 +61,11 @@ fun TripEditRoute(
     // Plusieurs familles (DEV-9): who of the creator's other families may follow the trip.
     val editing = state is TripEditUiState.Editing
     LaunchedEffect(container, currentMember.email, editing) {
-        if (editing) viewModel.setGuestChoices(loadGuestGroups(container, currentMember))
+        if (!editing) return@LaunchedEffect
+        val groups = loadGuestGroups(container, currentMember)
+        // Those ticked before they had the app wait apart from the trip: read only if there is a choice.
+        val pending = if (groups.isEmpty() || tripId == null) emptyList() else container?.tripRepository?.pendingGuests(tripId).orEmpty()
+        viewModel.setGuestChoices(groups, pending)
     }
     var asking by rememberSaveable { mutableStateOf(tripId == null) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -161,11 +165,20 @@ private val PlaceSaver = listSaver<Place?, Any?>(
 )
 
 /**
- * The members with the app of each other family of [me] (never [me]), by family. Empty for a
+ * The members of each other family of [me] (never [me]), by family, with the app or not yet: one
+ * without it waits under pendingGuestId and follows the trip at their first sign-in. Empty for a
  * member of one family, or when a family cannot be read.
  */
 private suspend fun loadGuestGroups(container: AppContainer?, me: Member): List<GuestGroup> {
     val (_, others) = fr.familia.app.core.family.otherFamiliesOf(container, me) ?: return emptyList()
+    // Someone in both families (same id) already follows as a member of this one.
+    val here = try {
+        container?.memberRepository?.observeFamily()?.first()?.members.orEmpty().map { it.id }.toSet()
+    } catch (e: kotlinx.coroutines.CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        emptySet()
+    }
     return others.mapNotNull { other ->
         val family = try {
             other.container.memberRepository?.observeFamily()?.first()
@@ -174,13 +187,13 @@ private suspend fun loadGuestGroups(container: AppContainer?, me: Member): List<
         } catch (e: Exception) {
             null
         } ?: return@mapNotNull null
-        val people = family.members.filter { it.uid != null && it.id != other.meId && !it.email.equals(me.email, ignoreCase = true) }
+        val people = family.members.filter { it.id != other.meId && it.id !in here && !it.email.equals(me.email, ignoreCase = true) }
         if (people.isEmpty()) {
             null
         } else {
             GuestGroup(
                 other.tag,
-                people.map { GuestChoice(it.id, it.uid.orEmpty(), it.firstName, other.tag.id) },
+                people.map { GuestChoice(it.id, it.uid?.takeIf { uid -> uid.isNotEmpty() } ?: fr.familia.app.core.model.pendingGuestId(it.id), it.firstName, other.tag.id) },
                 people,
             )
         }

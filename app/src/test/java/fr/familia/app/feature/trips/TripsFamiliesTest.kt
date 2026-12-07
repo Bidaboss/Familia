@@ -12,6 +12,11 @@ import fr.familia.app.feature.trips.list.withGuestTrips
 import fr.familia.app.feature.trips.edit.GuestChoice
 import fr.familia.app.feature.trips.edit.tripGuests
 import fr.familia.app.core.model.TripGuest
+import fr.familia.app.core.model.pendingGuestId
+import fr.familia.app.core.data.guestFields
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import fr.familia.app.core.data.familyOfPath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
@@ -75,6 +80,20 @@ class TripsFamiliesTest {
         val before = listOf(TripGuest("u2", "Zoé", "f2"), TripGuest("u9", "Max", "f3"))
         assertEquals(listOf(TripGuest("u1", "Léo", "f2"), TripGuest("u9", "Max", "f3")), tripGuests(setOf("m1"), choices, before))
         assertEquals(emptyList<TripGuest>(), tripGuests(emptySet(), choices, emptyList()))
+    }
+
+    @Test
+    fun `a member of another family without the app waits off the trip, then is kept as ticked`() {
+        val waiting = TripGuest(pendingGuestId("m3"), "Ana", "f2")
+        assertTrue(waiting.isPending)
+        assertFalse(TripGuest("u1", "Léo", "f2").isPending)
+        val choices = listOf(GuestChoice("m1", "u1", "Léo", "f2"), GuestChoice("m3", pendingGuestId("m3"), "Ana", "f2"))
+        assertEquals(listOf(TripGuest("u1", "Léo", "f2"), waiting), tripGuests(setOf("m1", "m3"), choices, listOf(waiting)))
+        assertEquals(listOf(TripGuest("u1", "Léo", "f2")), tripGuests(setOf("m1"), choices, listOf(waiting)))
+        val trip = summary("t1", today).trip
+        // Only real accounts on the trip: the waiting line alone gives no guestUids.
+        assertEquals(listOf("u1"), guestFields(trip.copy(guests = listOf(TripGuest("u1", "Léo", "f2"), waiting)), isNew = true)["guestUids"])
+        assertNull(guestFields(trip.copy(guests = listOf(waiting)), isNew = true)["guestUids"])
     }
 
     @Test

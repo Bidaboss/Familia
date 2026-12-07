@@ -34,7 +34,15 @@ data class Trip(
 )
 
 /** A follower of a trip from another family (DEV-9): their account, first name and family. */
-data class TripGuest(val uid: String, val name: String, val familyId: String)
+data class TripGuest(val uid: String, val name: String, val familyId: String) {
+    /** A member of another family without the app yet: they follow once they sign in (07/12). */
+    val isPending: Boolean get() = uid.startsWith(PENDING_GUEST_PREFIX)
+}
+
+/** The id of the waiting line of a member without the app (trips/{t}/guests/m-{memberId}). */
+const val PENDING_GUEST_PREFIX = "m-"
+
+fun pendingGuestId(memberId: String): String = PENDING_GUEST_PREFIX + memberId
 
 /** A trip of another family that this account follows as a guest (DEV-9), and that family. */
 data class GuestTrip(val familyId: String, val trip: Trip)
