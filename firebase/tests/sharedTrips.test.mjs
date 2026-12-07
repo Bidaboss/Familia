@@ -1,0 +1,109 @@
+// Plusieurs familles (DEV-9): a trip of one family followed from another family. Its followers
+// there (guests, by account) read the trip, its steps and its photos, and comment and react in the
+// one thread of its photos and stories, signed « guest:{uid} »; nothing else of the family.
+import { after, before, beforeEach, describe, test } from 'node:test';
+import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
+import { Timestamp, deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { ADMIN, ADULT, OTHER_ADULT, adultDoc, as, createEnv, seed } from './helpers.mjs';
+
+let env;
+before(async () => { env = await createEnv(); });
+after(async () => { await env.cleanup(); });
+
+const F2 = 'families/f2';
+const ONLY_F2 = { memberId: 'adult9', email: 'adult9@example.com', uid: 'uid-adult9' };
+const GUESTS = { guestUids: [ONLY_F2.uid], guestNames: { [ONLY_F2.uid]: 'Neuf' }, guestFamilies: { [ONLY_F2.uid]: 'f2' } };
+
+function trip(creator, overrides = {}) {
+  return {
+    title: 'Corse', startDate: '2027-07-10', endDate: '2027-07-20',
+    participantIds: [creator.memberId], readerIds: [...new Set([creator.memberId, 'admin1'])],
+    creatorId: creator.memberId, creatorName: creator.memberId,
+    createdAt: serverTimestamp(), updatedAt: serverTimestamp(), ...overrides,
+  };
+}
+
+const comment = (authorId, authorName, overrides = {}) => ({ text: 'Super !', authorId, authorName, createdAt: serverTimestamp(), ...overrides });
+
+beforeEach(async () => {
+  await env.clearFirestore();
+  await seed(env);
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    const db = ctx.firestore();
+    await setDoc(doc(db, 'families/f2'), { name: 'Famille 2', colorIndex: 5 });
+    await setDoc(doc(db, `${F2}/households/h9`), { name: 'Foyer 9' });
+    for (const m of [OTHER_ADULT, ONLY_F2]) {
+      await setDoc(doc(db, `${F2}/memberEmails/${m.email}`), { memberId: m.memberId });
+      await setDoc(doc(db, `${F2}/members/${m.memberId}`), adultDoc(m, { householdId: 'h9' }));
+      await setDoc(doc(db, `familyAccess/${m.email}`), { families: ['f2'] });
+    }
+    const stored = { createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0) };
+    await setDoc(doc(db, 'trips/t1'), { ...trip(OTHER_ADULT), ...GUESTS, ...stored });
+    await setDoc(doc(db, 'trips/t2'), { ...trip(OTHER_ADULT), ...stored });
+    await setDoc(doc(db, 'trips/t1/steps/s1'), { type: 'flight', place: 'Ajaccio', departDate: '2027-07-10', updatedAt: Timestamp.fromMillis(0) });
+    await setDoc(doc(db, 'trips/t2/steps/s1'), { type: 'flight', place: 'Bastia', departDate: '2027-07-10', updatedAt: Timestamp.fromMillis(0) });
+    await setDoc(doc(db, 'albumPhotos/p1'), { albumKey: 'trips:t1', visibility: 'trip', readerIds: ['adult2'], guestUids: [ONLY_F2.uid] });
+    await setDoc(doc(db, 'albumPhotos/p2'), { albumKey: 'trips:t2', visibility: 'trip', readerIds: ['adult2'] });
+    await setDoc(doc(db, 'gazetteThreads/story:t1:2027-07-11/comments/c1'), comment('adult2', 'adult2', { createdAt: Timestamp.fromMillis(0) }));
+  });
+});
+
+describe('a follower of another family (guest)', () => {
+  test('reads the trip, its steps and its photos, and nothing of a trip they do not follow', async () => {
+    const db = as(env, ONLY_F2);
+    await assertSucceeds(getDoc(doc(db, 'trips/t1')));
+    await assertSucceeds(getDoc(doc(db, 'trips/t1/steps/s1')));
+    await assertSucceeds(getDoc(doc(db, 'albumPhotos/p1')));
+    await assertFails(getDoc(doc(db, 'trips/t2')));
+    await assertFails(getDoc(doc(db, 'trips/t2/steps/s1')));
+    await assertFails(getDoc(doc(db, 'albumPhotos/p2')));
+  });
+
+  test('reads nothing else of the family: members, events, the gazette', async () => {
+    const db = as(env, ONLY_F2);
+    await assertFails(getDoc(doc(db, `members/${ADULT.memberId}`)));
+    await assertFails(getDoc(doc(db, 'events/e1')));
+    await assertFails(getDoc(doc(db, 'gazetteThreads/event:e1/comments/c1')));
+  });
+
+  test('comments in the one thread of the trip, signed as a guest with the name the trip gives', async () => {
+    const db = as(env, ONLY_F2);
+    const guest = `guest:${ONLY_F2.uid}`;
+    await assertSucceeds(getDoc(doc(db, 'gazetteThreads/story:t1:2027-07-11/comments/c1')));
+    await assertSucceeds(setDoc(doc(db, 'gazetteThreads/story:t1:2027-07-11/comments/c2'), comment(guest, 'Neuf')));
+    await assertSucceeds(setDoc(doc(db, 'gazetteThreads/photo:trips:t1:p1/comments/c3'), comment(guest, 'Neuf')));
+    await assertFails(setDoc(doc(db, 'gazetteThreads/story:t1:2027-07-11/comments/c4'), comment(guest, 'x'.repeat(41))));
+    await assertFails(setDoc(doc(db, 'gazetteThreads/story:t1:2027-07-11/comments/c5'), comment('adult9', 'Neuf')));
+    await assertFails(setDoc(doc(db, 'gazetteThreads/story:t2:2027-07-11/comments/c6'), comment(guest, 'Neuf')));
+    await assertFails(setDoc(doc(db, 'gazetteThreads/event:e1/comments/c7'), comment(guest, 'Neuf')));
+    // Their own comment only.
+    await assertSucceeds(updateDoc(doc(db, 'gazetteThreads/story:t1:2027-07-11/comments/c2'), { text: 'Génial', editedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'gazetteThreads/story:t1:2027-07-11/comments/c1'), { text: 'Génial', editedAt: serverTimestamp() }));
+    await assertFails(deleteDoc(doc(db, 'gazetteThreads/story:t1:2027-07-11/comments/c1')));
+    await assertSucceeds(deleteDoc(doc(db, 'gazetteThreads/story:t1:2027-07-11/comments/c2')));
+    // And a member of the trip's family reads the guest's comment in the same thread.
+    await assertSucceeds(getDoc(doc(as(env, OTHER_ADULT), 'gazetteThreads/photo:trips:t1:p1/comments/c3')));
+  });
+
+  test('reacts in that thread under their guest key only', async () => {
+    const db = as(env, ONLY_F2);
+    const guest = `guest:${ONLY_F2.uid}`;
+    await assertSucceeds(setDoc(doc(db, 'gazetteThreads/story:t1:2027-07-11'), { reactions: { [guest]: '❤️' } }));
+    await assertFails(updateDoc(doc(db, 'gazetteThreads/story:t1:2027-07-11'), { reactions: { [guest]: '❤️', adult2: '😂' } }));
+    await assertFails(setDoc(doc(db, 'gazetteThreads/story:t2:2027-07-11'), { reactions: { [guest]: '❤️' } }));
+  });
+});
+
+describe('choosing followers of another family', () => {
+  test('only someone who is in several families (or the admin principal) names guests', async () => {
+    await assertSucceeds(setDoc(doc(as(env, OTHER_ADULT), 'trips/t3'), trip(OTHER_ADULT, GUESTS)));
+    await assertSucceeds(setDoc(doc(as(env, ADMIN), 'trips/t4'), trip(ADMIN, GUESTS)));
+    await assertFails(setDoc(doc(as(env, ADULT), 'trips/t5'), trip(ADULT, GUESTS)));
+    await assertSucceeds(setDoc(doc(as(env, ADULT), 'trips/t6'), trip(ADULT)));
+  });
+
+  test('a guest of one trip never edits it', async () => {
+    await assertFails(updateDoc(doc(as(env, ONLY_F2), 'trips/t1'), { title: 'Sardaigne', updatedAt: serverTimestamp() }));
+    await assertFails(setDoc(doc(as(env, ONLY_F2), 'trips/t1/steps/s2'), { type: 'flight', place: 'Ajaccio', departDate: '2027-07-10', updatedAt: serverTimestamp() }));
+  });
+});

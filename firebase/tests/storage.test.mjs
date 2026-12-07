@@ -154,6 +154,26 @@ describe('trips folder (récit 15)', () => {
     await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), file('adult3'))));
   });
 
+  test('plusieurs familles (DEV-9): a follower from another family reads the photos of the trip, never sends one', async () => {
+    const guest = { email: 'adult9@example.com', uid: 'uid-adult9' };
+    await uploadString(ref(storageAs(NEIGHBOUR), file('adult3')), 'x', 'raw', jpeg);
+    await assertFails(getBytes(ref(storageAs(guest), file('adult3'))));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'trips/t1'), { guestUids: [guest.uid] }, { merge: true });
+      await setDoc(doc(ctx.firestore(), 'trips/t1/documents/d1'), { ownerId: 'adult3' });
+      await ctx.storage().ref('trips/t1/documents/adult3/d1.pdf').putString('x', 'raw', { contentType: 'application/pdf' });
+      await setDoc(doc(ctx.firestore(), 'families/f2/trips/t8'), { readerIds: ['adult2'], guestUids: [guest.uid] });
+      await ctx.storage().ref('families/f2/trips/t8/adult2/1.jpg').putString('x', 'raw', jpeg);
+      await setDoc(doc(ctx.firestore(), 'families/f2/trips/t9'), { readerIds: ['adult2'] });
+      await ctx.storage().ref('families/f2/trips/t9/adult2/1.jpg').putString('x', 'raw', jpeg);
+    });
+    await assertSucceeds(getBytes(ref(storageAs(guest), file('adult3'))));
+    await assertFails(getBytes(ref(storageAs(guest), 'trips/t1/documents/adult3/d1.pdf')));
+    await assertFails(uploadString(ref(storageAs(guest), file('adult9')), 'x', 'raw', jpeg));
+    await assertSucceeds(getBytes(ref(storageAs(guest), 'families/f2/trips/t8/adult2/1.jpg')));
+    await assertFails(getBytes(ref(storageAs(guest), 'families/f2/trips/t9/adult2/1.jpg')));
+  });
+
   test('only a participant, in their own folder, with one of the 30 places and a small JPEG', async () => {
     await assertFails(uploadString(ref(storageAs(OTHER_ADULT), file('adult2')), 'x', 'raw', jpeg));
     await assertFails(uploadString(ref(storageAs(NEIGHBOUR), file('adult1')), 'x', 'raw', jpeg));
