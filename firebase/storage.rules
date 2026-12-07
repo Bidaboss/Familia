@@ -473,10 +473,6 @@ service firebase.storage {
           && (folder != 'trips' || isFamTripReader(parts));
       }
       allow get: if mayRead(resource.name.split('/'));
-      // Plusieurs familles (DEV-9): what the followers of a trip of this family read, for its
-      // followers of another family too (authorIn: never its documents).
-      allow get: if folder == 'trips' && request.auth != null && authorIn(resource.name.split('/')) != ''
-        && request.auth.uid in firestore.get(/databases/(default)/documents/families/$(fid)/trips/$(resource.name.split('/')[3])).data.get('guestUids', []);
       allow create: if resource == null
         && mayRead(request.resource.name.split('/'))
         && authorIn(request.resource.name.split('/')) == famMemberId()
