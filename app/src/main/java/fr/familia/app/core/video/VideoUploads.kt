@@ -99,6 +99,13 @@ fun videoNetwork(wifiOnly: Boolean): NetworkType = if (wifiOnly) NetworkType.UNM
  * Sends the videos in the background with WorkManager: the app can be closed, the phone can lose
  * the network, the sending goes on when it comes back, from where it stopped.
  */
+/** The folder of [familyId] (« families/f2/ », « » for the family of today), null when not given. */
+fun familyFolder(familyId: String?): String? = when (familyId) {
+    null -> null
+    FamilyRoot.ROOT_FAMILY -> ""
+    else -> "${FamilyRoot.FAMILIES}/$familyId/"
+}
+
 object VideoUploads {
     private const val TAG = "video-upload"
 
@@ -108,16 +115,17 @@ object VideoUploads {
      * Plusieurs familles (récit 145): the paths given are those of the open family; the work keeps
      * them with its folder, so a video still sending after a change of family stays in its own.
      */
-    private fun inFamily(context: Context, path: String): String {
-        val folder = OpenFamily.of(context).folder
+    private fun inFamily(context: Context, path: String, familyId: String? = null): String {
+        val folder = familyFolder(familyId) ?: OpenFamily.of(context).folder
         return if (folder.isEmpty() || path.startsWith("${FamilyRoot.FAMILIES}/")) path else folder + path
     }
 
-    fun enqueue(context: Context, given: VideoUpload) {
+    /** [familyId]: the family the paths belong to (a container fixed on one); null, the open family. */
+    fun enqueue(context: Context, given: VideoUpload, familyId: String? = null) {
         val upload = given.copy(
-            videoPath = inFamily(context, given.videoPath),
-            thumbnailPath = inFamily(context, given.thumbnailPath),
-            documentPath = given.documentPath?.let { inFamily(context, it) },
+            videoPath = inFamily(context, given.videoPath, familyId),
+            thumbnailPath = inFamily(context, given.thumbnailPath, familyId),
+            documentPath = given.documentPath?.let { inFamily(context, it, familyId) },
         )
         val request = OneTimeWorkRequestBuilder<VideoUploadWorker>()
             .setInputData(upload.toData())

@@ -4121,6 +4121,8 @@ service cloud.firestore {
 
     match /config/{docId} {
       // Plusieurs familles (récit 145): common to every family, read by a member of any of them.
+      // Audit d'étanchéité F2 (07/12): kept so on purpose. app (version) and family (ownerMemberId)
+      // hold nothing a member publishes, and every family needs them.
       allow read: if docId in ['app', 'family']
         && (isMember() || (hasVerifiedEmail() && exists(/databases/$(database)/documents/familyAccess/$(myEmail()))));
       // The admin principal orders « À découvrir » (discoverOrder, AVIS-19 partie 2: the module

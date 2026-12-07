@@ -101,3 +101,14 @@ describe('tripGuests against the emulator', () => {
     await asFamily('f2', () => inFamilyOf('racine', async () => assert.equal(servedFamily(), null)));
   });
 });
+
+describe('audit F4, without the emulator', () => {
+  test('the members of a list are read in its own family', async () => {
+    const { membersOf } = await import('../src/singleList');
+    const app = initializeApp({ projectId: 'demo-familia' }, 'f4');
+    const db = adminFirestore(app);
+    assert.equal(membersOf(db.doc('giftLists/l1')).path, 'members');
+    assert.equal(membersOf(db.doc('families/f2/giftLists/l1')).path, 'families/f2/members');
+    await deleteApp(app);
+  });
+});

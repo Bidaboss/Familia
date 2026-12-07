@@ -125,7 +125,7 @@ fun TripStoriesRoute(
             initializer {
                 StoryShareViewModel(
                     stories = repository,
-                    videos = repository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(context.applicationContext) },
+                    videos = repository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(context.applicationContext, container?.openFamilyId) },
                     tripId = tripId,
                     me = currentMember,
                 )

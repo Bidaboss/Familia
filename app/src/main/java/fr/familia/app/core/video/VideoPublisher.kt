@@ -25,6 +25,8 @@ interface VideoPublisher {
 /** Reduces into the files of the app (not its cache: Android could empty it before the sending ends). */
 class AndroidVideoPublisher(
     context: Context,
+    /** Plusieurs familles (audit F3): the family of the container that sends, never just the open one. */
+    private val familyId: String? = null,
     private val reducer: VideoReducer = Media3VideoReducer(context),
 ) : VideoPublisher {
     private val appContext = context.applicationContext
@@ -39,7 +41,7 @@ class AndroidVideoPublisher(
     }
 
     override fun send(prepared: PreparedVideo, videoPath: String, thumbnailPath: String, documentPath: String) {
-        VideoUploads.enqueue(appContext, VideoUpload(prepared.video, prepared.thumbnail, videoPath, thumbnailPath, documentPath))
+        VideoUploads.enqueue(appContext, VideoUpload(prepared.video, prepared.thumbnail, videoPath, thumbnailPath, documentPath), familyId)
     }
 
     override var wifiOnly: Boolean
