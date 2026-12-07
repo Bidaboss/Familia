@@ -247,6 +247,13 @@
     <string name="families_first_household_default">Foyer de %1$s</string>
     <string name="families_name_root_title">Nommer ta famille actuelle</string>
     <string name="families_rename">Renommer</string>
+    <string name="families_add_existing">Ajouter un membre existant à %1$s</string>
+    <string name="families_add_existing_none">Tous les membres des autres familles sont déjà dans celle-ci.</string>
+    <string name="families_add_existing_parents">Ses parents dans cette famille</string>
+    <string name="families_add_existing_household">Dans quel foyer ?</string>
+    <string name="families_add_existing_action">Ajouter</string>
+    <string name="families_added_existing">%1$s fait maintenant partie de %2$s.</string>
+    <string name="families_already_there">Cette personne est déjà dans la famille.</string>
     <string name="families_open_title">Ouvrir « %1$s » ?</string>
     <string name="families_open_body">L\'appli redémarre sur cette famille : sa gazette, ses foyers et ses membres. Tu reviens à l\'autre famille d\'ici.</string>
     <string name="families_open_action">Ouvrir</string>

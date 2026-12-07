@@ -9,7 +9,7 @@ import { setGlobalOptions } from 'firebase-functions/v2';
 import {
   exportTwins, getFirestore, getMessaging, getStorage,
   onDocumentCreated, onDocumentCreatedWithAuthContext, onDocumentDeleted, onDocumentDeletedWithAuthContext, onDocumentUpdated,
-  onDocumentUpdatedWithAuthContext, onDocumentWritten, onDocumentWrittenWithAuthContext, onSchedule,
+  onDocumentUpdatedWithAuthContext, onDocumentWritten, onDocumentWrittenWithAuthContext, onSchedule, ROOT_FAMILY, servedFamily,
 } from './familyScope';
 import { catchUpTravelPlaceCopies, syncTravelPlaceCopies } from './travelPlaces';
 import { sendDepartureReminders } from './departures';
@@ -18,6 +18,7 @@ import { GuestMediaRefused, guestTripLinks } from './guestMedia';
 import { beforeUserCreated, HttpsError } from 'firebase-functions/v2/identity';
 import { mayCreateAccount, NOT_IN_FAMILY } from './signupGate';
 import { dropGuests, guestsChanged, guestsToDrop, moveOldGuestFields } from './tripGuests';
+import { CARD_FIELDS, syncCard, syncPhoto } from './cardSync';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
 import {
@@ -306,6 +307,20 @@ export const onMemberWrittenCarnet = onDocumentWritten('members/{memberId}', asy
   const before = event.data?.before.data() ?? null;
   const after = event.data?.after.data() ?? null;
   await catchUpTravelPlaceCopies(getFirestore(), event.params.memberId, before, after);
+});
+
+// Une personne, une fiche (récit 145): the card of a member of several families is the same in
+// each (cardSync.ts). Each family's twin copies to the others; equal copies stop there.
+export const onMemberCardChanged = onDocumentUpdated('members/{memberId}', async (event) => {
+  const before = event.data?.before.data() ?? {};
+  const after = event.data?.after.data();
+  if (!after || CARD_FIELDS.every((f) => (before[f] ?? null) === (after[f] ?? null))) return;
+  await syncCard(servedFamily()?.fid ?? ROOT_FAMILY, event.params.memberId, after);
+});
+
+export const onMemberPhotoChanged = onDocumentWritten('memberPhotos/{memberId}', async (event) => {
+  const after = event.data?.after.exists ? event.data.after.get('jpeg') ?? null : null;
+  await syncPhoto(servedFamily()?.fid ?? ROOT_FAMILY, event.params.memberId, after);
 });
 
 export const onMemberDeleted = onDocumentDeleted('members/{memberId}', async (event) => {
