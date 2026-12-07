@@ -9,11 +9,12 @@ import { cardChanges, syncCard, syncPhoto } from '../src/cardSync';
 describe('cardSync, without the emulator', () => {
   test('only what differs, a phone for an adult only, a field gone is removed', () => {
     assert.equal(cardChanges({ firstName: 'Sam', nickname: 'Sami' }, { firstName: 'Sam', nickname: 'Sami', profile: 'adult' }), null);
-    const changes = cardChanges({ firstName: 'Sami', phone: '0600000000' }, { firstName: 'Sam', nickname: 'S', profile: 'adult', householdId: 'h9' });
+    const changes = cardChanges({ firstName: 'Sami' }, { firstName: 'Sam', phone: '0600000000', nickname: 'S', profile: 'adult', householdId: 'h9' });
     assert.equal(changes?.firstName, 'Sami');
-    assert.equal(changes?.phone, '0600000000');
-    assert.ok(changes?.nickname instanceof FieldValue);
+    assert.ok(changes?.phone instanceof FieldValue);
+    assert.equal('nickname' in (changes ?? {}), false);
     assert.equal('householdId' in (changes ?? {}), false);
+    assert.equal(cardChanges({ firstName: 'Sami', email: 'a@example.com' }, { firstName: 'Sam', email: 'b@example.com', profile: 'adult' }), null);
     assert.equal(cardChanges({ firstName: 'Noé', phone: '0600000000' }, { firstName: 'Noé', profile: 'childWithApp' }), null);
   });
 });
@@ -41,7 +42,7 @@ describe('cardSync against the emulator', () => {
     assert.equal(written, 1);
     const root = (await db.doc('members/sam').get()).data();
     assert.equal(root?.firstName, 'Sami');
-    assert.equal(root?.nickname, 'Le grand');
+    assert.equal(root?.nickname, undefined);
     assert.equal(root?.householdId, 'h1');
     assert.equal((await db.doc('families/f3/members/sam').get()).exists, false);
     // The twin of the family of today then finds nothing to copy back.
