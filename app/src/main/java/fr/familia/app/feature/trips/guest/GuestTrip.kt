@@ -84,10 +84,12 @@ fun GuestTripRoute(container: AppContainer?, currentMember: Member, familyId: St
         photosRepo?.observePhotos(tripAlbumFolder(tripId))?.safe(emptyList()) ?: flowOf(emptyList())
     }.collectAsStateWithLifecycle(emptyList())
     // The thread of the newest day of photos: where the album's comment goes, as in the family.
-    val threadId = albumCommentThreads(tripAlbumFolder(tripId), photos).firstOrNull()?.id
+    val threadId = albumCommentThreads(tripAlbumFolder(tripId), photos).firstOrNull()?.threadId
     val commentsRepo = other?.gazetteCommentRepository
     val comments by remember(commentsRepo, threadId) {
-        threadId?.let { id -> commentsRepo?.observe(id, 50)?.safe(CommentPage(emptyList(), false)) } ?: flowOf(CommentPage(emptyList(), false))
+        val empty = CommentPage(emptyList(), false)
+        val page: Flow<CommentPage>? = if (threadId != null) commentsRepo?.observe(threadId, 50)?.safe(empty) else null
+        page ?: flowOf(empty)
     }.collectAsStateWithLifecycle(CommentPage(emptyList(), false))
     var myFamily by remember { mutableStateOf("") }
     LaunchedEffect(container) { myFamily = container?.let { familyTagOf(it, it.openFamilyId).name }.orEmpty() }
