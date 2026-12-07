@@ -46,10 +46,10 @@ describe('against the emulator', () => {
   });
 
   test('a member of another family only creates their account (plusieurs familles)', async () => {
-    await db.collection('familyAccess').doc('lea@example.com').set({ families: ['f2'] });
+    await db.collection('familyAccess').doc('nina@example.com').set({ families: ['f2'] });
     await db.collection('familyAccess').doc('gone@example.com').set({ families: [] });
-    assert.equal(await mayCreateAccount(db, 'Lea@Example.com', true), true);
-    assert.equal(await mayCreateAccount(db, 'lea@example.com', false), false);
+    assert.equal(await mayCreateAccount(db, 'Nina@Example.com', true), true);
+    assert.equal(await mayCreateAccount(db, 'nina@example.com', false), false);
     assert.equal(await mayCreateAccount(db, 'gone@example.com', true), false);
   });
 
