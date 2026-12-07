@@ -11,6 +11,8 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.familia.app.core.family.EXTRA_FAMILY_RESTART
+import fr.familia.app.core.family.FamilyRestartStart
 import fr.familia.app.core.family.OpenFamily
 import fr.familia.app.core.family.mustSwitchFor
 import fr.familia.app.core.family.restartOnFamily
@@ -89,7 +91,11 @@ class MainActivity : ComponentActivity() {
         )
         // The tree of the start screen is held only for the short opening: the long one, the
         // welcome, follows at once, and « Aucune » opens as soon as the app is ready (17/11).
-        if (WelcomePreferences(this).style == OpeningStyle.Short) holdStartScreen(restored = savedInstanceState != null)
+        // A restart on another family (a trip or an event of the other family touched) is no opening:
+        // neither the tree nor the welcome plays again (retour d'essai, 07/12).
+        val familyRestart = savedInstanceState == null && intent.getBooleanExtra(EXTRA_FAMILY_RESTART, false)
+        if (familyRestart) FamilyRestartStart.mark()
+        if (!familyRestart && WelcomePreferences(this).style == OpeningStyle.Short) holdStartScreen(restored = savedInstanceState != null)
         // One door for every link (audit): the same in onCreate and onNewIntent.
         if (savedInstanceState == null) open(intent)
         val app = application as FamiliaApplication
