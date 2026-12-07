@@ -25,6 +25,8 @@ fun EventEditRoute(
     onDone: (Confirmation) -> Unit,
     onBack: () -> Unit,
     prefillTitle: String? = null,
+    /** A new event's day already chosen (the day touched in the Planning). */
+    prefillDate: java.time.LocalDate? = null,
 ) {
     val viewModel: EventEditViewModel = viewModel(
         factory = viewModelFactory {
@@ -39,6 +41,7 @@ fun EventEditRoute(
                     series = container?.eventSeriesRepository,
                     recurring = true,
                     prefillTitle = prefillTitle,
+                    prefillDate = prefillDate,
                 )
             }
         },

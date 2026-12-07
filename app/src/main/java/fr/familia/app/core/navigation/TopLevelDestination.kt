@@ -90,7 +90,12 @@ data object JoinMeDestination
  * written when [title] is set (« Créer l'événement » of « À qui le tour ? », récit 58).
  */
 @Serializable
-data class EventEditDestination(val eventId: String? = null, val title: String? = null)
+data class EventEditDestination(
+    val eventId: String? = null,
+    val title: String? = null,
+    /** A new event's day already chosen (epoch day): the day touched in the Planning when « + Ajouter » was pressed. */
+    val date: Long? = null,
+)
 
 /** Admin form opened from the Famille tab: a new member when [memberId] is null. */
 @Serializable

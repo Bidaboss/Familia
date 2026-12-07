@@ -24,7 +24,8 @@ import fr.familia.app.core.share.share
 fun PlanningRoute(
     container: AppContainer?,
     currentMember: Member,
-    onAddEvent: () -> Unit,
+    /** « Un événement » of « + Ajouter », with the day touched in the Planning. */
+    onAddEvent: (day: java.time.LocalDate?) -> Unit,
     onOpenEvent: (eventId: String) -> Unit,
     onOpenTrip: (tripId: String) -> Unit = {},
     /** Récit 75: « Un sondage » of « + Ajouter », and the card « Sondages »; null while the module is off. */

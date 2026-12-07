@@ -50,6 +50,15 @@ class EventEditViewModelTest {
     }
 
     @Test
+    fun `« Ajouter » of the Planning opens a new event on the day touched, nothing changed yet`() {
+        val day = java.time.LocalDate.of(2026, 12, 24)
+        val state = EventEditViewModel(FakeEvents(), FakeMembers(), "adult1", null, prefillDate = day).editing()
+        assertTrue(state.isNew)
+        assertEquals(day, state.form.date)
+        assertFalse(state.hasChanges)
+    }
+
+    @Test
     fun `a child's new event is for themselves`() {
         assertEquals(EventTarget.ForSelf("kid1"), vm(FakeEvents(), me = "kid1").editing().form.target)
     }

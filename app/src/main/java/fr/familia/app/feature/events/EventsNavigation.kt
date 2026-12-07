@@ -64,6 +64,7 @@ fun NavGraphBuilder.eventsGraph(
             currentMember = currentMember,
             eventId = destination.eventId,
             prefillTitle = destination.title,
+            prefillDate = destination.date?.let(java.time.LocalDate::ofEpochDay),
             onDone = { confirmation ->
                 // A deleted event has no detail left: back to the planning.
                 val deleted = confirmation == Confirmation.Deleted
