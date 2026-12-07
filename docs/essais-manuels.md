@@ -3461,3 +3461,10 @@ Avant l'essai, il faut publier Firebase (règles, Storage et fonctions). Il faut
 1. Page d'un voyage → « 🌍 À savoir » : l'écran monte par-dessus la carte du voyage, comme « Valise » et « Documents ». Il n'y a plus de volet ouvert dans le volet.
 2. En haut : « À savoir » et le nom du voyage, puis les destinations (celle du jour en premier), puis Urgences, « Le saviez-vous ? », Langue et Monnaie.
 3. « Phrases utiles », « Monnaie » et « Tout savoir » ouvrent leurs écrans ; le retour revient sur « À savoir », puis sur la page du voyage.
+
+## Voyages : ceux qui partent sur la grande carte (07/12)
+
+1. Liste des voyages : sur la grande carte photo du prochain voyage (et sur celles d'« Ensuite »), en bas à droite, les ronds des participants du voyage (photo de profil, sinon l'initiale sur la couleur du membre), cerclés de blanc et qui se chevauchent un peu.
+2. Un voyage de 6 participants : 4 ronds puis une pastille blanche « +2 ».
+3. Ce sont les participants du voyage, pas tout le foyer. Toucher les ronds ouvre le voyage, comme le reste de la carte.
+4. TalkBack : la carte se lit comme avant (« … avec Inès, Hugo… »), les ronds ne sont pas lus à part.
