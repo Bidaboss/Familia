@@ -1,5 +1,19 @@
 package fr.familia.app.feature.trips.guest
 
+import androidx.compose.foundation.clickable
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.semantics.Role
+import fr.familia.app.core.data.TripEndFilm
+import fr.familia.app.core.data.TripEndFilms
+import fr.familia.app.core.data.TripFilm
+import fr.familia.app.core.data.TripFilms
+import fr.familia.app.core.photo.opensFullScreen
+import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.video.VideoPlayerSheet
+import fr.familia.app.core.video.VideoThumbnail
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -95,11 +109,22 @@ fun GuestTripRoute(container: AppContainer?, currentMember: Member, familyId: St
     LaunchedEffect(container) { myFamily = container?.let { familyTagOf(it, it.openFamilyId).name }.orEmpty() }
     val scope = rememberCoroutineScope()
     val uid = currentMember.uid
-    CompositionLocalProvider(LocalPhotoStorage provides (other?.photoStorage ?: LocalPhotoStorage.current)) {
+    val films by remember(other, tripId) {
+        other?.tripFilmRepository?.observe(tripId)?.safe(emptyList()) ?: flowOf(emptyList())
+    }.collectAsStateWithLifecycle(emptyList())
+    val endFilm by remember(other, tripId) {
+        other?.tripEndFilmRepository?.observe(tripId)?.safe(null) ?: flowOf(null)
+    }.collectAsStateWithLifecycle(null)
+    // Storage knows only the members of the trip's family: a guest's files come through the server.
+    val guestPhotos = remember(container, familyId, tripId) { container?.guestTripPhotos(familyId, tripId) }
+    CompositionLocalProvider(LocalPhotoStorage provides (guestPhotos ?: other?.photoStorage ?: LocalPhotoStorage.current)) {
         GuestTripScreen(
+            tripId = tripId,
             trip = trip,
             steps = steps,
             photos = photos,
+            films = films,
+            endFilm = endFilm,
             comments = comments.comments.map { GuestComment(it.id, it.authorName, it.text) },
             canComment = threadId != null && uid != null && commentsRepo != null,
             onBack = onBack,
@@ -140,15 +165,22 @@ private fun <T> Flow<T>.safe(fallback: T): Flow<T> = catch { e -> if (e is Cance
 data class GuestComment(val id: String, val author: String, val text: String)
 
 @Composable
-private fun GuestTripScreen(
+internal fun GuestTripScreen(
+    tripId: String,
     trip: Trip?,
     steps: List<TripStep>,
     photos: List<AlbumPhoto>,
+    films: List<TripFilm>,
+    endFilm: TripEndFilm?,
     comments: List<GuestComment>,
     canComment: Boolean,
     onBack: () -> Unit,
     onSend: (String) -> Unit,
 ) {
+    val fullScreen = rememberFullScreenPhotos()
+    var playing by remember { mutableStateOf<String?>(null) }
+    playing?.let { path -> VideoPlayerSheet(path, onClose = { playing = null }) }
+    val stills = photos.filterNot { it.isVideo }.map { it.photoPath }
     GlassPage(title = trip?.title.orEmpty(), onBack = onBack) { padding ->
         LazyColumn(
             Modifier.padding(padding).fillMaxSize(),
@@ -185,9 +217,35 @@ private fun GuestTripScreen(
                     item(key = "photos-$index") {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             row.forEach { photo ->
-                                StorageImage(photo.thumbnailPath, null, Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp)))
+                                val tile = Modifier.weight(1f).aspectRatio(1f).clip(RoundedCornerShape(12.dp))
+                                if (photo.isVideo) {
+                                    VideoThumbnail(photo.thumbnailPath, onPlay = { playing = photo.videoPath }, modifier = tile, durationMs = photo.videoMs)
+                                } else {
+                                    StorageImage(
+                                        photo.thumbnailPath,
+                                        null,
+                                        tile.opensFullScreen(fullScreen, stills, stills.indexOf(photo.photoPath).coerceAtLeast(0)),
+                                    )
+                                }
                             }
                             repeat(3 - row.size) { Box(Modifier.weight(1f)) }
+                        }
+                    }
+                }
+            }
+            if (films.isNotEmpty() || endFilm != null) {
+                item(key = "films-title") { SectionLabel(stringResource(R.string.guest_trip_films)) }
+                endFilm?.let { film ->
+                    item(key = "film-end") {
+                        GuestFilmRow(stringResource(R.string.guest_trip_end_film, film.authorName)) {
+                            playing = TripEndFilms.path(tripId, film.authorId)
+                        }
+                    }
+                }
+                films.sortedBy { it.day }.forEach { film ->
+                    item(key = "film-${film.id}") {
+                        GuestFilmRow(stringResource(R.string.guest_trip_film_day, frenchDate(film.day, "EEEE d MMMM"), film.authorName)) {
+                            playing = TripFilms.path(tripId, film.authorId, film.id)
                         }
                     }
                 }
@@ -222,5 +280,20 @@ private fun GuestTripScreen(
                 }
             }
         }
+    }
+}
+
+/** A film of the trip, a touch plays it (its file comes through the server, as the photos). */
+@Composable
+private fun GuestFilmRow(label: String, onPlay: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(RoundedCornerShape(16.dp)).creamGlass(16.dp)
+            .clickable(onClickLabel = stringResource(R.string.video_play), role = Role.Button, onClick = onPlay)
+            .padding(horizontal = 14.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(Icons.Filled.PlayArrow, contentDescription = null)
+        Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold)
     }
 }
