@@ -30,7 +30,8 @@ fun NavGraphBuilder.planningGraph(
         PlanningRoute(
             container = container,
             currentMember = currentMember,
-            onAddEvent = { navController.navigate(EventEditDestination()) },
+            // The day touched in the Planning is the new event's day (retour d'essai 07/12).
+            onAddEvent = { day -> navController.navigate(EventEditDestination(date = day?.toEpochDay())) },
             onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
             onOpenTrip = { id -> navController.navigate(TripDetailDestination(id)) },
             // « + Ajouter » and the card « Sondages » replace the buttons of the bar (récit 75).

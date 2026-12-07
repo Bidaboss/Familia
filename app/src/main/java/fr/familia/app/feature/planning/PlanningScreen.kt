@@ -56,8 +56,8 @@ fun PlanningScreen(
     /** « Partager » on a birthday (PRD, récit 31); hidden when null. */
     onShareBirthday: ((Birthday) -> Unit)? = null,
     initialMode: PlanningMode = PlanningMode.Week,
-    /** « + Ajouter » at the bottom (récit 75); null hides it. */
-    onAddEvent: (() -> Unit)? = null,
+    /** « + Ajouter » at the bottom (récit 75), with the day touched (null while it loads); null hides it. */
+    onAddEvent: ((day: LocalDate?) -> Unit)? = null,
     /** « Un sondage » in the choice of « + Ajouter »; null (module off) adds an event at once. */
     onAddPoll: (() -> Unit)? = null,
     /** The card « Sondages » at the top, while one is open; null hides it. */
@@ -73,6 +73,9 @@ fun PlanningScreen(
     onOpenOtherEvent: (familyId: String, eventId: String) -> Unit = { _, _ -> },
 ) {
     var choosing by rememberSaveable { mutableStateOf(false) }
+    // The day touched in the Planning (epoch day): a new event starts on it (retour d'essai 07/12).
+    var chosenDay by rememberSaveable { mutableStateOf<Long?>(null) }
+    val addEvent: (() -> Unit)? = onAddEvent?.let { add -> { add(chosenDay?.let(LocalDate::ofEpochDay)) } }
     val fab = rememberFabScroll()
     Box(modifier.fillMaxSize().nestedScroll(fab.connection)) {
         when (state) {
@@ -88,20 +91,21 @@ fun PlanningScreen(
                     custody = custody,
                     onFamilyFilter = onFamilyFilter,
                     onOpenOtherEvent = onOpenOtherEvent,
+                    onChosen = { chosenDay = it.toEpochDay() },
                     top = pollsCard.takeIf { onOpenPolls != null && polls.open > 0 },
                 )
             }
         }
-        if (onAddEvent != null && state !is PlanningUiState.Loading) {
+        if (addEvent != null && state !is PlanningUiState.Loading) {
             PlanningAddButton(
-                onClick = { if (onAddPoll == null) onAddEvent() else choosing = true },
+                onClick = { if (onAddPoll == null) addEvent() else choosing = true },
                 expanded = fab.expanded,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(FamiliaFabDefaults.Margin),
             )
         }
     }
-    if (choosing && onAddEvent != null && onAddPoll != null) {
-        PlanningAddSheet(onEvent = onAddEvent, onPoll = onAddPoll, onDismiss = { choosing = false })
+    if (choosing && addEvent != null && onAddPoll != null) {
+        PlanningAddSheet(onEvent = addEvent, onPoll = onAddPoll, onDismiss = { choosing = false })
     }
 }
 

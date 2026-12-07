@@ -9,6 +9,7 @@ import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.feature.polls.PollsSummary
 import org.junit.Assert.assertEquals
 import org.junit.Rule
+import java.time.LocalDate
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -63,6 +64,30 @@ class PlanningAddTest {
         compose.onAllNodesWithText("Un sondage").assertCountEquals(0)
         compose.onAllNodesWithText("Sondages").assertCountEquals(0)
         assertEquals(listOf("event"), done)
+    }
+
+    @Test
+    fun `« Ajouter » starts the new event on the day touched in the Planning`() {
+        val days = mutableListOf<LocalDate?>()
+        compose.setContent {
+            FamiliaTheme {
+                PlanningScreen(previewPlanning(), {}, null, {}, onAddEvent = { days += it }, startDay = LocalDate.of(2026, 12, 24))
+            }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("Ajouter", useUnmergedTree = true).performClick()
+        assertEquals(listOf(LocalDate.of(2026, 12, 24)), days)
+    }
+
+    @Test
+    fun `untouched, « Ajouter » starts the new event today`() {
+        val days = mutableListOf<LocalDate?>()
+        compose.setContent {
+            FamiliaTheme { PlanningScreen(previewPlanning(), {}, null, {}, onAddEvent = { days += it }) }
+        }
+        compose.waitForIdle()
+        compose.onNodeWithText("Ajouter", useUnmergedTree = true).performClick()
+        assertEquals(listOf(previewPlanning().today), days)
     }
 
     @Test

@@ -44,6 +44,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -132,9 +133,13 @@ fun PlanningV2(
     /** Plusieurs familles (récit 145): « Les deux » or one family, and an event of another family. */
     onFamilyFilter: (String?) -> Unit = {},
     onOpenOtherEvent: (familyId: String, eventId: String) -> Unit = { _, _ -> },
+    /** The day touched, each time it changes (today at first): « + Ajouter » starts a new event on it. */
+    onChosen: (LocalDate) -> Unit = {},
 ) {
     var mode by rememberSaveable { mutableStateOf(initialMode) }
     var chosen by rememberSaveable { mutableLongStateOf(state.today.toEpochDay()) }
+    val chosenNow by rememberUpdatedState(onChosen)
+    LaunchedEffect(chosen) { chosenNow(LocalDate.ofEpochDay(chosen)) }
     LaunchedEffect(startDay) {
         if (startDay != null) {
             mode = PlanningMode.Week

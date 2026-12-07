@@ -53,6 +53,8 @@ class EventEditViewModel(
     private val today: () -> LocalDate = LocalDate::now,
     /** A new event's title already written (« Créer l'événement » of « À qui le tour ? », récit 58). */
     private val prefillTitle: String? = null,
+    /** A new event's day already chosen: the day touched in the Planning (retour d'essai 07/12). */
+    private val prefillDate: LocalDate? = null,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<EventEditUiState>(EventEditUiState.Loading)
@@ -118,7 +120,7 @@ class EventEditViewModel(
         initialForm = when {
             existing != null && occurrenceOf != null -> EventForm.from(existing, occurrenceOf)
             existing != null -> EventForm.from(existing)
-            else -> EventForm(title = prefillTitle.orEmpty().take(MAX_TITLE), target = allowed.first())
+            else -> EventForm(title = prefillTitle.orEmpty().take(MAX_TITLE), date = prefillDate, target = allowed.first())
         }.withCurrentHousehold(family)
         val draft = savedState?.let { restoreDraft(it) }
             ?.takeIf { d -> d.target == null || choices.any { it.target == d.target } }
