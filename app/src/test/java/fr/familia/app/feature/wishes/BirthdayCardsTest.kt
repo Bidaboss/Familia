@@ -173,7 +173,7 @@ class BirthdayCardsTest {
     }
 
     @Test
-    fun `a parent likes for their child; another member, or Voir comme, never`() = runTest {
+    fun `a parent likes for their child, another member or Voir comme never`() = runTest {
         val kid = member("kid1", LocalDate.of(2015, 11, 21)).copy(profile = MemberProfile.ChildWithApp, parentIds = listOf("ines"))
         val cards = Cards()
         cards.all.value = listOf(BirthdayCard("kid1", "noe", "Noé", "Bravo", 2026))
