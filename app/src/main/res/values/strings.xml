@@ -245,7 +245,8 @@
     <string name="families_name_root_title">Nommer ta famille actuelle</string>
     <string name="families_rename">Renommer</string>
     <string name="families_add_existing">Ajouter un membre existant à %1$s</string>
-    <string name="families_add_existing_none">Tous les adultes avec une adresse sont déjà dans cette famille.</string>
+    <string name="families_add_existing_none">Tous les membres des autres familles sont déjà dans celle-ci.</string>
+    <string name="families_add_existing_parents">Ses parents dans cette famille</string>
     <string name="families_add_existing_household">Dans quel foyer ?</string>
     <string name="families_add_existing_action">Ajouter</string>
     <string name="families_added_existing">%1$s fait maintenant partie de %2$s.</string>

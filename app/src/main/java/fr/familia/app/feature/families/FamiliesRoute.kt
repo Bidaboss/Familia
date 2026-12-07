@@ -87,7 +87,12 @@ fun FamiliesRoute(container: AppContainer?, currentMember: Member, onBack: () ->
                     }
                     family?.members.orEmpty().map { ExistingCandidate(other.id, other.name, it) }
                 }
-                adding = AddingTo(card, existingCandidates(others, target.members.mapNotNull { it.email }.toSet()), target.households)
+                adding = AddingTo(
+                    card,
+                    existingCandidates(others, target.members.map { it.id }.toSet(), target.members.mapNotNull { it.email }.toSet()),
+                    target.households,
+                    target.members.filter { it.profile == fr.familia.app.core.model.MemberProfile.Adult },
+                )
                 null
             }
         },
@@ -99,10 +104,11 @@ fun FamiliesRoute(container: AppContainer?, currentMember: Member, onBack: () ->
             familyName = to.card.name,
             candidates = to.candidates,
             households = to.households,
-            onConfirm = { c, household ->
+            adults = to.adults,
+            onConfirm = { c, household, parentIds ->
                 adding = null
                 run {
-                    if (repository?.addExistingMember(c.familyId, to.card.id, c.member, household) == true) {
+                    if (repository?.addExistingMember(c.familyId, to.card.id, c.member, household, parentIds) == true) {
                         addedText.replace("{1}", c.member.firstName).replace("{2}", to.card.name)
                     } else {
                         alreadyText
@@ -118,4 +124,5 @@ private class AddingTo(
     val card: fr.familia.app.core.family.FamilyCard,
     val candidates: List<ExistingCandidate>,
     val households: List<fr.familia.app.core.model.Household>,
+    val adults: List<Member>,
 )

@@ -51,11 +51,17 @@ interface FamiliesRepository {
     suspend fun deleteFamily(id: String, owner: Member): Boolean = false
 
     /**
-     * Puts [member], an adult of the family [fromFamilyId], in the family [toFamilyId], in its
-     * household [householdId] (récit 145: one account, one card; role and household per family).
-     * False when the member is already there or has no address.
+     * Puts [member], of the family [fromFamilyId], in the family [toFamilyId], in its household
+     * [householdId], with the same id (récit 145: one account, one card; role and household per
+     * family). A child comes with [parentIds], adults of the target. False when already there.
      */
-    suspend fun addExistingMember(fromFamilyId: String, toFamilyId: String, member: Member, householdId: String): Boolean = false
+    suspend fun addExistingMember(
+        fromFamilyId: String,
+        toFamilyId: String,
+        member: Member,
+        householdId: String,
+        parentIds: List<String> = emptyList(),
+    ): Boolean = false
 }
 
 class FirestoreFamiliesRepository(private val root: FamilyRoot) : FamiliesRepository {
@@ -148,10 +154,19 @@ class FirestoreFamiliesRepository(private val root: FamilyRoot) : FamiliesReposi
         return family.id
     }
 
-    override suspend fun addExistingMember(fromFamilyId: String, toFamilyId: String, member: Member, householdId: String): Boolean {
-        val email = member.email ?: return false
+    override suspend fun addExistingMember(
+        fromFamilyId: String,
+        toFamilyId: String,
+        member: Member,
+        householdId: String,
+        parentIds: List<String>,
+    ): Boolean {
+        val email = member.email
+        val adult = member.profile == MemberProfile.Adult
+        if (!adult && parentIds.isEmpty()) return false
         val to = folderOf(toFamilyId)
-        if (db.collection("${to}memberEmails").document(email).get().metered("FirestoreFamiliesRepository:existing").await().exists()) return false
+        if (db.collection("${to}members").document(member.id).get().metered("FirestoreFamiliesRepository:existing").await().exists()) return false
+        if (email != null && db.collection("${to}memberEmails").document(email).get().metered("FirestoreFamiliesRepository:existing").await().exists()) return false
         val batch = db.batch()
         batch.set(
             db.collection("${to}members").document(member.id),
@@ -160,18 +175,19 @@ class FirestoreFamiliesRepository(private val root: FamilyRoot) : FamiliesReposi
                 put("email", email)
                 put("birthDate", member.birthDate?.toString())
                 put("householdId", householdId)
-                put("profile", MemberProfile.Adult.firestoreValue)
+                put("profile", member.profile.firestoreValue)
                 put("isAdmin", false)
-                put("parentIds", emptyList<String>())
+                put("parentIds", if (adult) emptyList() else parentIds.take(4))
                 put("uid", null)
                 member.colorIndex?.let { put("colorIndex", it) }
-                member.phone?.let { put("phone", it) }
+                // Rules: a phone for an adult only.
+                if (adult) member.phone?.let { put("phone", it) }
                 member.nickname?.let { put("nickname", it) }
             },
         )
-        batch.set(db.collection("${to}memberEmails").document(email), mapOf("memberId" to member.id))
+        if (email != null) batch.set(db.collection("${to}memberEmails").document(email), mapOf("memberId" to member.id))
         // familyAccess lists the families other than today's: the family of today has its own index.
-        if (toFamilyId != FamilyRoot.ROOT_FAMILY) {
+        if (email != null && toFamilyId != FamilyRoot.ROOT_FAMILY) {
             batch.set(db.collection("familyAccess").document(email), mapOf("families" to FieldValue.arrayUnion(toFamilyId)), SetOptions.merge())
         }
         batch.commit().await()
