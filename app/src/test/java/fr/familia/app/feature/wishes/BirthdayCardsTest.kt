@@ -59,6 +59,9 @@ class BirthdayCardsTest {
         override suspend fun remove(card: BirthdayCard) {
             all.value = all.value.filterNot { it.id == card.id }
         }
+        override suspend fun setLike(card: BirthdayCard, byId: String?) {
+            all.value = all.value.map { if (it.id == card.id) it.copy(likedBy = byId) else it }
+        }
     }
 
     private class News(private val createdAt: Instant?) : GoodNewsRepository {
@@ -154,5 +157,36 @@ class BirthdayCardsTest {
         assertEquals(listOf("Bravo"), vm.uiState.value.cards.map { it.text })
         assertFalse(vm.uiState.value.canWrite)
         assertFalse(vm.uiState.value.isEmpty)
+    }
+
+    @Test
+    fun `the person puts and takes back the heart of a card, signed by them`() = runTest {
+        val cards = Cards()
+        cards.all.value = listOf(BirthdayCard("camille", "ines", "Inès", "Bravo", 2026))
+        val vm = BirthdayCardsViewModel(cards, News(now), camille, camille, today, clock = { now })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertTrue(vm.uiState.value.canLike)
+        vm.toggleLike(vm.uiState.value.cards.single())
+        assertEquals("camille", vm.uiState.value.cards.single().likedBy)
+        vm.toggleLike(vm.uiState.value.cards.single())
+        assertNull(vm.uiState.value.cards.single().likedBy)
+    }
+
+    @Test
+    fun `a parent likes for their child, another member or Voir comme never`() = runTest {
+        val kid = member("kid1", LocalDate.of(2015, 11, 21)).copy(profile = MemberProfile.ChildWithApp, parentIds = listOf("ines"))
+        val cards = Cards()
+        cards.all.value = listOf(BirthdayCard("kid1", "noe", "Noé", "Bravo", 2026))
+        val parent = BirthdayCardsViewModel(cards, News(now), ines, kid, today, clock = { now })
+        val other = BirthdayCardsViewModel(cards, News(now), member("noe"), kid, today, clock = { now })
+        val viewAs = BirthdayCardsViewModel(cards, News(now), ines, kid, today, mayWrite = false, clock = { now })
+        for (vm in listOf(parent, other, viewAs)) backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertTrue(parent.uiState.value.canLike)
+        assertFalse(other.uiState.value.canLike)
+        assertFalse(viewAs.uiState.value.canLike)
+        other.toggleLike(cards.all.value.single())
+        assertNull(cards.all.value.single().likedBy)
+        parent.toggleLike(cards.all.value.single())
+        assertEquals("ines", cards.all.value.single().likedBy)
     }
 }

@@ -8,6 +8,7 @@ import fr.familia.app.core.data.WRITE_WAIT_MILLIS
 import fr.familia.app.core.data.writeOrQueue
 import fr.familia.app.core.model.BirthdayCard
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.caresFor
 import fr.familia.app.core.model.nextBirthday
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -35,6 +36,10 @@ data class BirthdayCardsState(
     val mine: BirthdayCard? = null,
     val saving: Boolean = false,
     val failed: Boolean = false,
+    /** « J'aime » (récit 149): the person, or who looks after a child, may put a heart on each card. */
+    val canLike: Boolean = false,
+    /** The heart did not reach the server. */
+    val likeFailed: Boolean = false,
 ) {
     val isEmpty: Boolean get() = cards.isEmpty() && !canWrite
 }
@@ -66,9 +71,11 @@ class BirthdayCardsViewModel(
     /** Last, so the tests can give it as a trailing lambda. */
     private val clock: () -> Instant = Instant::now,
 ) : ViewModel() {
+    private val canLike = mayWrite && (me.id == person.id || caresFor(me, person))
     private val year = birthdayYear ?: BirthdayWishes.lastBirthdayYear(person.birthDate, today)
     private val saving = MutableStateFlow(false)
     private val failed = MutableStateFlow(false)
+    private val likeFailed = MutableStateFlow(false)
 
     private fun <T> Flow<T>.orElse(value: T): Flow<T> = catch { e -> if (e is CancellationException) throw e else emit(value) }
 
@@ -82,8 +89,8 @@ class BirthdayCardsViewModel(
             goodNews.observePost(BirthdayCard.newsId(year, person.id)).map { BirthdayWishes.isOpen(it?.createdAt, clock()) }.orElse(false)
         }
 
-    val uiState: StateFlow<BirthdayCardsState> = combine(list, open, saving, failed) { l, o, s, f ->
-        BirthdayCardsState(cards = l, canWrite = o, mine = l.firstOrNull { it.authorId == me.id }, saving = s, failed = f)
+    val uiState: StateFlow<BirthdayCardsState> = combine(list, open, saving, failed, likeFailed) { l, o, s, f, lf ->
+        BirthdayCardsState(cards = l, canWrite = o, mine = l.firstOrNull { it.authorId == me.id }, saving = s, failed = f, canLike = canLike, likeFailed = lf)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BirthdayCardsState())
 
     /** Sends my card, or changes it. */
@@ -100,6 +107,19 @@ class BirthdayCardsViewModel(
         val repo = cards ?: return
         val mine = uiState.value.mine ?: return
         write { repo.remove(mine) }
+    }
+
+    /** Puts the heart of [card], or takes it back (récit 149). Offline it shows at once and waits for the network. */
+    fun toggleLike(card: BirthdayCard) {
+        val repo = cards ?: return
+        if (!canLike) return
+        likeFailed.value = false
+        viewModelScope.launch {
+            val ok = writeOrQueue(viewModelScope, writeTimeoutMillis, onLateFailure = { likeFailed.value = true }) {
+                repo.setLike(card, if (card.liked) null else me.id)
+            }
+            if (!ok) likeFailed.value = true
+        }
     }
 
     private fun write(block: suspend () -> Unit) {

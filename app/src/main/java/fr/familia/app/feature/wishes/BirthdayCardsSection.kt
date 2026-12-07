@@ -9,6 +9,14 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Cake
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.semantics.contentDescription
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.feature.gifts.giftAccent
 import androidx.compose.material3.MaterialTheme
@@ -62,27 +70,74 @@ fun BirthdayCardsSection(container: AppContainer?, currentMember: Member, person
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    BirthdayCardsContent(state, person.firstName, viewModel::send, viewModel::remove)
+    BirthdayCardsContent(state, person.firstName, viewModel::send, viewModel::remove, viewModel::toggleLike)
 }
 
 @Composable
-fun BirthdayCardsContent(state: BirthdayCardsState, firstName: String, onSend: (String) -> Unit, onRemove: () -> Unit) {
+fun BirthdayCardsContent(
+    state: BirthdayCardsState,
+    firstName: String,
+    onSend: (String) -> Unit,
+    onRemove: () -> Unit,
+    /** « J'aime » on a card (récit 149), for the person or who looks after a child. */
+    onLike: (BirthdayCard) -> Unit = {},
+) {
     if (state.isEmpty) return
     // One tile, like the sections of the redone screens (refonte globale, lot 2).
     FormTile(Icons.Outlined.Cake, stringResource(R.string.wishes_title), accent = giftAccent()) {
         if (state.canWrite) Composer(state, firstName, onSend, onRemove)
-        state.cards.forEach { WishCard(it) }
+        state.cards.forEach { WishCard(it, onLike = if (state.canLike) ({ onLike(it) }) else null) }
+        if (state.likeFailed) {
+            Text(stringResource(R.string.wishes_like_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
+        }
     }
 }
 
 @Composable
-fun WishCard(card: BirthdayCard) {
+fun WishCard(card: BirthdayCard, onLike: (() -> Unit)? = null) {
     ClayCard(Modifier.fillMaxWidth(), tint = ClayTint.Birthday) {
-        Text(card.text, style = MaterialTheme.typography.bodyLarge)
-        Text(
-            stringResource(R.string.wishes_from, card.authorName),
-            style = MaterialTheme.typography.labelLarge,
-            color = FamiliaClay.colors.onTintVariant(ClayTint.Birthday),
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(card.text, style = MaterialTheme.typography.bodyLarge)
+                Text(
+                    stringResource(R.string.wishes_from, card.authorName),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = FamiliaClay.colors.onTintVariant(ClayTint.Birthday),
+                )
+            }
+            WishHeart(card, onLike)
+        }
+    }
+}
+
+/**
+ * The one heart of a card (récit 149): a tap puts or takes it back, for who may; the others only see
+ * it once put. Never a count, never the six reactions of the gazette.
+ */
+@Composable
+private fun WishHeart(card: BirthdayCard, onLike: (() -> Unit)?) {
+    // Red like the heart of a favorite recipe.
+    val red = MaterialTheme.colorScheme.error
+    if (onLike != null) {
+        val label = stringResource(if (card.liked) R.string.wishes_unlike else R.string.wishes_like, card.authorName)
+        IconToggleButton(
+            checked = card.liked,
+            onCheckedChange = { onLike() },
+            modifier = Modifier.size(56.dp).semantics { contentDescription = label },
+        ) {
+            Icon(
+                if (card.liked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                contentDescription = null,
+                tint = if (card.liked) red else FamiliaClay.colors.onTintVariant(ClayTint.Birthday),
+                modifier = Modifier.size(28.dp),
+            )
+        }
+    } else if (card.liked) {
+        Icon(
+            Icons.Filled.Favorite,
+            contentDescription = stringResource(R.string.wishes_liked),
+            tint = red,
+            modifier = Modifier.padding(start = 8.dp).size(24.dp),
         )
     }
 }

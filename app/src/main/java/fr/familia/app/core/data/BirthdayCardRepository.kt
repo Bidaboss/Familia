@@ -13,4 +13,7 @@ interface BirthdayCardRepository {
 
     /** Removes one's own card. */
     suspend fun remove(card: BirthdayCard)
+
+    /** Puts the heart of [card], signed [byId], or takes it back with null (récit 149). */
+    suspend fun setLike(card: BirthdayCard, byId: String?)
 }

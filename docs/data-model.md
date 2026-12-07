@@ -246,10 +246,14 @@ Une carte de vœux par membre et par anniversaire, derrière le module `birthday
 | `text` | texte, 1 à 280 caractères | Le mot de la carte. |
 | `year` | entier | L'année de l'anniversaire. |
 | `createdAt`, `updatedAt` | horodatages serveur | |
+| `likedBy` | id de membre ou `null`, facultatif | « J'aime » (récit 149) : qui a mis le cœur, la personne fêtée ou un adulte qui s'occupe de l'enfant (`caresFor`). |
+| `likeNoticed` | booléen, serveur seul | L'auteur a déjà été prévenu du cœur : un cœur retiré puis remis ne le prévient pas deux fois. |
 
 Droits : toute la famille lit les cartes (la fiche de la personne, la Bonne nouvelle du jour). Un membre écrit la sienne seulement le jour J, c'est-à-dire dans les 24 h qui suivent la Bonne nouvelle `goodNews/birthday-{AAAA}-{forMemberId}`. L'auteur change le texte ou retire sa carte ; personne d'autre n'y touche. L'appli ne montre jamais combien il y en a, ni qui n'en a pas envoyé, et il n'y a aucune relance (avis EXPERT n° 11).
 
 Le jour J, la tâche de 10 h (`birthdayGiftReminders`) publie la Bonne nouvelle de Familia (`birthdayOf`, sans photo, `authorId` = `familia`), une seule fois, puis prévient la famille qui a l'appli, sauf la personne et ceux qui ont coupé `birthdayWishes` : « C'est l'anniversaire de Camille », « Envoie-lui tes vœux. » (canal `birthdays`, donnée `birthdayOf`). Chaque carte prévient la personne fêtée (`onBirthdayCardWritten`) avec les prénoms de tous ceux qui ont écrit ce jour-là, jamais un nombre ; les avis du jour portent la même étiquette (`birthdayCards-{AAAA}`) et se remplacent sur le téléphone. Quand un membre part, ses cartes écrites et reçues sont effacées.
+
+« J'aime » (récit 149) : la personne fêtée, ou pour un enfant ses adultes responsables et le chef de son foyer (`caresFor`), met ou retire un seul cœur sur chaque carte reçue (`likedBy` seul change, signé de son id). Le premier cœur d'une carte prévient son auteur (`onBirthdayCardLikedTrigger`) : « Camille a aimé ta carte de vœux », canal `birthdays`, donnée `birthdayOf`. Une seule fois par carte, jamais pour son propre cœur, jamais un enfant sans l'appli ; la nuit (22 h à 8 h) attend 8 h, mais pas de plafond de 3 par heure (`uncapped`). Les six réactions de la gazette ne s'appliquent pas aux cartes.
 
 Dans l'appli (`feature/wishes`), les cartes du dernier anniversaire s'affichent sur la fiche de la personne, en cartes Argile, sans compte. Le champ « Écris un mot à … » n'apparaît que le jour J, sur la fiche d'un autre, hors « Voir comme ». Le toucher d'un avis (`birthdayOf`) ouvre la fiche ; les avis de même étiquette (`notificationTag`) se remplacent aussi quand l'appli est ouverte.
 

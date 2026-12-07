@@ -3440,6 +3440,10 @@
     <string name="wishes_remove">Retirer ma carte</string>
     <string name="wishes_from">De %1$s</string>
     <string name="wishes_failed">La carte n\'est pas partie. Vérifie ta connexion et réessaie.</string>
+    <string name="wishes_like">Aimer la carte de %1$s</string>
+    <string name="wishes_unlike">Ne plus aimer la carte de %1$s</string>
+    <string name="wishes_liked">Carte aimée</string>
+    <string name="wishes_like_failed">Ton cœur n\'est pas parti. Vérifie ta connexion et réessaie.</string>
     <string name="year_ago_title">Il y a un an</string>
     <string name="year_ago_news">Une actualité de %1$s</string>
     <string name="year_ago_title_years">Il y a %1$d ans</string>

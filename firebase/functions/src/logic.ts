@@ -92,6 +92,8 @@ export interface Notice {
   newPost?: boolean;
   /** « Inès a réagi à ta publication » (récit 147). */
   reaction?: boolean;
+  /** Keeps the night and the settings, but is never held back by the cap of 3 an hour (récit 149). */
+  uncapped?: boolean;
 }
 
 export type ChangeKind = 'added' | 'edited' | 'deleted';

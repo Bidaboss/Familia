@@ -304,6 +304,7 @@ class ReadOnlyBirthdayCardRepository(private val inner: BirthdayCardRepository, 
     override fun observeFor(memberId: String, year: Int): Flow<List<BirthdayCard>> = inner.observeFor(memberId, year)
     override suspend fun save(card: BirthdayCard, isNew: Boolean) = guard.refuse()
     override suspend fun remove(card: BirthdayCard) = guard.refuse()
+    override suspend fun setLike(card: BirthdayCard, byId: String?) = guard.refuse()
 }
 
 class ReadOnlyGoodNewsRepository(private val inner: GoodNewsRepository, private val guard: ViewAsGuard) : GoodNewsRepository {
