@@ -3,7 +3,7 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { Timestamp, deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
-import { ADULT, NEIGHBOUR, OTHER_ADULT, STRANGER, as, createEnv, seed } from './helpers.mjs';
+import { ADULT, NEIGHBOUR, OTHER_ADULT, SECOND_ADMIN, STRANGER, adultDoc, as, createEnv, seed } from './helpers.mjs';
 
 let env;
 before(async () => { env = await createEnv(); });
@@ -87,5 +87,35 @@ describe('birthday cards', () => {
       householdId: 'h1', mentionIds: [], reactions: {}, hiddenByIds: [], birthdayOf: ADULT.memberId,
       createdAt: serverTimestamp(), updatedAt: serverTimestamp(),
     }));
+  });
+
+  // Récit 149: one heart per card, put by the person or by who looks after a child (caresFor).
+  async function written(forId, by) {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      if (forId === 'kid1') {
+        await setDoc(doc(ctx.firestore(), 'members/kid1'), adultDoc({ memberId: 'kid1', email: 'kid1@example.com' }, { profile: 'childWithApp', parentIds: [ADULT.memberId] }));
+      }
+      await setDoc(doc(ctx.firestore(), `birthdayCards/${cardId(by, forId)}`), { ...card(by, { forMemberId: forId }), createdAt: Timestamp.now(), updatedAt: Timestamp.now() });
+    });
+    return cardId(by, forId);
+  }
+
+  test('the person puts and takes back a heart, signed by them; nobody else does', async () => {
+    const id = await written(ADULT.memberId, OTHER_ADULT);
+    await assertSucceeds(updateDoc(doc(as(env, ADULT), `birthdayCards/${id}`), { likedBy: ADULT.memberId }));
+    await assertSucceeds(updateDoc(doc(as(env, ADULT), `birthdayCards/${id}`), { likedBy: null }));
+    await assertFails(updateDoc(doc(as(env, ADULT), `birthdayCards/${id}`), { likedBy: OTHER_ADULT.memberId }));
+    await assertFails(updateDoc(doc(as(env, ADULT), `birthdayCards/${id}`), { likedBy: ADULT.memberId, text: 'Changé' }));
+    await assertFails(updateDoc(doc(as(env, ADULT), `birthdayCards/${id}`), { likedBy: ADULT.memberId, likeNoticed: true }));
+    await assertFails(updateDoc(doc(as(env, OTHER_ADULT), `birthdayCards/${id}`), { likedBy: OTHER_ADULT.memberId }));
+    await assertFails(updateDoc(doc(as(env, NEIGHBOUR), `birthdayCards/${id}`), { likedBy: NEIGHBOUR.memberId }));
+  });
+
+  test('on a child\'s card, its parent and the chef of its household put the heart, another adult does not', async () => {
+    const id = await written('kid1', OTHER_ADULT);
+    await assertSucceeds(updateDoc(doc(as(env, ADULT), `birthdayCards/${id}`), { likedBy: ADULT.memberId }));
+    await assertSucceeds(updateDoc(doc(as(env, SECOND_ADMIN), `birthdayCards/${id}`), { likedBy: SECOND_ADMIN.memberId }));
+    await assertFails(updateDoc(doc(as(env, NEIGHBOUR), `birthdayCards/${id}`), { likedBy: NEIGHBOUR.memberId }));
+    await assertFails(updateDoc(doc(as(env, OTHER_ADULT), `birthdayCards/${id}`), { likedBy: OTHER_ADULT.memberId }));
   });
 });

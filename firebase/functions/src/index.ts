@@ -70,7 +70,7 @@ import { GazetteCommentData, GazettePostNoticeData, notifyGazetteComment, notify
 import { deleteGoodNewsComments, GoodNewsCommentData, onGoodNewsCommentCreated, onGoodNewsCommentDeleted } from './goodNewsComments';
 import { orphanReportDue, reportOrphanGoodNewsPhotos, type StoredFile } from './orphanPhotos';
 import { capBursts, deleteQuietQueueOf, PRIVATE_CHANNELS, sendBurstHeld, sendHeldNotices } from './prefs';
-import { deleteBirthdayCardsOf, onBirthdayCardCreated, startBirthdays, type BirthdayCard } from './birthdayWishes';
+import { deleteBirthdayCardsOf, onBirthdayCardCreated, onBirthdayCardLiked, startBirthdays, type BirthdayCard } from './birthdayWishes';
 import { deleteWelcomeOf, isFirstSignIn, sendQueuedWelcomes, welcomeMember } from './welcome';
 import { deleteCheersOf, deleteMomentsOf } from './thinkOfMe';
 import { unshareDocuments } from './documentsShared';
@@ -570,6 +570,15 @@ export const onMomentDeleted = onDocumentDeleted('moments/{momentId}', async (ev
 export const onBirthdayCardWritten = onDocumentCreated('birthdayCards/{cardId}', async (event) => {
   const card = event.data?.data() as BirthdayCard | undefined;
   if (card) await onBirthdayCardCreated(getFirestore(), send, card);
+});
+
+// A heart on a card of vœux tells its author (récit 149).
+export const onBirthdayCardLikedTrigger = onDocumentUpdated('birthdayCards/{cardId}', async (event) => {
+  await onBirthdayCardLiked(
+    getFirestore(), send, event.params.cardId,
+    event.data?.before.data() as BirthdayCard | undefined,
+    event.data?.after.data() as BirthdayCard | undefined,
+  );
 });
 
 // La bienvenue (récit 43): the first sign-in of a member links their Google account (uid).

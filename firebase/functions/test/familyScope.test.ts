@@ -9,9 +9,11 @@ import { getStorage as adminStorage } from 'firebase-admin/storage';
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import {
   asFamily, familyMessage, getFirestore, inFamily, inRootFamily, otherFamilies, scopedBucket, scopedFirestore, twinOf,
-  onDocumentCreated as scopedOnDocumentCreated,
+  onDocumentCreated as scopedOnDocumentCreated, onDocumentUpdated as scopedOnDocumentUpdated,
 } from '../src/familyScope';
 import { sendMyReminders, type ReminderNotice } from '../src/reminders';
+import { onBirthdayCardLiked } from '../src/birthdayWishes';
+import type { Notice } from '../src/logic';
 
 describe('familyScope, without the emulator', () => {
   test('the paths of another family, the shared collections at the root', () => {
@@ -40,6 +42,9 @@ describe('familyScope, without the emulator', () => {
     const twin = twinOf(fn) as { __endpoint: { eventTrigger: { eventFilterPathPatterns: { document: string } } } };
     assert.equal(twin.__endpoint.eventTrigger.eventFilterPathPatterns.document, 'families/{fid}/events/{eventId}');
     assert.equal(twinOf(onDocumentCreated('events/{eventId}', async () => {})), null);
+    // Récit 149: the heart on a card of vœux has its twin too.
+    const liked = twinOf(scopedOnDocumentUpdated('birthdayCards/{cardId}', async () => {})) as typeof twin;
+    assert.equal(liked.__endpoint.eventTrigger.eventFilterPathPatterns.document, 'families/{fid}/birthdayCards/{cardId}');
   });
 });
 
@@ -91,5 +96,22 @@ describe('familyScope against the emulator', () => {
     assert.equal(await asFamily('f2', () => sendMyReminders(getFirestore(), send, at14)), 1);
     assert.deepEqual(sent.map(([t]) => t), ['phone-f2']);
     assert.equal((await db.collection('remindersSent').get()).size, 0);
+  });
+
+  test('a heart on a card of family f2 tells its author in f2, never in the family of today', async () => {
+    await db.recursiveDelete(db.collection('birthdayCards'));
+    for (const prefix of ['', 'families/f2/']) {
+      await db.doc(`${prefix}members/camille`).set({ firstName: 'camille', profile: 'adult' });
+      await db.doc(`${prefix}members/ines`).set({ firstName: 'ines', profile: 'adult' });
+      await db.doc(`${prefix}members/ines/devices/phone-${prefix ? 'f2' : 'root'}`).set({});
+    }
+    const card = { forMemberId: 'camille', authorId: 'ines', authorName: 'ines', text: 'Bravo', year: 2026 };
+    await db.doc('families/f2/birthdayCards/2026-camille-ines').set({ ...card, likedBy: 'camille' });
+    const sent: [string, Notice][] = [];
+    const send = async (token: string, notice: Notice) => { sent.push([token, notice]); return 'ok' as const; };
+    assert.equal(await asFamily('f2', () => onBirthdayCardLiked(getFirestore(), send, '2026-camille-ines', card, { ...card, likedBy: 'camille' })), true);
+    assert.deepEqual(sent.map(([t]) => t), ['phone-f2']);
+    assert.equal((await db.doc('families/f2/birthdayCards/2026-camille-ines').get()).get('likeNoticed'), true);
+    assert.equal((await db.collection('birthdayCards').get()).size, 0);
   });
 });

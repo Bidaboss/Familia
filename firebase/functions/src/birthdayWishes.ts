@@ -7,6 +7,7 @@
 
 import type { Firestore } from 'firebase-admin/firestore';
 import { nextBirthday } from './gifts';
+import { preview } from './goodNews';
 import { parisDay, type Notice } from './logic';
 import { notify, type Sender } from './store';
 
@@ -18,6 +19,10 @@ export interface BirthdayCard {
   authorName: string;
   text: string;
   year: number;
+  /** « J'aime » (récit 149): who put the heart, the person or one who looks after them; absent or null otherwise. */
+  likedBy?: string | null;
+  /** Set by the server once the author was told of the heart: a heart taken back and put again tells nobody twice. */
+  likeNoticed?: boolean;
 }
 
 export function birthdayNewsId(year: number, memberId: string): string {
@@ -106,6 +111,49 @@ export async function onBirthdayCardCreated(db: Firestore, send: Sender, card: B
     .sort((a, b) => a.createTime.toMillis() - b.createTime.toMillis())
     .map((c) => String(c.get('authorName') ?? ''));
   await notify(db, send, [card.forMemberId], cardsNotice(card.forMemberId, card.year, authors));
+  return true;
+}
+
+/** « Camille a aimé ta carte de vœux » to its author (récit 149), and the start of the card. */
+export function likeNotice(firstName: string, card: BirthdayCard): Notice {
+  return {
+    channel: 'birthdays',
+    title: `${firstName} a aimé ta carte de vœux`,
+    body: `❤️ ${preview(card.text)}`,
+    birthdayOf: card.forMemberId,
+    tag: `birthdayLike-${card.year}-${card.forMemberId}`,
+    // The night waits for 8 h (deliver), but no cap of 3 an hour: a heart is never held back.
+    uncapped: true,
+  };
+}
+
+/**
+ * A heart put on a card (récit 149): its author is told, once per card, never of their own heart (a
+ * parent who wrote to their child and likes the card for them) and never a child without the app.
+ * Returns true when the author was told.
+ */
+export async function onBirthdayCardLiked(
+  db: Firestore,
+  send: Sender,
+  cardId: string,
+  before: BirthdayCard | undefined,
+  after: BirthdayCard | undefined,
+): Promise<boolean> {
+  const liker = after?.likedBy;
+  if (!after || !liker || before?.likedBy || after.likeNoticed) return false;
+  const ref = db.collection('birthdayCards').doc(cardId);
+  // Marked first, in a transaction: two hearts in a row, or a second run, tell the author once.
+  const first = await db.runTransaction(async (tx) => {
+    const now = await tx.get(ref);
+    if (!now.exists || now.get('likeNoticed') === true || !now.get('likedBy')) return false;
+    tx.update(ref, { likeNoticed: true });
+    return true;
+  });
+  if (!first || liker === after.authorId) return false;
+  const [author, person] = await Promise.all([db.doc(`members/${after.authorId}`).get(), db.doc(`members/${after.forMemberId}`).get()]);
+  if (!author.exists || !person.exists || author.get('profile') === 'childWithoutApp') return false;
+  if ((await mutedOf(db, [after.authorId])).has(after.authorId)) return false;
+  await notify(db, send, [after.authorId], likeNotice(String(person.get('firstName') ?? ''), after));
   return true;
 }
 

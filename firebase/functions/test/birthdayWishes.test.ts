@@ -3,8 +3,9 @@ import { after, beforeEach, describe, test } from 'node:test';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import {
-  birthdaysOn, cardsNotice, deleteBirthdayCardsOf, invitationNotice, onBirthdayCardCreated, startBirthdays,
+  birthdaysOn, cardsNotice, deleteBirthdayCardsOf, invitationNotice, likeNotice, onBirthdayCardCreated, onBirthdayCardLiked, startBirthdays,
 } from '../src/birthdayWishes';
+import { cappable } from '../src/prefs';
 import { Notice } from '../src/logic';
 import { Sender } from '../src/store';
 
@@ -31,6 +32,15 @@ describe('the birthday wishes, without the emulator', () => {
     const many = cardsNotice('camille', 2026, ['Inès', 'Lou', 'Noé']);
     assert.equal(many.body, 'Inès, Lou et Noé t\'ont envoyé une carte de vœux.');
     assert.equal(many.tag, 'birthdayCards-2026');
+  });
+
+  test('a heart tells « Camille a aimé ta carte de vœux », never held by the cap, never direct', () => {
+    const like = likeNotice('Camille', { forMemberId: 'camille', authorId: 'ines', authorName: 'Inès', text: 'Bon anniversaire !', year: 2026 });
+    assert.equal(like.title, 'Camille a aimé ta carte de vœux');
+    assert.equal(like.body, '❤️ Bon anniversaire !');
+    assert.equal(like.birthdayOf, 'camille');
+    assert.equal(like.direct, undefined); // The night waits for 8 h.
+    assert.equal(cappable(like), false);
   });
 });
 
@@ -98,5 +108,25 @@ describe('the birthday wishes against the emulator', () => {
     await deleteBirthdayCardsOf(db, 'camille');
     const left = await db.collection('birthdayCards').get();
     assert.deepEqual(left.docs.map((d) => d.id), ['2026-noe-ines']);
+  });
+
+  test('a heart tells the author once, never their own heart', async () => {
+    const { sent, send } = fakeSender();
+    const card = { forMemberId: 'camille', authorId: 'ines', authorName: 'Inès', text: 'Bon anniversaire !', year: 2026 };
+    const ref = db.doc('birthdayCards/2026-camille-ines');
+    await ref.set({ ...card, likedBy: 'camille' });
+    assert.equal(await onBirthdayCardLiked(db, send, ref.id, card, { ...card, likedBy: 'camille' }), true);
+    assert.deepEqual(sent.map((s) => s.token), ['token-ines']);
+    assert.equal(sent[0].notice.title, 'camille a aimé ta carte de vœux');
+    assert.equal((await ref.get()).get('likeNoticed'), true);
+    // Taken back and put again: the author is not told twice.
+    await ref.update({ likedBy: 'camille', likeNoticed: true });
+    assert.equal(await onBirthdayCardLiked(db, send, ref.id, { ...card, likedBy: null, likeNoticed: true }, { ...card, likedBy: 'camille', likeNoticed: true }), false);
+    // A parent who wrote to the child and likes the card for them tells nobody.
+    const own = { forMemberId: 'lou', authorId: 'noe', authorName: 'noe', text: 'Bravo', year: 2026 };
+    const ownRef = db.doc('birthdayCards/2026-lou-noe');
+    await ownRef.set({ ...own, likedBy: 'noe' });
+    assert.equal(await onBirthdayCardLiked(db, send, ownRef.id, own, { ...own, likedBy: 'noe' }), false);
+    assert.equal(sent.length, 1);
   });
 });

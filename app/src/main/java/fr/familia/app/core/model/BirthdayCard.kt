@@ -13,7 +13,11 @@ data class BirthdayCard(
     val text: String,
     val year: Int,
     val createdAt: Instant? = null,
+    /** « J'aime » (récit 149): who put the one heart, the person or one who looks after them; null otherwise. */
+    val likedBy: String? = null,
 ) {
+    val liked: Boolean get() = likedBy != null
+
     val id: String get() = id(year, forMemberId, authorId)
 
     companion object {
