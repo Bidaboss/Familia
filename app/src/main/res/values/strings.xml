@@ -233,6 +233,9 @@
     <string name="guest_trip_comments">Commentaires</string>
     <string name="guest_trip_write">Écrire un commentaire…</string>
     <string name="guest_trip_send">Envoyer</string>
+    <string name="guest_trip_films">Les films</string>
+    <string name="guest_trip_film_day">Film du %1$s, par %2$s</string>
+    <string name="guest_trip_end_film">Le film du voyage, par %1$s</string>
     <string name="guest_trip_mark">Voyage partagé avec toi</string>
     <string name="families_title">Familles</string>
     <string name="families_switch">Ouvrir la gazette de %1$s</string>

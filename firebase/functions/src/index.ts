@@ -13,7 +13,8 @@ import {
 } from './familyScope';
 import { catchUpTravelPlaceCopies, syncTravelPlaceCopies } from './travelPlaces';
 import { sendDepartureReminders } from './departures';
-import { onRequest } from 'firebase-functions/v2/https';
+import { HttpsError as CallError, onCall, onRequest } from 'firebase-functions/v2/https';
+import { GuestMediaRefused, guestTripLinks } from './guestMedia';
 import { beforeUserCreated, HttpsError } from 'firebase-functions/v2/identity';
 import { mayCreateAccount, NOT_IN_FAMILY } from './signupGate';
 import { dropGuests, guestsChanged, guestsToDrop, moveOldGuestFields } from './tripGuests';
@@ -1290,6 +1291,18 @@ export const beforeFamilySignUp = beforeUserCreated(async (event) => {
   const user = event.data;
   if (!(await mayCreateAccount(getFirestore(), user?.email, user?.emailVerified))) {
     throw new HttpsError('permission-denied', NOT_IN_FAMILY);
+  }
+});
+
+// Voyage partagé (DEV-9 suite, guestMedia.ts): the links of the photos, videos and films of a trip
+// for its followers from another family, checked here rather than in storage.rules.
+export const guestTripMediaLinks = onCall(async (request) => {
+  try {
+    return { links: await guestTripLinks(request.data ?? {}, request.auth?.uid) };
+  } catch (e) {
+    if (e instanceof GuestMediaRefused) throw new CallError('permission-denied', 'Ce voyage ne vous est plus partagé.');
+    console.error('guestTripMediaLinks', e);
+    throw new CallError('internal', 'Réessayez plus tard.');
   }
 });
 
