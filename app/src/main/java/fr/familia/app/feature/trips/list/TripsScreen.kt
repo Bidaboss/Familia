@@ -610,7 +610,7 @@ private fun HeroCard(
                     }
                 }
             }
-            // Ceux qui partent (Kévin, 07/12): the participants of the trip, informative only (the card opens it).
+            // Ceux qui partent (demande du 07/12): the participants of the trip, informative only (the card opens it).
             HeroFaces(summary.people)
             }
         }
@@ -619,7 +619,7 @@ private fun HeroCard(
 
 /**
  * Up to [MAX_HERO_FACES] rounds of 36 dp, ringed with white and overlapping a little, then « +n » in a
- * white round (Kévin, 07/12). Read with the card: the names are already in its description.
+ * white round (demande du 07/12). Read with the card: the names are already in its description.
  */
 @Composable
 private fun HeroFaces(people: List<fr.familia.app.core.model.Member>) {
