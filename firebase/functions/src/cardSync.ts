@@ -4,6 +4,10 @@
 //
 // The copy is written only where it differs, so the twin trigger of the other family finds nothing
 // to do and the copies stop there. A member removed from one family is never removed elsewhere.
+//
+// Known limit: the same card changed in two families at nearly the same moment makes copies that
+// cross; the last one to land wins everywhere, and a family may show the value in between for a
+// moment. Acceptable: only the admin edits a card, and a member edits only their own phone/surnom.
 
 import { FieldValue, getFirestore as adminFirestore, type Firestore } from 'firebase-admin/firestore';
 import { otherFamilies, ROOT_FAMILY } from './familyScope';
