@@ -320,7 +320,10 @@ fun FamiliaApp(
     // (l'admin, 17/11), before the tutorial and before « Quoi de neuf ? »; never in « Voir comme ».
     val welcome = remember(context) { WelcomePreferences(context.applicationContext) }
     var openingStyle by remember { mutableStateOf(welcome.style) }
-    var showWelcome by rememberSaveable { mutableStateOf(welcome.style == OpeningStyle.Long) }
+    // Never again on a restart for another family: only a real opening plays it (retour d'essai, 07/12).
+    var showWelcome by rememberSaveable {
+        mutableStateOf(fr.familia.app.core.family.playsWelcome(welcome.style == OpeningStyle.Long, fr.familia.app.core.family.FamilyRestartStart.consume()))
+    }
     if (showWelcome && !viewingAs) {
         val welcomeFamily = remember(container) { container?.memberRepository?.observeFamily() }
         // The profile photos already on the phone go in the fruits; the others keep their letters.
