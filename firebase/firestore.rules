@@ -2736,10 +2736,11 @@ service cloud.firestore {
         && t.readerIds.hasAll(t.participantIds)
         && t.creatorId in t.participantIds
         && t.creatorName.size() <= 40
-        // Followers of another family (DEV-9): only from someone who is in several families.
+        // Followers of another family (DEV-9): set or changed only by someone in several families.
         && (t.get('guestUids', []).size() == 0 || (isIdList(t.guestUids, 1, 40) && t.guestNames is map && t.guestFamilies is map
             && t.guestNames.size() <= 40 && t.guestFamilies.size() <= 40
-            && (isOwner() || exists(/databases/$(database)/documents/familyAccess/$(myEmail())))))
+            && (isOwner() || (resource != null && !t.diff(resource.data).affectedKeys().hasAny(['guestUids', 'guestNames', 'guestFamilies']))
+                || exists(/databases/$(database)/documents/familyAccess/$(myEmail())))))
         && t.updatedAt == request.time;
     }
 

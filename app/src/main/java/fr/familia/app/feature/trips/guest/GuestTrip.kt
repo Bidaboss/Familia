@@ -100,7 +100,7 @@ fun GuestTripRoute(container: AppContainer?, currentMember: Member, familyId: St
             trip = trip,
             steps = steps,
             photos = photos,
-            comments = comments.comments.map { GuestComment(it.authorName, it.text) },
+            comments = comments.comments.map { GuestComment(it.id, it.authorName, it.text) },
             canComment = threadId != null && uid != null && commentsRepo != null,
             onBack = onBack,
             onSend = { text ->
@@ -137,7 +137,7 @@ internal fun guestAuthor(uid: String, firstName: String, familyName: String): Me
 private fun <T> Flow<T>.safe(fallback: T): Flow<T> = catch { e -> if (e is CancellationException) throw e else emit(fallback) }
 
 /** A comment as the guest reads it: who (with their family when it is not the trip's) and what. */
-data class GuestComment(val author: String, val text: String)
+data class GuestComment(val id: String, val author: String, val text: String)
 
 @Composable
 private fun GuestTripScreen(
@@ -194,8 +194,8 @@ private fun GuestTripScreen(
             }
             if (canComment || comments.isNotEmpty()) {
                 item(key = "comments-title") { SectionLabel(stringResource(R.string.guest_trip_comments)) }
-                comments.forEachIndexed { index, comment ->
-                    item(key = "comment-$index") {
+                comments.forEach { comment ->
+                    item(key = "comment-${comment.id}") {
                         Column(Modifier.fillMaxWidth().creamGlass(16.dp).padding(12.dp)) {
                             Text(comment.author, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodyMedium)
                             Text(comment.text, style = MaterialTheme.typography.bodyLarge)

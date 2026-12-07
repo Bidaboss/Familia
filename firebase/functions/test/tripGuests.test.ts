@@ -8,12 +8,21 @@ import { getFirestore as adminFirestore } from 'firebase-admin/firestore';
 import { asFamily, inFamilyOf, servedFamily } from '../src/familyScope';
 import type { Notice } from '../src/logic';
 import { guestsByFamily, notifyTripGuests } from '../src/tripGuests';
+import { guestName, guestThreadTrip } from '../src/gazetteNotices';
 
 describe('tripGuests, without the emulator', () => {
   test('the guests to tell, by family: the author, the family of the trip and broken entries left out', () => {
     const trip = { guestUids: ['u1', 'u2', 'u3', 'u4', 'u5'], guestFamilies: { u1: 'f2', u2: 'f2', u3: 'racine', u4: 'f3', u5: 7 } };
     assert.deepEqual([...guestsByFamily(trip, 'f3', 'u2')], [['f2', ['u1']], ['racine', ['u3']]]);
     assert.deepEqual([...guestsByFamily({}, 'racine', null)], []);
+  });
+
+  test('the trip of a thread a guest may write in', () => {
+    assert.equal(guestThreadTrip('album:trips:t1:2027-07-11'), 't1');
+    assert.equal(guestThreadTrip('story:t1:2027-07-11'), 't1');
+    assert.equal(guestThreadTrip('film:t1:f1'), 't1');
+    assert.equal(guestThreadTrip('album:events:e1:2027-07-11'), null);
+    assert.equal(guestThreadTrip('post:p1'), null);
   });
 });
 
@@ -55,6 +64,14 @@ describe('tripGuests against the emulator', () => {
     assert.deepEqual(sent.map(([t, n]) => [t, n.tripFamilyId]), [['phone-ali', 'racine']]);
     // Sent inside the scope of f2: the app prefixes « Famille 2 · » and opens f2 first.
     assert.deepEqual(seen, ['f2']);
+  });
+
+  test('a guest comment is signed with the name the trip gives, never the one typed', async () => {
+    await db.doc('trips/t1').set({ guestNames: { 'uid-ali': 'Ali' } });
+    assert.equal(await guestName(db, 'story:t1:2027-07-11', 'guest:uid-ali'), 'Ali');
+    assert.equal(await guestName(db, 'story:t1:2027-07-11', 'guest:uid-x'), 'Un suiveur du voyage');
+    assert.equal(await guestName(db, 'post:p1', 'guest:uid-ali'), 'Un suiveur du voyage');
+    await db.recursiveDelete(db.collection('trips'));
   });
 
   test('inFamilyOf racine leaves the scope of another family', async () => {

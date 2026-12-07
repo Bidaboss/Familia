@@ -109,6 +109,16 @@ describe('choosing followers of another family', () => {
     await assertSucceeds(setDoc(doc(as(env, ADULT), 'trips/t6'), trip(ADULT)));
   });
 
+  test('its creator in one family only still edits a shared trip, but never its guests', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'trips/t7'), { ...trip(ADULT), ...GUESTS, createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0) });
+    });
+    const db = as(env, ADULT);
+    await assertSucceeds(updateDoc(doc(db, 'trips/t7'), { title: 'Sardaigne', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'trips/t7'), { guestNames: { [ONLY_F2.uid]: 'Autre' }, updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(db, 'trips/t7'), { guestUids: [ONLY_F2.uid, 'uid-x'], updatedAt: serverTimestamp() }));
+  });
+
   test('a guest of one trip never edits it', async () => {
     await assertFails(updateDoc(doc(as(env, ONLY_F2), 'trips/t1'), { title: 'Sardaigne', updatedAt: serverTimestamp() }));
     await assertFails(setDoc(doc(as(env, ONLY_F2), 'trips/t1/steps/s2'), { type: 'flight', place: 'Ajaccio', departDate: '2027-07-10', updatedAt: serverTimestamp() }));
