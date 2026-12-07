@@ -18,6 +18,7 @@ Les tests de l'émulateur, dans `firebase/tests`, servent de preuve. La CI les r
 
 - **La photo de « On m'a offert »** (rév. 237). Seuls la personne et ceux qui gardent ses listes lisent le document `giftLists/{listId}/received/{id}`. Sa photo, elle, est lisible par tout membre de la famille. La règle de Storage ne peut lire que deux documents. Vérifier les parents d'un enfant sans l'appli en demanderait un troisième. L'écart est accepté pour deux raisons. D'abord, la photo ne montre rien de nouveau, puisque toute la famille l'a déjà vue sur la liste. Ensuite, le document, qui dit qui a offert quoi, reste fermé.
   - Côté effacement, aucune appli ne supprime un document `received`. Le serveur ne les efface qu'avec leur liste (`deleteGiftListContent`). `onGiftListDeleted` retire alors tout le dossier `giftLists/{listId}/`, et les photos copiées partent avec.
+- **Les photos d'un voyage partagé avec une autre famille.** Les suiveurs de l'autre famille (`guestUids` du voyage) ne passent pas par `storage.rules`, qui ne connaît que les membres de la famille du voyage. Leur appli demande les liens à la fonction `guestTripMediaLinks` (`firebase/functions/src/guestMedia.ts`), qui vérifie que le compte est dans `guestUids` et ne donne que l'album, les couvertures et les films : jamais les stories, les documents ni les notes vocales. Un lien déjà reçu reste valable si le suiveur est retiré ensuite, comme un lien déjà affiché chez un membre.
 
 ## À refaire
 

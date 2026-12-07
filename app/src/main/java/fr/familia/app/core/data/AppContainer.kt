@@ -1,10 +1,12 @@
 package fr.familia.app.core.data
 
+import com.google.firebase.functions.FirebaseFunctions
 import fr.familia.app.core.family.FamiliesRepository
 import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.family.FamilyStorage
 import fr.familia.app.core.family.FirestoreFamiliesRepository
 import fr.familia.app.core.family.OpenFamily
+import fr.familia.app.feature.trips.guest.GuestTripPhotoStorage
 import fr.familia.app.core.money.ExchangeRates
 import fr.familia.app.core.money.OpenExchangeRates
 import android.content.Context
@@ -77,6 +79,12 @@ interface AppContainer {
      * both families (récit 145): reads and writes go to that family only. Null when unavailable.
      */
     fun forFamily(familyId: String): AppContainer? = null
+
+    /**
+     * Voyage partagé (DEV-9 suite): the photos, videos and films of the trip [tripId] of the family
+     * [familyId] that the member follows from another family, through the server. Null when unavailable.
+     */
+    fun guestTripPhotos(familyId: String, tripId: String): PhotoStorage? = null
 
     val authRepository: AuthRepository?
     val memberRepository: MemberRepository?
@@ -338,6 +346,9 @@ class FirebaseAppContainer(
     override val defiRepository: DefiRepository? by lazy { familyRoot?.let { FirestoreDefiRepository(it) } }
     override val thisDayRepository: ThisDayRepository? by lazy { familyRoot?.let { FirestoreThisDayRepository(it) } }
 
+    override fun guestTripPhotos(familyId: String, tripId: String): PhotoStorage? =
+        if (firebaseReady) GuestTripPhotoStorage.of(FirebaseFunctions.getInstance(FUNCTIONS_REGION), familyId, tripId) else null
+
     /** Photos of the good news and the trips, in Cloud Storage (firebase/storage.rules). */
     override val photoStorage: PhotoStorage? by lazy {
         if (firebaseReady) {
@@ -463,3 +474,6 @@ class FirebaseAppContainer(
         if (firebaseReady && resId != 0) GoogleCredentialProvider(context.getString(resId)) else null
     }
 }
+
+/** Where the Cloud Functions run (setGlobalOptions of firebase/functions/src/index.ts). */
+private const val FUNCTIONS_REGION = "europe-west1"
