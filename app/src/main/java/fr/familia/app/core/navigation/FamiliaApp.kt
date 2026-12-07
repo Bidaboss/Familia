@@ -640,6 +640,7 @@ fun FamiliaApp(
         LocalSnackbarHost provides snackbar,
         LocalSay provides say,
         LocalPhotoStorage provides container?.photoStorage,
+        fr.familia.app.core.family.LocalFamilyPhotos provides remember(container) { fr.familia.app.core.family.familyPhotosOf(container) },
         LocalPhotoExtent provides photoExtent,
         // One blur for the screens on the photo (Accueil, Cadeaux): PhotoBackdrop feeds it, photoCard shows it.
         LocalPhotoHaze provides remember { dev.chrisbanes.haze.HazeState() },

@@ -156,7 +156,7 @@ class AlbumListViewModel(
                 combine(
                     sources.map { source ->
                         source.index.observeAlbums(source.meId)
-                            .map { list -> list.map { it.copy(family = source.tag, coverThumb = null) } }
+                            .map { list -> list.map { it.copy(family = source.tag) } }
                             .catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
                     },
                 ) { parts -> openTag to parts.flatMap { it } }

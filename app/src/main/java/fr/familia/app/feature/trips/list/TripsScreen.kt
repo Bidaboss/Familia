@@ -542,15 +542,18 @@ private fun HeroCard(
     ) {
         // The photo added by hand for the trip (récit 124 b), else the drawn landscape: no photo is looked
         // for any more (demande du 29/11 soir). The labels always show (E-30).
-        PlaceCover(
-            place = trip.title,
-            point = null,
-            landscape = trip.landscape,
-            photos = null,
-            modifier = Modifier.fillMaxSize(),
-            chosen = fr.familia.app.feature.trips.detail.rememberShownCover(summary.cover),
-            showCredit = false,
-        )
+        // The cover of a trip of another family is in its own files (07/12).
+        fr.familia.app.core.family.FamilyPhotos(summary.family?.id) {
+            PlaceCover(
+                place = trip.title,
+                point = null,
+                landscape = trip.landscape,
+                photos = null,
+                modifier = Modifier.fillMaxSize(),
+                chosen = fr.familia.app.feature.trips.detail.rememberShownCover(summary.cover),
+                showCredit = false,
+            )
+        }
         Row(
             Modifier
                 .align(Alignment.TopStart)
