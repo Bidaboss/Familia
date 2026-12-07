@@ -10,6 +10,7 @@ import { addDays, formatTime, parisDay, type Notice } from './logic';
 import { deliver, type AnySender } from './prefs';
 import { loadMembers } from './store';
 import { withApp, type TripData } from './trips';
+import { inRootFamily } from './families';
 
 /** The steps that leave: a flight, a train, a bus or a boat (récit 125). */
 export const DEPARTURE_TYPES = ['flight', 'train', 'bus', 'boat'] as const;
@@ -74,7 +75,7 @@ export async function sendDepartureReminders(db: Firestore, send: AnySender<Noti
     for (const stepDoc of steps.docs) {
       const tripRef = stepDoc.ref.parent.parent;
       // Only the steps of a trip: another collection called « steps » would never be touched.
-      if (!tripRef || tripRef.parent.id !== 'trips') continue;
+      if (!tripRef || tripRef.parent.id !== 'trips' || !inRootFamily(stepDoc.ref)) continue;
       const step = stepDoc.data() as DepartureStep;
       if (!departureDue(step, kind, hhmm)) continue;
       const tripDoc = await tripRef.get();

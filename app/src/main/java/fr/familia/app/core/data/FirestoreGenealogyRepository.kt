@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.DocumentSnapshot
@@ -18,7 +19,7 @@ import kotlinx.coroutines.tasks.await
  * kin/{kinId}, kinLinks/{linkId}, kinWords/{memberId} and kinPhotos/{kinId}. Every member reads the tree; the rules
  * let the admin principal and the chefs of the household change it. See docs/data-model.md.
  */
-class FirestoreGenealogyRepository(private val db: FirebaseFirestore) : GenealogyRepository {
+class FirestoreGenealogyRepository(private val db: FamilyRoot) : GenealogyRepository {
 
     override fun observeKin(): Flow<List<Kin>> = observe(db.collection(KIN)) { it.toKin() }
 

@@ -26,7 +26,18 @@ data class Trip(
     val kind: TripKind = TripKind.Classic,
     /** A cruise (récit 125): the name of the ship, if given; null for any other trip. */
     val shipName: String? = null,
+    /**
+     * Plusieurs familles (DEV-9): its followers of another family, by their account. The trip stays
+     * in its family; they read it and comment in its one thread, nothing else of this family.
+     */
+    val guests: List<TripGuest> = emptyList(),
 )
+
+/** A follower of a trip from another family (DEV-9): their account, first name and family. */
+data class TripGuest(val uid: String, val name: String, val familyId: String)
+
+/** A trip of another family that this account follows as a guest (DEV-9), and that family. */
+data class GuestTrip(val familyId: String, val trip: Trip)
 
 /** The longest name of a ship (récit 125). */
 const val MAX_SHIP_NAME = 60

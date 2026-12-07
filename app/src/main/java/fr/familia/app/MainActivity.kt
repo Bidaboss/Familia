@@ -11,7 +11,11 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import fr.familia.app.core.family.OpenFamily
+import fr.familia.app.core.family.mustSwitchFor
+import fr.familia.app.core.family.restartOnFamily
 import fr.familia.app.core.navigation.FamiliaApp
+import fr.familia.app.core.notifications.FamiliaMessagingService
 import fr.familia.app.core.splash.holdStartScreen
 import fr.familia.app.core.welcome.OpeningStyle
 import fr.familia.app.core.welcome.WelcomePreferences
@@ -51,6 +55,7 @@ class MainActivity : ComponentActivity() {
 
     /** The poll of a tapped notification (récits 2 bis et 2 ter). */
     private val openPollId = mutableStateOf<String?>(null)
+    private val openRecipeId = mutableStateOf<String?>(null)
 
     /** A « Rejoignez-moi » was tapped: the Accueil shows it (récit 33). */
     private val openJoinMe = mutableStateOf(false)
@@ -101,6 +106,7 @@ class MainActivity : ComponentActivity() {
             val weeklyToOpen by openWeeklyQuestionId
             val souvenirToOpen by openSouvenir
             val pollToOpen by openPollId
+            val recipeToOpen by openRecipeId
             val joinMeToOpen by openJoinMe
             val capsuleToOpen by openCapsuleId
             val recapToOpen by openRecap
@@ -137,6 +143,8 @@ class MainActivity : ComponentActivity() {
                                 onSouvenirOpened = { openSouvenir.value = false },
                                 openPollId = pollToOpen,
                                 onPollOpened = { openPollId.value = null },
+                                openRecipeId = recipeToOpen,
+                                onRecipeOpened = { openRecipeId.value = null },
                                 openJoinMe = joinMeToOpen,
                                 onJoinMeOpened = { openJoinMe.value = false },
                                 openCapsuleId = capsuleToOpen,
@@ -175,16 +183,29 @@ class MainActivity : ComponentActivity() {
 
     /** Each door of [intent] (see [deepLinks]) is opened once the member is signed in. */
     private fun open(intent: Intent) {
-        intent.deepLinks().forEach { link ->
+        // Plusieurs familles (récit 145): a notice of another family than the open one opens it first.
+        val links = intent.deepLinks()
+        if (links.isNotEmpty()) {
+            val notice = intent.getStringExtra(FamiliaMessagingService.EXTRA_FAMILY_ID)
+            val opened = OpenFamily.of(this)
+            if (mustSwitchFor(notice, opened.familyId)) {
+                opened.open(notice)
+                restartOnFamily(this, intent.extras)
+                return
+            }
+        }
+        links.forEach { link ->
             when (link) {
                 is DeepLink.Event -> openEventId.value = link.id
                 is DeepLink.GiftList -> openListId.value = link.id
                 is DeepLink.HelpRequest -> openHelpRequestId.value = link.id
                 is DeepLink.GoodNews -> openGoodNewsId.value = link.id
                 is DeepLink.Trip -> openTripId.value = link.id
+                is DeepLink.GuestTrip -> openTripId.value = fr.familia.app.feature.trips.guest.guestTripLink(link.familyId, link.id)
                 is DeepLink.WeeklyQuestion -> openWeeklyQuestionId.value = link.id
                 DeepLink.Souvenir -> openSouvenir.value = true
                 is DeepLink.Poll -> openPollId.value = link.id
+                is DeepLink.Recipe -> openRecipeId.value = link.id
                 DeepLink.JoinMe -> {
                     openJoinMe.value = true
                     TodayOpenRequest.ask()

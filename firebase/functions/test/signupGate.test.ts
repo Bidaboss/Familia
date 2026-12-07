@@ -27,6 +27,7 @@ describe('against the emulator', () => {
 
   beforeEach(async () => {
     await db.recursiveDelete(db.collection('memberEmails'));
+    await db.recursiveDelete(db.collection('familyAccess'));
     await db.collection('memberEmails').doc('ines@example.com').set({ memberId: 'ines' });
   });
 
@@ -42,6 +43,14 @@ describe('against the emulator', () => {
   test('an address not verified by Google is refused, even in the list', async () => {
     assert.equal(await mayCreateAccount(db, 'ines@example.com', false), false);
     assert.equal(await mayCreateAccount(db, 'ines@example.com', undefined), false);
+  });
+
+  test('a member of another family only creates their account (plusieurs familles)', async () => {
+    await db.collection('familyAccess').doc('nina@example.com').set({ families: ['f2'] });
+    await db.collection('familyAccess').doc('gone@example.com').set({ families: [] });
+    assert.equal(await mayCreateAccount(db, 'Nina@Example.com', true), true);
+    assert.equal(await mayCreateAccount(db, 'nina@example.com', false), false);
+    assert.equal(await mayCreateAccount(db, 'gone@example.com', true), false);
   });
 
   test('no address at all is refused', async () => {

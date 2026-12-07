@@ -19,7 +19,11 @@ import fr.familia.app.R
 import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
 import fr.familia.app.core.album.IndexedPhoto
+import androidx.core.os.bundleOf
 import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.family.openInFamily
+import fr.familia.app.core.family.otherFamiliesOf
+import fr.familia.app.core.notifications.FamiliaMessagingService
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.isOwner
@@ -63,7 +67,29 @@ fun AlbumsRoute(
             initializer { AlbumListViewModel(container?.albumIndexRepository, container?.goodNewsRepository, currentMember.id, today) }
         },
     )
+    // Plusieurs familles (récit 145): the albums of the member's other families too.
+    LaunchedEffect(container, currentMember.email) {
+        otherFamiliesOf(container, currentMember)?.let { (open, others) ->
+            val sources = others.mapNotNull { other -> other.container.albumIndexRepository?.let { AlbumsSource(other.tag, it, other.meId) } }
+            if (sources.isNotEmpty()) viewModel.setOtherFamilies(open, sources)
+        }
+    }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    // An album of another family: the app opens that family, then its trip or event (else its home).
+    val openAlbum: (IndexedAlbum) -> Unit = { album ->
+        val familyId = album.family?.id?.takeIf { it != container?.openFamilyId }
+        if (familyId == null) {
+            onOpenAlbum(album)
+        } else {
+            val extras = when (album.kind) {
+                AlbumKind.Trip -> bundleOf(FamiliaMessagingService.EXTRA_TRIP_ID to album.refId)
+                AlbumKind.Event -> bundleOf(FamiliaMessagingService.EXTRA_EVENT_ID to album.refId)
+                else -> bundleOf()
+            }
+            openInFamily(context, container, familyId, extras)
+        }
+    }
     val snackbar = LocalSnackbarHost.current
     val failed = stringResource(R.string.album_write_failed)
     val scope = rememberCoroutineScope()
@@ -76,7 +102,7 @@ fun AlbumsRoute(
         )
     }
     AlbumsByMonthScreen(
-        state, today, onBack, viewModel::setFilter, viewModel::setQuery, onOpenAlbum, onOpenMonth, onOpenFeedPhotos, onOpenTrips,
+        state, today, onBack, viewModel::setFilter, viewModel::setQuery, openAlbum, onOpenMonth, onOpenFeedPhotos, onOpenTrips,
         onNewAlbum = newAlbum.takeIf { container != null && !readOnly },
         onOpenYear = onOpenYear,
     )

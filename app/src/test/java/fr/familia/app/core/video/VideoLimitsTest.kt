@@ -66,4 +66,11 @@ class VideoLimitsTest {
         assertEquals(20L * 1024 * 1024, VideoLimits.MAX_BYTES)
         assertEquals(64 * 1024, VideoLimits.THUMBNAIL_MAX_BYTES)
     }
+
+    @Test
+    fun `a video goes in the folder of the family that sends it (audit F3)`() {
+        org.junit.Assert.assertEquals(null, familyFolder(null))
+        org.junit.Assert.assertEquals("", familyFolder(fr.familia.app.core.family.FamilyRoot.ROOT_FAMILY))
+        org.junit.Assert.assertEquals("families/f2/", familyFolder("f2"))
+    }
 }

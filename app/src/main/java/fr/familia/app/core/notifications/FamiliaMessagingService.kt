@@ -37,6 +37,7 @@ class FamiliaMessagingService : FirebaseMessagingService() {
                 eventId?.let { putExtra(EXTRA_EVENT_ID, it) }
                 listId?.let { putExtra(EXTRA_LIST_ID, it) }
                 tripId?.let { putExtra(EXTRA_TRIP_ID, it) }
+                message.data[EXTRA_TRIP_FAMILY_ID]?.let { putExtra(EXTRA_TRIP_FAMILY_ID, it) }
             }
         // Coups de main: the request to open, when the notification is about one.
         val helpRequestId = message.data[EXTRA_HELP_REQUEST_ID]
@@ -83,6 +84,8 @@ class FamiliaMessagingService : FirebaseMessagingService() {
         // La gazette: the card of a comment or of a mention, opened on its detail.
         val gazetteThreadId = message.data[EXTRA_GAZETTE_THREAD_ID]
         gazetteThreadId?.let { open.putExtra(EXTRA_GAZETTE_THREAD_ID, it) }
+        // Plusieurs familles (récit 145): a notice of another family opens that family.
+        message.data[EXTRA_FAMILY_ID]?.let { open.putExtra(EXTRA_FAMILY_ID, it) }
         val pending = PendingIntent.getActivity(
             this,
             (eventId ?: listId ?: helpRequestId ?: tripId ?: goodNewsId ?: weeklyQuestionId ?: souvenirKey ?: pollId ?: joinMeId ?: capsuleId ?: recapWeek ?: birthdayOf ?: welcomeOf ?: feedback ?: goodDeals ?: lendItemId ?: announcementId ?: gazetteThreadId).hashCode(),
@@ -131,6 +134,8 @@ class FamiliaMessagingService : FirebaseMessagingService() {
         const val EXTRA_GOOD_NEWS_ID = "goodNewsId"
         /** The trip of a « bien arrivé » or of its reminder (V3). */
         const val EXTRA_TRIP_ID = "tripId"
+        /** Voyage partagé (DEV-9): the family of the trip, for a follower from another family. */
+        const val EXTRA_TRIP_FAMILY_ID = "tripFamilyId"
 
         /** Same key as the `data` of functions/src/weeklyQuestion.ts. */
         const val EXTRA_WEEKLY_QUESTION_ID = "weeklyQuestionId"
@@ -138,6 +143,9 @@ class FamiliaMessagingService : FirebaseMessagingService() {
 
         /** Same key as the `data` of functions/src/polls.ts. */
         const val EXTRA_POLL_ID = "pollId"
+
+        /** Plusieurs familles (récit 145): a recipe of another family, opened after the switch. */
+        const val EXTRA_RECIPE_ID = "recipeId"
         const val EXTRA_JOIN_ME_ID = "joinMeId"
 
         /** Same key as the `data` of functions/src/index.ts for a capsule notice. */
@@ -155,6 +163,7 @@ class FamiliaMessagingService : FirebaseMessagingService() {
         const val EXTRA_GAZETTE_THREAD_ID = "gazetteThreadId"
         /** "list", "mine" or "crashes", same key as functions/src/feedback.ts and crashes.ts. */
         const val EXTRA_FEEDBACK = "feedback"
+        const val EXTRA_FAMILY_ID = "familyId"
         /** "list", same key as functions/src/goodDeals.ts (récit 45). */
         const val EXTRA_GOOD_DEALS = "goodDeals"
         /** Same key as functions/src/lendItems.ts (récit 51). */

@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
@@ -33,7 +34,7 @@ interface CarpoolRepository {
     suspend fun cancelAsk(eventId: String, memberId: String)
 }
 
-class FirestoreCarpoolRepository(private val db: FirebaseFirestore) : CarpoolRepository {
+class FirestoreCarpoolRepository(private val db: FamilyRoot) : CarpoolRepository {
 
     private fun event(eventId: String) = db.collection("events").document(eventId)
     private fun rides(eventId: String) = event(eventId).collection("rides")

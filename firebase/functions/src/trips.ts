@@ -5,8 +5,10 @@
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { Member, Notice } from './logic';
 import { loadMembers, memberForUid, notify, Sender } from './store';
+import { inRootFamily } from './families';
+import { notifyTripGuests, type GuestFields } from './tripGuests';
 
-export interface TripData {
+export interface TripData extends GuestFields {
   title: string;
   participantIds: string[];
   readerIds: string[];
@@ -74,8 +76,9 @@ export async function notifyArrival(
   // The rules make arrivedBy the caller; the UID is a fallback for a change made otherwise.
   const actor = members.find((m) => m.id === step.arrivedBy) ?? memberForUid(members, actorUid);
   const recipients = withApp(members, trip.readerIds, actor?.id ?? null);
-  if (recipients.length === 0) return 0;
-  return notify(db, send, recipients, arrivalNotice(tripId, trip, step, actor?.firstName ?? null, members));
+  const notice = arrivalNotice(tripId, trip, step, actor?.firstName ?? null, members);
+  const told = recipients.length > 0 ? await notify(db, send, recipients, notice) : 0;
+  return told + await notifyTripGuests(send, tripId, trip, notice, actorUid ?? null);
 }
 
 /**
@@ -90,7 +93,7 @@ export async function sendArrivalReminders(db: Firestore, send: Sender, now: Dat
   for (const stepDoc of due.docs) {
     const tripRef = stepDoc.ref.parent.parent;
     // Only the steps of a trip: another collection called « steps » would never be touched.
-    if (!tripRef || tripRef.parent.id !== 'trips') continue;
+    if (!tripRef || tripRef.parent.id !== 'trips' || !inRootFamily(stepDoc.ref)) continue;
     const step = stepDoc.data() as StepData;
     await stepDoc.ref.update({ remindAt: null });
     if (step.arrivedAt != null) continue;
@@ -236,7 +239,10 @@ export async function sendTripPhotoDigests(db: Firestore, send: Sender, now: Dat
       const recipients = withApp(members, trip.readerIds ?? [], authors.length === 1 ? authors[0] : null);
       const byId = new Map(members.map((m) => [m.id, m.firstName]));
       const names = authors.map((id) => byId.get(id)).filter((n): n is string => !!n);
-      if (recipients.length > 0) sent += await notify(db, send, recipients, photoBurstNotice(burst.id, trip, total(told), names), now);
+      const notice = photoBurstNotice(burst.id, trip, total(told), names);
+      if (recipients.length > 0) sent += await notify(db, send, recipients, notice, now);
+      const onlyAuthor = authors.length === 1 ? members.find((m) => m.id === authors[0])?.uid ?? null : null;
+      sent += await notifyTripGuests(send, burst.id, trip, notice, onlyAuthor, now);
     }
     await db.runTransaction(async (tx) => {
       const current = await tx.get(burst.ref);

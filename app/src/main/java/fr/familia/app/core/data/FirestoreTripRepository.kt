@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.core.usage.metered
 import com.google.firebase.Timestamp
@@ -30,7 +31,7 @@ import java.util.Date
  * Trips live in `trips/{tripId}` and their steps in `trips/{tripId}/steps/{stepId}`. See
  * docs/data-model.md for the fields and the rights.
  */
-class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepository {
+class FirestoreTripRepository(private val db: FamilyRoot) : TripRepository {
 
     override suspend fun followedTripsFromServer(memberId: String): List<Trip> =
         db.collection(TRIPS).whereArrayContains("readerIds", memberId).get(Source.SERVER).metered("FirestoreTripRepository:36").await().documents.mapNotNull { it.toTrip() }
@@ -44,6 +45,27 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
                     close(error)
                 } else if (snapshot != null) {
                     trySend(snapshot.documents.mapNotNull { it.toTrip() }.sortedWith(tripOrder))
+                }
+            }
+        awaitClose { registration.remove() }
+    }
+
+    override fun observeGuestTrips(uid: String): Flow<List<fr.familia.app.core.model.GuestTrip>> = callbackFlow {
+        // Every family at once (a collection group): the rules let a guest read only the trips naming them.
+        val registration = db.collectionGroup(TRIPS)
+            .whereArrayContains("guestUids", uid)
+            .meteredListener("FirestoreTripRepository:guests") { snapshot, error ->
+                when {
+                    error != null -> {
+                        trySend(emptyList())
+                        close()
+                    }
+                    snapshot != null -> trySend(
+                        snapshot.documents.mapNotNull { d ->
+                            val trip = d.toTrip() ?: return@mapNotNull null
+                            fr.familia.app.core.model.GuestTrip(familyOfPath(d.reference.path), trip)
+                        }.sortedBy { it.trip.startDate },
+                    )
                 }
             }
         awaitClose { registration.remove() }
@@ -78,8 +100,25 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
         awaitClose { registration.remove() }
     }
 
-    override suspend fun getTrip(id: String): Trip? =
-        db.collection(TRIPS).document(id).get().metered("FirestoreTripRepository:82").await().takeIf { it.exists() }?.toTrip()
+    override suspend fun getTrip(id: String): Trip? {
+        val trip = db.collection(TRIPS).document(id).get().metered("FirestoreTripRepository:82").await().takeIf { it.exists() }?.toTrip()
+            ?: return null
+        if (trip.guests.isEmpty()) return trip
+        // Audit F1: the names and families of the guests are read by those who manage the trip only.
+        val details = try {
+            guests(id).get().metered("FirestoreTripRepository:guests").await().documents.associateBy { it.id }
+        } catch (e: FirebaseFirestoreException) {
+            emptyMap()
+        }
+        return trip.copy(
+            guests = trip.guests.map { g ->
+                val d = details[g.uid] ?: return@map g
+                g.copy(name = d.getString("name") ?: g.name, familyId = d.getString("familyId") ?: g.familyId)
+            },
+        )
+    }
+
+    private fun guests(tripId: String) = db.collection(TRIPS).document(tripId).collection(GUESTS)
 
     override suspend fun getStep(tripId: String, stepId: String): TripStep? =
         steps(tripId).document(stepId).get().metered("FirestoreTripRepository:85").await().takeIf { it.exists() }?.toStep()
@@ -99,23 +138,37 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
             "participantIds" to trip.participantIds,
             "readerIds" to trip.readerIds,
             "landscape" to trip.landscape.key,
+        ) + guestFields(trip, isNew) + mapOf(
             "updatedAt" to FieldValue.serverTimestamp(),
         )
+        // Audit F1: the guests' names and families go in trips/{t}/guests/{uid}, in the same batch.
+        val kept = trip.guests.distinctBy { it.uid }.take(MAX_GUESTS)
+        val gone = if (isNew) emptyList() else try {
+            guests(trip.id).get().metered("FirestoreTripRepository:guests").await().documents.map { it.id }.filter { id -> kept.none { it.uid == id } }
+        } catch (e: FirebaseFirestoreException) {
+            emptyList()
+        }
+        val batch = db.batch()
         if (isNew) {
-            ref.set(
+            batch.set(
+                ref,
                 fields + (if (trip.kind == TripKind.Classic) emptyMap() else mapOf("kind" to trip.kind.key)) +
                     (ship?.let { mapOf("shipName" to it) } ?: emptyMap()) + mapOf(
                     "creatorId" to trip.creatorId,
                     "creatorName" to trip.creatorName,
                     "createdAt" to FieldValue.serverTimestamp(),
                 ),
-            ).await()
+            )
         } else {
-            ref.update(
+            batch.update(
+                ref,
                 fields + ("kind" to if (trip.kind == TripKind.Classic) FieldValue.delete() else trip.kind.key) +
                     ("shipName" to (ship ?: FieldValue.delete())),
-            ).await()
+            )
         }
+        kept.forEach { g -> batch.set(guests(trip.id).document(g.uid), mapOf("name" to g.name.take(40), "familyId" to g.familyId)) }
+        gone.forEach { batch.delete(guests(trip.id).document(it)) }
+        batch.commit().await()
     }
 
     override suspend fun setCurrency(tripId: String, code: String?) {
@@ -348,6 +401,7 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
             currency = getString("currency")?.takeIf { it.matches(CURRENCY_CODE) },
             kind = TripKind.of(getString("kind")),
             shipName = getString("shipName")?.takeIf { it.isNotBlank() },
+            guests = guestsOf(this),
         )
     }
 
@@ -396,4 +450,37 @@ class FirestoreTripRepository(private val db: FirebaseFirestore) : TripRepositor
         const val OWN_COVER = "_own"
         private val CURRENCY_CODE = Regex("[A-Z]{3}")
     }
+}
+
+/** Plusieurs familles (DEV-9): « trips/t1 » is in the family of today, « families/f2/trips/t1 » in f2. */
+internal fun familyOfPath(path: String): String {
+    val parts = path.split('/')
+    return if (parts.size >= 4 && parts[0] == fr.familia.app.core.family.FamilyRoot.FAMILIES) parts[1] else fr.familia.app.core.family.FamilyRoot.ROOT_FAMILY
+}
+
+/** At most 40 followers of other families (the rules). */
+internal const val MAX_GUESTS = 40
+
+/** The subcollection of the names and families of the guests (audit F1). */
+internal const val GUESTS = "guests"
+
+/**
+ * The guests on the trip itself: their accounts only (guestUids). Their names and families live in
+ * trips/{t}/guests/{uid}, read by those who manage the trip only (audit F1): a member of one family
+ * never learns there that a relative is elsewhere. The old fields of an earlier version go.
+ */
+internal fun guestFields(trip: Trip, isNew: Boolean): Map<String, Any> {
+    val old = if (isNew) emptyMap() else mapOf("guestNames" to FieldValue.delete(), "guestFamilies" to FieldValue.delete())
+    return if (trip.guests.isEmpty()) {
+        if (isNew) emptyMap() else old + ("guestUids" to FieldValue.delete())
+    } else {
+        old + ("guestUids" to trip.guests.distinctBy { it.uid }.take(MAX_GUESTS).map { it.uid })
+    }
+}
+
+private fun guestsOf(d: DocumentSnapshot): List<fr.familia.app.core.model.TripGuest> {
+    val uids = (d.get("guestUids") as? List<*>)?.filterIsInstance<String>().orEmpty()
+    val names = d.get("guestNames") as? Map<*, *> ?: emptyMap<String, String>()
+    val families = d.get("guestFamilies") as? Map<*, *> ?: emptyMap<String, String>()
+    return uids.map { uid -> fr.familia.app.core.model.TripGuest(uid, names[uid] as? String ?: "", families[uid] as? String ?: "") }
 }

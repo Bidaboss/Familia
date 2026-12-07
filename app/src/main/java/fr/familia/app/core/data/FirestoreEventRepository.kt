@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.core.usage.metered
 import com.google.firebase.Timestamp
@@ -20,7 +21,7 @@ import java.time.LocalTime
 import java.util.Date
 
 /** Events live in `events/{eventId}`. See docs/data-model.md for the fields and the rights. */
-class FirestoreEventRepository(private val db: FirebaseFirestore) : EventRepository {
+class FirestoreEventRepository(private val db: FamilyRoot) : EventRepository {
 
     override fun observeUpcoming(from: LocalDate): Flow<List<Event>> = callbackFlow {
         // Dates are stored as AAAA-MM-JJ, so text order is date order.

@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
@@ -15,7 +16,7 @@ import kotlinx.coroutines.tasks.await
 import java.time.Instant
 
 class FirestoreJoinMeRepository(
-    private val db: FirebaseFirestore,
+    private val db: FamilyRoot,
     private val clock: () -> Instant = Instant::now,
 ) : JoinMeRepository {
 

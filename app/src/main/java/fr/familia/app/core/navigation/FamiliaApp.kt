@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRail
+import fr.familia.app.feature.families.rememberFamilySwitch
 import fr.familia.app.feature.all.AllFamiliaScreen
 import fr.familia.app.feature.all.AllModule
 import fr.familia.app.feature.all.ModuleSpec
@@ -249,6 +250,9 @@ fun FamiliaApp(
     /** The poll of a tapped notification, to open. */
     openPollId: String? = null,
     onPollOpened: () -> Unit = {},
+    /** Plusieurs familles (récit 145): a recipe of the family just opened, to open. */
+    openRecipeId: String? = null,
+    onRecipeOpened: () -> Unit = {},
     openJoinMe: Boolean = false,
     onJoinMeOpened: () -> Unit = {},
     /** The time capsule of a tapped notification, to open (récit 39). */
@@ -413,7 +417,8 @@ fun FamiliaApp(
     }
     LaunchedEffect(openTripId) {
         if (openTripId != null) {
-            navController.navigate(TripDetailDestination(openTripId))
+            val guest = fr.familia.app.feature.trips.guest.guestTripOf(openTripId)
+            if (guest != null) navController.navigate(guest) else navController.navigate(TripDetailDestination(openTripId))
             onTripOpened()
         }
     }
@@ -457,6 +462,12 @@ fun FamiliaApp(
         if (openPollId != null) {
             navController.navigate(PollDetailDestination(openPollId))
             onPollOpened()
+        }
+    }
+    LaunchedEffect(openRecipeId) {
+        if (openRecipeId != null) {
+            navController.navigate(fr.familia.app.feature.recipes.RecipeDetailDestination(openRecipeId))
+            onRecipeOpened()
         }
     }
 
@@ -629,6 +640,7 @@ fun FamiliaApp(
         LocalSnackbarHost provides snackbar,
         LocalSay provides say,
         LocalPhotoStorage provides container?.photoStorage,
+        fr.familia.app.core.family.LocalFamilyPhotos provides remember(container) { fr.familia.app.core.family.familyPhotosOf(container) },
         LocalPhotoExtent provides photoExtent,
         // One blur for the screens on the photo (Accueil, Cadeaux): PhotoBackdrop feeds it, photoCard shows it.
         LocalPhotoHaze provides remember { dev.chrisbanes.haze.HazeState() },
@@ -638,6 +650,8 @@ fun FamiliaApp(
         val topBarScroll = TopAppBarDefaults.pinnedScrollBehavior()
         // The sheet of my photo (DESIGN-12): my profile and the settings that were under Famille.
         var accountOpen by rememberSaveable { mutableStateOf(false) }
+        // Plusieurs familles (récit 145): the tree of the Accueil opens the other family (null for one family).
+        val familySwitch = rememberFamilySwitch(container, currentMember)
         // A tablet of 7 inches or more, in portrait (600 dp) or landscape: the rail instead of the bar.
         val useRail = LocalConfiguration.current.screenWidthDp >= TABLET_WIDTH_DP
         // « ＋ Publier » and « Modifier le texte » open a sheet over the gazette (prototype, retour du
@@ -818,6 +832,7 @@ fun FamiliaApp(
                                         today = today,
                                         avatar = { AccountButton(currentMember) { accountOpen = true } },
                                         summary = summary,
+                                        familySwitch = familySwitch,
                                     )
                                 }
                             }

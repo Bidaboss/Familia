@@ -47,6 +47,8 @@ data class IndexedAlbum(
     val coverPhotoKey: String? = null,
     /** When the server last read it again (a photo added, moved or removed): récit 148. */
     val updatedAt: Instant? = null,
+    /** Plusieurs familles (récit 145): the family of the album, for a member of several; null otherwise. */
+    val family: fr.familia.app.core.family.FamilyTag? = null,
 )
 
 /** One photo of an album, as the server indexed it. */

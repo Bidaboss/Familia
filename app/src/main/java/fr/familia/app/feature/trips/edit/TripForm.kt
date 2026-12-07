@@ -18,6 +18,8 @@ data class TripForm(
     val kind: TripKind = TripKind.Classic,
     /** A cruise (récit 125): the ship, if given. */
     val shipName: String = "",
+    /** Plusieurs familles (DEV-9): the members of other families who follow it too, by their id there. */
+    val guestIds: Set<String> = emptySet(),
 ) {
     /** Ticks or unticks a participant; a new participant also follows the trip. */
     fun withParticipant(id: String, taking: Boolean): TripForm =

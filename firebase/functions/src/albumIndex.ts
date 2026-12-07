@@ -54,6 +54,8 @@ export interface AlbumAccess {
   visibility: 'family' | 'trip';
   readerIds: string[] | null;
   movable: boolean;
+  /** Plusieurs familles (DEV-9): the accounts of the followers of a trip from another family. */
+  guestUids?: string[];
 }
 
 export const ALBUM_PHOTOS = 'albumPhotos';
@@ -227,7 +229,11 @@ export async function albumAccess(db: Firestore, albumKey: string): Promise<Albu
   const trip = await db.collection('trips').doc(parsed.id).get();
   const readerIds = (trip.get('readerIds') as string[] | undefined) ?? [];
   const members = (await db.collection('members').select().get()).docs.map((d) => d.id);
-  return { visibility: 'trip', readerIds, movable: trip.exists && wholeFamily(readerIds, members) };
+  const guests = (trip.get('guestUids') as string[] | undefined) ?? [];
+  // A trip followed from another family keeps its photos: none moves to an album of this family only.
+  const access: AlbumAccess = { visibility: 'trip', readerIds, movable: trip.exists && guests.length === 0 && wholeFamily(readerIds, members) };
+  if (guests.length > 0) access.guestUids = [...guests].sort();
+  return access;
 }
 
 /** Those named, the responsible adults of each of them (parentIds), the admin principal: sorted, once each. */
@@ -246,7 +252,8 @@ async function fewMembersReaders(db: Firestore, memberIds: unknown): Promise<str
 function sameAccess(row: Record<string, unknown>, access: AlbumAccess): boolean {
   return row.visibility === access.visibility
     && row.movable === access.movable
-    && JSON.stringify(row.readerIds ?? null) === JSON.stringify(access.readerIds);
+    && JSON.stringify(row.readerIds ?? null) === JSON.stringify(access.readerIds)
+    && JSON.stringify(row.guestUids ?? null) === JSON.stringify(access.guestUids ?? null);
 }
 
 /** The fields of [access] to write on a line or an album: readerIds only for a trip. */
@@ -255,6 +262,7 @@ function accessFields(access: AlbumAccess): Record<string, unknown> {
     visibility: access.visibility,
     movable: access.movable,
     readerIds: access.readerIds ?? FieldValue.delete(),
+    guestUids: access.guestUids ?? FieldValue.delete(),
   };
 }
 

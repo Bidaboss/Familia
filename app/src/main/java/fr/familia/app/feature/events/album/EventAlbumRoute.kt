@@ -64,7 +64,7 @@ fun rememberEventAlbum(container: AppContainer?, currentMember: Member, eventId:
                 savedState = createSavedStateHandle(),
                 sends = AlbumSends.shared,
                 // Two videos per member (récit 120), never in « Voir comme »: nothing is sent there.
-                videos = container?.albumPhotoRepository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(app) },
+                videos = container?.albumPhotoRepository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(app, container?.openFamilyId) },
                 // Each photo arrives even once the app is closed (AUDIT-8).
                 background = backgroundPhotoSender(container, app),
             )

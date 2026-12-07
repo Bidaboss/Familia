@@ -144,13 +144,19 @@ async function copyItem(
   return true;
 }
 
+/** The members of the family of [ref] (families/{fid}/… or the root): never another family's (audit F4). */
+export function membersOf(ref: DocumentReference) {
+  const family = ref.parent.parent;
+  return family ? family.collection('members') : ref.firestore.collection('members');
+}
+
 /** Creates the permanent list of [beneficiaryId] when nobody started it yet. */
 async function ensureList(ref: DocumentReference, kind: SingleListTarget, beneficiaryId: string, from: DocumentSnapshot): Promise<void> {
   if ((await ref.get()).exists) return;
   // « Mes envies » is kept by its beneficiary; the ideas by the one who prepared the surprise.
   const creatorId = kind === 'wishes' ? beneficiaryId : String(from.get('creatorId') ?? '');
   const creatorName = kind === 'wishes'
-    ? String((await ref.firestore.doc(`members/${beneficiaryId}`).get()).get('firstName') ?? '')
+    ? String((await membersOf(ref).doc(beneficiaryId).get()).get('firstName') ?? '')
     : String(from.get('creatorName') ?? '');
   await ref.create({
     kind, title: kind === 'wishes' ? 'Mes envies' : 'Idées de la famille', occasion: null, date: null,

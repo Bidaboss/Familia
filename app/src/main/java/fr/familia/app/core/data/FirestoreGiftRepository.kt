@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.core.usage.metered
 import com.google.firebase.firestore.DocumentReference
@@ -33,7 +34,7 @@ import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
 
 /** Gift lists live in `giftLists/{listId}` and its subcollections. See docs/data-model.md. */
-class FirestoreGiftRepository(private val db: FirebaseFirestore) : GiftRepository {
+class FirestoreGiftRepository(private val db: FamilyRoot) : GiftRepository {
 
     override fun observeVisibleLists(memberId: String): Flow<List<GiftList>> {
         val lists = db.collection(LISTS)

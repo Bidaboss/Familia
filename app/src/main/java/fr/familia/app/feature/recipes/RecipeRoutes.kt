@@ -20,7 +20,14 @@ import fr.familia.app.core.album.AlbumPhotosSection
 import fr.familia.app.core.album.AlbumPhotosViewModel
 import fr.familia.app.core.album.AlbumSends
 import fr.familia.app.core.album.rememberPhotoActions
+import androidx.core.os.bundleOf
 import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.family.FamilyTag
+import fr.familia.app.core.family.openInFamily
+import fr.familia.app.core.family.otherFamiliesOf
+import fr.familia.app.core.notifications.FamiliaMessagingService
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.share.shareText
 import fr.familia.app.core.viewas.LocalViewAs
@@ -42,7 +49,13 @@ fun RecipesRoute(
             initializer { RecipesViewModel(container?.recipeRepository, container?.memberRepository, memberId, currentMemberId) }
         },
     )
+    // Plusieurs familles (récit 145): the recipes of the member's other families too, on the whole book.
+    LaunchedEffect(container, currentMemberId, memberId) {
+        if (memberId == null) loadOtherRecipes(container, currentMemberId)?.let { (open, sources) -> viewModel.setOtherFamilies(open, sources) }
+    }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val elsewhere = recipesElsewhere(state as? RecipesUiState.Ready, container?.openFamilyId)
     // Also on a member's list, as in the prototype (R3): the book always offers the whole carnet.
     // Not in « Voir comme »: the book would leave with the photo rights of the member looked at.
     val bookOn = LocalViewAs.current.viewed == null
@@ -55,7 +68,10 @@ fun RecipesRoute(
     RecipesScreen(
         state,
         viewModel::search,
-        onOpen,
+        { id ->
+            val familyId = elsewhere[id]
+            if (familyId == null) onOpen(id) else openInFamily(context, container, familyId, bundleOf(FamiliaMessagingService.EXTRA_RECIPE_ID to id))
+        },
         onAdd,
         onBack,
         onMakeBook = if (bookOn) onMakeBook else null,
@@ -174,3 +190,30 @@ fun RecipeEditRoute(container: AppContainer?, currentMember: Member, recipeId: S
         photos = RecipeEditPhotoActions(viewModel::addPhotos, viewModel::removePhoto),
     )
 }
+
+/** The other families of the member, with their recipes; null for a member of one family. */
+private suspend fun loadOtherRecipes(container: AppContainer?, currentMemberId: String): Pair<FamilyTag, List<RecipesSource>>? {
+    val me = try {
+        container?.memberRepository?.observeFamily()?.first()?.members?.firstOrNull { it.id == currentMemberId }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        null
+    } ?: return null
+    val (open, others) = otherFamiliesOf(container, me) ?: return null
+    val sources = others.mapNotNull { other ->
+        val recipes = other.container.recipeRepository ?: return@mapNotNull null
+        val members = other.container.memberRepository ?: return@mapNotNull null
+        RecipesSource(other.tag, recipes, members)
+    }
+    return if (sources.isEmpty()) null else open to sources
+}
+
+/**
+ * Plusieurs familles (récit 145): the recipes of another family than [openFamilyId], by id, with
+ * their family; a tap opens that family, then the recipe. Empty for a member of one family.
+ */
+internal fun recipesElsewhere(state: RecipesUiState.Ready?, openFamilyId: String?): Map<String, String> =
+    state?.rows.orEmpty()
+        .mapNotNull { row -> row.family?.id?.takeIf { it != openFamilyId }?.let { row.recipe.id to it } }
+        .toMap()

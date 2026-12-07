@@ -419,6 +419,8 @@ private val COVER = FamRadius.SmallShape
 private fun AlbumTileView(album: IndexedAlbum, modifier: Modifier, onClick: () -> Unit) {
     val count = pluralStringResource(R.plurals.trip_photo_count, album.photoCount, album.photoCount)
     val tone = kindTone(album.kind)
+    // The cover of an album of another family is in its own files (07/12).
+    fr.familia.app.core.family.FamilyPhotos(album.family?.id) {
     Tile(
         cover = album.coverThumb,
         placeholder = { Icon(if (album.kind == AlbumKind.Trip) Icons.Outlined.CardTravel else Icons.Outlined.Event, contentDescription = null) },
@@ -428,7 +430,9 @@ private fun AlbumTileView(album: IndexedAlbum, modifier: Modifier, onClick: () -
         pillColors = tone.pale to tone.ink,
         modifier = modifier,
         onClick = onClick,
+        family = album.family,
     )
+    }
 }
 
 @Composable
@@ -457,6 +461,8 @@ private fun Tile(
     pillColors: Pair<Color, Color>,
     modifier: Modifier,
     onClick: () -> Unit,
+    /** Plusieurs familles (récit 145): the family of the album, for a member of several. */
+    family: fr.familia.app.core.family.FamilyTag? = null,
 ) {
     GlassInk {
         Column(
@@ -496,6 +502,7 @@ private fun Tile(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 4.dp),
             )
+            family?.let { fr.familia.app.feature.families.FamilyMark(it, Modifier.padding(horizontal = 4.dp)) }
             Text(
                 detail,
                 color = GlassColors.Soft,

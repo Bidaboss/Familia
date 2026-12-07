@@ -26,6 +26,12 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
 /** A member offered in the form, with their household name to tell two namesakes apart. */
+/** Plusieurs familles (DEV-9): a member of another family of the creator, who may follow the trip. */
+data class GuestChoice(val memberId: String, val uid: String, val name: String, val familyId: String)
+
+/** The members of one other family, under its name, for « Qui suit le voyage ? ». */
+data class GuestGroup(val tag: fr.familia.app.core.family.FamilyTag, val people: List<GuestChoice>, val members: List<Member>)
+
 data class MemberChoice(val id: String, val firstName: String, val householdName: String?, val locked: Boolean = false, val householdId: String? = null)
 
 sealed interface TripEditUiState {
@@ -44,6 +50,8 @@ sealed interface TripEditUiState {
         /** [participants] and [readers] by household, for the pickers (règle de l'admin, 17/11). */
         val participantGroups: List<PickGroup> = emptyList(),
         val readerGroups: List<PickGroup> = emptyList(),
+        /** Plusieurs familles (DEV-9): the creator's other families, empty for a member of one. */
+        val guestGroups: List<GuestGroup> = emptyList(),
         val errors: Set<TripFormError>,
         val hasChanges: Boolean = false,
         val isSaving: Boolean = false,
@@ -125,6 +133,28 @@ class TripEditViewModel(
         )
     }
 
+    /**
+     * Plusieurs familles (DEV-9): the members of the creator's other families (with the app). The
+     * guests already following the trip come ticked.
+     */
+    fun setGuestChoices(groups: List<GuestGroup>) {
+        val state = _uiState.value as? TripEditUiState.Editing ?: return
+        if (groups.isEmpty()) return
+        val known = original?.guests.orEmpty().map { it.uid }.toSet()
+        val ticked = groups.flatMap { it.people }.filter { it.uid in known }.map { it.memberId }.toSet()
+        guestChoices = groups.flatMap { it.people }
+        if (initialForm.guestIds != ticked) {
+            val wasInitial = state.form == initialForm
+            initialForm = initialForm.copy(guestIds = ticked)
+            val form = if (wasInitial) initialForm else state.form.copy(guestIds = state.form.guestIds + ticked)
+            _uiState.value = state.copy(form = form, guestGroups = groups, hasChanges = form != initialForm)
+        } else {
+            _uiState.value = state.copy(guestGroups = groups)
+        }
+    }
+
+    private var guestChoices: List<GuestChoice> = emptyList()
+
     private fun unavailable() {
         _uiState.value = TripEditUiState.Unavailable
     }
@@ -196,6 +226,7 @@ class TripEditViewModel(
             landscape = form.landscape,
             kind = form.kind,
             shipName = form.shipName.trim().takeIf { it.isNotEmpty() && form.kind == TripKind.Cruise },
+            guests = tripGuests(form.guestIds, guestChoices, original?.guests.orEmpty()),
         )
         _uiState.value = state.copy(isSaving = true, saveFailed = false)
         viewModelScope.launch {
@@ -256,3 +287,13 @@ class TripEditViewModel(
 
 /** A date kept as text in the draft; empty or unreadable gives null. */
 internal fun String?.toDate(): LocalDate? = this?.takeIf { it.isNotEmpty() }?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+/**
+ * Plusieurs familles (DEV-9): the guests of the trip once saved: those ticked among [choices], and
+ * those it already had that this phone was not offered (another family it cannot read), kept.
+ */
+internal fun tripGuests(ticked: Set<String>, choices: List<GuestChoice>, before: List<fr.familia.app.core.model.TripGuest>): List<fr.familia.app.core.model.TripGuest> {
+    val offered = choices.map { it.uid }.toSet()
+    val chosen = choices.filter { it.memberId in ticked }.map { fr.familia.app.core.model.TripGuest(it.uid, it.name, it.familyId) }
+    return (chosen + before.filter { it.uid !in offered }).distinctBy { it.uid }
+}

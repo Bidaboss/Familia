@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.Timestamp
 import com.google.firebase.firestore.DocumentSnapshot
@@ -57,7 +58,7 @@ interface GazetteThreadRepository {
     suspend fun react(threadId: String, memberId: String, reaction: String?)
 }
 
-class FirestoreGazetteThreadRepository(private val db: FirebaseFirestore) : GazetteThreadRepository {
+class FirestoreGazetteThreadRepository(private val db: FamilyRoot) : GazetteThreadRepository {
     private fun thread(threadId: String) = db.collection("gazetteThreads").document(threadId)
 
     override fun observe(threadId: String): Flow<GazetteThread> = callbackFlow {

@@ -40,6 +40,8 @@ fun AdministrationRoute(
     onOpenAnnouncements: (() -> Unit)? = null,
     /** « Surprises offertes récemment » (brief cadeaux § 9). */
     onOpenOfferedSurprises: (() -> Unit)? = null,
+    /** « Familles » (récit 145). */
+    onOpenFamilies: (() -> Unit)? = null,
 ) {
     val viewModel: AdministrationViewModel = viewModel(
         factory = viewModelFactory {
@@ -98,6 +100,7 @@ fun AdministrationRoute(
         onOpenOfferedSurprises = onOpenOfferedSurprises.takeIf { container?.surpriseRepository != null },
         // No « Ordre d'À découvrir » any more (l'admin, 1/12): the section hides without its callback.
         calendarLinks = dataCards(container, currentMember, family),
+        onOpenFamilies = onOpenFamilies.takeIf { container?.familiesRepository != null },
     )
 }
 

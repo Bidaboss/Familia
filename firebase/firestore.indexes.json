@@ -71,6 +71,14 @@
   ],
   "fieldOverrides": [
     {
+      "collectionGroup": "trips",
+      "fieldPath": "guestUids",
+      "indexes": [
+        { "arrayConfig": "CONTAINS", "queryScope": "COLLECTION" },
+        { "arrayConfig": "CONTAINS", "queryScope": "COLLECTION_GROUP" }
+      ]
+    },
+    {
       "collectionGroup": "bring",
       "fieldPath": "takerId",
       "indexes": [

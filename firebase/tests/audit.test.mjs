@@ -80,14 +80,15 @@ describe('admin rights follow the family as it is now', () => {
 });
 
 describe('answers of all events at once', () => {
-  test('a member reads every answer with one query, a stranger does not', async () => {
+  test('the admin principal reads every answer with one query, a member or a stranger does not', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       const db = ctx.firestore();
       await setDoc(doc(db, 'events/e1'), { ...event(OTHER_ADULT), createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0) });
       await setDoc(doc(db, 'events/e1/rsvps/adult2'), { status: 'yes', answeredBy: 'adult2', updatedAt: Timestamp.fromMillis(0) });
     });
-    const snap = await assertSucceeds(getDocs(collectionGroup(as(env, ADULT), 'rsvps')));
+    const snap = await assertSucceeds(getDocs(collectionGroup(as(env, ADMIN), 'rsvps')));
     if (snap.size !== 1) throw new Error(`expected 1 answer, got ${snap.size}`);
+    await assertFails(getDocs(collectionGroup(as(env, ADULT), 'rsvps')));
     await assertFails(getDocs(collectionGroup(as(env, STRANGER), 'rsvps')));
   });
 

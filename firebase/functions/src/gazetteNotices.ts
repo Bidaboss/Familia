@@ -177,6 +177,26 @@ export async function gazetteThreadViewers(db: Firestore, threadId: string, with
   }
 }
 
+/** The trip of a thread a guest may write in (album:trips:{t}:…, photo:trips:{t}:…, film:{t}:…, story:{t}:…), or null. */
+export function guestThreadTrip(threadId: string): string | null {
+  const parts = threadId.split(':');
+  if ((parts[0] === 'album' || parts[0] === 'photo') && parts[1] === 'trips') return parts[2] || null;
+  if (parts[0] === 'film' || parts[0] === 'story') return parts[1] || null;
+  return null;
+}
+
+/** The name a trip gives its guest « guest:{uid} » (trip.guestNames), never the one they typed. */
+export async function guestName(db: Firestore, threadId: string, authorId: string): Promise<string> {
+  const tripId = guestThreadTrip(threadId);
+  const uid = authorId.slice('guest:'.length);
+  // trips/{t}/guests/{uid} (audit F1), else the old guestNames of the trip.
+  const trip = tripId ? db.collection('trips').doc(tripId) : null;
+  const own = trip ? (await trip.collection('guests').doc(uid).get()).get('name') : null;
+  const names = trip && typeof own !== 'string' ? (await trip.get()).get('guestNames') : null;
+  const name = typeof own === 'string' ? own : names && typeof names === 'object' ? (names as Record<string, unknown>)[uid] : null;
+  return typeof name === 'string' && name.trim() !== '' ? name.trim().slice(0, 40) : 'Un suiveur du voyage';
+}
+
 /** A new comment on a card of the gazette: the people concerned are told, grouped. */
 export async function notifyGazetteComment(
   db: Firestore, send: Sender, threadId: string, commentId: string, comment: GazetteCommentData, now: Date = noticeTime(),
@@ -197,8 +217,10 @@ export async function notifyGazetteComment(
     const authorId = doc.get('authorId');
     if (typeof authorId === 'string') post = { authorId, authorName: String(doc.get('authorName') ?? '') };
   }
+  // Voyage partagé (DEV-9): a guest's own authorName is never trusted, the trip names them.
+  const signed = comment.authorId.startsWith('guest:') ? { ...comment, authorName: await guestName(db, threadId, comment.authorId) } : comment;
   let sent = 0;
-  for (const { recipientIds, notice } of gazetteCommentMessages(threadId, comment, viewers, earlierIds, post)) {
+  for (const { recipientIds, notice } of gazetteCommentMessages(threadId, signed, viewers, earlierIds, post)) {
     sent += await deliver(db, send, recipientIds, notice, now);
   }
   return sent;

@@ -12,9 +12,12 @@ sealed interface DeepLink {
     data class HelpRequest(val id: String) : DeepLink
     data class GoodNews(val id: String) : DeepLink
     data class Trip(val id: String) : DeepLink
+    /** Voyage partagé (DEV-9): a trip of another family that the member follows. */
+    data class GuestTrip(val familyId: String, val id: String) : DeepLink
     data class WeeklyQuestion(val id: String) : DeepLink
     data object Souvenir : DeepLink
     data class Poll(val id: String) : DeepLink
+    data class Recipe(val id: String) : DeepLink
     data object JoinMe : DeepLink
     data class Capsule(val id: String) : DeepLink
     /** The Sunday of the recap (AAAA-MM-JJ). */
@@ -43,10 +46,14 @@ fun deepLinks(extra: (String) -> String?, action: String?, scheme: String?, host
     extra(FamiliaMessagingService.EXTRA_LIST_ID)?.let { add(DeepLink.GiftList(it)) }
     extra(FamiliaMessagingService.EXTRA_HELP_REQUEST_ID)?.let { add(DeepLink.HelpRequest(it)) }
     extra(FamiliaMessagingService.EXTRA_GOOD_NEWS_ID)?.let { add(DeepLink.GoodNews(it)) }
-    extra(FamiliaMessagingService.EXTRA_TRIP_ID)?.let { add(DeepLink.Trip(it)) }
+    extra(FamiliaMessagingService.EXTRA_TRIP_ID)?.let { id ->
+        val family = extra(FamiliaMessagingService.EXTRA_TRIP_FAMILY_ID)
+        add(if (family != null) DeepLink.GuestTrip(family, id) else DeepLink.Trip(id))
+    }
     extra(FamiliaMessagingService.EXTRA_WEEKLY_QUESTION_ID)?.let { add(DeepLink.WeeklyQuestion(it)) }
     if (extra(FamiliaMessagingService.EXTRA_SOUVENIR_KEY) != null) add(DeepLink.Souvenir)
     extra(FamiliaMessagingService.EXTRA_POLL_ID)?.let { add(DeepLink.Poll(it)) }
+    extra(FamiliaMessagingService.EXTRA_RECIPE_ID)?.let { add(DeepLink.Recipe(it)) }
     if (extra(FamiliaMessagingService.EXTRA_JOIN_ME_ID) != null) add(DeepLink.JoinMe)
     extra(FamiliaMessagingService.EXTRA_CAPSULE_ID)?.let { add(DeepLink.Capsule(it)) }
     extra(FamiliaMessagingService.EXTRA_RECAP_WEEK)?.let { add(DeepLink.Recap(it)) }

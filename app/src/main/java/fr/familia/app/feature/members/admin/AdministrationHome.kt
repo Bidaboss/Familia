@@ -70,6 +70,7 @@ import java.util.Locale
 internal enum class AdminPage(@StringRes val title: Int, @StringRes val help: Int, val emoji: String, val round: Color) {
     Home(R.string.administration_title, R.string.administration_title, "", Color.Transparent),
     Family(R.string.administration_tile_family, R.string.administration_tile_family_help, "👨‍👩‍👧", FamPastels[0]),
+    Families(R.string.administration_tile_families, R.string.administration_tile_families_help, "🏡", FamPastels[2]),
     Challenges(R.string.administration_tile_challenges, R.string.administration_tile_challenges_help, "🏆", FamPastels[4]),
     Announcements(R.string.administration_tile_announcements, R.string.administration_tile_announcements_help, "📣", Fam.AccentPale),
     Surprises(R.string.administration_tile_surprises, R.string.administration_tile_surprises_help, "🎁", FamPastels[3]),

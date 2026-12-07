@@ -120,6 +120,25 @@ class RecipesTest {
     }
 
     @Test
+    fun `plusieurs familles, the book shows the recipes of each family, marked, and only the open one's for a member of one`() = runTest {
+        val vm = RecipesViewModel(FakeRecipes(listOf(apple)), FakeMembers(), currentMemberId = "adult1")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        assertEquals(listOf(null), (vm.uiState.value as RecipesUiState.Ready).rows.map { it.family })
+
+        val one = fr.familia.app.core.family.FamilyTag("racine", "Famille 1", 0)
+        val two = fr.familia.app.core.family.FamilyTag("f2", "Famille 2", 5)
+        val crepes = recipe("x1", "Crêpes").copy(authorId = "adult2", authorName = "Adult2")
+        vm.setOtherFamilies(one, listOf(RecipesSource(two, FakeRecipes(listOf(crepes)), FakeMembers())))
+
+        val both = vm.uiState.value as RecipesUiState.Ready
+        assertEquals(setOf("r1" to one, "x1" to two), both.rows.map { it.recipe.id to it.family }.toSet())
+        assertEquals(2, both.total)
+        assertEquals(mapOf("x1" to "f2"), recipesElsewhere(both, "racine"))
+        vm.search("crepes")
+        assertEquals(listOf("x1"), (vm.uiState.value as RecipesUiState.Ready).rows.map { it.recipe.id })
+    }
+
+    @Test
     fun `liste v2, the type of dish, the words and « Qui » add up, and ✕ clears them all`() = runTest {
         val tart = recipe("r3", "Tarte aux pommes").copy(category = RecipeCategory.Dessert, authorId = "adult2", authorName = "Adult2")
         val all = listOf(soup.copy(category = RecipeCategory.Entree), apple.copy(category = RecipeCategory.Dessert), tart)

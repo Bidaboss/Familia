@@ -68,6 +68,9 @@ fun PlanningScreen(
     onStartShown: () -> Unit = {},
     /** Récit 135: the days of custody, in the Planning of the household concerned only. */
     custody: PlanningCustody? = null,
+    /** Plusieurs familles (récit 145): the filter of families, and an event of another family. */
+    onFamilyFilter: (String?) -> Unit = {},
+    onOpenOtherEvent: (familyId: String, eventId: String) -> Unit = { _, _ -> },
 ) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     val fab = rememberFabScroll()
@@ -83,6 +86,8 @@ fun PlanningScreen(
                     startDay = startDay,
                     onStartShown = onStartShown,
                     custody = custody,
+                    onFamilyFilter = onFamilyFilter,
+                    onOpenOtherEvent = onOpenOtherEvent,
                     top = pollsCard.takeIf { onOpenPolls != null && polls.open > 0 },
                 )
             }

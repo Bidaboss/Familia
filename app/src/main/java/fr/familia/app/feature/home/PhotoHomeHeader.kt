@@ -2,6 +2,8 @@ package fr.familia.app.feature.home
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -38,6 +40,8 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.feature.families.FamilySwitch
+import fr.familia.app.feature.families.familyColor
 import java.time.LocalDate
 import java.util.Locale
 
@@ -57,6 +61,8 @@ fun PhotoHomeHeader(
     modifier: Modifier = Modifier,
     /** With the gazette: the banner « Ma journée » under the greeting (piste B, prototype v225). */
     summary: (@Composable () -> Unit)? = null,
+    /** Plusieurs familles (récit 145): the tree opens the other family; null for one family. */
+    familySwitch: FamilySwitch? = null,
 ) {
     if (summary != null) {
         // The avatar at the top right, as high as on the other screens of the app (retour du 26/11),
@@ -64,7 +70,7 @@ fun PhotoHomeHeader(
         Column(modifier.fillMaxWidth()) {
             Box(Modifier.fillMaxWidth()) {
                 Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp)) { avatar() }
-                GreetingRow(firstName, today, Modifier.padding(top = 48.dp, end = 56.dp))
+                GreetingRow(firstName, today, familySwitch, Modifier.padding(top = 48.dp, end = 56.dp))
             }
             summary()
         }
@@ -75,28 +81,38 @@ fun PhotoHomeHeader(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        GreetingRowContent(firstName, today)
+        GreetingRowContent(firstName, today, familySwitch)
         avatar()
     }
 }
 
 /** The olive tree, « Bonjour Camille 👋 » and the date. */
 @Composable
-private fun GreetingRow(firstName: String, today: LocalDate, modifier: Modifier = Modifier) {
+private fun GreetingRow(firstName: String, today: LocalDate, familySwitch: FamilySwitch?, modifier: Modifier = Modifier) {
     Row(
         modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        GreetingRowContent(firstName, today)
+        GreetingRowContent(firstName, today, familySwitch)
     }
 }
 
 @Composable
-private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate) {
-    HomeLogo()
+private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate, familySwitch: FamilySwitch?) {
+    if (familySwitch == null) HomeLogo() else FamilyTreeSwitch(familySwitch)
     Column(Modifier.weight(1f)) {
         Greeting(firstName)
+        // « Famille Martin ▾ » under « Bonjour » (DESIGN-1 B), only for a member of several families.
+        familySwitch?.let { switch ->
+            Text(
+                switch.current.name + " ▾",
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, shadow = PhotoTitleShadow),
+                fontWeight = FontWeight.ExtraBold,
+                color = Color.White,
+                modifier = Modifier.clickable(role = Role.Button, onClick = switch.onSwitch),
+            )
+        }
         Text(
             frenchDate(today, "EEEE d MMMM").replaceFirstChar { it.titlecase(Locale.FRANCE) },
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, shadow = PhotoTitleShadow),
@@ -112,6 +128,35 @@ private fun HomeLogo() {
     Box(Modifier.size(48.dp).clip(CircleShape).background(colorResource(R.color.ic_launcher_background))) {
         // The foreground is drawn on the 108 grid: its middle 72 is what the launcher shows.
         Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(72.dp).align(Alignment.Center))
+    }
+}
+
+/**
+ * Plusieurs familles (DESIGN-1 B): the tree in a ring of the color of the family open, with a dot of
+ * the color of the next one hung on it; a touch opens the next family at once (no sheet, l'admin
+ * 06/12 0 h 29).
+ */
+@Composable
+private fun FamilyTreeSwitch(switch: FamilySwitch) {
+    val label = stringResource(R.string.families_switch, switch.next.name)
+    Box(
+        Modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .clickable(role = Role.Button, onClick = switch.onSwitch)
+            .semantics { contentDescription = label },
+    ) {
+        Box(Modifier.size(52.dp).align(Alignment.Center).border(3.dp, familyColor(switch.current.colorIndex), CircleShape).padding(2.dp)) {
+            HomeLogo()
+        }
+        Box(
+            Modifier
+                .size(18.dp)
+                .align(Alignment.BottomEnd)
+                .clip(CircleShape)
+                .background(familyColor(switch.next.colorIndex))
+                .border(2.dp, Color.White, CircleShape),
+        )
     }
 }
 

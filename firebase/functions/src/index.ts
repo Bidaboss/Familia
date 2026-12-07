@@ -2,20 +2,21 @@
 // store.ts; this file only wires it to Firebase.
 
 import { initializeApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
-import { getMessaging } from 'firebase-admin/messaging';
-import { getStorage } from 'firebase-admin/storage';
 import { setGlobalOptions } from 'firebase-functions/v2';
+// Plusieurs familles (récit 145): these come from familyScope.ts, which gives every trigger its twin
+// for another family (families/{fid}/…) and runs the scheduled ones for each family; outside a
+// twin they are the plain Firebase ones (see exportTwins at the end of this file).
 import {
+  exportTwins, getFirestore, getMessaging, getStorage,
   onDocumentCreated, onDocumentCreatedWithAuthContext, onDocumentDeleted, onDocumentDeletedWithAuthContext, onDocumentUpdated,
-  onDocumentUpdatedWithAuthContext, onDocumentWritten, onDocumentWrittenWithAuthContext,
-} from 'firebase-functions/v2/firestore';
-import { onSchedule } from 'firebase-functions/v2/scheduler';
+  onDocumentUpdatedWithAuthContext, onDocumentWritten, onDocumentWrittenWithAuthContext, onSchedule,
+} from './familyScope';
 import { catchUpTravelPlaceCopies, syncTravelPlaceCopies } from './travelPlaces';
 import { sendDepartureReminders } from './departures';
 import { onRequest } from 'firebase-functions/v2/https';
 import { beforeUserCreated, HttpsError } from 'firebase-functions/v2/identity';
 import { mayCreateAccount, NOT_IN_FAMILY } from './signupGate';
+import { dropGuests, guestsChanged, guestsToDrop, moveOldGuestFields } from './tripGuests';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
 import {
@@ -115,6 +116,7 @@ const send: Sender = async (token: string, notice: Notice) => {
         ...(notice.eventId ? { eventId: notice.eventId } : {}),
         ...(notice.listId ? { listId: notice.listId } : {}),
         ...(notice.tripId ? { tripId: notice.tripId } : {}),
+        ...(notice.tripFamilyId ? { tripFamilyId: notice.tripFamilyId } : {}),
         ...(notice.weeklyQuestionId ? { weeklyQuestionId: notice.weeklyQuestionId } : {}),
         ...(notice.pollId ? { pollId: notice.pollId } : {}),
         ...(notice.joinMeId ? { joinMeId: notice.joinMeId } : {}),
@@ -811,6 +813,36 @@ export const onTripParticipantsChanged = onDocumentUpdated('trips/{tripId}', asy
   await unshareDocuments(getFirestore(), event.params.tripId, gone);
 });
 
+// Voyage partagé (DEV-9, audit M1): a follower of another family stays only if the creator of the
+// trip is in that family and the account is a member there.
+export const onTripGuestsWritten = onDocumentWritten('trips/{tripId}', async (event) => {
+  const before = event.data?.before.data();
+  const after = event.data?.after;
+  if (!after?.exists || !guestsChanged(before, after.data())) return;
+  const trip = after.data() as Parameters<typeof guestsToDrop>[1] & { guestNames?: unknown };
+  await dropGuests(after.ref, await guestsToDrop(after.ref, trip));
+  // Audit F1: names and families of the guests leave the trip, readable by all its followers.
+  await moveOldGuestFields(after.ref, (await after.ref.get()).data() ?? {});
+});
+
+// Audit F1: a name or a family of a guest written apart from the trip is checked the same way.
+export const onTripGuestDetailWritten = onDocumentWritten('trips/{tripId}/guests/{uid}', async (event) => {
+  const tripRef = event.data?.after.ref.parent.parent ?? event.data?.before.ref.parent.parent;
+  if (!tripRef || !event.data?.after.exists) return;
+  const trip = await tripRef.get();
+  if (!trip.exists) {
+    await event.data.after.ref.delete();
+    return;
+  }
+  const data = trip.data() as Parameters<typeof guestsToDrop>[1];
+  const uids = Array.isArray(data.guestUids) ? data.guestUids : [];
+  if (!uids.includes(event.params.uid)) {
+    await event.data.after.ref.delete();
+    return;
+  }
+  await dropGuests(tripRef, (await guestsToDrop(tripRef, data)).filter((u) => u === event.params.uid));
+});
+
 // Les comptes du voyage (récit 16 bis) live out of the trip: they go with it.
 export const onTripDeletedAccounts = onDocumentDeleted('trips/{tripId}', async (event) => {
   await deleteExpenseBook(getFirestore(), 'trip', event.params.tripId);
@@ -1260,3 +1292,7 @@ export const beforeFamilySignUp = beforeUserCreated(async (event) => {
     throw new HttpsError('permission-denied', NOT_IN_FAMILY);
   }
 });
+
+// Plusieurs familles (récit 145): each trigger above also answers for another family, as
+// « <name>Fam » on families/{fid}/<same path> (familyScope.ts).
+exportTwins(exports);

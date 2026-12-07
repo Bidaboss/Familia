@@ -85,7 +85,7 @@ fun PostEditSheet(
                     events = container?.eventRepository,
                     withDefi = withDefi,
                     // Videos only where publishing is possible (not in « Voir comme »): récit 120.
-                    videos = container?.gazettePostRepository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(app) },
+                    videos = container?.gazettePostRepository?.takeIf { container !is ViewAsContainer }?.let { AndroidVideoPublisher(app, container?.openFamilyId) },
                     // The photos go in the background (AUDIT-8): the publication arrives even if the app is closed.
                     background = container?.gazettePostRepository?.takeIf { container !is ViewAsContainer }?.let { WorkManagerGazetteSender(app) },
                     sharedPhotos = sharedPhotos.takeIf { postId == null }.orEmpty(),

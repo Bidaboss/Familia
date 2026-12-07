@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.core.usage.metered
 import com.google.firebase.Timestamp
@@ -26,7 +27,7 @@ interface CrashRepository {
     suspend fun settle(signature: String)
 }
 
-class FirestoreCrashRepository(private val db: FirebaseFirestore) : CrashRepository {
+class FirestoreCrashRepository(private val db: FamilyRoot) : CrashRepository {
 
     private val all = db.collection("crashReports")
 

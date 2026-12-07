@@ -16,6 +16,19 @@ Pourquoi un index séparé plutôt qu'une recherche : les règles Firestore ne p
 
 Une personne connectée mais absente de la famille peut lire uniquement sa propre entrée `memberEmails/{son adresse}`, qui n'existe pas. L'appli affiche alors « ne fait pas partie de la famille » au lieu d'une erreur de permission.
 
+## Plusieurs familles (récit 145, en cours, pas encore dans main)
+
+La famille d'aujourd'hui reste **exactement où elle est**, à la racine (`members`, `events`, `gazettePosts`…). Chaque autre famille a **les mêmes collections** dans son dossier `families/{fid}/…` (par exemple `families/f2/gazettePosts/{postId}`). Pourquoi un dossier et pas un champ `familyId` : l'appli d'avant ne lit jamais `families/…`, donc elle ne voit rien des autres familles et aucune de ses requêtes ne casse ; avec un champ, les règles (qui ne filtrent pas) refuseraient ses requêtes.
+
+- **`families/{fid}`** : `name` (40 caractères au plus), `colorIndex`, `background`, `createdAt`. La carte de la famille d'aujourd'hui est `families/racine` (ses données restent à la racine). Lue par ses membres et l'admin principal ; écrite par l'admin principal seul (carte 169) ; `racine` n'est jamais supprimée, une autre famille seulement vide (carte 168, vérifié par l'appli).
+- **`familyAccess/{email}`** → `{ families: [fid, …] }` : les autres familles d'une adresse, pour que l'appli les trouve à la connexion. Écrit par l'admin principal avec le membre et son `memberEmails` de cette famille ; lu par la personne elle-même et l'admin principal.
+- **Supprimer une famille** (carte 168) : l'écran Familles le permet seulement quand plus personne d'autre que l'admin principal n'y est (vérifié par l'appli, pas par les règles). Seules la carte `families/{fid}` et l'entrée `familyAccess` de l'admin partent ; ce qui reste dedans n'est plus atteignable et revient si la carte est recréée.
+- **Un membre d'une famille** = un `members/{memberId}` et un `memberEmails/{email}` **dans le dossier de cette famille**. Un membre de deux familles garde le même identifiant dans les deux (fiche commune), avec un foyer et un rôle par famille.
+- **Règles** (`firebase/firestore.rules`) : chaque collection est déclarée une fois, `match /{f=**}/gazettePosts/{postId}`, et répond à la racine comme dans `families/{fid}`. `fd()` donne le dossier de la famille de la requête : toutes les vérifications (membre, foyer, auteur, voyage…) regardent dans **cette famille seulement**. Un membre d'une seule famille ne lit ni n'écrit donc jamais rien de l'autre. Les collections dont un sous-dossier reprend le nom (`members`) ne répondent qu'à la racine d'une famille (`inSpace(f)`). Les règles ne se recopient pas : leur taille est plafonnée (voir `docs/deploiement.md`).
+- **L'admin principal** reste celui de `config/family`, membre de la famille racine, et administre toutes les familles. `config/*` (lu par un membre de n'importe quelle famille) et `consumption` restent à la racine seulement ; les retours, rapports de plantage et mesures d'usage vont dans la famille ouverte.
+- **Non-fuite** (règle de l'admin, 06/12) : ce qu'un membre publie reste dans la famille où il l'a publié. `firebase/tests/families.test.mjs` le vérifie dans les deux sens ; chaque évolution de ce chantier y ajoute son cas.
+- Les réponses de tous les événements d'un coup (`collectionGroup('rsvps')`, pour l'export) ne sont plus lues que par l'admin principal, puisqu'elles couvrent toutes les familles.
+
 ## Collections
 
 ### `members/{memberId}`

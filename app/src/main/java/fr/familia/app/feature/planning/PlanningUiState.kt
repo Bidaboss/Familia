@@ -1,5 +1,6 @@
 package fr.familia.app.feature.planning
 
+import fr.familia.app.core.family.FamilyTag
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Member
@@ -21,6 +22,8 @@ data class PlanningItem(
     val maybe: Int = 0,
     /** Those who said yes, for their small avatars in the week of the R1 bis presentation. */
     val comers: List<Member> = emptyList(),
+    /** Plusieurs familles (récit 145): its family, for a member of several only; null otherwise. */
+    val family: FamilyTag? = null,
 )
 
 /** The birthdays and events of one day. Birthdays come first: they last the whole day. */
@@ -44,6 +47,9 @@ sealed interface PlanningUiState {
         val scope: PlanningScope = PlanningScope.Family,
         /** Every day of the trips to come, marked in the month view (PRD, récit 11). */
         val tripDays: Set<LocalDate> = emptySet(),
+        /** Plusieurs familles (récit 145): the member's families (empty for a member of one) and the one chosen (null: all). */
+        val families: List<FamilyTag> = emptyList(),
+        val familyFilter: String? = null,
     ) : PlanningUiState
     data object Error : PlanningUiState
 }

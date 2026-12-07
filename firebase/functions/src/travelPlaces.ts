@@ -15,6 +15,7 @@
 // given the app), onMemberWrittenCarnet copies to them the trips that list them.
 
 import { FieldValue, type DocumentData, type Firestore } from 'firebase-admin/firestore';
+import { inRootFamily } from './families';
 
 /** At most this many companions for one trip (rules). */
 export const MAX_COMPANIONS = 12;
@@ -80,6 +81,7 @@ export async function catchUpTravelPlaceCopies(
   const listing = await db.collectionGroup('travelPlaces').where('companionIds', 'array-contains', memberId).get();
   let written = 0;
   for (const place of listing.docs) {
+    if (!inRootFamily(place.ref)) continue;
     const authorId = place.ref.parent.parent?.id;
     if (!authorId || authorId === memberId) continue;
     written += (await syncTravelPlaceCopies(db, authorId, place.id, null, place.data())).written;

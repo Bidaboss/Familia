@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -14,7 +15,7 @@ import kotlinx.coroutines.tasks.await
 
 /** Phones in `members/{id}/devices/{token}`, settings in `members/{id}/settings/notifications`. */
 class FirestoreNotificationRepository(
-    private val db: FirebaseFirestore,
+    private val db: FamilyRoot,
     private val messaging: FirebaseMessaging,
 ) : NotificationRepository {
 

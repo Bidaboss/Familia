@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
@@ -11,7 +12,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 
 /** members/{memberId}/souvenirs and souvenirCounters/{memberId}. See docs/data-model.md. */
-class FirestoreSouvenirRepository(private val db: FirebaseFirestore) : SouvenirRepository {
+class FirestoreSouvenirRepository(private val db: FamilyRoot) : SouvenirRepository {
 
     private fun souvenirs(memberId: String) = db.collection("members").document(memberId).collection("souvenirs")
 

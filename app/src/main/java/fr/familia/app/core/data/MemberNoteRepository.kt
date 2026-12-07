@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -25,7 +26,7 @@ interface MemberNoteRepository {
     }
 }
 
-class FirestoreMemberNoteRepository(private val db: FirebaseFirestore) : MemberNoteRepository {
+class FirestoreMemberNoteRepository(private val db: FamilyRoot) : MemberNoteRepository {
 
     private fun note(authorId: String, aboutId: String) =
         db.collection("members").document(authorId).collection("notes").document(aboutId)

@@ -24,6 +24,8 @@ data class TripSummary(
     val distanceKm: Int? = null,
     /** The photo added by hand for the trip (récit 124 b), by its path in Storage; null: the drawn landscape. */
     val cover: fr.familia.app.core.place.PlacePhoto? = null,
+    /** Plusieurs familles (récit 145): the family of the trip, for a member of several; null otherwise. */
+    val family: fr.familia.app.core.family.FamilyTag? = null,
 )
 
 /**

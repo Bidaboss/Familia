@@ -2,7 +2,7 @@
 // where the item names {base} in its field photo. The server copies it where the item goes
 // (PRD rév. 237): to « On m'a offert » at the reveal, and to the single list (récit 9 ter), before
 // the old item is removed, since the removal deletes its photo (onGiftItemWritten).
-import { getStorage } from 'firebase-admin/storage';
+import { getStorage } from './familyScope';
 
 /** Copies the photo [from] to [to] (bases, without « .jpg »); true when the photo itself was copied. */
 export type PhotoCopier = (from: string, to: string) => Promise<boolean>;

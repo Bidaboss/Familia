@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -17,7 +18,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.tasks.await
 
 /** Answers live in `events/{eventId}/rsvps/{memberId}`. See docs/data-model.md for the rights. */
-class FirestoreRsvpRepository(private val db: FirebaseFirestore) : RsvpRepository {
+class FirestoreRsvpRepository(private val db: FamilyRoot) : RsvpRepository {
 
     /** With the metadata, so an answer waiting for the network shows « en attente », then not. */
     override fun observeRsvps(eventId: String): Flow<List<Rsvp>> = callbackFlow {

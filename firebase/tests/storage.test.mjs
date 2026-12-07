@@ -154,6 +154,27 @@ describe('trips folder (récit 15)', () => {
     await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), file('adult3'))));
   });
 
+  // Root files: guests left out again (07/12, covers gone in prod after the root guest reads).
+  test('plusieurs familles (DEV-9): a follower from another family reads no file of the trip yet, never sends one', async () => {
+    const guest = { email: 'adult9@example.com', uid: 'uid-adult9' };
+    await uploadString(ref(storageAs(NEIGHBOUR), file('adult3')), 'x', 'raw', jpeg);
+    await assertFails(getBytes(ref(storageAs(guest), file('adult3'))));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'trips/t1'), { guestUids: [guest.uid] }, { merge: true });
+      await setDoc(doc(ctx.firestore(), 'trips/t1/documents/d1'), { ownerId: 'adult3' });
+      await ctx.storage().ref('trips/t1/documents/adult3/d1.pdf').putString('x', 'raw', { contentType: 'application/pdf' });
+      await setDoc(doc(ctx.firestore(), 'families/f2/trips/t8'), { readerIds: ['adult2'], guestUids: [guest.uid] });
+      await ctx.storage().ref('families/f2/trips/t8/adult2/1.jpg').putString('x', 'raw', jpeg);
+      await setDoc(doc(ctx.firestore(), 'families/f2/trips/t9'), { readerIds: ['adult2'] });
+      await ctx.storage().ref('families/f2/trips/t9/adult2/1.jpg').putString('x', 'raw', jpeg);
+    });
+    await assertFails(getBytes(ref(storageAs(guest), file('adult3'))));
+    await assertFails(getBytes(ref(storageAs(guest), 'trips/t1/documents/adult3/d1.pdf')));
+    await assertFails(uploadString(ref(storageAs(guest), file('adult9')), 'x', 'raw', jpeg));
+    await assertFails(getBytes(ref(storageAs(guest), 'families/f2/trips/t8/adult2/1.jpg')));
+    await assertFails(getBytes(ref(storageAs(guest), 'families/f2/trips/t9/adult2/1.jpg')));
+  });
+
   test('only a participant, in their own folder, with one of the 30 places and a small JPEG', async () => {
     await assertFails(uploadString(ref(storageAs(OTHER_ADULT), file('adult2')), 'x', 'raw', jpeg));
     await assertFails(uploadString(ref(storageAs(NEIGHBOUR), file('adult1')), 'x', 'raw', jpeg));
@@ -797,5 +818,79 @@ describe('trip film folder (récit 142, fin de voyage)', () => {
     await assertFails(uploadString(ref(storageAs(ADULT), file('adult1')), 'y', 'raw', mp4));
     await assertFails(deleteObject(ref(storageAs(NEIGHBOUR), file('adult1'))));
     await assertSucceeds(deleteObject(ref(storageAs(ADULT), file('adult1'))));
+  });
+});
+
+// Plusieurs familles (récit 145): the files of another family live under families/{fid}/, with a
+// block of their own (the folders of the family of today are unchanged). Only a member of that
+// family reads or sends there; non-fuite both ways.
+describe('files of another family', () => {
+  const ONLY_F2 = { memberId: 'adult9', email: 'adult9@example.com', uid: 'uid-adult9' };
+  const OTHER_F2 = { memberId: 'adult8', email: 'adult8@example.com', uid: 'uid-adult8' };
+  const photo = (folder, n) => `${folder}gazettePosts/${folder ? 'adult9' : 'adult1'}/q${n}/a.jpg`;
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      for (const who of [ONLY_F2, OTHER_F2]) {
+        await setDoc(doc(db, `families/f2/memberEmails/${who.email}`), { memberId: who.memberId });
+        await setDoc(doc(db, `families/f2/members/${who.memberId}`), { firstName: who.memberId, householdId: 'h9', profile: 'adult' });
+      }
+    });
+  });
+
+  test('a member of family f2 sends and reads in its folder, a member of the root family does not read it', async () => {
+    await assertSucceeds(uploadString(ref(storageAs(ONLY_F2), photo('families/f2/', 1)), 'x'.repeat(1000), 'raw', jpeg));
+    await assertSucceeds(getBytes(ref(storageAs(ONLY_F2), photo('families/f2/', 1))));
+    await assertSucceeds(getBytes(ref(storageAs(OTHER_F2), photo('families/f2/', 1))));
+    await assertFails(getBytes(ref(storageAs(ADULT), photo('families/f2/', 1))));
+    await assertFails(uploadString(ref(storageAs(ADULT), 'families/f2/gazettePosts/adult1/q2/a.jpg'), 'x', 'raw', jpeg));
+  });
+
+  test('in family f2: only in one\'s own folder, never replaced, removed by its sender only', async () => {
+    await assertFails(uploadString(ref(storageAs(OTHER_F2), photo('families/f2/', 5)), 'x'.repeat(1000), 'raw', jpeg));
+    await assertSucceeds(uploadString(ref(storageAs(ONLY_F2), photo('families/f2/', 5)), 'x'.repeat(1000), 'raw', jpeg));
+    await assertFails(uploadString(ref(storageAs(ONLY_F2), photo('families/f2/', 5)), 'x'.repeat(1000), 'raw', jpeg));
+    await assertFails(uploadString(ref(storageAs(ONLY_F2), 'families/f2/gazettePosts/adult9/q6/a.gif'), 'x', 'raw', { contentType: 'image/gif' }));
+    await assertFails(deleteObject(ref(storageAs(OTHER_F2), photo('families/f2/', 5))));
+    await assertSucceeds(deleteObject(ref(storageAs(ONLY_F2), photo('families/f2/', 5))));
+  });
+
+  test('in family f2: the author is at their place in the path, not anywhere', async () => {
+    await assertFails(uploadString(ref(storageAs(OTHER_F2), 'families/f2/gazettePosts/adult9/q7/adult8.jpg'), 'x'.repeat(1000), 'raw', jpeg));
+    await assertSucceeds(uploadString(ref(storageAs(OTHER_F2), 'families/f2/events/e1/adult8/1.jpg'), 'x'.repeat(1000), 'raw', jpeg));
+    await assertFails(uploadString(ref(storageAs(OTHER_F2), 'families/f2/events/e1/adult9/1.jpg'), 'x'.repeat(1000), 'raw', jpeg));
+  });
+
+  test('in family f2: the private folders stay closed for now', async () => {
+    for (const path of [
+      'families/f2/feedback/adult9/fb1.jpg',
+      'families/f2/notebooks/adult9/photos/n1.jpg',
+      'families/f2/giftLists/l1/photos/adult9/g1.jpg',
+      'families/f2/capsules/adult9/c1/1.jpg',
+      'families/f2/trips/t1/documents/adult9/d1.jpg',
+    ]) {
+      await assertFails(uploadString(ref(storageAs(ONLY_F2), path), 'x'.repeat(1000), 'raw', jpeg));
+      await env.withSecurityRulesDisabled(async (ctx) => {
+        await ctx.storage().ref(path).putString('x'.repeat(1000), 'raw', { contentType: 'image/jpeg' });
+      });
+      await assertFails(getBytes(ref(storageAs(ONLY_F2), path)));
+    }
+  });
+
+  test('in family f2: the media of a trip, for its followers only', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'families/f2/trips/t1'), { readerIds: ['adult9'], participantIds: ['adult9'] });
+    });
+    await assertSucceeds(uploadString(ref(storageAs(ONLY_F2), 'families/f2/trips/t1/adult9/1.jpg'), 'x'.repeat(1000), 'raw', jpeg));
+    await assertSucceeds(uploadString(ref(storageAs(ONLY_F2), 'families/f2/trips/t1/stories/adult9/s1.mp4'), 'x'.repeat(1000), 'raw', { contentType: 'video/mp4' }));
+    await assertSucceeds(getBytes(ref(storageAs(ONLY_F2), 'families/f2/trips/t1/adult9/1.jpg')));
+    await assertFails(getBytes(ref(storageAs(OTHER_F2), 'families/f2/trips/t1/adult9/1.jpg')));
+    await assertFails(uploadString(ref(storageAs(OTHER_F2), 'families/f2/trips/t1/adult8/1.jpg'), 'x'.repeat(1000), 'raw', jpeg));
+  });
+
+  test('a member of family f2 only neither sends nor reads in the root family', async () => {
+    await assertSucceeds(uploadString(ref(storageAs(ADULT), photo('', 3)), 'x'.repeat(1000), 'raw', jpeg));
+    await assertFails(getBytes(ref(storageAs(ONLY_F2), photo('', 3))));
+    await assertFails(uploadString(ref(storageAs(ONLY_F2), 'gazettePosts/adult9/q4/a.jpg'), 'x', 'raw', jpeg));
   });
 });

@@ -3,6 +3,7 @@ package fr.familia.app.feature.planning
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.EventRepository
+import fr.familia.app.core.family.FamilyTag
 import fr.familia.app.core.data.currentDayFlow
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.RsvpRepository
@@ -59,6 +60,20 @@ class PlanningViewModel(
     private val attempt = MutableStateFlow(0)
     private val scope = MutableStateFlow(initialScope)
 
+    /** Plusieurs familles (récit 145): the open family's mark and the member's other families. */
+    private val others = MutableStateFlow<Pair<FamilyTag?, List<PlanningSource>>>(null to emptyList())
+    private val familyFilter = MutableStateFlow<String?>(null)
+
+    /** The other families of a member of several, found once signed in; never for a member of one. */
+    fun setOtherFamilies(open: FamilyTag, sources: List<PlanningSource>) {
+        others.value = open to sources
+    }
+
+    /** « Les deux » (null) or one family. */
+    fun setFamilyFilter(familyId: String?) {
+        familyFilter.value = familyId
+    }
+
     val uiState: StateFlow<PlanningUiState> = combine(attempt, today) { n, day -> n to day }
         .flatMapLatest { (n, day) ->
             if (events == null || members == null) {
@@ -86,7 +101,36 @@ class PlanningViewModel(
                     }
             }
         }
+        .flatMapLatest { state ->
+            // Plusieurs familles: the events of the other families beside the open one's.
+            if (state !is PlanningUiState.Success) {
+                flowOf(state)
+            } else {
+                combine(otherDays(state.today), familyFilter) { (openTag, extra), filter -> withOtherFamilies(state, openTag, extra, filter) }
+            }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlanningUiState.Loading)
+
+    /** The days of each other family, as the open one's (its members, its rights); a failure leaves it out. */
+    private fun otherDays(today: LocalDate): Flow<Pair<FamilyTag?, List<Pair<FamilyTag, List<PlanningDay>>>>> =
+        others.flatMapLatest { (openTag, sources) ->
+            if (sources.isEmpty()) {
+                flowOf(openTag to emptyList())
+            } else {
+                combine(
+                    sources.map { source ->
+                        combine(source.events.observeBetween(planningStart(today), planningHorizon(today)), source.members.observeFamily()) { list, family ->
+                            source.tag to days(list, family, emptyMap(), today, PlanningScope.Family, meId = source.meId)
+                        }
+                            .onStart { emit(source.tag to emptyList()) }
+                            .catch { e ->
+                                if (e is CancellationException) throw e
+                                emit(source.tag to emptyList())
+                            }
+                    },
+                ) { parts -> openTag to parts.toList() }
+            }
+        }
 
     fun retry() {
         attempt.update { it + 1 }
@@ -144,8 +188,9 @@ class PlanningViewModel(
         today: LocalDate,
         scope: PlanningScope,
         trips: List<Trip> = emptyList(),
+        meId: String = currentMemberId,
     ): List<PlanningDay> {
-        val me = family.members.firstOrNull { it.id == currentMemberId }
+        val me = family.members.firstOrNull { it.id == meId }
         // An answer from a member who has left the family no longer counts.
         val memberIds = family.members.map { it.id }.toSet()
         // An event only shows to those it concerns, in « Famille » as in « Mon foyer » (l'admin, 30/11);
@@ -164,7 +209,7 @@ class PlanningViewModel(
                     PlanningTrip(it, firstNames(it.participantIds, family), ongoing = it.startDate <= today && it.endDate >= today)
                 },
                 items = eventsByDay[date].orEmpty().map { event ->
-                    val isMe = event.target is EventTarget.ForSelf && event.target.memberId == currentMemberId
+                    val isMe = event.target is EventTarget.ForSelf && event.target.memberId == meId
                     PlanningItem(
                         event = event,
                         target = TargetChoice(event.target, if (isMe) null else targetName(event.target, family)),
@@ -211,4 +256,40 @@ internal fun tripsByDay(trips: List<Trip>, today: LocalDate): Map<LocalDate, Lis
             .map { it to trip }
             .toList()
     }.groupBy({ it.first }, { it.second })
+}
+
+/** Another family of a member of several (récit 145): its repositories, and who the member is there. */
+class PlanningSource(
+    val tag: FamilyTag,
+    val events: EventRepository,
+    val members: MemberRepository,
+    val meId: String,
+)
+
+/**
+ * Plusieurs familles (récit 145): the open family's days and those of the other families, merged
+ * day by day, each event marked with its family; [filter] keeps one family (null: all). Nothing
+ * changes for a member of one family (no other family).
+ */
+internal fun withOtherFamilies(
+    state: PlanningUiState.Success,
+    openTag: FamilyTag?,
+    extra: List<Pair<FamilyTag, List<PlanningDay>>>,
+    filter: String?,
+): PlanningUiState.Success {
+    if (openTag == null || extra.isEmpty()) return state
+    val all = listOf(openTag to state.days) + extra
+    val kept = all.filter { (tag, _) -> filter == null || tag.id == filter }
+    val byDate = kept.flatMap { (tag, days) -> days.map { day -> day.copy(items = day.items.map { it.copy(family = tag) }) } }
+        .groupBy { it.date }
+    val days = byDate.toSortedMap().map { (date, parts) ->
+        PlanningDay(
+            date = date,
+            items = parts.flatMap { it.items }.sortedWith(compareBy<PlanningItem, java.time.LocalTime?>(nullsFirst()) { it.event.time }),
+            // A member of both families has one birthday, not two.
+            birthdays = parts.flatMap { it.birthdays }.distinctBy { it.member.firstName to it.date },
+            trips = parts.flatMap { it.trips }.distinctBy { it.trip.id },
+        )
+    }
+    return state.copy(days = days, families = all.map { it.first }, familyFilter = filter)
 }

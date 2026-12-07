@@ -1,5 +1,6 @@
 package fr.familia.app.core.data
 
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
@@ -31,7 +32,7 @@ interface EventReminderRepository {
     suspend fun setDefaults(memberId: String, offsets: Set<ReminderOffset>)
 }
 
-class FirestoreEventReminderRepository(private val db: FirebaseFirestore) : EventReminderRepository {
+class FirestoreEventReminderRepository(private val db: FamilyRoot) : EventReminderRepository {
 
     private fun reminders(memberId: String) = db.collection("members").document(memberId).collection("reminders")
     private fun settings(memberId: String) = db.collection("members").document(memberId).collection("settings").document("notifications")

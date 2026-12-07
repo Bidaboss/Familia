@@ -129,6 +129,9 @@ fun PlanningV2(
     onStartShown: () -> Unit = {},
     /** Récit 135: the days of custody in gold and their band, in the Planning of the household concerned only. */
     custody: PlanningCustody? = null,
+    /** Plusieurs familles (récit 145): « Les deux » or one family, and an event of another family. */
+    onFamilyFilter: (String?) -> Unit = {},
+    onOpenOtherEvent: (familyId: String, eventId: String) -> Unit = { _, _ -> },
 ) {
     var mode by rememberSaveable { mutableStateOf(initialMode) }
     var chosen by rememberSaveable { mutableLongStateOf(state.today.toEpochDay()) }
@@ -142,7 +145,11 @@ fun PlanningV2(
     val chosenDate = LocalDate.ofEpochDay(chosen)
     val byDate = state.days.associateBy { it.date }
     val child = me != null && me.profile != MemberProfile.Adult
-    val cards = PlanningCards(me?.id, child, state.today, state.days, onOpenEvent, onOpenTrip, onShareBirthday)
+    val cards = PlanningCards(
+        me?.id, child, state.today, state.days, onOpenEvent, onOpenTrip, onShareBirthday,
+        openFamilyId = state.families.firstOrNull()?.id,
+        onOpenOtherEvent = onOpenOtherEvent,
+    )
     val dots: (LocalDate) -> List<PlanningKind> = { date -> dayKinds(byDate[date], date in state.tripDays) }
     val custodyMarks: CustodyMarks? = custody?.let { c -> CustodyMarks(c.custody) }
     // Room at the bottom so that « ＋ Ajouter » never hides the last card (88 dp, spec du bouton).
@@ -150,6 +157,12 @@ fun PlanningV2(
         top?.let { card ->
             item(key = "v2-polls") {
                 Box(Modifier.padding(horizontal = ClaySpacing.screen, vertical = 8.dp)) { card() }
+            }
+        }
+        // Plusieurs familles (récit 145): for a member of several only, « Les deux » or one family.
+        if (state.families.size > 1) {
+            item(key = "v2-families") {
+                FamilyFilterRow(state.families, state.familyFilter, onFamilyFilter, Modifier.padding(horizontal = ClaySpacing.screen, vertical = 4.dp))
             }
         }
         item(key = "v2-header") {
@@ -200,7 +213,15 @@ private class PlanningCards(
     val onOpenEvent: (String) -> Unit,
     val onOpenTrip: (String) -> Unit,
     val onShareBirthday: ((Birthday) -> Unit)?,
-)
+    /** Plusieurs familles (récit 145): an event of another family than the open one opens there. */
+    val openFamilyId: String? = null,
+    val onOpenOtherEvent: (familyId: String, eventId: String) -> Unit = { _, _ -> },
+) {
+    fun open(item: PlanningItem) {
+        val family = item.family
+        if (family != null && openFamilyId != null && family.id != openFamilyId) onOpenOtherEvent(family.id, item.event.id) else onOpenEvent(item.event.id)
+    }
+}
 
 /**
  * The days in [dates]: their pill, and their cards. The first day (the one touched) is shown even
@@ -218,14 +239,14 @@ private fun LazyListScope.dayBlocks(dates: List<LocalDate>, byDate: Map<LocalDat
             }
             return@forEachIndexed
         }
-        items(day.birthdays, key = { "v2-birthday-$date-${it.member.id}" }) { birthday ->
+        items(day.birthdays, key = { "v2-birthday-$date-${it.member.id}-${it.member.firstName}" }) { birthday ->
             CardSlot { BirthdayCard(birthday, cards.onShareBirthday?.let { share -> { share(birthday) } }) }
         }
         items(day.trips, key = { "v2-trip-$date-${it.trip.id}" }) { trip ->
             CardSlot { TripCard(trip, date, onClick = { cards.onOpenTrip(trip.trip.id) }) }
         }
-        items(day.items, key = { "v2-event-${it.event.id}" }) { item ->
-            CardSlot { EventCard(item, cards, onClick = { cards.onOpenEvent(item.event.id) }) }
+        items(day.items, key = { "v2-event-${it.family?.id.orEmpty()}-${it.event.id}" }) { item ->
+            CardSlot { EventCard(item, cards, onClick = { cards.open(item) }) }
         }
     }
 }
@@ -791,6 +812,7 @@ private fun EventCard(item: PlanningItem, cards: PlanningCards, onClick: () -> U
             modifier = Modifier.weight(1f),
         ) {
             Going(item.comers, cards.meId)
+            item.family?.let { fr.familia.app.feature.families.FamilyMark(it) }
             if (cards.child && cards.meId != null && event.authorId == cards.meId) {
                 Text(stringResource(R.string.planning_v2_added_by_you), style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold, color = SoftInk)
             }
@@ -973,4 +995,40 @@ private fun PlanningV2WeekPreview() {
 private fun PlanningV2MonthPreview() {
     val me = Member("c", "Noé", null, null, "h1", MemberProfile.ChildWithApp, false, listOf("a"), null)
     FamiliaTheme { Surface { PlanningV2(previewPlanning(), me, {}, {}, null, initialMode = PlanningMode.Month) } }
+}
+
+/** « Les deux » and each family, in the glass of the Planning; the one chosen is filled. */
+@Composable
+private fun FamilyFilterRow(
+    families: List<fr.familia.app.core.family.FamilyTag>,
+    chosen: String?,
+    onChoose: (String?) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FamilyChip(stringResource(if (families.size == 2) R.string.planning_families_both else R.string.planning_families_all), null, chosen == null) { onChoose(null) }
+        families.forEach { tag -> FamilyChip(tag.name, tag.colorIndex, chosen == tag.id) { onChoose(tag.id) } }
+    }
+}
+
+@Composable
+private fun FamilyChip(label: String, colorIndex: Int?, on: Boolean, onClick: () -> Unit) {
+    val color = colorIndex?.let { fr.familia.app.feature.families.familyColor(it) } ?: Brown
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        modifier = Modifier
+            .heightIn(min = 56.dp)
+            .planningGlass(radius = 24.dp)
+            .then(if (on) Modifier.border(2.dp, color, RoundedCornerShape(24.dp)) else Modifier)
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { selected = on }
+            .padding(horizontal = 14.dp, vertical = 8.dp),
+    ) {
+        if (colorIndex != null) Box(Modifier.size(10.dp).background(color, CircleShape))
+        Text(label, fontSize = 14.sp, fontWeight = if (on) FontWeight.ExtraBold else FontWeight.Bold, color = Brown)
+    }
 }

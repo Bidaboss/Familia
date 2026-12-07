@@ -230,7 +230,7 @@ private fun RecipeList(
         if (state.total == 0) {
             item(key = "empty") { MemberEmpty(state) }
         }
-        items(rows, key = { it.recipe.id }) { row -> RecipeCard(row, photoOf) { onOpen(row.recipe.id) } }
+        items(rows, key = { row -> row.family?.let { "${it.id}/${row.recipe.id}" } ?: row.recipe.id }) { row -> RecipeCard(row, photoOf) { onOpen(row.recipe.id) } }
         if (state.isFiltered && state.total > 0) {
             item(key = "none") {
                 val note = when {
@@ -395,6 +395,7 @@ private fun RecipeCard(row: RecipeRow, photoOf: (String) -> Flow<AlbumPhoto?>, o
                 Text(recipe.title, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = GlassColors.Brown)
                 if (details.isNotEmpty()) Text(details, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlassColors.Soft)
                 row.addedBy?.let { Text(stringResource(R.string.recipes_added_by, it), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = GlassColors.Orange) }
+                row.family?.let { fr.familia.app.feature.families.FamilyMark(it) }
             }
         }
     }

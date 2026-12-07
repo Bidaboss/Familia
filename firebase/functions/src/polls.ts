@@ -4,6 +4,7 @@
 import { Firestore, Timestamp } from 'firebase-admin/firestore';
 import { formatDay, formatTime, Notice } from './logic';
 import { loadMembers, notify, Sender } from './store';
+import { inRootFamily } from './families';
 
 /** What a « coup de main » asks besides its question (récit 129 bis). */
 export interface HelpData {
@@ -255,7 +256,7 @@ export async function deletePollVotes(db: Firestore, pollId: string): Promise<vo
 /** A member removed from the family: their votes go too. */
 export async function deleteVotesOf(db: Firestore, memberId: string): Promise<void> {
   const votes = await db.collectionGroup('votes').where('memberId', '==', memberId).get();
-  for (const v of votes.docs) await v.ref.delete();
+  for (const v of votes.docs) if (inRootFamily(v.ref)) await v.ref.delete();
 }
 
 // --- « Demander un coup de main » (récit 129 bis) ---------------------------------------------
