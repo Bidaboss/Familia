@@ -1339,11 +1339,8 @@ service cloud.firestore {
     // word to the person celebrated. It can be written only on the day: within 24 h of the Bonne
     // nouvelle goodNews/birthday-{year}-{forMemberId} that Familia publishes that morning. The whole
     // family reads the cards (the person's page, the Bonne nouvelle); the author changes or removes
-    // theirs. Nobody else writes one, and the app never shows how many there are.
-
-    function isBirthdayCardText(t) {
-      return t.size() <= 280;
-    }
+    // theirs. Nobody else writes one, and the app never shows how many there are. The person (or who
+    // looks after a child) puts a heart on a card (likedBy, récit 149); likeNoticed is the server's.
 
     // The day: the Bonne nouvelle of Familia exists and was published less than 24 h ago.
     function isBirthdayToday(year, forMemberId) {
@@ -1358,19 +1355,25 @@ service cloud.firestore {
         && exactKeys(['forMemberId', 'authorId', 'authorName', 'text', 'year', 'createdAt', 'updatedAt'])
         && byMe('authorId')
         && myName('authorName')
-        && nd().forMemberId is string
         && nd().forMemberId != myMemberId()
         && cardId == string(nd().year) + '-' + nd().forMemberId + '-' + myMemberId()
         && isBirthdayToday(nd().year, nd().forMemberId)
-        && isBirthdayCardText(nd().text)
+        && nd().text.size() <= 280
         && isNow('createdAt')
         && isNow('updatedAt');
 
       allow update: if isMember()
         && wasByMe('authorId')
         && changedOnly(['text', 'updatedAt'])
-        && isBirthdayCardText(nd().text)
+        && nd().text.size() <= 280
         && isNow('updatedAt');
+
+      // « J'aime » (récit 149): the person celebrated, or one who looks after them (caresFor), puts or
+      // takes back the one heart of a card, and nothing else; the heart is signed with their id.
+      allow update: if isMember()
+        && changedOnly(['likedBy'])
+        && nd().likedBy in [null, myMemberId()]
+        && (wasByMe('forMemberId') || caresFor(resource.data.forMemberId));
 
       allow delete: if isMember() && wasByMe('authorId');
     }

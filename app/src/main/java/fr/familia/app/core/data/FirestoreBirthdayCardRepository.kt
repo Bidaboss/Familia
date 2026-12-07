@@ -51,11 +51,15 @@ class FirestoreBirthdayCardRepository(private val db: FamilyRoot) : BirthdayCard
         cards.document(card.id).delete().await()
     }
 
+    override suspend fun setLike(card: BirthdayCard, byId: String?) {
+        cards.document(card.id).update("likedBy", byId).await()
+    }
+
     private fun DocumentSnapshot.toCard(): BirthdayCard? {
         val forMemberId = getString("forMemberId") ?: return null
         val authorId = getString("authorId") ?: return null
         val text = getString("text") ?: return null
         val year = getLong("year")?.toInt() ?: return null
-        return BirthdayCard(forMemberId, authorId, getString("authorName").orEmpty(), text, year, getTimestamp("createdAt")?.toInstant())
+        return BirthdayCard(forMemberId, authorId, getString("authorName").orEmpty(), text, year, getTimestamp("createdAt")?.toInstant(), getString("likedBy"))
     }
 }

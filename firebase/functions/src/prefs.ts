@@ -69,6 +69,8 @@ export interface Filtered {
    * hours and the settings of the comments, but is never held back by the burst cap.
    */
   newPost?: boolean;
+  /** Keeps the quiet hours and the settings, never held back by the burst cap (« J'aime » on a card of vœux, récit 149). */
+  uncapped?: boolean;
 }
 
 export interface Prefs {
@@ -218,7 +220,7 @@ export function capBursts(on = true): void {
 export function cappable(notice: Filtered): boolean {
   // The good news of the admin principal (the photo of the meal) rings at once.
   // A new publication of the gazette rings at once too (récit 147), the night apart.
-  return !NEVER_CAPPED.has(notice.channel) && notice.fromOwner !== true && notice.newPost !== true;
+  return !NEVER_CAPPED.has(notice.channel) && notice.fromOwner !== true && notice.newPost !== true && notice.uncapped !== true;
 }
 
 /** Takes one of [memberId]'s places of the hour, if one is left (a transaction, so two sends never take the same). */
