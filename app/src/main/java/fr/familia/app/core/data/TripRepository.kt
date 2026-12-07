@@ -19,6 +19,9 @@ interface TripRepository {
 
     fun observeTrip(id: String): Flow<Trip?>
 
+    /** Plusieurs familles (DEV-9): the trips of other families that the account [uid] follows as a guest. */
+    fun observeGuestTrips(uid: String): Flow<List<fr.familia.app.core.model.GuestTrip>> = kotlinx.coroutines.flow.flowOf(emptyList())
+
     /** The steps of a trip, in [stepOrder], updated live. */
     fun observeSteps(tripId: String): Flow<List<TripStep>>
 

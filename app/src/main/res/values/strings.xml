@@ -225,6 +225,15 @@
     <string name="planning_families_all">Toutes</string>
     <string name="family_tag_mine">Ma famille</string>
     <string name="family_tag_other">Autre famille</string>
+    <string name="guest_trip_gone">Ce voyage n\'est plus partagé avec toi.</string>
+    <string name="guest_trip_dates">Du %1$s au %2$s</string>
+    <string name="guest_trip_of">Un voyage de %1$s, partagé avec toi</string>
+    <string name="guest_trip_steps">Les étapes</string>
+    <string name="guest_trip_photos">Les photos</string>
+    <string name="guest_trip_comments">Commentaires</string>
+    <string name="guest_trip_write">Écrire un commentaire…</string>
+    <string name="guest_trip_send">Envoyer</string>
+    <string name="guest_trip_mark">Voyage partagé avec toi</string>
     <string name="families_title">Familles</string>
     <string name="families_switch">Ouvrir la gazette de %1$s</string>
     <string name="families_open">Ouverte</string>

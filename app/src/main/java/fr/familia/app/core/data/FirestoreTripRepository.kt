@@ -50,6 +50,27 @@ class FirestoreTripRepository(private val db: FamilyRoot) : TripRepository {
         awaitClose { registration.remove() }
     }
 
+    override fun observeGuestTrips(uid: String): Flow<List<fr.familia.app.core.model.GuestTrip>> = callbackFlow {
+        // Every family at once (a collection group): the rules let a guest read only the trips naming them.
+        val registration = db.collectionGroup(TRIPS)
+            .whereArrayContains("guestUids", uid)
+            .meteredListener("FirestoreTripRepository:guests") { snapshot, error ->
+                when {
+                    error != null -> {
+                        trySend(emptyList())
+                        close()
+                    }
+                    snapshot != null -> trySend(
+                        snapshot.documents.mapNotNull { d ->
+                            val trip = d.toTrip() ?: return@mapNotNull null
+                            fr.familia.app.core.model.GuestTrip(familyOfPath(d.reference.path), trip)
+                        }.sortedBy { it.trip.startDate },
+                    )
+                }
+            }
+        awaitClose { registration.remove() }
+    }
+
     override fun observeTrip(id: String): Flow<Trip?> = callbackFlow {
         val registration = db.collection(TRIPS).document(id).meteredListener("FirestoreTripRepository:53") { snapshot, error ->
             when {
@@ -100,6 +121,7 @@ class FirestoreTripRepository(private val db: FamilyRoot) : TripRepository {
             "participantIds" to trip.participantIds,
             "readerIds" to trip.readerIds,
             "landscape" to trip.landscape.key,
+        ) + guestFields(trip, isNew) + mapOf(
             "updatedAt" to FieldValue.serverTimestamp(),
         )
         if (isNew) {
@@ -349,6 +371,7 @@ class FirestoreTripRepository(private val db: FamilyRoot) : TripRepository {
             currency = getString("currency")?.takeIf { it.matches(CURRENCY_CODE) },
             kind = TripKind.of(getString("kind")),
             shipName = getString("shipName")?.takeIf { it.isNotBlank() },
+            guests = guestsOf(this),
         )
     }
 
@@ -397,4 +420,29 @@ class FirestoreTripRepository(private val db: FamilyRoot) : TripRepository {
         const val OWN_COVER = "_own"
         private val CURRENCY_CODE = Regex("[A-Z]{3}")
     }
+}
+
+/** Plusieurs familles (DEV-9): « trips/t1 » is in the family of today, « families/f2/trips/t1 » in f2. */
+internal fun familyOfPath(path: String): String {
+    val parts = path.split('/')
+    return if (parts.size >= 4 && parts[0] == fr.familia.app.core.family.FamilyRoot.FAMILIES) parts[1] else fr.familia.app.core.family.FamilyRoot.ROOT_FAMILY
+}
+
+/** The three fields of the guests of a trip; none on a new trip without guests, removed once there are none. */
+internal fun guestFields(trip: Trip, isNew: Boolean): Map<String, Any> = if (trip.guests.isEmpty()) {
+    if (isNew) emptyMap() else mapOf("guestUids" to FieldValue.delete(), "guestNames" to FieldValue.delete(), "guestFamilies" to FieldValue.delete())
+} else {
+    val guests = trip.guests.distinctBy { it.uid }.take(40)
+    mapOf(
+        "guestUids" to guests.map { it.uid },
+        "guestNames" to guests.associate { it.uid to it.name.take(40) },
+        "guestFamilies" to guests.associate { it.uid to it.familyId },
+    )
+}
+
+private fun guestsOf(d: DocumentSnapshot): List<fr.familia.app.core.model.TripGuest> {
+    val uids = (d.get("guestUids") as? List<*>)?.filterIsInstance<String>().orEmpty()
+    val names = d.get("guestNames") as? Map<*, *> ?: emptyMap<String, String>()
+    val families = d.get("guestFamilies") as? Map<*, *> ?: emptyMap<String, String>()
+    return uids.map { uid -> fr.familia.app.core.model.TripGuest(uid, names[uid] as? String ?: "", families[uid] as? String ?: "") }
 }

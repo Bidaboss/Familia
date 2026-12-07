@@ -27,6 +27,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
+import kotlinx.coroutines.flow.first
 
 /**
  * Connects the trip form to its ViewModel. [onSaved] gets the trip to show (a new one opens at
@@ -57,6 +58,11 @@ fun TripEditRoute(
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    // Plusieurs familles (DEV-9): who of the creator's other families may follow the trip.
+    val editing = state is TripEditUiState.Editing
+    LaunchedEffect(container, currentMember.email, editing) {
+        if (editing) viewModel.setGuestChoices(loadGuestGroups(container, currentMember))
+    }
     var asking by rememberSaveable { mutableStateOf(tripId == null) }
     var query by rememberSaveable { mutableStateOf("") }
     var chosen by rememberSaveable(stateSaver = PlaceSaver) { mutableStateOf<Place?>(null) }
@@ -153,3 +159,30 @@ private val PlaceSaver = listSaver<Place?, Any?>(
         if (saved.isEmpty()) null else Place(saved[0] as Double, saved[1] as Double, saved[2] as String?, saved[3] as String?)
     },
 )
+
+/**
+ * The members with the app of each other family of [me] (never [me]), by family. Empty for a
+ * member of one family, or when a family cannot be read.
+ */
+private suspend fun loadGuestGroups(container: AppContainer?, me: Member): List<GuestGroup> {
+    val (_, others) = fr.familia.app.core.family.otherFamiliesOf(container, me) ?: return emptyList()
+    return others.mapNotNull { other ->
+        val family = try {
+            other.container.memberRepository?.observeFamily()?.first()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            null
+        } ?: return@mapNotNull null
+        val people = family.members.filter { it.uid != null && it.id != other.meId && !it.email.equals(me.email, ignoreCase = true) }
+        if (people.isEmpty()) {
+            null
+        } else {
+            GuestGroup(
+                other.tag,
+                people.map { GuestChoice(it.id, it.uid.orEmpty(), it.firstName, other.tag.id) },
+                people,
+            )
+        }
+    }
+}

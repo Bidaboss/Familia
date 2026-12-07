@@ -55,7 +55,12 @@ fun NavGraphBuilder.tripsGraph(
             // A tab of the bar: no « Retour » then.
             onBack = if (TopLevelDestination.Trips in TopLevelDestination.TABS) null else ({ navController.popBackStack() }),
             onOpenAlbums = { navController.navigate(AlbumsDestination) { launchSingleTop = true } },
+            onOpenGuestTrip = { familyId, id -> navController.navigate(fr.familia.app.feature.trips.guest.GuestTripDestination(familyId, id)) },
         )
+    }
+    composable<fr.familia.app.feature.trips.guest.GuestTripDestination> { entry ->
+        val guest = entry.toRoute<fr.familia.app.feature.trips.guest.GuestTripDestination>()
+        fr.familia.app.feature.trips.guest.GuestTripRoute(container, currentMember, guest.familyId, guest.tripId, onBack = { navController.popBackStack() })
     }
     composable<TripDetailDestination> { entry ->
         val tripId = entry.toRoute<TripDetailDestination>().tripId

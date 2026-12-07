@@ -8,6 +8,11 @@ import fr.familia.app.feature.albums.AlbumListTile
 import fr.familia.app.feature.trips.list.TripSummary
 import fr.familia.app.feature.trips.list.TripsUiState
 import fr.familia.app.feature.trips.list.withOtherFamilies
+import fr.familia.app.feature.trips.list.withGuestTrips
+import fr.familia.app.feature.trips.edit.GuestChoice
+import fr.familia.app.feature.trips.edit.tripGuests
+import fr.familia.app.core.model.TripGuest
+import fr.familia.app.core.data.familyOfPath
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertSame
@@ -54,5 +59,34 @@ class TripsFamiliesTest {
         val merged = fr.familia.app.feature.albums.withOtherFamilies(mine, one, listOf(theirs))
         assertEquals(listOf(one, two), merged.map { it.family })
         assertNotEquals(AlbumListTile.Indexed(merged[0]).key, AlbumListTile.Indexed(merged[1]).key)
+    }
+
+    @Test
+    fun `a trip shared with me from another family takes its place in the list, marked`() {
+        val shared = summary("g1", today.plusDays(5)).copy(family = FamilyTag("f2", "Voyage partagé avec toi", 7))
+        val alone = state(upcoming = listOf(summary("t1", today.plusDays(9))))
+        assertSame(alone, withGuestTrips(alone, emptyList()))
+        assertEquals(listOf("g1", "t1"), withGuestTrips(alone, listOf(shared)).upcoming.map { it.trip.id })
+    }
+
+    @Test
+    fun `the guests of a trip: those ticked, and those this phone could not offer stay`() {
+        val choices = listOf(GuestChoice("m1", "u1", "Léo", "f2"), GuestChoice("m2", "u2", "Zoé", "f2"))
+        val before = listOf(TripGuest("u2", "Zoé", "f2"), TripGuest("u9", "Max", "f3"))
+        assertEquals(listOf(TripGuest("u1", "Léo", "f2"), TripGuest("u9", "Max", "f3")), tripGuests(setOf("m1"), choices, before))
+        assertEquals(emptyList<TripGuest>(), tripGuests(emptySet(), choices, emptyList()))
+    }
+
+    @Test
+    fun `the family of a trip read by a collection group comes from its path`() {
+        assertEquals("racine", familyOfPath("trips/t1"))
+        assertEquals("f2", familyOfPath("families/f2/trips/t1"))
+    }
+
+    @Test
+    fun `a guest signs guest uid, with their family after their first name`() {
+        val me = fr.familia.app.feature.trips.guest.guestAuthor("u1", "Léo", "Famille 2")
+        assertEquals("guest:u1", me.id)
+        assertEquals("Léo · Famille 2", me.firstName)
     }
 }

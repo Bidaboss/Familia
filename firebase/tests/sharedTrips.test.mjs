@@ -3,7 +3,7 @@
 // one thread of its photos and stories, signed « guest:{uid} »; nothing else of the family.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { Timestamp, deleteDoc, doc, getDoc, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { Timestamp, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
 import { ADMIN, ADULT, OTHER_ADULT, adultDoc, as, createEnv, seed } from './helpers.mjs';
 
 let env;
@@ -57,6 +57,13 @@ describe('a follower of another family (guest)', () => {
     await assertFails(getDoc(doc(db, 'trips/t2')));
     await assertFails(getDoc(doc(db, 'trips/t2/steps/s1')));
     await assertFails(getDoc(doc(db, 'albumPhotos/p2')));
+  });
+
+  test('finds the trips they follow in every family with one query, and only those', async () => {
+    const db = as(env, ONLY_F2);
+    const found = await assertSucceeds(getDocs(query(collectionGroup(db, 'trips'), where('guestUids', 'array-contains', ONLY_F2.uid))));
+    if (found.docs.map((d) => d.ref.path).join() !== 'trips/t1') throw new Error(found.docs.map((d) => d.ref.path).join());
+    await assertFails(getDocs(collectionGroup(db, 'trips')));
   });
 
   test('reads nothing else of the family: members, events, the gazette', async () => {

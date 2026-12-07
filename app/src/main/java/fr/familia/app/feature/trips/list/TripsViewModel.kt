@@ -65,6 +65,13 @@ class TripsViewModel(
         others.value = open to sources
     }
 
+    /** Plusieurs familles (DEV-9): the trips of other families this member follows as a guest. */
+    private val guests = MutableStateFlow<List<TripSummary>>(emptyList())
+
+    fun setGuestTrips(list: List<TripSummary>) {
+        guests.value = list
+    }
+
     val uiState: StateFlow<TripsUiState> = attempt
         .flatMapLatest { n ->
             if (trips == null || members == null) {
@@ -82,7 +89,11 @@ class TripsViewModel(
         }
         .flatMapLatest { state ->
             // Plusieurs familles: the trips followed in the other families beside the open one's.
-            if (state !is TripsUiState.Success) flowOf(state) else otherTrips().map { (openTag, extra) -> withOtherFamilies(state, openTag, extra) }
+            if (state !is TripsUiState.Success) {
+                flowOf(state)
+            } else {
+                combine(otherTrips(), guests) { (openTag, extra), shared -> withGuestTrips(withOtherFamilies(state, openTag, extra), shared) }
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), TripsUiState.Loading)
 
@@ -177,6 +188,17 @@ internal fun withOtherFamilies(state: TripsUiState.Success, openTag: FamilyTag?,
         ongoing = (mark(state.ongoing, openTag) + extra.flatMap { (tag, s) -> mark(s.ongoing, tag) }).sortedBy { it.trip.startDate },
         upcoming = (mark(state.upcoming, openTag) + extra.flatMap { (tag, s) -> mark(s.upcoming, tag) }).sortedBy { it.trip.startDate },
         past = (mark(state.past, openTag) + extra.flatMap { (tag, s) -> mark(s.past, tag) }).sortedByDescending { it.trip.startDate },
+    )
+}
+
+/** Plusieurs familles (DEV-9): the trips followed as a guest, each in its place by its dates. */
+internal fun withGuestTrips(state: TripsUiState.Success, shared: List<TripSummary>): TripsUiState.Success {
+    if (shared.isEmpty()) return state
+    val byPhase = shared.groupBy { tripPhase(it.trip, state.today) }
+    return state.copy(
+        ongoing = (state.ongoing + byPhase[TripPhase.Ongoing].orEmpty()).sortedBy { it.trip.startDate },
+        upcoming = (state.upcoming + byPhase[TripPhase.Upcoming].orEmpty()).sortedBy { it.trip.startDate },
+        past = (state.past + byPhase[TripPhase.Past].orEmpty()).sortedByDescending { it.trip.startDate },
     )
 }
 
