@@ -15,6 +15,7 @@ import fr.familia.app.core.family.restartOnFamily
 import fr.familia.app.core.model.Member
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
@@ -35,6 +36,9 @@ fun FamiliesRoute(container: AppContainer?, currentMember: Member, onBack: () ->
     val createdText = stringResource(R.string.families_created, "%s")
     val deletedText = stringResource(R.string.families_deleted, "%s")
     val notEmptyText = stringResource(R.string.families_not_empty)
+    val addedText = stringResource(R.string.families_added_existing, "{1}", "{2}")
+    val alreadyText = stringResource(R.string.families_already_there)
+    var adding by remember { mutableStateOf<AddingTo?>(null) }
     fun run(block: suspend () -> String?) {
         scope.launch {
             message = try {
@@ -67,7 +71,51 @@ fun FamiliesRoute(container: AppContainer?, currentMember: Member, onBack: () ->
                 if (repository?.deleteFamily(card.id, currentMember) == true) deletedText.replace("%s", card.name) else notEmptyText
             }
         },
+        onAddExisting = { card ->
+            run {
+                // Who could join: the adults of the other families; where: the households of this one.
+                val app = container ?: return@run failed
+                val target = app.forFamily(card.id)?.memberRepository?.observeFamily()?.first() ?: return@run failed
+                val others = families.filter { it.id != card.id }.flatMap { other ->
+                    // A family that cannot be read is left out, the others still offer their adults.
+                    val family = try {
+                        app.forFamily(other.id)?.memberRepository?.observeFamily()?.first()
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        null
+                    }
+                    family?.members.orEmpty().map { ExistingCandidate(other.id, other.name, it) }
+                }
+                adding = AddingTo(card, existingCandidates(others, target.members.mapNotNull { it.email }.toSet()), target.households)
+                null
+            }
+        },
         message = message,
         onMessageShown = { message = null },
     )
+    adding?.let { to ->
+        AddExistingMemberDialog(
+            familyName = to.card.name,
+            candidates = to.candidates,
+            households = to.households,
+            onConfirm = { c, household ->
+                adding = null
+                run {
+                    if (repository?.addExistingMember(c.familyId, to.card.id, c.member, household) == true) {
+                        addedText.replace("{1}", c.member.firstName).replace("{2}", to.card.name)
+                    } else {
+                        alreadyText
+                    }
+                }
+            },
+            onDismiss = { adding = null },
+        )
+    }
 }
+
+private class AddingTo(
+    val card: fr.familia.app.core.family.FamilyCard,
+    val candidates: List<ExistingCandidate>,
+    val households: List<fr.familia.app.core.model.Household>,
+)

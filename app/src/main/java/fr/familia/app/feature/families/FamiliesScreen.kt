@@ -67,6 +67,8 @@ fun FamiliesScreen(
     onOpen: (FamilyCard) -> Unit,
     /** Carte 168: deletes a family, only when empty; never the family of today nor the open one. */
     onDelete: ((FamilyCard) -> Unit)? = null,
+    /** Récit 145: puts a member of another family in this one (one account, one card). */
+    onAddExisting: ((FamilyCard) -> Unit)? = null,
     message: String? = null,
     onMessageShown: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -102,6 +104,11 @@ fun FamiliesScreen(
                         onRename = { editingId = card.id },
                         onDelete = if (onDelete != null && !card.isRoot && card.id != openFamilyId) ({ deletingId = card.id }) else null,
                     )
+                    if (onAddExisting != null && families.size > 1) {
+                        TextButton(onClick = { onAddExisting(card) }, modifier = Modifier.heightIn(min = 56.dp)) {
+                            Text(stringResource(R.string.families_add_existing, card.name))
+                        }
+                    }
                 }
             }
             if (root != null) {

@@ -49,6 +49,13 @@ interface FamiliesRepository {
      * Returns false, and changes nothing, while someone else is in it. Never the family of today.
      */
     suspend fun deleteFamily(id: String, owner: Member): Boolean = false
+
+    /**
+     * Puts [member], an adult of the family [fromFamilyId], in the family [toFamilyId], in its
+     * household [householdId] (récit 145: one account, one card; role and household per family).
+     * False when the member is already there or has no address.
+     */
+    suspend fun addExistingMember(fromFamilyId: String, toFamilyId: String, member: Member, householdId: String): Boolean = false
 }
 
 class FirestoreFamiliesRepository(private val root: FamilyRoot) : FamiliesRepository {
@@ -140,6 +147,52 @@ class FirestoreFamiliesRepository(private val root: FamilyRoot) : FamiliesReposi
         }
         return family.id
     }
+
+    override suspend fun addExistingMember(fromFamilyId: String, toFamilyId: String, member: Member, householdId: String): Boolean {
+        val email = member.email ?: return false
+        val to = folderOf(toFamilyId)
+        if (db.collection("${to}memberEmails").document(email).get().metered("FirestoreFamiliesRepository:existing").await().exists()) return false
+        val batch = db.batch()
+        batch.set(
+            db.collection("${to}members").document(member.id),
+            buildMap {
+                put("firstName", member.firstName)
+                put("email", email)
+                put("birthDate", member.birthDate?.toString())
+                put("householdId", householdId)
+                put("profile", MemberProfile.Adult.firestoreValue)
+                put("isAdmin", false)
+                put("parentIds", emptyList<String>())
+                put("uid", null)
+                member.colorIndex?.let { put("colorIndex", it) }
+                member.phone?.let { put("phone", it) }
+                member.nickname?.let { put("nickname", it) }
+            },
+        )
+        batch.set(db.collection("${to}memberEmails").document(email), mapOf("memberId" to member.id))
+        // familyAccess lists the families other than today's: the family of today has its own index.
+        if (toFamilyId != FamilyRoot.ROOT_FAMILY) {
+            batch.set(db.collection("familyAccess").document(email), mapOf("families" to FieldValue.arrayUnion(toFamilyId)), SetOptions.merge())
+        }
+        batch.commit().await()
+        // The photo of the card comes along, once the member exists. A failure keeps the member.
+        try {
+            val photo = db.collection("${folderOf(fromFamilyId)}memberPhotos").document(member.id).get()
+                .metered("FirestoreFamiliesRepository:photo").await()
+            photo.getBlob("jpeg")?.let { jpeg ->
+                db.collection("${to}memberPhotos").document(member.id)
+                    .set(mapOf("jpeg" to jpeg, "updatedAt" to FieldValue.serverTimestamp())).await()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Nothing: the photo can be set again from the card.
+        }
+        return true
+    }
+
+    private fun folderOf(familyId: String): String =
+        if (familyId == FamilyRoot.ROOT_FAMILY) "" else "${FamilyRoot.FAMILIES}/$familyId/"
 
     override suspend fun deleteFamily(id: String, owner: Member): Boolean {
         val email = owner.email ?: return false
