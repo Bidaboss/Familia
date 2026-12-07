@@ -47,9 +47,9 @@ fun restartOnFamily(context: Context, extras: android.os.Bundle? = null) {
         extras?.let { putExtras(it) }
         putExtra(EXTRA_FAMILY_RESTART, true)
     }
-    // Android 13 and later: the start screen stays empty (no tree growing), as for a page that changes.
+    // Android 13 and later: the start screen is its color alone (no tree growing), as for a page that changes.
     val options = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-        ActivityOptions.makeBasic().setSplashScreenStyle(SplashScreen.SPLASH_SCREEN_STYLE_EMPTY).toBundle()
+        ActivityOptions.makeBasic().setSplashScreenStyle(SplashScreen.SPLASH_SCREEN_STYLE_SOLID_COLOR).toBundle()
     } else {
         null
     }
