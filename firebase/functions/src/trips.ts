@@ -35,21 +35,6 @@ export function withApp(members: Member[], ids: string[], exceptId: string | nul
     .sort();
 }
 
-/** How many followers from another family (DEV-9) the trip has. */
-export function guestCount(trip: GuestFields): number {
-  return Array.isArray(trip.guestUids) ? trip.guestUids.length : 0;
-}
-
-function uidOf(members: Member[], id: string): string | null {
-  return members.find((m) => m.id === id)?.uid ?? null;
-}
-
-/** [notice] to the followers of the family, then to the followers from other families (DEV-9). */
-async function tellAll(db: Firestore, send: Sender, recipients: string[], tripId: string, trip: TripData, notice: Notice, authorUid: string | null): Promise<number> {
-  const told = recipients.length > 0 ? await notify(db, send, recipients, notice) : 0;
-  return told + await notifyTripGuests(send, tripId, trip, notice, authorUid);
-}
-
 /** "Lou", "Lou et Sam", "Lou, Sam et Noé", in alphabetical order. */
 export function joinNames(names: string[]): string {
   const sorted = [...names].sort((a, b) => a.localeCompare(b, 'fr'));
@@ -329,11 +314,11 @@ export async function notifyFilm(db: Firestore, send: Sender, tripId: string, da
   // another step still to be told (C1 of #559). A film is mostly published the next day, long after.
   const members = await loadMembers(db);
   const recipients = withApp(members, trip.readerIds ?? [], data.authorId);
-  if (recipients.length === 0 && guestCount(trip) === 0) return 0;
+  if (recipients.length === 0) return 0;
   const step = SAFE_ID.test(data.stepId) ? await db.collection('trips').doc(tripId).collection('steps').doc(data.stepId).get() : null;
   const place = step?.exists && typeof step.get('place') === 'string' ? (step.get('place') as string) : null;
   const author = members.find((m) => m.id === data.authorId)?.firstName ?? (typeof data.authorName === 'string' ? data.authorName : null);
-  return tellAll(db, send, recipients, tripId, trip, filmNotice(tripId, trip, place, data.day, author), uidOf(members, data.authorId));
+  return notify(db, send, recipients, filmNotice(tripId, trip, place, data.day, author));
 }
 
 /** The films of a deleted step go with it; their files follow (onTripFilmDeleted). */
@@ -424,9 +409,9 @@ export async function notifyStory(db: Firestore, send: Sender, tripId: string, d
   const trip = tripDoc.data() as TripData;
   const members = await loadMembers(db);
   const recipients = withApp(members, trip.readerIds ?? [], data.authorId);
-  if (recipients.length === 0 && guestCount(trip) === 0) return 0;
+  if (recipients.length === 0) return 0;
   const author = members.find((m) => m.id === data.authorId)?.firstName ?? (typeof data.authorName === 'string' ? data.authorName : null);
-  return tellAll(db, send, recipients, tripId, trip, storyNotice(tripId, trip, day, author), uidOf(members, data.authorId));
+  return notify(db, send, recipients, storyNotice(tripId, trip, day, author));
 }
 
 /**
@@ -511,10 +496,10 @@ export async function notifyEndFilm(db: Firestore, send: Sender, tripId: string,
   const trip = tripDoc.data() as TripData;
   const members = await loadMembers(db);
   const recipients = withApp(members, trip.readerIds ?? [], data.authorId);
-  if (recipients.length === 0 && guestCount(trip) === 0) return 0;
+  if (recipients.length === 0) return 0;
   const author = members.find((m) => m.id === data.authorId)?.firstName ?? (typeof data.authorName === 'string' ? data.authorName : null);
   const count = typeof data.storyCount === 'number' ? data.storyCount : null;
-  return tellAll(db, send, recipients, tripId, trip, endFilmNotice(tripId, trip, count, author), uidOf(members, data.authorId));
+  return notify(db, send, recipients, endFilmNotice(tripId, trip, count, author));
 }
 
 // --- Le rappel du soir (récit 142, règle 11) --------------------------------------------------------

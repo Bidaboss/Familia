@@ -1,7 +1,7 @@
 // Voyage partagé (DEV-9, récit 145): a trip stays in the family of its creator, and its followers
-// from another family (trip.guestUids, their family in trip.guestFamilies) are told what its
-// followers are told: the arrival, the photos, a film, a story, the film of the trip. Each guest is
-// told in THEIR family (its name before the title, its settings and cap), and the notice carries
+// from another family (trip.guestUids, their family in trip.guestFamilies) are told of the arrival
+// and of the photos, what their page of the trip shows (films and stories come later). Each guest
+// is told in THEIR family (its name before the title, its settings and cap), and the notice carries
 // tripFamilyId so the app opens the trip where it is. Nothing is ever written in the guest's family.
 
 import type { Notice } from './logic';
