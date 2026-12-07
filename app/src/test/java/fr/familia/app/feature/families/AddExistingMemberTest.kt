@@ -15,7 +15,7 @@ class AddExistingMemberTest {
     ) = Member(id, firstName, email, null, "h1", profile, isAdmin = false, parentIds = parentIds, uid = null)
 
     @Test
-    fun `the members of the other families not yet in the target, children included, each once`() {
+    fun `the members of the other families not yet in the target, children included, each once, by family() {
         val others = listOf(
             ExistingCandidate("racine", "Famille Un", member("a", "Sam", "sam@example.com")),
             ExistingCandidate("racine", "Famille Un", member("b", "Noé", null, MemberProfile.ChildWithoutApp, listOf("a"))),
@@ -25,7 +25,7 @@ class AddExistingMemberTest {
             ExistingCandidate("racine", "Famille Un", member("g", "Max", "max@example.com")),
         )
         val shown = existingCandidates(others, targetIds = setOf("e"), targetEmails = setOf("max@example.com"))
-        assertEquals(listOf("Noé", "Sam", "Zoé"), shown.map { it.member.firstName })
+        assertEquals(listOf("Zoé", "Noé", "Sam"), shown.map { it.member.firstName })
     }
 
     @Test
