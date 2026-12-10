@@ -327,6 +327,29 @@ class GazettePostTest {
     private val noel = fr.familia.app.core.model.MonthDefi(december, fr.familia.app.core.model.DefiDraft("🎄", "Le mois de Noël", "", "Partager Noël chez moi"))
 
     @Test
+    fun `without a défi in progress, nothing is ticked`() = runTest {
+        val vm = PostEditViewModel(FakePosts(), FakeMembers(), FakeUploader(), "adult1", null, defis = OneDefi(null), month = december)
+        advanceUntilIdle()
+        val editing = vm.uiState.value as PostEditUiState.Editing
+        assertEquals(null, editing.defiOffer)
+        assertEquals(null, editing.form.defi)
+    }
+
+    @Test
+    fun `a publication of mine made during the défi can be counted for it by hand, once (récit 150)`() {
+        val inDecember = GazettePost("p1", "adult1", "adult1", "Notre sapin", createdAt = Instant.parse("2026-12-05T10:00:00Z"))
+        assertTrue(fr.familia.app.feature.feed.canCountForDefi(inDecember, noel))
+        // Already counted, a défi over, none in progress, made before the défi: no.
+        assertFalse(fr.familia.app.feature.feed.canCountForDefi(inDecember.copy(defi = "2026-12"), noel))
+        assertFalse(fr.familia.app.feature.feed.canCountForDefi(inDecember, noel.copy(ended = true)))
+        assertFalse(fr.familia.app.feature.feed.canCountForDefi(inDecember, null))
+        assertFalse(fr.familia.app.feature.feed.canCountForDefi(inDecember.copy(createdAt = Instant.parse("2026-11-30T21:00:00Z")), noel))
+        // 30 November at 23 h 30 UTC is already 1 December at 0 h 30 in Paris: it counts.
+        assertTrue(fr.familia.app.feature.feed.canCountForDefi(inDecember.copy(createdAt = Instant.parse("2026-11-30T23:30:00Z")), noel))
+        assertFalse(fr.familia.app.feature.feed.canCountForDefi(inDecember.copy(createdAt = null), noel))
+    }
+
+    @Test
     fun `from the card of the défi the chip is on, and the publication carries the month (récit 35 ter)`() = runTest {
         val posts = FakePosts()
         val vm = PostEditViewModel(posts, FakeMembers(), FakeUploader(), "adult1", null, defis = OneDefi(noel), withDefi = true, month = december)
@@ -341,13 +364,16 @@ class GazettePostTest {
     }
 
     @Test
-    fun `from Publier the chip is off, it turns on and off, and a défi over is not offered`() = runTest {
+    fun `from Publier the chip is already on during a défi (récit 150), it turns off and on, and a défi over is not offered`() = runTest {
         val posts = FakePosts()
         val vm = PostEditViewModel(posts, FakeMembers(), FakeUploader(), "adult1", null, defis = OneDefi(noel), month = december)
         advanceUntilIdle()
+        assertEquals(december, (vm.uiState.value as PostEditUiState.Editing).form.defi)
+        vm.toggleDefi()
         assertEquals(null, (vm.uiState.value as PostEditUiState.Editing).form.defi)
         vm.toggleDefi()
         assertEquals(december, (vm.uiState.value as PostEditUiState.Editing).form.defi)
+        // A publication with nothing to do with it: unticked.
         vm.toggleDefi()
         vm.setText("Rien à voir")
         vm.save()

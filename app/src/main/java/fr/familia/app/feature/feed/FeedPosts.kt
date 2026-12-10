@@ -83,7 +83,15 @@ import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
+import fr.familia.app.core.data.DefiRepository
+import fr.familia.app.core.model.MonthDefi
+import java.time.YearMonth
+import java.time.ZoneId
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -100,14 +108,39 @@ fun postsForFeed(posts: List<GazettePost>, since: Instant, limit: Int): List<Gaz
     .sortedByDescending { it.createdAt }
     .take(limit)
 
-class PostFeedSource(private val posts: GazettePostRepository) : FeedSource {
-    override fun cards(window: FeedWindow): Flow<List<FeedCard>> =
-        posts.observeSince(window.since, window.limit).map { list ->
-            postsForFeed(list, window.since, window.limit).map { PostFeedCard(it, posts) }
+class PostFeedSource(
+    private val posts: GazettePostRepository,
+    /** The défi of the month, for « 🏆 Compter pour le défi » on my publications (récit 150). */
+    private val defis: DefiRepository? = null,
+    private val month: YearMonth = YearMonth.now(PARIS),
+) : FeedSource {
+    override fun cards(window: FeedWindow): Flow<List<FeedCard>> {
+        val list = posts.observeSince(window.since, window.limit)
+        val defi = defis?.observeDefi(month)?.catch { emit(null) }?.onStart { emit(null) } ?: flowOf(null)
+        return combine(list, defi) { all, monthDefi ->
+            postsForFeed(all, window.since, window.limit).map { PostFeedCard(it, posts, monthDefi) }
         }
+    }
 }
 
-class PostFeedCard(val post: GazettePost, private val posts: GazettePostRepository?) : FeedCard {
+/**
+ * « 🏆 Compter pour le défi » (récit 150): a publication of mine made during the défi in progress,
+ * not linked to it, can be linked after the fact, by hand only (never by itself).
+ */
+fun canCountForDefi(post: GazettePost, defi: MonthDefi?): Boolean {
+    if (defi == null || defi.ended || post.defi != null) return false
+    val made = post.createdAt ?: return false
+    return YearMonth.from(made.atZone(PARIS)) == defi.month
+}
+
+private val PARIS: ZoneId = ZoneId.of("Europe/Paris")
+
+class PostFeedCard(
+    val post: GazettePost,
+    private val posts: GazettePostRepository?,
+    /** The défi in progress, if any: « 🏆 Compter pour le défi » in « Ma publication ». */
+    private val defi: MonthDefi? = null,
+) : FeedCard {
     override val key: String = "post:${post.id}"
     override val at: Instant = post.createdAt ?: Instant.EPOCH
     override val authorId: String = post.authorId
@@ -143,6 +176,24 @@ class PostFeedCard(val post: GazettePost, private val posts: GazettePostReposito
             }
         }
         val dark = LocalFeedDetailDark.current
+        val countFailed = stringResource(R.string.gazette_post_count_defi_failed)
+        // « 🏆 Compter pour le défi » (récit 150): only its author, only during the défi, once.
+        val countForDefi: (() -> Unit)? = if (canEdit && posts != null && canCountForDefi(post, defi)) {
+            {
+                val month = defi?.month?.toString()
+                scope.launch {
+                    try {
+                        withTimeoutOrNull(4_000) { posts.edit(post.id, post.text, post.mentionIds, month) }
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        Toast.makeText(toast, countFailed, Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        } else {
+            null
+        }
         val onMenu: (() -> Unit)? = if (canEdit || canRemove) ({ menu = true }) else null
         if (!dark) {
             // The « ticket » v2 (spec-tuiles-gazette-v2, 04/12): the terracotta band, the photos full width, the text in serif.
@@ -185,6 +236,7 @@ class PostFeedCard(val post: GazettePost, private val posts: GazettePostReposito
             PostMenu(
                 mine = post.authorId == context.me.id,
                 onEdit = if (canEdit) ({ menu = false; navigation.onEditPost(post.id) }) else null,
+                onCountForDefi = countForDefi?.let { count -> ({ menu = false; count() }) },
                 onRemove = if (canRemove) ({ menu = false; removing = true }) else null,
                 onDismiss = { menu = false },
             )
@@ -507,7 +559,13 @@ private fun PhotoArrow(arrow: String, label: String, modifier: Modifier, onClick
 /** « Ma publication » (fiche C6): « ✏️ Modifier le texte », « 🗑 Supprimer ». */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PostMenu(mine: Boolean, onEdit: (() -> Unit)?, onRemove: (() -> Unit)?, onDismiss: () -> Unit) {
+private fun PostMenu(
+    mine: Boolean,
+    onEdit: (() -> Unit)?,
+    onRemove: (() -> Unit)?,
+    onDismiss: () -> Unit,
+    onCountForDefi: (() -> Unit)? = null,
+) {
     // White and dark ink whatever the screen behind: on the black detail of a photo the colors of the
     // theme are light, and « Modifier le texte » was pale on white (l'admin, 06/12).
     ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color.White, contentColor = Fam.Ink) {
@@ -528,6 +586,15 @@ private fun PostMenu(mine: Boolean, onEdit: (() -> Unit)?, onRemove: (() -> Unit
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                 ) {
                     Text(stringResource(R.string.gazette_post_menu_edit))
+                }
+            }
+            onCountForDefi?.let {
+                OutlinedButton(
+                    onClick = it,
+                    colors = ButtonDefaults.outlinedButtonColors(contentColor = Fam.Ink),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                ) {
+                    Text(stringResource(R.string.gazette_post_menu_count_defi))
                 }
             }
             onRemove?.let {

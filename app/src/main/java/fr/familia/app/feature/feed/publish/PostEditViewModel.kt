@@ -107,7 +107,9 @@ class PostEditViewModel(
                 ?.takeIf { !it.ended }
         if (postId == null) {
             val offer = defiInProgress()
-            val form = PostForm(defi = offer?.month?.takeIf { withDefi }).withPhotos(sharedPhotos)
+            // Récit 150: while a défi is in progress, « 🏆 Défi » is ticked from the start (members forgot
+            // it, nobody counted); it is unticked only for a publication that has nothing to do with it.
+            val form = PostForm(defi = offer?.month).withPhotos(sharedPhotos)
             val eventOffers = events?.let { repo ->
                 withTimeoutOrNull(DEFI_READ_MS) {
                     runCatching { postEventOffers(repo.observeBetween(today.minusDays(POST_EVENT_DAYS_BACK), today).first(), today) }.getOrNull()

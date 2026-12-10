@@ -1446,6 +1446,8 @@
     <string name="gazette_post_menu_mine">Ma publication</string>
     <string name="gazette_post_menu_other">Cette publication</string>
     <string name="gazette_post_menu_edit">✏️ Modifier le texte</string>
+    <string name="gazette_post_menu_count_defi">🏆 Compter pour le défi</string>
+    <string name="gazette_post_count_defi_failed">Impossible de rattacher au défi pour l\'instant. Réessaie dans un moment.</string>
     <string name="gazette_post_menu_remove">🗑 Supprimer</string>
     <string name="gazette_post_remove_title">Supprimer cette publication ?</string>
     <string name="gazette_post_remove_body">Ses photos, ses J\'aime et ses commentaires seront supprimés pour toute la famille. Impossible de revenir en arrière.</string>
