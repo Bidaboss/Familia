@@ -139,17 +139,29 @@ fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onIma
         modifier = modifier,
         foot = if (day.events.isEmpty()) null else ({ ThisDayEvents(day, eventsOpen, onEvents) }),
     ) {
-        var failed by remember(day.imageUrl) { mutableStateOf(false) }
+        // Retour d'essai du 10/12: the image of the day did not show and nothing said why. A refused or slow big size
+        // is asked again at a smaller standard size of Wikimedia, then the reason goes to « Plantages ».
+        var step by remember(day.imageUrl) { mutableStateOf(0) }
+        val failed = step >= THIS_DAY_WIDTHS.size
+        val context = androidx.compose.ui.platform.LocalContext.current
         if (hasImage) {
             val palette = LocalGazettePalette.current
             GazetteBody {
                 if (!failed) {
                     val open = stringResource(R.string.feed_photo_open)
                     AsyncImage(
-                        model = day.imageUrl,
+                        model = thisDayImageAt(day.imageUrl, step),
                         contentDescription = day.caption,
                         contentScale = ContentScale.Crop,
-                        onState = { if (it is AsyncImagePainter.State.Error) failed = true },
+                        onState = {
+                            if (it is AsyncImagePainter.State.Error) {
+                                val reason = it.result.throwable
+                                fr.familia.app.core.place.PhotoFailureLog.record(
+                                    context, "image du jour ${THIS_DAY_WIDTHS[step.coerceAtMost(THIS_DAY_WIDTHS.lastIndex)]}px ${reason.javaClass.simpleName}: ${reason.message.orEmpty()}",
+                                )
+                                step++
+                            }
+                        },
                         modifier = Modifier
                             .fillMaxWidth()
                             .aspectRatio(16f / 10f)
@@ -173,6 +185,16 @@ fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onIma
             }
         }
     }
+}
+
+/** The widths asked in turn, all standard thumbnail steps of Wikimedia: the server's one (1 280), then smaller. */
+internal val THIS_DAY_WIDTHS = listOf(1280, 960, 500)
+
+/** The image at the width of try [step]: Commons makes any standard size from the address of another (« NNNpx- »). */
+internal fun thisDayImageAt(url: String?, step: Int): String? {
+    if (url == null) return null
+    val width = THIS_DAY_WIDTHS[step.coerceIn(0, THIS_DAY_WIDTHS.lastIndex)]
+    return if (url.contains("/thumb/")) url.replace(Regex("/\\d+px-([^/]+)$"), "/${width}px-$1") else url
 }
 
 /** The foot « 📜 Ce jour-là · 3 › », its three years under it once unfolded, and their source. */
