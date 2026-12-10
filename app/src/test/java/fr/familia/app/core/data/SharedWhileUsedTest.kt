@@ -1,6 +1,7 @@
 package fr.familia.app.core.data
 
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
@@ -62,5 +63,31 @@ class SharedWhileUsedTest {
         advanceTimeBy(1_500)
         assertEquals("famille", shared.first())
         assertEquals(2, tries)
+    }
+
+    @Test
+    fun aScreenOpenedDuringTheWaitGetsTheNextAnswerNotTheOldError() = runTest {
+        var tries = 0
+        val shared = flow {
+            tries++
+            if (tries == 1) throw IllegalStateException("refusé")
+            emit("famille")
+        }.sharedWhileUsed(backgroundScope, retryMillis = 1_000)
+
+        // The first screen gets the error and shows its own state; the source lingers and tries again.
+        shared.catch { }.launchIn(backgroundScope)
+        runCurrent()
+        advanceTimeBy(300)
+
+        var failedLater = false
+        var got: String? = null
+        backgroundScope.launch { shared.catch { failedLater = true }.collect { got = it } }
+        runCurrent()
+        assertTrue(!failedLater && got == null)
+
+        advanceTimeBy(1_000)
+        runCurrent()
+        assertEquals("famille", got)
+        assertTrue(!failedLater)
     }
 }
