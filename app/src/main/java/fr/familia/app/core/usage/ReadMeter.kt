@@ -20,8 +20,9 @@ import java.util.concurrent.ConcurrentHashMap
  *
  * It is an estimate of what Google bills, from what the phone receives:
  * - a listener's first answer from the server counts every document of the answer (at least 1),
- *   unless the same query was listened to less than 30 minutes before: Firestore then resumes
- *   it and bills only the documents changed meanwhile;
+ *   unless the same query was listened to less than 30 minutes before (Firestore then resumes it
+ *   and bills only the documents changed meanwhile) or another listener of the same query is live
+ *   (Firestore listens once for both: nothing more);
  * - after that, each document changed on the server counts 1 (one's own writes cost no read);
  * - a get() answered by the server counts its documents (at least 1).
  * Reads made by the Cloud Functions are not seen here. Counting never throws: a mistake in it
@@ -40,6 +41,9 @@ object ReadMeter {
 
     /** When each query or document was last in sync with the server, to tell a resumed listener. */
     private val lastSynced = ConcurrentHashMap<Any, Long>()
+
+    /** How many listeners of each query or document are in sync with the server right now. */
+    private val liveSynced = ConcurrentHashMap<Any, Int>()
 
     /** The screen of a navigation route, such as « EventDetailDestination ». */
     fun show(route: String?) {
@@ -140,24 +144,32 @@ object ReadMeter {
     private class ListenState(private val key: Any) {
         var first = true
         private var synced = false
-        private var sawCache = false
 
         /** The documents billed for this event; [changed] counts the documents changed on the server. */
         fun reads(fromCache: Boolean, size: Int, changed: () -> Int): Int {
             val now = SystemClock.elapsedRealtime()
             if (fromCache) {
-                if (synced) lastSynced[key] = now
+                if (synced) {
+                    lastSynced[key] = now
+                    leave()
+                }
                 synced = false
-                sawCache = true
                 return 0
             }
             val n = if (!synced) {
                 val last = lastSynced[key]
-                val resumed = sawCache && last != null && now - last < RESUME_MILLIS
-                if (resumed) changed() else maxOf(1, size)
+                when {
+                    // Another listener of the same query is live: Firestore listens once for both,
+                    // the new one costs nothing (the first count, before 10/12, missed this).
+                    (liveSynced[key] ?: 0) > 0 -> 0
+                    // Taken up again less than 30 minutes after: only what changed meanwhile.
+                    last != null && now - last < RESUME_MILLIS -> changed()
+                    else -> maxOf(1, size)
+                }
             } else {
                 changed()
             }
+            if (!synced) liveSynced.merge(key, 1, Int::plus)
             synced = true
             // A few hundred queries a day at most; never kept forever.
             if (lastSynced.size > 2_000) lastSynced.clear()
@@ -166,7 +178,15 @@ object ReadMeter {
         }
 
         fun stopped() {
-            if (synced) lastSynced[key] = SystemClock.elapsedRealtime()
+            if (synced) {
+                lastSynced[key] = SystemClock.elapsedRealtime()
+                leave()
+            }
+            synced = false
+        }
+
+        private fun leave() {
+            liveSynced.computeIfPresent(key) { _, n -> if (n <= 1) null else n - 1 }
         }
     }
 }

@@ -14,6 +14,10 @@ import fr.familia.app.core.model.normalizeEmail
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Household
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -87,19 +91,30 @@ class FirestoreMemberRepository(private val db: FamilyRoot) : MemberRepository {
         db.collection(MEMBERS).document(memberId).update("uid", uid).await()
     }
 
-    override fun observeFamily(): Flow<Family> =
+    /**
+     * The family, shared by every screen (AUDIT-13): it was read by one listener per screen, about
+     * 90 places in the app, and made two thirds of the documents read. One shared source per family
+     * open; a change of family gets its own.
+     */
+    override fun observeFamily(): Flow<Family> = sharedFamilies.getOrPut(db.familyId) {
+        val root = FamilyRoot(db.db, fixed = db.familyId)
         combine(
-            snapshots(HOUSEHOLDS) { Household(id = it.id, name = it.getString("name").orEmpty(), address = it.getString("address")) },
-            snapshots(MEMBERS) { it.toMember() },
-            ownerId(),
+            snapshots(root, HOUSEHOLDS) { Household(id = it.id, name = it.getString("name").orEmpty(), address = it.getString("address")) },
+            snapshots(root, MEMBERS) { it.toMember() },
+            ownerId(root),
         ) { households, members, ownerId -> Family(households, members, ownerId) }
+            .sharedWhileUsed(scope)
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val sharedFamilies = ConcurrentHashMap<String, Flow<Family>>()
 
     /**
      * config/family names the admin principal; only the GitHub workflow writes it. If it cannot be
      * read (rules not published yet), nobody is admin principal and the family list still shows.
      */
-    private fun ownerId(): Flow<String?> = callbackFlow {
-        val registration = db.collection(CONFIG).document(FAMILY).meteredListener("FirestoreMemberRepository:65") { snapshot, error ->
+    private fun ownerId(root: FamilyRoot): Flow<String?> = callbackFlow {
+        val registration = root.collection(CONFIG).document(FAMILY).meteredListener("FirestoreMemberRepository:65") { snapshot, error ->
             trySend(if (error != null) null else snapshot?.getString("ownerMemberId"))
         }
         awaitClose { registration.remove() }
@@ -165,8 +180,8 @@ class FirestoreMemberRepository(private val db: FamilyRoot) : MemberRepository {
     }
 
     /** Live list of a whole collection; the listener is removed when the screen stops collecting. */
-    private fun <T> snapshots(collection: String, map: (DocumentSnapshot) -> T): Flow<List<T>> = callbackFlow {
-        val registration = db.collection(collection).meteredListener("FirestoreMemberRepository:118") { snapshot, error ->
+    private fun <T> snapshots(root: FamilyRoot, collection: String, map: (DocumentSnapshot) -> T): Flow<List<T>> = callbackFlow {
+        val registration = root.collection(collection).meteredListener("FirestoreMemberRepository:118") { snapshot, error ->
             if (error != null) {
                 close(error)
             } else if (snapshot != null) {
