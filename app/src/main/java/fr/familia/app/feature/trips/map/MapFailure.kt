@@ -57,9 +57,13 @@ fun mapFailureReason(token: String, online: Boolean, sdkError: String?, viewErro
     else -> MapUnavailable.Timeout(listOfNotNull("délai ${MAP_STYLE_TIMEOUT_MS / 1000} s", sdkError?.let { "dernière erreur $it" }).joinToString(", "))
 }
 
-/** The error of Mapbox for « Plantages »: its type and message, without any token of an address (C3 of #573), 50 characters at most. */
+/**
+ * The error of Mapbox for « Plantages »: its type and message, without any token of an address (C3 of #573), 70 characters at
+ * most. The long start of a style error is shortened so the end, the reason (« HTTP status code 429 »), is not cut off
+ * (retour d'essai du 10/12: « Failed to load style 'mapbox://styles/mapbo » hid it).
+ */
 fun mapErrorLine(type: String, message: String): String =
-    "$type: ${message.replace(Regex("access_token=[^&\\s]*"), "access_token=…")}".take(50)
+    "$type: ${message.replace(Regex("access_token=[^&\\s]*"), "access_token=…").replace("Failed to load style ", "style ").replace("mapbox://styles/mapbox/", "")}".take(70)
 
 /** Whether [message] is the phone failing to reach the server (no network, no answer in time), not Mapbox refusing. */
 fun isNetworkLoss(message: String): Boolean {

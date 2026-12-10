@@ -52,6 +52,12 @@ class MapFailureTest {
         val line = mapErrorLine("STYLE", "401 https://api.mapbox.com/s?access_token=pk.abc&x=1")
         assertTrue("pk.abc" !in line)
         assertTrue(line.startsWith("STYLE: 401"))
-        assertTrue(line.length <= 50)
+        assertTrue(line.length <= 70)
+    }
+
+    @Test
+    fun `a style error keeps its reason in the line`() {
+        val line = mapErrorLine("STYLE", "Failed to load style 'mapbox://styles/mapbox/satellite-streets-v12': HTTP status code 429")
+        assertEquals("STYLE: style 'satellite-streets-v12': HTTP status code 429", line)
     }
 }
