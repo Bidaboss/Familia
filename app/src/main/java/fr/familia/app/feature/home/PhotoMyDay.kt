@@ -52,6 +52,7 @@ import fr.familia.app.core.model.Event
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaThemeId
 import fr.familia.app.core.theme.PhotoSectionShadow
 import fr.familia.app.core.theme.PhotoSectionText
@@ -111,7 +112,7 @@ internal fun PhotoSection(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.padding(start = 8.dp).heightIn(min = 20.dp).clip(CircleShape).background(colors.filled).padding(horizontal = 7.dp),
-            ) { Text(count.toString(), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold) }
+            ) { Text(count.toString(), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold) }
         }
         Spacer(Modifier.weight(1f))
         if (pill != null && onPill != null) {
@@ -120,7 +121,7 @@ internal fun PhotoSection(
                 Text(
                     pill,
                     color = PhotoBrown,
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.ExtraBold,
                     modifier = Modifier.clip(FamRadius.CardShape).background(Color.White.copy(alpha = 0.92f)).padding(horizontal = 12.dp, vertical = 4.dp),
                 )
@@ -154,7 +155,7 @@ internal fun PhotoTodayCard(days: List<HomeDay>, today: LocalDate, chosen: Local
             Text(
                 if (day.date == today) stringResource(R.string.home_photo_quiet) else dayShortLabel(day.date, today),
                 color = PhotoBrown,
-                fontSize = 15.sp,
+                fontSize = FamSize.Text,
             )
         }
         day.items.forEach { DayLine(it, actions) }
@@ -189,8 +190,8 @@ private fun PhotoDayCell(day: HomeDay, chosen: Boolean, colors: PhotoColors, onC
             .padding(vertical = 6.dp),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clearAndSetSemantics { }) {
-            Text(day.date.format(DOW).replace(".", "").replaceFirstChar { it.titlecase(Locale.FRANCE) }, color = text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(day.date.dayOfMonth.toString(), color = text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(day.date.format(DOW).replace(".", "").replaceFirstChar { it.titlecase(Locale.FRANCE) }, color = text, fontSize = FamSize.Note, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(day.date.dayOfMonth.toString(), color = text, fontSize = FamSize.Title, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Box(Modifier.padding(top = 2.dp).size(5.dp).clip(CircleShape).background(if (count > 0) BusyDot else Color.Transparent))
         }
     }
@@ -224,11 +225,11 @@ internal fun PhotoAnswerCard(
     Column(Modifier.fillMaxWidth().photoCard().clickable(onClick = onOpen).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(FamRadius.CardShape).background(Fam.AccentPale)) {
-                Text(icon, fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics { })
+                Text(icon, fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
             }
             Column(Modifier.padding(start = 14.dp).weight(1f)) {
-                Text(title, color = PhotoBrown, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(detail, color = PhotoSoftBrown, fontSize = 14.sp)
+                Text(title, color = PhotoBrown, fontSize = FamSize.Body, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(detail, color = PhotoSoftBrown, fontSize = FamSize.Note)
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(start = 56.dp, top = 4.dp)) {
@@ -237,7 +238,7 @@ internal fun PhotoAnswerCard(
                     Text(
                         stringResource(if (answered) R.string.home_photo_going_done else R.string.home_photo_not_going_done),
                         color = if (answered) Fam.Success else Fam.Danger,
-                        fontSize = 15.sp,
+                        fontSize = FamSize.Text,
                         fontWeight = FontWeight.ExtraBold,
                         modifier = Modifier.align(Alignment.CenterVertically).semantics { liveRegion = LiveRegionMode.Polite },
                     )
@@ -246,7 +247,7 @@ internal fun PhotoAnswerCard(
                         Text(
                             stringResource(R.string.home_photo_change),
                             color = PhotoSoftBrown,
-                            fontSize = 15.sp,
+                            fontSize = FamSize.Text,
                             fontWeight = FontWeight.Bold,
                             textDecoration = TextDecoration.Underline,
                             modifier = Modifier.padding(horizontal = 8.dp),
@@ -270,7 +271,7 @@ private data class AnswerText(val icon: String, val title: String, val detail: S
 private fun PhotoButton(text: String, background: Color, ink: Color, onClick: () -> Unit) {
     Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick)) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.heightIn(min = 40.dp).clip(FamRadius.Circle).background(background).padding(horizontal = 20.dp)) {
-            Text(text, color = ink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text(text, color = ink, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold)
         }
     }
 }
@@ -282,7 +283,7 @@ internal fun PhotoMoreLine(more: Int, onClick: () -> Unit) {
         Text(
             pluralStringResource(R.plurals.home_photo_more_answers, more, more),
             color = PhotoSectionText,
-            fontSize = 15.sp,
+            fontSize = FamSize.Text,
             fontWeight = FontWeight.Bold,
             style = MaterialTheme.typography.bodyLarge.copy(shadow = PhotoSectionShadow),
             modifier = Modifier.padding(start = 2.dp),
@@ -296,7 +297,7 @@ internal fun PhotoNothingToAnswer() {
     Text(
         stringResource(R.string.home_photo_nothing_to_answer),
         color = Fam.Success,
-        fontSize = 15.sp,
+        fontSize = FamSize.Text,
         modifier = Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Mint).padding(18.dp),
     )
 }
@@ -307,7 +308,7 @@ internal fun PhotoUpcoming(events: List<Event>, today: LocalDate, onOpenEvent: (
     Column(Modifier.fillMaxWidth().photoCard().padding(horizontal = 16.dp, vertical = 4.dp)) {
         if (events.isEmpty()) {
             Box(contentAlignment = Alignment.CenterStart, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.home_photo_upcoming_none), color = PhotoBrown, fontSize = 15.sp)
+                Text(stringResource(R.string.home_photo_upcoming_none), color = PhotoBrown, fontSize = FamSize.Text)
             }
         }
         events.take(PHOTO_UPCOMING_SHOWN).forEachIndexed { index, event ->
@@ -322,7 +323,7 @@ internal fun PhotoUpcoming(events: List<Event>, today: LocalDate, onOpenEvent: (
                 Text(
                     event.title,
                     color = PhotoBrown,
-                    fontSize = 16.sp,
+                    fontSize = FamSize.Body,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -331,7 +332,7 @@ internal fun PhotoUpcoming(events: List<Event>, today: LocalDate, onOpenEvent: (
                 Text(
                     if (days == 1) stringResource(R.string.day_tomorrow).lowercase(Locale.FRANCE) else pluralStringResource(R.plurals.home_photo_in_days, days, days),
                     color = PhotoSoftBrown,
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.ExtraBold,
                 )
             }
@@ -347,17 +348,17 @@ internal fun PhotoFeedLine(unseen: Int, onOpenFeed: () -> Unit) {
         modifier = Modifier.fillMaxWidth().photoCard().clickable(role = Role.Button, onClick = onOpenFeed).padding(16.dp),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(FamRadius.CardShape).background(FamPastels[2])) {
-            Text("💬", fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics { })
+            Text("💬", fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
         }
         Column(Modifier.padding(start = 14.dp).weight(1f)) {
-            Text(stringResource(R.string.home_photo_feed), color = PhotoBrown, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.home_photo_feed), color = PhotoBrown, fontSize = FamSize.Body, fontWeight = FontWeight.SemiBold)
             Text(
                 if (unseen > 0) pluralStringResource(R.plurals.home_photo_feed_news, unseen, unseen) else stringResource(R.string.home_photo_feed_none),
                 color = PhotoSoftBrown,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
             )
         }
-        Text("›", color = PhotoBrown, fontSize = 20.sp, modifier = Modifier.width(16.dp).clearAndSetSemantics { })
+        Text("›", color = PhotoBrown, fontSize = FamSize.Figure, modifier = Modifier.width(16.dp).clearAndSetSemantics { })
     }
 }
 
@@ -486,16 +487,16 @@ private fun PhotoSurpriseCard(surprise: fr.familia.app.core.model.SurprisesToCon
             .padding(16.dp),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(FamRadius.CardShape).background(Fam.AccentPale)) {
-            Text("🎁", fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics { })
+            Text("🎁", fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
         }
         Column(Modifier.padding(start = 14.dp).weight(1f)) {
-            Text(stringResource(R.string.home_photo_surprise_day), color = PhotoBrown, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-            Text(detail, color = PhotoSoftBrown, fontSize = 14.sp, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(stringResource(R.string.home_photo_surprise_day), color = PhotoBrown, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold)
+            Text(detail, color = PhotoSoftBrown, fontSize = FamSize.Note, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         Text(
             stringResource(R.string.home_photo_surprise_confirm),
             color = Color.White,
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.padding(start = 8.dp).clip(FamRadius.Circle).background(colors.filled).padding(horizontal = 14.dp, vertical = 8.dp),
         )
@@ -520,13 +521,13 @@ private fun PhotoSurpriseToRateCard(rate: PhotoSurpriseToRate, onOpen: () -> Uni
             .padding(16.dp),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(42.dp).clip(FamRadius.CardShape).background(Fam.AccentPale)) {
-            Text("🎁", fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics { })
+            Text("🎁", fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
         }
         Column(Modifier.padding(start = 14.dp).weight(1f)) {
-            Text(title, color = PhotoBrown, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(pluralStringResource(R.plurals.home_photo_surprise_rate_count, rate.count, rate.count), color = PhotoSoftBrown, fontSize = 14.sp)
+            Text(title, color = PhotoBrown, fontSize = FamSize.Body, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(pluralStringResource(R.plurals.home_photo_surprise_rate_count, rate.count, rate.count), color = PhotoSoftBrown, fontSize = FamSize.Note)
         }
-        Text("›", color = PhotoBrown, fontSize = 20.sp, modifier = Modifier.width(16.dp).clearAndSetSemantics { })
+        Text("›", color = PhotoBrown, fontSize = FamSize.Figure, modifier = Modifier.width(16.dp).clearAndSetSemantics { })
     }
 }
 

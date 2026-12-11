@@ -73,6 +73,7 @@ import fr.familia.app.core.photo.PhotoZoom
 import fr.familia.app.core.photo.Zoomable
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import java.time.Instant
 import java.time.LocalDate
@@ -174,14 +175,14 @@ fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onIma
                     Text(
                         it,
                         color = palette.text,
-                        fontSize = 15.sp,
+                        fontSize = FamSize.Text,
                         lineHeight = 20.sp,
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 10.dp),
                     )
                 }
-                Text(thisDayCredit(day), color = palette.softText, fontSize = 14.sp, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp))
+                Text(thisDayCredit(day), color = palette.softText, fontSize = FamSize.Note, lineHeight = 18.sp, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }
@@ -211,15 +212,15 @@ private fun ThisDayEvents(day: ThisDay, open: Boolean, onToggle: () -> Unit) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp)) {
             day.events.forEach { e ->
                 Row(Modifier.padding(vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text(e.year.toString(), color = palette.link, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 40.dp))
-                    Text(e.text, color = palette.text, fontSize = 14.sp, lineHeight = 19.sp)
+                    Text(e.year.toString(), color = palette.link, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 40.dp))
+                    Text(e.text, color = palette.text, fontSize = FamSize.Note, lineHeight = 19.sp)
                 }
             }
         }
         Text(
             stringResource(R.string.this_day_events_source),
             color = palette.softText,
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
         )
     }
@@ -276,12 +277,12 @@ fun ThisDayViewer(day: ThisDay, onClose: () -> Unit) {
                             .safeDrawingPadding()
                             .padding(start = 16.dp, end = 16.dp, top = 60.dp, bottom = 20.dp),
                     ) {
-                        day.caption?.let { Text(it, color = Color.White, fontSize = 15.sp, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 6.dp)) }
-                        day.author?.let { Text(stringResource(R.string.this_day_photo_by, it), color = Color(0xFFCFC8BD), fontSize = 14.sp, lineHeight = 18.sp) }
+                        day.caption?.let { Text(it, color = Color.White, fontSize = FamSize.Text, lineHeight = 21.sp, modifier = Modifier.padding(bottom = 6.dp)) }
+                        day.author?.let { Text(stringResource(R.string.this_day_photo_by, it), color = Color(0xFFCFC8BD), fontSize = FamSize.Note, lineHeight = 18.sp) }
                         Text(
                             listOfNotNull(day.license?.let { stringResource(R.string.this_day_license, it) }, stringResource(R.string.this_day_commons)).joinToString(" · "),
                             color = Color(0xFFCFC8BD),
-                            fontSize = 14.sp,
+                            fontSize = FamSize.Note,
                             lineHeight = 18.sp,
                         )
                         day.pageUrl?.let { page ->
@@ -295,7 +296,7 @@ fun ThisDayViewer(day: ThisDay, onClose: () -> Unit) {
                                     .clickable(role = Role.Button) { runCatching { uri.openUri(page) } }
                                     .padding(horizontal = 18.dp, vertical = 12.dp),
                             ) {
-                                Text(stringResource(R.string.this_day_open_commons), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                                Text(stringResource(R.string.this_day_open_commons), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
                             }
                         }
                     }

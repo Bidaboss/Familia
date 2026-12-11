@@ -1,8 +1,8 @@
 package fr.familia.app.feature.feed
 
 import fr.familia.app.core.theme.FamGazetteShapes
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.recipes.recipeDuration
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -107,7 +107,7 @@ class RecipeFeedCard(
             val origin = recipe.origin.trim().takeIf { it.isNotEmpty() }?.let { stringResource(R.string.feed_recipe_origin, it) }
             val minutes = recipe.minutes?.let { recipeDuration(it) }
             listOfNotNull(origin, minutes).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { line ->
-                Text(line, color = LocalGazettePalette.current.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(line, color = LocalGazettePalette.current.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }

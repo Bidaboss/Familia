@@ -47,11 +47,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.MemberAvatar
 
 /* The wishes of the gazette, a « ticket » v2 (spec-tuiles-gazette-v2, 04/12). */
@@ -102,7 +102,7 @@ private fun WishLine(wish: String, first: Boolean) {
     ) {
         Box(Modifier.size(9.dp).clip(CircleShape).background(Fam.Highlight))
         Box(Modifier.size(10.dp))
-        Text(wish, color = LocalGazettePalette.current.text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(wish, color = LocalGazettePalette.current.text, fontSize = FamSize.Body, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -126,7 +126,7 @@ private fun WishesToggle(more: Int, open: Boolean, onToggle: () -> Unit) {
                 role = Role.Button
             },
     ) {
-        Text(label, color = LocalGazettePalette.current.link, fontSize = 14.sp, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
-        Text(if (open) " ˄" else " ˅", color = LocalGazettePalette.current.link, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = LocalGazettePalette.current.link, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
+        Text(if (open) " ˄" else " ˅", color = LocalGazettePalette.current.link, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
     }
 }

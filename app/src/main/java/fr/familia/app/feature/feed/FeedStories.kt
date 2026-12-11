@@ -60,6 +60,7 @@ import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.formatTime
@@ -286,7 +287,7 @@ private fun StoryBand(shown: StoryShown) {
         Text(
             storySticker(stringResource(R.string.story_card_day, shown.dayNumber), shown.place),
             color = StickerInk,
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             fontWeight = FontWeight.Black,
             letterSpacing = 0.4.sp,
             maxLines = 1,
@@ -310,7 +311,7 @@ private fun StoryBand(shown: StoryShown) {
             overflow = TextOverflow.Ellipsis,
             style = TextStyle(
                 fontFamily = titleFontFamily,
-                fontSize = 24.sp,
+                fontSize = FamSize.Large,
                 lineHeight = 28.sp,
                 fontWeight = FontWeight.SemiBold,
                 shadow = Shadow(Color.Black.copy(alpha = 0.35f), Offset(0f, 1f), 3f),
@@ -369,7 +370,7 @@ private fun WhoLine(shown: StoryShown, author: Member?, companions: List<Member>
                 }
             },
             color = soft,
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             lineHeight = 18.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 3,
@@ -410,7 +411,7 @@ private fun StoryCover(shown: StoryShown, member: (String) -> Member?, onOpen: (
         }
         Column(Modifier.align(Alignment.BottomStart).padding(12.dp)) {
             if (shown.caption.isNotBlank()) {
-                Text(shown.caption, color = Color.White, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(shown.caption, color = Color.White, fontSize = FamSize.Note, lineHeight = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 Spacer(Modifier.height(4.dp))
             }
             if (element != null) {
@@ -419,7 +420,7 @@ private fun StoryCover(shown: StoryShown, member: (String) -> Member?, onOpen: (
                 Text(
                     listOfNotNull(name, time, open).joinToString(" · "),
                     color = Color.White.copy(alpha = 0.9f),
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.Bold,
                 )
             }

@@ -36,7 +36,6 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -48,6 +47,7 @@ import fr.familia.app.core.mention.mentionGroups
 import fr.familia.app.core.model.EventComment
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.frenchDateTime
 import fr.familia.app.feature.events.comments.EventCommentRow
@@ -106,7 +106,7 @@ internal fun DetailCommentList(state: EventCommentsUiState, viewModel: EventComm
         Text(
             stringResource(R.string.feed_detail_comments_title, state.rows.size).uppercase(),
             color = Color.White,
-            fontSize = 16.sp,
+            fontSize = FamSize.Body,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { heading() },
         )
@@ -116,7 +116,7 @@ internal fun DetailCommentList(state: EventCommentsUiState, viewModel: EventComm
             }
         }
         if (!state.isLoading && state.rows.isEmpty()) {
-            Text(stringResource(R.string.feed_detail_no_comment), color = DetailCream, fontSize = 15.sp)
+            Text(stringResource(R.string.feed_detail_no_comment), color = DetailCream, fontSize = FamSize.Text)
         }
         state.rows.forEach { row -> DetailComment(row, context, readOnly, now, justNow, minutesAgo, hoursAgo, onEdit = {
             editing = row.comment.id
@@ -192,8 +192,8 @@ private fun DetailComment(
             }
             Text(
                 buildAnnotatedString {
-                    withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp)) { append(comment.authorName) }
-                    if (ago != null) withStyle(SpanStyle(color = DetailCream, fontSize = 14.sp)) { append("  $ago") }
+                    withStyle(SpanStyle(color = Color.White, fontWeight = FontWeight.Bold, fontSize = FamSize.Body)) { append(comment.authorName) }
+                    if (ago != null) withStyle(SpanStyle(color = DetailCream, fontSize = FamSize.Note)) { append("  $ago") }
                 },
             )
             MentionText(comment.text, comment.mentionIds, style = MaterialTheme.typography.bodyLarge.copy(color = Color.White))
@@ -226,7 +226,7 @@ internal fun DetailCommentField(state: EventCommentsUiState, viewModel: EventCom
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         state.problem?.let {
-            Text(stringResource(R.string.recipe_comment_send_failed), color = Color(0xFFFFB4A9), fontSize = 14.sp)
+            Text(stringResource(R.string.recipe_comment_send_failed), color = Color(0xFFFFB4A9), fontSize = FamSize.Note)
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) {

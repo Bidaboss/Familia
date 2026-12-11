@@ -61,7 +61,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.GazettePostRepository
@@ -74,6 +73,7 @@ import fr.familia.app.core.photo.FullScreenPhotos
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.video.VideoPlayerSheet
@@ -551,7 +551,7 @@ private fun PhotoArrow(arrow: String, label: String, modifier: Modifier, onClick
             .clickable(onClickLabel = label, onClick = onClick)
             .semantics { contentDescription = label; role = Role.Button },
     ) {
-        Text(arrow, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Fam.Ink)
+        Text(arrow, fontSize = FamSize.Hero, fontWeight = FontWeight.ExtraBold, color = Fam.Ink)
     }
 }
 

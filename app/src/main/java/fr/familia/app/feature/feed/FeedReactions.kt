@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
@@ -63,6 +62,7 @@ import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.MemberAvatar
 
 /*
@@ -168,7 +168,7 @@ fun ReactionPickerPill(mine: String?, onPick: (String) -> Unit) {
                         selected = chosen
                     },
             ) {
-                Text(reaction, fontSize = 30.sp)
+                Text(reaction, fontSize = FamSize.Display)
             }
         }
     }
@@ -188,7 +188,7 @@ private fun EmojiPile(emojis: List<String>) {
                     .background(Color.White)
                     .border(1.5.dp, ReactionEdge, CircleShape),
             ) {
-                Text(emoji, fontSize = 15.sp)
+                Text(emoji, fontSize = FamSize.Text)
             }
         }
     }
@@ -219,7 +219,7 @@ internal fun ReactorsSummary(thread: GazetteThread, meId: String, ink: Color, sl
     ) {
         EmojiPile(reactionSummary(thread).take(3))
         Spacer(Modifier.width(10.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, fontWeight = FontWeight.ExtraBold), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -282,7 +282,7 @@ fun WhoReacted(thread: GazetteThread, memberOf: (String) -> Member?, modifier: M
                 Spacer(Modifier.width(12.dp))
                 Text(member.firstName, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
                 val label = stringResource(reactionLabel(emoji))
-                Text(emoji, fontSize = 22.sp, modifier = Modifier.clearAndSetSemantics { contentDescription = label })
+                Text(emoji, fontSize = FamSize.Heading, modifier = Modifier.clearAndSetSemantics { contentDescription = label })
             }
         }
     }
@@ -312,7 +312,7 @@ private fun ReactionTab(text: String, spoken: String, on: Boolean, onClick: () -
                 .border(1.5.dp, if (on) Fam.Ink else ReactionEdge, FamRadius.Circle)
                 .padding(horizontal = 12.dp),
         ) {
-            Text(text, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (on) Color.White else Fam.Ink)
+            Text(text, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = if (on) Color.White else Fam.Ink)
         }
     }
 }

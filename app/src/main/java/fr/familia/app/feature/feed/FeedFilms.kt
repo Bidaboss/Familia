@@ -19,6 +19,7 @@ import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.frenchDate
 import kotlinx.coroutines.CancellationException
@@ -117,14 +118,14 @@ class FilmFeedCard(
             Text(
                 stringResource(R.string.feed_word_where, place, tripTitle),
                 color = palette.softText,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 stringResource(R.string.feed_film_text, frenchDate(film.day, "d MMMM"), film.photoCount),
-                style = GazettePostStyle.copy(fontSize = 18.sp, lineHeight = 24.sp),
+                style = GazettePostStyle.copy(fontSize = FamSize.Title, lineHeight = 24.sp),
                 modifier = Modifier.padding(top = 4.dp),
             )
         }

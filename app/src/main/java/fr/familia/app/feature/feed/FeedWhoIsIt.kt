@@ -41,6 +41,7 @@ import fr.familia.app.core.data.WhoIsItRepository
 import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.model.WhoIsItPost
 import fr.familia.app.core.model.whoIsItDaysLeft
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.ui.formatTime
 import kotlinx.coroutines.delay
@@ -159,7 +160,7 @@ class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Text(whoIsItStatus(post, now), color = inks.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(whoIsItStatus(post, now), color = inks.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
             val action = whoIsItCardAction(post, context.me.id, now)
             if (!context.readOnly || action == WhoIsItCardAction.See) {
                 val label = when (action) {

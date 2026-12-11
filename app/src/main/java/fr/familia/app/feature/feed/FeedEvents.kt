@@ -1,6 +1,5 @@
 package fr.familia.app.feature.feed
 
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -30,6 +29,7 @@ import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.model.nextBirthday
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.frenchDate
@@ -158,7 +158,7 @@ class EventFeedCard(
             Text(
                 listOfNotNull(event.time?.let { "$dayLabel · ${formatTime(it)}" } ?: dayLabel, event.place?.trim()?.takeIf { it.isNotEmpty() }).joinToString(" · "),
                 color = LocalGazettePalette.current.text,
-                fontSize = 15.sp,
+                fontSize = FamSize.Text,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp),
             )

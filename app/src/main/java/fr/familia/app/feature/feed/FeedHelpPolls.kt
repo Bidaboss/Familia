@@ -46,6 +46,7 @@ import fr.familia.app.core.model.PollVote
 import fr.familia.app.core.model.helpers
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.formatTime
@@ -120,7 +121,7 @@ class HelpPollFeedCard(val poll: Poll, private val polls: PollRepository?) : Fee
             },
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(poll.question, fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(poll.question, fontSize = FamSize.Figure, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
                 HelpWhen(poll)
                 HelpFound(found.size, wanted, names)
                 if (poll.isComplete) {
@@ -128,7 +129,7 @@ class HelpPollFeedCard(val poll: Poll, private val polls: PollRepository?) : Fee
                         stringResource(if (poll.isAnyDay) R.string.feed_help_poll_complete else R.string.feed_help_poll_complete_event),
                         color = HelpGreen,
                         fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
+                        fontSize = FamSize.Note,
                         modifier = Modifier.clip(FamRadius.CardShape).background(HelpGreenSoft).padding(horizontal = 12.dp, vertical = 6.dp),
                     )
                 }
@@ -164,11 +165,11 @@ private fun HelpWhen(poll: Poll) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(date.format(DayShort).trimEnd('.').uppercase(Locale.FRANCE), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-            Text("${date.dayOfMonth}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+            Text(date.format(DayShort).trimEnd('.').uppercase(Locale.FRANCE), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+            Text("${date.dayOfMonth}", color = Color.White, fontSize = FamSize.Figure, fontWeight = FontWeight.ExtraBold)
         }
         Column(Modifier.weight(1f)) {
-            Text(time ?: date.format(LongDay), fontWeight = FontWeight.Bold, color = HelpBrown, fontSize = 16.sp)
+            Text(time ?: date.format(LongDay), fontWeight = FontWeight.Bold, color = HelpBrown, fontSize = FamSize.Body)
         }
     }
 }
@@ -184,7 +185,7 @@ private fun HelpFound(count: Int, wanted: Int, names: List<String>) {
         Box(Modifier.fillMaxWidth().height(8.dp).clip(FamRadius.Circle).background(HelpTrack)) {
             Box(Modifier.fillMaxWidth((count.toFloat() / wanted).coerceIn(0f, 1f)).fillMaxHeight().background(HelpGreen))
         }
-        Text(text, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = HelpBrown, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(text, fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = HelpBrown, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -218,9 +219,9 @@ private fun HelpAnswer(poll: Poll, votes: List<PollVote>, polls: PollRepository,
                 shape = FamRadius.Circle,
                 colors = ButtonDefaults.buttonColors(containerColor = HelpBrown, contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.feed_help_poll_said_yes), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp) }
+            ) { Text(stringResource(R.string.feed_help_poll_said_yes), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body) }
             if (!poll.isComplete) {
-                Text(stringResource(R.string.feed_help_poll_change), fontSize = 14.sp, color = HelpBrown.copy(alpha = 0.75f), fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.feed_help_poll_change), fontSize = FamSize.Note, color = HelpBrown.copy(alpha = 0.75f), fontWeight = FontWeight.SemiBold)
             }
         }
         HelpPollAction.Answer -> {
@@ -234,7 +235,7 @@ private fun HelpAnswer(poll: Poll, votes: List<PollVote>, polls: PollRepository,
                         border = BorderStroke(2.dp, HelpBrown),
                         colors = ButtonDefaults.outlinedButtonColors(containerColor = HelpCream, contentColor = HelpBrown),
                         modifier = item.heightIn(min = 56.dp),
-                    ) { Text(stringResource(R.string.poll_help_can), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center) }
+                    ) { Text(stringResource(R.string.poll_help_can), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body, textAlign = TextAlign.Center) }
                     OutlinedButton(
                         enabled = !busy && mine != DateAnswer.No,
                         onClick = { answer(DateAnswer.No) },
@@ -242,10 +243,10 @@ private fun HelpAnswer(poll: Poll, votes: List<PollVote>, polls: PollRepository,
                         border = BorderStroke(2.dp, HelpTrack),
                         colors = ButtonDefaults.outlinedButtonColors(containerColor = HelpCream, contentColor = HelpBrown),
                         modifier = item.heightIn(min = 56.dp),
-                    ) { Text(stringResource(R.string.poll_help_cannot), fontWeight = FontWeight.Bold, fontSize = 16.sp, textAlign = TextAlign.Center) }
+                    ) { Text(stringResource(R.string.poll_help_cannot), fontWeight = FontWeight.Bold, fontSize = FamSize.Body, textAlign = TextAlign.Center) }
                 }
                 if (mine == DateAnswer.No) {
-                    Text(stringResource(R.string.poll_help_said_no), fontSize = 14.sp, color = HelpBrown.copy(alpha = 0.75f), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(R.string.poll_help_said_no), fontSize = FamSize.Note, color = HelpBrown.copy(alpha = 0.75f), fontWeight = FontWeight.SemiBold)
                 }
             }
         }

@@ -51,6 +51,7 @@ import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.model.defiMembers
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.KinAvatar
 import fr.familia.app.core.ui.LocalMemberPhotos
 import java.time.Instant
@@ -149,7 +150,7 @@ fun DefiTicket(
             Text(
                 defi.draft.sentence,
                 color = palette.softText,
-                fontSize = 15.sp,
+                fontSize = FamSize.Text,
                 lineHeight = 20.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 3,
@@ -165,12 +166,12 @@ fun DefiTicket(
         )
         val days = defi.daysLeft(today)
         val left = if (days <= 1) stringResource(R.string.defi_card_last_day) else pluralStringResource(R.plurals.defi_card_days_left, days, days)
-        Text("$count · $left", color = palette.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+        Text("$count · $left", color = palette.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
         if (myShares > 0) {
             Text(
                 pluralStringResource(R.plurals.defi_card_my_shares, myShares, myShares),
                 color = palette.link,
-                fontSize = 15.sp,
+                fontSize = FamSize.Text,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp),
             )

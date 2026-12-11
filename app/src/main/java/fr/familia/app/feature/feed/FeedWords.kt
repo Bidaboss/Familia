@@ -3,7 +3,6 @@ package fr.familia.app.feature.feed
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.MaterialTheme
@@ -21,6 +20,7 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.model.TripWord
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.trips.tripAudience
 import kotlinx.coroutines.CancellationException
@@ -136,7 +136,7 @@ class WordFeedCard(
             Text(
                 stringResource(R.string.feed_word_where, place, tripTitle),
                 color = palette.softText,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -145,10 +145,10 @@ class WordFeedCard(
             if (word.photoIds.isNotEmpty() || word.heartIds.isNotEmpty()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(top = 6.dp)) {
                     if (word.photoIds.isNotEmpty()) {
-                        Text(pluralStringResource(R.plurals.feed_word_photos, word.photoIds.size, word.photoIds.size), color = palette.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(pluralStringResource(R.plurals.feed_word_photos, word.photoIds.size, word.photoIds.size), color = palette.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
                     }
                     if (word.heartIds.isNotEmpty()) {
-                        Text(pluralStringResource(R.plurals.feed_word_hearts, word.heartIds.size, word.heartIds.size), color = palette.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(pluralStringResource(R.plurals.feed_word_hearts, word.heartIds.size, word.heartIds.size), color = palette.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
                     }
                 }
             }
