@@ -194,6 +194,9 @@ interface AppContainer {
 
     /** « L'image du jour » et « Ce jour-là » (récit 139): read only, written by the server. */
     val thisDayRepository: ThisDayRepository? get() = null
+
+    /** « Notre année » dans la gazette (récit 154): read only, written by the server the 31/12. */
+    val yearTileRepository: YearTileRepository? get() = null
     val photoStorage: PhotoStorage?
     val photoUploader: PhotoUploader?
 
@@ -348,6 +351,7 @@ class FirebaseAppContainer(
     override val treeRepository: TreeRepository? by lazy { familyRoot?.let { FirestoreTreeRepository(it) } }
     override val defiRepository: DefiRepository? by lazy { familyRoot?.let { FirestoreDefiRepository(it) } }
     override val thisDayRepository: ThisDayRepository? by lazy { familyRoot?.let { FirestoreThisDayRepository(it) } }
+    override val yearTileRepository: YearTileRepository? by lazy { familyRoot?.let { FirestoreYearTileRepository(it) } }
 
     override fun guestTripPhotos(familyId: String, tripId: String): PhotoStorage? =
         if (firebaseReady) GuestTripPhotoStorage.of(FirebaseFunctions.getInstance(FUNCTIONS_REGION), familyId, tripId) else null

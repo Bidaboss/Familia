@@ -4345,8 +4345,9 @@
     </plurals>
     <string name="feed_capsule_open">Ouvrir</string>
     <string name="feed_year_ago_again">Revoir l\'album</string>
-    <string name="feed_label_year">Notre année</string>
-    <string name="feed_year_watch">Regarder</string>
+    <!-- « Notre année » dans la gazette, le 31/12 (récit 154) -->
+    <string name="feed_year_tile_text">Revivez votre année en photos</string>
+    <string name="feed_year_tile_see">Voir</string>
     <string name="feed_recipe_origin">La recette de %1$s</string>
     <!-- « Le mot de l'étape » (récit 88) -->
     <string name="word_title">Le mot de l\'étape</string>

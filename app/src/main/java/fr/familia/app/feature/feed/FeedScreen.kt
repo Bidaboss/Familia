@@ -79,7 +79,6 @@ import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.yearago.rememberYearAgoMemory
-import fr.familia.app.feature.yearinreview.openableReviewYear
 import java.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
@@ -142,8 +141,9 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
     )
     val today by viewModel.today.collectAsStateWithLifecycle()
     val yearAgo = rememberYearAgoMemory(container, me)
-    val reviewYear = openableReviewYear(today, forCard = true)
-    SideEffect { viewModel.show(me, yearAgo, reviewYear) }
+    // « Notre année » (récit 154): the year whose tile may show, from its 31/12 to the 10/01.
+    val tileYear = yearTileYear(today)
+    SideEffect { viewModel.show(me, yearAgo, tileYear) }
     val family by viewModel.family.collectAsStateWithLifecycle()
     val cards by viewModel.cards.collectAsStateWithLifecycle()
     val canLoadMore by viewModel.canLoadMore.collectAsStateWithLifecycle()

@@ -632,6 +632,32 @@ fun GazetteAutoTile(
     ) { GazetteBody(content = content) }
 }
 
+/**
+ * An automatic tile that takes J'aime (« Notre année », récit 154): the light band of [band] with
+ * [title], the yellow [label] and [emoji]; the cream body with [content]; then the foot of the
+ * members' tiles, « ♡ J'aime » and the pill of reactions, without « Commenter » (FeedSocial not
+ * commentable).
+ */
+@Composable
+fun GazetteAutoSocialTile(
+    title: String,
+    label: String?,
+    emoji: String,
+    band: GazetteBand,
+    onOpen: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    GazetteTile(
+        band = { GazetteLightBand(title, label, emoji, band) },
+        onOpen = onOpen,
+        modifier = modifier,
+    ) {
+        GazetteBody(content = content)
+        CompositionLocalProvider(LocalFeedBarLook provides GazetteTicketBar) { FeedCardSocial(onOpen) }
+    }
+}
+
 /** The bar of the défi (spec §9): 10 high, the blue of the band on the track, never pale. */
 @Composable
 fun GazetteProgress(fraction: Float, modifier: Modifier = Modifier) {

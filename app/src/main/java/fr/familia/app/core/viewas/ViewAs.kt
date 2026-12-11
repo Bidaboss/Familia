@@ -70,6 +70,8 @@ class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminI
     override val tripRepository = base.tripRepository?.let { ReadOnlyTripRepository(it, guard) }
     // Wikimedia content, the same for everyone and read only (récit 139).
     override val thisDayRepository = base.thisDayRepository
+    // The tile of « Notre année » (récit 154): the same for the whole family, read only.
+    override val yearTileRepository = base.yearTileRepository
     override val tripWordRepository = base.tripWordRepository?.let { ReadOnlyTripWordRepository(it, guard) }
     override val tripPlaceRepository = base.tripPlaceRepository?.let { ReadOnlyTripPlaceRepository(it, guard) }
 

@@ -1,5 +1,7 @@
 package fr.familia.app.feature.feed
 
+import kotlinx.coroutines.flow.flowOf
+import fr.familia.app.core.data.YearTileRepository
 import fr.familia.app.core.model.Capsule
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -52,11 +54,42 @@ class FeedMemoriesTest {
     }
 
     @Test
-    fun `our year shows only when its card does, under the 26th of December`() = runBlocking {
-        val window = FeedWindow(1, Instant.parse("2026-11-18T12:00:00Z"))
-        assertTrue(YearInReviewFeedSource(null).cards(window).first().isEmpty())
-        val card = YearInReviewFeedSource(2026).cards(window).first().single()
-        assertEquals("yearInReview:2026", card.key)
-        assertEquals(LocalDate.of(2026, 12, 26), feedDay(card))
+    fun `our year shows once the server wrote its tile, under the 31st of December`() = runBlocking {
+        val window = FeedWindow(1, Instant.parse("2026-12-31T10:00:00Z"))
+        val none = YearTileRepository { flowOf(false) }
+        val written = YearTileRepository { year -> flowOf(year == 2026) }
+        assertTrue(YearTileFeedSource(written, null).cards(window).first().isEmpty())
+        assertTrue(YearTileFeedSource(none, 2026).cards(window).first().isEmpty())
+        val card = YearTileFeedSource(written, 2026).cards(window).first().single()
+        assertEquals("year:2026", card.key)
+        assertEquals(LocalDate.of(2026, 12, 31), feedDay(card))
+        assertEquals(null, card.authorId)
+    }
+
+    @Test
+    fun `our year takes J'aime on its own thread, never a comment`() {
+        val social = YearTileFeedCard(2026).social
+        assertEquals("year:2026", social.threadId)
+        assertEquals(false, social.commentable)
+        assertEquals(null, social.own)
+    }
+
+    @Test
+    fun `our year is not read when the gazette does not reach its day`() = runBlocking {
+        var asked = false
+        val written = YearTileRepository { asked = true; flowOf(true) }
+        // The 5 February: 14 days back do not reach the 31 December.
+        val window = FeedWindow(1, Instant.parse("2027-02-05T10:00:00Z"))
+        assertTrue(YearTileFeedSource(written, 2026).cards(window).first().isEmpty())
+        assertEquals(false, asked)
+    }
+
+    @Test
+    fun `the tile of the year shows from its 31st of December to the 10th of January`() {
+        assertEquals(null, yearTileYear(LocalDate.of(2026, 12, 25)))
+        assertEquals(2026, yearTileYear(LocalDate.of(2026, 12, 31)))
+        assertEquals(2026, yearTileYear(LocalDate.of(2027, 1, 10)))
+        assertEquals(null, yearTileYear(LocalDate.of(2027, 1, 11)))
+        assertEquals(2027, yearTileYear(LocalDate.of(2027, 12, 31)))
     }
 }
