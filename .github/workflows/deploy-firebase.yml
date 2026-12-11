@@ -103,6 +103,21 @@ jobs:
             echo "::warning::Nettoyage des anciens invités des voyages non fait. Relance « Publier Firebase » plus tard."
           fi
 
+      # AUDIT-16 (11/12): the real photos of production read with the account of a member of the
+      # foyer de test (secret SMOKE_EMAIL), as the phone would: red if storage.rules or firestore.rules
+      # changed what a member reads (06/12 and 07/12, the emulator was green). Without the secret, or
+      # if Google refuses the setup, a warning only. Rules take up to a minute to reach every server.
+      - name: Check the photos in production
+        env:
+          FIREBASE_SECRET_ACCOUNT: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
+          SMOKE_EMAIL: ${{ secrets.SMOKE_EMAIL }}
+        run: |
+          key="$RUNNER_TEMP/firebase-key.json"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$FIREBASE_SECRET_ACCOUNT" > "$key"
+          [ -n "$SMOKE_EMAIL" ] && sleep 60
+          GOOGLE_APPLICATION_CREDENTIALS="$key" node functions/scripts/controle-prod.mjs
+
       # The old images of the functions (Artifact Registry, europe-west1) go after 1 day, instead of
       # piling up at each publication (AUDIT-4, 03/12). It needs the role « Administrateur Artifact
       # Registry » on github-deploy (docs/deploiement.md). Without it, or if Google refuses, only a
