@@ -4,6 +4,9 @@
 //   `helpRequests`, `trips`, `weekly`): `false` turns it off. The three levels of the screen
 //   (« Tout », « L'essentiel », « Presque rien ») only set these switches at once, so a switch
 //   changed afterwards always counts;
+// - `newPosts` (récit 153, « Nouvelles publications »): `'daily'` keeps the new publications of the
+//   gazette for one résumé at 18 h (gazetteNotices.ts, sendGazetteDigest); anything else, or no key,
+//   is « Toutes », at once (récit 147). Its own setting: the switch `comments` never mutes them;
 // - `quietHours`: holds what comes between 22 h and 8 h (Paris) until 8 h, grouped. On unless
 //   set to `false` (nuit du 21 : a member who never opened their settings sleeps too).
 // What aims at the member directly never goes quiet: a « Rejoignez-moi », a coup de main they
@@ -66,9 +69,12 @@ export interface Filtered {
   named?: boolean;
   /**
    * A new publication of the gazette, told to the whole family (récit 147): it keeps the quiet
-   * hours and the settings of the comments, but is never held back by the burst cap.
+   * hours, is never held back by the burst cap, and follows « Nouvelles publications » (récit 153),
+   * never the switch of the comments: a member who chose « Une fois par jour » does not get it.
    */
   newPost?: boolean;
+  /** The résumé of 18 h of the new publications (récit 153): as [newPost], for « Une fois par jour ». */
+  postDigest?: boolean;
   /** Keeps the quiet hours and the settings, never held back by the burst cap (« J'aime » on a card of vœux, récit 149). */
   uncapped?: boolean;
 }
@@ -76,9 +82,11 @@ export interface Filtered {
 export interface Prefs {
   off: ReadonlySet<Family>;
   quietHours: boolean;
+  /** « Nouvelles publications : Une fois par jour » (récit 153); false is « Toutes », the default. */
+  dailyPosts: boolean;
 }
 
-export const DEFAULT_PREFS: Prefs = { off: new Set(), quietHours: true };
+export const DEFAULT_PREFS: Prefs = { off: new Set(), quietHours: true, dailyPosts: false };
 
 /** The settings document as the app writes it; anything unknown keeps the default. */
 export function prefsFrom(data: Record<string, unknown> | undefined): Prefs {
@@ -86,6 +94,7 @@ export function prefsFrom(data: Record<string, unknown> | undefined): Prefs {
   return {
     off: new Set(FAMILIES.filter((f) => data[f] === false)),
     quietHours: data.quietHours !== false,
+    dailyPosts: data.newPosts === 'daily',
   };
 }
 
@@ -93,6 +102,9 @@ export function prefsFrom(data: Record<string, unknown> | undefined): Prefs {
 export function allows(prefs: Prefs, notice: Filtered): boolean {
   const family = FAMILY_OF[notice.channel];
   if (notice.direct || family === null) return true;
+  // « Nouvelles publications » (récit 153): their own setting, never the switch of the comments.
+  if (notice.newPost) return !prefs.dailyPosts;
+  if (notice.postDigest) return prefs.dailyPosts;
   return !prefs.off.has(family);
 }
 
@@ -220,7 +232,7 @@ export function capBursts(on = true): void {
 export function cappable(notice: Filtered): boolean {
   // The good news of the admin principal (the photo of the meal) rings at once.
   // A new publication of the gazette rings at once too (récit 147), the night apart.
-  return !NEVER_CAPPED.has(notice.channel) && notice.fromOwner !== true && notice.newPost !== true && notice.uncapped !== true;
+  return !NEVER_CAPPED.has(notice.channel) && notice.fromOwner !== true && notice.newPost !== true && notice.postDigest !== true && notice.uncapped !== true;
 }
 
 /** Takes one of [memberId]'s places of the hour, if one is left (a transaction, so two sends never take the same). */

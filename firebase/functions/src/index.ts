@@ -67,7 +67,7 @@ import { onDefiPost, onDefiPostEdited, runDefis } from './defis';
 import { sendWeeklyRecap } from './recap';
 import { deleteGazetteThreadsOfThing, refreshGazetteThread } from './gazetteThreads';
 import { clearEndedPostPlaces, GazettePostData, onGazettePostRemoved } from './gazettePosts';
-import { GazetteCommentData, GazettePostNoticeData, notifyGazetteComment, notifyGazettePostMentions, notifyGazetteReactions, sendHeldGazetteReactions } from './gazetteNotices';
+import { GazetteCommentData, GazettePostNoticeData, notifyGazetteComment, notifyGazettePostMentions, notifyGazetteReactions, sendGazetteDigest, sendHeldGazetteReactions } from './gazetteNotices';
 import { deleteGoodNewsComments, GoodNewsCommentData, onGoodNewsCommentCreated, onGoodNewsCommentDeleted } from './goodNewsComments';
 import { orphanReportDue, reportOrphanGoodNewsPhotos, type StoredFile } from './orphanPhotos';
 import { capBursts, deleteQuietQueueOf, PRIVATE_CHANNELS, sendBurstHeld, sendHeldNotices } from './prefs';
@@ -382,7 +382,7 @@ export const onCrashSent = onDocumentCreated('crashReports/{reportId}', async (e
 // - arrivalReminder: every 15 minutes (its old 30-minute work runs every other quarter).
 
 // Every day at 18 h: the reminder of the day before, the souvenirs of the day (récit 34), the recap
-// of Sunday, and the turns of « À qui le tour ? » erased once.
+// of Sunday, the résumé of the gazette (récit 153), and the turns of « À qui le tour ? » erased once.
 export const dayBeforeReminder = onSchedule({ schedule: '0 18 * * *', timeZone: 'Europe/Paris' }, async () => {
   const now = new Date();
   try {
@@ -400,6 +400,12 @@ export const dayBeforeReminder = onSchedule({ schedule: '0 18 * * *', timeZone: 
     await sendWeeklyRecap(getFirestore(), send, now);
   } catch (e) {
     console.error('weekly recap', e);
+  }
+  // « Nouvelles publications : Une fois par jour » (récit 153): the résumé of the gazette.
+  try {
+    await sendGazetteDigest(getFirestore(), send, now);
+  } catch (e) {
+    console.error('gazette digest', e);
   }
 });
 

@@ -32,6 +32,34 @@ describe('my notification settings, without the emulator', () => {
     assert.equal(allows(prefsFrom({ trips: 'non' }), { channel: 'trips' }), true);
   });
 
+  test('« Nouvelles publications » (récit 153): « Toutes » by default, never cut by the comments', () => {
+    const newPost: Notice = { channel: 'comments', title: 'Camille a publié dans la gazette', body: 'Au parc', newPost: true };
+    const digest: Notice = { channel: 'comments', title: 'Aujourd\'hui dans la gazette', body: '2 publications', postDigest: true };
+    const comment: Notice = { channel: 'comments', title: 'Inès a commenté ta publication', body: 'Super' };
+    // No setting, or anything but « daily »: every publication at once, no résumé. No migration.
+    assert.equal(prefsFrom(undefined).dailyPosts, false);
+    assert.equal(allows(prefsFrom(undefined), newPost), true);
+    assert.equal(allows(prefsFrom(undefined), digest), false);
+    assert.equal(allows(prefsFrom({ newPosts: 'all' }), newPost), true);
+    assert.equal(allows(prefsFrom({ newPosts: 'n\'importe' }), newPost), true);
+    // « Une fois par jour »: the résumé of 18 h only.
+    const daily = prefsFrom({ newPosts: 'daily' });
+    assert.equal(daily.dailyPosts, true);
+    assert.equal(allows(daily, newPost), false);
+    assert.equal(allows(daily, digest), true);
+    assert.equal(allows(daily, comment), true);
+    // Turning the comments off no longer mutes the publications, and the reverse.
+    const noComments = prefsFrom({ comments: false });
+    assert.equal(allows(noComments, comment), false);
+    assert.equal(allows(noComments, newPost), true);
+    assert.equal(allows(prefsFrom({ comments: false, newPosts: 'daily' }), digest), true);
+    // « Presque rien » sets the switches only: the publications keep their own setting.
+    const minimal = prefsFrom({ planning: false, reminders: false, gifts: false, goodNews: false, comments: false, helpRequests: false, trips: false, weekly: false });
+    assert.equal(allows(minimal, newPost), true);
+    // The résumé is never held back by the cap of 3 an hour.
+    assert.equal(cappable(digest), false);
+  });
+
   test('the quiet hours run from 22 h to 8 h in Paris, summer and winter', () => {
     assert.equal(isQuietHour(new Date('2026-11-23T21:00:00Z')), true); // 22 h in winter.
     assert.equal(isQuietHour(new Date('2026-11-23T20:59:00Z')), false);

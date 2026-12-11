@@ -53,7 +53,6 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.FamGazette
 import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamTiles
 import fr.familia.app.core.ui.MemberAvatar
 
 /* The wishes of the gazette, a « ticket » v2 (spec-tuiles-gazette-v2, 04/12). */
