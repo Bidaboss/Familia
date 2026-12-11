@@ -2704,6 +2704,10 @@ service cloud.firestore {
       return isMember() && (isOwner() || myMemberId() in t.readerIds);
     }
 
+    function readsTripOf(tripId) {
+      return readsTrip(tripOf(tripId));
+    }
+
     function isGuestOf(t) {
       return request.auth != null && request.auth.uid in t.get('guestUids', []);
     }
@@ -2811,23 +2815,26 @@ service cloud.firestore {
       return s.arrivedAt == request.time && s.arrivedBy == myMemberId() && s.arrivedByName == me().firstName;
     }
 
+    function goesOrOwner(tripId) {
+      return isMember() && (isParticipantOf(tripId) || isOwner());
+    }
+
+    // isMember() first (10/12): « isMember() && » is no longer repeated before it (taille des règles).
     function isParticipantOf(tripId) {
-      return myMemberId() in tripOf(tripId).participantIds;
+      return isMember() && myMemberId() in tripOf(tripId).participantIds;
     }
 
     // trips/{tripId}/steps/{stepId}. The followers of the trip read the steps; each participant adds,
     // edits and deletes them, and says « bien arrivé » (or takes it back) for everyone of the trip.
     match /{f=**}/trips/{tripId}/steps/{stepId} {
-      allow read: if readsTrip(tripOf(tripId));
+      allow read: if readsTripOf(tripId);
       allow read: if isGuestOf(tripOf(tripId));
 
-      allow create: if isMember()
-        && isParticipantOf(tripId)
+      allow create: if isParticipantOf(tripId)
         && isValidStep(nd())
         && (nd().arrivedAt == null || isMyArrivalNow(nd()));
 
-      allow update: if isMember()
-        && isParticipantOf(tripId)
+      allow update: if isParticipantOf(tripId)
         && isValidStep(nd())
         && (nd().arrivedAt == null
             || isMyArrivalNow(nd())
@@ -2835,7 +2842,7 @@ service cloud.firestore {
                 && same('arrivedBy')
                 && same('arrivedByName')));
 
-      allow delete: if isMember() && (isParticipantOf(tripId) || isOwner());
+      allow delete: if goesOrOwner(tripId);
     }
 
     // « Prévenir ma famille » (récit 105) was removed on 01/12/2026: trips/{tripId}/alerts has no
@@ -2872,7 +2879,7 @@ service cloud.firestore {
 
     match /{f=**}/trips/{tripId}/documents/{docId} {
       allow read: if isMember() && myMemberId() in resource.data.sharedWith && isParticipantOf(tripId);
-      allow create: if isMember() && isParticipantOf(tripId) && isValidTripDocument(nd(), docId, tripId);
+      allow create: if isParticipantOf(tripId) && isValidTripDocument(nd(), docId, tripId);
       // « Partager… »: the owner, still going, changes who reads it, and nothing else.
       allow update: if isMember()
         && wasByMe('ownerId')
@@ -2897,9 +2904,9 @@ service cloud.firestore {
     // sees the steps, the photos and « bien arrivé », not what to bring) and add, tick, edit and
     // delete its lines. Deleting the trip deletes them on the server.
     match /{f=**}/trips/{tripId}/items/{itemId} {
-      allow read: if isMember() && isParticipantOf(tripId);
-      allow create, update: if isMember() && isParticipantOf(tripId) && isValidItem(nd(), tripId);
-      allow delete: if isMember() && (isParticipantOf(tripId) || isOwner());
+      allow read: if isParticipantOf(tripId);
+      allow create, update: if isParticipantOf(tripId) && isValidItem(nd(), tripId);
+      allow delete: if goesOrOwner(tripId);
     }
 
     // « Le mot de l'étape » (récit 88): trips/{tripId}/words/{stepId}, one short word per step, with
@@ -2917,11 +2924,10 @@ service cloud.firestore {
     }
 
     match /{f=**}/trips/{tripId}/words/{stepId} {
-      allow read: if readsTrip(tripOf(tripId));
+      allow read: if readsTripOf(tripId);
       allow read: if isGuestOf(tripOf(tripId));
 
-      allow create: if isMember()
-        && isParticipantOf(tripId)
+      allow create: if isParticipantOf(tripId)
         && exists(path(fd() + 'trips/' + tripId + '/steps/' + stepId))
         && exactKeys(['text', 'photoIds', 'authorId', 'authorName', 'hearts', 'createdAt', 'updatedAt'])
         && isWordText(nd().text)
@@ -2951,7 +2957,7 @@ service cloud.firestore {
     // The comments under a word: every follower reads and writes their own (1 to 500 characters,
     // with « @Prénom »), as under a good news. They go with the word.
     match /{f=**}/trips/{tripId}/words/{stepId}/comments/{commentId} {
-      allow read: if readsTrip(tripOf(tripId));
+      allow read: if readsTripOf(tripId);
       allow read: if isGuestOf(tripOf(tripId));
       allow create: if isMember()
         && myMemberId() in tripOf(tripId).readerIds
@@ -3020,20 +3026,18 @@ service cloud.firestore {
     }
 
     match /{f=**}/trips/{tripId}/places/{placeId} {
-      allow read: if readsTrip(tripOf(tripId));
+      allow read: if readsTripOf(tripId);
       allow read: if isGuestOf(tripOf(tripId));
 
-      allow create: if isMember()
-        && isParticipantOf(tripId)
+      allow create: if isParticipantOf(tripId)
         && isValidTripPlace(nd())
         && exists(path(fd() + 'trips/' + tripId + '/steps/' + (nd().stepId)));
 
-      allow update: if isMember()
-        && isParticipantOf(tripId)
+      allow update: if isParticipantOf(tripId)
         && isValidTripPlace(nd())
         && same('stepId');
 
-      allow delete: if isMember() && (isParticipantOf(tripId) || isOwner());
+      allow delete: if goesOrOwner(tripId);
     }
 
     // Récit 124 b: a photo of their own for the cover, trips/{tripId}/covers/_own, sent by the admin
@@ -3072,7 +3076,7 @@ service cloud.firestore {
     // participant puts a photo of their own on a step (its id), and anyone of them takes it back.
     // Everything goes with the trip; the cover of a step goes with the step (server).
     match /{f=**}/trips/{tripId}/covers/{stepId} {
-      allow read: if readsTrip(tripOf(tripId));
+      allow read: if readsTripOf(tripId);
       allow read: if isGuestOf(tripOf(tripId));
 
       allow create, update: if isMember()
@@ -3240,9 +3244,9 @@ service cloud.firestore {
     // Who removes one: isAlbumPhotoRemover (récit 121). A photo is never edited. Deleting the trip
     // deletes the photos and their files on the server.
     match /{f=**}/trips/{tripId}/photos/{photoId} {
-      allow read: if readsTrip(tripOf(tripId));
+      allow read: if readsTripOf(tripId);
       allow read: if isGuestOf(tripOf(tripId));
-      allow create: if isMember() && isParticipantOf(tripId) && isValidTripPhoto(nd(), photoId, tripId);
+      allow create: if isParticipantOf(tripId) && isValidTripPhoto(nd(), photoId, tripId);
       allow delete: if isAlbumPhotoRemover(resource.data);
     }
 
@@ -3253,10 +3257,9 @@ service cloud.firestore {
     // trip removes one, and the server removes its file. Never edited. A removed step takes its
     // notes with it (server), and a removed trip everything.
     match /{f=**}/trips/{tripId}/voiceNotes/{noteId} {
-      allow read: if readsTrip(tripOf(tripId));
+      allow read: if readsTripOf(tripId);
       allow read: if isGuestOf(tripOf(tripId));
-      allow create: if isMember()
-        && isParticipantOf(tripId)
+      allow create: if isParticipantOf(tripId)
         && noteId.matches('^[A-Za-z0-9]{1,40}$')
         && byMe('authorId')
         && myName('authorName')
@@ -3274,10 +3277,9 @@ service cloud.firestore {
     // a participant publishes in their own name; never edited; the author or who manages the trip
     // removes it, and the server its file. A removed step takes its films, a removed trip everything.
     match /{f=**}/trips/{tripId}/films/{filmId} {
-      allow read: if readsTrip(tripOf(tripId));
+      allow read: if readsTripOf(tripId);
       allow read: if isGuestOf(tripOf(tripId));
-      allow create: if isMember()
-        && isParticipantOf(tripId)
+      allow create: if isParticipantOf(tripId)
         && byMe('authorId')
         && myName('authorName')
         && nd().stepId is string
@@ -3297,7 +3299,7 @@ service cloud.firestore {
     // before. Read by the followers of the trip; never edited; the author or who manages the trip
     // removes it, and the server its file and its thread film:{tripId}:voyage.
     match /{f=**}/trips/{tripId}/tripFilm/{filmId} {
-      allow read: if readsTrip(tripOf(tripId));
+      allow read: if readsTripOf(tripId);
       allow read: if isGuestOf(tripOf(tripId));
       allow create: if isMember()
         && filmId == 'voyage'
@@ -3419,10 +3421,9 @@ service cloud.firestore {
     }
 
     match /{f=**}/trips/{tripId}/stories/{day} {
-      allow read: if readsTrip(tripOf(tripId));
+      allow read: if readsTripOf(tripId);
 
-      allow create: if isMember()
-        && isParticipantOf(tripId)
+      allow create: if isParticipantOf(tripId)
         && isDay(day)
         && day >= tripOf(tripId).startDate
         && day <= tripOf(tripId).endDate
@@ -3448,6 +3449,16 @@ service cloud.firestore {
               && isStoryItemsEdit(tripId)));
 
       allow delete: if isMember() && (wasByMe('authorId') || isOwner());
+    }
+
+    // Tracer ma journée (récit 151): trips/{tripId}/traces/{day}_{memberId}, ONE document per person
+    // and day, its points kept on the phone and sent in batches (never a document a minute). Private:
+    // its author alone reads, writes and deletes it (for good), even the admin principal never reads
+    // it; a shared trace will be a copy without the hours (lot 2). points is one text, 60 000 signs
+    // at most (a day of points a minute). Only for those who go; the app offers it to adults only.
+    match /{f=**}/trips/{tripId}/traces/{id} {
+      allow read, delete: if id.matches('.{10}_' + myMemberId());
+      allow create, update: if isParticipantOf(tripId) && id == nd().day + '_' + myMemberId() && isText(nd().points, 60000);
     }
 
     // --- Carnet de baroudeur (récit 107, règle 38) -------------------------------------------------

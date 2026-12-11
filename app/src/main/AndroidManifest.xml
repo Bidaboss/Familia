@@ -12,6 +12,11 @@
     <!-- « Rejoignez-moi » (récit 33): the position is read once, while the app is in use. Never in the background. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <!-- « Tracer ma journée » (récit 151): a service in the foreground of type location, started from
+         the switch while the app is in use (« Lorsque vous utilisez l'appli » is enough), with a
+         notification that stays until it stops. Never ACCESS_BACKGROUND_LOCATION. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- « Note vocale » (récit 104, règle 35): the microphone, asked the first time, only while recording. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
@@ -48,6 +53,12 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
+
+        <!-- Tracer ma journée (récit 151): one point a minute, until 22 h, « Arrêter » or the battery. -->
+        <service
+            android:name=".feature.trips.trace.DayTraceService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
 
         <!-- Lets the camera app write the picture taken for a profile photo (PRD, récit 3 bis).
              No camera permission: the camera app takes the picture, not Familia. -->

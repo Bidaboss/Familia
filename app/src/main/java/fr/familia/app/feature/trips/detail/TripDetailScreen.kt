@@ -172,6 +172,8 @@ fun TripDetailScreen(
     onOpenAbout: (() -> Unit)? = null,
     /** « 📷 Stories » (récit 142): the screen of the stories and the story of today; null: neither. */
     stories: TripStoriesEntry? = null,
+    /** The card « Aujourd'hui » with « Tracer ma journée » (récit 151), for those who go, during the trip; null: none. */
+    todayCard: fr.familia.app.feature.trips.trace.TodayCardContent? = null,
 ) {
     val success = state as? TripDetailUiState.Success
     val path = illustrated && success != null
@@ -241,6 +243,7 @@ fun TripDetailScreen(
                         onShare = onShare,
                         onOpenAbout = onOpenAbout,
                         stories = stories,
+                        todayCard = todayCard,
                     )
                 } else {
                     Content(state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, packing, onOpenMap, onOpenWord)
@@ -352,6 +355,7 @@ private fun PathContent(
     /** « À savoir »: its own screen, like « Documents ». */
     onOpenAbout: (() -> Unit)? = null,
     stories: TripStoriesEntry? = null,
+    todayCard: fr.familia.app.feature.trips.trace.TodayCardContent? = null,
 ) {
     val days = remember(state.trip.startDate, state.trip.endDate) { TripDays.of(state.trip) }
     // The day of the card: today during the trip, else its first day (no strip of days any more: « Le trajet » shows them all).
@@ -405,7 +409,7 @@ private fun PathContent(
         if (onOpenMap != null && state.steps.isNotEmpty() && !satellite) add(TripTool(mapLabel, mapDescription, onOpenMap))
     }
     val todayStory = stories?.today
-    val notebookIndex = (if (withCover) 1 else 0) + 2 + (if (quickTools.isNotEmpty()) 1 else 0) + (if (todayStory != null) 1 else 0) + (if (state.sendFailed) 1 else 0) + (if (showNext) 2 else 0)
+    val notebookIndex = (if (withCover) 1 else 0) + 2 + (if (quickTools.isNotEmpty()) 1 else 0) + (if (todayStory != null) 1 else 0) + (if (todayCard != null) 1 else 0) + (if (state.sendFailed) 1 else 0) + (if (showNext) 2 else 0)
     // Opened from « Étapes » or « À prévoir » of the list: that part first, once.
     var opened by rememberSaveable(state.trip.id) { mutableStateOf(false) }
     LaunchedEffect(openAt) {
@@ -515,6 +519,10 @@ private fun PathContent(
         }
         if (quickTools.isNotEmpty()) {
             item(key = "quick") { TripQuickButtons(quickTools, Modifier.padding(horizontal = ClaySpacing.screen, vertical = 4.dp)) }
+        }
+        // Récit 151 (maquette A): « Aujourd'hui », « Tracer ma journée » at its head, then the places of the day.
+        if (todayCard != null) {
+            item(key = "today") { fr.familia.app.feature.trips.trace.TodayCard(todayCard, Modifier.padding(horizontal = ClaySpacing.screen, vertical = 6.dp)) }
         }
         // Récit 142 (écran A): the story of today, for those who go, during the trip.
         if (todayStory != null) {

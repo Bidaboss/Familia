@@ -158,6 +158,9 @@ interface AppContainer {
 
     /** Le film du voyage (récit 142, fin de voyage), published by its creator. Null in « Voir comme ». */
     val tripEndFilmRepository: TripEndFilmRepository? get() = null
+
+    /** Tracer ma journée (récit 151): my own trace of a day, private. Null in « Voir comme ». */
+    val dayTraceRepository: DayTraceRepository? get() = null
     val expenseRepository: ExpenseRepository?
     val recipeRepository: RecipeRepository?
     val capsuleRepository: CapsuleRepository?
@@ -372,6 +375,10 @@ class FirebaseAppContainer(
 
     override val tripStoryRepository: TripStoryRepository? by lazy {
         familyRoot?.let { FirestoreTripStoryRepository(it) }
+    }
+
+    override val dayTraceRepository: DayTraceRepository? by lazy {
+        familyRoot?.let { FirestoreDayTraceRepository(it) }
     }
 
     override val tripEndFilmRepository: TripEndFilmRepository? by lazy {

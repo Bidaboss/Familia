@@ -3468,3 +3468,18 @@ Avant l'essai, il faut publier Firebase (règles, Storage et fonctions). Il faut
 2. Un voyage de 6 participants : 4 ronds puis une pastille blanche « +2 ».
 3. Ce sont les participants du voyage, pas tout le foyer. Toucher les ronds ouvre le voyage, comme le reste de la carte.
 4. TalkBack : la carte se lit comme avant (« … avec Inès, Hugo… »), les ronds ne sont pas lus à part.
+
+## Voyages : tracer ma journée, l'enregistrement (récit 151, 1/3)
+
+Sur un vrai téléphone (le service au premier plan, la batterie et le GPS ne se testent pas à l'émulateur), un voyage en cours dont on fait partie.
+
+1. Page du voyage : sous Valise, Documents, À savoir, Stories, la carte « Aujourd'hui · mer. 13 avril · (lieu du jour) » avec en tête « 📍 Tracer ma journée · Privé · un point par minute · jusqu'à 22 h » et son interrupteur éteint, puis l'hébergement de la nuit (« ✓ Bien arrivé » si on est arrivé) et les restos et spots du jour avec leur heure. Toucher un lieu ouvre sa page. Avant ou après le voyage, ou pour un suiveur : pas de carte.
+2. Avec un compte enfant qui part : la carte est là, sans la ligne « Tracer ma journée ».
+3. Première fois : toucher l'interrupteur ouvre la feuille « Tracer ta journée » (3 phrases). « Pas maintenant » : l'interrupteur reste éteint, rien d'autre.
+4. « Autoriser ma position » : la fenêtre d'Android (Exacte / Approximative). Choisir « Approximative » : la feuille « Il faut ta position exacte » s'ouvre une seule fois ; l'interrupteur reste éteint.
+5. « Exacte » + « Lorsque vous utilisez l'appli » : sur Android 13 et plus, la fenêtre des notifications si elle manque ; puis la ligne passe au vert, le point pulse, « Trace en cours · Depuis 9 h 12 · 0,0 km · privée ».
+6. La notification « Trace de ta journée en cours · (lieu) · 8,4 km depuis 9 h 12 · s'arrête à 22 h » ne se balaie pas ; elle a « Voir le tracé » (ouvre la page du voyage) et « Arrêter ».
+7. Marcher 10 minutes appli fermée, écran éteint : les km montent dans la notification ; en rouvrant l'appli, la ligne verte montre les mêmes km.
+8. « Arrêter » dans la notification : la notification part, l'interrupteur s'éteint. Le relancer le même jour : « Depuis » garde l'heure du premier départ et les km reprennent là où ils étaient.
+9. À 22 h (ou en avançant l'heure du téléphone) : la trace s'arrête, notification « Ta journée est tracée : 14,2 km · Voir mon tracé ». Sous 15 % de batterie, débranché : « Trace arrêtée : batterie faible ». Le lendemain matin, l'interrupteur est éteint.
+10. Console Firebase : un seul document `trips/{voyage}/traces/{jour}_{membre}` par jour, mis à jour toutes les 10 minutes environ, jamais un par minute ; un autre membre du voyage ne peut pas le lire.

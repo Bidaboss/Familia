@@ -135,6 +135,10 @@ export async function deleteMemberData(db: Firestore, memberId: string): Promise
     // « Ajout rapide » (récit 104, règle 35): their voice notes; each file goes with its note (onTripVoiceNoteDeleted).
     const notes = await trip.ref.collection('voiceNotes').where('authorId', '==', memberId).select().get();
     notes.docs.forEach((n) => writer.delete(n.ref));
+    // « Tracer ma journée » (récit 151): their traces, one per day, private to them.
+    // By the end of their id ({day}_{memberId}), as the rules check it, never by a field they could leave out.
+    const traces = await trip.ref.collection('traces').select().get();
+    traces.docs.filter((t) => t.id.endsWith(`_${memberId}`)).forEach((t) => writer.delete(t.ref));
   }
   // « Photos groupées » (récit 104, règle 34): their part of a burst not sent yet.
   const bursts = await db.collection('tripPhotoBursts').select('counts').get();
