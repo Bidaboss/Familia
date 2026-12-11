@@ -189,7 +189,7 @@ fun AccountSheet(
                         add(AccountItem("🔔", R.string.notifications_title, go(actions.onOpenNotifications)))
                         // Récit 148: the photos of the others in the gallery, on by default; turned off here.
                         if (galleryCopy != null) {
-                            add(AccountItem("🖼️", R.string.gallery_copy_title, { galleryOn = !galleryOn }, checked = galleryOn))
+                            add(AccountItem("🖼️", R.string.gallery_copy_title, { galleryOn = !galleryOn }, checked = galleryOn, subRes = R.string.gallery_copy_keep_private))
                         }
                         if (calendarPrompt != null) {
                             add(
@@ -256,6 +256,8 @@ private class AccountItem(
     val badge: Boolean = false,
     /** A setting turned on and off in place (a switch instead of the chevron); null for a page. */
     val checked: Boolean? = null,
+    /** A sentence under the label, for a setting that needs one (récit 148). */
+    @StringRes val subRes: Int? = null,
 )
 
 /** My photo and first name, « Ma fiche · voir et modifier »: the whole card opens my fiche. */
@@ -300,13 +302,20 @@ private fun AccountGroup(@StringRes titleRes: Int?, items: List<AccountItem>) {
     ) {
         items.forEachIndexed { index, item ->
             if (index > 0) HorizontalDivider(Modifier.padding(horizontal = 4.dp), thickness = 1.dp, color = RowLine)
-            AccountRow(item.emoji, item.labelRes, item.onClick, item.badge, item.checked)
+            AccountRow(item.emoji, item.labelRes, item.onClick, item.badge, item.checked, item.subRes)
         }
     }
 }
 
 @Composable
-private fun AccountRow(emoji: String, @StringRes labelRes: Int, onClick: () -> Unit, badge: Boolean = false, checked: Boolean? = null) {
+private fun AccountRow(
+    emoji: String,
+    @StringRes labelRes: Int,
+    onClick: () -> Unit,
+    badge: Boolean = false,
+    checked: Boolean? = null,
+    @StringRes subRes: Int? = null,
+) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -324,7 +333,10 @@ private fun AccountRow(emoji: String, @StringRes labelRes: Int, onClick: () -> U
     ) {
         Box(Modifier.width(30.dp), contentAlignment = Alignment.Center) { ModuleEmoji(emoji, 20.sp) }
         Spacer(Modifier.width(14.dp))
-        Text(stringResource(labelRes), fontWeight = FontWeight.Bold, fontSize = FamSize.Body, modifier = Modifier.weight(1f))
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(labelRes), fontWeight = FontWeight.Bold, fontSize = FamSize.Body)
+            subRes?.let { Text(stringResource(it), fontSize = FamSize.Note, color = GlassColors.Soft) }
+        }
         if (checked != null) {
             Switch(checked = checked, onCheckedChange = null)
         } else if (badge) {
