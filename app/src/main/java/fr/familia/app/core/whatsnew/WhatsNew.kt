@@ -15,7 +15,8 @@ import fr.familia.app.core.model.MemberProfile
  * ([WhatsNewTarget]); unknown or missing, the card has no button. A child reads [childTitle] and
  * [childBody] when there are some, and never sees an [adultsOnly] card. A [fixes] card is written by
  * the workflow itself from what was merged since the last version (l'admin le 20/11): drawn apart
- * from the new features, one line per correction, always after them.
+ * from the new features, one line per correction, always after them. Only the admin principal
+ * sees it (carte AUDIT-10, 11/12): the family reads one clear sentence per new feature.
  */
 data class WhatsNewCard(
     val id: String,
@@ -50,8 +51,12 @@ object WhatsNew {
 
     fun isChild(profile: MemberProfile) = profile != MemberProfile.Adult
 
-    /** Whether [card] concerns this member: a child never reads a card for adults. */
-    fun concerns(card: WhatsNewCard, child: Boolean): Boolean = !(child && card.adultsOnly)
+    /**
+     * Whether [card] concerns this member: a child never reads a card for adults, and only the
+     * admin principal ([owner]) reads the corrections (AUDIT-10).
+     */
+    fun concerns(card: WhatsNewCard, child: Boolean, owner: Boolean = false): Boolean =
+        !(child && card.adultsOnly) && (owner || !card.fixes)
 
     /**
      * The cards of the sheet: those of the versions up to the installed one ([installedVersion]),
@@ -62,7 +67,8 @@ object WhatsNew {
         installedVersion: Long,
         seen: Set<String>,
         child: Boolean,
-    ): List<ShownCard> = history(releases, installedVersion, child)
+        owner: Boolean = false,
+    ): List<ShownCard> = history(releases, installedVersion, child, owner)
         .flatMap { (release, cards) -> cards.map { ShownCard(it, release) } }
         .filter { it.card.id !in seen }
         // The new features first, the corrections after them.
@@ -74,10 +80,11 @@ object WhatsNew {
         releases: List<WhatsNewRelease>,
         installedVersion: Long,
         child: Boolean,
+        owner: Boolean = false,
     ): List<Pair<WhatsNewRelease, List<WhatsNewCard>>> = releases
         .filter { it.versionCode <= installedVersion }
         .sortedByDescending { it.versionCode }
-        .map { release -> release to release.cards.filter { concerns(it, child) } }
+        .map { release -> release to release.cards.filter { concerns(it, child, owner) } }
         .filter { (_, cards) -> cards.isNotEmpty() }
 
     /**

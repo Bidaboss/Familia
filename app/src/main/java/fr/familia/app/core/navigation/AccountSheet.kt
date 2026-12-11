@@ -110,8 +110,12 @@ fun AccountButton(member: Member, onClick: () -> Unit) {
 fun rememberWhatsNewBadge(container: AppContainer?, member: Member): Boolean {
     val configs = remember(container) { container?.appConfigRepository?.observeAppConfig()?.catch { } ?: flowOf(null) }
     val config by configs.collectAsStateWithLifecycle(initialValue = null)
+    val families = remember(container) { container?.memberRepository?.observeFamily()?.catch { } ?: flowOf(null) }
+    val family by families.collectAsStateWithLifecycle(initialValue = null)
+    // The corrections are for the admin principal only (AUDIT-10).
+    val owner = family?.ownerId != null && family?.ownerId == member.id
     val context = LocalContext.current
-    val latest = config?.let { WhatsNew.history(it.whatsNew, BuildConfig.VERSION_CODE.toLong(), WhatsNew.isChild(member.profile)) }
+    val latest = config?.let { WhatsNew.history(it.whatsNew, BuildConfig.VERSION_CODE.toLong(), WhatsNew.isChild(member.profile), owner) }
         ?.firstOrNull()?.first?.id ?: return false
     if (LocalViewAs.current.viewed != null) return false
     return remember(latest, member.id) { WhatsNewPreferences(context.applicationContext).menuSeen(member.id) != latest }

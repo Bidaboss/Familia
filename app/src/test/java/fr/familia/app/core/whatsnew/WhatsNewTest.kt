@@ -107,8 +107,17 @@ class WhatsNewTest {
     fun `the corrections come after the new features, even those of an older version`() {
         val fixes12 = WhatsNewCard("corrections-12", "Corrigé", "• Une ligne", fixes = true)
         val releases = listOf(release(11, card("a")), release(12, card("b"), fixes12))
-        val ids = WhatsNew.pending(releases, 12, emptySet(), child = false).map { it.card.id }
+        val ids = WhatsNew.pending(releases, 12, emptySet(), child = false, owner = true).map { it.card.id }
         assertEquals(listOf("b", "a", "corrections-12"), ids)
+    }
+
+    @Test
+    fun `only the admin principal reads the corrections, in the sheet and in the history`() {
+        val fixes12 = WhatsNewCard("corrections-12", "Corrigé", "• Une ligne", fixes = true)
+        val releases = listOf(release(11, card("a")), release(12, fixes12))
+        assertEquals(listOf("a"), WhatsNew.pending(releases, 12, emptySet(), child = false).map { it.card.id })
+        assertEquals(listOf(11L), WhatsNew.history(releases, 12, child = false).map { it.first.versionCode })
+        assertEquals(listOf(12L, 11L), WhatsNew.history(releases, 12, child = false, owner = true).map { it.first.versionCode })
     }
 
     @Test

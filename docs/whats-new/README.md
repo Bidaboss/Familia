@@ -54,7 +54,7 @@ Un test vérifie chaque fichier à chaque PR (`firebase/tests/whatsNew.test.mjs`
 
 ## Corrections (automatique)
 
-À chaque « APK de publication », le workflow ajoute aussi une carte « Corrections » pour cette version, sans fichier à écrire : la liste des PR fusionnées depuis la version précédente (leur titre, sans le numéro ni les références comme « (PRODUIT-12) »), six lignes au plus. L'appli la dessine à part des nouveautés et la montre après elles. Le dernier commit publié est gardé dans `config/app.latestCommit` ; la première fois, ce sont les commits des dernières 24 heures. La première version d'une étape (`1.0.0`, `1.1.0`…) n'a pas de carte « Corrections ».
+À chaque « APK de publication », le workflow ajoute aussi une carte « Corrections » pour cette version, sans fichier à écrire : la liste des PR fusionnées depuis la version précédente (leur titre, sans le numéro ni les références comme « (PRODUIT-12) »), six lignes au plus. L'appli la dessine à part des nouveautés et la montre après elles, **à l'admin principal seulement** (carte AUDIT-10, 11/12/2026) : la famille ne lit que les nouveautés, une phrase claire chacune. Une version sans fichier n'affiche donc plus rien à la famille. Le dernier commit publié est gardé dans `config/app.latestCommit` ; la première fois, ce sont les commits des dernières 24 heures. La première version d'une étape (`1.0.0`, `1.1.0`…) n'a pas de carte « Corrections ».
 
 ## Nouvelle version majeure
 

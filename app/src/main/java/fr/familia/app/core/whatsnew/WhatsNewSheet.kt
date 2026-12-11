@@ -73,6 +73,8 @@ fun WhatsNewHost(
     currentMember: Member,
     installedVersion: Long,
     freshInstall: Boolean,
+    // The admin principal alone reads the corrections (AUDIT-10); null while the family loads.
+    owner: Boolean?,
     onOpen: (WhatsNewTarget) -> Unit,
 ) {
     if (LocalViewAs.current.viewed != null) return
@@ -83,12 +85,12 @@ fun WhatsNewHost(
     var decided by rememberSaveable(currentMember.id) { mutableStateOf(false) }
     var cards by remember(currentMember.id) { mutableStateOf(emptyList<ShownCard>()) }
     val child = WhatsNew.isChild(currentMember.profile)
-    LaunchedEffect(appConfig != null, currentMember.id) {
+    LaunchedEffect(appConfig != null, owner != null, currentMember.id) {
         // Noted at once, even before config/app is read, so a new install closed early stays one.
         if (freshInstall) decider.noteFreshInstall(currentMember.id)
-        if (appConfig == null || decided) return@LaunchedEffect
+        if (appConfig == null || owner == null || decided) return@LaunchedEffect
         decided = true
-        cards = decider.cardsToShow(currentMember.id, appConfig.whatsNew, installedVersion, child)
+        cards = decider.cardsToShow(currentMember.id, appConfig.whatsNew, installedVersion, child, owner)
     }
     if (cards.isEmpty()) return
     val close = { later: Boolean ->
