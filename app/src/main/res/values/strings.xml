@@ -733,7 +733,8 @@
     <string name="error_state_body">Vérifie le réseau, puis réessaie.</string>
     <string name="error_state_offline_title">Pas de réseau</string>
     <string name="error_state_offline_body">Ça repartira tout seul.</string>
-    <string name="trace_map_failed">La carte n\'a pas chargé</string>
+    <!-- Title of ErrorState: its body says « Vérifie le réseau, puis réessaie. » -->
+    <string name="trace_map_not_loaded_title">La carte n\'a pas chargé</string>
     <string name="pending_network">En attente du réseau</string>
     <string name="members_me">%1$s (toi)</string>
     <!-- Famille, onglet Foyers (brief Famille-recettes F1, 25/11) -->

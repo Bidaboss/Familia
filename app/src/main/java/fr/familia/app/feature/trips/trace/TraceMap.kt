@@ -129,7 +129,7 @@ fun TraceMap(
             ErrorState(
                 onRetry = { failed = false; attempt++ },
                 inCard = true,
-                title = stringResource(R.string.trace_map_failed),
+                title = stringResource(R.string.trace_map_not_loaded_title),
                 modifier = Modifier.padding(top = 8.dp),
             )
         }
