@@ -3483,3 +3483,18 @@ Sur un vrai téléphone (le service au premier plan, la batterie et le GPS ne se
 8. « Arrêter » dans la notification : la notification part, l'interrupteur s'éteint. Le relancer le même jour : « Depuis » garde l'heure du premier départ et les km reprennent là où ils étaient.
 9. À 22 h (ou en avançant l'heure du téléphone) : la trace s'arrête, notification « Ta journée est tracée : 14,2 km · Voir mon tracé ». Sous 15 % de batterie, débranché : « Trace arrêtée : batterie faible ». Le lendemain matin, l'interrupteur est éteint.
 10. Console Firebase : un seul document `trips/{voyage}/traces/{jour}_{membre}` par jour, mis à jour toutes les 10 minutes environ, jamais un par minute ; un autre membre du voyage ne peut pas le lire.
+
+## Voyages : tracer ma journée, « Mon tracé » et le partage (récit 151, 2/3)
+
+Sur un vrai téléphone, après une journée tracée (ou quelques heures avec deux arrêts d'au moins 15 minutes). L'APK de test n'a pas la clé Mapbox : la carte y est un fond bleu ciel avec la ligne, les rues ne s'affichent que dans l'APK de publication.
+
+1. Trace en cours : toucher la ligne verte « Trace en cours » ouvre « Mon tracé · jour N » (tracé du moment) ; l'interrupteur au bout de la ligne, seul, arrête la trace. Le bouton de partage est remplacé par « Tu pourras le partager une fois la trace arrêtée. ».
+2. Notification « Voir le tracé » (trace en cours) et « Ta journée est tracée : … km » (22 h) : elles ouvrent « Mon tracé » du jour, par-dessus la page du voyage ; Retour revient à la page du voyage.
+3. Trace arrêtée : sous l'interrupteur éteint, « 🗺 Mon tracé du jour » ouvre le même écran.
+4. Écran : « Mon tracé · jour N », sous le titre « jeu. 13 avril · (lieu) · 🔒 privé » ; la carte avec la ligne bleue bordée de blanc, le départ en vert, l'arrivée en carré foncé, les étapes numérotées ; trois chiffres (km parcourus, heures de trace, nombre d'étapes).
+5. Liste : « Départ · (lieu) » avec l'heure, chaque étape (arrêt de 15 min ou plus) avec « 10 h 05 → 11 h 40 · 2,3 km avant », « Arrivée · (lieu) ». Une étape près d'un lieu du voyage (moins de 150 m) porte son nom avec ✓ ; sinon le nom de la rue ou de la ville.
+6. « ↗ Partager mon tracé » : la feuille « Partager ton tracé du jour N ? » avec l'aperçu, « Visible par ceux qui suivent le voyage · N personnes », les deux phrases, « Partager » et « Pas maintenant ». Après « Partager » : le sous-titre passe à « ↗ partagé » et le bas de l'écran dit « ✓ Partagé avec ceux qui suivent le voyage ».
+7. Console Firebase : `trips/{voyage}/sharedTraces/{jour}_{membre}` contient la ligne et les étapes, sans l'heure de chaque point ni des étapes.
+8. Menu ⋯ « Retirer le partage » : le document `sharedTraces` part, l'écran repasse à « 🔒 privé ».
+9. Menu ⋯ « Supprimer mon tracé » : la fenêtre « Supprimer ton tracé ? » ; « Supprimer » ferme l'écran, les documents `traces` et `sharedTraces` du jour partent, « Mon tracé du jour » disparaît de la carte « Aujourd'hui ». Une trace en cours s'arrête d'abord.
+10. Avec le compte d'un enfant qui part ou d'un suiveur : ni « Tracer ma journée » ni « Mon tracé du jour ». Un autre adulte du voyage n'a que son propre tracé.

@@ -55,11 +55,11 @@ private fun latitudeOf(y: Double): Double = Math.toDegrees(atan(sinh(PI * (1 - 2
  * is never pushed to the edge, and kept between [MIN_ZOOM] and [MAX_ZOOM]: two steps in the same
  * street do not zoom into a wall.
  */
-fun streetsFrame(points: List<GeoPoint>, width: Int = STREETS_WIDTH, height: Int = STREETS_HEIGHT, margin: Float = MAP_MARGIN): StreetsFrame? {
+fun streetsFrame(points: List<GeoPoint>, width: Int = STREETS_WIDTH, height: Int = STREETS_HEIGHT, margin: Float = MAP_MARGIN, minSpanDegrees: Double = MIN_SPAN_DEGREES): StreetsFrame? {
     if (points.isEmpty()) return null
     val xs = points.map { mercatorX(it.lng) }
     val ys = points.map { mercatorY(it.lat) }
-    val minSpan = MIN_SPAN_DEGREES / 360.0
+    val minSpan = minSpanDegrees / 360.0
     val spanX = max(xs.max() - xs.min(), minSpan)
     val spanY = max(ys.max() - ys.min(), minSpan)
     val room = 1.0 - 2 * margin
@@ -84,9 +84,9 @@ fun projectStreets(points: List<GeoPoint>, frame: StreetsFrame, width: Int = STR
 }
 
 /** The request of the image, @2x for the screens of today. The token is public and only in the APK of the family. */
-fun streetsUrl(frame: StreetsFrame, token: String): String {
+fun streetsUrl(frame: StreetsFrame, token: String, width: Int = STREETS_WIDTH, height: Int = STREETS_HEIGHT): String {
     val centre = String.format(Locale.ROOT, "%.5f,%.5f,%.2f", frame.lng, frame.lat, frame.zoom)
-    return "https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/$centre/${STREETS_WIDTH}x$STREETS_HEIGHT@2x?access_token=$token"
+    return "https://api.mapbox.com/styles/v1/mapbox/streets-v12/static/$centre/${width}x$height@2x?access_token=$token"
 }
 
 /**

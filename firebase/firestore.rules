@@ -103,15 +103,13 @@ service cloud.firestore {
 
     // The admin principal (PRD, récit 1 ter): named in config/family, which only the GitHub
     // workflow « Créer le premier admin » writes. Nobody can remove this role from the app.
-    function familyConfigPath() {
-      return /databases/$(database)/documents/config/family;
-    }
+    // (11/12: its path is written inline in ownerId().)
 
     // Without config/family the get fails: nobody is admin principal, and an "isOwner() || …"
     // falls back on the other rights. Plusieurs familles (récit 145): the admin principal is the
     // member of the root family named there, and administers every family (carte 169).
     function ownerId() {
-      return get(familyConfigPath()).data.ownerMemberId;
+      return get(/databases/$(database)/documents/config/family).data.ownerMemberId;
     }
 
     function isOwner() {
@@ -947,9 +945,6 @@ service cloud.firestore {
     }
 
     // A month as AAAA-MM.
-    function isMonthId(m) {
-      return m.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$');
-    }
 
     // --- Bonnes nouvelles (PRD, récit 32) ----------------------------------------------------------
     //
@@ -959,9 +954,7 @@ service cloud.firestore {
     // Storage folder. Data model: docs/data-model.md.
 
     // The six fixed reactions (❤️ 👏 🎉 😂 😮 👍), stored by name so the rules never compare emojis.
-    function goodNewsReactions() {
-      return ['heart', 'clap', 'party', 'laugh', 'wow', 'thumbsUp'];
-    }
+    // (11/12, taille des règles: this function and the next three are written inline in the rule of goodNews.)
 
     // Whose good news it is: one's own, or for an adult, a child of their household (récit 32).
     function canPostFor(memberId) {
@@ -983,7 +976,7 @@ service cloud.firestore {
                              'mentionIds', 'reactions', 'hiddenByIds', 'createdAt', 'updatedAt', 'forChallenge',
                              'littleOnes', 'commentCount'])
         // Linked to the challenge of a foyer (récit 35 bis): its month; the photo is already required.
-        && (!('forChallenge' in n) || isMonthId(n.forChallenge))
+        && (!('forChallenge' in n) || (n.forChallenge.matches('^20[0-9]{2}-(0[1-9]|1[0-2])$')))
         // « Les petits » (récit 43): only on a news an adult publishes for a child, never on one's own.
         && (!('littleOnes' in n) || (n.littleOnes == true && n.forMemberId != n.authorId))
         && n.text.size() <= 500
@@ -1009,30 +1002,11 @@ service cloud.firestore {
 
     // React: a member sets, changes or removes their own reaction, and nothing else. It does not
     // touch updatedAt, which the app shows as « modifiée ».
-    function isGoodNewsReaction() {
-      return changedOnly(['reactions'])
-        && nd().reactions.diff(resource.data.reactions).affectedKeys().hasOnly([myMemberId()])
-        && (!(myMemberId() in nd().reactions)
-            || nd().reactions[myMemberId()] in goodNewsReactions());
-    }
 
     // « Masquer pour moi » (PRD rév. 158) : the member it is for, or a member named, adds or takes
     // back their own id in hiddenByIds, and nothing else. The others still see the post.
-    function isGoodNewsHide() {
-      return (wasByMe('forMemberId') || myMemberId() in resource.data.mentionIds)
-        && changedOnly(['hiddenByIds'])
-        && nd().hiddenByIds is list
-        && nd().hiddenByIds.size() <= 21
-        && nd().hiddenByIds.toSet().difference(resource.data.hiddenByIds.toSet()).hasOnly([myMemberId()])
-        && resource.data.hiddenByIds.toSet().difference(nd().hiddenByIds.toSet()).hasOnly([myMemberId()]);
-    }
 
     // Modify: the author changes the text, the photos and the members named.
-    function isGoodNewsEdit() {
-      return wasByMe('authorId')
-        && changedOnly(['text', 'photoIds', 'mentionIds', 'updatedAt'])
-        && isValidGoodNews(nd());
-    }
 
     match /{f=**}/goodNews/{postId} {
       allow read: if isMember();
@@ -1048,7 +1022,17 @@ service cloud.firestore {
         && !('commentCount' in nd())
         && isNow('createdAt');
 
-      allow update: if isMember() && (isGoodNewsReaction() || isGoodNewsHide() || isGoodNewsEdit());
+      allow update: if isMember() && ((changedOnly(['reactions'])
+        && nd().reactions.diff(resource.data.reactions).affectedKeys().hasOnly([myMemberId()])
+        && (!(myMemberId() in nd().reactions)
+            || nd().reactions[myMemberId()] in ['heart', 'clap', 'party', 'laugh', 'wow', 'thumbsUp'])) || ((wasByMe('forMemberId') || myMemberId() in resource.data.mentionIds)
+        && changedOnly(['hiddenByIds'])
+        && nd().hiddenByIds is list
+        && nd().hiddenByIds.size() <= 21
+        && nd().hiddenByIds.toSet().difference(resource.data.hiddenByIds.toSet()).hasOnly([myMemberId()])
+        && resource.data.hiddenByIds.toSet().difference(nd().hiddenByIds.toSet()).hasOnly([myMemberId()])) || (wasByMe('authorId')
+        && changedOnly(['text', 'photoIds', 'mentionIds', 'updatedAt'])
+        && isValidGoodNews(nd())));
 
       allow delete: if isMember() && canRemoveGoodNews(resource.data);
     }
@@ -1180,9 +1164,6 @@ service cloud.firestore {
         && (!(guestKey() in after) || isReaction(after[guestKey()]));
     }
 
-    function takesComments(threadId) {
-      return !(threadKind(threadId) in ['event', 'recipe']);
-    }
 
     function isReaction(value) {
       return value in ['❤️', '😂', '👏', '😮', '😢', '🎉', '💛', '🔥'];
@@ -1220,7 +1201,7 @@ service cloud.firestore {
       allow read: if isMember() && seesThread(threadId);
       allow create: if isMember()
         && seesThread(threadId)
-        && takesComments(threadId)
+        && (!(threadKind(threadId) in ['event', 'recipe']))
         && isMyNewComment(nd());
       allow update: if isMember()
         && seesThread(threadId)
@@ -1295,14 +1276,7 @@ service cloud.firestore {
 
     // « Arrêter » (récit 117): the point and locLive go, the name stays (« était à Clairval »). Its
     // author, an adult who looks after its child author and the admin principal stop it.
-    function isPostPlaceStop() {
-      return 'loc' in resource.data
-        && changedOnly(['loc', 'locLive'])
-        && nd().loc.keys().hasOnly(['label'])
-        && nd().loc.label == resource.data.loc.label
-        && !('locLive' in nd())
-        && (wasByMe('authorId') || caresFor(resource.data.authorId) || isOwner());
-    }
+    // (11/12, taille des règles: written inline, first case of the update of gazettePosts.)
 
     match /{f=**}/gazettePosts/{postId} {
       allow read: if isMember();
@@ -1318,7 +1292,12 @@ service cloud.firestore {
         && byMe('authorId')
         && myName('authorName')
         && isNow('createdAt');
-      allow update: if isMember() && (isPostPlaceStop() || (
+      allow update: if isMember() && (('loc' in resource.data
+        && changedOnly(['loc', 'locLive'])
+        && nd().loc.keys().hasOnly(['label'])
+        && nd().loc.label == resource.data.loc.label
+        && !('locLive' in nd())
+        && (wasByMe('authorId') || caresFor(resource.data.authorId) || isOwner())) || (
         wasByMe('authorId')
         // « 🏆 Défi » ticked or unticked when it is changed (l'admin, 06/12): isGazettePost checks the month.
         && changedOnly(['text', 'mentionIds', 'editedAt', 'defi'])
@@ -1459,30 +1438,12 @@ service cloud.firestore {
     // Close, or for a date poll choose the date (which closes it too): the author or the admin
     // principal, and only those fields. Choosing a date links the event the app has just created
     // for it (createdEventId, by the same member); the server then signs up those who said yes.
-    function isPollClose() {
-      return changedOnly(['closed', 'chosen', 'createdEventId', 'updatedAt'])
-        && nd().closed == true
-        && ((same('chosen')
-             && same('createdEventId'))
-            || (resource.data.kind == 'date' && resource.data.chosen == null
-                && nd().chosen != null
-                && nd().createdEventId is string
-                && get(path(fd() + 'events/' + (nd().createdEventId))).data.authorId == myMemberId()))
-        && isValidPoll(nd());
-    }
+    // (11/12, taille des règles: this case and the next are written inline in the update of polls.)
 
     // « Modifier le sondage » (récit 127): while it is open and its date not chosen, the author or
     // the admin principal changes the question, the options or the end date, nothing else (never
     // the kind nor who is asked). The server then moves each vote to the options kept, and an
     // option changed or removed loses its answers (onPollUpdated, polls.ts remapVotes).
-    function isPollEdit() {
-      return changedOnly(['question', 'options', 'closesAt', 'updatedAt'])
-        && pollIsOpen(resource.data)
-        && resource.data.chosen == null
-        && resource.data.kind != 'help'
-        && (nd().closesAt == null || nd().closesAt > request.time)
-        && isValidPoll(nd());
-    }
 
     match /{f=**}/polls/{pollId} {
       allow read: if isMember() && (myMemberId() in resource.data.viewerIds || isOwner());
@@ -1504,7 +1465,20 @@ service cloud.firestore {
 
       allow update: if isMember()
         && (wasByMe('authorId') || isOwner())
-        && (isPollClose() || isPollEdit());
+        && ((changedOnly(['closed', 'chosen', 'createdEventId', 'updatedAt'])
+        && nd().closed == true
+        && ((same('chosen')
+             && same('createdEventId'))
+            || (resource.data.kind == 'date' && resource.data.chosen == null
+                && nd().chosen != null
+                && nd().createdEventId is string
+                && get(path(fd() + 'events/' + (nd().createdEventId))).data.authorId == myMemberId()))
+        && isValidPoll(nd())) || (changedOnly(['question', 'options', 'closesAt', 'updatedAt'])
+        && pollIsOpen(resource.data)
+        && resource.data.chosen == null
+        && resource.data.kind != 'help'
+        && (nd().closesAt == null || nd().closesAt > request.time)
+        && isValidPoll(nd())));
 
       allow delete: if isMember()
         && (wasByMe('authorId') || isOwner()
@@ -1910,15 +1884,12 @@ service cloud.firestore {
     // PRODUIT-19), one per proposal. sharesTotal and sharesCount are the server's.
     match /{f=**}/surprises/{surpriseId}/takes/{proposalId} {
       // After the write: a wish never rated is taken in the same batch as its proposal (C1 de #624).
-      function proposal() {
-        return getAfter(path(fd() + 'surprises/' + surpriseId + '/proposals/' + proposalId)).data;
-      }
 
       allow read: if readsSurprise(surpriseId);
 
       allow create: if actsInSurprise(surpriseId)
         && existsAfter(path(fd() + 'surprises/' + surpriseId + '/proposals/' + proposalId))
-        && proposal().get('removed', false) == false
+        && getAfter(path(fd() + 'surprises/' + surpriseId + '/proposals/' + proposalId)).data.get('removed', false) == false
         && onlyKeys(['kind', 'ownerId', 'boughtBy', 'goal', 'createdAt', 'updatedAt'])
         && byMe('ownerId')
         && nd().boughtBy == null
@@ -3393,17 +3364,6 @@ service cloud.firestore {
     }
 
     // The entry of [who] only loses elements, or goes.
-    function isStoryShrink(before, after, who) {
-      return !(who in after.items)
-        || (after.items[who] is map
-            && after.items[who].keys().hasAll(['name', 'photos', 'videos']) && after.items[who].keys().hasOnly(['name', 'photos', 'videos'])
-            && after.items[who].name == before.items[who].name
-            && after.items[who].videos is list
-            && after.items[who].photos.toSet().size() == after.items[who].photos.size()
-            && before.items[who].photos.hasAll(after.items[who].photos)
-            && before.items[who].videos.hasAll(after.items[who].videos)
-            && after.items[who].photos.size() + after.items[who].videos.size() >= 1);
-    }
 
     function isStoryItemsEdit(tripId) {
       let who = nd().changedFor;
@@ -3417,7 +3377,15 @@ service cloud.firestore {
         && ((who == myMemberId() && isParticipantOf(tripId) && isMyStoryEntry(after.items))
             || (who in before.items
                 && (who == myMemberId() || isOwner() || caresFor(who))
-                && isStoryShrink(before, after, who)));
+                && (!(who in after.items)
+        || (after.items[who] is map
+            && after.items[who].keys().hasAll(['name', 'photos', 'videos']) && after.items[who].keys().hasOnly(['name', 'photos', 'videos'])
+            && after.items[who].name == before.items[who].name
+            && after.items[who].videos is list
+            && after.items[who].photos.toSet().size() == after.items[who].photos.size()
+            && before.items[who].photos.hasAll(after.items[who].photos)
+            && before.items[who].videos.hasAll(after.items[who].videos)
+            && after.items[who].photos.size() + after.items[who].videos.size() >= 1))));
     }
 
     match /{f=**}/trips/{tripId}/stories/{day} {
@@ -3459,6 +3427,17 @@ service cloud.firestore {
     match /{f=**}/trips/{tripId}/traces/{id} {
       allow read, delete: if id.matches('.{10}_' + myMemberId());
       allow create, update: if isParticipantOf(tripId) && id == nd().day + '_' + myMemberId() && isText(nd().points, 60000);
+    }
+
+    // A trace shared (récit 151, écran F): trips/{tripId}/sharedTraces/{day}_{memberId}, a copy made by
+    // its author without the hour of each point: the line, its km, the hours it began and ended and
+    // its steps (names and points, 30 at most). Read by the followers of the trip, as the story of
+    // the day (never the guests of another family); its author takes it back (« Retirer le
+    // partage »), the admin principal may remove it. The private trace stays as it is.
+    match /{f=**}/trips/{tripId}/sharedTraces/{id} {
+      allow read: if readsTripOf(tripId);
+      allow delete: if id.matches('.{10}_' + myMemberId()) || isOwner();
+      allow create, update: if isParticipantOf(tripId) && id == nd().day + '_' + myMemberId() && isText(nd().line, 30000) && nd().stops.size() <= 30;
     }
 
     // --- Carnet de baroudeur (récit 107, règle 38) -------------------------------------------------
@@ -3516,9 +3495,6 @@ service cloud.firestore {
     // them (functions/src/capsules.ts); they read it from then on. Never edited; the author removes
     // it while sealed. Photos in Storage at capsules/{authorId}/{capsuleId}/{n}.jpg, sent before.
 
-    function isCapsuleDay(day) {
-      return day.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
-    }
 
     function capsuleOpensAt(day) {
       let d = day.split('-');
@@ -3530,7 +3506,7 @@ service cloud.firestore {
         && c.text.size() <= 4000
         && c.photoCount >= 0 && c.photoCount <= 3
         && isIdList(c.recipientIds, 1, 13)
-        && isCapsuleDay(c.openAt)
+        && (c.openAt.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
         && capsuleOpensAt(c.openAt) >= request.time + duration.value(27, 'd')
         && capsuleOpensAt(c.openAt) <= request.time + duration.value(5 * 366, 'd')
         && c.openedFor == []
@@ -3565,28 +3541,19 @@ service cloud.firestore {
     // Amounts are whole euro cents. The sums of a split are checked by the app, which rules cannot
     // add up; the history of each expense is written by the server alone.
 
-    function bookPath(bookId) {
-      return path(fd() + 'expenseBooks/' + bookId);
-    }
 
     // An event (PRODUIT-57): those who said « Je viens », and its author. « Peut-être » does not
     // share costs with the others.
-    function comesToEvent(eventId, memberId) {
-      return (exists(eventPath(eventId)) && get(eventPath(eventId)).data.authorId == memberId)
-        || (exists(path(fd() + 'events/' + eventId + '/rsvps/' + memberId))
-            && get(path(fd() + 'events/' + eventId + '/rsvps/' + memberId)).data.status == 'yes');
-    }
 
     // Who takes part in a container: the participants of a trip, those who come to an event.
     function takesPart(containerType, containerId, memberId) {
       return (containerType == 'trip' && memberId in tripOf(containerId).participantIds)
-        || (containerType == 'event' && comesToEvent(containerId, memberId));
+        || (containerType == 'event' && ((exists(eventPath(containerId)) && get(eventPath(containerId)).data.authorId == memberId)
+        || (exists(path(fd() + 'events/' + containerId + '/rsvps/' + memberId))
+            && get(path(fd() + 'events/' + containerId + '/rsvps/' + memberId)).data.status == 'yes')));
     }
 
     // The creator of a book: the creator of the trip, the author of the event.
-    function containerCreator(containerType, containerId) {
-      return containerType == 'trip' ? tripOf(containerId).creatorId : get(eventPath(containerId)).data.authorId;
-    }
 
     function canUseAccounts(containerType, containerId) {
       return isMember()
@@ -3596,7 +3563,7 @@ service cloud.firestore {
     }
 
     function bookOf(bookId) {
-      return get(bookPath(bookId)).data;
+      return get((path(fd() + 'expenseBooks/' + bookId))).data;
     }
 
     function canUseBook(book) {
@@ -3620,7 +3587,7 @@ service cloud.firestore {
       allow read: if isMember() && (resource == null || canUseBook(resource.data));
       allow create: if canUseAccounts(nd().containerType, nd().containerId)
         && isValidBook(nd(), bookId)
-        && nd().creatorId == containerCreator(nd().containerType, nd().containerId)
+        && nd().creatorId == (nd().containerType == 'trip' ? tripOf(nd().containerId).creatorId : get(eventPath(nd().containerId)).data.authorId)
         && nd().closed == false
         && isNow('createdAt');
       allow update: if canUseBook(resource.data)
@@ -3985,9 +3952,6 @@ service cloud.firestore {
 
     // The post as it stands once the write is done: the app writes the post and its answer in one
     // batch, and get() would not see a post written in the same batch.
-    function whoIsItAfter(postId) {
-      return getAfter(path(fd() + 'whoIsIt/' + postId)).data;
-    }
 
     // Revealed: no date (published before v2) or its date passed.
     function isWhoIsItRevealed(p) {
@@ -4021,7 +3985,7 @@ service cloud.firestore {
       allow read: if isMember() && (whoIsItOf(postId).authorId == myMemberId() || isWhoIsItRevealed(whoIsItOf(postId)));
       allow create, update: if isMember()
         && docId == 'main'
-        && whoIsItAfter(postId).authorId == myMemberId()
+        && (getAfter(path(fd() + 'whoIsIt/' + postId)).data).authorId == myMemberId()
         && onlyKeys(['who', 'year', 'personId'])
         && nd().who is string
         && nd().who.size() <= 80

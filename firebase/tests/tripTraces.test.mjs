@@ -101,3 +101,40 @@ describe('two families (non-fuite)', () => {
     }
   });
 });
+
+const shared = (memberId, overrides = {}) => ({
+  memberId, name: memberId, day: DAY, line: '46.10000,-1.20000;46.10100,-1.20100', km: 1.2,
+  fromMinute: 552, toMinute: 1120, stops: [{ name: 'Le Phare', lat: 46.1, lng: -1.2 }], sharedAt: serverTimestamp(), ...overrides,
+});
+
+describe('a shared trace (écran F)', () => {
+  test('its author shares and takes it back; the followers of the trip read it', async () => {
+    const ref = `trips/t1/sharedTraces/${DAY}_${ADULT.memberId}`;
+    await assertSucceeds(setDoc(doc(as(env, ADULT), ref), shared(ADULT.memberId)));
+    for (const who of [OTHER_ADULT, NEIGHBOUR, ADMIN]) await assertSucceeds(getDoc(doc(as(env, who), ref)));
+    await assertFails(deleteDoc(doc(as(env, OTHER_ADULT), ref)));
+    await assertSucceeds(deleteDoc(doc(as(env, ADULT), ref)));
+  });
+
+  test('the admin principal may remove it; nobody shares in the name of someone else', async () => {
+    const ref = `trips/t1/sharedTraces/${DAY}_${ADULT.memberId}`;
+    await assertFails(setDoc(doc(as(env, OTHER_ADULT), ref), shared(ADULT.memberId)));
+    await assertFails(setDoc(doc(as(env, NEIGHBOUR), `trips/t1/sharedTraces/${DAY}_${NEIGHBOUR.memberId}`), shared(NEIGHBOUR.memberId)));
+    await assertSucceeds(setDoc(doc(as(env, ADULT), ref), shared(ADULT.memberId)));
+    await assertSucceeds(deleteDoc(doc(as(env, ADMIN), ref)));
+  });
+
+  test('its size is bounded: the line and 30 steps at most', async () => {
+    const ref = doc(as(env, ADULT), `trips/t1/sharedTraces/${DAY}_${ADULT.memberId}`);
+    await assertFails(setDoc(ref, shared(ADULT.memberId, { line: 'x'.repeat(30001) })));
+    await assertFails(setDoc(ref, shared(ADULT.memberId, { stops: Array.from({ length: 31 }, () => ({ name: 'a', lat: 0, lng: 0 })) })));
+  });
+
+  test('a follower of another family (guest) and a stranger never read it (non-fuite)', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `trips/t1/sharedTraces/${DAY}_${ADULT.memberId}`), shared(ADULT.memberId));
+    });
+    await assertFails(getDoc(doc(as(env, ONLY_F2), `trips/t1/sharedTraces/${DAY}_${ADULT.memberId}`)));
+    await assertFails(getDoc(doc(as(env, STRANGER), `trips/t1/sharedTraces/${DAY}_${ADULT.memberId}`)));
+  });
+});

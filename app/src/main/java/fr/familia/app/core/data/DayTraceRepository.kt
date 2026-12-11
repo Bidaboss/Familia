@@ -1,11 +1,17 @@
 package fr.familia.app.core.data
 
 import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.SetOptions
 import fr.familia.app.core.family.FamilyRoot
+import fr.familia.app.core.usage.metered
+import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.feature.trips.trace.DayTrace
 import fr.familia.app.feature.trips.trace.TracePoint
-import fr.familia.app.core.usage.metered
+import fr.familia.app.feature.trips.trace.TraceSteps
+import kotlinx.coroutines.channels.awaitClose
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
 
@@ -21,9 +27,32 @@ interface DayTraceRepository {
     /** The points already sent for that day (a trace begun on another phone, or before a reinstall). */
     suspend fun load(tripId: String, memberId: String, day: LocalDate): List<TracePoint>
 
-    /** Deletes the trace of that day for good, for its author alone. */
+    /** Deletes the trace of that day for good, for its author alone, and its shared copy. */
     suspend fun delete(tripId: String, memberId: String, day: LocalDate)
+
+    /** « Partager mon tracé » (écran F): a copy without the hour of each point, for the followers of the trip. */
+    suspend fun share(tripId: String, trace: SharedTrace)
+
+    /** « Retirer le partage »: the copy goes, the trace is private again. */
+    suspend fun unshare(tripId: String, memberId: String, day: LocalDate)
+
+    /** The traces shared of the trip, for its followers (the story and the map of the day, lot 3). */
+    fun observeShared(tripId: String): Flow<List<SharedTrace>>
 }
+
+/** A trace shared (écran F): the line and the steps, the hours it began and ended, never the hour of each point. */
+data class SharedTrace(
+    val memberId: String,
+    val name: String,
+    val day: LocalDate,
+    val line: List<Pair<Double, Double>>,
+    val km: Double,
+    val fromMinute: Int,
+    val toMinute: Int,
+    val stops: List<SharedStop>,
+)
+
+data class SharedStop(val name: String, val lat: Double, val lng: Double)
 
 class FirestoreDayTraceRepository(private val db: FamilyRoot) : DayTraceRepository {
 
@@ -54,6 +83,64 @@ class FirestoreDayTraceRepository(private val db: FamilyRoot) : DayTraceReposito
         runCatching { DayTrace.decode(ref(tripId, memberId, day).get().metered("DayTraceRepository:load").await().getString("points")) }.getOrDefault(emptyList())
 
     override suspend fun delete(tripId: String, memberId: String, day: LocalDate) {
+        shared(tripId).document(DayTrace.documentId(day, memberId)).delete().await()
         ref(tripId, memberId, day).delete().await()
+    }
+
+    private fun shared(tripId: String) = db.collection("trips").document(tripId).collection("sharedTraces")
+
+    override suspend fun share(tripId: String, trace: SharedTrace) {
+        val data = mapOf(
+            "memberId" to trace.memberId,
+            "name" to trace.name,
+            "day" to trace.day.toString(),
+            "line" to TraceSteps.encodeLine(trace.line),
+            "km" to trace.km,
+            "fromMinute" to trace.fromMinute.toLong(),
+            "toMinute" to trace.toMinute.toLong(),
+            "stops" to trace.stops.take(TraceSteps.SHARED_STEPS).map { mapOf("name" to it.name.take(80), "lat" to it.lat, "lng" to it.lng) },
+            "sharedAt" to FieldValue.serverTimestamp(),
+        )
+        shared(tripId).document(DayTrace.documentId(trace.day, trace.memberId)).set(data).await()
+    }
+
+    override suspend fun unshare(tripId: String, memberId: String, day: LocalDate) {
+        shared(tripId).document(DayTrace.documentId(day, memberId)).delete().await()
+    }
+
+    override fun observeShared(tripId: String): Flow<List<SharedTrace>> = callbackFlow {
+        val registration = shared(tripId).meteredListener("DayTraceRepository:shared") { snapshot, error ->
+            if (error != null) {
+                if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
+                    trySend(emptyList())
+                    close()
+                } else {
+                    close(error)
+                }
+                return@meteredListener
+            }
+            trySend(
+                snapshot?.documents.orEmpty().mapNotNull { doc ->
+                    SharedTrace(
+                        memberId = doc.getString("memberId") ?: return@mapNotNull null,
+                        name = doc.getString("name").orEmpty(),
+                        day = runCatching { LocalDate.parse(doc.getString("day")) }.getOrNull() ?: return@mapNotNull null,
+                        line = TraceSteps.decodeLine(doc.getString("line")),
+                        km = doc.getDouble("km") ?: 0.0,
+                        fromMinute = doc.getLong("fromMinute")?.toInt() ?: 0,
+                        toMinute = doc.getLong("toMinute")?.toInt() ?: 0,
+                        stops = (doc.get("stops") as? List<*>).orEmpty().mapNotNull { raw ->
+                            val m = raw as? Map<*, *> ?: return@mapNotNull null
+                            SharedStop(
+                                name = m["name"] as? String ?: return@mapNotNull null,
+                                lat = (m["lat"] as? Number)?.toDouble() ?: return@mapNotNull null,
+                                lng = (m["lng"] as? Number)?.toDouble() ?: return@mapNotNull null,
+                            )
+                        },
+                    )
+                },
+            )
+        }
+        awaitClose { registration.remove() }
     }
 }

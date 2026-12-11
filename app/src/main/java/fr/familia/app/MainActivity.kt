@@ -206,7 +206,7 @@ class MainActivity : ComponentActivity() {
                 is DeepLink.GiftList -> openListId.value = link.id
                 is DeepLink.HelpRequest -> openHelpRequestId.value = link.id
                 is DeepLink.GoodNews -> openGoodNewsId.value = link.id
-                is DeepLink.Trip -> openTripId.value = link.id
+                is DeepLink.Trip -> openTripId.value = link.traceDay?.let { fr.familia.app.feature.trips.trace.traceLink(link.id, it) } ?: link.id
                 is DeepLink.GuestTrip -> openTripId.value = fr.familia.app.feature.trips.guest.guestTripLink(link.familyId, link.id)
                 is DeepLink.WeeklyQuestion -> openWeeklyQuestionId.value = link.id
                 DeepLink.Souvenir -> openSouvenir.value = true

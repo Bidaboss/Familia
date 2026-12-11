@@ -31,6 +31,53 @@
     <string name="trace_trip_ended_title">Trace arrêtée : le voyage est fini</string>
     <string name="trace_trip_ended_text">Ta journée est gardée : %1$s km.</string>
 
+    <!-- Écran E, « Mon tracé » -->
+    <string name="trace_back">Retour</string>
+    <string name="trace_screen_title_day">Mon tracé · jour %1$d</string>
+    <string name="trace_screen_title">Mon tracé</string>
+    <string name="trace_menu">Plus d\'actions</string>
+    <string name="trace_unshare">Retirer le partage</string>
+    <string name="trace_delete">Supprimer mon tracé</string>
+    <string name="trace_state_shared">↗ partagé</string>
+    <string name="trace_state_private">🔒 privé</string>
+    <string name="trace_empty">Pas encore de point ce jour-là. Lance « Tracer ma journée » et bouge un peu : la ligne apparaît ici.</string>
+    <string name="trace_failed">Ça n\'a pas marché. Vérifie ta connexion et réessaie.</string>
+    <string name="trace_shared_done">✓ Partagé avec ceux qui suivent le voyage</string>
+    <string name="trace_share_later">Tu pourras le partager une fois la trace arrêtée.</string>
+    <string name="trace_share_button">↗ Partager mon tracé</string>
+    <string name="trace_delete_title">Supprimer ton tracé ?</string>
+    <string name="trace_delete_text">Le tracé de ce jour disparaît pour de bon, sur ton téléphone et pour la famille s\'il était partagé.</string>
+    <string name="trace_delete_confirm">Supprimer</string>
+    <string name="trace_delete_cancel">Annuler</string>
+    <string name="trace_figure_km">parcourus</string>
+    <string name="trace_figure_hours">de trace</string>
+    <plurals name="trace_figure_steps">
+        <item quantity="one">étape</item>
+        <item quantity="other">étapes</item>
+    </plurals>
+    <string name="trace_start">Départ · %1$s</string>
+    <string name="trace_step_unnamed">Étape %1$d</string>
+    <string name="trace_step_detail">%1$s → %2$s · %3$s km avant</string>
+    <string name="trace_end">Arrivée · %1$s</string>
+    <string name="trace_end_detail">%1$s · %2$s km avant</string>
+    <string name="trace_see_today">🗺 Mon tracé du jour</string>
+
+    <!-- Écran F, « Partager » -->
+    <string name="trace_share_title_day">Partager ton tracé du jour %1$d ?</string>
+    <string name="trace_share_title">Partager ton tracé ?</string>
+    <plurals name="trace_steps_count">
+        <item quantity="one">%1$d étape</item>
+        <item quantity="other">%1$d étapes</item>
+    </plurals>
+    <plurals name="trace_share_audience">
+        <item quantity="one">👀 Visible par ceux qui suivent le voyage · %1$d personne</item>
+        <item quantity="other">👀 Visible par ceux qui suivent le voyage · %1$d personnes</item>
+    </plurals>
+    <string name="trace_share_where">📖 Ajouté à la story du jour et à la carte du jour</string>
+    <string name="trace_share_hours">🕘 Les heures exactes de chaque point ne sont pas montrées, seulement la ligne et les étapes.</string>
+    <string name="trace_share_button_plain">Partager</string>
+    <string name="trace_share_busy">Partage…</string>
+
     <string name="channel_trace">Trace de ma journée</string>
     <string name="channel_trace_description">La trace en cours pendant un voyage, et le tracé du soir.</string>
 </resources>

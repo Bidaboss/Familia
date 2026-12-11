@@ -7,6 +7,7 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -19,6 +20,8 @@ import fr.familia.app.R
 import fr.familia.app.core.model.TripPlace
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.model.TripStep
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -65,6 +68,7 @@ fun rememberTraceSwitch(
     today: LocalDate,
     tripEnd: LocalDate,
     place: String,
+    onOpen: () -> Unit = {},
 ): TraceSwitchState {
     val context = LocalContext.current
     val store = remember(context) { TraceStore(context) }
@@ -107,9 +111,16 @@ fun rememberTraceSwitch(
     }
 
     val live = running?.takeIf { it.tripId == tripId && it.day == today }
+    // « Mon tracé du jour » once stopped: the points of today are on this phone (read again when it stops).
+    var traced by remember { mutableStateOf(false) }
+    LaunchedEffect(tripId, today, live == null) {
+        traced = withContext(Dispatchers.IO) { store.points(familyId, tripId, today, memberId).isNotEmpty() }
+    }
     return TraceSwitchState(
         switch = TraceSwitch(
             live = live,
+            traced = traced,
+            onOpen = onOpen,
             onToggle = { on ->
                 when {
                     !on -> DayTraceService.stop(context)

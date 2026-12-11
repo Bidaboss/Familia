@@ -421,7 +421,16 @@ fun FamiliaApp(
     LaunchedEffect(openTripId) {
         if (openTripId != null) {
             val guest = fr.familia.app.feature.trips.guest.guestTripOf(openTripId)
-            if (guest != null) navController.navigate(guest) else navController.navigate(TripDetailDestination(openTripId))
+            val trace = fr.familia.app.feature.trips.trace.traceLinkOf(openTripId)
+            when {
+                guest != null -> navController.navigate(guest)
+                // Récit 151: « Voir le tracé » opens the trip, then « Mon tracé » over it (Retour goes to the trip).
+                trace != null -> {
+                    navController.navigate(TripDetailDestination(trace.tripId))
+                    navController.navigate(trace) { launchSingleTop = true }
+                }
+                else -> navController.navigate(TripDetailDestination(openTripId))
+            }
             onTripOpened()
         }
     }

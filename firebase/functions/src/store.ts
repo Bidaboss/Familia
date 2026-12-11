@@ -139,6 +139,8 @@ export async function deleteMemberData(db: Firestore, memberId: string): Promise
     // By the end of their id ({day}_{memberId}), as the rules check it, never by a field they could leave out.
     const traces = await trip.ref.collection('traces').select().get();
     traces.docs.filter((t) => t.id.endsWith(`_${memberId}`)).forEach((t) => writer.delete(t.ref));
+    const sharedTraces = await trip.ref.collection('sharedTraces').select().get();
+    sharedTraces.docs.filter((t) => t.id.endsWith(`_${memberId}`)).forEach((t) => writer.delete(t.ref));
   }
   // « Photos groupées » (récit 104, règle 34): their part of a burst not sent yet.
   const bursts = await db.collection('tripPhotoBursts').select('counts').get();

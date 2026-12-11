@@ -82,6 +82,7 @@ fun NavGraphBuilder.tripsGraph(
             onOpenEnrich = { navController.navigate(TripEnrichDestination(tripId)) },
             onOpenWord = { stepId -> navController.navigate(TripWordDestination(tripId, stepId)) },
             onOpenPlace = { placeId -> navController.navigate(TripPlaceDestination(tripId, placeId)) },
+            onOpenTrace = { day -> navController.navigate(TripTraceDestination(tripId, day.toString())) { launchSingleTop = true } },
             onOpenPhrases = { country -> navController.navigate(TripPhrasesDestination(tripId, country)) },
             onOpenMoney = { currency -> navController.navigate(TripMoneyDestination(tripId, currency)) },
             onAddPlace = { stepId, kind, day -> navController.navigate(TripPlaceAddDestination(tripId, stepId, kind = kind.name, day = day?.toString())) },
@@ -95,6 +96,16 @@ fun NavGraphBuilder.tripsGraph(
             },
             onBack = { navController.popBackStack() },
         )
+    }
+    // Récit 151, écran E: « Mon tracé » of a day, a screen of its own (its map is the trace).
+    composable<TripTraceDestination> { entry ->
+        val route = entry.toRoute<TripTraceDestination>()
+        val day = runCatching { java.time.LocalDate.parse(route.day) }.getOrNull()
+        if (day == null) {
+            androidx.compose.runtime.LaunchedEffect(Unit) { navController.popBackStack() }
+        } else {
+            fr.familia.app.feature.trips.trace.TraceRoute(container, currentMember, route.tripId, day, onBack = { navController.popBackStack() })
+        }
     }
     composable<TripPackingDestination> { entry ->
         val route = entry.toRoute<TripPackingDestination>()
