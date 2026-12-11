@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Groups
@@ -106,6 +107,8 @@ fun EventDetailScreen(
     onShare: (() -> Unit)? = null,
     /** Above the title: the cover of the event (récit 44), when its module is on. */
     header: @Composable () -> Unit = {},
+    /** The band right after my « Je viens » (récit 152); hidden when null. */
+    calendarOffer: CalendarOffer? = null,
     // Last, so a trailing lambda stays the album.
     album: @Composable () -> Unit = {},
 ) {
@@ -137,7 +140,7 @@ fun EventDetailScreen(
                     },
                 )
                 EventDetailUiState.Error -> ErrorState(onRetry = onRetry)
-                is EventDetailUiState.Success -> Content(state, onAnswer, onAddToCalendar, album, header)
+                is EventDetailUiState.Success -> Content(state, onAnswer, onAddToCalendar, album, header, calendarOffer)
             }
         }
     }
@@ -172,6 +175,7 @@ private fun Content(
     onAddToCalendar: (() -> Unit)?,
     album: @Composable () -> Unit,
     header: @Composable () -> Unit,
+    calendarOffer: CalendarOffer?,
 ) {
     var showAnswers by rememberSaveable { mutableStateOf(false) }
     Column(
@@ -185,6 +189,7 @@ private fun Content(
         HeaderTile(state, onAddToCalendar)
         FormTile(Icons.Outlined.Groups, stringResource(R.string.rsvp_title)) {
             state.answerers.forEach { AnswerRow(it, onAnswer) }
+            calendarOffer?.let { CalendarOfferBand(it) }
             if (state.sendFailed) {
                 Text(
                     stringResource(R.string.rsvp_send_failed),
@@ -285,6 +290,57 @@ private fun HeaderTile(
             // Secondary actions stay outlined (DESIGN-11): the one dark choice of the page is the answer.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 onAddToCalendar?.let { PillButton(Icons.Outlined.CalendarMonth, stringResource(R.string.calendar_add), it) }
+            }
+        }
+    }
+}
+
+/** What the band after « Je viens » does (récit 152): each action closes it. */
+data class CalendarOffer(
+    /** Opens the phone's calendar already filled in, like « Ajouter à mon agenda ». */
+    val onAdd: () -> Unit,
+    /** « Ne plus proposer »: silent for every event on this phone, until the account sheet turns it back on. */
+    val onNever: () -> Unit,
+    val onClose: () -> Unit,
+)
+
+/**
+ * Right under my answer, in a white band: « Tu viens ! Tu l'ajoutes à l'agenda de ton téléphone ? »,
+ * then « Ajouter à mon agenda » and « Ne plus proposer », every target 56 dp. Read aloud when it comes.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun CalendarOfferBand(offer: CalendarOffer) {
+    val colors = MaterialTheme.colorScheme
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .clip(FamRadius.CardShape)
+            .background(colors.surface)
+            .padding(start = 12.dp, top = 4.dp, bottom = 12.dp)
+            .semantics { liveRegion = LiveRegionMode.Polite },
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Icon(Icons.Outlined.CalendarMonth, contentDescription = null, tint = colors.primary, modifier = Modifier.size(20.dp))
+            Text(
+                stringResource(R.string.calendar_prompt_text),
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.padding(start = 8.dp).weight(1f),
+            )
+            IconButton(onClick = offer.onClose, modifier = Modifier.size(56.dp)) {
+                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.calendar_prompt_close))
+            }
+        }
+        FlowRow(
+            Modifier.padding(end = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            PillButton(Icons.Outlined.CalendarMonth, stringResource(R.string.calendar_add), offer.onAdd)
+            TextButton(onClick = offer.onNever, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.calendar_prompt_never), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
             }
         }
     }
