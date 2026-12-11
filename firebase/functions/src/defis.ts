@@ -14,6 +14,7 @@
 
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import { parisDay } from './logic';
+import { servedFamily } from './familyScope';
 import { queueDigest } from './digest';
 import { type Sender } from './store';
 import { celebrateChallenge } from './tree';
@@ -59,7 +60,12 @@ export const STARTING_LIST: DefiItem[] = [
   { title: 'Le mois du souvenir', sentence: 'Un souvenir partagé : une photo ancienne, un objet, une histoire.', emoji: '📜', color: 'cocoa', button: 'Partager un souvenir', participation: 'photoOrWord' },
 ];
 
-const LIST_SEEDED = 'config/defiListSeeded';
+// config/ is shared by every family (familyScope SHARED): each family has its own marker, or the
+// list of the family of today would keep every other family from ever getting its starting list.
+function listSeeded(): string {
+  const scope = servedFamily();
+  return scope ? `config/defiListSeeded-${scope.fid}` : 'config/defiListSeeded';
+}
 
 /** The month in Paris, AAAA-MM. */
 export function parisMonthOf(now: Date): string {
@@ -89,7 +95,7 @@ export function bloomThreshold(withApp: number): number {
 
 /** Fills defiList with [STARTING_LIST] once, if it has never been filled. Returns how many were added. */
 export async function seedDefiListOnce(db: Firestore, now: Date): Promise<number> {
-  const marker = db.doc(LIST_SEEDED);
+  const marker = db.doc(listSeeded());
   if ((await marker.get()).exists) return 0;
   const existing = await db.collection('defiList').limit(1).get();
   let added = 0;

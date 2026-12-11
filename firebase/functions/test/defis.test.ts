@@ -9,6 +9,7 @@ import {
   STARTING_LIST, uncountDefiPost,
 } from '../src/defis';
 import type { Sender } from '../src/store';
+import { asFamily, scopedFirestore } from '../src/familyScope';
 
 assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Start these tests with the emulator: npm run test:functions');
 
@@ -52,6 +53,24 @@ describe('the list', () => {
     await db.recursiveDelete(db.collection('defiList'));
     assert.equal(await seedDefiListOnce(db, FIRST), 0);
     assert.equal((await db.collection('defiList').get()).size, 0);
+  });
+
+  test('another family gets its own starting list and its défi, the family of today already seeded', async () => {
+    // asFamily reads the name of the family with the default app.
+    const main = initializeApp({ projectId: 'demo-familia' });
+    try {
+      await getFirestore(main).doc('families/f2').set({ name: 'Famille 2' });
+      assert.equal(await seedDefiListOnce(db, FIRST), 12);
+      const f2 = scopedFirestore(db, 'f2');
+      assert.equal(await asFamily('f2', () => seedDefiListOnce(f2, FIRST)), 12);
+      assert.equal((await db.collection('families/f2/defiList').get()).size, 12);
+      assert.equal(await asFamily('f2', () => seedDefiListOnce(f2, FIRST)), 0);
+      assert.ok(await asFamily('f2', () => launchDefiOfMonth(f2, FIRST)));
+      assert.ok((await db.collection('families/f2/defis').get()).size === 1);
+    } finally {
+      await db.recursiveDelete(db.collection('families'));
+      await deleteApp(main);
+    }
   });
 
   test('a list the admin already started is kept as it is', async () => {
