@@ -14,6 +14,7 @@
 
 import { FieldValue, type Firestore } from 'firebase-admin/firestore';
 import { parisDay } from './logic';
+import { getFirestore, inFamilyOf, ROOT_FAMILY, servedFamily } from './familyScope';
 import { queueDigest } from './digest';
 import { type Sender } from './store';
 import { celebrateChallenge } from './tree';
@@ -59,7 +60,12 @@ export const STARTING_LIST: DefiItem[] = [
   { title: 'Le mois du souvenir', sentence: 'Un souvenir partagé : une photo ancienne, un objet, une histoire.', emoji: '📜', color: 'cocoa', button: 'Partager un souvenir', participation: 'photoOrWord' },
 ];
 
-const LIST_SEEDED = 'config/defiListSeeded';
+// config/ is shared by every family (familyScope SHARED): each family has its own marker, or the
+// list of the family of today would keep every other family from ever getting its starting list.
+function listSeeded(): string {
+  const scope = servedFamily();
+  return scope ? `config/defiListSeeded-${scope.fid}` : 'config/defiListSeeded';
+}
 
 /** The month in Paris, AAAA-MM. */
 export function parisMonthOf(now: Date): string {
@@ -87,22 +93,38 @@ export function bloomThreshold(withApp: number): number {
   return Math.max(1, Math.ceil((2 * withApp) / 3));
 }
 
-/** Fills defiList with [STARTING_LIST] once, if it has never been filled. Returns how many were added. */
+/**
+ * Fills defiList once, if it has never been filled. The family of today gets [STARTING_LIST];
+ * another family gets the list of the family of today as it is now (l'admin principal, 11/12 : « les mêmes défis
+ * que la première famille »), none proposed yet; [STARTING_LIST] when that list is empty.
+ * Returns how many were added.
+ */
 export async function seedDefiListOnce(db: Firestore, now: Date): Promise<number> {
-  const marker = db.doc(LIST_SEEDED);
+  const marker = db.doc(listSeeded());
   if ((await marker.get()).exists) return 0;
   const existing = await db.collection('defiList').limit(1).get();
   let added = 0;
   if (existing.empty) {
+    const items = (servedFamily() ? await listOfFirstFamily() : []) as Record<string, unknown>[];
+    const source = items.length > 0 ? items : STARTING_LIST.map((item, rank) => ({ ...item, rank }));
     const batch = db.batch();
-    STARTING_LIST.forEach((item, rank) => {
-      batch.set(db.collection('defiList').doc(), { ...item, rank, proposedMonth: null, createdAt: now });
+    source.forEach((item) => {
+      batch.set(db.collection('defiList').doc(), { ...item, proposedMonth: null, createdAt: now });
       added++;
     });
     await batch.commit();
   }
   await marker.set({ at: FieldValue.serverTimestamp(), ranAt: now, added });
   return added;
+}
+
+/** The défis of the family of today, in their order, without what belongs to that family's months. */
+async function listOfFirstFamily(): Promise<Record<string, unknown>[]> {
+  const list = await inFamilyOf(ROOT_FAMILY, () => getFirestore().collection('defiList').orderBy('rank').get());
+  return list.docs.map((d) => {
+    const { proposedMonth: _month, createdAt: _at, ...item } = d.data();
+    return item;
+  });
 }
 
 /**
@@ -118,9 +140,12 @@ export async function launchDefiOfMonth(db: Firestore, now: Date): Promise<strin
   const before = db.collection('defis').doc(previousMonth(month));
   if ((await ref.get()).exists) return null;
   const list = await db.collection('defiList').get();
-  const next = list.docs
+  const open = list.docs
     .filter((d) => d.get('proposedMonth') == null)
-    .sort((a, b) => Number(a.get('rank') ?? 0) - Number(b.get('rank') ?? 0))[0];
+    .sort((a, b) => Number(a.get('rank') ?? 0) - Number(b.get('rank') ?? 0));
+  // The month a family gets its list, its défi is the one of the family of today (l'admin principal, 11/12).
+  const sameAsFirst = await firstFamilyTitle(db, month);
+  const next = open.find((d) => sameAsFirst !== null && d.get('title') === sameAsFirst) ?? open[0];
   return db.runTransaction(async (t) => {
     const [doc, previous, item] = await Promise.all([t.get(ref), t.get(before), next ? t.get(next.ref) : Promise.resolve(null)]);
     if (doc.exists) return null;
@@ -135,6 +160,20 @@ export async function launchDefiOfMonth(db: Firestore, now: Date): Promise<strin
     t.update(next.ref, { proposedMonth: month });
     return month;
   });
+}
+
+/**
+ * For another family, in the month its list was copied: the title of the défi of the family of
+ * today for [month], or null. Afterwards each family follows its own list.
+ */
+async function firstFamilyTitle(db: Firestore, month: string): Promise<string | null> {
+  if (!servedFamily()) return null;
+  const marker = await db.doc(listSeeded()).get();
+  const ranAt = marker.get('ranAt') as { toDate?: () => Date } | undefined;
+  if (!ranAt?.toDate || parisMonthOf(ranAt.toDate()) !== month) return null;
+  const first = await inFamilyOf(ROOT_FAMILY, () => getFirestore().collection('defis').doc(month).get());
+  const title = first.get('title');
+  return typeof title === 'string' ? title : null;
 }
 
 export type DefiBloom = { month: string; title: string; emoji: string };
