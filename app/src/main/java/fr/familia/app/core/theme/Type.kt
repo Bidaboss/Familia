@@ -146,3 +146,41 @@ val TitleFont.sample: TextStyle
 val BodyFont.sample: TextStyle
     @Composable @ReadOnlyComposable
     get() = MaterialTheme.typography.bodyLarge.copy(fontFamily = family)
+
+/**
+ * The text sizes of Familia (audit design du 11/12, AUDIT-11): a screen writes `FamSize.Body`, never
+ * `16.sp`. They are the sizes the screens really use, from 14 sp (nothing smaller) to 30 sp; the
+ * font itself still comes from the theme (titles, body, « Très lisible »). [FontSizesTest] counts
+ * the `fontSize = N.sp` still written by hand, and the count only goes down, module by module.
+ */
+object FamSize {
+    /** Notes, counts, labels in capitals: the smallest text of the app. */
+    val Note = 14.sp
+
+    /** A secondary line, the words of a chip. */
+    val Text = 15.sp
+
+    /** The running text, the words of a button. */
+    val Body = 16.sp
+
+    /** A first line that leads its card. */
+    val Lead = 17.sp
+
+    /** The title of a card or of a row. */
+    val Title = 18.sp
+
+    /** A day number, a strong figure in a card. */
+    val Figure = 20.sp
+
+    /** The title of a section on a photo or a sky. */
+    val Heading = 22.sp
+
+    /** A large title, an emoji of a tile. */
+    val Large = 24.sp
+
+    /** The hour of an agenda, the title of a cover. */
+    val Hero = 26.sp
+
+    /** The big figures of a recap. */
+    val Display = 30.sp
+}
