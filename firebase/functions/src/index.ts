@@ -13,6 +13,7 @@ import {
 } from './familyScope';
 import { catchUpTravelPlaceCopies, syncTravelPlaceCopies } from './travelPlaces';
 import { sendDepartureReminders } from './departures';
+import { type Deleted, type DeletedAuth, runParts, type Updated, type UpdatedAuth } from './triggerParts';
 import { HttpsError as CallError, onCall, onRequest } from 'firebase-functions/v2/https';
 import { GuestMediaRefused, guestTripLinks } from './guestMedia';
 import { beforeUserCreated, HttpsError } from 'firebase-functions/v2/identity';
@@ -161,7 +162,7 @@ export const onEventCreated = onDocumentCreatedWithAuthContext('events/{eventId}
   await notifyChange(db, send, 'added', event.params.eventId, data, actorUid(event), now, new Set(), undefined, '', (ids) => ids.filter((id) => !named.includes(id)));
 });
 
-export const onEventUpdated = onDocumentUpdatedWithAuthContext('events/{eventId}', async (event) => {
+const partEventUpdated = async (event: UpdatedAuth<{ eventId: string }>) => {
   const before = event.data?.before.data() as EventData | undefined;
   const after = event.data?.after.data() as EventData | undefined;
   if (!before || !after) return;
@@ -175,9 +176,9 @@ export const onEventUpdated = onDocumentUpdatedWithAuthContext('events/{eventId}
   if (!hasVisibleChange(before, after)) return;
   const answered = await comingMembers(db, event.params.eventId, members);
   await notifyChange(db, send, 'edited', event.params.eventId, after, actorUid(event), now, answered, members, '', (ids) => ids.filter((id) => !named.includes(id)));
-});
+};
 
-export const onEventDeleted = onDocumentDeletedWithAuthContext('events/{eventId}', async (event) => {
+const partEventDeleted = async (event: DeletedAuth<{ eventId: string }>) => {
   const db = getFirestore();
   const data = event.data?.data() as EventData | undefined;
   // The answers are read first: those who were coming are told, then the answers go.
@@ -208,7 +209,7 @@ export const onEventDeleted = onDocumentDeletedWithAuthContext('events/{eventId}
     const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
     if (failed) throw failed.reason;
   }
-});
+};
 
 // « Événements qui reviennent » (récit 54): the occurrences follow their series, with one notice for it.
 export const onSeriesWritten = onDocumentWrittenWithAuthContext('eventSeries/{seriesId}', async (event) => {
@@ -312,19 +313,19 @@ export const onMemberWrittenCarnet = onDocumentWritten('members/{memberId}', asy
 
 // Une personne, une fiche (récit 145): the card of a member of several families is the same in
 // each (cardSync.ts). Each family's twin copies to the others; equal copies stop there.
-export const onMemberCardChanged = onDocumentUpdated('members/{memberId}', async (event) => {
+const partMemberCardChanged = async (event: Updated<{ memberId: string }>) => {
   const before = event.data?.before.data() ?? {};
   const after = event.data?.after.data();
   if (!after || CARD_FIELDS.every((f) => (before[f] ?? null) === (after[f] ?? null))) return;
   await syncCard(servedFamily()?.fid ?? ROOT_FAMILY, event.params.memberId, after);
-});
+};
 
 export const onMemberPhotoChanged = onDocumentWritten('memberPhotos/{memberId}', async (event) => {
   const after = event.data?.after.exists ? event.data.after.get('jpeg') ?? null : null;
   await syncPhoto(servedFamily()?.fid ?? ROOT_FAMILY, event.params.memberId, after);
 });
 
-export const onMemberDeleted = onDocumentDeleted('members/{memberId}', async (event) => {
+const partMemberDeleted = async (event: Deleted<{ memberId: string }>) => {
   const folders = await deleteMemberData(getFirestore(), event.params.memberId);
   // Their trip files, even one sent without its document or note.
   await Promise.all(folders.map((prefix) => getStorage().bucket().deleteFiles({ prefix })));
@@ -338,7 +339,7 @@ export const onMemberDeleted = onDocumentDeleted('members/{memberId}', async (ev
   await deleteCalendarFeedOf(getFirestore(), event.params.memberId);
   // « On y va ensemble » (récit 52): out of the cars to come.
   await clearRidesOfMember(getFirestore(), event.params.memberId, parisDay(new Date()));
-});
+};
 
 // Commentaires d'un événement (récit 28): those who follow the event are told.
 export const onEventCommentCreated = onDocumentCreated('events/{eventId}/comments/{commentId}', async (event) => {
@@ -479,10 +480,10 @@ export const onGiftItemWritten = onDocumentWritten('giftLists/{listId}/items/{it
   if (before && !after) await deleteItemContributions(getFirestore(), event.params.listId, event.params.itemId);
 });
 
-export const onMemberDeletedGifts = onDocumentDeleted('members/{memberId}', async (event) => {
+const partMemberDeletedGifts = async (event: Deleted<{ memberId: string }>) => {
   await deleteMemberGiftLists(getFirestore(), event.params.memberId);
   await deleteMemberNotebook(getFirestore(), event.params.memberId);
-});
+};
 
 // « Merci » on « On m'a offert »: its givers are told, once (PRD rév. 189).
 export const onReceivedGiftUpdated = onDocumentUpdated('giftLists/{listId}/received/{itemId}', async (event) => {
@@ -539,9 +540,9 @@ export const onOfferedSurpriseUpdated = onDocumentUpdated({ document: 'offeredSu
   await cancelSurpriseOffered(getFirestore(), send, event.params.sid);
 });
 
-export const onMemberDeletedSurprises = onDocumentDeleted('members/{memberId}', async (event) => {
+const partMemberDeletedSurprises = async (event: Deleted<{ memberId: string }>) => {
   await deleteMemberSurprises(getFirestore(), event.params.memberId);
-});
+};
 
 // Every day at 10 h: D-21 and D-14 before a birthday (PRD, récit 10), the surprises, and the old
 // reservations wiped once (it was the task of 7 h, revealGifts, until the ménage du 03/12).
@@ -590,17 +591,17 @@ export const onBirthdayCardLikedTrigger = onDocumentUpdated('birthdayCards/{card
 
 // Followers without the app yet: at the first sign-in, the trips of another family where the
 // member waited (trips/{t}/guests/m-{id}) become trips they follow.
-export const onMemberSignedInGuest = onDocumentUpdated('members/{memberId}', async (event) => {
+const partMemberSignedInGuest = async (event: Updated<{ memberId: string }>) => {
   const after = event.data?.after.data();
   if (!isFirstSignIn(event.data?.before.data(), after)) return;
   await adoptPendingGuest(adminFirestore(), event.params.memberId, String(after?.uid));
-});
+};
 
 // La bienvenue (récit 43): the first sign-in of a member links their Google account (uid).
-export const onMemberSignedIn = onDocumentUpdated('members/{memberId}', async (event) => {
+const partMemberSignedIn = async (event: Updated<{ memberId: string }>) => {
   if (!isFirstSignIn(event.data?.before.data(), event.data?.after.data())) return;
   await welcomeMember(getFirestore(), send, event.params.memberId, new Date());
-});
+};
 
 // --- Bonnes nouvelles (PRD, récit 32) ---------------------------------------------------------------
 
@@ -769,7 +770,7 @@ export const onTripPhotoCreated = onDocumentCreated('trips/{tripId}/photos/{phot
 });
 
 // « Le mot de l'étape » (récit 88) goes with its step, with its hearts and comments.
-export const onStepDeletedWord = onDocumentDeleted('trips/{tripId}/steps/{stepId}', async (event) => {
+const partStepDeletedWord = async (event: Deleted<{ tripId: string; stepId: string }>) => {
   // And its voice notes (récit 104, règle 35): one failing never keeps the other.
   const results = await Promise.allSettled([
     deleteStepWord(getFirestore(), event.params.tripId, event.params.stepId),
@@ -782,7 +783,7 @@ export const onStepDeletedWord = onDocumentDeleted('trips/{tripId}/steps/{stepId
     }),
   ]);
   for (const r of results) if (r.status === 'rejected') throw r.reason;
-});
+};
 
 // A removed voice note takes its file with it, whoever removed it (récit 104, règle 35).
 export const onTripVoiceNoteDeleted = onDocumentDeleted('trips/{tripId}/voiceNotes/{noteId}', async (event) => {
@@ -835,23 +836,23 @@ export const onTripEndFilmDeleted = onDocumentDeleted('trips/{tripId}/tripFilm/{
   await deleteGazetteThreadsOfThing(getFirestore(), { film: event.params.filmId, trip: event.params.tripId });
 });
 
-export const onTripDeleted = onDocumentDeleted('trips/{tripId}', async (event) => {
+const partTripDeleted = async (event: Deleted<{ tripId: string }>) => {
   // Albums v2 (récit 130): the photos moved into its album go back where they came from.
   await sendBackMovedPhotos(getFirestore(), `trips:${event.params.tripId}`);
   await deleteTripContents(getFirestore(), event.params.tripId);
   // The photos of the trip and their thumbnails (récit 15), all under trips/{tripId}/.
   await getStorage().bucket().deleteFiles({ prefix: `trips/${event.params.tripId}/` });
   await deleteGazetteThreadsOfThing(getFirestore(), { trip: event.params.tripId });
-});
+};
 
 // « Ma valise » (récit 62): a participant taken off the trip leaves their bag behind. It goes,
 // so it never comes back to them nor stays in the database for nothing. The documents of the trip
 // stop being shared with them too (relecture de la 598), except their own.
-export const onTripParticipantsChanged = onDocumentUpdated('trips/{tripId}', async (event) => {
+const partTripParticipantsChanged = async (event: Updated<{ tripId: string }>) => {
   const gone = leftTheTrip(event.data?.before.get('participantIds'), event.data?.after.get('participantIds'));
   await dropBags(getFirestore(), event.params.tripId, gone);
   await unshareDocuments(getFirestore(), event.params.tripId, gone);
-});
+};
 
 // Voyage partagé (DEV-9, audit M1): a follower of another family stays only if the creator of the
 // trip is in that family and the account is a member there.
@@ -890,16 +891,16 @@ export const onTripGuestDetailWritten = onDocumentWritten('trips/{tripId}/guests
 });
 
 // Les comptes du voyage (récit 16 bis) live out of the trip: they go with it.
-export const onTripDeletedAccounts = onDocumentDeleted('trips/{tripId}', async (event) => {
+const partTripDeletedAccounts = async (event: Deleted<{ tripId: string }>) => {
   await deleteExpenseBook(getFirestore(), 'trip', event.params.tripId);
-});
+};
 
 // Les comptes d'un événement (PRODUIT-57) go with it too.
-export const onEventDeletedAccounts = onDocumentDeleted('events/{eventId}', async (event) => {
+const partEventDeletedAccounts = async (event: DeletedAuth<{ eventId: string }>) => {
   await deleteExpenseBook(getFirestore(), 'event', event.params.eventId);
   // The cards of the event in la gazette, and their comments (renfort sur #685, C2).
   await deleteGazetteThreadsOfThing(getFirestore(), { event: event.params.eventId });
-});
+};
 
 // Each change of an expense goes in its history, with who made it (récit 16 bis).
 export const onExpenseWritten = onDocumentWrittenWithAuthContext('expenseBooks/{bookId}/expenses/{expenseId}', async (event) => {
@@ -920,10 +921,10 @@ export const onCapsuleDeleted = onDocumentDeleted('capsules/{capsuleId}', async 
 });
 
 // An author who leaves: the admin principal sees how many sealed capsules are left (PRD rév. 184).
-export const onMemberDeletedCapsules = onDocumentDeleted('members/{memberId}', async (event) => {
+const partMemberDeletedCapsules = async (event: Deleted<{ memberId: string }>) => {
   const firstName = String(event.data?.get('firstName') ?? '');
   await countLeftovers(getFirestore(), event.params.memberId, firstName, new Date());
-});
+};
 
 // The admin principal confirmed: those capsules are deleted unread.
 export const onCapsuleLeftoversUpdated = onDocumentUpdated('capsuleLeftovers/{memberId}', async (event) => {
@@ -932,20 +933,20 @@ export const onCapsuleLeftoversUpdated = onDocumentUpdated('capsuleLeftovers/{me
 });
 
 // La fiche membre (récit 7 bis) leaves with its member.
-export const onMemberDeletedCard = onDocumentDeleted('members/{memberId}', async (event) => {
+const partMemberDeletedCard = async (event: Deleted<{ memberId: string }>) => {
   await getFirestore().collection('memberCards').doc(event.params.memberId).delete();
-});
+};
 
 // Récit 114 (lot A2): everything they shared goes with them, recipes, photos and comments (list in
 // memberShares.ts). Capsules keep their rule.
-export const onMemberDeletedShares = onDocumentDeleted({ document: 'members/{memberId}', timeoutSeconds: 300 }, async (event) => {
+const partMemberDeletedShares = async (event: Deleted<{ memberId: string }>) => {
   await deleteSharedBy(getFirestore(), event.params.memberId, (prefix) => getStorage().bucket().deleteFiles({ prefix }));
-});
+};
 
 // Arbre généalogique (récit 40): someone who leaves the tree takes their links with them.
-export const onMemberDeletedKin = onDocumentDeleted('members/{memberId}', async (event) => {
+const partMemberDeletedKin = async (event: Deleted<{ memberId: string }>) => {
   await removeMemberFromTree(getFirestore(), event.params.memberId);
-});
+};
 
 export const onKinDeleted = onDocumentDeleted('kin/{kinId}', async (event) => {
   await removeKinFromTree(getFirestore(), event.params.kinId);
@@ -1014,7 +1015,7 @@ export const onWhoIsItUpdated = onDocumentUpdated('whoIsIt/{postId}', async (eve
 });
 
 // Albums v2 (récit 130): the album of an event shows its title and its day.
-export const onEventChangedForAlbums = onDocumentUpdated('events/{eventId}', async (event) => {
+const partEventChangedForAlbums = async (event: UpdatedAuth<{ eventId: string }>) => {
   const before = event.data?.before.data();
   const after = event.data?.after.data();
   if (!before || !after) return;
@@ -1023,17 +1024,17 @@ export const onEventChangedForAlbums = onDocumentUpdated('events/{eventId}', asy
     && JSON.stringify(before.memberIds ?? null) === JSON.stringify(after.memberIds ?? null);
   // A coup de main (récit 129 bis): who sees its album follows those named, lines included.
   if (!same) await onAlbumAccessChanged(getFirestore(), `events:${event.params.eventId}`);
-});
+};
 
 // Albums v2 (récit 130): the album of a trip follows its title, its days and who follows it.
-export const onTripChangedForAlbumsTrigger = onDocumentUpdated('trips/{tripId}', async (event) => {
+const partTripChangedForAlbumsTrigger = async (event: Updated<{ tripId: string }>) => {
   const before = event.data?.before.data();
   const after = event.data?.after.data();
   if (!before || !after) return;
   const same = before.title === after.title && before.startDate === after.startDate
     && JSON.stringify(before.readerIds ?? []) === JSON.stringify(after.readerIds ?? []);
   if (!same) await onTripChangedForAlbums(getFirestore(), event.params.tripId);
-});
+};
 
 /** « Qui est-ce ? » (récit 43): a removed photo takes its answer, its guesses and its files with it. */
 export const onWhoIsItDeleted = onDocumentDeleted('whoIsIt/{postId}', async (event) => {
@@ -1242,7 +1243,7 @@ const listStoredFiles = async (prefix: string): Promise<StoredFile[]> => {
   }));
 };
 
-export const onMemberDeletedAnswers = onDocumentDeleted('members/{memberId}', async (event) => {
+const partMemberDeletedAnswers = async (event: Deleted<{ memberId: string }>) => {
   await deleteVotesOf(getFirestore(), event.params.memberId);
   await deleteQuietQueueOf(getFirestore(), event.params.memberId);
   await deleteSouvenirsOf(getFirestore(), event.params.memberId);
@@ -1250,7 +1251,7 @@ export const onMemberDeletedAnswers = onDocumentDeleted('members/{memberId}', as
   await deleteJoinMeOf(getFirestore(), event.params.memberId);
   await deleteDigestOf(getFirestore(), event.params.memberId);
   await deleteAnnouncementsOf(getFirestore(), event.params.memberId);
-});
+};
 
 // --- Sondages (récits 2 bis et 2 ter) ---------------------------------------------------------
 
@@ -1325,9 +1326,9 @@ export const calendarFeed = onRequest({ cors: false }, async (req, res) => {
 
 
 // The accommodations, restaurants and spots of a destination (récit 103) go with it.
-export const onStepDeletedPlaces = onDocumentDeleted('trips/{tripId}/steps/{stepId}', async (event) => {
+const partStepDeletedPlaces = async (event: Deleted<{ tripId: string; stepId: string }>) => {
   await deleteStepPlaces(getFirestore(), event.params.tripId, event.params.stepId);
-});
+};
 
 // « Verrouiller les inscriptions » (AUDIT-7, signupGate.ts): an address outside the family list
 // cannot even create an account. Errors refuse too: Google then refuses the sign-up, and the
@@ -1350,6 +1351,16 @@ export const guestTripMediaLinks = onCall(async (request) => {
     throw new CallError('internal', 'Réessayez plus tard.');
   }
 });
+
+// AUDIT-15 (11/12): one trigger per path and type. Each part above is tried even if another fails
+// (triggerParts.ts), then the first failure is raised; the twins « …Fam » follow (exportTwins).
+export const onMemberDeleted = onDocumentDeleted({ document: 'members/{memberId}', timeoutSeconds: 300 }, (event) => runParts(event, { partMemberDeleted, partMemberDeletedGifts, partMemberDeletedSurprises, partMemberDeletedCapsules, partMemberDeletedCard, partMemberDeletedShares, partMemberDeletedKin, partMemberDeletedAnswers }));
+export const onMemberUpdated = onDocumentUpdated('members/{memberId}', (event) => runParts(event, { partMemberCardChanged, partMemberSignedInGuest, partMemberSignedIn }));
+export const onTripDeleted = onDocumentDeleted('trips/{tripId}', (event) => runParts(event, { partTripDeleted, partTripDeletedAccounts }));
+export const onTripUpdated = onDocumentUpdated('trips/{tripId}', (event) => runParts(event, { partTripParticipantsChanged, partTripChangedForAlbumsTrigger }));
+export const onEventDeleted = onDocumentDeletedWithAuthContext('events/{eventId}', (event) => runParts(event, { partEventDeleted, partEventDeletedAccounts }));
+export const onEventUpdated = onDocumentUpdatedWithAuthContext('events/{eventId}', (event) => runParts(event, { partEventUpdated, partEventChangedForAlbums }));
+export const onStepDeleted = onDocumentDeleted('trips/{tripId}/steps/{stepId}', (event) => runParts(event, { partStepDeletedWord, partStepDeletedPlaces }));
 
 // Plusieurs familles (récit 145): each trigger above also answers for another family, as
 // « <name>Fam » on families/{fid}/<same path> (familyScope.ts).
