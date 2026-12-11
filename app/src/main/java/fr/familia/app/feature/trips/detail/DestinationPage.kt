@@ -52,7 +52,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -139,7 +139,7 @@ internal fun DestinationPage(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = Deep),
                 ) {
-                    Text(stringResource(R.string.destination_all_about, name), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline)
+                    Text(stringResource(R.string.destination_all_about, name), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline)
                 }
             }
         }
@@ -168,7 +168,7 @@ private fun DestinationCard(
             Text(
                 name,
                 fontFamily = titleFontFamily,
-                fontSize = 26.sp,
+                fontSize = FamSize.Hero,
                 fontWeight = FontWeight.Bold,
                 color = Ink,
                 maxLines = 2,
@@ -184,7 +184,7 @@ private fun DestinationCard(
                 }
             }
         }
-        Text(pluralStringResource(R.plurals.destination_nights, row.nights, row.nights), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InkSoft)
+        Text(pluralStringResource(R.plurals.destination_nights, row.nights, row.nights), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = InkSoft)
         val lat = row.step.lat
         val lng = row.step.lng
         if (lat != null && lng != null) WeatherTimeLine(lat, lng, container?.placeWeather, InkSoft)
@@ -203,14 +203,14 @@ private fun DestinationCard(
         val first = line.destinations.firstOrNull()?.step?.id == row.step.id
         Text(
             stringResource(if (first) R.string.destination_arrival_first else R.string.destination_arrival_follows),
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             fontWeight = FontWeight.Bold,
             color = InkSoft,
         )
         blocked?.let { why ->
             Text(
                 stringResource(nightsBlockText(why)),
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 color = InkSoft,
             )
         }
@@ -256,8 +256,8 @@ private fun DayField(label: String, day: String, onClick: (() -> Unit)?, modifie
                 .padding(horizontal = 14.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InkSoft)
-            Text(day, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = InkSoft)
+            Text(day, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -278,7 +278,7 @@ private fun Programme(row: TimelineRow.Destination, actions: TimelineActions) {
 private fun SectionTitle(text: String) {
     Text(
         text,
-        fontSize = 17.sp,
+        fontSize = FamSize.Lead,
         fontWeight = FontWeight.ExtraBold,
         color = Ink,
         modifier = Modifier.padding(start = 4.dp, top = 6.dp).semantics { heading() },
@@ -334,7 +334,7 @@ private fun DestinationBar(destinations: List<TimelineRow.Destination>, stayId: 
             BarArrow(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, place.previous, R.string.destination_bar_previous, onSelect)
             Text(
                 stringResource(R.string.destination_bar_label, current.number, placeName(current.step), place.position, place.count),
-                fontSize = 15.sp,
+                fontSize = FamSize.Text,
                 fontWeight = FontWeight.ExtraBold,
                 color = Ink,
                 textAlign = TextAlign.Center,

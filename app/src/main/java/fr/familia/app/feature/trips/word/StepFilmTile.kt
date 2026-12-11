@@ -49,7 +49,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -74,6 +73,7 @@ import fr.familia.app.core.share.galleryFilmName
 import fr.familia.app.core.share.playVideo
 import fr.familia.app.core.share.rememberFilmDownload
 import fr.familia.app.core.share.shareVideo
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.video.FilmStyle
 import fr.familia.app.feature.trips.TripTile
 import fr.familia.app.feature.trips.photos.FilmAiSheet
@@ -358,8 +358,8 @@ private fun FilmCover(cover: String?, title: String, line: String, enabled: Bool
                 Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = CoverDark, modifier = Modifier.size(32.dp))
             }
             Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 14.dp, bottom = 10.dp)) {
-                Text(title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
-                Text(line, color = Color.White.copy(alpha = 0.9f), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(title, color = Color.White, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold)
+                Text(line, color = Color.White.copy(alpha = 0.9f), fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
             }
         }
         if (menu != null) Box(Modifier.align(Alignment.TopEnd)) { menu() }

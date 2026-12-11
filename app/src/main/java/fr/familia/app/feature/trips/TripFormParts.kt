@@ -46,6 +46,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
@@ -161,7 +162,7 @@ private fun MapTitleBar(title: String, subtitle: String, help: ScreenHelp, onBac
         ) {
             Column(Modifier.heightIn(min = 56.dp).padding(horizontal = 18.dp, vertical = 6.dp).semantics(mergeDescendants = true) { heading() }, verticalArrangement = Arrangement.Center) {
                 Text(title, fontFamily = titleFontFamily, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                if (subtitle.isNotBlank()) Text(subtitle, fontSize = 14.sp, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                if (subtitle.isNotBlank()) Text(subtitle, fontSize = FamSize.Note, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
         androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.CircleShape, color = Color.White, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) {

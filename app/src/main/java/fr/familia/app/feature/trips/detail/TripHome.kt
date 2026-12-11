@@ -45,6 +45,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
@@ -102,7 +103,7 @@ internal fun TripHeader(
                     Modifier.heightIn(min = 36.dp).shadow(2.dp, FamRadius.CardShape).clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(text, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -110,7 +111,7 @@ internal fun TripHeader(
                 // A dark shadow under the light text keeps it readable on any satellite tile (C4 of #588).
                 Text(
                     stringResource(R.string.trip_map_credit),
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     color = Color(0xFFDBE7EF),
                     maxLines = 2,
                     textAlign = androidx.compose.ui.text.style.TextAlign.End,
@@ -174,7 +175,7 @@ private fun TitlePill(title: String, participants: List<String>, onEditTrip: (()
             if (participants.isNotEmpty()) {
                 Text(
                     names,
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.Bold,
                     color = InkSoft,
                     maxLines = 1,
@@ -205,7 +206,7 @@ internal fun TripDatesRow(trip: Trip, onEditTrip: (() -> Unit)?, modifier: Modif
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(line, fontSize = 17.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(line, fontSize = FamSize.Lead, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (onEditTrip != null) {
             Icon(
                 Icons.Outlined.Edit,
@@ -234,7 +235,7 @@ internal fun TripPeopleRow(people: List<Member>, names: List<String>, modifier: 
                 }
             }
         }
-        Text(everyone, fontSize = 15.sp, color = InkSoft, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(everyone, fontSize = FamSize.Text, color = InkSoft, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -254,7 +255,7 @@ internal fun TripEnrichPill(onClick: () -> Unit, modifier: Modifier = Modifier) 
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.trip_enrich_pill_short), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.trip_enrich_pill_short), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }
@@ -298,7 +299,7 @@ private fun QuickButton(tool: TripTool, modifier: Modifier) {
         ) {
             Text(
                 tool.label,
-                fontSize = 16.sp,
+                fontSize = FamSize.Body,
                 fontWeight = FontWeight.Bold,
                 color = Fam.Ink,
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
@@ -309,7 +310,7 @@ private fun QuickButton(tool: TripTool, modifier: Modifier) {
                     Modifier.padding(start = 8.dp).heightIn(min = 28.dp).widthIn(min = 28.dp).clip(CircleShape).background(Fam.TripNavy).padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(count.coerceAtMost(99).toString(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                    Text(count.coerceAtMost(99).toString(), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Color.White)
                 }
             }
         }
@@ -357,7 +358,7 @@ internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
         modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(stringResource(R.string.story_today_title), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, modifier = Modifier.semantics { heading() })
+        Text(stringResource(R.string.story_today_title), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Ink, modifier = Modifier.semantics { heading() })
         if (story.photoPaths.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 story.photoPaths.take(4).forEachIndexed { i, path ->
@@ -365,7 +366,7 @@ internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
                         fr.familia.app.core.photo.StorageImage(path = path, contentDescription = null, modifier = Modifier.fillMaxSize())
                         if (i == 3 && story.photoPaths.size > 4) {
                             Box(Modifier.fillMaxSize().background(Color(0x99000000)), contentAlignment = Alignment.Center) {
-                                Text("+${story.photoPaths.size - 3}", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                                Text("+${story.photoPaths.size - 3}", fontSize = FamSize.Lead, fontWeight = FontWeight.ExtraBold, color = Color.White)
                             }
                         }
                     }
@@ -384,7 +385,7 @@ internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
         ) {
             Text(
                 stringResource(if (story.startedBy == null) R.string.story_share_mine else R.string.story_add_mine),
-                fontSize = 16.sp,
+                fontSize = FamSize.Body,
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White,
             )
@@ -393,7 +394,7 @@ internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
         val state = story.startedBy?.let { stringResource(R.string.story_today_started, it) } ?: stringResource(R.string.story_today_none_yet)
         Text(
             "$mine · $state",
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             fontWeight = FontWeight.Bold,
             color = InkSoft,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,

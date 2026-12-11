@@ -28,7 +28,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.BuildConfig
 import fr.familia.app.R
@@ -37,6 +36,7 @@ import fr.familia.app.core.data.SharedTrace
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.MemberAvatar
 import kotlinx.coroutines.CancellationException
@@ -96,7 +96,7 @@ fun TraceLegend(
 
 @Composable
 private fun Text14(text: String, color: Color, modifier: Modifier = Modifier) {
-    androidx.compose.material3.Text(text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
+    androidx.compose.material3.Text(text, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
 }
 
 /**
@@ -112,7 +112,7 @@ fun TraceStoryStage(traces: List<SharedTrace>, colors: Map<String, Int>, member:
         androidx.compose.material3.Text(
             stringResource(R.string.trace_story_title),
             fontFamily = titleFontFamily,
-            fontSize = 24.sp,
+            fontSize = FamSize.Large,
             fontWeight = FontWeight.Bold,
             color = Color.White,
             modifier = Modifier.semantics { heading() },
@@ -141,7 +141,7 @@ private fun StopChips(trace: SharedTrace) {
             val label = stop.name.ifBlank { stringResource(R.string.trace_step_unnamed, i + 1) }
             androidx.compose.material3.Text(
                 "${i + 1} · $label",
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
                 color = Fam.TripNavy,
                 maxLines = 1,
@@ -158,7 +158,7 @@ fun TodayTraces(traces: List<SharedTrace>, colors: Map<String, Int>, member: (St
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         androidx.compose.material3.Text(
             pluralStringResource(R.plurals.trace_today_shared, traces.size, traces.size),
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             fontWeight = FontWeight.Bold,
             color = Fam.InkSoft,
         )
@@ -184,7 +184,7 @@ fun TripRouteCard(traces: List<SharedTrace>, participantIds: List<String>, membe
         androidx.compose.material3.Text(
             stringResource(R.string.trace_route_title),
             fontFamily = titleFontFamily,
-            fontSize = 20.sp,
+            fontSize = FamSize.Figure,
             fontWeight = FontWeight.Bold,
             color = Fam.TripNavy,
             textAlign = TextAlign.Start,

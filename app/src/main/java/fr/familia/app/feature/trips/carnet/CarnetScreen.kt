@@ -62,6 +62,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.TravelPlace
@@ -155,7 +156,7 @@ private fun CarnetTopBar(onBack: () -> Unit) {
             Text(
                 stringResource(R.string.carnet_title),
                 fontFamily = titleFontFamily,
-                fontSize = 24.sp,
+                fontSize = FamSize.Large,
                 fontWeight = FontWeight.Bold,
                 color = CarnetColors.Ink,
                 modifier = Modifier.semantics { heading() },
@@ -186,7 +187,7 @@ private fun Hero(carnet: Carnet) {
         }
         Column(Modifier.padding(horizontal = 18.dp, vertical = 14.dp)) {
             Text(stringResource(R.string.carnet_rank).uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = CarnetColors.Soft, letterSpacing = 1.5.sp)
-            Text(rankName(carnet.rank), fontFamily = titleFontFamily, fontSize = 30.sp, fontWeight = FontWeight.Bold, color = CarnetColors.Coral)
+            Text(rankName(carnet.rank), fontFamily = titleFontFamily, fontSize = FamSize.Display, fontWeight = FontWeight.Bold, color = CarnetColors.Coral)
             Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(vertical = 8.dp)) {
                 Text(carnet.countries.toString(), fontFamily = titleFontFamily, fontSize = 64.sp, lineHeight = 64.sp, fontWeight = FontWeight.Bold, color = CarnetColors.Ink)
                 Text(stringResource(R.string.carnet_countries_label, carnet.worldPercent), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(bottom = 6.dp))
@@ -263,7 +264,7 @@ private fun CarnetPart(title: String, content: @Composable () -> Unit) {
         Text(
             title.uppercase(),
             fontFamily = titleFontFamily,
-            fontSize = 17.sp,
+            fontSize = FamSize.Lead,
             fontWeight = FontWeight.Bold,
             color = CarnetColors.Ink,
             modifier = Modifier.semantics { heading() },
@@ -304,8 +305,8 @@ private fun StampCell(stamp: Stamp, color: Color, tilt: Float, modifier: Modifie
             .semantics(mergeDescendants = true) { contentDescription = described },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(flagOf(stamp.code), fontSize = 30.sp)
-        Text(name.uppercase(), color = color, fontFamily = titleFontFamily, fontSize = 17.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text(flagOf(stamp.code), fontSize = FamSize.Display)
+        Text(name.uppercase(), color = color, fontFamily = titleFontFamily, fontSize = FamSize.Lead, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text(date.uppercase(), color = color, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center)
     }
 }
@@ -448,7 +449,7 @@ private fun Counter(carnet: Carnet) {
                         Modifier.weight(1f).clip(FamRadius.CardShape).background(CarnetColors.Page).padding(horizontal = 12.dp, vertical = 10.dp)
                             .semantics(mergeDescendants = true) {},
                     ) {
-                        Text(value, fontSize = 30.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
+                        Text(value, fontSize = FamSize.Display, lineHeight = 32.sp, fontWeight = FontWeight.Bold)
                         Text(label.uppercase(), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.ExtraBold, color = CarnetColors.Soft)
                     }
                 }

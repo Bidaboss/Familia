@@ -38,10 +38,10 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.R
@@ -99,7 +99,7 @@ fun PackingBags(state: PackingUiState, actions: PackingActions) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.packing_failed),
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.Bold,
                     color = Fam.Danger,
                     modifier = Modifier.weight(1f),
@@ -128,7 +128,7 @@ internal fun BagCard(bag: BagUiState, actions: PackingActions) {
     Text(
         if (bag.owner.isMe) stringResource(R.string.packing_my_bag) else stringResource(R.string.packing_bag_of, bag.owner.firstName),
         fontFamily = titleFontFamily,
-        fontSize = 17.sp,
+        fontSize = FamSize.Lead,
         fontWeight = FontWeight.Bold,
         color = TripPathColors.Ink,
         modifier = Modifier.semantics { heading() },
@@ -138,7 +138,7 @@ internal fun BagCard(bag: BagUiState, actions: PackingActions) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 if (bag.left == 0) stringResource(R.string.packing_all_done) else stringResource(R.string.packing_left, bag.left),
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
                 color = TripPathColors.Ink,
                 modifier = Modifier.weight(1f, fill = false),
@@ -159,13 +159,13 @@ internal fun BagCard(bag: BagUiState, actions: PackingActions) {
         TripPageLink(stringResource(R.string.packing_add), onClick = { adding = true })
         if (bag.owner.isMe) {
             if (kept) {
-                Text(stringResource(R.string.packing_kept), fontSize = 14.sp, color = variant)
+                Text(stringResource(R.string.packing_kept), fontSize = FamSize.Note, color = variant)
             } else {
                 TextButton(
                     onClick = { actions.onKeepAsMyList(); kept = true },
                     modifier = Modifier.heightIn(min = 56.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
-                ) { Text(stringResource(R.string.packing_keep), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold) }
+                ) { Text(stringResource(R.string.packing_keep), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold) }
             }
         }
     }
@@ -210,7 +210,7 @@ private fun LineRow(line: PackingLine, onToggle: (Boolean) -> Unit, onRemove: ()
             Spacer(Modifier.width(12.dp))
             Text(
                 line.label,
-                fontSize = 16.sp,
+                fontSize = FamSize.Body,
                 fontWeight = FontWeight.Bold,
                 color = if (line.done) variant else TripPathColors.Ink,
                 textDecoration = if (line.done) TextDecoration.LineThrough else null,
@@ -223,7 +223,7 @@ private fun LineRow(line: PackingLine, onToggle: (Boolean) -> Unit, onRemove: ()
             modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = removeLabel },
             colors = ButtonDefaults.textButtonColors(contentColor = variant),
         ) {
-            Text(stringResource(R.string.packing_remove), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.packing_remove), fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
         }
     }
 }

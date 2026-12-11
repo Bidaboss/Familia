@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.FamSize
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import fr.familia.app.core.theme.Fam
@@ -119,7 +120,7 @@ internal fun ManualTripCard(
                 Box(
                     Modifier.size(48.dp).clip(CircleShape).background(Color.White).border(1.5.dp, Rim, CircleShape),
                     contentAlignment = Alignment.Center,
-                ) { Text(trip.places.first().countryCode?.let(::flagOf).orEmpty(), fontSize = 24.sp) }
+                ) { Text(trip.places.first().countryCode?.let(::flagOf).orEmpty(), fontSize = FamSize.Large) }
                 Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
                     Text(trip.title, fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold, color = CarnetColors.Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
@@ -128,7 +129,7 @@ internal fun ManualTripCard(
                             pluralStringResource(R.plurals.carnet_trip_days, trip.days, trip.days),
                             pluralStringResource(R.plurals.carnet_trip_places, trip.places.size, trip.places.size),
                         ).joinToString(" · "),
-                        fontSize = 14.sp,
+                        fontSize = FamSize.Note,
                         color = CarnetColors.Soft,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -146,7 +147,7 @@ internal fun ManualTripCard(
                 Row(Modifier.padding(start = 72.dp, top = 6.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     people.forEach { (name, color) ->
                         Box(Modifier.padding(end = 4.dp).size(24.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
-                            Text(name.take(1).uppercase(Locale.FRENCH), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(name.take(1).uppercase(Locale.FRENCH), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
                         }
                     }
                     Text(

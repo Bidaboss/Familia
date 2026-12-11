@@ -64,12 +64,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogWindowProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -184,7 +184,7 @@ fun TripMoneyScreen(
                     Text(
                         stringResource(R.string.money_currency_heading),
                         fontFamily = titleFontFamily,
-                        fontSize = 22.sp,
+                        fontSize = FamSize.Heading,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f).semantics { heading() },
                     )
@@ -198,12 +198,12 @@ fun TripMoneyScreen(
                     Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    Text(stringResource(R.string.money_sheet_intro), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.money_sheet_intro), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
                     if (stepOnly != null) {
                         // « Monnaie de l'étape » keeps its place above, in its own card (outils C).
                         MoneyCard {
                             SheetHeading(stringResource(R.string.money_step_heading))
-                            Text(stringResource(R.string.money_currency_value, stepOnly.name, stepOnly.code), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(stringResource(R.string.money_currency_value, stepOnly.name, stepOnly.code), fontSize = FamSize.Figure, fontWeight = FontWeight.ExtraBold)
                         }
                         RateBlock(stepOnly, rates, onRetry)
                         SheetHeading(stringResource(R.string.money_currency_heading))
@@ -211,13 +211,13 @@ fun TripMoneyScreen(
                     if (onChange != null) {
                         CurrencyChoice(picked, listOf(currency) + suggestions, enabled = !saving) { pickedCode = it.code }
                     } else {
-                        Text(stringResource(R.string.money_currency_value, currency.name, currency.code), fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(stringResource(R.string.money_currency_value, currency.name, currency.code), fontSize = FamSize.Figure, fontWeight = FontWeight.ExtraBold)
                     }
                     if (saveFailed) {
-                        Text(stringResource(R.string.money_save_failed), color = ErrorRed, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.money_save_failed), color = ErrorRed, fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
                     }
                     if (shown == Currencies.EURO) {
-                        if (stepOnly == null) Text(stringResource(R.string.money_in_euro), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                        if (stepOnly == null) Text(stringResource(R.string.money_in_euro), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
                     } else {
                         RateBlock(shown, rates, onRetry)
                     }
@@ -257,7 +257,7 @@ private fun CloseRound(onClose: () -> Unit) {
 
 @Composable
 private fun SheetHeading(text: String) {
-    Text(text, fontFamily = titleFontFamily, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp).semantics { heading() })
+    Text(text, fontFamily = titleFontFamily, fontSize = FamSize.Lead, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp).semantics { heading() })
 }
 
 /** The search by name or code, then the currencies in pills: without a search, the current one, those of the trip, then the most common. */
@@ -270,7 +270,7 @@ private fun CurrencyChoice(picked: TripCurrency, first: List<TripCurrency>, enab
     }
     TripPageField(label = stringResource(R.string.money_sheet_search), value = query, onValueChange = { query = it.take(40) })
     if (found.isEmpty()) {
-        Text(stringResource(R.string.money_search_none, query), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.money_search_none, query), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
     }
     FlowRow(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         found.forEach { option -> CurrencyPill(option, option == picked, enabled) { onPick(option) } }
@@ -296,8 +296,8 @@ private fun CurrencyPill(option: TripCurrency, selected: Boolean, enabled: Boole
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             val ink = if (selected) Color.White else TripPathColors.Ink
-            Text(option.name, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = ink)
-            Text(option.code, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink.copy(alpha = 0.85f))
+            Text(option.name, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = ink)
+            Text(option.code, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = ink.copy(alpha = 0.85f))
         }
     }
 }
@@ -317,9 +317,9 @@ private fun RateBlock(currency: TripCurrency, rates: RatesState, onRetry: () -> 
     MoneyCard {
         SheetHeading(stringResource(R.string.money_rate_heading))
         when (rates) {
-            RatesState.Loading -> Text(stringResource(R.string.money_rate_loading), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            RatesState.Loading -> Text(stringResource(R.string.money_rate_loading), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
             RatesState.Unavailable -> {
-                Text(stringResource(R.string.money_rate_unavailable), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.money_rate_unavailable), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
                 TextButton(
                     onClick = onRetry,
                     colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
@@ -327,9 +327,9 @@ private fun RateBlock(currency: TripCurrency, rates: RatesState, onRetry: () -> 
                 ) { Text(stringResource(R.string.money_retry), fontWeight = FontWeight.ExtraBold) }
             }
             is RatesState.Ready -> if (perEuro == null) {
-                Text(stringResource(R.string.money_rate_missing, currency.name), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.money_rate_missing, currency.name), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
             } else {
-                Text(stringResource(R.string.money_rate_value, number(perEuro), currency.code), fontSize = 24.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.money_rate_value, number(perEuro), currency.code), fontSize = FamSize.Large, fontWeight = FontWeight.ExtraBold)
                 Source(
                     rates.table.date.format(DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)),
                     color = TripPathColors.Ink.copy(alpha = 0.8f),
@@ -392,7 +392,7 @@ private fun Converter(currency: TripCurrency, perEuro: Double) {
             keyboardOptions = decimal,
         )
     }
-    Text(stringResource(R.string.money_convert_hint), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
+    Text(stringResource(R.string.money_convert_hint), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
 }
 
 private val Scrim = Color.Black.copy(alpha = 0.45f)

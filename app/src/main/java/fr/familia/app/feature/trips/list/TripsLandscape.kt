@@ -22,8 +22,8 @@ import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.core.model.TripLandscape
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.drawLandscape
 import fr.familia.app.feature.trips.detail.palette
@@ -49,9 +49,9 @@ sealed interface LandscapeGoal {
 fun TripsLandscape(goal: LandscapeGoal, todayLabel: String, modifier: Modifier = Modifier, landscape: TripLandscape = TripLandscape.Dunes) {
     val palette = landscape.palette
     val measurer = rememberTextMeasurer()
-    val bubbleStyle = TextStyle(color = TripPathColors.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-    val todayStyle = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-    val numberStyle = TextStyle(color = TripPathColors.Ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+    val bubbleStyle = TextStyle(color = TripPathColors.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
+    val todayStyle = TextStyle(color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+    val numberStyle = TextStyle(color = TripPathColors.Ink, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
     Canvas(modifier.fillMaxWidth().height(330.dp).clearAndSetSemantics { }) {
         val sx = size.width / 390f
         val sy = size.height / 420f
@@ -102,7 +102,7 @@ fun TripsLandscape(goal: LandscapeGoal, todayLabel: String, modifier: Modifier =
             is LandscapeGoal.Nothing -> {
                 drawCircle(Color.White, 24.dp.toPx(), end)
                 drawCircle(TripPathColors.Ink, 24.dp.toPx(), end, style = Stroke(3.dp.toPx()))
-                val q = measurer.measure("?", bubbleStyle.copy(fontSize = 24.sp, fontWeight = FontWeight.ExtraBold))
+                val q = measurer.measure("?", bubbleStyle.copy(fontSize = FamSize.Large, fontWeight = FontWeight.ExtraBold))
                 drawText(q, topLeft = Offset(end.x - q.size.width / 2f, end.y - q.size.height / 2f))
             }
         }

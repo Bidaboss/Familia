@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.trips.step.placeName
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -64,7 +65,6 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.TripLandscape
 import fr.familia.app.core.ui.SideBySide
@@ -109,8 +109,8 @@ fun TripDayStrip(days: List<LocalDate>, chosen: LocalDate, today: LocalDate, onC
             ) {
                 val ink = if (isChosen) Color.White else TripPathColors.Ink
                 // The column reads « Jour 3, mardi 17 novembre » as a whole.
-                Text(stringResource(R.string.trip_day_number, index + 1), color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { })
-                Text(day.format(weekdayShort), color = ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics { })
+                Text(stringResource(R.string.trip_day_number, index + 1), color = ink, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { })
+                Text(day.format(weekdayShort), color = ink, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics { })
             }
         }
     }
@@ -136,8 +136,8 @@ fun TripPathIllustration(
     val measurer = rememberTextMeasurer()
     val chosenIndex = days.indexOf(chosen).coerceAtLeast(0)
     val shown = TripDays.window(days.size, chosenIndex)
-    val numberStyle = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-    val labelStyle = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+    val numberStyle = TextStyle(color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
+    val labelStyle = TextStyle(color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
     Canvas(modifier.fillMaxWidth().height(300.dp).clearAndSetSemantics { }) {
         val sx = size.width / 390f
         val sy = size.height / 420f

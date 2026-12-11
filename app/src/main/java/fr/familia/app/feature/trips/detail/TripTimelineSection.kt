@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.trips.map.GeoPoint
 import fr.familia.app.feature.trips.PlaceCover
 import fr.familia.app.core.place.PlacePhotos
@@ -356,7 +357,7 @@ fun TimelineAddMenu(expanded: Boolean, onDismiss: () -> Unit, spot: InsertSpot, 
 private fun MenuGroupTitle(text: String) {
     Text(
         text.uppercase(),
-        fontSize = 14.sp,
+        fontSize = FamSize.Note,
         fontWeight = FontWeight.ExtraBold,
         letterSpacing = 1.sp,
         color = InkMenuSoft,
@@ -384,10 +385,10 @@ private fun EndRow(text: String, day: LocalDate, icon: ImageVector, round: Color
                 Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
             }
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(text, style = MaterialTheme.typography.titleMedium.copy(fontSize = 17.sp), fontWeight = FontWeight.Bold, color = Ink)
+                Text(text, style = MaterialTheme.typography.titleMedium.copy(fontSize = FamSize.Lead), fontWeight = FontWeight.Bold, color = Ink)
                 Text(
                     frenchDate(day, "EEE d MMMM yyyy").uppercase(java.util.Locale.FRANCE),
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, letterSpacing = 0.3.sp),
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = FamSize.Note, letterSpacing = 0.3.sp),
                     fontWeight = FontWeight.ExtraBold,
                     color = InkSoft,
                 )
@@ -418,7 +419,7 @@ internal fun PlannedPill(planned: Int, total: Int) {
             Icon(Icons.Outlined.Check, contentDescription = null, tint = PlannedGreen, modifier = Modifier.size(18.dp))
             Text(
                 stringResource(R.string.timeline_planned_done, planned, total),
-                style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
+                style = MaterialTheme.typography.labelLarge.copy(fontSize = FamSize.Note),
                 color = PlannedGreen,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(start = 4.dp),
@@ -434,7 +435,7 @@ internal fun PlannedPill(planned: Int, total: Int) {
         )
         Text(
             stringResource(R.string.timeline_planned, planned, total),
-            style = MaterialTheme.typography.labelLarge.copy(fontSize = 14.sp),
+            style = MaterialTheme.typography.labelLarge.copy(fontSize = FamSize.Note),
             color = Ink,
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.padding(start = 6.dp),
@@ -481,7 +482,7 @@ private fun DestinationRow(
                     Modifier.align(Alignment.BottomEnd).size(24.dp).clip(CircleShape).background(Deep).border(2.dp, Color.White, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(row.number.toString(), color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp))
+                    Text(row.number.toString(), color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium.copy(fontSize = FamSize.Note))
                 }
             }
             Column(
@@ -493,10 +494,10 @@ private fun DestinationRow(
                     .heightIn(min = 56.dp),
                 verticalArrangement = Arrangement.Center,
             ) {
-                Text("$name ›", style = MaterialTheme.typography.titleMedium.copy(fontSize = 18.sp), fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text("$name ›", style = MaterialTheme.typography.titleMedium.copy(fontSize = FamSize.Title), fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     stringResource(R.string.timeline_dates, shortDay(row.start), shortDay(row.end)),
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, textDecoration = TextDecoration.Underline),
+                    style = MaterialTheme.typography.labelMedium.copy(fontSize = FamSize.Note, textDecoration = TextDecoration.Underline),
                     fontWeight = FontWeight.Bold,
                     color = InkSoft,
                     maxLines = 1,
@@ -542,10 +543,10 @@ private fun DestinationRow(
                 Modifier.widthIn(min = 52.dp).semantics(mergeDescendants = true) {},
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                Text(row.nights.toString(), style = MaterialTheme.typography.titleLarge.copy(fontSize = 20.sp), fontWeight = FontWeight.Black, color = Ink)
+                Text(row.nights.toString(), style = MaterialTheme.typography.titleLarge.copy(fontSize = FamSize.Figure), fontWeight = FontWeight.Black, color = Ink)
                 Text(
                     pluralStringResource(R.plurals.timeline_nights_word, row.nights),
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 14.sp),
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = FamSize.Note),
                     color = InkSoft,
                 )
             }
@@ -788,7 +789,7 @@ private fun InsertPoint(spot: InsertSpot, actions: TimelineActions, hasDestinati
 @Composable
 private fun InsertItem(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector, round: Color, onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text(text, style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp), fontWeight = FontWeight.ExtraBold, color = Ink) },
+        text = { Text(text, style = MaterialTheme.typography.titleMedium.copy(fontSize = FamSize.Body), fontWeight = FontWeight.ExtraBold, color = Ink) },
         leadingIcon = {
             Box(Modifier.size(40.dp).clip(CircleShape).background(round), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription = null, tint = Ink, modifier = Modifier.size(22.dp))

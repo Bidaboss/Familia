@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.list
 
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.trips.TripOpenTiming
 import fr.familia.app.feature.trips.detail.SheetHandle
 import fr.familia.app.feature.trips.detail.sheetDrag
@@ -361,7 +362,7 @@ private fun TripsTitle(souvenirs: Boolean, onChoose: (Boolean) -> Unit, modifier
                 if (souvenirs) {
                     FamiliaPicto(Picto.Luggage, height = 24.dp)
                 } else {
-                    Text("📷", fontSize = 16.sp, modifier = Modifier.clearAndSetSemantics { })
+                    Text("📷", fontSize = FamSize.Body, modifier = Modifier.clearAndSetSemantics { })
                 }
                 Text(other, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

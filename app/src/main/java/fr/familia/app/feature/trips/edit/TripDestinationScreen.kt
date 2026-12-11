@@ -71,7 +71,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.place.Place
@@ -182,7 +182,7 @@ fun TripDestinationScreen(
                 ) {
                     Icon(Icons.Outlined.Edit, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text(stringResource(R.string.trip_destination_type_name), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
+                    Text(stringResource(R.string.trip_destination_type_name), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold)
                 }
                 SheetHint(stringResource(R.string.trip_destination_hint))
             }
@@ -198,7 +198,7 @@ fun TripDestinationScreen(
                         disabledContentColor = Color.White,
                     ),
                     modifier = Modifier.fillMaxWidth().height(56.dp),
-                ) { Text(stringResource(R.string.trip_destination_continue), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
+                ) { Text(stringResource(R.string.trip_destination_continue), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold) }
             }
         }
     }
@@ -209,7 +209,7 @@ fun TripDestinationScreen(
 private fun SheetHint(text: String, isError: Boolean = false) {
     Text(
         text,
-        fontSize = 14.sp,
+        fontSize = FamSize.Note,
         fontWeight = if (isError) FontWeight.Bold else FontWeight.Normal,
         color = if (isError) Fam.Danger else TripPathColors.Ink.copy(alpha = 0.8f),
         modifier = if (isError) Modifier.semantics { liveRegion = LiveRegionMode.Polite } else Modifier,
@@ -228,7 +228,7 @@ private fun TopRow(onBack: () -> Unit) {
         Text(
             stringResource(R.string.trip_destination_title),
             fontFamily = titleFontFamily,
-            fontSize = 26.sp,
+            fontSize = FamSize.Hero,
             fontWeight = FontWeight.Bold,
             color = TripPathColors.Ink,
             maxLines = 2,
@@ -259,7 +259,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onSearch
         value = query,
         onValueChange = onQueryChange,
         singleLine = true,
-        textStyle = TextStyle(fontSize = 16.sp, color = TripPathColors.Ink),
+        textStyle = TextStyle(fontSize = FamSize.Body, color = TripPathColors.Ink),
         cursorBrush = SolidColor(TripPathColors.Ink),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch() }),
@@ -278,7 +278,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onSearch
             ) {
                 Icon(Icons.Outlined.Search, contentDescription = null, tint = TripPathColors.Ink)
                 Box(Modifier.weight(1f)) {
-                    if (query.isEmpty()) Text(label, fontSize = 16.sp, color = Fam.InkSoft)
+                    if (query.isEmpty()) Text(label, fontSize = FamSize.Body, color = Fam.InkSoft)
                     field()
                 }
             }
@@ -309,9 +309,9 @@ private fun PlaceRow(place: Place, selected: Boolean, onPick: () -> Unit) {
             )
         }
         Column(Modifier.weight(1f)) {
-            Text(name, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(name, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle.isNotEmpty()) {
-                Text(subtitle, fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, fontSize = FamSize.Note, color = TripPathColors.Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, tint = Fam.Edge)

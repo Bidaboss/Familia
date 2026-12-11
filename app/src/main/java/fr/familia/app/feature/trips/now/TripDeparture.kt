@@ -24,7 +24,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -33,6 +32,7 @@ import fr.familia.app.core.data.currentDayFlow
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripStep
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.feature.trips.detail.TripPathColors
@@ -134,7 +134,7 @@ fun TripDepartureCard(state: TripDeparture, onPacking: (() -> Unit)?, onOpen: ()
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 stringResource(if (state.tomorrow) R.string.departure_label_tomorrow else R.string.departure_label_today),
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
                 color = TripPathColors.InkSoft,
             )
@@ -145,7 +145,7 @@ fun TripDepartureCard(state: TripDeparture, onPacking: (() -> Unit)?, onOpen: ()
                 color = TripPathColors.Ink,
                 modifier = Modifier.semantics { heading() },
             )
-            if (state.place != null) Text(state.title, fontSize = 15.sp, color = TripPathColors.InkSoft)
+            if (state.place != null) Text(state.title, fontSize = FamSize.Text, color = TripPathColors.InkSoft)
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             // « Valise » only while packingList is on; « Voir le trajet » then takes the whole row.

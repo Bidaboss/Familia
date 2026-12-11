@@ -43,6 +43,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.StepType
@@ -150,9 +151,9 @@ fun TripCoverCard(
             if (trip.kind == fr.familia.app.core.model.TripKind.Classic) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(Color.White))
             } else {
-                Text(fr.familia.app.feature.trips.edit.tripKindEmoji(trip.kind), fontSize = 14.sp, modifier = Modifier.clearAndSetSemantics {})
+                Text(fr.familia.app.feature.trips.edit.tripKindEmoji(trip.kind), fontSize = FamSize.Note, modifier = Modifier.clearAndSetSemantics {})
             }
-            Text(tripPill(stringResource(phase), trip.kind), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(tripPill(stringResource(phase), trip.kind), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Column(
             Modifier
@@ -162,11 +163,11 @@ fun TripCoverCard(
                 .padding(start = 16.dp, end = 16.dp, top = 34.dp, bottom = 14.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(trip.title, fontFamily = titleFontFamily, fontSize = 30.sp, lineHeight = 32.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(trip.title, fontFamily = titleFontFamily, fontSize = FamSize.Display, lineHeight = 32.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Where it leaves from, else its first destination, under the name.
             val under = departure?.let { stringResource(R.string.trip_cover_departure, it) } ?: place.name.takeIf { place.fromStep }
             if (under != null) {
-                Text(under, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(under, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         // « Photo du voyage » (récit 124 b): only for those who may add one; a cream round of 44 dp, 56 dp to touch.
@@ -270,8 +271,8 @@ fun TripFiguresBar(trip: Trip, steps: List<TripStep>, modifier: Modifier = Modif
 @Composable
 private fun BarFigure(value: String, label: String, modifier: Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, fontSize = 18.sp, fontWeight = FontWeight.Black, color = CoverBlue, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(label.uppercase(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Fam.InkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis, letterSpacing = 0.8.sp)
+        Text(value, fontSize = FamSize.Title, fontWeight = FontWeight.Black, color = CoverBlue, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label.uppercase(), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Fam.InkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis, letterSpacing = 0.8.sp)
     }
 }
 
