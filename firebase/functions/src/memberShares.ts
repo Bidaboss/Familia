@@ -25,7 +25,7 @@
 //                                        wishes and birthday), with their comments
 //
 // Already removed elsewhere when a member goes: rsvps, bags, trip documents and voice notes
-// (deleteMemberData), wishes and notebook (onMemberDeletedGifts), surprises and their parts
+// (deleteMemberData), wishes and notebook (partMemberDeletedGifts of onMemberDeleted), surprises and their parts
 // (deleteMemberSurprises), birthday cards, moments, souvenirs, answers, votes, tree, their card.
 // Capsules keep their rule (EXPERT-1): they still open, the admin principal decides on the rest.
 // The events, trips, polls and coups de main they created stay: they belong to the family agenda.
