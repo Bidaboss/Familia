@@ -89,7 +89,7 @@ class TodayCardContent(
 )
 
 /**
- * The card « Aujourd'hui · mer. 13 avril · Les Mathes » of the page of a trip, for those who go,
+ * The card « Aujourd'hui · mer. 13 avril · La Plage » of the page of a trip, for those who go,
  * during the trip: « Tracer ma journée » at its head (adults), then the places of the day.
  */
 @Composable
@@ -106,7 +106,7 @@ fun TodayCard(content: TodayCardContent, modifier: Modifier = Modifier) {
             content.place?.let {
                 Text(
                     " · $it",
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.Bold,
                     color = InkSoft,
                     maxLines = 1,
@@ -162,7 +162,7 @@ internal fun TraceRow(trace: TraceSwitch) {
                 } else {
                     stringResource(R.string.trace_switch_subtitle)
                 },
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = if (on) RunningInk else InkSoft,
             )
@@ -216,12 +216,12 @@ private fun PlaceRow(place: TodayPlace, onOpen: () -> Unit) {
         when {
             place.arrived -> Text(
                 stringResource(R.string.trace_today_arrived),
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 fontWeight = FontWeight.Bold,
                 color = ArrivedInk,
                 modifier = Modifier.clip(FamRadius.Circle).background(ArrivedBack).padding(horizontal = 10.dp, vertical = 4.dp),
             )
-            place.time != null -> Text(DayTrace.timeLabel(place.time.hour * 60 + place.time.minute), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = InkSoft)
+            place.time != null -> Text(DayTrace.timeLabel(place.time.hour * 60 + place.time.minute), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InkSoft)
         }
     }
 }

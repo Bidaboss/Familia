@@ -15,7 +15,7 @@ data class TraceSession(
     val memberId: String,
     val day: LocalDate,
     val tripEnd: LocalDate,
-    /** The place of the day, for the notification (« La Palmyre »). */
+    /** The place of the day, for the notification (« La Plage »). */
     val place: String,
     /** The minute of the day it began: « Depuis 9 h 12 ». */
     val startMinute: Int,

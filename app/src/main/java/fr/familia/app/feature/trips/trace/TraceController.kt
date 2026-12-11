@@ -45,7 +45,7 @@ object TodayPlaces {
 
 /** The texts of the trace written outside of a screen (the notification). */
 object TraceTexts {
-    /** « La Palmyre · 8,4 km depuis 9 h 12 · s'arrête à 22 h ». */
+    /** « La Plage · 8,4 km depuis 9 h 12 · s'arrête à 22 h ». */
     fun notificationText(context: Context, place: String, km: Double, startMinute: Int): String {
         val body = context.getString(R.string.trace_notification_text, DayTrace.kmLabel(km), DayTrace.timeLabel(startMinute))
         return if (place.isBlank()) body else "$place · $body"

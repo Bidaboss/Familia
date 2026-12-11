@@ -215,7 +215,7 @@ class DayTraceService : Service() {
         return PendingIntent.getActivity(this, code, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 
-    /** Écran D: « Trace de ta journée en cours · La Palmyre · 8,4 km depuis 9 h 12 · s'arrête à 22 h ». */
+    /** Écran D: « Trace de ta journée en cours · La Plage · 8,4 km depuis 9 h 12 · s'arrête à 22 h ». */
     private fun running(session: TraceSession, km: Double): Notification {
         val stop = PendingIntent.getService(
             this,
