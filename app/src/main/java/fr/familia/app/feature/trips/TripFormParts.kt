@@ -1,6 +1,5 @@
 package fr.familia.app.feature.trips
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -9,27 +8,22 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -50,8 +44,8 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
-import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.ui.form.FormTile
+import fr.familia.app.core.ui.form.LocalFormChipChosen
 import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.detail.TripPathColors
@@ -82,8 +76,10 @@ internal fun TripTile(icon: ImageVector, title: String, modifier: Modifier = Mod
         accent = TripFormColors.Edge,
         iconBackground = TripFormColors.IconBackground,
         iconTint = TripFormColors.Icon,
-        content = content,
-    )
+    ) {
+        // Chosen pills in the blue of the trips, white text (AUDIT-12).
+        CompositionLocalProvider(LocalFormChipChosen provides Fam.TripBlue) { content() }
+    }
 }
 
 /**
@@ -133,7 +129,7 @@ internal fun TripFormScaffold(
                 MaterialTheme(
                     colorScheme = MaterialTheme.colorScheme.copy(inverseSurface = TripPathColors.Ink, inverseOnSurface = Color.White),
                 ) {
-                    StickyActionBar(text = action, onClick = onAction, busy = busy, enabled = actionEnabled)
+                    StickyActionBar(text = action, onClick = onAction, busy = busy, enabled = actionEnabled, edge = Fam.TripNavy, ink = Fam.TripNavy)
                 }
             }
         },
@@ -187,7 +183,7 @@ internal fun TripDayBox(
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
-    val shape = FamRadius.CardShape
+    val shape = FamRadius.SmallShape
     Column(
         modifier
             .heightIn(min = 64.dp)
@@ -222,20 +218,3 @@ internal fun TripDayBox(
     }
 }
 
-/** « Supprimer … » at the very bottom of a form, outlined in pale red, as for the event. */
-@Composable
-internal fun TripDeleteButton(text: String, enabled: Boolean, onClick: () -> Unit) {
-    val error = MaterialTheme.colorScheme.error
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        shape = FamRadius.CardShape,
-        border = BorderStroke(1.5.dp, error.copy(alpha = 0.35f)),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = error, containerColor = LocalClayColors.current.card),
-        modifier = Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 56.dp),
-    ) {
-        Icon(Icons.Outlined.Delete, contentDescription = null)
-        Spacer(Modifier.width(8.dp))
-        Text(text, fontWeight = FontWeight.Bold)
-    }
-}

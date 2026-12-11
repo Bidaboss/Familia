@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,18 +25,19 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.creamGlass
 import java.util.Locale
 
-/** Corners of the tiles of a form (DESIGN-50), like the cards of the fil. */
-val FormTileShape = RoundedCornerShape(22.dp)
+/** Corners of the tiles of a form: the glass radius (AUDIT-12, was 22 dp). */
+val FormTileShape = FamRadius.LargeShape
 
 /**
  * One question of a form (DESIGN-50, habillage v2 du 30/11 : maquette formulaire-evenement-v2),
- * shared by every form: a tile of cream glass ([creamGlass], 22 dp corners), [icon] in a small
+ * shared by every form: a tile of cream glass ([creamGlass], [FamRadius.Large] corners, AUDIT-12), [icon] in a small
  * lilac round and [title] in small capitals, then the [content] in the brown ink of the glass
  * ([GlassInk]: white fields, brown chosen pills), even in a dark theme.
  */
@@ -58,7 +58,7 @@ fun FormTile(
     Column(
         modifier
             .fillMaxWidth()
-            .creamGlass(22.dp)
+            .creamGlass(FamRadius.Large)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

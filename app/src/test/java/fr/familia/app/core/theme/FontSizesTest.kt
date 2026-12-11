@@ -39,7 +39,7 @@ class FontSizesTest {
         /** 11/12 : 629 ; 469 with Accueil et gazette ; 452 with Famille ; 446 with Cadeaux ; 414 with Planning et Sondages ; 116 with Voyages ; 38 with the rest (left: sizes off the scale, emojis, drawings). Lower it in each module PR; never raise it. */
         const val SIZE_CEILING = 38
 
-        /** 11/12 : 50. Lower it in each module PR; never raise it. */
-        const val BUTTON_CEILING = 50
+        /** 11/12 : 50 ; 49 without TripDeleteButton (AUDIT-12). Lower it in each module PR; never raise it. */
+        const val BUTTON_CEILING = 49
     }
 }

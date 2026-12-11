@@ -39,7 +39,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
-import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.PhotoSectionShadow
 import fr.familia.app.core.theme.PhotoSectionText
@@ -68,7 +67,7 @@ internal fun onPhoto(): Boolean = LocalPhotoTheme.current != null
 internal fun Modifier.ficheCard(radius: Dp = 24.dp): Modifier {
     if (onPhoto()) return photoCard(radius)
     val shape = RoundedCornerShape(radius)
-    return clip(shape).background(LocalClayColors.current.card).border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
+    return clip(shape).background(Fam.Surface).border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
 }
 
 /** The ink of a card's texts. */

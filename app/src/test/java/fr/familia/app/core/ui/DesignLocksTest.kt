@@ -42,6 +42,15 @@ class DesignLocksTest {
     }
 
     @Test
+    fun `the edit forms are in glass, no clay left`() {
+        val clay = Regex("""\b(LocalClayColors|ClayCard|ClaySpacing)\b""")
+        val found = GLASS_FORMS.flatMap { path ->
+            File(root, path).readLines().mapIndexedNotNull { i, line -> if (clay.containsMatchIn(line)) "$path:${i + 1}" else null }
+        }
+        assertTrue("Argile dans un formulaire en Verre (AUDIT-12) : ${found.joinToString()}", found.isEmpty())
+    }
+
+    @Test
     fun `the reader of sizes sees the plain and the conditional sizes`() {
         assertTrue(smallSizes("Text(a, fontSize = 12.sp)") == listOf(12.0))
         assertTrue(smallSizes("fontSize = if (big) 16.sp else 13.5.sp,") == listOf(13.5))
@@ -60,6 +69,17 @@ class DesignLocksTest {
 
         /** 37 on 11/12, 0 since « Toast et petits textes » (AUDIT-9). */
         const val SMALL_CEILING = 0
+
+        /** The edit forms dressed in glass (AUDIT-12, maquette validée le 11/12). */
+        val GLASS_FORMS = listOf(
+            "fr/familia/app/feature/events/edit/EventEditScreen.kt",
+            "fr/familia/app/feature/expenses/ExpenseEditScreen.kt",
+            "fr/familia/app/feature/members/profile/FicheParts.kt",
+            "fr/familia/app/feature/trips/TripFormParts.kt",
+            "fr/familia/app/feature/trips/edit/TripEditScreen.kt",
+            "fr/familia/app/feature/trips/place/PlaceEditScreen.kt",
+            "fr/familia/app/feature/trips/step/StepEditScreen.kt",
+        )
 
         /** The counters of the round of « Tout Familia » stay at 12 sp, in their small pill (audit 11/12). */
         val SMALL_ALLOWED = setOf("fr/familia/app/core/navigation/AllFamiliaRound.kt")

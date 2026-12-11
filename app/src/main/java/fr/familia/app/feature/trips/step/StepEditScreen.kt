@@ -59,16 +59,15 @@ import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.form.CategoryTiles
+import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.TimeBox
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripDayBox
-import fr.familia.app.feature.trips.TripDeleteButton
 import fr.familia.app.feature.trips.TripFormColors
 import fr.familia.app.feature.trips.TripFormScaffold
 import fr.familia.app.feature.trips.TripTile
@@ -262,7 +261,7 @@ private fun FormContent(
                 // Several lines, said by the hint, but never a field taller than 6 lines: it scrolls (règle 26).
                 minLines = 3,
                 maxLines = 6,
-                shape = FamRadius.CardShape,
+                shape = FamRadius.SmallShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
             )
@@ -271,8 +270,8 @@ private fun FormContent(
         }
 
         if (state.saveFailed) {
-            Surface(shape = FamRadius.CardShape, color = LocalClayColors.current.card) {
-                FormHint(stringResource(R.string.trip_save_failed), isError = true, modifier = Modifier.padding(14.dp))
+            Surface(shape = FamRadius.CardShape, color = Fam.DangerPale) {
+                Text(stringResource(R.string.trip_save_failed), color = Fam.Danger, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(14.dp))
             }
         }
         if (state.canDelete) DeleteStepButton(stepSubject(form.type).deleteLabel(), form.place, enabled = !state.isSaving, onDelete)
@@ -313,7 +312,7 @@ private fun PlaceField(label: String, example: String, value: String, onValue: (
         isError = isError,
         singleLine = true,
         placeholder = { Text(example) },
-        shape = FamRadius.CardShape,
+        shape = FamRadius.SmallShape,
         colors = tripFieldColors(),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics { contentDescription = label },
@@ -400,7 +399,7 @@ private fun ReminderBand() {
 @Composable
 private fun DeleteStepButton(label: Int, place: String, enabled: Boolean, onDelete: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
-    TripDeleteButton(stringResource(label), enabled = enabled, onClick = { confirm = true })
+    FormDeleteButton(stringResource(label), onClick = { confirm = true }, enabled = enabled)
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },

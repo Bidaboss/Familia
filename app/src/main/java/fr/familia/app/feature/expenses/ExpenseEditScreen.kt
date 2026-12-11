@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -60,8 +59,8 @@ import fr.familia.app.core.model.EURO
 import fr.familia.app.core.model.ExpenseCategory
 import fr.familia.app.core.model.ExpenseContainerType
 import fr.familia.app.core.model.SplitMode
+import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
@@ -270,7 +269,7 @@ private fun Field(
             onValueChange = onValue,
             isError = isError,
             singleLine = true,
-            shape = RoundedCornerShape(16.dp),
+            shape = FamRadius.SmallShape,
             keyboardOptions = keyboard,
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )

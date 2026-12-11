@@ -126,6 +126,10 @@ fun FormSubmitButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     busy: Boolean = false,
+    /** The edge of the button: the one of [FamiliaFab]; the navy of the trips in their forms (AUDIT-12). */
+    edge: Color = FamiliaFabDefaults.Edge,
+    /** The text of the button, the navy of the trips with [edge] in their forms (AUDIT-12). */
+    ink: Color = FamiliaFabDefaults.Content,
 ) {
     val on = enabled && !busy
     Button(
@@ -134,16 +138,16 @@ fun FormSubmitButton(
         shape = FamiliaFabDefaults.Shape,
         colors = ButtonDefaults.buttonColors(
             containerColor = FamiliaFabDefaults.Container,
-            contentColor = FamiliaFabDefaults.Content,
+            contentColor = ink,
             disabledContainerColor = FamiliaFabDefaults.Container.copy(alpha = 0.6f),
-            disabledContentColor = FamiliaFabDefaults.Content.copy(alpha = 0.45f),
+            disabledContentColor = ink.copy(alpha = 0.45f),
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp, pressedElevation = 3.dp, disabledElevation = 0.dp),
-        border = BorderStroke(FamiliaFabDefaults.EdgeWidth, FamiliaFabDefaults.Edge.copy(alpha = if (on || busy) 1f else 0.35f)),
+        border = BorderStroke(FamiliaFabDefaults.EdgeWidth, edge.copy(alpha = if (on || busy) 1f else 0.35f)),
         modifier = modifier.fillMaxWidth().heightIn(min = FamiliaFabDefaults.Height),
     ) {
         if (busy) {
-            CircularProgressIndicator(Modifier.size(24.dp), color = FamiliaFabDefaults.Content, strokeWidth = 2.dp)
+            CircularProgressIndicator(Modifier.size(24.dp), color = ink, strokeWidth = 2.dp)
         } else {
             Text(text, fontSize = FamiliaFabDefaults.TextSize, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center)
         }

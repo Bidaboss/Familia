@@ -1,7 +1,6 @@
 package fr.familia.app.feature.events.edit
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -9,16 +8,13 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Notes
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.EventBusy
@@ -27,11 +23,8 @@ import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.StarOutline
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -60,13 +53,13 @@ import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.PlaceKind
 import fr.familia.app.core.model.RepeatChoice
 import fr.familia.app.core.photo.PhotoField
+import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalClayColors
-import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.PickGroup
 import fr.familia.app.core.ui.SkeletonList
@@ -153,7 +146,7 @@ fun EventEditScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 EventEditUiState.Loading, is EventEditUiState.Done ->
-                    SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
+                    SkeletonList(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 16.dp), count = 3)
                 EventEditUiState.Unavailable -> EmptyState(
                     icon = Icons.Outlined.EventBusy,
                     title = stringResource(R.string.event_unavailable_title),
@@ -206,7 +199,7 @@ private fun EventFormContent(
                 onValueChange = { value -> onChange { it.copy(title = value) } },
                 isError = EventFormError.TitleMissing in errors || EventFormError.TitleTooLong in errors,
                 singleLine = true,
-                shape = FamRadius.CardShape,
+                shape = FamRadius.SmallShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -272,14 +265,13 @@ private fun EventTarget.key(): String = when (this) {
 
 @Composable
 private fun personChoice(choice: TargetChoice, selected: Boolean): PersonChoice {
-    val clay = LocalClayColors.current
     val label = targetLabel(choice)
     return when (val target = choice.target) {
-        EventTarget.ForFamily -> PersonChoice(target.key(), label, selected, icon = Icons.Outlined.Groups, tint = clay.family)
-        is EventTarget.ForHousehold -> PersonChoice(target.key(), label, selected, icon = Icons.Outlined.Home, tint = clay.household)
+        EventTarget.ForFamily -> PersonChoice(target.key(), label, selected, icon = Icons.Outlined.Groups, tint = FamilyTint)
+        is EventTarget.ForHousehold -> PersonChoice(target.key(), label, selected, icon = Icons.Outlined.Home, tint = HouseholdTint)
         is EventTarget.ForSelf -> PersonChoice(target.key(), label, selected, memberId = target.memberId)
         is EventTarget.ForChild -> PersonChoice(target.key(), label, selected, memberId = target.memberId)
-        is EventTarget.ForMembers -> PersonChoice(target.key(), label, selected, icon = Icons.Outlined.Groups, tint = clay.family)
+        is EventTarget.ForMembers -> PersonChoice(target.key(), label, selected, icon = Icons.Outlined.Groups, tint = FamilyTint)
     }
 }
 
@@ -312,6 +304,10 @@ private fun DeleteButton(title: String, isOccurrence: Boolean, enabled: Boolean,
     }
 }
 
+/** « Toute la famille » and « Foyer »: the yellow and the blue of [FamPastels] (AUDIT-12). */
+private val FamilyTint = FamPastels[4]
+private val HouseholdTint = FamPastels[0]
+
 /** The note stays folded behind « Ajouter une note » until it is used (audit DESIGN du 15/11). */
 @Composable
 private fun NoteField(
@@ -322,18 +318,12 @@ private fun NoteField(
 ) {
     var open by rememberSaveable { mutableStateOf(false) }
     if (!open && form.note.isEmpty()) {
-        OutlinedButton(
+        FamButton(
+            stringResource(R.string.event_note_add),
             onClick = { open = true },
-            // A cream pill on the photo (maquette formulaire-evenement-v2).
-            shape = FamRadius.Circle,
-            border = BorderStroke(1.5.dp, GlassColors.Line),
-            colors = ButtonDefaults.outlinedButtonColors(containerColor = GlassColors.Cream, contentColor = GlassColors.Brown),
-            modifier = Modifier.heightIn(min = 56.dp),
-        ) {
-            Icon(Icons.Outlined.Add, contentDescription = null)
-            Spacer(Modifier.width(8.dp))
-            Text(stringResource(R.string.event_note_add), fontWeight = FontWeight.Bold)
-        }
+            kind = FamButtonKind.Secondary,
+            leading = "＋",
+        )
         return
     }
     FormTile(Icons.AutoMirrored.Outlined.Notes, stringResource(R.string.event_note)) {
