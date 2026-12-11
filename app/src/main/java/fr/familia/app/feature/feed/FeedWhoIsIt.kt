@@ -152,7 +152,7 @@ class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
                         style = androidx.compose.ui.text.TextStyle(
                             fontSize = 64.sp,
                             fontWeight = FontWeight.Black,
-                            shadow = androidx.compose.ui.graphics.Shadow(fr.familia.app.core.theme.FamGazette.TextShadow, androidx.compose.ui.geometry.Offset(0f, 2f), 8f),
+                            shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.30f), androidx.compose.ui.geometry.Offset(0f, 2f), 8f),
                         ),
                         modifier = Modifier.align(Alignment.Center).clearAndSetSemantics { },
                     )

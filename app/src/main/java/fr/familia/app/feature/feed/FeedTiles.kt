@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
-import fr.familia.app.core.theme.FamGazette
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.ui.MemberAvatar
 
@@ -101,7 +100,7 @@ private fun WishLine(wish: String, first: Boolean) {
             .heightIn(min = 36.dp)
             .then(if (first) Modifier else Modifier.topLine(LocalGazettePalette.current.thinRule)),
     ) {
-        Box(Modifier.size(9.dp).clip(CircleShape).background(FamGazette.Bullet))
+        Box(Modifier.size(9.dp).clip(CircleShape).background(Fam.Highlight))
         Box(Modifier.size(10.dp))
         Text(wish, color = LocalGazettePalette.current.text, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }

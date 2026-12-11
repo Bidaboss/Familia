@@ -62,8 +62,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.core.model.Member
-import fr.familia.app.core.theme.FamGazette
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamGazetteShapes
+import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.ui.LocalMemberPhotos
 
 /*
@@ -75,13 +76,13 @@ import fr.familia.app.core.ui.LocalMemberPhotos
 /** The three colors of band (spec §2), white text on each. Never gold nor violet. */
 enum class GazetteBand(val color: Color) {
     /** What a member publishes. */
-    Member(FamGazette.Terracotta),
+    Member(Fam.BandTerracotta),
 
     /** Image du jour, Défi du mois, the trip. */
-    Auto(FamGazette.Blue),
+    Auto(Fam.BandBlue),
 
     /** The memories. */
-    Memory(FamGazette.Green),
+    Memory(Fam.BandGreen),
 }
 
 /** The colors of the body and of the foot (spec §7; the app stays light, AUDIT-1 of 03/12). */
@@ -101,17 +102,17 @@ data class GazettePalette(
 ) {
     companion object {
         val Light = GazettePalette(
-            body = FamGazette.Body,
-            text = FamGazette.Text,
-            softText = FamGazette.SoftText,
-            rule = FamGazette.Rule,
-            thinRule = FamGazette.ThinRule,
-            commentText = FamGazette.CommentText,
-            reactionsPill = FamGazette.ReactionsPill,
-            reactionsInk = FamGazette.ReactionsInk,
-            link = FamGazette.Link,
-            chip = FamGazette.Chip,
-            chipEdge = FamGazette.ChipEdge,
+            body = Fam.Cream,
+            text = Fam.Ink,
+            softText = Fam.InkSoft,
+            rule = Fam.Line,
+            thinRule = Fam.Line,
+            commentText = Fam.Ink,
+            reactionsPill = Fam.Sand,
+            reactionsInk = Fam.InkSoft,
+            link = Fam.Accent,
+            chip = Fam.Surface,
+            chipEdge = Fam.Filet,
         )
     }
 }
@@ -164,7 +165,7 @@ fun GazetteTile(
     Column(
         modifier
             .fillMaxWidth()
-            .shadow(elevation = 8.dp, shape = TileShape, ambientColor = FamGazette.Shadow, spotColor = FamGazette.Shadow)
+            .shadow(elevation = 8.dp, shape = TileShape, ambientColor = Color.Black.copy(alpha = 0.28f), spotColor = Color.Black.copy(alpha = 0.28f))
             .clip(TileShape)
             .background(palette.body)
             .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier),
@@ -188,7 +189,7 @@ fun GazetteBody(modifier: Modifier = Modifier, content: @Composable ColumnScope.
     Column(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp), content = content)
 }
 
-private val BandShadow = Shadow(FamGazette.TextShadow, Offset(0f, 2f), 6f)
+private val BandShadow = Shadow(Color.Black.copy(alpha = 0.30f), Offset(0f, 2f), 6f)
 
 /**
  * The band of a member's publication (spec §3): at least 68 high and no maximum; the round avatar of
@@ -305,7 +306,7 @@ fun GazetteLightBand(title: String, label: String?, emoji: String, band: Gazette
 fun GazetteLabel(label: String, modifier: Modifier = Modifier) {
     Text(
         label,
-        color = FamGazette.LabelInk,
+        color = Fam.Ink,
         fontSize = 14.sp,
         fontWeight = FontWeight.Black,
         maxLines = 1,
@@ -313,7 +314,7 @@ fun GazetteLabel(label: String, modifier: Modifier = Modifier) {
         softWrap = false,
         modifier = modifier
             .clip(FamGazetteShapes.Label)
-            .background(FamGazette.Label)
+            .background(Fam.BandLabel)
             .padding(horizontal = 9.dp, vertical = 2.dp),
     )
 }
@@ -325,7 +326,7 @@ private fun RowScope.BandEmoji(emoji: String, size: Int) {
 
 /** The pastel of a member without a photo, always the same for them. */
 internal fun gazettePastel(memberId: String): Pair<Color, Color> =
-    FamGazette.Pastels[Math.floorMod(memberId.hashCode(), FamGazette.Pastels.size)]
+    FamPastels[Math.floorMod(memberId.hashCode(), FamPastels.size)] to Fam.Ink
 
 /**
  * The round avatar of 58 in a band (spec §3): the member's photo, or their pastel and dark initial,
@@ -338,7 +339,7 @@ fun GazetteAvatar(member: Member?, name: String) {
         .size(58.dp)
         .shadow(3.dp, CircleShape)
         .clip(CircleShape)
-        .border(3.dp, FamGazette.AvatarRim, CircleShape)
+        .border(3.dp, Fam.Cream, CircleShape)
         .clearAndSetSemantics { }
     if (photo != null) {
         Box(modifier) {
@@ -511,7 +512,7 @@ internal fun GazetteMemberFoot(
 }
 
 /** The foot of a member's tile: the pill of reactions on the right (spec §6). */
-private val GazetteTicketBar = FeedBarLook(pill = FamGazette.ReactionsPill, ink = FamGazette.Text, textInk = FamGazette.Text, ticket = true)
+private val GazetteTicketBar = FeedBarLook(pill = Fam.Sand, ink = Fam.Ink, textInk = Fam.Ink, ticket = true)
 
 /**
  * A member's publication as a « ticket » v2 (spec §3, §5, §6): the terracotta band with the avatar,
@@ -560,7 +561,7 @@ fun GazetteMosaic(paths: List<String>, modifier: Modifier = Modifier) {
         Box(m) {
             StorageImage(paths[index], null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
             if (index == 3 && more > 0) {
-                Box(Modifier.matchParentSize().background(FamGazette.MosaicVeil), contentAlignment = Alignment.Center) {
+                Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
                     Text("+$more", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
                 }
             }
@@ -638,9 +639,9 @@ fun GazetteProgress(fraction: Float, modifier: Modifier = Modifier) {
             .fillMaxWidth()
             .height(10.dp)
             .clip(FamGazetteShapes.Bar)
-            .background(FamGazette.Track),
+            .background(Fam.Line),
     ) {
-        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().background(FamGazette.Blue))
+        Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().background(Fam.BandBlue))
     }
 }
 

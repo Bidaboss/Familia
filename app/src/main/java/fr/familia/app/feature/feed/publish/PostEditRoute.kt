@@ -32,7 +32,7 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.FamiliaApplication
 import fr.familia.app.R
-import fr.familia.app.core.theme.PublishColors
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.place.AndroidPlaceLocator
@@ -156,7 +156,7 @@ fun PostEditSheet(
         shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp),
         containerColor = SheetCream,
         contentColor = SheetBrown,
-        dragHandle = { BottomSheetDefaults.DragHandle(width = 40.dp, height = 5.dp, color = PublishColors.Ink) },
+        dragHandle = { BottomSheetDefaults.DragHandle(width = 40.dp, height = 5.dp, color = Fam.Ink) },
     ) {
         // A light sheet whatever the theme, like the prototype.
         PaperTheme {
