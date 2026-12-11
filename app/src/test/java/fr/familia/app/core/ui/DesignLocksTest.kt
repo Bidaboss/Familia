@@ -74,6 +74,7 @@ class DesignLocksTest {
         val GLASS_FORMS = listOf(
             "fr/familia/app/feature/events/edit/EventEditScreen.kt",
             "fr/familia/app/feature/expenses/ExpenseEditScreen.kt",
+            "fr/familia/app/feature/members/edit/MemberEditScreen.kt",
             "fr/familia/app/feature/members/profile/FicheParts.kt",
             "fr/familia/app/feature/trips/TripFormParts.kt",
             "fr/familia/app/feature/trips/edit/TripEditScreen.kt",
