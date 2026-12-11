@@ -212,6 +212,7 @@ class DayTraceService : Service() {
             .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
             .putExtra(FamiliaMessagingService.EXTRA_TRIP_ID, session.tripId)
             .putExtra(FamiliaMessagingService.EXTRA_FAMILY_ID, session.familyId)
+            .putExtra(FamiliaMessagingService.EXTRA_TRACE_DAY, session.day.toString())
         return PendingIntent.getActivity(this, code, open, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
     }
 

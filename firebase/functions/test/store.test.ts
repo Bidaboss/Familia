@@ -110,6 +110,8 @@ test('removing a member deletes their answers, bags, alerts, trip documents, voi
   await db.doc('trips/corse/documents/d2').set({ ownerId: 'noe', file: 'd2.pdf' });
   await db.doc('trips/corse/traces/2027-07-12_ines').set({ memberId: 'ines', day: '2027-07-12', points: '41.9,8.7,600' });
   await db.doc('trips/corse/traces/2027-07-12_noe').set({ memberId: 'noe', day: '2027-07-12', points: '41.9,8.7,600' });
+  await db.doc('trips/corse/sharedTraces/2027-07-12_ines').set({ memberId: 'ines', line: '41.9,8.7' });
+  await db.doc('trips/corse/sharedTraces/2027-07-12_noe').set({ memberId: 'noe', line: '41.9,8.7' });
   await db.doc('trips/corse/traces/2027-07-13_ines').set({ day: '2027-07-13', points: '41.9,8.7,600' });
   await db.doc('trips/corse/traces/2027-07-14_ines').set({ memberId: 'noe', day: '2027-07-14', points: '41.9,8.7,600' });
   await db.doc('tripPhotoBursts/corse').set({ counts: { ines: 2, noe: 1 } });
@@ -140,6 +142,8 @@ test('removing a member deletes their answers, bags, alerts, trip documents, voi
   assert.equal((await db.doc('trips/corse/documents/d2').get()).exists, true);
   assert.equal((await db.doc('trips/corse/traces/2027-07-12_ines').get()).exists, false);
   assert.equal((await db.doc('trips/corse/traces/2027-07-13_ines').get()).exists, false);
+  assert.equal((await db.doc('trips/corse/sharedTraces/2027-07-12_ines').get()).exists, false);
+  assert.equal((await db.doc('trips/corse/sharedTraces/2027-07-12_noe').get()).exists, true);
   assert.equal((await db.doc('trips/corse/traces/2027-07-14_ines').get()).exists, false);
   assert.equal((await db.doc('trips/corse/traces/2027-07-12_noe').get()).exists, true);
   assert.deepEqual((await db.doc('tripPhotoBursts/corse').get()).get('counts'), { noe: 1 });

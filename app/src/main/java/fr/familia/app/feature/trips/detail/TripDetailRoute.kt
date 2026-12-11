@@ -65,6 +65,8 @@ fun TripDetailRoute(
     onOpenEnrich: (() -> Unit)? = null,
     /** The page of a place programmed under a destination (récit 103, règle 19). */
     onOpenPlace: (placeId: String) -> Unit = {},
+    /** Récit 151: « Mon tracé » of a day (écran E). */
+    onOpenTrace: (day: java.time.LocalDate) -> Unit = {},
     /** A new accommodation, restaurant or spot under the destination [stepId] (règle 20). */
     onAddPlace: (stepId: String, kind: TripPlaceKind, day: java.time.LocalDate?) -> Unit = { _, _, _ -> },
     /** A new destination or transport from a « + » of « Le trajet », starting on [day] (DESIGN-99 A). */
@@ -362,6 +364,7 @@ fun TripDetailRoute(
                 today = shown.today,
                 tripEnd = shown.trip.endDate,
                 place = placeName.orEmpty(),
+                onOpen = { onOpenTrace(shown.today) },
             )
         } else {
             null

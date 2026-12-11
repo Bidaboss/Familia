@@ -1007,7 +1007,11 @@ Fichier dans Storage : `trips/{tripId}/documents/{ownerId}/{file}`, 5 Mo au plus
 
 ### `trips/{tripId}/traces/{day}_{memberId}` (récit 151, « Tracer ma journée »)
 
-Un document par personne et par jour du voyage, jamais un par minute : `memberId`, `day` (AAAA-MM-JJ), `points` (un seul texte « lat,lng,minute;… », 5 décimales, la minute du jour ; 60 000 signes au plus), `km`, `startMinute` (la minute du début, « Depuis 9 h 12 »), `updatedAt`. Les points sont gardés sur le téléphone (`filesDir/traces/`) et envoyés par lots de 10, toute la journée chaque fois, puis à l'arrêt. Privé : seul son auteur le lit, l'écrit et le supprime (pour de bon), même l'admin principal ne le lit pas ; seuls ceux qui partent en écrivent, l'appli ne le propose qu'aux adultes. Un tracé partagé (lot 2) sera une copie sans les heures. Tests : `firebase/tests/tripTraces.test.mjs`.
+Un document par personne et par jour du voyage, jamais un par minute : `memberId`, `day` (AAAA-MM-JJ), `points` (un seul texte « lat,lng,minute;… », 5 décimales, la minute du jour ; 60 000 signes au plus), `km`, `startMinute` (la minute du début, « Depuis 9 h 12 »), `updatedAt`. Les points sont gardés sur le téléphone (`filesDir/traces/`) et envoyés par lots de 10, toute la journée chaque fois, puis à l'arrêt. Privé : seul son auteur le lit, l'écrit et le supprime (pour de bon), même l'admin principal ne le lit pas ; seuls ceux qui partent en écrivent, l'appli ne le propose qu'aux adultes. Le partage en fait une copie, ci-dessous. Tests : `firebase/tests/tripTraces.test.mjs`.
+
+### `trips/{tripId}/sharedTraces/{day}_{memberId}` (récit 151, « Partager mon tracé », écran F)
+
+La copie partagée d'un tracé, sans l'heure de chaque point : `memberId`, `name` (prénom), `day`, `line` (« lat,lng;… », 800 points au plus pris à intervalles réguliers, 30 000 signes au plus), `km`, `fromMinute` et `toMinute` (début et fin), `stops` (30 étapes au plus : `name`, `lat`, `lng`, sans heure), `sharedAt`. Lue par ceux qui suivent le voyage (`readsTripOf` : jamais les invités d'une autre famille), écrite par son auteur seul s'il part, retirée par lui (« Retirer le partage ») ou par l'admin principal. « Supprimer mon tracé » retire la copie puis le tracé. La suppression d'un membre (`deleteMemberData`) efface ses tracés et ses copies. La story et la carte du jour la montreront au lot 3.
 
 ### `trips/{tripId}/places/{placeId}` (récit 103, hébergements, restaurants et spots d'une destination)
 

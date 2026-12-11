@@ -77,6 +77,10 @@ class TraceSwitch(
     /** The trace of this trip and day that runs on this phone, or null: off. */
     val live: TraceLive?,
     val onToggle: (Boolean) -> Unit,
+    /** A trace of today is kept on this phone: « Mon tracé du jour » under the switch. */
+    val traced: Boolean = false,
+    /** Opens « Mon tracé » of today (écran E). */
+    val onOpen: () -> Unit = {},
 )
 
 /** What the card « Aujourd'hui » shows (récit 151, maquette écrans A and D). */
@@ -114,7 +118,10 @@ fun TodayCard(content: TodayCardContent, modifier: Modifier = Modifier) {
                 )
             }
         }
-        content.trace?.let { TraceRow(it) }
+        content.trace?.let { trace ->
+            TraceRow(trace)
+            if (trace.live == null && trace.traced) SeeTraceRow(trace.onOpen)
+        }
         content.places.forEachIndexed { i, place ->
             if (i > 0 || content.trace != null) Box(Modifier.fillMaxWidth().padding(start = 16.dp).height(1.dp).background(Line))
             PlaceRow(place) { content.onOpenPlace(place.id) }
@@ -123,22 +130,34 @@ fun TodayCard(content: TodayCardContent, modifier: Modifier = Modifier) {
     }
 }
 
-/** Écran A (off) and D (« Trace en cours », the point pulsing): the whole line is the switch, 56 dp. */
+/**
+ * Écran A (off): the whole line is the switch, 56 dp. Écran D (« Trace en cours », the point
+ * pulsing): the line opens « Mon tracé » of the moment, the switch at its end stops the trace.
+ */
 @Composable
 internal fun TraceRow(trace: TraceSwitch) {
     val on = trace.live != null
     val label = stringResource(R.string.trace_switch_label)
     val state = stringResource(if (on) R.string.trace_switch_on else R.string.trace_switch_off)
+    val see = stringResource(R.string.trace_notification_see)
+    val running = stringResource(R.string.trace_running_title)
     Row(
         Modifier
             .fillMaxWidth()
             .background(if (on) RunningBand else Color.Transparent)
             .heightIn(min = 64.dp)
-            .toggleable(value = on, role = Role.Switch, onValueChange = trace.onToggle)
-            .semantics(mergeDescendants = true) {
-                contentDescription = label
-                stateDescription = state
-            }
+            .then(
+                if (on) {
+                    Modifier.clickable(role = Role.Button, onClickLabel = see, onClick = trace.onOpen)
+                } else {
+                    Modifier
+                        .toggleable(value = false, role = Role.Switch, onValueChange = trace.onToggle)
+                        .semantics(mergeDescendants = true) {
+                            contentDescription = label
+                            stateDescription = state
+                        }
+                },
+            )
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -148,9 +167,9 @@ internal fun TraceRow(trace: TraceSwitch) {
                 Text("📍", fontSize = 16.sp, modifier = Modifier.clearAndSetSemantics {})
             }
         }
-        Column(Modifier.weight(1f).clearAndSetSemantics {}) {
+        Column(Modifier.weight(1f).then(if (on) Modifier.semantics(mergeDescendants = true) { contentDescription = running } else Modifier.clearAndSetSemantics {})) {
             Text(
-                if (on) stringResource(R.string.trace_running_title) else label,
+                if (on) running else label,
                 fontSize = 15.sp,
                 fontWeight = FontWeight.ExtraBold,
                 color = if (on) RunningInk else Ink,
@@ -167,8 +186,24 @@ internal fun TraceRow(trace: TraceSwitch) {
                 color = if (on) RunningInk else InkSoft,
             )
         }
-        // 48 dp to touch (maquette A): the line around it already answers the touch.
-        Box(Modifier.size(48.dp).clearAndSetSemantics {}, contentAlignment = Alignment.Center) {
+        // Off, 48 dp inside a line that answers the touch; on, the switch alone stops the trace (56 dp).
+        Box(
+            Modifier
+                .size(if (on) 56.dp else 48.dp)
+                .then(
+                    if (on) {
+                        Modifier
+                            .toggleable(value = true, role = Role.Switch, onValueChange = trace.onToggle)
+                            .semantics {
+                                contentDescription = label
+                                stateDescription = state
+                            }
+                    } else {
+                        Modifier.clearAndSetSemantics {}
+                    },
+                ),
+            contentAlignment = Alignment.Center,
+        ) {
             Switch(
                 checked = on,
                 onCheckedChange = null,
@@ -179,8 +214,26 @@ internal fun TraceRow(trace: TraceSwitch) {
                     uncheckedBorderColor = Line,
                     uncheckedThumbColor = Color.White,
                 ),
+                modifier = Modifier.clearAndSetSemantics {},
             )
         }
+    }
+}
+
+/** « 🗺 Mon tracé du jour », under the switch once the trace of today has stopped. */
+@Composable
+private fun SeeTraceRow(onOpen: () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(start = 16.dp).height(1.dp).background(Line))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(role = Role.Button, onClick = onOpen)
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(stringResource(R.string.trace_see_today), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Fam.TripBlue, modifier = Modifier.weight(1f))
+        Text("›", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = InkSoft, modifier = Modifier.clearAndSetSemantics {})
     }
 }
 

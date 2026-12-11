@@ -91,9 +91,19 @@ class TraceStore(context: Context) {
         if (firstMinute(session) == null) prefs.edit().putInt(fileName(session) + ":start", session.startMinute).apply()
     }
 
-    fun points(session: TraceSession): List<TracePoint> {
-        val file = File(folder, fileName(session))
+    fun points(session: TraceSession): List<TracePoint> = points(session.familyId, session.tripId, session.day, session.memberId)
+
+    /** The points kept on this phone for that day (écran E), empty if it traced elsewhere. */
+    fun points(familyId: String, tripId: String, day: LocalDate, memberId: String): List<TracePoint> {
+        val file = File(folder, fileName(familyId, tripId, day, memberId))
         return if (file.exists()) DayTrace.decode(file.readLines().joinToString(";")) else emptyList()
+    }
+
+    /** « Supprimer mon tracé »: the points of that day go from the phone too. */
+    fun forget(familyId: String, tripId: String, day: LocalDate, memberId: String) {
+        val name = fileName(familyId, tripId, day, memberId)
+        File(folder, name).delete()
+        prefs.edit().remove("$name:start").apply()
     }
 
     fun append(session: TraceSession, point: TracePoint) {
@@ -109,7 +119,9 @@ class TraceStore(context: Context) {
         }
     }
 
-    private fun fileName(s: TraceSession) = "${s.familyId}_${s.tripId}_${s.day}_${s.memberId}.txt"
+    private fun fileName(s: TraceSession) = fileName(s.familyId, s.tripId, s.day, s.memberId)
+
+    private fun fileName(familyId: String, tripId: String, day: LocalDate, memberId: String) = "${familyId}_${tripId}_${day}_$memberId.txt"
 
     private companion object {
         const val KEY_EXPLAINED = "explained"

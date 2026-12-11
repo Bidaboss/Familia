@@ -136,6 +136,8 @@ class FamiliaMessagingService : FirebaseMessagingService() {
         const val EXTRA_TRIP_ID = "tripId"
         /** Voyage partagé (DEV-9): the family of the trip, for a follower from another family. */
         const val EXTRA_TRIP_FAMILY_ID = "tripFamilyId"
+        /** Récit 151: « Voir le tracé » of the trace of that day (« yyyy-MM-dd »), from this phone only. */
+        const val EXTRA_TRACE_DAY = "traceDay"
 
         /** Same key as the `data` of functions/src/weeklyQuestion.ts. */
         const val EXTRA_WEEKLY_QUESTION_ID = "weeklyQuestionId"

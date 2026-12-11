@@ -89,6 +89,10 @@ data class TripPackingDestination(val tripId: String, val open: String? = null)
 @Serializable
 data class TripStoriesDestination(val tripId: String, val share: Boolean = false)
 
+/** « Mon tracé » of [day] (« yyyy-MM-dd ») in [tripId] (récit 151, écran E): the line, the steps, « Partager ». */
+@Serializable
+data class TripTraceDestination(val tripId: String, val day: String)
+
 /** The page of the place [placeId] of [tripId] (récit 103): an accommodation, a restaurant or a spot. */
 @Serializable
 data class TripPlaceDestination(val tripId: String, val placeId: String)
