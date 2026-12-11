@@ -81,6 +81,7 @@ import androidx.media3.ui.PlayerView
 import fr.familia.app.R
 import fr.familia.app.core.video.VideoCache
 import fr.familia.app.core.data.FAMILY_ZONE
+import fr.familia.app.core.data.SharedTrace
 import fr.familia.app.core.data.GazetteReactions
 import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.photo.LocalPhotoStorage
@@ -97,6 +98,8 @@ import fr.familia.app.feature.feed.FeedSocialEnv
 import fr.familia.app.feature.feed.member
 import fr.familia.app.feature.feed.rememberDetailComments
 import fr.familia.app.feature.trips.list.talkBackOn
+import fr.familia.app.feature.trips.trace.SharedTraces
+import fr.familia.app.feature.trips.trace.TraceStoryStage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.catch
@@ -135,9 +138,11 @@ fun StoryViewer(
     env: FeedSocialEnv?,
     onClose: () -> Unit,
     startAt: Int = 0,
+    /** Récit 151, écran G: the traces shared that day, the last image of the story. */
+    traces: List<SharedTrace> = emptyList(),
 ) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        StoryViewerContent(shown, context, env, onClose, startAt)
+        StoryViewerContent(shown, context, env, onClose, startAt, traces = traces)
     }
 }
 
@@ -152,6 +157,8 @@ fun StoryViewerContent(
     startAt: Int = 0,
     /** False in the screenshots: nothing moves on by itself. */
     autoPlay: Boolean = true,
+    /** Récit 151, écran G: the traces shared that day, shown after the photos and videos. */
+    traces: List<SharedTrace> = emptyList(),
 ) {
     run {
         val android = LocalContext.current
@@ -164,16 +171,20 @@ fun StoryViewerContent(
         }
         LaunchedEffect(shown.key, shown.size) { StorySeen.mark(android, shown.key, shown.size) }
         val talkBack = remember(android) { talkBackOn(android) } || !autoPlay
+        // The traces shared of the day come last, one image for all (écran G).
+        val dayTraces = remember(traces, shown.day) { SharedTraces.ofDay(traces, shown.day) }
+        val pages = elements.size + if (dayTraces.isEmpty()) 0 else 1
         var index by rememberSaveable(shown.key) { mutableIntStateOf(startAt.coerceIn(elements.indices)) }
-        val at = index.coerceIn(elements.indices)
-        val element = elements[at]
+        val at = index.coerceIn(0, pages - 1)
+        // Null: the image of the traces.
+        val element = elements.getOrNull(at)
         var restart by remember { mutableIntStateOf(0) }
         var progress by remember(at, restart) { mutableFloatStateOf(0f) }
         var held by remember { mutableStateOf(false) }
         var commenting by rememberSaveable { mutableStateOf(false) }
         var muted by rememberSaveable { mutableStateOf(false) }
         var pulled by remember { mutableFloatStateOf(0f) }
-        val count by rememberUpdatedState(elements.size)
+        val count by rememberUpdatedState(pages)
         val paused = held || commenting
         val pausedNow by rememberUpdatedState(paused)
         fun next() {
@@ -183,7 +194,7 @@ fun StoryViewerContent(
             if (index > 0) index-- else restart++
         }
         // A photo: 5 s, the bar filling with the time; a held finger or the comments stop it.
-        if (element is StoryElement.Photo && !talkBack && !LocalInspectionMode.current) {
+        if (element !is StoryElement.Video && !talkBack && !LocalInspectionMode.current) {
             LaunchedEffect(at, restart) {
                 var last = withFrameMillis { it }
                 while (progress < 1f) {
@@ -194,12 +205,16 @@ fun StoryViewerContent(
                 next()
             }
         }
-        val spokenElement = stringResource(
-            if (element is StoryElement.Video) R.string.story_viewer_video_of else R.string.story_viewer_photo_of,
-            at + 1,
-            elements.size,
-            context.member(element.authorId)?.firstName ?: element.authorName,
-        )
+        val spokenElement = if (element == null) {
+            stringResource(R.string.story_viewer_trace_of, at + 1, pages)
+        } else {
+            stringResource(
+                if (element is StoryElement.Video) R.string.story_viewer_video_of else R.string.story_viewer_photo_of,
+                at + 1,
+                pages,
+                context.member(element.authorId)?.firstName ?: element.authorName,
+            )
+        }
         val nextLabel = stringResource(R.string.story_viewer_next)
         val previousLabel = stringResource(R.string.story_viewer_previous)
         Box(
@@ -239,6 +254,7 @@ fun StoryViewerContent(
                     },
             ) {
                 when (element) {
+                    null -> TraceStoryStage(dayTraces, remember(traces) { SharedTraces.colorIndex(traces) }, { context.member(it) })
                     is StoryElement.Photo -> StorageImage(
                         element.imagePath,
                         contentDescription = null,
@@ -270,7 +286,7 @@ fun StoryViewerContent(
                     ),
             )
             Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 12.dp, end = 8.dp, top = 12.dp)) {
-                StoryBars(elements.size, at, progress, Modifier.padding(end = 4.dp))
+                StoryBars(pages, at, progress, Modifier.padding(end = 4.dp))
                 StoryViewerHeader(shown, showMute = element is StoryElement.Video, muted = muted, onMute = { muted = !muted }, onClose = close)
             }
             Column(
@@ -280,8 +296,10 @@ fun StoryViewerContent(
                     .navigationBarsPadding()
                     .padding(start = 14.dp, end = 10.dp, bottom = 16.dp),
             ) {
-                AuthorChip(element, context)
-                Spacer(Modifier.height(12.dp))
+                if (element != null) {
+                    AuthorChip(element, context)
+                    Spacer(Modifier.height(12.dp))
+                }
                 Row(verticalAlignment = Alignment.Bottom) {
                     Text(
                         shown.caption,

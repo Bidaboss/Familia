@@ -214,7 +214,12 @@ class StoryFeedCard(val trip: Trip, val shown: StoryShown, override val at: Inst
                 },
             )
         }
-        if (open) StoryViewer(shown, context, LocalFeedSocialEnv.current, onClose = { open = false })
+        if (open) {
+            val env = LocalFeedSocialEnv.current
+            // Récit 151, écran G: the traces shared that day close the story (read only once it is open).
+            val traces = fr.familia.app.feature.trips.trace.rememberSharedTraces(env?.container, trip.id)
+            StoryViewer(shown, context, env, onClose = { open = false }, traces = traces)
+        }
     }
 }
 

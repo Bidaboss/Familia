@@ -48,6 +48,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.data.SharedTrace
+import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
@@ -90,6 +92,10 @@ class TodayCardContent(
     val trace: TraceSwitch?,
     val places: List<TodayPlace>,
     val onOpenPlace: (String) -> Unit,
+    /** Lot 3 (DESIGN-1): the traces shared today, a map with a line per person. */
+    val shared: List<SharedTrace> = emptyList(),
+    val sharedColors: Map<String, Int> = emptyMap(),
+    val member: (String) -> Member? = { null },
 )
 
 /**
@@ -122,11 +128,15 @@ fun TodayCard(content: TodayCardContent, modifier: Modifier = Modifier) {
             TraceRow(trace)
             if (trace.live == null && trace.traced) SeeTraceRow(trace.onOpen)
         }
+        if (content.shared.isNotEmpty()) {
+            if (content.trace != null) Box(Modifier.fillMaxWidth().padding(start = 16.dp).height(1.dp).background(Line))
+            TodayTraces(content.shared, content.sharedColors, content.member)
+        }
         content.places.forEachIndexed { i, place ->
-            if (i > 0 || content.trace != null) Box(Modifier.fillMaxWidth().padding(start = 16.dp).height(1.dp).background(Line))
+            if (i > 0 || content.trace != null || content.shared.isNotEmpty()) Box(Modifier.fillMaxWidth().padding(start = 16.dp).height(1.dp).background(Line))
             PlaceRow(place) { content.onOpenPlace(place.id) }
         }
-        if (content.places.isNotEmpty() || content.trace != null) Spacer(Modifier.size(4.dp))
+        if (content.places.isNotEmpty() || content.trace != null || content.shared.isNotEmpty()) Spacer(Modifier.size(4.dp))
     }
 }
 

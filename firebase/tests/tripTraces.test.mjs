@@ -130,6 +130,12 @@ describe('a shared trace (écran F)', () => {
     await assertFails(setDoc(ref, shared(ADULT.memberId, { stops: Array.from({ length: 31 }, () => ({ name: 'a', lat: 0, lng: 0 })) })));
   });
 
+  test('no other field: the hour of each point cannot reach the followers (renfort C1)', async () => {
+    const ref = doc(as(env, ADULT), `trips/t1/sharedTraces/${DAY}_${ADULT.memberId}`);
+    await assertFails(setDoc(ref, shared(ADULT.memberId, { points: '45.1,1.2,540' })));
+    await assertSucceeds(setDoc(ref, shared(ADULT.memberId)));
+  });
+
   test('a follower of another family (guest) and a stranger never read it (non-fuite)', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
       await setDoc(doc(ctx.firestore(), `trips/t1/sharedTraces/${DAY}_${ADULT.memberId}`), shared(ADULT.memberId));

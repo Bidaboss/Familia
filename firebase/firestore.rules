@@ -944,8 +944,6 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // A month as AAAA-MM.
-
     // --- Bonnes nouvelles (PRD, récit 32) ----------------------------------------------------------
     //
     // goodNews/{postId}: a short text, one to three photos in Storage (goodNews/{authorId}/{postId}/,
@@ -3433,11 +3431,13 @@ service cloud.firestore {
     // its author without the hour of each point: the line, its km, the hours it began and ended and
     // its steps (names and points, 30 at most). Read by the followers of the trip, as the story of
     // the day (never the guests of another family); its author takes it back (« Retirer le
-    // partage »), the admin principal may remove it. The private trace stays as it is.
+    // partage »), the admin principal may remove it. The private trace stays as it is. No other field
+    // (renfort C1, lot 3): a phone changed by hand could not add the hour of each point for the followers.
     match /{f=**}/trips/{tripId}/sharedTraces/{id} {
       allow read: if readsTripOf(tripId);
       allow delete: if id.matches('.{10}_' + myMemberId()) || isOwner();
-      allow create, update: if isParticipantOf(tripId) && id == nd().day + '_' + myMemberId() && isText(nd().line, 30000) && nd().stops.size() <= 30;
+      allow create, update: if isParticipantOf(tripId) && id == nd().day + '_' + myMemberId() && isText(nd().line, 30000) && nd().stops.size() <= 30
+        && onlyKeys(['memberId', 'name', 'day', 'line', 'km', 'fromMinute', 'toMinute', 'stops', 'sharedAt']);
     }
 
     // --- Carnet de baroudeur (récit 107, règle 38) -------------------------------------------------

@@ -3498,3 +3498,18 @@ Sur un vrai téléphone, après une journée tracée (ou quelques heures avec de
 8. Menu ⋯ « Retirer le partage » : le document `sharedTraces` part, l'écran repasse à « 🔒 privé ».
 9. Menu ⋯ « Supprimer mon tracé » : la fenêtre « Supprimer ton tracé ? » ; « Supprimer » ferme l'écran, les documents `traces` et `sharedTraces` du jour partent, « Mon tracé du jour » disparaît de la carte « Aujourd'hui ». Une trace en cours s'arrête d'abord.
 10. Avec le compte d'un enfant qui part ou d'un suiveur : ni « Tracer ma journée » ni « Mon tracé du jour ». Un autre adulte du voyage n'a que son propre tracé.
+
+## Voyages : tracer ma journée, la story, la carte du jour et le trajet complet (récit 151, 3/3)
+
+Un voyage en cours avec deux adultes qui ont partagé leur tracé du jour, et une story du jour avec au moins une photo. Dans l'APK de test (sans clé Mapbox), les cartes sont un fond bleu ciel avec les lignes.
+
+1. Story du jour (page Stories ou carte de la gazette) : après les photos et vidéos, une dernière image « 🗺 Le tracé du jour » ; la barre du haut compte une case de plus.
+2. Un seul tracé partagé : la carte avec départ, arrivée et étapes numérotées, « 14,2 km · 9 h 12 → 18 h 40 », les étapes en pastilles, le visage et « Lou · 14,2 km ».
+3. Deux tracés partagés : une ligne par personne à sa couleur, sans étapes, et la légende des deux prénoms avec leurs km.
+4. Cette image reste 5 secondes puis la story se ferme ; toucher à gauche revient à la dernière photo. Avec TalkBack : « Tracé du jour, 4 sur 4 », actions Suivante et Précédente.
+5. Aucun tracé partagé ce jour-là : la story est comme avant, sans image de plus.
+6. Page du voyage, carte « Aujourd'hui » : sous « Tracer ma journée », « 🗺 2 tracés partagés aujourd'hui », la carte et la légende ; puis les lieux du jour.
+7. Avec le compte d'un suiveur qui ne part pas : la carte « Aujourd'hui » n'apparaît que si quelqu'un a partagé son tracé aujourd'hui, sans l'interrupteur.
+8. « Retirer le partage » : la ligne disparaît de la carte « Aujourd'hui » et de la story.
+9. Le lendemain du retour (ou en avançant la date du téléphone), écran Stories : « 🗺 Le trajet complet » au-dessus du film de fin, une ligne par personne et par jour, chaque personne de la même couleur tous les jours, et ses km du voyage.
+10. Un invité d'une autre famille qui suit le voyage ne voit aucun tracé (ni story, ni carte, ni trajet).
