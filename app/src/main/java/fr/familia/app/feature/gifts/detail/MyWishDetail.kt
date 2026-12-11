@@ -54,6 +54,7 @@ import fr.familia.app.core.model.GiftOccasion
 import fr.familia.app.core.photo.CoverBanner
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.feature.gifts.PictureOver
@@ -127,7 +128,7 @@ internal fun MyWishDetail(
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Box(Modifier.size(44.dp).clip(CircleShape).background(Fam.Sand), contentAlignment = Alignment.Center) {
-                            Text("🎉", fontSize = 20.sp)
+                            Text("🎉", fontSize = FamSize.Figure)
                         }
                         Text(stringResource(R.string.wish_detail_occasion), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                     }
@@ -219,7 +220,7 @@ private fun LinkCard(url: String) {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Box(Modifier.size(52.dp).clip(FamRadius.SmallShape).background(Fam.Sand), contentAlignment = Alignment.Center) {
-                Text("🔗", fontSize = 22.sp)
+                Text("🔗", fontSize = FamSize.Heading)
             }
             Column(Modifier.weight(1f)) {
                 Text(
@@ -230,7 +231,7 @@ private fun LinkCard(url: String) {
                 )
                 Text(stringResource(R.string.wish_detail_link_mine), style = MaterialTheme.typography.bodyMedium, color = WishLook.Muted)
             }
-            Text("↗", fontSize = 22.sp)
+            Text("↗", fontSize = FamSize.Heading)
         }
     }
 }

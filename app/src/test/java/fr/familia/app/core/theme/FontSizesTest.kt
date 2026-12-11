@@ -36,8 +36,8 @@ class FontSizesTest {
     }
 
     private companion object {
-        /** 11/12 : 629 ; 469 with Accueil et gazette ; 452 with Famille. Lower it in each module PR; never raise it. */
-        const val SIZE_CEILING = 452
+        /** 11/12 : 629 ; 469 with Accueil et gazette ; 452 with Famille ; 446 with Cadeaux. Lower it in each module PR; never raise it. */
+        const val SIZE_CEILING = 446
 
         /** 11/12 : 50. Lower it in each module PR; never raise it. */
         const val BUTTON_CEILING = 50
