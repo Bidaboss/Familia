@@ -34,6 +34,8 @@ object NotificationChannels {
     const val FEEDBACK = "feedback"
     const val JOIN_ME = "joinMe"
     const val CAPSULES = "capsules"
+    /** Tracer ma journée (récit 151): the trace that runs, never a sound; made on the phone, not by the server. */
+    const val TRACE = "trace"
 
     private data class Spec(val id: String, val name: Int, val description: Int, val importance: Int)
 
@@ -67,6 +69,8 @@ object NotificationChannels {
         Spec(WELCOME, R.string.channel_welcome, R.string.channel_welcome_description, NotificationManager.IMPORTANCE_DEFAULT),
         // « Une idée ? Un souci ? » (récit 6 sexies): the answer to one's own request.
         Spec(FEEDBACK, R.string.channel_feedback, R.string.channel_feedback_description, NotificationManager.IMPORTANCE_DEFAULT),
+        // Tracer ma journée (récit 151): the notification that stays while the trace runs, silent.
+        Spec(TRACE, R.string.channel_trace, R.string.channel_trace_description, NotificationManager.IMPORTANCE_LOW),
     )
 
     /**

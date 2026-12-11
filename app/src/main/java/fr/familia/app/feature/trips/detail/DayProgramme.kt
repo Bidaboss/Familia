@@ -416,7 +416,7 @@ private fun ExcursionTag(byShip: Boolean) {
 
 /** The round of colour of a kind of place: yellow for an accommodation, green for a spot, pink for a restaurant. */
 @Composable
-private fun KindRound(kind: TripPlaceKind) {
+internal fun KindRound(kind: TripPlaceKind) {
     val back = when (kind) {
         TripPlaceKind.Lodging -> RoundYellow
         TripPlaceKind.Spot -> RoundGreen

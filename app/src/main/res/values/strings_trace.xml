@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tracer ma journée (récit 151, maquette trace-gps v1). -->
+<resources>
+    <string name="trace_today_title">Aujourd\'hui · %1$s</string>
+    <string name="trace_today_arrived">✓ Bien arrivé</string>
+    <string name="trace_switch_label">Tracer ma journée</string>
+    <string name="trace_switch_subtitle">Privé · un point par minute · jusqu\'à 22 h</string>
+    <string name="trace_switch_on">activé</string>
+    <string name="trace_switch_off">désactivé</string>
+    <string name="trace_running_title">Trace en cours</string>
+    <string name="trace_running_subtitle">Depuis %1$s · %2$s km · privée</string>
+
+    <string name="trace_explain_title">Tracer ta journée</string>
+    <string name="trace_explain_line1">🕘 Ton téléphone note où tu es une fois par minute, seulement quand tu l\'as lancé. Il s\'arrête tout seul à 22 h.</string>
+    <string name="trace_explain_line2">🔒 Ton tracé est à toi. Personne ne le voit tant que tu ne l\'as pas partagé.</string>
+    <string name="trace_explain_line3">🔔 Une notification reste affichée tant que la trace tourne : tu peux l\'arrêter de là.</string>
+    <string name="trace_explain_allow">Autoriser ma position</string>
+    <string name="trace_explain_later">Pas maintenant</string>
+    <string name="trace_exact_title">Il faut ta position exacte</string>
+    <string name="trace_exact_line1">📏 Avec la position « Approximative », ton tracé serait faux, à 1 à 3 km près.</string>
+    <string name="trace_exact_line2">✅ Dans la fenêtre d\'Android, choisis « Exacte », puis « Lorsque vous utilisez l\'appli ».</string>
+
+    <string name="trace_notification_title">Trace de ta journée en cours</string>
+    <string name="trace_notification_text">%1$s km depuis %2$s · s\'arrête à 22 h</string>
+    <string name="trace_notification_see">Voir le tracé</string>
+    <string name="trace_notification_stop">Arrêter</string>
+    <string name="trace_done_title">Ta journée est tracée : %1$s km</string>
+    <string name="trace_done_text">Voir mon tracé</string>
+    <string name="trace_battery_title">Trace arrêtée : batterie faible</string>
+    <string name="trace_battery_text">La batterie est passée sous %1$d %%. Ta journée est gardée : %2$s km.</string>
+    <string name="trace_trip_ended_title">Trace arrêtée : le voyage est fini</string>
+    <string name="trace_trip_ended_text">Ta journée est gardée : %1$s km.</string>
+
+    <string name="channel_trace">Trace de ma journée</string>
+    <string name="channel_trace_description">La trace en cours pendant un voyage, et le tracé du soir.</string>
+</resources>

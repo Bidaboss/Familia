@@ -100,7 +100,7 @@ test('deleting an event deletes its answers, and only its answers', async () => 
   assert.equal((await db.collection('events/later/rsvps').get()).size, 1);
 });
 
-test('removing a member deletes their answers, bags, alerts, trip documents, voice notes, phones, settings, reminders, travel places and days of use', async () => {
+test('removing a member deletes their answers, bags, alerts, trip documents, voice notes, traces, phones, settings, reminders, travel places and days of use', async () => {
   await db.doc('trips/corse').set({ title: 'Corse', participantIds: ['ines', 'noe'] });
   await db.doc('trips/corse/bags/ines').set({ items: [{ label: 'Maillot', done: false }] });
   await db.doc('trips/corse/bags/noe').set({ items: [{ label: 'Bonnet', done: true }] });
@@ -108,6 +108,8 @@ test('removing a member deletes their answers, bags, alerts, trip documents, voi
   await db.doc('trips/corse/alerts/noe').set({ authorId: 'noe', authorName: 'Noé' });
   await db.doc('trips/corse/documents/d1').set({ ownerId: 'ines', file: 'd1.pdf' });
   await db.doc('trips/corse/documents/d2').set({ ownerId: 'noe', file: 'd2.pdf' });
+  await db.doc('trips/corse/traces/2027-07-12_ines').set({ memberId: 'ines', day: '2027-07-12', points: '41.9,8.7,600' });
+  await db.doc('trips/corse/traces/2027-07-12_noe').set({ memberId: 'noe', day: '2027-07-12', points: '41.9,8.7,600' });
   await db.doc('tripPhotoBursts/corse').set({ counts: { ines: 2, noe: 1 } });
   await db.doc('members/ines/settings/notifications').set({ dayBeforeReminder: false });
   await db.doc('members/ines/reminders/meal').set({ eventId: 'meal', offsets: ['h1'] });
@@ -134,6 +136,8 @@ test('removing a member deletes their answers, bags, alerts, trip documents, voi
   assert.equal((await db.doc('trips/corse/alerts/noe').get()).exists, true);
   assert.equal((await db.doc('trips/corse/documents/d1').get()).exists, false);
   assert.equal((await db.doc('trips/corse/documents/d2').get()).exists, true);
+  assert.equal((await db.doc('trips/corse/traces/2027-07-12_ines').get()).exists, false);
+  assert.equal((await db.doc('trips/corse/traces/2027-07-12_noe').get()).exists, true);
   assert.deepEqual((await db.doc('tripPhotoBursts/corse').get()).get('counts'), { noe: 1 });
   assert.equal((await db.collection('members/ines/devices').get()).size, 0);
   assert.equal((await db.doc('members/ines/settings/notifications').get()).exists, false);

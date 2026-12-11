@@ -351,6 +351,38 @@ fun TripDetailRoute(
     } else {
         null
     }
+    // Récit 151: « Aujourd'hui » and « Tracer ma journée », for those who go, during the trip; the trace for adults only.
+    val todayCard = if (shown != null && shown.isParticipant && fr.familia.app.feature.trips.trace.DayTrace.offered(shown.trip.startDate, shown.trip.endDate, shown.today, true, true)) {
+        val placeName = stay?.step?.place
+        val traceState = if (currentMember.profile == fr.familia.app.core.model.MemberProfile.Adult) {
+            fr.familia.app.feature.trips.trace.rememberTraceSwitch(
+                tripId = tripId,
+                familyId = container?.openFamilyId ?: fr.familia.app.core.family.FamilyRoot.ROOT_FAMILY,
+                memberId = currentMember.id,
+                today = shown.today,
+                tripEnd = shown.trip.endDate,
+                place = placeName.orEmpty(),
+            )
+        } else {
+            null
+        }
+        traceState?.sheet?.let { sheet ->
+            fr.familia.app.feature.trips.trace.TraceExplainSheet(
+                exact = sheet == fr.familia.app.feature.trips.trace.TraceSheet.Exact,
+                onAllow = traceState.onAllow,
+                onDismiss = traceState.onDismiss,
+            )
+        }
+        fr.familia.app.feature.trips.trace.TodayCardContent(
+            date = shown.today,
+            place = placeName,
+            trace = traceState?.switch,
+            places = remember(places, shown.steps, shown.today) { fr.familia.app.feature.trips.trace.TodayPlaces.of(places, shown.steps, shown.today) },
+            onOpenPlace = onOpenPlace,
+        )
+    } else {
+        null
+    }
     if (page != null && shown != null) {
         androidx.activity.compose.BackHandler { pageStay = null }
         fr.familia.app.feature.trips.map.TripMapBackdrop(
@@ -393,6 +425,7 @@ fun TripDetailRoute(
         // Pastille « À savoir » (03/12): the same screens as the page of a destination.
         onOpenAbout = onOpenAbout,
         stories = storiesEntry,
+        todayCard = todayCard,
         packingCount = packingCount,
         photos = photos,
         photoActions = photoActions,
