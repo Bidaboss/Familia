@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -75,6 +74,7 @@ import fr.familia.app.core.photo.FullScreenPhotos
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.video.VideoPlayerSheet
 import fr.familia.app.core.video.VideoThumbnail
@@ -161,7 +161,6 @@ class PostFeedCard(
         var removing by remember(post.id) { mutableStateOf(false) }
         // The scope of the card, not of a dialog: closing the dialog never stops the removal.
         val scope = rememberCoroutineScope()
-        val toast = LocalContext.current
         val stopFailed = stringResource(R.string.gazette_post_place_stop_failed)
         // « Arrêter »: the point goes at once, the town stays (« était à Clairval »).
         val stopSharing: (String) -> Unit = { label ->
@@ -171,7 +170,7 @@ class PostFeedCard(
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    Toast.makeText(toast, stopFailed, Toast.LENGTH_LONG).show()
+                    AppMessages.say(stopFailed)
                 }
             }
         }
@@ -187,7 +186,7 @@ class PostFeedCard(
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
-                        Toast.makeText(toast, countFailed, Toast.LENGTH_LONG).show()
+                        AppMessages.say(countFailed)
                     }
                 }
             }
@@ -253,7 +252,7 @@ class PostFeedCard(
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
-                            Toast.makeText(toast, failed, Toast.LENGTH_LONG).show()
+                            AppMessages.say(failed)
                         }
                     }
                 },

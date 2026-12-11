@@ -98,7 +98,7 @@ fun CustodyPill(custody: Custody, where: CustodyWhere, modifier: Modifier = Modi
                 custodySource(where),
                 color = if (with) PillGreenInk else PillLilacInk,
                 fontWeight = FontWeight.Bold,
-                fontSize = 12.sp,
+                fontSize = 14.sp,
                 textAlign = TextAlign.Center,
             )
         }
@@ -240,7 +240,7 @@ fun CustodyDaysRow(custody: Custody, dates: List<LocalDate>, today: LocalDate, n
                     date.format(LETTER).replace(".", "").take(1).uppercase(Locale.FRANCE),
                     color = GlassColors.Brown,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     modifier = Modifier.clearAndSetSemantics { },
                 )
                 Text(date.dayOfMonth.toString(), color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.clearAndSetSemantics { })
@@ -249,11 +249,11 @@ fun CustodyDaysRow(custody: Custody, dates: List<LocalDate>, today: LocalDate, n
                         if (with) "🏠 $withShort" else withoutShort,
                         color = CustodyGoldInk,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 12.sp,
+                        fontSize = 14.sp,
                         maxLines = 1,
                         modifier = Modifier.clearAndSetSemantics { },
                     )
-                    with -> Text("🏠", fontSize = 12.sp, modifier = Modifier.clearAndSetSemantics { })
+                    with -> Text("🏠", fontSize = 14.sp, modifier = Modifier.clearAndSetSemantics { })
                 }
             }
         }

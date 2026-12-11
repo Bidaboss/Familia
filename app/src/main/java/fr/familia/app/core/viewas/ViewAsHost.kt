@@ -2,7 +2,6 @@ package fr.familia.app.core.viewas
 
 import android.os.Handler
 import android.os.Looper
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -31,7 +30,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -46,6 +44,7 @@ import fr.familia.app.core.model.isOwner
 import fr.familia.app.core.theme.FamiliaTheme
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
+import fr.familia.app.core.ui.AppMessages
 
 /**
  * « Voir comme » (PRD, rôles): the admin principal picks a member in Administration, and the app
@@ -86,18 +85,17 @@ fun ViewAsHost(
         CompositionLocalProvider(LocalViewAs provides control) { content(container, me) }
         return
     }
-    val context = LocalContext.current
     val readOnly = stringResource(R.string.view_as_read_only)
-    val viewContainer = remember(container, context, me.id, viewed.id) {
+    val viewContainer = remember(container, me.id, viewed.id) {
         val main = Handler(Looper.getMainLooper())
-        val guard = ViewAsGuard { main.post { Toast.makeText(context.applicationContext, readOnly, Toast.LENGTH_SHORT).show() } }
+        val guard = ViewAsGuard { main.post { AppMessages.say(readOnly) } }
         ViewAsContainer(container, guard, me.id, viewed.id)
     }
     val control = ViewAsControl(viewed = viewed, stop = { viewedId = null }, readerId = me.id)
     // Back on the first screen would close Familia, and opening it again shows the admin's own app:
     // here it only says where « Quitter » is. The screens' own back comes first (added after this one).
     val backHint = stringResource(R.string.view_as_back_hint)
-    BackHandler { Toast.makeText(context, backHint, Toast.LENGTH_SHORT).show() }
+    BackHandler { AppMessages.say(backHint) }
     Column(Modifier.fillMaxSize()) {
         ViewAsBanner(viewed.firstName, onQuit = { viewedId = null }, modifier = Modifier.statusBarsPadding())
         // A new app for each member looked at: its own screens, back stack and state.

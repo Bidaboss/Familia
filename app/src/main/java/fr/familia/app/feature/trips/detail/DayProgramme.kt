@@ -174,7 +174,7 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
 }
 
 /** The column of the dates on the thread (ajouter-pastilles D): as wide as the rounds of « Le trajet » and their gap, the thread in its middle. */
-internal val DATE_RAIL = 56.dp
+internal val DATE_RAIL = 64.dp
 private val RAIL_X = 24.dp
 private val RailThread = Color(0xFFB8C7D0)
 private val RailDate = Fam.InkSoft
@@ -231,14 +231,14 @@ private fun DayRow(
     ) {
         Column(Modifier.width(DATE_RAIL).padding(top = 6.dp).semantics(mergeDescendants = true) { contentDescription = said; heading() }) {
             Column(Modifier.background(TripPathColors.Sky).padding(2.dp)) {
-                Text(railDate(day.date), fontSize = 12.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, color = RailDate, maxLines = 1, softWrap = false)
-                Text(stringResource(R.string.day_rail_number, day.number), fontSize = 12.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold, color = RailNumber)
+                Text(railDate(day.date), fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = RailDate, maxLines = 1, softWrap = false)
+                Text(stringResource(R.string.day_rail_number, day.number), fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = RailNumber)
             }
             Box(Modifier.padding(start = RAIL_X + 1.dp - 4.5.dp, top = 6.dp).size(9.dp).clip(CircleShape).background(Knot))
             if (mark != null) {
                 Text(
                     stringResource(mark),
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = MarkInk,
                     maxLines = 1,
@@ -400,12 +400,12 @@ internal fun placeLineDetail(place: TripPlace, kind: String, symbol: String): St
         listOfNotNull(kind, place.durationMinutes?.let(::durationText), place.cost?.let { "${costText(it)} $symbol" }).joinToString(" · ")
     }
 
-/** « ⚓ Du bateau » or « 🏠 À notre façon » under an excursion (récit 138): violet or sand, 10 sp. */
+/** « ⚓ Du bateau » or « 🏠 À notre façon » under an excursion (récit 138): violet or sand, 14 sp (audit 11/12). */
 @Composable
 private fun ExcursionTag(byShip: Boolean) {
     Text(
         stringResource(if (byShip) R.string.excursion_by_ship else R.string.excursion_our_way),
-        fontSize = 12.sp,
+        fontSize = 14.sp,
         lineHeight = 15.sp,
         fontWeight = FontWeight.Bold,
         color = if (byShip) TagViolet else TagSandInk,
@@ -590,7 +590,7 @@ private fun WordLine(access: WordAccess, place: String, onOpen: () -> Unit) {
                     Modifier.size(28.dp).clip(CircleShape).background(WordFace).border(2.dp, Color.White, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(access.author.take(1).uppercase(), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text(access.author.take(1).uppercase(), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                 }
             }
             Text(

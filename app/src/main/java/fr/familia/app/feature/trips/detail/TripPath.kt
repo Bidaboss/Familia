@@ -109,7 +109,7 @@ fun TripDayStrip(days: List<LocalDate>, chosen: LocalDate, today: LocalDate, onC
             ) {
                 val ink = if (isChosen) Color.White else TripPathColors.Ink
                 // The column reads « Jour 3, mardi 17 novembre » as a whole.
-                Text(stringResource(R.string.trip_day_number, index + 1), color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { })
+                Text(stringResource(R.string.trip_day_number, index + 1), color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { })
                 Text(day.format(weekdayShort), color = ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
             }
         }
@@ -137,7 +137,7 @@ fun TripPathIllustration(
     val chosenIndex = days.indexOf(chosen).coerceAtLeast(0)
     val shown = TripDays.window(days.size, chosenIndex)
     val numberStyle = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
-    val labelStyle = TextStyle(color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    val labelStyle = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     Canvas(modifier.fillMaxWidth().height(300.dp).clearAndSetSemantics { }) {
         val sx = size.width / 390f
         val sy = size.height / 420f
