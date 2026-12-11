@@ -12,8 +12,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.core.family.FamilyTag
+import fr.familia.app.core.theme.FamSize
 
 /**
  * Plusieurs familles (récit 145): « ● Famille 2 », in its color, on a card of a member of several
@@ -24,6 +24,6 @@ fun FamilyMark(tag: FamilyTag, modifier: Modifier = Modifier) {
     val color = familyColor(tag.colorIndex)
     Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
         Box(Modifier.size(9.dp).background(color, CircleShape))
-        Text(tag.name, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color)
+        Text(tag.name, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = color)
     }
 }

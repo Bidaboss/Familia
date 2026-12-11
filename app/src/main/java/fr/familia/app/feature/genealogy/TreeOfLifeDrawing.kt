@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.GenealogyTree
@@ -124,7 +125,7 @@ internal fun TreeOfLifeDrawing(
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val pillStyle = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Palette.Label)
+    val pillStyle = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = Palette.Label)
     val couple = stringResource(R.string.tree_of_life_couple)
     val life = remember(tree, density.fontScale) {
         TreeOfLife(tree) { text -> with(density) { measurer.measure(text, pillStyle).size.width.toDp().value } }
@@ -437,7 +438,7 @@ internal fun TreeOfLifeView(
         // On the photo of the Famille tab: white with a shadow, like the other texts on a photo.
         Text(
             stringResource(R.string.tree_of_life_hint),
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             color = if (onPhoto) PhotoSectionText else Color.Unspecified,
             style = if (onPhoto) LocalTextStyle.current.copy(shadow = PhotoSectionShadow) else LocalTextStyle.current,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
