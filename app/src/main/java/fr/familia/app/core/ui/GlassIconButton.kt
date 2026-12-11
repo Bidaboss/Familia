@@ -16,7 +16,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 
 /**
  * [GlassButton] with an icon before its text (« ↻ Revoir la présentation », « 💡 Une idée ? »): white
@@ -45,6 +45,6 @@ fun GlassIconButton(
     ) {
         Icon(icon, contentDescription = null)
         Spacer(Modifier.width(8.dp))
-        Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
+        Text(text, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body, textAlign = TextAlign.Center)
     }
 }

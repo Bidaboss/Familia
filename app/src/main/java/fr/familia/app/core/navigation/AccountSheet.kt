@@ -63,6 +63,7 @@ import fr.familia.app.core.photo.GalleryCopies
 import fr.familia.app.core.photo.GalleryCopySettings
 import fr.familia.app.core.photo.canCopyToGallery
 import fr.familia.app.core.share.canShareApp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.MemberAvatar
@@ -274,8 +275,8 @@ private fun MeCard(member: Member, onClick: (() -> Unit)?) {
     ) {
         Box(Modifier.clearAndSetSemantics { }) { MemberAvatar(member, size = 52.dp) }
         Column(Modifier.weight(1f)) {
-            Text(member.firstName, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(stringResource(R.string.account_profile_sub), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(member.firstName, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Lead, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.account_profile_sub), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Note)
         }
         if (onClick != null) Chevron()
     }
@@ -323,7 +324,7 @@ private fun AccountRow(emoji: String, @StringRes labelRes: Int, onClick: () -> U
     ) {
         Box(Modifier.width(30.dp), contentAlignment = Alignment.Center) { ModuleEmoji(emoji, 20.sp) }
         Spacer(Modifier.width(14.dp))
-        Text(stringResource(labelRes), fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.weight(1f))
+        Text(stringResource(labelRes), fontWeight = FontWeight.Bold, fontSize = FamSize.Body, modifier = Modifier.weight(1f))
         if (checked != null) {
             Switch(checked = checked, onCheckedChange = null)
         } else if (badge) {
@@ -331,7 +332,7 @@ private fun AccountRow(emoji: String, @StringRes labelRes: Int, onClick: () -> U
                 stringResource(R.string.whats_new_new_tag).uppercase(java.util.Locale.FRANCE),
                 color = GlassColors.Brown,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 letterSpacing = 0.5.sp,
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))

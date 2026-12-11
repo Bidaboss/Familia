@@ -45,10 +45,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FormSubmitButton
 
 /** What the eco line and its sheet show: the level now (null when unknown), and whether Android's saver is on. */
@@ -117,13 +117,13 @@ fun EcoLine(modifier: Modifier = Modifier) {
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            Text("🔋", fontSize = 18.sp)
+            Text("🔋", fontSize = FamSize.Title)
             Text(text, color = Fam.Eco, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Box(
                 Modifier.size(28.dp).border(2.dp, Fam.Eco, FamRadius.Circle),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("i", color = Fam.Eco, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                Text("i", color = Fam.Eco, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
             }
         }
     }
@@ -150,7 +150,7 @@ private fun EcoSheet(battery: BatteryNow, onDismiss: () -> Unit) {
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(52.dp).clip(FamRadius.Circle).background(Fam.EcoPale), contentAlignment = Alignment.Center) {
-                    Text("🍃", fontSize = 26.sp)
+                    Text("🍃", fontSize = FamSize.Hero)
                 }
                 Column {
                     Text(

@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import androidx.compose.foundation.layout.height
@@ -41,7 +42,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.sp
 import fr.familia.app.core.data.MemberPhotoRepository
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
@@ -179,7 +179,7 @@ fun InAppUpdateDialogs(
             title = {
                 Text(
                     stringResource(R.string.update_downloading_title),
-                    style = TextStyle(fontFamily = titleFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 22.sp),
+                    style = TextStyle(fontFamily = titleFontFamily, fontWeight = FontWeight.SemiBold, fontSize = FamSize.Heading),
                 )
             },
             text = { DownloadingContent(step.progress, family, me, photoRepository) },
@@ -219,7 +219,7 @@ private fun DownloadingContent(progress: Float, family: Family?, me: Member?, ph
     ) {
         Text(
             stringResource(R.string.update_downloading_line),
-            style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, fontWeight = FontWeight.Bold),
+            style = MaterialTheme.typography.bodyLarge.copy(fontSize = FamSize.Text, fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth(),
@@ -227,7 +227,7 @@ private fun DownloadingContent(progress: Float, family: Family?, me: Member?, ph
         FamilyRound(family, me, photos, modifier = Modifier.clearAndSetSemantics {})
         Text(
             stringResource(R.string.update_downloading_percent, percent),
-            style = TextStyle(fontFamily = titleFontFamily, fontWeight = FontWeight.SemiBold, fontSize = 30.sp),
+            style = TextStyle(fontFamily = titleFontFamily, fontWeight = FontWeight.SemiBold, fontSize = FamSize.Display),
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.semantics { contentDescription = read },
         )
@@ -242,7 +242,7 @@ private fun DownloadingContent(progress: Float, family: Family?, me: Member?, ph
         )
         Text(
             stringResource(R.string.update_downloading_help),
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp),
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note),
             modifier = Modifier.fillMaxWidth(),
         )
     }

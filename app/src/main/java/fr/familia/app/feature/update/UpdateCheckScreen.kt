@@ -31,8 +31,8 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -71,12 +71,12 @@ fun UpdateCheckScreen(
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
             GlassSection(title = null) {
-                Text(stringResource(R.string.update_check_installed, installedVersion), fontSize = 16.sp)
+                Text(stringResource(R.string.update_check_installed, installedVersion), fontSize = FamSize.Body)
                 when (state) {
                     UpdateCheckUiState.Checking -> Row(verticalAlignment = Alignment.CenterVertically) {
                         CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp, color = GlassColors.Brown)
                         Spacer(Modifier.width(12.dp))
-                        Text(stringResource(R.string.update_check_in_progress), fontSize = 16.sp)
+                        Text(stringResource(R.string.update_check_in_progress), fontSize = FamSize.Body)
                     }
                     UpdateCheckUiState.UpToDate ->
                         Outcome(Icons.Outlined.CheckCircle, GlassColors.Green, stringResource(R.string.update_check_up_to_date))

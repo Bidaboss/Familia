@@ -10,8 +10,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.FamSize
 
 /**
  * Récit 148: said once, at the first opening, that the photos of the others now go in the gallery
@@ -25,18 +25,18 @@ fun GalleryCopyIntroDialog(onOk: () -> Unit, onTurnOff: () -> Unit) {
         text = {
             Text(
                 stringResource(R.string.gallery_copy_intro_text),
-                fontSize = 16.sp,
+                fontSize = FamSize.Body,
                 modifier = Modifier.verticalScroll(rememberScrollState()),
             )
         },
         confirmButton = {
             TextButton(onClick = onOk, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.gallery_copy_intro_ok), fontSize = 16.sp)
+                Text(stringResource(R.string.gallery_copy_intro_ok), fontSize = FamSize.Body)
             }
         },
         dismissButton = {
             TextButton(onClick = onTurnOff, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.gallery_copy_intro_off), fontSize = 16.sp)
+                Text(stringResource(R.string.gallery_copy_intro_off), fontSize = FamSize.Body)
             }
         },
     )

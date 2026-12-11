@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 
 /**
  * The small label above a block, in capitals (R1 bis, §1): 13 sp at least, never less, and a
@@ -24,7 +25,7 @@ fun SectionLabel(text: String, modifier: Modifier = Modifier, color: Color = Mat
     }
     Text(
         text = text.uppercase(),
-        style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp, lineHeight = 18.sp, letterSpacing = 0.8.sp),
+        style = MaterialTheme.typography.labelMedium.copy(fontSize = FamSize.Note, lineHeight = 18.sp, letterSpacing = 0.8.sp),
         fontWeight = FontWeight.SemiBold,
         color = color,
         modifier = modifier.semantics { heading() },

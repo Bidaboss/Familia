@@ -52,6 +52,7 @@ import fr.familia.app.core.model.DefiDraft
 import fr.familia.app.core.model.DefiItem
 import fr.familia.app.core.model.DefiSections
 import fr.familia.app.core.model.defiLabel
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.creamGlass
@@ -252,7 +253,7 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(item.draft.emoji, fontSize = 24.sp)
+                        Text(item.draft.emoji, fontSize = FamSize.Large)
                         Column(Modifier.weight(1f)) {
                             Text(item.draft.title, style = MaterialTheme.typography.titleSmall)
                             item.proposedMonth?.let {
@@ -381,7 +382,7 @@ private fun DefiRow(
                 contentAlignment = Alignment.Center,
             ) { Text("$rank", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold) }
         }
-        Text(item.draft.emoji, fontSize = 26.sp)
+        Text(item.draft.emoji, fontSize = FamSize.Hero)
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -414,6 +415,6 @@ private fun DefiRow(
                 .clickable(onClickLabel = more, onClick = onMenu)
                 .semantics { contentDescription = more },
             contentAlignment = Alignment.Center,
-        ) { Text("⋯", fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+        ) { Text("⋯", fontSize = FamSize.Heading, fontWeight = FontWeight.Bold) }
     }
 }
