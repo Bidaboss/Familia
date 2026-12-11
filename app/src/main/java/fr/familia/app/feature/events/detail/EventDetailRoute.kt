@@ -5,6 +5,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -16,7 +17,11 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.compose.ui.platform.LocalContext
 import fr.familia.app.R
 import fr.familia.app.core.calendar.CalendarEntry
+import fr.familia.app.core.calendar.CalendarPromptSettings
 import fr.familia.app.core.calendar.addToCalendar
+import fr.familia.app.core.calendar.parisNow
+import fr.familia.app.core.calendar.shouldOfferCalendar
+import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.share.eventShare
@@ -67,15 +72,45 @@ fun EventDetailRoute(
     }
     val context = LocalContext.current
     val shown = state as? EventDetailUiState.Success
+    val addShown: (() -> Unit)? = shown?.let { success ->
+        { addToCalendar(context, CalendarEntry.forEvent(success.event, context.getString(R.string.calendar_created_from))) }
+    }
+    // Récit 152: the band after my « Je viens », kept on this phone only; never in « Voir comme ».
+    val viewingAs = LocalViewAs.current.viewed != null
+    val prompt = remember(context, viewingAs) { CalendarPromptSettings(context).takeIf { !viewingAs } }
+    var offerCalendar by rememberSaveable(eventId) { mutableStateOf(false) }
     EventDetailScreen(
         state = state,
-        onAddToCalendar = shown?.let { success ->
-            { addToCalendar(context, CalendarEntry.forEvent(success.event, context.getString(R.string.calendar_created_from))) }
-        },
+        onAddToCalendar = addShown,
         onShare = shown?.let { success ->
             { share(context, eventShare(context, success.event, success.today)) }
         },
-        onAnswer = viewModel::answer,
+        onAnswer = { memberId, status ->
+            viewModel.answer(memberId, status)
+            val forMe = memberId == currentMember.id
+            val event = shown?.event
+            if (prompt != null && event != null && shouldOfferCalendar(status, forMe, event, parisNow(), prompt)) {
+                prompt.markOffered(event.id)
+                offerCalendar = true
+            } else if (forMe && status != RsvpStatus.Yes) {
+                offerCalendar = false // « Peut-être » or « Non » after all: the band goes.
+            }
+        },
+        calendarOffer = if (offerCalendar && addShown != null && prompt != null) {
+            CalendarOffer(
+                onAdd = {
+                    offerCalendar = false
+                    addShown()
+                },
+                onNever = {
+                    prompt.enabled = false
+                    offerCalendar = false
+                },
+                onClose = { offerCalendar = false },
+            )
+        } else {
+            null
+        },
         onRetry = viewModel::retry,
         onEdit = onEdit,
         onBack = onBack,

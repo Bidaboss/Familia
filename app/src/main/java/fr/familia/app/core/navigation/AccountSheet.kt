@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.BuildConfig
 import fr.familia.app.R
+import fr.familia.app.core.calendar.CalendarPromptSettings
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
@@ -154,6 +155,9 @@ fun AccountSheet(
         settings.enabled = galleryOn
         if (galleryOn) GalleryCopies.schedule(appContext, member.id) else GalleryCopies.stop(appContext)
     }
+    // Récit 152: the band after « Je viens », turned back on here after « Ne plus proposer ».
+    val calendarPrompt = remember(appContext, viewingAs) { CalendarPromptSettings(appContext).takeIf { !viewingAs } }
+    var calendarPromptOn by remember(calendarPrompt) { mutableStateOf(calendarPrompt?.enabled ?: false) }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheet,
@@ -185,6 +189,14 @@ fun AccountSheet(
                         // Récit 148: the photos of the others in the gallery, on by default; turned off here.
                         if (galleryCopy != null) {
                             add(AccountItem("🖼️", R.string.gallery_copy_title, { galleryOn = !galleryOn }, checked = galleryOn))
+                        }
+                        if (calendarPrompt != null) {
+                            add(
+                                AccountItem("📆", R.string.calendar_prompt_setting, {
+                                    calendarPromptOn = !calendarPromptOn
+                                    calendarPrompt.enabled = calendarPromptOn
+                                }, checked = calendarPromptOn),
+                            )
                         }
                         // A child has no link (récit 49): the rules refuse it too.
                         if (calendarFeed != null && member.profile == MemberProfile.Adult) {

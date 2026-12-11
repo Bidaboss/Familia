@@ -1,21 +1,10 @@
 {
   "cards": [
     {
-      "id": "photos-dans-la-galerie",
-      "title": "Les photos dans ta galerie",
-      "body": "Les photos des autres s'enregistrent seules dans un dossier Familia de ta galerie, en Wi-Fi. Tu peux l'éteindre dans les réglages."
-    },
-    {
-      "id": "partager-vers-la-gazette",
-      "title": "Publier depuis ta galerie",
-      "body": "Depuis ta galerie, touche Partager puis Familia pour publier tes photos dans la gazette en quelques gestes.",
-      "open": "home"
-    },
-    {
-      "id": "tracer-ma-journee",
-      "title": "Ta journée de voyage sur la carte",
-      "body": "En voyage, trace ta journée avec le GPS : le soir, ton parcours s'affiche sur la carte, et toi seul décides de le partager.",
-      "open": "trips"
+      "id": "agenda-apres-je-viens",
+      "title": "L'agenda après « Je viens »",
+      "body": "Tu réponds « Je viens » ? Familia te propose de l'ajouter à l'agenda de ton téléphone, en un seul toucher.",
+      "open": "planning"
     }
   ]
 }

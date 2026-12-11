@@ -12,9 +12,12 @@ object SharedTraces {
     fun ofDay(traces: List<SharedTrace>, day: LocalDate): List<SharedTrace> =
         traces.filter { it.day == day && it.line.size >= 2 }.distinctBy { it.memberId }.sortedWith(compareBy({ it.name }, { it.memberId }))
 
-    /** The colour of each person, the same on every day of the trip: by the order of their ids. */
-    fun colorIndex(traces: List<SharedTrace>): Map<String, Int> =
-        traces.map { it.memberId }.distinct().sorted().withIndex().associate { (i, id) -> id to i }
+    /**
+     * The colour of each person, the same on every day and every screen of the trip: by the order of
+     * the ids of those who go (a trace is only shared by one of them).
+     */
+    fun colorsOf(participantIds: List<String>): Map<String, Int> =
+        participantIds.distinct().sorted().withIndex().associate { (i, id) -> id to i }
 
     /** The whole route (DESIGN-2): every day shared, by day then person, each a line of its own. */
     fun route(traces: List<SharedTrace>): List<SharedTrace> =

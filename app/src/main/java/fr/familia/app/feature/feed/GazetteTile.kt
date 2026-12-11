@@ -48,7 +48,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -65,7 +64,6 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.FamGazette
 import fr.familia.app.core.theme.FamGazetteShapes
-import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.ui.LocalMemberPhotos
 
 /*
@@ -86,7 +84,7 @@ enum class GazetteBand(val color: Color) {
     Memory(FamGazette.Green),
 }
 
-/** The colors of the body and of the foot, light or dark (spec §7); the bands do not change. */
+/** The colors of the body and of the foot (spec §7; the app stays light, AUDIT-1 of 03/12). */
 @Immutable
 data class GazettePalette(
     val body: Color,
@@ -115,29 +113,15 @@ data class GazettePalette(
             chip = FamGazette.Chip,
             chipEdge = FamGazette.ChipEdge,
         )
-        val Dark = GazettePalette(
-            body = FamGazette.DarkBody,
-            text = FamGazette.DarkText,
-            softText = FamGazette.DarkSoftText,
-            rule = FamGazette.DarkRule,
-            thinRule = FamGazette.DarkRule,
-            commentText = FamGazette.DarkCommentText,
-            reactionsPill = FamGazette.DarkReactionsPill,
-            reactionsInk = FamGazette.DarkReactionsInk,
-            link = FamGazette.DarkLink,
-            chip = FamGazette.DarkChip,
-            chipEdge = FamGazette.DarkChipEdge,
-        )
     }
 }
 
 /** The palette of the tile being drawn. */
 val LocalGazettePalette = staticCompositionLocalOf { GazettePalette.Light }
 
-/** Dark mode follows the cards of the theme, as the other cards of the fil. */
+/** The app is always light (AUDIT-1 of 03/12): the cream palette everywhere. */
 @Composable
-internal fun gazettePalette(): GazettePalette =
-    if (LocalClayColors.current.card.luminance() < 0.5f) GazettePalette.Dark else GazettePalette.Light
+internal fun gazettePalette(): GazettePalette = GazettePalette.Light
 
 /** Past 115 % of font, the band and the foot change their layout (spec §3, §4, §6). */
 internal const val GAZETTE_BIG_FONT = 1.15f

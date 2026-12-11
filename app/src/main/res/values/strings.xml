@@ -3012,8 +3012,12 @@
     <string name="calendar_add">Ajouter à mon agenda</string>
     <string name="calendar_created_from">Créé depuis Familia</string>
     <string name="help_topic_calendar_title">Ajouter à mon agenda</string>
-    <string name="help_topic_calendar_body">• Touche « Ajouter à mon agenda » sur un événement ou un anniversaire\n• L\'agenda de ton téléphone s\'ouvre déjà rempli : valide\n• C\'est une copie : si l\'événement change, refais l\'ajout</string>
+    <string name="help_topic_calendar_body">• Touche « Ajouter à mon agenda » sur un événement ou un anniversaire\n• L\'agenda de ton téléphone s\'ouvre déjà rempli : valide\n• C\'est une copie : si l\'événement change, refais l\'ajout\n• Après « Je viens », Familia te le propose une fois. « Ne plus proposer » l\'arrête : tu le rallumes depuis ton rond en haut de l\'écran</string>
     <string name="calendar_none">Aucune appli d\'agenda sur ce téléphone.</string>
+    <string name="calendar_prompt_text">Tu viens ! Tu l\'ajoutes à l\'agenda de ton téléphone ?</string>
+    <string name="calendar_prompt_never">Ne plus proposer</string>
+    <string name="calendar_prompt_close">Fermer</string>
+    <string name="calendar_prompt_setting">Proposer l\'agenda après « Je viens »</string>
 
     <!-- Fiche d'un membre et souvenirs (récit 34) -->
     <string name="profile_not_found_body">Cette personne ne fait peut-être plus partie de la famille.</string>

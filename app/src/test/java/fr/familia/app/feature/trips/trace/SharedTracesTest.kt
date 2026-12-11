@@ -25,9 +25,8 @@ class SharedTracesTest {
     }
 
     @Test
-    fun `each person keeps their colour on every day`() {
-        val colors = SharedTraces.colorIndex(listOf(trace("m2", "Noé"), trace("m1", "Lou"), trace("m2", "Noé", on = day.plusDays(1))))
-        assertEquals(mapOf("m1" to 0, "m2" to 1), colors)
+    fun `each person keeps their colour on every day and every screen, by those who go`() {
+        assertEquals(mapOf("m1" to 0, "m2" to 1, "m3" to 2), SharedTraces.colorsOf(listOf("m3", "m1", "m2", "m1")))
     }
 
     @Test
