@@ -40,6 +40,7 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Capsule
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
@@ -152,8 +153,8 @@ private fun Section(
 private fun SectionTitle(text: String, hint: String?) {
     GlassInk {
         Column(Modifier.padding(top = 10.dp).creamGlass(16.dp).padding(horizontal = 14.dp, vertical = 8.dp)) {
-            Text(text, color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.semantics { heading() })
-            if (hint != null) Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+            Text(text, color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body, modifier = Modifier.semantics { heading() })
+            if (hint != null) Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Note)
         }
     }
 }
@@ -178,7 +179,7 @@ private fun EmptyCapsules() {
             Text(
                 stringResource(R.string.capsules_empty_title),
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 20.sp,
+                fontSize = FamSize.Figure,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.semantics { heading() },
             )
@@ -186,7 +187,7 @@ private fun EmptyCapsules() {
                 stringResource(R.string.capsules_empty_body),
                 color = GlassColors.Soft,
                 fontWeight = FontWeight.Bold,
-                fontSize = 15.sp,
+                fontSize = FamSize.Text,
                 textAlign = TextAlign.Center,
             )
         }
@@ -221,15 +222,15 @@ private fun CapsuleListCard(row: CapsuleRow, look: CapsuleLook, today: LocalDate
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(look.round).clearAndSetSemantics {},
-            ) { Text(look.emoji, fontSize = 24.sp) }
+            ) { Text(look.emoji, fontSize = FamSize.Large) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(title, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(capsuleListLine(row, today), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(title, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Lead, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(capsuleListLine(row, today), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Note)
                 if (look == CapsuleLook.ToRead) {
-                    Text(stringResource(R.string.capsule_new), color = GlassColors.Warning, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text(stringResource(R.string.capsule_new), color = GlassColors.Warning, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
                 }
             }
-            Text("›", fontSize = 22.sp, color = GlassColors.Soft, modifier = Modifier.clearAndSetSemantics {})
+            Text("›", fontSize = FamSize.Heading, color = GlassColors.Soft, modifier = Modifier.clearAndSetSemantics {})
         }
     }
 }

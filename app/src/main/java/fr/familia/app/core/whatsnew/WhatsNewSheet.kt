@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.data.AppConfig
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassButton
@@ -161,7 +162,7 @@ fun WhatsNewSheetContent(cards: List<ShownCard>, child: Boolean, onGo: () -> Uni
                         pluralStringResource(R.plurals.whats_new_swipe_hint, cards.size - page - 1, cards.size - page - 1),
                         color = GlassColors.Soft,
                         fontWeight = FontWeight.SemiBold,
-                        fontSize = 14.sp,
+                        fontSize = FamSize.Note,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth(),
                     )
@@ -174,7 +175,7 @@ fun WhatsNewSheetContent(cards: List<ShownCard>, child: Boolean, onGo: () -> Uni
                     stringResource(R.string.whats_new_later),
                     color = GlassColors.Soft,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 15.sp,
+                    fontSize = FamSize.Text,
                     textDecoration = TextDecoration.Underline,
                 )
             }
@@ -206,7 +207,7 @@ private fun WhatsNewPage(shown: ShownCard, child: Boolean, onTry: (WhatsNewTarge
             label.uppercase(java.util.Locale.FRANCE),
             color = if (card.fixes) GlassColors.Green else GlassColors.Orange,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             letterSpacing = 1.5.sp,
             textAlign = TextAlign.Center,
         )
@@ -214,7 +215,7 @@ private fun WhatsNewPage(shown: ShownCard, child: Boolean, onTry: (WhatsNewTarge
         Text(
             card.titleFor(child),
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 24.sp,
+            fontSize = FamSize.Large,
             lineHeight = 28.sp,
             textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
@@ -226,7 +227,7 @@ private fun WhatsNewPage(shown: ShownCard, child: Boolean, onTry: (WhatsNewTarge
                 card.bodyFor(child),
                 color = WhatsNewInk.Body,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 16.sp,
+                fontSize = FamSize.Body,
                 lineHeight = 22.sp,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(top = 8.dp),
@@ -288,8 +289,8 @@ internal fun FixesList(lines: List<String>, modifier: Modifier = Modifier, frame
     ) {
         lines.forEach { line ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text("✓", color = GlassColors.Green, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp, modifier = Modifier.clearAndSetSemantics { })
-                Text(line, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp, modifier = Modifier.weight(1f))
+                Text("✓", color = GlassColors.Green, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Text, modifier = Modifier.clearAndSetSemantics { })
+                Text(line, fontWeight = FontWeight.SemiBold, fontSize = FamSize.Text, lineHeight = 20.sp, modifier = Modifier.weight(1f))
             }
         }
     }

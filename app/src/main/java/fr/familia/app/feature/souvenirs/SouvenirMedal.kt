@@ -29,7 +29,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.model.Souvenir
@@ -86,7 +86,7 @@ fun SouvenirMedal(
                     border = BorderStroke(2.dp, Color.White),
                     modifier = Modifier.align(Alignment.BottomCenter).offset(y = 0.dp),
                 ) {
-                    Text(stringResource(kind.badge), fontFamily = titleFontFamily, fontSize = 14.sp, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
+                    Text(stringResource(kind.badge), fontFamily = titleFontFamily, fontSize = FamSize.Note, modifier = Modifier.padding(horizontal = 10.dp, vertical = 2.dp))
                 }
             }
         }

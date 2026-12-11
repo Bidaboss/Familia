@@ -53,6 +53,7 @@ import fr.familia.app.core.model.DefiColor
 import fr.familia.app.core.model.DefiDraft
 import fr.familia.app.core.model.DefiItem
 import fr.familia.app.core.model.DefiParticipation
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
@@ -110,7 +111,7 @@ private fun MenuRow(icon: String, label: String, color: Color = Color.Unspecifie
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(icon, fontSize = 20.sp)
+        Text(icon, fontSize = FamSize.Figure)
         Text(label, style = MaterialTheme.typography.titleMedium, color = color)
     }
 }
@@ -153,7 +154,7 @@ internal fun DefiEditSheet(initial: DefiDraft?, onSave: (DefiDraft) -> Unit, onD
                             )
                             .selectable(selected = chosen, role = Role.RadioButton) { emoji = e },
                         contentAlignment = Alignment.Center,
-                    ) { Text(e, fontSize = 26.sp) }
+                    ) { Text(e, fontSize = FamSize.Hero) }
                 }
             }
             OutlinedTextField(
@@ -200,7 +201,7 @@ internal fun DefiEditSheet(initial: DefiDraft?, onSave: (DefiDraft) -> Unit, onD
                             .selectable(selected = chosen, role = Role.RadioButton) { color = c }
                             .semantics { contentDescription = name },
                         contentAlignment = Alignment.Center,
-                    ) { if (chosen) Text("✓", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 20.sp) }
+                    ) { if (chosen) Text("✓", color = Color.White, fontWeight = FontWeight.Bold, fontSize = FamSize.Figure) }
                 }
             }
             Label(stringResource(R.string.defis_edit_how))

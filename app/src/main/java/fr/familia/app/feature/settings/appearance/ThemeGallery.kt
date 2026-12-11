@@ -43,8 +43,8 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaThemeId
 import fr.familia.app.core.theme.ThemeChoice
 import fr.familia.app.core.theme.ThemePhotoImage
@@ -105,7 +105,7 @@ private fun ThemeThumb(choice: ThemeChoice, selected: Boolean, today: LocalDate,
             Box(Modifier.size(10.dp).clip(CircleShape).background(accent))
             Text(
                 name,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,

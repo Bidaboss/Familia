@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.LocalPhotoHaze
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.PhotoBackdrop
@@ -128,7 +129,7 @@ fun GlassSection(title: String?, modifier: Modifier = Modifier, content: @Compos
                     title.uppercase(java.util.Locale.FRANCE),
                     color = GlassColors.Soft,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     letterSpacing = 0.6.sp,
                     modifier = Modifier.semantics { heading() },
                 )
@@ -174,7 +175,7 @@ fun GlassButton(
         ),
         modifier = modifier.heightIn(min = 56.dp),
     ) {
-        Text(text, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, textAlign = TextAlign.Center)
+        Text(text, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body, textAlign = TextAlign.Center)
     }
 }
 

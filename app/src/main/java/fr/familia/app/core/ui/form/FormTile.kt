@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.creamGlass
@@ -77,7 +78,7 @@ fun FormTile(
                         title.uppercase(Locale.FRANCE),
                         color = GlassColors.Soft,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 15.sp,
+                        fontSize = FamSize.Text,
                         letterSpacing = 0.6.sp,
                         modifier = Modifier
                             .padding(start = 12.dp)

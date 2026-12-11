@@ -24,6 +24,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -170,7 +171,7 @@ private fun VersionPill(versionName: String, latest: Boolean, modifier: Modifier
                 stringResource(R.string.whats_new_version, versionName),
                 color = Color.White,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 16.sp,
+                fontSize = FamSize.Body,
             )
         }
     }
@@ -188,8 +189,8 @@ private fun NoveltyCard(card: WhatsNewCard, child: Boolean, isNew: Boolean, onOp
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
                 WhatsNewTile(card, size = 48.dp, radius = 16.dp, emojiSize = 24.sp)
                 Column(Modifier.weight(1f).padding(end = if (isNew) 40.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(card.titleFor(child), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, lineHeight = 21.sp)
-                    Text(card.bodyFor(child), color = WhatsNewInk.Body, fontWeight = FontWeight.SemiBold, fontSize = 15.sp, lineHeight = 20.sp)
+                    Text(card.titleFor(child), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Lead, lineHeight = 21.sp)
+                    Text(card.bodyFor(child), color = WhatsNewInk.Body, fontWeight = FontWeight.SemiBold, fontSize = FamSize.Text, lineHeight = 20.sp)
                 }
             }
             if (target != null && onOpen != null) {
@@ -201,7 +202,7 @@ private fun NoveltyCard(card: WhatsNewCard, child: Boolean, isNew: Boolean, onOp
                 stringResource(R.string.whats_new_new_tag).uppercase(java.util.Locale.FRANCE),
                 color = GlassColors.Brown,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 letterSpacing = 0.7.sp,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
@@ -224,7 +225,7 @@ private fun FixesHistoryCard(card: WhatsNewCard, child: Boolean) {
     GlassCard {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             ModuleEmoji(WhatsNewTarget.FIXES_EMOJI, 16.sp)
-            Text(card.titleFor(child), fontWeight = FontWeight.ExtraBold, fontSize = 16.sp, modifier = Modifier.semantics { heading() })
+            Text(card.titleFor(child), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body, modifier = Modifier.semantics { heading() })
         }
         FixesList(fixLines(card.bodyFor(child)), Modifier.padding(top = 4.dp), framed = false)
     }

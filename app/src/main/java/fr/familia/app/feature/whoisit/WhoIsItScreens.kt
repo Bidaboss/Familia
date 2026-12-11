@@ -54,6 +54,7 @@ import coil.compose.AsyncImage
 import fr.familia.app.R
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormOutlineButton
@@ -96,7 +97,6 @@ import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.sp
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.ui.GlassButton
@@ -322,8 +322,8 @@ private fun ColumnScope.PostSections(state: WhoIsItPostUiState.Ready, actions: W
         colorFilter = OldPhotoSepia,
     )
     GlassSection(null) {
-        Text(state.post.hint.ifBlank { stringResource(R.string.feature_who_is_it) }, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
-        Text(stringResource(R.string.who_is_it_by, state.post.authorName), color = GlassColors.Soft, fontSize = 14.sp)
+        Text(state.post.hint.ifBlank { stringResource(R.string.feature_who_is_it) }, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Title)
+        Text(stringResource(R.string.who_is_it_by, state.post.authorName), color = GlassColors.Soft, fontSize = FamSize.Note)
         RevealBanner(state)
         if (!state.revealed && state.isAuthor) WhoIsItAnswered(state.answered, state.players)
     }
@@ -334,12 +334,12 @@ private fun ColumnScope.PostSections(state: WhoIsItPostUiState.Ready, actions: W
                     verticalArrangement = Arrangement.spacedBy(4.dp),
                     modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(GlassColors.GreenPale).padding(16.dp),
                 ) {
-                    Text(stringResource(R.string.who_is_it_answer).uppercase(Locale.FRANCE), color = GlassColors.Green, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+                    Text(stringResource(R.string.who_is_it_answer).uppercase(Locale.FRANCE), color = GlassColors.Green, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
                     Text(
                         answer.year?.let { stringResource(R.string.who_is_it_answer_year, answer.who, it) } ?: answer.who,
                         color = GlassColors.Brown,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 20.sp,
+                        fontSize = FamSize.Figure,
                     )
                 }
             }
@@ -352,19 +352,19 @@ private fun ColumnScope.PostSections(state: WhoIsItPostUiState.Ready, actions: W
                             KinAvatar(guess.memberId, guess.name, size = 40.dp)
                             Column(Modifier.weight(1f)) {
                                 Text(guess.name, fontWeight = FontWeight.ExtraBold)
-                                Text(guessText(guess), color = GlassColors.Soft, fontSize = 14.sp)
+                                Text(guessText(guess), color = GlassColors.Soft, fontSize = FamSize.Note)
                             }
                         }
                         WhoIsItBadges(guess, state.answer)
                     }
-                    Text(stringResource(R.string.who_is_it_no_score), color = GlassColors.Soft, fontSize = 14.sp)
+                    Text(stringResource(R.string.who_is_it_no_score), color = GlassColors.Soft, fontSize = FamSize.Note)
                 }
             }
         }
         state.isAuthor -> {
             state.answer?.let {
                 GlassSection(stringResource(R.string.who_is_it_my_solution)) {
-                    Text(it.year?.let { y -> stringResource(R.string.who_is_it_answer_year, it.who, y) } ?: it.who, fontWeight = FontWeight.ExtraBold, fontSize = 18.sp)
+                    Text(it.year?.let { y -> stringResource(R.string.who_is_it_answer_year, it.who, y) } ?: it.who, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Title)
                 }
             }
             if (state.canMoveReveal) GlassSection(stringResource(R.string.who_is_it_tile_reveal)) { AuthorReveal(state, actions) }
@@ -374,14 +374,14 @@ private fun ColumnScope.PostSections(state: WhoIsItPostUiState.Ready, actions: W
                 if (state.editing) {
                     GuessForm(state, actions)
                 } else {
-                    state.myGuess?.let { Text(myGuessLine(it), fontWeight = FontWeight.ExtraBold, fontSize = 18.sp) }
-                    Text(stringResource(R.string.who_is_it_change_until), color = GlassColors.Soft, fontSize = 14.sp)
+                    state.myGuess?.let { Text(myGuessLine(it), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Title) }
+                    Text(stringResource(R.string.who_is_it_change_until), color = GlassColors.Soft, fontSize = FamSize.Note)
                     if (state.canGuess) GlassButton(stringResource(R.string.who_is_it_change_answer), actions.onEdit)
                 }
             }
             GlassSection(stringResource(R.string.who_is_it_section_answered, state.answered.size, maxOf(state.players, state.answered.size))) {
                 WhoIsItAnswered(state.answered, state.players)
-                Text(stringResource(R.string.who_is_it_secret), color = GlassColors.Soft, fontSize = 14.sp)
+                Text(stringResource(R.string.who_is_it_secret), color = GlassColors.Soft, fontSize = FamSize.Note)
             }
         }
     }
@@ -395,7 +395,7 @@ private fun RevealBanner(state: WhoIsItPostUiState.Ready) {
         text,
         color = if (state.revealed) GlassColors.Green else GlassColors.Warning,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 15.sp,
+        fontSize = FamSize.Text,
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
@@ -515,7 +515,7 @@ private fun SectionTitle(text: String) {
         text,
         color = if (photo) Color.White else MaterialTheme.colorScheme.onBackground,
         fontWeight = FontWeight.ExtraBold,
-        fontSize = 16.sp,
+        fontSize = FamSize.Body,
         style = if (photo) LocalTextStyle.current.copy(shadow = PhotoTitleShadow) else LocalTextStyle.current,
         modifier = Modifier.padding(start = 4.dp, top = 10.dp).semantics { heading() },
     )
@@ -551,18 +551,18 @@ private fun PostRow(post: WhoIsItPost, meId: String, now: Instant, onClick: () -
                     stringResource(R.string.who_is_it_tag),
                     color = GlassColors.Orange,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(GlassColors.Line).padding(horizontal = 8.dp, vertical = 2.dp),
                 )
                 Text(
                     post.hint.ifBlank { stringResource(R.string.feature_who_is_it) },
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 17.sp,
+                    fontSize = FamSize.Lead,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(stringResource(R.string.who_is_it_by, post.authorName), color = GlassColors.Soft, fontSize = 14.sp)
-                Text(status, color = if (revealed) GlassColors.Green else GlassColors.Warning, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(stringResource(R.string.who_is_it_by, post.authorName), color = GlassColors.Soft, fontSize = FamSize.Note)
+                Text(status, color = if (revealed) GlassColors.Green else GlassColors.Warning, fontWeight = FontWeight.Bold, fontSize = FamSize.Note)
             }
         }
     }
@@ -617,7 +617,7 @@ fun WhoIsItEditScreen(
             Modifier.padding(padding).fillMaxSize().verticalScroll(scroll).imePadding().padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            GlassSection(null) { Text(stringResource(R.string.who_is_it_edit_intro), fontSize = 16.sp) }
+            GlassSection(null) { Text(stringResource(R.string.who_is_it_edit_intro), fontSize = FamSize.Body) }
             GlassSection(stringResource(R.string.who_is_it_tile_photo), tileTop(WhoIsItTile.Photo)) {
                 state.form.photo?.let {
                     AsyncImage(

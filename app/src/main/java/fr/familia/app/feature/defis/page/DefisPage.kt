@@ -67,6 +67,7 @@ import fr.familia.app.core.model.DefiYear
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MonthDefi
 import fr.familia.app.core.model.defiMembers
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.creamGlass
@@ -168,7 +169,7 @@ fun DefisScreen(
                     onClick = { forestOpen = true },
                     shape = RoundedCornerShape(28.dp),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) { Text("🌲 " + stringResource(R.string.defis_page_forest), fontSize = 17.sp, fontWeight = FontWeight.Bold) }
+                ) { Text("🌲 " + stringResource(R.string.defis_page_forest), fontSize = FamSize.Lead, fontWeight = FontWeight.Bold) }
             }
             state.next?.let { (item, month) -> NextMonthTile(item, month) }
         }
@@ -253,7 +254,7 @@ private fun TreeCard(state: DefisPageState, onAnimal: (DefiAnimal) -> Unit) {
         Text(
             stringResource(R.string.defis_page_tree_title, stringResource(state.species.nameRes)),
             color = Color(0xFF3A2A1A),
-            fontSize = 22.sp,
+            fontSize = FamSize.Heading,
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() },
         )
@@ -284,13 +285,13 @@ private fun DefiCard(defi: MonthDefi, members: List<Member>, today: LocalDate, o
                     stringResource(R.string.defi_card_took, defi.took(members), members.size) + " · " +
                         fr.familia.app.feature.defis.daysLeftLabel(defi, today),
                     color = Color(0xFF6B5A48),
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.Bold,
                 )
             }
         }
         if (defi.draft.sentence.isNotBlank()) {
-            Text(defi.draft.sentence, color = Color(0xFF3A2A1A), fontSize = 14.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(defi.draft.sentence, color = Color(0xFF3A2A1A), fontSize = FamSize.Note, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (onShare != null) {
             Button(
@@ -298,7 +299,7 @@ private fun DefiCard(defi: MonthDefi, members: List<Member>, today: LocalDate, o
                 shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = color.top, contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) { Text(defi.draft.button, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold) }
+            ) { Text(defi.draft.button, fontSize = FamSize.Lead, fontWeight = FontWeight.ExtraBold) }
         }
     }
 }
@@ -326,7 +327,7 @@ private fun NextMonthTile(item: DefiItem, month: YearMonth) {
                 Text(
                     stringResource(R.string.defis_page_next_month, monthName).uppercase(),
                     color = Color.White.copy(alpha = 0.9f),
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = 0.6.sp,
                 )

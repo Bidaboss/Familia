@@ -64,6 +64,7 @@ import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import fr.familia.app.R
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.theme.LocalPhotoHaze
 import fr.familia.app.core.theme.LocalPhotoTheme
@@ -221,7 +222,7 @@ fun AllFamiliaScreen(modules: List<AllModule>, onBack: () -> Unit) {
                                     Text(
                                         stringResource(family.labelRes),
                                         style = MaterialTheme.typography.titleMedium.copy(
-                                            fontSize = 18.sp,
+                                            fontSize = FamSize.Title,
                                             fontWeight = FontWeight.ExtraBold,
                                             shadow = if (photo != null) PhotoSectionShadow else null,
                                         ),
@@ -342,7 +343,7 @@ private fun ModuleTile(module: AllModule, large: Boolean, modifier: Modifier) {
                 // Never cut: 2 or 3 lines are fine.
                 Text(
                     stringResource(module.spec.phraseRes),
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     lineHeight = 17.sp,
                     fontWeight = FontWeight.Bold,
                     color = TilePhrase,
@@ -364,7 +365,7 @@ private fun ModuleTile(module: AllModule, large: Boolean, modifier: Modifier) {
                     .padding(horizontal = 6.dp)
                     .clearAndSetSemantics { },
             ) {
-                Text(module.badge.toString(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1B1B1B))
+                Text(module.badge.toString(), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1B1B1B))
             }
         }
     }
