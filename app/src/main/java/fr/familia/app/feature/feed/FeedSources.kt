@@ -25,7 +25,7 @@ fun feedSources(
 ): List<FeedSource> =
     buildList {
         // Publications (récit 117): no switch, the gazette is the Accueil (règle du 25/11).
-        container?.gazettePostRepository?.let { add(PostFeedSource(it)) }
+        container?.gazettePostRepository?.let { add(PostFeedSource(it, container.defiRepository)) }
         // Le défi du mois (récit 35 ter): its ticket, on top of the day it was launched.
         container?.defiRepository?.let { add(DefiFeedSource(it, me.id)) }
         // L'image du jour et Ce jour-là (récit 139): one ticket a day, after the cards of the family.
