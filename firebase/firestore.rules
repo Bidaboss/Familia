@@ -973,6 +973,13 @@ service cloud.firestore {
       allow write: if false;
     }
 
+    // « Notre année » (récit 154): the tile of the 31/12, one per family and per year, written by
+    // the functions; its J'aime on the thread « year:{AAAA} », no comment.
+    match /{f=**}/yearTiles/{year} {
+      allow read: if isMember();
+      allow write: if false;
+    }
+
     // --- Bonnes nouvelles (PRD, récit 32) ----------------------------------------------------------
     //
     // goodNews/{postId}: a short text, one to three photos in Storage (goodNews/{authorId}/{postId}/,
@@ -1132,7 +1139,7 @@ service cloud.firestore {
 
     function seesThread(threadId) {
       let kind = threadKind(threadId);
-      return kind in ['event', 'recipe', 'birthday']
+      return kind in ['event', 'recipe', 'birthday', 'year']
         // A publication (récit 117): only while it exists, so a removed one never comes back.
         || (kind == 'post' && threadPart(threadId, 1) != ''
             && fhas('gazettePosts/' + threadPart(threadId, 1)))
@@ -1228,7 +1235,7 @@ service cloud.firestore {
       allow read: if isMember() && seesThread(threadId);
       allow create: if isMember()
         && seesThread(threadId)
-        && (!(threadKind(threadId) in ['event', 'recipe']))
+        && (!(threadKind(threadId) in ['event', 'recipe', 'year']))
         && isMyNewComment(nd());
       allow update: if isMember()
         && seesThread(threadId)

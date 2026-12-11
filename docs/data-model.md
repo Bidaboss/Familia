@@ -1287,6 +1287,13 @@ Déroulé (tâche de 30 minutes `arrivalReminder`, pas de nouvel onSchedule) : l
 
 Déroulé (tâche de 30 minutes `arrivalReminder`, pas de nouvel onSchedule) : à partir de 6 h à Paris, le premier passage sans document du jour lit le flux (15 s, 3 Mo au plus, en-tête `User-Agent` générique avec l'adresse du projet, rien de la famille). Ce même passage supprime d'abord les jours de plus de 30 jours (la carte part avec). Un échec ou un flux vide n'écrit rien : nouvel essai au passage suivant, jusqu'à minuit. Un jour sans réponse n'a pas de document, donc pas de carte (jamais la veille répétée). Ni notification, ni résumé du jour, ni interrupteur.
 
+## Notre année dans la gazette (récit 154)
+
+### `yearTiles/{AAAA}`
+Écrit par les fonctions seules, lu par la famille : `year`, `createdAt`. Un document par année et par famille (une autre famille a le sien sous `families/{fid}/yearTiles/`, jamais celui d'une autre). La tuile « Notre année 2026 » de la gazette, datée du 31/12, ouvre l'écran Notre année (récit 55, dans Albums depuis le récit 143). Ses J'aime vivent sur le fil `gazetteThreads/year:{AAAA}` ; ni commentaire ni mention (les règles refusent les commentaires de ce fil).
+
+Déroulé (tâche de 30 minutes `arrivalReminder`, pas de nouvel onSchedule) : le 31/12 à partir de 6 h à Paris, à partir de 2026, le premier passage crée le document (`create` : un passage en même temps ne fait pas de doublon) ; les passages suivants du jour le trouvent et s'arrêtent ; les autres jours, rien n'est lu. Ni notification, ni résumé du jour. L'appli la montre du 31/12 au 10/01, comme la carte de Notre année dans Albums.
+
 ## Question de la semaine (PRD, récit 37)
 
 Chaque lundi à 9 h (heure de Paris), le serveur publie une question tirée de la banque de départ (`functions/src/questionBank.ts`, 60 questions validées par l'admin principal, [banque](https://claude.ai/artifact/SX2LFwekq2v8GzGeRJC8wF)). La première sort le lundi 30/11/2026, et c'est la première de la banque. Une question de saison sort d'abord pendant sa saison ; sinon le tirage se fait parmi les questions pas posées depuis 330 jours, toujours le même pour un lundi donné. Rien ne sort tant que le module `weeklyQuestion` est éteint dans `config/app.features`.

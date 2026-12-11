@@ -27,7 +27,7 @@ import fr.familia.app.feature.feed.EventFeedCard
 import fr.familia.app.feature.feed.FeedContext
 import fr.familia.app.feature.feed.GazetteTileGap
 import fr.familia.app.feature.feed.ThisDayTicket
-import fr.familia.app.feature.feed.YearInReviewFeedCard
+import fr.familia.app.feature.feed.YearTileFeedCard
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -85,7 +85,7 @@ class GazetteAutoScreenshotTest {
                         ThisDayTicket(day, eventsOpen = false, onEvents = {}, onImage = {})
                         DefiTicket(defi, defiMembers(TestFamily.family), today, myShares = 0, onOpen = {}, onShare = {})
                         EventFeedCard(event, canAnswer = false, rsvps = null, comments = null).Content(context)
-                        YearInReviewFeedCard(2026).Content(context)
+                        YearTileFeedCard(2026).Content(context)
                     }
                 }
             }

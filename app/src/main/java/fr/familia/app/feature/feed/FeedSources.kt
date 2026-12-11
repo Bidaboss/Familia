@@ -67,5 +67,6 @@ fun feedSources(
         yearAgo?.let { add(YearAgoFeedSource(it, today)) }
         // « Qui est-ce ? » (l'admin, 29/11): a card for each new photo to guess.
         container?.whoIsItRepository?.let { add(WhoIsItFeedSource(it)) }
-        add(YearInReviewFeedSource(reviewYear))
+        // « Notre année » (récit 154): the tile of the 31/12 written by the server, while the year can be opened.
+        container?.yearTileRepository?.let { add(YearTileFeedSource(it, reviewYear)) }
     }

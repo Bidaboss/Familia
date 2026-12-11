@@ -30,6 +30,7 @@ import {
 import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess } from './whoIsItReveal';
 import { custodyNeedsRead, fetchIcs, readCustody } from './custody';
 import { fetchFeed, readThisDay } from './thisDay';
+import { writeYearTile } from './yearTile';
 import { ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
 import { clearRidesOf, clearRidesOfMember, onRideChanged, type RideData } from './carpool';
 import {
@@ -1138,6 +1139,12 @@ async function everyHalfHour(): Promise<void> {
     await readThisDay(getFirestore(), fetchFeed, new Date());
   } catch (e) {
     console.error('thisDay', e);
+  }
+  // « Notre année » (récit 154): the 31/12 from 6 h, one tile in the gazette of the family; no notice.
+  try {
+    await writeYearTile(getFirestore(), new Date());
+  } catch (e) {
+    console.error('yearTile', e);
   }
   // First what was held during the quiet hours (récit 6 quinquies), from 8 h. A failure waits
   // for the next run and never stops the rest.

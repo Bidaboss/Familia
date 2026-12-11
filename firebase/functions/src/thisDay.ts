@@ -201,7 +201,8 @@ export const fetchFeed: FeedFetcher = async (url) => {
   return JSON.parse(Buffer.concat(chunks).toString('utf8'));
 };
 
-function parisHour(now: Date): number {
+/** The hour in Paris (0 to 23), shared with « Notre année » (yearTile.ts). */
+export function parisHour(now: Date): number {
   return Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hour: '2-digit', hourCycle: 'h23' }).format(now));
 }
 

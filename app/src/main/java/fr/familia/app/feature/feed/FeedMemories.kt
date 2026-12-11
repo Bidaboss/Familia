@@ -27,6 +27,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.data.CapsuleRepository
+import fr.familia.app.core.data.YearTileRepository
+import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Capsule
@@ -36,7 +38,8 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.yearago.MemoryAlbum
 import fr.familia.app.feature.yearago.YearAgoMemory
 import fr.familia.app.feature.yearago.yearAgoTitle
-import fr.familia.app.feature.yearinreview.YEAR_IN_REVIEW_START
+import fr.familia.app.feature.yearinreview.reviewCardShows
+import fr.familia.app.feature.yearinreview.reviewYear
 import java.time.Instant
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
@@ -46,9 +49,9 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 /*
- * Se souvenir en un seul lieu (récit 71, DESIGN-28, maquette SF1): the capsule, « Il y a un an », « La
- * semaine de la famille » and « Notre année » come by themselves into the fil, as cards. Each source
- * follows the switch of its module; none writes anything.
+ * Se souvenir en un seul lieu (récit 71, DESIGN-28, maquette SF1): the capsule, « Il y a un an » and
+ * « Notre année » come by themselves into the fil, as cards. None writes anything; « Notre année »
+ * is the tile the server writes the 31/12 (récit 154).
  */
 
 /**
@@ -167,34 +170,53 @@ class YearAgoFeedCard(val memory: YearAgoMemory, day: LocalDate) : FeedCard {
     }
 }
 
-/** « Notre année » (vert), from 26/12 to 10/01: [year] when its card shows, else nothing. */
-class YearInReviewFeedSource(private val year: Int?) : FeedSource {
-    override fun cards(window: FeedWindow): Flow<List<FeedCard>> = flowOf(listOfNotNull(year?.let(::YearInReviewFeedCard)))
+/**
+ * « Notre année » dans la gazette (récit 154): the tile the server writes in the family the 31/12
+ * from 6 h (yearTiles/{year}), shown under its day while the year can be opened ([year] not null).
+ * A day out of the window of the gazette has no tile, like every other card.
+ */
+class YearTileFeedSource(private val repository: YearTileRepository, private val year: Int?) : FeedSource {
+    override fun cards(window: FeedWindow): Flow<List<FeedCard>> {
+        val card = year?.let(::YearTileFeedCard) ?: return flowOf(emptyList())
+        if (card.at.isBefore(window.since)) return flowOf(emptyList())
+        return repository.observe(card.year).map { written -> listOfNotNull(card.takeIf { written }) }.catch { emit(emptyList()) }
+    }
 }
 
-class YearInReviewFeedCard(val year: Int) : FeedCard {
-    override val key: String = "yearInReview:$year"
-
-    /** The day the year can be watched: it stays there, under its day, until the 10/01. */
-    override val at: Instant = YEAR_IN_REVIEW_START.atYear(year).atStartOfDay(FAMILY_ZONE).toInstant()
+/** The 31/12 of [year]: « Notre année 2026 », « Revivez votre année en photos », « Voir ». */
+class YearTileFeedCard(val year: Int) : FeedCard {
+    override val key: String = "year:$year"
+    override val at: Instant = yearTileDay(year).atStartOfDay(FAMILY_ZONE).toInstant()
     override val authorId: String? = null
+
+    /** Its J'aime on « year:{year} »; no comment, so no mention either (récit 154). */
+    override val social: FeedSocial = FeedSocial(gazetteThreadId(key), commentable = false)
 
     @Composable
     override fun Content(context: FeedContext) {
         val navigation = LocalFeedNavigation.current
-        val tone = FeedTone.Green
         val open = { navigation.onOpenYear(year) }
-        // The « ticket » v2 (spec-tuiles-gazette-v2 §2): green, the year, « Regarder ».
-        GazetteAutoTile(
-            title = stringResource(R.string.feed_label_year),
-            label = year.toString(),
+        // The « ticket » v2 (spec-tuiles-gazette-v2 §2): green as the memories, the day in yellow.
+        GazetteAutoSocialTile(
+            title = stringResource(R.string.year_title, year),
+            label = gazetteDayLabel(yearTileDay(year)),
             emoji = "🎞️",
             band = GazetteBand.Memory,
-            action = "▶️ " + stringResource(R.string.feed_year_watch),
-            onAction = open,
             onOpen = open,
         ) {
-            Text(stringResource(R.string.year_title, year), style = GazettePostStyle.copy(fontSize = FamSize.Title, lineHeight = 24.sp), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text(stringResource(R.string.feed_year_tile_text), style = GazettePostStyle.copy(fontSize = FamSize.Title, lineHeight = 24.sp))
+            Spacer(Modifier.height(10.dp))
+            GazetteAnswer(stringResource(R.string.feed_year_tile_see), onClick = open)
         }
     }
 }
+
+/** The day of the tile of [year]: its 31 December. */
+fun yearTileDay(year: Int): LocalDate = LocalDate.of(year, 12, 31)
+
+/**
+ * The year whose tile may show on [today]: while « Notre année » opens from Albums (26/12 to 10/01),
+ * and the tile itself only exists from its 31/12. Never the year simulated for the admin principal:
+ * the tile is the family's.
+ */
+fun yearTileYear(today: LocalDate): Int? = if (reviewCardShows(today)) reviewYear(today) else null
