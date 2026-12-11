@@ -65,6 +65,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamGazetteShapes
 import fr.familia.app.core.theme.FamPastels
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.LocalMemberPhotos
 
 /*
@@ -221,14 +222,14 @@ fun GazetteMemberBand(
         Column(Modifier.weight(1f).padding(end = 8.dp)) {
             Text(
                 name,
-                style = TextStyle(fontSize = 22.sp, lineHeight = 24.sp, fontWeight = FontWeight.Black, shadow = BandShadow),
+                style = TextStyle(fontSize = FamSize.Heading, lineHeight = 24.sp, fontWeight = FontWeight.Black, shadow = BandShadow),
                 color = Color.White,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 subtitle,
-                style = TextStyle(fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold),
+                style = TextStyle(fontSize = FamSize.Note, lineHeight = 18.sp, fontWeight = FontWeight.Bold),
                 color = Color.White.copy(alpha = 0.95f),
                 maxLines = if (big) 3 else 1,
                 overflow = TextOverflow.Ellipsis,
@@ -249,7 +250,7 @@ fun GazetteMemberBand(
                         role = Role.Button
                     },
             ) {
-                Text("⋯", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black)
+                Text("⋯", color = Color.White, fontSize = FamSize.Large, fontWeight = FontWeight.Black)
             }
         }
     }
@@ -307,7 +308,7 @@ fun GazetteLabel(label: String, modifier: Modifier = Modifier) {
     Text(
         label,
         color = Fam.Ink,
-        fontSize = 14.sp,
+        fontSize = FamSize.Note,
         fontWeight = FontWeight.Black,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
@@ -352,7 +353,7 @@ fun GazetteAvatar(member: Member?, name: String) {
         Text(
             name.trim().take(1).uppercase(),
             color = ink,
-            fontSize = 26.sp,
+            fontSize = FamSize.Hero,
             fontWeight = FontWeight.Black,
             // The initial stays inside its round, whatever the font.
             style = TextStyle(lineHeight = 26.sp),
@@ -384,8 +385,8 @@ fun GazetteActionFoot(
             .then(if (state != null) Modifier.semantics { stateDescription = state } else Modifier)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        Text(text, color = palette.text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-        if (chevron) Text("›", color = palette.text, fontSize = 22.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.clearAndSetSemantics { })
+        Text(text, color = palette.text, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+        if (chevron) Text("›", color = palette.text, fontSize = FamSize.Heading, fontWeight = FontWeight.ExtraBold, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
@@ -425,7 +426,7 @@ internal fun GazetteMemberFoot(
     val chooseLabel = stringResource(R.string.feed_social_choose)
     val commentLabel = stringResource(R.string.feed_comment)
     val whoTitle = stringResource(R.string.feed_who_reacted_title)
-    val style = TextStyle(fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = palette.text)
+    val style = TextStyle(fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = palette.text)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -450,7 +451,7 @@ internal fun GazetteMemberFoot(
                 },
             horizontalArrangement = Arrangement.Center,
         ) {
-            Text(mine ?: "♡", style = style.copy(fontSize = 18.sp))
+            Text(mine ?: "♡", style = style.copy(fontSize = FamSize.Title))
             if (!iconsOnly) {
                 Spacer(Modifier.width(6.dp))
                 Text(likeLabel, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -471,7 +472,7 @@ internal fun GazetteMemberFoot(
                         role = Role.Button
                     },
             ) {
-                Text("💬", style = style.copy(fontSize = 17.sp))
+                Text("💬", style = style.copy(fontSize = FamSize.Lead))
                 if (!iconsOnly) {
                     Spacer(Modifier.width(6.dp))
                     Text(commentLabel, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -496,7 +497,7 @@ internal fun GazetteMemberFoot(
                 Text(
                     summary,
                     color = palette.reactionsInk,
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -546,7 +547,7 @@ fun GazetteMemberTicket(
 }
 
 /** The text of a publication (spec §5): serif 20 sp, no quotes. */
-val GazettePostStyle = TextStyle(fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold)
+val GazettePostStyle = TextStyle(fontFamily = FontFamily.Serif, fontSize = FamSize.Figure, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold)
 
 /**
  * The mosaic of an album under the band (spec §5): full width, 190 high, 3 apart, 1 photo alone, 2
@@ -562,7 +563,7 @@ fun GazetteMosaic(paths: List<String>, modifier: Modifier = Modifier) {
             StorageImage(paths[index], null, Modifier.matchParentSize(), contentScale = ContentScale.Crop)
             if (index == 3 && more > 0) {
                 Box(Modifier.matchParentSize().background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
-                    Text("+$more", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+                    Text("+$more", color = Color.White, fontSize = FamSize.Hero, fontWeight = FontWeight.Black)
                 }
             }
         }
@@ -663,7 +664,7 @@ fun GazetteAnswer(text: String, modifier: Modifier = Modifier, onClick: () -> Un
         Text(
             text,
             color = palette.text,
-            fontSize = 15.sp,
+            fontSize = FamSize.Text,
             fontWeight = FontWeight.ExtraBold,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier

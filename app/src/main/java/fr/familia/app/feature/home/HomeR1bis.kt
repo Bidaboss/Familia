@@ -1,5 +1,6 @@
 package fr.familia.app.feature.home
 
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.PhotoSectionShadow
 import fr.familia.app.core.theme.PhotoSectionText
@@ -390,19 +391,19 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
             if (weekday) {
                 Text(
                     day.date.format(DOW).replace(".", "").replaceFirstChar { it.titlecase(Locale.FRANCE) },
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     color = text,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(day.date.dayOfMonth.toString(), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(day.date.dayOfMonth.toString(), fontSize = FamSize.Title, fontWeight = FontWeight.Bold, color = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (first != null) {
                 val tone = toneColors(first.tone)
                 Spacer(Modifier.height(2.dp))
                 Text(
                     first.word,
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     color = tone.text,
                     maxLines = 1,
                     overflow = TextOverflow.Clip,
@@ -425,7 +426,7 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
                     .background(toneColors(first.tone).pill)
                     .clearAndSetSemantics { },
             ) {
-                Text(count.toString(), fontSize = 14.sp, lineHeight = 14.sp, color = toneColors(first.tone).text, fontWeight = FontWeight.Bold)
+                Text(count.toString(), fontSize = FamSize.Note, lineHeight = 14.sp, color = toneColors(first.tone).text, fontWeight = FontWeight.Bold)
             }
         }
     }

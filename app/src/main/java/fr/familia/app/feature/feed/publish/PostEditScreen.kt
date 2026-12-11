@@ -78,6 +78,7 @@ import fr.familia.app.core.mention.MentionTextField
 import fr.familia.app.core.model.GazettePost
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.keepPhotoAccess
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -240,7 +241,7 @@ private fun EventPill(offers: List<PostEventOffer>, chosenId: String?, onChoose:
         ) {
             Text(
                 chosen?.let { stringResource(R.string.post_event_chosen, it.title) } ?: stringResource(R.string.post_event_chip),
-                fontSize = 16.sp,
+                fontSize = FamSize.Body,
                 fontWeight = FontWeight.Bold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -250,7 +251,7 @@ private fun EventPill(offers: List<PostEventOffer>, chosenId: String?, onChoose:
             Text(
                 stringResource(R.string.post_event_help),
                 color = SheetBrown,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             )
             offers.forEach { offer ->
@@ -258,7 +259,7 @@ private fun EventPill(offers: List<PostEventOffer>, chosenId: String?, onChoose:
                     text = {
                         Text(
                             (if (offer.id == chosenId) "✓ " else "") + offer.title + " · " + frenchDate(offer.date, "d MMMM"),
-                            fontSize = 16.sp,
+                            fontSize = FamSize.Body,
                             fontWeight = if (offer.id == chosenId) FontWeight.Bold else FontWeight.Normal,
                             color = SheetBrown,
                         )
@@ -272,7 +273,7 @@ private fun EventPill(offers: List<PostEventOffer>, chosenId: String?, onChoose:
             }
             if (chosen != null) {
                 DropdownMenuItem(
-                    text = { Text(stringResource(R.string.post_event_none), fontSize = 16.sp, color = SheetBrown) },
+                    text = { Text(stringResource(R.string.post_event_none), fontSize = FamSize.Body, color = SheetBrown) },
                     onClick = {
                         open = false
                         onChoose(null)
@@ -320,7 +321,7 @@ private fun Form(
         val named = state.candidates.filter { it.id in form.mentionIds }
         var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(form.text, TextRange(form.text.length))) }
         val value = if (field.text == form.text) field else TextFieldValue(form.text, TextRange(form.text.length))
-        val serif = TextStyle(fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 27.sp, color = Fam.Ink)
+        val serif = TextStyle(fontFamily = FontFamily.Serif, fontSize = FamSize.Figure, lineHeight = 27.sp, color = Fam.Ink)
         // The text in serif, without a frame (version A).
         MentionTextField(
             value = value,
@@ -378,7 +379,7 @@ private fun Form(
         Text(
             stringResource(R.string.publish_text_count, form.text.length, GazettePost.TEXT_MAX),
             color = if (PostFormError.TextTooLong in state.errors) MaterialTheme.colorScheme.error else Fam.InkSoft,
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.End,
             modifier = Modifier.fillMaxWidth(),
@@ -496,7 +497,7 @@ private fun NewMedia(state: PostEditUiState.Editing, onRemovePhoto: (String) -> 
                 Box(
                     Modifier.matchParentSize().background(Fam.Ink).semantics { contentDescription = label },
                     contentAlignment = Alignment.Center,
-                ) { Text("🎬", fontSize = 26.sp) }
+                ) { Text("🎬", fontSize = FamSize.Hero) }
             }
         }
         if (onAddMore != null) {
@@ -510,7 +511,7 @@ private fun NewMedia(state: PostEditUiState.Editing, onRemovePhoto: (String) -> 
                         .clickable(role = Role.Button, onClickLabel = label, onClick = onAddMore)
                         .semantics { contentDescription = label },
                     contentAlignment = Alignment.Center,
-                ) { Text("＋", color = Fam.InkSoft, fontSize = 24.sp) }
+                ) { Text("＋", color = Fam.InkSoft, fontSize = FamSize.Large) }
             }
         }
     }

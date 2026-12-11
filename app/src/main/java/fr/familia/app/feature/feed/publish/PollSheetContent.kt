@@ -66,6 +66,7 @@ import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Poll
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.form.FormHint
@@ -161,7 +162,7 @@ private fun BackToPost(onClick: () -> Unit) {
     Text(
         "‹ " + stringResource(R.string.publish_poll_back),
         color = Fam.BandTerracotta,
-        fontSize = 15.sp,
+        fontSize = FamSize.Text,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
             .heightIn(min = 56.dp)
@@ -262,7 +263,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
                 Poll.Kind.Help -> "🤝 "
             } + kindLabel(kind),
             color = Fam.Ink,
-            fontSize = 15.sp,
+            fontSize = FamSize.Text,
             fontWeight = FontWeight.Bold,
         )
         Text(
@@ -274,7 +275,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
                 },
             ),
             color = Fam.InkSoft,
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             fontWeight = FontWeight.Bold,
         )
     }
@@ -293,7 +294,7 @@ private fun QuestionField(form: PollForm, errors: Set<PollFormError>, onChange: 
             .border(1.5.dp, if (wrong) MaterialTheme.colorScheme.error else Fam.Filet, PublishTileShape)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
-        Text(label.uppercase(java.util.Locale.FRANCE), color = Fam.InkSoft, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Text(label.uppercase(java.util.Locale.FRANCE), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
         val style = TextStyle(fontFamily = FontFamily.Serif, fontSize = 19.sp, lineHeight = 25.sp, color = Fam.Ink, fontWeight = FontWeight.Bold)
         BasicTextField(
             value = form.question,
@@ -334,9 +335,9 @@ private fun ChoiceLine(index: Int, text: String, canRemove: Boolean, onChange: (
             .padding(start = 14.dp),
     ) {
         Box(Modifier.size(30.dp).clip(CircleShape).background(Fam.Sand), contentAlignment = Alignment.Center) {
-            Text("${index + 1}", color = Fam.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("${index + 1}", color = Fam.Ink, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
         }
-        val style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Fam.Ink)
+        val style = TextStyle(fontSize = FamSize.Body, fontWeight = FontWeight.Bold, color = Fam.Ink)
         BasicTextField(
             value = text,
             onValueChange = { value -> onChange { f -> f.copy(choices = f.choices.mapIndexed { i, c -> if (i == index) value else c }) } },
@@ -373,7 +374,7 @@ private fun AddRow(text: String, onClick: () -> Unit) {
             .clickable(role = Role.Button, onClick = onClick)
             .padding(8.dp),
     ) {
-        Text("＋ $text", color = Fam.BandTerracotta, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text("＋ $text", color = Fam.BandTerracotta, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
 }
 
@@ -391,7 +392,7 @@ private fun MultipleRow(on: Boolean, onToggle: (Boolean) -> Unit) {
             .toggleable(value = on, role = Role.Switch, onValueChange = onToggle)
             .padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
-        Text(stringResource(R.string.poll_multiple), color = Fam.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.poll_multiple), color = Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         Switch(
             checked = on,
             onCheckedChange = null,
@@ -445,6 +446,6 @@ private fun ClosePill(text: String, selected: Boolean, modifier: Modifier, onCli
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 6.dp),
     ) {
-        Text(text, color = Fam.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 17.sp)
+        Text(text, color = Fam.Ink, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 17.sp)
     }
 }

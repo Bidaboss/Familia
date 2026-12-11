@@ -4,7 +4,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.unit.sp
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -20,6 +19,7 @@ import fr.familia.app.core.data.TripRepository
 import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.trips.tripAudience
 import fr.familia.app.feature.trips.word.filmDurationText
@@ -124,7 +124,7 @@ class EndFilmFeedCard(
                     pluralStringResource(R.plurals.story_end_film_stories, film.storyCount, film.storyCount),
                 ),
                 color = LocalGazettePalette.current.softText,
-                fontSize = 15.sp,
+                fontSize = FamSize.Text,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 4.dp),
             )

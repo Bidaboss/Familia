@@ -32,6 +32,7 @@ import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Capsule
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.yearago.MemoryAlbum
 import fr.familia.app.feature.yearago.YearAgoMemory
 import fr.familia.app.feature.yearago.yearAgoTitle
@@ -94,13 +95,13 @@ class CapsuleFeedCard(val capsule: Capsule, private val today: LocalDate) : Feed
             onAction = open,
             onOpen = open,
         ) {
-            Text(stringResource(R.string.feed_capsule_opened, capsule.authorName), style = GazettePostStyle.copy(fontSize = 18.sp, lineHeight = 24.sp))
+            Text(stringResource(R.string.feed_capsule_opened, capsule.authorName), style = GazettePostStyle.copy(fontSize = FamSize.Title, lineHeight = 24.sp))
             val detail = when {
                 months == null -> null
                 months < 12 -> pluralStringResource(R.plurals.feed_capsule_written_months, months.toInt(), months.toInt())
                 else -> (months / 12).toInt().let { pluralStringResource(R.plurals.feed_capsule_written_years, it, it) }
             }
-            detail?.let { Text(it, color = LocalGazettePalette.current.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp)) }
+            detail?.let { Text(it, color = LocalGazettePalette.current.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 4.dp)) }
         }
     }
 }
@@ -159,9 +160,9 @@ class YearAgoFeedCard(val memory: YearAgoMemory, day: LocalDate) : FeedCard {
                 Spacer(Modifier.height(8.dp))
             }
             if (title.isNotBlank()) {
-                Text(title, style = GazettePostStyle.copy(fontSize = 18.sp, lineHeight = 24.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, style = GazettePostStyle.copy(fontSize = FamSize.Title, lineHeight = 24.sp), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Text(detail, color = LocalGazettePalette.current.softText, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp))
+            Text(detail, color = LocalGazettePalette.current.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 2.dp))
         }
     }
 }
@@ -193,7 +194,7 @@ class YearInReviewFeedCard(val year: Int) : FeedCard {
             onAction = open,
             onOpen = open,
         ) {
-            Text(stringResource(R.string.year_title, year), style = GazettePostStyle.copy(fontSize = 18.sp, lineHeight = 24.sp), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text(stringResource(R.string.year_title, year), style = GazettePostStyle.copy(fontSize = FamSize.Title, lineHeight = 24.sp), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
         }
     }
 }

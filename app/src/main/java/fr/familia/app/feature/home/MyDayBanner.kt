@@ -36,13 +36,13 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.edit
 import fr.familia.app.R
 import fr.familia.app.core.model.Surprise
 import fr.familia.app.core.model.surprisesToConfirm
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.formatTime
 import java.time.LocalDate
@@ -120,7 +120,7 @@ fun MyDayBanner(
                     .heightIn(min = 56.dp)
                     .clickable(role = Role.Button, onClick = onOpenPlanning),
             ) {
-                Text(stringResource(R.string.home_banner_planning), color = BannerLink, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+                Text(stringResource(R.string.home_banner_planning), color = BannerLink, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold)
             }
         }
     }
@@ -146,11 +146,11 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
             }
             .padding(start = 16.dp, end = 8.dp),
     ) {
-        Text("☀️", fontSize = 18.sp)
+        Text("☀️", fontSize = FamSize.Title)
         Text(
             title,
             color = BannerBrown,
-            fontSize = 17.sp,
+            fontSize = FamSize.Lead,
             fontWeight = FontWeight.ExtraBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -161,7 +161,7 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
             Text(
                 stringResource(R.string.home_banner_to_answer),
                 color = BannerSoft,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -171,7 +171,7 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
             Text(
                 calm,
                 color = BannerSoft,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -188,7 +188,7 @@ private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
     Text(
         count.toString(),
         color = Color.White,
-        fontSize = 14.sp,
+        fontSize = FamSize.Note,
         fontWeight = FontWeight.ExtraBold,
         modifier = modifier.clip(CircleShape).background(BannerRed).padding(horizontal = 8.dp, vertical = 1.dp),
     )
@@ -218,11 +218,11 @@ private fun BannerRow(line: MyDayLine) {
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
     ) {
-        Text(line.emoji, fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics { })
+        Text(line.emoji, fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
         Column(Modifier.padding(start = 12.dp).weight(1f)) {
-            Text(line.title, color = BannerBrown, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             line.detail?.let {
-                Text(it, color = BannerSoft, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Box(
@@ -236,7 +236,7 @@ private fun BannerRow(line: MyDayLine) {
             Text(
                 line.action,
                 color = Color.White,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -270,13 +270,13 @@ fun MyDayPill(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
             .heightIn(min = 56.dp)
             .padding(start = 16.dp, end = 4.dp),
     ) {
-        Text("☀️", fontSize = 16.sp)
-        Text(title, color = BannerBrown, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
+        Text("☀️", fontSize = FamSize.Body)
+        Text(title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
         CountBadge(count, Modifier.padding(start = 8.dp))
         Text(
             stringResource(R.string.home_banner_to_answer),
             color = BannerSoft,
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,

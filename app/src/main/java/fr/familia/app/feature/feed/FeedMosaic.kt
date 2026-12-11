@@ -20,10 +20,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 
 /** The shape of the mosaic of a card (spec-mosaique-v1, 30/11): how many tiles, and the « +N ». */
 data class MosaicLayout(val tiles: Int, val more: Int)
@@ -59,7 +59,7 @@ internal fun FeedMosaic(paths: List<String>, modifier: Modifier = Modifier) {
             StorageImage(paths[index], null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             if (index == 3 && layout.more > 0) {
                 Box(Modifier.fillMaxSize().background(MoreVeil), contentAlignment = Alignment.Center) {
-                    Text("+${layout.more}", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("+${layout.more}", color = Color.White, fontSize = FamSize.Hero, fontWeight = FontWeight.ExtraBold)
                 }
             }
         }

@@ -77,6 +77,7 @@ import fr.familia.app.core.data.RecipeRepository
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.rememberTick
 import kotlinx.coroutines.CancellationException
@@ -363,7 +364,7 @@ fun FeedSocialBar(
     }
     val ink = look?.ink ?: BarInk
     val textInk = look?.textInk ?: BarInk
-    val style = if (look != null) BarStyle.copy(fontSize = 16.sp) else BarStyle
+    val style = if (look != null) BarStyle.copy(fontSize = FamSize.Body) else BarStyle
     val pillHeight = look?.pillHeight ?: BAR_PILL
     // In a tile of its own, J'aime and Commenter share the width and the text under them takes its ink.
     fun Modifier.wide(scope: androidx.compose.foundation.layout.RowScope): Modifier = if (look != null) with(scope) { this@wide.weight(1f) } else this
@@ -588,7 +589,7 @@ private fun Modifier.barPill(pill: Color?, height: androidx.compose.ui.unit.Dp =
         drawRoundRect(pill, topLeft = Offset(0f, (size.height - h) / 2), size = Size(size.width, h), cornerRadius = CornerRadius(h / 2))
     }.padding(horizontal = 6.dp)
 }
-private val BarStyle = androidx.compose.ui.text.TextStyle(fontSize = 18.sp, fontWeight = FontWeight.Bold)
+private val BarStyle = androidx.compose.ui.text.TextStyle(fontSize = FamSize.Title, fontWeight = FontWeight.Bold)
 
 /** A member of the family, for « Qui a réagi »: their photo and first name; given by the gazette. */
 val LocalFeedMember = staticCompositionLocalOf<(String) -> Member?> { { null } }

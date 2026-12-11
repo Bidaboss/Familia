@@ -37,6 +37,7 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.frenchDate
@@ -107,7 +108,7 @@ private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate, fam
         familySwitch?.let { switch ->
             Text(
                 switch.current.name + " ▾",
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, shadow = PhotoTitleShadow),
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note, shadow = PhotoTitleShadow),
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White,
                 modifier = Modifier.clickable(role = Role.Button, onClick = switch.onSwitch),
@@ -115,7 +116,7 @@ private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate, fam
         }
         Text(
             frenchDate(today, "EEEE d MMMM").replaceFirstChar { it.titlecase(Locale.FRANCE) },
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, shadow = PhotoTitleShadow),
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note, shadow = PhotoTitleShadow),
             fontWeight = FontWeight.Bold,
             color = DateCream,
         )
@@ -209,7 +210,7 @@ fun PhotoSegmentedSwitch(
                                 .background(accent)
                                 .padding(horizontal = 7.dp, vertical = 2.dp),
                         ) {
-                            Text(count.toString(), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(count.toString(), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
                         }
                     }
                 }
@@ -244,7 +245,7 @@ private fun Segment(
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(text, color = if (chosen) Color.White else PhotoBrown, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+            Text(text, color = if (chosen) Color.White else PhotoBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold)
             badge()
         }
     }

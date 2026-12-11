@@ -57,6 +57,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.MemberAvatar
@@ -210,7 +211,7 @@ fun FeedTagLabel(tag: FeedTag, modifier: Modifier = Modifier) {
             .padding(horizontal = 10.dp, vertical = 4.dp)
             .clearAndSetSemantics { contentDescription = word },
     ) {
-        Text("${tag.emoji} $word", color = tag.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text("${tag.emoji} $word", color = tag.ink, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -384,7 +385,7 @@ fun FeedHeader(
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
         if (member != null) MemberAvatar(member, size = 34.dp)
         Column(Modifier.weight(1f)) {
-            val style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 19.sp)
+            val style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note, lineHeight = 19.sp)
             Text(
                 androidx.compose.ui.text.buildAnnotatedString {
                     pushStyle(androidx.compose.ui.text.SpanStyle(fontWeight = FontWeight.Bold))
@@ -492,7 +493,7 @@ fun FeedDayHeader(
                 .padding(start = 5.dp, end = 16.dp, top = 5.dp, bottom = 5.dp),
         ) {
             Box(Modifier.size(32.dp).clip(CircleShape).background(DayOrange), contentAlignment = Alignment.Center) {
-                Text(emoji, fontSize = 16.sp, modifier = Modifier.clearAndSetSemantics { })
+                Text(emoji, fontSize = FamSize.Body, modifier = Modifier.clearAndSetSemantics { })
             }
             Spacer(Modifier.width(10.dp))
             var step by remember(label, fallback) { mutableIntStateOf(0) }
@@ -510,7 +511,7 @@ fun FeedDayHeader(
             )
             if (onOpen != null) {
                 Spacer(Modifier.width(10.dp))
-                Text("›", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold)
+                Text("›", color = Color.White, fontSize = FamSize.Title, fontWeight = FontWeight.ExtraBold)
             }
         }
         Spacer(Modifier.width(12.dp))

@@ -34,6 +34,7 @@ import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.concerns
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.events.album.eventAlbumFolder
 import fr.familia.app.feature.trips.photos.tripAlbumFolder
@@ -183,7 +184,7 @@ class AlbumFeedCard(
                 album.album.title.trim().takeIf { it.isNotEmpty() }?.let { title ->
                     Text(
                         title,
-                        style = TextStyle(fontFamily = FontFamily.Serif, fontSize = 18.sp, lineHeight = 23.sp, fontWeight = FontWeight.Bold),
+                        style = TextStyle(fontFamily = FontFamily.Serif, fontSize = FamSize.Title, lineHeight = 23.sp, fontWeight = FontWeight.Bold),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )
@@ -191,7 +192,7 @@ class AlbumFeedCard(
                 Text(
                     pluralStringResource(R.plurals.gazette_album_added, photos.size, photos.size),
                     color = LocalGazettePalette.current.softText,
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.Bold,
                 )
             }
