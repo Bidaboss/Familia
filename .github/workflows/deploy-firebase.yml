@@ -89,6 +89,20 @@ jobs:
           done
           exit 1
 
+      # Audit d'étanchéité R1 and AUDIT-14 (11/12): the guestNames and guestFamilies of trips written
+      # before audit F1 move to trips/{t}/guests, in every family. Uses the functions built above;
+      # when none is left it only reads the trips. A failure is only a warning: the publication is done.
+      - name: Clean up the old guests of the trips
+        env:
+          FIREBASE_SECRET_ACCOUNT: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
+        run: |
+          key="$RUNNER_TEMP/firebase-key.json"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$FIREBASE_SECRET_ACCOUNT" > "$key"
+          if ! PROJECT_ID=familia-93286 GOOGLE_APPLICATION_CREDENTIALS="$key" node functions/scripts/old-guest-fields.mjs; then
+            echo "::warning::Nettoyage des anciens invités des voyages non fait. Relance « Publier Firebase » plus tard."
+          fi
+
       # The old images of the functions (Artifact Registry, europe-west1) go after 1 day, instead of
       # piling up at each publication (AUDIT-4, 03/12). It needs the role « Administrateur Artifact
       # Registry » on github-deploy (docs/deploiement.md). Without it, or if Google refuses, only a
