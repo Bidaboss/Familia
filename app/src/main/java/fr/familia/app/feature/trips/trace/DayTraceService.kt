@@ -132,7 +132,7 @@ class DayTraceService : Service() {
             add(LocationManager.NETWORK_PROVIDER)
         }
         val provider = providers.firstOrNull { runCatching { manager.isProviderEnabled(it) }.getOrDefault(false) } ?: return
-        runCatching { manager.requestLocationUpdates(provider, DayTrace.INTERVAL_MS, 0f, listener, Looper.getMainLooper()) }
+        runCatching { manager.requestLocationUpdates(provider, DayTrace.INTERVAL_MS, DayTrace.MIN_MOVE_M.toFloat(), listener, Looper.getMainLooper()) }
     }
 
     private fun onFix(location: Location) {

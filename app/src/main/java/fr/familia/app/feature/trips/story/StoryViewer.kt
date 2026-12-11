@@ -140,9 +140,11 @@ fun StoryViewer(
     startAt: Int = 0,
     /** Récit 151, écran G: the traces shared that day, the last image of the story. */
     traces: List<SharedTrace> = emptyList(),
+    /** The colour of each person (SharedTraces.colorsOf), the same as on the page of the trip. */
+    traceColors: Map<String, Int> = emptyMap(),
 ) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        StoryViewerContent(shown, context, env, onClose, startAt, traces = traces)
+        StoryViewerContent(shown, context, env, onClose, startAt, traces = traces, traceColors = traceColors)
     }
 }
 
@@ -159,6 +161,7 @@ fun StoryViewerContent(
     autoPlay: Boolean = true,
     /** Récit 151, écran G: the traces shared that day, shown after the photos and videos. */
     traces: List<SharedTrace> = emptyList(),
+    traceColors: Map<String, Int> = emptyMap(),
 ) {
     run {
         val android = LocalContext.current
@@ -254,7 +257,7 @@ fun StoryViewerContent(
                     },
             ) {
                 when (element) {
-                    null -> TraceStoryStage(dayTraces, remember(traces) { SharedTraces.colorIndex(traces) }, { context.member(it) })
+                    null -> TraceStoryStage(dayTraces, traceColors, { context.member(it) })
                     is StoryElement.Photo -> StorageImage(
                         element.imagePath,
                         contentDescription = null,

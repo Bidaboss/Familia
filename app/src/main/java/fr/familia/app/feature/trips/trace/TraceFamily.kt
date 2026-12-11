@@ -42,18 +42,24 @@ import fr.familia.app.core.ui.MemberAvatar
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
+import java.time.LocalDate
 
 /** One colour per person on a map of traces (écran G, the route): white borders keep each readable. */
 private val PersonColors = listOf(Fam.TripBlue, Fam.Accent, Fam.Eco, Fam.Mention, Fam.Highlight, Fam.TripNavy)
 
 fun traceColor(index: Int?): Color = PersonColors[(index ?: 0) % PersonColors.size]
 
-/** The traces shared of [tripId], for its followers (empty while none or without access). */
+/**
+ * The traces shared of [tripId] for its followers (empty while none or without access): those of
+ * [day] only, or every day when [day] is null (the whole route). One listener per trip and day,
+ * shared by the screens (audit technique 11/12).
+ */
 @Composable
-fun rememberSharedTraces(container: AppContainer?, tripId: String): List<SharedTrace> {
+fun rememberSharedTraces(container: AppContainer?, tripId: String, day: LocalDate?): List<SharedTrace> {
     val repository = container?.dayTraceRepository
-    val traces by remember(repository, tripId) {
-        repository?.observeShared(tripId)?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) } ?: flowOf(emptyList())
+    val traces by remember(repository, tripId, day) {
+        val source = if (day == null) repository?.observeShared(tripId) else repository?.observeSharedDay(tripId, day)
+        source?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) } ?: flowOf(emptyList())
     }.collectAsStateWithLifecycle(emptyList())
     return traces
 }
@@ -166,10 +172,10 @@ fun TodayTraces(traces: List<SharedTrace>, colors: Map<String, Int>, member: (St
  * and day, above the film of the end. Nothing when nobody shared.
  */
 @Composable
-fun TripRouteCard(traces: List<SharedTrace>, member: (String) -> Member?, modifier: Modifier = Modifier) {
+fun TripRouteCard(traces: List<SharedTrace>, participantIds: List<String>, member: (String) -> Member?, modifier: Modifier = Modifier) {
     val route = remember(traces) { SharedTraces.route(traces) }
     if (route.isEmpty()) return
-    val colors = remember(route) { SharedTraces.colorIndex(route) }
+    val colors = remember(participantIds) { SharedTraces.colorsOf(participantIds) }
     val total = remember(route) { SharedTraces.kmByPerson(route) }
     Column(
         modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(12.dp),
