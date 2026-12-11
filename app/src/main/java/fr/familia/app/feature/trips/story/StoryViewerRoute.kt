@@ -39,5 +39,7 @@ fun TripStoryViewer(container: AppContainer?, me: Member, tripId: String, story:
     val shownTrip = trip ?: return
     val shownFamily = family ?: Family(emptyList(), listOf(me))
     val shown = StoryElements.shown(shownTrip, story, album, storyPlace(shownTrip, steps, story.day))
-    StoryViewer(shown, FeedContext(me, shownFamily, LocalDate.now(FAMILY_ZONE), readOnly), env, onClose)
+    // Récit 151, écran G: the traces shared that day close the story.
+    val traces = fr.familia.app.feature.trips.trace.rememberSharedTraces(container, tripId)
+    StoryViewer(shown, FeedContext(me, shownFamily, LocalDate.now(FAMILY_ZONE), readOnly), env, onClose, traces = traces)
 }

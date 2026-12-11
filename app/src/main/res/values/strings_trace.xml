@@ -78,6 +78,16 @@
     <string name="trace_share_button_plain">Partager</string>
     <string name="trace_share_busy">Partage…</string>
 
+    <!-- Lot 3 : la story du jour (écran G), la carte du jour, le trajet complet -->
+    <string name="trace_story_title">🗺 Le tracé du jour</string>
+    <string name="trace_legend_row">%1$s · %2$s km</string>
+    <plurals name="trace_today_shared">
+        <item quantity="one">🗺 %1$d tracé partagé aujourd\'hui</item>
+        <item quantity="other">🗺 %1$d tracés partagés aujourd\'hui</item>
+    </plurals>
+    <string name="trace_route_title">🗺 Le trajet complet</string>
+    <string name="story_viewer_trace_of">Tracé du jour, %1$d sur %2$d</string>
+
     <string name="channel_trace">Trace de ma journée</string>
     <string name="channel_trace_description">La trace en cours pendant un voyage, et le tracé du soir.</string>
 </resources>

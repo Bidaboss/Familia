@@ -354,9 +354,13 @@ fun TripDetailRoute(
         null
     }
     // Récit 151: « Aujourd'hui » and « Tracer ma journée », for those who go, during the trip; the trace for adults only.
-    val todayCard = if (shown != null && shown.isParticipant && fr.familia.app.feature.trips.trace.DayTrace.offered(shown.trip.startDate, shown.trip.endDate, shown.today, true, true)) {
+    // Lot 3 (DESIGN-1): the traces shared today show in this card, for everyone who follows the trip.
+    val tripDays = shown != null && fr.familia.app.feature.trips.trace.DayTrace.offered(shown.trip.startDate, shown.trip.endDate, shown.today, true, true)
+    val sharedTraces = fr.familia.app.feature.trips.trace.rememberSharedTraces(container.takeIf { tripDays }, tripId)
+    val sharedToday = remember(sharedTraces, shown?.today) { shown?.let { fr.familia.app.feature.trips.trace.SharedTraces.ofDay(sharedTraces, it.today) }.orEmpty() }
+    val todayCard = if (shown != null && tripDays && (shown.isParticipant || sharedToday.isNotEmpty())) {
         val placeName = stay?.step?.place
-        val traceState = if (currentMember.profile == fr.familia.app.core.model.MemberProfile.Adult) {
+        val traceState = if (shown.isParticipant && currentMember.profile == fr.familia.app.core.model.MemberProfile.Adult) {
             fr.familia.app.feature.trips.trace.rememberTraceSwitch(
                 tripId = tripId,
                 familyId = container?.openFamilyId ?: fr.familia.app.core.family.FamilyRoot.ROOT_FAMILY,
@@ -382,6 +386,9 @@ fun TripDetailRoute(
             trace = traceState?.switch,
             places = remember(places, shown.steps, shown.today) { fr.familia.app.feature.trips.trace.TodayPlaces.of(places, shown.steps, shown.today) },
             onOpenPlace = onOpenPlace,
+            shared = sharedToday,
+            sharedColors = remember(sharedTraces) { fr.familia.app.feature.trips.trace.SharedTraces.colorIndex(sharedTraces) },
+            member = { id -> shown.members.firstOrNull { it.id == id } },
         )
     } else {
         null

@@ -115,9 +115,17 @@ fun TripEndFilmSection(
             ?: flowOf(Family(emptyList(), emptyList()))
     }.collectAsStateWithLifecycle(Family(emptyList(), emptyList()))
     val today by remember { currentDayFlow() }.collectAsStateWithLifecycle(familyToday())
-    if (!isTripOver(trip, today)) return
+    val over = isTripOver(trip, today)
+    // DESIGN-2 (récit 151): the day after the return, the whole route of the traces shared, above the film.
+    val shared = fr.familia.app.feature.trips.trace.rememberSharedTraces(container.takeIf { over }, tripId)
+    if (!over) return
     val byId = remember(albumState.photos) { albumState.photos.associateBy { it.id } }
-    val plan = remember(trip, stories, byId) { storyFilmPlan(trip, stories, byId) } ?: return
+    val faces = remember(family) { family.members.associateBy { it.id } }
+    val plan = remember(trip, stories, byId) { storyFilmPlan(trip, stories, byId) }
+    if (plan == null) {
+        fr.familia.app.feature.trips.trace.TripRouteCard(shared, { faces[it] }, modifier)
+        return
+    }
 
     val context = LocalContext.current
     val filmsDir = File(context.cacheDir, "films")
@@ -138,11 +146,11 @@ fun TripEndFilmSection(
     val aiSubject = remember(trip, stories, byId) { storyAiSubject(trip, stories, byId) }
     var aiOpen by rememberSaveable { mutableStateOf(false) }
     if (aiOpen) FilmAiSheet(aiSubject, container?.photoStorage) { aiOpen = false }
-    val faces = remember(family) { family.members.associateBy { it.id } }
     val contributors = remember(stories) { storyContributors(stories) }.mapNotNull { faces[it] }
     val canPublish = viewModel.canPublish && canPublishEndFilm(trip, me.id, today, published != null)
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        fr.familia.app.feature.trips.trace.TripRouteCard(shared, { faces[it] })
         EndFilmCard(
             plan = plan,
             film = film,
