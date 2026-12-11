@@ -1,6 +1,9 @@
 package fr.familia.app.feature.auth
 
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -23,11 +26,11 @@ fun GalleryCopyIntroDialog(onOk: () -> Unit, onTurnOff: () -> Unit) {
         onDismissRequest = onOk,
         title = { Text(stringResource(R.string.gallery_copy_intro_title)) },
         text = {
-            Text(
-                stringResource(R.string.gallery_copy_intro_text),
-                fontSize = FamSize.Body,
-                modifier = Modifier.verticalScroll(rememberScrollState()),
-            )
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Text(stringResource(R.string.gallery_copy_intro_text), fontSize = FamSize.Body)
+                // Audit métier: the photos are of the family, often children; they stay in it.
+                Text(stringResource(R.string.gallery_copy_keep_private), fontSize = FamSize.Body, fontWeight = FontWeight.Bold)
+            }
         },
         confirmButton = {
             TextButton(onClick = onOk, modifier = Modifier.heightIn(min = 56.dp)) {
