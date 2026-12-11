@@ -3,7 +3,6 @@ package fr.familia.app.core.ui
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -59,7 +58,7 @@ class AppMessagesTest {
 
     @Test
     fun `with no message area on screen, nothing happens`() {
-        compose.setContent { FamiliaTheme { remember { 0 } } }
+        compose.setContent { FamiliaTheme { } }
         compose.runOnIdle { AppMessages.say("Rien") }
     }
 }
