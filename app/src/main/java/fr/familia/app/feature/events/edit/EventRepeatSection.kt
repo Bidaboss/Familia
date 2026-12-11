@@ -206,6 +206,7 @@ private fun EndSection(form: EventForm, invalid: Boolean, onChange: ((EventForm)
                 },
                 label = { Text(stringResource(R.string.event_repeat_end_times)) },
                 singleLine = true,
+                shape = FamRadius.SmallShape,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.fillMaxWidth(),
             )

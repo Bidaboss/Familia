@@ -1,5 +1,7 @@
 package fr.familia.app.core.ui.form
 
+import androidx.compose.ui.graphics.Color
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FormSubmitButton
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -21,6 +23,8 @@ fun StickyActionBar(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     busy: Boolean = false,
+    /** The edge of the button (see [FormSubmitButton]). */
+    edge: Color = FamiliaFabDefaults.Edge,
 ) {
     Box(
         modifier
@@ -29,6 +33,6 @@ fun StickyActionBar(
             .imePadding()
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        FormSubmitButton(text, onClick = onClick, enabled = enabled, busy = busy)
+        FormSubmitButton(text, onClick = onClick, enabled = enabled, busy = busy, edge = edge)
     }
 }

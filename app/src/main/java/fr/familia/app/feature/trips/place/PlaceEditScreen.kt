@@ -76,14 +76,13 @@ import fr.familia.app.core.place.Place as GeoPlace
 import fr.familia.app.R
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.form.FormDeleteButton
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.core.ui.form.TimeBox
 import fr.familia.app.feature.help.ScreenHelp
-import fr.familia.app.feature.trips.TripDeleteButton
 import fr.familia.app.feature.trips.TripFormScaffold
 import fr.familia.app.feature.trips.TripTile
 import fr.familia.app.feature.trips.detail.TripPathColors
@@ -216,7 +215,7 @@ private fun ExcursionLengthAndWho(state: PlaceEditUiState.Editing, onChange: ((P
             isError = PlaceFormError.DurationInvalid in state.errors,
             singleLine = true,
             placeholder = { Text(stringResource(R.string.place_duration_example)) },
-            shape = FamRadius.CardShape,
+            shape = FamRadius.SmallShape,
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )
         val durationError = errorMessage(state.errors, PlaceFormError.DurationInvalid)
@@ -288,7 +287,7 @@ private fun ExcursionText(
             minLines = if (lines == 1) 1 else 2,
             maxLines = if (lines == 1) 1 else 5,
             placeholder = { Text(example) },
-            shape = FamRadius.CardShape,
+            shape = FamRadius.SmallShape,
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )
@@ -395,7 +394,7 @@ private fun FormContent(
                     onValueChange = { value -> onChange { it.copy(name = value) } },
                     isError = PlaceFormError.NameMissing in errors || PlaceFormError.NameTooLong in errors,
                     singleLine = true,
-                    shape = FamRadius.CardShape,
+                    shape = FamRadius.SmallShape,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
                 )
@@ -462,7 +461,7 @@ private fun FormContent(
                         // Several lines, said clearly, without a field too high (règle 26).
                         minLines = 3,
                         maxLines = 6,
-                        shape = FamRadius.CardShape,
+                        shape = FamRadius.SmallShape,
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                         modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
                     )
@@ -485,7 +484,7 @@ private fun FormContent(
                         isError = PlaceFormError.CostInvalid in errors,
                         singleLine = true,
                         placeholder = { Text("0") },
-                        shape = FamRadius.CardShape,
+                        shape = FamRadius.SmallShape,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
                     )
@@ -500,8 +499,8 @@ private fun FormContent(
         if (state.kind != TripPlaceKind.Excursion) TripadvisorLink(form.name, state.destination)
 
         if (state.saveFailed) {
-            Surface(shape = FamRadius.CardShape, color = LocalClayColors.current.card) {
-                FormHint(stringResource(R.string.trip_save_failed), isError = true, modifier = Modifier.padding(14.dp))
+            Surface(shape = FamRadius.CardShape, color = Fam.DangerPale) {
+                Text(stringResource(R.string.trip_save_failed), color = Fam.Danger, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(14.dp))
             }
         }
         if (state.canDelete) DeletePlaceButton(state.kind, form.name, enabled = !state.isSaving, onDelete)
@@ -609,7 +608,7 @@ private fun TripadvisorLink(name: String, destination: String) {
 @Composable
 private fun DeletePlaceButton(kind: TripPlaceKind, name: String, enabled: Boolean, onDelete: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
-    TripDeleteButton(stringResource(deleteLabel(kind)), enabled = enabled, onClick = { confirm = true })
+    FormDeleteButton(stringResource(deleteLabel(kind)), onClick = { confirm = true }, enabled = enabled)
     if (confirm) DeletePlaceDialog(name, onConfirm = { confirm = false; onDelete() }, onDismiss = { confirm = false })
 }
 

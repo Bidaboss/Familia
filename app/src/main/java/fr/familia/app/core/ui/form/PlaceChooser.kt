@@ -3,7 +3,6 @@ package fr.familia.app.core.ui.form
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Home
@@ -18,6 +17,7 @@ import fr.familia.app.R
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.PlaceKind
 import fr.familia.app.core.place.addressFromPasted
+import fr.familia.app.core.theme.FamRadius
 
 /**
  * « Où » in pills (DESIGN-50, the place of récit 74): « Chez un foyer », « Une adresse », « Autre ».
@@ -78,7 +78,7 @@ fun PlaceChooser(
                     value = text,
                     onValueChange = { onText(addressFromPasted(it)) },
                     isError = error != null,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = FamRadius.SmallShape,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -91,7 +91,7 @@ fun PlaceChooser(
                     onValueChange = onText,
                     isError = error != null,
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = FamRadius.SmallShape,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                     modifier = Modifier.fillMaxWidth(),
                 )

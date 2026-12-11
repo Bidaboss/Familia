@@ -126,6 +126,8 @@ fun FormSubmitButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     busy: Boolean = false,
+    /** The edge of the button: the one of [FamiliaFab]; the navy of the trips in their forms (AUDIT-12). */
+    edge: Color = FamiliaFabDefaults.Edge,
 ) {
     val on = enabled && !busy
     Button(
@@ -139,7 +141,7 @@ fun FormSubmitButton(
             disabledContentColor = FamiliaFabDefaults.Content.copy(alpha = 0.45f),
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 6.dp, pressedElevation = 3.dp, disabledElevation = 0.dp),
-        border = BorderStroke(FamiliaFabDefaults.EdgeWidth, FamiliaFabDefaults.Edge.copy(alpha = if (on || busy) 1f else 0.35f)),
+        border = BorderStroke(FamiliaFabDefaults.EdgeWidth, edge.copy(alpha = if (on || busy) 1f else 0.35f)),
         modifier = modifier.fillMaxWidth().heightIn(min = FamiliaFabDefaults.Height),
     ) {
         if (busy) {

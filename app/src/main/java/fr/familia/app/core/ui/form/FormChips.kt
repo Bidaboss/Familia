@@ -29,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -66,7 +67,7 @@ fun FormChip(
     // Habillage v2 (30/11): white with a thin beige edge, brown when chosen.
     Surface(
         shape = RoundedCornerShape(28.dp),
-        color = if (selected) GlassColors.Brown else Color.White,
+        color = if (selected) LocalFormChipChosen.current else Color.White,
         contentColor = if (selected) Color.White else GlassColors.Brown,
         border = if (selected) null else BorderStroke(1.5.dp, ChipEdge),
         modifier = modifier
@@ -86,6 +87,9 @@ fun FormChip(
         }
     }
 }
+
+/** The color of a chosen pill: brown, the blue of the trips inside a trip tile (AUDIT-12). */
+val LocalFormChipChosen = staticCompositionLocalOf { GlassColors.Brown }
 
 /** The thin beige edge of a pill not chosen (maquette formulaire-evenement-v2). */
 private val ChipEdge = Color(0xFFE3D6C8)

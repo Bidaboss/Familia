@@ -76,6 +76,7 @@ import androidx.compose.ui.layout.ContentScale
 import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.core.theme.MemberColors
 import fr.familia.app.core.theme.OnMemberColor
+import fr.familia.app.core.ui.form.FormDeleteButton
 import kotlin.math.absoluteValue
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
@@ -83,7 +84,6 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripLandscape
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.HouseholdMemberPicker
@@ -97,7 +97,6 @@ import fr.familia.app.core.ui.toggleHousehold
 import fr.familia.app.core.ui.toggleMember
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripDayBox
-import fr.familia.app.feature.trips.TripDeleteButton
 import fr.familia.app.feature.trips.TripFormScaffold
 import fr.familia.app.feature.trips.TripTile
 import fr.familia.app.feature.trips.detail.TripPathColors
@@ -209,7 +208,7 @@ private fun FormContent(
                 onValueChange = { value -> onChange { it.copy(title = value) } },
                 isError = TripFormError.TitleMissing in errors || TripFormError.TitleTooLong in errors,
                 singleLine = true,
-                shape = FamRadius.CardShape,
+                shape = FamRadius.SmallShape,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
                 modifier = Modifier.fillMaxWidth().semantics { contentDescription = titleLabel },
             )
@@ -238,7 +237,7 @@ private fun FormContent(
                     value = form.shipName,
                     onValueChange = { value -> onChange { it.copy(shipName = value.take(fr.familia.app.core.model.MAX_SHIP_NAME)) } },
                     singleLine = true,
-                    shape = FamRadius.CardShape,
+                    shape = FamRadius.SmallShape,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                     modifier = Modifier.fillMaxWidth().semantics { contentDescription = shipLabel },
                 )
@@ -283,8 +282,8 @@ private fun FormContent(
         }
 
         if (state.saveFailed) {
-            Surface(shape = FamRadius.CardShape, color = LocalClayColors.current.card) {
-                FormHint(stringResource(R.string.trip_save_failed), isError = true, modifier = Modifier.padding(14.dp))
+            Surface(shape = FamRadius.CardShape, color = Fam.DangerPale) {
+                Text(stringResource(R.string.trip_save_failed), color = Fam.Danger, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(14.dp))
             }
         }
         if (!state.isNew) DeleteTripButton(form.title, enabled = !state.isSaving, onDelete)
@@ -558,7 +557,7 @@ private fun Readers(state: TripEditUiState.Editing, onChange: ((TripForm) -> Tri
 @Composable
 private fun DeleteTripButton(title: String, enabled: Boolean, onDelete: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
-    TripDeleteButton(stringResource(R.string.trip_delete), enabled = enabled, onClick = { confirm = true })
+    FormDeleteButton(stringResource(R.string.trip_delete), onClick = { confirm = true }, enabled = enabled)
     if (confirm) {
         AlertDialog(
             onDismissRequest = { confirm = false },
