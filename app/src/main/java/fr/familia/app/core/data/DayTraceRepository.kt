@@ -2,6 +2,7 @@ package fr.familia.app.core.data
 
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestoreException
+import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.SetOptions
 import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.metered
@@ -9,11 +10,15 @@ import fr.familia.app.core.usage.meteredListener
 import fr.familia.app.feature.trips.trace.DayTrace
 import fr.familia.app.feature.trips.trace.TracePoint
 import fr.familia.app.feature.trips.trace.TraceSteps
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
+import java.util.concurrent.ConcurrentHashMap
 
 /*
  * Tracer ma journée (récit 151): trips/{tripId}/traces/{day}_{memberId}, ONE document per person and
@@ -36,8 +41,11 @@ interface DayTraceRepository {
     /** « Retirer le partage »: the copy goes, the trace is private again. */
     suspend fun unshare(tripId: String, memberId: String, day: LocalDate)
 
-    /** The traces shared of the trip, for its followers (the story and the map of the day, lot 3). */
+    /** Every trace shared of the trip, for its followers: the whole route at the end (DESIGN-2). */
     fun observeShared(tripId: String): Flow<List<SharedTrace>>
+
+    /** The traces shared of [day] only (the card « Aujourd'hui », the story of the day): a few documents. */
+    fun observeSharedDay(tripId: String, day: LocalDate): Flow<List<SharedTrace>>
 }
 
 /** A trace shared (écran F): the line and the steps, the hours it began and ended, never the hour of each point. */
@@ -108,8 +116,25 @@ class FirestoreDayTraceRepository(private val db: FamilyRoot) : DayTraceReposito
         shared(tripId).document(DayTrace.documentId(day, memberId)).delete().await()
     }
 
-    override fun observeShared(tripId: String): Flow<List<SharedTrace>> = callbackFlow {
-        val registration = shared(tripId).meteredListener("DayTraceRepository:shared") { snapshot, error ->
+    /*
+     * Audit technique 11/12: one listener per trip (or per trip and day), shared by every screen that
+     * shows it (page of the trip, story, gazette) and kept a minute after the last one left. A query on
+     * one field needs no composite index.
+     */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val sharedAll = ConcurrentHashMap<String, Flow<List<SharedTrace>>>()
+    private val sharedDays = ConcurrentHashMap<String, Flow<List<SharedTrace>>>()
+
+    override fun observeShared(tripId: String): Flow<List<SharedTrace>> =
+        sharedAll.getOrPut("${db.familyId}/$tripId") { listen(shared(tripId), "DayTraceRepository:shared").sharedWhileUsed(scope) }
+
+    override fun observeSharedDay(tripId: String, day: LocalDate): Flow<List<SharedTrace>> =
+        sharedDays.getOrPut("${db.familyId}/$tripId/$day") {
+            listen(shared(tripId).whereEqualTo("day", day.toString()), "DayTraceRepository:sharedDay").sharedWhileUsed(scope)
+        }
+
+    private fun listen(query: Query, label: String): Flow<List<SharedTrace>> = callbackFlow {
+        val registration = query.meteredListener(label) { snapshot, error ->
             if (error != null) {
                 if (error.code == FirebaseFirestoreException.Code.PERMISSION_DENIED) {
                     trySend(emptyList())
