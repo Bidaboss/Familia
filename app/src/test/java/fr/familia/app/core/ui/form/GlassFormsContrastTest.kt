@@ -2,6 +2,7 @@ package fr.familia.app.core.ui.form
 
 import androidx.compose.ui.graphics.Color
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.contrast
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -18,5 +19,6 @@ class GlassFormsContrastTest {
     fun `a chosen pill of a trip and the failed save are readable`() {
         assertReadable("pastille choisie d'un voyage", Color.White, Fam.TripBlue)
         assertReadable("échec d'enregistrement", Fam.Danger, Fam.DangerPale)
+        assertReadable("bouton du bas d'un voyage", Fam.TripNavy, FamiliaFabDefaults.Container)
     }
 }

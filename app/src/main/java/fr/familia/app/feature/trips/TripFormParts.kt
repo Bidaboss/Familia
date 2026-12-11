@@ -129,7 +129,7 @@ internal fun TripFormScaffold(
                 MaterialTheme(
                     colorScheme = MaterialTheme.colorScheme.copy(inverseSurface = TripPathColors.Ink, inverseOnSurface = Color.White),
                 ) {
-                    StickyActionBar(text = action, onClick = onAction, busy = busy, enabled = actionEnabled, edge = Fam.TripNavy)
+                    StickyActionBar(text = action, onClick = onAction, busy = busy, enabled = actionEnabled, edge = Fam.TripNavy, ink = Fam.TripNavy)
                 }
             }
         },

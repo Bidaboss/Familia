@@ -25,6 +25,7 @@ fun StickyActionBar(
     busy: Boolean = false,
     /** The edge of the button (see [FormSubmitButton]). */
     edge: Color = FamiliaFabDefaults.Edge,
+    ink: Color = FamiliaFabDefaults.Content,
 ) {
     Box(
         modifier
@@ -33,6 +34,6 @@ fun StickyActionBar(
             .imePadding()
             .padding(horizontal = 16.dp, vertical = 12.dp),
     ) {
-        FormSubmitButton(text, onClick = onClick, enabled = enabled, busy = busy, edge = edge)
+        FormSubmitButton(text, onClick = onClick, enabled = enabled, busy = busy, edge = edge, ink = ink)
     }
 }
