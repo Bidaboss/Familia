@@ -376,8 +376,6 @@ fun FamiliaApp(
     val appConfig by configs.collectAsStateWithLifecycle(initialValue = null)
     val update = appConfig?.let { availableUpdate(it, BuildConfig.VERSION_CODE, BuildConfig.DOWNLOAD_URL) }
     val updater = rememberInAppUpdater()
-    WhatsNewHost(appConfig, currentMember, BuildConfig.VERSION_CODE.toLong(), freshInstall, onOpen = navController::openWhatsNew)
-
     // The family is read live, for the dialog of an update.
     val liveFamilyFlow = remember(container) {
         container?.memberRepository?.observeFamily()?.catch { emit(Family(emptyList(), emptyList())) } ?: flowOf(null)
@@ -387,6 +385,10 @@ fun FamiliaApp(
     InAppUpdateDialogs(updater, update, liveFamily, currentMember, container?.memberPhotoRepository)
     // The owner of the family (admin principal), for what only they may do.
     val isOwner = liveFamily?.ownerId?.let { it == currentMember.id } == true
+    WhatsNewHost(
+        appConfig, currentMember, BuildConfig.VERSION_CODE.toLong(), freshInstall,
+        owner = liveFamily?.let { isOwner }, onOpen = navController::openWhatsNew,
+    )
 
     // « Partager » to Familia (récits 8 bis and 50): « Ajouter à mes envies » in the share menu
     // while someone is signed in, and a shared link opens a new wish.
@@ -892,6 +894,7 @@ fun FamiliaApp(
                             container = container,
                             currentMember = currentMember,
                             installedVersion = BuildConfig.VERSION_CODE.toLong(),
+                            owner = isOwner,
                             onOpen = navController::openWhatsNew,
                             onBack = { navController.popBackStack() },
                             onCheckUpdates = { navController.navigate(UpdateCheckDestination) },

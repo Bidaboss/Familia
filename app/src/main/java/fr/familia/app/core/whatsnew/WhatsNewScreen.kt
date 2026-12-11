@@ -66,6 +66,8 @@ fun WhatsNewRoute(
     container: AppContainer?,
     currentMember: Member,
     installedVersion: Long,
+    // The admin principal alone reads the corrections (AUDIT-10).
+    owner: Boolean,
     onOpen: (WhatsNewTarget) -> Unit,
     onBack: () -> Unit,
     onCheckUpdates: (() -> Unit)? = null,
@@ -73,7 +75,7 @@ fun WhatsNewRoute(
     val configs = remember(container) { container?.appConfigRepository?.observeAppConfig()?.catch { } ?: flowOf(null) }
     val config by configs.collectAsStateWithLifecycle(initialValue = null)
     val child = WhatsNew.isChild(currentMember.profile)
-    val history = config?.let { c -> WhatsNew.history(c.whatsNew, installedVersion, child) }
+    val history = config?.let { c -> WhatsNew.history(c.whatsNew, installedVersion, child, owner) }
     // « Voir comme » reads only: « Essayer » would leave the screen of the member looked at.
     val readOnly = LocalViewAs.current.viewed != null
     // The latest version is opened: « NOUVEAU » leaves « Quoi de neuf ? » in the menu of the avatar.
