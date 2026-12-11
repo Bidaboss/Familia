@@ -61,6 +61,7 @@ import fr.familia.app.core.model.DateAnswer
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.share.ShareButton
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
@@ -438,7 +439,7 @@ private fun Header(state: PollDetailUiState.Success, today: LocalDate, onOpenEve
         Text(
             poll.question,
             fontWeight = FontWeight.ExtraBold,
-            fontSize = 24.sp,
+            fontSize = FamSize.Large,
             lineHeight = 30.sp,
             modifier = Modifier.semantics { heading() },
         )

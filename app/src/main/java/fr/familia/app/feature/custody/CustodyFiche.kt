@@ -17,7 +17,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -28,6 +27,7 @@ import fr.familia.app.core.model.CustodyPlace
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.custodyChildren
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassButton
@@ -119,7 +119,7 @@ fun CustodyFicheContent(
         if (isMe) {
             GlassSection(stringResource(R.string.custody_mine_title)) {
                 FormSubmitButton("📍 " + stringResource(R.string.custody_mine_button), onClick = { choosing = true })
-                Text(stringResource(R.string.custody_mine_hint), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                Text(stringResource(R.string.custody_mine_hint), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Note)
             }
         } else if (otherHousehold && custody.days?.hasUrl == true) {
             val names = family?.let { custodyChildren(config, it).map { child -> child.firstName } }.orEmpty()
@@ -135,7 +135,7 @@ fun CustodyFicheContent(
                 GlassSection(today.format(MONTH).replaceFirstChar { it.titlecase(Locale.FRANCE) }) {
                     weeks.forEach { week -> CustodyDaysRow(custody, week, today) }
                     custody.runsTouching(weeks.flatten()).forEach { run -> CustodyBand(custodyBandText(custody, family, run)) }
-                    Text(stringResource(R.string.custody_note), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text(stringResource(R.string.custody_note), color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Note)
                 }
             }
         }
