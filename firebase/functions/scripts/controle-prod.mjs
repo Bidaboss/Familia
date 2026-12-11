@@ -122,6 +122,11 @@ async function storageStatus(path) {
 }
 
 const wrong = [];
+// A check without such a file in production is said, so that a green never hides a missing one.
+for (const what of ["photo de la gazette d'un autre membre", "couverture d'un voyage suivi", "photo d'album d'un voyage suivi, d'un autre membre", "photo du carnet cadeaux d'un autre membre"]) {
+  if (!checks.some((c) => c.what === what)) console.log(`NON VÉRIFIÉ ${what} : aucun fichier de ce genre en prod pour ce membre`);
+}
+if (!otherPhoto) console.log("NON VÉRIFIÉ photo de profil d'un autre membre : aucune en prod");
 for (const c of checks) {
   const status = await storageStatus(c.path);
   const ok = c.allowed ? status === 200 : status === 403;
@@ -141,4 +146,4 @@ if (wrong.length > 0) {
   console.log(`::error::La prod ne lit pas les photos comme prévu (${wrong.join(', ')}). ${ROLLBACK}`);
   process.exit(1);
 }
-console.log(`Contrôle de la prod : ${checks.length + (otherPhoto ? 1 : 0)} lecture(s) conformes.`);
+console.log(`Contrôle de la prod : ${checks.length + (otherPhoto ? 1 : 0)} lecture(s) conformes sur 5.`);
