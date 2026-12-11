@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.FamiliaTopBar
@@ -85,14 +86,7 @@ fun GoodNewsFeedScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 GoodNewsFeedUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                GoodNewsFeedUiState.Error -> EmptyState(
-                    icon = Icons.Outlined.Celebration,
-                    title = stringResource(R.string.goodnews_error_title),
-                    body = stringResource(R.string.goodnews_error_body),
-                    action = {
-                        Button(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_retry)) }
-                    },
-                )
+                GoodNewsFeedUiState.Error -> ErrorState(onRetry = onRetry)
                 is GoodNewsFeedUiState.Success ->
                     if (state.items.isEmpty() && !state.littleOnesOnly && !LocalOnline.current) {
                         // Nothing on this phone yet and no network: not « no good news », they will come.

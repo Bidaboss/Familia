@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -142,7 +141,7 @@ private class AboveAnchor(private val margin: Int) : PopupPositionProvider {
 /** The cream pill, rounded, thin edge and shadow, six targets of 56 × 56 dp (maquette, écran 1; 56 dp, rule of the project). */
 @Composable
 fun ReactionPickerPill(mine: String?, onPick: (String) -> Unit) {
-    val shape = RoundedCornerShape(34.dp)
+    val shape = FamRadius.Circle
     Row(
         Modifier
             // Room for the shadow inside the popup; 6 × 56 + 16 = 352 dp, which fits a screen of 360 dp.
@@ -160,7 +159,7 @@ fun ReactionPickerPill(mine: String?, onPick: (String) -> Unit) {
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
                     .size(56.dp)
-                    .clip(RoundedCornerShape(28.dp))
+                    .clip(FamRadius.Circle)
                     .background(if (chosen) Fam.Sand else Color.Transparent)
                     .clickable(onClick = { onPick(reaction) })
                     .clearAndSetSemantics {

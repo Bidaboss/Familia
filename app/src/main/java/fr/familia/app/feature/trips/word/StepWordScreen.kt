@@ -74,6 +74,7 @@ import fr.familia.app.core.photo.opensFullScreen
 import fr.familia.app.core.photo.rememberFullScreenPhotos
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.form.FormDeleteButton
@@ -144,12 +145,7 @@ fun StepWordScreen(
         when (state) {
             StepWordUiState.Loading -> SkeletonList(Modifier.padding(16.dp))
             StepWordUiState.Missing -> EmptyState(Icons.Outlined.CardTravel, stringResource(R.string.trip_missing_title), stringResource(R.string.trip_missing_body))
-            StepWordUiState.Error -> EmptyState(
-                icon = Icons.Outlined.CardTravel,
-                title = stringResource(R.string.trips_error_title),
-                body = stringResource(R.string.trips_error_body),
-                action = { Button(onClick = actions.onRetry, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_retry)) } },
-            )
+            StepWordUiState.Error -> ErrorState(onRetry = actions.onRetry)
             is StepWordUiState.Ready -> WordContent(state, actions, comments, onSite)
         }
     }

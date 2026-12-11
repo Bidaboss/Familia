@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -69,14 +70,7 @@ fun UsageReportScreen(state: UsageUiState, onRetry: () -> Unit, onBack: () -> Un
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 UsageUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                UsageUiState.Error -> GlassEmptyState(
-                    icon = Icons.Outlined.QueryStats,
-                    title = stringResource(R.string.usage_error_title),
-                    body = stringResource(R.string.usage_error_body),
-                    action = {
-                        Button(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_retry)) }
-                    },
-                )
+                UsageUiState.Error -> ErrorState(onRetry = onRetry)
                 is UsageUiState.Ready -> ReadyContent(state, today)
             }
         }

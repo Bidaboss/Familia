@@ -309,6 +309,7 @@ fun GazetteLabel(label: String, modifier: Modifier = Modifier) {
         fontSize = 14.sp,
         fontWeight = FontWeight.Black,
         maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         softWrap = false,
         modifier = modifier
             .clip(FamGazetteShapes.Label)
@@ -355,6 +356,7 @@ fun GazetteAvatar(member: Member?, name: String) {
             // The initial stays inside its round, whatever the font.
             style = TextStyle(lineHeight = 26.sp),
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -496,6 +498,7 @@ internal fun GazetteMemberFoot(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.ExtraBold,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .heightIn(min = 40.dp)
                         .background(palette.reactionsPill, FamGazetteShapes.Pill)

@@ -64,6 +64,7 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
@@ -112,6 +113,8 @@ fun PollDetailScreen(
     onModify: () -> Unit = {},
     /** « Je peux », « Je ne peux pas », « Je ne peux plus » of a « coup de main » (récit 129 bis), sent at once. */
     onAnswerHelp: (memberId: String, answer: DateAnswer) -> Unit = { _, _ -> },
+    /** « Réessayer » when the poll did not load. */
+    onRetry: () -> Unit = {},
 ) {
     GlassPage(
         title = stringResource(R.string.poll_detail_title),
@@ -131,6 +134,7 @@ fun PollDetailScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 PollDetailUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
+                PollDetailUiState.Error -> ErrorState(onRetry = onRetry)
                 PollDetailUiState.Missing -> GlassInk {
                     EmptyState(
                         icon = Icons.Outlined.Poll,

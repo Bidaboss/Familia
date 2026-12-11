@@ -231,7 +231,7 @@ private fun DayRow(
     ) {
         Column(Modifier.width(DATE_RAIL).padding(top = 6.dp).semantics(mergeDescendants = true) { contentDescription = said; heading() }) {
             Column(Modifier.background(TripPathColors.Sky).padding(2.dp)) {
-                Text(railDate(day.date), fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = RailDate, maxLines = 1, softWrap = false)
+                Text(railDate(day.date), fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = RailDate, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
                 Text(stringResource(R.string.day_rail_number, day.number), fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = RailNumber)
             }
             Box(Modifier.padding(start = RAIL_X + 1.dp - 4.5.dp, top = 6.dp).size(9.dp).clip(CircleShape).background(Knot))
@@ -242,6 +242,7 @@ private fun DayRow(
                     fontWeight = FontWeight.ExtraBold,
                     color = MarkInk,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     softWrap = false,
                     modifier = Modifier.padding(top = 6.dp).clip(FamRadius.SmallShape).background(MarkBack).padding(horizontal = 4.dp, vertical = 1.dp),
                 )
@@ -335,6 +336,7 @@ private fun DayChips(day: String, kinds: List<TripPlaceKind>, onAdd: (TripPlaceK
                         fontWeight = FontWeight.Bold,
                         color = ChipInkBlue,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         softWrap = false,
                         modifier = Modifier.padding(start = 4.dp),
                     )
@@ -410,6 +412,7 @@ private fun ExcursionTag(byShip: Boolean) {
         fontWeight = FontWeight.Bold,
         color = if (byShip) TagViolet else TagSandInk,
         maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(top = 2.dp).clip(FamRadius.SmallShape).background(if (byShip) RoundViolet else TagSand).padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }

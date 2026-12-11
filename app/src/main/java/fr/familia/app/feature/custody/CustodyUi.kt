@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -251,6 +252,7 @@ fun CustodyDaysRow(custody: Custody, dates: List<LocalDate>, today: LocalDate, n
                         fontWeight = FontWeight.ExtraBold,
                         fontSize = 14.sp,
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.clearAndSetSemantics { },
                     )
                     with -> Text("🏠", fontSize = 14.sp, modifier = Modifier.clearAndSetSemantics { })

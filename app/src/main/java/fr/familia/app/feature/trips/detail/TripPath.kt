@@ -110,7 +110,7 @@ fun TripDayStrip(days: List<LocalDate>, chosen: LocalDate, today: LocalDate, onC
                 val ink = if (isChosen) Color.White else TripPathColors.Ink
                 // The column reads « Jour 3, mardi 17 novembre » as a whole.
                 Text(stringResource(R.string.trip_day_number, index + 1), color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { })
-                Text(day.format(weekdayShort), color = ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
+                Text(day.format(weekdayShort), color = ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics { })
             }
         }
     }

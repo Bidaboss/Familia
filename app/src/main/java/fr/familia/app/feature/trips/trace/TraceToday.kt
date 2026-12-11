@@ -55,6 +55,7 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.feature.trips.detail.KindRound
 import fr.familia.app.feature.trips.list.animationsOff
 import java.time.LocalDate
@@ -151,6 +152,12 @@ internal fun TraceRow(trace: TraceSwitch) {
     val state = stringResource(if (on) R.string.trace_switch_on else R.string.trace_switch_off)
     val see = stringResource(R.string.trace_notification_see)
     val running = stringResource(R.string.trace_running_title)
+    // Starting and stopping the trace vibrate, as the other gestures that count (audit design du 11/12).
+    val tick = rememberTick()
+    val toggle: (Boolean) -> Unit = { value ->
+        tick()
+        trace.onToggle(value)
+    }
     Row(
         Modifier
             .fillMaxWidth()
@@ -161,7 +168,7 @@ internal fun TraceRow(trace: TraceSwitch) {
                     Modifier.clickable(role = Role.Button, onClickLabel = see, onClick = trace.onOpen)
                 } else {
                     Modifier
-                        .toggleable(value = false, role = Role.Switch, onValueChange = trace.onToggle)
+                        .toggleable(value = false, role = Role.Switch, onValueChange = toggle)
                         .semantics(mergeDescendants = true) {
                             contentDescription = label
                             stateDescription = state
@@ -203,7 +210,7 @@ internal fun TraceRow(trace: TraceSwitch) {
                 .then(
                     if (on) {
                         Modifier
-                            .toggleable(value = true, role = Role.Switch, onValueChange = trace.onToggle)
+                            .toggleable(value = true, role = Role.Switch, onValueChange = toggle)
                             .semantics {
                                 contentDescription = label
                                 stateDescription = state

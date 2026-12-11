@@ -2,6 +2,7 @@ package fr.familia.app.feature.families
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -17,6 +18,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 
@@ -27,7 +29,19 @@ data object FamiliesDestination
 @Composable
 fun FamiliesRoute(container: AppContainer?, currentMember: Member, onBack: () -> Unit) {
     val repository = container?.familiesRepository
-    val cards = remember(repository) { repository?.observeFamilies()?.catch { emit(emptyList()) } ?: flowOf(emptyList()) }
+    // A list that did not load says so, with « Réessayer » (audit design du 11/12), rather than look empty.
+    var attempt by remember { mutableIntStateOf(0) }
+    var loadFailed by remember { mutableStateOf(false) }
+    val cards = remember(repository, attempt) {
+        repository?.observeFamilies()
+            ?.onStart { loadFailed = false }
+            ?.catch { e ->
+                if (e is CancellationException) throw e
+                loadFailed = true
+                emit(emptyList())
+            }
+            ?: flowOf(emptyList())
+    }
     val families by cards.collectAsStateWithLifecycle(initialValue = emptyList())
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -52,6 +66,8 @@ fun FamiliesRoute(container: AppContainer?, currentMember: Member, onBack: () ->
     }
     FamiliesScreen(
         families = families,
+        loadFailed = loadFailed,
+        onRetry = { attempt++ },
         openFamilyId = container?.openFamilyId.orEmpty(),
         ownerFirstName = currentMember.firstName,
         onBack = onBack,

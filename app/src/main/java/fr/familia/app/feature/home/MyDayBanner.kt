@@ -153,6 +153,7 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
             fontSize = 17.sp,
             fontWeight = FontWeight.ExtraBold,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 10.dp),
         )
         if (count > 0) {
@@ -238,6 +239,7 @@ private fun BannerRow(line: MyDayLine) {
                 fontSize = 14.sp,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.clip(FamRadius.Circle).background(BannerBrown).padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
@@ -269,7 +271,7 @@ fun MyDayPill(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
             .padding(start = 16.dp, end = 4.dp),
     ) {
         Text("☀️", fontSize = 16.sp)
-        Text(title, color = BannerBrown, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, modifier = Modifier.padding(start = 8.dp))
+        Text(title, color = BannerBrown, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
         CountBadge(count, Modifier.padding(start = 8.dp))
         Text(
             stringResource(R.string.home_banner_to_answer),

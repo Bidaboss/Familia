@@ -20,11 +20,13 @@ import fr.familia.app.feature.polls.canManagePoll
 import fr.familia.app.feature.polls.canRemovePoll
 import fr.familia.app.feature.polls.pollAnswerers
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -37,6 +39,7 @@ import java.time.Instant
  * for its author « Terminer » and, for a date poll, « Choisir cette date », which adds the event to
  * the planning. Offline, writes land in the cache and Firestore sends them when the network is back.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class PollDetailViewModel(
     private val polls: PollRepository?,
     private val members: MemberRepository?,
@@ -61,7 +64,10 @@ class PollDetailViewModel(
 
     private data class Loaded(val poll: Poll, val votes: List<PollVote>, val family: Family)
 
-    val uiState: StateFlow<PollDetailUiState> = run {
+    /** Bumped by « Réessayer »: listens to the poll again. */
+    private val attempt = MutableStateFlow(0)
+
+    val uiState: StateFlow<PollDetailUiState> = attempt.flatMapLatest {
         val pollRepo = polls
         val memberRepo = members
         if (pollRepo == null || memberRepo == null) {
@@ -74,9 +80,17 @@ class PollDetailViewModel(
                 action,
             ) { (poll, votes, family), edited, missing, act ->
                 build(poll, votes, family, edited, missing, act)
-            }.catch { emit(PollDetailUiState.Missing) }
+            }.catch { e ->
+                if (e is CancellationException) throw e
+                emit(PollDetailUiState.Error)
+            }
         }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PollDetailUiState.Loading)
+
+    /** « Réessayer » after [PollDetailUiState.Error]. */
+    fun retry() {
+        attempt.value++
+    }
 
     private fun build(
         poll: Poll?,

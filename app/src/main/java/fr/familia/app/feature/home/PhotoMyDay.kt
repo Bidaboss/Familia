@@ -189,8 +189,8 @@ private fun PhotoDayCell(day: HomeDay, chosen: Boolean, colors: PhotoColors, onC
             .padding(vertical = 6.dp),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clearAndSetSemantics { }) {
-            Text(day.date.format(DOW).replace(".", "").replaceFirstChar { it.titlecase(Locale.FRANCE) }, color = text, fontSize = 14.sp, maxLines = 1)
-            Text(day.date.dayOfMonth.toString(), color = text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
+            Text(day.date.format(DOW).replace(".", "").replaceFirstChar { it.titlecase(Locale.FRANCE) }, color = text, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(day.date.dayOfMonth.toString(), color = text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Box(Modifier.padding(top = 2.dp).size(5.dp).clip(CircleShape).background(if (count > 0) BusyDot else Color.Transparent))
         }
     }

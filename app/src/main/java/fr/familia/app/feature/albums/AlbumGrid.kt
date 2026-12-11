@@ -1,6 +1,7 @@
 package fr.familia.app.feature.albums
 
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.ui.text.style.TextOverflow
 import fr.familia.app.core.video.videoDurationLabel
 import androidx.compose.foundation.layout.Row
 import androidx.activity.compose.BackHandler
@@ -775,6 +776,7 @@ private fun AlbumHead(album: IndexedAlbum, onOpenRef: (() -> Unit)?) {
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier
                         .align(Alignment.CenterVertically)
                         .clip(FamRadius.Circle)

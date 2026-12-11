@@ -68,6 +68,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -225,16 +226,7 @@ fun TripDetailScreen(
                     title = stringResource(R.string.trip_missing_title),
                     body = stringResource(R.string.trip_missing_body),
                 )
-                TripDetailUiState.Error -> EmptyState(
-                    icon = Icons.Outlined.CardTravel,
-                    title = stringResource(R.string.trips_error_title),
-                    body = stringResource(R.string.trips_error_body),
-                    action = {
-                        Button(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.action_retry))
-                        }
-                    },
-                )
+                TripDetailUiState.Error -> ErrorState(onRetry = onRetry)
                 is TripDetailUiState.Success -> if (illustrated) {
                     PathContent(
                         state, onEditStep, onArrived, onClearArrival, checklist, photos, photoActions, onSeePhotos, packing, openAt, onOpenMap, onOpenWord, onOpenPacking, packingCount, satelliteToken, cover, timeline, onOpenDocuments, onOpenEnrich,

@@ -42,6 +42,9 @@ sealed interface PollDetailUiState {
     /** Deleted, or not shared with me. */
     data object Missing : PollDetailUiState
 
+    /** Did not load (network): the common error and « Réessayer » (audit design du 11/12). */
+    data object Error : PollDetailUiState
+
     data class Success(
         val poll: Poll,
         val isOpen: Boolean,

@@ -152,7 +152,7 @@ fun TripCoverCard(
             } else {
                 Text(fr.familia.app.feature.trips.edit.tripKindEmoji(trip.kind), fontSize = 14.sp, modifier = Modifier.clearAndSetSemantics {})
             }
-            Text(tripPill(stringResource(phase), trip.kind), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+            Text(tripPill(stringResource(phase), trip.kind), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Column(
             Modifier
@@ -271,7 +271,7 @@ fun TripFiguresBar(trip: Trip, steps: List<TripStep>, modifier: Modifier = Modif
 private fun BarFigure(value: String, label: String, modifier: Modifier) {
     Column(modifier.semantics(mergeDescendants = true) {}, horizontalAlignment = Alignment.CenterHorizontally) {
         Text(value, fontSize = 18.sp, fontWeight = FontWeight.Black, color = CoverBlue, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(label.uppercase(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Fam.InkSoft, maxLines = 1, letterSpacing = 0.8.sp)
+        Text(label.uppercase(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Fam.InkSoft, maxLines = 1, overflow = TextOverflow.Ellipsis, letterSpacing = 0.8.sp)
     }
 }
 
