@@ -419,12 +419,12 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
                 modifier = Modifier
                     .align(Alignment.TopEnd)
                     .padding(3.dp)
-                    .size(20.dp)
+                    .size(22.dp)
                     .clip(CircleShape)
                     .background(toneColors(first.tone).pill)
                     .clearAndSetSemantics { },
             ) {
-                Text(count.toString(), fontSize = 12.sp, lineHeight = 12.sp, color = toneColors(first.tone).text, fontWeight = FontWeight.Bold)
+                Text(count.toString(), fontSize = 14.sp, lineHeight = 14.sp, color = toneColors(first.tone).text, fontWeight = FontWeight.Bold)
             }
         }
     }

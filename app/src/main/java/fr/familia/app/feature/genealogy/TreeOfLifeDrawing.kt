@@ -123,7 +123,7 @@ internal fun TreeOfLifeDrawing(
 ) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    val pillStyle = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Bold, fontSize = 12.sp, color = Palette.Label)
+    val pillStyle = TextStyle(fontFamily = Nunito, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = Palette.Label)
     val couple = stringResource(R.string.tree_of_life_couple)
     val life = remember(tree, density.fontScale) {
         TreeOfLife(tree) { text -> with(density) { measurer.measure(text, pillStyle).size.width.toDp().value } }

@@ -34,8 +34,8 @@ val LocalSnackbarHost = staticCompositionLocalOf { SnackbarHostState() }
  * Says a short message in the message area at the bottom of the app, in place of an Android Toast
  * (audit design, 03/12): same place and same look as « C'est enregistré », and it outlives the
  * screen that asked for it (a screen that closes right after still shows its message). Given once
- * by FamiliaApp; does nothing in previews and screenshots. A message asked from a full-screen
- * dialog (photo viewer, publication shown alone) would show behind it: those keep their Toast.
+ * by FamiliaApp; does nothing in previews and screenshots. A full-screen dialog gives its own
+ * message area with [WithMessages], so its messages show over it.
  */
 val LocalSay = staticCompositionLocalOf<(String) -> Unit> { {} }
 

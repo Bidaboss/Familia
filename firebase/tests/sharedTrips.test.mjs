@@ -3,7 +3,7 @@
 // one thread of its photos and stories, signed « guest:{uid} »; nothing else of the family.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { Timestamp, collectionGroup, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { Timestamp, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { ADMIN, ADULT, OTHER_ADULT, adultDoc, as, createEnv, seed } from './helpers.mjs';
 
 let env;
@@ -12,7 +12,9 @@ after(async () => { await env.cleanup(); });
 
 const F2 = 'families/f2';
 const ONLY_F2 = { memberId: 'adult9', email: 'adult9@example.com', uid: 'uid-adult9' };
-const GUESTS = { guestUids: [ONLY_F2.uid], guestNames: { [ONLY_F2.uid]: 'Neuf' }, guestFamilies: { [ONLY_F2.uid]: 'f2' } };
+const GUESTS = { guestUids: [ONLY_F2.uid] };
+// The names and families of an earlier version, on the trip itself (before audit F1).
+const OLD_GUESTS = { ...GUESTS, guestNames: { [ONLY_F2.uid]: 'Neuf' }, guestFamilies: { [ONLY_F2.uid]: 'f2' } };
 
 function trip(creator, overrides = {}) {
   return {
@@ -38,7 +40,7 @@ beforeEach(async () => {
       await setDoc(doc(db, `familyAccess/${m.email}`), { families: ['f2'] });
     }
     const stored = { createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0) };
-    await setDoc(doc(db, 'trips/t1'), { ...trip(OTHER_ADULT), ...GUESTS, ...stored });
+    await setDoc(doc(db, 'trips/t1'), { ...trip(OTHER_ADULT), ...OLD_GUESTS, ...stored });
     await setDoc(doc(db, 'trips/t2'), { ...trip(OTHER_ADULT), ...stored });
     await setDoc(doc(db, 'trips/t1/steps/s1'), { type: 'flight', place: 'Ajaccio', departDate: '2027-07-10', updatedAt: Timestamp.fromMillis(0) });
     await setDoc(doc(db, 'trips/t2/steps/s1'), { type: 'flight', place: 'Bastia', departDate: '2027-07-10', updatedAt: Timestamp.fromMillis(0) });
@@ -119,11 +121,23 @@ describe('choosing followers of another family', () => {
 
   test('its creator in one family only still edits a shared trip, but never its guests', async () => {
     await env.withSecurityRulesDisabled(async (ctx) => {
-      await setDoc(doc(ctx.firestore(), 'trips/t7'), { ...trip(ADULT), ...GUESTS, createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0) });
+      await setDoc(doc(ctx.firestore(), 'trips/t7'), { ...trip(ADULT), ...OLD_GUESTS, createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0) });
     });
     const db = as(env, ADULT);
     await assertSucceeds(updateDoc(doc(db, 'trips/t7'), { title: 'Sardaigne', updatedAt: serverTimestamp() }));
     await assertFails(updateDoc(doc(db, 'trips/t7'), { guestUids: [ONLY_F2.uid, 'uid-x'], updatedAt: serverTimestamp() }));
+  });
+
+  test('audit F1: the old guestNames and guestFamilies of a trip are never written, only removed', async () => {
+    const db = as(env, OTHER_ADULT);
+    await assertFails(setDoc(doc(db, 'trips/t12'), trip(OTHER_ADULT, OLD_GUESTS)));
+    await assertFails(setDoc(doc(db, 'trips/t12'), trip(OTHER_ADULT, { ...GUESTS, guestNames: {} })));
+    await assertSucceeds(setDoc(doc(db, 'trips/t12'), trip(OTHER_ADULT, GUESTS)));
+    await assertFails(updateDoc(doc(db, 'trips/t12'), { guestFamilies: { [ONLY_F2.uid]: 'f2' }, updatedAt: serverTimestamp() }));
+    // t1 still carries them: changed, refused; the trip edited without them, or they go.
+    await assertFails(updateDoc(doc(db, 'trips/t1'), { guestNames: { [ONLY_F2.uid]: 'Autre' }, updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'trips/t1'), { title: 'Sardaigne', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(db, 'trips/t1'), { guestNames: deleteField(), guestFamilies: deleteField(), updatedAt: serverTimestamp() }));
   });
 
   test('audit F1: the names and families of the guests, for those who manage the trip only', async () => {

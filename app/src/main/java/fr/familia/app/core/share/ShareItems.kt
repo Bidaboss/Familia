@@ -10,7 +10,6 @@ import fr.familia.app.core.photo.PhotoStorage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import fr.familia.app.core.model.GoodNews
-import android.widget.Toast
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Icon
@@ -24,6 +23,7 @@ import fr.familia.app.R
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Poll
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.formatDay
 import fr.familia.app.core.ui.formatTime
 import java.time.LocalDate
@@ -185,7 +185,7 @@ suspend fun sharePhoto(storage: PhotoStorage?, path: String): Bitmap? {
 /** Opens the share sheet for [content], or says that the phone has no app to share with. */
 fun share(context: Context, content: ShareContent) {
     if (!shareContent(context, content, context.getString(R.string.share_chooser))) {
-        Toast.makeText(context, R.string.share_no_app, Toast.LENGTH_LONG).show()
+        AppMessages.say(context, R.string.share_no_app)
     }
 }
 

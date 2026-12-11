@@ -4,8 +4,8 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.provider.CalendarContract
-import android.widget.Toast
 import fr.familia.app.R
+import fr.familia.app.core.ui.AppMessages
 
 /**
  * Opens the phone's calendar on a new event already filled in (PRD, récit 30): the insert intent
@@ -25,6 +25,6 @@ fun addToCalendar(context: Context, entry: CalendarEntry) {
     try {
         context.startActivity(intent)
     } catch (e: ActivityNotFoundException) {
-        Toast.makeText(context, R.string.calendar_none, Toast.LENGTH_LONG).show()
+        AppMessages.say(context, R.string.calendar_none)
     }
 }

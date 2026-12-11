@@ -111,7 +111,7 @@ internal fun PhotoSection(
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier.padding(start = 8.dp).heightIn(min = 20.dp).clip(CircleShape).background(colors.filled).padding(horizontal = 7.dp),
-            ) { Text(count.toString(), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold) }
+            ) { Text(count.toString(), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold) }
         }
         Spacer(Modifier.weight(1f))
         if (pill != null && onPill != null) {
@@ -189,7 +189,7 @@ private fun PhotoDayCell(day: HomeDay, chosen: Boolean, colors: PhotoColors, onC
             .padding(vertical = 6.dp),
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.clearAndSetSemantics { }) {
-            Text(day.date.format(DOW).replace(".", "").replaceFirstChar { it.titlecase(Locale.FRANCE) }, color = text, fontSize = 12.sp, maxLines = 1)
+            Text(day.date.format(DOW).replace(".", "").replaceFirstChar { it.titlecase(Locale.FRANCE) }, color = text, fontSize = 14.sp, maxLines = 1)
             Text(day.date.dayOfMonth.toString(), color = text, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, maxLines = 1)
             Box(Modifier.padding(top = 2.dp).size(5.dp).clip(CircleShape).background(if (count > 0) BusyDot else Color.Transparent))
         }

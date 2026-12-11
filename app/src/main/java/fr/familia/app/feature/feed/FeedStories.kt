@@ -286,7 +286,7 @@ private fun StoryBand(shown: StoryShown) {
         Text(
             storySticker(stringResource(R.string.story_card_day, shown.dayNumber), shown.place),
             color = StickerInk,
-            fontSize = 12.sp,
+            fontSize = 14.sp,
             fontWeight = FontWeight.Black,
             letterSpacing = 0.4.sp,
             maxLines = 1,

@@ -481,7 +481,7 @@ private fun DestinationRow(
                     Modifier.align(Alignment.BottomEnd).size(24.dp).clip(CircleShape).background(Deep).border(2.dp, Color.White, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(row.number.toString(), color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium.copy(fontSize = 13.sp))
+                    Text(row.number.toString(), color = Color.White, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.labelMedium.copy(fontSize = 14.sp))
                 }
             }
             Column(

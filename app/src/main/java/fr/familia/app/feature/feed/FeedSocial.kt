@@ -1,6 +1,5 @@
 package fr.familia.app.feature.feed
 
-import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -50,7 +49,6 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -79,6 +77,7 @@ import fr.familia.app.core.data.RecipeRepository
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.rememberTick
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -261,7 +260,6 @@ fun FeedSocialBar(
     val canComment = open && !env.readOnly && (social.own != null || (social.commentable && env.comments != null))
     val mine = thread.reactionOf(env.me.id)
     val scope = rememberCoroutineScope()
-    val context = LocalContext.current
     val failed = stringResource(R.string.feed_social_failed)
     var choosing by remember { mutableStateOf(false) }
     var whoLiked by remember { mutableStateOf(false) }
@@ -277,7 +275,7 @@ fun FeedSocialBar(
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+                AppMessages.say(failed)
             }
         }
     }
@@ -305,7 +303,7 @@ fun FeedSocialBar(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            Toast.makeText(context, failed, Toast.LENGTH_LONG).show()
+            AppMessages.say(failed)
             false
         }
     }

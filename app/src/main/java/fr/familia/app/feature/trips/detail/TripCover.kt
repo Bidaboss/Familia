@@ -150,7 +150,7 @@ fun TripCoverCard(
             if (trip.kind == fr.familia.app.core.model.TripKind.Classic) {
                 Box(Modifier.size(8.dp).clip(CircleShape).background(Color.White))
             } else {
-                Text(fr.familia.app.feature.trips.edit.tripKindEmoji(trip.kind), fontSize = 13.sp, modifier = Modifier.clearAndSetSemantics {})
+                Text(fr.familia.app.feature.trips.edit.tripKindEmoji(trip.kind), fontSize = 14.sp, modifier = Modifier.clearAndSetSemantics {})
             }
             Text(tripPill(stringResource(phase), trip.kind), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
         }

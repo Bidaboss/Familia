@@ -4,7 +4,6 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,6 +24,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.ui.AppMessages
 
 /*
  * The place component every module uses (PRD, récit 33): what a place says, and « Itinéraire »,
@@ -60,7 +60,7 @@ fun DirectionsButton(uri: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val noApp = stringResource(R.string.place_no_maps_app)
     OutlinedButton(
-        onClick = { if (!openDirections(context, uri)) Toast.makeText(context, noApp, Toast.LENGTH_LONG).show() },
+        onClick = { if (!openDirections(context, uri)) AppMessages.say(noApp) },
         modifier = modifier.heightIn(min = 56.dp),
     ) {
         Icon(Icons.Outlined.Directions, contentDescription = null)
@@ -74,7 +74,7 @@ fun StreetViewButton(uri: String, modifier: Modifier = Modifier) {
     val context = LocalContext.current
     val noApp = stringResource(R.string.place_no_maps_app)
     OutlinedButton(
-        onClick = { if (!openDirections(context, uri)) Toast.makeText(context, noApp, Toast.LENGTH_LONG).show() },
+        onClick = { if (!openDirections(context, uri)) AppMessages.say(noApp) },
         modifier = modifier.heightIn(min = 56.dp),
     ) {
         Icon(Icons.Outlined.Streetview, contentDescription = null)

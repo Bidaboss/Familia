@@ -364,7 +364,7 @@ private fun ModuleTile(module: AllModule, large: Boolean, modifier: Modifier) {
                     .padding(horizontal = 6.dp)
                     .clearAndSetSemantics { },
             ) {
-                Text(module.badge.toString(), fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1B1B1B))
+                Text(module.badge.toString(), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Color(0xFF1B1B1B))
             }
         }
     }

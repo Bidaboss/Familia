@@ -1,7 +1,9 @@
 // La gazette, les notifications (brief §6, récits 117, 119 et 147). Grouped, never one ring per comment:
 // - a new publication tells the whole family (récit 147, « Camille a publié dans la gazette »), never
 //   held back by the cap of 3 an hour; the members it names hear « t'a nommé » instead, and an edit
-//   tells only those it newly names, never the family again;
+//   tells only those it newly names, never the family again. A member who chose « Nouvelles
+//   publications : Une fois par jour » (récit 153) gets instead one résumé at 18 h
+//   (sendGazetteDigest), only when someone else published; a mention still rings at once;
 // - a comment on a card tells the members it names (« t'a nommé »), the author of the publication
 //   (« a commenté ta publication ») and those who already commented or reacted (« a aussi commenté »);
 // - a reaction tells the author of the publication, one notice an hour at most for a publication
@@ -12,12 +14,12 @@
 // first on the phone; deliver (prefs.ts) holds the night from 22 h to 8 h (mentions too, récit 119),
 // keeps 3 rings an hour at most and groups the rest. A tap opens the card (gazetteThreadId).
 
-import type { Firestore } from 'firebase-admin/firestore';
+import { Timestamp, type Firestore } from 'firebase-admin/firestore';
 import { preview } from './goodNews';
 import type { Notice } from './logic';
 import type { Sender } from './store';
 import { mentionTitle, namedIn, newlyNamed } from './mentions';
-import { deliver, noticeTime } from './prefs';
+import { deliver, loadPrefs, noticeTime } from './prefs';
 
 /** What the server reads of a comment of the gazette. */
 export interface GazetteCommentData {
@@ -318,6 +320,78 @@ export async function sendHeldGazetteReactions(db: Firestore, send: Sender, now:
     const still = pending.filter((id) => reactions && id in reactions);
     await doc.ref.set({ at: now.toISOString(), authorId, pending: [] });
     if (still.length > 0) sent += await sendReactions(db, send, doc.id, authorId, still, now);
+  }
+  return sent;
+}
+
+// --- « Nouvelles publications : Une fois par jour » (récit 153) ----------------------------------
+
+/** The day the résumé of 18 h looks back on: the 24 hours before the run. */
+export const POST_DIGEST_MS = 24 * 60 * 60 * 1000;
+
+/** What the résumé reads of a publication of the day. */
+export interface DigestPost {
+  id: string;
+  authorId: string;
+  authorName: string;
+  text?: string;
+  photoIds?: string[];
+  mentionIds?: string[];
+  loc?: { label?: string };
+}
+
+/** « Camille, Inès et Noé », each name once, in the order of their publications. */
+function namesOf(posts: DigestPost[]): string {
+  const names = [...new Set(posts.map((p) => p.authorName.trim() || 'Quelqu\'un'))];
+  return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`;
+}
+
+/**
+ * The résumé of 18 h for [memberId], or null when nobody else published: the publications of
+ * [posts] but theirs and those that named them (they heard « t'a nommé » at once). A single one
+ * reads as at once and opens it; several open the gazette.
+ */
+export function gazetteDigestNotice(memberId: string, posts: DigestPost[]): Notice | null {
+  const others = posts.filter((p) => p.authorId !== memberId && !(p.mentionIds ?? []).includes(memberId));
+  if (others.length === 0) return null;
+  if (others.length === 1) {
+    const [post] = others;
+    return { ...gazetteNotice(`post:${post.id}`, `${post.authorName} a publié dans la gazette`, postBody(post), false), postDigest: true };
+  }
+  return {
+    channel: 'comments',
+    title: 'Aujourd\'hui dans la gazette',
+    body: `${others.length} publications de ${namesOf(others)}`,
+    tag: 'gazette:jour',
+    postDigest: true,
+  };
+}
+
+/**
+ * At 18 h (dayBeforeReminder), one résumé to each member who chose « Une fois par jour », with the
+ * publications of the 24 hours before. Each family runs it for its own gazette (familyScope): never
+ * two gazettes in one résumé. The day starts at the hour of the run, so a late run never counts a
+ * publication twice.
+ */
+export async function sendGazetteDigest(db: Firestore, send: Sender, now: Date = noticeTime()): Promise<number> {
+  const withApp = await membersWithApp(db);
+  const prefs = await loadPrefs(db, withApp);
+  const daily = withApp.filter((id) => prefs.get(id)?.dailyPosts === true);
+  if (daily.length === 0) return 0;
+  const end = Math.floor(now.getTime() / 3_600_000) * 3_600_000;
+  const docs = await db.collection('gazettePosts')
+    .where('createdAt', '>=', Timestamp.fromMillis(end - POST_DIGEST_MS))
+    .where('createdAt', '<', Timestamp.fromMillis(end))
+    .orderBy('createdAt')
+    .get();
+  const posts = docs.docs
+    .map((d) => ({ ...(d.data() as Omit<DigestPost, 'id'>), id: d.id }))
+    .filter((p) => typeof p.authorId === 'string');
+  if (posts.length === 0) return 0;
+  let sent = 0;
+  for (const id of daily) {
+    const notice = gazetteDigestNotice(id, posts);
+    if (notice) sent += await deliver(db, send, [id], notice, now);
   }
   return sent;
 }

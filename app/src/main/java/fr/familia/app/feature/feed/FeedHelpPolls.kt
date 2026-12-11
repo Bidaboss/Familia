@@ -1,6 +1,5 @@
 package fr.familia.app.feature.feed
 
-import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -27,7 +26,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -48,6 +46,7 @@ import fr.familia.app.core.model.PollVote
 import fr.familia.app.core.model.helpers
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.polls.detail.frenchTime
@@ -165,7 +164,7 @@ private fun HelpWhen(poll: Poll) {
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
         ) {
-            Text(date.format(DayShort).trimEnd('.').uppercase(Locale.FRANCE), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            Text(date.format(DayShort).trimEnd('.').uppercase(Locale.FRANCE), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Text("${date.dayOfMonth}", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.ExtraBold)
         }
         Column(Modifier.weight(1f)) {
@@ -195,7 +194,6 @@ private fun HelpAnswer(poll: Poll, votes: List<PollVote>, polls: PollRepository,
     val me = context.me.id
     val action = helpPollAction(poll, votes, me, Instant.now(), context.readOnly)
     val scope = rememberCoroutineScope()
-    val toast = LocalContext.current
     val failed = stringResource(R.string.feed_social_failed)
     var busy by remember(poll.id) { mutableStateOf(false) }
     fun answer(answer: DateAnswer) {
@@ -206,7 +204,7 @@ private fun HelpAnswer(poll: Poll, votes: List<PollVote>, polls: PollRepository,
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                Toast.makeText(toast, failed, Toast.LENGTH_LONG).show()
+                AppMessages.say(failed)
             } finally {
                 busy = false
             }

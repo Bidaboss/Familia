@@ -40,6 +40,7 @@ fun NotificationSettingsRoute(container: AppContainer?, currentMember: Member, o
         onLevelChange = viewModel::setLevel,
         onFamilyChange = viewModel::setFamily,
         onQuietHoursChange = viewModel::setQuietHours,
+        onDailyPostsChange = viewModel::setDailyPosts,
         defaultReminders = { DefaultRemindersSection(container, currentMember) },
     )
 }

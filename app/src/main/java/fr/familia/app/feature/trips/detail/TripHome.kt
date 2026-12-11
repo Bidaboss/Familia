@@ -110,7 +110,7 @@ internal fun TripHeader(
                 // A dark shadow under the light text keeps it readable on any satellite tile (C4 of #588).
                 Text(
                     stringResource(R.string.trip_map_credit),
-                    fontSize = 12.sp,
+                    fontSize = 14.sp,
                     color = Color(0xFFDBE7EF),
                     maxLines = 2,
                     textAlign = androidx.compose.ui.text.style.TextAlign.End,

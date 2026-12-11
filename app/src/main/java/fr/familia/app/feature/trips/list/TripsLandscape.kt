@@ -51,7 +51,7 @@ fun TripsLandscape(goal: LandscapeGoal, todayLabel: String, modifier: Modifier =
     val measurer = rememberTextMeasurer()
     val bubbleStyle = TextStyle(color = TripPathColors.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
     val todayStyle = TextStyle(color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-    val numberStyle = TextStyle(color = TripPathColors.Ink, fontSize = 13.sp, fontWeight = FontWeight.ExtraBold)
+    val numberStyle = TextStyle(color = TripPathColors.Ink, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
     Canvas(modifier.fillMaxWidth().height(330.dp).clearAndSetSemantics { }) {
         val sx = size.width / 390f
         val sy = size.height / 420f

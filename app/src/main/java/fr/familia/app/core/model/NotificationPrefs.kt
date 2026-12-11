@@ -27,10 +27,16 @@ enum class NotificationLevel(val on: Set<NotificationFamily>) {
     Minimal(emptySet()),
 }
 
-/** What a member chose. Without a document, everything is on, « Calme la nuit » too (rév. 266). */
+/**
+ * What a member chose. Without a document, everything is on, « Calme la nuit » too (rév. 266).
+ * [dailyPosts]: « Nouvelles publications : Une fois par jour » (récit 153), one résumé of the gazette
+ * at 18 h instead of a notice at each publication; off (« Toutes ») unless chosen. Its own setting:
+ * neither the levels nor the switch of the comments change it.
+ */
 data class NotificationPrefs(
     val off: Set<NotificationFamily> = emptySet(),
     val quietHours: Boolean = true,
+    val dailyPosts: Boolean = false,
 ) {
     fun isOn(family: NotificationFamily): Boolean = family !in off
 
@@ -44,6 +50,13 @@ data class NotificationPrefs(
             off = NotificationFamily.entries.filter { data?.get(it.key) == false }.toSet(),
             // On unless the member turned it off themselves.
             quietHours = data?.get("quietHours") != false,
+            // Same key and values as functions/src/prefs.ts: only « daily » is « Une fois par jour ».
+            dailyPosts = data?.get(NEW_POSTS_KEY) == NEW_POSTS_DAILY,
         )
+
+        /** members/{id}/settings/notifications.newPosts (récit 153). */
+        const val NEW_POSTS_KEY = "newPosts"
+        const val NEW_POSTS_DAILY = "daily"
+        const val NEW_POSTS_ALL = "all"
     }
 }
