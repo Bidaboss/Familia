@@ -3,10 +3,10 @@
 import { after, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
-import { getFirestore } from 'firebase-admin/firestore';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import {
-  GazetteCommentData, gazetteCommentMessages, gazetteNewPostMessage, gazettePostMentionMessage, gazetteReactionTitle, gazetteTag,
-  gazetteThreadViewers, newReactors, notifyGazetteComment, notifyGazettePostMentions, notifyGazetteReactions, sendHeldGazetteReactions,
+  DigestPost, GazetteCommentData, gazetteCommentMessages, gazetteDigestNotice, gazetteNewPostMessage, gazettePostMentionMessage, gazetteReactionTitle, gazetteTag,
+  gazetteThreadViewers, newReactors, notifyGazetteComment, notifyGazettePostMentions, notifyGazetteReactions, sendGazetteDigest, sendHeldGazetteReactions,
 } from '../src/gazetteNotices';
 import { cappable } from '../src/prefs';
 import type { Notice } from '../src/logic';
@@ -119,6 +119,40 @@ describe('a new publication and the reactions (récit 147)', () => {
   test('who reacted follows the comments', () => {
     const messages = gazetteCommentMessages('post:p1', comment(), everyone, ['lou'], byCamille);
     assert.deepEqual(messages.map((m) => m.recipientIds), [['camille'], ['lou']]);
+  });
+});
+
+describe('« Nouvelles publications : Une fois par jour » (récit 153)', () => {
+  const posts: DigestPost[] = [
+    { id: 'p1', authorId: 'camille', authorName: 'Camille', text: 'Au parc' },
+    { id: 'p2', authorId: 'ines', authorName: 'Inès', photoIds: ['a'], mentionIds: ['noe'] },
+    { id: 'p3', authorId: 'camille', authorName: 'Camille', text: 'Goûter' },
+    { id: 'p4', authorId: 'jules', authorName: 'Jules', text: 'Piscine' },
+  ];
+
+  test('several publications of the others: one résumé that opens the gazette', () => {
+    const notice = gazetteDigestNotice('lou', posts);
+    assert.equal(notice?.title, 'Aujourd\'hui dans la gazette');
+    assert.equal(notice?.body, '4 publications de Camille, Inès et Jules');
+    assert.equal(notice?.gazetteThreadId, undefined);
+    assert.equal(notice?.postDigest, true);
+    assert.equal(notice?.channel, 'comments');
+    assert.equal(cappable(notice!), false);
+  });
+
+  test('never one\'s own publications, nor those that named me (« t\'a nommé » came at once)', () => {
+    assert.equal(gazetteDigestNotice('camille', posts)?.body, '2 publications de Inès et Jules');
+    assert.equal(gazetteDigestNotice('noe', posts)?.body, '3 publications de Camille et Jules');
+  });
+
+  test('a single one reads as at once and opens it; none of the others, no résumé', () => {
+    const one = gazetteDigestNotice('camille', [posts[0], posts[3]]);
+    assert.equal(one?.title, 'Jules a publié dans la gazette');
+    assert.equal(one?.body, 'Piscine');
+    assert.equal(one?.gazetteThreadId, 'post:p4');
+    assert.equal(one?.postDigest, true);
+    assert.equal(gazetteDigestNotice('camille', [posts[0], posts[2]]), null);
+    assert.equal(gazetteDigestNotice('camille', []), null);
   });
 });
 
@@ -258,5 +292,38 @@ describe('against the emulator', () => {
     await notifyGazetteReactions(db, send, 'event:e1', {}, { ines: '❤️' }, NOON);
     await notifyGazetteReactions(db, send, 'post:p1', { ines: '❤️' }, {}, NOON);
     assert.equal(sent.length, 0);
+  });
+
+  // « Nouvelles publications » (récit 153): Noé chose « Une fois par jour », the others « Toutes ».
+  test('« Une fois par jour »: no ring at the publication, one résumé at 18 h; a mention still at once', async () => {
+    const { sent, send } = fakeSender();
+    await db.doc('members/noe/settings/notifications').set({ newPosts: 'daily' });
+    await db.doc('members/jules/settings/notifications').set({ comments: false });
+    const post = { authorId: 'ines', authorName: 'Ines', text: 'Gâteau', mentionIds: [] };
+    await notifyGazettePostMentions(db, send, 'p2', undefined, post, NOON);
+    // Jules turned the comments off: he still hears of the publication. Noé waits for 18 h.
+    assert.deepEqual(sent.map(([token]) => token).sort(), ['phone-camille', 'phone-jules']);
+    sent.length = 0;
+    await notifyGazettePostMentions(db, send, 'p3', undefined, { ...post, text: 'Pour @Noé', mentionIds: ['noe'] }, NOON);
+    assert.deepEqual(sent.filter(([token]) => token === 'phone-noe').map(([, n]) => n.title), ['Ines t\'a nommé dans sa publication']);
+  });
+
+  test('the résumé of 18 h: the publications of the day by the others, nothing when there are none', async () => {
+    const { sent, send } = fakeSender();
+    const evening = new Date('2026-11-18T17:00:20Z'); // 18 h 00 in Paris, a run a little late.
+    const at = (iso: string) => Timestamp.fromDate(new Date(iso));
+    await db.doc('members/noe/settings/notifications').set({ newPosts: 'daily' });
+    await db.doc('members/camille/settings/notifications').set({ newPosts: 'daily' });
+    await db.doc('gazettePosts/p1').set({ authorId: 'camille', authorName: 'Camille', text: 'Au parc', createdAt: at('2026-11-18T09:00:00Z') });
+    await db.doc('gazettePosts/p2').set({ authorId: 'camille', authorName: 'Camille', text: 'Goûter', createdAt: at('2026-11-18T14:00:00Z') });
+    // Yesterday's résumé had it; tonight's comes tomorrow.
+    await db.doc('gazettePosts/old').set({ authorId: 'ines', authorName: 'Ines', text: 'Hier', createdAt: at('2026-11-17T16:59:59Z') });
+    await db.doc('gazettePosts/late').set({ authorId: 'ines', authorName: 'Ines', text: 'Ce soir', createdAt: at('2026-11-18T17:00:10Z') });
+    await sendGazetteDigest(db, send, evening);
+    // Camille published alone today: no résumé for her. Noé gets one; the others had « Toutes ».
+    assert.deepEqual(sent.map(([token, n]) => [token, n.title, n.body]), [['phone-noe', 'Aujourd\'hui dans la gazette', '2 publications de Camille']]);
+    sent.length = 0;
+    await sendGazetteDigest(db, send, new Date('2026-11-19T17:00:05Z'));
+    assert.deepEqual(sent.map(([token, n]) => [token, n.title]), [['phone-camille', 'Ines a publié dans la gazette'], ['phone-noe', 'Ines a publié dans la gazette']]);
   });
 });

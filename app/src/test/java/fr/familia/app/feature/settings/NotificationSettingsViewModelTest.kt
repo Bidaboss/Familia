@@ -63,6 +63,9 @@ private class FakeNotifications(
     override suspend fun setQuietHours(memberId: String, enabled: Boolean) {
         prefs.value = prefs.value.copy(quietHours = enabled)
     }
+    override suspend fun setDailyPosts(memberId: String, daily: Boolean) {
+        prefs.value = prefs.value.copy(dailyPosts = daily)
+    }
 }
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -162,5 +165,32 @@ class NotificationSettingsViewModelTest {
         assertEquals(false, prefs().quietHours)
         vm.setQuietHours(true)
         assertEquals(true, prefs().quietHours)
+    }
+
+    @Test
+    fun `new publications are « Toutes » by default, apart from the comments and the levels (récit 153)`() = runTest {
+        val repo = FakeNotifications()
+        val vm = NotificationSettingsViewModel(repo, "adult1")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        fun prefs() = (vm.uiState.value as NotificationSettingsUiState.Ready).prefs
+
+        assertEquals(false, prefs().dailyPosts)
+        vm.setDailyPosts(true)
+        assertEquals(true, prefs().dailyPosts)
+        // The comments off, or « Presque rien », leave the choice as it is.
+        vm.setFamily(NotificationFamily.Comments, false)
+        vm.setLevel(NotificationLevel.Minimal)
+        assertEquals(true, prefs().dailyPosts)
+        vm.setDailyPosts(false)
+        assertEquals(false, prefs().dailyPosts)
+    }
+
+    @Test
+    fun `only « daily » is « Une fois par jour », nothing at all is « Toutes »`() {
+        assertEquals(false, NotificationPrefs.from(null).dailyPosts)
+        assertEquals(false, NotificationPrefs.from(mapOf("newPosts" to "all")).dailyPosts)
+        assertEquals(false, NotificationPrefs.from(mapOf("newPosts" to true)).dailyPosts)
+        assertEquals(true, NotificationPrefs.from(mapOf("newPosts" to "daily", "comments" to false)).dailyPosts)
+        assertEquals(false, NotificationPrefs.from(mapOf("newPosts" to "daily")).off.contains(NotificationFamily.Comments))
     }
 }

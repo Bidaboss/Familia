@@ -91,6 +91,14 @@ describe('settings', () => {
     await assertFails(setDoc(doc(db, 'quietQueue/adult1'), { items: [] }));
   });
 
+  test('récit 153: « Nouvelles publications », Toutes or Une fois par jour, by the member alone', async () => {
+    const db = as(env, ADULT);
+    await assertSucceeds(setDoc(settings(db, 'adult1'), { newPosts: 'daily' }, { merge: true }));
+    await assertSucceeds(setDoc(settings(db, 'adult1'), { newPosts: 'all', comments: false }, { merge: true }));
+    await assertFails(setDoc(settings(as(env, ADMIN), 'adult1'), { newPosts: 'daily' }, { merge: true }));
+    await assertFails(setDoc(settings(db, 'adult1'), { newPostsAt: 18 }, { merge: true }));
+  });
+
   test('récit 70: each kind of the résumé du soir is a yes or no of the member alone', async () => {
     const db = as(env, ADULT);
     await assertSucceeds(setDoc(settings(db, 'adult1'), {

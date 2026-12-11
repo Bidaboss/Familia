@@ -136,6 +136,11 @@ class FirestoreNotificationRepository(
         settings(memberId).set(mapOf("quietHours" to enabled), SetOptions.merge()).await()
     }
 
+    override suspend fun setDailyPosts(memberId: String, daily: Boolean) {
+        val value = if (daily) NotificationPrefs.NEW_POSTS_DAILY else NotificationPrefs.NEW_POSTS_ALL
+        settings(memberId).set(mapOf(NotificationPrefs.NEW_POSTS_KEY to value), SetOptions.merge()).await()
+    }
+
     private fun settings(memberId: String) =
         db.collection("members").document(memberId).collection("settings").document("notifications")
 }

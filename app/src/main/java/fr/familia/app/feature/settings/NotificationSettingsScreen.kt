@@ -1,5 +1,6 @@
 package fr.familia.app.feature.settings
 
+import androidx.compose.material.icons.automirrored.outlined.Article
 import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Settings
@@ -73,6 +74,8 @@ fun NotificationSettingsScreen(
     onLevelChange: (NotificationLevel) -> Unit = {},
     onFamilyChange: (NotificationFamily, Boolean) -> Unit = { _, _ -> },
     onQuietHoursChange: (Boolean) -> Unit = {},
+    /** « Nouvelles publications » (récit 153): true for « Une fois par jour ». */
+    onDailyPostsChange: (Boolean) -> Unit = {},
     /** Résumé du soir (récit 70): a kind in the 19 h résumé (true) or at once (false). */
     /** « Rappels quand je viens » (récit 56), shown only with its switch on. */
     defaultReminders: (@Composable () -> Unit)? = null,
@@ -128,6 +131,18 @@ fun NotificationSettingsScreen(
                             checked = state.prefs.quietHours,
                             onChange = onQuietHoursChange,
                         )
+                    }
+                    // Récit 153: the new publications of the gazette, apart from the comments.
+                    FormTile(icon = Icons.AutoMirrored.Outlined.Article, title = stringResource(R.string.notifications_new_posts_title)) {
+                        ChoiceTiles(listOf(false, true), columns = 1) { daily, tileModifier ->
+                            ChoiceTile(
+                                title = stringResource(if (daily) R.string.notifications_new_posts_daily else R.string.notifications_new_posts_all),
+                                selected = state.prefs.dailyPosts == daily,
+                                onClick = { onDailyPostsChange(daily) },
+                                modifier = tileModifier,
+                                subtitle = stringResource(if (daily) R.string.notifications_new_posts_daily_help else R.string.notifications_new_posts_all_help),
+                            )
+                        }
                     }
                     if (defaultReminders != null) {
                         // The section draws no card of its own (it has its padding): on the cream glass here.

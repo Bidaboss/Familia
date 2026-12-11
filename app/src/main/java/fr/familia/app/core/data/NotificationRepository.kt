@@ -58,4 +58,7 @@ interface NotificationRepository {
 
     /** From 22 h to 8 h, notices wait until 8 h, grouped. */
     suspend fun setQuietHours(memberId: String, enabled: Boolean) = Unit
+
+    /** « Nouvelles publications » (récit 153): true for « Une fois par jour », false for « Toutes ». */
+    suspend fun setDailyPosts(memberId: String, daily: Boolean) = Unit
 }
