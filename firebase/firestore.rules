@@ -26,14 +26,19 @@ service cloud.firestore {
       return request.resource.data.keys().hasOnly(keys);
     }
 
+    // The map m has no other key than keys (11/12, AUDIT-14).
+    function only(m, keys) {
+      return m.keys().hasOnly(keys);
+    }
+
     // The document written has every field of keys and no other.
     function exactKeys(keys) {
-      return request.resource.data.keys().hasAll(keys) && request.resource.data.keys().hasOnly(keys);
+      return request.resource.data.keys().hasAll(keys) && onlyKeys(keys);
     }
 
     // The map m has every field of keys and no other.
     function hasExactly(m, keys) {
-      return m.keys().hasAll(keys) && m.keys().hasOnly(keys);
+      return m.keys().hasAll(keys) && only(m, keys);
     }
 
     // The field written is the time of the request (a server timestamp).
@@ -101,6 +106,15 @@ service cloud.firestore {
         : /databases/$(database)/documents/members/$(memberId);
     }
 
+    // A member of that family: its document, or whether it exists (11/12, AUDIT-14).
+    function mdoc(memberId) {
+      return get(memberPath(memberId)).data;
+    }
+
+    function mhas(memberId) {
+      return exists(memberPath(memberId));
+    }
+
     // The admin principal (PRD, récit 1 ter): named in config/family, which only the GitHub
     // workflow « Créer le premier admin » writes. Nobody can remove this role from the app.
     // (11/12: its path is written inline in ownerId().)
@@ -127,6 +141,20 @@ service cloud.firestore {
         + (request.path[3] == 'families' ? 'families/' + request.path[4] + '/' : '');
     }
 
+    // A document of that family, by its path under fd() (11/12, AUDIT-14: taille des règles).
+    // Each one calls fd() itself, not fp(): one call less per check (limit of 1000 expressions).
+    function fp(rel) {
+      return path(fd() + rel);
+    }
+
+    function fhas(rel) {
+      return exists(path(fd() + rel));
+    }
+
+    function fdoc(rel) {
+      return get(path(fd() + rel)).data;
+    }
+
     // A match prefixed by {f=**} also answers deeper paths (surprises/{id}/members/…): the
     // collections whose name a subcollection reuses only answer at the root of a family.
     function inSpace(f) {
@@ -137,8 +165,8 @@ service cloud.firestore {
     // household only (PRD, « Périmètre d'un chef de famille », carte DEV-8).
     function isChefOf(householdId) {
       return isMember()
-        && get(memberPath(myMemberId())).data.isAdmin == true
-        && get(memberPath(myMemberId())).data.householdId == householdId;
+        && me().isAdmin == true
+        && me().householdId == householdId;
     }
 
     // The admin principal, or a chef de famille of [householdId].
@@ -153,11 +181,11 @@ service cloud.firestore {
     function caresFor(memberId) {
       return isMember()
         && memberId is string
-        && exists(memberPath(memberId))
-        && get(memberPath(memberId)).data.profile != 'adult'
-        && get(memberPath(myMemberId())).data.profile == 'adult'
-        && (myMemberId() in get(memberPath(memberId)).data.parentIds
-            || isChefOf(get(memberPath(memberId)).data.householdId));
+        && mhas(memberId)
+        && mdoc(memberId).profile != 'adult'
+        && me().profile == 'adult'
+        && (myMemberId() in mdoc(memberId).parentIds
+            || isChefOf(mdoc(memberId).householdId));
     }
 
     // A real calendar day as AAAA-MM-JJ (month 01 to 12, day 01 to 31).
@@ -294,7 +322,7 @@ service cloud.firestore {
     }
 
     function isValidHousehold(h) {
-      return h.keys().hasOnly(['name', 'address'])
+      return only(h, ['name', 'address'])
         && h.name.size() <= 40
         // Coordonnées (récit 66): an optional address for the household, set by who manages it.
         && (!('address' in h) || h.address.size() <= 200);
@@ -331,8 +359,8 @@ service cloud.firestore {
     // True when the caller is one of the responsible adults of the member [memberId] (a child).
     function isParentOf(memberId) {
       return memberId is string
-        && exists(memberPath(memberId))
-        && myMemberId() in get(memberPath(memberId)).data.parentIds;
+        && mhas(memberId)
+        && myMemberId() in mdoc(memberId).parentIds;
     }
 
     // Shape of an event. Who it is for is stored on the event itself, so the rules never have to
@@ -340,7 +368,7 @@ service cloud.firestore {
     // [extra]: the optional keys besides coverPhoto; an occurrence of a series (récit 54) has 4 more,
     // written by the server only, so an event created from the app never has them.
     function isValidEvent(e, extra) {
-      return e.keys().hasOnly(['title', 'date', 'time', 'place', 'note', 'targetType', 'targetMemberId',
+      return only(e, ['title', 'date', 'time', 'place', 'note', 'targetType', 'targetMemberId',
                              'householdId', 'authorId', 'authorName', 'createdAt', 'updatedAt', 'coverPhoto',
                              'placeKind', 'placeHouseholdId', 'mentionIds', 'memberIds'].concat(extra))
         && isDay(e.date)
@@ -358,10 +386,10 @@ service cloud.firestore {
         && e.authorName.size() <= 40
         && ((e.targetType == 'self' && e.targetMemberId == e.authorId && e.householdId == null)
             || (e.targetType == 'child' && e.targetMemberId is string && e.householdId == null
-                && exists(memberPath(e.targetMemberId))
-                && get(memberPath(e.targetMemberId)).data.profile != 'adult')
+                && mhas(e.targetMemberId)
+                && mdoc(e.targetMemberId).profile != 'adult')
             || (e.targetType == 'household' && e.targetMemberId == null && e.householdId is string
-                && exists(path(fd() + 'households/' + e.householdId)))
+                && fhas('households/' + e.householdId))
             || (e.targetType == 'family' && e.targetMemberId == null && e.householdId == null)
             || (e.targetType == 'members' && e.targetMemberId == null && e.householdId == null))
         && isValidMemberIds(e);
@@ -386,7 +414,7 @@ service cloud.firestore {
       return (kind == null && householdId == null)
         || (kind == 'address' && householdId == null && e.place.size() > 0)
         || (kind == 'household' && householdId is string && e.place.size() > 0
-            && exists(path(fd() + 'households/' + householdId)));
+            && fhas('households/' + householdId));
     }
 
     // Plus de photos (PRD, récit 44): coverPhoto, optional, names the cover sent to Storage beforehand,
@@ -419,7 +447,7 @@ service cloud.firestore {
     function canManage(e) {
       return isOwner()
         || e.authorId == myMemberId()
-        || (exists(memberPath(e.authorId)) && isChefOf(get(memberPath(e.authorId)).data.householdId))
+        || (mhas(e.authorId) && isChefOf(mdoc(e.authorId).householdId))
         || (me().profile == 'adult'
             && (isParentOf(e.authorId) || (e.targetType == 'child' && isParentOf(e.targetMemberId))));
     }
@@ -485,7 +513,7 @@ service cloud.firestore {
     }
 
     function isValidSeries(e) {
-      return e.keys().hasOnly(['title', 'time', 'place', 'note', 'targetType', 'targetMemberId', 'householdId',
+      return only(e, ['title', 'time', 'place', 'note', 'targetType', 'targetMemberId', 'householdId',
                              'authorId', 'authorName', 'rule', 'exdates', 'applyFrom', 'createdAt', 'updatedAt',
                              'placeKind', 'placeHouseholdId', 'mentionIds'])
         && isValidRule(e.rule)
@@ -541,8 +569,8 @@ service cloud.firestore {
     match /{f=**}/events/{eventId}/rsvps/{memberId} {
       allow read: if isMember();
       allow create, update: if isMember()
-        && exists(path(fd() + 'events/' + eventId))
-        && exists(memberPath(memberId))
+        && fhas('events/' + eventId)
+        && mhas(memberId)
         && (canAnswerFor(memberId) || caresFor(memberId))
         && isValidRsvp(nd());
       allow delete: if isMember() && (canAnswerFor(memberId) || caresFor(memberId));
@@ -555,7 +583,7 @@ service cloud.firestore {
     // go. The label never changes: a wrong line is deleted by its author or by those who manage the event.
 
     function eventPath(eventId) {
-      return path(fd() + 'events/' + eventId);
+      return fp('events/' + eventId);
     }
 
     function isBringTaker(b) {
@@ -566,7 +594,7 @@ service cloud.firestore {
     // recipeId (optional): a recipe of the book joined when the line is added. It never changes after,
     // since an update touches only the taker fields.
     function isValidBring(b) {
-      return b.keys().hasOnly(['label', 'authorId', 'takerId', 'takerName', 'createdAt', 'updatedAt', 'recipeId'])
+      return only(b, ['label', 'authorId', 'takerId', 'takerName', 'createdAt', 'updatedAt', 'recipeId'])
         && b.label.size() <= 60
         && (!('recipeId' in b) || (b.recipeId is string && b.recipeId.size() <= 64))
         && b.updatedAt == request.time;
@@ -618,7 +646,7 @@ service cloud.firestore {
     function rideAddedOk(driverId, added) {
       return added.size() == 0
         || (added.size() == 1 && added[0] != driverId
-            && exists(memberPath(added[0])) && canAnswerFor(added[0]));
+            && mhas(added[0]) && canAnswerFor(added[0]));
     }
 
     match /{f=**}/events/{eventId}/rides/{driverId} {
@@ -657,7 +685,7 @@ service cloud.firestore {
       allow read: if isMember();
       allow create, update: if isMember()
         && exists(eventPath(eventId))
-        && exists(memberPath(memberId))
+        && mhas(memberId)
         && canAnswerFor(memberId)
         && onlyKeys(['askedBy', 'updatedAt'])
         && byMe('askedBy')
@@ -669,12 +697,12 @@ service cloud.firestore {
     // midnight in France in summer, 23:00 in winter (an hour before the app, harmless).
     // Its photos have the shape of the trip photos (isValidAlbumPhoto in the trips section): 30 places per person, files in Storage at events/{eventId}/{authorId}/.
     function albumIsOpen(eventId) {
-      let day = get(path(fd() + 'events/' + eventId)).data.date.split('-');
+      let day = fdoc('events/' + eventId).date.split('-');
       return request.time >= timestamp.date(int(day[0]), int(day[1]), int(day[2])) - duration.value(2, 'h');
     }
 
     function saidComing(eventId) {
-      return get(path(fd() + 'events/' + eventId + '/rsvps/' + myMemberId())).data.status == 'yes';
+      return fdoc('events/' + eventId + '/rsvps/' + myMemberId()).status == 'yes';
     }
 
     // events/{eventId}/photos/{photoId}. Everyone who sees the event sees its album; a member who
@@ -708,7 +736,7 @@ service cloud.firestore {
     // A comment written in one's own name (good news, gazette, recipes, words of a trip): 1 to 500
     // characters, the members named, never another author nor another time.
     function isMyNewComment(d) {
-      return d.keys().hasOnly(['text', 'authorId', 'authorName', 'createdAt', 'mentionIds'])
+      return only(d, ['text', 'authorId', 'authorName', 'createdAt', 'mentionIds'])
         && isCommentText(d.text)
         && hasCommentMentions(d)
         && d.authorId == myMemberId()
@@ -727,7 +755,7 @@ service cloud.firestore {
     match /{f=**}/events/{eventId}/comments/{commentId} {
       allow read: if isMember();
       allow create: if isMember()
-        && exists(path(fd() + 'events/' + eventId))
+        && fhas('events/' + eventId)
         && onlyKeys(['text', 'authorId', 'authorName', 'createdAt', 'expireAt', 'mentionIds'])
         && isCommentText(nd().text)
         && hasCommentMentions(nd())
@@ -743,7 +771,7 @@ service cloud.firestore {
       allow delete: if isMember()
         && (wasByMe('authorId')
             || isOwner()
-            || (exists(memberPath(resource.data.authorId)) && isChefOf(get(memberPath(resource.data.authorId)).data.householdId)));
+            || (mhas(resource.data.authorId) && isChefOf(mdoc(resource.data.authorId).householdId)));
     }
 
     // « Ne plus être prévenu » for the comments of an event: events/{eventId}/commentMutes/{memberId},
@@ -832,7 +860,7 @@ service cloud.firestore {
       allow create, update: if isMember()
         && myMemberId() == memberId
         && aboutId != memberId
-        && exists(memberPath(aboutId))
+        && mhas(aboutId)
         && exactKeys(['text', 'updatedAt'])
         && nd().text.size() <= 2000
         && isNow('updatedAt');
@@ -850,20 +878,20 @@ service cloud.firestore {
     // « ♥ Favorites » of the recipe book (liste v2, 30/11): the ids of the recipes a member marked,
     // read by them only. An id of a removed recipe may stay; the app ignores it.
     function isValidRecipeFavorites(f) {
-      return f.keys().hasOnly(['favoriteIds', 'updatedAt'])
+      return only(f, ['favoriteIds', 'updatedAt'])
         && f.favoriteIds is list && f.favoriteIds.size() <= 500
         && f.updatedAt == request.time;
     }
 
     // « Ma valise » (récit 62): the list each one starts a bag from, changed as they like.
     function isValidPackingTemplate(t) {
-      return t.keys().hasOnly(['labels', 'updatedAt'])
+      return only(t, ['labels', 'updatedAt'])
         && t.labels.size() <= 80
         && t.updatedAt == request.time;
     }
 
     function isValidNotificationSettings(n) {
-      return n.keys().hasOnly(['dayBeforeReminder', 'goodNews', 'weekly', 'souvenirs', 'tree', 'recap', 'birthdayWishes',
+      return only(n, ['dayBeforeReminder', 'goodNews', 'weekly', 'souvenirs', 'tree', 'recap', 'birthdayWishes',
           'planning', 'reminders', 'gifts', 'comments', 'helpRequests', 'trips', 'quietHours', 'defaultReminders', 'packingReminder',
           'eveningReactions', 'eveningComments', 'eveningWeekly', 'eveningSouvenirs'])
         // Récit 70: `false` keeps a kind of small news immediate when the résumé du soir is on.
@@ -905,7 +933,7 @@ service cloud.firestore {
     }
 
     function isDefiItem(d) {
-      return d.keys().hasOnly(['title', 'sentence', 'emoji', 'color', 'button', 'participation', 'rank', 'proposedMonth', 'createdAt', 'updatedAt'])
+      return only(d, ['title', 'sentence', 'emoji', 'color', 'button', 'participation', 'rank', 'proposedMonth', 'createdAt', 'updatedAt'])
         && isDefiText(d.title, 1, 60)
         && isDefiText(d.sentence, 0, 200)
         && isDefiText(d.emoji, 1, 16)
@@ -958,8 +986,8 @@ service cloud.firestore {
     function canPostFor(memberId) {
       return memberId == myMemberId()
         || (me().profile == 'adult'
-            && get(memberPath(memberId)).data.profile != 'adult'
-            && get(memberPath(memberId)).data.householdId == me().householdId);
+            && mdoc(memberId).profile != 'adult'
+            && mdoc(memberId).householdId == me().householdId);
     }
 
     // A photo id is the file name in Storage, without « .jpg » or « -thumb.jpg ».
@@ -970,7 +998,7 @@ service cloud.firestore {
     // The 11 fields, and forChallenge and littleOnes at most. householdId is the household of the member the news is for, so a
     // chef de famille can remove it there without the rules reading another document.
     function isValidGoodNews(n) {
-      return n.keys().hasOnly(['text', 'photoIds', 'authorId', 'authorName', 'forMemberId', 'householdId',
+      return only(n, ['text', 'photoIds', 'authorId', 'authorName', 'forMemberId', 'householdId',
                              'mentionIds', 'reactions', 'hiddenByIds', 'createdAt', 'updatedAt', 'forChallenge',
                              'littleOnes', 'commentCount'])
         // Linked to the challenge of a foyer (récit 35 bis): its month; the photo is already required.
@@ -982,7 +1010,7 @@ service cloud.firestore {
         && isPhotoId(n.photoIds, 0) && isPhotoId(n.photoIds, 1) && isPhotoId(n.photoIds, 2)
         && n.authorName.size() <= 40
         && n.forMemberId is string
-        && n.householdId == get(memberPath(n.forMemberId)).data.householdId
+        && n.householdId == mdoc(n.forMemberId).householdId
         && n.mentionIds is list && n.mentionIds.size() <= 20
         && n.reactions is map
         && n.hiddenByIds is list && n.hiddenByIds.size() <= 21
@@ -1042,13 +1070,13 @@ service cloud.firestore {
     // author, a chef de famille of the household of the news and the admin principal remove it.
     // The server counts them on the news (commentCount) and tells who is concerned.
     function newsOf(postId) {
-      return get(path(fd() + 'goodNews/' + postId)).data;
+      return fdoc('goodNews/' + postId);
     }
 
     match /{f=**}/goodNews/{postId}/comments/{commentId} {
       allow read: if isMember();
       allow create: if isMember()
-        && exists(path(fd() + 'goodNews/' + postId))
+        && fhas('goodNews/' + postId)
         && isMyNewComment(nd());
       allow update: if isMember()
         && wasByMe('authorId')
@@ -1097,7 +1125,7 @@ service cloud.firestore {
     }
 
     function seesTripOf(tripId) {
-      let tp = path(fd() + 'trips/' + tripId);
+      let tp = fp('trips/' + tripId);
       return tripId != '' && exists(tp) && myMemberId() in get(tp).data.readerIds;
     }
 
@@ -1106,18 +1134,18 @@ service cloud.firestore {
       return kind in ['event', 'recipe', 'birthday']
         // A publication (récit 117): only while it exists, so a removed one never comes back.
         || (kind == 'post' && threadPart(threadId, 1) != ''
-            && exists(path(fd() + 'gazettePosts/' + (threadPart(threadId, 1)))))
+            && fhas('gazettePosts/' + threadPart(threadId, 1)))
         || (kind == 'album' && threadPart(threadId, 1) == 'events')
         // « Qui est-ce ? » (29/11): every member, while its photo exists.
         || (kind == 'whoisit' && threadPart(threadId, 1) != ''
-            && exists(path(fd() + 'whoIsIt/' + (threadPart(threadId, 1)))))
+            && fhas('whoIsIt/' + threadPart(threadId, 1)))
         || (kind == 'album' && threadPart(threadId, 1) == 'trips' && seesTripOf(threadPart(threadId, 2)))
         // One photo of an album (Albums v2, récit 130): « photo:events:e1:m1_3 », « photo:trips:t1:m1_3 ».
         // An event « pour quelques membres » (récit 129 bis): those named and the admin principal.
         || (kind == 'photo' && threadPart(threadId, 1) == 'events' && threadPart(threadId, 3) != ''
-            && exists(path(fd() + 'events/' + (threadPart(threadId, 2))))
-            && (get(path(fd() + 'events/' + (threadPart(threadId, 2)))).data.get('targetType', null) != 'members'
-                || myMemberId() in get(path(fd() + 'events/' + (threadPart(threadId, 2)))).data.memberIds
+            && fhas('events/' + threadPart(threadId, 2))
+            && (fdoc('events/' + threadPart(threadId, 2)).get('targetType', null) != 'members'
+                || myMemberId() in fdoc('events/' + threadPart(threadId, 2)).memberIds
                 || isOwner()))
         || (kind == 'photo' && threadPart(threadId, 1) == 'trips' && threadPart(threadId, 3) != '' && seesTripOf(threadPart(threadId, 2)))
         || (kind == 'film' && seesTripOf(threadPart(threadId, 1)))
@@ -1126,16 +1154,16 @@ service cloud.firestore {
         || (kind == 'wishes' && threadPart(threadId, 1) != '' && threadPart(threadId, 1) != myMemberId())
         // A coup de main asked by sondage (récit 129 bis), and no other kind of poll: who sees it, and the admin principal.
         || (kind == 'poll' && threadPart(threadId, 1) != ''
-            && exists(path(fd() + 'polls/' + (threadPart(threadId, 1))))
-            && get(path(fd() + 'polls/' + (threadPart(threadId, 1)))).data.kind == 'help'
-            && (myMemberId() in get(path(fd() + 'polls/' + (threadPart(threadId, 1)))).data.viewerIds || isOwner()));
+            && fhas('polls/' + threadPart(threadId, 1))
+            && fdoc('polls/' + threadPart(threadId, 1)).kind == 'help'
+            && (myMemberId() in fdoc('polls/' + threadPart(threadId, 1)).viewerIds || isOwner()));
     }
 
     // Plusieurs familles (DEV-9): the thread of the photos, the film or a story of a trip that the
     // caller follows from another family (a guest). Guests comment there, signed « guest:{uid} »;
     // the app shows the name the trip gives them, never the one written on the comment.
     function guestOfTrip(tripId) {
-      return tripId != '' && exists(path(fd() + 'trips/' + tripId)) && isGuestOf(get(path(fd() + 'trips/' + tripId)).data);
+      return tripId != '' && fhas('trips/' + tripId) && guestOf(tripId);
     }
 
     function guestSees(threadId) {
@@ -1150,7 +1178,7 @@ service cloud.firestore {
     }
 
     function isGuestNewComment(d) {
-      return d.keys().hasOnly(['text', 'authorId', 'authorName', 'createdAt'])
+      return only(d, ['text', 'authorId', 'authorName', 'createdAt'])
         && isCommentText(d.text)
         && d.authorId == guestKey()
         && d.authorName is string && d.authorName.size() <= 40
@@ -1246,7 +1274,7 @@ service cloud.firestore {
     }
 
     function isGazettePost(p) {
-      return p.keys().hasOnly(['authorId', 'authorName', 'text', 'photoIds', 'videoIds', 'mentionIds', 'createdAt', 'editedAt', 'loc', 'locLive', 'defi', 'eventId'])
+      return only(p, ['authorId', 'authorName', 'text', 'photoIds', 'videoIds', 'mentionIds', 'createdAt', 'editedAt', 'loc', 'locLive', 'defi', 'eventId'])
         // The chip « 🏆 Défi » (récit 35 ter): the month of the défi, AAAA-MM; the server checks it.
         && (!('defi' in p) || isDefiMonth(p.defi))
         && p.text.size() <= 1000
@@ -1268,7 +1296,7 @@ service cloud.firestore {
     // The place being shared, at the publication: its name and its point, and locLive true, which
     // clearEndedPostPlaces looks for to erase the point 2 h later.
     function isPostPlaceShared(p) {
-      return p.loc.keys().hasOnly(['label', 'lat', 'lng'])
+      return only(p.loc, ['label', 'lat', 'lng'])
         && p.locLive == true;
     }
 
@@ -1292,7 +1320,7 @@ service cloud.firestore {
         && isNow('createdAt');
       allow update: if isMember() && (('loc' in resource.data
         && changedOnly(['loc', 'locLive'])
-        && nd().loc.keys().hasOnly(['label'])
+        && only(nd().loc, ['label'])
         && nd().loc.label == resource.data.loc.label
         && !('locLive' in nd())
         && (wasByMe('authorId') || caresFor(resource.data.authorId) || isOwner())) || (
@@ -1321,7 +1349,7 @@ service cloud.firestore {
 
     // The day: the Bonne nouvelle of Familia exists and was published less than 24 h ago.
     function isBirthdayToday(year, forMemberId) {
-      let news = path(fd() + 'goodNews/' + ('birthday-' + string(year) + '-' + forMemberId));
+      let news = fp('goodNews/' + ('birthday-' + string(year) + '-' + forMemberId));
       return exists(news) && get(news).data.createdAt > request.time - duration.value(24, 'h');
     }
 
@@ -1398,7 +1426,7 @@ service cloud.firestore {
         && ((h.placeKind == null && h.placeHouseholdId == null)
             || (h.placeKind == 'address' && h.placeHouseholdId == null && h.place.size() > 0)
             || (h.placeKind == 'household' && h.placeHouseholdId is string && h.place.size() > 0
-                && exists(path(fd() + 'households/' + h.placeHouseholdId))));
+                && fhas('households/' + h.placeHouseholdId)));
     }
 
     // The 15 fields exactly, and « help » for a coup de main. createdEventId is the event made from
@@ -1417,7 +1445,7 @@ service cloud.firestore {
         && p.askedIds is list && p.askedIds.size() >= 1 && p.askedIds.size() <= 30
         && p.viewerIds is list && p.viewerIds.size() <= 40 && p.viewerIds[0] == p.authorId
         && p.viewerIds.hasAll(p.askedIds)
-        && (p.eventId == null || (p.eventId is string && exists(path(fd() + 'events/' + p.eventId))))
+        && (p.eventId == null || (p.eventId is string && fhas('events/' + p.eventId)))
         && (p.closesAt == null || p.closesAt is timestamp)
         && (p.chosen == null || (p.chosen >= 0 && p.chosen < p.options.size()))
         && p.authorName.size() <= 40
@@ -1425,7 +1453,7 @@ service cloud.firestore {
     }
 
     function pollPath(pollId) {
-      return path(fd() + 'polls/' + pollId);
+      return fp('polls/' + pollId);
     }
 
     // Votes are taken until the author closes the poll, or until its end date.
@@ -1470,7 +1498,7 @@ service cloud.firestore {
             || (resource.data.kind == 'date' && resource.data.chosen == null
                 && nd().chosen != null
                 && nd().createdEventId is string
-                && get(path(fd() + 'events/' + (nd().createdEventId))).data.authorId == myMemberId()))
+                && fdoc('events/' + nd().createdEventId).authorId == myMemberId()))
         && isValidPoll(nd())) || (changedOnly(['question', 'options', 'closesAt', 'updatedAt'])
         && pollIsOpen(resource.data)
         && resource.data.chosen == null
@@ -1485,7 +1513,7 @@ service cloud.firestore {
 
     // A responsible adult of a child (never of an adult, who may have parentIds in the tree): one read.
     function isParentOfChild(memberId) {
-      let m = get(memberPath(memberId)).data;
+      let m = mdoc(memberId);
       return m.profile != 'adult' && myMemberId() in m.get('parentIds', []);
     }
 
@@ -1552,16 +1580,16 @@ service cloud.firestore {
     // occasion (`revealed`, written only by the Cloud Function). Data model: docs/data-model.md.
 
     function giftListPath(listId) {
-      return path(fd() + 'giftLists/' + listId);
+      return fp('giftLists/' + listId);
     }
 
     // The caller keeps the lists of [memberId]: their own, or those of a child without the app
     // they are a responsible adult of (PRD, récit 7).
     function keepsListsOf(memberId) {
       return memberId == myMemberId()
-        || (exists(memberPath(memberId))
-            && get(memberPath(memberId)).data.profile == 'childWithoutApp'
-            && myMemberId() in get(memberPath(memberId)).data.parentIds);
+        || (mhas(memberId)
+            && mdoc(memberId).profile == 'childWithoutApp'
+            && myMemberId() in mdoc(memberId).parentIds);
     }
 
     // Who sees a list. « Mes envies » is open to the whole family; any other list to the members
@@ -1590,7 +1618,7 @@ service cloud.firestore {
     }
 
     function itemDocPath(listId, itemId) {
-      return path(fd() + 'giftLists/' + listId + '/items/' + itemId);
+      return fp('giftLists/' + listId + '/items/' + itemId);
     }
 
     // The caller shares the wish [itemId] of [listId]. A removed wish is shared with nobody.
@@ -1612,8 +1640,8 @@ service cloud.firestore {
       return l.kind == 'wishes'
         && memberId is string
         && memberId != l.beneficiaryId
-        && exists(memberPath(memberId))
-        && get(memberPath(memberId)).data.householdId == get(memberPath(l.beneficiaryId)).data.householdId;
+        && mhas(memberId)
+        && mdoc(memberId).householdId == mdoc(l.beneficiaryId).householdId;
     }
 
     // The creator manages a list; the keeper of the beneficiary manages their own list and wishes.
@@ -1627,13 +1655,13 @@ service cloud.firestore {
     }
 
     function isValidGiftList(l) {
-      return l.keys().hasOnly(['kind', 'title', 'occasion', 'date', 'beneficiaryId', 'viewerIds',
+      return only(l, ['kind', 'title', 'occasion', 'date', 'beneficiaryId', 'viewerIds',
                              'creatorId', 'creatorName', 'revealed', 'createdAt', 'updatedAt', 'coBeneficiaryIds'])
         && l.kind in ['wishes', 'own', 'surprise', 'ideas']
         // Récit 73: who shares a wish of this list (see coBeneficiaryId on the items), on « Mes envies » only.
         && (!('coBeneficiaryIds' in l) || (l.kind == 'wishes' && l.coBeneficiaryIds is list && l.coBeneficiaryIds.size() <= 20))
         && l.title.size() <= 60
-        && l.beneficiaryId is string && exists(memberPath(l.beneficiaryId))
+        && l.beneficiaryId is string && mhas(l.beneficiaryId)
         && l.viewerIds is list && l.viewerIds.size() <= 40
         && l.creatorName.size() <= 40
         && l.updatedAt == request.time
@@ -1645,7 +1673,7 @@ service cloud.firestore {
                 && (l.kind != 'own'
                     || (l.beneficiaryId in l.viewerIds
                         // The responsible adults of a child always see the child's own list.
-                        && l.viewerIds.hasAll(get(memberPath(l.beneficiaryId)).data.parentIds)))
+                        && l.viewerIds.hasAll(mdoc(l.beneficiaryId).parentIds)))
                 && (l.kind != 'surprise'
                     || (!(l.beneficiaryId in l.viewerIds) && l.beneficiaryId != myMemberId()))));
     }
@@ -1655,11 +1683,11 @@ service cloud.firestore {
     // reads it, before, on the day or after, even as admin principal: no owner exception here.
     // The beneficiary is never in memberIds, so « a member reads » is enough.
     function surprisePath(surpriseId) {
-      return path(fd() + 'surprises/' + surpriseId);
+      return fp('surprises/' + surpriseId);
     }
 
     function isValidSurprise(s) {
-      return s.keys().hasOnly(['beneficiaryId', 'title', 'occasion', 'date', 'memberIds', 'creatorId', 'creatorName',
+      return only(s, ['beneficiaryId', 'title', 'occasion', 'date', 'memberIds', 'creatorId', 'creatorName',
           'status', 'createdAt', 'updatedAt'])
         && s.beneficiaryId is string
         && s.title.size() <= 60
@@ -1674,12 +1702,12 @@ service cloud.firestore {
 
     // Who may be in a surprise: a member with the app (a child with the app too, PRODUIT-19).
     function canJoinSurprise(memberId) {
-      return get(memberPath(memberId)).data.profile in ['adult', 'childWithApp'];
+      return mdoc(memberId).profile in ['adult', 'childWithApp'];
     }
 
     // The fields a non-member may know, to join rather than start a second surprise for the same person.
     function isValidOpenSurprise(o, surpriseId) {
-      return o.keys().hasOnly(['beneficiaryId', 'title', 'creatorName', 'updatedAt'])
+      return only(o, ['beneficiaryId', 'title', 'creatorName', 'updatedAt'])
         && o.beneficiaryId == getAfter(surprisePath(surpriseId)).data.beneficiaryId
         && o.title == getAfter(surprisePath(surpriseId)).data.title
         && o.creatorName == getAfter(surprisePath(surpriseId)).data.creatorName
@@ -1696,7 +1724,7 @@ service cloud.firestore {
         && myName('creatorName')
         && me().profile == 'adult'
         && nd().beneficiaryId != myMemberId()
-        && exists(memberPath(nd().beneficiaryId))
+        && mhas(nd().beneficiaryId)
         && isNow('createdAt');
 
       // The creator changes the settings and who sees it; the beneficiary and the creator never change.
@@ -1747,7 +1775,7 @@ service cloud.firestore {
     }
 
     function surpriseRowPath(surpriseId, memberId) {
-      return path(fd() + 'surprises/' + surpriseId + '/members/' + memberId);
+      return fp('surprises/' + surpriseId + '/members/' + memberId);
     }
 
     // « Je ne participe pas » is final (brief § 4): no more rating, taking or part.
@@ -1794,11 +1822,11 @@ service cloud.firestore {
     // notebook, by its author alone). ratingSum and ratingCount are the server's: never a phone.
     match /{f=**}/surprises/{surpriseId}/proposals/{proposalId} {
       function wishItemPath(itemId) {
-        return path(fd() + 'giftLists/' + ('wishes-' + surpriseOf(surpriseId).beneficiaryId) + '/items/' + itemId);
+        return fp('giftLists/' + ('wishes-' + surpriseOf(surpriseId).beneficiaryId) + '/items/' + itemId);
       }
 
       function isWishProposal(p) {
-        return p.keys().hasOnly(['kind', 'wishItemId', 'title', 'price', 'url', 'authorId', 'authorName', 'removed',
+        return only(p, ['kind', 'wishItemId', 'title', 'price', 'url', 'authorId', 'authorName', 'removed',
             'ratingSum', 'ratingCount'])
           && p.kind == 'wish'
           && proposalId == 'wish-' + p.wishItemId
@@ -1812,13 +1840,13 @@ service cloud.firestore {
       }
 
       function isIdeaProposal(p) {
-        return p.keys().hasOnly(['kind', 'notebookEntryId', 'title', 'price', 'url', 'authorId', 'authorName', 'removed', 'createdAt',
+        return only(p, ['kind', 'notebookEntryId', 'title', 'price', 'url', 'authorId', 'authorName', 'removed', 'createdAt',
             'ratingSum', 'ratingCount'])
           && p.kind == 'idea'
           && proposalId == 'idea-' + p.notebookEntryId
           && p.authorId == myMemberId()
           && p.authorName == me().firstName
-          && exists(path(fd() + 'notebooks/' + myMemberId() + '/entries/' + p.notebookEntryId))
+          && fhas('notebooks/' + myMemberId() + '/entries/' + p.notebookEntryId)
           && p.title.size() <= 80
           && isPrice(p.price)
           && (p.url == null || (p.url.size() <= 500 && p.url.matches('^https?://.+')))
@@ -1844,7 +1872,7 @@ service cloud.firestore {
         && nd().get('ratingCount', 0) == resource.data.get('ratingCount', 0)
         // Taken, it stays in (C4 renfort #624): the owner releases it first.
         && (nd().get('removed', false) == false
-            || !exists(path(fd() + 'surprises/' + surpriseId + '/takes/' + proposalId)))
+            || !fhas('surprises/' + surpriseId + '/takes/' + proposalId))
         && (changedOnly(['removed'])
             || (resource.data.kind == 'wish'
                 && changedOnly(['title', 'price', 'url', 'authorName'])
@@ -1859,7 +1887,7 @@ service cloud.firestore {
       allow delete: if actsInSurprise(surpriseId)
         && resource.data.kind == 'idea'
         && wasByMe('authorId')
-        && !exists(path(fd() + 'surprises/' + surpriseId + '/takes/' + proposalId));
+        && !fhas('surprises/' + surpriseId + '/takes/' + proposalId);
     }
 
     // …/proposals/{pid}/ratings/{memberId}: my stars, read by me alone (anonymat des notes); the server
@@ -1870,7 +1898,7 @@ service cloud.firestore {
       allow create, update: if actsInSurprise(surpriseId)
         && memberId == myMemberId()
         // In the same batch as the wish it rates, the first time.
-        && existsAfter(path(fd() + 'surprises/' + surpriseId + '/proposals/' + proposalId))
+        && existsAfter(fp('surprises/' + surpriseId + '/proposals/' + proposalId))
         && onlyKeys(['stars', 'updatedAt'])
         && nd().stars >= 1 && nd().stars <= 5
         && isNow('updatedAt');
@@ -1886,8 +1914,8 @@ service cloud.firestore {
       allow read: if readsSurprise(surpriseId);
 
       allow create: if actsInSurprise(surpriseId)
-        && existsAfter(path(fd() + 'surprises/' + surpriseId + '/proposals/' + proposalId))
-        && getAfter(path(fd() + 'surprises/' + surpriseId + '/proposals/' + proposalId)).data.get('removed', false) == false
+        && existsAfter(fp('surprises/' + surpriseId + '/proposals/' + proposalId))
+        && getAfter(fp('surprises/' + surpriseId + '/proposals/' + proposalId)).data.get('removed', false) == false
         && onlyKeys(['kind', 'ownerId', 'boughtBy', 'goal', 'createdAt', 'updatedAt'])
         && byMe('ownerId')
         && nd().boughtBy == null
@@ -1918,7 +1946,7 @@ service cloud.firestore {
     // owner of the gift; the others see the total the server keeps on the take.
     match /{f=**}/surprises/{surpriseId}/takes/{proposalId}/shares/{memberId} {
       function take() {
-        return get(path(fd() + 'surprises/' + surpriseId + '/takes/' + proposalId)).data;
+        return fdoc('surprises/' + surpriseId + '/takes/' + proposalId);
       }
 
       allow read: if readsSurprise(surpriseId) && (memberId == myMemberId() || take().ownerId == myMemberId());
@@ -2010,7 +2038,7 @@ service cloud.firestore {
     }
 
     function isValidGiftItem(i) {
-      return i.keys().hasOnly(['title', 'url', 'price', 'note', 'authorId', 'authorName',
+      return only(i, ['title', 'url', 'price', 'note', 'authorId', 'authorName',
                              'visibleToBeneficiary', 'createdAt', 'updatedAt', 'imageUrl', 'occasion', 'photo',
                              'alreadyBought', 'contributedTotal', 'coBeneficiaryId', 'whereToFind'])
         // « Où trouver le cadeau ? » (correctif E6): free text, a shop, a town or a site.
@@ -2052,11 +2080,11 @@ service cloud.firestore {
       }
 
       function claimPath() {
-        return path(fd() + 'giftLists/' + listId + '/claims/' + itemId);
+        return fp('giftLists/' + listId + '/claims/' + itemId);
       }
 
       function myContributionPath() {
-        return path(fd() + 'giftLists/' + listId + '/items/' + itemId + '/contributions/' + myMemberId());
+        return fp('giftLists/' + listId + '/items/' + itemId + '/contributions/' + myMemberId());
       }
 
       // Récit 73: absent or null, or another member of the household, whom the list names in the same
@@ -2203,7 +2231,7 @@ service cloud.firestore {
         && list().revealed == false
         && list().beneficiaryId != myMemberId()
         && !sharesWish(listId, itemId)
-        && exists(path(fd() + 'giftLists/' + listId + '/items/' + itemId))
+        && fhas('giftLists/' + listId + '/items/' + itemId)
         && exactKeys(['type', 'holderId', 'holderName', 'createdAt'])
         && nd().type in ['solo', 'shared']
         && byMe('holderId')
@@ -2211,7 +2239,7 @@ service cloud.firestore {
         && isNow('createdAt')
         && (nd().type == 'solo' || me().profile == 'adult')
         // Récit 68: a wish already bought is never reserved, one only takes part in it.
-        && get(path(fd() + 'giftLists/' + listId + '/items/' + itemId)).data.get('alreadyBought', false) != true;
+        && fdoc('giftLists/' + listId + '/items/' + itemId).get('alreadyBought', false) != true;
 
       // On « Mes envies », the holder chooses the occasion the gift is meant for (PRD rév. 186):
       // the next birthday or the next Christmas after the reservation, revealed the day after.
@@ -2244,7 +2272,7 @@ service cloud.firestore {
       }
 
       function claim() {
-        return get(path(fd() + 'giftLists/' + listId + '/claims/' + itemId)).data;
+        return fdoc('giftLists/' + listId + '/claims/' + itemId);
       }
 
       allow read: if isMember() && canSeeList(list()) && !isKeptFromMe(list())
@@ -2289,7 +2317,7 @@ service cloud.firestore {
       }
 
       function itemPath() {
-        return path(fd() + 'giftLists/' + listId + '/items/' + itemId);
+        return fp('giftLists/' + listId + '/items/' + itemId);
       }
 
       function totalBefore() {
@@ -2336,7 +2364,7 @@ service cloud.firestore {
       }
 
       function partPath() {
-        return path(fd() + 'giftLists/' + listId + '/items/' + itemId + '/contributions/' + memberId);
+        return fp('giftLists/' + listId + '/items/' + itemId + '/contributions/' + memberId);
       }
 
       allow read: if isMember()
@@ -2388,11 +2416,11 @@ service cloud.firestore {
       allow create: if isMember()
         && list().kind == 'wishes'
         && keepsListsOf(list().beneficiaryId)
-        && exists(path(fd() + 'giftLists/' + listId + '/items/' + itemId))
-        && get(path(fd() + 'giftLists/' + listId + '/items/' + itemId)).data.visibleToBeneficiary == true
-        && !existsAfter(path(fd() + 'giftLists/' + listId + '/items/' + itemId))
+        && fhas('giftLists/' + listId + '/items/' + itemId)
+        && fdoc('giftLists/' + listId + '/items/' + itemId).visibleToBeneficiary == true
+        && !existsAfter(fp('giftLists/' + listId + '/items/' + itemId))
         && isSelfReceived(nd(),
-                          get(path(fd() + 'giftLists/' + listId + '/items/' + itemId)).data);
+                          fdoc('giftLists/' + listId + '/items/' + itemId));
 
       allow update: if isMember()
         && list().beneficiaryId == myMemberId()
@@ -2422,11 +2450,11 @@ service cloud.firestore {
     }
 
     function isValidNotebookIdea(e, memberId) {
-      return e.keys().hasOnly(['source', 'personId', 'personName', 'occasion', 'year', 'title', 'url',
+      return only(e, ['source', 'personId', 'personName', 'occasion', 'year', 'title', 'url',
                              'price', 'note', 'status', 'createdAt', 'updatedAt', 'imageUrl', 'whereToFind', 'photo'])
         && e.source == 'idea'
         // Someone of the family, or a person outside it known by their first name only.
-        && (e.personId == null || (e.personId is string && exists(memberPath(e.personId))))
+        && (e.personId == null || (e.personId is string && mhas(e.personId)))
         && e.personName.size() <= 40
         && e.title.size() <= 80
         && (e.url == null || (e.url.size() <= 500 && e.url.matches('^https?://.+')))
@@ -2499,9 +2527,9 @@ service cloud.firestore {
       return isMember()
         && (myMemberId() == memberId
             || isOwner()
-            || (get(memberPath(memberId)).data.profile != 'adult'
-                && get(memberPath(myMemberId())).data.profile == 'adult'
-                && get(memberPath(myMemberId())).data.householdId == get(memberPath(memberId)).data.householdId)
+            || (mdoc(memberId).profile != 'adult'
+                && me().profile == 'adult'
+                && me().householdId == mdoc(memberId).householdId)
             // Récit 114: a responsible adult of another household too.
             || caresFor(memberId));
     }
@@ -2513,7 +2541,7 @@ service cloud.firestore {
     match /{f=**}/memberPhotos/{memberId} {
       allow read: if isMember();
       allow create, update: if canChangePhoto(memberId)
-        && exists(memberPath(memberId))
+        && mhas(memberId)
         && onlyKeys(['jpeg', 'updatedAt'])
         && nd().jpeg is bytes
         && nd().jpeg.size() > 0
@@ -2542,7 +2570,7 @@ service cloud.firestore {
     match /{f=**}/memberCards/{memberId} {
       allow read: if isMember();
       allow create, update: if canChangePhoto(memberId)
-        && exists(memberPath(memberId))
+        && mhas(memberId)
         && onlyKeys(['tastes', 'hobbies', 'top', 'bottom', 'shoes', 'ring', 'allergies', 'diet',
                                                  'avoid', 'now', 'updatedBy', 'updatedAt'])
         && isCardText(nd().tastes)
@@ -2577,7 +2605,7 @@ service cloud.firestore {
     // [before] is the recipe as stored, or null for a new one. A recipe whose origin member left the
     // family keeps that id, so it can still be changed (relecture #82, C2).
     function isValidRecipe(r, before) {
-      return r.keys().hasOnly(['title', 'origin', 'originMemberId', 'servings', 'ingredients', 'steps', 'tags',
+      return only(r, ['title', 'origin', 'originMemberId', 'servings', 'ingredients', 'steps', 'tags',
                              'authorId', 'authorName', 'createdAt', 'updatedAt', 'story', 'childInPhotos', 'category',
                              'minutes'])
         && (!('category' in r) || r.category in ['aperitif', 'entree', 'plat', 'accompagnement', 'dessert',
@@ -2586,7 +2614,7 @@ service cloud.firestore {
         && r.origin.size() <= 80
         && (r.originMemberId == null
             || (before != null && r.originMemberId == before.originMemberId)
-            || (r.originMemberId is string && exists(memberPath(r.originMemberId))))
+            || (r.originMemberId is string && mhas(r.originMemberId)))
         && r.ingredients.size() <= 3000
         && r.steps.size() <= 6000
         && r.tags.size() <= 6
@@ -2630,7 +2658,7 @@ service cloud.firestore {
     // adds and removes them; the files are in Storage at recipes/{recipeId}/{authorId}/.
     // Deleting the recipe deletes them on the server (onRecipeDeleted).
     function recipeOf(recipeId) {
-      return get(path(fd() + 'recipes/' + recipeId)).data;
+      return fdoc('recipes/' + recipeId);
     }
 
     match /{f=**}/recipes/{recipeId}/photos/{photoId} {
@@ -2649,7 +2677,7 @@ service cloud.firestore {
     match /{f=**}/recipes/{recipeId}/comments/{commentId} {
       allow read: if isMember();
       allow create: if isMember()
-        && exists(path(fd() + 'recipes/' + recipeId))
+        && fhas('recipes/' + recipeId)
         && isMyNewComment(nd());
       allow delete: if isMember()
         && (wasByMe('authorId') || canManageRecipe(recipeOf(recipeId)));
@@ -2681,6 +2709,12 @@ service cloud.firestore {
       return request.auth != null && request.auth.uid in t.get('guestUids', []);
     }
 
+    // A guest of the trip tripId (11/12, AUDIT-14: one function for every match of a trip). Each
+    // match keeps its own « allow read: if guestOf(tripId) », never joined to the member's rule by ||.
+    function guestOf(tripId) {
+      return isGuestOf(tripOf(tripId));
+    }
+
     function isClockTime(value) {
       return value.matches('^([01][0-9]|2[0-3]):[0-5][0-9]$');
     }
@@ -2695,8 +2729,9 @@ service cloud.firestore {
     // family may be a participant, since several households often travel together (#114). Each
     // participant is not checked here: it would cost one read each, over the limit of 10 per write.
     function isValidTrip(t) {
-      return t.keys().hasOnly(['title', 'startDate', 'endDate', 'participantIds', 'readerIds', 'creatorId',
+      return only(t, ['title', 'startDate', 'endDate', 'participantIds', 'readerIds', 'creatorId',
                              'creatorName', 'createdAt', 'updatedAt', 'landscape', 'currency', 'kind', 'shipName', 'guestUids', 'guestNames', 'guestFamilies'])
+        && keepsOldGuests(t)
         // The landscape of the path (récit 81, DESIGN-53): optional, an older trip or app has none (dunes).
         && (!('landscape' in t) || t.landscape in ['dunes', 'mer', 'montagne', 'campagne', 'ville', 'neige'])
         // « Monnaie » (récit 105, règle 42): optional ISO code; absent is the euro.
@@ -2717,6 +2752,13 @@ service cloud.firestore {
             && (isOwner() || (resource != null && !t.diff(resource.data).affectedKeys().hasAny(['guestUids']))
                 || exists(/databases/$(database)/documents/familyAccess/$(myEmail())))))
         && t.updatedAt == request.time;
+    }
+
+    // Audit F1 (AUDIT-14, 11/12): the old guestNames and guestFamilies of a trip (now in
+    // trips/{t}/guests/{uid}) are never written any more: they stay as they are, or go.
+    function keepsOldGuests(t) {
+      let d = t.diff(resource == null ? {} : resource.data);
+      return !d.addedKeys().union(d.changedKeys()).hasAny(['guestNames', 'guestFamilies']);
     }
 
     function canManageTrip(t) {
@@ -2764,7 +2806,7 @@ service cloud.firestore {
     // the participants then, and clears it (récit 14). Once someone said « bien arrivé », there is
     // nothing left to remind.
     function isValidStep(s) {
-      return s.keys().hasOnly(['type', 'place', 'departDate', 'departTime', 'arriveDate', 'arriveTime', 'note',
+      return only(s, ['type', 'place', 'departDate', 'departTime', 'arriveDate', 'arriveTime', 'note',
                              'remindAt', 'arrivedAt', 'arrivedBy', 'arrivedByName', 'updatedAt', 'lat', 'lng'])
         && s.type in ['flight', 'train', 'bus', 'car', 'boat', 'lodging', 'activity']
         && s.place.size() <= 120
@@ -2797,7 +2839,7 @@ service cloud.firestore {
     // edits and deletes them, and says « bien arrivé » (or takes it back) for everyone of the trip.
     match /{f=**}/trips/{tripId}/steps/{stepId} {
       allow read: if readsTripOf(tripId);
-      allow read: if isGuestOf(tripOf(tripId));
+      allow read: if guestOf(tripId);
 
       allow create: if isParticipantOf(tripId)
         && isValidStep(nd())
@@ -2894,10 +2936,10 @@ service cloud.firestore {
 
     match /{f=**}/trips/{tripId}/words/{stepId} {
       allow read: if readsTripOf(tripId);
-      allow read: if isGuestOf(tripOf(tripId));
+      allow read: if guestOf(tripId);
 
       allow create: if isParticipantOf(tripId)
-        && exists(path(fd() + 'trips/' + tripId + '/steps/' + stepId))
+        && fhas('trips/' + tripId + '/steps/' + stepId)
         && exactKeys(['text', 'photoIds', 'authorId', 'authorName', 'hearts', 'createdAt', 'updatedAt'])
         && isWordText(nd().text)
         && isValidWordPhotos(nd().photoIds)
@@ -2927,10 +2969,10 @@ service cloud.firestore {
     // with « @Prénom »), as under a good news. They go with the word.
     match /{f=**}/trips/{tripId}/words/{stepId}/comments/{commentId} {
       allow read: if readsTripOf(tripId);
-      allow read: if isGuestOf(tripOf(tripId));
+      allow read: if guestOf(tripId);
       allow create: if isMember()
         && myMemberId() in tripOf(tripId).readerIds
-        && exists(path(fd() + 'trips/' + tripId + '/words/' + stepId))
+        && fhas('trips/' + tripId + '/words/' + stepId)
         && isMyNewComment(nd());
       allow update: if isMember()
         && wasByMe('authorId')
@@ -2938,7 +2980,7 @@ service cloud.firestore {
       allow delete: if isMember()
         && (wasByMe('authorId')
             || isOwner()
-            || get(path(fd() + 'trips/' + tripId + '/words/' + stepId)).data.authorId == myMemberId());
+            || fdoc('trips/' + tripId + '/words/' + stepId).authorId == myMemberId());
     }
 
     // « Ne plus être prévenu » for the comments of a word, as for an event.
@@ -2957,7 +2999,7 @@ service cloud.firestore {
     // A place stays under its destination (stepId never changes) and goes with it (server).
 
     function isValidTripPlace(p) {
-      return p.keys().hasOnly(['stepId', 'kind', 'name', 'address', 'lat', 'lng', 'arriveTime', 'note', 'cost', 'updatedAt', 'day', 'checkIn', 'checkOut', 'durationMinutes', 'byShip', 'meetingPoint', 'presentation', 'bookingNumber'])
+      return only(p, ['stepId', 'kind', 'name', 'address', 'lat', 'lng', 'arriveTime', 'note', 'cost', 'updatedAt', 'day', 'checkIn', 'checkOut', 'durationMinutes', 'byShip', 'meetingPoint', 'presentation', 'bookingNumber'])
         && p.stepId is string
         && p.kind in ['lodging', 'restaurant', 'spot', 'excursion']
         && p.name.size() <= 120
@@ -2996,11 +3038,11 @@ service cloud.firestore {
 
     match /{f=**}/trips/{tripId}/places/{placeId} {
       allow read: if readsTripOf(tripId);
-      allow read: if isGuestOf(tripOf(tripId));
+      allow read: if guestOf(tripId);
 
       allow create: if isParticipantOf(tripId)
         && isValidTripPlace(nd())
-        && exists(path(fd() + 'trips/' + tripId + '/steps/' + (nd().stepId)));
+        && fhas('trips/' + tripId + '/steps/' + nd().stepId);
 
       allow update: if isParticipantOf(tripId)
         && isValidTripPlace(nd())
@@ -3046,7 +3088,7 @@ service cloud.firestore {
     // Everything goes with the trip; the cover of a step goes with the step (server).
     match /{f=**}/trips/{tripId}/covers/{stepId} {
       allow read: if readsTripOf(tripId);
-      allow read: if isGuestOf(tripOf(tripId));
+      allow read: if guestOf(tripId);
 
       allow create, update: if isMember()
         && ((stepId == '_own'
@@ -3054,7 +3096,7 @@ service cloud.firestore {
               && isValidTripOwnCover(tripId, nd()))
             || (stepId != '_own'
               && isParticipantOf(tripId)
-              && exists(path(fd() + 'trips/' + tripId + '/steps/' + stepId))
+              && fhas('trips/' + tripId + '/steps/' + stepId)
               && isValidStepCover(tripId, stepId, nd())));
 
       allow delete: if isMember()
@@ -3088,7 +3130,7 @@ service cloud.firestore {
     // from the EXIF of the file; never after now, never before 2001 (a clock never set).
     // more: the fields one album adds to that shape (a trip: stepId), [] for the others.
     function isValidAlbumPhoto(p, photoId, more) {
-      return p.keys().hasOnly(['authorId', 'authorName', 'slot', 'createdAt', 'takenAt', 'videoMs'].concat(more))
+      return only(p, ['authorId', 'authorName', 'slot', 'createdAt', 'takenAt', 'videoMs'].concat(more))
         && (!('takenAt' in p) || (p.takenAt is timestamp
             // A day of margin: the clock of a phone may be a little ahead of the server's.
             && p.takenAt <= request.time + duration.value(1, 'd')
@@ -3109,7 +3151,7 @@ service cloud.firestore {
     function isValidTripPhoto(p, photoId, tripId) {
       return isValidAlbumPhoto(p, photoId, ['stepId'])
         && (!('stepId' in p) || (p.stepId is string && p.stepId.matches('^[A-Za-z0-9_-]{1,64}$')
-            && exists(path(fd() + 'trips/' + tripId + '/steps/' + p.stepId))));
+            && fhas('trips/' + tripId + '/steps/' + p.stepId)));
     }
 
     // Supprimer une photo d'album (récit 121, l'admin, 25/11): its author, a responsible adult of the
@@ -3144,12 +3186,12 @@ service cloud.firestore {
       let id = key.split(':').size() == 2 ? key.split(':')[1] : '';
       return key.matches('^moments:[0-9]{4}-(0[1-9]|1[0-2])$')
         || (kind == 'events' && id.matches('^[A-Za-z0-9_-]{1,64}$')
-            && exists(path(fd() + 'events/' + id))
+            && fhas('events/' + id)
             // Never into a coup de main (récit 129 bis): its album is kept to those named.
-            && get(path(fd() + 'events/' + id)).data.get('targetType', null) != 'members')
+            && fdoc('events/' + id).get('targetType', null) != 'members')
         || ((kind == 'trips' || kind == 'custom') && id.matches('^[A-Za-z0-9_-]{1,64}$')
-            && exists(path(fd() + 'albums/' + key))
-            && get(path(fd() + 'albums/' + key)).data.movable == true);
+            && fhas('albums/' + key)
+            && fdoc('albums/' + key).movable == true);
     }
 
     match /{f=**}/albumPhotos/{key} {
@@ -3177,7 +3219,7 @@ service cloud.firestore {
 
     function isNewCustomAlbum(albumKey, a) {
       return albumKey.matches('^custom:[A-Za-z0-9]{1,40}$')
-        && a.keys().hasOnly(['kind', 'refId', 'title', 'date', 'month', 'photoCount', 'visibility', 'movable', 'creatorId', 'createdAt'])
+        && only(a, ['kind', 'refId', 'title', 'date', 'month', 'photoCount', 'visibility', 'movable', 'creatorId', 'createdAt'])
         && a.kind == 'custom'
         && a.refId == albumKey.split(':')[1]
         && isAlbumTitle(a.title)
@@ -3190,8 +3232,8 @@ service cloud.firestore {
 
     function isAlbumCover(albumKey, key) {
       return key.matches('^[A-Za-z0-9_~.-]{1,200}$')
-        && exists(path(fd() + 'albumPhotos/' + key))
-        && get(path(fd() + 'albumPhotos/' + key)).data.albumKey == albumKey;
+        && fhas('albumPhotos/' + key)
+        && fdoc('albumPhotos/' + key).albumKey == albumKey;
     }
 
     match /{f=**}/albums/{albumKey} {
@@ -3214,7 +3256,7 @@ service cloud.firestore {
     // deletes the photos and their files on the server.
     match /{f=**}/trips/{tripId}/photos/{photoId} {
       allow read: if readsTripOf(tripId);
-      allow read: if isGuestOf(tripOf(tripId));
+      allow read: if guestOf(tripId);
       allow create: if isParticipantOf(tripId) && isValidTripPhoto(nd(), photoId, tripId);
       allow delete: if isAlbumPhotoRemover(resource.data);
     }
@@ -3227,13 +3269,13 @@ service cloud.firestore {
     // notes with it (server), and a removed trip everything.
     match /{f=**}/trips/{tripId}/voiceNotes/{noteId} {
       allow read: if readsTripOf(tripId);
-      allow read: if isGuestOf(tripOf(tripId));
+      allow read: if guestOf(tripId);
       allow create: if isParticipantOf(tripId)
         && noteId.matches('^[A-Za-z0-9]{1,40}$')
         && byMe('authorId')
         && myName('authorName')
         && nd().stepId is string
-        && exists(path(fd() + 'trips/' + tripId + '/steps/' + (nd().stepId)))
+        && fhas('trips/' + tripId + '/steps/' + nd().stepId)
         && isNow('createdAt');
       allow delete: if isMember()
         && (wasByMe('authorId') || canManageTrip(tripOf(tripId)));
@@ -3247,12 +3289,12 @@ service cloud.firestore {
     // removes it, and the server its file. A removed step takes its films, a removed trip everything.
     match /{f=**}/trips/{tripId}/films/{filmId} {
       allow read: if readsTripOf(tripId);
-      allow read: if isGuestOf(tripOf(tripId));
+      allow read: if guestOf(tripId);
       allow create: if isParticipantOf(tripId)
         && byMe('authorId')
         && myName('authorName')
         && nd().stepId is string
-        && exists(path(fd() + 'trips/' + tripId + '/steps/' + (nd().stepId)))
+        && fhas('trips/' + tripId + '/steps/' + nd().stepId)
         && isDay(nd().day)
         && nd().day >= tripOf(tripId).startDate
         && nd().day <= tripOf(tripId).endDate
@@ -3269,7 +3311,7 @@ service cloud.firestore {
     // removes it, and the server its file and its thread film:{tripId}:voyage.
     match /{f=**}/trips/{tripId}/tripFilm/{filmId} {
       allow read: if readsTripOf(tripId);
-      allow read: if isGuestOf(tripOf(tripId));
+      allow read: if guestOf(tripId);
       allow create: if isMember()
         && filmId == 'voyage'
         && tripOf(tripId).creatorId == myMemberId()
@@ -3422,9 +3464,19 @@ service cloud.firestore {
     // its author alone reads, writes and deletes it (for good), even the admin principal never reads
     // it; a shared trace will be a copy without the hours (lot 2). points is one text, 60 000 signs
     // at most (a day of points a minute). Only for those who go; the app offers it to adults only.
+    // {day}_{memberId}: the trace of the caller (11/12, AUDIT-14: shared by traces and sharedTraces).
+    function myDayTrace(id) {
+      return id.matches('.{10}_' + myMemberId());
+    }
+
+    // Written by one who goes, under the id of its day and of the caller.
+    function writesMyDayTrace(tripId, id) {
+      return isParticipantOf(tripId) && id == nd().day + '_' + myMemberId();
+    }
+
     match /{f=**}/trips/{tripId}/traces/{id} {
-      allow read, delete: if id.matches('.{10}_' + myMemberId());
-      allow create, update: if isParticipantOf(tripId) && id == nd().day + '_' + myMemberId() && isText(nd().points, 60000);
+      allow read, delete: if myDayTrace(id);
+      allow create, update: if writesMyDayTrace(tripId, id) && isText(nd().points, 60000);
     }
 
     // A trace shared (récit 151, écran F): trips/{tripId}/sharedTraces/{day}_{memberId}, a copy made by
@@ -3435,8 +3487,8 @@ service cloud.firestore {
     // (renfort C1, lot 3): a phone changed by hand could not add the hour of each point for the followers.
     match /{f=**}/trips/{tripId}/sharedTraces/{id} {
       allow read: if readsTripOf(tripId);
-      allow delete: if id.matches('.{10}_' + myMemberId()) || isOwner();
-      allow create, update: if isParticipantOf(tripId) && id == nd().day + '_' + myMemberId() && isText(nd().line, 30000) && nd().stops.size() <= 30
+      allow delete: if myDayTrace(id) || isOwner();
+      allow create, update: if writesMyDayTrace(tripId, id) && isText(nd().line, 30000) && nd().stops.size() <= 30
         && onlyKeys(['memberId', 'name', 'day', 'line', 'km', 'fromMinute', 'toMinute', 'stops', 'sharedAt']);
     }
 
@@ -3457,7 +3509,7 @@ service cloud.firestore {
     // copies the place into their carnets (functions/src/travelPlaces.ts) and checks who may receive
     // it; a member never writes into another carnet, and never a copy (sharedById) into their own.
     function isValidTravelPlace(p, memberId) {
-      return p.keys().hasOnly(['name', 'country', 'countryCode', 'lat', 'lng', 'date', 'days', 'createdAt', 'tripId', 'tripName', 'companionIds'])
+      return only(p, ['name', 'country', 'countryCode', 'lat', 'lng', 'date', 'days', 'createdAt', 'tripId', 'tripName', 'companionIds'])
         && (!('companionIds' in p) || (p.companionIds is list && p.companionIds.size() <= 12 && !(memberId in p.companionIds)))
         && (!('tripId' in p) || (p.tripId is string && p.tripId.matches('^[A-Za-z0-9_-]{1,64}$')))
         && (!('tripName' in p) || p.tripName.size() <= 80)
@@ -3549,8 +3601,8 @@ service cloud.firestore {
     function takesPart(containerType, containerId, memberId) {
       return (containerType == 'trip' && memberId in tripOf(containerId).participantIds)
         || (containerType == 'event' && ((exists(eventPath(containerId)) && get(eventPath(containerId)).data.authorId == memberId)
-        || (exists(path(fd() + 'events/' + containerId + '/rsvps/' + memberId))
-            && get(path(fd() + 'events/' + containerId + '/rsvps/' + memberId)).data.status == 'yes')));
+        || (fhas('events/' + containerId + '/rsvps/' + memberId)
+            && fdoc('events/' + containerId + '/rsvps/' + memberId).status == 'yes')));
     }
 
     // The creator of a book: the creator of the trip, the author of the event.
@@ -3563,7 +3615,7 @@ service cloud.firestore {
     }
 
     function bookOf(bookId) {
-      return get((path(fd() + 'expenseBooks/' + bookId))).data;
+      return fdoc('expenseBooks/' + bookId);
     }
 
     function canUseBook(book) {
@@ -3571,7 +3623,7 @@ service cloud.firestore {
     }
 
     function isValidBook(b, bookId) {
-      return b.keys().hasOnly(['containerType', 'containerId', 'creatorId', 'shares', 'memberShares', 'closed', 'createdAt', 'updatedAt'])
+      return only(b, ['containerType', 'containerId', 'creatorId', 'shares', 'memberShares', 'closed', 'createdAt', 'updatedAt'])
         && b.containerType in ['trip', 'event']
         && b.containerId is string
         && bookId == b.containerType + '_' + b.containerId
@@ -3605,13 +3657,13 @@ service cloud.firestore {
         && e.amountCents > 0 && e.amountCents <= 10000000
         && isDay(e.date)
         && takesPart(book.containerType, book.containerId, e.payerId)
-        && get(memberPath(e.payerId)).data.householdId == e.payerHouseholdId
+        && mdoc(e.payerId).householdId == e.payerHouseholdId
         && e.category in ['lodging', 'transport', 'groceries', 'restaurant', 'activity', 'other']
         && e.mode in ['shares', 'equal', 'amounts']
         && e.householdIds is list && e.householdIds.size() >= 1 && e.householdIds.size() <= 13
         && book.shares.keys().hasAll(e.householdIds)
         && e.amounts is map
-        && (e.mode == 'amounts' ? e.amounts.keys().hasOnly(e.householdIds) : e.amounts.size() == 0)
+        && (e.mode == 'amounts' ? only(e.amounts, e.householdIds) : e.amounts.size() == 0)
         && e.originalCents > 0
         && e.rate > 0
         && (e.currency != 'EUR' || (e.rate == 1 && e.originalCents == e.amountCents))
@@ -3676,13 +3728,13 @@ service cloud.firestore {
     // Data model: docs/data-model.md.
 
     function kinPath(kinId) {
-      return path(fd() + 'kin/' + kinId);
+      return fp('kin/' + kinId);
     }
 
     // The household a person of the tree belongs to: a member's, or the one a relative was added to.
     // getAfter for the kin, so a relative and their first link go in one batch.
     function personHousehold(personId) {
-      return exists(memberPath(personId)) ? get(memberPath(personId)).data.householdId
+      return mhas(personId) ? mdoc(personId).householdId
         : (existsAfter(kinPath(personId)) ? getAfter(kinPath(personId)).data.householdId : null);
     }
 
@@ -3692,13 +3744,13 @@ service cloud.firestore {
     }
 
     function isValidKin(k) {
-      return k.keys().hasOnly(['firstName', 'lastName', 'living', 'born', 'died', 'note', 'householdId', 'updatedBy', 'updatedAt'])
+      return only(k, ['firstName', 'lastName', 'living', 'born', 'died', 'note', 'householdId', 'updatedBy', 'updatedAt'])
         && k.firstName.size() <= 40
         && (!('lastName' in k) || k.lastName.size() <= 40)
         && (!('born' in k) || isKinDate(k.born))
         && (!('died' in k) || (!k.living && isKinDate(k.died)))
         && (!('note' in k) || k.note.size() <= 500)
-        && k.householdId is string && exists(path(fd() + 'households/' + k.householdId))
+        && k.householdId is string && fhas('households/' + k.householdId)
         && k.updatedBy == myMemberId()
         && k.updatedAt == request.time;
     }
@@ -3786,13 +3838,13 @@ service cloud.firestore {
       // reads and readSources (AUDIT-13): documents read by screen and by place in the code,
       // numbers only, 40 keys at most each.
       return d.keys().hasAll(['day', 'opens', 'seconds', 'expireAt'])
-        && d.keys().hasOnly(['day', 'opens', 'seconds', 'expireAt', 'reads', 'readSources'])
+        && only(d, ['day', 'opens', 'seconds', 'expireAt', 'reads', 'readSources'])
         && (!('reads' in d) || (d.reads is map && d.reads.size() <= 40))
         && (!('readSources' in d) || (d.readSources is map && d.readSources.size() <= 40))
         && isDay(day) && d.day == day
         && d.opens >= 0 && d.opens <= 500
         && d.seconds is map
-        && d.seconds.keys().hasOnly(['home', 'planning', 'gifts', 'help', 'goodNews', 'weeklyQuestion', 'trips', 'family', 'other'])
+        && only(d.seconds, ['home', 'planning', 'gifts', 'help', 'goodNews', 'weeklyQuestion', 'trips', 'family', 'other'])
         && isUsageSeconds(d.seconds, 'home') && isUsageSeconds(d.seconds, 'planning')
         && isUsageSeconds(d.seconds, 'gifts') && isUsageSeconds(d.seconds, 'help')
         && isUsageSeconds(d.seconds, 'goodNews') && isUsageSeconds(d.seconds, 'weeklyQuestion')
@@ -3803,7 +3855,7 @@ service cloud.firestore {
 
     match /{f=**}/usage/{memberId}/days/{day} {
       allow read: if isMember()
-        && (isOwner() || myMemberId() in get(memberPath(memberId)).data.parentIds);
+        && (isOwner() || myMemberId() in mdoc(memberId).parentIds);
       allow create, update: if isMember()
         && memberId == myMemberId()
         && isValidUsageDay(nd(), day);
@@ -3932,7 +3984,7 @@ service cloud.firestore {
     // The author may reveal now or push the date back until it is revealed. No score. Removed as a
     // publication; the server then removes the answer, the guesses and the files (onWhoIsItDeleted). [guessers] and [revealedAt] are written by the server only.
     function isValidWhoIsIt(p) {
-      return p.keys().hasOnly(['authorId', 'authorName', 'hint', 'createdAt', 'revealAt', 'revealEarly'])
+      return only(p, ['authorId', 'authorName', 'hint', 'createdAt', 'revealAt', 'revealEarly'])
         && p.hint.size() <= 140
         && p.authorId == myMemberId()
         && p.authorName == me().firstName
@@ -3947,7 +3999,7 @@ service cloud.firestore {
     }
 
     function whoIsItOf(postId) {
-      return get(path(fd() + 'whoIsIt/' + postId)).data;
+      return fdoc('whoIsIt/' + postId);
     }
 
     // The post as it stands once the write is done: the app writes the post and its answer in one
@@ -3985,7 +4037,7 @@ service cloud.firestore {
       allow read: if isMember() && (whoIsItOf(postId).authorId == myMemberId() || isWhoIsItRevealed(whoIsItOf(postId)));
       allow create, update: if isMember()
         && docId == 'main'
-        && (getAfter(path(fd() + 'whoIsIt/' + postId)).data).authorId == myMemberId()
+        && (getAfter(fp('whoIsIt/' + postId)).data).authorId == myMemberId()
         && onlyKeys(['who', 'year', 'personId'])
         && nd().who is string
         && nd().who.size() <= 80
@@ -4053,7 +4105,7 @@ service cloud.firestore {
     // secret: the iCal address, which only the server reads; days: what the server read; override:
     // « Je suis à… » of the member concerned, for one day.
     function isCustodyMember() {
-      return get(path(fd() + 'custody/config')).data.memberId == myMemberId();
+      return fdoc('custody/config').memberId == myMemberId();
     }
 
     match /{f=**}/custody/{docId} {
@@ -4061,8 +4113,8 @@ service cloud.firestore {
       allow create, update: if docId == 'config' && isOwner() && isNow('updatedAt')
         && onlyKeys(['title', 'placeWith', 'placeWithout', 'word', 'householdId', 'memberId', 'requestedAt', 'updatedAt'])
         && isText(nd().title, 80) && isText(nd().placeWith, 60) && isText(nd().placeWithout, 60) && isText(nd().word, 30)
-        && exists(path(fd() + 'households/' + (nd().householdId)))
-        && exists(memberPath(nd().memberId))
+        && fhas('households/' + nd().householdId)
+        && mhas(nd().memberId)
         && (!('requestedAt' in nd()) || nd().requestedAt == request.time
             || (resource != null && same('requestedAt')));
       allow create, update: if docId == 'secret' && isOwner() && exactKeys(['url', 'updatedAt']) && isNow('updatedAt')

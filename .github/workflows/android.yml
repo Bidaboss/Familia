@@ -248,9 +248,10 @@ jobs:
 
       # Google refuses rules past a hidden size (409 at « Publier Firebase », 29/11 and 30/11/2026):
       # last accepted 37 776 tokens, first refused 37 913. The PR fails here first, with a margin:
-      # 29 600 tokens after the shape checks were removed (03/12, AUDIT-1), so new rules have room.
+      # 29 600 tokens after the shape checks were removed (03/12, AUDIT-1); 30 213 after the repeated
+      # patterns moved into functions (11/12, AUDIT-14), with the cap raised from 31 000 to 33 000.
       - name: Size of the Firestore rules
-        run: node ../scripts/taille-regles.mjs firestore.rules 31000
+        run: node ../scripts/taille-regles.mjs firestore.rules 33000
 
       # The tests run on the rules exactly as published: without comments nor indentation.
       - name: Compact the rules as « Publier Firebase » does
