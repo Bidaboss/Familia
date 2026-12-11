@@ -171,7 +171,7 @@ private fun Pill(label: String, selected: Boolean, badge: Int?, onClick: () -> U
             Text(label, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = if (selected) Color.White else TripPathColors.Ink)
             if (badge != null) {
                 Box(Modifier.size(24.dp).background(BadgePeach, CircleShape), contentAlignment = Alignment.Center) {
-                    Text("$badge", fontSize = 12.sp, fontWeight = FontWeight.ExtraBold, color = TripPathColors.Ink)
+                    Text("$badge", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = TripPathColors.Ink)
                 }
             }
         }

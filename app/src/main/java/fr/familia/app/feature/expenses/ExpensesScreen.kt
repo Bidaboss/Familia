@@ -1,7 +1,6 @@
 package fr.familia.app.feature.expenses
 
 import android.content.Context
-import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -61,6 +60,7 @@ import fr.familia.app.core.model.SplitMode
 import fr.familia.app.core.share.ShareContent
 import fr.familia.app.core.share.share
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
@@ -446,7 +446,7 @@ private fun exportCsv(context: Context, state: ExpensesUiState.Success) {
     val csv = expensesCsv(state, { context.getString(categoryRes(it)) }, { context.getString(splitRes(it)) })
     val title = context.getString(R.string.expenses_title_of, state.title)
     if (!shareCsv(context, csv, csvFileName(state.title), title, context.getString(R.string.share_chooser))) {
-        Toast.makeText(context, R.string.share_no_app, Toast.LENGTH_LONG).show()
+        AppMessages.say(context, R.string.share_no_app)
     }
 }
 

@@ -1,6 +1,5 @@
 package fr.familia.app.feature.trips.story
 
-import android.widget.Toast
 import androidx.annotation.OptIn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -86,6 +85,8 @@ import fr.familia.app.core.data.GazetteReactions
 import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.photo.LocalPhotoStorage
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.core.ui.WithMessages
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.frenchDate
@@ -144,7 +145,7 @@ fun StoryViewer(
     traceColors: Map<String, Int> = emptyMap(),
 ) {
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        StoryViewerContent(shown, context, env, onClose, startAt, traces = traces, traceColors = traceColors)
+        WithMessages { StoryViewerContent(shown, context, env, onClose, startAt, traces = traces, traceColors = traceColors) }
     }
 }
 
@@ -424,7 +425,6 @@ private fun StorySideButtons(shown: StoryShown, env: FeedSocialEnv, onComments: 
     val thread by flow.collectAsStateWithLifecycle(initialValue = GazetteThread())
     val mine = thread.reactionOf(env.me.id)
     val scope = rememberCoroutineScope()
-    val android = LocalContext.current
     val failed = stringResource(R.string.feed_social_failed)
     val likes = thread.reactions.size
     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -440,15 +440,15 @@ private fun StorySideButtons(shown: StoryShown, env: FeedSocialEnv, onComments: 
                 } catch (e: CancellationException) {
                     throw e
                 } catch (_: Exception) {
-                    Toast.makeText(android, failed, Toast.LENGTH_LONG).show()
+                    AppMessages.say(failed)
                 }
             }
         }
-        Text("$likes", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
+        Text("$likes", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
         Spacer(Modifier.height(8.dp))
         val comments = thread.commentCount
         SideRound("💬", Color.White, pluralStringResource(R.plurals.story_viewer_comments, comments, comments), enabled = env.comments != null, onClick = onComments)
-        Text("$comments", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
+        Text("$comments", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 

@@ -209,7 +209,7 @@ fun PhotoSegmentedSwitch(
                                 .background(accent)
                                 .padding(horizontal = 7.dp, vertical = 2.dp),
                         ) {
-                            Text(count.toString(), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.ExtraBold)
+                            Text(count.toString(), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
                         }
                     }
                 }

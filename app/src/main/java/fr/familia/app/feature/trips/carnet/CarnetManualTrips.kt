@@ -146,7 +146,7 @@ internal fun ManualTripCard(
                 Row(Modifier.padding(start = 72.dp, top = 6.dp, end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                     people.forEach { (name, color) ->
                         Box(Modifier.padding(end = 4.dp).size(24.dp).clip(CircleShape).background(color), contentAlignment = Alignment.Center) {
-                            Text(name.take(1).uppercase(Locale.FRENCH), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text(name.take(1).uppercase(Locale.FRENCH), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Text(

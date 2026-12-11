@@ -6,8 +6,7 @@ import java.io.File
 
 /**
  * Locks of the design audit of 11/12 (AUDIT-9): a message goes through [LocalSnackbarHost], never a
- * Toast, and no text is drawn under 14 sp. Both counts may only go down; the PR « Toast et petits
- * textes » brings them to 0.
+ * Toast ([AppMessages] or [LocalSay]), and no text is drawn under 14 sp. Both stay at 0.
  */
 class DesignLocksTest {
 
@@ -24,7 +23,7 @@ class DesignLocksTest {
             file.readLines().mapIndexedNotNull { i, line -> if (toast.containsMatchIn(line)) "${file.path()}:${i + 1}" else null }
         }.toList()
         assertTrue(
-            "${found.size} Toast (plafond $TOAST_CEILING). Passe par LocalSnackbarHost : ${found.joinToString()}",
+            "${found.size} Toast (plafond $TOAST_CEILING). Passe par AppMessages.say ou LocalSay : ${found.joinToString()}",
             found.size <= TOAST_CEILING,
         )
     }
@@ -56,11 +55,11 @@ class DesignLocksTest {
         fun smallSizes(line: String): List<Double> =
             size.findAll(line).flatMap { it.groupValues.drop(1) }.filter { it.isNotEmpty() }.map { it.toDouble() }.filter { it < 14 }.toList()
 
-        /** Lower it when a Toast leaves; never raise it (11/12 : 14). */
-        const val TOAST_CEILING = 14
+        /** 14 on 11/12, 0 since « Toast et petits textes » (AUDIT-9). */
+        const val TOAST_CEILING = 0
 
-        /** Lower it when a small text grows; never raise it (11/12 : 37, the round of « Tout Familia » apart). */
-        const val SMALL_CEILING = 37
+        /** 37 on 11/12, 0 since « Toast et petits textes » (AUDIT-9). */
+        const val SMALL_CEILING = 0
 
         /** The counters of the round of « Tout Familia » stay at 12 sp, in their small pill (audit 11/12). */
         val SMALL_ALLOWED = setOf("fr/familia/app/core/navigation/AllFamiliaRound.kt")
