@@ -26,6 +26,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import fr.familia.app.feature.auth.SessionUiState
 import fr.familia.app.feature.auth.SignInScreen
+import fr.familia.app.feature.events.detail.CalendarOffer
 import fr.familia.app.feature.events.detail.EventDetailScreen
 import fr.familia.app.feature.events.detail.previewEventDetail
 import fr.familia.app.core.model.Member
@@ -290,6 +291,12 @@ class ScreenshotTest {
     @Test
     fun eventDetailLight() = capture("evenement_detail_clair") {
         EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, onAddToCalendar = {})
+    }
+
+    /** Récit 152: the band right after « Je viens ». */
+    @Test
+    fun eventDetailCalendarOffer() = capture("evenement_detail_agenda_apres_je_viens") {
+        EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, onAddToCalendar = {}, calendarOffer = CalendarOffer({}, {}, {}))
     }
 
     @Test

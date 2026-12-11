@@ -1,0 +1,10 @@
+{
+  "cards": [
+    {
+      "id": "agenda-apres-je-viens",
+      "title": "L'agenda après « Je viens »",
+      "body": "Tu réponds « Je viens » ? Familia te propose de l'ajouter à l'agenda de ton téléphone, en un seul toucher.",
+      "open": "planning"
+    }
+  ]
+}
