@@ -100,6 +100,9 @@ class NotificationSettingsViewModel(
     /** From 22 h to 8 h, notices wait until 8 h, grouped. */
     fun setQuietHours(enabled: Boolean) = save { it.setQuietHours(memberId, enabled) }
 
+    /** « Nouvelles publications » (récit 153): « Une fois par jour » (true) or « Toutes » (false). */
+    fun setDailyPosts(daily: Boolean) = save { it.setDailyPosts(memberId, daily) }
+
     private fun save(write: suspend (NotificationRepository) -> Unit) {
         val repo = notifications ?: return
         saveFailed.value = false

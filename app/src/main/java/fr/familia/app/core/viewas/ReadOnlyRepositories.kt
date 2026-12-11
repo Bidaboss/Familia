@@ -500,6 +500,7 @@ class ReadOnlyNotificationRepository(private val inner: NotificationRepository, 
     override fun observePrefs(memberId: String): Flow<NotificationPrefs> = inner.observePrefs(memberId)
     override suspend fun setFamilies(memberId: String, families: Map<NotificationFamily, Boolean>) = guard.refuse()
     override suspend fun setQuietHours(memberId: String, enabled: Boolean) = guard.refuse()
+    override suspend fun setDailyPosts(memberId: String, daily: Boolean) = guard.refuse()
 }
 
 class ReadOnlyExpenseRepository(private val inner: ExpenseRepository, private val guard: ViewAsGuard) : ExpenseRepository {

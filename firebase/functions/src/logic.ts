@@ -90,6 +90,8 @@ export interface Notice {
   named?: boolean;
   /** A new publication of the gazette told to the family (récit 147): never held back by the cap. */
   newPost?: boolean;
+  /** The résumé of 18 h of the new publications, for « Une fois par jour » (récit 153). */
+  postDigest?: boolean;
   /** « Inès a réagi à ta publication » (récit 147). */
   reaction?: boolean;
   /** Keeps the night and the settings, but is never held back by the cap of 3 an hour (récit 149). */

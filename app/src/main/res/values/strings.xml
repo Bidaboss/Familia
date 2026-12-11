@@ -784,7 +784,7 @@
     <string name="sign_in_retry">Réessayer</string>
     <string name="sign_in_error_unknown">La connexion à Familia n\'a pas marché. Vérifie ta connexion à Internet, puis touche « Réessayer ».</string>
     <string name="notifications_title">Notifications</string>
-    <string name="notifications_events_help">• Tu es prévenu quand un événement est ajouté, modifié ou supprimé pour toute la famille, ton foyer ou un enfant dont tu t\'occupes\n• Aussi quand change un événement où tu viens\n• Jamais pour tes propres changements\n• Chaque sorte (Planning, Rappels, Cadeaux, Voyages…) se coupe à part dans les réglages Android</string>
+    <string name="notifications_events_help">• Tu es prévenu quand un événement est ajouté, modifié ou supprimé pour toute la famille, ton foyer ou un enfant dont tu t\'occupes\n• Aussi quand change un événement où tu viens\n• Jamais pour tes propres changements\n• Nouvelles publications de la gazette : à chaque publication, ou un seul message à 18\u00A0h\n• Chaque sorte (Planning, Rappels, Cadeaux, Voyages…) se coupe à part dans les réglages Android</string>
     <string name="notifications_reminder">Rappel la veille à 18\u00A0h</string>
     <string name="notifications_reminder_help">Pour les événements où tu as répondu « Je viens » ou « Peut-être », et ceux de tes enfants.</string>
     <string name="notifications_blocked">Les notifications de Familia sont bloquées sur ce téléphone. Tu ne seras prévenu de rien tant qu\'elles le restent.</string>
@@ -3638,6 +3638,12 @@
     <string name="notifications_family_trips_help">Les étapes et les arrivées des voyages de la famille.</string>
     <string name="notifications_family_weekly">Rendez-vous de la semaine</string>
     <string name="notifications_family_weekly_help">Souvenirs, défi, récap du dimanche et vœux.</string>
+    <!-- Récit 153: « Nouvelles publications », apart from « Commentaires ». -->
+    <string name="notifications_new_posts_title">Nouvelles publications</string>
+    <string name="notifications_new_posts_all">Toutes</string>
+    <string name="notifications_new_posts_all_help">Je suis prévenu à chaque publication de la gazette.</string>
+    <string name="notifications_new_posts_daily">Une fois par jour</string>
+    <string name="notifications_new_posts_daily_help">Un seul message à 18\u00A0h avec ce qui s\'est publié dans la journée.</string>
     <string name="notifications_quiet_hours">Calme la nuit</string>
     <string name="notifications_quiet_hours_help">Entre 22 h et 8 h, rien ne sonne. Ce qui arrive la nuit t\'attend à 8 h, regroupé. Ce qui te concerne directement arrive toujours.</string>
     <string name="notifications_details_title">Précisions</string>
