@@ -37,8 +37,8 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.PhotoSectionShadow
@@ -166,7 +166,7 @@ internal fun FicheEmoji(emoji: String, size: Dp = 48.dp) {
         Modifier.size(size).clip(CircleShape).background(EmojiRound).clearAndSetSemantics { },
         contentAlignment = Alignment.Center,
     ) {
-        Text(emoji, fontSize = 22.sp)
+        Text(emoji, fontSize = FamSize.Heading)
     }
 }
 

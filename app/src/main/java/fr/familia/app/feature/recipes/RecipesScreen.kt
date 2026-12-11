@@ -72,6 +72,7 @@ import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.model.Recipe
 import fr.familia.app.core.model.RecipeCategory
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.theme.LocalPhotoTheme
@@ -268,13 +269,13 @@ private fun SearchField(state: RecipesUiState.Ready, onSearch: (String) -> Unit,
         Icon(Icons.Outlined.Search, contentDescription = null, tint = GlassColors.Soft, modifier = Modifier.size(22.dp))
         Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
             if (state.query.isEmpty()) {
-                Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
+                Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
             }
             BasicTextField(
                 value = state.query,
                 onValueChange = onSearch,
                 singleLine = true,
-                textStyle = TextStyle(color = GlassColors.Brown, fontWeight = FontWeight.Bold, fontSize = 16.sp),
+                textStyle = TextStyle(color = GlassColors.Brown, fontWeight = FontWeight.Bold, fontSize = FamSize.Body),
                 cursorBrush = SolidColor(GlassColors.Brown),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
@@ -311,8 +312,8 @@ private fun WhoButton(count: Int, onClick: () -> Unit) {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Text("👥", fontSize = 16.sp)
-        Text(label, color = if (on) Color.White else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+        Text("👥", fontSize = FamSize.Body)
+        Text(label, color = if (on) Color.White else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
     }
 }
 
@@ -357,7 +358,7 @@ private fun Pill(text: String, on: Boolean, onClick: () -> Unit) {
                 .padding(horizontal = 14.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Text(text, color = if (on) Color.White else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+            Text(text, color = if (on) Color.White else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
         }
     }
 }
@@ -393,9 +394,9 @@ private fun RecipeCard(row: RecipeRow, photoOf: (String) -> Flow<AlbumPhoto?>, o
                 }
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(recipe.title, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, color = GlassColors.Brown)
-                if (details.isNotEmpty()) Text(details, fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlassColors.Soft)
-                row.addedBy?.let { Text(stringResource(R.string.recipes_added_by, it), fontWeight = FontWeight.ExtraBold, fontSize = 14.sp, color = GlassColors.Orange) }
+                Text(recipe.title, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Lead, color = GlassColors.Brown)
+                if (details.isNotEmpty()) Text(details, fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = GlassColors.Soft)
+                row.addedBy?.let { Text(stringResource(R.string.recipes_added_by, it), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note, color = GlassColors.Orange) }
                 row.family?.let { fr.familia.app.feature.families.FamilyMark(it) }
             }
         }
@@ -409,7 +410,7 @@ private fun Note(text: String) {
         Text(
             text,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp,
+            fontSize = FamSize.Text,
             color = GlassColors.Soft,
             textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().creamGlass(20.dp).padding(horizontal = 16.dp, vertical = 12.dp),
@@ -449,8 +450,8 @@ private fun BookCard(onClick: () -> Unit) {
                 contentAlignment = Alignment.Center,
             ) { Text("📚", fontSize = 34.sp) }
             Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.recipe_book_open), fontWeight = FontWeight.ExtraBold, fontSize = 17.sp)
-                Text(stringResource(R.string.recipe_book_open_body), fontSize = 14.sp, color = GlassColors.Soft)
+                Text(stringResource(R.string.recipe_book_open), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Lead)
+                Text(stringResource(R.string.recipe_book_open_body), fontSize = FamSize.Note, color = GlassColors.Soft)
             }
         }
     }

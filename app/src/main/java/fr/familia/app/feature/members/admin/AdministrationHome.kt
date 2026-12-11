@@ -55,6 +55,7 @@ import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
@@ -341,8 +342,8 @@ internal fun AdminLine(
             }
         }
         when (end) {
-            LineEnd.Screen -> Text("›", fontSize = 24.sp, color = GlassColors.Soft, modifier = Modifier.padding(start = 8.dp))
-            LineEnd.Site -> Text("↗", fontSize = 20.sp, color = GlassColors.Soft, modifier = Modifier.padding(start = 8.dp))
+            LineEnd.Screen -> Text("›", fontSize = FamSize.Large, color = GlassColors.Soft, modifier = Modifier.padding(start = 8.dp))
+            LineEnd.Site -> Text("↗", fontSize = FamSize.Figure, color = GlassColors.Soft, modifier = Modifier.padding(start = 8.dp))
             LineEnd.None -> Unit
         }
     }
