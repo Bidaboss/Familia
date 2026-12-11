@@ -60,7 +60,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.ClaimType
 import fr.familia.app.core.model.GiftItem
@@ -70,6 +69,7 @@ import fr.familia.app.core.share.ShareButton
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.PhotoBackdrop
 import fr.familia.app.core.theme.PhotoScroll
@@ -216,7 +216,7 @@ private fun LazyListScope.wishesTab(
             if (edits) {
                 IconButton(onClick = { onOpenMine(item.id) }, modifier = Modifier.size(56.dp)) {
                     val label = stringResource(R.string.wishlist_edit_a11y, item.title)
-                    Text("⋯", fontSize = 24.sp, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { contentDescription = label })
+                    Text("⋯", fontSize = FamSize.Large, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { contentDescription = label })
                 }
             } else {
                 Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null)
@@ -261,7 +261,7 @@ private fun LazyListScope.ideasTab(name: String, ideas: List<NotebookEntry>, act
     }
     items(ideas, key = { "idea-${it.id}" }) { idea ->
         GlassRow(onClick = { actions.onOpenIdea(idea.id) }, onClickLabel = stringResource(R.string.gift_item_edit_action)) {
-            Vignette(idea.title, size = 52) { Text("💡", fontSize = 24.sp) }
+            Vignette(idea.title, size = 52) { Text("💡", fontSize = FamSize.Large) }
             Column(Modifier.weight(1f)) {
                 RowTitle(idea.title)
                 val accent = surpriseDark()
@@ -434,7 +434,7 @@ private fun WishPicture(item: GiftItem) {
     if (photo != null) {
         CoverThumbnail(photo, size = 52.dp)
     } else {
-        PictureOver(rememberLinkImage(item), Modifier.fillMaxSize()) { Text("🎁", fontSize = 24.sp) }
+        PictureOver(rememberLinkImage(item), Modifier.fillMaxSize()) { Text("🎁", fontSize = FamSize.Large) }
     }
 }
 
