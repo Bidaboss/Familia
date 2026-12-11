@@ -61,12 +61,23 @@ describe('the list', () => {
     try {
       await getFirestore(main).doc('families/f2').set({ name: 'Famille 2' });
       assert.equal(await seedDefiListOnce(db, FIRST), 12);
+      // The admin changed the list of the family of today: the new family gets it as it is now.
+      const first = await db.collection('defiList').orderBy('rank').get();
+      await first.docs[0].ref.update({ title: 'Le mois des crêpes', proposedMonth: '2026-11' });
+      await first.docs[11].ref.delete();
       const f2 = scopedFirestore(db, 'f2');
-      assert.equal(await asFamily('f2', () => seedDefiListOnce(f2, FIRST)), 12);
-      assert.equal((await db.collection('families/f2/defiList').get()).size, 12);
+      assert.equal(await asFamily('f2', () => seedDefiListOnce(f2, FIRST)), 11);
+      const copied = await db.collection('families/f2/defiList').orderBy('rank').get();
+      assert.equal(copied.docs[0].get('title'), 'Le mois des crêpes');
+      assert.equal(copied.docs[0].get('proposedMonth'), null);
       assert.equal(await asFamily('f2', () => seedDefiListOnce(f2, FIRST)), 0);
-      assert.ok(await asFamily('f2', () => launchDefiOfMonth(f2, FIRST)));
-      assert.ok((await db.collection('families/f2/defis').get()).size === 1);
+      // The month of the copy, f2 gets the défi of the family of today (not the first of its list).
+      const launchTime = new Date('2026-12-01T09:30:00Z');
+      assert.ok(await launchDefiOfMonth(db, launchTime));
+      const rootTitle = (await db.doc('defis/2026-12').get()).get('title');
+      assert.notEqual(rootTitle, 'Le mois des crêpes');
+      assert.ok(await asFamily('f2', () => launchDefiOfMonth(f2, launchTime)));
+      assert.equal((await db.doc('families/f2/defis/2026-12').get()).get('title'), rootTitle);
     } finally {
       await db.recursiveDelete(db.collection('families'));
       await deleteApp(main);
