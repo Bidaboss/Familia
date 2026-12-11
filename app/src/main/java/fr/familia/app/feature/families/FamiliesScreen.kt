@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -273,17 +274,25 @@ private fun FamilyDialog(
                     MemberColors.indices.forEach { index ->
                         val chosen = index == color
                         val name = memberColorName(index)
+                        // 56 dp to touch, a round of 48 dp drawn inside (rule of the project).
                         Box(
                             Modifier
-                                .size(48.dp)
-                                .background(MemberColors[index], CircleShape)
-                                .border(if (chosen) 3.dp else 0.dp, if (chosen) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
+                                .size(56.dp)
+                                .clip(CircleShape)
                                 .clickable(role = Role.RadioButton) { color = index }
                                 .semantics {
                                     selected = chosen
                                     contentDescription = name
                                 },
-                        )
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(48.dp)
+                                    .background(MemberColors[index], CircleShape)
+                                    .border(if (chosen) 3.dp else 0.dp, if (chosen) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape),
+                            )
+                        }
                     }
                 }
             }
