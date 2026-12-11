@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Poll
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassSection
@@ -188,7 +189,7 @@ private fun StepButton(symbol: String, label: String, enabled: Boolean, onClick:
             contentAlignment = Alignment.Center,
             modifier = Modifier.size(52.dp).clip(CircleShape).background(androidx.compose.ui.graphics.Color.White),
         ) {
-            Text(symbol, fontWeight = FontWeight.ExtraBold, fontSize = 24.sp, color = if (enabled) GlassColors.Brown else GlassColors.Soft)
+            Text(symbol, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Large, color = if (enabled) GlassColors.Brown else GlassColors.Soft)
         }
     }
 }

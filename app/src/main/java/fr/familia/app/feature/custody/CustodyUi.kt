@@ -33,7 +33,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -43,6 +42,7 @@ import fr.familia.app.core.model.CustodyWhere
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.custodyChildren
 import fr.familia.app.core.model.custodyShortName
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.feature.trips.joinNames
 import kotlinx.coroutines.flow.flowOf
@@ -92,14 +92,14 @@ fun CustodyPill(custody: Custody, where: CustodyWhere, modifier: Modifier = Modi
                 "📍 " + stringResource(R.string.custody_at, custody.nameOf(where.place)),
                 color = if (with) PillGreenInk else PillLilacInk,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 15.sp,
+                fontSize = FamSize.Text,
                 textAlign = TextAlign.Center,
             )
             Text(
                 custodySource(where),
                 color = if (with) PillGreenInk else PillLilacInk,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 textAlign = TextAlign.Center,
             )
         }
@@ -133,7 +133,7 @@ fun CustodyChooserSheet(
             Text(
                 stringResource(R.string.custody_sheet_title),
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 20.sp,
+                fontSize = FamSize.Figure,
                 modifier = Modifier.semantics { heading() },
             )
             listOf(CustodyPlace.Without, CustodyPlace.With).forEach { place ->
@@ -147,7 +147,7 @@ fun CustodyChooserSheet(
                 stringResource(R.string.custody_sheet_valid),
                 color = GlassColors.Soft,
                 fontWeight = FontWeight.Bold,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -170,7 +170,7 @@ private fun SheetOption(text: String, on: Boolean, onClick: () -> Unit, dashed: 
             .semantics { selected = on }
             .padding(horizontal = 20.dp, vertical = 10.dp),
     ) {
-        Text(text, color = if (on) Color.White else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+        Text(text, color = if (on) Color.White else GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body)
     }
 }
 
@@ -209,7 +209,7 @@ fun CustodyBand(text: String, modifier: Modifier = Modifier) {
             .padding(horizontal = 12.dp, vertical = 10.dp)
             .semantics(mergeDescendants = true) { },
     ) {
-        Text("🏠 $text", color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 15.sp)
+        Text("🏠 $text", color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Text)
     }
 }
 
@@ -241,21 +241,21 @@ fun CustodyDaysRow(custody: Custody, dates: List<LocalDate>, today: LocalDate, n
                     date.format(LETTER).replace(".", "").take(1).uppercase(Locale.FRANCE),
                     color = GlassColors.Brown,
                     fontWeight = FontWeight.ExtraBold,
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     modifier = Modifier.clearAndSetSemantics { },
                 )
-                Text(date.dayOfMonth.toString(), color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = 17.sp, modifier = Modifier.clearAndSetSemantics { })
+                Text(date.dayOfMonth.toString(), color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Lead, modifier = Modifier.clearAndSetSemantics { })
                 when {
                     named -> Text(
                         if (with) "🏠 $withShort" else withoutShort,
                         color = CustodyGoldInk,
                         fontWeight = FontWeight.ExtraBold,
-                        fontSize = 14.sp,
+                        fontSize = FamSize.Note,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.clearAndSetSemantics { },
                     )
-                    with -> Text("🏠", fontSize = 14.sp, modifier = Modifier.clearAndSetSemantics { })
+                    with -> Text("🏠", fontSize = FamSize.Note, modifier = Modifier.clearAndSetSemantics { })
                 }
             }
         }
