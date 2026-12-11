@@ -53,6 +53,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -235,7 +236,7 @@ private fun ExcursionLengthAndWho(state: PlaceEditUiState.Editing, onChange: ((P
                         .padding(horizontal = 8.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(stringResource(text), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (chosen) Color.White else TripPathColors.Ink, maxLines = 1)
+                    Text(stringResource(text), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = if (chosen) Color.White else TripPathColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

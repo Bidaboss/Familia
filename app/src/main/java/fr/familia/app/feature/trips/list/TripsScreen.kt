@@ -67,6 +67,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.draw.shadow
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaPicto
 import fr.familia.app.core.ui.Picto
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -257,16 +258,7 @@ fun TripsScreen(
               Box(Modifier.weight(1f).fillMaxWidth().then(if (globeOn) Modifier.navigationBarsPadding() else Modifier)) {
                 when (state) {
                     TripsUiState.Loading -> SkeletonList(Modifier.padding(16.dp))
-                    TripsUiState.Error -> EmptyState(
-                        icon = Icons.Outlined.CardTravel,
-                        title = stringResource(R.string.trips_error_title),
-                        body = stringResource(R.string.trips_error_body),
-                        action = {
-                            Button(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                                Text(stringResource(R.string.action_retry))
-                            }
-                        },
-                    )
+                    TripsUiState.Error -> ErrorState(onRetry = onRetry)
                     is TripsUiState.Success -> when {
                         state.isEmpty && handAdded.isEmpty() && !state.canCreate -> EmptyState(
                             icon = Icons.Outlined.CardTravel,
@@ -371,7 +363,7 @@ private fun TripsTitle(souvenirs: Boolean, onChoose: (Boolean) -> Unit, modifier
                 } else {
                     Text("📷", fontSize = 16.sp, modifier = Modifier.clearAndSetSemantics { })
                 }
-                Text(other, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, maxLines = 1)
+                Text(other, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -583,6 +575,7 @@ private fun HeroCard(
                 fontWeight = FontWeight.Bold,
                 color = Color.White,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Text(
@@ -591,6 +584,7 @@ private fun HeroCard(
             fontWeight = FontWeight.Bold,
             color = TripPathColors.Ink,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.align(Alignment.TopEnd).padding(12.dp).clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 10.dp, vertical = 5.dp),
         )
         Column(
@@ -609,8 +603,8 @@ private fun HeroCard(
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(26.dp)) {
                 figures.forEach { figure ->
                     Column {
-                        Text(figure.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1)
-                        Text(figure.label.uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1)
+                        Text(figure.value, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(figure.label.uppercase(), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.ExtraBold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -638,7 +632,7 @@ private fun HeroFaces(people: List<fr.familia.app.core.model.Member>) {
                 Modifier.size(36.dp).clip(CircleShape).background(Color.White).border(2.dp, Color.White, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("+${shown.more}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, maxLines = 1)
+                Text("+${shown.more}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

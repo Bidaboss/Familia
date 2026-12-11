@@ -56,5 +56,6 @@ fun PollDetailRoute(
         onBack = onBack,
         onModify = { onModify(pollId) },
         onAnswerHelp = viewModel::answerHelp,
+        onRetry = viewModel::retry,
     )
 }

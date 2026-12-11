@@ -43,6 +43,7 @@ import fr.familia.app.core.theme.PhotoScroll
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.feature.souvenirs.BravoSheet
@@ -66,6 +67,8 @@ fun MemberProfileScreen(
     /** The cards of vœux (récit 36), while their module is on. */
     wishes: (@Composable (Member) -> Unit)? = null,
     v2: ProfileV2Ui = ProfileV2Ui(null),
+    /** « Réessayer » when the family did not load. */
+    onRetry: () -> Unit = {},
 ) {
     (state as? MemberProfileUiState.Ready)?.bravo?.let { souvenir ->
         // The Réussites are public now (règle 8): the sheet only says bravo.
@@ -120,6 +123,7 @@ fun MemberProfileScreen(
             Box(Modifier.padding(padding).fillMaxSize()) {
                 when (state) {
                     MemberProfileUiState.Loading -> FicheSkeleton()
+                    MemberProfileUiState.Error -> ErrorState(onRetry = onRetry)
                     MemberProfileUiState.NotFound -> EmptyState(
                         icon = Icons.Outlined.Person,
                         title = stringResource(R.string.member_not_found_title),

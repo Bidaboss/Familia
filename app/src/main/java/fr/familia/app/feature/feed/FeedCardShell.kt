@@ -210,7 +210,7 @@ fun FeedTagLabel(tag: FeedTag, modifier: Modifier = Modifier) {
             .padding(horizontal = 10.dp, vertical = 4.dp)
             .clearAndSetSemantics { contentDescription = word },
     ) {
-        Text("${tag.emoji} $word", color = tag.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text("${tag.emoji} $word", color = tag.ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -396,7 +396,7 @@ fun FeedHeader(
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text("$emoji $time", style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+            Text("$emoji $time", style = style, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         trailing?.invoke()
     }
@@ -411,6 +411,7 @@ fun FeedLabel(label: String, tone: FeedTone) {
         fontWeight = FontWeight.ExtraBold,
         color = tone.label,
         maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .clip(FamRadius.SmallShape)
             .background(tone.labelBackground)

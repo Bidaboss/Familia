@@ -393,9 +393,10 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
                     fontSize = 14.sp,
                     color = text,
                     maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(day.date.dayOfMonth.toString(), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = text, maxLines = 1)
+            Text(day.date.dayOfMonth.toString(), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (first != null) {
                 val tone = toneColors(first.tone)
                 Spacer(Modifier.height(2.dp))

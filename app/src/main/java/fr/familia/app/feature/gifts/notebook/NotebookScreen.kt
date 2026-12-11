@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.notebook
 
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.form.ChipGroup
@@ -125,16 +126,7 @@ fun NotebookScreen(state: NotebookUiState, actions: NotebookActions, modifier: M
         Box(Modifier.padding(padding).fillMaxSize().nestedScroll(fab.connection)) {
             when (state) {
                 NotebookUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-                NotebookUiState.Error -> GlassEmptyState(
-                    icon = Icons.Outlined.CardGiftcard,
-                    title = stringResource(R.string.gifts_error_title),
-                    body = stringResource(R.string.gifts_error_body),
-                    action = {
-                        Button(onClick = actions.onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.action_retry))
-                        }
-                    },
-                )
+                NotebookUiState.Error -> ErrorState(onRetry = actions.onRetry)
                 is NotebookUiState.Success -> Content(state, actions)
             }
             if (state is NotebookUiState.Success) {

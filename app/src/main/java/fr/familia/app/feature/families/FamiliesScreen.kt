@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -46,10 +47,12 @@ import fr.familia.app.R
 import fr.familia.app.core.family.FamilyCard
 import fr.familia.app.core.theme.MemberColors
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.memberColorName
 
 /**
  * « Familles » (récit 145, carte 169): the admin principal names the family of today, creates
@@ -71,6 +74,9 @@ fun FamiliesScreen(
     onAddExisting: ((FamilyCard) -> Unit)? = null,
     message: String? = null,
     onMessageShown: () -> Unit = {},
+    /** The list did not load: the common error and « Réessayer » in its place. */
+    loadFailed: Boolean = false,
+    onRetry: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     var creating by rememberSaveable { mutableStateOf(false) }
@@ -79,6 +85,10 @@ fun FamiliesScreen(
     var deletingId by rememberSaveable { mutableStateOf<String?>(null) }
     val root = families.firstOrNull { it.isRoot }
     GlassPage(title = stringResource(R.string.families_title), onBack = onBack, modifier = modifier) { padding ->
+        if (loadFailed) {
+            ErrorState(onRetry = onRetry, modifier = Modifier.padding(padding))
+            return@GlassPage
+        }
         Box(Modifier.padding(padding).fillMaxSize()) {
             Column(
                 Modifier
@@ -263,17 +273,26 @@ private fun FamilyDialog(
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     MemberColors.indices.forEach { index ->
                         val chosen = index == color
+                        val name = memberColorName(index)
+                        // 56 dp to touch, a round of 48 dp drawn inside (rule of the project).
                         Box(
                             Modifier
-                                .size(40.dp)
-                                .background(MemberColors[index], CircleShape)
-                                .border(if (chosen) 3.dp else 0.dp, if (chosen) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape)
+                                .size(56.dp)
+                                .clip(CircleShape)
                                 .clickable(role = Role.RadioButton) { color = index }
                                 .semantics {
                                     selected = chosen
-                                    contentDescription = "${index + 1}"
+                                    contentDescription = name
                                 },
-                        )
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Box(
+                                Modifier
+                                    .size(48.dp)
+                                    .background(MemberColors[index], CircleShape)
+                                    .border(if (chosen) 3.dp else 0.dp, if (chosen) MaterialTheme.colorScheme.onSurface else Color.Transparent, CircleShape),
+                            )
+                        }
                     }
                 }
             }

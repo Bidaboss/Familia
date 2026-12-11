@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.surprise
 
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -53,11 +54,14 @@ import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.dayShortLabel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
@@ -87,21 +91,33 @@ internal fun surprisePickState(family: Family, meId: String, today: LocalDate): 
     return SurprisePickState.Ready(today, next, groups)
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class SurprisePickViewModel(
     members: MemberRepository?,
     currentMemberId: String,
     today: Flow<LocalDate> = currentDayFlow(),
 ) : ViewModel() {
-    val state: StateFlow<SurprisePickState> = (
-        members?.let { repo ->
-            combine(repo.observeFamily(), today) { family, day -> surprisePickState(family, currentMemberId, day) as SurprisePickState }
-        } ?: flowOf(SurprisePickState.Error)
-        )
-        .catch { e ->
-            if (e is CancellationException) throw e
-            emit(SurprisePickState.Error)
+    /** Bumped by « Réessayer »: listens to the family again. */
+    private val attempt = MutableStateFlow(0)
+
+    val state: StateFlow<SurprisePickState> = attempt
+        .flatMapLatest {
+            (
+                members?.let { repo ->
+                    combine(repo.observeFamily(), today) { family, day -> surprisePickState(family, currentMemberId, day) as SurprisePickState }
+                } ?: flowOf(SurprisePickState.Error)
+                )
+                .catch { e ->
+                    if (e is CancellationException) throw e
+                    emit(SurprisePickState.Error)
+                }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SurprisePickState.Loading)
+
+    /** « Réessayer » after [SurprisePickState.Error]. */
+    fun retry() {
+        attempt.value++
+    }
 }
 
 /** Connects the choice of the person to its ViewModel; [onPick] goes on to the surprise itself. */
@@ -111,13 +127,13 @@ fun SurprisePickRoute(container: AppContainer?, currentMember: Member, onBack: (
         factory = viewModelFactory { initializer { SurprisePickViewModel(container?.memberRepository, currentMember.id) } },
     )
     val state by viewModel.state.collectAsStateWithLifecycle()
-    SurprisePickScreen(state, onBack, onPick)
+    SurprisePickScreen(state, onBack, onPick, onRetry = viewModel::retry)
 }
 
 /** « Préparer une surprise » : pour qui ? Stateless. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SurprisePickScreen(state: SurprisePickState, onBack: () -> Unit, onPick: (String) -> Unit) {
+fun SurprisePickScreen(state: SurprisePickState, onBack: () -> Unit, onPick: (String) -> Unit, onRetry: () -> Unit = {}) {
     Scaffold(
         topBar = {
             FamiliaTopBar(
@@ -129,11 +145,7 @@ fun SurprisePickScreen(state: SurprisePickState, onBack: () -> Unit, onPick: (St
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 SurprisePickState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-                SurprisePickState.Error -> EmptyState(
-                    icon = Icons.Outlined.CardGiftcard,
-                    title = stringResource(R.string.surprise_pick_title),
-                    body = stringResource(R.string.surprise_pick_error),
-                )
+                SurprisePickState.Error -> ErrorState(onRetry = onRetry)
                 is SurprisePickState.Ready -> LazyColumn(
                     contentPadding = PaddingValues(horizontal = ClaySpacing.screen, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),

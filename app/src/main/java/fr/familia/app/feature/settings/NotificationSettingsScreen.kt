@@ -5,6 +5,7 @@ import androidx.compose.material.icons.outlined.Checklist
 import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.Tune
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.form.ChoiceTile
 import fr.familia.app.core.ui.form.ChoiceTiles
 import fr.familia.app.core.ui.form.FormTile
@@ -92,12 +93,7 @@ fun NotificationSettingsScreen(
             when (state) {
                 NotificationSettingsUiState.Loading ->
                     LoadingState(Modifier.align(Alignment.Center))
-                NotificationSettingsUiState.Error -> GlassEmptyState(
-                    icon = Icons.Outlined.NotificationsOff,
-                    title = stringResource(R.string.notifications_error_title),
-                    body = stringResource(R.string.notifications_error_body),
-                    action = { GlassButton(stringResource(R.string.action_retry), onClick = onRetry, strong = true) },
-                )
+                NotificationSettingsUiState.Error -> ErrorState(onRetry = onRetry)
                 is NotificationSettingsUiState.Ready -> Column(
                     modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = ClaySpacing.screen, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(14.dp),

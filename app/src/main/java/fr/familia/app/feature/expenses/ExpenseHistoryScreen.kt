@@ -24,6 +24,7 @@ import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.ExpenseHistoryAction
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
@@ -50,12 +51,7 @@ fun ExpenseHistoryScreen(state: ExpenseHistoryUiState, onRetry: () -> Unit, onBa
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 ExpenseHistoryUiState.Loading -> LoadingState(Modifier.align(Alignment.Center))
-                ExpenseHistoryUiState.Error -> GlassEmptyState(
-                    icon = Icons.Outlined.History,
-                    title = stringResource(R.string.expenses_error_title),
-                    body = stringResource(R.string.expense_history_error),
-                    action = { GlassButton(stringResource(R.string.action_retry), onClick = onRetry, strong = true) },
-                )
+                ExpenseHistoryUiState.Error -> ErrorState(onRetry = onRetry)
                 is ExpenseHistoryUiState.Success -> if (state.rows.isEmpty()) {
                     GlassEmptyState(
                         icon = Icons.Outlined.History,

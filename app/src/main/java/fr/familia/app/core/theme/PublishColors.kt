@@ -19,7 +19,6 @@ object PublishColors {
     // « Publier » while nothing is written: still touchable, it says what is missing.
     val OffFill = Color(0xFFEFE5D6)
     val OffEdge = Color(0xFFD8C6A8)
-    val OffText = Color(0xFFA8967C)
     val OffDot = Color(0xFFDCCDB4)
 
     // The pale circle of the number of an answer in the poll.

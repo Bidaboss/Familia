@@ -111,6 +111,7 @@ fun MemberProfileRoute(
         onBack = onBack,
         onEdit = v2Model::startEdit,
         onDismissBravo = viewModel::dismissBravo,
+        onRetry = viewModel::retry,
         wishes = ({ person -> BirthdayCardsSection(container, currentMember, person) }),
         v2 = ProfileV2Ui(
             v2State,

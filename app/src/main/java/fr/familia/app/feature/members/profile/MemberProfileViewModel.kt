@@ -13,6 +13,7 @@ import fr.familia.app.feature.souvenirs.SouvenirCelebrations
 import fr.familia.app.feature.souvenirs.SouvenirKind
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,6 +28,9 @@ import java.time.Instant
 sealed interface MemberProfileUiState {
     data object Loading : MemberProfileUiState
     data object NotFound : MemberProfileUiState
+
+    /** The family did not load (network): the common error and « Réessayer » (audit design du 11/12). */
+    data object Error : MemberProfileUiState
 
     /**
      * [souvenirs]: on one's own page, every souvenir earned with the switch to show it; on someone
@@ -66,7 +70,19 @@ class MemberProfileViewModel(
     }
     private val counters = if (isMe && souvenirs != null) souvenirs.observeCounters(memberId) else flowOf(SouvenirCounters())
 
-    val uiState: StateFlow<MemberProfileUiState> = (members?.observeFamily() ?: emptyFlow())
+    /** Bumped by « Réessayer »: listens to the family again. */
+    private val attempt = MutableStateFlow(0)
+
+    val uiState: StateFlow<MemberProfileUiState> = attempt
+        .flatMapLatest { profile() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MemberProfileUiState.Loading)
+
+    /** « Réessayer » after [MemberProfileUiState.Error]. */
+    fun retry() {
+        attempt.value++
+    }
+
+    private fun profile(): Flow<MemberProfileUiState> = (members?.observeFamily() ?: emptyFlow())
         .flatMapLatest<Family, MemberProfileUiState> { family ->
             val member = family.members.firstOrNull { it.id == memberId }
             val me = family.members.firstOrNull { it.id == currentMemberId }
@@ -93,9 +109,8 @@ class MemberProfileViewModel(
         }
         .catch { e ->
             if (e is CancellationException) throw e
-            emit(MemberProfileUiState.NotFound)
+            emit(MemberProfileUiState.Error)
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), MemberProfileUiState.Loading)
 
     /**
      * Closes the « Bravo » sheet. Every souvenir already earned counts as celebrated, so a member who

@@ -651,6 +651,7 @@ private fun DayCell(
                 fontWeight = FontWeight.Bold,
                 fontSize = 14.sp,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.clearAndSetSemantics { },
             )
         }
@@ -660,6 +661,7 @@ private fun DayCell(
             fontWeight = FontWeight.ExtraBold,
             fontSize = if (showWeekday) 19.sp else 14.sp,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.clearAndSetSemantics { },
         )
         Row(

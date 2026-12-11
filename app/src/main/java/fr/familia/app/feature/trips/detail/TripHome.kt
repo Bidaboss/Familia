@@ -102,7 +102,7 @@ internal fun TripHeader(
                     Modifier.heightIn(min = 36.dp).shadow(2.dp, FamRadius.CardShape).clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 14.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1)
+                    Text(text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Spacer(Modifier.weight(1f))
@@ -254,7 +254,7 @@ internal fun TripEnrichPill(onClick: () -> Unit, modifier: Modifier = Modifier) 
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = Ink, modifier = Modifier.size(18.dp))
-            Text(stringResource(R.string.trip_enrich_pill_short), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1)
+            Text(stringResource(R.string.trip_enrich_pill_short), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

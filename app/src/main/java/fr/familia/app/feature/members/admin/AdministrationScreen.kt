@@ -55,6 +55,7 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -143,16 +144,7 @@ fun AdministrationScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 AdministrationUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
-                AdministrationUiState.Error -> EmptyState(
-                    icon = Icons.Outlined.AdminPanelSettings,
-                    title = stringResource(R.string.members_error_title),
-                    body = stringResource(R.string.administration_error_body),
-                    action = {
-                        Button(onClick = onRetry, modifier = Modifier.heightIn(min = 56.dp)) {
-                            Text(stringResource(R.string.action_retry))
-                        }
-                    },
-                )
+                AdministrationUiState.Error -> ErrorState(onRetry = onRetry)
                 AdministrationUiState.NotAllowed -> EmptyState(
                     icon = Icons.Outlined.AdminPanelSettings,
                     title = stringResource(R.string.administration_not_allowed_title),

@@ -52,7 +52,7 @@ class HardcodedColorsTest {
         /** Lower it in the same PR as the module that moves to the tokens; never raise it. */
         const val CEILING = 323
 
-        /** core/theme outside FamiliaTokens.kt (11/12 : 155 after FamTiles and the dark gazette left). Never raise it. */
-        const val THEME_CEILING = 155
+        /** core/theme outside FamiliaTokens.kt (11/12 : 155 after FamTiles and the dark gazette left ; 154 with the grey text of Publier on Fam). Never raise it. */
+        const val THEME_CEILING = 154
     }
 }

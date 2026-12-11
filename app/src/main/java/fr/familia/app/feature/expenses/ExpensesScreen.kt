@@ -61,6 +61,7 @@ import fr.familia.app.core.share.ShareContent
 import fr.familia.app.core.share.share
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
@@ -146,12 +147,7 @@ fun ExpensesScreen(
                     title = stringResource(R.string.expenses_not_allowed_title),
                     body = stringResource(if (isEvent) R.string.expenses_not_allowed_body_event else R.string.expenses_not_allowed_body),
                 )
-                ExpensesUiState.Error -> GlassEmptyState(
-                    icon = Icons.Outlined.Payments,
-                    title = stringResource(R.string.expenses_error_title),
-                    body = stringResource(R.string.expenses_error_body),
-                    action = { GlassButton(stringResource(R.string.action_retry), onClick = onRetry, strong = true) },
-                )
+                ExpensesUiState.Error -> ErrorState(onRetry = onRetry)
                 is ExpensesUiState.Success -> Content(state, onEdit, actions, onHistory, isEvent)
             }
             if (onAdd != null && success != null && !success.closed) {

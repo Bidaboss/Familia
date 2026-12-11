@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.PublishColors
 import fr.familia.app.core.ui.MemberAvatar
 
@@ -120,7 +121,8 @@ internal fun PublishButton(text: String, on: Boolean, busy: Boolean, onClick: ()
                 }
                 Text(
                     text,
-                    color = if (on) Color.White else PublishColors.OffText,
+                    // Fam.InkSoft: 5.3:1 on OffFill, readable before anything is written (audit design du 11/12).
+                    color = if (on) Color.White else Fam.InkSoft,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center,
