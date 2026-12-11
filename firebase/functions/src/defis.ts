@@ -95,7 +95,7 @@ export function bloomThreshold(withApp: number): number {
 
 /**
  * Fills defiList once, if it has never been filled. The family of today gets [STARTING_LIST];
- * another family gets the list of the family of today as it is now (Kévin 11/12: « les mêmes défis
+ * another family gets the list of the family of today as it is now (l'admin principal, 11/12 : « les mêmes défis
  * que la première famille »), none proposed yet; [STARTING_LIST] when that list is empty.
  * Returns how many were added.
  */
@@ -143,7 +143,7 @@ export async function launchDefiOfMonth(db: Firestore, now: Date): Promise<strin
   const open = list.docs
     .filter((d) => d.get('proposedMonth') == null)
     .sort((a, b) => Number(a.get('rank') ?? 0) - Number(b.get('rank') ?? 0));
-  // The month a family gets its list, its défi is the one of the family of today (Kévin 11/12).
+  // The month a family gets its list, its défi is the one of the family of today (l'admin principal, 11/12).
   const sameAsFirst = await firstFamilyTitle(db, month);
   const next = open.find((d) => sameAsFirst !== null && d.get('title') === sameAsFirst) ?? open[0];
   return db.runTransaction(async (t) => {
