@@ -126,7 +126,7 @@ class GazetteTileTest {
     }
 
     @Test
-    fun `dark mode takes the brown body, light the cream`() {
+    fun `the tile stays cream, even under a dark theme`() {
         var dark: GazettePalette? = null
         var light: GazettePalette? = null
         compose.setContent {
@@ -134,7 +134,7 @@ class GazetteTileTest {
             FamiliaTheme(darkTheme = false) { light = gazettePalette() }
         }
         compose.waitForIdle()
-        assertEquals(GazettePalette.Dark, dark)
+        assertEquals(GazettePalette.Light, dark)
         assertEquals(GazettePalette.Light, light)
     }
 

@@ -37,18 +37,6 @@ object FamGazette {
     val ChipEdge = Color(0xFFE5D5B5)
     val Track = Color(0xFFEBDFC9)
 
-    /** The same in dark mode (spec §7). */
-    val DarkBody = Color(0xFF2B211A)
-    val DarkText = Color(0xFFF3E9D8)
-    val DarkSoftText = Color(0xFFC9B89B)
-    val DarkRule = Color(0xFF4A3B2E)
-    val DarkCommentText = Color(0xFFE5D6BD)
-    val DarkReactionsPill = Color(0xFF3A2D23)
-    val DarkReactionsInk = Color(0xFFE5D6BD)
-    val DarkLink = Color(0xFFE3B15C)
-    val DarkChip = Color(0xFF3A2D23)
-    val DarkChipEdge = Color(0xFF5A4636)
-
     /** The rim of the avatar in a band. */
     val AvatarRim = Color(0xFFFFF8EE)
 
