@@ -22,12 +22,10 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.FamilyRestroom
 import androidx.compose.material.icons.outlined.Group
@@ -36,16 +34,13 @@ import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -60,31 +55,31 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.theme.MemberColors
 import fr.familia.app.core.theme.OnMemberColor
-import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.ClayCard
-import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.GlassSection
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SkeletonList
@@ -98,6 +93,8 @@ import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.core.ui.form.scrollToFirstError
 import fr.familia.app.core.ui.memberColorName
 import fr.familia.app.core.ui.pickGroups
+import fr.familia.app.feature.help.HelpButton
+import fr.familia.app.feature.help.ScreenHelp
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -145,39 +142,27 @@ fun MemberEditScreen(
         )
     }
     val editing = state as? MemberEditUiState.Editing
-    Scaffold(
-        modifier = Modifier.themeBackground(),
-        containerColor = Color.Transparent,
+    // In glass like the other forms (AUDIT-12): the photo of the theme, « ← » and « ? » in cream rounds.
+    GlassPage(
+        title = stringResource(
+            when {
+                state is MemberEditUiState.Added -> R.string.member_added_title
+                editing?.isNew == false -> R.string.member_edit_title
+                else -> R.string.member_add_title
+            },
+        ),
+        onBack = back,
+        actions = { HelpButton(ScreenHelp.Family) },
         bottomBar = {
             if (editing != null) {
                 StickyActionBar(stringResource(R.string.member_save), onClick = onSave, enabled = !editing.isSaving, busy = editing.isSaving)
             }
         },
-        topBar = {
-            FamiliaTopBar(
-                title = {
-                    Text(
-                        stringResource(
-                            when {
-                                state is MemberEditUiState.Added -> R.string.member_added_title
-                                (state as? MemberEditUiState.Editing)?.isNew == false -> R.string.member_edit_title
-                                else -> R.string.member_add_title
-                            },
-                        ),
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = {
-                    BackButton(onClick = back)
-                },
-            )
-        },
     ) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {
             when (state) {
                 MemberEditUiState.Loading, is MemberEditUiState.Saved ->
-                    SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp), count = 3)
+                    SkeletonList(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 16.dp), count = 3)
                 MemberEditUiState.NotFound -> EmptyState(
                     icon = Icons.Outlined.PersonOff,
                     title = stringResource(R.string.member_not_found_title),
@@ -217,10 +202,11 @@ private fun MemberFormContent(
         AvatarHeader(form) { index -> onChange { it.copy(colorIndex = index) } }
 
         FormTile(icon = Icons.Outlined.Group, title = stringResource(R.string.member_tile_who), modifier = part(MemberPart.Who)) {
+            FormLabel(stringResource(R.string.member_first_name))
             OutlinedTextField(
                 value = form.firstName,
                 onValueChange = { value -> onChange { it.copy(firstName = value) } },
-                label = { Text(stringResource(R.string.member_first_name)) },
+                shape = FamRadius.SmallShape,
                 isError = FormError.FirstNameMissing in errors || FormError.FirstNameTooLong in errors,
                 supportingText = errorText(errors, FormError.FirstNameMissing, FormError.FirstNameTooLong),
                 singleLine = true,
@@ -240,10 +226,11 @@ private fun MemberFormContent(
                 )
             }
             if (form.needsEmail) {
+                FormLabel(stringResource(R.string.member_email))
                 OutlinedTextField(
                     value = form.email,
                     onValueChange = { value -> onChange { it.copy(email = value) } },
-                    label = { Text(stringResource(R.string.member_email)) },
+                    shape = FamRadius.SmallShape,
                     isError = FormError.EmailInvalid in errors || FormError.EmailTaken in errors,
                     supportingText = errorText(errors, FormError.EmailInvalid, FormError.EmailTaken)
                         ?: if (state.canEditEmail) helpText(stringResource(R.string.member_email_help_optional)) else null,
@@ -290,15 +277,12 @@ private fun MemberFormContent(
             )
         }
         if (state.canInvite) {
-            OutlinedButton(
+            FamButton(
+                stringResource(R.string.invite_send),
                 onClick = { onInvite(form.firstName.trim(), form.email.trim().lowercase()) },
-                colors = ButtonDefaults.outlinedButtonColors(containerColor = LocalClayColors.current.card, contentColor = MaterialTheme.colorScheme.onSurface),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) {
-                Icon(Icons.Outlined.Share, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.invite_send))
-            }
+                modifier = Modifier.fillMaxWidth(),
+                kind = FamButtonKind.Secondary,
+            )
         }
         // « Retirer » at the very bottom, with a pale red outline (recette de la refonte, point 7).
         if (state.canRemove) RemoveButton(form.firstName, state.soleParentOf, enabled = !state.isSaving, onRemove)
@@ -312,7 +296,7 @@ private fun MemberFormContent(
 @Composable
 private fun AvatarHeader(form: MemberForm, onPickColor: (Int) -> Unit) {
     val preview = form.toMember(id = "preview", uid = null).copy(firstName = form.firstName.ifBlank { "?" })
-    ClayCard(modifier = Modifier.fillMaxWidth()) {
+    GlassSection(null) {
         Column(
             Modifier.fillMaxWidth(),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -407,11 +391,13 @@ private fun HouseholdSection(
             )
         }
         if (onAddHousehold != null) {
-            OutlinedButton(onClick = { dialogOpen = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-                Icon(Icons.Outlined.Add, contentDescription = null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.member_household_new))
-            }
+            FamButton(
+                stringResource(R.string.member_household_new),
+                onClick = { dialogOpen = true },
+                modifier = Modifier.fillMaxWidth(),
+                kind = FamButtonKind.Secondary,
+                leading = "＋",
+            )
         }
         errorText(errors, FormError.HouseholdMissing)?.invoke()
     }
@@ -446,24 +432,28 @@ private fun HouseholdSection(
 @Composable
 internal fun BirthDateField(date: LocalDate?, inFuture: Boolean, today: LocalDate, onPick: (LocalDate?) -> Unit) {
     var pickerOpen by rememberSaveable { mutableStateOf(false) }
-    // A box like the other fields: the label, then the date; a tap opens the calendar.
+    // Its label above, like the other fields; a tap on the box opens the calendar.
+    FormLabel(stringResource(R.string.member_birth_date))
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Surface(
             onClick = { pickerOpen = true },
-            shape = RoundedCornerShape(12.dp),
-            color = LocalClayColors.current.card,
-            border = BorderStroke(1.dp, if (inFuture) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
-            modifier = Modifier.weight(1f).heightIn(min = 64.dp),
+            shape = FamRadius.SmallShape,
+            color = Fam.Surface,
+            border = BorderStroke(1.5.dp, if (inFuture) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.outline),
+            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
         ) {
-            Column(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.Center) {
-                Text(
-                    stringResource(R.string.member_birth_date),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
+            // A white field of 12 dp, the date and « Changer » at its end (AUDIT-12, maquette Membre).
+            Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     date?.format(dateFormatter) ?: stringResource(R.string.member_birth_date_none),
                     style = MaterialTheme.typography.titleMedium,
+                    modifier = Modifier.weight(1f),
+                )
+                Text(
+                    stringResource(R.string.member_birth_date_change),
+                    color = Fam.Accent,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = FamSize.Note,
                 )
             }
         }

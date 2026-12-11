@@ -576,6 +576,7 @@
     <string name="household_rename_failed_title">Le nom n\'a pas changé</string>
     <string name="household_rename_failed_body">Ça n\'a pas marché. Réessaie, et si ça recommence, vérifie que tu es toujours chef de famille.</string>
     <string name="member_birth_date">Date de naissance</string>
+    <string name="member_birth_date_change">Changer</string>
     <string name="member_birth_date_none">Choisir une date</string>
     <string name="member_parents">Adultes responsables</string>
     <string name="member_parents_help">Ils voient et gèrent ce qui concerne l\'enfant. Coche au moins une personne.</string>

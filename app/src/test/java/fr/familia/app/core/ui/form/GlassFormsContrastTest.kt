@@ -16,9 +16,10 @@ class GlassFormsContrastTest {
     }
 
     @Test
-    fun `a chosen pill of a trip and the failed save are readable`() {
+    fun `a chosen pill of a trip, the failed save and « Changer » are readable`() {
         assertReadable("pastille choisie d'un voyage", Color.White, Fam.TripBlue)
         assertReadable("échec d'enregistrement", Fam.Danger, Fam.DangerPale)
         assertReadable("bouton du bas d'un voyage", Fam.TripNavy, FamiliaFabDefaults.Container)
+        assertReadable("« Changer » de la date de naissance", Fam.Accent, Fam.Surface)
     }
 }
