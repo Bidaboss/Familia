@@ -20,7 +20,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.MoreHoriz
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -258,7 +258,7 @@ fun TraceScreen(content: TraceContent, onBack: () -> Unit, onShare: () -> Unit, 
                     modifier = Modifier.weight(1f).padding(start = 12.dp).semantics { heading() },
                 )
                 Box {
-                    RoundButton({ menu = true }) { Icon(Icons.Filled.MoreHoriz, contentDescription = stringResource(R.string.trace_menu), tint = Ink) }
+                    RoundButton({ menu = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.trace_menu), tint = Ink) }
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         if (content.shared) {
                             DropdownMenuItem(
