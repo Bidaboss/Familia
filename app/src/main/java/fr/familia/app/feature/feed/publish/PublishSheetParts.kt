@@ -43,7 +43,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.PublishColors
 import fr.familia.app.core.ui.MemberAvatar
 
 internal val PublishTileShape = RoundedCornerShape(16.dp)
@@ -60,10 +59,10 @@ internal fun PublishHeader(me: Member, subtitle: String, heading: String, closeL
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 76.dp)
-            .background(PublishColors.Terracotta)
+            .background(Fam.BandTerracotta)
             .padding(start = 14.dp, end = 4.dp, top = 9.dp, bottom = 9.dp),
     ) {
-        Box(Modifier.border(3.dp, PublishColors.Cream, CircleShape).padding(3.dp)) {
+        Box(Modifier.border(3.dp, Fam.Cream, CircleShape).padding(3.dp)) {
             MemberAvatar(me, size = 52.dp)
         }
         Column(
@@ -81,8 +80,8 @@ internal fun PublishHeader(me: Member, subtitle: String, heading: String, closeL
         }
         if (onClose != null) {
             IconButton(onClick = onClose, modifier = Modifier.size(56.dp)) {
-                Box(Modifier.size(36.dp).clip(CircleShape).background(PublishColors.Cream), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Outlined.Close, contentDescription = closeLabel, tint = PublishColors.Ink, modifier = Modifier.size(20.dp))
+                Box(Modifier.size(36.dp).clip(CircleShape).background(Fam.Cream), contentAlignment = Alignment.Center) {
+                    Icon(Icons.Outlined.Close, contentDescription = closeLabel, tint = Fam.Ink, modifier = Modifier.size(20.dp))
                 }
             }
         }
@@ -96,8 +95,8 @@ internal fun PublishHeader(me: Member, subtitle: String, heading: String, closeL
  */
 @Composable
 internal fun PublishButton(text: String, on: Boolean, busy: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val fill = if (on || busy) PublishColors.Ink else PublishColors.OffFill
-    val edge = if (on || busy) PublishColors.Orange else PublishColors.OffEdge
+    val fill = if (on || busy) Fam.Ink else Fam.Sand
+    val edge = if (on || busy) Fam.Highlight else Fam.Filet
     Surface(
         onClick = { if (!busy) onClick() },
         shape = RoundedCornerShape(28.dp),
@@ -114,14 +113,14 @@ internal fun PublishButton(text: String, on: Boolean, busy: Boolean, onClick: ()
                 CircularProgressIndicator(Modifier.size(24.dp), color = Color.White, strokeWidth = 2.dp)
             } else {
                 Box(
-                    Modifier.size(38.dp).clip(CircleShape).background(if (on) PublishColors.Orange else PublishColors.OffDot),
+                    Modifier.size(38.dp).clip(CircleShape).background(if (on) Fam.Highlight else Fam.Filet),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text("➤", color = if (on) PublishColors.Ink else Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                    Text("➤", color = if (on) Fam.Ink else Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
                 }
                 Text(
                     text,
-                    // Fam.InkSoft: 5.3:1 on OffFill, readable before anything is written (audit design du 11/12).
+                    // Fam.InkSoft: 5.5:1 on Fam.Sand, readable before anything is written (audit design du 11/12).
                     color = if (on) Color.White else Fam.InkSoft,
                     fontSize = 17.sp,
                     fontWeight = FontWeight.Bold,
@@ -139,13 +138,13 @@ internal fun PublishSectionTitle(text: String, modifier: Modifier = Modifier, en
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(
             text.uppercase(java.util.Locale.FRANCE),
-            color = PublishColors.Soft,
+            color = Fam.InkSoft,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             letterSpacing = 0.4.sp,
             modifier = Modifier.weight(1f).semantics { heading() },
         )
-        if (end != null) Text(end, color = PublishColors.Soft, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        if (end != null) Text(end, color = Fam.InkSoft, fontSize = 14.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -158,15 +157,15 @@ internal fun PublishTile(icon: String, label: String, selected: Boolean, enabled
         modifier = modifier
             .heightIn(min = 72.dp)
             .clip(PublishTileShape)
-            .background(if (selected) PublishColors.TerracottaPale else Color.White)
-            .border(if (selected) 2.dp else 1.5.dp, if (selected) PublishColors.Terracotta else PublishColors.Line, PublishTileShape)
+            .background(if (selected) Fam.AccentPale else Color.White)
+            .border(if (selected) 2.dp else 1.5.dp, if (selected) Fam.BandTerracotta else Fam.Filet, PublishTileShape)
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 2.dp, vertical = 8.dp),
     ) {
-        Text(icon, fontSize = 22.sp, lineHeight = 26.sp, color = PublishColors.Ink.copy(alpha = if (enabled) 1f else 0.4f))
+        Text(icon, fontSize = 22.sp, lineHeight = 26.sp, color = Fam.Ink.copy(alpha = if (enabled) 1f else 0.4f))
         Text(
             label,
-            color = PublishColors.Ink.copy(alpha = if (enabled) 1f else 0.4f),
+            color = Fam.Ink.copy(alpha = if (enabled) 1f else 0.4f),
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
@@ -185,13 +184,13 @@ internal fun PublishLinkRow(icon: String, text: String, onClick: () -> Unit, mod
             .heightIn(min = 56.dp)
             .clip(PublishTileShape)
             .background(Color.White)
-            .border(1.5.dp, PublishColors.Line, PublishTileShape)
+            .border(1.5.dp, Fam.Filet, PublishTileShape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(icon, fontSize = 18.sp)
-        Text(text, color = PublishColors.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 12.dp))
-        Text("›", color = PublishColors.Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text(text, color = Fam.Ink, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 12.dp))
+        Text("›", color = Fam.Ink, fontSize = 22.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -207,8 +206,8 @@ internal fun DefiCheckRow(title: String, month: String, checked: Boolean, enable
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(PublishTileShape)
-            .background(if (checked) PublishColors.TerracottaPale else Color.White)
-            .border(if (checked) 2.dp else 1.5.dp, if (checked) PublishColors.Terracotta else PublishColors.Line, PublishTileShape)
+            .background(if (checked) Fam.AccentPale else Color.White)
+            .border(if (checked) 2.dp else 1.5.dp, if (checked) Fam.BandTerracotta else Fam.Filet, PublishTileShape)
             .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
             .padding(horizontal = 14.dp, vertical = 8.dp),
     ) {
@@ -217,16 +216,16 @@ internal fun DefiCheckRow(title: String, month: String, checked: Boolean, enable
             Modifier
                 .size(30.dp)
                 .clip(box)
-                .background(if (checked) PublishColors.Terracotta else Color.White)
-                .border(2.5.dp, PublishColors.Terracotta, box),
+                .background(if (checked) Fam.BandTerracotta else Color.White)
+                .border(2.5.dp, Fam.BandTerracotta, box),
             contentAlignment = Alignment.Center,
         ) {
             if (checked) Text("✓", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         }
         Text("🏆", fontSize = 18.sp, modifier = Modifier.padding(start = 14.dp))
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
-            Text(title, color = PublishColors.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            Text(month, color = PublishColors.Soft, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(title, color = Fam.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(month, color = Fam.InkSoft, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

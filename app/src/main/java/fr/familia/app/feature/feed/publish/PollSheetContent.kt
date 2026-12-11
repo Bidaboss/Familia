@@ -61,7 +61,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
-import fr.familia.app.core.theme.PublishColors
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Member
@@ -141,7 +141,7 @@ fun PollSheetScreen(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .background(Brush.verticalGradient(listOf(PublishColors.Cream.copy(alpha = 0f), PublishColors.Cream), endY = 40f)),
+                    .background(Brush.verticalGradient(listOf(Fam.Cream.copy(alpha = 0f), Fam.Cream), endY = 40f)),
             ) {
                 PublishButton(
                     stringResource(if (it.form.kind == Poll.Kind.Help) R.string.poll_help_send else R.string.poll_send),
@@ -160,7 +160,7 @@ fun PollSheetScreen(
 private fun BackToPost(onClick: () -> Unit) {
     Text(
         "‹ " + stringResource(R.string.publish_poll_back),
-        color = PublishColors.Terracotta,
+        color = Fam.BandTerracotta,
         fontSize = 15.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier
@@ -250,8 +250,8 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
         modifier = modifier
             .heightIn(min = 64.dp)
             .clip(PublishTileShape)
-            .background(if (selected) PublishColors.TerracottaPale else Color.White)
-            .border(if (selected) 2.dp else 1.5.dp, if (selected) PublishColors.Terracotta else PublishColors.Line, PublishTileShape)
+            .background(if (selected) Fam.AccentPale else Color.White)
+            .border(if (selected) 2.dp else 1.5.dp, if (selected) Fam.BandTerracotta else Fam.Filet, PublishTileShape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
@@ -261,7 +261,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
                 Poll.Kind.Date -> "📅 "
                 Poll.Kind.Help -> "🤝 "
             } + kindLabel(kind),
-            color = PublishColors.Ink,
+            color = Fam.Ink,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -273,7 +273,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
                     Poll.Kind.Help -> R.string.poll_kind_help_hint
                 },
             ),
-            color = PublishColors.Soft,
+            color = Fam.InkSoft,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -290,16 +290,16 @@ private fun QuestionField(form: PollForm, errors: Set<PollFormError>, onChange: 
             .fillMaxWidth()
             .clip(PublishTileShape)
             .background(Color.White)
-            .border(1.5.dp, if (wrong) MaterialTheme.colorScheme.error else PublishColors.Line, PublishTileShape)
+            .border(1.5.dp, if (wrong) MaterialTheme.colorScheme.error else Fam.Filet, PublishTileShape)
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
-        Text(label.uppercase(java.util.Locale.FRANCE), color = PublishColors.Soft, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        val style = TextStyle(fontFamily = FontFamily.Serif, fontSize = 19.sp, lineHeight = 25.sp, color = PublishColors.Ink, fontWeight = FontWeight.Bold)
+        Text(label.uppercase(java.util.Locale.FRANCE), color = Fam.InkSoft, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        val style = TextStyle(fontFamily = FontFamily.Serif, fontSize = 19.sp, lineHeight = 25.sp, color = Fam.Ink, fontWeight = FontWeight.Bold)
         BasicTextField(
             value = form.question,
             onValueChange = { value -> if (value.length <= Poll.MAX_QUESTION) onChange { it.copy(question = value) } },
             textStyle = style,
-            cursorBrush = SolidColor(PublishColors.Terracotta),
+            cursorBrush = SolidColor(Fam.BandTerracotta),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp).semantics { contentDescription = label },
             decorationBox = { inner ->
@@ -307,7 +307,7 @@ private fun QuestionField(form: PollForm, errors: Set<PollFormError>, onChange: 
                     if (form.question.isEmpty()) {
                         Text(
                             stringResource(if (form.kind == Poll.Kind.Date) R.string.poll_question_hint_date else if (form.kind == Poll.Kind.Help) R.string.poll_help_question_hint else R.string.poll_question_hint_choice),
-                            style = style.copy(color = PublishColors.Soft, fontWeight = FontWeight.Normal),
+                            style = style.copy(color = Fam.InkSoft, fontWeight = FontWeight.Normal),
                         )
                     }
                     inner()
@@ -330,31 +330,31 @@ private fun ChoiceLine(index: Int, text: String, canRemove: Boolean, onChange: (
             .heightIn(min = 56.dp)
             .clip(PublishTileShape)
             .background(Color.White)
-            .border(1.5.dp, if (wrong) MaterialTheme.colorScheme.error else PublishColors.Line, PublishTileShape)
+            .border(1.5.dp, if (wrong) MaterialTheme.colorScheme.error else Fam.Filet, PublishTileShape)
             .padding(start = 14.dp),
     ) {
-        Box(Modifier.size(30.dp).clip(CircleShape).background(PublishColors.NumberPale), contentAlignment = Alignment.Center) {
-            Text("${index + 1}", color = PublishColors.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+        Box(Modifier.size(30.dp).clip(CircleShape).background(Fam.Sand), contentAlignment = Alignment.Center) {
+            Text("${index + 1}", color = Fam.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
         }
-        val style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = PublishColors.Ink)
+        val style = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, color = Fam.Ink)
         BasicTextField(
             value = text,
             onValueChange = { value -> onChange { f -> f.copy(choices = f.choices.mapIndexed { i, c -> if (i == index) value else c }) } },
             textStyle = style,
             singleLine = true,
-            cursorBrush = SolidColor(PublishColors.Terracotta),
+            cursorBrush = SolidColor(Fam.BandTerracotta),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 14.dp).semantics { contentDescription = label },
             decorationBox = { inner ->
                 Box {
-                    if (text.isEmpty()) Text(label, style = style.copy(color = PublishColors.Soft))
+                    if (text.isEmpty()) Text(label, style = style.copy(color = Fam.InkSoft))
                     inner()
                 }
             },
         )
         if (canRemove) {
             IconButton(onClick = { onRemove(index) }, modifier = Modifier.size(56.dp)) {
-                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.poll_remove_option, label), tint = PublishColors.Soft)
+                Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.poll_remove_option, label), tint = Fam.InkSoft)
             }
         }
     }
@@ -369,11 +369,11 @@ private fun AddRow(text: String, onClick: () -> Unit) {
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clip(PublishTileShape)
-            .dashedEdge(PublishColors.OffEdge, PublishTileShape)
+            .dashedEdge(Fam.Filet, PublishTileShape)
             .clickable(role = Role.Button, onClick = onClick)
             .padding(8.dp),
     ) {
-        Text("＋ $text", color = PublishColors.Terracotta, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+        Text("＋ $text", color = Fam.BandTerracotta, fontSize = 15.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
     }
 }
 
@@ -387,15 +387,15 @@ private fun MultipleRow(on: Boolean, onToggle: (Boolean) -> Unit) {
             .heightIn(min = 56.dp)
             .clip(PublishTileShape)
             .background(Color.White)
-            .border(1.5.dp, PublishColors.Line, PublishTileShape)
+            .border(1.5.dp, Fam.Filet, PublishTileShape)
             .toggleable(value = on, role = Role.Switch, onValueChange = onToggle)
             .padding(horizontal = 16.dp, vertical = 6.dp),
     ) {
-        Text(stringResource(R.string.poll_multiple), color = PublishColors.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        Text(stringResource(R.string.poll_multiple), color = Fam.Ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         Switch(
             checked = on,
             onCheckedChange = null,
-            colors = SwitchDefaults.colors(checkedTrackColor = PublishColors.Terracotta, checkedThumbColor = Color.White),
+            colors = SwitchDefaults.colors(checkedTrackColor = Fam.BandTerracotta, checkedThumbColor = Color.White),
         )
     }
 }
@@ -440,11 +440,11 @@ private fun ClosePill(text: String, selected: Boolean, modifier: Modifier, onCli
         modifier = modifier
             .heightIn(min = 56.dp)
             .clip(shape)
-            .background(if (selected) PublishColors.TerracottaPale else Color.White)
-            .border(if (selected) 2.dp else 1.5.dp, if (selected) PublishColors.Terracotta else PublishColors.Line, shape)
+            .background(if (selected) Fam.AccentPale else Color.White)
+            .border(if (selected) 2.dp else 1.5.dp, if (selected) Fam.BandTerracotta else Fam.Filet, shape)
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 4.dp, vertical = 6.dp),
     ) {
-        Text(text, color = PublishColors.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 17.sp)
+        Text(text, color = Fam.Ink, fontSize = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, lineHeight = 17.sp)
     }
 }

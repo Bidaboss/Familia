@@ -73,7 +73,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import fr.familia.app.R
-import fr.familia.app.core.theme.PublishColors
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.mention.MentionTextField
 import fr.familia.app.core.model.GazettePost
 import fr.familia.app.core.photo.StorageImage
@@ -97,7 +97,7 @@ internal val SheetBrown = GlassColors.Brown
  * The cream of the sheet (#FFF8EE, spec v1 du 05/12). The sheet stays a sheet over the gazette
  * (retour du 26/11: never a page of its own).
  */
-internal val SheetCream = PublishColors.Cream
+internal val SheetCream = Fam.Cream
 
 /** Whether leaving now would lose what was written. */
 fun hasChanges(state: PostEditUiState): Boolean {
@@ -231,7 +231,7 @@ private fun EventPill(offers: List<PostEventOffer>, chosenId: String?, onChoose:
         OutlinedButton(
             onClick = { open = true },
             shape = PublishTileShape,
-            border = BorderStroke(1.5.dp, if (chosen != null) SheetBrown else PublishColors.Line),
+            border = BorderStroke(1.5.dp, if (chosen != null) SheetBrown else Fam.Filet),
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = if (chosen != null) SheetBrown else Color.White,
                 contentColor = if (chosen != null) Color.White else SheetBrown,
@@ -320,7 +320,7 @@ private fun Form(
         val named = state.candidates.filter { it.id in form.mentionIds }
         var field by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(form.text, TextRange(form.text.length))) }
         val value = if (field.text == form.text) field else TextFieldValue(form.text, TextRange(form.text.length))
-        val serif = TextStyle(fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 27.sp, color = PublishColors.Ink)
+        val serif = TextStyle(fontFamily = FontFamily.Serif, fontSize = 20.sp, lineHeight = 27.sp, color = Fam.Ink)
         // The text in serif, without a frame (version A).
         MentionTextField(
             value = value,
@@ -333,7 +333,7 @@ private fun Form(
             groups = state.mentionGroups,
             chosen = named,
             label = null,
-            placeholder = { Text(stringResource(R.string.gazette_post_hint), style = serif.copy(color = PublishColors.Soft)) },
+            placeholder = { Text(stringResource(R.string.gazette_post_hint), style = serif.copy(color = Fam.InkSoft)) },
             isError = PostFormError.TextTooLong in state.errors,
             minLines = 3,
             maxLength = GazettePost.TEXT_MAX,
@@ -348,7 +348,7 @@ private fun Form(
                 focusedBorderColor = Color.Transparent,
                 disabledBorderColor = Color.Transparent,
                 errorBorderColor = Color.Transparent,
-                cursorColor = PublishColors.Terracotta,
+                cursorColor = Fam.BandTerracotta,
             ),
             // The text starts where the band and the tiles start: the field's own inner margin is taken back.
             modifier = Modifier.layout { measurable, constraints ->
@@ -377,7 +377,7 @@ private fun Form(
         // « 57 / 1 000 », small, on the right.
         Text(
             stringResource(R.string.publish_text_count, form.text.length, GazettePost.TEXT_MAX),
-            color = if (PostFormError.TextTooLong in state.errors) MaterialTheme.colorScheme.error else PublishColors.Soft,
+            color = if (PostFormError.TextTooLong in state.errors) MaterialTheme.colorScheme.error else Fam.InkSoft,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.End,
@@ -483,7 +483,7 @@ private fun NewMedia(state: PostEditUiState.Editing, onRemovePhoto: (String) -> 
                     model = uri,
                     contentDescription = stringResource(R.string.goodnews_photo_number, index + 1),
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize().background(PublishColors.TerracottaPale),
+                    modifier = Modifier.matchParentSize().background(Fam.AccentPale),
                 )
             }
         }
@@ -494,7 +494,7 @@ private fun NewMedia(state: PostEditUiState.Editing, onRemovePhoto: (String) -> 
                 onRemove = if (state.isSaving || videos == null) null else ({ videos.onRemove(uri) }),
             ) {
                 Box(
-                    Modifier.matchParentSize().background(PublishColors.Ink).semantics { contentDescription = label },
+                    Modifier.matchParentSize().background(Fam.Ink).semantics { contentDescription = label },
                     contentAlignment = Alignment.Center,
                 ) { Text("🎬", fontSize = 26.sp) }
             }
@@ -506,11 +506,11 @@ private fun NewMedia(state: PostEditUiState.Editing, onRemovePhoto: (String) -> 
                     Modifier
                         .size(64.dp)
                         .clip(ThumbShape)
-                        .dashedEdge(PublishColors.OffEdge, ThumbShape)
+                        .dashedEdge(Fam.Filet, ThumbShape)
                         .clickable(role = Role.Button, onClickLabel = label, onClick = onAddMore)
                         .semantics { contentDescription = label },
                     contentAlignment = Alignment.Center,
-                ) { Text("＋", color = PublishColors.Soft, fontSize = 24.sp) }
+                ) { Text("＋", color = Fam.InkSoft, fontSize = 24.sp) }
             }
         }
     }
@@ -534,7 +534,7 @@ private fun Thumb(removeLabel: String, onRemove: (() -> Unit)?, content: @Compos
                 contentAlignment = Alignment.Center,
             ) {
                 Box(
-                    Modifier.size(22.dp).clip(CircleShape).background(PublishColors.Ink),
+                    Modifier.size(22.dp).clip(CircleShape).background(Fam.Ink),
                     contentAlignment = Alignment.Center,
                 ) { Icon(Icons.Outlined.Close, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp)) }
             }

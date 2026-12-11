@@ -91,6 +91,23 @@ object Fam {
 
     /** The thin edge of the « économie d'énergie » line. Never text. */
     val EcoLine = Color(0xFFB9D9B2)
+
+    /*
+     * The bands of the gazette « ticket » v2 (validated 04/12) and of Publier, white text on them
+     * (5.2 to 6.4:1). Melted into Fam on 11/12 (AUDIT-10), values kept.
+     */
+
+    /** What a member publishes: text, recipe, wishes, album, Qui est-ce, event; the head of Publier. */
+    val BandTerracotta = Color(0xFFA8552E)
+
+    /** Image du jour, Défi du mois, the whole trip. */
+    val BandBlue = Color(0xFF2F6486)
+
+    /** The memories: capsule, Il y a un an, Notre année. */
+    val BandGreen = Color(0xFF2F7A4E)
+
+    /** The label of a light band (a date, a place), with [Ink] on it. Never text. */
+    val BandLabel = Color(0xFFF5C518)
 }
 
 /**
