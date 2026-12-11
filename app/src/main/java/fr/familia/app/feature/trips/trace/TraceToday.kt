@@ -60,14 +60,14 @@ import java.time.LocalTime
 
 private val Ink = Fam.TripNavy
 private val InkSoft = Fam.InkSoft
-private val Line = Color(0xFFE6EEF2)
-private val PinBack = Color(0xFFE3F0F7)
-private val Running = Color(0xFF2E7D4F)
-private val RunningBand = Color(0xFFEAF4EC)
-private val RunningInk = Color(0xFF1F6B3F)
+private val Line = Fam.Line
+private val PinBack = Fam.TripSky
+private val Running = Fam.Eco
+private val RunningBand = Fam.EcoPale
+private val RunningInk = Fam.Eco
 private val ArrivedBack = Fam.SuccessPale
 private val ArrivedInk = Fam.Success
-private val ButtonDark = Color(0xFF1B3340)
+private val ButtonDark = Fam.TripNavy
 
 /** A place of today in the card « Aujourd'hui » (maquette A): its kind, name, hour or « Bien arrivé ». */
 data class TodayPlace(val id: String, val kind: TripPlaceKind, val name: String, val time: LocalTime?, val arrived: Boolean)
