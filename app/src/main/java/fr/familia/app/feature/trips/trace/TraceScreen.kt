@@ -54,7 +54,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -67,6 +66,7 @@ import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.place.AndroidPlaceLocator
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.frenchDate
 import kotlinx.coroutines.CancellationException
@@ -261,7 +261,7 @@ fun TraceScreen(content: TraceContent, onBack: () -> Unit, onShare: () -> Unit, 
                 Text(
                     content.dayNumber?.let { stringResource(R.string.trace_screen_title_day, it) } ?: stringResource(R.string.trace_screen_title),
                     fontFamily = titleFontFamily,
-                    fontSize = 24.sp,
+                    fontSize = FamSize.Large,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -272,13 +272,13 @@ fun TraceScreen(content: TraceContent, onBack: () -> Unit, onShare: () -> Unit, 
                     DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                         if (content.shared) {
                             DropdownMenuItem(
-                                text = { Text(stringResource(R.string.trace_unshare), fontSize = 16.sp) },
+                                text = { Text(stringResource(R.string.trace_unshare), fontSize = FamSize.Body) },
                                 onClick = { menu = false; onUnshare() },
                                 modifier = Modifier.heightIn(min = 56.dp),
                             )
                         }
                         DropdownMenuItem(
-                            text = { Text(stringResource(R.string.trace_delete), fontSize = 16.sp, color = Fam.Danger) },
+                            text = { Text(stringResource(R.string.trace_delete), fontSize = FamSize.Body, color = Fam.Danger) },
                             onClick = { menu = false; confirm = true },
                             modifier = Modifier.heightIn(min = 56.dp),
                         )
@@ -289,7 +289,7 @@ fun TraceScreen(content: TraceContent, onBack: () -> Unit, onShare: () -> Unit, 
             val privacy = stringResource(if (content.shared) R.string.trace_state_shared else R.string.trace_state_private)
             Text(
                 listOfNotNull(date, content.place, privacy).joinToString(" · "),
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
                 color = if (content.shared) Fam.Eco else InkSoft,
                 modifier = Modifier.padding(horizontal = 18.dp),
@@ -303,7 +303,7 @@ fun TraceScreen(content: TraceContent, onBack: () -> Unit, onShare: () -> Unit, 
                     content.loading -> Box(Modifier.fillMaxWidth().height(200.dp).clip(FamRadius.LargeShape).background(Fam.Skeleton))
                     summary == null -> Text(
                         stringResource(R.string.trace_empty),
-                        fontSize = 16.sp,
+                        fontSize = FamSize.Body,
                         fontWeight = FontWeight.SemiBold,
                         color = InkSoft,
                         modifier = Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(18.dp),
@@ -321,13 +321,13 @@ fun TraceScreen(content: TraceContent, onBack: () -> Unit, onShare: () -> Unit, 
                         StepsList(summary, content.names)
                     }
                 }
-                if (content.failed) Text(stringResource(R.string.trace_failed), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Fam.Danger)
+                if (content.failed) Text(stringResource(R.string.trace_failed), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Fam.Danger)
             }
             if (summary != null) {
                 if (content.shared) {
                     Text(
                         stringResource(R.string.trace_shared_done),
-                        fontSize = 15.sp,
+                        fontSize = FamSize.Text,
                         fontWeight = FontWeight.Bold,
                         color = Fam.Eco,
                         textAlign = TextAlign.Center,
@@ -337,7 +337,7 @@ fun TraceScreen(content: TraceContent, onBack: () -> Unit, onShare: () -> Unit, 
                     // The line still grows: it is shared once the trace has stopped (a copy, not kept up to date).
                     Text(
                         stringResource(R.string.trace_share_later),
-                        fontSize = 14.sp,
+                        fontSize = FamSize.Note,
                         fontWeight = FontWeight.Bold,
                         color = InkSoft,
                         textAlign = TextAlign.Center,
@@ -353,7 +353,7 @@ fun TraceScreen(content: TraceContent, onBack: () -> Unit, onShare: () -> Unit, 
         AlertDialog(
             onDismissRequest = { confirm = false },
             title = { Text(stringResource(R.string.trace_delete_title)) },
-            text = { Text(stringResource(R.string.trace_delete_text), fontSize = 16.sp) },
+            text = { Text(stringResource(R.string.trace_delete_text), fontSize = FamSize.Body) },
             confirmButton = {
                 TextButton(onClick = { confirm = false; onDelete() }, modifier = Modifier.heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.trace_delete_confirm), color = Fam.Danger)
@@ -384,7 +384,7 @@ private fun DarkButton(label: String, onClick: () -> Unit, modifier: Modifier = 
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Text(label, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+        Text(label, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = Color.White)
     }
 }
 
@@ -404,8 +404,8 @@ private fun Figure(value: String, label: String, modifier: Modifier) {
         modifier.clip(FamRadius.CardShape).background(Color.White).padding(vertical = 10.dp, horizontal = 6.dp).semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(value, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, textAlign = TextAlign.Center)
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = InkSoft, textAlign = TextAlign.Center)
+        Text(value, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Ink, textAlign = TextAlign.Center)
+        Text(label, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, color = InkSoft, textAlign = TextAlign.Center)
     }
 }
 
@@ -414,7 +414,7 @@ private fun Figure(value: String, label: String, modifier: Modifier) {
 private fun StepsList(summary: TraceSummary, names: TraceNames) {
     Column(Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White)) {
         StepLine(
-            mark = { Box(Modifier.size(32.dp).clip(CircleShape).background(Fam.Eco), contentAlignment = Alignment.Center) { Text("▶", fontSize = 14.sp, color = Color.White) } },
+            mark = { Box(Modifier.size(32.dp).clip(CircleShape).background(Fam.Eco), contentAlignment = Alignment.Center) { Text("▶", fontSize = FamSize.Note, color = Color.White) } },
             title = stringResource(R.string.trace_start, names.start?.name ?: "…"),
             known = names.start?.known == true,
             detail = DayTrace.timeLabel(summary.start.minute),
@@ -424,7 +424,7 @@ private fun StepsList(summary: TraceSummary, names: TraceNames) {
             StepLine(
                 mark = {
                     Box(Modifier.size(32.dp).clip(CircleShape).background(Fam.TripSky), contentAlignment = Alignment.Center) {
-                        Text("${i + 1}", fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Fam.TripBlue)
+                        Text("${i + 1}", fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Fam.TripBlue)
                     }
                 },
                 title = name?.name ?: stringResource(R.string.trace_step_unnamed, i + 1),
@@ -450,8 +450,8 @@ private fun StepLine(mark: @Composable () -> Unit, title: String, known: Boolean
     ) {
         Box(Modifier.clearAndSetSemantics {}) { mark() }
         Column(Modifier.weight(1f)) {
-            Text(if (known) "$title ✓" else title, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(detail, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = InkSoft)
+            Text(if (known) "$title ✓" else title, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(detail, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, color = InkSoft)
         }
     }
 }
@@ -478,7 +478,7 @@ fun TraceShareSheet(
             Text(
                 dayNumber?.let { stringResource(R.string.trace_share_title_day, it) } ?: stringResource(R.string.trace_share_title),
                 fontFamily = titleFontFamily,
-                fontSize = 22.sp,
+                fontSize = FamSize.Heading,
                 fontWeight = FontWeight.Bold,
                 color = Ink,
                 modifier = Modifier.semantics { heading() },
@@ -494,27 +494,27 @@ fun TraceShareSheet(
                 Column {
                     Text(
                         "${DayTrace.kmLabel(summary.km)} km · " + pluralStringResource(R.plurals.trace_steps_count, summary.steps.size, summary.steps.size),
-                        fontSize = 15.sp,
+                        fontSize = FamSize.Text,
                         fontWeight = FontWeight.ExtraBold,
                         color = Ink,
                     )
                     Text(
                         listOfNotNull(frenchDate(date, "EEE d MMMM").replaceFirstChar { it.uppercase() }, place).joinToString(" · "),
-                        fontSize = 14.sp,
+                        fontSize = FamSize.Note,
                         fontWeight = FontWeight.SemiBold,
                         color = InkSoft,
                     )
                 }
             }
-            Text(pluralStringResource(R.plurals.trace_share_audience, followers, followers), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InkSoft)
-            Text(stringResource(R.string.trace_share_where), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InkSoft)
-            Text(stringResource(R.string.trace_share_hours), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InkSoft)
+            Text(pluralStringResource(R.plurals.trace_share_audience, followers, followers), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = InkSoft)
+            Text(stringResource(R.string.trace_share_where), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = InkSoft)
+            Text(stringResource(R.string.trace_share_hours), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = InkSoft)
             DarkButton(stringResource(if (busy) R.string.trace_share_busy else R.string.trace_share_button_plain), onShare, Modifier.padding(top = 4.dp), enabled = !busy)
             Box(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(FamRadius.Circle).clickable(role = Role.Button, onClick = onDismiss),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.trace_explain_later), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text(stringResource(R.string.trace_explain_later), fontSize = FamSize.Text, fontWeight = FontWeight.Bold, color = Ink)
             }
         }
     }

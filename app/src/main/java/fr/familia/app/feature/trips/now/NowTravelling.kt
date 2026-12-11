@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhotoRepository
@@ -42,6 +41,7 @@ import fr.familia.app.core.data.currentDayFlow
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.feature.trips.TripPhase
@@ -169,9 +169,9 @@ fun NowTravellingCard(state: NowTravelling, onOpen: () -> Unit, modifier: Modifi
     ) {
         SmallLandscape()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(stringResource(R.string.now_travelling_label), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.InkSoft)
+            Text(stringResource(R.string.now_travelling_label), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = TripPathColors.InkSoft)
             Text(headline, style = MaterialTheme.typography.titleMedium, color = TripPathColors.Ink)
-            Text(detail, fontSize = 15.sp, color = TripPathColors.InkSoft)
+            Text(detail, fontSize = FamSize.Text, color = TripPathColors.InkSoft)
         }
     }
 }

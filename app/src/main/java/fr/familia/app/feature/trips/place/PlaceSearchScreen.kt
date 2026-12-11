@@ -33,13 +33,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.place.FoundPlace
 import fr.familia.app.core.place.PLACE_SEARCH_RADIUS
 import fr.familia.app.core.place.SearchFailure
 import fr.familia.app.core.place.distanceLabel
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.feature.help.ScreenHelp
@@ -148,7 +148,7 @@ fun PlaceSearchScreen(
             }
             Text(
                 stringResource(R.string.place_search_source),
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 color = TripPathColors.InkSoft,
                 modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
             )
@@ -186,8 +186,8 @@ private fun SearchRow(icon: ImageVector, title: String, detail: String, onClick:
     ) {
         Icon(icon, contentDescription = null, tint = TripPathColors.Ink)
         Column(Modifier.weight(1f)) {
-            Text(title, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = TripPathColors.Ink)
-            Text(detail, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.InkSoft)
+            Text(title, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = TripPathColors.Ink)
+            Text(detail, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = TripPathColors.InkSoft)
         }
     }
 }

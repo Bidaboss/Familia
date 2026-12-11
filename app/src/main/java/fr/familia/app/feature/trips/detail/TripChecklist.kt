@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.ClayLink
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -49,7 +50,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.TripItem
 import fr.familia.app.core.theme.ClayTint
@@ -181,19 +181,19 @@ private fun PageTake(item: TripItem, actions: ChecklistActions, isParticipant: B
             Box(Modifier.heightIn(min = 56.dp).clickable(role = Role.Button, onClick = { take(item) }), contentAlignment = Alignment.Center) {
                 Text(
                     stringResource(R.string.packing_take),
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.ExtraBold,
                     color = TripPathColors.Ink,
                     modifier = Modifier.heightIn(min = 44.dp).background(TakePill, CircleShape).padding(horizontal = 14.dp, vertical = 12.dp),
                 )
             }
         item.assigneeName != null -> Column(horizontalAlignment = Alignment.End) {
-            Text(item.assigneeName, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
+            Text(item.assigneeName, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
             if (isParticipant && !item.done && item.assigneeId == actions.myId && release != null) {
                 Box(Modifier.heightIn(min = 56.dp).clickable(role = Role.Button, onClick = { release(item) }), contentAlignment = Alignment.CenterEnd) {
                     Text(
                         stringResource(R.string.packing_release),
-                        fontSize = 14.sp,
+                        fontSize = FamSize.Note,
                         fontWeight = FontWeight.Bold,
                         color = TripPathColors.Ink,
                         textDecoration = TextDecoration.Underline,
@@ -225,13 +225,13 @@ private fun ItemRow(
                 if (onPage) {
                     Text(
                         item.label,
-                        fontSize = 16.sp,
+                        fontSize = FamSize.Body,
                         fontWeight = FontWeight.Bold,
                         color = if (item.done) variant else ink,
                         textDecoration = if (item.done) TextDecoration.LineThrough else null,
                     )
                     if (trailing == null) {
-                        item.assigneeName?.let { Text(stringResource(R.string.trip_checklist_in_charge, it), fontSize = 14.sp, color = variant) }
+                        item.assigneeName?.let { Text(stringResource(R.string.trip_checklist_in_charge, it), fontSize = FamSize.Note, color = variant) }
                     }
                 } else {
                     Text(

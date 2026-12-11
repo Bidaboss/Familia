@@ -55,7 +55,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -63,6 +62,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.TripStory
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.viewas.ViewAsContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
@@ -248,9 +248,9 @@ fun StoriesScreen(
     TripPage(title = stringResource(R.string.stories_title), subtitle = subtitle, onBack = onBack) {
         LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 14.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             if (top != null) item(key = "end") { top() }
-            if (failed) item(key = "failed") { Text(stringResource(R.string.stories_failed), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Fam.Danger) }
+            if (failed) item(key = "failed") { Text(stringResource(R.string.stories_failed), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Fam.Danger) }
             if (rows.none { it !is StoryDay.Row.Coming }) {
-                item(key = "none") { Text(stringResource(R.string.stories_none), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(4.dp)) }
+                item(key = "none") { Text(stringResource(R.string.stories_none), fontSize = FamSize.Text, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(4.dp)) }
             }
             items(rows, key = { it.day.toString() }) { row ->
                 val place = dayPlace(steps, row.day, days)
@@ -290,10 +290,10 @@ private fun TodayCard(
         Row(verticalAlignment = Alignment.CenterVertically) {
             Cover(story?.let { StoryDay.coverPath(folder, trip.id, it) })
             Column(Modifier.weight(1f).padding(start = 10.dp)) {
-                Text(stringResource(R.string.stories_today, StoryDay.dayNumber(trip, row.day)), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
+                Text(stringResource(R.string.stories_today, StoryDay.dayNumber(trip, row.day)), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
                 val elements = story?.let { pluralStringResource(R.plurals.stories_elements, it.size, it.size) } ?: stringResource(R.string.stories_today_empty)
-                Text(place?.let { stringResource(R.string.stories_place_elements, it, elements) } ?: elements, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft)
-                if (story != null) Text(StoryDay.contributors(story).joinToString(", "), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(place?.let { stringResource(R.string.stories_place_elements, it, elements) } ?: elements, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft)
+                if (story != null) Text(StoryDay.contributors(story).joinToString(", "), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (story != null && story.authorId == meId) CreatorMenu(story, onCaption, onRemoveAll)
         }
@@ -307,7 +307,7 @@ private fun TodayCard(
         if (story != null && mine != null) {
             Text(
                 stringResource(R.string.stories_mine_title) + " · " + pluralStringResource(R.plurals.stories_mine_count, mine.size, mine.size),
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(top = 4.dp).semantics { heading() },
             )
@@ -320,7 +320,7 @@ private fun TodayCard(
                     MineTile(fr.familia.app.core.data.TripStories.thumbnailPath(trip.id, meId, video.id), remove) { onRemoveMine(story, emptySet(), setOf(video.id)) }
                 }
             }
-            Text(stringResource(R.string.stories_mine_hint), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft)
+            Text(stringResource(R.string.stories_mine_hint), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft)
         }
     }
 }
@@ -403,9 +403,9 @@ private fun PastCard(trip: Trip, story: TripStory, place: String?, folder: Strin
     ) {
         Cover(StoryDay.coverPath(folder, trip.id, story))
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
-            Text(stringResource(R.string.stories_day, day, StoryDay.dayNumber(trip, story.day)), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
-            Text(place?.let { stringResource(R.string.stories_place_elements, it, elements) } ?: elements, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft)
-            Text(StoryDay.contributors(story).joinToString(", "), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(stringResource(R.string.stories_day, day, StoryDay.dayNumber(trip, story.day)), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
+            Text(place?.let { stringResource(R.string.stories_place_elements, it, elements) } ?: elements, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft)
+            Text(StoryDay.contributors(story).joinToString(", "), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (onPlay != null) Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = TripPathColors.Ink, modifier = Modifier.size(32.dp))
     }
@@ -419,11 +419,11 @@ private fun ComingCard(trip: Trip, day: LocalDate) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(width = 76.dp, height = 92.dp).clip(FamRadius.CardShape).background(Color.White.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
-            Text("🌅", fontSize = 24.sp)
+            Text("🌅", fontSize = FamSize.Large)
         }
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
-            Text(stringResource(R.string.stories_day, label, StoryDay.dayNumber(trip, day)), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Soft)
-            Text(stringResource(R.string.stories_coming), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft)
+            Text(stringResource(R.string.stories_day, label, StoryDay.dayNumber(trip, day)), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Soft)
+            Text(stringResource(R.string.stories_coming), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft)
         }
     }
 }
@@ -433,7 +433,7 @@ private fun ComingCard(trip: Trip, day: LocalDate) {
 private fun Cover(path: String?) {
     Box(Modifier.size(width = 76.dp, height = 92.dp).clip(FamRadius.CardShape).background(Color.White)) {
         if (path != null) StorageImage(path = path, contentDescription = null, modifier = Modifier.fillMaxSize())
-        else Text("📷", fontSize = 24.sp, modifier = Modifier.align(Alignment.Center))
+        else Text("📷", fontSize = FamSize.Large, modifier = Modifier.align(Alignment.Center))
     }
 }
 
@@ -450,6 +450,6 @@ internal fun DarkButton(text: String, modifier: Modifier = Modifier, light: Bool
             .padding(horizontal = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = if (light) Fam.Ink else Color.White, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        Text(text, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (light) Fam.Ink else Color.White, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

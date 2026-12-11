@@ -43,6 +43,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -141,7 +142,7 @@ private fun AboutPlacesContent(
                         ) {
                             Text(
                                 placeName(place.step),
-                                fontSize = 14.sp,
+                                fontSize = FamSize.Note,
                                 fontWeight = FontWeight.ExtraBold,
                                 color = if (on) Color.White else Deep,
                                 maxLines = 1,
@@ -185,7 +186,7 @@ private fun AboutPlace(container: AppContainer?, row: TimelineRow.Destination, l
     val known = anecdote
     if (known != null || links.onAllAbout != null) {
         AboutCard("💡 " + stringResource(R.string.place_anecdote_title)) {
-            if (known != null) Text(known.extract, fontSize = 14.sp, fontWeight = FontWeight.Bold, lineHeight = 20.sp)
+            if (known != null) Text(known.extract, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, lineHeight = 20.sp)
             links.onAllAbout?.let { open -> AboutLink(stringResource(R.string.destination_all_about, name)) { open(step.id) } }
         }
     }
@@ -199,16 +200,16 @@ private fun AboutPlace(container: AppContainer?, row: TimelineRow.Destination, l
         AboutCard("💶 " + stringResource(R.string.about_places_money, currency.name)) {
             rates?.perEuro(currency.code)?.let { perEuro ->
                 Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text("1 €", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.weight(1f))
-                    Text(stringResource(R.string.about_places_rate, number(perEuro), currency.code), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                    Text("1 €", fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.weight(1f))
+                    Text(stringResource(R.string.about_places_rate, number(perEuro), currency.code), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
                 }
-                Text(stringResource(R.string.about_places_rate_hint), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Label, modifier = Modifier.padding(top = 4.dp))
+                Text(stringResource(R.string.about_places_rate_hint), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Label, modifier = Modifier.padding(top = 4.dp))
             }
             links.onOpenMoney?.let { open -> AboutLink(stringResource(R.string.about_places_convert)) { open(currency.code) } }
         }
     }
     if (safety == null && phrases == null && currency == null && known == null && links.onAllAbout == null) {
-        Text(stringResource(R.string.about_places_nothing), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(16.dp))
+        Text(stringResource(R.string.about_places_nothing), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(16.dp))
     }
 }
 
@@ -217,7 +218,7 @@ private fun AboutCard(title: String, content: @Composable ColumnScope.() -> Unit
     Column(
         Modifier.padding(start = 14.dp, end = 14.dp, top = 8.dp).fillMaxWidth().clip(FamRadius.LargeShape).background(Color.White).padding(12.dp),
     ) {
-        Text(title.uppercase(java.util.Locale.FRANCE), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp, color = Label, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
+        Text(title.uppercase(java.util.Locale.FRANCE), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp, color = Label, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
         content()
     }
 }
@@ -229,7 +230,7 @@ private fun AboutLink(label: String, onClick: () -> Unit) {
         Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(FamRadius.SmallShape).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Fam.Ink, modifier = Modifier.weight(1f))
-        Text("›", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Fam.Ink)
+        Text(label, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Fam.Ink, modifier = Modifier.weight(1f))
+        Text("›", fontSize = FamSize.Title, fontWeight = FontWeight.ExtraBold, color = Fam.Ink)
     }
 }

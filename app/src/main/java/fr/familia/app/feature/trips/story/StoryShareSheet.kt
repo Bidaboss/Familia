@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumPhoto
@@ -102,26 +103,26 @@ fun StoryShareSheet(content: StoryShareContent, state: StoryShareUiState, viewMo
                     Text(
                         stringResource(if (content.creating) R.string.story_share_title else R.string.story_add_title),
                         fontFamily = titleFontFamily,
-                        fontSize = 24.sp,
+                        fontSize = FamSize.Large,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.padding(start = 12.dp).semantics { heading() },
                     )
                 }
-                Text(content.subtitle, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(horizontal = 16.dp))
+                Text(content.subtitle, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(horizontal = 16.dp))
                 Column(
                     Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(horizontal = 14.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     PhotosCard(content, state, viewModel)
                     if (content.creating) WordCard(state.caption, viewModel::setCaption)
-                    problemText(state.problem)?.let { Text(it, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Fam.Danger) }
+                    problemText(state.problem)?.let { Text(it, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Fam.Danger) }
                 }
                 val photos = viewModel.chosen(content.offered.map { it.id })
                 val count = photos.size + state.videos.size
                 val fits = count + content.already <= TripStories.MAX_ELEMENTS && state.videos.size <= TripStories.MAX_VIDEOS
                 Text(
                     pluralStringResource(R.plurals.story_share_audience, content.followers, content.followers),
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.Bold,
                     color = Label,
                     modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
@@ -150,7 +151,7 @@ fun StoryShareSheet(content: StoryShareContent, state: StoryShareUiState, viewMo
                             content.creating -> stringResource(R.string.story_share_publish)
                             else -> stringResource(R.string.story_share_add)
                         }
-                        Text(label, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                        Text(label, fontSize = FamSize.Lead, fontWeight = FontWeight.ExtraBold)
                     }
                 }
             }
@@ -177,13 +178,13 @@ private fun PhotosCard(content: StoryShareContent, state: StoryShareUiState, vie
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.story_share_photos).uppercase(java.util.Locale.FRANCE),
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 0.8.sp,
                 color = Label,
                 modifier = Modifier.weight(1f).semantics { heading() },
             )
-            Text(stringResource(R.string.story_share_count, count, TripStories.MAX_ELEMENTS), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (count > TripStories.MAX_ELEMENTS) Fam.Danger else TripPathColors.Ink)
+            Text(stringResource(R.string.story_share_count, count, TripStories.MAX_ELEMENTS), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = if (count > TripStories.MAX_ELEMENTS) Fam.Danger else TripPathColors.Ink)
         }
         val tiles: List<@Composable (Modifier) -> Unit> = buildList {
             content.offered.forEach { photo ->
@@ -207,7 +208,7 @@ private fun PhotosCard(content: StoryShareContent, state: StoryShareUiState, vie
             count > TripStories.MAX_ELEMENTS || state.videos.size > TripStories.MAX_VIDEOS -> stringResource(R.string.story_share_too_many, TripStories.MAX_ELEMENTS)
             else -> stringResource(R.string.story_share_hint)
         }
-        Text(hint, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(top = 8.dp))
+        Text(hint, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(top = 8.dp))
         state.preparing?.let { LinearProgressIndicator(progress = { it }, modifier = Modifier.fillMaxWidth().padding(top = 6.dp), color = TripPathColors.Ink) }
     }
 }
@@ -246,7 +247,7 @@ private fun VideoTile(draft: StoryVideoDraft, modifier: Modifier, onRemove: () -
         Check(true, Modifier.align(Alignment.TopEnd).padding(5.dp))
         Text(
             "▶ $length",
-            fontSize = 14.sp,
+            fontSize = FamSize.Note,
             fontWeight = FontWeight.ExtraBold,
             color = Color.White,
             modifier = Modifier.align(Alignment.BottomStart).padding(5.dp).clip(FamRadius.SmallShape).background(Color(0x99000000)).padding(horizontal = 6.dp, vertical = 2.dp),
@@ -289,8 +290,8 @@ private fun FromPhoneTile(preparing: Float?, sending: Int, modifier: Modifier, o
             CircularProgressIndicator(Modifier.size(24.dp), color = TripPathColors.Ink, strokeWidth = 3.dp)
         } else {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text("+", fontSize = 22.sp, fontWeight = FontWeight.Bold, color = Soft)
-                Text(stringResource(R.string.story_share_from_phone), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Soft, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                Text("+", fontSize = FamSize.Heading, fontWeight = FontWeight.Bold, color = Soft)
+                Text(stringResource(R.string.story_share_from_phone), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Soft, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             }
         }
     }
@@ -301,14 +302,14 @@ private fun FromPhoneTile(preparing: Float?, sending: Int, modifier: Modifier, o
 private fun WordCard(caption: String, onCaption: (String) -> Unit) {
     StoryCard {
         Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.story_share_word).uppercase(java.util.Locale.FRANCE), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp, color = Label, modifier = Modifier.weight(1f).semantics { heading() })
-            Text("${caption.length} / ${TripStories.MAX_CAPTION}", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.story_share_word).uppercase(java.util.Locale.FRANCE), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp, color = Label, modifier = Modifier.weight(1f).semantics { heading() })
+            Text("${caption.length} / ${TripStories.MAX_CAPTION}", fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
         }
         val label = stringResource(R.string.story_share_word)
         BasicTextField(
             value = caption,
             onValueChange = onCaption,
-            textStyle = TextStyle(fontSize = 16.sp, fontWeight = FontWeight.Bold, lineHeight = 22.sp, color = TripPathColors.Ink),
+            textStyle = TextStyle(fontSize = FamSize.Body, fontWeight = FontWeight.Bold, lineHeight = 22.sp, color = TripPathColors.Ink),
             minLines = 8,
             modifier = Modifier
                 .fillMaxWidth()
@@ -318,7 +319,7 @@ private fun WordCard(caption: String, onCaption: (String) -> Unit) {
                 .padding(12.dp)
                 .semantics { contentDescription = label },
         )
-        Text(stringResource(R.string.story_share_word_hint), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(top = 8.dp))
+        Text(stringResource(R.string.story_share_word_hint), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft, modifier = Modifier.padding(top = 8.dp))
     }
 }
 

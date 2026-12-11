@@ -78,6 +78,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.ui.AspectRatioFrameLayout
 import androidx.media3.ui.PlayerView
 import fr.familia.app.R
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.video.VideoCache
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.SharedTrace
@@ -308,7 +309,7 @@ fun StoryViewerContent(
                     Text(
                         shown.caption,
                         color = Color.White,
-                        fontSize = 15.sp,
+                        fontSize = FamSize.Text,
                         lineHeight = 20.sp,
                         fontWeight = FontWeight.ExtraBold,
                         maxLines = 5,
@@ -352,14 +353,14 @@ private fun StoryViewerHeader(shown: StoryShown, showMute: Boolean, muted: Boole
             Modifier.size(34.dp).clip(CircleShape).background(TripRound).border(2.dp, Color.White, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Text("🧳", fontSize = 15.sp, modifier = Modifier.clearAndSetSemantics { })
+            Text("🧳", fontSize = FamSize.Text, modifier = Modifier.clearAndSetSemantics { })
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             Text(
                 stringResource(R.string.story_viewer_title, shown.tripTitle, shown.dayNumber),
                 color = Color.White,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 lineHeight = 17.sp,
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
@@ -368,7 +369,7 @@ private fun StoryViewerHeader(shown: StoryShown, showMute: Boolean, muted: Boole
             Text(
                 frenchDate(shown.day, "EEE d MMMM") + " · " + pluralStringResource(R.plurals.story_viewer_elements, shown.size, shown.size),
                 color = Color.White.copy(alpha = 0.85f),
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -392,7 +393,7 @@ private fun GhostRound(symbol: String, label: String, onClick: () -> Unit) {
             .semantics { contentDescription = label },
     ) {
         Box(Modifier.size(44.dp).clip(CircleShape).background(Ghost), contentAlignment = Alignment.Center) {
-            Text(symbol, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.clearAndSetSemantics { })
+            Text(symbol, color = Color.White, fontSize = FamSize.Title, fontWeight = FontWeight.ExtraBold, modifier = Modifier.clearAndSetSemantics { })
         }
     }
 }
@@ -414,7 +415,7 @@ private fun AuthorChip(element: StoryElement, context: FeedContext) {
             Box(Modifier.border(1.5.dp, Color.White, CircleShape).padding(1.5.dp)) { MemberAvatar(member, size = 26.dp) }
             Spacer(Modifier.width(6.dp))
         }
-        Text(listOfNotNull(name, time).joinToString(" · "), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+        Text(listOfNotNull(name, time).joinToString(" · "), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
     }
 }
 
@@ -444,11 +445,11 @@ private fun StorySideButtons(shown: StoryShown, env: FeedSocialEnv, onComments: 
                 }
             }
         }
-        Text("$likes", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
+        Text("$likes", color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
         Spacer(Modifier.height(8.dp))
         val comments = thread.commentCount
         SideRound("💬", Color.White, pluralStringResource(R.plurals.story_viewer_comments, comments, comments), enabled = env.comments != null, onClick = onComments)
-        Text("$comments", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
+        Text("$comments", color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
@@ -463,7 +464,7 @@ private fun SideRound(symbol: String, tint: Color, label: String, enabled: Boole
             .semantics { contentDescription = label },
     ) {
         Box(Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.18f)), contentAlignment = Alignment.Center) {
-            Text(symbol, color = tint, fontSize = 20.sp, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
+            Text(symbol, color = tint, fontSize = FamSize.Figure, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
         }
     }
 }
@@ -482,7 +483,7 @@ private fun CommentInvite(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .clickable(role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp),
     ) {
-        Text(label, color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = Color.White.copy(alpha = 0.8f), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -624,7 +625,7 @@ private fun StoryVideoStage(
             missing -> Text(
                 stringResource(R.string.video_not_yet),
                 color = Color.White,
-                fontSize = 16.sp,
+                fontSize = FamSize.Body,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.padding(32.dp),
             )

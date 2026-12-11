@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -101,9 +102,9 @@ fun TripPhrasesScreen(loading: Boolean, countries: List<String>, speaker: Speake
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            Text(stringResource(R.string.phrases_intro), fontSize = 15.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
+            Text(stringResource(R.string.phrases_intro), fontSize = FamSize.Text, color = TripPathColors.Ink.copy(alpha = 0.8f))
             if (countries.isEmpty()) {
-                Text(stringResource(R.string.phrases_none), fontSize = 16.sp)
+                Text(stringResource(R.string.phrases_none), fontSize = FamSize.Body)
             }
             // Two countries that speak the same language show it once.
             countries.groupBy { PhraseBook.languageOf(it) }.forEach { (language, codes) ->
@@ -122,7 +123,7 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
             Modifier.size(34.dp).clip(CircleShape).background(Color.White).clearAndSetSemantics { },
             contentAlignment = Alignment.Center,
         ) {
-            Text(flagOf(codes.first()), fontSize = 18.sp)
+            Text(flagOf(codes.first()), fontSize = FamSize.Title)
         }
         Text(
             stringResource(R.string.phrases_language, countries, language.frenchName),
@@ -142,7 +143,7 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
             Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     stringResource(R.string.phrases_voice_missing, language.frenchName),
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     color = TripPathColors.Ink.copy(alpha = 0.8f),
                     modifier = Modifier.weight(1f).padding(vertical = 10.dp).padding(end = 8.dp),
                 )
@@ -159,7 +160,7 @@ private fun LanguageBlock(language: PhraseLanguage, codes: List<String>, speaker
             if (noInstaller) {
                 Text(
                     stringResource(R.string.phrases_voice_settings),
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     color = TripPathColors.Ink.copy(alpha = 0.8f),
                     modifier = Modifier.padding(end = 10.dp, bottom = 12.dp),
                 )
@@ -194,14 +195,14 @@ internal fun PhraseRow(phrase: Phrase, language: PhraseLanguage, speaker: Speake
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         Column(Modifier.weight(1f)) {
-            Text(phrase.local, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+            Text(phrase.local, fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
             Text(
                 buildAnnotatedString {
                     append(phrase.french)
                     append(" · ")
                     withStyle(SpanStyle(fontStyle = FontStyle.Italic)) { append(phrase.pronunciation) }
                 },
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 color = LocalContentColor.current.copy(alpha = 0.75f),
             )
         }

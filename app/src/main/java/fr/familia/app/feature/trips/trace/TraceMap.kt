@@ -34,10 +34,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.feature.trips.map.GeoPoint
 import fr.familia.app.feature.trips.map.projectStreets
@@ -120,7 +120,7 @@ fun TraceMap(
                             .border(2.5.dp, Fam.TripBlue, CircleShape),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text("${i + 1}", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = Fam.TripNavy)
+                        Text("${i + 1}", fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = Fam.TripNavy)
                     }
                 }
             }

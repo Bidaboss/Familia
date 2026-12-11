@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.R
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.core.ui.form.FormLabel
 import fr.familia.app.feature.trips.TripPageCard
@@ -85,7 +86,7 @@ internal fun AiLabel(text: String, ai: Boolean) {
             Text(
                 stringResource(R.string.excursion_ai_mark),
                 color = Violet,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
             )
@@ -111,7 +112,7 @@ internal fun ExcursionLinkCard(link: String, onLink: (String) -> Unit, onFill: (
             Text(
                 stringResource(R.string.excursion_ai_link_title),
                 color = Violet,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.ExtraBold,
                 letterSpacing = 0.5.sp,
                 modifier = Modifier.semantics { heading() },
@@ -130,7 +131,7 @@ internal fun ExcursionLinkCard(link: String, onLink: (String) -> Unit, onFill: (
                 border = BorderStroke(1.5.dp, Fam.Edge),
                 colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = TripPathColors.Ink),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.excursion_ai_fill), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
+            ) { Text(stringResource(R.string.excursion_ai_fill), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold) }
             FormHint(stringResource(R.string.excursion_ai_never_filled))
         }
     }
@@ -157,7 +158,7 @@ internal fun ExcursionAiDialog(link: String, currency: String?, onFill: (Excursi
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.excursion_ai_title),
-                        fontSize = 24.sp,
+                        fontSize = FamSize.Large,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f).semantics { heading() },
                     )
@@ -166,10 +167,10 @@ internal fun ExcursionAiDialog(link: String, currency: String?, onFill: (Excursi
                     }
                 }
                 TripPageCard {
-                    Text(stringResource(R.string.excursion_ai_copy_title), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 6.dp).semantics { heading() })
-                    Text(stringResource(R.string.excursion_ai_copy_hint), fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.excursion_ai_copy_title), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 6.dp).semantics { heading() })
+                    Text(stringResource(R.string.excursion_ai_copy_hint), fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
                     Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().background(Color(0xFFF3F0FB), FamRadius.CardShape).padding(12.dp)) {
-                        Text(prompt, fontFamily = FontFamily.Monospace, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 6)
+                        Text(prompt, fontFamily = FontFamily.Monospace, fontSize = FamSize.Note, lineHeight = 18.sp, maxLines = 6)
                     }
                 }
                 Button(
@@ -180,7 +181,7 @@ internal fun ExcursionAiDialog(link: String, currency: String?, onFill: (Excursi
                     shape = FamRadius.Circle,
                     colors = ButtonDefaults.buttonColors(containerColor = TripPathColors.Ink, contentColor = Color.White),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.enrich_copy), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
+                ) { Text(stringResource(R.string.enrich_copy), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold) }
                 if (copied) {
                     Row(
                         Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -188,11 +189,11 @@ internal fun ExcursionAiDialog(link: String, currency: String?, onFill: (Excursi
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
                         Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = DoneGreenText, modifier = Modifier.size(20.dp))
-                        Text(stringResource(R.string.enrich_copied), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = DoneGreenText)
+                        Text(stringResource(R.string.enrich_copied), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = DoneGreenText)
                     }
                 }
                 TripPageCard {
-                    Text(stringResource(R.string.excursion_ai_paste_title), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 6.dp).semantics { heading() })
+                    Text(stringResource(R.string.excursion_ai_paste_title), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(top = 6.dp).semantics { heading() })
                     TripPageField(
                         label = stringResource(R.string.enrich_answer),
                         value = answer,
@@ -212,7 +213,7 @@ internal fun ExcursionAiDialog(link: String, currency: String?, onFill: (Excursi
                         Text(
                             stringResource(refusedText(why)),
                             color = ErrorRed,
-                            fontSize = 15.sp,
+                            fontSize = FamSize.Text,
                             fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(14.dp).semantics { liveRegion = LiveRegionMode.Polite },
                         )
@@ -230,7 +231,7 @@ internal fun ExcursionAiDialog(link: String, currency: String?, onFill: (Excursi
                     border = BorderStroke(2.dp, TripPathColors.Ink),
                     colors = ButtonDefaults.outlinedButtonColors(containerColor = Fam.Cream, contentColor = TripPathColors.Ink),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.excursion_ai_apply), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
+                ) { Text(stringResource(R.string.excursion_ai_apply), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold) }
             }
         }
     }

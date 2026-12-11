@@ -54,10 +54,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.StepType
 import fr.familia.app.core.model.Trip
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.LocalClayColors
 import fr.familia.app.core.ui.EmptyState
@@ -328,7 +328,7 @@ private fun TripReminder(trip: Trip) {
     // Fiche F2 §4: a white band 40 dp high, rounded 26, grey bold text.
     Text(
         stringResource(R.string.trip_step_in_trip, trip.title, dates),
-        style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp),
+        style = MaterialTheme.typography.bodyLarge.copy(fontSize = FamSize.Text),
         fontWeight = FontWeight.Bold,
         color = Fam.InkSoft,
         // E-64 (d): the whole line, never cut, however long the name of the trip.

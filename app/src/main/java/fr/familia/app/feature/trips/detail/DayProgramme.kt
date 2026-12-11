@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.geometry.Offset
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.frenchDate
 import java.time.LocalDate
 import androidx.compose.foundation.layout.Arrangement
@@ -231,14 +232,14 @@ private fun DayRow(
     ) {
         Column(Modifier.width(DATE_RAIL).padding(top = 6.dp).semantics(mergeDescendants = true) { contentDescription = said; heading() }) {
             Column(Modifier.background(TripPathColors.Sky).padding(2.dp)) {
-                Text(railDate(day.date), fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = RailDate, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
-                Text(stringResource(R.string.day_rail_number, day.number), fontSize = 14.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = RailNumber)
+                Text(railDate(day.date), fontSize = FamSize.Note, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = RailDate, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
+                Text(stringResource(R.string.day_rail_number, day.number), fontSize = FamSize.Note, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = RailNumber)
             }
             Box(Modifier.padding(start = RAIL_X + 1.dp - 4.5.dp, top = 6.dp).size(9.dp).clip(CircleShape).background(Knot))
             if (mark != null) {
                 Text(
                     stringResource(mark),
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.ExtraBold,
                     color = MarkInk,
                     maxLines = 1,
@@ -327,10 +328,10 @@ private fun DayChips(day: String, kinds: List<TripPlaceKind>, onAdd: (TripPlaceK
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     // As on the maquette (l'admin, 02/12): the emoji of the kind, then a tight bold 12 sp without the letter spacing of the body text.
-                    Text(chipEmoji(kind), fontSize = 14.sp, lineHeight = 16.sp, modifier = Modifier.clearAndSetSemantics {})
+                    Text(chipEmoji(kind), fontSize = FamSize.Note, lineHeight = 16.sp, modifier = Modifier.clearAndSetSemantics {})
                     Text(
                         stringResource(short),
-                        fontSize = 14.sp,
+                        fontSize = FamSize.Note,
                         lineHeight = 18.sp,
                         letterSpacing = 0.sp,
                         fontWeight = FontWeight.Bold,
@@ -407,7 +408,7 @@ internal fun placeLineDetail(place: TripPlace, kind: String, symbol: String): St
 private fun ExcursionTag(byShip: Boolean) {
     Text(
         stringResource(if (byShip) R.string.excursion_by_ship else R.string.excursion_our_way),
-        fontSize = 14.sp,
+        fontSize = FamSize.Note,
         lineHeight = 15.sp,
         fontWeight = FontWeight.Bold,
         color = if (byShip) TagViolet else TagSandInk,
@@ -429,7 +430,7 @@ internal fun KindRound(kind: TripPlaceKind) {
     Box(Modifier.size(40.dp).clip(CircleShape).background(back), contentAlignment = Alignment.Center) {
         // Récit 138: the compass of the maquette for an excursion.
         if (kind == TripPlaceKind.Excursion) {
-            Text(chipEmoji(kind), fontSize = 20.sp, modifier = Modifier.clearAndSetSemantics {})
+            Text(chipEmoji(kind), fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics {})
         } else {
             Icon(placeKindIcon(kind), contentDescription = null, tint = Ink, modifier = Modifier.size(22.dp))
         }
@@ -474,7 +475,7 @@ private fun AddButton(described: String, text: String, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Filled.Add, contentDescription = null, tint = Ink, modifier = Modifier.size(20.dp))
-        Text(text, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Ink, modifier = Modifier.padding(start = 6.dp))
+        Text(text, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Ink, modifier = Modifier.padding(start = 6.dp))
     }
 }
 
@@ -593,19 +594,19 @@ private fun WordLine(access: WordAccess, place: String, onOpen: () -> Unit) {
                     Modifier.size(28.dp).clip(CircleShape).background(WordFace).border(2.dp, Color.White, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Text(access.author.take(1).uppercase(), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    Text(access.author.take(1).uppercase(), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
                 }
             }
             Text(
                 text,
                 color = if (write) WordWriteInk else WordReadInk,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
-            Text("›", color = if (write) WordWriteInk else WordReadInk, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("›", color = if (write) WordWriteInk else WordReadInk, fontSize = FamSize.Heading, fontWeight = FontWeight.Bold)
         }
     }
 }

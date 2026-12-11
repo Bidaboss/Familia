@@ -71,6 +71,7 @@ import fr.familia.app.core.share.galleryFilmName
 import fr.familia.app.core.share.playVideo
 import fr.familia.app.core.share.playVideoUrl
 import fr.familia.app.core.share.rememberFilmDownload
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.feature.trips.photos.FilmAiSheet
 import fr.familia.app.feature.trips.photos.TripFilmPlan
@@ -182,7 +183,7 @@ private fun SectionTitle(text: String) {
     Text(
         text.uppercase(),
         color = Label,
-        fontSize = 14.sp,
+        fontSize = FamSize.Note,
         fontWeight = FontWeight.ExtraBold,
         letterSpacing = 0.84.sp,
         modifier = Modifier.padding(start = 4.dp, bottom = 8.dp).semantics { heading() },
@@ -258,8 +259,8 @@ private fun EndFilmCard(
                 Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Ink, modifier = Modifier.size(30.dp))
             }
             Column(Modifier.align(Alignment.BottomStart).padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) {
-                Text(stringResource(R.string.story_end_film_watch), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black)
-                Text(line, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.story_end_film_watch), color = Color.White, fontSize = FamSize.Text, fontWeight = FontWeight.Black)
+                Text(line, color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
             }
         }
         if (film == FilmState.Making || publishing == EndFilmPublish.Working) {
@@ -283,7 +284,7 @@ private fun EndFilmCard(
                 Text(
                     pluralStringResource(R.plurals.story_end_film_travellers, contributors.size, contributors.size),
                     color = Muted,
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.ExtraBold,
                 )
             }
@@ -296,12 +297,12 @@ private fun EndFilmCard(
                 colors = ButtonDefaults.buttonColors(containerColor = Ink, contentColor = Color.White),
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 56.dp),
             ) {
-                Text(stringResource(R.string.story_end_film_publish), fontSize = 15.sp, fontWeight = FontWeight.Black)
+                Text(stringResource(R.string.story_end_film_publish), fontSize = FamSize.Text, fontWeight = FontWeight.Black)
             }
             published != null -> Text(
                 stringResource(R.string.story_end_film_published, published.authorName),
                 color = Muted,
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.ExtraBold,
                 modifier = Modifier.padding(start = 2.dp, top = 10.dp),
             )
@@ -354,7 +355,7 @@ private fun LightButton(text: String, modifier: Modifier, onClick: () -> Unit) {
         colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = Ink),
         modifier = modifier.heightIn(min = 56.dp).padding(vertical = 4.dp),
     ) {
-        Text(text, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, lineHeight = 18.sp)
+        Text(text, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, textAlign = TextAlign.Center, lineHeight = 18.sp)
     }
 }
 
@@ -386,7 +387,7 @@ private fun StoriesStrip(stories: List<TripStory>, coverOf: (TripStory) -> Story
             }
         }
         if (onOpen != null) {
-            Text(stringResource(R.string.story_end_stories_hint), color = Label, fontSize = 14.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+            Text(stringResource(R.string.story_end_stories_hint), color = Label, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }

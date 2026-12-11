@@ -48,6 +48,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.form.StickyActionBar
@@ -102,7 +103,7 @@ internal fun TripPage(
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (subtitle != null) {
-                        Text(if (onSubtitle != null) "$subtitle ▾" else subtitle, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(if (onSubtitle != null) "$subtitle ▾" else subtitle, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 if (help != null) Surface(shape = CircleShape, color = Color.White, contentColor = TripPathColors.Ink, shadowElevation = 2.dp) { HelpButton(help) }
@@ -156,7 +157,7 @@ internal fun TripPageLink(text: String, onClick: () -> Unit, modifier: Modifier 
         colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
     ) {
         Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-        Text(text, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 4.dp))
+        Text(text, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, modifier = Modifier.padding(start = 4.dp))
     }
 }
 
@@ -180,7 +181,7 @@ internal fun TripPageField(
 ) {
     val shape = FamRadius.CardShape
     Column(modifier.fillMaxWidth()) {
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, modifier = Modifier.padding(bottom = 4.dp))
+        Text(label, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = TripPathColors.Ink, modifier = Modifier.padding(bottom = 4.dp))
         BasicTextField(
             value = value,
             onValueChange = onValueChange,
@@ -218,7 +219,7 @@ internal fun TripSearchField(label: String, value: String, onValueChange: (Strin
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        textStyle = TextStyle(fontSize = 16.sp, color = TripPathColors.Ink),
+        textStyle = TextStyle(fontSize = FamSize.Body, color = TripPathColors.Ink),
         cursorBrush = SolidColor(TripPathColors.Ink),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Search),
         modifier = modifier.fillMaxWidth().semantics { contentDescription = label },
@@ -235,7 +236,7 @@ internal fun TripSearchField(label: String, value: String, onValueChange: (Strin
             ) {
                 Icon(Icons.Outlined.Search, contentDescription = null, tint = TripPathColors.Ink)
                 Box(Modifier.weight(1f)) {
-                    if (value.isEmpty()) Text(label, fontSize = 16.sp, color = Fam.InkSoft)
+                    if (value.isEmpty()) Text(label, fontSize = FamSize.Body, color = Fam.InkSoft)
                     field()
                 }
             }

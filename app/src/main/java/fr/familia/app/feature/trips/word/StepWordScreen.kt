@@ -72,6 +72,7 @@ import fr.familia.app.core.model.TripWord
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.opensFullScreen
 import fr.familia.app.core.photo.rememberFullScreenPhotos
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.ErrorState
@@ -338,7 +339,7 @@ private fun ReadWord(state: StepWordUiState.Ready, actions: StepWordActions) {
         // A long press is a shortcut for the heart; the button under it stays, for whoever does not know it.
         Text(
             word.text,
-            fontSize = 15.sp,
+            fontSize = FamSize.Text,
             lineHeight = 21.sp,
             modifier = Modifier.fillMaxWidth().combinedClickable(
                 onClick = {},

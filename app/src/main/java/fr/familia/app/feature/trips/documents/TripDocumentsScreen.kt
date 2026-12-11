@@ -64,12 +64,12 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.ui.form.ChoiceTile
@@ -285,18 +285,18 @@ fun TripDocumentsScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             if (!allowed) {
-                Text(stringResource(R.string.documents_not_allowed), fontSize = 16.sp)
+                Text(stringResource(R.string.documents_not_allowed), fontSize = FamSize.Body)
                 return@Column
             }
-            Text(stringResource(R.string.documents_intro), fontSize = 15.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
-            Text(stringResource(R.string.documents_limits), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.7f))
+            Text(stringResource(R.string.documents_intro), fontSize = FamSize.Text, color = TripPathColors.Ink.copy(alpha = 0.8f))
+            Text(stringResource(R.string.documents_limits), fontSize = FamSize.Note, color = TripPathColors.Ink.copy(alpha = 0.7f))
             offline?.let { OfflineLine(it, onKeepOffline) }
             problem?.let { shownProblem ->
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
                     Text(
                         stringResource(problemText(shownProblem)),
                         color = DocumentRed,
-                        fontSize = 15.sp,
+                        fontSize = FamSize.Text,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.weight(1f),
                     )
@@ -309,10 +309,10 @@ fun TripDocumentsScreen(
             }
             when (state) {
                 DocumentsState.Loading -> Unit
-                DocumentsState.Failed -> Text(stringResource(R.string.documents_failed), fontSize = 16.sp)
+                DocumentsState.Failed -> Text(stringResource(R.string.documents_failed), fontSize = FamSize.Body)
                 is DocumentsState.Ready -> {
                     if (state.documents.isEmpty()) {
-                        Text(stringResource(R.string.documents_empty), fontSize = 16.sp)
+                        Text(stringResource(R.string.documents_empty), fontSize = FamSize.Body)
                     }
                     TripDocumentKind.entries.forEach { kind ->
                         val ofKind = state.documents.filter { it.kind == kind }
@@ -320,7 +320,7 @@ fun TripDocumentsScreen(
                             Text(
                                 stringResource(kindHeading(kind)),
                                 fontFamily = titleFontFamily,
-                                fontSize = 17.sp,
+                                fontSize = FamSize.Lead,
                                 fontWeight = FontWeight.Bold,
                                 modifier = Modifier.padding(top = 8.dp).semantics { heading() },
                             )
@@ -382,11 +382,11 @@ fun offlineLook(trip: Trip, meId: String, today: LocalDate, kept: Set<String>, d
 @Composable
 private fun OfflineLine(look: OfflineLook, onKeep: () -> Unit) {
     when {
-        look.reason == OfflineReason.Soon -> Text(stringResource(R.string.documents_offline_soon_hint), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
-        look.reason == OfflineReason.Kept -> Text(stringResource(R.string.documents_offline_kept_hint), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.8f))
+        look.reason == OfflineReason.Soon -> Text(stringResource(R.string.documents_offline_soon_hint), fontSize = FamSize.Note, color = TripPathColors.Ink.copy(alpha = 0.8f))
+        look.reason == OfflineReason.Kept -> Text(stringResource(R.string.documents_offline_kept_hint), fontSize = FamSize.Note, color = TripPathColors.Ink.copy(alpha = 0.8f))
         look.canKeep -> Surface(shape = FamRadius.CardShape, color = Color.White, contentColor = TripPathColors.Ink, modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                Text(stringResource(R.string.documents_offline_keep_hint), fontSize = 14.sp)
+                Text(stringResource(R.string.documents_offline_keep_hint), fontSize = FamSize.Note)
                 OutlinedButton(
                     onClick = onKeep,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
@@ -436,18 +436,18 @@ private fun DocumentRow(
                     Icon(kindIcon(document.kind), contentDescription = null, modifier = Modifier.size(20.dp))
                 }
                 Column {
-                    Text(document.title, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(document.title, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(
                         stringResource(R.string.documents_by, document.ownerName, documentDay(document.createdAt) ?: document.type.extension.uppercase()),
-                        fontSize = 14.sp,
+                        fontSize = FamSize.Note,
                         color = variant,
                     )
-                    Text(sharingText(document, faces, meId), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = variant)
+                    Text(sharingText(document, faces, meId), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = variant)
                     // Never a spinning wheel: the copy is there, or it is being prepared.
                     if (offline != null) {
                         Text(
                             stringResource(if (offline) R.string.documents_offline_ready else R.string.documents_offline_preparing),
-                            fontSize = 14.sp,
+                            fontSize = FamSize.Note,
                             fontWeight = FontWeight.Bold,
                             color = if (offline) OfflineGreen else variant,
                         )

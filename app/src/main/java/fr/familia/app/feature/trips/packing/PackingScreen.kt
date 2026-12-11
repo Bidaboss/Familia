@@ -32,11 +32,11 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -100,7 +100,7 @@ fun TripPackingScreen(
         }
         // « À prévoir » is for those who go (récit 86).
         if (!success.isParticipant) {
-            Text(stringResource(R.string.packing_followers), Modifier.padding(16.dp), fontSize = 16.sp)
+            Text(stringResource(R.string.packing_followers), Modifier.padding(16.dp), fontSize = FamSize.Body)
             return@TripPage
         }
         val needsSomeone = success.items.any { it.assigneeId == null && !it.done }
@@ -133,16 +133,16 @@ fun TripPackingScreen(
                 Text(
                     stringResource(R.string.packing_everyone),
                     fontFamily = titleFontFamily,
-                    fontSize = 17.sp,
+                    fontSize = FamSize.Lead,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.semantics { heading() },
                 )
-                Text(stringResource(R.string.packing_everyone_note), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.75f))
+                Text(stringResource(R.string.packing_everyone_note), fontSize = FamSize.Note, color = TripPathColors.Ink.copy(alpha = 0.75f))
                 TripChecklist(success.items, success.assignees, true, checklist, onPage = true)
             } else {
                 val bag = bags.bags.first { it.owner.memberId == shown }
                 if (bag.owner.isMe) {
-                    Text(stringResource(R.string.packing_private_note), fontSize = 14.sp, color = TripPathColors.Ink.copy(alpha = 0.75f))
+                    Text(stringResource(R.string.packing_private_note), fontSize = FamSize.Note, color = TripPathColors.Ink.copy(alpha = 0.75f))
                 }
                 PackingBags(PackingUiState(listOf(bag), bags.sendFailed), actions)
             }
@@ -168,10 +168,10 @@ private fun Pill(label: String, selected: Boolean, badge: Int?, onClick: () -> U
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            Text(label, fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = if (selected) Color.White else TripPathColors.Ink)
+            Text(label, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (selected) Color.White else TripPathColors.Ink)
             if (badge != null) {
                 Box(Modifier.size(24.dp).background(BadgePeach, CircleShape), contentAlignment = Alignment.Center) {
-                    Text("$badge", fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = TripPathColors.Ink)
+                    Text("$badge", fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = TripPathColors.Ink)
                 }
             }
         }

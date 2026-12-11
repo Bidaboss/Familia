@@ -5,7 +5,6 @@ import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +16,7 @@ import fr.familia.app.core.place.OpenMeteoWeather
 import fr.familia.app.core.place.PlaceWeather
 import fr.familia.app.core.place.WeatherNow
 import fr.familia.app.core.place.weatherWords
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.form.FormHint
 import fr.familia.app.feature.trips.TripTile
 import kotlinx.coroutines.delay
@@ -66,7 +66,7 @@ fun WeatherTimeLine(lat: Double, lng: Double, weather: PlaceWeather?, color: and
             instant = Instant.now()
         }
     }
-    Text(weatherLine(current, instant), fontSize = 14.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = color)
+    Text(weatherLine(current, instant), fontSize = FamSize.Note, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, color = color)
 }
 
 /** « 12 °C, couvert · 23 h 40 sur place », and the difference with France when there is one. */

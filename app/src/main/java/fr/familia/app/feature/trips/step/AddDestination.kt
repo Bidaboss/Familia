@@ -45,13 +45,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -333,7 +333,7 @@ fun AddDestinationScreen(
                 // Règle des titres (vague 2): the search screen is « Nouvelle destination »; the menu keeps « Ajouter une destination ».
                 stringResource(R.string.step_destination_new),
                 fontFamily = titleFontFamily,
-                fontSize = 22.sp,
+                fontSize = FamSize.Heading,
                 fontWeight = FontWeight.Bold,
                 color = Ink,
                 modifier = Modifier.padding(start = 12.dp).semantics { heading() },
@@ -343,7 +343,7 @@ fun AddDestinationScreen(
             value = state.query,
             onValueChange = onType,
             singleLine = true,
-            placeholder = { Text(stringResource(R.string.add_destination_search), fontSize = 16.sp) },
+            placeholder = { Text(stringResource(R.string.add_destination_search), fontSize = FamSize.Body) },
             leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null, tint = Ink, modifier = Modifier.size(24.dp)) },
             shape = FamRadius.LargeShape,
             colors = TextFieldDefaults.colors(
@@ -413,7 +413,7 @@ private fun ScaleSwitch(scale: PlaceScale, onScale: (PlaceScale) -> Unit) {
                             .padding(horizontal = 18.dp, vertical = 8.dp),
                         contentAlignment = Alignment.Center,
                     ) {
-                        Text(stringResource(label), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold, color = if (chosen) Color.White else Ink)
+                        Text(stringResource(label), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = if (chosen) Color.White else Ink)
                     }
                 }
             }
@@ -440,20 +440,20 @@ private fun ChoiceRow(choice: DestinationChoice, enabled: Boolean, onClick: () -
     ) {
         val flag = choice.countryCode?.let(::flagOf).orEmpty()
         Box(Modifier.size(28.dp).clip(CircleShape).background(Fam.Sand), contentAlignment = Alignment.Center) {
-            if (flag.isNotEmpty()) Text(flag, fontSize = 22.sp)
+            if (flag.isNotEmpty()) Text(flag, fontSize = FamSize.Heading)
         }
         // Vague 2 E: the name in bold, « région · pays » under it.
         Column(Modifier.padding(start = 12.dp, top = 8.dp, bottom = 8.dp)) {
             Text(
                 choice.name,
-                fontSize = 16.sp,
+                fontSize = FamSize.Body,
                 fontWeight = FontWeight.Bold,
                 color = Ink,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             if (subtitle.isNotEmpty()) {
-                Text(subtitle, fontSize = 14.sp, color = Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, fontSize = FamSize.Note, color = Ink.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

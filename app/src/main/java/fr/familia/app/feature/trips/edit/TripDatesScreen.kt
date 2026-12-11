@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.familyToday
@@ -201,7 +202,7 @@ fun TripDatesScreen(
                     Text(
                         title ?: stringResource(R.string.trip_dates_title),
                         fontFamily = titleFontFamily,
-                        fontSize = 24.sp,
+                        fontSize = FamSize.Large,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
@@ -222,7 +223,7 @@ fun TripDatesScreen(
                             disabledContentColor = Color.White,
                         ),
                         modifier = Modifier.heightIn(min = 56.dp),
-                    ) { Text(stringResource(R.string.trip_dates_save), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
+                    ) { Text(stringResource(R.string.trip_dates_save), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold) }
                 }
                 // Vague 2 D: « Départ » and « Retour » as two fields on a white card, the nights always under them.
                 Column(
@@ -242,7 +243,7 @@ fun TripDatesScreen(
                             nights == 0L -> stringResource(R.string.trip_dates_single_day)
                             else -> pluralStringResource(R.plurals.trip_dates_nights, nights.toInt(), nights.toInt())
                         },
-                        fontSize = 15.sp,
+                        fontSize = FamSize.Text,
                         fontWeight = FontWeight.Bold,
                         color = Ink.copy(alpha = 0.8f),
                         modifier = Modifier.padding(start = 4.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -252,7 +253,7 @@ fun TripDatesScreen(
                     DayOfWeek.entries.forEach { day ->
                         Text(
                             day.getDisplayName(TextStyle.NARROW, Locale.FRANCE),
-                            fontSize = 15.sp,
+                            fontSize = FamSize.Text,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.Center,
                             color = Ink.copy(alpha = 0.75f),
@@ -300,7 +301,7 @@ fun TripDatesScreen(
                         modifier = Modifier.heightIn(min = 56.dp),
                         colors = ButtonDefaults.textButtonColors(contentColor = Fam.Ink),
                     ) {
-                        Text(stringResource(R.string.trip_dates_clear), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline)
+                        Text(stringResource(R.string.trip_dates_clear), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, textDecoration = TextDecoration.Underline)
                     }
                 }
             }
@@ -323,10 +324,10 @@ private fun HeaderDay(label: String, day: LocalDate?, modifier: Modifier) {
             .padding(horizontal = 12.dp, vertical = 8.dp)
             .semantics(mergeDescendants = true) {},
     ) {
-        Text(label, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Ink.copy(alpha = 0.7f))
+        Text(label, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Ink.copy(alpha = 0.7f))
         Text(
             day?.format(headerDate) ?: stringResource(R.string.trip_dates_none),
-            fontSize = 16.sp,
+            fontSize = FamSize.Body,
             fontWeight = FontWeight.ExtraBold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -368,7 +369,7 @@ private fun DayCell(day: LocalDate, range: DateRange, past: Boolean, enabled: Bo
         if (isStart || isEnd) Box(Modifier.size(44.dp).background(Ends, CircleShape))
         Text(
             day.dayOfMonth.toString(),
-            fontSize = 17.sp,
+            fontSize = FamSize.Lead,
             fontWeight = FontWeight.ExtraBold,
             color = when {
                 isStart || isEnd -> Color.White

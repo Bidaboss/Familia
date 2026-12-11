@@ -53,6 +53,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.ui.rememberTick
@@ -109,7 +110,7 @@ fun TodayCard(content: TodayCardContent, modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 stringResource(R.string.trace_today_title, frenchDate(content.date, "EEE d MMMM")),
-                fontSize = 15.sp,
+                fontSize = FamSize.Text,
                 fontWeight = FontWeight.ExtraBold,
                 color = Ink,
                 modifier = Modifier.semantics { heading() },
@@ -117,7 +118,7 @@ fun TodayCard(content: TodayCardContent, modifier: Modifier = Modifier) {
             content.place?.let {
                 Text(
                     " · $it",
-                    fontSize = 14.sp,
+                    fontSize = FamSize.Note,
                     fontWeight = FontWeight.Bold,
                     color = InkSoft,
                     maxLines = 1,
@@ -181,13 +182,13 @@ internal fun TraceRow(trace: TraceSwitch) {
     ) {
         if (on) PulsingDot() else {
             Box(Modifier.size(36.dp).clip(CircleShape).background(PinBack), contentAlignment = Alignment.Center) {
-                Text("📍", fontSize = 16.sp, modifier = Modifier.clearAndSetSemantics {})
+                Text("📍", fontSize = FamSize.Body, modifier = Modifier.clearAndSetSemantics {})
             }
         }
         Column(Modifier.weight(1f).then(if (on) Modifier.semantics(mergeDescendants = true) { contentDescription = running } else Modifier.clearAndSetSemantics {})) {
             Text(
                 if (on) running else label,
-                fontSize = 15.sp,
+                fontSize = FamSize.Text,
                 fontWeight = FontWeight.ExtraBold,
                 color = if (on) RunningInk else Ink,
             )
@@ -198,7 +199,7 @@ internal fun TraceRow(trace: TraceSwitch) {
                 } else {
                     stringResource(R.string.trace_switch_subtitle)
                 },
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
                 color = if (on) RunningInk else InkSoft,
             )
@@ -249,8 +250,8 @@ private fun SeeTraceRow(onOpen: () -> Unit) {
             .padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(stringResource(R.string.trace_see_today), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold, color = Fam.TripBlue, modifier = Modifier.weight(1f))
-        Text("›", fontSize = 20.sp, fontWeight = FontWeight.Bold, color = InkSoft, modifier = Modifier.clearAndSetSemantics {})
+        Text(stringResource(R.string.trace_see_today), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Fam.TripBlue, modifier = Modifier.weight(1f))
+        Text("›", fontSize = FamSize.Figure, fontWeight = FontWeight.Bold, color = InkSoft, modifier = Modifier.clearAndSetSemantics {})
     }
 }
 
@@ -282,16 +283,16 @@ private fun PlaceRow(place: TodayPlace, onOpen: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         KindRound(place.kind)
-        Text(place.name, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(place.name, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         when {
             place.arrived -> Text(
                 stringResource(R.string.trace_today_arrived),
-                fontSize = 14.sp,
+                fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
                 color = ArrivedInk,
                 modifier = Modifier.clip(FamRadius.Circle).background(ArrivedBack).padding(horizontal = 10.dp, vertical = 4.dp),
             )
-            place.time != null -> Text(DayTrace.timeLabel(place.time.hour * 60 + place.time.minute), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = InkSoft)
+            place.time != null -> Text(DayTrace.timeLabel(place.time.hour * 60 + place.time.minute), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = InkSoft)
         }
     }
 }
@@ -316,7 +317,7 @@ fun TraceExplainSheet(exact: Boolean, onAllow: () -> Unit, onDismiss: () -> Unit
             Text(
                 stringResource(if (exact) R.string.trace_exact_title else R.string.trace_explain_title),
                 fontFamily = titleFontFamily,
-                fontSize = 24.sp,
+                fontSize = FamSize.Large,
                 fontWeight = FontWeight.Bold,
                 color = Ink,
                 modifier = Modifier.semantics { heading() },
@@ -326,7 +327,7 @@ fun TraceExplainSheet(exact: Boolean, onAllow: () -> Unit, onDismiss: () -> Unit
             } else {
                 listOf(R.string.trace_explain_line1, R.string.trace_explain_line2, R.string.trace_explain_line3)
             }
-            lines.forEach { Text(stringResource(it), fontSize = 16.sp, fontWeight = FontWeight.SemiBold, color = Ink, lineHeight = 23.sp) }
+            lines.forEach { Text(stringResource(it), fontSize = FamSize.Body, fontWeight = FontWeight.SemiBold, color = Ink, lineHeight = 23.sp) }
             Box(
                 Modifier
                     .padding(top = 6.dp)
@@ -337,13 +338,13 @@ fun TraceExplainSheet(exact: Boolean, onAllow: () -> Unit, onDismiss: () -> Unit
                     .clickable(role = Role.Button, onClick = onAllow),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.trace_explain_allow), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                Text(stringResource(R.string.trace_explain_allow), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = Color.White)
             }
             Box(
                 Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(FamRadius.Circle).clickable(role = Role.Button, onClick = onDismiss),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(R.string.trace_explain_later), fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Ink)
+                Text(stringResource(R.string.trace_explain_later), fontSize = FamSize.Text, fontWeight = FontWeight.Bold, color = Ink)
             }
             Spacer(Modifier.width(1.dp))
         }

@@ -40,12 +40,12 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.theme.FamSize
 
 /**
  * « Réglages de la carte » (fiche F7, retour E-56): a cream sheet from the bottom over the darkened
@@ -84,7 +84,7 @@ fun MapSettingsSheet(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         stringResource(R.string.trip_map_settings),
-                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = 24.sp),
+                        style = MaterialTheme.typography.headlineSmall.copy(fontSize = FamSize.Large),
                         color = SettingsInk,
                         modifier = Modifier.weight(1f).semantics { heading() },
                     )
@@ -134,7 +134,7 @@ fun MapSettingsSheet(
 
 @Composable
 private fun SectionTitle(text: String) {
-    Text(text, color = SettingsInk, fontWeight = FontWeight.Bold, fontSize = 16.sp, modifier = Modifier.semantics { heading() })
+    Text(text, color = SettingsInk, fontWeight = FontWeight.Bold, fontSize = FamSize.Body, modifier = Modifier.semantics { heading() })
 }
 
 /** A white tile of the grid, 88 dp high: its preview above, its name below; chosen = a dark border of 3 dp. */
@@ -153,7 +153,7 @@ private fun SettingTile(name: String, chosen: Boolean, modifier: Modifier, onCli
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
         preview()
-        Text(name, color = SettingsInk, fontWeight = FontWeight.ExtraBold, fontSize = 16.sp)
+        Text(name, color = SettingsInk, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body)
     }
 }
 
@@ -163,7 +163,7 @@ private fun Preview(flat: Boolean) {
         Modifier.size(44.dp).clip(FamRadius.SmallShape).background(Brush.linearGradient(listOf(Color(0xFFDCE6EC), Color(0xFFB8C7D0)))),
         contentAlignment = Alignment.Center,
     ) {
-        Text(if (flat) "2D" else "3D", color = SettingsInk, fontWeight = FontWeight.ExtraBold, fontSize = 14.sp)
+        Text(if (flat) "2D" else "3D", color = SettingsInk, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
     }
 }
 

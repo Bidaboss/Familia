@@ -63,6 +63,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
@@ -193,11 +194,11 @@ fun TripEnrichScreen(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             if (!allowed) {
-                Text(stringResource(R.string.enrich_not_allowed), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+                Text(stringResource(R.string.enrich_not_allowed), fontSize = FamSize.Body, fontWeight = FontWeight.Bold)
                 return@Column
             }
             Steps(step, canCheck = reading != null) { picked -> chosen = picked }
-            Text(stringResource(R.string.enrich_intro), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text(stringResource(R.string.enrich_intro), fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
             when (step) {
                 EnrichStep.Copy -> CopyStep(prompt) { chosen = EnrichStep.Paste }
                 EnrichStep.Paste -> PasteStep(state, onAnswer)
@@ -241,10 +242,10 @@ private fun Steps(step: EnrichStep, canCheck: Boolean, onPick: (EnrichStep) -> U
                     if (done) {
                         Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(22.dp))
                     } else {
-                        Text("${index + 1}", fontSize = 16.sp, fontWeight = FontWeight.ExtraBold, color = if (on) Color.White else TripPathColors.Ink)
+                        Text("${index + 1}", fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = if (on) Color.White else TripPathColors.Ink)
                     }
                 }
-                Text(label, fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+                Text(label, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
             }
         }
     }
@@ -265,9 +266,9 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
             Box(Modifier.size(36.dp).background(TripFormColors.IconBackground, FamRadius.SmallShape), contentAlignment = Alignment.Center) {
                 Icon(Icons.Outlined.ContentCopy, contentDescription = null, tint = TripFormColors.Icon, modifier = Modifier.size(20.dp))
             }
-            Text(stringResource(R.string.enrich_copy_title), fontFamily = titleFontFamily, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+            Text(stringResource(R.string.enrich_copy_title), fontFamily = titleFontFamily, fontSize = FamSize.Title, fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
         }
-        Text(stringResource(R.string.enrich_copy_hint), fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
+        Text(stringResource(R.string.enrich_copy_hint), fontSize = FamSize.Text, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
         Button(
             onClick = {
                 clipboard.setText(AnnotatedString(custom))
@@ -276,7 +277,7 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
             shape = FamRadius.Circle,
             colors = ButtonDefaults.buttonColors(containerColor = TripPathColors.Ink, contentColor = Color.White),
             modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 56.dp),
-        ) { Text(stringResource(R.string.enrich_copy), fontSize = 16.sp, fontWeight = FontWeight.ExtraBold) }
+        ) { Text(stringResource(R.string.enrich_copy), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold) }
         if (copied) {
             Row(
                 Modifier.padding(top = 8.dp, bottom = 6.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
@@ -284,7 +285,7 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = DoneGreen, modifier = Modifier.size(20.dp))
-                Text(stringResource(R.string.enrich_copied), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = DoneGreenText)
+                Text(stringResource(R.string.enrich_copied), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = DoneGreenText)
             }
         }
     }
@@ -302,7 +303,7 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
         } else {
             // The start of the prompt, readable, fading out (enrichir A).
             Box(Modifier.padding(top = 8.dp).fillMaxWidth().heightIn(max = 132.dp).clipToBounds()) {
-                Text(custom, fontSize = 14.sp, lineHeight = 18.sp, color = TripPathColors.Ink.copy(alpha = 0.85f), maxLines = 7)
+                Text(custom, fontSize = FamSize.Note, lineHeight = 18.sp, color = TripPathColors.Ink.copy(alpha = 0.85f), maxLines = 7)
                 Box(
                     Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(48.dp)
                         .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0f), Color.White))),
@@ -314,7 +315,7 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
             colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
             modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 56.dp),
         ) {
-            Text(stringResource(R.string.enrich_show_prompt), fontSize = 14.sp, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(R.string.enrich_show_prompt), fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
             Icon(if (open) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore, contentDescription = null, modifier = Modifier.size(20.dp))
         }
     }
@@ -325,7 +326,7 @@ private fun CopyStep(prompt: String, onNext: () -> Unit) {
         colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = TripPathColors.Ink),
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
     ) {
-        Text(stringResource(R.string.enrich_have_answer), fontSize = 15.sp, fontWeight = FontWeight.ExtraBold)
+        Text(stringResource(R.string.enrich_have_answer), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold)
         Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, contentDescription = null, modifier = Modifier.size(20.dp))
     }
 }
@@ -353,7 +354,7 @@ private fun PasteStep(state: EnrichUiState, onAnswer: (String) -> Unit) {
             Text(
                 stringResource(refusedText(refused)),
                 color = ErrorRed,
-                fontSize = 15.sp,
+                fontSize = FamSize.Text,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(14.dp).semantics { liveRegion = LiveRegionMode.Polite },
             )
@@ -368,7 +369,7 @@ private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle:
         Text(
             stringResource(R.string.enrich_check_title),
             fontFamily = titleFontFamily,
-            fontSize = 18.sp,
+            fontSize = FamSize.Title,
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(top = 6.dp, bottom = 2.dp).semantics { heading() },
         )
@@ -382,7 +383,7 @@ private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle:
                     bold = true,
                 ) { onToggle(destinationKey(d)) }
             } else {
-                Text(destination.city, fontFamily = titleFontFamily, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
+                Text(destination.city, fontFamily = titleFontFamily, fontSize = FamSize.Lead, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp).semantics { heading() })
             }
             val parentOn = !destination.isNew || destinationKey(d) in state.ticked
             destination.places.forEachIndexed { p, place ->
@@ -403,13 +404,13 @@ private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle:
             Text(
                 stringResource(R.string.enrich_skipped_title),
                 fontFamily = titleFontFamily,
-                fontSize = 17.sp,
+                fontSize = FamSize.Lead,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 6.dp, bottom = 4.dp).semantics { heading() },
             )
             reading.skipped.forEach { skip ->
                 val text = if (skip.reason == SkipReason.MissingName) stringResource(skipText(skip.reason)) else stringResource(skipText(skip.reason), skip.what)
-                Text(text, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f), modifier = Modifier.padding(vertical = 4.dp))
+                Text(text, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f), modifier = Modifier.padding(vertical = 4.dp))
             }
         }
     }
@@ -417,13 +418,13 @@ private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle:
     if (added != null) {
         Text(
             pluralStringResource(R.plurals.enrich_added, added, added),
-            fontSize = 16.sp,
+            fontSize = FamSize.Body,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
     if (state.saveFailed) {
-        Text(stringResource(R.string.enrich_save_failed), color = ErrorRed, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        Text(stringResource(R.string.enrich_save_failed), color = ErrorRed, fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -486,8 +487,8 @@ private fun Line(
             ) { Icon(placeKindIcon(kind), contentDescription = null, tint = TripPathColors.Ink, modifier = Modifier.size(20.dp)) }
         }
         Column(Modifier.padding(start = 12.dp, top = 6.dp, bottom = 6.dp)) {
-            Text(title, fontSize = 15.sp, fontWeight = if (bold) FontWeight.ExtraBold else FontWeight.Bold)
-            if (detail != null) Text(detail, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
+            Text(title, fontSize = FamSize.Text, fontWeight = if (bold) FontWeight.ExtraBold else FontWeight.Bold)
+            if (detail != null) Text(detail, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = TripPathColors.Ink.copy(alpha = 0.8f))
         }
     }
 }
