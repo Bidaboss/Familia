@@ -7,9 +7,9 @@ import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -112,8 +112,9 @@ fun rememberTraceSwitch(
 
     val live = running?.takeIf { it.tripId == tripId && it.day == today }
     // « Mon tracé du jour » once stopped: the points of today are on this phone (read again when it stops).
-    val traced by produceState(false, tripId, today, live == null) {
-        value = withContext(Dispatchers.IO) { store.points(familyId, tripId, today, memberId).isNotEmpty() }
+    var traced by remember { mutableStateOf(false) }
+    LaunchedEffect(tripId, today, live == null) {
+        traced = withContext(Dispatchers.IO) { store.points(familyId, tripId, today, memberId).isNotEmpty() }
     }
     return TraceSwitchState(
         switch = TraceSwitch(

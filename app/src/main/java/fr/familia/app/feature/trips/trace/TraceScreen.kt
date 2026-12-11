@@ -33,9 +33,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -105,14 +105,23 @@ fun TraceRoute(container: AppContainer?, currentMember: Member, tripId: String, 
     val live = running?.takeIf { it.tripId == tripId && it.day == day }
     // The points: those of this phone (they move while it runs), else those sent from another phone.
     var deleted by remember { mutableStateOf(false) }
-    val points by produceState<List<TracePoint>?>(null, live?.km, deleted) {
+    var points by remember { mutableStateOf<List<TracePoint>?>(null) }
+    LaunchedEffect(live?.km, deleted) {
         if (deleted) {
-            value = emptyList()
-            return@produceState
+            points = emptyList()
+            return@LaunchedEffect
         }
         val store = TraceStore(context)
         val local = withContext(Dispatchers.IO) { store.points(familyId, tripId, day, currentMember.id) }
-        value = if (local.isNotEmpty()) local else repository?.load(tripId, currentMember.id, day).orEmpty()
+        points = local.ifEmpty {
+            try {
+                repository?.load(tripId, currentMember.id, day).orEmpty()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                emptyList()
+            }
+        }
     }
     val summary = remember(points) { points?.let { TraceSteps.summary(it) } }
     val line = remember(points) { TraceSteps.sharedLine(points.orEmpty()) }
@@ -206,8 +215,9 @@ class TraceNames(val start: TraceName?, val steps: List<TraceName?>, val end: Tr
 private fun rememberTraceNames(summary: TraceSummary?, places: List<TripPlace>): TraceNames {
     val context = LocalContext.current
     val located = remember(places) { places.filter { it.lat != null && it.lng != null } }
-    val names by produceState(TraceNames(null, emptyList(), null), summary, located) {
-        val s = summary ?: return@produceState
+    var names by remember { mutableStateOf(TraceNames(null, emptyList(), null)) }
+    LaunchedEffect(summary, located) {
+        val s = summary ?: return@LaunchedEffect
         val locator = AndroidPlaceLocator(context)
         suspend fun nameOf(lat: Double, lng: Double): TraceName? {
             val k = TraceSteps.nearest(lat, lng, located.map { it.lat!! to it.lng!! })
@@ -217,9 +227,9 @@ private fun rememberTraceNames(summary: TraceSummary?, places: List<TripPlace>):
         }
         val start = nameOf(s.start.lat, s.start.lng)
         val end = nameOf(s.end.lat, s.end.lng)
-        value = TraceNames(start, s.steps.map { null }, end)
+        names = TraceNames(start, s.steps.map { null }, end)
         val steps = s.steps.map { nameOf(it.lat, it.lng) }
-        value = TraceNames(start, steps, end)
+        names = TraceNames(start, steps, end)
     }
     return names
 }
