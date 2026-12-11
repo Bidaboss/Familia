@@ -84,6 +84,25 @@ Google refuse d'activer des règles trop grosses, sans le dire : « Publier Fire
 - Google refuse aussi par intermittence (503 sur les règles, 429 de quota sur les fonctions, 30/11/2026) : la publication fait 6 essais espacés de 2 minutes.
 - **Un run rouge peut laisser les nouvelles règles en ligne avec les anciennes fonctions.** Pour régler ça, relance « Publier Firebase » depuis main (onglet Actions, « Run workflow ») une fois Google calmé, par exemple 15 minutes plus tard.
 
+## Contrôle de la prod (AUDIT-16)
+
+À la fin de « Publier Firebase », l'étape **Check the photos in production** lit de vraies photos de la prod avec le compte d'un membre du **foyer de test**, comme le ferait un téléphone : une photo de la gazette d'un autre membre, la couverture et une photo d'album d'un voyage qu'il suit, la photo de profil d'un autre membre (attendues lisibles), et une photo du carnet cadeaux d'un autre membre (attendue **refusée**). Le 06/12 et le 07/12, des règles Storage étaient passées par l'émulateur puis avaient cassé l'affichage en vrai.
+
+- **Coche verte** : « Contrôle de la prod : N lecture(s) conformes ».
+- **Croix rouge** : une ligne « ÉCHEC » dit quelle lecture a changé. Remets `firebase/storage.rules` (ou `firestore.rules`) de la publication précédente (onglet **Code**, le fichier, **History**, version d'avant), fusionne, puis relance « Publier Firebase ».
+- **Avertissement jaune** « Contrôle de la prod non fait » : le secret manque, ou Google a refusé de préparer le compte de test. La publication est faite quand même.
+
+Le compte de test n'a pas de mot de passe : le compte de service de la publication le crée (adresse marquée vérifiée) et s'y connecte lui-même. Il ne lit que ce qu'un membre de ce foyer peut lire, et le script refuse toute adresse qui n'est pas celle d'un membre du foyer de test. Le journal n'affiche aucun nom.
+
+### Le mettre en place, une seule fois (depuis le téléphone)
+
+1. **Le foyer de test.** Ouvre console.firebase.google.com dans Chrome, projet Familia, puis **Firestore Database**. Ouvre la collection `households`. Si un foyer porte déjà le champ `isTest` à `true`, passe à l'étape 2. Sinon, touche le foyer qui servira aux essais (ou crée-le d'abord dans l'appli, Administration, foyers), puis **Ajouter un champ** : nom `isTest`, type **boolean**, valeur **true**, **Enregistrer**. Ses membres ne reçoivent plus de notification de bienvenue, comme prévu pour le foyer de test.
+2. **Le membre de test.** Dans l'appli, Administration, ajoute un adulte dans ce foyer, par exemple « Contrôle », avec une adresse inventée qui n'est pas un vrai compte Google, par exemple `controle.familia@example.com`. Personne ne se connectera avec.
+3. **Le secret.** Sur github.com, ouvre le dépôt Familia, puis **Settings**, **Secrets and variables**, **Actions**, **New repository secret**. Nom : `SMOKE_EMAIL`. Valeur : l'adresse de l'étape 2. **Add secret**.
+4. Lance « Publier Firebase ». **Attendu :** l'étape **Check the photos in production** est verte. Si elle dit « Le rôle Administrateur Firebase Authentication manque peut-être » : console.cloud.google.com, **IAM et administration**, **IAM**, crayon sur la ligne `github-deploy`, **Ajouter un autre rôle**, **Administrateur Firebase Authentication**, **Enregistrer**, puis relance.
+
+Une lecture n'a lieu que si un tel fichier existe en prod : si le membre de test ne suit aucun voyage, les deux lectures de voyage sont sautées. Pour les avoir, ajoute-le comme suiveur d'un voyage.
+
 ## La page des liens partagés (récit 31)
 
 « Publier Firebase » publie aussi le dossier `firebase/hosting` sur Firebase Hosting, à l'adresse `https://familia-93286.web.app`. Cette page ne contient aucune donnée de la famille : elle lit seulement le type d'élément dans le lien (« Un événement de la famille ») et propose d'ouvrir l'appli. Hosting est gratuit jusqu'à 10 Go par mois, et la page pèse quelques ko.
