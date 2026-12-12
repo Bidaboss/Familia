@@ -89,7 +89,7 @@ fun guestTripOf(link: String): GuestTripDestination? {
  */
 @Composable
 fun GuestTripRoute(container: AppContainer?, currentMember: Member, familyId: String, tripId: String, onBack: () -> Unit) {
-    // Kévin 12/12: the guest sees the trip as its family does (same screen), but for what is
+    // L'admin, 12/12: the guest sees the trip as its family does (same screen), but for what is
     // personal (Valise, Documents, notes vocales, « À prévoir », stories). Its photos, films and
     // the one thread of comments open on the page of the album below.
     var album by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }

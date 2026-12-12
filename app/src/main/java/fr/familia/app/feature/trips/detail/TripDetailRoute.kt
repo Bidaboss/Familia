@@ -102,7 +102,7 @@ fun TripDetailRoute(
     // « À emporter » (récit 62): « Je m'en charge » and « Ma valise ».
     val shownChecklist = remember(viewModel) { viewModel.checklistActions(currentMember.id) }
     // The number on the round « Valise »: what is left in my bag, and the lines nobody has taken.
-    val bags by rememberPackingViewModel(container, currentMember, tripId).uiState.collectAsStateWithLifecycle()
+    val bags by rememberPackingViewModel(container?.takeIf { !asGuest }, currentMember, tripId).uiState.collectAsStateWithLifecycle()
     val packingCount = (state as? TripDetailUiState.Success)?.let { success -> packingCount(success.items, bags) } ?: 0
     val album = rememberTripAlbum(container, currentMember, tripId, asGuest)
     val context = LocalContext.current
