@@ -103,7 +103,7 @@ class WorkManagerPhotoSender(context: Context) : BackgroundPhotoSender {
             folder.deleteRecursively()
             throw e
         }
-        val input = PhotoSendData.of(photos, finish)
+        val input = withSendFamily(app, PhotoSendData.of(photos, finish))
         val tags = (finish as? PhotoSendFinish.AlbumPhoto)?.let { listOf(albumTag(it.folder, it.memberId) + it.slot) }.orEmpty()
         val request = BackgroundSends.request<PhotoSendWorker>(input, TAG, id, tags)
         WorkManager.getInstance(app).enqueueUniqueWork(id.toString(), ExistingWorkPolicy.KEEP, request).await()
@@ -150,7 +150,8 @@ class PhotoSendWorker(context: Context, params: WorkerParameters) : CoroutineWor
     override suspend fun doWork(): Result {
         val finish = PhotoSendData.finish(inputData) ?: return Result.failure()
         val paths = PhotoSendData.paths(inputData)
-        val container = (applicationContext as? FamiliaApplication)?.container ?: return Result.failure()
+        // The family the send was started in, even if another one is open now.
+        val container = (applicationContext as? FamiliaApplication)?.container?.forSend(inputData) ?: return Result.failure()
         val storage = container.photoStorage ?: return Result.failure()
         val folder = photoSendFolder(applicationContext, id.toString())
         val files = paths.flatMapIndexed { index, (photoPath, thumbnailPath) ->

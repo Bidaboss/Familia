@@ -228,7 +228,7 @@ class VideoUploadWorker(context: Context, params: WorkerParameters) : CoroutineW
         ref.metadata.await()
         true
     } catch (e: StorageException) {
-        if (e.errorCode == StorageException.ERROR_OBJECT_NOT_FOUND) false else throw e
+        if (fr.familia.app.core.photo.notThereYet(e.errorCode)) false else throw e
     }
 
     private suspend fun stillShown(upload: VideoUpload): Boolean {
