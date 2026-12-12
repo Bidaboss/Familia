@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { after, beforeEach, describe, test } from 'node:test';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore as adminFirestore } from 'firebase-admin/firestore';
-import { bucketPath, GuestMediaRefused, guestTripLinks, isGuestMedia, MAX_GUEST_PATHS } from '../src/guestMedia';
+import { bucketPath, GuestMediaRefused, guestTripLinks, guestTripPeople, isGuestMedia, MAX_GUEST_PATHS } from '../src/guestMedia';
 
 describe('guestMedia, without the emulator', () => {
   test('the files of a trip a guest may see', () => {
@@ -62,6 +62,18 @@ describe('guestMedia against the emulator', () => {
       'trips/t1/films/m1/s1_20270711.mp4': 'https://link/trips/t1/films/m1/s1_20270711.mp4',
     });
     assert.ok(!asked.some((p) => p.includes('stories')));
+  });
+
+  test('a guest gets the first name, surnom and color of the participants, nothing else', async () => {
+    await db.doc('families/f2/trips/t9').set({ title: 'Oslo', readerIds: ['x1'], participantIds: ['x1'], creatorId: 'x2', guestUids: ['uid-root'] });
+    await db.doc('families/f2/members/x1').set({ firstName: 'Ali', nickname: 'Papi', colorIndex: 3, profile: 'adult', householdId: 'h1', email: 'ali@example.com', phone: '0600000000', birthDate: '1960-01-01' });
+    await db.doc('families/f2/members/x2').set({ firstName: 'Noé', profile: 'adult', householdId: 'h2', email: 'noe@example.com' });
+    const people = await guestTripPeople({ familyId: 'f2', tripId: 't9' }, 'uid-root', db);
+    assert.deepEqual(people.map((p) => p.firstName).sort(), ['Ali', 'Noé']);
+    const ali = people.find((p) => p.id === 'x1');
+    assert.deepEqual(ali, { id: 'x1', firstName: 'Ali', nickname: 'Papi', colorIndex: 3, profile: 'adult', householdId: 'h1' });
+    await assert.rejects(guestTripPeople({ familyId: 'f2', tripId: 't9' }, 'uid-other', db), GuestMediaRefused);
+    await db.recursiveDelete(db.collection('families'));
   });
 
   test('a guest of a trip of another family gets the files of THAT family', async () => {

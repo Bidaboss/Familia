@@ -86,6 +86,12 @@ interface AppContainer {
      */
     fun guestTripPhotos(familyId: String, tripId: String): PhotoStorage? = null
 
+    /**
+     * Voyage partagé (12/12): the participants of the trip [tripId] of [familyId] that the member
+     * follows as a guest (first name, surnom, color), through the server. Empty when unavailable.
+     */
+    suspend fun guestTripPeople(familyId: String, tripId: String): List<fr.familia.app.core.model.Member> = emptyList()
+
     val authRepository: AuthRepository?
     val memberRepository: MemberRepository?
     val linkPreviewRepository: LinkPreviewRepository
@@ -355,6 +361,9 @@ class FirebaseAppContainer(
 
     override fun guestTripPhotos(familyId: String, tripId: String): PhotoStorage? =
         if (firebaseReady) GuestTripPhotoStorage.of(FirebaseFunctions.getInstance(FUNCTIONS_REGION), familyId, tripId) else null
+
+    override suspend fun guestTripPeople(familyId: String, tripId: String): List<fr.familia.app.core.model.Member> =
+        if (firebaseReady) fr.familia.app.feature.trips.guest.askGuestTripPeople(FirebaseFunctions.getInstance(FUNCTIONS_REGION), familyId, tripId) else emptyList()
 
     /** Photos of the good news and the trips, in Cloud Storage (firebase/storage.rules). */
     override val photoStorage: PhotoStorage? by lazy {

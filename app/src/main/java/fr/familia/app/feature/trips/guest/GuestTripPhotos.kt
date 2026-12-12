@@ -90,3 +90,33 @@ class GuestTripPhotoStorage(
         })
     }
 }
+
+/** The participants of a shared trip for its guest (function guestTripPeopleOf); empty on any failure. */
+suspend fun askGuestTripPeople(functions: FirebaseFunctions, familyId: String, tripId: String): List<fr.familia.app.core.model.Member> = try {
+    val result = functions.getHttpsCallable("guestTripPeopleOf").call(mapOf("familyId" to familyId, "tripId" to tripId)).await()
+    @Suppress("UNCHECKED_CAST")
+    val people = (result.getData() as? Map<String, Any?>)?.get("people") as? List<Map<String, Any?>>
+    guestPeopleOf(people.orEmpty())
+} catch (e: kotlinx.coroutines.CancellationException) {
+    throw e
+} catch (e: Exception) {
+    emptyList()
+}
+
+/** The answer of guestTripPeopleOf as members of the trip's family, without address. Pure, tested on the JVM. */
+fun guestPeopleOf(people: List<Map<String, Any?>>): List<fr.familia.app.core.model.Member> = people.mapNotNull { p ->
+    val id = p["id"] as? String ?: return@mapNotNull null
+    fr.familia.app.core.model.Member(
+        id = id,
+        firstName = p["firstName"] as? String ?: "",
+        email = null,
+        birthDate = null,
+        householdId = p["householdId"] as? String ?: "",
+        profile = fr.familia.app.core.model.MemberProfile.entries.firstOrNull { it.firestoreValue == p["profile"] } ?: fr.familia.app.core.model.MemberProfile.Adult,
+        isAdmin = false,
+        parentIds = emptyList(),
+        uid = null,
+        colorIndex = (p["colorIndex"] as? Number)?.toInt(),
+        nickname = p["nickname"] as? String,
+    )
+}

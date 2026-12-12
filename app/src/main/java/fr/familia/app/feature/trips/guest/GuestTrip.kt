@@ -89,6 +89,38 @@ fun guestTripOf(link: String): GuestTripDestination? {
  */
 @Composable
 fun GuestTripRoute(container: AppContainer?, currentMember: Member, familyId: String, tripId: String, onBack: () -> Unit) {
+    // Kévin 12/12: the guest sees the trip as its family does (same screen), but for what is
+    // personal (Valise, Documents, notes vocales, « À prévoir », stories). Its photos, films and
+    // the one thread of comments open on the page of the album below.
+    var album by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+    if (album) {
+        androidx.activity.compose.BackHandler { album = false }
+        GuestTripAlbumRoute(container, currentMember, familyId, tripId, onBack = { album = false })
+        return
+    }
+    val other = remember(container, familyId) { container?.forFamily(familyId) }
+    val guestPhotos = remember(container, familyId, tripId) { container?.guestTripPhotos(familyId, tripId) }
+    // The guest in that family: an id of their own, in no list of the trip, so nothing is theirs to change.
+    val me = remember(currentMember) { currentMember.copy(id = "guest:" + (currentMember.uid ?: currentMember.id), isAdmin = false) }
+    CompositionLocalProvider(LocalPhotoStorage provides (guestPhotos ?: other?.photoStorage ?: LocalPhotoStorage.current)) {
+        fr.familia.app.feature.trips.detail.TripDetailRoute(
+            container = other,
+            currentMember = me,
+            tripId = tripId,
+            onEditTrip = {},
+            onAddStep = {},
+            onEditStep = {},
+            onSeePhotos = { album = true },
+            onBack = onBack,
+            onOpenPhoto = { album = true },
+            guestPeople = { container?.guestTripPeople(familyId, tripId).orEmpty() },
+        )
+    }
+}
+
+/** The photos, films and the one thread of comments of a shared trip, for its guest (DEV-9). */
+@Composable
+fun GuestTripAlbumRoute(container: AppContainer?, currentMember: Member, familyId: String, tripId: String, onBack: () -> Unit) {
     val other = remember(container, familyId) { container?.forFamily(familyId) }
     val trips = other?.tripRepository
     val trip by remember(trips, tripId) { trips?.observeTrip(tripId)?.safe(null) ?: flowOf(null) }.collectAsStateWithLifecycle(null)
