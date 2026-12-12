@@ -42,6 +42,15 @@ interface PhotoStorage {
     suspend fun bytes(path: String, maxBytes: Long = SHARE_PHOTO_MAX_BYTES): ByteArray? = null
 }
 
+/**
+ * The answer of Storage to « is this file already there? » before a send, that means « no »: not
+ * found, as in the family of today, or not allowed, as under families/{fid}/ where the rule reads
+ * the file itself (missing: refused, prod 12/12, the send of a photo stuck). A send really refused
+ * still fails at the upload.
+ */
+fun notThereYet(errorCode: Int): Boolean =
+    errorCode == StorageException.ERROR_OBJECT_NOT_FOUND || errorCode == StorageException.ERROR_NOT_AUTHORIZED
+
 /** A photo of the app is about 1 Mo once compressed: 3 Mo leaves room without filling the memory. */
 const val SHARE_PHOTO_MAX_BYTES = 3_000_000L
 
@@ -106,7 +115,7 @@ class FirebasePhotoStorage(
         storage.reference.child(path).metadata.await()
         true
     } catch (e: StorageException) {
-        if (e.errorCode == StorageException.ERROR_OBJECT_NOT_FOUND) false else throw e
+        if (notThereYet(e.errorCode)) false else throw e
     }
 
     override suspend fun delete(path: String) {

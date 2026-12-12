@@ -1,9 +1,10 @@
 // Cloud Storage rules: closed by default. Each module that opens a folder adds its tests here.
 // Fictional data only.
 import { after, before, beforeEach, describe, test } from 'node:test';
+import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing';
-import { deleteObject, getBytes, ref, uploadString } from 'firebase/storage';
+import { deleteObject, getBytes, getMetadata, ref, uploadString } from 'firebase/storage';
 import { doc, setDoc, Timestamp } from 'firebase/firestore';
 import { ADMIN, ADULT, NEIGHBOUR, OTHER_ADULT, seed, STRANGER } from './helpers.mjs';
 
@@ -839,6 +840,10 @@ describe('files of another family', () => {
   });
 
   test('a member of family f2 sends and reads in its folder, a member of the root family does not read it', async () => {
+    // Before sending, the app asks whether the file is already there (a new try). Here a missing
+    // file answers « not allowed » (the rule reads resource, null for a missing file), not « not
+    // found » as at the root: FirebasePhotoStorage.exists takes both as « not there » (prod 12/12).
+    await assert.rejects(getMetadata(ref(storageAs(ONLY_F2), photo('families/f2/', 1))), (e) => e.code === 'storage/unauthorized');
     await assertSucceeds(uploadString(ref(storageAs(ONLY_F2), photo('families/f2/', 1)), 'x'.repeat(1000), 'raw', jpeg));
     await assertSucceeds(getBytes(ref(storageAs(ONLY_F2), photo('families/f2/', 1))));
     await assertSucceeds(getBytes(ref(storageAs(OTHER_F2), photo('families/f2/', 1))));
