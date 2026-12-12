@@ -14,19 +14,17 @@ import fr.familia.app.feature.events.TestFamily
 import fr.familia.app.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import java.time.Instant
 
 /**
- * A publication with photos goes in the background (AUDIT-8): the screen shows its bar from the
- * work, the same ids come back at the next try, nothing is written by the screen itself.
+ * A publication with photos goes in the background (AUDIT-8): the window closes as soon as the work
+ * has it (12/12), the gazette shows it on its way, nothing is written by the screen itself.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
 class GazetteBackgroundSendTest {
@@ -50,15 +48,9 @@ class GazetteBackgroundSendTest {
 
     private class Sender : GazetteSender {
         val started = mutableListOf<Pair<GazettePost, List<Pair<String, String>>>>()
-        val states = MutableStateFlow<BackgroundSendState?>(null)
-        val cancelled = mutableListOf<String>()
         override suspend fun start(post: GazettePost, photos: List<Pair<String, String>>, videos: List<PreparedVideo>): String {
             started += post to photos
             return "send${started.size}"
-        }
-        override fun state(sendId: String): Flow<BackgroundSendState?> = states
-        override fun cancel(sendId: String) {
-            cancelled += sendId
         }
     }
 
@@ -74,7 +66,7 @@ class GazetteBackgroundSendTest {
     )
 
     @Test
-    fun `the photos go to the background, the bar follows the work, then it is done`() = runTest {
+    fun `the photos go to the background and the window closes at once`() = runTest {
         val posts = Posts()
         val sender = Sender()
         val vm = viewModel(posts, sender)
@@ -85,44 +77,30 @@ class GazetteBackgroundSendTest {
         val (post, photos) = sender.started.single()
         assertEquals(listOf("content://a", "content://b"), photos.map { it.first })
         assertEquals(post.photoIds, photos.map { it.second })
-        // The work writes the publication, not the screen.
+        // The work writes the publication, not the screen, and the screen does not wait for it.
         assertTrue(posts.published.isEmpty())
-
-        sender.states.value = BackgroundSendState.Sending(0.6f)
-        val sending = vm.uiState.value as PostEditUiState.Editing
-        assertEquals(2, sending.sendingPhoto)
-        assertEquals(0.6f, sending.progress)
-
-        sender.states.value = BackgroundSendState.Done
         assertEquals(PostEditUiState.Done, vm.uiState.value)
     }
 
     @Test
-    fun `a failed send can be tried again with the same ids`() = runTest {
-        val sender = Sender()
-        val vm = viewModel(Posts(), sender)
-        vm.addPhotos(listOf("content://a"))
-        vm.save()
-        sender.states.value = BackgroundSendState.Failed(BackgroundSendFailure.Failed)
-        assertEquals(PostFailure.Failed, (vm.uiState.value as PostEditUiState.Editing).failure)
-
-        sender.states.value = null
-        vm.save()
-        assertEquals(2, sender.started.size)
-        assertEquals(sender.started[0].first.id, sender.started[1].first.id)
-        assertEquals(sender.started[0].first.photoIds, sender.started[1].first.photoIds)
-    }
-
-    @Test
-    fun `cancelling stops the work`() = runTest {
-        val sender = Sender()
-        val vm = viewModel(Posts(), sender)
-        vm.addPhotos(listOf("content://a"))
-        vm.save()
-        sender.states.value = BackgroundSendState.Sending(0.2f)
-        vm.cancelSending()
-        assertEquals(listOf("send1"), sender.cancelled)
-        assertNull((vm.uiState.value as PostEditUiState.Editing).sendingPhoto)
+    fun `the strip shows the live work, else the failed one still on the phone`() {
+        val failed = BackgroundSendState.Failed(BackgroundSendFailure.Failed)
+        val works = listOf(
+            // Tried again: the failed work gives way to the new one.
+            GazetteWork("a", failed), GazetteWork("a", BackgroundSendState.Sending(0.4f)),
+            // Failed, photos kept: « Réessayer ».
+            GazetteWork("b", failed),
+            // Failed then abandoned: its photos are gone.
+            GazetteWork("c", failed),
+            // Sent: nothing.
+            GazetteWork("d", failed), GazetteWork("d", BackgroundSendState.Done),
+            GazetteWork("e", BackgroundSendState.Waiting),
+        )
+        val shown = pendingSends(works) { it != "c" }
+        assertEquals(
+            listOf("a" to BackgroundSendState.Sending(0.4f), "b" to failed, "e" to BackgroundSendState.Waiting),
+            shown,
+        )
     }
 
     @Test
@@ -158,7 +136,5 @@ class GazetteBackgroundSendTest {
         assertEquals(BackgroundSendState.Done, BackgroundSends.stateOf(WorkInfo.State.SUCCEEDED, 1f, null))
         assertEquals(BackgroundSendState.Failed(BackgroundSendFailure.Refused), BackgroundSends.stateOf(WorkInfo.State.FAILED, 0f, "Refused"))
         assertEquals(BackgroundSendState.Failed(BackgroundSendFailure.Failed), BackgroundSends.stateOf(WorkInfo.State.CANCELLED, 0f, null))
-        assertEquals(1, PostEditViewModel.photoShown(0f, 3))
-        assertEquals(3, PostEditViewModel.photoShown(1f, 3))
     }
 }

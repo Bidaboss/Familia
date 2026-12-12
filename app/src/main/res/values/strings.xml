@@ -4220,6 +4220,13 @@
     <string name="feed_more">Voir plus ancien</string>
     <!-- Pull to refresh the gazette (AUDIT-8): the action TalkBack reads. -->
     <string name="feed_refresh">Actualiser</string>
+    <string name="feed_send_going">Ta publication part…</string>
+    <string name="feed_send_progress">Envoi des photos : %1$d %%. Tu peux aller où tu veux.</string>
+    <string name="feed_send_waiting">Elle partira dès que possible, même si tu changes d\'écran.</string>
+    <string name="feed_send_failed">Ta publication n\'est pas partie</string>
+    <string name="feed_send_failed_hint">Ses photos sont gardées sur ton téléphone.</string>
+    <string name="feed_send_refused">Familia a refusé ses photos.</string>
+    <string name="feed_send_remove">Retirer</string>
     <string name="feed_label_planning">Planning</string>
     <!-- The top of a card of la gazette (prototype, .fh): « Prénom » in bold, then what they did. -->
     <!-- Tuile événement compacte (04/12) : le titre n'est plus répété dans le bandeau. -->
