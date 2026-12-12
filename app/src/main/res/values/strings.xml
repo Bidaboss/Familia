@@ -4223,7 +4223,7 @@
     <string name="feed_send_going">Ta publication part…</string>
     <string name="feed_send_progress">Envoi des photos : %1$d %%. Tu peux aller où tu veux.</string>
     <string name="feed_send_waiting">Elle partira dès que possible, même si tu changes d\'écran.</string>
-    <string name="feed_send_failed">Ta publication n\'est pas partie</string>
+    <string name="feed_send_failed">Ta publication n\'est pas partie, réessaie</string>
     <string name="feed_send_failed_hint">Ses photos sont gardées sur ton téléphone.</string>
     <string name="feed_send_refused">Familia a refusé ses photos.</string>
     <string name="feed_send_remove">Retirer</string>

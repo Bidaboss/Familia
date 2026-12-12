@@ -45,7 +45,7 @@ class FeedSendsTest {
                 FeedSends(listOf(PendingGazetteSend("p1", BackgroundSendState.Failed(BackgroundSendFailure.Failed))), { retried += it }, { removed += it })
             }
         }
-        compose.onNodeWithText("Ta publication n'est pas partie").assertExists()
+        compose.onNodeWithText("Ta publication n'est pas partie, réessaie").assertExists()
         compose.onNodeWithText("Réessayer").performClick()
         compose.onNodeWithText("Retirer").performClick()
         assertEquals(listOf("p1"), retried)
