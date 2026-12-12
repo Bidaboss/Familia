@@ -8,6 +8,8 @@ import fr.familia.app.core.photo.BackgroundSendFailure
 import fr.familia.app.core.photo.BackgroundSendState
 import fr.familia.app.core.photo.BackgroundSends
 import fr.familia.app.core.photo.PhotoUploader
+import fr.familia.app.core.photo.sendFamilyOf
+import fr.familia.app.core.photo.withSendFamily
 import fr.familia.app.core.video.PreparedVideo
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.feature.events.TestFamily
@@ -101,6 +103,17 @@ class GazetteBackgroundSendTest {
             listOf("a" to BackgroundSendState.Sending(0.4f), "b" to failed, "e" to BackgroundSendState.Waiting),
             shown,
         )
+    }
+
+    @Test
+    fun `a send started in the second family stays there when tried again after a switch`() {
+        val post = GazettePost(id = "p1", authorId = "m1", authorName = "Inès", text = "Au lac", photoIds = listOf("a"))
+        // What start() keeps beside the photos: the data of the work, with the family open then.
+        val kept = withSendFamily(GazetteSendData.of(post, emptyList()), "f2").toByteArray()
+        // « Réessayer » later, another family open meanwhile: the work reads the family from what was kept.
+        val again = androidx.work.Data.fromByteArray(kept)
+        assertEquals("f2", sendFamilyOf(again))
+        assertEquals(post, GazetteSendData.post(again))
     }
 
     @Test
