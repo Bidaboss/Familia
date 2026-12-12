@@ -78,6 +78,9 @@ import fr.familia.app.core.ui.SkeletonFeed
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.core.viewas.ViewAsContainer
+import fr.familia.app.feature.feed.publish.PendingGazetteSend
+import fr.familia.app.feature.feed.publish.WorkManagerGazetteSender
 import fr.familia.app.feature.yearago.rememberYearAgoMemory
 import java.time.Instant
 import kotlinx.coroutines.delay
@@ -101,6 +104,10 @@ class FeedState(
     val refreshing: Boolean = false,
     /** Goes up at each pull: the photos that could not load try again ([LocalPhotoRetry]). */
     val refreshCount: Int = 0,
+    /** The publications of this phone on their way (12/12), shown at the top of the gazette. */
+    val sends: List<PendingGazetteSend> = emptyList(),
+    val onRetrySend: (String) -> Unit = {},
+    val onAbandonSend: (String) -> Unit = {},
 )
 
 /** The brown of « ＋ Publier » (brief §3: « brun très foncé, texte clair »). */
@@ -154,6 +161,12 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
     var seenAt by remember(me.id) { mutableStateOf(prefs.seenAt(me.id)) }
     // Read only in « Voir comme » (récit 67).
     val readOnly = LocalViewAs.current.viewed != null
+    // The publications sent in the background (12/12): none in « Voir comme », nor without Firebase.
+    val sender = remember(container, readOnly) {
+        container?.photoStorage?.takeIf { container !is ViewAsContainer && !readOnly }?.let { WorkManagerGazetteSender(context.applicationContext) }
+    }
+    val sends by remember(sender) { sender?.pending() ?: flowOf(emptyList()) }.collectAsStateWithLifecycle(emptyList())
+    val sendScope = rememberCoroutineScope()
     return FeedState(
         cards = cards,
         context = family?.let { FeedContext(me, it, today, readOnly) },
@@ -166,6 +179,9 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
         onRefresh = viewModel::refresh,
         refreshing = refreshing,
         refreshCount = refreshCount,
+        sends = sends,
+        onRetrySend = { id -> sender?.let { sendScope.launch { runCatching { it.retry(id) } } } },
+        onAbandonSend = { id -> sender?.let { sendScope.launch { runCatching { it.abandon(id) } } } },
         onSeen = {
             val at = Instant.now()
             seenAt = at
@@ -242,7 +258,7 @@ fun FeedList(
     val openDay = fr.familia.app.feature.planning.LocalOpenPlanningOn.current.takeIf { !context.readOnly }
     val scope = rememberCoroutineScope()
     val topGone by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
-    val itemKeys = feedItemKeys(top != null, cards, state.canLoadMore)
+    val itemKeys = feedItemKeys(top != null, cards, state.canLoadMore, hasSends = state.sends.isNotEmpty())
     LaunchedEffect(itemKeys, restoring) {
         if (!restoring) return@LaunchedEffect
         anchorIndex(itemKeys, anchorKey)?.let { index ->
@@ -321,6 +337,9 @@ fun FeedList(
         verticalArrangement = Arrangement.spacedBy(10.dp),
     ) {
         top?.let { item(key = FEED_TOP_KEY) { it() } }
+        if (state.sends.isNotEmpty()) {
+            item(key = FEED_SENDS_KEY) { FeedSends(state.sends, state.onRetrySend, state.onAbandonSend) }
+        }
         if (cards.isEmpty()) {
             item(key = FEED_EMPTY_KEY) {
                 Text(
@@ -455,6 +474,7 @@ private fun GrowingCard(
 }
 
 private const val FEED_TOP_KEY = "top"
+private const val FEED_SENDS_KEY = "sends"
 private const val FEED_EMPTY_KEY = "empty"
 private const val FEED_MORE_KEY = "more"
 private const val FEED_DAY_TYPE = "day"
@@ -469,8 +489,9 @@ internal const val ANCHOR_WAIT_MS = 15_000L
 internal fun feedDayKey(day: java.time.LocalDate): String = "day-$day"
 
 /** The keys of the items of [FeedList], in their order: the same as its LazyColumn. */
-internal fun feedItemKeys(hasTop: Boolean, cards: List<FeedCard>, canLoadMore: Boolean): List<String> = buildList {
+internal fun feedItemKeys(hasTop: Boolean, cards: List<FeedCard>, canLoadMore: Boolean, hasSends: Boolean = false): List<String> = buildList {
     if (hasTop) add(FEED_TOP_KEY)
+    if (hasSends) add(FEED_SENDS_KEY)
     if (cards.isEmpty()) add(FEED_EMPTY_KEY)
     feedDays(cards).forEach { (day, onDay) ->
         add(feedDayKey(day))

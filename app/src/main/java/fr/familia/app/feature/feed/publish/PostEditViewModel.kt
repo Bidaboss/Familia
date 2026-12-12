@@ -9,7 +9,6 @@ import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.model.GazettePost
 import fr.familia.app.core.model.gazetteMentionCandidates
 import fr.familia.app.core.model.PostPlace
-import fr.familia.app.core.photo.BackgroundSendState
 import fr.familia.app.core.photo.PhotoRefusedException
 import fr.familia.app.core.place.PlaceLocator
 import fr.familia.app.core.photo.PhotoUploader
@@ -29,7 +28,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
@@ -83,9 +81,6 @@ class PostEditViewModel(
 
     /** The videos already reduced, by their URI, so a retry does not reduce them again. */
     private val preparedVideos = mutableMapOf<String, PreparedVideo>()
-
-    /** The send in the background being followed, for « Annuler l'envoi ». */
-    private var backgroundSend: String? = null
 
     init {
         viewModelScope.launch {
@@ -234,8 +229,6 @@ class PostEditViewModel(
         if (!current.isNew || (current.preparingVideo == null && (current.sendingPhoto ?: 0) == 0)) return
         sending?.cancel()
         sending = null
-        backgroundSend?.let { background?.cancel(it) }
-        backgroundSend = null
         state.value = current.copy(sendingPhoto = null, preparingVideo = null, progress = null, failure = null)
     }
 
@@ -312,10 +305,11 @@ class PostEditViewModel(
                 // The same ids at the next try: what already arrived is not sent again.
                 s.form.photos.zip(draft.photoIds).forEach { (uri, photoId) -> sentPhotos[uri] = photoId }
                 state.value = sendingState(s, 1, 0f)
-                val sendId = sender.start(draft, s.form.photos.zip(draft.photoIds), prepared).also { backgroundSend = it }
+                sender.start(draft, s.form.photos.zip(draft.photoIds), prepared)
                 // The reduced videos are the work's now: they leave the phone once sent, even if this screen goes.
                 preparedVideos.clear()
-                return followBackground(s, sender, sendId, total)
+                // The window closes at once (l'admin, 12/12): the gazette shows the publication on its way.
+                return PostEditUiState.Done
             }
             s.form.photos.zip(draft.photoIds).forEachIndexed { index, (uri, photoId) ->
                 if (sentPhotos[uri] == photoId) return@forEachIndexed
@@ -342,31 +336,6 @@ class PostEditViewModel(
         } catch (e: IOException) {
             failed(s, PostFailure.PhotoUnreadable)
         } catch (e: Exception) {
-            failed(s, PostFailure.Failed)
-        }
-    }
-
-    /**
-     * Shows the bar of a publication sent in the background until it has arrived. Leaving the screen
-     * or closing the app never stops it: the work goes on, and writes the publication at the end.
-     */
-    private suspend fun followBackground(s: PostEditUiState.Editing, sender: GazetteSender, sendId: String, total: Int): PostEditUiState {
-        val end = sender.state(sendId)
-            .onEach { st ->
-                when (st) {
-                    is BackgroundSendState.Sending -> state.value = sendingState(s, photoShown(st.progress, total), st.progress)
-                    BackgroundSendState.Waiting -> {
-                        val current = state.value as? PostEditUiState.Editing ?: s
-                        state.value = sendingState(s, current.sendingPhoto ?: 1, current.progress).copy(offline = !isOnline.first())
-                    }
-                    else -> Unit
-                }
-            }
-            .first { it is BackgroundSendState.Done || it is BackgroundSendState.Failed }
-        backgroundSend = null
-        return if (end is BackgroundSendState.Done) {
-            PostEditUiState.Done
-        } else {
             failed(s, PostFailure.Failed)
         }
     }
@@ -403,9 +372,6 @@ class PostEditViewModel(
         s.form.mentionIds.filter { id -> s.candidates.any { it.id == id } }.sorted().take(GazettePost.MENTIONS_MAX)
 
     internal companion object {
-        /** The photo « n sur total » the bar names, for [progress] of all the photos. */
-        fun photoShown(progress: Float, total: Int): Int = ((progress * total).toInt() + 1).coerceIn(1, total.coerceAtLeast(1))
-
         const val WRITE_TIMEOUT_MS = 10_000L
         const val DEFI_READ_MS = 3_000L
         const val ONLINE_RETRIES = 2
