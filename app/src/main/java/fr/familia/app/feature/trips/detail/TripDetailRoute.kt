@@ -78,20 +78,33 @@ fun TripDetailRoute(
     onOpenMoney: ((String) -> Unit)? = null,
     /** « Stories » (récit 142); [share]: « Ma story » opens at once. */
     onOpenStories: ((share: Boolean) -> Unit)? = null,
+    /**
+     * Voyage partagé (12/12): the trip of another family seen by one of its guests, the same screen
+     * read only. [container] is that family's, [currentMember] stands for the guest (in no list of
+     * the trip), [guestPeople] names the participants. Nothing personal: no Valise, Documents,
+     * notes vocales, stories, « À prévoir » nor IA.
+     */
+    guestPeople: (suspend () -> List<fr.familia.app.core.model.Member>)? = null,
 ) {
+    val asGuest = guestPeople != null
     val viewModel: TripDetailViewModel = viewModel(
-        key = "trip-$tripId",
+        key = if (asGuest) "guest-trip-$tripId" else "trip-$tripId",
         factory = viewModelFactory {
-            initializer { TripDetailViewModel(container?.tripRepository, container?.memberRepository, currentMember.id, tripId) }
+            initializer {
+                TripDetailViewModel(
+                    container?.tripRepository, container?.memberRepository, currentMember.id, tripId,
+                    guest = currentMember.takeIf { asGuest }, guestPeople = guestPeople,
+                )
+            }
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     // « À emporter » (récit 62): « Je m'en charge » and « Ma valise ».
     val shownChecklist = remember(viewModel) { viewModel.checklistActions(currentMember.id) }
     // The number on the round « Valise »: what is left in my bag, and the lines nobody has taken.
-    val bags by rememberPackingViewModel(container, currentMember, tripId).uiState.collectAsStateWithLifecycle()
+    val bags by rememberPackingViewModel(container?.takeIf { !asGuest }, currentMember, tripId).uiState.collectAsStateWithLifecycle()
     val packingCount = (state as? TripDetailUiState.Success)?.let { success -> packingCount(success.items, bags) } ?: 0
-    val album = rememberTripAlbum(container, currentMember, tripId)
+    val album = rememberTripAlbum(container, currentMember, tripId, asGuest)
     val context = LocalContext.current
     val say = LocalSay.current
     val photos by album.uiState.collectAsStateWithLifecycle()
@@ -127,7 +140,7 @@ fun TripDetailRoute(
         shown?.takeIf { it.isParticipant }?.let { currentStay(tripTimeline(it.trip, it.steps), it.today) }
     }
     // Notes vocales (récit 104, partie 3b): under each destination; recorded from « Ajout rapide ».
-    val voiceRepo = container?.tripVoiceNoteRepository
+    val voiceRepo = container?.tripVoiceNoteRepository?.takeIf { !asGuest }
     val voiceNotes by remember(voiceRepo, tripId) {
         voiceRepo?.observe(tripId)
             ?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
@@ -325,7 +338,7 @@ fun TripDetailRoute(
     androidx.compose.runtime.CompositionLocalProvider(LocalRoadRoutes provides sharedRoadRoutes) {
     val page = pageStay
     // Récit 142: « 📷 Stories » and the story of today (écran A), from the stories of the trip and my photos of today.
-    val storyRepository = container?.tripStoryRepository
+    val storyRepository = container?.tripStoryRepository?.takeIf { !asGuest }
     val tripStories by remember(storyRepository, tripId) { storyRepository?.observe(tripId) ?: kotlinx.coroutines.flow.flowOf(emptyList()) }
         .collectAsStateWithLifecycle(initialValue = emptyList())
     val seenStories by remember(context) { fr.familia.app.feature.trips.story.StorySeen.observe(context) }.collectAsStateWithLifecycle()
@@ -429,9 +442,9 @@ fun TripDetailRoute(
         onClearArrival = viewModel::clearArrival,
         onBack = onBack,
         checklist = shownChecklist,
-        onOpenPacking = onOpenPacking,
-        onOpenDocuments = onOpenDocuments?.takeIf { shown?.isParticipant == true && container?.tripDocumentRepository != null },
-        onOpenEnrich = onOpenEnrich?.takeIf { shown?.isParticipant == true && container?.tripPlaceRepository != null },
+        onOpenPacking = onOpenPacking?.takeIf { !asGuest },
+        onOpenDocuments = onOpenDocuments?.takeIf { !asGuest && shown?.isParticipant == true && container?.tripDocumentRepository != null },
+        onOpenEnrich = onOpenEnrich?.takeIf { !asGuest && shown?.isParticipant == true && container?.tripPlaceRepository != null },
         // Pastille « À savoir » (03/12): the same screens as the page of a destination.
         onOpenAbout = onOpenAbout,
         stories = storiesEntry,

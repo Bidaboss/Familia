@@ -1,5 +1,7 @@
 package fr.familia.app.feature.trips.photos
 
+import fr.familia.app.core.album.AlbumRights
+import kotlinx.coroutines.flow.map
 import fr.familia.app.core.video.AndroidVideoPublisher
 import fr.familia.app.core.viewas.ViewAsContainer
 import androidx.compose.foundation.layout.Arrangement
@@ -52,17 +54,22 @@ import fr.familia.app.core.photo.backgroundPhotoSender
 
 /** The album of [tripId], for the trip view and for « Voir les photos ». */
 @Composable
-fun rememberTripAlbum(container: AppContainer?, currentMember: Member, tripId: String): AlbumPhotosViewModel {
+fun rememberTripAlbum(container: AppContainer?, currentMember: Member, tripId: String, asGuest: Boolean = false): AlbumPhotosViewModel {
     val app = LocalContext.current.applicationContext
     return viewModel(
-    key = "trip-album-$tripId",
+    key = if (asGuest) "guest-trip-album-$tripId" else "trip-album-$tripId",
     factory = viewModelFactory {
         initializer {
             val trips = container?.tripRepository
             val members = container?.memberRepository
             AlbumPhotosViewModel(
                 photos = container?.albumPhotoRepository,
-                rights = if (trips != null && members != null) tripAlbumRights(trips, members, tripId, currentMember.id) else null,
+                rights = when {
+                    // Voyage partagé (12/12): a guest of another family looks, never adds (its family is not theirs).
+                    asGuest -> trips?.let { repo -> repo.observeTrip(tripId).map { AlbumRights(me = currentMember, canAdd = false, canManage = false) } }
+                    trips != null && members != null -> tripAlbumRights(trips, members, tripId, currentMember.id)
+                    else -> null
+                },
                 uploader = container?.photoUploader,
                 storage = container?.photoStorage,
                 currentMemberId = currentMember.id,

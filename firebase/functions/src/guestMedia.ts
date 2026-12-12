@@ -92,3 +92,37 @@ export async function guestTripLinks(
   }));
   return links;
 }
+
+/** A participant of a trip as its guests see them: no address, phone or birth date. */
+export interface GuestTripPerson { id: string; firstName: string; nickname: string | null; colorIndex: number | null; profile: string; householdId: string }
+
+/**
+ * The participants of the trip [tripId] of [familyId] (and its creator), for the guest [uid]: their
+ * first name, surnom and color, so the guest's screen of the trip names them as the family's does.
+ * Refused when the call is malformed or [uid] does not follow the trip.
+ */
+export async function guestTripPeople(
+  input: { familyId?: unknown; tripId?: unknown },
+  uid: string | null | undefined,
+  db: Firestore = adminFirestore(),
+): Promise<GuestTripPerson[]> {
+  const { familyId, tripId } = input ?? {};
+  if (!uid || !isId(familyId) || !isId(tripId)) throw new GuestMediaRefused('invalid');
+  const trip = await db.doc(bucketPath(familyId, `trips/${tripId}`)).get();
+  const guests = trip.get('guestUids');
+  if (!trip.exists || !Array.isArray(guests) || !guests.includes(uid)) throw new GuestMediaRefused('not a guest');
+  const participants = trip.get('participantIds');
+  const ids = [...new Set([...(Array.isArray(participants) ? participants : []), trip.get('creatorId')])]
+    .filter((id): id is string => isId(id))
+    .slice(0, 30);
+  if (ids.length === 0) return [];
+  const docs = await db.getAll(...ids.map((id) => db.doc(bucketPath(familyId, `members/${id}`))));
+  return docs.filter((d) => d.exists).map((d) => ({
+    id: d.id,
+    firstName: String(d.get('firstName') ?? ''),
+    nickname: typeof d.get('nickname') === 'string' ? d.get('nickname') : null,
+    colorIndex: typeof d.get('colorIndex') === 'number' ? d.get('colorIndex') : null,
+    profile: String(d.get('profile') ?? 'adult'),
+    householdId: String(d.get('householdId') ?? ''),
+  }));
+}

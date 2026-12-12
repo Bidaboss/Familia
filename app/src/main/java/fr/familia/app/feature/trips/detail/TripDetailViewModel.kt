@@ -91,6 +91,13 @@ class TripDetailViewModel(
     private val tripId: String,
     private val writeTimeoutMillis: Long = 4_000,
     private val today: Flow<LocalDate> = currentDayFlow(),
+    /**
+     * Voyage partagé (12/12): the trip seen by a follower from another family, read only. Its family
+     * is unknown to them: [guestPeople] names the participants (the server), [guest] stands for them
+     * (an id of its own, in no list of the trip), and « À prévoir » stays the family's.
+     */
+    private val guest: Member? = null,
+    private val guestPeople: (suspend () -> List<Member>)? = null,
 ) : ViewModel() {
 
     private val attempt = MutableStateFlow(0)
@@ -102,10 +109,16 @@ class TripDetailViewModel(
             if (trips == null || members == null) {
                 flowOf(TripDetailUiState.Missing) // Firebase not configured (previews).
             } else {
+                val items = if (guest != null) flowOf(emptyList()) else trips.observeItems(tripId)
+                val family = if (guest != null) {
+                    kotlinx.coroutines.flow.flow { emit(Family(emptyList(), guestPeople?.invoke().orEmpty() + guest)) }
+                } else {
+                    members.observeFamily()
+                }
                 combine(
                     trips.observeTrip(tripId),
-                    combine(trips.observeSteps(tripId), trips.observeItems(tripId)) { steps, items -> steps to items },
-                    members.observeFamily(),
+                    combine(trips.observeSteps(tripId), items) { steps, list -> steps to list },
+                    family,
                     today,
                     sendFailed,
                 ) { trip, (steps, items), family, day, failed -> state(trip, steps, items, family, day, failed) }
@@ -234,13 +247,13 @@ class TripDetailViewModel(
         day: LocalDate,
         failed: Boolean,
     ): TripDetailUiState {
-        val current = family.members.firstOrNull { it.id == currentMemberId }
+        val current = guest ?: family.members.firstOrNull { it.id == currentMemberId }
         if (trip == null || current == null) return TripDetailUiState.Missing
         me = current
         return TripDetailUiState.Success(
             trip = trip,
             participants = firstNames(trip.participantIds, family),
-            followers = trip.readerIds.count { id -> family.members.any { it.id == id } },
+            followers = trip.readerIds.count { id -> guest != null || family.members.any { it.id == id } },
             steps = steps,
             canManage = canManageTrip(trip, current, family),
             isParticipant = isParticipant(trip, current),
@@ -251,7 +264,7 @@ class TripDetailViewModel(
             assignees = trip.participantIds.mapNotNull { id -> family.members.firstOrNull { it.id == id } }
                 .map { ItemAssignee(it.id, it.firstName) }
                 .sortedBy { it.name.lowercase() },
-            canShare = family.members.all { it.id in trip.readerIds },
+            canShare = guest == null && family.members.all { it.id in trip.readerIds },
             people = trip.participantIds.mapNotNull { id -> family.members.firstOrNull { it.id == id } },
             households = family.households,
             severalHouseholds = hasSeveralHouseholds(trip.participantIds.mapNotNull { id -> family.members.firstOrNull { it.id == id } }),

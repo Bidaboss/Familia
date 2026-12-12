@@ -15,7 +15,7 @@ import { catchUpTravelPlaceCopies, syncTravelPlaceCopies } from './travelPlaces'
 import { sendDepartureReminders } from './departures';
 import { type Deleted, type DeletedAuth, runParts, type Updated, type UpdatedAuth } from './triggerParts';
 import { HttpsError as CallError, onCall, onRequest } from 'firebase-functions/v2/https';
-import { GuestMediaRefused, guestTripLinks } from './guestMedia';
+import { GuestMediaRefused, guestTripLinks, guestTripPeople } from './guestMedia';
 import { beforeUserCreated, HttpsError } from 'firebase-functions/v2/identity';
 import { mayCreateAccount, NOT_IN_FAMILY } from './signupGate';
 import { adoptPendingGuest, dropGuests, guestsChanged, guestsToDrop, moveOldGuestFields, pendingGuestAllowed, pendingMemberId } from './tripGuests';
@@ -1355,6 +1355,18 @@ export const guestTripMediaLinks = onCall(async (request) => {
   } catch (e) {
     if (e instanceof GuestMediaRefused) throw new CallError('permission-denied', 'Ce voyage ne vous est plus partagé.');
     console.error('guestTripMediaLinks', e);
+    throw new CallError('internal', 'Réessayez plus tard.');
+  }
+});
+
+// Voyage partagé (12/12): the participants of a shared trip, named on the guest's screen of the
+// trip as in its family (guestMedia.ts): first name, surnom and color only.
+export const guestTripPeopleOf = onCall(async (request) => {
+  try {
+    return { people: await guestTripPeople(request.data ?? {}, request.auth?.uid) };
+  } catch (e) {
+    if (e instanceof GuestMediaRefused) throw new CallError('permission-denied', 'Ce voyage ne vous est plus partagé.');
+    console.error('guestTripPeopleOf', e);
     throw new CallError('internal', 'Réessayez plus tard.');
   }
 });
