@@ -16,6 +16,8 @@ import fr.familia.app.core.photo.BackgroundSendState
 import fr.familia.app.core.photo.BackgroundSends
 import fr.familia.app.core.photo.PhotoEncoder
 import fr.familia.app.core.photo.PhotoRefusedException
+import fr.familia.app.core.photo.forSend
+import fr.familia.app.core.photo.withSendFamily
 import fr.familia.app.core.video.PreparedVideo
 import fr.familia.app.core.video.VideoUpload
 import fr.familia.app.core.video.VideoUploads
@@ -137,7 +139,7 @@ class WorkManagerGazetteSender(context: Context) : GazetteSender {
             thumbnail.writeBytes(small)
             photo.writeBytes(big)
         }
-        val request = BackgroundSends.request<GazettePublishWorker>(GazetteSendData.of(post, videos), TAG)
+        val request = BackgroundSends.request<GazettePublishWorker>(withSendFamily(app, GazetteSendData.of(post, videos)), TAG)
         // REPLACE: a try cancelled before gives way to this one, which skips what already arrived.
         WorkManager.getInstance(app).enqueueUniqueWork(workName(post.id), ExistingWorkPolicy.REPLACE, request).await()
         return request.id.toString()
@@ -166,7 +168,8 @@ class GazettePublishWorker(context: Context, params: WorkerParameters) : Corouti
 
     override suspend fun doWork(): Result {
         val post = GazetteSendData.post(inputData) ?: return Result.failure()
-        val container = (applicationContext as? FamiliaApplication)?.container ?: return Result.failure()
+        // The family the publication was written in, even if another one is open now.
+        val container = (applicationContext as? FamiliaApplication)?.container?.forSend(inputData) ?: return Result.failure()
         val storage = container.photoStorage ?: return Result.failure()
         val posts = container.gazettePostRepository ?: return Result.failure()
         val folder = gazetteSendFolder(applicationContext, post.id)
@@ -194,6 +197,7 @@ class GazettePublishWorker(context: Context, params: WorkerParameters) : Corouti
                 VideoUploads.enqueue(
                     applicationContext,
                     VideoUpload(video.video, video.thumbnail, post.videoPath(videoId), post.thumbnailPath(videoId), "gazettePosts/${post.id}"),
+                    container.openFamilyId,
                 )
             }
             folder.deleteRecursively()

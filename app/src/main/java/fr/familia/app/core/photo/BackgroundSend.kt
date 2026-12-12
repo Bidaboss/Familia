@@ -82,3 +82,25 @@ object BackgroundSends {
         )
     }
 }
+
+/**
+ * Plusieurs familles: the family a background send belongs to, the one open when it started. The
+ * app restarts on another family when one switches: a send still running, or tried again later,
+ * keeps writing in ITS family, never in the one open by then (the gazette stays étanche).
+ */
+internal const val SEND_FAMILY = "sendFamilyId"
+
+/** [data] with the family open now, read from the app's container. */
+internal fun withSendFamily(context: android.content.Context, data: androidx.work.Data): androidx.work.Data =
+    withSendFamily(data, (context.applicationContext as? fr.familia.app.FamiliaApplication)?.container?.openFamilyId)
+
+/** [data] with [family] (null: none, a send of the open family as before). Pure, tested on the JVM. */
+internal fun withSendFamily(data: androidx.work.Data, family: String?): androidx.work.Data =
+    androidx.work.Data.Builder().putAll(data).apply { family?.let { putString(SEND_FAMILY, it) } }.build()
+
+/** The family of a send, null for a send started before it was recorded. */
+internal fun sendFamilyOf(data: androidx.work.Data): String? = data.getString(SEND_FAMILY)
+
+/** The container of the family of a send ([data]); the open one for a send of before. */
+internal fun fr.familia.app.core.data.AppContainer.forSend(data: androidx.work.Data): fr.familia.app.core.data.AppContainer? =
+    sendFamilyOf(data)?.let { forFamily(it) } ?: this
