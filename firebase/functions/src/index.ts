@@ -18,7 +18,7 @@ import { HttpsError as CallError, onCall, onRequest } from 'firebase-functions/v
 import { GuestMediaRefused, guestTripLinks, guestTripPeople } from './guestMedia';
 import { beforeUserCreated, HttpsError } from 'firebase-functions/v2/identity';
 import { mayCreateAccount, NOT_IN_FAMILY } from './signupGate';
-import { adoptPendingGuest, dropGuests, guestsChanged, guestsToDrop, moveOldGuestFields, pendingGuestAllowed, pendingMemberId } from './tripGuests';
+import { adoptIfSignedIn, adoptPendingGuest, dropGuests, guestsChanged, guestsToDrop, moveOldGuestFields, pendingGuestAllowed, pendingMemberId } from './tripGuests';
 import { getFirestore as adminFirestore } from 'firebase-admin/firestore';
 import { CARD_FIELDS, syncCard, syncPhoto } from './cardSync';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
@@ -880,7 +880,13 @@ export const onTripGuestDetailWritten = onDocumentWritten('trips/{tripId}/guests
   // A member without the app yet waits here (m-{memberId}), off the trip, until their first sign-in.
   const waiting = pendingMemberId(event.params.uid);
   if (waiting !== null) {
-    if (!(await pendingGuestAllowed(data, waiting, String(event.data.after.get('familyId') ?? '')))) await event.data.after.ref.delete();
+    const familyId = String(event.data.after.get('familyId') ?? '');
+    if (!(await pendingGuestAllowed(data, waiting, familyId))) {
+      await event.data.after.ref.delete();
+      return;
+    }
+    // Bug 13/12: that member may already have the app there; then they follow at once.
+    await adoptIfSignedIn(adminFirestore(), event.data.after.ref, waiting, familyId);
     return;
   }
   const uids = Array.isArray(data.guestUids) ? data.guestUids : [];

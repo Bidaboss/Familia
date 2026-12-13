@@ -7,7 +7,7 @@ import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore as adminFirestore } from 'firebase-admin/firestore';
 import { asFamily, inFamilyOf, servedFamily } from '../src/familyScope';
 import type { Notice } from '../src/logic';
-import { adoptPendingGuest, dropGuests, GUESTS, guestsByFamily, guestsChanged, guestsToDrop, moveOldGuestFields, notifyTripGuests, pendingGuestAllowed, pendingMemberId } from '../src/tripGuests';
+import { adoptIfSignedIn, adoptPendingGuest, dropGuests, GUESTS, guestsByFamily, guestsChanged, guestsToDrop, moveOldGuestFields, notifyTripGuests, pendingGuestAllowed, pendingMemberId } from '../src/tripGuests';
 import { guestName, guestThreadTrip } from '../src/gazetteNotices';
 
 describe('tripGuests, without the emulator', () => {
@@ -133,6 +133,26 @@ describe('tripGuests against the emulator', () => {
     assert.deepEqual((await db.doc('trips/t3').get()).get('guestUids'), ['uid-ali', 'uid-lou']);
     assert.deepEqual((await db.doc(`trips/t3/${GUESTS}/uid-lou`).get()).data(), { name: 'Lou', familyId: 'f2' });
     assert.equal((await db.doc(`trips/t3/${GUESTS}/m-lou`).get()).exists, false);
+  });
+
+  test('bug 13/12: a waiting line for a member who already has the app there follows at once', async () => {
+    await db.doc('families/f2/members/lou').set({ firstName: 'Lou', profile: 'adult', uid: 'uid-lou' });
+    await db.doc('families/f2/members/zoe').set({ firstName: 'Zoé', profile: 'adult', uid: null });
+    await db.doc('trips/t4').set({ creatorId: 'sam', guestUids: ['uid-ali'] });
+    await db.doc(`trips/t4/${GUESTS}/m-lou`).set({ name: 'Lou', familyId: 'f2' });
+    await db.doc(`trips/t4/${GUESTS}/m-zoe`).set({ name: 'Zoé', familyId: 'f2' });
+    assert.equal(await adoptIfSignedIn(db, db.doc(`trips/t4/${GUESTS}/m-lou`), 'lou', 'f2'), true);
+    // Zoé has no account yet: she keeps waiting for her first sign-in.
+    assert.equal(await adoptIfSignedIn(db, db.doc(`trips/t4/${GUESTS}/m-zoe`), 'zoe', 'f2'), false);
+    assert.deepEqual((await db.doc('trips/t4').get()).get('guestUids'), ['uid-ali', 'uid-lou']);
+    assert.deepEqual((await db.doc(`trips/t4/${GUESTS}/uid-lou`).get()).data(), { name: 'Lou', familyId: 'f2' });
+    assert.equal((await db.doc(`trips/t4/${GUESTS}/m-lou`).get()).exists, false);
+    assert.equal((await db.doc(`trips/t4/${GUESTS}/m-zoe`).get()).exists, true);
+    // The same from inside another family (the twin of a trip of f2), for someone of today's family.
+    await db.doc('families/f2/trips/t5').set({ creatorId: 'ali', guestUids: [] });
+    await db.doc(`families/f2/trips/t5/${GUESTS}/m-noe`).set({ name: 'Noé', familyId: 'racine' });
+    assert.equal(await asFamily('f2', () => adoptIfSignedIn(db, db.doc(`families/f2/trips/t5/${GUESTS}/m-noe`), 'noe', 'racine')), true);
+    assert.deepEqual((await db.doc('families/f2/trips/t5').get()).get('guestUids'), ['uid-noe']);
   });
 
   test('inFamilyOf racine leaves the scope of another family', async () => {

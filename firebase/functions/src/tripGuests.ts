@@ -165,6 +165,26 @@ export async function pendingGuestAllowed(trip: { creatorId?: unknown }, memberI
 }
 
 /**
+ * Bug 13/12: a waiting line written for a member who ALREADY has an account in their family (the
+ * phone of the creator read the list before their sign-in, or from its copy) never became a follower:
+ * the adoption only runs at the first sign-in, already past. So the line is adopted at once when
+ * that member is linked. [line] is trips/{t}/guests/m-{memberId}; returns true when adopted.
+ */
+export async function adoptIfSignedIn(db: Firestore, line: DocumentReference, memberId: string, familyId: string): Promise<boolean> {
+  const uid = await inFamilyOf(familyId, async () => (await getFirestore().collection('members').doc(memberId).get()).get('uid'));
+  if (typeof uid !== 'string' || uid === '') return false;
+  const trip = line.parent.parent;
+  if (!trip) return false;
+  const name = String((await line.get()).get('name') ?? '').slice(0, 40);
+  const batch = db.batch();
+  batch.set(trip.collection(GUESTS).doc(uid), { name, familyId });
+  batch.update(trip, { guestUids: FieldValue.arrayUnion(uid) });
+  batch.delete(line);
+  await batch.commit();
+  return true;
+}
+
+/**
  * [memberId] of the family being served just linked the account [uid]: each trip of another family
  * where they wait becomes one they follow. Returns how many trips. [db] is the unscoped database.
  */
