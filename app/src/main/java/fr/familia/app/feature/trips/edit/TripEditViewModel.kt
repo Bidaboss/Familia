@@ -143,7 +143,7 @@ class TripEditViewModel(
         if (groups.isEmpty()) return
         original?.let { trip -> original = trip.copy(guests = (trip.guests + pending).distinctBy { it.uid }) }
         val known = original?.guests.orEmpty().map { it.uid }.toSet()
-        val ticked = groups.flatMap { it.people }.filter { it.uid in known }.map { it.memberId }.toSet()
+        val ticked = tickedGuests(groups.flatMap { it.people }, known)
         guestChoices = groups.flatMap { it.people }
         if (initialForm.guestIds != ticked) {
             val wasInitial = state.form == initialForm
@@ -295,7 +295,16 @@ internal fun String?.toDate(): LocalDate? = this?.takeIf { it.isNotEmpty() }?.le
  * those it already had that this phone was not offered (another family it cannot read), kept.
  */
 internal fun tripGuests(ticked: Set<String>, choices: List<GuestChoice>, before: List<fr.familia.app.core.model.TripGuest>): List<fr.familia.app.core.model.TripGuest> {
-    val offered = choices.map { it.uid }.toSet()
+    // Bug 13/12: a member offered with their account may still have a waiting line (m-{id}) from
+    // before: it is theirs, so it goes with the choice made now instead of staying apart for ever.
+    val offered = choices.flatMap { listOf(it.uid, fr.familia.app.core.model.pendingGuestId(it.memberId)) }.toSet()
     val chosen = choices.filter { it.memberId in ticked }.map { fr.familia.app.core.model.TripGuest(it.uid, it.name, it.familyId) }
     return (chosen + before.filter { it.uid !in offered }).distinctBy { it.uid }
 }
+
+/**
+ * The members of [choices] to tick: those whose account follows the trip ([known]), and (bug 13/12)
+ * those still waiting there under m-{memberId} although they have the app since.
+ */
+internal fun tickedGuests(choices: List<GuestChoice>, known: Set<String>): Set<String> =
+    choices.filter { it.uid in known || fr.familia.app.core.model.pendingGuestId(it.memberId) in known }.map { it.memberId }.toSet()

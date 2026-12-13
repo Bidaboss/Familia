@@ -11,6 +11,7 @@ import fr.familia.app.feature.trips.list.withOtherFamilies
 import fr.familia.app.feature.trips.list.withGuestTrips
 import fr.familia.app.feature.trips.edit.GuestChoice
 import fr.familia.app.feature.trips.edit.tripGuests
+import fr.familia.app.feature.trips.edit.tickedGuests
 import fr.familia.app.core.model.TripGuest
 import fr.familia.app.core.model.pendingGuestId
 import fr.familia.app.core.data.guestFields
@@ -94,6 +95,18 @@ class TripsFamiliesTest {
         // Only real accounts on the trip: the waiting line alone gives no guestUids.
         assertEquals(listOf("u1"), guestFields(trip.copy(guests = listOf(TripGuest("u1", "Léo", "f2"), waiting)), isNew = true)["guestUids"])
         assertNull(guestFields(trip.copy(guests = listOf(waiting)), isNew = true)["guestUids"])
+    }
+
+    @Test
+    fun `a member who waited and has the app since is ticked and follows by their account`() {
+        // Bug 13/12: Ana waited under m-m3, then signed in; the phone now offers her account u3.
+        val waiting = TripGuest(pendingGuestId("m3"), "Ana", "f2")
+        val choices = listOf(GuestChoice("m1", "u1", "Léo", "f2"), GuestChoice("m3", "u3", "Ana", "f2"))
+        assertEquals(setOf("m3"), tickedGuests(choices, setOf(waiting.uid)))
+        // Saved: her account follows, her old waiting line does not stay apart.
+        assertEquals(listOf(TripGuest("u3", "Ana", "f2")), tripGuests(setOf("m3"), choices, listOf(waiting)))
+        // Unticked: nothing of her stays.
+        assertEquals(emptyList<TripGuest>(), tripGuests(emptySet(), choices, listOf(waiting)))
     }
 
     @Test
