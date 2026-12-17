@@ -567,7 +567,16 @@ Serveur : le rappel de la veille (`dayBeforeReminder`) ajoute « Tu apportes : �
 | `date` | texte `AAAA-MM-JJ` | Le jour de l'événement, suivi quand il change. L'appli lit les listes dont la date est aujourd'hui ou plus tard : la carte quitte la gazette le lendemain |
 | `lines`, `taken` | nombres | Lignes de la liste, et lignes prises |
 | `firstAt` | horodatage | Quand la première ligne a été ajoutée : la place de la carte dans la gazette, qui ne remonte pas d'elle-même |
+| `announced` | booléen | La notification unique de la liste est partie (10 minutes après la première ligne) |
+| `pending`, `hasPending` | liste de `{ kind, label, memberId }` (50 au plus), booléen | Ce que les invités ont fait depuis le dernier résumé de l'organisateur (pris, plus moi, rajouté) |
+| `summaryAt` | horodatage | Le dernier résumé de l'organisateur : un par heure au plus |
+| `j2Done`, `resurfacedAt` | booléen, horodatage | Le rappel de J-2 est fait ; s'il restait des choses libres, la carte remonte une fois à `resurfacedAt` |
 | `updatedAt` | horodatage serveur | |
+
+Notifications (`sendBringNotices`, dans `arrivalReminder` tous les quarts d'heure, sans nouvelle tâche planifiée), jamais pour ce qu'on a fait soi-même :
+- une seule à la création, 10 minutes après la première ligne (les lignes ajoutées entre-temps comptées), à ceux qui ont répondu « Je viens » ou « Peut-être » et ont l'appli, sauf ceux qui ont écrit les lignes : « Raclette du 26 déc. : qui apporte quoi ? » ; la nuit attend 8 h (`deliver`) ;
+- à l'organisateur, un résumé au plus par heure : « 3 sur 7 pris », qui apporte quoi, ce qui a été rajouté, les « Plus moi » ;
+- à J-2 dès 9 h, s'il reste des choses libres : la carte remonte une fois (`resurfacedAt`) et ceux qui ont dit « Je viens » sans rien prendre (organisateur exclu) reçoivent « il reste n choses à apporter » (canal Rappels).
 
 Serveur : `onBringWritten` (`events/{eventId}/bring/{itemId}`) réécrit le document à chaque ligne ajoutée, prise, libérée ou retirée, et le supprime avec la dernière ligne ; `onEventUpdated` reporte une nouvelle date ; la suppression de l'événement le supprime.
 

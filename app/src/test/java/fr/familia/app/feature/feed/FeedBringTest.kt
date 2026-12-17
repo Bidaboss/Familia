@@ -57,4 +57,14 @@ class FeedBringTest {
         val events = FakeEvents(listOf(TestFamily.event("old", TestFamily.admin)))
         assertTrue(BringFeedSource(bring, events, null, "adult1") { true }.cards(window).first().isEmpty())
     }
+
+    @Test
+    fun `at J-2 a list with something free comes back up once, where the server put it`() = runTest {
+        val events = FakeEvents(listOf(TestFamily.event("soon", TestFamily.admin)))
+        val born = window.since.minusSeconds(3_600)
+        val back = now.minusSeconds(600)
+        val bring = FakeBring().apply { lists.value = listOf(list("soon", LocalDate.of(2026, 12, 22), born).copy(resurfacedAt = back)) }
+        val cards = BringFeedSource(bring, events, null, "adult1") { true }.cards(window).first()
+        assertEquals(listOf(back), cards.map { it.at })
+    }
 }
