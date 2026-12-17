@@ -549,11 +549,26 @@ Une chose à apporter à l'événement. Visible dans l'événement une fois le m
 | `authorId` | `memberId` | Qui a ajouté la ligne |
 | `takerId`, `takerName` | `memberId` et texte, ou null | Qui s'en charge, et son prénom à ce moment-là ; null tant que la ligne est libre |
 | `recipeId` | texte (1 à 64), facultatif | Une recette du carnet jointe à l'ajout (« Joindre une recette », module `recipes`). Absent sans recette ; ne change plus ensuite |
+| `many` | booléen, facultatif | « Plusieurs personnes peuvent en apporter » (récit 155). Fixé à l'ajout, ne change plus. Absent : une seule personne |
+| `takerIds` | liste de `memberId` (30 au plus), avec `many` | Ceux qui l'apportent ; `takerId` et `takerName` restent null. Comptée prise dès le premier |
 | `createdAt`, `updatedAt` | horodatage serveur | |
 
-Droits : tous les membres avec l'appli (enfants compris) lisent, ajoutent une ligne (libre ou prise par eux) et prennent une ligne libre. Une ligne prise se libère par celui qui l'a prise, l'auteur de la ligne, ou ceux qui gèrent l'événement (« Modifier »). La ligne se retire par son auteur ou ceux qui gèrent l'événement.
+Droits : tous les membres avec l'appli (enfants compris) lisent, ajoutent une ligne (libre ou prise par eux) et prennent une ligne libre, pour eux ou pour un enfant dont ils répondent (« Pour qui ? », récit 155 : `takerName` est alors le prénom de l'enfant). Une ligne prise se libère par celui qui l'a prise (ou son adulte), l'auteur de la ligne, ou ceux qui gèrent l'événement (« Modifier »). Sur une ligne « plusieurs possibles », chacun s'ajoute ou se retire (lui ou son enfant), un à la fois ; l'auteur et ceux qui gèrent l'événement retirent n'importe qui. La ligne se retire par son auteur ou ceux qui gèrent l'événement. Répondre « Je viens » avant de prendre est une règle de l'écran, pas des règles Firestore.
 
-Serveur : le rappel de la veille (`dayBeforeReminder`) ajoute « Tu apportes : … » quand le module est allumé, et prévient aussi celui qui a pris une ligne sans avoir répondu « Je viens » (pas s'il a dit non). La liste part avec l'événement ; ce qu'un membre retiré avait pris redevient libre (`releaseBringOf`, index `bring.takerId` en groupe de collections).
+Serveur : le rappel de la veille (`dayBeforeReminder`) ajoute « Tu apportes : … » quand le module est allumé (chacun des preneurs d'une ligne « plusieurs possibles » aussi), et prévient aussi celui qui a pris une ligne sans avoir répondu « Je viens » (pas s'il a dit non). La liste part avec l'événement ; ce qu'un membre retiré avait pris redevient libre, et il quitte les preneurs des lignes « plusieurs possibles » (`releaseBringOf`, index `bring.takerId` et `bring.takerIds` en groupe de collections).
+
+### `bringLists/{eventId}` (« À apporter » dans la gazette, récit 155)
+
+Écrit par les fonctions seulement (`functions/src/bringLists.ts`), lu par les membres de la famille. Un document par événement qui a au moins une ligne : la carte « À apporter » de la gazette naît avec la première ligne. Une autre famille a les siens sous `families/{fid}/bringLists/`.
+
+| Champ | Type | Description |
+|---|---|---|
+| `date` | texte `AAAA-MM-JJ` | Le jour de l'événement, suivi quand il change. L'appli lit les listes dont la date est aujourd'hui ou plus tard : la carte quitte la gazette le lendemain |
+| `lines`, `taken` | nombres | Lignes de la liste, et lignes prises |
+| `firstAt` | horodatage | Quand la première ligne a été ajoutée : la place de la carte dans la gazette, qui ne remonte pas d'elle-même |
+| `updatedAt` | horodatage serveur | |
+
+Serveur : `onBringWritten` (`events/{eventId}/bring/{itemId}`) réécrit le document à chaque ligne ajoutée, prise, libérée ou retirée, et le supprime avec la dernière ligne ; `onEventUpdated` reporte une nouvelle date ; la suppression de l'événement le supprime.
 
 ### `events/{eventId}/comments/{commentId}` (commentaires, PRD, récit 28)
 

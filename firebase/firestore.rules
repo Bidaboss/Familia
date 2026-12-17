@@ -588,18 +588,39 @@ service cloud.firestore {
       return fp('events/' + eventId);
     }
 
+    // A line is taken at creation by its author only. « Plusieurs possibles » (récit 155): many is
+    // set once, the line then keeps its takers in takerIds and never a takerId.
     function isBringTaker(b) {
-      return (b.takerId == null && b.takerName == null)
-        || (b.takerId == myMemberId() && b.takerName == me().firstName);
+      return b.get('many', false) == false
+          ? (b.takerId == null && b.takerName == null)
+            || (b.takerId == myMemberId() && b.takerName == me().firstName)
+          : b.many == true && b.takerId == null && b.takerName == null
+            && b.takerIds in [[], [myMemberId()]];
     }
 
     // recipeId (optional): a recipe of the book joined when the line is added. It never changes after,
     // since an update touches only the taker fields.
     function isValidBring(b) {
-      return only(b, ['label', 'authorId', 'takerId', 'takerName', 'createdAt', 'updatedAt', 'recipeId'])
+      return only(b, ['label', 'authorId', 'takerId', 'takerName', 'createdAt', 'updatedAt', 'recipeId', 'many', 'takerIds'])
         && b.label.size() <= 60
         && (!('recipeId' in b) || (b.recipeId is string && b.recipeId.size() <= 64))
+        && b.get('takerIds', []).size() <= 30
         && b.updatedAt == request.time;
+    }
+
+    // The line's author and those who manage the event free a line for anyone.
+    function freesBring(eventId) {
+      return wasByMe('authorId') || canManage(get(eventPath(eventId)).data);
+    }
+
+    // « Plusieurs possibles »: one taker more or one less, a member or a child they answer for
+    // (« Pour qui ? »); the author and those who manage the event take anyone off.
+    function changesBringTakers(eventId, before, after) {
+      let added = after.size() > before.size();
+      let moved = added ? after.removeAll(before) : before.removeAll(after);
+      return moved.size() == 1
+        && after.size() - before.size() in [1, -1]
+        && (canAnswerFor(moved[0]) || (!added && freesBring(eventId)));
     }
 
     match /{f=**}/events/{eventId}/bring/{itemId} {
@@ -612,21 +633,28 @@ service cloud.firestore {
         && isNow('createdAt')
         && isBringTaker(nd());
 
-      // Take a free line, or let go of one: the taker, the line's author or those who manage the event.
+      // Take a free line, for oneself or a child one answers for (« Pour qui ? », récit 155), or let
+      // go of one: its taker or their adult, the line's author or those who manage the event.
       allow update: if isMember()
         && isValidBring(nd())
-        && changedOnly(['takerId', 'takerName', 'updatedAt'])
-        && ((resource.data.takerId == null
-             && byMe('takerId')
-             && myName('takerName'))
-            || (resource.data.takerId != null
-                && nd().takerId == null && nd().takerName == null
-                && (wasByMe('takerId')
-                    || wasByMe('authorId')
-                    || canManage(get(eventPath(eventId)).data))));
+        && (resource.data.get('many', false) == false
+            ? changedOnly(['takerId', 'takerName', 'updatedAt'])
+              && ((resource.data.takerId == null
+                   && canAnswerFor(nd().takerId)
+                   && nd().takerName == mdoc(nd().takerId).firstName)
+                  || (resource.data.takerId != null
+                      && nd().takerId == null && nd().takerName == null
+                      && (canAnswerFor(resource.data.takerId) || freesBring(eventId))))
+            : changedOnly(['takerIds', 'updatedAt'])
+              && changesBringTakers(eventId, resource.data.takerIds, nd().takerIds));
 
-      allow delete: if isMember()
-        && (wasByMe('authorId') || canManage(get(eventPath(eventId)).data));
+      allow delete: if isMember() && freesBring(eventId);
+    }
+
+    // « À apporter » dans la gazette (récit 155): one document per event that has a list, written
+    // by the functions (functions/src/bringLists.ts).
+    match /{f=**}/bringLists/{eventId} {
+      allow read: if isMember();
     }
 
     // --- On y va ensemble (PRD, récit 52) ----------------------------------------------------------
