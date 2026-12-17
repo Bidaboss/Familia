@@ -1,5 +1,7 @@
 package fr.familia.app.feature.events.edit
 
+import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -13,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -128,10 +129,13 @@ internal fun RepeatSection(
         }
     }
     if (picking && date != null) {
-        AlertDialog(
-            onDismissRequest = { picking = false },
-            title = { Text(stringResource(R.string.event_repeat)) },
-            text = {
+        FamConfirmDialog(
+            title = stringResource(R.string.event_repeat),
+            confirm = stringResource(R.string.action_ok),
+            dismiss = null,
+            onConfirm = { picking = false },
+            onDismiss = { picking = false },
+            content = {
                 Column(
                     Modifier.selectableGroup().verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -150,7 +154,6 @@ internal fun RepeatSection(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { picking = false }) { Text(stringResource(R.string.action_ok)) } },
         )
     }
 }
@@ -225,12 +228,12 @@ private fun EndSection(form: EventForm, invalid: Boolean, onChange: ((EventForm)
         DatePickerDialog(
             onDismissRequest = { datePicker = false },
             confirmButton = {
-                TextButton(onClick = {
+                FamDialogButton(stringResource(R.string.action_ok), onClick = {
                     pickerState.selectedDateMillis?.let { millis -> onChange { it.copy(end = RepeatEnd.OnDay(millis.toUtcDate())) } }
                     datePicker = false
-                }) { Text(stringResource(R.string.action_ok)) }
+                }, strong = true)
             },
-            dismissButton = { TextButton(onClick = { datePicker = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = { datePicker = false }) },
         ) { DatePicker(state = pickerState) }
     }
 }
@@ -261,7 +264,7 @@ internal fun SeriesScopeDialog(
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
+        dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = onDismiss) },
     )
 }
 
