@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.detail
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,16 +20,13 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -161,20 +159,14 @@ internal fun MyWishDetail(
         }
     }
     if (confirmRemove) {
-        AlertDialog(
-            onDismissRequest = { confirmRemove = false },
-            title = { Text(stringResource(R.string.wish_detail_remove_title, item.title)) },
-            text = { Text(stringResource(R.string.wish_detail_remove_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirmRemove = false; onRemove() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.wish_detail_remove_confirm), color = WishLook.Remove, fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmRemove = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.wish_detail_keep), fontWeight = FontWeight.Bold)
-                }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.wish_detail_remove_title, item.title),
+            body = stringResource(R.string.wish_detail_remove_body),
+            confirm = stringResource(R.string.dialog_remove_wish),
+            dismiss = stringResource(R.string.wish_detail_keep),
+            danger = true,
+            onConfirm = { confirmRemove = false; onRemove() },
+            onDismiss = { confirmRemove = false },
         )
     }
 }

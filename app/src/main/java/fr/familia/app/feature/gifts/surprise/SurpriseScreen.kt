@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.surprise
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -19,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.CardGiftcard
@@ -27,7 +27,6 @@ import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.StarOutline
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
@@ -40,7 +39,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -230,18 +228,12 @@ private fun DayCard(name: String, onOffered: () -> Unit) {
         }
     }
     if (asking) {
-        AlertDialog(
-            onDismissRequest = { asking = false },
-            title = { Text(stringResource(R.string.surprise_offered_confirm_title, name)) },
-            text = { Text(stringResource(R.string.surprise_offered_confirm_body, name)) },
-            confirmButton = {
-                TextButton(onClick = { asking = false; onOffered() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.surprise_offered_action))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { asking = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.surprise_offered_confirm_title, name),
+            body = stringResource(R.string.surprise_offered_confirm_body, name),
+            confirm = stringResource(R.string.surprise_offered_action),
+            onConfirm = { asking = false; onOffered() },
+            onDismiss = { asking = false },
         )
     }
 }

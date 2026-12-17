@@ -1,5 +1,7 @@
 package fr.familia.app.feature.gifts.surprise
 
+import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -21,7 +22,6 @@ import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.Celebration
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -29,19 +29,15 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -61,12 +57,8 @@ import fr.familia.app.core.model.ageOn
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
@@ -113,14 +105,14 @@ fun SurpriseEditScreen(
     val hasChanges = editing?.hasChanges == true
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
-        AlertDialog(
-            onDismissRequest = { confirmLeave = false },
-            title = { Text(stringResource(R.string.event_leave_title)) },
-            text = { Text(stringResource(R.string.event_leave_body)) },
-            confirmButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.member_leave_keep)) } },
-            dismissButton = {
-                TextButton(onClick = { confirmLeave = false; onBack() }) { Text(stringResource(R.string.member_leave_discard)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.trip_leave_title),
+            body = stringResource(R.string.trip_leave_body),
+            confirm = stringResource(R.string.dialog_leave_discard),
+            dismiss = stringResource(R.string.trip_leave_keep),
+            danger = true,
+            onConfirm = { confirmLeave = false; onBack() },
+            onDismiss = { confirmLeave = false },
         )
     }
     val suggested = editing?.let { suggestedTitle(it.form, it.beneficiary) }.orEmpty()
@@ -334,12 +326,12 @@ private fun DateField(date: LocalDate?, error: String?, onPick: (LocalDate) -> U
         DatePickerDialog(
             onDismissRequest = { picker = false },
             confirmButton = {
-                TextButton(onClick = {
+                FamDialogButton(stringResource(R.string.action_ok), onClick = {
                     pickerState.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                     picker = false
-                }) { Text(stringResource(R.string.action_ok)) }
+                }, strong = true)
             },
-            dismissButton = { TextButton(onClick = { picker = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = { picker = false }) },
         ) { DatePicker(state = pickerState) }
     }
 }
@@ -349,16 +341,14 @@ private fun DeleteButton(title: String, enabled: Boolean, onDelete: () -> Unit) 
     var confirm by rememberSaveable { mutableStateOf(false) }
     FormDeleteButton(stringResource(R.string.surprise_delete), onClick = { confirm = true }, enabled = enabled)
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.surprise_delete_title, title.trim())) },
-            text = { Text(stringResource(R.string.surprise_delete_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; onDelete() }) {
-                    Text(stringResource(R.string.event_delete_confirm), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.action_keep)) } },
+        FamConfirmDialog(
+            title = stringResource(R.string.surprise_delete_title, title.trim()),
+            body = stringResource(R.string.surprise_delete_body),
+            confirm = stringResource(R.string.dialog_delete_surprise),
+            dismiss = stringResource(R.string.action_keep),
+            danger = true,
+            onConfirm = { confirm = false; onDelete() },
+            onDismiss = { confirm = false },
         )
     }
 }

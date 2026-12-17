@@ -1,11 +1,10 @@
 package fr.familia.app.feature.gifts.notebook
 
+import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.SkeletonList
-import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -35,11 +34,8 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,17 +60,12 @@ import fr.familia.app.core.model.GiftStatus
 import fr.familia.app.core.model.NotebookEntry
 import fr.familia.app.core.model.NotebookOccasion
 import fr.familia.app.core.model.NotebookSource
-import fr.familia.app.core.theme.ClayTint
-import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
-import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -367,20 +358,19 @@ private fun BudgetDialog(name: String, initial: Double?, onConfirm: (Double?) ->
         },
         confirmButton = {
             // An empty field removes the budget.
-            TextButton(
+            FamDialogButton(
+                stringResource(R.string.dialog_save_budget),
                 onClick = { if (text.isBlank()) onConfirm(null) else amount?.let(onConfirm) },
                 enabled = text.isBlank() || amount != null,
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.action_ok)) }
+                strong = true,
+            )
         },
         dismissButton = {
             Row {
                 if (initial != null) {
-                    TextButton(onClick = { onConfirm(null) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.notebook_remove_budget))
-                    }
+                    FamDialogButton(stringResource(R.string.notebook_remove_budget), onClick = { onConfirm(null) }, danger = true)
                 }
-                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
+                FamDialogButton(stringResource(R.string.action_cancel), onClick = onDismiss)
             }
         },
     )

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.surprise
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,14 +19,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Remove
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledIconButton
@@ -128,40 +127,22 @@ internal fun Results(state: SurpriseUiState.Ready, actions: SurpriseActions, tab
     }
     val toRemove = state.results.firstOrNull { it.proposal.id == removing }
     if (toRemove != null) {
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text(stringResource(R.string.surprise_remove_title, toRemove.proposal.title)) },
-            text = {
-                Text(
-                    stringResource(
-                        if (toRemove.proposal.kind == ProposalKind.Wish) R.string.surprise_remove_wish_body else R.string.surprise_remove_idea_body,
-                        name,
-                    ),
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = { actions.onRemove(toRemove, true); removing = null }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.surprise_remove_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { removing = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.surprise_remove_title, toRemove.proposal.title),
+            body = stringResource(if (toRemove.proposal.kind == ProposalKind.Wish) R.string.surprise_remove_wish_body else R.string.surprise_remove_idea_body, name),
+            confirm = stringResource(R.string.dialog_remove_proposal),
+            danger = true,
+            onConfirm = { actions.onRemove(toRemove, true); removing = null },
+            onDismiss = { removing = null },
         )
     }
     if (declining) {
-        AlertDialog(
-            onDismissRequest = { declining = false },
-            title = { Text(stringResource(R.string.surprise_decline_title)) },
-            text = { Text(stringResource(R.string.surprise_decline_body)) },
-            confirmButton = {
-                TextButton(onClick = { actions.onDecline(); declining = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.surprise_decline_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { declining = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.surprise_decline_title),
+            body = stringResource(R.string.surprise_decline_body),
+            confirm = stringResource(R.string.surprise_decline_confirm),
+            onConfirm = { actions.onDecline(); declining = false },
+            onDismiss = { declining = false },
         )
     }
 }

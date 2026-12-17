@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.notebook
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -7,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -15,37 +15,28 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CardGiftcard
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.GiftOccasion
@@ -54,10 +45,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.theme.themeBackground
-import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FormSubmitButton
 import fr.familia.app.core.ui.GlassCard
@@ -74,7 +62,6 @@ import fr.familia.app.feature.gifts.item.Label
 import fr.familia.app.feature.gifts.item.LinkField
 import fr.familia.app.feature.gifts.item.LinkPreviewCard
 import fr.familia.app.feature.gifts.item.PhotoField
-import fr.familia.app.feature.gifts.item.Round
 import fr.familia.app.feature.gifts.item.WhiteField
 import fr.familia.app.feature.gifts.item.normalizeLink
 import fr.familia.app.feature.gifts.item.shownPhoto
@@ -104,16 +91,14 @@ fun NotebookIdeaScreen(
     val leave: () -> Unit = { if (hasChanges) confirmLeave = true else onBack() }
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
-        AlertDialog(
-            onDismissRequest = { confirmLeave = false },
-            title = { Text(stringResource(R.string.event_leave_title)) },
-            text = { Text(stringResource(R.string.event_leave_body)) },
-            confirmButton = { TextButton(onClick = { confirmLeave = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.member_leave_keep)) } },
-            dismissButton = {
-                TextButton(onClick = { confirmLeave = false; onBack() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.member_leave_discard))
-                }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.trip_leave_title),
+            body = stringResource(R.string.trip_leave_body),
+            confirm = stringResource(R.string.dialog_leave_discard),
+            dismiss = stringResource(R.string.trip_leave_keep),
+            danger = true,
+            onConfirm = { confirmLeave = false; onBack() },
+            onDismiss = { confirmLeave = false },
         )
     }
     val forName = editing?.let { personName(it) }
@@ -316,17 +301,13 @@ private fun DeleteButton(title: String, enabled: Boolean, onDelete: () -> Unit) 
     var confirm by rememberSaveable { mutableStateOf(false) }
     FormDeleteButton(stringResource(R.string.notebook_idea_delete), onClick = { confirm = true }, enabled = enabled)
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.notebook_idea_delete_title, title.trim())) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; onDelete() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.event_delete_confirm), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_keep)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.notebook_idea_delete_title, title.trim()),
+            confirm = stringResource(R.string.dialog_remove_idea),
+            dismiss = stringResource(R.string.action_keep),
+            danger = true,
+            onConfirm = { confirm = false; onDelete() },
+            onDismiss = { confirm = false },
         )
     }
 }
