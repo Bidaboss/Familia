@@ -1,16 +1,11 @@
 package fr.familia.app.core.share
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import fr.familia.app.R
 import java.io.File
@@ -25,11 +20,13 @@ import java.io.File
 /** The reminder shown before sharing, with its single button « Continuer ». Back closes it. [body] says what goes out. */
 @Composable
 fun ShareConsentReminder(onContinue: () -> Unit, onDismiss: () -> Unit, body: String = stringResource(R.string.share_consent_body)) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.share_consent_title)) },
-        text = { Text(body) },
-        confirmButton = { TextButton(onClick = onContinue, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.share_consent_continue)) } },
+    FamConfirmDialog(
+        title = stringResource(R.string.share_consent_title),
+        body = body,
+        confirm = stringResource(R.string.share_consent_continue),
+        dismiss = null,
+        onConfirm = onContinue,
+        onDismiss = onDismiss,
     )
 }
 

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Fenêtre de confirmation commune (audit design du 17/12, AUDIT-2) : le bouton dit l'action. -->
+    <string name="dialog_leave_discard">Quitter sans enregistrer</string>
+    <string name="dialog_delete_trip">Supprimer le voyage</string>
+    <string name="dialog_delete_place">Supprimer le lieu</string>
+    <string name="dialog_delete_step">Supprimer l\'étape</string>
+    <string name="dialog_remove_from_list">Retirer de la liste</string>
+    <string name="dialog_delete_voice">Supprimer la note</string>
+    <string name="dialog_delete_trace">Supprimer le tracé</string>
+    <string name="dialog_remove_word">Retirer mon mot</string>
+    <string name="dialog_remove_story">Retirer la story</string>
+    <string name="dialog_remove_from_case">Retirer de la valise</string>
+    <string name="dialog_delete_document">Supprimer le document</string>
+    <string name="dialog_remove_from_carnet">Retirer du carnet</string>
+</resources>

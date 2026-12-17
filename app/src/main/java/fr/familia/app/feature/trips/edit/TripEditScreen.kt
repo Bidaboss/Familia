@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.edit
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,18 +18,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.triStateToggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.CardTravel
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -137,14 +134,14 @@ fun TripEditScreen(
     val hasChanges = editing?.hasChanges == true
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
-        AlertDialog(
-            onDismissRequest = { confirmLeave = false },
-            title = { Text(stringResource(R.string.trip_leave_title)) },
-            text = { Text(stringResource(R.string.trip_leave_body)) },
-            confirmButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.trip_leave_keep)) } },
-            dismissButton = {
-                TextButton(onClick = { confirmLeave = false; onBack() }) { Text(stringResource(R.string.member_leave_discard)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.trip_leave_title),
+            body = stringResource(R.string.trip_leave_body),
+            confirm = stringResource(R.string.dialog_leave_discard),
+            dismiss = stringResource(R.string.trip_leave_keep),
+            danger = true,
+            onConfirm = { confirmLeave = false; onBack() },
+            onDismiss = { confirmLeave = false },
         )
     }
     TripFormScaffold(
@@ -560,16 +557,14 @@ private fun DeleteTripButton(title: String, enabled: Boolean, onDelete: () -> Un
     var confirm by rememberSaveable { mutableStateOf(false) }
     FormDeleteButton(stringResource(R.string.trip_delete), onClick = { confirm = true }, enabled = enabled)
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.trip_delete_title, title.trim())) },
-            text = { Text(stringResource(R.string.trip_delete_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; onDelete() }) {
-                    Text(stringResource(R.string.event_delete_confirm), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.action_keep)) } },
+        FamConfirmDialog(
+            title = stringResource(R.string.trip_delete_title, title.trim()),
+            body = stringResource(R.string.trip_delete_body),
+            confirm = stringResource(R.string.dialog_delete_trip),
+            dismiss = stringResource(R.string.action_keep),
+            danger = true,
+            onConfirm = { confirm = false; onDelete() },
+            onDismiss = { confirm = false },
         )
     }
 }

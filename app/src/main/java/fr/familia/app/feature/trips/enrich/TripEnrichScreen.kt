@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.enrich
 
+import fr.familia.app.core.ui.FamDialogButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -443,7 +444,7 @@ private fun TargetChoice(destinations: List<TripStep>, current: EnrichTarget, on
                 }
             }
         },
-        confirmButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
+        confirmButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = onDismiss) },
     )
 }
 

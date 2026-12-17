@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips
 
+import fr.familia.app.core.ui.FamDialogButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -20,7 +21,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -208,12 +208,12 @@ internal fun TripDayBox(
         DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {
-                TextButton(onClick = {
+                FamDialogButton(stringResource(R.string.action_ok), onClick = {
                     pickerState.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                     open = false
-                }) { Text(stringResource(R.string.action_ok)) }
+                }, strong = true)
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = { open = false }) },
         ) { DatePicker(state = pickerState) }
     }
 }

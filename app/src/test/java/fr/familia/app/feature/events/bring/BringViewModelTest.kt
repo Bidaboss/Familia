@@ -1,12 +1,9 @@
 package fr.familia.app.feature.events.bring
 
-import fr.familia.app.core.data.BringRepository
 import fr.familia.app.core.model.BringItem
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -16,27 +13,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-
-private class FakeBring(initial: List<BringItem> = emptyList(), private val failWith: Exception? = null) : BringRepository {
-    val items = MutableStateFlow(initial)
-    private var next = 0
-    override fun observe(eventId: String): Flow<List<BringItem>> = items
-    override suspend fun add(eventId: String, label: String, authorId: String, authorName: String, take: Boolean, recipeId: String?) {
-        failWith?.let { throw it }
-        items.value = items.value + BringItem("n${next++}", label, authorId, if (take) authorId else null, if (take) authorName else null, recipeId)
-    }
-    override suspend fun take(eventId: String, itemId: String, memberId: String, firstName: String) =
-        change(itemId) { it.copy(takerId = memberId, takerName = firstName) }
-    override suspend fun release(eventId: String, itemId: String) = change(itemId) { it.copy(takerId = null, takerName = null) }
-    override suspend fun delete(eventId: String, itemId: String) {
-        failWith?.let { throw it }
-        items.value = items.value.filter { it.id != itemId }
-    }
-    private fun change(id: String, block: (BringItem) -> BringItem) {
-        failWith?.let { throw it }
-        items.value = items.value.map { if (it.id == id) block(it) else it }
-    }
-}
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class BringViewModelTest {
@@ -114,5 +90,38 @@ class BringViewModelTest {
         assertTrue(viewModel.uiState.value.failed)
         viewModel.dismissError()
         assertFalse(viewModel.uiState.value.failed)
+    }
+
+    @Test
+    fun `a line « plusieurs possibles » is added, joined and left, one taker at a time`() = runTest {
+        val repo = FakeBring()
+        val viewModel = BringViewModel(repo, FakeMembers(), "adult1", "e1", canManageEvent = false)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        assertTrue(viewModel.add("Les boissons", take = true, many = true))
+        val id = repo.items.value.single().id
+        assertEquals(listOf("adult1"), repo.items.value.single().takerIds)
+        assertNull(repo.items.value.single().takerId)
+        viewModel.join(id)
+        assertEquals(listOf("adult1"), repo.items.value.single().takerIds)
+        viewModel.leave(id)
+        assertTrue(repo.items.value.single().takerIds.isEmpty())
+        viewModel.take(id)
+        assertNull(repo.items.value.single().takerId)
+    }
+
+    @Test
+    fun `a parent takes a line for their child who comes, never for another child`() = runTest {
+        val repo = FakeBring(listOf(BringItem("b1", "Le pain", "admin1", null, null), BringItem("b2", "Le vin", "admin1", null, null)))
+        val viewModel = BringViewModel(repo, FakeMembers(), "adult2", "e1", canManageEvent = false)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        viewModel.take("b1", forId = "kid2")
+        assertNull(repo.items.value.first().takerId)
+        viewModel.setCareIds(setOf("kid2"))
+        viewModel.take("b1", forId = "kid2")
+        assertEquals("kid2", repo.items.value.first().takerId)
+        assertEquals("Kid2", repo.items.value.first().takerName)
+        assertTrue(viewModel.uiState.value.rows.first().canRelease)
+        viewModel.take("b2", forId = "kid1")
+        assertNull(repo.items.value.last().takerId)
     }
 }

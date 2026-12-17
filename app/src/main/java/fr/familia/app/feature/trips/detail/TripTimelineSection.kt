@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Pause
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -83,8 +83,6 @@ import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.model.TripStep
 import fr.familia.app.feature.trips.place.placeKindIcon
-import fr.familia.app.feature.trips.place.placeKindLabel
-import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.feature.trips.stepTypeIcon
 import fr.familia.app.feature.trips.voice.voiceDuration
@@ -707,17 +705,12 @@ internal fun VoiceNoteRow(note: TripVoiceNote, actions: TimelineActions) {
         }
     }
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.voice_delete_confirm)) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; actions.onDeleteVoice(note) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.voice_delete_yes))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.voice_delete_confirm),
+            confirm = stringResource(R.string.dialog_delete_voice),
+            danger = true,
+            onConfirm = { confirm = false; actions.onDeleteVoice(note) },
+            onDismiss = { confirm = false },
         )
     }
 }
