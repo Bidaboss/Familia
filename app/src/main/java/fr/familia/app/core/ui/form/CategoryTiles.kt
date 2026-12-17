@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -23,14 +22,16 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -112,16 +113,25 @@ fun <T> CategoryTiles(
 }
 
 /**
- * The name of a tile, never cut inside a word (AUDIT-14, « Destinatio » at 100 %): when its longest
- * word is wider than the tile, the text goes down one step, to [FamSize.Note].
+ * The name of a tile, never cut inside a word (AUDIT-14, « Destinatio » at 100 %): when a line
+ * breaks inside a word, the text goes down one step, to [FamSize.Note]. No BoxWithConstraints
+ * here: the tiles are measured by their intrinsic size.
  */
 @Composable
 private fun TileLabel(text: String, color: Color) {
-    val measurer = rememberTextMeasurer()
     val base = MaterialTheme.typography.labelLarge
-    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-        val longest = text.split(' ').maxOf { word -> measurer.measure(word, base, softWrap = false, maxLines = 1).size.width }
-        val style: TextStyle = if (longest > constraints.maxWidth) base.copy(fontSize = FamSize.Note) else base
-        Text(text, style = style, color = color, textAlign = TextAlign.Center)
-    }
+    var small by remember(text) { mutableStateOf(false) }
+    Text(
+        text,
+        style = if (small) base.copy(fontSize = FamSize.Note) else base,
+        color = color,
+        textAlign = TextAlign.Center,
+        onTextLayout = { layout ->
+            if (!small && (0 until layout.lineCount - 1).any { breaksInsideWord(text, layout.getLineEnd(it)) }) small = true
+        },
+    )
 }
+
+/** Pure rule: a line ending at [end] of [text] cuts a word in two. */
+internal fun breaksInsideWord(text: String, end: Int): Boolean =
+    end in 1 until text.length && !text[end - 1].isWhitespace() && !text[end].isWhitespace() && text[end - 1] != '-'
