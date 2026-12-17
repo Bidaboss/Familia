@@ -5,6 +5,9 @@ import fr.familia.app.core.model.HelpAsk
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 
@@ -48,14 +51,47 @@ class FeedHelpPollsTest {
     }
 
     @Test
-    fun `the tile of a poll asks an answer only of who is asked and has not answered`() {
+    fun `the tile of a poll takes an answer only of who is asked, while it is open`() {
         val date = poll("d", kind = Poll.Kind.Date)
-        val voted = PollVote("b", listOf(DateAnswer.Yes), votedBy = "b")
-        assertEquals(PollFeedAction.Answer, pollFeedAction(date, emptyList(), "b", now, readOnly = false))
-        assertEquals(PollFeedAction.See, pollFeedAction(date, listOf(voted), "b", now, readOnly = false))
-        assertEquals(PollFeedAction.See, pollFeedAction(date, emptyList(), "z", now, readOnly = false))
-        assertEquals(PollFeedAction.See, pollFeedAction(date, emptyList(), "b", now, readOnly = true))
-        assertEquals(PollFeedAction.See, pollFeedAction(poll("c", kind = Poll.Kind.Date, closed = true), emptyList(), "b", now, readOnly = false))
+        assertTrue(pollCanAnswer(date, "b", now, readOnly = false))
+        assertFalse(pollCanAnswer(date, "z", now, readOnly = false))
+        assertFalse(pollCanAnswer(date, "b", now, readOnly = true))
+        assertFalse(pollCanAnswer(poll("c", kind = Poll.Kind.Date, closed = true), "b", now, readOnly = false))
+    }
+
+    @Test
+    fun `a touch on a free answer replaces mine, or ticks it when several are allowed`() {
+        val one = poll("c", kind = Poll.Kind.Choice).copy(options = listOf("Punch", "Kir"))
+        assertEquals(listOf(1), choiceVoteAfterTap(one, null, 1, "b")?.choices)
+        val mine = PollVote("b", choices = listOf(0), votedBy = "b")
+        assertEquals(listOf(1), choiceVoteAfterTap(one, mine, 1, "b")?.choices)
+        assertNull(choiceVoteAfterTap(one, mine, 0, "b"))
+        val several = one.copy(multiple = true)
+        assertEquals(listOf(0, 1), choiceVoteAfterTap(several, mine, 1, "b")?.choices)
+        assertNull(choiceVoteAfterTap(several, mine, 0, "b"))
+        assertEquals("b", choiceVoteAfterTap(several, mine, 1, "b")?.votedBy)
+    }
+
+    @Test
+    fun `a date poll leaves once each date has its answer`() {
+        val date = poll("d", kind = Poll.Kind.Date).copy(options = listOf("2026-12-19", "2026-12-20 12:00"))
+        val first = dateAnswersAfterTap(date, null, emptyMap(), 0, DateAnswer.Yes)
+        assertEquals(listOf(DateAnswer.Yes, null), first)
+        assertNull(dateVoteOf(first, "b"))
+        val both = dateAnswersAfterTap(date, null, mapOf(0 to DateAnswer.Yes), 1, DateAnswer.Maybe)
+        assertEquals(listOf(DateAnswer.Yes, DateAnswer.Maybe), dateVoteOf(both, "b")?.answers)
+        // Already answered: one touch changes one date and leaves at once.
+        val mine = PollVote("b", listOf(DateAnswer.Yes, DateAnswer.Yes), votedBy = "b")
+        assertEquals(listOf(DateAnswer.No, DateAnswer.Yes), dateVoteOf(dateAnswersAfterTap(date, mine, emptyMap(), 0, DateAnswer.No), "b")?.answers)
+    }
+
+    @Test
+    fun `the three dots of a poll, for its author or the admin only`() {
+        val open = poll("d", kind = Poll.Kind.Date)
+        assertEquals(PollMenuActions(modify = true, close = true, delete = true), pollMenuActions(open, canManage = true, now))
+        assertFalse(pollMenuActions(open, canManage = false, now).any)
+        assertEquals(PollMenuActions(modify = false, close = false, delete = true), pollMenuActions(poll("c", kind = Poll.Kind.Date, closed = true), canManage = true, now))
+        assertFalse(pollMenuActions(open.copy(chosen = 0), canManage = true, now).modify)
     }
 
     @Test

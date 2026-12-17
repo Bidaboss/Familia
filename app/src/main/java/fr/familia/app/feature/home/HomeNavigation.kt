@@ -17,6 +17,7 @@ import fr.familia.app.core.navigation.HomeRoute as HomeTabRoute
 import fr.familia.app.core.navigation.JoinMeDestination
 import fr.familia.app.core.navigation.MemberProfileDestination
 import fr.familia.app.core.navigation.PollDetailDestination
+import fr.familia.app.core.navigation.PollModifyDestination
 import fr.familia.app.core.navigation.PollEditDestination
 import fr.familia.app.core.navigation.PollsDestination
 import fr.familia.app.core.navigation.SurpriseDestination
@@ -75,6 +76,7 @@ fun NavGraphBuilder.homeGraph(
                     }
                 },
                 onOpenPoll = { id -> navController.navigate(PollDetailDestination(id)) },
+                onModifyPoll = { id -> navController.navigate(PollModifyDestination(id)) },
                 onOpenPolls = { navController.navigate(PollsDestination) { launchSingleTop = true } },
                 onNewPoll = { navController.navigate(PollEditDestination) },
                 onNewTrip = { navController.navigate(TripEditDestination()) },

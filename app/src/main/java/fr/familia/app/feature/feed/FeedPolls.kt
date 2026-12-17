@@ -1,61 +1,140 @@
 package fr.familia.app.feature.feed
 
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.OutlinedButton
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.PollRepository
 import fr.familia.app.core.data.gazetteThreadId
+import fr.familia.app.core.model.DateAnswer
+import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
+import fr.familia.app.core.model.tally
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.formatTime
+import fr.familia.app.feature.polls.canManagePoll
 import fr.familia.app.feature.polls.closingDayLabel
-import fr.familia.app.feature.polls.kindLabel
-import fr.familia.app.feature.polls.optionLabel
+import fr.familia.app.feature.polls.detail.frenchTime
+import fr.familia.app.feature.polls.lastDayOf
 import java.time.Instant
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
-/** What the tile of a poll offers [meId]: « Répondre » while asked, open and not answered, else « Voir ». */
-enum class PollFeedAction { Answer, See }
-
-fun pollFeedAction(poll: Poll, votes: List<PollVote>, meId: String, now: Instant, readOnly: Boolean): PollFeedAction = when {
-    readOnly || meId !in poll.askedIds || !poll.isOpen(now) -> PollFeedAction.See
-    votes.any { it.memberId == meId } -> PollFeedAction.See
-    else -> PollFeedAction.Answer
-}
+/** [meId] answers from the tile: asked, the poll open, and not in « Voir comme ». */
+fun pollCanAnswer(poll: Poll, meId: String, now: Instant, readOnly: Boolean): Boolean =
+    !readOnly && meId in poll.askedIds && poll.isOpen(now)
 
 /** How many of those asked have answered, as « 3 sur 12 ont répondu » says it. */
 fun pollAnswered(poll: Poll, votes: List<PollVote>): Int = votes.map { it.memberId }.distinct().count { it in poll.askedIds }
 
-/** The options a tile shows before « + n autres »: the first [POLL_TILE_OPTIONS]. */
-internal const val POLL_TILE_OPTIONS = 3
+/**
+ * A touch on the answer [index] of a « Choix libre »: with one answer, it replaces mine; with several,
+ * it ticks or unticks it. Null when nothing changes (the same answer again, or the last one unticked:
+ * the rules want one at least).
+ */
+fun choiceVoteAfterTap(poll: Poll, mine: PollVote?, index: Int, meId: String): PollVote? {
+    val current = mine?.choices?.toSet().orEmpty()
+    val next = when {
+        poll.multiple -> if (index in current) current - index else current + index
+        else -> setOf(index)
+    }
+    if (next.isEmpty() || next == current) return null
+    return PollVote(memberId = meId, choices = next.sorted(), votedBy = meId)
+}
 
 /**
- * Un sondage dans la gazette (bug du 17/12, l'admin: « le sondage doit apparaître comme une tuile
- * sur la Gazette »): a « Trouver une date » or a « Choix libre », as those who see it read it. Its
- * question, its first options, « 3 sur 12 ont répondu », and « Répondre » or « Voir », which open
- * its page. J'aime and comments on its thread, like every card.
+ * The answers of « Trouver une date » once [answer] is touched on the date [index]: what I touched
+ * on the tile first ([local]), then what I had sent. A date not answered yet stays null.
+ */
+fun dateAnswersAfterTap(poll: Poll, mine: PollVote?, local: Map<Int, DateAnswer>, index: Int, answer: DateAnswer): List<DateAnswer?> =
+    poll.options.indices.map { i -> if (i == index) answer else local[i] ?: mine?.answers?.getOrNull(i) }
+
+/** The vote to send once each date has its answer (the rules want them all); null before. */
+fun dateVoteOf(answers: List<DateAnswer?>, meId: String): PollVote? =
+    if (answers.isNotEmpty() && answers.all { it != null }) PollVote(memberId = meId, answers = answers.filterNotNull(), votedBy = meId) else null
+
+/** What the creator's « ⋯ » offers (l'admin, 17/12): Modifier while open and no date chosen, Terminer while open, Supprimer. */
+data class PollMenuActions(val modify: Boolean, val close: Boolean, val delete: Boolean) {
+    val any: Boolean get() = modify || close || delete
+}
+
+fun pollMenuActions(poll: Poll, canManage: Boolean, now: Instant): PollMenuActions = PollMenuActions(
+    modify = canManage && poll.isOpen(now) && poll.chosen == null && poll.kind != Poll.Kind.Help,
+    close = canManage && poll.isOpen(now),
+    delete = canManage,
+)
+
+/** The answers a tile shows before « + n autres ». */
+internal const val POLL_TILE_OPTIONS = 6
+
+/**
+ * Un sondage dans la gazette, style « ticket » (maquette tuile-sondage-v1, validée par l'admin le
+ * 17/12, DESIGN-1): the terracotta band of its author, the question in serif, then the answers to
+ * touch right there. « Choix libre »: one touch sends it, then the bars of the results with the faces
+ * of those who chose. « Trouver une date »: ✓ oui, ? peut-être, ✕ non on each date, sent once each
+ * date has its answer. Its author (and the admin principal) has « ⋯ »: Modifier, Terminer,
+ * Supprimer. J'aime and comments on its thread, like every card.
  */
 class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCard {
     override val key: String = "poll:${poll.id}"
@@ -68,66 +147,344 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
         val navigation = LocalFeedNavigation.current
         val open = { navigation.onOpenPoll(poll.id) }
         val votesFlow = remember(poll.id, polls) { polls?.observeVotes(poll.id)?.catch { emit(emptyList()) } }
-        val votes = votesFlow?.collectAsStateWithLifecycle(initialValue = emptyList())?.value.orEmpty()
+        val allVotes = votesFlow?.collectAsStateWithLifecycle(initialValue = emptyList())?.value.orEmpty()
+        val votes = allVotes.filter { it.memberId in poll.askedIds }
         val now = Instant.now()
-        FeedCardShell(
-            tag = FeedTag.Poll,
-            tone = FeedTone.Lilac,
+        val me = context.me.id
+        val mine = votes.firstOrNull { it.memberId == me }
+        val canAnswer = polls != null && pollCanAnswer(poll, me, now, context.readOnly)
+        val menuActions = pollMenuActions(poll, !context.readOnly && polls != null && canManagePoll(poll, context.me, context.family), now)
+        var menu by remember(poll.id) { mutableStateOf(false) }
+        var confirm by remember(poll.id) { mutableStateOf<PollConfirm?>(null) }
+        // The dates touched on the tile, until each has its answer and the vote leaves.
+        var local by remember(poll.id) { mutableStateOf<Map<Int, DateAnswer>>(emptyMap()) }
+        var busy by remember(poll.id) { mutableStateOf(false) }
+        val scope = rememberCoroutineScope()
+        val failed = stringResource(R.string.feed_social_failed)
+        fun write(block: suspend () -> Unit) {
+            busy = true
+            scope.launch {
+                try {
+                    // Offline, Firestore keeps it and sends it later.
+                    withTimeoutOrNull(4_000) { block() }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    AppMessages.say(failed)
+                } finally {
+                    busy = false
+                }
+            }
+        }
+        val author = context.member(poll.authorId)
+        val time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime())
+        GazetteMemberTicket(
+            member = author,
+            name = author?.firstName ?: poll.authorName,
+            subtitle = stringResource(R.string.feed_poll_subtitle, time),
+            emoji = "📊",
             onOpen = open,
-            header = {
-                FeedHeader(
-                    member = context.member(poll.authorId),
-                    name = poll.authorName,
-                    action = stringResource(R.string.feed_action_poll),
-                    emoji = "📊",
-                    time = formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
-                )
-            },
+            onMenu = if (menuActions.any) ({ menu = true }) else null,
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Text(poll.question, fontSize = FamSize.Figure, lineHeight = 26.sp, fontWeight = FontWeight.ExtraBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                Text(kindLabel(poll.kind), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = PollInkSoft)
-                val chosen = poll.chosen
-                if (chosen != null && poll.kind == Poll.Kind.Date) {
-                    Text("📅 " + optionLabel(poll, chosen, context.today), fontSize = FamSize.Body, fontWeight = FontWeight.Bold, color = PollInk)
-                } else {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        poll.options.take(POLL_TILE_OPTIONS).indices.forEach { index ->
-                            Text("• " + optionLabel(poll, index, context.today), fontSize = FamSize.Body, color = PollInk, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                        val more = poll.options.size - POLL_TILE_OPTIONS
-                        if (more > 0) {
-                            Text(pluralStringResource(R.plurals.feed_poll_more, more, more), fontSize = FamSize.Note, color = PollInkSoft, fontWeight = FontWeight.SemiBold)
-                        }
-                    }
+            Text(poll.question, style = GazettePostStyle, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+            PollTags(poll, now)
+            val tallies = tally(poll, votes)
+            val showResults = mine != null || !canAnswer
+            when (poll.kind) {
+                Poll.Kind.Choice -> poll.options.take(POLL_TILE_OPTIONS).forEachIndexed { index, text ->
+                    val chosen = tallies.getOrNull(index)?.yes.orEmpty()
+                    ChoiceRow(
+                        text = text,
+                        mine = mine?.choices?.contains(index) == true,
+                        count = chosen.size,
+                        fraction = if (votes.isEmpty()) 0f else chosen.size.toFloat() / votes.size,
+                        faces = chosen.mapNotNull { context.member(it) },
+                        showResults = showResults,
+                        enabled = canAnswer && !busy,
+                        onClick = { choiceVoteAfterTap(poll, mine, index, me)?.let { vote -> write { polls?.vote(poll.id, vote) } } },
+                    )
                 }
-                val status = buildList {
-                    add(stringResource(R.string.poll_answered_count, pollAnswered(poll, votes), poll.askedIds.size))
-                    when {
-                        !poll.isOpen(now) -> add(stringResource(R.string.polls_section_closed))
-                        poll.closesAt != null -> add(stringResource(R.string.feed_poll_until, closingDayLabel(poll.closesAt.atZone(FAMILY_ZONE).toLocalDate())))
-                    }
-                }.joinToString(" · ")
-                Text(status, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = PollInk)
-                when (pollFeedAction(poll, votes, context.me.id, now, context.readOnly)) {
-                    PollFeedAction.Answer -> Button(
-                        onClick = open,
-                        shape = FamRadius.Circle,
-                        colors = ButtonDefaults.buttonColors(containerColor = PollInk, contentColor = Color.White),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    ) { Text(stringResource(R.string.polls_action_answer), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Body) }
-                    PollFeedAction.See -> OutlinedButton(
-                        onClick = open,
-                        shape = FamRadius.Circle,
-                        border = BorderStroke(2.dp, PollInk.copy(alpha = 0.25f)),
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = PollInk),
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                    ) { Text(stringResource(R.string.polls_action_see), fontWeight = FontWeight.Bold, fontSize = FamSize.Body) }
+                Poll.Kind.Date -> poll.options.forEachIndexed { index, option ->
+                    val (day, hour) = Poll.dateOption(option) ?: return@forEachIndexed
+                    DateRow(
+                        day = day,
+                        time = hour?.let(::frenchTime),
+                        yes = tallies.getOrNull(index)?.yes?.size ?: 0,
+                        maybe = tallies.getOrNull(index)?.maybe?.size ?: 0,
+                        chosen = poll.chosen == index,
+                        answer = local[index] ?: mine?.answers?.getOrNull(index),
+                        first = index == 0,
+                        enabled = canAnswer && !busy,
+                        onAnswer = { answer ->
+                            val answers = dateAnswersAfterTap(poll, mine, local, index, answer)
+                            val vote = dateVoteOf(answers, me)
+                            if (vote == null) {
+                                local = local + (index to answer)
+                            } else {
+                                local = emptyMap()
+                                write { polls?.vote(poll.id, vote) }
+                            }
+                        },
+                    )
                 }
+                Poll.Kind.Help -> Unit
+            }
+            val more = poll.options.size - POLL_TILE_OPTIONS
+            if (poll.kind == Poll.Kind.Choice && more > 0) {
+                Text(pluralStringResource(R.plurals.feed_poll_more, more, more), fontSize = FamSize.Note, color = Fam.InkSoft, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
+            }
+            val answered = stringResource(R.string.poll_answered_count, pollAnswered(poll, votes), poll.askedIds.size)
+            val left = if (poll.kind == Poll.Kind.Date) poll.options.indices.count { (local[it] ?: mine?.answers?.getOrNull(it)) == null } else 0
+            val hint = when {
+                canAnswer && mine == null && left in 1 until poll.options.size ->
+                    pluralStringResource(R.plurals.feed_poll_dates_left, left, left)
+                canAnswer && mine == null -> stringResource(R.string.feed_poll_tap) + " · " + answered
+                canAnswer -> stringResource(R.string.feed_poll_sent)
+                else -> answered
+            }
+            Text(
+                hint,
+                fontSize = FamSize.Note,
+                fontWeight = FontWeight.Bold,
+                color = if (canAnswer && mine != null) Fam.Success else Fam.InkSoft,
+                modifier = Modifier.padding(top = 10.dp),
+            )
+        }
+        if (menu) {
+            PollMenu(
+                actions = menuActions,
+                onModify = { menu = false; navigation.onModifyPoll(poll.id) },
+                onClose = { menu = false; confirm = PollConfirm.Close },
+                onDelete = { menu = false; confirm = PollConfirm.Delete },
+                onDismiss = { menu = false },
+            )
+        }
+        confirm?.let { which ->
+            PollConfirmDialog(
+                which = which,
+                onConfirm = {
+                    confirm = null
+                    when (which) {
+                        PollConfirm.Close -> write { polls?.close(poll.id) }
+                        PollConfirm.Delete -> write { polls?.delete(poll.id) }
+                    }
+                },
+                onDismiss = { confirm = null },
+            )
+        }
+    }
+}
+
+private enum class PollConfirm { Close, Delete }
+
+// Only colors of Fam (no color written by hand outside the theme).
+private val TagBackground = Fam.Sand
+private val TagInk = Fam.Ink
+private val ResultFill = Fam.Sand
+private val MineFill = Fam.AccentPale
+private val DayShort = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
+
+/** « 🗳️ Choix libre », « Plusieurs réponses », « ⏳ jusqu'au 21 déc. » or « Terminé ». */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PollTags(poll: Poll, now: Instant) {
+    val tags = buildList {
+        add(if (poll.kind == Poll.Kind.Date) "📅 " + stringResource(R.string.poll_kind_date) else "🗳️ " + stringResource(R.string.poll_kind_choice))
+        if (poll.kind == Poll.Kind.Choice && poll.multiple) add(stringResource(R.string.feed_poll_multiple))
+        val closesAt = poll.closesAt
+        when {
+            !poll.isOpen(now) -> add(stringResource(R.string.poll_closed))
+            closesAt != null -> add("⏳ " + stringResource(R.string.feed_poll_until, closingDayLabel(lastDayOf(closesAt))))
+        }
+    }
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)) {
+        tags.forEach { tag ->
+            Text(
+                tag,
+                fontSize = FamSize.Note,
+                fontWeight = FontWeight.ExtraBold,
+                color = TagInk,
+                modifier = Modifier.clip(FamRadius.SmallShape).background(TagBackground).padding(horizontal = 10.dp, vertical = 3.dp),
+            )
+        }
+    }
+}
+
+/**
+ * One answer of a « Choix libre »: a pill of 56 with its round on the left. After my answer, the bar
+ * of its share behind, the faces of those who chose it and their count; mine in terracotta with ✓.
+ */
+@Composable
+private fun ChoiceRow(
+    text: String,
+    mine: Boolean,
+    count: Int,
+    fraction: Float,
+    faces: List<Member>,
+    showResults: Boolean,
+    enabled: Boolean,
+    onClick: () -> Unit,
+) {
+    val shape = CircleShape
+    Box(
+        Modifier
+            .padding(top = 10.dp)
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clip(shape)
+            .background(Fam.Surface)
+            .border(2.dp, if (mine) Fam.BandTerracotta else Fam.Filet, shape)
+            .selectable(selected = mine, enabled = enabled, role = Role.RadioButton, onClick = onClick),
+    ) {
+        if (showResults && fraction > 0f) {
+            Box(Modifier.matchParentSize()) {
+                Box(Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0f, 1f)).background(if (mine) MineFill else ResultFill))
+            }
+        }
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.heightIn(min = 56.dp).fillMaxWidth().padding(start = 10.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
+        ) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(30.dp)
+                    .clip(CircleShape)
+                    .background(if (mine) Fam.BandTerracotta else Fam.Surface)
+                    .border(2.5.dp, if (mine) Fam.BandTerracotta else Fam.Edge, CircleShape),
+            ) {
+                if (mine) Text("✓", color = Color.White, fontSize = FamSize.Text, fontWeight = FontWeight.Black)
+            }
+            Spacer(Modifier.width(12.dp))
+            Text(text, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = Fam.Ink, modifier = Modifier.weight(1f, fill = false))
+            if (showResults) {
+                Faces(faces)
+                Spacer(Modifier.weight(1f))
+                Text("$count", fontSize = FamSize.Text, fontWeight = FontWeight.Black, color = Fam.Ink, modifier = Modifier.padding(start = 8.dp))
             }
         }
     }
 }
 
-private val PollInk = Fam.Ink
-private val PollInkSoft = Fam.InkSoft
+/** The faces of the first three who chose, overlapping a little. */
+@Composable
+private fun Faces(members: List<Member>) {
+    if (members.isEmpty()) return
+    Row(Modifier.padding(start = 8.dp).clearAndSetSemantics { }) {
+        members.take(3).forEachIndexed { i, member ->
+            MemberAvatar(member, size = 22.dp, modifier = Modifier.offset(x = (-6 * i).dp))
+        }
+    }
+}
+
+/**
+ * One date of « Trouver une date »: the day in a dark square, the hour and « 6 oui · 2 ? », then the
+ * three rounds of 44 (✓ oui, ? peut-être, ✕ non) while I can answer. The date chosen says so.
+ */
+@Composable
+private fun DateRow(
+    day: LocalDate,
+    time: String?,
+    yes: Int,
+    maybe: Int,
+    chosen: Boolean,
+    answer: DateAnswer?,
+    first: Boolean,
+    enabled: Boolean,
+    onAnswer: (DateAnswer) -> Unit,
+) {
+    Column {
+        if (!first) Box(Modifier.fillMaxWidth().padding(top = 6.dp).height(1.dp).background(Fam.Line))
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            // Three touches of 56 and the day fit in 300 dp (a 360 dp screen): no room lost between them.
+            horizontalArrangement = Arrangement.spacedBy(0.dp),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(top = 6.dp),
+        ) {
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
+                modifier = Modifier.widthIn(min = 48.dp).clip(FamRadius.SmallShape).background(if (chosen) Fam.Success else Fam.Ink).padding(horizontal = 6.dp, vertical = 4.dp),
+            ) {
+                Text(day.format(DayShort).trimEnd('.').uppercase(Locale.FRANCE), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
+                Text("${day.dayOfMonth}", color = Color.White, fontSize = FamSize.Figure, fontWeight = FontWeight.Black)
+            }
+            Column(Modifier.weight(1f).padding(start = 8.dp, end = 2.dp)) {
+                val head = listOfNotNull(if (chosen) stringResource(R.string.feed_poll_chosen) else null, time).joinToString(" · ")
+                if (head.isNotEmpty()) Text(head, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (chosen) Fam.Success else Fam.Ink)
+                Text(stringResource(R.string.feed_poll_date_counts, yes, maybe), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Fam.InkSoft)
+            }
+            if (enabled || answer != null) {
+                AnswerRound("✓", stringResource(R.string.feed_poll_yes), Fam.Success, answer == DateAnswer.Yes, enabled) { onAnswer(DateAnswer.Yes) }
+                AnswerRound("?", stringResource(R.string.feed_poll_maybe), Fam.Highlight, answer == DateAnswer.Maybe, enabled, ink = Fam.Ink) { onAnswer(DateAnswer.Maybe) }
+                AnswerRound("✕", stringResource(R.string.feed_poll_no), Fam.Danger, answer == DateAnswer.No, enabled) { onAnswer(DateAnswer.No) }
+            }
+        }
+    }
+}
+
+/** A round of 44 in a touch of 56 (the rule of the project): filled with [color] when it is my answer. */
+@Composable
+private fun AnswerRound(symbol: String, label: String, color: Color, on: Boolean, enabled: Boolean, ink: Color = color, onClick: () -> Unit) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .clickable(enabled = enabled && !on, role = Role.RadioButton, onClick = onClick)
+            .semantics {
+                contentDescription = label
+                selected = on
+                role = Role.RadioButton
+            },
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(44.dp)
+                .clip(CircleShape)
+                .background(if (on) color else Fam.Surface)
+                .border(2.dp, if (on) color else Fam.Filet, CircleShape),
+        ) {
+            Text(symbol, color = if (on) (if (ink == color) Color.White else ink) else ink, fontSize = FamSize.Title, fontWeight = FontWeight.Black)
+        }
+    }
+}
+
+/** « ⋯ » of the creator: Modifier, Terminer, Supprimer, white and dark ink like the menu of a publication. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun PollMenu(actions: PollMenuActions, onModify: () -> Unit, onClose: () -> Unit, onDelete: () -> Unit, onDismiss: () -> Unit) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = Color.White, contentColor = Fam.Ink) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 24.dp).navigationBarsPadding(),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(R.string.feed_poll_menu_title), style = MaterialTheme.typography.titleLarge, color = Fam.Ink, modifier = Modifier.semantics { heading() })
+            if (actions.modify) FamButton(stringResource(R.string.poll_modify_title), onModify, Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary, leading = "✏️")
+            if (actions.close) FamButton(stringResource(R.string.poll_close), onClose, Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary, leading = "🏁")
+            if (actions.delete) FamButton(stringResource(R.string.poll_delete), onDelete, Modifier.fillMaxWidth(), kind = FamButtonKind.Danger, leading = "🗑️")
+        }
+    }
+}
+
+/** « Terminer le sondage ? » or « Supprimer ce sondage ? », the same words as the page of the poll. */
+@Composable
+private fun PollConfirmDialog(which: PollConfirm, onConfirm: () -> Unit, onDismiss: () -> Unit) {
+    val close = which == PollConfirm.Close
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (close) R.string.poll_close_title else R.string.poll_delete_title)) },
+        text = { Text(stringResource(if (close) R.string.poll_close_body else R.string.poll_delete_body)) },
+        confirmButton = {
+            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text(
+                    stringResource(if (close) R.string.poll_close_confirm else R.string.poll_delete_confirm),
+                    color = if (close) Fam.Ink else MaterialTheme.colorScheme.error,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
+        },
+    )
+}
