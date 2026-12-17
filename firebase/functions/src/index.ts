@@ -79,7 +79,7 @@ import { deleteCheersOf, deleteMomentsOf } from './thinkOfMe';
 import { unshareDocuments } from './documentsShared';
 import { dropOriginMember } from './recipes';
 import { deleteSharedBy } from './memberShares';
-import { keepReceivedPhoto, thankGivers } from './wishesReveal';
+import { freezeRevealDays, keepReceivedPhoto, thankGivers } from './wishesReveal';
 import { deleteEventReminders, deleteSeriesReminders, sendMyReminders } from './reminders';
 import { dropBags, leftTheTrip, sendPackingReminders } from './packing';
 import { deleteItemPhoto, droppedNotebookPhoto } from './itemPhoto';
@@ -319,6 +319,14 @@ const partMemberCardChanged = async (event: Updated<{ memberId: string }>) => {
   const after = event.data?.after.data();
   if (!after || CARD_FIELDS.every((f) => (before[f] ?? null) === (after[f] ?? null))) return;
   await syncCard(servedFamily()?.fid ?? ROOT_FAMILY, event.params.memberId, after);
+};
+
+// A changed birth date never moves a reveal of « Mes envies » (the day is kept as it was).
+const partMemberBirthChanged = async (event: Updated<{ memberId: string }>) => {
+  const before = event.data?.before.get('birthDate') ?? null;
+  const after = event.data?.after.get('birthDate') ?? null;
+  if (before === after) return;
+  await freezeRevealDays(getFirestore(), event.params.memberId, typeof before === 'string' ? before : null, parisDay(new Date()));
 };
 
 export const onMemberPhotoChanged = onDocumentWritten('memberPhotos/{memberId}', async (event) => {
@@ -1380,7 +1388,7 @@ export const guestTripPeopleOf = onCall(async (request) => {
 // AUDIT-15 (11/12): one trigger per path and type. Each part above is tried even if another fails
 // (triggerParts.ts), then the first failure is raised; the twins « …Fam » follow (exportTwins).
 export const onMemberDeleted = onDocumentDeleted({ document: 'members/{memberId}', timeoutSeconds: 300 }, (event) => runParts(event, { partMemberDeleted, partMemberDeletedGifts, partMemberDeletedSurprises, partMemberDeletedCapsules, partMemberDeletedCard, partMemberDeletedShares, partMemberDeletedKin, partMemberDeletedAnswers }));
-export const onMemberUpdated = onDocumentUpdated('members/{memberId}', (event) => runParts(event, { partMemberCardChanged, partMemberSignedInGuest, partMemberSignedIn }));
+export const onMemberUpdated = onDocumentUpdated('members/{memberId}', (event) => runParts(event, { partMemberCardChanged, partMemberBirthChanged, partMemberSignedInGuest, partMemberSignedIn }));
 export const onTripDeleted = onDocumentDeleted('trips/{tripId}', (event) => runParts(event, { partTripDeleted, partTripDeletedAccounts }));
 export const onTripUpdated = onDocumentUpdated('trips/{tripId}', (event) => runParts(event, { partTripParticipantsChanged, partTripChangedForAlbumsTrigger }));
 export const onEventDeleted = onDocumentDeletedWithAuthContext('events/{eventId}', (event) => runParts(event, { partEventDeleted, partEventDeletedAccounts }));

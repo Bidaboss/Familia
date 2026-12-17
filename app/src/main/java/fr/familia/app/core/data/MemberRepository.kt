@@ -50,6 +50,9 @@ interface MemberRepository {
     /** Récit 114: my own surnom, or none (the admin principal saves it with the rest of the member). */
     suspend fun saveNickname(memberId: String, nickname: String?) {}
 
+    /** My own birth date (a real day); nothing else changes (the rules check it is mine). */
+    suspend fun saveBirthDate(memberId: String, birthDate: java.time.LocalDate) {}
+
     /** A fresh id for a household that is not saved yet. */
     fun newHouseholdId(): String
 

@@ -128,6 +128,26 @@ export function givenAskNotice(beneficiaryName: string, title: string): Notice {
 /** The list a reveal reads: « Mes envies », or the « Idées de la famille » for the member (récit 9 ter). */
 export type RevealSource = 'wishes' | 'ideas';
 
+/**
+ * When the birth date of [memberId] changes, each reservation of their lists keeps the day it
+ * would have been revealed with the OLD date (revealAfter), so that nobody can bring a reveal
+ * forward by editing their own date. A reservation that already has a day keeps it.
+ */
+export async function freezeRevealDays(db: Firestore, memberId: string, oldBirthDate: string | null, today: string): Promise<number> {
+  let frozen = 0;
+  for (const source of ['wishes', 'ideas'] as const) {
+    const claims = await db.collection('giftLists').doc(`${source}-${memberId}`).collection('claims').get();
+    for (const claim of claims.docs) {
+      if (typeof claim.get('revealAfter') === 'string') continue;
+      const day = occasionDay(claimOccasion(claim.data(), oldBirthDate, today), oldBirthDate);
+      if (!day) continue;
+      await claim.ref.update({ revealAfter: day });
+      frozen++;
+    }
+  }
+  return frozen;
+}
+
 /** Where a revealed item of [listId] is archived: the « On m'a offert » of « Mes envies »; null for any other list. */
 export function receivedPath(listId: string, itemId: string): { listId: string; receivedId: string } | null {
   if (listId.startsWith('wishes-')) return { listId, receivedId: itemId };

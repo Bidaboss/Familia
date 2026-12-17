@@ -10,7 +10,7 @@ import { Notice } from '../src/logic';
 import { notebookEntryId, syncNotebookEntry } from '../src/notebook';
 import { Sender } from '../src/store';
 import { Timestamp } from 'firebase-admin/firestore';
-import { claimOccasion, defaultWishOccasion, giverNames, keepReceivedPhoto, occasionDay, receivedPath, revealWishes, thankGivers, wasMarkedReceived, wasRevealed } from '../src/wishesReveal';
+import { claimOccasion, defaultWishOccasion, freezeRevealDays, giverNames, keepReceivedPhoto, occasionDay, receivedPath, revealWishes, thankGivers, wasMarkedReceived, wasRevealed } from '../src/wishesReveal';
 
 const ines: GiftMember = { id: 'ines', firstName: 'Inès', profile: 'adult', parentIds: [], birthDate: '1990-03-14' };
 const camille: GiftMember = { id: 'camille', firstName: 'Camille', profile: 'adult', parentIds: [], birthDate: '1988-12-09' };
@@ -101,6 +101,22 @@ describe('wishes reveal', () => {
     });
     await list().collection('claims').doc('scarf').collection('shares').doc('jules').set({ amount: 10 });
     await list().collection('claims').doc('scarf').collection('shares').doc('camille').set({ amount: 15 });
+  });
+
+  test('a changed birth date never brings a reveal forward: the day is frozen with the old date', async () => {
+    const scarf = list().collection('claims').doc('scarf');
+    await scarf.set({ type: 'solo', holderId: 'jules', holderName: 'Jules', createdAt: Timestamp.fromDate(new Date('2026-12-01T10:00:00Z')) });
+    await list().collection('claims').doc('book').update({ revealAfter: '2027-05-01' });
+    // Without a choice, made in December: Christmas 2026 comes first.
+    assert.equal(await freezeRevealDays(db, 'ines', '1990-08-20', '2026-12-17'), 1);
+    assert.equal((await scarf.get()).get('revealAfter'), '2026-12-25');
+    // A second change moves nothing, neither does a day already set.
+    assert.equal(await freezeRevealDays(db, 'ines', '1990-01-01', '2026-12-17'), 0);
+    assert.equal((await scarf.get()).get('revealAfter'), '2026-12-25');
+    assert.equal((await list().collection('claims').doc('book').get()).get('revealAfter'), '2027-05-01');
+    // The birthday moved to the past: nothing is revealed before the frozen day.
+    await db.doc('members/ines').update({ birthDate: '1990-12-05' });
+    assert.equal(await revealWishes(db, fakeSender().send, new Date('2026-12-18T07:00:00Z'), async () => false), 0);
   });
 
   test('with « Plus de photos », the photo of the wish is copied to « On m\'a offert » before the removal (rév. 237)', async () => {
