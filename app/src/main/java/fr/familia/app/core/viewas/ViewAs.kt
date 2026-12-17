@@ -4,7 +4,16 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.PackingRepository
 import fr.familia.app.core.data.TravelPlaceRepository
+import fr.familia.app.core.model.GuestTrip
 import fr.familia.app.core.model.Member
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import fr.familia.app.core.usage.UsageTracker
 
 /** Thrown by every write in « Voir comme »: nothing was written. */
@@ -49,6 +58,7 @@ val LocalViewAs = staticCompositionLocalOf { ViewAsControl() }
  * own time is not counted (no [usageTracker]). [adminId] is the admin principal, who still reads
  * with their own account: the lists kept from the admin do not show.
  */
+@OptIn(ExperimentalCoroutinesApi::class)
 class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminId: String, viewedId: String) : AppContainer {
     override val authRepository = base.authRepository?.let { ReadOnlyAuthRepository(it, guard) }
     override val memberRepository = base.memberRepository?.let { ReadOnlyMemberRepository(it, guard) }
@@ -67,7 +77,7 @@ class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminI
     override val goodNewsCommentRepository = base.goodNewsCommentRepository?.let { ReadOnlyEventCommentRepository(it, guard) }
     override val gazetteThreadRepository = base.gazetteThreadRepository?.let { ReadOnlyGazetteThreadRepository(it, guard) }
     override val gazetteCommentRepository = base.gazetteCommentRepository?.let { ReadOnlyEventCommentRepository(it, guard) }
-    override val tripRepository = base.tripRepository?.let { ReadOnlyTripRepository(it, guard) }
+    override val tripRepository = base.tripRepository?.let { ReadOnlyTripRepository(it, guard, ::guestTripsElsewhere) }
     // Wikimedia content, the same for everyone and read only (récit 139).
     override val thisDayRepository = base.thisDayRepository
     // The tile of « Notre année » (récit 154): the same for the whole family, read only.
@@ -111,4 +121,23 @@ class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminI
     override val exportRepository = base.exportRepository?.let { ReadOnlyExportRepository(guard) }
     override val notificationRepository = base.notificationRepository?.let { ReadOnlyNotificationRepository(it, guard) }
     override val googleCredentialProvider = base.googleCredentialProvider
+
+    /**
+     * Retour d'essai du 17/12: the trips of the admin's other families that the member looked at
+     * ([uid]) follows as a guest. The member asks for them in every family at once (a collection
+     * group, open to the guest only); the admin principal reads them family by family instead.
+     */
+    private fun guestTripsElsewhere(uid: String): Flow<List<GuestTrip>> {
+        val families = base.familiesRepository ?: return flowOf(emptyList())
+        return families.observeFamilies()
+            .catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
+            .flatMapLatest { cards ->
+                val parts = cards.map { it.id }.filter { it != base.openFamilyId }.mapNotNull { id ->
+                    base.forFamily(id)?.tripRepository?.observeTripsWithGuest(uid)
+                        ?.map { list -> list.map { GuestTrip(id, it) } }
+                        ?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
+                }
+                if (parts.isEmpty()) flowOf(emptyList()) else combine(parts) { all -> all.flatMap { it } }
+            }
+    }
 }
