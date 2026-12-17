@@ -21,6 +21,12 @@ data class AppConfig(
     val discoverOrder: List<String> = emptyList(),
     /** The souvenirs of « Il y a N ans » the admin principal took away for everyone (récit 36). */
     val memoriesHidden: List<String> = emptyList(),
+    /**
+     * The oldest version that still works (maquette mise-a-jour v2, D): written only when the admin
+     * ticks « Mise à jour obligatoire » in « APK de publication ». Absent, nobody is ever blocked.
+     */
+    val minVersionCode: Long? = null,
+    val minVersionName: String? = null,
 )
 
 interface AppConfigRepository {

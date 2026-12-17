@@ -69,6 +69,11 @@ class TripScreenshotTest {
     @Config(fontScale = 2f)
     fun tripsFontScale200() = capture("voyages_police_200", content = list)
 
+    /** AUDIT-1 (17/12): at 130 % « Voyage programmé » and « Dans N nuits » no longer overlap. */
+    @Test
+    @Config(fontScale = 1.3f)
+    fun tripsFontScale130() = capture("voyages_police_130", content = list)
+
     @Test
     fun tripsEcoLight() = capture("voyages_eco_clair", content = listEco)
 

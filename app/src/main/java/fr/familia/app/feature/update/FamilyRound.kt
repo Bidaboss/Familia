@@ -1,6 +1,6 @@
 package fr.familia.app.feature.update
 
-import android.provider.Settings
+import fr.familia.app.core.ui.animationsOff
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -58,7 +58,7 @@ fun FamilyRound(family: Family?, me: Member?, photos: Map<String, ImageBitmap>, 
     }
     val context = LocalContext.current
     val still = remember(context) {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        animationsOff(context)
     }
     // At 200 % text the percentage keeps its room: the drawing goes down to 180 dp.
     val side = if (LocalDensity.current.fontScale >= 1.5f) 180.dp else 240.dp

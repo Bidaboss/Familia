@@ -49,7 +49,7 @@ import fr.familia.app.feature.trips.map.backdropSheetShare
 import fr.familia.app.feature.trips.map.MapUnavailable
 import fr.familia.app.feature.trips.map.MapUnavailableNotice
 import fr.familia.app.feature.trips.map.TripSatelliteMap
-import fr.familia.app.feature.trips.list.animationsOff
+import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.feature.trips.list.talkBackOn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items

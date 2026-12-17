@@ -206,6 +206,15 @@ test('the reminder says what each one brings', async () => {
   assert.doesNotMatch(sent.find((s) => s.token === 'token-camille')!.notice.body, /apportes/);
 });
 
+test('the reminder names a line « plusieurs possibles » to each of its takers (récit 155)', async () => {
+  await db.doc('events/meal/bring/b1').set({ ...bring('Les boissons', null), many: true, takerIds: ['ines', 'camille'] });
+  await db.doc('events/meal/bring/b2').set(bring('Le pain', 'ines'));
+  const { sent, send } = fakeSender();
+  await sendDayBeforeReminders(db, send, now);
+  assert.match(sent.find((s) => s.token === 'token-ines')!.notice.body, /\nTu apportes : Le pain, Les boissons$/);
+  assert.match(sent.find((s) => s.token === 'token-camille')!.notice.body, /\nTu apportes : Les boissons$/);
+});
+
 test('deleting an event deletes its list; removing a member frees what they took', async () => {
   await db.doc('events/meal/bring/b1').set(bring('Le pain', 'ines'));
   await db.doc('events/later/bring/b2').set(bring('La galette', 'ines'));

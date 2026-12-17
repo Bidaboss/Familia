@@ -189,6 +189,9 @@ private fun scheme(p: Palette): ColorScheme {
         outlineVariant = Color(p.pill),
         inverseSurface = Color(p.text),
         inverseOnSurface = Color(p.bg),
+        // AUDIT-4 (17/12): the action of a message at the bottom (« Annuler ») is the light accent of the
+        // theme on the dark message, no longer the lavender of Material.
+        inversePrimary = if (p.dark) Color(p.primary) else Color(p.pill),
     )
 }
 

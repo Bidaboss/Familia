@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.list
 
+import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.trips.TripOpenTiming
 import fr.familia.app.feature.trips.detail.SheetHandle
@@ -9,6 +10,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.material3.ScaffoldDefaults
@@ -506,6 +508,7 @@ private fun tripDescription(summary: TripSummary, extra: String?): String {
  * dark gradient, the name, the first and last days, then the month, the days and the kilometres. The whole card opens the trip;
  * Étapes, À prévoir and Comptes are only inside it.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun HeroCard(
     summary: TripSummary,
@@ -548,10 +551,15 @@ private fun HeroCard(
                 showCredit = false,
             )
         }
+        // AUDIT-1 (17/12): « Voyage programmé » and « Dans N nuits » overlapped on a narrow card; they share
+        // a line when they fit, else « Dans N nuits » goes under the first pill.
+        FlowRow(
+            Modifier.align(Alignment.TopStart).fillMaxWidth().padding(12.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
         Row(
             Modifier
-                .align(Alignment.TopStart)
-                .padding(12.dp)
                 .clip(FamRadius.CardShape)
                 .background(Color(0xD917333F))
                 .padding(horizontal = 10.dp, vertical = 5.dp),
@@ -586,8 +594,9 @@ private fun HeroCard(
             color = TripPathColors.Ink,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.align(Alignment.TopEnd).padding(12.dp).clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 10.dp, vertical = 5.dp),
+            modifier = Modifier.clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 10.dp, vertical = 5.dp),
         )
+        }
         Column(
             Modifier
                 .align(Alignment.BottomStart)

@@ -100,6 +100,25 @@ describe('a member of one family never reads the other (non-fuite)', () => {
     }
   });
 
+  test('the list « À apporter » of an event stays in its family (récit 155)', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, `${F2}/bringLists/e9`), { date: '2027-01-10', lines: 1, taken: 0, firstAt: new Date(0) });
+      await setDoc(doc(db, `${F2}/events/e9/bring/b9`), {
+        label: 'Le pain', authorId: ONLY_F2.memberId, takerId: null, takerName: null, createdAt: new Date(0), updatedAt: new Date(0),
+      });
+      await setDoc(doc(db, 'bringLists/e1'), { date: '2027-01-10', lines: 1, taken: 0, firstAt: new Date(0) });
+    });
+    await assertFails(getDoc(doc(as(env, ADULT), `${F2}/bringLists/e9`)));
+    await assertFails(getDocs(collection(as(env, ADULT), `${F2}/bringLists`)));
+    await assertFails(getDoc(doc(as(env, ADULT), `${F2}/events/e9/bring/b9`)));
+    await assertFails(getDoc(doc(as(env, ONLY_F2), 'bringLists/e1')));
+    await assertFails(getDocs(collection(as(env, ONLY_F2), 'bringLists')));
+    await assertSucceeds(getDoc(doc(as(env, ONLY_F2), `${F2}/bringLists/e9`)));
+    await assertSucceeds(getDocs(collection(as(env, OTHER_ADULT), `${F2}/bringLists`)));
+    await assertFails(getDocs(collectionGroup(as(env, ONLY_F2), 'bringLists')));
+  });
+
   test('a stranger reads neither family', async () => {
     const db = as(env, STRANGER);
     await assertFails(getDocs(collection(db, 'gazettePosts')));
