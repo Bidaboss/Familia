@@ -478,7 +478,8 @@ private fun PathContent(
             modifier = Modifier.background(state.trip.landscape.palette.sky).padding(bottom = 8.dp),
         )
     }
-    if (mapLayout && level == 2) Spacer(Modifier.statusBarsPadding())
+    // AUDIT-10: at the whole screen, ← and the name of the trip stay at the top.
+    if (mapLayout && level == 2) TripFullSheetBar(state.trip.title, onBack, onEditTrip)
     if (mapLayout) SheetHandle(level, motion, onLevel = { level = it.coerceIn(0, 2) })
     // Page d'un voyage v1 A: once the photo is gone up, a band keeps the name of the trip and its nights in view.
     val coverIndex = if (saving) 1 else 0

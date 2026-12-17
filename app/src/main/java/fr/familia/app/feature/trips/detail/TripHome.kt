@@ -123,6 +123,38 @@ internal fun TripHeader(
     }
 }
 
+/**
+ * AUDIT-10: the sheet at the whole screen covers the floating top; a thin bar under the status bar
+ * keeps ← (leaves, 56 dp) and the name of the trip on one line, on the sky of the sheet, with the
+ * pencil to change the trip and « ? ».
+ */
+@Composable
+internal fun TripFullSheetBar(title: String, onBack: () -> Unit, onEditTrip: (() -> Unit)?) {
+    val editLabel = stringResource(R.string.trip_edit_a11y)
+    Row(
+        Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        BackButton(onClick = onBack)
+        Text(
+            title,
+            fontFamily = titleFontFamily,
+            fontSize = FamSize.Figure,
+            fontWeight = FontWeight.Bold,
+            color = Ink,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f).padding(horizontal = 4.dp).semantics { heading() },
+        )
+        if (onEditTrip != null) {
+            androidx.compose.material3.IconButton(onClick = onEditTrip, modifier = Modifier.size(56.dp)) {
+                Icon(Icons.Outlined.Edit, contentDescription = editLabel, tint = Ink)
+            }
+        }
+        HelpButton(ScreenHelp.TripDetail)
+    }
+}
+
 /** « Départ dans 252 nuits », « Demain, c'est le départ », « C'est le jour J », « Jour 2 sur 6 »; nothing once over. */
 @Composable
 private fun countdownBubbleText(countdown: TripCountdown): String? = when (countdown) {
