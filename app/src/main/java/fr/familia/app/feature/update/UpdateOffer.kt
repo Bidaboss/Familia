@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.isLargeText
@@ -69,7 +70,7 @@ fun UpdateDot(modifier: Modifier = Modifier, outline: Color = MaterialTheme.colo
 }
 
 /** The green of the download ring (maquette mise-a-jour v2, C bis). */
-private val RING_GREEN = Color(0xFF2F7A4E)
+private val RING_GREEN = Fam.BandGreen
 
 /**
  * Around my photo while the update downloads in the background (C bis): a green ring that fills

@@ -30,6 +30,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
@@ -303,7 +304,7 @@ private fun DownloadingContent(
         // Maquette mise-a-jour v2 (C): the download goes on while the member uses the app.
         OutlinedButton(
             onClick = onContinue,
-            border = BorderStroke(1.5.dp, Color(0xFF8A847C)),
+            border = BorderStroke(1.5.dp, Fam.Edge),
             colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(top = 4.dp),
         ) {
