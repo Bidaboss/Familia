@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -48,6 +49,7 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.model.BringItem
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.RsvpStatus
@@ -199,6 +201,7 @@ fun BringPanel(
         val (itemId, join) = asked
         AlertDialog(
             onDismissRequest = { forWho = null },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
             title = { Text(stringResource(R.string.bring_for_who)) },
             text = {
                 Column {
@@ -222,7 +225,7 @@ fun BringPanel(
                 }
             },
             confirmButton = {},
-            dismissButton = { TextButton(onClick = { forWho = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), { forWho = null }) },
         )
     }
 }

@@ -37,7 +37,8 @@ data class BringItem(
 
 /**
  * bringLists/{eventId} (récit 155), written by the functions: an event of [date] has a list of
- * [lines], [taken] of them taken, since [firstAt]: the card of the gazette stands there.
+ * [lines], [taken] of them taken, since [firstAt]: the card of the gazette stands there, until J-2
+ * brings it back up once at [resurfacedAt] when something is still free (règle 3).
  */
 data class BringList(
     val eventId: String,
@@ -45,4 +46,8 @@ data class BringList(
     val lines: Int,
     val taken: Int,
     val firstAt: Instant,
-)
+    val resurfacedAt: Instant? = null,
+) {
+    /** Where the card stands in the gazette. */
+    val at: Instant get() = resurfacedAt?.takeIf { it.isAfter(firstAt) } ?: firstAt
+}

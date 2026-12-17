@@ -90,7 +90,8 @@ class FirestoreBringRepository(private val db: FamilyRoot) : BringRepository {
     private fun DocumentSnapshot.toList(): BringList? {
         val date = getString("date")?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
         val firstAt = getTimestamp("firstAt")?.toDate()?.toInstant() ?: return null
-        return BringList(id, date, getLong("lines")?.toInt() ?: 0, getLong("taken")?.toInt() ?: 0, firstAt)
+        val back = getTimestamp("resurfacedAt")?.toDate()?.toInstant()
+        return BringList(id, date, getLong("lines")?.toInt() ?: 0, getLong("taken")?.toInt() ?: 0, firstAt, back)
     }
 
     override suspend fun delete(eventId: String, itemId: String) {
