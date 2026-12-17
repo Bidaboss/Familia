@@ -76,6 +76,8 @@ import fr.familia.app.feature.update.AccountUpdateRow
 import fr.familia.app.feature.update.LocalInAppUpdater
 import fr.familia.app.feature.update.LocalUpdateOffer
 import fr.familia.app.feature.update.UpdateDot
+import fr.familia.app.feature.update.UpdateRing
+import fr.familia.app.feature.update.UpdateStep
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 
@@ -106,11 +108,21 @@ class AccountActions(
 @Composable
 fun AccountButton(member: Member, onClick: () -> Unit) {
     val update = LocalUpdateOffer.current
-    val label = if (update != null) stringResource(R.string.account_open_update) else stringResource(R.string.account_open)
+    // While the update downloads in the background, a green ring that fills up takes the place of the dot (C bis).
+    val updater = LocalInAppUpdater.current
+    val downloading = (updater?.step as? UpdateStep.Downloading)?.takeIf { updater?.inBackground == true }
+    val label = when {
+        downloading != null -> stringResource(R.string.account_open_downloading)
+        update != null -> stringResource(R.string.account_open_update)
+        else -> stringResource(R.string.account_open)
+    }
     IconButton(onClick = onClick, modifier = Modifier.size(56.dp).semantics { contentDescription = label }) {
-        Box(Modifier.size(44.dp).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+        Box(Modifier.size(50.dp).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
             MemberAvatar(member, size = 40.dp)
-            if (update != null) UpdateDot(Modifier.align(Alignment.TopEnd))
+            when {
+                downloading != null -> UpdateRing(downloading.progress, size = 50.dp)
+                update != null -> UpdateDot(Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 3.dp))
+            }
         }
     }
 }

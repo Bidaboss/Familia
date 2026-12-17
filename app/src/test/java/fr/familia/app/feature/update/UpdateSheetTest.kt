@@ -85,4 +85,19 @@ class UpdateSheetTest {
     fun `at 130 percent the open sheet has big enough named targets`() = compose.checkAccessibility {
         FamiliaTheme { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}, startOpen = true) }
     }
+
+    @Test
+    fun `the band « Installer » answers`() {
+        var installed = false
+        compose.setContent { FamiliaTheme { UpdateReadyBanner(onInstall = { installed = true }) } }
+        compose.onNodeWithText("La nouvelle version est téléchargée.").assertExists()
+        compose.onNodeWithText("Installer").performClick()
+        assertTrue(installed)
+    }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun `at 130 percent the band has a big enough named target`() = compose.checkAccessibility {
+        FamiliaTheme { UpdateReadyBanner(onInstall = {}) }
+    }
 }

@@ -26,6 +26,19 @@ data class TripSummary(
     val cover: fr.familia.app.core.place.PlacePhoto? = null,
     /** Plusieurs familles (récit 145): the family of the trip, for a member of several; null otherwise. */
     val family: fr.familia.app.core.family.FamilyTag? = null,
+    /** Its followers other than the one who looks, by their accounts ([accountKeys]), to tell which families it concerns. */
+    val followers: Set<String> = emptySet(),
+    /** DESIGN-2 (17/12): the trip concerns every family of the one who looks, so its [family] mark is not shown. */
+    val sharedByAllMyFamilies: Boolean = false,
+) {
+    /** The mark shown on its card: none for a trip of all the families of the one who looks (DESIGN-2). */
+    val shownFamily: fr.familia.app.core.family.FamilyTag? get() = family.takeUnless { sharedByAllMyFamilies }
+}
+
+/** A member by their account (uid, email), the same person in each of their families; none without an account. */
+internal fun accountKeys(member: Member): Set<String> = setOfNotNull(
+    member.uid?.takeIf { it.isNotBlank() }?.let { "uid:$it" },
+    member.email?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }?.let { "mail:$it" },
 )
 
 /**

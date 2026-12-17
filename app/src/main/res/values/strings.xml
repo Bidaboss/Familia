@@ -850,6 +850,10 @@
     <string name="update_sheet_hide_changes">Masquer ˄</string>
     <string name="update_sheet_fixes_line">Des corrections pour que tout marche mieux.</string>
     <string name="update_account_title">Nouvelle version</string>
+    <string name="update_continue_in_app">Continuer dans l\'appli</string>
+    <string name="update_ready_line">La nouvelle version est téléchargée.</string>
+    <string name="update_ready_install">Installer</string>
+    <string name="account_open_downloading">Mon compte et réglages, la nouvelle version se télécharge</string>
     <string name="update_account_sub">%1$s · 2 minutes</string>
     <string name="update_sheet_line">Ça prend 2 minutes. Tes photos, tes listes et ton planning ne bougent pas.</string>
     <string name="update_sheet_action">Mettre à jour maintenant</string>

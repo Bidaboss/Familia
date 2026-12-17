@@ -49,6 +49,8 @@ import fr.familia.app.feature.onboarding.onboardingPages
 import fr.familia.app.feature.update.SAMPLE_UPDATE_CHANGES
 import fr.familia.app.feature.update.AccountUpdateRow
 import fr.familia.app.feature.update.LocalUpdateOffer
+import fr.familia.app.feature.update.UpdateReadyBanner
+import fr.familia.app.feature.update.UpdateRing
 import fr.familia.app.core.navigation.AccountButton
 import fr.familia.app.feature.update.UpdateSheetContent
 import fr.familia.app.feature.update.UpdateCheckScreen
@@ -541,6 +543,23 @@ class ScreenshotTest {
     @Config(fontScale = 1.3f)
     fun updateSheetFontScale130() = capture("mise_a_jour_feuille_police_130") {
         Surface(color = androidx.compose.ui.graphics.Color.White) { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}) }
+    }
+
+    @Test
+    fun updateReadyBannerLight() = capture("mise_a_jour_bandeau_installer") { UpdateReadyBanner(onInstall = {}) }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun updateReadyBannerFontScale130() = capture("mise_a_jour_bandeau_installer_police_130") { UpdateReadyBanner(onInstall = {}) }
+
+    @Test
+    fun updateRingLight() = capture("mise_a_jour_anneau") {
+        Surface {
+            androidx.compose.foundation.layout.Box(Modifier.padding(12.dp), contentAlignment = androidx.compose.ui.Alignment.Center) {
+                fr.familia.app.core.ui.MemberAvatar(sampleMember, size = 40.dp)
+                UpdateRing(0.62f, size = 50.dp)
+            }
+        }
     }
 
     @Test
