@@ -22,6 +22,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,6 +36,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import fr.familia.app.core.theme.FamSize
 
 private val CategoryTileShape = RoundedCornerShape(18.dp)
 
@@ -90,12 +95,7 @@ fun <T> CategoryTiles(
                 ) {
                     Icon(icon(option), contentDescription = null, tint = content, modifier = Modifier.size(26.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text(
-                        label(option),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = content,
-                        textAlign = TextAlign.Center,
-                    )
+                    TileLabel(label(option), content)
                 }
                 if (isSelected) {
                     Box(
@@ -111,3 +111,27 @@ fun <T> CategoryTiles(
         repeat((columns - options.size % columns) % columns) { Spacer(Modifier.weight(1f)) }
     }
 }
+
+/**
+ * The name of a tile, never cut inside a word (AUDIT-14, « Destinatio » at 100 %): when a line
+ * breaks inside a word, the text goes down one step, to [FamSize.Note]. No BoxWithConstraints
+ * here: the tiles are measured by their intrinsic size.
+ */
+@Composable
+private fun TileLabel(text: String, color: Color) {
+    val base = MaterialTheme.typography.labelLarge
+    var small by remember(text) { mutableStateOf(false) }
+    Text(
+        text,
+        style = if (small) base.copy(fontSize = FamSize.Note) else base,
+        color = color,
+        textAlign = TextAlign.Center,
+        onTextLayout = { layout ->
+            if (!small && (0 until layout.lineCount - 1).any { breaksInsideWord(text, layout.getLineEnd(it)) }) small = true
+        },
+    )
+}
+
+/** Pure rule: a line ending at [end] of [text] cuts a word in two. */
+internal fun breaksInsideWord(text: String, end: Int): Boolean =
+    end in 1 until text.length && !text[end - 1].isWhitespace() && !text[end].isWhitespace() && text[end - 1] != '-'

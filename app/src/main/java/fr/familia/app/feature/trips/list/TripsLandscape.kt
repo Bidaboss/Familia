@@ -30,8 +30,8 @@ import fr.familia.app.feature.trips.detail.palette
 
 /** Where the path of the list leads: to a flag, through the days of a trip, or to a question mark. */
 sealed interface LandscapeGoal {
-    /** [bubble]: « Dans 142 jours ». */
-    data class Next(val bubble: String) : LandscapeGoal
+    /** A trip to come: no bubble, its card under the landscape already says « Dans 142 nuits » (AUDIT-12). */
+    data object Next : LandscapeGoal
 
     /** Day [day] of [days], its stop in yellow; [bubble]: « Jour 3 sur 6 ». */
     data class Ongoing(val day: Int, val days: Int, val bubble: String) : LandscapeGoal
@@ -107,11 +107,11 @@ fun TripsLandscape(goal: LandscapeGoal, todayLabel: String, modifier: Modifier =
             }
         }
         val bubble = when (goal) {
-            is LandscapeGoal.Next -> goal.bubble
+            is LandscapeGoal.Next -> null
             is LandscapeGoal.Ongoing -> goal.bubble
             is LandscapeGoal.Nothing -> goal.bubble
         }
-        pill(measure.getPosition(measure.length * 0.8f), bubble, measurer, bubbleStyle, Color.White, centered = true)
+        if (bubble != null) pill(measure.getPosition(measure.length * 0.8f), bubble, measurer, bubbleStyle, Color.White, centered = true)
 
         // « Aujourd'hui »: a black dot where the path starts, and its black label.
         drawCircle(TripPathColors.Ink, 12.dp.toPx(), start)
