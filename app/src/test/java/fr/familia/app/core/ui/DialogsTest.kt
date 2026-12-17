@@ -67,7 +67,7 @@ class DialogsTest {
 
     companion object {
         /** Goes down with each module passed; never up. */
-        const val DIALOG_CEILING = 113
+        const val DIALOG_CEILING = 111
 
         /** The parts passed, as a piece of their path under the source root. */
         val DONE = listOf("fr/familia/app/core/", "fr/familia/app/feature/trips/")
