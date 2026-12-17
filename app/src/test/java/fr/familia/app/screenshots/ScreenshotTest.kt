@@ -151,6 +151,29 @@ class ScreenshotTest {
         FamiliaApp(container = null, currentMember = sampleMember)
     }
 
+    // AUDIT-1 (17/12): the main screens at 130 %, where a word cut in two shows first.
+    @Test
+    @Config(fontScale = 1.3f)
+    fun planningFontScale130() = capture("planning_police_130") {
+        FamiliaApp(container = null, currentMember = sampleMember)
+    }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun membersFontScale130() = capture("famille_police_130") {
+        Surface { MembersScreen(MembersUiState.Success(previewGroups(), "a"), onRetry = {}, today = PREVIEW_TODAY) }
+    }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun eventDetailFontScale130() = capture("evenement_detail_police_130") {
+        EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, onAddToCalendar = {})
+    }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun giftsFontScale130() = capture("cadeaux_police_130") { Surface { GiftsScreen(previewGifts(), {}, {}) } }
+
     @Test
     fun clayCardsLight() = capture("argile_cartes_clair") { ClayCardSamples() }
 

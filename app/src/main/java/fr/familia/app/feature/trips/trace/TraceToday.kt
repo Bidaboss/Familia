@@ -58,7 +58,7 @@ import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.ui.rememberTick
 import fr.familia.app.feature.trips.detail.KindRound
-import fr.familia.app.feature.trips.list.animationsOff
+import fr.familia.app.core.ui.animationsOff
 import java.time.LocalDate
 import java.time.LocalTime
 

@@ -36,6 +36,15 @@ internal val LightColors = lightColorScheme(
     onSurfaceVariant = OnSurfaceVariantLight,
     outline = OutlineLight,
     outlineVariant = OutlineVariantLight,
+    // AUDIT-4 (17/12): Classique (Ma journée, PaperTheme) had the grey-lavender containers of Material;
+    // they are now the white cards and the cream pill of Argile, like the other themes (scheme(p)).
+    surfaceContainerLowest = Color.White,
+    surfaceContainerLow = Color.White,
+    surfaceContainer = Color.White,
+    surfaceContainerHigh = Color.White,
+    surfaceContainerHighest = SurfaceVariantLight,
+    // The action of a message at the bottom: the light terracotta, not the lavender of Material.
+    inversePrimary = PrimaryDark,
 )
 
 internal val DarkColors = darkColorScheme(
@@ -63,6 +72,12 @@ internal val DarkColors = darkColorScheme(
     onSurfaceVariant = OnSurfaceVariantDark,
     outline = OutlineDark,
     outlineVariant = OutlineVariantDark,
+    surfaceContainerLowest = DarkClayColors.card,
+    surfaceContainerLow = DarkClayColors.card,
+    surfaceContainer = DarkClayColors.card,
+    surfaceContainerHigh = DarkClayColors.card,
+    surfaceContainerHighest = SurfaceVariantDark,
+    inversePrimary = PrimaryLight,
 )
 
 /**

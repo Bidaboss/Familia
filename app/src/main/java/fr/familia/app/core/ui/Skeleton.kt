@@ -1,6 +1,5 @@
 package fr.familia.app.core.ui
 
-import android.provider.Settings
 import androidx.compose.animation.animateColor
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.infiniteRepeatable
@@ -110,7 +109,7 @@ fun Skeleton(modifier: Modifier = Modifier, content: @Composable ColumnScope.() 
 private fun skeletonColor(): Color {
     val context = LocalContext.current
     val still = LocalInspectionMode.current ||
-        remember { Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f }
+        remember { animationsOff(context) }
     if (still) return Fam.Skeleton
     val breath = rememberInfiniteTransition(label = "skeleton")
     val color by breath.animateColor(
