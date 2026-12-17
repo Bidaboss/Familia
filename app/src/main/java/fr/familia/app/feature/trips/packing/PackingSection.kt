@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.packing
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,9 +13,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -178,19 +177,12 @@ internal fun BagCard(bag: BagUiState, actions: PackingActions) {
             // Removed meanwhile (by the child, or the other parent): nothing left to ask.
             LaunchedEffect(index) { removing = null }
         } else {
-            AlertDialog(
-                onDismissRequest = { removing = null },
-                title = { Text(stringResource(R.string.packing_remove_title, line.label)) },
-                confirmButton = {
-                    TextButton(onClick = { actions.onRemove(ownerId, index); removing = null }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.packing_remove_confirm), color = MaterialTheme.colorScheme.error)
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { removing = null }, modifier = Modifier.heightIn(min = 48.dp)) {
-                        Text(stringResource(R.string.action_cancel))
-                    }
-                },
+            FamConfirmDialog(
+                title = stringResource(R.string.packing_remove_title, line.label),
+                confirm = stringResource(R.string.dialog_remove_from_case),
+                danger = true,
+                onConfirm = { actions.onRemove(ownerId, index); removing = null },
+                onDismiss = { removing = null },
             )
         }
     }
@@ -231,10 +223,13 @@ private fun LineRow(line: PackingLine, onToggle: (Boolean) -> Unit, onRemove: ()
 @Composable
 private fun AddDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
     var label by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.packing_add)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.packing_add),
+        confirm = stringResource(R.string.packing_add_confirm),
+        confirmEnabled = label.isNotBlank(),
+        onConfirm = { onAdd(label) },
+        onDismiss = onDismiss,
+        content = {
             OutlinedTextField(
                 value = label,
                 onValueChange = { label = it.take(PackingLine.MAX_LABEL) },
@@ -243,14 +238,6 @@ private fun AddDialog(onAdd: (String) -> Unit, onDismiss: () -> Unit) {
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                 modifier = Modifier.fillMaxWidth(),
             )
-        },
-        confirmButton = {
-            TextButton(onClick = { onAdd(label) }, enabled = label.isNotBlank(), modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(stringResource(R.string.packing_add_confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

@@ -1,9 +1,9 @@
 package fr.familia.app.feature.trips.step
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
@@ -23,7 +23,6 @@ import androidx.compose.material.icons.outlined.CardTravel
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Schedule
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -109,14 +108,14 @@ fun StepEditScreen(
     val hasChanges = editing?.hasChanges == true
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
-        AlertDialog(
-            onDismissRequest = { confirmLeave = false },
-            title = { Text(stringResource(R.string.trip_leave_title)) },
-            text = { Text(stringResource(R.string.trip_leave_body)) },
-            confirmButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.trip_leave_keep)) } },
-            dismissButton = {
-                TextButton(onClick = { confirmLeave = false; onBack() }) { Text(stringResource(R.string.member_leave_discard)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.trip_leave_title),
+            body = stringResource(R.string.trip_leave_body),
+            confirm = stringResource(R.string.dialog_leave_discard),
+            dismiss = stringResource(R.string.trip_leave_keep),
+            danger = true,
+            onConfirm = { confirmLeave = false; onBack() },
+            onDismiss = { confirmLeave = false },
         )
     }
     val isNew = editing?.isNew != false
@@ -401,16 +400,14 @@ private fun DeleteStepButton(label: Int, place: String, enabled: Boolean, onDele
     var confirm by rememberSaveable { mutableStateOf(false) }
     FormDeleteButton(stringResource(label), onClick = { confirm = true }, enabled = enabled)
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.trip_step_delete_title, place.trim())) },
-            text = { Text(stringResource(R.string.trip_step_delete_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; onDelete() }) {
-                    Text(stringResource(R.string.event_delete_confirm), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = { TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.action_keep)) } },
+        FamConfirmDialog(
+            title = stringResource(R.string.trip_step_delete_title, place.trim()),
+            body = stringResource(R.string.trip_step_delete_body),
+            confirm = stringResource(R.string.dialog_delete_step),
+            dismiss = stringResource(R.string.action_keep),
+            danger = true,
+            onConfirm = { confirm = false; onDelete() },
+            onDismiss = { confirm = false },
         )
     }
 }

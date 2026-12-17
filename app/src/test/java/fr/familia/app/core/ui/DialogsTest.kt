@@ -36,24 +36,48 @@ class DialogsTest {
     @Test
     fun `the parts already passed use the common window and buttons of 56 dp`() {
         val passed = files { path -> DONE.any { path.contains(it) } && !path.endsWith("core/ui/FamDialog.kt") }.toList()
-        val ownWindows = passed.filter { (path, file) -> path !in KEPT && dialog.containsMatchIn(file.readText()) }.map { it.first }
+        val ownWindows = passed.mapNotNull { (path, file) ->
+            val count = dialog.findAll(file.readText()).count()
+            if (count > (KEPT[path] ?: 0)) "$path $count" else null
+        }
         assertTrue("Fenêtres à passer sur FamConfirmDialog : $ownWindows", ownWindows.isEmpty())
         val small = passed.flatMap { (path, file) ->
-            file.readLines().withIndex()
-                .filter { (_, line) -> "TextButton(" in line && "56.dp" !in line }
-                .map { "$path:${it.index + 1}" }
+            val text = file.readText()
+            Regex("""\bTextButton\(""").findAll(text)
+                .filter { "56.dp" !in callOf(text, it.range.last + 1) }
+                .map { "$path:${text.take(it.range.first).count { c -> c == '\n' } + 1}" }
+                .toList()
         }
-        assertTrue("Boutons de fenêtre sous 56 dp (utilise FamDialogButton) : $small", small.isEmpty())
+        assertTrue("Boutons sous 56 dp (utilise FamDialogButton) : $small", small.isEmpty())
+    }
+
+    /** The arguments of the call opened just before [from], up to its closing parenthesis. */
+    private fun callOf(text: String, from: Int): String {
+        var depth = 1
+        var i = from
+        while (i < text.length && depth > 0) {
+            when (text[i]) {
+                '(' -> depth++
+                ')' -> depth--
+            }
+            i++
+        }
+        return text.substring(from, i)
     }
 
     companion object {
         /** Goes down with each module passed; never up. */
-        const val DIALOG_CEILING = 133
+        const val DIALOG_CEILING = 112
 
         /** The parts passed, as a piece of their path under the source root. */
-        val DONE = listOf("fr/familia/app/core/")
+        val DONE = listOf("fr/familia/app/core/", "fr/familia/app/feature/trips/")
 
-        /** Windows that keep their own layout, their buttons through FamDialogButton. */
-        val KEPT = setOf("fr/familia/app/core/ui/form/TimeBox.kt")
+        /** Windows that keep their own layout (a picker, a recorder, a list to choose from), with how many; their buttons through FamDialogButton. */
+        val KEPT = mapOf(
+            "fr/familia/app/core/ui/form/TimeBox.kt" to 1,
+            "fr/familia/app/feature/trips/TripPickers.kt" to 1,
+            "fr/familia/app/feature/trips/voice/VoiceNotes.kt" to 1,
+            "fr/familia/app/feature/trips/enrich/TripEnrichScreen.kt" to 1,
+        )
     }
 }

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.carnet
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -28,7 +29,6 @@ import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.Flight
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Map
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -36,7 +36,6 @@ import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -566,12 +565,13 @@ private fun Manual(
     }
     val target = trips.firstOrNull { it.places.first().id == asking }
     if (target != null && onRemove != null) {
-        AlertDialog(
-            onDismissRequest = { asking = null },
-            title = { Text(stringResource(R.string.carnet_remove_title, target.title)) },
-            text = { Text(target.sharedByName?.let { stringResource(R.string.carnet_leave_body, it) } ?: stringResource(R.string.carnet_remove_body)) },
-            confirmButton = { TextButton(onClick = { asking = null; onRemove(target) }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.carnet_remove), color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { asking = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
+        FamConfirmDialog(
+            title = stringResource(R.string.carnet_remove_title, target.title),
+            body = target.sharedByName?.let { stringResource(R.string.carnet_leave_body, it) } ?: stringResource(R.string.carnet_remove_body),
+            confirm = stringResource(R.string.dialog_remove_from_carnet),
+            danger = true,
+            onConfirm = { asking = null; onRemove(target) },
+            onDismiss = { asking = null },
         )
     }
 }

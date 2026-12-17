@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.place
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -28,7 +29,6 @@ import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material.icons.outlined.Restaurant
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -148,14 +148,14 @@ fun PlaceEditScreen(
     }
     BackHandler(enabled = hasChanges || (editing != null && !editing.isNew && !reading)) { back() }
     if (confirmLeave) {
-        AlertDialog(
-            onDismissRequest = { confirmLeave = false },
-            title = { Text(stringResource(R.string.trip_leave_title)) },
-            text = { Text(stringResource(R.string.trip_leave_body)) },
-            confirmButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.trip_leave_keep)) } },
-            dismissButton = {
-                TextButton(onClick = { confirmLeave = false; onBack() }) { Text(stringResource(R.string.member_leave_discard)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.trip_leave_title),
+            body = stringResource(R.string.trip_leave_body),
+            confirm = stringResource(R.string.dialog_leave_discard),
+            dismiss = stringResource(R.string.trip_leave_keep),
+            danger = true,
+            onConfirm = { confirmLeave = false; onBack() },
+            onDismiss = { confirmLeave = false },
         )
     }
     TripFormScaffold(
@@ -756,16 +756,14 @@ private fun deleteLabel(kind: TripPlaceKind): Int = when (kind) {
 
 @Composable
 private fun DeletePlaceDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.place_delete_title, name.trim())) },
-        text = { Text(stringResource(R.string.place_delete_body)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm) {
-                Text(stringResource(R.string.event_delete_confirm), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_keep)) } },
+    FamConfirmDialog(
+        title = stringResource(R.string.place_delete_title, name.trim()),
+        body = stringResource(R.string.place_delete_body),
+        confirm = stringResource(R.string.dialog_delete_place),
+        dismiss = stringResource(R.string.action_keep),
+        danger = true,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
     )
 }
 

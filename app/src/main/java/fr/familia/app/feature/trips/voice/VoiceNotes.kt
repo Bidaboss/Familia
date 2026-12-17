@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.voice
 
+import fr.familia.app.core.ui.FamDialogButton
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -12,11 +13,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -170,21 +169,20 @@ fun VoiceNoteDialog(destination: String, onSend: (file: File, seconds: Int) -> U
         },
         confirmButton = {
             when (current) {
-                Recording.On -> TextButton(onClick = { stop() }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.voice_stop)) }
-                is Recording.Done -> TextButton(onClick = { onSend(file, current.seconds) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.voice_send))
-                }
-                else -> TextButton(
+                Recording.On -> FamDialogButton(stringResource(R.string.voice_stop), onClick = { stop() }, strong = true)
+                is Recording.Done -> FamDialogButton(stringResource(R.string.voice_send), onClick = { onSend(file, current.seconds) }, strong = true)
+                else -> FamDialogButton(
+                    stringResource(R.string.voice_record),
                     onClick = { if (allowed) begin() else ask.launch(Manifest.permission.RECORD_AUDIO) },
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.voice_record)) }
+                    strong = true,
+                )
             }
         },
         dismissButton = {
             if (current is Recording.Done) {
-                TextButton(onClick = { begin() }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.voice_again)) }
+                FamDialogButton(stringResource(R.string.voice_again), onClick = { begin() })
             } else {
-                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
+                FamDialogButton(stringResource(R.string.action_cancel), onClick = onDismiss)
             }
         },
     )
