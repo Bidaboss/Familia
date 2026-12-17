@@ -4258,7 +4258,21 @@
     <string name="feed_action_film">a fait le film du jour</string>
     <string name="feed_action_good_news">a partagé une actualité</string>
     <string name="feed_action_help">demande un coup de main</string>
-    <string name="feed_action_poll">lance un sondage</string>
+    <string name="feed_poll_subtitle">lance un sondage · %1$s</string>
+    <string name="feed_poll_multiple">Plusieurs réponses</string>
+    <string name="feed_poll_tap">Touche ta réponse</string>
+    <string name="feed_poll_sent">✓ Réponse envoyée · touche une autre réponse pour changer</string>
+    <plurals name="feed_poll_dates_left">
+        <item quantity="one">Encore %1$d date à répondre, puis ta réponse part</item>
+        <item quantity="many">Encore %1$d dates à répondre, puis ta réponse part</item>
+        <item quantity="other">Encore %1$d dates à répondre, puis ta réponse part</item>
+    </plurals>
+    <string name="feed_poll_chosen">📅 Date retenue</string>
+    <string name="feed_poll_date_counts">%1$d oui · %2$d peut-être</string>
+    <string name="feed_poll_yes">Oui</string>
+    <string name="feed_poll_maybe">Peut-être</string>
+    <string name="feed_poll_no">Non</string>
+    <string name="feed_poll_menu_title">Mon sondage</string>
     <plurals name="feed_poll_more">
         <item quantity="one">+ %1$d autre</item>
         <item quantity="many">+ %1$d autres</item>

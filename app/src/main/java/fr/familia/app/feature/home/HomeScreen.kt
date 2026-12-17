@@ -95,6 +95,8 @@ class HomeActions(
     /** « Tous les voyages »: set while the trips module is on; the card then always shows. */
     val onOpenTrips: (() -> Unit)? = null,
     val onOpenPoll: (String) -> Unit = {},
+    /** « Modifier le sondage » from the « ⋯ » of its tile in the gazette (l'admin, 17/12). */
+    val onModifyPoll: (String) -> Unit = {},
     /** « Tous les sondages » and « Nouveau sondage » of the block Sondages (BUG-1). */
     val onOpenPolls: () -> Unit = {},
     val onNewPoll: () -> Unit = {},
@@ -204,6 +206,7 @@ fun HomeRoute(
             onOpenMember = onOpenMember,
             onOpenGoodNews = onOpenGoodNews,
             onOpenPoll = actions.onOpenPoll,
+            onModifyPoll = actions.onModifyPoll,
             onOpenTrip = actions.onOpenTrip,
             onOpenWord = actions.onOpenWord,
             onOpenRecipe = onOpenRecipe,
