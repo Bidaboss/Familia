@@ -1,5 +1,8 @@
 package fr.familia.app.core.photo
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.pm.PackageManager
@@ -24,7 +27,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AddAPhoto
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,11 +36,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -98,24 +98,16 @@ fun PhotoField(
         PhotoSourceSheet(onPicked = { onEdit(PhotoEdit.Picked(it)) }, onDismiss = { choosing = false })
     }
     if (confirmRemove) {
-        AlertDialog(
-            onDismissRequest = { confirmRemove = false },
-            title = { Text(stringResource(R.string.photo_remove_confirm_title)) },
-            text = { Text(stringResource(R.string.photo_remove_confirm_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmRemove = false
-                        onEdit(if (stored == null) PhotoEdit.Unchanged else PhotoEdit.Removed)
-                    },
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.photo_remove_confirm)) }
+        FamConfirmDialog(
+            title = stringResource(R.string.photo_remove_confirm_title),
+            body = stringResource(R.string.photo_remove_confirm_body),
+            confirm = stringResource(R.string.photo_remove_confirm),
+            danger = true,
+            onConfirm = {
+                confirmRemove = false
+                onEdit(if (stored == null) PhotoEdit.Unchanged else PhotoEdit.Removed)
             },
-            dismissButton = {
-                TextButton(onClick = { confirmRemove = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
+            onDismiss = { confirmRemove = false },
         )
     }
 }

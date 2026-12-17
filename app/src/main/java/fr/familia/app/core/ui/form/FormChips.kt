@@ -1,5 +1,8 @@
 package fr.familia.app.core.ui.form
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import fr.familia.app.core.ui.FamDialogButton
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -22,13 +25,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -147,12 +147,12 @@ fun DayChips(
         DatePickerDialog(
             onDismissRequest = { calendar = false },
             confirmButton = {
-                TextButton(onClick = {
+                FamDialogButton(stringResource(R.string.action_ok), onClick = {
                     pickerState.selectedDateMillis?.let { millis -> onPick(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()) }
                     calendar = false
-                }) { Text(stringResource(R.string.action_ok)) }
+                }, strong = true)
             },
-            dismissButton = { TextButton(onClick = { calendar = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = { calendar = false }) },
         ) { DatePicker(state = pickerState) }
     }
 }

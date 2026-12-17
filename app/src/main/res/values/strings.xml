@@ -1321,7 +1321,7 @@
     <string name="photo_add">Ajouter une photo</string>
     <string name="photo_remove_confirm_title">Retirer la photo ?</string>
     <string name="photo_remove_confirm_body">La photo disparaîtra quand tu enregistreras.</string>
-    <string name="photo_remove_confirm">Retirer</string>
+    <string name="photo_remove_confirm">Retirer la photo</string>
     <string name="photo_chosen">Photo choisie</string>
 
     <!-- Coups de main (PRD, récits 13 à 18) : fil [DEV] coups de main -->
@@ -1904,6 +1904,8 @@
     <string name="album_photo_remove_title">Supprimer cette photo ?</string>
     <string name="album_photo_remove_body">Elle disparaît définitivement de l\'album, pour tout le monde.</string>
     <string name="album_photo_keep">Garder</string>
+    <string name="album_photo_remove_confirm">Supprimer la photo</string>
+    <string name="album_video_remove_confirm">Supprimer la vidéo</string>
     <string name="album_film_make">Faire le film</string>
     <string name="album_film_help">Toutes les photos, des plus anciennes aux plus récentes, en une minute environ. Le film se fait sur ton téléphone.</string>
     <string name="album_film_need_photos">Il faut au moins 2 photos pour faire le film.</string>
