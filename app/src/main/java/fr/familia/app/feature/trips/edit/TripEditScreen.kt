@@ -541,11 +541,12 @@ private fun Readers(state: TripEditUiState.Editing, onChange: ((TripForm) -> Tri
             onChange = { picked -> onChange { it.withReaderSet(picked) } },
             label = { member -> if (member.id in form.participantIds) "${member.firstName} · $taking" else member.firstName },
             locked = form.participantIds,
-        )        // Plusieurs familles (DEV-9): the creator's other families, each under its name.
+        )
+        // Plusieurs familles (DEV-9): the creator's other families, each under its name, by household.
         state.guestGroups.forEach { group ->
             fr.familia.app.feature.families.FamilyMark(group.tag, Modifier.padding(top = 12.dp, bottom = 4.dp))
             HouseholdMemberPicker(
-                groups = listOf(PickGroup(group.tag.name, group.members)),
+                groups = group.byHousehold.ifEmpty { listOf(PickGroup(group.tag.name, group.members)) },
                 selected = form.guestIds,
                 onChange = { picked -> onChange { it.copy(guestIds = picked) } },
             )
