@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.data.AppConfig
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -214,8 +215,8 @@ fun WhatsNewSheetContent(
 }
 
 /** « C'est à jour » (maquette mise-a-jour v2, E): dark green on a pale green. */
-private val UpToDateGreen = Color(0xFFDCEFE2)
-private val UpToDateInk = Color(0xFF1F5C3C)
+private val UpToDateGreen = Fam.SuccessPale
+private val UpToDateInk = Fam.Success
 
 /** The dots of the sheet: the page shown is a long brown pill, the others small beige dots. */
 internal object WhatsNewDots {

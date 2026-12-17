@@ -29,18 +29,19 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.FamiliaPreviews
 
 /** The cream of the screen and its inks, the same on every theme (maquette mise-a-jour v2, D). */
-private val REQUIRED_CREAM = Color(0xFFFBF4EA)
-private val REQUIRED_INK = Color(0xFF2A211B)
-private val REQUIRED_SOFT = Color(0xFF6B5E54)
-private val REQUIRED_KICKER = Color(0xFF1F5C3C)
-private val REQUIRED_BLUE = Color(0xFF2F6486)
-private val REQUIRED_BUTTON = Color(0xFF1B1B1B)
+private val REQUIRED_CREAM = Fam.Cream
+private val REQUIRED_INK = Fam.Ink
+private val REQUIRED_SOFT = Fam.InkSoft
+private val REQUIRED_KICKER = Fam.Success
+private val REQUIRED_BLUE = Fam.BandBlue
+private val REQUIRED_BUTTON = Fam.Ink
 
 /**
  * « Cette version de Familia ne peut plus marcher » (maquette mise-a-jour v2, D): the whole screen,
