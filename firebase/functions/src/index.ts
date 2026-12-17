@@ -19,7 +19,7 @@ import { GuestMediaRefused, guestTripLinks, guestTripPeople } from './guestMedia
 import { beforeUserCreated, HttpsError } from 'firebase-functions/v2/identity';
 import { mayCreateAccount, NOT_IN_FAMILY } from './signupGate';
 import { adoptIfSignedIn, adoptPendingGuest, dropGuests, guestsChanged, guestsToDrop, moveOldGuestFields, pendingGuestAllowed, pendingMemberId } from './tripGuests';
-import { getFirestore as adminFirestore } from 'firebase-admin/firestore';
+import { getFirestore as adminFirestore, type DocumentData } from 'firebase-admin/firestore';
 import { CARD_FIELDS, syncCard, syncPhoto } from './cardSync';
 import { deleteCalendarFeedOf, feedFor } from './calendarFeed';
 import { albumPhotoFiles, cleanAfterAlbumPhoto, type AlbumKind, type AlbumPhotoData } from './albumPhotos';
@@ -31,7 +31,7 @@ import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess } from '.
 import { custodyNeedsRead, fetchIcs, readCustody } from './custody';
 import { fetchFeed, readThisDay } from './thisDay';
 import { writeYearTile } from './yearTile';
-import { moveBringList, syncBringList } from './bringLists';
+import { bringChanges, moveBringList, sendBringNotices, syncBringList } from './bringLists';
 import { ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
 import { clearRidesOf, clearRidesOfMember, onRideChanged, type RideData } from './carpool';
 import {
@@ -1117,6 +1117,12 @@ export const arrivalReminder = onSchedule({ schedule: '*/15 * * * *', timeZone: 
   } catch (e) {
     console.error('gazetteReactions', e);
   }
+  // « À apporter » (récit 155): the notice of a new list, the résumés of the organizers, J-2.
+  try {
+    await sendBringNotices(getFirestore(), send, new Date());
+  } catch (e) {
+    console.error('bringNotices', e);
+  }
   if (isHalfHourRun(new Date())) await everyHalfHour();
 });
 
@@ -1400,7 +1406,9 @@ const partEventMovedBringList = (event: UpdatedAuth<{ eventId: string }>) =>
 export const onEventUpdated = onDocumentUpdatedWithAuthContext('events/{eventId}', (event) => runParts(event, { partEventUpdated, partEventChangedForAlbums, partEventMovedBringList }));
 
 // « À apporter » dans la gazette (récit 155): bringLists/{eventId} follows the lines of the event.
-const partBringList = (event: { params: { eventId: string } }) => syncBringList(getFirestore(), event.params.eventId);
+// What a guest did goes in the résumé of the organizer (PR 3).
+const partBringList = (event: { params: { eventId: string }; data?: { before: { data(): DocumentData | undefined }; after: { data(): DocumentData | undefined } } }) =>
+  syncBringList(getFirestore(), event.params.eventId, bringChanges(event.data?.before.data(), event.data?.after.data()));
 
 export const onBringWritten = onDocumentWritten('events/{eventId}/bring/{itemId}', (event) => runParts(event, { partBringList }));
 export const onStepDeleted = onDocumentDeleted('trips/{tripId}/steps/{stepId}', (event) => runParts(event, { partStepDeletedWord, partStepDeletedPlaces }));

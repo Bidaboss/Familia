@@ -73,7 +73,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 /**
  * « À apporter » dans la gazette (récit 155): one card per event that has a list, born with its first
  * line (bringLists, written by the functions), until the day of the event. It stands where the list
- * was born and never comes back up by itself: its lines change live inside it.
+ * was born and its lines change live inside it; it comes back up once, at J-2, when something is
+ * still free (règle 3, resurfacedAt).
  */
 class BringFeedSource(
     private val bring: BringRepository,
@@ -104,7 +105,7 @@ class BringFeedSource(
  * audience: relecture renfort C1 of #1016), and was born in the window.
  */
 fun bringListsForMe(pairs: List<Pair<BringList, Event>>, meId: String, since: Instant, concernsMe: (Event) -> Boolean): List<Pair<BringList, Event>> =
-    pairs.filter { (list, event) -> isForMe(event, meId) && concernsMe(event) && !list.firstAt.isBefore(since) }
+    pairs.filter { (list, event) -> isForMe(event, meId) && concernsMe(event) && !list.at.isBefore(since) }
 
 /**
  * The card (maquette a-apporter-v1, DESIGN-1 du 17/12): the light terracotta band « À apporter », the
@@ -119,7 +120,7 @@ class BringFeedCard(
     private val rsvps: RsvpRepository?,
 ) : FeedCard {
     override val key: String = "bring:${event.id}"
-    override val at: Instant = list.firstAt
+    override val at: Instant = list.at
     override val authorId: String = event.authorId
 
     @Composable
