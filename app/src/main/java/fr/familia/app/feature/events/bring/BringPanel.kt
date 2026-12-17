@@ -146,7 +146,7 @@ fun BringPanel(
     }
     Column(modifier.fillMaxWidth()) {
         if (took != null && took.isMine) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(R.string.bring_took, took.item.label), color = Fam.Success, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 TextButton(
                     onClick = {
@@ -309,9 +309,9 @@ private fun BringLine(
                 fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
-                    .heightIn(min = 48.dp)
+                    .heightIn(min = 56.dp)
                     .clickable(role = Role.Button) { onOpenRecipe(recipe) }
-                    .padding(start = 44.dp, top = 12.dp, bottom = 12.dp),
+                    .padding(start = 44.dp, top = 16.dp, bottom = 16.dp),
             )
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Fam.Line))
