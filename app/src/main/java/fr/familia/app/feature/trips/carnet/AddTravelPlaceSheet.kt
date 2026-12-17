@@ -259,14 +259,14 @@ fun AddTravelPlaceSheet(
         }
     }
     if (askingRemove && editing != null && onRemoveTrip != null) {
-        androidx.compose.material3.FamConfirmDialog(
-        androidx.compose.material3.    title = stringResource(R.string.carnet_remove_title, editing.title),
-        androidx.compose.material3.    body = stringResource(R.string.carnet_remove_body),
-        androidx.compose.material3.    confirm = stringResource(R.string.dialog_remove_from_carnet),
-        androidx.compose.material3.    danger = true,
-        androidx.compose.material3.    onConfirm = { askingRemove = false; onRemoveTrip() },
-        androidx.compose.material3.    onDismiss = { askingRemove = false },
-        androidx.compose.material3.)
+        FamConfirmDialog(
+            title = stringResource(R.string.carnet_remove_title, editing.title),
+            body = stringResource(R.string.carnet_remove_body),
+            confirm = stringResource(R.string.dialog_remove_from_carnet),
+            danger = true,
+            onConfirm = { askingRemove = false; onRemoveTrip() },
+            onDismiss = { askingRemove = false },
+        )
     }
 }
 
