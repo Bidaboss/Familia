@@ -791,6 +791,7 @@
     <string name="profile_child_with_app">Enfant, avec l\'appli</string>
     <string name="profile_child_without_app">Enfant, sans l\'appli</string>
     <string name="app_version">Version %1$s</string>
+    <string name="app_version_update_ready">Version %1$s · la %2$s est prête</string>
 
     <string name="sign_in_intro">Les nouvelles, le planning et les cadeaux de la famille, au même endroit.</string>
     <string name="sign_in_with_google">Se connecter avec Google</string>
@@ -842,11 +843,14 @@
     <string name="update_failed_body">Télécharge-la depuis le Drive, puis ouvre le fichier pour l\'installer.</string>
     <string name="update_action">Mettre à jour</string>
     <string name="update_banner_title">Une nouvelle version est prête</string>
-    <string name="update_banner_line">2 minutes, et tes données ne bougent pas.</string>
     <string name="update_later">Plus tard</string>
-    <!-- DESIGN-47 : la feuille à la première ouverture (F), puis la carte foncée (D). -->
-    <string name="update_banner_new">NOUVEAU</string>
-    <string name="update_sheet_kicker">NOUVELLE VERSION</string>
+    <!-- Maquette mise-a-jour v2 (17/12) : le pop-up (une fois par version, rappel à 7 jours), puis le point jaune et la ligne du compte. -->
+    <string name="update_sheet_kicker">NOUVELLE VERSION · %1$s</string>
+    <string name="update_sheet_see_changes">✨ Voir ce qui change ›</string>
+    <string name="update_sheet_hide_changes">Masquer ˄</string>
+    <string name="update_sheet_fixes_line">Des corrections pour que tout marche mieux.</string>
+    <string name="update_account_title">Nouvelle version</string>
+    <string name="update_account_sub">%1$s · 2 minutes</string>
     <string name="update_sheet_line">Ça prend 2 minutes. Tes photos, tes listes et ton planning ne bougent pas.</string>
     <string name="update_sheet_action">Mettre à jour maintenant</string>
     <string name="update_check_title">Vérifier les mises à jour</string>
@@ -879,6 +883,7 @@
     <string name="onboarding_notifications_body">Familia te prévient des nouveautés et te rappelle la veille d\'un événement. Autorise les notifications pour ne rien manquer. Tes réglages sont derrière ta photo, en haut à droite.</string>
     <!-- Mon compte et réglages, derrière la photo (DESIGN-12) -->
     <string name="account_open">Mon compte et réglages</string>
+    <string name="account_open_update">Mon compte et réglages, une nouvelle version est prête</string>
     <string name="account_profile_sub">Ma fiche · voir et modifier</string>
     <string name="account_group_mine">Mon espace</string>
     <string name="gallery_copy_title">Photos dans ma galerie</string>

@@ -72,6 +72,10 @@ import fr.familia.app.core.ui.SectionLabel
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.core.whatsnew.WhatsNew
 import fr.familia.app.core.whatsnew.WhatsNewPreferences
+import fr.familia.app.feature.update.AccountUpdateRow
+import fr.familia.app.feature.update.LocalInAppUpdater
+import fr.familia.app.feature.update.LocalUpdateOffer
+import fr.familia.app.feature.update.UpdateDot
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 
@@ -95,12 +99,19 @@ class AccountActions(
     val onOpenCalendarFeed: (() -> Unit)? = null,
 )
 
-/** My photo at the right of the bar of the 5 tabs, 40 dp in a 56 dp target (DESIGN-12). */
+/**
+ * My photo at the right of the bar of the 5 tabs, 40 dp in a 56 dp target (DESIGN-12). While a
+ * version waits, a yellow dot at its top right (maquette mise-a-jour v2, B); the target stays the photo.
+ */
 @Composable
 fun AccountButton(member: Member, onClick: () -> Unit) {
-    val label = stringResource(R.string.account_open)
+    val update = LocalUpdateOffer.current
+    val label = if (update != null) stringResource(R.string.account_open_update) else stringResource(R.string.account_open)
     IconButton(onClick = onClick, modifier = Modifier.size(56.dp).semantics { contentDescription = label }) {
-        Box(Modifier.clearAndSetSemantics { }) { MemberAvatar(member, size = 40.dp) }
+        Box(Modifier.size(44.dp).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
+            MemberAvatar(member, size = 40.dp)
+            if (update != null) UpdateDot(Modifier.align(Alignment.TopEnd))
+        }
     }
 }
 
@@ -177,6 +188,18 @@ fun AccountSheet(
                     onDismiss()
                     action()
                 }
+                // Maquette mise-a-jour v2 (B bis): a waiting version heads the sheet, above my card.
+                val update = LocalUpdateOffer.current
+                val updater = LocalInAppUpdater.current
+                if (update != null && updater != null) {
+                    AccountUpdateRow(
+                        update.versionName,
+                        onUpdate = go { updater.start(update) },
+                        ink = GlassColors.Brown,
+                        soft = GlassColors.Soft,
+                        modifier = Modifier.padding(bottom = 10.dp),
+                    )
+                }
                 MeCard(member, actions.onOpenProfile?.let { go(it) })
 
                 // Mon espace: what is set for me on this phone.
@@ -237,7 +260,11 @@ fun AccountSheet(
 
                 // The version of the app, discreet at the bottom of the list.
                 Text(
-                    text = stringResource(R.string.app_version, BuildConfig.VERSION_NAME),
+                    text = if (update != null) {
+                        stringResource(R.string.app_version_update_ready, BuildConfig.VERSION_NAME, update.versionName)
+                    } else {
+                        stringResource(R.string.app_version, BuildConfig.VERSION_NAME)
+                    },
                     style = MaterialTheme.typography.labelMedium,
                     color = GlassColors.Soft,
                     textAlign = TextAlign.Center,
