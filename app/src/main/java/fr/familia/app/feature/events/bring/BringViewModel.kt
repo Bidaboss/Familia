@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.BringRepository
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.model.BringItem
+import fr.familia.app.core.model.Member
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -17,18 +18,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** One line as this member sees it. */
-data class BringRow(
-    val item: BringItem,
-    /** I took it. */
-    val isMine: Boolean,
-    /** « Libérer » a line someone else took: its author, or one who manages the event. */
-    val canRelease: Boolean,
-    val canDelete: Boolean,
-)
-
 data class BringUiState(
     val rows: List<BringRow> = emptyList(),
+    /** The family by id: the faces and first names of the takers. */
+    val members: Map<String, Member> = emptyMap(),
     val isLoading: Boolean = true,
     val failed: Boolean = false,
     val isBusy: Boolean = false,
@@ -52,6 +45,15 @@ class BringViewModel(
 
     private val action = MutableStateFlow(Action())
     private var myName = ""
+    private var names: Map<String, String> = emptyMap()
+
+    /** The children without the app I answer for who come (« Pour qui ? »): they may take a line too. */
+    private val care = MutableStateFlow<Set<String>>(emptySet())
+    private val careIds: Set<String> get() = care.value
+
+    fun setCareIds(ids: Set<String>) {
+        care.value = ids
+    }
 
     val uiState: StateFlow<BringUiState> = run {
         val repo = bring
@@ -59,18 +61,12 @@ class BringViewModel(
         if (repo == null || memberRepo == null) {
             flowOf(BringUiState(isLoading = false))
         } else {
-            combine(repo.observe(eventId), memberRepo.observeFamily(), action) { items, family, act ->
+            combine(repo.observe(eventId), memberRepo.observeFamily(), action, care) { items, family, act, cared ->
                 myName = family.members.firstOrNull { it.id == currentMemberId }?.firstName.orEmpty()
+                names = family.members.associate { it.id to it.firstName }
                 BringUiState(
-                    rows = items.map { item ->
-                        val mine = item.takerId == currentMemberId
-                        BringRow(
-                            item = item,
-                            isMine = mine,
-                            canRelease = item.takerId != null && (mine || item.authorId == currentMemberId || canManageEvent),
-                            canDelete = item.authorId == currentMemberId || canManageEvent,
-                        )
-                    },
+                    rows = bringRows(items, currentMemberId, canManageEvent, cared),
+                    members = family.members.associateBy { it.id },
                     isLoading = false,
                     failed = act.failed,
                     isBusy = act.busy,
@@ -83,20 +79,41 @@ class BringViewModel(
      * Adds [label], taken by me at once when [take] is set, with the recipe [recipeId] if one is joined.
      * False when the label is empty or too long.
      */
-    fun add(label: String, take: Boolean, recipeId: String? = null): Boolean {
+    fun add(label: String, take: Boolean, recipeId: String? = null, many: Boolean = false): Boolean {
         val clean = label.trim()
         val repo = bring ?: return false
         if (clean.isEmpty() || clean.length > BringItem.MAX_LABEL || myName.isEmpty()) return false
-        write { repo.add(eventId, clean, currentMemberId, myName, take, recipeId) }
+        write { repo.add(eventId, clean, currentMemberId, myName, take, recipeId, many) }
         return true
     }
 
-    fun take(itemId: String) {
+    /** Takes a free line for me, or for [forId], a child I answer for (« Pour qui ? »). */
+    fun take(itemId: String, forId: String = currentMemberId) {
         val repo = bring ?: return
         val row = uiState.value.rows.firstOrNull { it.item.id == itemId } ?: return
-        if (row.item.takerId != null || myName.isEmpty()) return
-        write { repo.take(eventId, itemId, currentMemberId, myName) }
+        val name = names[forId].orEmpty()
+        if (row.item.many || row.item.takerId != null || name.isEmpty() || !mayAnswerFor(forId)) return
+        write { repo.take(eventId, itemId, forId, name) }
     }
+
+    /** « Moi aussi » on a line « plusieurs possibles », for me or a child I answer for. */
+    fun join(itemId: String, forId: String = currentMemberId) {
+        val repo = bring ?: return
+        val item = uiState.value.rows.firstOrNull { it.item.id == itemId }?.item ?: return
+        if (!item.many || forId in item.takerIds || item.takerIds.size >= BringItem.MAX_TAKERS || !mayAnswerFor(forId)) return
+        write { repo.join(eventId, itemId, forId) }
+    }
+
+    /** « Plus moi » on a line « plusieurs possibles »; its author and those who manage the event take anyone off. */
+    fun leave(itemId: String, forId: String = currentMemberId) {
+        val repo = bring ?: return
+        val row = uiState.value.rows.firstOrNull { it.item.id == itemId } ?: return
+        if (!row.item.many || forId !in row.item.takerIds) return
+        if (!mayAnswerFor(forId) && row.item.authorId != currentMemberId && !canManageEvent) return
+        write { repo.leave(eventId, itemId, forId) }
+    }
+
+    private fun mayAnswerFor(memberId: String): Boolean = memberId == currentMemberId || memberId in careIds
 
     fun release(itemId: String) {
         val repo = bring ?: return

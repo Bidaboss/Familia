@@ -22,6 +22,8 @@ import fr.familia.app.core.calendar.addToCalendar
 import fr.familia.app.core.calendar.parisNow
 import fr.familia.app.core.calendar.shouldOfferCalendar
 import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.feature.events.bring.bringAccess
+import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.share.eventShare
@@ -141,10 +143,20 @@ fun EventDetailRoute(
                     )
                 }
             }
-            // « Qui apporte quoi » (récit 4 bis), before the album.
+            // « À apporter » (récit 4 bis, récit 155), before the album: the same lines as the gazette.
             if (success != null) {
+                val myStatus = success.answerers.firstOrNull { it.isMe }?.status
+                val careChildren = success.answerers
+                    .filter { !it.isMe && it.member.profile == MemberProfile.ChildWithoutApp && it.status != null && it.status != RsvpStatus.No }
+                    .map { it.member }
                 EventSectionTile {
-                    BringSection(container, currentMember, eventId, success.canManage, onOpenRecipe = onOpenRecipe)
+                    BringSection(
+                        container, currentMember, eventId, success.canManage,
+                        access = bringAccess(myStatus, isOrganizer = success.event.authorId == currentMember.id, readOnly = viewingAs),
+                        isOrganizer = success.event.authorId == currentMember.id,
+                        careChildren = careChildren,
+                        onOpenRecipe = onOpenRecipe,
+                    )
                 }
             }
             if (success != null) {
