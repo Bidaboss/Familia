@@ -13,4 +13,12 @@
     <string name="dialog_remove_from_case">Retirer de la valise</string>
     <string name="dialog_delete_document">Supprimer le document</string>
     <string name="dialog_remove_from_carnet">Retirer du carnet</string>
+    <string name="dialog_remove_wish">Retirer l\'envie</string>
+    <string name="dialog_delete_wish">Supprimer l\'envie</string>
+    <string name="dialog_delete_list">Supprimer la liste</string>
+    <string name="dialog_delete_surprise">Supprimer la surprise</string>
+    <string name="dialog_remove_proposal">Retirer la proposition</string>
+    <string name="dialog_remove_idea">Retirer l\'idée</string>
+    <string name="dialog_amount_confirm">Valider le montant</string>
+    <string name="dialog_save_budget">Enregistrer le budget</string>
 </resources>

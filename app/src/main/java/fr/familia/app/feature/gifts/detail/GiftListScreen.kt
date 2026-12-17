@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.detail
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.BorderStroke
@@ -22,7 +23,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -30,7 +30,6 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material.icons.outlined.Edit
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -781,20 +780,12 @@ private fun ShareRow(itemId: String, share: GiftShare, canMark: Boolean, actions
 /** « Je l'ai reçue » cannot be undone, so it is confirmed. It never says anything about a reservation. */
 @Composable
 internal fun WishReceivedDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.gift_mark_received_title)) },
-        text = { Text(stringResource(R.string.gift_mark_received_text)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.gift_mark_received_confirm))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.action_cancel))
-            }
-        },
+    FamConfirmDialog(
+        title = stringResource(R.string.gift_mark_received_title),
+        body = stringResource(R.string.gift_mark_received_text),
+        confirm = stringResource(R.string.gift_mark_received_confirm),
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
     )
 }
 
@@ -803,10 +794,13 @@ internal fun WishReceivedDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
 private fun AmountDialog(initial: Double?, onConfirm: (Double) -> Unit, onDismiss: () -> Unit, wholeEuros: Boolean = false) {
     var text by rememberSaveable { mutableStateOf(initial?.let { formatEuros(it).replace("€", "").trim() } ?: "") }
     val amount = parseEuros(text)?.takeIf { it > 0 && it <= 10_000 && (!wholeEuros || it % 1.0 == 0.0) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (wholeEuros) R.string.gift_contribute_dialog_title else R.string.gift_share_dialog_title)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(if (wholeEuros) R.string.gift_contribute_dialog_title else R.string.gift_share_dialog_title),
+        confirm = stringResource(R.string.dialog_amount_confirm),
+        confirmEnabled = amount != null,
+        onConfirm = { amount?.let(onConfirm) },
+        onDismiss = onDismiss,
+        content = {
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
@@ -817,12 +811,6 @@ private fun AmountDialog(initial: Double?, onConfirm: (Double) -> Unit, onDismis
                 keyboardOptions = KeyboardOptions(keyboardType = if (wholeEuros) KeyboardType.Number else KeyboardType.Decimal),
             )
         },
-        confirmButton = {
-            TextButton(onClick = { amount?.let(onConfirm) }, enabled = amount != null) {
-                Text(stringResource(R.string.action_ok))
-            }
-        },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_cancel)) } },
     )
 }
 
@@ -892,20 +880,14 @@ private fun RemoveChildWish(title: String, childName: String, onRemove: () -> Un
         Text(stringResource(R.string.wish_detail_remove_confirm), color = MaterialTheme.colorScheme.error)
     }
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.wish_detail_remove_title, title)) },
-            text = { Text(stringResource(R.string.wish_remove_child_body, childName)) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; onRemove() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.wish_detail_remove_confirm), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.wish_detail_keep), fontWeight = FontWeight.Bold)
-                }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.wish_detail_remove_title, title),
+            body = stringResource(R.string.wish_remove_child_body, childName),
+            confirm = stringResource(R.string.dialog_remove_wish),
+            dismiss = stringResource(R.string.wish_detail_keep),
+            danger = true,
+            onConfirm = { confirm = false; onRemove() },
+            onDismiss = { confirm = false },
         )
     }
 }

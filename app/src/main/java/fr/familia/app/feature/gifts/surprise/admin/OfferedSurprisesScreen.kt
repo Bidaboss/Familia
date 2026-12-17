@@ -1,5 +1,7 @@
 package fr.familia.app.feature.gifts.surprise.admin
 
+import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -9,17 +11,14 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -115,18 +114,13 @@ fun OfferedSurprisesScreen(
     }
     val surprises = (state as? OfferedSurprisesState.Ready)?.surprises.orEmpty()
     surprises.firstOrNull { it.id == cancelling }?.let { target ->
-        AlertDialog(
-            onDismissRequest = { cancelling = null },
-            title = { Text(stringResource(R.string.offered_surprises_cancel_title)) },
-            text = { Text(stringResource(R.string.offered_surprises_cancel_body, target.title, target.beneficiaryName)) },
-            confirmButton = {
-                TextButton(onClick = { cancelling = null; onCancel(target.id) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.offered_surprises_cancel))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { cancelling = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_keep)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.offered_surprises_cancel_title),
+            body = stringResource(R.string.offered_surprises_cancel_body, target.title, target.beneficiaryName),
+            confirm = stringResource(R.string.offered_surprises_cancel),
+            dismiss = stringResource(R.string.action_keep),
+            onConfirm = { cancelling = null; onCancel(target.id) },
+            onDismiss = { cancelling = null },
         )
     }
     if (actionFailed) {
@@ -134,7 +128,7 @@ fun OfferedSurprisesScreen(
             onDismissRequest = onFailureShown,
             text = { Text(stringResource(R.string.offered_surprises_failed)) },
             confirmButton = {
-                TextButton(onClick = onFailureShown, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                FamDialogButton(stringResource(R.string.action_ok), onClick = onFailureShown, strong = true)
             },
         )
     }
