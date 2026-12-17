@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.story
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.Context
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -24,14 +25,12 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -349,10 +348,12 @@ private fun CreatorMenu(story: TripStory, onCaption: (TripStory, String) -> Unit
         }
     }
     editing?.let { text ->
-        AlertDialog(
-            onDismissRequest = { editing = null },
-            title = { Text(stringResource(R.string.stories_caption_title)) },
-            text = {
+        FamConfirmDialog(
+            title = stringResource(R.string.stories_caption_title),
+            confirm = stringResource(R.string.stories_caption_save),
+            onConfirm = { onCaption(story, text); editing = null },
+            onDismiss = { editing = null },
+            content = {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { editing = it.take(fr.familia.app.core.data.TripStories.MAX_CAPTION) },
@@ -361,17 +362,16 @@ private fun CreatorMenu(story: TripStory, onCaption: (TripStory, String) -> Unit
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
-            confirmButton = { TextButton(onClick = { onCaption(story, text); editing = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.stories_caption_save)) } },
-            dismissButton = { TextButton(onClick = { editing = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.stories_remove_all_title)) },
-            text = { Text(stringResource(R.string.stories_remove_all_body)) },
-            confirmButton = { TextButton(onClick = { onRemoveAll(story); confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.stories_remove_all_confirm), color = Fam.Danger) } },
-            dismissButton = { TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
+        FamConfirmDialog(
+            title = stringResource(R.string.stories_remove_all_title),
+            body = stringResource(R.string.stories_remove_all_body),
+            confirm = stringResource(R.string.dialog_remove_story),
+            danger = true,
+            onConfirm = { onRemoveAll(story); confirm = false },
+            onDismiss = { confirm = false },
         )
     }
 }

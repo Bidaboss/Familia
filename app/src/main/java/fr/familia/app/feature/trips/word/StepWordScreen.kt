@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.word
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -32,7 +33,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.PhotoLibrary
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -125,12 +125,14 @@ fun StepWordScreen(
     val hasChanges = ready?.canWrite == true && ready.hasChanges
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
-        AlertDialog(
-            onDismissRequest = { confirmLeave = false },
-            title = { Text(stringResource(R.string.trip_leave_title)) },
-            text = { Text(stringResource(R.string.trip_leave_body)) },
-            confirmButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.trip_leave_keep)) } },
-            dismissButton = { TextButton(onClick = { confirmLeave = false; actions.onBack() }) { Text(stringResource(R.string.member_leave_discard)) } },
+        FamConfirmDialog(
+            title = stringResource(R.string.trip_leave_title),
+            body = stringResource(R.string.trip_leave_body),
+            confirm = stringResource(R.string.dialog_leave_discard),
+            dismiss = stringResource(R.string.trip_leave_keep),
+            danger = true,
+            onConfirm = { confirmLeave = false; actions.onBack() },
+            onDismiss = { confirmLeave = false },
         )
     }
     TripFormScaffold(
@@ -223,12 +225,14 @@ private fun StepRecap(state: StepWordUiState.Ready, onEditStep: () -> Unit) {
 private fun WriteWord(state: StepWordUiState.Ready, actions: StepWordActions) {
     var confirmRemove by rememberSaveable { mutableStateOf(false) }
     if (confirmRemove) {
-        AlertDialog(
-            onDismissRequest = { confirmRemove = false },
-            title = { Text(stringResource(R.string.word_remove_title)) },
-            text = { Text(stringResource(R.string.word_remove_body)) },
-            confirmButton = { TextButton(onClick = { confirmRemove = false; actions.onRemove() }) { Text(stringResource(R.string.word_remove_confirm)) } },
-            dismissButton = { TextButton(onClick = { confirmRemove = false }) { Text(stringResource(R.string.word_remove_keep)) } },
+        FamConfirmDialog(
+            title = stringResource(R.string.word_remove_title),
+            body = stringResource(R.string.word_remove_body),
+            confirm = stringResource(R.string.dialog_remove_word),
+            dismiss = stringResource(R.string.word_remove_keep),
+            danger = true,
+            onConfirm = { confirmRemove = false; actions.onRemove() },
+            onDismiss = { confirmRemove = false },
         )
     }
     FormTile(Icons.Outlined.Edit, stringResource(R.string.word_your_word)) {

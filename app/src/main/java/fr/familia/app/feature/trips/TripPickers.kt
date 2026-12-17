@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips
 
+import fr.familia.app.core.ui.FamDialogButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -59,12 +60,12 @@ fun TripDateButton(date: LocalDate?, placeholder: String, onPick: (LocalDate) ->
         DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {
-                TextButton(onClick = {
+                FamDialogButton(stringResource(R.string.action_ok), onClick = {
                     pickerState.selectedDateMillis?.let { onPick(it.toUtcDate()) }
                     open = false
-                }) { Text(stringResource(R.string.action_ok)) }
+                }, strong = true)
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = { open = false }) },
         ) { DatePicker(state = pickerState) }
     }
 }
@@ -91,12 +92,12 @@ fun TripTimeButton(time: LocalTime?, placeholder: String, onPick: (LocalTime?) -
             onDismissRequest = { open = false },
             text = { TimePicker(state = pickerState) },
             confirmButton = {
-                TextButton(onClick = {
+                FamDialogButton(stringResource(R.string.action_ok), onClick = {
                     onPick(LocalTime.of(pickerState.hour, pickerState.minute))
                     open = false
-                }) { Text(stringResource(R.string.action_ok)) }
+                }, strong = true)
             },
-            dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.action_cancel)) } },
+            dismissButton = { FamDialogButton(stringResource(R.string.action_cancel), onClick = { open = false }) },
         )
     }
 }

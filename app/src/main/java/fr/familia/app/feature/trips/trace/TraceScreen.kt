@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.trace
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -21,7 +22,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,7 +30,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -350,18 +349,14 @@ fun TraceScreen(content: TraceContent, onBack: () -> Unit, onShare: () -> Unit, 
         }
     }
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.trace_delete_title)) },
-            text = { Text(stringResource(R.string.trace_delete_text), fontSize = FamSize.Body) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; onDelete() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.trace_delete_confirm), color = Fam.Danger)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.trace_delete_cancel)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.trace_delete_title),
+            body = stringResource(R.string.trace_delete_text),
+            confirm = stringResource(R.string.dialog_delete_trace),
+            dismiss = stringResource(R.string.trace_delete_cancel),
+            danger = true,
+            onConfirm = { confirm = false; onDelete() },
+            onDismiss = { confirm = false },
         )
     }
 }
