@@ -118,7 +118,7 @@ internal fun SheetMotion.height(maxHeight: Dp, level: Int, sheeted: Boolean = tr
  * The handle of the sheet (règles 7 and 8, retour E-59): the whole width × 72 dp at the top of the
  * sheet. It follows the finger; let go after 32 dp or a quick flick, it goes one height further or
  * back; a touch goes to the next height (low → middle → whole screen, whole screen → middle); on
- * the whole screen an arrow of 56 dp at the top left lowers it.
+ * the whole screen an arrow of 56 dp in its middle lowers it.
  */
 @Composable
 internal fun SheetHandle(level: Int, motion: SheetMotion, onLevel: (Int) -> Unit) {
@@ -137,10 +137,11 @@ internal fun SheetHandle(level: Int, motion: SheetMotion, onLevel: (Int) -> Unit
             .clickable(role = Role.Button, onClickLabel = label) { onLevel(sheetLevelAfterTap(level)) },
         contentAlignment = Alignment.Center,
     ) {
-        // Fiche F1 §2: a grey bar of 44 × 5 dp; on the whole screen an arrow at the top left instead.
+        // Fiche F1 §2: a grey bar of 44 × 5 dp; on the whole screen the arrow down in its place, in the
+        // middle of the handle (AUDIT-10), the top left corner being ← now.
         if (level < 2) Box(Modifier.size(width = 44.dp, height = 5.dp).clip(FamRadius.Circle).background(Fam.Edge))
         if (level == 2) {
-            androidx.compose.material3.IconButton(onClick = { onLevel(1) }, modifier = Modifier.align(Alignment.CenterStart).padding(start = 8.dp).size(56.dp)) {
+            androidx.compose.material3.IconButton(onClick = { onLevel(1) }, modifier = Modifier.align(Alignment.Center).size(56.dp)) {
                 androidx.compose.material3.Icon(
                     androidx.compose.material.icons.Icons.Filled.ArrowDownward,
                     contentDescription = stringResource(R.string.trip_sheet_lower),
