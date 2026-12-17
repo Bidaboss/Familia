@@ -146,8 +146,10 @@ fun TripSatelliteMap(
     nextIndex: Int,
     selected: Int?,
     onSelect: (Int?) -> Unit,
-    /** The sheet is high: the camera comes closer to the next step; low: all the steps above the sheet. */
-    sheetHigh: Boolean,
+    /**
+     * The part of the map the sheet hides, once the sheet is put down (AUDIT-11, règle 79): the camera
+     * frames the whole trip above it at every height, and frames again when it changes.
+     */
     bottomPaddingDp: Double,
     /** The map gave up; its reason, short, goes under « Carte indisponible » (retour d'essai du 24/11). */
     onFailed: (MapUnavailable) -> Unit,
@@ -208,7 +210,7 @@ fun TripSatelliteMap(
     val healed = remember { intArrayOf(0) }
     // The last pitch said in the journal, so a still map writes it once.
     val notedPitch = remember { intArrayOf(-1) }
-    val applied = remember { arrayOf<Any?>(null, null, null, null, null, null) } // look, tilted, sheetHigh, selected, photos, sheet height
+    val applied = remember { arrayOf<Any?>(null, null, null, null, null, null) } // look, tilted, (free), selected, photos, sheet height
     val density = context.resources.displayMetrics.density
     // The rounds with a photo (récit 110), drawn once each photo is loaded; the others stay plain dots.
     val storage = LocalPhotoStorage.current
@@ -369,7 +371,7 @@ fun TripSatelliteMap(
                             memory.keep(camera.center.longitude(), camera.center.latitude(), camera.zoom, camera.bearing, camera.pitch)
                         }
                         loadLook(map, look, points, names, arrived, nextIndex, selected, { fail(it, false) }, labels, onRefused = { MapFailureLog.record(context, MapUnavailable.SdkError("couche $it".take(60))) }, onImagery = { on -> esriShown[0] = on; if (on) refusedTiles[0] = 0 }) { style -> showPhotos(style, points, names, arrived, nextIndex, labels, photoMarkers.toMap()) }
-                        applied[0] = look; applied[1] = tilted; applied[2] = sheetHigh; applied[3] = selected; applied[4] = photoMarkers.toMap()
+                        applied[0] = look; applied[1] = tilted; applied[3] = selected; applied[4] = photoMarkers.toMap()
                         map.gestures.addOnMapClickListener(
                             OnMapClickListener { point ->
                                 map.mapboxMap.queryRenderedFeatures(
@@ -400,7 +402,8 @@ fun TripSatelliteMap(
                 val map = (v as? MapView) ?: return@AndroidView
                 if (!drawn) return@AndroidView
                 val padding = bottomPaddingDp * density
-                if (applied[5] != bottomPaddingDp) {
+                val sheetMoved = applied[5] != bottomPaddingDp
+                if (sheetMoved) {
                     applied[5] = bottomPaddingDp
                     keepAboveSheet(map, bottomPaddingDp, density)
                 }
@@ -415,19 +418,19 @@ fun TripSatelliteMap(
                     applied[4] = shownPhotos
                     map.mapboxMap.getStyle()?.let { style -> runCatching { showPhotos(style, points, names, arrived, nextIndex, labels, shownPhotos) } }
                 }
-                if (applied[1] != tilted || applied[2] != sheetHigh || applied[3] != selected) {
+                // AUDIT-11: the sheet put down at another height frames the whole trip again; no more zoom on
+                // the next step when the sheet goes up. Only a touched step comes closer (règle 25).
+                if (applied[1] != tilted || applied[3] != selected || (sheetMoved && selected == null)) {
                     val target = when {
                         selected != null && points.getOrNull(selected) != null ->
                             CameraOptions.Builder().center(points[selected].toPoint()).zoom(10.0).pitch(if (tilted) TILT_3D else 0.0).build()
-                        sheetHigh && points.getOrNull(nextIndex) != null ->
-                            CameraOptions.Builder().center(points[nextIndex].toPoint()).zoom(7.0).pitch(if (tilted) TILT_3D else 0.0).build()
                         else -> frame(map, points, padding, tilted)
                     }
                     if (applied[3] != selected) {
                         map.mapboxMap.getStyle()?.let { style -> showSelected(style, points, names, selected) }
                     }
                     if (applied[1] != tilted) MapJournal.note("réglage appliqué : ${if (tilted) "3D" else "2D"}, caméra vers ${target.pitch?.toInt() ?: 0}°")
-                    applied[1] = tilted; applied[2] = sheetHigh; applied[3] = selected
+                    applied[1] = tilted; applied[3] = selected
                     map.camera.easeTo(target, mapAnimationOptions { duration(if (selected != null) 900L else 600L) })
                 }
             },

@@ -5,6 +5,8 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.trips.TripOpenTiming
 import fr.familia.app.feature.trips.detail.SheetHandle
 import fr.familia.app.feature.trips.detail.sheetDrag
+import fr.familia.app.feature.trips.detail.rememberSheetMotion
+import fr.familia.app.feature.trips.detail.height
 import fr.familia.app.feature.trips.map.backdropSheetShare
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -183,7 +185,13 @@ fun TripsScreen(
     // E-65: where the top of the sheet is, from the bottom of the screen, for the globe above it.
     var screenBottom by remember { mutableStateOf(0f) }
     var sheetTop by remember { mutableStateOf(0f) }
-    val sheetFromBottom = (screenBottom - sheetTop).coerceAtLeast(0f)
+    // AUDIT-8: the sheet follows the finger; the globe frames itself again only once the sheet is put down.
+    val motion = rememberSheetMotion()
+    var globeInset by remember { mutableStateOf(0f) }
+    androidx.compose.runtime.LaunchedEffect(motion) {
+        androidx.compose.runtime.snapshotFlow { if (motion.moving) null else (screenBottom - sheetTop).coerceAtLeast(0f) }
+            .collect { inset -> if (inset != null) globeInset = inset }
+    }
     // Over the globe the top bar sits on the night sky.
     val dark = globeOn
     val skyColor = if (dark) Color.Transparent else TripPathColors.Sky
@@ -223,15 +231,12 @@ fun TripsScreen(
                     // Demande de l'admin du 29/11: zoomed out as far as it goes on arrival.
                     zoom = GLOBE_ARRIVAL_ZOOM,
                     // E-65: the whole screen, the camera keeping the sheet as its bottom padding.
-                    bottomInsetDp = with(LocalDensity.current) { sheetFromBottom.toDp().value },
+                    bottomInsetDp = with(LocalDensity.current) { globeInset.toDp().value },
                     modifier = Modifier.fillMaxSize(),
                 )
             }
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.padding(padding).fillMaxSize()) {
-              val sheet by androidx.compose.animation.core.animateDpAsState(
-                  if (globeOn) maxHeight * backdropSheetShare(level) else maxHeight,
-                  label = "trips-sheet",
-              )
+              val sheet = motion.height(maxHeight, level, sheeted = globeOn)
               if (globeOn && level < 2) {
                 GlobeAnimSwitch(
                     on = !globeStopped,
@@ -242,9 +247,9 @@ fun TripsScreen(
               Column(
                 Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(sheet)
                     .onGloballyPositioned { sheetTop = it.positionInRoot().y }
-                    .then(if (globeOn) Modifier.clip(RoundedCornerShape(topStart = FamRadius.Large, topEnd = FamRadius.Large)).background(TripPathColors.Sky).sheetDrag(level) { level = it.coerceIn(0, 2) } else Modifier),
+                    .then(if (globeOn) Modifier.clip(RoundedCornerShape(topStart = FamRadius.Large, topEnd = FamRadius.Large)).background(TripPathColors.Sky).sheetDrag(motion, level) { level = it.coerceIn(0, 2) } else Modifier),
               ) {
-              if (globeOn) SheetHandle(level, onLevel = { level = it.coerceIn(0, 2) })
+              if (globeOn) SheetHandle(level, motion, onLevel = { level = it.coerceIn(0, 2) })
               // Liste des voyages, option A (décision de l'admin du 01/12): the title of the side shown in big, and one
               // pill on the right for the other side, « 📷 Souvenirs » without a number, or the suitcases and « À venir ».
               // The hand-added destinations (règle 38) count too: a member with only those sees « Souvenirs ».

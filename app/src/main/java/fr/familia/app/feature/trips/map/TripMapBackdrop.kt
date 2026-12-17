@@ -34,6 +34,8 @@ import fr.familia.app.core.model.TripStep
 import fr.familia.app.core.power.rememberBatterySavingAtOpening
 import fr.familia.app.feature.trips.detail.SheetHandle
 import fr.familia.app.feature.trips.detail.sheetDrag
+import fr.familia.app.feature.trips.detail.rememberSheetMotion
+import fr.familia.app.feature.trips.detail.height
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.mapLabels
 import fr.familia.app.feature.trips.detail.tripTimeline
@@ -146,7 +148,9 @@ fun TripMapBackdrop(
         val low = maxHeight * backdropSheetShare(0)
         // Retour E-41: a screen of its own (the search of a place) takes the whole screen, without the handle.
         val sheeted = mapLayout && !header.full
-        val sheet by animateDpAsState(if (sheeted) maxHeight * backdropSheetShare(level) else maxHeight, label = "backdrop-sheet")
+        // AUDIT-8: the sheet follows the finger, then goes to its height.
+        val motion = rememberSheetMotion()
+        val sheet = motion.height(maxHeight, level, sheeted)
         if (mapLayout && failed) {
             MapUnavailableNotice(onRetry = { failed = false; mapTry++ }, reason = cause, modifier = Modifier.fillMaxWidth().height(maxHeight - low))
         }
@@ -163,8 +167,8 @@ fun TripMapBackdrop(
                 intro = playArrival,
                 globeIntro = playArrival,
                 introDelayMs = EditArrival.CAMERA_WAIT_MS,
-                sheetHigh = false,
-                bottomPaddingDp = low.value.toDouble(),
+                // AUDIT-11: the whole trip above the sheet once it is put down, low or in the middle.
+                bottomPaddingDp = (if (sheeted) maxHeight * backdropSheetShare(level.coerceAtMost(1)) else low).value.toDouble(),
                 onFailed = { cause = it.detail; failed = true },
                 modifier = Modifier.fillMaxSize(),
                 settingsAtTop = header.content != null,
@@ -179,12 +183,12 @@ fun TripMapBackdrop(
                 .height(sheet)
                 .clip(RoundedCornerShape(topStart = if (sheeted) 28.dp else 0.dp, topEnd = if (sheeted) 28.dp else 0.dp))
                 .background(TripPathColors.Sky)
-                .then(if (sheeted) Modifier.sheetDrag(level) { level = it.coerceIn(0, 2) } else Modifier),
+                .then(if (sheeted) Modifier.sheetDrag(motion, level) { level = it.coerceIn(0, 2) } else Modifier),
         ) {
             // E-64 (c): at the whole screen, a screen with its own title shows only its bar (one header);
             // Retour lowers the sheet first, as before.
             val ownBar = level == 2 && header.content != null
-            if (sheeted && !ownBar) SheetHandle(level, onLevel = { level = it.coerceIn(0, 2) })
+            if (sheeted && !ownBar) SheetHandle(level, motion, onLevel = { level = it.coerceIn(0, 2) })
             // Low or high, the sheet is far from the status bar: the bars of the screens inside do not leave room for it.
             Column(
                 Modifier.weight(1f).fillMaxWidth().then(if (sheeted && level < 2) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier),
