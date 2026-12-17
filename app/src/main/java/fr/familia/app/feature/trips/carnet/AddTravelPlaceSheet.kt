@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.carnet
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FormSubmitButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
@@ -258,12 +259,13 @@ fun AddTravelPlaceSheet(
         }
     }
     if (askingRemove && editing != null && onRemoveTrip != null) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { askingRemove = false },
-            title = { Text(stringResource(R.string.carnet_remove_title, editing.title)) },
-            text = { Text(stringResource(R.string.carnet_remove_body)) },
-            confirmButton = { TextButton(onClick = { askingRemove = false; onRemoveTrip() }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.carnet_remove), color = MaterialTheme.colorScheme.error) } },
-            dismissButton = { TextButton(onClick = { askingRemove = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
+        FamConfirmDialog(
+            title = stringResource(R.string.carnet_remove_title, editing.title),
+            body = stringResource(R.string.carnet_remove_body),
+            confirm = stringResource(R.string.dialog_remove_from_carnet),
+            danger = true,
+            onConfirm = { askingRemove = false; onRemoveTrip() },
+            onDismiss = { askingRemove = false },
         )
     }
 }

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.documents
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
@@ -28,7 +29,6 @@ import androidx.compose.material.icons.outlined.MoreHoriz
 import androidx.compose.material.icons.outlined.Hotel
 import androidx.compose.material.icons.outlined.LocalActivity
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.DropdownMenu
@@ -342,18 +342,14 @@ fun TripDocumentsScreen(
         }
     }
     deleting?.let { document ->
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text(stringResource(R.string.documents_delete_title)) },
-            text = { Text(stringResource(R.string.documents_delete_body, document.title)) },
-            confirmButton = {
-                TextButton(onClick = { deleting = null; onDelete(document) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.documents_delete_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { deleting = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.documents_cancel)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.documents_delete_title),
+            body = stringResource(R.string.documents_delete_body, document.title),
+            confirm = stringResource(R.string.dialog_delete_document),
+            dismiss = stringResource(R.string.documents_cancel),
+            danger = true,
+            onConfirm = { deleting = null; onDelete(document) },
+            onDismiss = { deleting = null },
         )
     }
 }
@@ -520,10 +516,14 @@ private fun AddDocumentDialog(suggested: String, groups: List<PickGroup>, onConf
     var kind by rememberSaveable { mutableStateOf(TripDocumentKind.Ticket) }
     var shared by rememberSaveable { mutableStateOf(false) }
     var selected by rememberSaveable { mutableStateOf(emptyList<String>()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.documents_add_title)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.documents_add_title),
+        confirm = stringResource(R.string.documents_send),
+        dismiss = stringResource(R.string.documents_cancel),
+        confirmEnabled = title.isNotBlank(),
+        onConfirm = { onConfirm(title.trim(), kind, if (shared) selected.toSet() else emptySet()) },
+        onDismiss = onDismiss,
+        content = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = title,
@@ -540,18 +540,6 @@ private fun AddDocumentDialog(suggested: String, groups: List<PickGroup>, onConf
                 SharingChoice(groups, shared, { shared = it }, selected.toSet(), { selected = it.toList() })
             }
         },
-        confirmButton = {
-            TextButton(
-                onClick = { onConfirm(title.trim(), kind, if (shared) selected.toSet() else emptySet()) },
-                enabled = title.isNotBlank(),
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) {
-                Text(stringResource(R.string.documents_send))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.documents_cancel)) }
-        },
     )
 }
 
@@ -560,21 +548,16 @@ private fun AddDocumentDialog(suggested: String, groups: List<PickGroup>, onConf
 private fun ShareDialog(title: String, groups: List<PickGroup>, initial: Set<String>, onConfirm: (Set<String>) -> Unit, onDismiss: () -> Unit) {
     var shared by rememberSaveable { mutableStateOf(initial.isNotEmpty()) }
     var selected by rememberSaveable { mutableStateOf(initial.toList()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.documents_share_title, title)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.documents_share_title, title),
+        confirm = stringResource(R.string.documents_share_save),
+        dismiss = stringResource(R.string.documents_cancel),
+        onConfirm = { onConfirm(if (shared) selected.toSet() else emptySet()) },
+        onDismiss = onDismiss,
+        content = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 SharingChoice(groups, shared, { shared = it }, selected.toSet(), { selected = it.toList() })
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(if (shared) selected.toSet() else emptySet()) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.documents_share_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.documents_cancel)) }
         },
     )
 }

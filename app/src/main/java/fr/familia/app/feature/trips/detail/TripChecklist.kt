@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.ClayLink
 import androidx.compose.foundation.background
@@ -25,7 +26,6 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.RadioButtonUnchecked
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.Icon
@@ -304,27 +304,24 @@ private fun ItemDialog(
     var assigneeId by rememberSaveable { mutableStateOf(item?.assigneeId?.takeIf { id -> assignees.any { it.id == id } }) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
     if (confirmDelete && onDelete != null && item != null) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.trip_checklist_delete_title, item.label)) },
-            text = { Text(stringResource(R.string.trip_checklist_delete_body)) },
-            confirmButton = {
-                TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.trip_checklist_delete_confirm), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmDelete = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.trip_checklist_delete_keep))
-                }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.trip_checklist_delete_title, item.label),
+            body = stringResource(R.string.trip_checklist_delete_body),
+            confirm = stringResource(R.string.dialog_remove_from_list),
+            dismiss = stringResource(R.string.trip_checklist_delete_keep),
+            danger = true,
+            onConfirm = onDelete,
+            onDismiss = { confirmDelete = false },
         )
         return
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (item == null) R.string.trip_checklist_add else R.string.trip_checklist_edit_title)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(if (item == null) R.string.trip_checklist_add else R.string.trip_checklist_edit_title),
+        confirm = stringResource(R.string.trip_checklist_save),
+        confirmEnabled = label.isNotBlank(),
+        onConfirm = { onSave(label, assigneeId) },
+        onDismiss = onDismiss,
+        content = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 OutlinedTextField(
                     value = label,
@@ -359,16 +356,6 @@ private fun ItemDialog(
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onSave(label, assigneeId) },
-                enabled = label.isNotBlank(),
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.trip_checklist_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
