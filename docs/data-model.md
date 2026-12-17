@@ -306,6 +306,7 @@ Les données sont lues sur le serveur, jamais dans le cache du téléphone. Hors
 | `apkFileId` | texte | L'identifiant Drive de l'APK, pour le télécharger depuis l'appli (récit 6 quater) |
 | `apkSize` | nombre | Sa taille en octets, vérifiée après le téléchargement |
 | `apkSha256` | texte | Son empreinte SHA-256 (64 caractères hexadécimaux), vérifiée avant l'installation |
+| `minVersionCode`, `minVersionName` | nombre, texte, facultatifs | La plus ancienne version qui marche encore. Écrits seulement quand l'admin coche « Mise à jour obligatoire » en lançant « APK de publication » (la version publiée devient le minimum). Absents : personne n'est jamais bloqué. En dessous : écran plein « Cette version de Familia ne peut plus marcher » (maquette mise-a-jour v2, D) |
 | `features` | map texte → booléen | Les modules allumés pour la famille (`gifts`, `helpRequests`, `trips`, `home`…). Un module absent ou à `false` reste caché, sauf pour l'admin principal |
 | `discoverOrder` | liste de textes (20 au plus), facultatif | L'ordre d'« À découvrir » choisi par l'admin principal (clés des modules : `weeklyQuestion`, `recipes`…). Les clés inconnues sont ignorées, et les modules absents suivent dans l'ordre par défaut |
 | `memoriesHidden` | liste de textes (300 au plus), facultatif | Les souvenirs d'« Il y a N ans » (récit 36) que l'admin principal a retirés pour tous : leurs clés (`news-{id}`, `trip-{tripId}-{photoId}`, `event-{eventId}-{photoId}`). Ajoutées une à une (`arrayUnion`) par lui seul ; la photo ou la Bonne nouvelle reste à sa place. |
