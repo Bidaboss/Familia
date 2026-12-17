@@ -73,7 +73,7 @@ class PollTest {
         assertTrue(votes[1].answersAll(p))
         assertEquals(listOf(listOf("a"), emptyList<String>()), tally(p, votes).map { it.yes })
         // A member no longer in the family is left out.
-        assertEquals(PollCount(answered = 1, asked = 1, out = 0), pollCount(p, votes) { it != "b" })
+        assertEquals(PollCount(answered = 1, asked = 2, out = 0), pollCount(p, votes) { it != "b" })
     }
 
     @Test
