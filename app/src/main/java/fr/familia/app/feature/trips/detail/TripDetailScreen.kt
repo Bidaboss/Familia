@@ -118,6 +118,7 @@ import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.core.theme.Fam
+import androidx.compose.ui.graphics.luminance
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.SkeletonList
 
@@ -781,14 +782,15 @@ private fun ArrivedRow(arrival: TripArrival, today: LocalDate, isParticipant: Bo
         stringResource(R.string.trip_arrived_by_at, arrival.name, whenLabel(at.toLocalDate(), at.toLocalTime(), today))
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        // AUDIT-14: a calm green « c'est fait » (7.5:1), no more the orange of an alert.
-        Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = Fam.Success)
+        // AUDIT-14: a calm green « c'est fait » (7.5:1), no more the orange of an alert; its pale green on a dark card.
+        val green = if (MaterialTheme.colorScheme.surface.luminance() < 0.5f) Fam.SuccessPale else Fam.Success
+        Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = green)
         Spacer(Modifier.width(8.dp))
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = Fam.Success, modifier = Modifier.weight(1f))
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = green, modifier = Modifier.weight(1f))
     }
     if (isParticipant) {
         TextButton(onClick = onClearArrival, modifier = Modifier.heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.trip_arrived_undo), color = Fam.InkSoft)
+            Text(stringResource(R.string.trip_arrived_undo), color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }
