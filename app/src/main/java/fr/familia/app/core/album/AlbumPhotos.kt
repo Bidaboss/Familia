@@ -1,5 +1,8 @@
 package fr.familia.app.core.album
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.photo.ZoomablePhoto
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -29,7 +32,6 @@ import androidx.compose.material.icons.outlined.AddPhotoAlternate
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.MoreHoriz
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
@@ -42,11 +44,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -129,25 +129,18 @@ fun AlbumVideoPlayer(state: AlbumPhotosUiState, id: String, onRemove: (AlbumPhot
             }
         }
         if (confirmRemove) {
-            AlertDialog(
-                onDismissRequest = { confirmRemove = false },
-                title = { Text(stringResource(R.string.album_video_remove_title)) },
-                text = { Text(stringResource(R.string.album_video_remove_body)) },
-                confirmButton = {
-                    TextButton(
-                        onClick = {
-                            confirmRemove = false
-                            onRemove(video)
-                            onClose()
-                        },
-                        modifier = Modifier.heightIn(min = 56.dp),
-                    ) { Text(stringResource(R.string.album_photo_remove)) }
+            FamConfirmDialog(
+                title = stringResource(R.string.album_video_remove_title),
+                body = stringResource(R.string.album_video_remove_body),
+                confirm = stringResource(R.string.album_video_remove_confirm),
+                dismiss = stringResource(R.string.album_photo_keep),
+                danger = true,
+                onConfirm = {
+                    confirmRemove = false
+                    onRemove(video)
+                    onClose()
                 },
-                dismissButton = {
-                    TextButton(onClick = { confirmRemove = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.album_photo_keep))
-                    }
-                },
+                onDismiss = { confirmRemove = false },
             )
         }
     }
@@ -347,24 +340,17 @@ fun PhotoViewer(state: AlbumPhotosUiState, startId: String, onRemove: (AlbumPhot
                 )
                 val toRemove = current
                 if (confirmRemove && toRemove != null) {
-                    AlertDialog(
-                        onDismissRequest = { confirmRemove = false },
-                        title = { Text(stringResource(R.string.album_photo_remove_title)) },
-                        text = { Text(stringResource(R.string.album_photo_remove_body)) },
-                        confirmButton = {
-                            TextButton(
-                                onClick = {
-                                    confirmRemove = false
-                                    onRemove(toRemove)
-                                },
-                                modifier = Modifier.heightIn(min = 56.dp),
-                            ) { Text(stringResource(R.string.album_photo_remove)) }
+                    FamConfirmDialog(
+                        title = stringResource(R.string.album_photo_remove_title),
+                        body = stringResource(R.string.album_photo_remove_body),
+                        confirm = stringResource(R.string.album_photo_remove_confirm),
+                        dismiss = stringResource(R.string.album_photo_keep),
+                        danger = true,
+                        onConfirm = {
+                            confirmRemove = false
+                            onRemove(toRemove)
                         },
-                        dismissButton = {
-                            TextButton(onClick = { confirmRemove = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                                Text(stringResource(R.string.album_photo_keep))
-                            }
-                        },
+                        onDismiss = { confirmRemove = false },
                     )
                 }
             }
