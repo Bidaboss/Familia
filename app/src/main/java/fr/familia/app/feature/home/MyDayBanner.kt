@@ -64,9 +64,9 @@ data class MyDayLine(
     val title: String,
     val detail: String?,
     val action: String,
-    val onAction: () -> Unit,
     /** An event to answer: « Je viens » · « Peut-être » · « Non » under the line in place of [action]. */
     val onAnswer: ((RsvpStatus) -> Unit)? = null,
+    val onAction: () -> Unit,
 )
 
 /** The cream glass of the banner (prototype piste B). */
@@ -437,9 +437,9 @@ internal fun myDayLines(
         // Le défi du mois (récit 35 ter): « Défi du mois : Le mois de Noël · 3 / 9 · encore 21 jours · Partager ›», all the month.
         onOpenChallenge?.let {
             if (defiLine != null) {
-                add(MyDayLine("challenge", "🏆", defiLine.title, defiLine.detail, stringResource(R.string.defi_myday_share), it))
+                add(MyDayLine("challenge", "🏆", defiLine.title, defiLine.detail, stringResource(R.string.defi_myday_share), onAction = it))
             } else {
-                add(MyDayLine("challenge", "🏆", stringResource(R.string.home_banner_challenge), null, stringResource(R.string.home_banner_see), it))
+                add(MyDayLine("challenge", "🏆", stringResource(R.string.home_banner_challenge), null, stringResource(R.string.home_banner_see), onAction = it))
             }
         }
     }
