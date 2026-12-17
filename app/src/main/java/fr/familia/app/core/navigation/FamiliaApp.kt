@@ -53,10 +53,12 @@ import fr.familia.app.core.crash.crashScreenName
 import fr.familia.app.core.crash.sendPendingCrashes
 import fr.familia.app.feature.announcements.AnnouncementDestination
 import fr.familia.app.feature.crashes.CrashesDestination
+import fr.familia.app.core.whatsnew.WhatsNew
 import fr.familia.app.core.whatsnew.WhatsNewHost
 import fr.familia.app.core.whatsnew.WhatsNewRoute
 import fr.familia.app.core.whatsnew.WhatsNewTarget
-import fr.familia.app.feature.update.UpdateBanner
+import fr.familia.app.feature.update.LocalUpdateOffer
+import fr.familia.app.feature.update.updateChanges
 import fr.familia.app.feature.update.UpdatePreferences
 import fr.familia.app.feature.update.UpdateSheet
 import fr.familia.app.feature.update.shouldShowUpdateSheet
@@ -123,8 +125,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LifecycleStartEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.Modifier
@@ -571,12 +571,15 @@ fun FamiliaApp(
         }
     }
 
-    var updateDismissed by rememberSaveable { mutableStateOf(false) }
-    LifecycleEventEffect(Lifecycle.Event.ON_START) { updateDismissed = false }
-    // DESIGN-47 (F): the sheet comes once per version, then the dark card stays until the update.
+    // Maquette mise-a-jour v2 (17/12): the pop-up comes once per version, and once more 7 days later;
+    // after « Plus tard » only the yellow dot of my photo and the first line of my account remain.
     val updateContext = LocalContext.current
     val updatePrefs = remember(updateContext) { UpdatePreferences(updateContext) }
     var updateSheetSeen by remember(updatePrefs) { mutableStateOf(updatePrefs.sheetSeen) }
+    var updateFirstShownAt by remember(updatePrefs) { mutableStateOf(updatePrefs.sheetFirstShownAt) }
+    var updateReminded by remember(updatePrefs) { mutableStateOf(updatePrefs.sheetReminded) }
+    // Read once per opening: the reminder never comes in the middle of a visit.
+    val openedAt = rememberSaveable { System.currentTimeMillis() }
 
 
     val backStackEntry by navController.currentBackStackEntryAsState()
@@ -653,6 +656,7 @@ fun FamiliaApp(
         },
         LocalDiscoverOrder provides remember(appConfig?.discoverOrder) { Discover.order(appConfig?.discoverOrder.orEmpty()) },
         LocalInAppUpdater provides updater,
+        LocalUpdateOffer provides update,
         LocalSnackbarHost provides snackbar,
         LocalSay provides say,
         LocalPhotoStorage provides container?.photoStorage,
@@ -953,27 +957,30 @@ fun FamiliaApp(
                         )
                     }
                 }
-                // Variante D (DESIGN-47), at the place of A (PRODUIT-129): floating over the screen, never pushing it; on the Accueil
-                // just above « Tout Familia » (56 dp, 12 dp under it), elsewhere just above the tabs.
-                val sheetUpdate = update?.takeIf { onTab && shouldShowUpdateSheet(it, updateSheetSeen) }
+                // The pop-up of a new version, only at the opening of a tab, never over a form.
+                val sheetUpdate = update?.takeIf {
+                    onTab && shouldShowUpdateSheet(it, updateSheetSeen, updateFirstShownAt, updateReminded, openedAt)
+                }
                 if (sheetUpdate != null) {
                     val seen = {
-                        updatePrefs.sheetSeen = sheetUpdate.versionName
-                        updateSheetSeen = sheetUpdate.versionName
+                        updatePrefs.noteShown(sheetUpdate.versionName, openedAt)
+                        updateSheetSeen = updatePrefs.sheetSeen
+                        updateFirstShownAt = updatePrefs.sheetFirstShownAt
+                        updateReminded = updatePrefs.sheetReminded
+                    }
+                    val changes = remember(appConfig, currentMember.profile) {
+                        updateChanges(
+                            appConfig?.whatsNew.orEmpty(),
+                            BuildConfig.VERSION_CODE.toLong(),
+                            appConfig?.latestVersionCode,
+                            WhatsNew.isChild(currentMember.profile),
+                        )
                     }
                     UpdateSheet(
+                        versionName = sheetUpdate.versionName,
+                        changes = changes,
                         onUpdate = { seen(); updater.start(sheetUpdate) },
                         onLater = seen,
-                    )
-                }
-                val shownUpdate = update?.takeIf { onTab && !updateDismissed && sheetUpdate == null }
-                if (shownUpdate != null) {
-                    UpdateBanner(
-                        onUpdate = { updater.start(shownUpdate) },
-                        onLater = { updateDismissed = true },
-                        modifier = Modifier
-                            .align(Alignment.BottomCenter)
-                            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                     )
                 }
                 TapGuardWhileNavigating(navController)

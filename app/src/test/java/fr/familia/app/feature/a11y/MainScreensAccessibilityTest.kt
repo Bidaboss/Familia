@@ -6,6 +6,10 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.navigation.AccountActions
 import fr.familia.app.core.navigation.AccountButton
 import fr.familia.app.core.navigation.AccountSheet
+import fr.familia.app.feature.update.AccountUpdateRow
+import fr.familia.app.feature.update.AppUpdate
+import fr.familia.app.feature.update.LocalUpdateOffer
+import androidx.compose.runtime.CompositionLocalProvider
 import fr.familia.app.core.theme.ThemeChoice
 import fr.familia.app.core.ui.checkAccessibility
 import fr.familia.app.feature.events.detail.EventDetailScreen
@@ -134,6 +138,19 @@ class MainScreensAccessibilityTest {
 
     @Test
     fun `my photo, that opens Mon compte`() = compose.checkAccessibility { AccountButton(me) {} }
+
+    @Test
+    fun `my photo with the yellow dot of a new version`() = compose.checkAccessibility {
+        CompositionLocalProvider(LocalUpdateOffer provides AppUpdate("1.0.12", "https://drive.google.com/drive/folders/x")) {
+            AccountButton(me) {}
+        }
+    }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun `the line « Nouvelle version » of Mon compte, at 130 percent`() = compose.checkAccessibility {
+        AccountUpdateRow("1.0.12", onUpdate = {})
+    }
 
     @Test
     fun `Mon compte`() = compose.checkAccessibility {

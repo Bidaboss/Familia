@@ -8,6 +8,9 @@ import fr.familia.app.feature.genealogy.GenealogyUiState
 import fr.familia.app.feature.genealogy.PersonCard
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.CompositionLocalProvider
 import com.github.takahirom.roborazzi.captureRoboImage
 import fr.familia.app.core.navigation.FamiliaApp
@@ -43,7 +46,10 @@ import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.help.helpTopics
 import fr.familia.app.feature.onboarding.OnboardingScreen
 import fr.familia.app.feature.onboarding.onboardingPages
-import fr.familia.app.feature.update.UpdateBanner
+import fr.familia.app.feature.update.SAMPLE_UPDATE_CHANGES
+import fr.familia.app.feature.update.AccountUpdateRow
+import fr.familia.app.feature.update.LocalUpdateOffer
+import fr.familia.app.core.navigation.AccountButton
 import fr.familia.app.feature.update.UpdateSheetContent
 import fr.familia.app.feature.update.UpdateCheckScreen
 import fr.familia.app.feature.update.UpdateCheckUiState
@@ -499,26 +505,31 @@ class ScreenshotTest {
     }
 
     @Test
-    fun updateBannerLight() = capture("mise_a_jour_clair") { UpdateBanner({}, {}) }
-
-    @Test
-    @Config(fontScale = 1.3f)
-    fun updateBannerFontScale130() = capture("mise_a_jour_police_130") { UpdateBanner({}, {}) }
-
-    @Test
-    @Config(fontScale = 2f)
-    fun updateBannerFontScale200() = capture("mise_a_jour_police_200") {
-        UpdateBanner({}, {})
+    fun updateSheetLight() = capture("mise_a_jour_feuille") {
+        Surface(color = androidx.compose.ui.graphics.Color.White) { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}) }
     }
 
     @Test
-    fun updateSheetLight() = capture("mise_a_jour_feuille") { Surface(color = androidx.compose.ui.graphics.Color.White) { UpdateSheetContent({}, {}) } }
+    fun updateSheetOpenLight() = capture("mise_a_jour_feuille_ce_qui_change") {
+        Surface(color = androidx.compose.ui.graphics.Color.White) { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}, startOpen = true) }
+    }
 
     @Test
     @Config(fontScale = 1.3f)
     fun updateSheetFontScale130() = capture("mise_a_jour_feuille_police_130") {
-        Surface(color = androidx.compose.ui.graphics.Color.White) { UpdateSheetContent({}, {}) }
+        Surface(color = androidx.compose.ui.graphics.Color.White) { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}) }
     }
+
+    @Test
+    fun updateAccountLight() = capture("mise_a_jour_compte") { UpdateAccountSample() }
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun updateAccountDark() = capture("mise_a_jour_compte_sombre", darkTheme = true) { UpdateAccountSample() }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun updateAccountFontScale130() = capture("mise_a_jour_compte_police_130") { UpdateAccountSample() }
 
     @Test
     fun updateCheckLight() = capture("verifier_mises_a_jour_clair") { updateCheck(UpdateCheckUiState.UpToDate) }
@@ -727,6 +738,19 @@ class ScreenshotTest {
     @Config(qualifiers = "+night")
     fun goodNewsHomeCardEmptyDark() = capture("bonnes_nouvelles_accueil_vide_sombre", darkTheme = true) {
         Surface { GoodNewsHomeContent(GoodNewsHomeUiState.Ready(emptyList(), goodNewsNow), {}, {}, {}) }
+    }
+
+    /** The yellow dot on my photo and the first line of my account (maquette mise-a-jour v2, B and B bis). */
+    @Composable
+    private fun UpdateAccountSample() {
+        CompositionLocalProvider(LocalUpdateOffer provides AppUpdate("1.0.12", "https://drive.google.com/drive/folders/x")) {
+            Surface {
+                Column(Modifier.padding(12.dp)) {
+                    AccountButton(sampleMember) {}
+                    AccountUpdateRow("1.0.12", onUpdate = {})
+                }
+            }
+        }
     }
 
     private val sampleMember = Member("a", "Camille", null, null, "h1", MemberProfile.Adult, true, emptyList(), null)

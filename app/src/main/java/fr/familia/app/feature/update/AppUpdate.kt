@@ -1,6 +1,9 @@
 package fr.familia.app.feature.update
 
 import fr.familia.app.core.data.AppConfig
+import fr.familia.app.core.whatsnew.WhatsNew
+import fr.familia.app.core.whatsnew.WhatsNewRelease
+import fr.familia.app.core.whatsnew.WhatsNewTarget
 import java.net.URI
 
 /**
@@ -43,4 +46,37 @@ internal fun isHttpsUrl(value: String): Boolean = try {
     uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank()
 } catch (e: Exception) {
     false
+}
+
+/**
+ * What « Voir ce qui change » unfolds in the pop-up (maquette mise-a-jour v2, A bis): one line per
+ * new feature of the versions after the installed one, up to [latestVersionCode], with the emoji of
+ * its card. The corrections are never listed for the family (AUDIT-10): [fixes] only says there
+ * are some, for the line « Des corrections pour que tout marche mieux. »
+ */
+data class UpdateChanges(val lines: List<UpdateChangeLine>, val fixes: Boolean) {
+    val isEmpty: Boolean get() = lines.isEmpty()
+}
+
+data class UpdateChangeLine(val emoji: String, val text: String)
+
+/** At most this many lines in the pop-up; it stays a pop-up. */
+private const val MAX_CHANGE_LINES = 5
+
+fun updateChanges(
+    releases: List<WhatsNewRelease>,
+    installedVersionCode: Long,
+    latestVersionCode: Long?,
+    child: Boolean,
+): UpdateChanges {
+    val latest = latestVersionCode ?: return UpdateChanges(emptyList(), fixes = false)
+    val cards = releases
+        .filter { it.versionCode in (installedVersionCode + 1)..latest }
+        .sortedByDescending { it.versionCode }
+        .flatMap { it.cards }
+    val lines = cards
+        .filter { !it.fixes && WhatsNew.concerns(it, child) }
+        .take(MAX_CHANGE_LINES)
+        .map { card -> UpdateChangeLine(card.target?.emoji ?: WhatsNewTarget.DEFAULT_EMOJI, card.bodyFor(child)) }
+    return UpdateChanges(lines, fixes = cards.any { it.fixes })
 }

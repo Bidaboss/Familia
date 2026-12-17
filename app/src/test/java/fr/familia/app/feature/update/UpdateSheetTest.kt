@@ -15,7 +15,7 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-/** The sheet of a new version (DESIGN-47, F), once per version, then the dark card (D). */
+/** The pop-up of a new version (maquette mise-a-jour v2): once per version, once more 7 days later. */
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], qualifiers = "w360dp-h1600dp-xxhdpi")
 class UpdateSheetTest {
@@ -23,20 +23,34 @@ class UpdateSheetTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val update = AppUpdate("0.2.420", "https://drive.google.com/drive/folders/abc")
+    private val update = AppUpdate("1.0.12", "https://drive.google.com/drive/folders/abc")
+    private val day = 24L * 60 * 60 * 1000
+    private val first = 1_000_000_000_000L
 
     @Test
     fun `the sheet shows once per version`() {
         assertTrue(shouldShowUpdateSheet(update, seenVersion = null))
-        assertTrue(shouldShowUpdateSheet(update, seenVersion = "0.2.411"))
-        assertFalse(shouldShowUpdateSheet(update, seenVersion = "0.2.420"))
+        assertTrue(shouldShowUpdateSheet(update, seenVersion = "1.0.11"))
+        assertFalse(shouldShowUpdateSheet(update, seenVersion = "1.0.12", firstShownAt = first, now = first + day))
         assertFalse(shouldShowUpdateSheet(null, seenVersion = null))
+    }
+
+    @Test
+    fun `it comes back once, 7 days after the first time`() {
+        assertFalse(shouldShowUpdateSheet(update, "1.0.12", first, remindedVersion = null, now = first + 7 * day - 1))
+        assertTrue(shouldShowUpdateSheet(update, "1.0.12", first, remindedVersion = null, now = first + 7 * day))
+        assertFalse(shouldShowUpdateSheet(update, "1.0.12", first, remindedVersion = "1.0.12", now = first + 30 * day))
+        // A pop-up seen before this rule, without its date: no reminder.
+        assertFalse(shouldShowUpdateSheet(update, "1.0.12", firstShownAt = 0L, now = first))
     }
 
     @Test
     fun `« Mettre à jour maintenant » and « Plus tard » answer`() {
         val done = mutableListOf<String>()
-        compose.setContent { FamiliaTheme { UpdateSheetContent(onUpdate = { done += "update" }, onLater = { done += "later" }) } }
+        compose.setContent {
+            FamiliaTheme { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, onUpdate = { done += "update" }, onLater = { done += "later" }) }
+        }
+        compose.onNodeWithText("NOUVELLE VERSION · 1.0.12").assertExists()
         compose.onNodeWithText("Une nouvelle version est prête").assertExists()
         compose.onNodeWithText("Mettre à jour maintenant").performScrollTo().performClick()
         compose.onNodeWithText("Plus tard").performScrollTo().performClick()
@@ -44,23 +58,31 @@ class UpdateSheetTest {
     }
 
     @Test
-    fun `the dark card answers too`() {
-        val done = mutableListOf<String>()
-        compose.setContent { FamiliaTheme { UpdateBanner(onUpdate = { done += "update" }, onLater = { done += "later" }) } }
-        compose.onNodeWithText("NOUVEAU").assertExists()
-        compose.onNodeWithText("Mettre à jour").performClick()
-        compose.onNodeWithText("Plus tard").performClick()
-        assertEquals(listOf("update", "later"), done)
+    fun `« Voir ce qui change » unfolds the sentences, then « Masquer » folds them`() {
+        compose.setContent { FamiliaTheme { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}) } }
+        compose.onNodeWithText("Un cœur sur les cartes de vœux.").assertDoesNotExist()
+        compose.onNodeWithText("✨ Voir ce qui change ›").performScrollTo().performClick()
+        compose.onNodeWithText("Un cœur sur les cartes de vœux.").assertExists()
+        compose.onNodeWithText("Des corrections pour que tout marche mieux.").assertExists()
+        compose.onNodeWithText("Masquer ˄").performScrollTo().performClick()
+        compose.onNodeWithText("Un cœur sur les cartes de vœux.").assertDoesNotExist()
+    }
+
+    @Test
+    fun `without any sentence, the corrections line alone`() {
+        compose.setContent { FamiliaTheme { UpdateSheetContent("1.0.12", UpdateChanges(emptyList(), fixes = false), {}, {}, startOpen = true) } }
+        compose.onNodeWithText("Des corrections pour que tout marche mieux.").assertExists()
     }
 
     @Test
     @Config(fontScale = 1.3f)
-    fun `at 130 percent the sheet and the card have big enough named targets`() = compose.checkAccessibility {
-        FamiliaTheme {
-            androidx.compose.foundation.layout.Column {
-                UpdateSheetContent({}, {})
-                UpdateBanner({}, {})
-            }
-        }
+    fun `at 130 percent the sheet has big enough named targets`() = compose.checkAccessibility {
+        FamiliaTheme { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}) }
+    }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun `at 130 percent the open sheet has big enough named targets`() = compose.checkAccessibility {
+        FamiliaTheme { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}, startOpen = true) }
     }
 }
