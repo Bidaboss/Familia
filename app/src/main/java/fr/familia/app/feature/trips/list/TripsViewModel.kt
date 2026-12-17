@@ -41,6 +41,8 @@ sealed interface TripsUiState {
         val today: LocalDate,
         /** Adults only: a child never creates a trip (PRD rév. 131). */
         val canCreate: Boolean = true,
+        /** The accounts of the members of this family other than the one who looks (DESIGN-2), never shown. */
+        val memberAccounts: Set<String> = emptySet(),
     ) : TripsUiState {
         val isEmpty: Boolean get() = ongoing.isEmpty() && upcoming.isEmpty() && past.isEmpty()
     }
@@ -151,6 +153,7 @@ class TripsViewModel(
 
     private fun summaries(list: List<Trip>, family: Family, day: LocalDate, places: Map<String, TripWhere>, currentMemberId: String): TripsUiState {
         val byId = family.members.associateBy { it.id }
+        val myKeys = byId[currentMemberId]?.let(::accountKeys).orEmpty()
         val byPhase = list.map { trip ->
             TripSummary(
                 trip,
@@ -161,6 +164,7 @@ class TripsViewModel(
                 placeName = places[trip.id]?.name?.ifEmpty { null },
                 distanceKm = places[trip.id]?.km,
                 cover = places[trip.id]?.cover,
+                followers = followersOf(trip, byId, currentMemberId) - myKeys,
             )
         }
             .groupBy { tripPhase(it.trip, day) }
@@ -170,6 +174,7 @@ class TripsViewModel(
             past = byPhase[TripPhase.Past].orEmpty().reversed(),
             today = day,
             canCreate = family.members.firstOrNull { it.id == currentMemberId }?.let(::canCreateTrip) == true,
+            memberAccounts = family.members.filter { it.id != currentMemberId }.flatMap(::accountKeys).toSet() - myKeys,
         )
     }
 }
@@ -179,17 +184,31 @@ class TripsSource(val tag: FamilyTag, val trips: TripRepository, val members: Me
 
 /**
  * Plusieurs familles (récit 145): the trips the member follows in each family, each marked with its
- * family, in the order of the list. Nothing changes for a member of one family.
+ * family, in the order of the list. Nothing changes for a member of one family. DESIGN-2 (17/12): a
+ * trip that concerns every family of the member (created in one, followed in the others) shows no
+ * mark; a trip of one of their families keeps it.
  */
 internal fun withOtherFamilies(state: TripsUiState.Success, openTag: FamilyTag?, extra: List<Pair<FamilyTag, TripsUiState.Success>>): TripsUiState.Success {
     if (openTag == null || extra.isEmpty()) return state
-    fun mark(list: List<TripSummary>, tag: FamilyTag) = list.map { it.copy(family = tag) }
+    val families = listOf(openTag to state) + extra
+    fun mark(list: List<TripSummary>, tag: FamilyTag) = list.map { trip ->
+        val all = families.all { (other, s) -> other.id == tag.id || trip.followers.any { it in s.memberAccounts } }
+        trip.copy(family = tag, sharedByAllMyFamilies = all)
+    }
     return state.copy(
         ongoing = (mark(state.ongoing, openTag) + extra.flatMap { (tag, s) -> mark(s.ongoing, tag) }).sortedBy { it.trip.startDate },
         upcoming = (mark(state.upcoming, openTag) + extra.flatMap { (tag, s) -> mark(s.upcoming, tag) }).sortedBy { it.trip.startDate },
         past = (mark(state.past, openTag) + extra.flatMap { (tag, s) -> mark(s.past, tag) }).sortedByDescending { it.trip.startDate },
     )
 }
+
+/**
+ * Who follows [trip] by their accounts: its participants and readers of its family, and its
+ * followers of another family (guestUids). Read on the phone only: nothing is added to the trip (audit F1).
+ */
+internal fun followersOf(trip: Trip, byId: Map<String, fr.familia.app.core.model.Member>, currentMemberId: String): Set<String> =
+    (trip.participantIds + trip.readerIds).distinct().filter { it != currentMemberId }.flatMap { id -> byId[id]?.let(::accountKeys).orEmpty() }.toSet() +
+        trip.guests.filterNot { it.isPending }.map { "uid:${it.uid}" }
 
 /** Plusieurs familles (DEV-9): the trips followed as a guest, each in its place by its dates. */
 internal fun withGuestTrips(state: TripsUiState.Success, shared: List<TripSummary>): TripsUiState.Success {
