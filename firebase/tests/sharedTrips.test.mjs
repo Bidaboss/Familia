@@ -3,7 +3,7 @@
 // one thread of its photos and stories, signed « guest:{uid} »; nothing else of the family.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
-import { Timestamp, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
+import { Timestamp, collection, collectionGroup, deleteDoc, deleteField, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where, writeBatch } from 'firebase/firestore';
 import { ADMIN, ADULT, OTHER_ADULT, adultDoc, as, createEnv, seed } from './helpers.mjs';
 
 let env;
@@ -163,5 +163,22 @@ describe('choosing followers of another family', () => {
   test('a guest of one trip never edits it', async () => {
     await assertFails(updateDoc(doc(as(env, ONLY_F2), 'trips/t1'), { title: 'Sardaigne', updatedAt: serverTimestamp() }));
     await assertFails(setDoc(doc(as(env, ONLY_F2), 'trips/t1/steps/s2'), { type: 'flight', place: 'Ajaccio', departDate: '2027-07-10', updatedAt: serverTimestamp() }));
+  });
+});
+
+describe('« Voir comme » a member who follows a trip of another family (retour d\'essai du 17/12)', () => {
+  test('the admin principal, also in that family, finds its trips shared with the member, family by family', async () => {
+    const LOOKED_AT = 'uid-adult2';
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, `${F2}/memberEmails/${ADMIN.email}`), { memberId: ADMIN.memberId });
+      await setDoc(doc(db, `${F2}/members/${ADMIN.memberId}`), adultDoc(ADMIN, { householdId: 'h9' }));
+      const stored = { createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0) };
+      await setDoc(doc(db, `${F2}/trips/t9`), { ...trip(ONLY_F2, { readerIds: [ONLY_F2.memberId] }), guestUids: [LOOKED_AT], ...stored });
+    });
+    const found = await assertSucceeds(getDocs(query(collection(as(env, ADMIN), `${F2}/trips`), where('guestUids', 'array-contains', LOOKED_AT))));
+    if (found.docs.map((d) => d.id).join() !== 't9') throw new Error(found.docs.map((d) => d.id).join());
+    // Someone else of the family, not the admin principal, cannot.
+    await assertFails(getDocs(query(collection(as(env, ONLY_F2), `${F2}/trips`), where('guestUids', 'array-contains', LOOKED_AT))));
   });
 });

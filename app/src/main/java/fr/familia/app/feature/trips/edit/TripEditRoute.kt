@@ -195,6 +195,8 @@ private suspend fun loadGuestGroups(container: AppContainer?, me: Member): List<
                 other.tag,
                 people.map { GuestChoice(it.id, it.uid?.takeIf { uid -> uid.isNotEmpty() } ?: fr.familia.app.core.model.pendingGuestId(it.id), it.firstName, other.tag.id) },
                 people,
+                // By household, as the creator's own family; one without a household under the family's name.
+                fr.familia.app.core.ui.pickGroups(people, family, othersName = other.tag.name),
             )
         }
     }

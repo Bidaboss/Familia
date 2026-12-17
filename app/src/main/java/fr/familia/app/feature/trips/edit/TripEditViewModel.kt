@@ -29,8 +29,16 @@ import kotlinx.coroutines.withTimeoutOrNull
 /** Plusieurs familles (DEV-9): a member of another family of the creator, who may follow the trip. */
 data class GuestChoice(val memberId: String, val uid: String, val name: String, val familyId: String)
 
-/** The members of one other family, under its name, for « Qui suit le voyage ? ». */
-data class GuestGroup(val tag: fr.familia.app.core.family.FamilyTag, val people: List<GuestChoice>, val members: List<Member>)
+/**
+ * The members of one other family, under its name, for « Qui suit le voyage ? ». [byHousehold]: the
+ * same members by household, as the creator's own family shows them (retour d'essai du 17/12).
+ */
+data class GuestGroup(
+    val tag: fr.familia.app.core.family.FamilyTag,
+    val people: List<GuestChoice>,
+    val members: List<Member>,
+    val byHousehold: List<fr.familia.app.core.ui.PickGroup> = emptyList(),
+)
 
 data class MemberChoice(val id: String, val firstName: String, val householdName: String?, val locked: Boolean = false, val householdId: String? = null)
 

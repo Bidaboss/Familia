@@ -220,8 +220,15 @@ class ReadOnlyTripPlaceRepository(private val inner: TripPlaceRepository, privat
     override suspend fun deletePlace(tripId: String, placeId: String) = guard.refuse()
 }
 
-class ReadOnlyTripRepository(private val inner: TripRepository, private val guard: ViewAsGuard) : TripRepository {
+class ReadOnlyTripRepository(
+    private val inner: TripRepository,
+    private val guard: ViewAsGuard,
+    /** The trips of other families shared with an account: the admin cannot ask as the guest (a collection group). */
+    private val guestTrips: (uid: String) -> Flow<List<fr.familia.app.core.model.GuestTrip>> = { inner.observeGuestTrips(it) },
+) : TripRepository {
     override fun observeFollowedTrips(memberId: String): Flow<List<Trip>> = inner.observeFollowedTrips(memberId)
+    override fun observeGuestTrips(uid: String): Flow<List<fr.familia.app.core.model.GuestTrip>> = guestTrips(uid)
+    override fun observeTripsWithGuest(uid: String): Flow<List<Trip>> = inner.observeTripsWithGuest(uid)
     override fun observeTrip(id: String): Flow<Trip?> = inner.observeTrip(id)
     override fun observeSteps(tripId: String): Flow<List<TripStep>> = inner.observeSteps(tripId)
     override suspend fun getTrip(id: String): Trip? = inner.getTrip(id)

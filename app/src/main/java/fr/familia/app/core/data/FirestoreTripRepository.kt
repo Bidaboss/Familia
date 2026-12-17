@@ -71,6 +71,22 @@ class FirestoreTripRepository(private val db: FamilyRoot) : TripRepository {
         awaitClose { registration.remove() }
     }
 
+    override fun observeTripsWithGuest(uid: String): Flow<List<Trip>> = callbackFlow {
+        // One family only (never a collection group): the admin principal reads every trip of a family they are in.
+        val registration = db.collection(TRIPS)
+            .whereArrayContains("guestUids", uid)
+            .meteredListener("FirestoreTripRepository:withGuest") { snapshot, error ->
+                when {
+                    error != null -> {
+                        trySend(emptyList())
+                        close()
+                    }
+                    snapshot != null -> trySend(snapshot.documents.mapNotNull { it.toTrip() }.sortedWith(tripOrder))
+                }
+            }
+        awaitClose { registration.remove() }
+    }
+
     override fun observeTrip(id: String): Flow<Trip?> = callbackFlow {
         val registration = db.collection(TRIPS).document(id).meteredListener("FirestoreTripRepository:53") { snapshot, error ->
             when {

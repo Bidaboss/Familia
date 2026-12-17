@@ -22,6 +22,13 @@ interface TripRepository {
     /** Plusieurs familles (DEV-9): the trips of other families that the account [uid] follows as a guest. */
     fun observeGuestTrips(uid: String): Flow<List<fr.familia.app.core.model.GuestTrip>> = kotlinx.coroutines.flow.flowOf(emptyList())
 
+    /**
+     * « Voir comme » (retour d'essai du 17/12): the trips of this family that the account [uid]
+     * follows as a guest, read by the admin principal (who reads every trip of a family they are in).
+     * Empty when they cannot be read.
+     */
+    fun observeTripsWithGuest(uid: String): Flow<List<Trip>> = kotlinx.coroutines.flow.flowOf(emptyList())
+
     /** The steps of a trip, in [stepOrder], updated live. */
     fun observeSteps(tripId: String): Flow<List<TripStep>>
 
