@@ -1,15 +1,14 @@
 package fr.familia.app.feature.members.admin
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -91,36 +90,28 @@ internal fun CalendarLinksSection(family: Family, repository: CalendarFeedReposi
     }
     val asked: Member? = adults.firstOrNull { it.id == confirming }
     if (asked != null) {
-        AlertDialog(
-            onDismissRequest = { confirming = null },
-            title = { Text(stringResource(R.string.calendar_links_confirm_title, asked.firstName)) },
-            text = { Text(stringResource(R.string.calendar_links_confirm_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirming = null
-                        busy = true
-                        scope.launch {
-                            result = try {
-                                val answered = withTimeoutOrNull(CUT_TIMEOUT_MILLIS) { repository.remove(asked.id) } != null
-                                if (answered) CutResult.Done(asked.firstName) else CutResult.Queued(asked.firstName)
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                CutResult.Failed
-                            } finally {
-                                busy = false
-                            }
-                        }
-                    },
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.calendar_links_confirm), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirming = null }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_cancel))
+        FamConfirmDialog(
+            title = stringResource(R.string.calendar_links_confirm_title, asked.firstName),
+            body = stringResource(R.string.calendar_links_confirm_body),
+            confirm = stringResource(R.string.dialog_cut_link),
+            danger = true,
+            onConfirm = {
+                confirming = null
+                busy = true
+                scope.launch {
+                    result = try {
+                        val answered = withTimeoutOrNull(CUT_TIMEOUT_MILLIS) { repository.remove(asked.id) } != null
+                        if (answered) CutResult.Done(asked.firstName) else CutResult.Queued(asked.firstName)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        CutResult.Failed
+                    } finally {
+                        busy = false
+                    }
                 }
             },
+            onDismiss = { confirming = null },
         )
     }
 }

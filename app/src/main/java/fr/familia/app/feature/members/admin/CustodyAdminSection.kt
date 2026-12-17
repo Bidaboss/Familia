@@ -1,12 +1,12 @@
 package fr.familia.app.feature.members.admin
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -188,20 +188,13 @@ internal fun CustodyAdminSection(
         }
     }
     if (removing) {
-        AlertDialog(
-            onDismissRequest = { removing = false },
-            title = { Text(stringResource(R.string.custody_admin_remove_title)) },
-            text = { Text(stringResource(R.string.custody_admin_remove_body)) },
-            confirmButton = {
-                TextButton(onClick = { removing = false; write { repository.removeUrl() } }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.custody_admin_remove), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { removing = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.custody_admin_remove_title),
+            body = stringResource(R.string.custody_admin_remove_body),
+            confirm = stringResource(R.string.custody_admin_remove),
+            danger = true,
+            onConfirm = { removing = false; write { repository.removeUrl() } },
+            onDismiss = { removing = false },
         )
     }
 }

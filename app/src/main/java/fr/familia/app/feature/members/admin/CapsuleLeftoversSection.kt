@@ -1,15 +1,14 @@
 package fr.familia.app.feature.members.admin
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -18,7 +17,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
@@ -66,24 +64,13 @@ internal fun CapsuleLeftoversSection(
     }
     val asked = leftovers.firstOrNull { it.memberId == confirming && !it.deleteAsked }
     if (asked != null) {
-        AlertDialog(
-            onDismissRequest = { confirming = null },
-            title = { Text(pluralStringResource(R.plurals.capsule_leftovers_confirm_title, asked.count, asked.count)) },
-            text = { Text(pluralStringResource(R.plurals.capsule_leftovers_confirm_body, asked.count, asked.memberName)) },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirming = null
-                        onDelete(asked.memberId)
-                    },
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.capsule_leftovers_confirm), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirming = null }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
+        FamConfirmDialog(
+            title = pluralStringResource(R.plurals.capsule_leftovers_confirm_title, asked.count, asked.count),
+            body = pluralStringResource(R.plurals.capsule_leftovers_confirm_body, asked.count, asked.memberName),
+            confirm = stringResource(R.string.capsule_leftovers_confirm),
+            danger = true,
+            onConfirm = { confirming = null; onDelete(asked.memberId) },
+            onDismiss = { confirming = null },
         )
     }
 }

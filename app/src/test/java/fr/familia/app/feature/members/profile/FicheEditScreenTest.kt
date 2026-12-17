@@ -106,14 +106,14 @@ class FicheEditScreenTest {
     }
 
     @Test
-    fun `leaving with changes asks first, and Quitter drops them`() {
+    fun `leaving with changes asks first, and Quitter sans enregistrer drops them`() {
         val cancels = mutableListOf<Unit>()
         val backs = mutableListOf<Unit>()
         show(FicheEdit(draft().copy(nickname = "Titi"), changed = true, phoneValid = true), cancels = cancels, backs = backs)
         compose.onNodeWithText("Enregistrer").assertIsEnabled()
         compose.onNodeWithContentDescription("Retour").performClick()
         assertEquals(1, count("Quitter sans enregistrer ?"))
-        compose.onNodeWithText("Quitter").performClick()
+        compose.onNodeWithText("Quitter sans enregistrer").performClick()
         assertEquals(1, cancels.size)
         assertTrue(backs.isEmpty())
     }

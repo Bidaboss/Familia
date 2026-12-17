@@ -1,5 +1,6 @@
 package fr.familia.app.feature.members.profile
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.border
@@ -28,7 +29,6 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Directions
 import androidx.compose.material.icons.outlined.Phone
 import androidx.compose.material.icons.outlined.PhotoCamera
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -700,10 +700,14 @@ internal fun TextDialog(
     onDismiss: () -> Unit,
 ) {
     var text by rememberSaveable { mutableStateOf(initial) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
+    FamConfirmDialog(
+        title = title,
+        confirm = stringResource(R.string.profile_v2_save),
+        dismiss = stringResource(R.string.profile_v2_cancel),
+        confirmEnabled = valid(text),
+        onConfirm = { onSave(text) },
+        onDismiss = onDismiss,
+        content = {
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it.take(max) },
@@ -712,14 +716,6 @@ internal fun TextDialog(
                 isError = !valid(text),
                 supportingText = { Text(hint) },
             )
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(text) }, enabled = valid(text), modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.profile_v2_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.profile_v2_cancel)) }
         },
     )
 }

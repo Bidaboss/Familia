@@ -1,17 +1,16 @@
 package fr.familia.app.feature.members.profile
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -108,10 +107,13 @@ internal fun HouseholdEdit(edit: FicheEdit, onDraft: (FicheDraft) -> Unit, onAdd
     }
     if (adding) {
         var name by rememberSaveable { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { adding = false },
-            title = { Text(stringResource(R.string.member_household_new)) },
-            text = {
+        FamConfirmDialog(
+            title = stringResource(R.string.member_household_new),
+            confirm = stringResource(R.string.action_create),
+            confirmEnabled = name.isNotBlank(),
+            onConfirm = { onAddHousehold(name); adding = false },
+            onDismiss = { adding = false },
+            content = {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(MembersViewModel.MAX_HOUSEHOLD_NAME) },
@@ -119,14 +121,6 @@ internal fun HouseholdEdit(edit: FicheEdit, onDraft: (FicheDraft) -> Unit, onAdd
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 )
-            },
-            confirmButton = {
-                TextButton(onClick = { onAddHousehold(name); adding = false }, enabled = name.isNotBlank(), modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_create))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { adding = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
@@ -158,18 +152,13 @@ internal fun RemovePart(firstName: String, edit: FicheEdit, onRemove: () -> Unit
         }
     }
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.profile_edit_remove_title, firstName)) },
-            text = { Text(stringResource(R.string.profile_edit_remove_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; onRemove() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.member_remove_confirm), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.profile_edit_remove_title, firstName),
+            body = stringResource(R.string.profile_edit_remove_body),
+            confirm = stringResource(R.string.dialog_remove_member),
+            danger = true,
+            onConfirm = { confirm = false; onRemove() },
+            onDismiss = { confirm = false },
         )
     }
 }

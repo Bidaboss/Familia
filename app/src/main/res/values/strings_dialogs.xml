@@ -24,4 +24,7 @@
     <string name="dialog_confirm_choice">Valider le choix</string>
     <string name="dialog_remove_comment">Retirer le commentaire</string>
     <string name="dialog_delete_event">Supprimer l\'événement</string>
+    <string name="dialog_remove_member">Retirer de la famille</string>
+    <string name="dialog_delete_household">Supprimer le foyer</string>
+    <string name="dialog_cut_link">Couper le lien</string>
 </resources>
