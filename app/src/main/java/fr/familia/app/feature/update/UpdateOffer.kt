@@ -1,6 +1,16 @@
 package fr.familia.app.feature.update
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.TextButton
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -32,6 +42,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.isLargeText
@@ -56,6 +67,62 @@ fun UpdateDot(modifier: Modifier = Modifier, outline: Color = MaterialTheme.colo
             .border(3.dp, outline, CircleShape)
             .clearAndSetSemantics { },
     )
+}
+
+/** The green of the download ring (maquette mise-a-jour v2, C bis). */
+private val RING_GREEN = Fam.BandGreen
+
+/**
+ * Around my photo while the update downloads in the background (C bis): a green ring that fills
+ * up, without any figure. [size] is the whole ring; the photo lies inside it. Decorative.
+ */
+@Composable
+fun UpdateRing(progress: Float, modifier: Modifier = Modifier, size: Dp = 48.dp) {
+    Canvas(modifier.size(size).clearAndSetSemantics { }) {
+        val stroke = 3.dp.toPx()
+        val inset = stroke / 2f
+        val arcSize = Size(this.size.width - stroke, this.size.height - stroke)
+        drawArc(RING_GREEN.copy(alpha = 0.18f), 0f, 360f, useCenter = false, topLeft = Offset(inset, inset), size = arcSize, style = Stroke(stroke))
+        drawArc(
+            RING_GREEN, -90f, 360f * progress.coerceIn(0f, 1f), useCenter = false,
+            topLeft = Offset(inset, inset), size = arcSize, style = Stroke(stroke, cap = StrokeCap.Round),
+        )
+    }
+}
+
+/**
+ * At the end of a download in the background (C bis): a dark band « La nouvelle version est
+ * téléchargée. » and « Installer » in yellow, which hands the file to Android (it still asks).
+ */
+@Composable
+fun UpdateReadyBanner(onInstall: () -> Unit, modifier: Modifier = Modifier) {
+    Row(
+        modifier
+            .widthIn(max = 560.dp)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .background(UPDATE_DARK)
+            .semantics { liveRegion = LiveRegionMode.Polite }
+            .padding(start = 14.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        Box(Modifier.clearAndSetSemantics { }) { UpdateOlive(size = 28) }
+        Text(
+            stringResource(R.string.update_ready_line),
+            color = Color.White,
+            fontWeight = FontWeight.Bold,
+            fontSize = FamSize.Note,
+            modifier = Modifier.weight(1f).padding(vertical = 8.dp),
+        )
+        TextButton(
+            onClick = onInstall,
+            colors = ButtonDefaults.textButtonColors(contentColor = UPDATE_YELLOW),
+            modifier = Modifier.heightIn(min = 56.dp),
+        ) {
+            Text(stringResource(R.string.update_ready_install), fontWeight = FontWeight.Black, fontSize = FamSize.Text)
+        }
+    }
 }
 
 /**
