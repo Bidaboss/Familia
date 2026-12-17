@@ -7,7 +7,7 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { Bytes, collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore';
-import { ADMIN, ADULT, OTHER_ADULT, STRANGER, adultDoc, as, createEnv, seed } from './helpers.mjs';
+import { ADMIN, ADULT, OTHER_ADULT, SECOND_ADMIN, STRANGER, adultDoc, as, createEnv, seed } from './helpers.mjs';
 
 let env;
 before(async () => { env = await createEnv(); });
@@ -225,5 +225,28 @@ describe('deeper paths never borrow the rules of a family', () => {
     const db = as(env, ADULT);
     await assertFails(getDoc(doc(db, 'gazettePosts/root1/members/adult1')));
     await assertFails(setDoc(doc(db, 'events/e1/members/adult1'), adultDoc(ADULT)));
+  });
+});
+
+// DEV-1 (17/12): every chef de famille edits the whole tree, but only the tree of their own family.
+describe('the family tree of each family stays in it (DEV-1)', () => {
+  const kin = (by, householdId) => ({ firstName: 'Jeanne', living: true, householdId, updatedBy: by.memberId, updatedAt: serverTimestamp() });
+
+  test('a chef of family f2 edits its tree, never the root one; a root chef never edits f2', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), `${F2}/members/adult9`), adultDoc(ONLY_F2, { householdId: 'h9', isAdmin: true }));
+    });
+    const chefF2 = as(env, ONLY_F2);
+    await assertSucceeds(setDoc(doc(chefF2, `${F2}/kin/k9`), kin(ONLY_F2, 'h9')));
+    await assertFails(setDoc(doc(chefF2, 'kin/k9'), kin(ONLY_F2, 'h1')));
+    const rootChef = as(env, SECOND_ADMIN);
+    await assertSucceeds(setDoc(doc(rootChef, 'kin/k1'), kin(SECOND_ADMIN, 'h2')));
+    await assertFails(setDoc(doc(rootChef, `${F2}/kin/k2`), kin(SECOND_ADMIN, 'h9')));
+    await assertFails(setDoc(doc(rootChef, 'kin/k3'), kin(SECOND_ADMIN, 'h9')));
+    await assertFails(deleteDoc(doc(rootChef, `${F2}/kin/k9`)));
+    // A member of both families, chef nowhere, edits neither tree.
+    const both = as(env, OTHER_ADULT);
+    await assertFails(setDoc(doc(both, `${F2}/kin/k4`), kin(OTHER_ADULT, 'h9')));
+    await assertFails(setDoc(doc(both, 'kin/k4'), kin(OTHER_ADULT, 'h2')));
   });
 });

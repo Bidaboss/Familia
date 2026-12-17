@@ -114,21 +114,19 @@ class GenealogyTest {
     }
 
     @Test
-    fun `the admin principal edits everything, a chef their household, an adult nothing (récit 40c)`() = runTest {
+    fun `the admin principal and a chef edit the whole tree, an adult nothing (DEV-1)`() = runTest {
         // admin1 is the admin principal and chef of h1; adult2 is in h2.
         val repo = FakeGenealogy(listOf(jeanne))
         val owner = ready(GenealogyViewModel(repo, FakeMembers(), "admin1"))
         assertTrue(owner.isOwner && owner.canEditPerson("adult2"))
         val chef = TestFamily.family.copy(ownerId = "someone-else")
         val asChef = ready(GenealogyViewModel(repo, FakeMembers(chef), "admin1"))
-        assertTrue(asChef.canEditPerson("adult1") && asChef.canEditPerson("jeanne"))
-        assertTrue(!asChef.canEditPerson("adult2"))
+        assertTrue(asChef.canEditPerson("adult1") && asChef.canEditPerson("jeanne") && asChef.canEditPerson("adult2"))
         assertTrue(asChef.canEditLink(KinLink.partners("adult1", "adult2")))
-        // PRD rév. 195: a parent only for a child of my household.
         assertTrue(asChef.canEditLink(KinLink.parent("adult2", "adult1")))
-        assertTrue(!asChef.canEditLink(KinLink.parent("adult1", "adult2")))
-        assertTrue(!asChef.canJoin("adult1", Relation.Child, "adult2"))
-        assertTrue(asChef.canJoin("adult1", Relation.Partner, "adult2"))
+        assertTrue(asChef.canEditLink(KinLink.parent("adult1", "adult2")))
+        assertTrue(asChef.canJoin("adult1", Relation.Child, "adult2"))
+        assertTrue(!asChef.canEditPerson("nobody"))
         val adult = ready(GenealogyViewModel(repo, FakeMembers(), "adult1"))
         assertTrue(!adult.canEdit)
     }
@@ -142,10 +140,10 @@ class GenealogyTest {
         val mine = TestFamily.family.members.first { it.id == "admin1" }.householdId
         val firstOther = ids.indexOfFirst { owner.tree.people.getValue(it).householdId != mine }
         assertTrue(ids.drop(firstOther).none { owner.tree.people.getValue(it).householdId == mine })
-        // A chef only starts from their household; an adult not at all.
+        // A chef starts from anyone too, their household first (DEV-1); an adult not at all.
         val chef = TestFamily.family.copy(ownerId = "someone-else")
         val asChef = ready(GenealogyViewModel(FakeGenealogy(), FakeMembers(chef), "admin1"))
-        assertTrue(asChef.joinable.isNotEmpty() && asChef.joinable.all { it.householdId == mine })
+        assertEquals(ids, asChef.joinable.map { it.id })
         assertTrue(ready(GenealogyViewModel(FakeGenealogy(), FakeMembers(), "adult1")).joinable.isEmpty())
     }
 
@@ -201,15 +199,17 @@ class GenealogyTest {
     }
 
     @Test
-    fun `a chef never gives a new parent to a child of another household (PRD rev 195)`() = runTest {
+    fun `a chef adds a relative to another household, who joins that household (DEV-1)`() = runTest {
         val repo = FakeGenealogy()
         val chef = TestFamily.family.copy(ownerId = "someone-else")
         val vm = GenealogyViewModel(repo, FakeMembers(chef), "admin1")
         ready(vm)
         vm.saveKin(Kin("", "Lucien", living = true, householdId = ""), "adult2" to Relation.Parent)
-        assertTrue(repo.kin.value.isEmpty() && repo.links.value.isEmpty())
-        vm.saveKin(Kin("", "Lucien", living = true, householdId = ""), "adult2" to Relation.Partner)
-        assertEquals("h1", repo.kin.value.single().householdId)
+        val lucien = repo.kin.value.single()
+        assertEquals("h2", lucien.householdId)
+        assertEquals(listOf(KinLink.parent(lucien.id, "adult2")), repo.links.value)
+        vm.deleteKin(lucien.id)
+        assertTrue(repo.kin.value.isEmpty())
     }
 
     @Test

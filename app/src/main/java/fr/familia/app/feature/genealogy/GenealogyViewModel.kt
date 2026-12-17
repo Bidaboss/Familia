@@ -41,7 +41,7 @@ sealed interface GenealogyUiState {
 
     /**
      * [words]: the words I chose for the people of the tree, by person id. [isOwner] edits the
-     * whole tree; [chefOf] is the household I am chef of, whose kin and links I edit.
+     * whole tree; [chefOf] is the household I am chef of: a chef edits the whole tree too (DEV-1).
      */
     data class Ready(
         val tree: GenealogyTree,
@@ -58,18 +58,14 @@ sealed interface GenealogyUiState {
         /** I may add relatives and links at all. */
         val canEdit: Boolean get() = isOwner || chefOf != null
 
-        /** I may edit [personId]'s card (a relative) or join others to them. */
-        fun canEditPerson(personId: String): Boolean =
-            isOwner || (chefOf != null && tree.people[personId]?.householdId == chefOf)
-
         /**
-         * The rules' managesLink (PRD rév. 195): partners, when one side is in a household I
-         * manage; a parent, only when the child is.
+         * I may edit [personId]'s card (a relative) or join others to them: the admin principal
+         * and every chef de famille edit the whole tree (DEV-1, 17/12; the rules' editsTree).
          */
-        fun canEditLink(link: KinLink): Boolean = when (link.kind) {
-            KinLinkKind.Partner -> canEditPerson(link.aId) || canEditPerson(link.bId)
-            KinLinkKind.Parent -> canEditPerson(link.bId)
-        }
+        fun canEditPerson(personId: String): Boolean = canEdit && personId in tree.people
+
+        /** I may add or remove [link]: whoever edits the tree, on either side. */
+        fun canEditLink(link: KinLink): Boolean = canEditPerson(link.aId) && canEditPerson(link.bId)
 
         /**
          * Whom « Relier deux membres » offers first: the people I may edit, by household (mine
@@ -91,7 +87,7 @@ sealed interface GenealogyUiState {
 
 /**
  * L'arbre généalogique (PRD, récit 40): everyone reads it and chooses their own words; the admin
- * principal edits it all, and a chef de famille the relatives and links of their household. The
+ * principal and every chef de famille edit it all (DEV-1, 17/12). The
  * rules check the same (firestore.rules, « Arbre généalogique »).
  */
 class GenealogyViewModel(
@@ -159,7 +155,7 @@ class GenealogyViewModel(
 
     /**
      * Adds a relative, or edits one ([kin] with an existing id). A new one goes to the household
-     * of the person they are joined to when I manage it, else to mine; with [joinTo], the link
+     * of the person they are joined to, else to mine; with [joinTo], the link
      * goes in the same batch, and so does [photo] (récit 79).
      */
     fun saveKin(kin: Kin, joinTo: Pair<String, Relation>? = null, photo: KinPhotoChange? = null) {
@@ -169,13 +165,10 @@ class GenealogyViewModel(
         val existing = state.tree.people[kin.id]
         val household = when {
             existing != null -> existing.householdId
-            joinTo != null && state.canEditPerson(joinTo.first) -> state.tree.people[joinTo.first]?.householdId
+            joinTo != null -> state.tree.people[joinTo.first]?.householdId
             else -> state.chefOf ?: family.members.firstOrNull { it.id == currentMemberId }?.householdId
         } ?: return
-        if (!state.isOwner && household != state.chefOf) return
-        if (existing != null && !state.canEditPerson(kin.id)) return
-        // A new parent for a child of a household I do not manage: the rules would refuse the batch.
-        if (existing == null && joinTo?.second == Relation.Parent && !state.canEditPerson(joinTo.first)) return
+        if (!state.canEdit) return
         val id = if (existing != null) kin.id else genealogy?.newKinId() ?: return
         val saved = kin.copy(id = id, firstName = firstName, householdId = household, died = kin.died.takeUnless { kin.living })
         val link = joinTo?.takeIf { existing == null }?.let { (personId, relation) -> relation.link(personId, id) }

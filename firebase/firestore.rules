@@ -3733,13 +3733,18 @@ service cloud.firestore {
     // The tree is drawn from the members and from kin/{kinId}, the relatives without an account
     // (great-grandparents, someone who passed away, or a living parent who is not in the app). They
     // receive nothing and are not members. kinLinks/{linkId} joins two people, members or kin: a
-    // parent and their child, or two partners. The admin principal edits the whole tree; a chef de
-    // famille edits the kin of their household and the links that touch it. Everyone reads it.
+    // parent and their child, or two partners. The admin principal and every chef de famille edit
+    // the whole tree of their family (DEV-1, 17/12). Everyone reads it.
     // kinWords/{memberId}: the words a member chose for the people of the tree, for them alone.
     // Data model: docs/data-model.md.
 
     function kinPath(kinId) {
       return fp('kin/' + kinId);
+    }
+
+    // Who edits the tree: the admin principal or any chef de famille of this family.
+    function editsTree() {
+      return isOwner() || me().isAdmin == true;
     }
 
     // The household a person of the tree belongs to: a member's, or the one a relative was added to.
@@ -3768,21 +3773,16 @@ service cloud.firestore {
 
     match /{f=**}/kin/{kinId} {
       allow read: if isMember();
-      allow create: if isMember() && isValidKin(nd())
-        && managesHousehold(nd().householdId);
-      allow update: if isMember() && isValidKin(nd())
-        && managesHousehold(resource.data.householdId)
-        && managesHousehold(nd().householdId);
-      allow delete: if isMember() && managesHousehold(resource.data.householdId);
+      allow create, update: if isMember() && isValidKin(nd()) && editsTree();
+      allow delete: if isMember() && editsTree();
     }
 
     // kinPhotos/{kinId} -> { jpeg, updatedAt } (récit 79): the photo of a relative without an
-    // account, made by the app like a profile photo (square, about 100 KB). Whoever may edit the
-    // relative may change it; getAfter, so a new relative and their photo go in one batch. When
-    // the relative leaves the tree, the server removes it (onKinDeleted).
+    // account, made by the app like a profile photo (square, about 100 KB). Whoever edits the tree
+    // may change it; existsAfter, so a new relative and their photo go in one batch. When the
+    // relative leaves the tree, the server removes it (onKinDeleted).
     function canChangeKinPhoto(kinId) {
-      return isMember() && existsAfter(kinPath(kinId))
-        && managesHousehold(getAfter(kinPath(kinId)).data.householdId);
+      return isMember() && existsAfter(kinPath(kinId)) && editsTree();
     }
 
     match /{f=**}/kinPhotos/{kinId} {
@@ -3812,18 +3812,10 @@ service cloud.firestore {
         && l.updatedAt == request.time;
     }
 
-    // Partners: the chef of either side (families mix: a son-in-law, a mother-in-law). A parent and
-    // their child: only the chef of the child's household, since with shared custody this link is
-    // sensitive and a chef never declares themselves parent of another household's child (PRD rév. 195).
-    function managesLink(l) {
-      return isOwner() || isChefOf(personHousehold(l.bId))
-        || (l.kind == 'partner' && isChefOf(personHousehold(l.aId)));
-    }
-
     match /{f=**}/kinLinks/{linkId} {
       allow read: if isMember();
-      allow create: if isMember() && isValidKinLink(nd(), linkId) && managesLink(nd());
-      allow delete: if isMember() && managesLink(resource.data);
+      allow create: if isMember() && isValidKinLink(nd(), linkId) && editsTree();
+      allow delete: if isMember() && editsTree();
     }
 
     match /{f=**}/kinWords/{memberId} {
