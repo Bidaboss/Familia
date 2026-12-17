@@ -103,7 +103,7 @@ class WishListScreenTest {
         assertEquals(listOf("livre" to fr.familia.app.core.model.GiftOccasion.Christmas), occasions)
         compose.onNodeWithText("Retirer de mes envies").performClick()
         assertTrue(removed.isEmpty())
-        compose.onNodeWithText("Retirer").performClick()
+        compose.onNodeWithText("Retirer l'envie").performClick()
         assertEquals(listOf("livre"), removed)
         // Back on the list.
         assertEquals(1, count("Toute la famille voit ces envies."))
@@ -162,7 +162,7 @@ class WishListScreenTest {
         compose.onNodeWithText("Retirer").performClick()
         assertEquals(1, count("Elle disparaît de la liste de Adult1, pour toute la famille."))
         assertTrue(removed.isEmpty())
-        compose.onAllNodesWithText("Retirer").onLast().performClick()
+        compose.onNodeWithText("Retirer l'envie").performClick()
         assertEquals(listOf("livre"), removed)
     }
 
