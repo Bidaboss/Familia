@@ -1541,7 +1541,9 @@ service cloud.firestore {
         && v.votedBy == myMemberId()
         && v.updatedAt == request.time
         && v.keys().size() == 4
-        && ((poll.kind == 'date'
+        // « Pas concerné » (17/12): a child left out, no answer; never a coup de main.
+        && ((v.get('out', false) == true && poll.kind != 'help' && mdoc(memberId).profile != 'adult')
+            || (poll.kind == 'date'
              && v.answers.size() == poll.options.size()
              && isDateAnswer(v.answers, 0) && isDateAnswer(v.answers, 1) && isDateAnswer(v.answers, 2)
              && isDateAnswer(v.answers, 3) && isDateAnswer(v.answers, 4))

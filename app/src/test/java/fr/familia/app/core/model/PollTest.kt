@@ -60,4 +60,28 @@ class PollTest {
         assertEquals(listOf("author", "k1", "p1", "p2"), pollViewers("author", listOf("k1"), listOf(adult, child)))
         assertEquals(listOf("p1", "k1", "p2"), pollViewers("p1", listOf("p1", "k1"), listOf(adult, child)))
     }
+
+    @Test
+    fun `« pas concerné » is neither waited for nor counted in the total`() {
+        val p = poll()
+        val votes = listOf(
+            PollVote("a", listOf(DateAnswer.Yes, DateAnswer.No), votedBy = "a"),
+            PollVote("b", votedBy = "a", out = true),
+        )
+        assertEquals(PollCount(answered = 1, asked = 2, out = 1), pollCount(p, votes))
+        assertEquals(listOf("c"), notAnswered(p, votes))
+        assertTrue(votes[1].answersAll(p))
+        assertEquals(listOf(listOf("a"), emptyList<String>()), tally(p, votes).map { it.yes })
+        // A member no longer in the family is left out.
+        assertEquals(PollCount(answered = 1, asked = 1, out = 0), pollCount(p, votes) { it != "b" })
+    }
+
+    @Test
+    fun `only a child can be « pas concerné », never by a coup de main`() {
+        fun member(profile: MemberProfile) = Member("m", "Noé", null, null, "h", profile, false, emptyList(), null)
+        assertTrue(canBeOut(poll(), member(MemberProfile.ChildWithApp)))
+        assertTrue(canBeOut(poll(kind = Poll.Kind.Choice, options = listOf("Punch", "Kir")), member(MemberProfile.ChildWithoutApp)))
+        assertFalse(canBeOut(poll(), member(MemberProfile.Adult)))
+        assertFalse(canBeOut(poll(kind = Poll.Kind.Help, options = listOf(Poll.HELP_ANY_DAY)), member(MemberProfile.ChildWithApp)))
+    }
 }

@@ -12,9 +12,11 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
+import fr.familia.app.core.model.canBeOut
 import fr.familia.app.core.model.helpers
 import fr.familia.app.core.model.leaders
 import fr.familia.app.core.model.notAnswered
+import fr.familia.app.core.model.pollCount
 import fr.familia.app.core.model.tally
 import fr.familia.app.feature.polls.canManagePoll
 import fr.familia.app.feature.polls.canRemovePoll
@@ -123,7 +125,8 @@ class PollDetailViewModel(
             emptyList()
         } else {
             pollAnswerers(poll, me, family).map { member ->
-                val saved = counted.firstOrNull { it.memberId == member.id }?.let { draftOf(poll, it) }
+                val vote = counted.firstOrNull { it.memberId == member.id }
+                val saved = vote?.takeUnless { it.out }?.let { draftOf(poll, it) }
                 val draft = edited[member.id] ?: saved ?: emptyDraft(poll)
                 AnswerCard(
                     memberId = member.id,
@@ -133,6 +136,9 @@ class PollDetailViewModel(
                     // A date added since the vote (récit 127) still waits for its answer.
                     isSaved = saved != null && saved == draft && isComplete(poll, draft),
                     incomplete = member.id in missing && !isComplete(poll, draft),
+                    canBeOut = canBeOut(poll, member),
+                    // « Changer » puts a draft back: the dates are open again until sent.
+                    isOut = vote?.out == true && member.id !in edited,
                 )
             }
         }
@@ -151,6 +157,7 @@ class PollDetailViewModel(
             emptyList()
         }
         val canManage = canManagePoll(poll, me, family)
+        val count = pollCount(poll, counted) { it in byId }
         return PollDetailUiState.Success(
             poll = poll,
             isOpen = isOpen,
@@ -165,8 +172,9 @@ class PollDetailViewModel(
             canChooseDate = canManage && poll.kind == Poll.Kind.Date && poll.chosen == null,
             isBusy = act.busy,
             error = act.error,
-            answeredCount = counted.size,
-            askedCount = poll.askedIds.count { it in byId },
+            answeredCount = count.answered,
+            askedCount = count.asked,
+            outCount = count.out,
             withdrawable = if (!poll.isComplete) {
                 emptyList()
             } else {
@@ -189,6 +197,26 @@ class PollDetailViewModel(
         incomplete.update { it - memberId }
         val vote = PollVote(memberId = memberId, answers = listOf(answer), votedBy = currentMemberId)
         write(onSuccess = { drafts.update { it - memberId } }) { repo.vote(pollId, vote) }
+    }
+
+    /**
+     * « 🙅 Noé n'est pas concerné » (l'admin, 17/12): a child left out of the poll, sent at once; the
+     * total asked no longer counts them. Never for an adult, never for a « coup de main ».
+     */
+    fun setOut(memberId: String) {
+        val loaded = latest ?: return
+        val repo = polls ?: return
+        val member = loaded.family.members.firstOrNull { it.id == memberId } ?: return
+        if (memberId !in loaded.poll.askedIds || !canBeOut(loaded.poll, member)) return
+        incomplete.update { it - memberId }
+        val vote = PollVote(memberId = memberId, votedBy = currentMemberId, out = true)
+        write(onSuccess = { drafts.update { it - memberId } }) { repo.vote(pollId, vote) }
+    }
+
+    /** « Changer » after « pas concerné »: the dates (or the choices) open again, to answer. */
+    fun reopen(memberId: String) {
+        val loaded = latest ?: return
+        drafts.update { it + (memberId to emptyDraft(loaded.poll)) }
     }
 
     /** One date answer of [memberId]. */

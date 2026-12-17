@@ -40,6 +40,8 @@ export interface VoteData {
   answers?: ('yes' | 'maybe' | 'no' | null)[];
   choices?: number[];
   votedBy: string;
+  /** « Pas concerné » (17/12): a child left out of the poll, with no answer. */
+  out?: boolean;
 }
 
 /** « 2026-12-20 12:30 » → « dimanche 20 décembre à 12 h 30 ». */
@@ -181,9 +183,10 @@ export async function onPollClosed(
 /**
  * A vote moved to the options of a poll modified (récit 127): each answer follows its option when
  * it is kept, an option changed or new has no answer yet (null for a date, left out for a choice).
- * Null when nothing of the vote is left, so that it is deleted.
+ * Null when nothing of the vote is left, so that it is deleted. « Pas concerné » stays as it is.
  */
 export function remapVote(kind: PollData['kind'], before: string[], after: string[], vote: VoteData): VoteData | null {
+  if (vote.out === true) return vote;
   if (kind === 'date') {
     const answers = after.map((option) => {
       const i = before.indexOf(option);
@@ -217,6 +220,8 @@ export async function remapVotes(db: Firestore, pollId: string, before: PollData
     // Already moved for this change by an earlier run of the trigger (relecture de la #751, C1).
     const remappedAt = doc.get('remappedAt') as Timestamp | undefined;
     if (editedAt instanceof Timestamp && remappedAt instanceof Timestamp && remappedAt.isEqual(editedAt)) continue;
+    // « Pas concerné » has no answer to move: left as it is.
+    if (doc.get('out') === true) continue;
     count++;
     const moved = remapVote(after.kind, before.options, after.options, doc.data() as VoteData);
     if (moved == null) batch.delete(doc.ref);

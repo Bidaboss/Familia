@@ -16,6 +16,10 @@ data class AnswerCard(
     val isSaved: Boolean,
     /** « Réponds pour chaque date » / « Choisis au moins une réponse » after a tap on « Envoyer ». */
     val incomplete: Boolean = false,
+    /** A child (never an adult) may say « pas concerné » (l'admin, 17/12). */
+    val canBeOut: Boolean = false,
+    /** « Pas concerné » is saved: the card is folded, with « Changer ». */
+    val isOut: Boolean = false,
 )
 
 /** One option and who chose it, most yes first in the results. */
@@ -63,9 +67,13 @@ sealed interface PollDetailUiState {
         val canChooseDate: Boolean,
         val isBusy: Boolean = false,
         val error: PollActionError? = null,
-        /** « 9 sur 12 ont répondu »: the members asked who answered, and all those asked. */
+        /**
+         * « 8 sur 12 ont répondu · 1 pas concerné »: the members asked who answered, those asked
+         * still counted, and those « pas concerné », left out of both.
+         */
         val answeredCount: Int = 0,
         val askedCount: Int = 0,
+        val outCount: Int = 0,
         /**
          * A « coup de main » complete (récit 129 bis): me and my children who said « Je peux », who
          * may still withdraw (« Je ne peux plus »); the one who asked is then told.

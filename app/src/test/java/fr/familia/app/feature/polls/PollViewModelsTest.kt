@@ -218,6 +218,40 @@ class PollViewModelsTest {
     }
 
     @Test
+    fun `a parent says their child is « pas concerné », then changes it`() = runTest {
+        val repo = FakePolls(listOf(poll("p", authorId = "adult2")))
+        val viewModel = detail(repo, "adult2")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val before = viewModel.uiState.value as PollDetailUiState.Success
+        assertEquals(listOf(false, true), before.answers.map { it.canBeOut })
+        assertEquals(5, before.askedCount)
+
+        viewModel.setOut("adult2")
+        assertTrue(repo.votes.value.isEmpty())
+        viewModel.setOut("kid2")
+        assertEquals(PollVote("kid2", votedBy = "adult2", out = true), repo.votes.value.getValue("p").single())
+        val out = viewModel.uiState.value as PollDetailUiState.Success
+        assertTrue(out.answers[1].isOut)
+        assertEquals(0, out.answeredCount)
+        assertEquals(4, out.askedCount)
+        assertEquals(1, out.outCount)
+        assertFalse("Kid2" in out.notAnsweredNames)
+
+        viewModel.reopen("kid2")
+        val reopened = viewModel.uiState.value as PollDetailUiState.Success
+        assertFalse(reopened.answers[1].isOut)
+        viewModel.setAnswer("kid2", 0, DateAnswer.Yes)
+        viewModel.setAnswer("kid2", 1, DateAnswer.No)
+        viewModel.send("kid2")
+        val vote = repo.votes.value.getValue("p").single()
+        assertFalse(vote.out)
+        assertEquals(listOf(DateAnswer.Yes, DateAnswer.No), vote.answers)
+        val after = viewModel.uiState.value as PollDetailUiState.Success
+        assertEquals(1, after.answeredCount)
+        assertEquals(5, after.askedCount)
+    }
+
+    @Test
     fun `with one answer only, a new tap replaces the previous one`() = runTest {
         val repo = FakePolls(listOf(poll("p", kind = Poll.Kind.Choice)))
         val viewModel = detail(repo, "adult1")

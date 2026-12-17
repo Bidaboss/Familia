@@ -75,6 +75,28 @@ class PollTileTest {
     }
 
     @Test
+    fun `a child with the app is « pas concerné » in one touch, then changes it`() {
+        val polls = FakePolls(listOf(dates))
+        show(polls, dates, me = TestFamily.kid)
+        compose.onNodeWithText("Pas concerné", substring = true).performClick()
+        compose.waitForIdle()
+        val vote = polls.votes.value["d1"]?.single()
+        assertEquals(true, vote?.out)
+        assertEquals("kid1", vote?.memberId)
+        compose.onNodeWithText("🙅 Tu n'es pas concerné").assertIsDisplayed()
+        compose.onNodeWithText("0 sur 4 ont répondu · 1 pas concerné").assertIsDisplayed()
+        compose.onNodeWithText("Changer").performClick()
+        compose.waitForIdle()
+        compose.onAllNodesWithContentDescription("Oui")[0].assertIsDisplayed()
+    }
+
+    @Test
+    fun `an adult has no « pas concerné »`() {
+        show(FakePolls(listOf(dates)), dates)
+        compose.onNodeWithText("Pas concerné", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `the three dots are not for those who only answer`() {
         show(FakePolls(listOf(choice)), choice, me = TestFamily.otherAdult)
         assertEquals(0, compose.onAllNodesWithContentDescription("Options de la publication").fetchSemanticsNodes().size)

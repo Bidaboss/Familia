@@ -59,6 +59,8 @@ import fr.familia.app.core.model.DateAnswer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
+import fr.familia.app.core.model.canBeOut
+import fr.familia.app.core.model.pollCount
 import fr.familia.app.core.model.tally
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
@@ -85,8 +87,8 @@ import kotlinx.coroutines.withTimeoutOrNull
 fun pollCanAnswer(poll: Poll, meId: String, now: Instant, readOnly: Boolean): Boolean =
     !readOnly && meId in poll.askedIds && poll.isOpen(now)
 
-/** How many of those asked have answered, as « 3 sur 12 ont répondu » says it. */
-fun pollAnswered(poll: Poll, votes: List<PollVote>): Int = votes.map { it.memberId }.distinct().count { it in poll.askedIds }
+/** How many of those asked have answered, as « 3 sur 12 ont répondu » says it; « pas concerné » left out. */
+fun pollAnswered(poll: Poll, votes: List<PollVote>): Int = pollCount(poll, votes).answered
 
 /**
  * A touch on the answer [index] of a « Choix libre »: with one answer, it replaces mine; with several,
@@ -153,6 +155,11 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
         val me = context.me.id
         val mine = votes.firstOrNull { it.memberId == me }
         val canAnswer = polls != null && pollCanAnswer(poll, me, now, context.readOnly)
+        // « 🙅 Pas concerné » (l'admin, 17/12): a child with the app leaves the poll in one touch.
+        val canOut = canAnswer && canBeOut(poll, context.me)
+        var reopened by remember(poll.id) { mutableStateOf(false) }
+        val isOut = mine?.out == true && !reopened
+        val answering = canAnswer && !isOut
         val menuActions = pollMenuActions(poll, !context.readOnly && polls != null && canManagePoll(poll, context.me, context.family), now)
         var menu by remember(poll.id) { mutableStateOf(false) }
         var confirm by remember(poll.id) { mutableStateOf<PollConfirm?>(null) }
@@ -190,6 +197,7 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
             PollTags(poll, now)
             val tallies = tally(poll, votes)
             val showResults = mine != null || !canAnswer
+            val answers = votes.count { !it.out }
             when (poll.kind) {
                 Poll.Kind.Choice -> poll.options.take(POLL_TILE_OPTIONS).forEachIndexed { index, text ->
                     val chosen = tallies.getOrNull(index)?.yes.orEmpty()
@@ -197,10 +205,10 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
                         text = text,
                         mine = mine?.choices?.contains(index) == true,
                         count = chosen.size,
-                        fraction = if (votes.isEmpty()) 0f else chosen.size.toFloat() / votes.size,
+                        fraction = if (answers == 0) 0f else chosen.size.toFloat() / answers,
                         faces = chosen.mapNotNull { context.member(it) },
                         showResults = showResults,
-                        enabled = canAnswer && !busy,
+                        enabled = answering && !busy,
                         onClick = { choiceVoteAfterTap(poll, mine, index, me)?.let { vote -> write { polls?.vote(poll.id, vote) } } },
                     )
                 }
@@ -214,7 +222,7 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
                         chosen = poll.chosen == index,
                         answer = local[index] ?: mine?.answers?.getOrNull(index),
                         first = index == 0,
-                        enabled = canAnswer && !busy,
+                        enabled = answering && !busy,
                         onAnswer = { answer ->
                             val answers = dateAnswersAfterTap(poll, mine, local, index, answer)
                             val vote = dateVoteOf(answers, me)
@@ -233,20 +241,31 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
             if (poll.kind == Poll.Kind.Choice && more > 0) {
                 Text(pluralStringResource(R.plurals.feed_poll_more, more, more), fontSize = FamSize.Note, color = Fam.InkSoft, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 8.dp))
             }
-            val answered = stringResource(R.string.poll_answered_count, pollAnswered(poll, votes), poll.askedIds.size)
+            if (canOut) {
+                PollOut(
+                    isOut = isOut,
+                    enabled = !busy,
+                    onOut = { reopened = false; local = emptyMap(); write { polls?.vote(poll.id, PollVote(memberId = me, votedBy = me, out = true)) } },
+                    onChange = { reopened = true },
+                )
+            }
+            val count = pollCount(poll, votes)
+            val answered = stringResource(R.string.poll_answered_count, count.answered, count.asked) +
+                if (count.out > 0) " · " + pluralStringResource(R.plurals.poll_out_count, count.out, count.out) else ""
+            val answeredNow = mine != null && !mine.out
             val left = if (poll.kind == Poll.Kind.Date) poll.options.indices.count { (local[it] ?: mine?.answers?.getOrNull(it)) == null } else 0
             val hint = when {
-                canAnswer && mine == null && left in 1 until poll.options.size ->
+                answering && !answeredNow && left in 1 until poll.options.size ->
                     pluralStringResource(R.plurals.feed_poll_dates_left, left, left)
-                canAnswer && mine == null -> stringResource(R.string.feed_poll_tap) + " · " + answered
-                canAnswer -> stringResource(R.string.feed_poll_sent)
+                answering && !answeredNow -> stringResource(R.string.feed_poll_tap) + " · " + answered
+                answering -> stringResource(R.string.feed_poll_sent)
                 else -> answered
             }
             Text(
                 hint,
                 fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
-                color = if (canAnswer && mine != null) Fam.Success else Fam.InkSoft,
+                color = if (answering && answeredNow) Fam.Success else Fam.InkSoft,
                 modifier = Modifier.padding(top = 10.dp),
             )
         }
@@ -276,6 +295,31 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
 }
 
 private enum class PollConfirm { Close, Delete }
+
+/**
+ * « 🙅 Pas concerné » under the answers of a child with the app (maquette non-concerne-v1, C); once
+ * touched, « 🙅 Tu n'es pas concerné » and « Changer », which opens the answers again.
+ */
+@Composable
+private fun PollOut(isOut: Boolean, enabled: Boolean, onOut: () -> Unit, onChange: () -> Unit) {
+    if (isOut) {
+        Row(Modifier.padding(top = 10.dp).fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("🙅 " + stringResource(R.string.poll_out_done_me), fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold, color = Fam.Ink, modifier = Modifier.weight(1f))
+            TextButton(onClick = onChange, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.poll_out_change), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Fam.BandTerracotta)
+            }
+        }
+    } else {
+        FamButton(
+            text = stringResource(R.string.poll_out_me),
+            onClick = onOut,
+            kind = FamButtonKind.Secondary,
+            enabled = enabled,
+            leading = "🙅",
+            modifier = Modifier.padding(top = 10.dp).fillMaxWidth(),
+        )
+    }
+}
 
 // Only colors of Fam (no color written by hand outside the theme).
 private val TagBackground = Fam.Sand

@@ -3265,6 +3265,17 @@
     <string name="poll_leading">En tête</string>
     <string name="poll_chosen">Retenue</string>
     <string name="poll_not_answered">Pas encore répondu : %1$s</string>
+    <!-- « Pas concerné » (l'admin, 17/12): a child left out of a poll, not counted in the total. -->
+    <string name="poll_out_for">%1$s n\'est pas concerné</string>
+    <string name="poll_out_me">Pas concerné</string>
+    <string name="poll_out_done">%1$s : pas concerné</string>
+    <string name="poll_out_done_me">Tu n\'es pas concerné</string>
+    <string name="poll_out_change">Changer</string>
+    <plurals name="poll_out_count">
+        <item quantity="one">%d pas concerné</item>
+        <item quantity="many">%d pas concernés</item>
+        <item quantity="other">%d pas concernés</item>
+    </plurals>
     <string name="poll_everyone_answered">Tout le monde a répondu.</string>
     <string name="poll_by_household">Par foyer</string>
     <string name="poll_choose_date">Choisir cette date</string>
