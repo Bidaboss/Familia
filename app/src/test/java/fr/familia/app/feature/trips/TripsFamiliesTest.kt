@@ -9,6 +9,9 @@ import fr.familia.app.feature.trips.list.TripSummary
 import fr.familia.app.feature.trips.list.TripsUiState
 import fr.familia.app.feature.trips.list.withOtherFamilies
 import fr.familia.app.feature.trips.list.withGuestTrips
+import fr.familia.app.feature.trips.list.followersOf
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.feature.trips.edit.GuestChoice
 import fr.familia.app.feature.trips.edit.tripGuests
 import fr.familia.app.feature.trips.edit.tickedGuests
@@ -54,6 +57,37 @@ class TripsFamiliesTest {
         )
         assertEquals(listOf("x1" to two, "t1" to one), merged.upcoming.map { it.trip.id to it.family })
         assertEquals(listOf("x0", "t0"), merged.past.map { it.trip.id })
+    }
+
+    @Test
+    fun `a trip of all my families shows no mark, a trip of one of them keeps it`() {
+        // DESIGN-2 (17/12): the account u-b is in both families (a shared household), u-c only in the first.
+        val common = summary("t1", today.plusDays(9)).copy(followers = setOf("uid:u-b"))
+        val ours = summary("t2", today.plusDays(12)).copy(followers = setOf("uid:u-c"))
+        val theirs = summary("x1", today.plusDays(2)).copy(followers = setOf("uid:u-g"))
+        val merged = withOtherFamilies(
+            state(upcoming = listOf(common, ours)).copy(memberAccounts = setOf("uid:u-b", "uid:u-c")),
+            one,
+            listOf(two to state(upcoming = listOf(theirs)).copy(memberAccounts = setOf("uid:u-b", "uid:u-g"))),
+        )
+        assertEquals(listOf("x1" to two, "t1" to null, "t2" to one), merged.upcoming.map { it.trip.id to it.shownFamily })
+        // Its family stays known, to open it and read its cover.
+        assertEquals(one, merged.upcoming.first { it.trip.id == "t1" }.family)
+    }
+
+    @Test
+    fun `a trip followed by a guest of my other family concerns both, never by me alone`() {
+        fun member(id: String, uid: String?, email: String?) =
+            Member(id, id, email, null, "h", MemberProfile.Adult, false, emptyList(), uid)
+        val byId = listOf(member("me", "u-me", "moi@exemple.fr"), member("p", null, "P@Exemple.fr")).associateBy { it.id }
+        val trip = summary("t1", today).trip.copy(
+            participantIds = listOf("me", "p"),
+            readerIds = listOf("me", "p", "gone"),
+            guests = listOf(TripGuest("u-g", "", ""), TripGuest(pendingGuestId("m9"), "", "")),
+        )
+        assertEquals(setOf("mail:p@exemple.fr", "uid:u-g"), followersOf(trip, byId, "me"))
+        // Only me on it: it concerns no other family.
+        assertEquals(emptySet<String>(), followersOf(trip.copy(participantIds = listOf("me"), readerIds = listOf("me"), guests = emptyList()), byId, "me"))
     }
 
     @Test
