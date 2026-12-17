@@ -19,6 +19,7 @@ beforeEach(async () => {
     const db = ctx.firestore();
     await setDoc(doc(db, `memberEmails/${KID.email}`), { memberId: KID.memberId });
     await setDoc(doc(db, `members/${KID.memberId}`), adultDoc(KID, { profile: 'childWithApp', parentIds: ['adult1'] }));
+    await setDoc(doc(db, 'members/kid2'), adultDoc({ memberId: 'kid2', email: null }, { profile: 'childWithoutApp', parentIds: ['adult1'] }));
     await setDoc(doc(db, 'events/e1'), {
       title: 'Repas', date: '2026-12-24', time: null, place: null, note: null,
       targetType: 'family', targetMemberId: null, householdId: null,
@@ -126,5 +127,90 @@ describe('deleting a line', () => {
     await assertSucceeds(deleteDoc(item(as(env, ADULT))));
     await seedLine('adult1');
     await assertSucceeds(deleteDoc(item(as(env, OTHER_ADULT))));
+  });
+});
+
+// « À apporter » dans la gazette (récit 155): « Pour qui ? » and « plusieurs possibles ». kid2 is a
+// child without the app, adult1 their parent.
+describe('taking for a child', () => {
+  test('a parent takes a line for their child without the app, then lets it go', async () => {
+    await seedLine('adult2');
+    const db = as(env, ADULT);
+    await assertSucceeds(updateDoc(item(db), { takerId: 'kid2', takerName: 'kid2', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(item(db), release()));
+  });
+
+  test('another adult takes nothing for that child, nor with a wrong name', async () => {
+    await seedLine('adult1');
+    await assertFails(updateDoc(item(as(env, ADMIN)), { takerId: 'kid2', takerName: 'kid2', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(item(as(env, ADULT)), { takerId: 'kid2', takerName: 'Autre', updatedAt: serverTimestamp() }));
+  });
+
+  test('the parent lets go of what their child took', async () => {
+    await seedLine('adult2', 'kid2');
+    await assertSucceeds(updateDoc(item(as(env, ADULT)), release()));
+  });
+});
+
+describe('plusieurs possibles', () => {
+  async function seedMany(takerIds = [], authorId = 'adult2') {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(item(ctx.firestore()), {
+        label: 'Les boissons', authorId, takerId: null, takerName: null, many: true, takerIds,
+        createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0),
+      });
+    });
+  }
+  const takers = (ids) => ({ takerIds: ids, updatedAt: serverTimestamp() });
+
+  test('a line « plusieurs possibles » is added free or taken by its author only', async () => {
+    const many = (ids, extra = {}) => line(ADULT, 'Les boissons', false, { many: true, takerIds: ids, ...extra });
+    await assertSucceeds(setDoc(item(as(env, ADULT), 'm1'), many([])));
+    await assertSucceeds(setDoc(item(as(env, ADULT), 'm2'), many(['adult1'])));
+    await assertFails(setDoc(item(as(env, ADULT), 'm3'), many(['adult2'])));
+    await assertFails(setDoc(item(as(env, ADULT), 'm4'), many(['adult1'], { takerId: 'adult1', takerName: 'adult1' })));
+    await assertFails(setDoc(item(as(env, ADULT), 'm5'), many(Array(31).fill('adult1'))));
+  });
+
+  test('each one joins and leaves for themselves or their child, one at a time', async () => {
+    await seedMany(['adult2']);
+    const db = as(env, ADULT);
+    await assertSucceeds(updateDoc(item(db), takers(['adult2', 'adult1'])));
+    await assertSucceeds(updateDoc(item(db), takers(['adult2', 'adult1', 'kid2'])));
+    await assertFails(updateDoc(item(db), takers(['adult2', 'adult1', 'kid2', 'kid2'])));
+    await assertSucceeds(updateDoc(item(db), takers(['adult2', 'adult1'])));
+    await assertSucceeds(updateDoc(item(as(env, KID)), takers(['adult2', 'adult1', 'kid1'])));
+    await assertFails(updateDoc(item(as(env, KID)), takers(['adult2', 'kid1'])));
+  });
+
+  test('nobody adds someone else, nor two at once, nor turns it into a single taker', async () => {
+    await seedMany([]);
+    const db = as(env, KID);
+    await assertFails(updateDoc(item(db), takers(['adult1'])));
+    await assertFails(updateDoc(item(db), takers(['kid1', 'adult1'])));
+    await assertFails(updateDoc(item(db), take(KID)));
+    await assertFails(updateDoc(item(db), { many: false, updatedAt: serverTimestamp() }));
+  });
+
+  test('the author and those who manage the event take anyone off, another member does not', async () => {
+    await seedMany(['kid1', 'adult2'], 'adult1');
+    await assertFails(updateDoc(item(as(env, KID)), takers(['kid1'])));
+    await assertSucceeds(updateDoc(item(as(env, ADULT)), takers(['adult2'])));
+    await assertSucceeds(updateDoc(item(as(env, OTHER_ADULT)), takers([])));
+    await seedMany(['kid1'], 'adult1');
+    await assertSucceeds(updateDoc(item(as(env, ADMIN)), takers([])));
+  });
+});
+
+describe('the lists of the gazette', () => {
+  test('every member reads them, nobody writes them, a stranger reads nothing', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(doc(ctx.firestore(), 'bringLists/e1'), { date: '2026-12-24', lines: 1, taken: 0, firstAt: Timestamp.fromMillis(0) });
+    });
+    await assertSucceeds(getDoc(doc(as(env, KID), 'bringLists/e1')));
+    await assertFails(getDoc(doc(as(env, STRANGER), 'bringLists/e1')));
+    await assertFails(setDoc(doc(as(env, ADMIN), 'bringLists/e2'), { date: '2026-12-24', lines: 1, taken: 0 }));
+    await assertFails(updateDoc(doc(as(env, ADMIN), 'bringLists/e1'), { taken: 1 }));
+    await assertFails(deleteDoc(doc(as(env, ADMIN), 'bringLists/e1')));
   });
 });

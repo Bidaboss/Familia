@@ -2,7 +2,7 @@
 // sender as parameters, so the tests run them against the emulator with a fake sender.
 
 import { FieldValue, GrpcStatus } from 'firebase-admin/firestore';
-import type { Firestore } from 'firebase-admin/firestore';
+import type { DocumentSnapshot, Firestore } from 'firebase-admin/firestore';
 import {
   changeNotice, changeRecipients, ChangeKind, EventData, Member, Notice, parisDay, addDays, reminders, RsvpStatus,
 } from './logic';
@@ -81,6 +81,8 @@ export async function comingMembers(db: Firestore, eventId: string, members?: Me
 export async function deleteEventAnswers(db: Firestore, eventId: string): Promise<void> {
   await db.recursiveDelete(db.collection('events').doc(eventId).collection('rsvps'));
   await db.recursiveDelete(db.collection('events').doc(eventId).collection('bring'));
+  // « À apporter » (récit 155): its card leaves the gazette.
+  await db.collection('bringLists').doc(eventId).delete();
   // « On y va ensemble » (récit 52): its cars and requests for a seat.
   await db.recursiveDelete(db.collection('events').doc(eventId).collection('rides'));
   await db.recursiveDelete(db.collection('events').doc(eventId).collection('rideNeeds'));
@@ -89,10 +91,16 @@ export async function deleteEventAnswers(db: Firestore, eventId: string): Promis
 /** « Qui apporte quoi » (récit 4 bis): what a member who left had taken is free again. */
 export async function releaseBringOf(db: Firestore, memberId: string): Promise<void> {
   const taken = await db.collectionGroup('bring').where('takerId', '==', memberId).get();
+  // « Plusieurs possibles » (récit 155): they leave the takers of those lines.
+  const among = await db.collectionGroup('bring').where('takerIds', 'array-contains', memberId).get();
   const writer = db.bulkWriter();
   for (const item of taken.docs) {
     if (!inRootFamily(item.ref)) continue;
     writer.update(item.ref, { takerId: null, takerName: null, updatedAt: FieldValue.serverTimestamp() });
+  }
+  for (const item of among.docs) {
+    if (!inRootFamily(item.ref)) continue;
+    writer.update(item.ref, { takerIds: FieldValue.arrayRemove(memberId), updatedAt: FieldValue.serverTimestamp() });
   }
   await writer.close();
 }
@@ -190,10 +198,12 @@ export async function sendDayBeforeReminders(db: Firestore, send: Sender, now: D
     rsvps.docs.forEach((r) => answers.set(r.id, r.get('status')));
     const bringing = new Map<string, string[]>();
     const items = await event.ref.collection('bring').get();
-    items.docs
-      .filter((i) => typeof i.get('takerId') === 'string')
+    // « Plusieurs possibles » (récit 155): each of its takers brings it too.
+    const takersOf = (i: DocumentSnapshot): string[] =>
+      i.get('many') === true ? ((i.get('takerIds') as string[] | undefined) ?? []) : typeof i.get('takerId') === 'string' ? [i.get('takerId')] : [];
+    [...items.docs]
       .sort((a, b) => String(a.get('label')).localeCompare(String(b.get('label')), 'fr'))
-      .forEach((i) => bringing.set(i.get('takerId'), [...(bringing.get(i.get('takerId')) ?? []), i.get('label')]));
+      .forEach((i) => takersOf(i).forEach((t) => bringing.set(t, [...(bringing.get(t) ?? []), i.get('label')])));
     // « On y va ensemble » (récit 52): who each one takes, or goes with.
     const rides = rideLines(await loadRides(db, event.id), members);
     const all = reminders(members, event.id, event.data() as EventData, answers, new Set(), bringing, rides);

@@ -31,6 +31,7 @@ import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess } from '.
 import { custodyNeedsRead, fetchIcs, readCustody } from './custody';
 import { fetchFeed, readThisDay } from './thisDay';
 import { writeYearTile } from './yearTile';
+import { moveBringList, syncBringList } from './bringLists';
 import { ruleLabel, syncSeries, writtenBySeries, type SeriesData } from './series';
 import { clearRidesOf, clearRidesOfMember, onRideChanged, type RideData } from './carpool';
 import {
@@ -1392,7 +1393,16 @@ export const onMemberUpdated = onDocumentUpdated('members/{memberId}', (event) =
 export const onTripDeleted = onDocumentDeleted('trips/{tripId}', (event) => runParts(event, { partTripDeleted, partTripDeletedAccounts }));
 export const onTripUpdated = onDocumentUpdated('trips/{tripId}', (event) => runParts(event, { partTripParticipantsChanged, partTripChangedForAlbumsTrigger }));
 export const onEventDeleted = onDocumentDeletedWithAuthContext('events/{eventId}', (event) => runParts(event, { partEventDeleted, partEventDeletedAccounts }));
-export const onEventUpdated = onDocumentUpdatedWithAuthContext('events/{eventId}', (event) => runParts(event, { partEventUpdated, partEventChangedForAlbums }));
+// « À apporter » dans la gazette (récit 155): the list follows the event to its new day.
+const partEventMovedBringList = (event: UpdatedAuth<{ eventId: string }>) =>
+  moveBringList(getFirestore(), event.params.eventId, event.data?.before.get('date'), event.data?.after.get('date'));
+
+export const onEventUpdated = onDocumentUpdatedWithAuthContext('events/{eventId}', (event) => runParts(event, { partEventUpdated, partEventChangedForAlbums, partEventMovedBringList }));
+
+// « À apporter » dans la gazette (récit 155): bringLists/{eventId} follows the lines of the event.
+const partBringList = (event: { params: { eventId: string } }) => syncBringList(getFirestore(), event.params.eventId);
+
+export const onBringWritten = onDocumentWritten('events/{eventId}/bring/{itemId}', (event) => runParts(event, { partBringList }));
 export const onStepDeleted = onDocumentDeleted('trips/{tripId}/steps/{stepId}', (event) => runParts(event, { partStepDeletedWord, partStepDeletedPlaces }));
 
 // Plusieurs familles (récit 145): each trigger above also answers for another family, as
