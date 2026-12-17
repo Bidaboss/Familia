@@ -40,10 +40,11 @@ async function seedKin(id, householdId) {
 }
 
 describe('family tree (récit 40)', () => {
-  test('the admin principal and the chef of the household add a relative; everyone reads it', async () => {
+  test('the admin principal and any chef add a relative, to any household; everyone reads it', async () => {
     await assertSucceeds(setDoc(doc(as(env, ADMIN), 'kin/k1'), kin(ADMIN, 'h2')));
     await assertSucceeds(setDoc(doc(as(env, SECOND_ADMIN), 'kin/k2'), kin(SECOND_ADMIN)));
-    await assertFails(setDoc(doc(as(env, SECOND_ADMIN), 'kin/k3'), kin(SECOND_ADMIN, 'h2')));
+    // DEV-1 (17/12): a chef edits the whole tree, other households included.
+    await assertSucceeds(setDoc(doc(as(env, SECOND_ADMIN), 'kin/k3'), kin(SECOND_ADMIN, 'h2')));
     await assertFails(setDoc(doc(as(env, ADULT), 'kin/k4'), kin(ADULT)));
     await assertSucceeds(getDoc(doc(as(env, NEIGHBOUR), 'kin/k2')));
     await assertFails(getDoc(doc(as(env, STRANGER), 'kin/k2')));
@@ -60,30 +61,30 @@ describe('family tree (récit 40)', () => {
     await assertFails(setDoc(doc(db, 'kin/k7'), kin(ADMIN, 'h1', { email: 'x@example.com' })));
   });
 
-  test('a chef edits and removes the relatives of their household only', async () => {
+  test('a chef edits and removes the relatives of every household; an adult none', async () => {
     await seedKin('mine', 'h1');
     await seedKin('theirs', 'h2');
     const chef = as(env, SECOND_ADMIN);
     await assertSucceeds(updateDoc(doc(chef, 'kin/mine'), { note: 'Née à Clairval', updatedBy: 'admin2', updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(chef, 'kin/mine'), { householdId: 'h2', updatedBy: 'admin2', updatedAt: serverTimestamp() }));
-    await assertFails(updateDoc(doc(chef, 'kin/theirs'), { note: 'x', updatedBy: 'admin2', updatedAt: serverTimestamp() }));
-    await assertFails(deleteDoc(doc(chef, 'kin/theirs')));
+    await assertSucceeds(updateDoc(doc(chef, 'kin/theirs'), { note: 'x', updatedBy: 'admin2', updatedAt: serverTimestamp() }));
+    await assertSucceeds(updateDoc(doc(chef, 'kin/mine'), { householdId: 'h2', updatedBy: 'admin2', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(chef, 'kin/mine'), { householdId: 'h9', updatedBy: 'admin2', updatedAt: serverTimestamp() }));
+    await assertFails(updateDoc(doc(as(env, ADULT), 'kin/theirs'), { note: 'y', updatedBy: 'adult1', updatedAt: serverTimestamp() }));
     await assertFails(deleteDoc(doc(as(env, ADULT), 'kin/mine')));
-    await assertSucceeds(deleteDoc(doc(chef, 'kin/mine')));
-    await assertSucceeds(deleteDoc(doc(as(env, ADMIN), 'kin/theirs')));
+    await assertSucceeds(deleteDoc(doc(chef, 'kin/theirs')));
+    await assertSucceeds(deleteDoc(doc(as(env, ADMIN), 'kin/mine')));
   });
 
-  test('links join two people of the tree, once; a chef joins partners on either side, a parent only to a child of their household', async () => {
+  test('links join two people of the tree, once; any chef joins anyone, an adult nobody', async () => {
     await seedKin('k1', 'h1');
     await seedKin('k2', 'h2');
     const chef = as(env, SECOND_ADMIN);
     await assertSucceeds(setDoc(doc(chef, 'kinLinks/parent_k1_adult1'), link(SECOND_ADMIN, 'parent', 'k1', 'adult1')));
     await assertSucceeds(setDoc(doc(chef, 'kinLinks/partner_adult1_adult3'), link(SECOND_ADMIN, 'partner', 'adult1', 'adult3')));
-    await assertFails(setDoc(doc(chef, 'kinLinks/parent_k2_adult3'), link(SECOND_ADMIN, 'parent', 'k2', 'adult3')));
-    await assertSucceeds(setDoc(doc(as(env, ADMIN), 'kinLinks/parent_k2_adult3'), link(ADMIN, 'parent', 'k2', 'adult3')));
+    await assertSucceeds(setDoc(doc(chef, 'kinLinks/parent_k2_adult3'), link(SECOND_ADMIN, 'parent', 'k2', 'adult3')));
     await assertFails(setDoc(doc(as(env, ADULT), 'kinLinks/parent_adult1_adult2'), link(ADULT, 'parent', 'adult1', 'adult2')));
-    // PRD rév. 195: a chef never declares someone of their household parent of another household's child.
-    await assertFails(setDoc(doc(chef, 'kinLinks/parent_adult1_adult3'), link(SECOND_ADMIN, 'parent', 'adult1', 'adult3')));
+    // DEV-1 (17/12) replaces PRD rév. 195: a chef joins a parent to a child of another household too.
+    await assertSucceeds(setDoc(doc(chef, 'kinLinks/parent_adult1_adult3'), link(SECOND_ADMIN, 'parent', 'adult1', 'adult3')));
     await assertSucceeds(setDoc(doc(chef, 'kinLinks/parent_adult3_adult2'), link(SECOND_ADMIN, 'parent', 'adult3', 'adult2')));
 
     const admin = as(env, ADMIN);
@@ -96,7 +97,7 @@ describe('family tree (récit 40)', () => {
 
     await assertSucceeds(getDoc(doc(as(env, OTHER_ADULT), 'kinLinks/parent_k1_adult1')));
     await assertFails(deleteDoc(doc(as(env, ADULT), 'kinLinks/parent_k1_adult1')));
-    await assertFails(deleteDoc(doc(chef, 'kinLinks/parent_k2_adult3')));
+    await assertSucceeds(deleteDoc(doc(chef, 'kinLinks/parent_k2_adult3')));
     await assertSucceeds(deleteDoc(doc(chef, 'kinLinks/parent_k1_adult1')));
   });
 
@@ -127,7 +128,7 @@ describe('family tree (récit 40)', () => {
     await assertSucceeds(setDoc(doc(chef, 'kinPhotos/mine'), photo()));
     await assertSucceeds(getDoc(doc(as(env, NEIGHBOUR), 'kinPhotos/mine')));
     await assertFails(getDoc(doc(as(env, STRANGER), 'kinPhotos/mine')));
-    await assertFails(setDoc(doc(chef, 'kinPhotos/theirs'), photo()));
+    await assertSucceeds(setDoc(doc(chef, 'kinPhotos/theirs'), photo()));
     await assertFails(setDoc(doc(as(env, ADULT), 'kinPhotos/mine'), photo()));
     await assertFails(deleteDoc(doc(as(env, ADULT), 'kinPhotos/mine')));
     await assertSucceeds(setDoc(doc(as(env, ADMIN), 'kinPhotos/theirs'), photo()));
