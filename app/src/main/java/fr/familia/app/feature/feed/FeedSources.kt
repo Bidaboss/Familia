@@ -36,6 +36,12 @@ fun feedSources(
                 family == null || canSee(event, me, family)
             })
         }
+        // « À apporter » (récit 155): one card per event that has a list, for those the event concerns.
+        val bring = container?.bringRepository
+        val bringEvents = container?.eventRepository
+        if (bring != null && bringEvents != null) {
+            add(BringFeedSource(bring, bringEvents, container.rsvpRepository, me.id) { event -> family == null || canSee(event, me, family) })
+        }
         // Anniversaires du jour (fil principal).
         if (family != null) add(BirthdayFeedSource(family.members, today, true))
         // Bonnes nouvelles, with their comments (fil coups de main).

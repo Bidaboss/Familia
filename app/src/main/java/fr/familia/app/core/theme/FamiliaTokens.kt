@@ -108,6 +108,12 @@ object Fam {
 
     /** The label of a light band (a date, a place), with [Ink] on it. Never text. */
     val BandLabel = Color(0xFFF5C518)
+
+    /** « À apporter » (récit 155): the dot of a free line. Never text. */
+    val BringFree = Color(0xFFE0A030)
+
+    /** « À apporter »: the background of my own line, [Ink] on it. */
+    val BringMine = Color(0xFFFBEFD2)
 }
 
 /**

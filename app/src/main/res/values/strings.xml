@@ -3305,18 +3305,14 @@
     <string name="help_topic_polls_title">Les sondages</string>
     <string name="help_topic_polls_body">• Lance-le avec « ＋ Publier », puis « 📊 Sondage »\n• Trouver une date : jusqu\'à 5 dates, chacun répond oui, peut-être ou non\n• Choix libre : jusqu\'à 6 réponses\n• Coup de main : « qui peut m\'aider ? », avec le nombre de personnes voulues\n• Les sondages en cours s\'affichent aussi en haut du Planning\n• Les parents répondent pour leurs enfants sans l\'appli\n• Celui qui l\'a lancé le termine ; pour une date, il l\'ajoute au planning</string>
     <!-- Qui apporte quoi (récit 4 bis) -->
-    <string name="bring_title">Qui apporte quoi</string>
+    <string name="bring_title">À apporter</string>
     <string name="bring_empty">Ajoute ce qu\'il faut apporter : entrée, plat, dessert, boissons, pain… Chacun coche ce dont il se charge.</string>
-    <string name="bring_add_label">À apporter</string>
     <string name="bring_add_hint">Le dessert</string>
-    <string name="bring_add_take">Je m\'en charge</string>
-    <string name="bring_add">Ajouter à la liste</string>
+    <string name="bring_add_take">C\'est moi qui l\'apporte</string>
+    <string name="bring_add">Ajouter</string>
     <string name="bring_too_long">60 caractères au plus.</string>
-    <string name="bring_free">Personne pour l\'instant</string>
-    <string name="bring_by">Apporté par %1$s</string>
-    <string name="bring_by_me">C\'est moi qui l\'apporte</string>
-    <string name="bring_take">Je m\'en charge</string>
-    <string name="bring_release_mine">Je ne peux plus</string>
+    <string name="bring_take">Je l\'apporte</string>
+    <string name="bring_release_mine">Plus moi</string>
     <string name="bring_release">Libérer</string>
     <string name="bring_delete">Retirer %1$s de la liste</string>
     <string name="bring_delete_title">Retirer « %1$s » de la liste ?</string>
@@ -3326,6 +3322,33 @@
     <string name="bring_recipe_joined">Recette jointe : %1$s</string>
     <string name="bring_recipe_remove">Retirer la recette</string>
     <string name="bring_open_recipe">Voir la recette</string>
+    <string name="bring_join">Moi aussi</string>
+    <string name="bring_add_many">Plusieurs personnes peuvent en apporter</string>
+    <string name="bring_add_open">Je rajoute…</string>
+    <string name="bring_many">plusieurs possibles</string>
+    <string name="bring_you">Toi</string>
+    <string name="bring_count">%1$d sur %2$d pris</string>
+    <plurals name="bring_more">
+        <item quantity="one">Voir l\'autre</item>
+        <item quantity="many">Voir les %d autres</item>
+        <item quantity="other">Voir les %d autres</item>
+    </plurals>
+    <string name="bring_took">✓ Tu apportes : %1$s</string>
+    <string name="bring_undo">Annuler</string>
+    <string name="bring_answer_first">Tu viens ? Réponds d\'abord pour prendre quelque chose.</string>
+    <string name="bring_coming">Je viens</string>
+    <string name="bring_maybe">Peut-être</string>
+    <string name="bring_for_who">Pour qui ?</string>
+    <string name="bring_for_me">Moi</string>
+    <string name="bring_done">Tout est prévu</string>
+    <string name="bring_mine_done">Toi : %1$s</string>
+    <string name="bring_see_list">Voir la liste</string>
+    <string name="bring_see_event">📅 Voir l\'événement</string>
+    <plurals name="bring_coming_count">
+        <item quantity="one">%d vient</item>
+        <item quantity="many">%d viennent</item>
+        <item quantity="other">%d viennent</item>
+    </plurals>
     <string name="help_topic_bring_title">Qui apporte quoi</string>
     <string name="help_topic_bring_body">• Dans un événement, ajoute ce qu\'il faut apporter\n• « Je m\'en charge » : ton prénom s\'affiche, personne n\'apporte deux fois le dessert\n• « Je ne peux plus » libère la ligne\n• Rappel la veille\n• « Joindre une recette » montre comment tu la prépares</string>
 
