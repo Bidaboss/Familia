@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -29,6 +28,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.R
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.BringItem
 import fr.familia.app.core.model.Member
@@ -184,18 +184,21 @@ fun BringContent(
     val id = deleting
     if (id != null) {
         val name = state.rows.firstOrNull { it.item.id == id }?.item?.label.orEmpty()
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text(stringResource(R.string.bring_delete_title, name)) },
-            confirmButton = { TextButton(onClick = { deleting = null; onDelete(id) }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.bring_delete_confirm)) } },
-            dismissButton = { TextButton(onClick = { deleting = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
+        FamConfirmDialog(
+            title = stringResource(R.string.bring_delete_title, name),
+            confirm = stringResource(R.string.bring_delete_confirm),
+            onConfirm = { deleting = null; onDelete(id) },
+            onDismiss = { deleting = null },
+            danger = true,
         )
     }
     if (state.failed) {
-        AlertDialog(
-            onDismissRequest = onDismissError,
-            text = { Text(stringResource(R.string.bring_failed)) },
-            confirmButton = { TextButton(onClick = onDismissError) { Text(stringResource(R.string.action_ok)) } },
+        FamConfirmDialog(
+            title = stringResource(R.string.bring_failed),
+            confirm = stringResource(R.string.action_back),
+            onConfirm = onDismissError,
+            onDismiss = onDismissError,
+            dismiss = null,
         )
     }
 }
