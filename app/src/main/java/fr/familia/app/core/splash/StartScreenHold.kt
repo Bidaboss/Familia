@@ -1,9 +1,9 @@
 package fr.familia.app.core.splash
 
+import fr.familia.app.core.ui.animationsOff
 import android.app.Activity
 import android.os.Build
 import android.os.SystemClock
-import android.provider.Settings
 import android.view.View
 import android.view.ViewTreeObserver
 
@@ -25,7 +25,7 @@ internal fun startScreenUntil(now: Long, length: Long = START_SCREEN_MILLIS): Lo
  */
 fun Activity.holdStartScreen(restored: Boolean) {
     if (restored || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return
-    val off = Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    val off = animationsOff(this)
     if (off) return
     val until = startScreenUntil(SystemClock.uptimeMillis())
     val content = findViewById<View>(android.R.id.content)

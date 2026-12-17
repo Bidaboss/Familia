@@ -1,6 +1,6 @@
 package fr.familia.app.core.welcome
 
-import android.provider.Settings
+import fr.familia.app.core.ui.animationsOff
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
@@ -94,7 +94,7 @@ fun WelcomeAnimation(family: Family, me: Member, photos: Map<String, ImageBitmap
     val fruits = remember(family, me) { welcomeFruits(family, me) }
     val context = LocalContext.current
     val still = remember(context) {
-        Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        animationsOff(context)
     }
     val done by rememberUpdatedState(onDone)
     val time = remember { Animatable(if (still) STILL_REAL else 0f) }

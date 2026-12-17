@@ -1,5 +1,7 @@
 package fr.familia.app.feature.home
 
+import fr.familia.app.core.ui.form.RsvpChoices
+import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.PhotoSectionShadow
@@ -15,6 +17,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -40,7 +44,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -94,7 +97,7 @@ internal fun toneColors(tone: DayTone): ToneColors = when (tone) {
 
 /** What the new Accueil opens, beside [HomeActions]. */
 class HomeR1bisActions(
-    val onAnswer: (eventId: String, going: Boolean) -> Unit = { _, _ -> },
+    val onAnswer: (eventId: String, status: RsvpStatus) -> Unit = { _, _ -> },
     val onOpenAll: () -> Unit = {},
 )
 
@@ -365,6 +368,7 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
     val text = if (chosen) surface else ink
     val first = day.first
     val count = day.items.size
+    val badgeAbove = weekday && count >= 2 && first != null && isLargeText()
     val name = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.FRANCE).replaceFirstChar { it.titlecase(Locale.FRANCE) }
     val spoken = if (count == 0) {
         stringResource(R.string.home_r1_day_none, "$name ${day.date.dayOfMonth}")
@@ -386,7 +390,12 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 2.dp).clearAndSetSemantics { },
+            // AUDIT-1 (17/12): at a large font size the round count (22 dp, top right) sat on the name of
+            // the day; the column then starts under the round instead.
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = if (badgeAbove) 25.dp else 8.dp, bottom = 8.dp, start = 2.dp, end = 2.dp)
+                .clearAndSetSemantics { },
         ) {
             if (weekday) {
                 Text(
@@ -435,14 +444,21 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
 private val DOW = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 
 /** The chosen day (§2.3): its title, « Tout le planning », then hour, a line of color, what and who. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DayDetail(day: HomeDay, today: LocalDate, actions: HomeActions) {
     ClayCard(modifier = Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        // AUDIT-1 (17/12): at 130 % the title and the button no longer share a line, the button goes
+        // under the title instead of cutting its words.
+        FlowRow(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Text(
                 dayTitle(day.date, today),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).semantics { heading() },
+                modifier = Modifier.align(Alignment.CenterVertically).padding(end = 8.dp).semantics { heading() },
             )
             FilledTonalButton(
                 onClick = actions.onOpenPlanning,
@@ -450,7 +466,7 @@ private fun DayDetail(day: HomeDay, today: LocalDate, actions: HomeActions) {
                     containerColor = toneColors(DayTone.Organise).pale,
                     contentColor = toneColors(DayTone.Organise).text,
                 ),
-                modifier = Modifier.heightIn(min = 48.dp),
+                modifier = Modifier.align(Alignment.CenterVertically).heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.home_week_all)) }
         }
         if (day.items.isEmpty()) {
@@ -497,7 +513,7 @@ internal fun DayLine(item: DayItem, actions: HomeActions) {
     }
 }
 
-/** A card of « À faire » with its buttons right on it (§2.4), 48 dp each. */
+/** A card of « À faire » with its buttons right on it (§2.4), 56 dp each. */
 @Composable
 private fun TodoR1Card(todo: HomeTodo, today: LocalDate, actions: HomeActions, r1: HomeR1bisActions) {
     when (todo) {
@@ -506,12 +522,8 @@ private fun TodoR1Card(todo: HomeTodo, today: LocalDate, actions: HomeActions, r
             detail = todo.event.time?.let { "${dayShortLabel(todo.event.date, today)} · ${formatTime(it)}" } ?: dayShortLabel(todo.event.date, today),
             onOpen = { actions.onOpenEvent(todo.event.id) },
         ) {
-            FilledTonalButton(onClick = { r1.onAnswer(todo.event.id, true) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.home_r1_going))
-            }
-            OutlinedButton(onClick = { r1.onAnswer(todo.event.id, false) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.home_r1_not_going))
-            }
+            // AUDIT-3 (17/12): « Je viens » · « Peut-être » · « Non », the buttons of the page of the event.
+            RsvpChoices(null, onChoose = { r1.onAnswer(todo.event.id, it) })
         }
         is HomeTodo.Vote -> TodoShell(
             title = todo.poll.question,

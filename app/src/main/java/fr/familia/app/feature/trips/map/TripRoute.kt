@@ -1,7 +1,7 @@
 package fr.familia.app.feature.trips.map
 
+import fr.familia.app.core.ui.animatorScale
 import android.content.Context
-import android.provider.Settings
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -73,9 +73,6 @@ fun rememberPrefersStillMap(): Boolean {
     val context = LocalContext.current
     return remember(context) { prefersStillMap(animatorScale(context), touchExploration(context)) }
 }
-
-private fun animatorScale(context: Context): Float =
-    Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
 
 private fun touchExploration(context: Context): Boolean =
     (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true

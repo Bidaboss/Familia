@@ -21,6 +21,9 @@ const versionCode = Number(process.env.VERSION_CODE);
 const versionName = (process.env.VERSION_NAME ?? '').trim();
 const folderId = (process.env.FOLDER_ID ?? '').trim();
 const projectId = process.env.PROJECT_ID;
+// « Mise à jour obligatoire », the case of the workflow (maquette mise-a-jour v2, D): only then is
+// config/app.minVersionCode written. Unticked, the minimum stays as it was (absent: nobody blocked).
+const mandatory = process.env.MANDATORY === 'true';
 const key = JSON.parse(readFileSync(process.env.GOOGLE_APPLICATION_CREDENTIALS, 'utf8'));
 
 function fail(message) {
@@ -160,5 +163,7 @@ await configApp.set({
   // A file dated later waits for its own version (18/11: all files had taken the same number).
   whatsNew: mergeWhatsNew(current.get('whatsNew'), dueFiles(whatsNewFiles, parisToday()), versionCode, versionName, corrections),
   ...(headCommit ? { latestCommit: headCommit } : {}),
+  ...(mandatory ? { minVersionCode: versionCode, minVersionName: versionName } : {}),
 }, { merge: true });
 console.log(`Version ${versionName} (${versionCode}) annoncée dans config/app.`);
+if (mandatory) console.log(`Mise à jour obligatoire : les versions avant la ${versionName} sont bloquées.`);

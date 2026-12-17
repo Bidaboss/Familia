@@ -59,6 +59,9 @@ import fr.familia.app.core.whatsnew.WhatsNewRoute
 import fr.familia.app.core.whatsnew.WhatsNewTarget
 import fr.familia.app.feature.update.LocalUpdateOffer
 import fr.familia.app.feature.update.updateChanges
+import fr.familia.app.feature.update.updateRequired
+import fr.familia.app.feature.update.UpdateRequiredScreen
+import fr.familia.app.feature.update.openDownload
 import fr.familia.app.feature.update.UpdateReadyBanner
 import fr.familia.app.feature.update.UpdateStep
 import fr.familia.app.feature.update.UpdatePreferences
@@ -385,6 +388,18 @@ fun FamiliaApp(
     val liveFamily by liveFamilyFlow.collectAsStateWithLifecycle(initialValue = null)
     // While the update downloads, the family turns around the tree (DESIGN, 18/11).
     InAppUpdateDialogs(updater, update, liveFamily, currentMember, container?.memberPhotoRepository)
+    // Maquette mise-a-jour v2 (D): only when the admin ticked « Mise à jour obligatoire » at the
+    // publication, a version below the minimum shows nothing else. Never without that minimum.
+    if (updateRequired(appConfig, BuildConfig.VERSION_CODE)) {
+        val required = appConfig
+        UpdateRequiredScreen(
+            installedVersionName = BuildConfig.VERSION_NAME,
+            minVersionName = required?.minVersionName?.takeIf { it.isNotBlank() } ?: required?.minVersionCode.toString(),
+            onUpdate = { update?.let(updater::start) ?: openDownload(context, BuildConfig.DOWNLOAD_URL) },
+            onOpenDrive = { openDownload(context, BuildConfig.DOWNLOAD_URL) },
+        )
+        return
+    }
     // The owner of the family (admin principal), for what only they may do.
     val isOwner = liveFamily?.ownerId?.let { it == currentMember.id } == true
     WhatsNewHost(

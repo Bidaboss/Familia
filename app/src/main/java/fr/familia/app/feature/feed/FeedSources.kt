@@ -30,7 +30,7 @@ fun feedSources(
         container?.defiRepository?.let { add(DefiFeedSource(it, me.id)) }
         // L'image du jour et Ce jour-là (récit 139): one ticket a day, after the cards of the family.
         container?.thisDayRepository?.let { add(ThisDayFeedSource(it, today)) }
-        // Planning (fil principal): the events put in the Planning, with « J'y vais » and their last comment.
+        // Planning (fil principal): the events put in the Planning, with « Je viens » and their last comment.
         container?.eventRepository?.let { events ->
             add(EventFeedSource(events, container.rsvpRepository, container.eventCommentRepository, me.id) { event ->
                 family == null || canSee(event, me, family)

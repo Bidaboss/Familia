@@ -51,5 +51,7 @@ class FirestoreAppConfigRepository(private val db: FamilyRoot) : AppConfigReposi
         whatsNew = WhatsNew.parse(snapshot?.get("whatsNew")),
         discoverOrder = (snapshot?.get("discoverOrder") as? List<*>).orEmpty().filterIsInstance<String>(),
         memoriesHidden = (snapshot?.get("memoriesHidden") as? List<*>).orEmpty().filterIsInstance<String>(),
+        minVersionCode = snapshot?.getLong("minVersionCode"),
+        minVersionName = snapshot?.getString("minVersionName"),
     )
 }

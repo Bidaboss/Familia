@@ -34,6 +34,13 @@ class WhatsNewScreenshotTest {
     fun sheetLight() = capture("quoi_de_neuf_clair", content = sheet)
 
     @Test
+    fun sheetUpToDateLight() = capture("quoi_de_neuf_c_est_a_jour") {
+        Surface(color = WhatsNewSheetColor) {
+            WhatsNewSheetContent(previewWhatsNew.cards.map { ShownCard(it, previewWhatsNew) }, child = false, onGo = {}, onLater = {}, onTry = {}, upToDate = "1.0.12")
+        }
+    }
+
+    @Test
     @Config(qualifiers = "+night")
     fun sheetDark() = capture("quoi_de_neuf_sombre", darkTheme = true, content = sheet)
 

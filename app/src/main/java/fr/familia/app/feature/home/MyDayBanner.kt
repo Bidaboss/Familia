@@ -1,5 +1,7 @@
 package fr.familia.app.feature.home
 
+import fr.familia.app.core.ui.form.RsvpChoices
+import fr.familia.app.core.model.RsvpStatus
 import android.content.Context
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -62,6 +64,8 @@ data class MyDayLine(
     val title: String,
     val detail: String?,
     val action: String,
+    /** An event to answer: « Je viens » · « Peut-être » · « Non » under the line in place of [action]. */
+    val onAnswer: ((RsvpStatus) -> Unit)? = null,
     val onAction: () -> Unit,
 )
 
@@ -214,6 +218,22 @@ private fun Rule() {
 /** One thing of the day, with its button (« Répondre », « Voir », « Ouvrir ») of 56 dp to touch. */
 @Composable
 private fun BannerRow(line: MyDayLine) {
+    val onAnswer = line.onAnswer
+    if (onAnswer != null) {
+        Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(line.emoji, fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
+                Column(Modifier.padding(start = 12.dp).weight(1f)) {
+                    Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    line.detail?.let {
+                        Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+            RsvpChoices(null, onChoose = onAnswer, modifier = Modifier.padding(start = 40.dp, top = 4.dp), who = line.title)
+        }
+        return
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
@@ -368,7 +388,8 @@ internal fun myDayLines(
                 is HomeTodo.Answer -> {
                     val event = todo.event
                     val detail = event.time?.let { "${dayShortLabel(event.date, today)} · ${formatTime(it)}" } ?: dayShortLabel(event.date, today)
-                    add(MyDayLine("answer-${event.id}", "📅", event.title, detail, stringResource(R.string.home_r1_going)) { r1.onAnswer(event.id, true) })
+                    // AUDIT-3 (17/12): the three answers of the page of the event under the line.
+                    add(MyDayLine("answer-${event.id}", "📅", event.title, detail, "", onAction = {}, onAnswer = { r1.onAnswer(event.id, it) }))
                 }
                 is HomeTodo.Vote -> add(
                     MyDayLine("vote-${todo.poll.id}", "🗳️", todo.poll.question, stringResource(R.string.home_r1_poll_by, todo.poll.authorName), stringResource(R.string.home_r1_vote)) {
@@ -416,9 +437,9 @@ internal fun myDayLines(
         // Le défi du mois (récit 35 ter): « Défi du mois : Le mois de Noël · 3 / 9 · encore 21 jours · Partager ›», all the month.
         onOpenChallenge?.let {
             if (defiLine != null) {
-                add(MyDayLine("challenge", "🏆", defiLine.title, defiLine.detail, stringResource(R.string.defi_myday_share), it))
+                add(MyDayLine("challenge", "🏆", defiLine.title, defiLine.detail, stringResource(R.string.defi_myday_share), onAction = it))
             } else {
-                add(MyDayLine("challenge", "🏆", stringResource(R.string.home_banner_challenge), null, stringResource(R.string.home_banner_see), it))
+                add(MyDayLine("challenge", "🏆", stringResource(R.string.home_banner_challenge), null, stringResource(R.string.home_banner_see), onAction = it))
             }
         }
     }

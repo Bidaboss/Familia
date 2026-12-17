@@ -39,7 +39,7 @@
     <string name="rsvp_maybe">Peut-être</string>
     <string name="rsvp_no">Je ne viens pas</string>
     <!-- The short words of the 3 buttons of « Tu viens ? » (récit 85); TalkBack reads the long ones. -->
-    <string name="rsvp_short_yes">Oui</string>
+    <string name="rsvp_short_yes">Je viens</string>
     <string name="rsvp_short_no">Non</string>
     <string name="rsvp_answers_see">Voir</string>
     <string name="rsvp_chip_description">%1$s&#160;: %2$s</string>
@@ -850,6 +850,12 @@
     <string name="update_sheet_hide_changes">Masquer ˄</string>
     <string name="update_sheet_fixes_line">Des corrections pour que tout marche mieux.</string>
     <string name="update_account_title">Nouvelle version</string>
+    <string name="update_required_kicker">MISE À JOUR NÉCESSAIRE</string>
+    <string name="update_required_title">Cette version de Familia ne peut plus marcher</string>
+    <string name="update_required_line">La famille utilise une version plus récente. Mets à jour pour la retrouver : 2 minutes, et tes photos, tes listes et ton planning ne bougent pas.</string>
+    <string name="update_required_drive">Ça ne marche pas ? Ouvrir le Drive</string>
+    <string name="update_required_versions">Version installée %1$s · minimum %2$s</string>
+    <string name="whats_new_up_to_date">✓ C\'est à jour · version %1$s</string>
     <string name="update_continue_in_app">Continuer dans l\'appli</string>
     <string name="update_ready_line">La nouvelle version est téléchargée.</string>
     <string name="update_ready_install">Installer</string>
@@ -2818,8 +2824,9 @@
     </plurals>
     <string name="home_photo_to_answer">À répondre</string>
     <string name="home_photo_nothing_to_answer">Rien à répondre pour l\'instant. Profite de ta journée.</string>
-    <string name="home_photo_going_done">✓ Tu y vas</string>
-    <string name="home_photo_not_going_done">Tu n\'y vas pas</string>
+    <string name="home_photo_going_done">✓ Tu viens</string>
+    <string name="home_photo_not_going_done">Tu ne viens pas</string>
+    <string name="home_photo_maybe_done">Peut-être</string>
     <string name="home_photo_change">Changer</string>
     <plurals name="home_photo_more_answers">
         <item quantity="one">Et %1$d autre chose à répondre ›</item>
@@ -2862,8 +2869,6 @@
     <string name="home_r1_day_empty">Rien de prévu. Une journée tranquille.</string>
     <string name="home_r1_all_day">Journée</string>
     <string name="home_r1_birthday">Anniversaire de %1$s</string>
-    <string name="home_r1_going">J\'y vais</string>
-    <string name="home_r1_not_going">Non</string>
     <string name="home_r1_poll_by">Sondage de %1$s</string>
     <string name="home_r1_vote">Voter</string>
     <string name="home_r1_answer_failed">Ta réponse n\'est pas partie. Réessaie depuis l\'événement.</string>
@@ -4362,7 +4367,6 @@
     </plurals>
     <string name="feed_who_reacted_all">Tous %1$d</string>
     <string name="feed_who_reacted_tab">%1$s : %2$d</string>
-    <string name="feed_event_going">J\'y vais</string>
     <string name="feed_birthday_mine">C\'est ton anniversaire !</string>
     <string name="feed_birthday_mine_a11y">Anniversaire. C\'est ton anniversaire !</string>
     <string name="feed_birthday_pill">🎂 Anniversaire · aujourd\'hui</string>

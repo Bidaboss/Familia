@@ -1,5 +1,7 @@
 package fr.familia.app.feature.home
 
+import fr.familia.app.core.ui.form.RsvpChoices
+import fr.familia.app.core.model.RsvpStatus
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -200,8 +202,8 @@ private fun PhotoDayCell(day: HomeDay, chosen: Boolean, colors: PhotoColors, onC
 private val DOW = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 
 /**
- * One answer to give (A1 §6): an icon, the title, when, then « J'y vais » and « Non » side by side,
- * 40 dp drawn and 56 dp to touch (règle 5).
+ * One answer to give (A1 §6): an icon, the title, when, then « Je viens », « Peut-être » and « Non »,
+ * 56 dp to touch (règle 5, AUDIT-3).
  */
 @Composable
 internal fun PhotoAnswerCard(
@@ -210,8 +212,8 @@ internal fun PhotoAnswerCard(
     colors: PhotoColors,
     actions: HomeActions,
     r1: HomeR1bisActions,
-    /** The answer just given to this event (règle 6 de l'accueil): « ✓ Tu y vas » and « Changer » in place of the buttons. */
-    answered: Boolean? = null,
+    /** The answer just given to this event (règle 6 de l'accueil): « ✓ Tu viens » and « Changer » in place of the buttons. */
+    answered: RsvpStatus? = null,
     onChange: () -> Unit = {},
 ) {
     val (icon, title, detail, onOpen) = when (todo) {
@@ -236,8 +238,18 @@ internal fun PhotoAnswerCard(
             when {
                 todo is HomeTodo.Answer && answered != null -> {
                     Text(
-                        stringResource(if (answered) R.string.home_photo_going_done else R.string.home_photo_not_going_done),
-                        color = if (answered) Fam.Success else Fam.Danger,
+                        stringResource(
+                            when (answered) {
+                                RsvpStatus.Yes -> R.string.home_photo_going_done
+                                RsvpStatus.Maybe -> R.string.home_photo_maybe_done
+                                RsvpStatus.No -> R.string.home_photo_not_going_done
+                            },
+                        ),
+                        color = when (answered) {
+                            RsvpStatus.Yes -> Fam.Success
+                            RsvpStatus.Maybe -> Fam.Ink
+                            RsvpStatus.No -> Fam.Danger
+                        },
                         fontSize = FamSize.Text,
                         fontWeight = FontWeight.ExtraBold,
                         modifier = Modifier.align(Alignment.CenterVertically).semantics { liveRegion = LiveRegionMode.Polite },
@@ -255,8 +267,8 @@ internal fun PhotoAnswerCard(
                     }
                 }
                 todo is HomeTodo.Answer -> {
-                    PhotoButton(stringResource(R.string.home_r1_going), colors.filled, Color.White) { r1.onAnswer(todo.event.id, true) }
-                    PhotoButton(stringResource(R.string.home_r1_not_going), Color.White.copy(alpha = 0.7f), Fam.Danger) { r1.onAnswer(todo.event.id, false) }
+                    // AUDIT-3 (17/12): « Je viens » · « Peut-être » · « Non », the buttons of the page of the event.
+                    RsvpChoices(null, onChoose = { r1.onAnswer(todo.event.id, it) })
                 }
                 todo is HomeTodo.Vote -> PhotoButton(stringResource(R.string.home_r1_vote), colors.filled, Color.White, onOpen)
             }
@@ -409,11 +421,11 @@ internal fun PhotoDayList(
         ?.takeIf { actions.onOpenSurprise != null }
     val toRate = slots.toRate.takeIf { actions.onOpenSurprise != null }.orEmpty()
     val answering = HomeR1bisActions(
-        onAnswer = { id, going ->
+        onAnswer = { id, status ->
             ready.todos.firstOrNull { it is HomeTodo.Answer && it.event.id == id }?.let { todo ->
-                given = given + (id to Given(todo as HomeTodo.Answer, going, changing = false))
-            } ?: given[id]?.let { given = given + (id to it.copy(going = going, changing = false)) }
-            r1.onAnswer(id, going)
+                given = given + (id to Given(todo as HomeTodo.Answer, status, changing = false))
+            } ?: given[id]?.let { given = given + (id to it.copy(status = status, changing = false)) }
+            r1.onAnswer(id, status)
         },
         onOpenAll = r1.onOpenAll,
     )
@@ -442,7 +454,7 @@ internal fun PhotoDayList(
             val reply = (todo as? HomeTodo.Answer)?.let { given[it.event.id] }?.takeIf { !it.changing && todo.key !in pendingKeys }
             PhotoAnswerCard(
                 todo, ready.today, colors, actions, answering,
-                answered = reply?.going,
+                answered = reply?.status,
                 onChange = { (todo as? HomeTodo.Answer)?.let { a -> given[a.event.id]?.let { given = given + (a.event.id to it.copy(changing = true)) } } },
             )
         }
@@ -539,4 +551,4 @@ private val HomeTodo.key: String
     }
 
 /** An answer given on the Accueil: the event, the answer, and whether « Changer » shows the buttons again. */
-private data class Given(val todo: HomeTodo.Answer, val going: Boolean, val changing: Boolean)
+private data class Given(val todo: HomeTodo.Answer, val status: RsvpStatus, val changing: Boolean)

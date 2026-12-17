@@ -100,4 +100,22 @@ class UpdateSheetTest {
     fun `at 130 percent the band has a big enough named target`() = compose.checkAccessibility {
         FamiliaTheme { UpdateReadyBanner(onInstall = {}) }
     }
+
+    @Test
+    fun `the required screen offers the update and the Drive, never « Plus tard »`() {
+        val done = mutableListOf<String>()
+        compose.setContent { FamiliaTheme { UpdateRequiredScreen("1.0.3", "1.0.8", onUpdate = { done += "update" }, onOpenDrive = { done += "drive" }) } }
+        compose.onNodeWithText("Cette version de Familia ne peut plus marcher").assertExists()
+        compose.onNodeWithText("Version installée 1.0.3 · minimum 1.0.8").assertExists()
+        compose.onNodeWithText("Plus tard").assertDoesNotExist()
+        compose.onNodeWithText("Mettre à jour").performScrollTo().performClick()
+        compose.onNodeWithText("Ça ne marche pas ? Ouvrir le Drive").performScrollTo().performClick()
+        assertEquals(listOf("update", "drive"), done)
+    }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun `at 130 percent the required screen has big enough named targets`() = compose.checkAccessibility {
+        FamiliaTheme { UpdateRequiredScreen("1.0.3", "1.0.8", {}, {}) }
+    }
 }
