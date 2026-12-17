@@ -397,7 +397,8 @@ private fun DateRow(
         if (!first) Box(Modifier.fillMaxWidth().padding(top = 6.dp).height(1.dp).background(Fam.Line))
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            // Three touches of 56 and the day fit in 300 dp (a 360 dp screen): no room lost between them.
+            horizontalArrangement = Arrangement.spacedBy(0.dp),
             modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(top = 6.dp),
         ) {
             Column(
@@ -407,7 +408,7 @@ private fun DateRow(
                 Text(day.format(DayShort).trimEnd('.').uppercase(Locale.FRANCE), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
                 Text("${day.dayOfMonth}", color = Color.White, fontSize = FamSize.Figure, fontWeight = FontWeight.Black)
             }
-            Column(Modifier.weight(1f).padding(start = 2.dp)) {
+            Column(Modifier.weight(1f).padding(start = 8.dp, end = 2.dp)) {
                 val head = listOfNotNull(if (chosen) stringResource(R.string.feed_poll_chosen) else null, time).joinToString(" · ")
                 if (head.isNotEmpty()) Text(head, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (chosen) Fam.Success else Fam.Ink)
                 Text(stringResource(R.string.feed_poll_date_counts, yes, maybe), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Fam.InkSoft)
@@ -421,13 +422,13 @@ private fun DateRow(
     }
 }
 
-/** A round of 44 in a touch of 48: filled with [color] when it is my answer. */
+/** A round of 44 in a touch of 56 (the rule of the project): filled with [color] when it is my answer. */
 @Composable
 private fun AnswerRound(symbol: String, label: String, color: Color, on: Boolean, enabled: Boolean, ink: Color = color, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
-            .size(48.dp)
+            .size(56.dp)
             .clip(CircleShape)
             .clickable(enabled = enabled && !on, role = Role.RadioButton, onClick = onClick)
             .semantics {
