@@ -45,6 +45,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.titleFontFamily
@@ -56,21 +57,21 @@ import fr.familia.app.core.welcome.drawOlive
 import fr.familia.app.core.welcome.rememberOlivePaths
 
 /** The yellow of an update, the same on every theme (DESIGN-47, maquette mise-a-jour v2). */
-internal val UPDATE_YELLOW = Color(0xFFF2C14E)
+internal val UPDATE_YELLOW = Fam.Highlight
 internal val UPDATE_DARK = Color(0xFF1E1B18)
 
 /** The sheet stays white on every theme (DESIGN-47, F). */
-private val SHEET_BACKGROUND = Color.White
+private val SHEET_BACKGROUND = Fam.Surface
 private val SHEET_INK = Color(0xFF1B1B1B)
 private val SHEET_MUTED = Color(0xFF5C5650)
-private val SHEET_KICKER = Color(0xFF1F5C3C)
+private val SHEET_KICKER = Fam.Success
 
 /** « Voir ce qui change » (maquette v2, A): blue on a pale blue, a dashed border drawn as a plain one. */
-private val LINK_BLUE = Color(0xFF2F6486)
+private val LINK_BLUE = Fam.BandBlue
 private val LINK_BACKGROUND = Color(0xFFF3F8FB)
 private val LINK_BORDER = Color(0xFFBFD3E0)
-private val HIDE_BACKGROUND = Color(0xFFFAF7F2)
-private val HIDE_BORDER = Color(0xFFE0D6CA)
+private val HIDE_BACKGROUND = Fam.SkeletonLight
+private val HIDE_BORDER = Fam.Filet
 private val HIDE_INK = Color(0xFF6B5E54)
 private val NEWS_BACKGROUND = Color(0xFFF7F2EA)
 
