@@ -41,6 +41,15 @@ fun availableUpdate(config: AppConfig, installedVersionCode: Int, downloadUrl: S
     return AppUpdate(config.latestVersionName?.trim()?.takeIf { it.isNotEmpty() } ?: latest.toString(), url, apkFile(config))
 }
 
+/**
+ * True when this version can no longer work (maquette mise-a-jour v2, D): config/app names a
+ * minimum above the installed version. Without a minimum, never.
+ */
+fun updateRequired(config: AppConfig?, installedVersionCode: Int): Boolean {
+    val min = config?.minVersionCode ?: return false
+    return installedVersionCode < min
+}
+
 internal fun isHttpsUrl(value: String): Boolean = try {
     val uri = URI(value)
     uri.scheme.equals("https", ignoreCase = true) && !uri.host.isNullOrBlank()

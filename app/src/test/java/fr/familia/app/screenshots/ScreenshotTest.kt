@@ -51,6 +51,7 @@ import fr.familia.app.feature.update.AccountUpdateRow
 import fr.familia.app.feature.update.LocalUpdateOffer
 import fr.familia.app.feature.update.UpdateReadyBanner
 import fr.familia.app.feature.update.UpdateRing
+import fr.familia.app.feature.update.UpdateRequiredScreen
 import fr.familia.app.core.navigation.AccountButton
 import fr.familia.app.feature.update.UpdateSheetContent
 import fr.familia.app.feature.update.UpdateCheckScreen
@@ -538,6 +539,13 @@ class ScreenshotTest {
             }
         }
     }
+
+    @Test
+    fun updateRequiredLight() = capture("mise_a_jour_obligatoire") { UpdateRequiredScreen("1.0.3", "1.0.8", {}, {}) }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun updateRequiredFontScale130() = capture("mise_a_jour_obligatoire_police_130") { UpdateRequiredScreen("1.0.3", "1.0.8", {}, {}) }
 
     @Test
     fun updateAccountLight() = capture("mise_a_jour_compte") { UpdateAccountSample() }

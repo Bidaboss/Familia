@@ -100,7 +100,9 @@ fun WhatsNewHost(
         if (modules.isNotEmpty()) discover.save(currentMember.id, discover.load(currentMember.id) + modules)
         cards = emptyList()
     }
-    WhatsNewSheet(cards, child, onGo = { close(false) }, onLater = { close(true) }, onTry = { target ->
+    // Just after an update (maquette mise-a-jour v2, E): « C'est à jour · version x.y.z » heads the sheet.
+    val upToDate = cards.firstOrNull { it.release.versionCode == installedVersion }?.release?.versionName?.takeIf { it.isNotBlank() }
+    WhatsNewSheet(cards, child, upToDate = upToDate, onGo = { close(false) }, onLater = { close(true) }, onTry = { target ->
         close(false)
         onOpen(target)
     })
@@ -108,7 +110,14 @@ fun WhatsNewHost(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun WhatsNewSheet(cards: List<ShownCard>, child: Boolean, onGo: () -> Unit, onLater: () -> Unit, onTry: (WhatsNewTarget) -> Unit) {
+fun WhatsNewSheet(
+    cards: List<ShownCard>,
+    child: Boolean,
+    onGo: () -> Unit,
+    onLater: () -> Unit,
+    onTry: (WhatsNewTarget) -> Unit,
+    upToDate: String? = null,
+) {
     // The cream glass over the photo of the app (maquette du 01/12): always light, brown ink.
     ModalBottomSheet(
         onDismissRequest = onLater,
@@ -116,7 +125,7 @@ fun WhatsNewSheet(cards: List<ShownCard>, child: Boolean, onGo: () -> Unit, onLa
         contentColor = GlassColors.Brown,
         dragHandle = { BottomSheetDefaults.DragHandle(color = WhatsNewDots.Off) },
     ) {
-        WhatsNewSheetContent(cards, child, onGo, onLater, onTry)
+        WhatsNewSheetContent(cards, child, onGo, onLater, onTry, upToDate)
     }
 }
 
@@ -129,13 +138,34 @@ internal val WhatsNewSheetColor = GlassColors.Cream.copy(alpha = 0.97f)
  * last, as a ticked list (maquette design/quoi-de-neuf/quoi-de-neuf-v1, 01/12).
  */
 @Composable
-fun WhatsNewSheetContent(cards: List<ShownCard>, child: Boolean, onGo: () -> Unit, onLater: () -> Unit, onTry: (WhatsNewTarget) -> Unit) {
+fun WhatsNewSheetContent(
+    cards: List<ShownCard>,
+    child: Boolean,
+    onGo: () -> Unit,
+    onLater: () -> Unit,
+    onTry: (WhatsNewTarget) -> Unit,
+    upToDate: String? = null,
+) {
     val pager = rememberPagerState { cards.size }
     GlassInk {
         Column(
             Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 18.dp).navigationBarsPadding(),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
+            if (upToDate != null) {
+                Text(
+                    stringResource(R.string.whats_new_up_to_date, upToDate),
+                    color = UpToDateInk,
+                    fontWeight = FontWeight.Black,
+                    fontSize = FamSize.Note,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .padding(bottom = 10.dp)
+                        .clip(RoundedCornerShape(50))
+                        .background(UpToDateGreen)
+                        .padding(horizontal = 14.dp, vertical = 6.dp),
+                )
+            }
             HorizontalPager(pager, pageSpacing = 18.dp, verticalAlignment = Alignment.Top) { page ->
                 WhatsNewPage(cards[page], child, onTry)
             }
@@ -182,6 +212,10 @@ fun WhatsNewSheetContent(cards: List<ShownCard>, child: Boolean, onGo: () -> Uni
         }
     }
 }
+
+/** « C'est à jour » (maquette mise-a-jour v2, E): dark green on a pale green. */
+private val UpToDateGreen = Color(0xFFDCEFE2)
+private val UpToDateInk = Color(0xFF1F5C3C)
 
 /** The dots of the sheet: the page shown is a long brown pill, the others small beige dots. */
 internal object WhatsNewDots {

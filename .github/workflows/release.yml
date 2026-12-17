@@ -6,6 +6,13 @@ name: APK de publication
 # Only this workflow sees the release key; pull requests never do.
 on:
   workflow_dispatch:
+    inputs:
+      obligatoire:
+        # Maquette mise-a-jour v2 (D): unticked (the default), nobody is ever blocked. Ticked, the
+        # older versions show « Cette version de Familia ne peut plus marcher » until they update.
+        description: "Mise à jour obligatoire (rare) : les versions plus anciennes ne marcheront plus"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -144,6 +151,7 @@ jobs:
         env:
           FIREBASE_SECRET_ACCOUNT: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
           FAMILIA_DOWNLOAD_URL: ${{ secrets.FAMILIA_DOWNLOAD_URL }}
+          MANDATORY: ${{ inputs.obligatoire && 'true' || 'false' }}
         run: |
           key="$RUNNER_TEMP/firebase-key.json"
           trap 'rm -f "$key"' EXIT
