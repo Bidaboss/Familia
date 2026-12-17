@@ -26,16 +26,47 @@ class FeedHelpPollsTest {
     )
 
     @Test
-    fun `the coups de main of the window only, newest first`() {
+    fun `the polls of the window only, newest first`() {
         val list = listOf(
             poll("old", createdAt = since.minusSeconds(60)),
-            poll("date", kind = Poll.Kind.Date),
             poll("unsent", createdAt = null),
             poll("h1", createdAt = now.minusSeconds(7_200)),
             poll("h2"),
         )
-        assertEquals(listOf("h2", "h1"), helpPollsForFeed(list, since, 10).map { it.id })
-        assertEquals(listOf("h2"), helpPollsForFeed(list, since, 1).map { it.id })
+        assertEquals(listOf("h2", "h1"), pollsForFeed(list, since, 10).map { it.id })
+        assertEquals(listOf("h2"), pollsForFeed(list, since, 1).map { it.id })
+    }
+
+    @Test
+    fun `a date poll and a free poll have their tile too (bug du 17-12)`() {
+        val list = listOf(
+            poll("date", kind = Poll.Kind.Date, createdAt = now.minusSeconds(60)),
+            poll("choice", kind = Poll.Kind.Choice, createdAt = now.minusSeconds(120)),
+            poll("help", createdAt = now.minusSeconds(180)),
+        )
+        assertEquals(listOf("date", "choice", "help"), pollsForFeed(list, since, 10).map { it.id })
+    }
+
+    @Test
+    fun `the tile of a poll asks an answer only of who is asked and has not answered`() {
+        val date = poll("d", kind = Poll.Kind.Date)
+        val voted = PollVote("b", listOf(DateAnswer.Yes), votedBy = "b")
+        assertEquals(PollFeedAction.Answer, pollFeedAction(date, emptyList(), "b", now, readOnly = false))
+        assertEquals(PollFeedAction.See, pollFeedAction(date, listOf(voted), "b", now, readOnly = false))
+        assertEquals(PollFeedAction.See, pollFeedAction(date, emptyList(), "z", now, readOnly = false))
+        assertEquals(PollFeedAction.See, pollFeedAction(date, emptyList(), "b", now, readOnly = true))
+        assertEquals(PollFeedAction.See, pollFeedAction(poll("c", kind = Poll.Kind.Date, closed = true), emptyList(), "b", now, readOnly = false))
+    }
+
+    @Test
+    fun `answered counts those asked once`() {
+        val date = poll("d", kind = Poll.Kind.Date)
+        val votes = listOf(
+            PollVote("b", listOf(DateAnswer.Yes), votedBy = "b"),
+            PollVote("c", listOf(DateAnswer.No), votedBy = "a"),
+            PollVote("gone", listOf(DateAnswer.No), votedBy = "gone"),
+        )
+        assertEquals(2, pollAnswered(date, votes))
     }
 
     @Test
