@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -365,6 +367,7 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
     val text = if (chosen) surface else ink
     val first = day.first
     val count = day.items.size
+    val badgeAbove = weekday && count >= 2 && first != null && isLargeText()
     val name = day.date.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.FRANCE).replaceFirstChar { it.titlecase(Locale.FRANCE) }
     val spoken = if (count == 0) {
         stringResource(R.string.home_r1_day_none, "$name ${day.date.dayOfMonth}")
@@ -386,7 +389,12 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
     ) {
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
-            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp, horizontal = 2.dp).clearAndSetSemantics { },
+            // AUDIT-1 (17/12): at a large font size the round count (22 dp, top right) sat on the name of
+            // the day; the column then starts under the round instead.
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(top = if (badgeAbove) 25.dp else 8.dp, bottom = 8.dp, start = 2.dp, end = 2.dp)
+                .clearAndSetSemantics { },
         ) {
             if (weekday) {
                 Text(
@@ -435,14 +443,21 @@ internal fun DayBox(day: HomeDay, today: LocalDate, chosen: Boolean, width: Dp, 
 private val DOW = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 
 /** The chosen day (§2.3): its title, « Tout le planning », then hour, a line of color, what and who. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DayDetail(day: HomeDay, today: LocalDate, actions: HomeActions) {
     ClayCard(modifier = Modifier.fillMaxWidth()) {
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+        // AUDIT-1 (17/12): at 130 % the title and the button no longer share a line, the button goes
+        // under the title instead of cutting its words.
+        FlowRow(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
             Text(
                 dayTitle(day.date, today),
                 style = MaterialTheme.typography.titleMedium,
-                modifier = Modifier.weight(1f).semantics { heading() },
+                modifier = Modifier.align(Alignment.CenterVertically).padding(end = 8.dp).semantics { heading() },
             )
             FilledTonalButton(
                 onClick = actions.onOpenPlanning,
@@ -450,7 +465,7 @@ private fun DayDetail(day: HomeDay, today: LocalDate, actions: HomeActions) {
                     containerColor = toneColors(DayTone.Organise).pale,
                     contentColor = toneColors(DayTone.Organise).text,
                 ),
-                modifier = Modifier.heightIn(min = 48.dp),
+                modifier = Modifier.align(Alignment.CenterVertically).heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.home_week_all)) }
         }
         if (day.items.isEmpty()) {

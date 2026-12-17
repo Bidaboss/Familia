@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.PollRepository
 import fr.familia.app.core.data.gazetteThreadId
@@ -437,6 +438,7 @@ private fun DateRow(
     enabled: Boolean,
     onAnswer: (DateAnswer) -> Unit,
 ) {
+    val below = isLargeText()
     Column {
         if (!first) Box(Modifier.fillMaxWidth().padding(top = 6.dp).height(1.dp).background(Fam.Line))
         Row(
@@ -452,17 +454,26 @@ private fun DateRow(
                 Text(day.format(DayShort).trimEnd('.').uppercase(Locale.FRANCE), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
                 Text("${day.dayOfMonth}", color = Color.White, fontSize = FamSize.Figure, fontWeight = FontWeight.Black)
             }
-            Column(Modifier.weight(1f).padding(start = 8.dp, end = 2.dp)) {
-                val head = listOfNotNull(if (chosen) stringResource(R.string.feed_poll_chosen) else null, time).joinToString(" · ")
-                if (head.isNotEmpty()) Text(head, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (chosen) Fam.Success else Fam.Ink)
-                Text(stringResource(R.string.feed_poll_date_counts, yes, maybe), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Fam.InkSoft)
-            }
+            if (below) Spacer(Modifier.weight(1f)) else DateWords(chosen, time, yes, maybe, Modifier.weight(1f).padding(start = 8.dp, end = 2.dp))
             if (enabled || answer != null) {
                 AnswerRound("✓", stringResource(R.string.feed_poll_yes), Fam.Success, answer == DateAnswer.Yes, enabled) { onAnswer(DateAnswer.Yes) }
                 AnswerRound("?", stringResource(R.string.feed_poll_maybe), Fam.Highlight, answer == DateAnswer.Maybe, enabled, ink = Fam.Ink) { onAnswer(DateAnswer.Maybe) }
                 AnswerRound("✕", stringResource(R.string.feed_poll_no), Fam.Danger, answer == DateAnswer.No, enabled) { onAnswer(DateAnswer.No) }
             }
         }
+        // AUDIT-1 (17/12): at a large font size the hour and « 1 oui · 0 peut-être » go under the line, on
+        // the whole width, instead of being cut in the middle of a word between the day and the rounds.
+        if (below) DateWords(chosen, time, yes, maybe, Modifier.fillMaxWidth().padding(top = 4.dp))
+    }
+}
+
+/** The hour (or « Date choisie ») and the counts of one date. */
+@Composable
+private fun DateWords(chosen: Boolean, time: String?, yes: Int, maybe: Int, modifier: Modifier) {
+    Column(modifier) {
+        val head = listOfNotNull(if (chosen) stringResource(R.string.feed_poll_chosen) else null, time).joinToString(" · ")
+        if (head.isNotEmpty()) Text(head, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (chosen) Fam.Success else Fam.Ink)
+        Text(stringResource(R.string.feed_poll_date_counts, yes, maybe), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Fam.InkSoft)
     }
 }
 

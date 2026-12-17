@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.list
 
+import fr.familia.app.core.ui.animationsOff
 import com.mapbox.maps.plugin.compass.compass
 import com.mapbox.maps.plugin.scalebar.scalebar
 import android.content.BroadcastReceiver
@@ -7,7 +8,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.PowerManager
-import android.provider.Settings
 import android.util.Log
 import android.view.accessibility.AccessibilityManager
 import androidx.compose.runtime.Composable
@@ -158,9 +158,6 @@ internal fun turnedLongitude(lng: Double, elapsedNanos: Long): Double {
 /** Whether the globe turns: only while it is seen, not asked to stop, and the phone does not ask to save energy. */
 internal fun globeTurns(started: Boolean, stoppedByMember: Boolean, powerSave: Boolean, animationsOff: Boolean): Boolean =
     started && !stoppedByMember && !powerSave && !animationsOff
-
-internal fun animationsOff(context: Context): Boolean =
-    Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
 
 internal fun talkBackOn(context: Context): Boolean =
     (context.getSystemService(Context.ACCESSIBILITY_SERVICE) as? AccessibilityManager)?.isTouchExplorationEnabled == true

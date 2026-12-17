@@ -1,6 +1,6 @@
 package fr.familia.app.feature.feed
 
-import android.provider.Settings
+import fr.familia.app.core.ui.animationsOff
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.EnterExitState
@@ -67,7 +67,7 @@ internal fun rememberReducedMotion(): Boolean {
     val context = LocalContext.current
     val preview = LocalInspectionMode.current
     return remember {
-        preview || Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+        preview || animationsOff(context)
     }
 }
 

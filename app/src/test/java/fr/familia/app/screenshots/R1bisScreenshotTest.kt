@@ -103,6 +103,20 @@ class R1bisScreenshotTest {
     @Config(fontScale = 1.3f)
     fun homeSunsetFontScale130() = capture("r1bis_accueil_coucher_130", theme = FamiliaThemeId.Sunset, titleFont = TitleFont.Sober, bodyFont = BodyFont.Legible, content = home)
 
+    /** AUDIT-1 (17/12): Classique at 130 %, « Tout le planning » goes under the title of the day. */
+    @Test
+    @Config(fontScale = 1.3f)
+    fun homeClassicFontScale130() = capture("r1bis_accueil_classique_130", content = home)
+
+    /** AUDIT-1 (17/12): a long title of the day (« Aujourd'hui, mercredi 30 septembre ») at 130 %. */
+    @Test
+    @Config(fontScale = 1.3f)
+    fun homeLongDayFontScale130() = capture("r1bis_accueil_titre_long_130") {
+        val long = LocalDate.of(2026, 9, 30)
+        val shifted = state.copy(today = long, days = days.mapIndexed { i, day -> day.copy(date = long.plusDays(i.toLong())) })
+        Surface { HomeR1bisScreen(shifted, HomeActions(), HomeR1bisActions(), allBadge = 2) }
+    }
+
     @Test
     @Config(fontScale = 2f)
     fun homeFontScale200() = capture("r1bis_accueil_police_200", content = home)
