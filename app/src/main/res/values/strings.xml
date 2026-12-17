@@ -4258,6 +4258,13 @@
     <string name="feed_action_film">a fait le film du jour</string>
     <string name="feed_action_good_news">a partagé une actualité</string>
     <string name="feed_action_help">demande un coup de main</string>
+    <string name="feed_action_poll">lance un sondage</string>
+    <plurals name="feed_poll_more">
+        <item quantity="one">+ %1$d autre</item>
+        <item quantity="many">+ %1$d autres</item>
+        <item quantity="other">+ %1$d autres</item>
+    </plurals>
+    <string name="feed_poll_until">jusqu\'au %1$s</string>
     <string name="feed_help_poll_from">À partir de %1$s</string>
     <string name="feed_help_poll_said_yes">✓ Tu as dit oui</string>
     <string name="feed_help_poll_change">Tu peux changer d\'avis tant que ce n\'est pas complet.</string>

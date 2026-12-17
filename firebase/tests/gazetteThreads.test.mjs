@@ -80,8 +80,14 @@ describe('who reads a thread: who sees its card', () => {
     await assertFails(setDoc(comment(as(env, NEIGHBOUR), 'poll:k1'), newComment(NEIGHBOUR)));
     await assertSucceeds(setDoc(comment(as(env, OTHER_ADULT), 'poll:k1'), newComment(OTHER_ADULT)));
     await assertFails(getDoc(thread(as(env, ADULT), 'poll:gone')));
-    // Only a coup de main has a card: a date poll has no thread.
-    await assertFails(setDoc(thread(as(env, ADULT), 'poll:k2'), { reactions: { adult1: '💛' } }));
+  });
+
+  test('a date poll or a free poll has its tile too (bug du 17/12): who sees it, never the others', async () => {
+    await assertSucceeds(setDoc(thread(as(env, ADULT), 'poll:k2'), { reactions: { adult1: '💛' } }));
+    await assertSucceeds(setDoc(comment(as(env, OTHER_ADULT), 'poll:k2'), newComment(OTHER_ADULT)));
+    await assertSucceeds(getDoc(thread(as(env, ADMIN), 'poll:k2')));
+    await assertFails(getDoc(thread(as(env, NEIGHBOUR), 'poll:k2')));
+    await assertFails(setDoc(comment(as(env, NEIGHBOUR), 'poll:k2'), newComment(NEIGHBOUR)));
   });
 
   test('the envies of a member: never that member (67 quater)', async () => {

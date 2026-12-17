@@ -67,12 +67,20 @@ import kotlinx.coroutines.launch
  */
 class HelpPollFeedSource(private val polls: PollRepository, private val meId: String) : FeedSource {
     override fun cards(window: FeedWindow): Flow<List<FeedCard>> =
-        polls.observeMine(meId).map { list -> helpPollsForFeed(list, window.since, window.limit).map { HelpPollFeedCard(it, polls) } }
+        polls.observeMine(meId).map { list ->
+            pollsForFeed(list, window.since, window.limit).map { poll ->
+                if (poll.kind == Poll.Kind.Help) HelpPollFeedCard(poll, polls) else PollFeedCard(poll, polls)
+            }
+        }
 }
 
-/** The coups de main of the fil: asked since [since], newest first, [limit] at most; one just sent waits. */
-fun helpPollsForFeed(list: List<Poll>, since: Instant, limit: Int): List<Poll> = list
-    .filter { it.kind == Poll.Kind.Help && it.createdAt?.isBefore(since) == false }
+/**
+ * The polls of the fil, as [HelpPollFeedSource] reads them (those its member sees): asked since
+ * [since], newest first, [limit] at most; one just sent waits for its date. Every kind has its tile
+ * (l'admin, 17/12: « le sondage doit apparaître comme une tuile sur la Gazette »), not only the coups de main.
+ */
+fun pollsForFeed(list: List<Poll>, since: Instant, limit: Int): List<Poll> = list
+    .filter { it.createdAt?.isBefore(since) == false }
     .sortedByDescending { it.createdAt }
     .take(limit)
 
