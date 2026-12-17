@@ -15,7 +15,7 @@ fun concerns(target: EventTarget, me: Member, family: Family): Boolean = when (t
     is EventTarget.ForSelf -> isInMyScope(target.memberId, me, family)
     is EventTarget.ForChild -> isInMyScope(target.memberId, me, family)
     // Only those named, and the responsible adults of a child named: not their whole household.
-    // The chef de famille of a child named counts too (caresFor), as for « J'y vais ».
+    // The chef de famille of a child named counts too (caresFor), as for « Je viens ».
     is EventTarget.ForMembers -> target.memberIds.any { id ->
         id == me.id || family.members.firstOrNull { it.id == id }?.let { named -> me.id in named.parentIds || caresFor(me, named) } == true
     }

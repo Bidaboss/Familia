@@ -92,7 +92,7 @@ class FamiliaThemeSpec(
 /**
  * The looks of the app. [key] is what the phone keeps. Classic is Argile, while the Thèmes module is
  * off; then the 8 photo themes (A5, DESIGN-159 B: the Unsplash ones at launch), each with its [accent]
- * (« J'y vais », the avatar, the counters) and its [dark] (the switch, the chosen day, the central
+ * (« Je viens », the avatar, the counters) and its [dark] (the switch, the chosen day, the central
  * button); and « Contraste fort », chosen apart (règle 18).
  */
 enum class FamiliaThemeId(val key: String, @StringRes val labelRes: Int, val accent: Long? = null, val dark: Long? = null) {

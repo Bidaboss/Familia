@@ -70,7 +70,7 @@ fun interface FeedSource {
 
 /**
  * What every card knows. [readOnly] in « Voir comme »: a card reads,
- * it never writes (no « J'y vais », no comment).
+ * it never writes (no « Je viens », no comment).
  */
 class FeedContext(
     val me: Member,

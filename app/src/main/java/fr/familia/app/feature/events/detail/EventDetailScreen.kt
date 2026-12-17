@@ -63,6 +63,7 @@ import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.RsvpStatus
+import fr.familia.app.core.ui.form.RsvpChoices
 import fr.familia.app.core.place.DirectionsButton
 import fr.familia.app.core.share.ShareButton
 import fr.familia.app.core.theme.FamRadius
@@ -78,8 +79,6 @@ import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.dayTitle
-import fr.familia.app.core.ui.form.ChipGroup
-import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormTile
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.events.edit.TargetChoice
@@ -423,7 +422,7 @@ private fun ComingLine(state: EventDetailUiState.Success, onClick: () -> Unit) {
 }
 
 /**
- * One person I answer for (me, then my children): the avatar, the name, then Oui, Peut-être, Non
+ * One person I answer for (me, then my children): the avatar, the name, then Je viens, Peut-être, Non
  * as one radio group, the chosen one dark. The buttons go under the name when the text is large.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -441,16 +440,7 @@ private fun AnswerRow(answerer: Answerer, onAnswer: (String, RsvpStatus) -> Unit
                 Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 10.dp, end = 4.dp))
             }
             // A FlowRow too: at 200 % on a small phone, « Non » goes to the next line instead of off screen.
-            ChipGroup {
-                RsvpStatus.entries.forEach { status ->
-                    FormChip(
-                        label = stringResource(status.shortLabel()),
-                        selected = answerer.status == status,
-                        onClick = { onAnswer(answerer.member.id, status) },
-                        description = stringResource(R.string.rsvp_chip_description, name, stringResource(status.label())),
-                    )
-                }
-            }
+            RsvpChoices(answerer.status, onChoose = { onAnswer(answerer.member.id, it) }, who = name)
         }
         if (answerer.pending) {
             Text(
@@ -473,19 +463,6 @@ private fun Summary(titleRes: Int, names: List<String>) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
-}
-
-private fun RsvpStatus.label(): Int = when (this) {
-    RsvpStatus.Yes -> R.string.rsvp_yes
-    RsvpStatus.Maybe -> R.string.rsvp_maybe
-    RsvpStatus.No -> R.string.rsvp_no
-}
-
-/** The word on the button; [label] is what TalkBack reads. */
-private fun RsvpStatus.shortLabel(): Int = when (this) {
-    RsvpStatus.Yes -> R.string.rsvp_short_yes
-    RsvpStatus.Maybe -> R.string.rsvp_maybe
-    RsvpStatus.No -> R.string.rsvp_short_no
 }
 
 /** Fictional event for previews and screenshots. */
