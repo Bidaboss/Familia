@@ -2579,7 +2579,7 @@
     <string name="trip_not_arrived">Pas encore signalé.</string>
     <string name="trip_arrival_failed">Ce changement n\'est pas passé. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="trip_add_title">Nouveau voyage</string>
-    <string name="trip_edit_title">Modifier le voyage</string>
+    <string name="trip_edit_title">Le voyage</string>
     <string name="trip_field_title">Nom du voyage</string>
     <string name="trip_tile_trip">Le voyage</string>
     <string name="trip_ship_name">Nom du navire (facultatif)</string>
@@ -2628,7 +2628,7 @@
     <string name="trip_delete_title">Supprimer « %1$s » ?</string>
     <string name="trip_delete_body">Le voyage, ses étapes et ses photos seront supprimés pour tout le monde.</string>
     <string name="trip_step_add_title">Nouvelle étape</string>
-    <string name="trip_step_edit_title">Modifier l\'étape</string>
+    <string name="trip_step_edit_title">L\'étape</string>
     <string name="trip_map_title">La carte du voyage</string>
     <string name="globe_help">Le survol dure environ 40 secondes. Pause, Précédent et Suivant restent toujours à l\'écran.</string>
     <string name="globe_launch">Lancer le voyage</string>
@@ -2715,11 +2715,11 @@
     <string name="trip_step_add">Ajouter l\'étape</string>
     <!-- Règle des titres (vague 2) : le titre porte ce qu'on ajoute ou modifie. -->
     <string name="step_transport_new">Nouveau transport</string>
-    <string name="step_transport_edit">Modifier le transport</string>
+    <string name="step_transport_edit">Le transport</string>
     <string name="step_transport_add">Ajouter le transport</string>
     <string name="step_transport_delete">Supprimer le transport</string>
     <string name="step_destination_new">Nouvelle destination</string>
-    <string name="step_destination_edit">Modifier la destination</string>
+    <string name="step_destination_edit">La destination</string>
     <string name="step_destination_add">Ajouter la destination</string>
     <string name="step_destination_delete">Supprimer la destination</string>
     <string name="trip_step_in_trip">Dans le voyage · %1$s · %2$s</string>
@@ -4469,9 +4469,9 @@
     <string name="place_new_lodging">Nouvel hébergement</string>
     <string name="place_new_restaurant">Nouveau restaurant</string>
     <string name="place_new_spot">Nouveau spot</string>
-    <string name="place_edit_lodging">Modifier l\'hébergement</string>
-    <string name="place_edit_restaurant">Modifier le restaurant</string>
-    <string name="place_edit_spot">Modifier le spot</string>
+    <string name="place_edit_lodging">L\'hébergement</string>
+    <string name="place_edit_restaurant">Le restaurant</string>
+    <string name="place_edit_spot">Le spot</string>
     <string name="place_add">Ajouter au voyage</string>
     <string name="place_field_name">Nom</string>
     <string name="place_name_hint">Le nom écrit sur sa réservation ou sur sa devanture.</string>
@@ -4798,7 +4798,7 @@
     <string name="place_kind_excursion">Excursion</string>
     <string name="place_add_excursion">Ajouter l\'excursion</string>
     <string name="place_new_excursion">Nouvelle excursion</string>
-    <string name="place_edit_excursion">Modifier l\'excursion</string>
+    <string name="place_edit_excursion">L\'excursion</string>
     <string name="place_delete_excursion">Supprimer cette excursion</string>
     <string name="place_tile_departure">Départ</string>
     <string name="place_fiche_departure">Départ</string>

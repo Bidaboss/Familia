@@ -175,8 +175,8 @@ fun TripsScreen(
         }
     }
     // E-24, DESIGN-98 A: the sheet of the trips has the three heights of the prototype, the middle first.
+    // AUDIT-9: Retour leaves « Voyages » whatever the height, as on the page of a trip.
     var level by rememberSaveable { mutableStateOf(1) }
-    androidx.activity.compose.BackHandler(enabled = globeOn && level == 2) { level = 1 }
     // Low sheet, more globe: it keeps its centre above the sheet.
     // E-65: where the top of the sheet is, from the bottom of the screen, for the globe above it.
     var screenBottom by remember { mutableStateOf(0f) }
@@ -421,7 +421,7 @@ private fun Coming(
             val day = tripDayNumber(hero.trip, state.today)
             LandscapeGoal.Ongoing(day, days, stringResource(R.string.trips_day_of, day, days))
         }
-        else -> LandscapeGoal.Next(waitLabel(hero.trip, state.today))
+        else -> LandscapeGoal.Next
     }
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = FamiliaFabDefaults.ListBottomSpace)) {
         val landscape = hero?.trip?.landscape ?: TripLandscape.Dunes

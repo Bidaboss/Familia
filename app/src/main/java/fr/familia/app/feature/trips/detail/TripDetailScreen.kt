@@ -781,13 +781,14 @@ private fun ArrivedRow(arrival: TripArrival, today: LocalDate, isParticipant: Bo
         stringResource(R.string.trip_arrived_by_at, arrival.name, whenLabel(at.toLocalDate(), at.toLocalTime(), today))
     }
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        // AUDIT-14: a calm green « c'est fait » (7.5:1), no more the orange of an alert.
+        Icon(Icons.Outlined.CheckCircle, contentDescription = null, tint = Fam.Success)
         Spacer(Modifier.width(8.dp))
-        Text(label, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.primary, modifier = Modifier.weight(1f))
+        Text(label, style = MaterialTheme.typography.bodyLarge, color = Fam.Success, modifier = Modifier.weight(1f))
     }
     if (isParticipant) {
         TextButton(onClick = onClearArrival, modifier = Modifier.heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.trip_arrived_undo))
+            Text(stringResource(R.string.trip_arrived_undo), color = Fam.InkSoft)
         }
     }
 }

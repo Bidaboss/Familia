@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -28,10 +29,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import fr.familia.app.core.theme.FamSize
 
 private val CategoryTileShape = RoundedCornerShape(18.dp)
 
@@ -90,12 +94,7 @@ fun <T> CategoryTiles(
                 ) {
                     Icon(icon(option), contentDescription = null, tint = content, modifier = Modifier.size(26.dp))
                     Spacer(Modifier.size(6.dp))
-                    Text(
-                        label(option),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = content,
-                        textAlign = TextAlign.Center,
-                    )
+                    TileLabel(label(option), content)
                 }
                 if (isSelected) {
                     Box(
@@ -109,5 +108,20 @@ fun <T> CategoryTiles(
         }
         // Fill the last row so its tiles keep the width of the others.
         repeat((columns - options.size % columns) % columns) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+/**
+ * The name of a tile, never cut inside a word (AUDIT-14, « Destinatio » at 100 %): when its longest
+ * word is wider than the tile, the text goes down one step, to [FamSize.Note].
+ */
+@Composable
+private fun TileLabel(text: String, color: Color) {
+    val measurer = rememberTextMeasurer()
+    val base = MaterialTheme.typography.labelLarge
+    BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        val longest = text.split(' ').maxOf { word -> measurer.measure(word, base, softWrap = false, maxLines = 1).size.width }
+        val style: TextStyle = if (longest > constraints.maxWidth) base.copy(fontSize = FamSize.Note) else base
+        Text(text, style = style, color = color, textAlign = TextAlign.Center)
     }
 }
