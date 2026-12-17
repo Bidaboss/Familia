@@ -9,6 +9,7 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
 import fr.familia.app.core.model.leaders
+import fr.familia.app.core.model.pollCount
 import fr.familia.app.feature.polls.canAskPoll
 import fr.familia.app.feature.polls.pollAnswerers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -69,7 +70,9 @@ class PollsViewModel(
         val memberIds = family.members.map { it.id }.toSet()
         val rows = list.map { (poll, votes) ->
             val counted = votes.filter { it.memberId in poll.askedIds && it.memberId in memberIds }
+            // « Pas concerné » (17/12): neither waited for nor counted.
             val answered = counted.map { it.memberId }.toSet()
+            val count = pollCount(poll, counted) { it in memberIds }
             val isOpen = poll.isOpen(at)
             val waiting = if (isOpen) pollAnswerers(poll, me, family).filter { it.id !in answered } else emptyList()
             PollRow(
@@ -80,8 +83,8 @@ class PollsViewModel(
                 meToAnswer = waiting.any { it.id == me.id },
                 childrenToAnswer = waiting.filter { it.id != me.id }.map { it.firstName },
                 meAsked = me.id in poll.askedIds,
-                answeredCount = answered.size,
-                askedCount = poll.askedIds.count { it in memberIds },
+                answeredCount = count.answered,
+                askedCount = count.asked,
                 leaders = if (isOpen) emptyList() else leaders(poll, counted).sorted(),
             )
         }

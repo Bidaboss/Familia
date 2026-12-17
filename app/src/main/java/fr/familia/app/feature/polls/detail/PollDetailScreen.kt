@@ -66,6 +66,8 @@ import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.ErrorState
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
@@ -116,6 +118,10 @@ fun PollDetailScreen(
     onAnswerHelp: (memberId: String, answer: DateAnswer) -> Unit = { _, _ -> },
     /** « Réessayer » when the poll did not load. */
     onRetry: () -> Unit = {},
+    /** « 🙅 Noé n'est pas concerné » for a child (l'admin, 17/12), sent at once. */
+    onOut: (memberId: String) -> Unit = {},
+    /** « Changer » after « pas concerné »: the answers open again. */
+    onReopen: (memberId: String) -> Unit = {},
 ) {
     GlassPage(
         title = stringResource(R.string.poll_detail_title),
@@ -127,7 +133,7 @@ fun PollDetailScreen(
         bottomBar = {
             val success = state as? PollDetailUiState.Success
             val mine = success?.answers?.firstOrNull { it.isMe }
-            if (success != null && mine != null && !mine.isSaved && success.poll.kind != Poll.Kind.Help) {
+            if (success != null && mine != null && !mine.isSaved && !mine.isOut && success.poll.kind != Poll.Kind.Help) {
                 StickyActionBar(stringResource(R.string.poll_answer_send), onClick = { onSend(mine.memberId) }, enabled = !success.isBusy)
             }
         },
@@ -147,7 +153,7 @@ fun PollDetailScreen(
                 is PollDetailUiState.Success -> if (state.poll.kind == Poll.Kind.Help) {
                     HelpContent(state, today, onAnswerHelp, onClose, onDelete, onOpenEvent)
                 } else {
-                    Content(state, today, onAnswer, onToggleChoice, onSend, onClose, onChooseDate, onDelete, onOpenEvent, onModify)
+                    Content(state, today, onAnswer, onToggleChoice, onSend, onClose, onChooseDate, onDelete, onOpenEvent, onModify, onOut, onReopen)
                 }
             }
         }
@@ -173,6 +179,8 @@ private fun Content(
     onDelete: () -> Unit,
     onOpenEvent: (String) -> Unit,
     onModify: () -> Unit,
+    onOut: (String) -> Unit,
+    onReopen: (String) -> Unit,
 ) {
     val poll = state.poll
     var confirmClose by rememberSaveable { mutableStateOf(false) }
@@ -186,7 +194,7 @@ private fun Content(
         Header(state, today, onOpenEvent)
         // Mine first, then the children I answer for.
         state.answers.sortedByDescending { it.isMe }.forEach { card ->
-            AnswerSection(poll, card, state.results, today, onAnswer, onToggleChoice, onSend, enabled = !state.isBusy)
+            AnswerSection(poll, card, state.results, today, onAnswer, onToggleChoice, onSend, onOut, onReopen, enabled = !state.isBusy)
         }
         val canClose = state.canManage && state.isOpen
         val chooseLeader = state.canChooseDate && leader != null
@@ -453,7 +461,12 @@ private fun Header(state: PollDetailUiState.Success, today: LocalDate, onOpenEve
             else -> null
         }
         val by = if (state.isMine) stringResource(R.string.poll_by_me) else stringResource(R.string.poll_by, state.authorName)
-        val count = if (state.askedCount > 0) stringResource(R.string.poll_answered_count, state.answeredCount, state.askedCount) else null
+        val count = if (state.askedCount > 0 || state.outCount > 0) {
+            stringResource(R.string.poll_answered_count, state.answeredCount, state.askedCount) +
+                if (state.outCount > 0) " · " + pluralStringResource(R.plurals.poll_out_count, state.outCount, state.outCount) else ""
+        } else {
+            null
+        }
         Text(listOfNotNull(by, status, count).joinToString(" · "), fontWeight = FontWeight.Bold, color = GlassColors.Soft)
         if (state.isOpen) {
             Text(
@@ -476,7 +489,9 @@ private fun Header(state: PollDetailUiState.Success, today: LocalDate, onOpenEve
 /**
  * « Ma réponse », or « Réponse de Noé » for a child I answer for. A date: its day and hour, « En
  * tête », its counts, a bar (dark lilac for yes, lilac for maybe), then Oui, Peut-être, Non. A free
- * choice: one pill per answer. Mine is sent by the button at the bottom, a child's here.
+ * choice: one pill per answer. Mine is sent by the button at the bottom, a child's here. A child
+ * has « 🙅 Noé n'est pas concerné » below (l'admin, 17/12): one touch, and the card folds to
+ * « 🙅 Noé : pas concerné · Changer ».
  */
 @Composable
 private fun AnswerSection(
@@ -487,9 +502,15 @@ private fun AnswerSection(
     onAnswer: (String, Int, DateAnswer) -> Unit,
     onToggleChoice: (String, Int) -> Unit,
     onSend: (String) -> Unit,
+    onOut: (String) -> Unit,
+    onReopen: (String) -> Unit,
     enabled: Boolean,
 ) {
     GlassSection(if (card.isMe) stringResource(R.string.poll_my_answer) else stringResource(R.string.poll_answer_for, card.firstName)) {
+        if (card.isOut) {
+            OutFolded(card, onReopen = { onReopen(card.memberId) }, enabled = enabled)
+            return@GlassSection
+        }
         if (poll.kind == Poll.Kind.Date) {
             poll.options.indices.forEach { i ->
                 DateAnswerRow(poll, i, results.firstOrNull { it.index == i }, card, today, onAnswer)
@@ -528,6 +549,32 @@ private fun AnswerSection(
             }
         } else if (!card.isMe) {
             GlassButton(stringResource(R.string.poll_answer_send_for, card.firstName), onClick = { onSend(card.memberId) }, enabled = enabled, strong = true, modifier = Modifier.fillMaxWidth())
+        }
+        if (card.canBeOut) {
+            FamButton(
+                text = if (card.isMe) stringResource(R.string.poll_out_me) else stringResource(R.string.poll_out_for, card.firstName),
+                onClick = { onOut(card.memberId) },
+                kind = FamButtonKind.Secondary,
+                enabled = enabled,
+                leading = "🙅",
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+/** « 🙅 Noé : pas concerné » and « Changer », which opens the answers again. */
+@Composable
+private fun OutFolded(card: AnswerCard, onReopen: () -> Unit, enabled: Boolean) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            "🙅 " + if (card.isMe) stringResource(R.string.poll_out_done_me) else stringResource(R.string.poll_out_done, card.firstName),
+            fontWeight = FontWeight.ExtraBold,
+            color = GlassColors.Brown,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onReopen, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) {
+            Text(stringResource(R.string.poll_out_change), fontWeight = FontWeight.ExtraBold, color = GlassColors.Brown)
         }
     }
 }

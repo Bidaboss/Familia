@@ -94,7 +94,12 @@ class FirestorePollRepository(private val db: FamilyRoot) : PollRepository {
             "votedBy" to vote.votedBy,
             "updatedAt" to FieldValue.serverTimestamp(),
         )
-        if (poll.kind == Poll.Kind.Choice) data["choices"] = vote.choices else data["answers"] = vote.answers.map { it?.key }
+        when {
+            // « Pas concerné »: no answer at all, the rules check it is a child.
+            vote.out -> data["out"] = true
+            poll.kind == Poll.Kind.Choice -> data["choices"] = vote.choices
+            else -> data["answers"] = vote.answers.map { it?.key }
+        }
         polls.document(pollId).collection("votes").document(vote.memberId).set(data).await()
     }
 
@@ -183,5 +188,6 @@ class FirestorePollRepository(private val db: FamilyRoot) : PollRepository {
         answers = (get("answers") as? List<*>)?.map { a -> DateAnswer.entries.firstOrNull { it.key == a } }.orEmpty(),
         choices = (get("choices") as? List<*>)?.mapNotNull { (it as? Number)?.toInt() }.orEmpty(),
         votedBy = getString("votedBy").orEmpty(),
+        out = getBoolean("out") == true,
     )
 }

@@ -127,6 +127,22 @@ test('a free poll takes one choice, or several when the author allowed it', asyn
   await assertSucceeds(setDoc(doc(db, path), choice(OTHER_ADULT.memberId, [1])));
 });
 
+test('a child is « pas concerné » by a date or free poll, by themself or their adult; never an adult, never a coup de main', async () => {
+  const out = (memberId, by = memberId) => ({ memberId, out: true, votedBy: by, updatedAt: serverTimestamp() });
+  await assertSucceeds(setDoc(doc(as(env, CHILD), `polls/p1/votes/${CHILD.memberId}`), out(CHILD.memberId)));
+  await assertSucceeds(setDoc(doc(as(env, ADULT), `polls/p2/votes/${CHILD.memberId}`), out(CHILD.memberId, ADULT.memberId)));
+  // « Changer »: the dates answered again replace it.
+  await assertSucceeds(setDoc(doc(as(env, CHILD), `polls/p1/votes/${CHILD.memberId}`), vote(CHILD.memberId, ['yes', 'no'])));
+  await assertFails(setDoc(doc(as(env, OTHER_ADULT), `polls/p1/votes/${OTHER_ADULT.memberId}`), out(OTHER_ADULT.memberId)));
+  await assertFails(setDoc(doc(as(env, CHILD), `polls/p1/votes/${CHILD.memberId}`), { ...out(CHILD.memberId), out: 'yes' }));
+  await assertFails(setDoc(doc(as(env, CHILD), `polls/p1/votes/${CHILD.memberId}`), { ...out(CHILD.memberId), answers: ['yes', 'no'] }));
+  await assertFails(setDoc(doc(as(env, CHILD), `polls/p1/votes/${CHILD.memberId}`), { ...vote(CHILD.memberId, ['yes', 'no']), out: false }));
+  await env.withSecurityRulesDisabled(async (ctx) => {
+    await setDoc(doc(ctx.firestore(), 'polls/h1'), helpPoll({ askedIds: [OTHER_ADULT.memberId, CHILD.memberId], createdAt: Timestamp.now(), updatedAt: Timestamp.now() }));
+  });
+  await assertFails(setDoc(doc(as(env, CHILD), `polls/h1/votes/${CHILD.memberId}`), out(CHILD.memberId)));
+});
+
 test('the votes are named: everyone who sees the poll reads them', async () => {
   await env.withSecurityRulesDisabled((ctx) => setDoc(doc(ctx.firestore(), `polls/p1/votes/${OTHER_ADULT.memberId}`), vote(OTHER_ADULT.memberId, ['yes', 'no'])));
   await assertSucceeds(getDocs(collection(as(env, CHILD), 'polls/p1/votes')));

@@ -105,7 +105,30 @@ data class PollVote(
     val answers: List<DateAnswer?> = emptyList(),
     val choices: List<Int> = emptyList(),
     val votedBy: String,
+    /**
+     * « Pas concerné » (l'admin, 17/12): a child left out of this poll, no answer given. Not waited
+     * for any more, and counted neither in those who answered nor in those asked.
+     */
+    val out: Boolean = false,
 )
+
+/**
+ * « 8 sur 12 ont répondu · 1 pas concerné »: those asked who answered, those still counted (the
+ * asked less those « pas concerné »), and those « pas concerné ». [known] keeps only the members of
+ * the family (a member removed since is left out).
+ */
+data class PollCount(val answered: Int, val asked: Int, val out: Int)
+
+fun pollCount(poll: Poll, votes: List<PollVote>, known: (String) -> Boolean = { true }): PollCount {
+    val asked = poll.askedIds.filter(known).toSet()
+    val mine = votes.filter { it.memberId in asked }
+    val out = mine.filter { it.out }.map { it.memberId }.toSet()
+    val answered = mine.filter { !it.out }.map { it.memberId }.toSet()
+    return PollCount(answered = answered.size, asked = asked.size - out.size, out = out.size)
+}
+
+/** Only a child can be « pas concerné », and never by a « coup de main » (l'admin, 17/12). */
+fun canBeOut(poll: Poll, member: Member): Boolean = poll.kind != Poll.Kind.Help && member.profile != MemberProfile.Adult
 
 /** How many chose each option of a free poll, or said yes / maybe to each date. */
 data class OptionTally(val yes: List<String>, val maybe: List<String> = emptyList())
@@ -151,9 +174,9 @@ fun pollViewers(authorId: String, askedIds: List<String>, members: List<Member>)
 
 /**
  * A vote that answers the poll as it is now: every date (a date added or changed since has none,
- * récit 127), or at least one choice. Otherwise its member still has to answer.
+ * récit 127), or at least one choice, or « pas concerné ». Otherwise its member still has to answer.
  */
-fun PollVote.answersAll(poll: Poll): Boolean = when (poll.kind) {
+fun PollVote.answersAll(poll: Poll): Boolean = out || when (poll.kind) {
     Poll.Kind.Date, Poll.Kind.Help -> answers.size == poll.options.size && answers.all { it != null }
     Poll.Kind.Choice -> choices.isNotEmpty()
 }

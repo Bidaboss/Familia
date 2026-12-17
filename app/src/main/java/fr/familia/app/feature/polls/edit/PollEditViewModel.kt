@@ -12,6 +12,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.concerns
+import fr.familia.app.core.model.pollCount
 import fr.familia.app.core.model.pollViewers
 import fr.familia.app.core.model.tally
 import fr.familia.app.feature.polls.canAskPoll
@@ -140,14 +141,16 @@ class PollEditViewModel(
         val byId = loaded.members.associateBy { it.id }
         val votes = allVotes.filter { it.memberId in poll.askedIds && it.memberId in byId }
         val tallies = tally(poll, votes)
+        // « Pas concerné » (17/12) counts neither in those who answered nor in those asked.
+        val count = pollCount(poll, votes) { it in byId }
         initialForm = formOf(poll)
         _uiState.value = PollEditUiState.Editing(
             form = initialForm,
             groups = emptyList(),
             shortcuts = emptyList(),
             modify = PollModify(
-                answered = votes.size,
-                asked = poll.askedIds.count { it in byId },
+                answered = count.answered,
+                asked = count.asked,
                 counts = poll.options.mapIndexed { i, option -> option to OptionCount(tallies[i].yes.size, tallies[i].maybe.size) }.toMap(),
             ),
         )

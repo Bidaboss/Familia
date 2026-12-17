@@ -57,6 +57,12 @@ describe('a poll modified (récit 127)', () => {
     assert.equal(remapVote('choice', ['Barbecue', 'Raclette'], ['Crêpes', 'Raclette'], vote('ines', [0])), null);
   });
 
+  test('« pas concerné » stays as it is', () => {
+    const out: VoteData = { memberId: 'noe', out: true, votedBy: 'ines' };
+    assert.deepEqual(remapVote('date', ['2026-12-19'], ['2026-12-26'], out), out);
+    assert.deepEqual(remapVote('choice', ['Barbecue'], ['Crêpes'], out), out);
+  });
+
   test('a choice follows its text', () => {
     assert.deepEqual(remapVote('choice', ['Barbecue', 'Raclette', 'Crêpes'], ['Crêpes', 'Barbecue'], vote('ines', [0, 2]))?.choices, [1, 0]);
   });

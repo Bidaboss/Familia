@@ -1368,6 +1368,7 @@ Un adulte pose une question à toute la famille ou aux membres qu'il coche : « 
 | `answers` | liste de `yes`, `maybe`, `no` (ou `null`) | Coup de main : une seule réponse, `yes` (« Je peux ») ou `no`. Sondage de date : une réponse par date, dans l'ordre. `null` : date ajoutée ou changée depuis le vote (« Modifier le sondage », récit 127, écrit par le serveur seulement) |
 | `choices` | liste d'entiers | Choix libre : les rangs choisis (un seul si `multiple` est faux) |
 | `votedBy` | `memberId` | Le membre lui-même, ou l'adulte qui répond pour son enfant |
+| `out` | `true` | « Pas concerné » (17/12) : à la place de `answers` ou `choices`, un enfant seulement (jamais un adulte ni un coup de main). Il n'est plus attendu et ne compte ni dans ceux qui ont répondu ni dans le total. `remapVotes` le laisse tel quel |
 | `updatedAt` | horodatage serveur | |
 
 Droits :
