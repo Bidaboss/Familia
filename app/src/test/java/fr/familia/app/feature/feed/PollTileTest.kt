@@ -84,7 +84,7 @@ class PollTileTest {
     fun `its author has the three dots, to modify, end or delete`() {
         show(FakePolls(listOf(choice)), choice, me = TestFamily.adult)
         compose.onNodeWithContentDescription("Options de la publication").performClick()
-        compose.onNodeWithText("✏️ Modifier le sondage").assertIsDisplayed()
-        compose.onNodeWithText("🗑️ Supprimer le sondage").assertIsDisplayed()
+        compose.onNodeWithText("Modifier le sondage", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Supprimer le sondage", substring = true).assertIsDisplayed()
     }
 }

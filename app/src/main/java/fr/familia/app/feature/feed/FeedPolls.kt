@@ -23,11 +23,9 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,7 +50,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
 import fr.familia.app.core.data.FAMILY_ZONE
@@ -67,6 +64,8 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.AppMessages
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.polls.canManagePoll
@@ -278,11 +277,11 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
 
 private enum class PollConfirm { Close, Delete }
 
-private val TagBackground = Color(0xFFF6E7CF)
-private val TagInk = Color(0xFF7A4A1E)
-private val ResultFill = Color(0xFFF6E2D2)
-private val MineFill = Color(0xFFF0CDB4)
-private val MaybeColor = Color(0xFF8A5E0A)
+// Only colors of Fam (no color written by hand outside the theme).
+private val TagBackground = Fam.Sand
+private val TagInk = Fam.Ink
+private val ResultFill = Fam.Sand
+private val MineFill = Fam.AccentPale
 private val DayShort = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 
 /** « 🗳️ Choix libre », « Plusieurs réponses », « ⏳ jusqu'au 21 déc. » or « Terminé ». */
@@ -405,7 +404,7 @@ private fun DateRow(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier.widthIn(min = 48.dp).clip(FamRadius.SmallShape).background(if (chosen) Fam.Success else Fam.Ink).padding(horizontal = 6.dp, vertical = 4.dp),
             ) {
-                Text(day.format(DayShort).trimEnd('.').uppercase(Locale.FRANCE), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.ExtraBold)
+                Text(day.format(DayShort).trimEnd('.').uppercase(Locale.FRANCE), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
                 Text("${day.dayOfMonth}", color = Color.White, fontSize = FamSize.Figure, fontWeight = FontWeight.Black)
             }
             Column(Modifier.weight(1f).padding(start = 2.dp)) {
@@ -415,7 +414,7 @@ private fun DateRow(
             }
             if (enabled || answer != null) {
                 AnswerRound("✓", stringResource(R.string.feed_poll_yes), Fam.Success, answer == DateAnswer.Yes, enabled) { onAnswer(DateAnswer.Yes) }
-                AnswerRound("?", stringResource(R.string.feed_poll_maybe), MaybeColor, answer == DateAnswer.Maybe, enabled) { onAnswer(DateAnswer.Maybe) }
+                AnswerRound("?", stringResource(R.string.feed_poll_maybe), Fam.Highlight, answer == DateAnswer.Maybe, enabled, ink = Fam.Ink) { onAnswer(DateAnswer.Maybe) }
                 AnswerRound("✕", stringResource(R.string.feed_poll_no), Fam.Danger, answer == DateAnswer.No, enabled) { onAnswer(DateAnswer.No) }
             }
         }
@@ -424,7 +423,7 @@ private fun DateRow(
 
 /** A round of 44 in a touch of 48: filled with [color] when it is my answer. */
 @Composable
-private fun AnswerRound(symbol: String, label: String, color: Color, on: Boolean, enabled: Boolean, onClick: () -> Unit) {
+private fun AnswerRound(symbol: String, label: String, color: Color, on: Boolean, enabled: Boolean, ink: Color = color, onClick: () -> Unit) {
     Box(
         contentAlignment = Alignment.Center,
         modifier = Modifier
@@ -445,7 +444,7 @@ private fun AnswerRound(symbol: String, label: String, color: Color, on: Boolean
                 .background(if (on) color else Fam.Surface)
                 .border(2.dp, if (on) color else Fam.Filet, CircleShape),
         ) {
-            Text(symbol, color = if (on) Color.White else color, fontSize = FamSize.Title, fontWeight = FontWeight.Black)
+            Text(symbol, color = if (on) (if (ink == color) Color.White else ink) else ink, fontSize = FamSize.Title, fontWeight = FontWeight.Black)
         }
     }
 }
@@ -460,20 +459,11 @@ private fun PollMenu(actions: PollMenuActions, onModify: () -> Unit, onClose: ()
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.feed_poll_menu_title), style = MaterialTheme.typography.titleLarge, color = Fam.Ink, modifier = Modifier.semantics { heading() })
-            if (actions.modify) MenuButton("✏️ " + stringResource(R.string.poll_modify_title), Fam.Ink, onModify)
-            if (actions.close) MenuButton("🏁 " + stringResource(R.string.poll_close), Fam.Ink, onClose)
-            if (actions.delete) MenuButton("🗑️ " + stringResource(R.string.poll_delete), MaterialTheme.colorScheme.error, onDelete)
+            if (actions.modify) FamButton(stringResource(R.string.poll_modify_title), onModify, Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary, leading = "✏️")
+            if (actions.close) FamButton(stringResource(R.string.poll_close), onClose, Modifier.fillMaxWidth(), kind = FamButtonKind.Secondary, leading = "🏁")
+            if (actions.delete) FamButton(stringResource(R.string.poll_delete), onDelete, Modifier.fillMaxWidth(), kind = FamButtonKind.Danger, leading = "🗑️")
         }
     }
-}
-
-@Composable
-private fun MenuButton(text: String, color: Color, onClick: () -> Unit) {
-    OutlinedButton(
-        onClick = onClick,
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Fam.Ink),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-    ) { Text(text, color = color) }
 }
 
 /** « Terminer le sondage ? » or « Supprimer ce sondage ? », the same words as the page of the poll. */
