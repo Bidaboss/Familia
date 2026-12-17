@@ -38,7 +38,7 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.feature.trips.list.animationsOff
+import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.feature.trips.map.backdropSheetShare
 
 /**
