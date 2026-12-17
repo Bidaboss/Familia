@@ -1,0 +1,81 @@
+package fr.familia.app.core.ui
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import fr.familia.app.R
+
+/**
+ * The window that asks before an action (audit design du 17/12, AUDIT-2), the same in every module:
+ * the title read as a heading by TalkBack, an optional [body], then [dismiss] (« Annuler ») and
+ * [confirm], both 56 dp high. [confirm] names the action (« Supprimer la photo », « Quitter sans
+ * enregistrer »), never « OK », « Oui » or « Confirmer » alone; with [danger] it is red, always for
+ * a deletion. [dismiss] null: a single button (a reminder that only says « Continuer »). [content]
+ * goes under the body (a field, a choice) when the window needs one.
+ */
+@Composable
+fun FamConfirmDialog(
+    title: String,
+    confirm: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    body: String? = null,
+    dismiss: String? = stringResource(R.string.action_cancel),
+    danger: Boolean = false,
+    confirmEnabled: Boolean = true,
+    content: (@Composable () -> Unit)? = null,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        title = { Text(title, modifier = Modifier.semantics { heading() }) },
+        text = when {
+            content != null -> {
+                {
+                    Column {
+                        if (body != null) Text(body)
+                        content()
+                    }
+                }
+            }
+            body != null -> { { Text(body) } }
+            else -> null
+        },
+        confirmButton = { FamDialogButton(confirm, onConfirm, danger = danger, enabled = confirmEnabled, strong = true) },
+        dismissButton = dismiss?.let { { FamDialogButton(it, onDismiss) } },
+    )
+}
+
+/**
+ * A button of a window, 56 dp high (AUDIT-2): for the windows that keep their own layout (a date or
+ * an hour to choose, several choices) and for [FamConfirmDialog]. [danger]: red, for a deletion.
+ */
+@Composable
+fun FamDialogButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    danger: Boolean = false,
+    enabled: Boolean = true,
+    strong: Boolean = false,
+) {
+    TextButton(
+        onClick = onClick,
+        enabled = enabled,
+        colors = if (danger) ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error) else ButtonDefaults.textButtonColors(),
+        modifier = modifier.heightIn(min = 56.dp),
+    ) {
+        Text(text, fontWeight = if (strong) FontWeight.Bold else null)
+    }
+}
