@@ -5,7 +5,11 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -58,6 +62,8 @@ sealed interface UpdateStep {
     /** Familia may not install apps yet: the setting is opened once, then the update goes on. */
     data class AskPermission(val update: AppUpdate) : UpdateStep
     data class Downloading(val progress: Float) : UpdateStep
+    /** Downloaded and checked while the member went on in the app: the band « Installer » waits. */
+    data class Downloaded(val update: AppUpdate, val file: File) : UpdateStep
     /** The download, the checks or the install failed: the Drive folder is offered instead. */
     data class Failed(val update: AppUpdate) : UpdateStep
 }
@@ -72,7 +78,24 @@ class InAppUpdater internal constructor(private val context: Context, private va
     var step: UpdateStep by mutableStateOf(UpdateStep.Idle)
         private set
 
+    /**
+     * « Continuer dans l'appli » (maquette mise-a-jour v2, C): the dialog is closed, the download goes
+     * on in the scope of the app, the ring of my photo shows it, and the band « Installer » ends it.
+     */
+    var inBackground: Boolean by mutableStateOf(false)
+        private set
+
     fun start(update: AppUpdate) {
+        when (step) {
+            // Already on its way: « Mettre à jour » shows the dialog again.
+            is UpdateStep.Downloading -> {
+                inBackground = false
+                return
+            }
+            is UpdateStep.Downloaded -> return installDownloaded()
+            else -> Unit
+        }
+        inBackground = false
         val apk = update.apk
         if (apk == null) {
             openDownload(context, update.downloadUrl)
@@ -96,12 +119,36 @@ class InAppUpdater internal constructor(private val context: Context, private va
                             step = UpdateStep.Downloading(progress)
                         }
                     }
-                    ApkInstaller.install(context, file)
                 }
+                if (inBackground) {
+                    step = UpdateStep.Downloaded(update, file)
+                    return@launch
+                }
+                withContext(Dispatchers.IO) { ApkInstaller.install(context, file) }
                 step = UpdateStep.Idle
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 step = UpdateStep.Failed(update)
+            }
+        }
+    }
+
+    /** « Continuer dans l'appli »: closes the dialog, the download goes on. */
+    fun continueInApp() {
+        if (step is UpdateStep.Downloading) inBackground = true
+    }
+
+    /** « Installer » of the band: hands the downloaded file to Android's installer. */
+    fun installDownloaded() {
+        val ready = step as? UpdateStep.Downloaded ?: return
+        inBackground = false
+        step = UpdateStep.Idle
+        scope.launch {
+            try {
+                withContext(Dispatchers.IO) { ApkInstaller.install(context, ready.file) }
+            } catch (e: Exception) {
+                if (e is kotlinx.coroutines.CancellationException) throw e
+                step = UpdateStep.Failed(ready.update)
             }
         }
     }
@@ -125,6 +172,7 @@ class InAppUpdater internal constructor(private val context: Context, private va
     }
 
     fun dismiss() {
+        inBackground = false
         step = UpdateStep.Idle
     }
 }
@@ -173,7 +221,8 @@ fun InAppUpdateDialogs(
                 }
             },
         )
-        is UpdateStep.Downloading -> AlertDialog(
+        is UpdateStep.Downloaded -> Unit
+        is UpdateStep.Downloading -> if (!updater.inBackground) AlertDialog(
             onDismissRequest = {},
             properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
             title = {
@@ -182,7 +231,7 @@ fun InAppUpdateDialogs(
                     style = TextStyle(fontFamily = titleFontFamily, fontWeight = FontWeight.SemiBold, fontSize = FamSize.Heading),
                 )
             },
-            text = { DownloadingContent(step.progress, family, me, photoRepository) },
+            text = { DownloadingContent(step.progress, family, me, photoRepository, onContinue = updater::continueInApp) },
             confirmButton = {},
         )
         is UpdateStep.Failed -> AlertDialog(
@@ -208,7 +257,13 @@ fun InAppUpdateDialogs(
  * line, the round of the family, the real percentage and its bar, then what Android asks next.
  */
 @Composable
-private fun DownloadingContent(progress: Float, family: Family?, me: Member?, photoRepository: MemberPhotoRepository?) {
+private fun DownloadingContent(
+    progress: Float,
+    family: Family?,
+    me: Member?,
+    photoRepository: MemberPhotoRepository?,
+    onContinue: () -> Unit,
+) {
     val photos by rememberMemberPhotos(photoRepository)
     val percent = (progress * 100).toInt()
     val read = stringResource(R.string.update_downloading_progress, percent)
@@ -245,5 +300,14 @@ private fun DownloadingContent(progress: Float, family: Family?, me: Member?, ph
             style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note),
             modifier = Modifier.fillMaxWidth(),
         )
+        // Maquette mise-a-jour v2 (C): the download goes on while the member uses the app.
+        OutlinedButton(
+            onClick = onContinue,
+            border = BorderStroke(1.5.dp, Color(0xFF8A847C)),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(top = 4.dp),
+        ) {
+            Text(stringResource(R.string.update_continue_in_app), textAlign = TextAlign.Center, fontWeight = FontWeight.Bold)
+        }
     }
 }

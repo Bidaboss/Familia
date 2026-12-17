@@ -59,6 +59,8 @@ import fr.familia.app.core.whatsnew.WhatsNewRoute
 import fr.familia.app.core.whatsnew.WhatsNewTarget
 import fr.familia.app.feature.update.LocalUpdateOffer
 import fr.familia.app.feature.update.updateChanges
+import fr.familia.app.feature.update.UpdateReadyBanner
+import fr.familia.app.feature.update.UpdateStep
 import fr.familia.app.feature.update.UpdatePreferences
 import fr.familia.app.feature.update.UpdateSheet
 import fr.familia.app.feature.update.shouldShowUpdateSheet
@@ -981,6 +983,15 @@ fun FamiliaApp(
                         changes = changes,
                         onUpdate = { seen(); updater.start(sheetUpdate) },
                         onLater = seen,
+                    )
+                }
+                // Downloaded while the member went on in the app (maquette mise-a-jour v2, C bis): just above the tabs.
+                if (onTab && updater.step is UpdateStep.Downloaded) {
+                    UpdateReadyBanner(
+                        onInstall = updater::installDownloaded,
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(start = 12.dp, end = 12.dp, bottom = 12.dp),
                     )
                 }
                 TapGuardWhileNavigating(navController)
