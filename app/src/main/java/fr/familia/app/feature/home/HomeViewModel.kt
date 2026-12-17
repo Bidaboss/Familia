@@ -126,20 +126,20 @@ class HomeViewModel(
     /** A card that cannot load shows nothing, and the others still show. */
     private val _answerFailed = MutableStateFlow(false)
 
-    /** Set when an answer from the Accueil (« J'y vais » / « Non ») did not reach the server. */
+    /** Set when an answer from the Accueil (« Je viens » · « Peut-être » · « Non ») did not reach the server. */
     val answerFailed: StateFlow<Boolean> = _answerFailed.asStateFlow()
 
     /**
      * My own answer to an event, straight from « À faire » (R1 bis). The card leaves the list once
      * the answer is read back, as if it was given on the event.
      */
-    fun answer(eventId: String, going: Boolean) {
+    fun answer(eventId: String, status: RsvpStatus) {
         val repo = rsvps ?: return
         viewModelScope.launch {
             try {
                 // Offline, the write waits in the cache and is sent later: not a failure.
                 withTimeoutOrNull(ANSWER_TIMEOUT_MILLIS) {
-                    repo.setRsvp(eventId, currentMemberId, if (going) RsvpStatus.Yes else RsvpStatus.No, answeredBy = currentMemberId)
+                    repo.setRsvp(eventId, currentMemberId, status, answeredBy = currentMemberId)
                 }
             } catch (e: CancellationException) {
                 throw e

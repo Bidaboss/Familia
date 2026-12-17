@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.ui.form.RsvpChoices
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
@@ -115,7 +116,7 @@ fun isForMe(event: Event, meId: String): Boolean =
 /**
  * The day the card shows. An event dated more than a year ago is an anniversary typed with its first
  * date (« Anniversaire de … » on the birth date, retour d'essai 20/11): it shows its next return,
- * and « J'y vais » stays hidden since the event itself is past.
+ * and « Je viens » stays hidden since the event itself is past.
  */
 fun feedEventDay(event: Event, today: LocalDate): LocalDate =
     if (event.date.isBefore(today.minusYears(1))) nextBirthday(event.date, today) else event.date
@@ -125,7 +126,7 @@ fun feedEventDay(event: Event, today: LocalDate): LocalDate =
 
 class EventFeedCard(
     val event: Event,
-    /** I have not answered yet: « J'y vais » shows while the event is to come. */
+    /** I have not answered yet: « Je viens » shows while the event is to come. */
     val canAnswer: Boolean,
     private val rsvps: RsvpRepository?,
     private val comments: EventCommentRepository?,
@@ -163,18 +164,19 @@ class EventFeedCard(
                 modifier = Modifier.padding(top = 4.dp),
             )
             if (canAnswer && !answered && !context.readOnly && rsvps != null && !event.date.isBefore(context.today)) {
-                GazetteAnswer("👍 " + stringResource(R.string.feed_event_going), Modifier.padding(top = 8.dp)) {
+                // AUDIT-3 (17/12): « Je viens » · « Peut-être » · « Non », the buttons of the page of the event.
+                RsvpChoices(null, modifier = Modifier.padding(top = 8.dp), onChoose = { status ->
                     answered = true
                     scope.launch {
                         try {
-                            rsvps.setRsvp(event.id, context.me.id, RsvpStatus.Yes, context.me.id)
+                            rsvps.setRsvp(event.id, context.me.id, status, context.me.id)
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
                             answered = false
                         }
                     }
-                }
+                })
             }
         }
     }

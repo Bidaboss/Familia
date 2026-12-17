@@ -1,5 +1,7 @@
 package fr.familia.app.feature.home
 
+import fr.familia.app.core.ui.form.RsvpChoices
+import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.PhotoSectionShadow
@@ -42,7 +44,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -96,7 +97,7 @@ internal fun toneColors(tone: DayTone): ToneColors = when (tone) {
 
 /** What the new Accueil opens, beside [HomeActions]. */
 class HomeR1bisActions(
-    val onAnswer: (eventId: String, going: Boolean) -> Unit = { _, _ -> },
+    val onAnswer: (eventId: String, status: RsvpStatus) -> Unit = { _, _ -> },
     val onOpenAll: () -> Unit = {},
 )
 
@@ -512,7 +513,7 @@ internal fun DayLine(item: DayItem, actions: HomeActions) {
     }
 }
 
-/** A card of « À faire » with its buttons right on it (§2.4), 48 dp each. */
+/** A card of « À faire » with its buttons right on it (§2.4), 56 dp each. */
 @Composable
 private fun TodoR1Card(todo: HomeTodo, today: LocalDate, actions: HomeActions, r1: HomeR1bisActions) {
     when (todo) {
@@ -521,12 +522,8 @@ private fun TodoR1Card(todo: HomeTodo, today: LocalDate, actions: HomeActions, r
             detail = todo.event.time?.let { "${dayShortLabel(todo.event.date, today)} · ${formatTime(it)}" } ?: dayShortLabel(todo.event.date, today),
             onOpen = { actions.onOpenEvent(todo.event.id) },
         ) {
-            FilledTonalButton(onClick = { r1.onAnswer(todo.event.id, true) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.home_r1_going))
-            }
-            OutlinedButton(onClick = { r1.onAnswer(todo.event.id, false) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.home_r1_not_going))
-            }
+            // AUDIT-3 (17/12): « Je viens » · « Peut-être » · « Non », the buttons of the page of the event.
+            RsvpChoices(null, onChoose = { r1.onAnswer(todo.event.id, it) })
         }
         is HomeTodo.Vote -> TodoShell(
             title = todo.poll.question,
