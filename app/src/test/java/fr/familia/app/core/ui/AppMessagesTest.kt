@@ -46,7 +46,7 @@ class AppMessagesTest {
         compose.waitForIdle()
         compose.runOnIdle { AppMessages.say("C'est enregistré") }
         compose.waitForIdle()
-        compose.runOnIdle { assertEquals("C’est enregistré", app.currentSnackbarData?.visuals?.message) }
+        compose.runOnIdle { assertEquals("C'est enregistré", app.currentSnackbarData?.visuals?.message) }
     }
 
     @Test
