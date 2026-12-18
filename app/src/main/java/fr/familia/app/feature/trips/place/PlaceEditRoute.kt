@@ -65,7 +65,19 @@ fun PlaceEditRoute(
     var searching by rememberSaveable { mutableStateOf(placeId == null && presetName == null && kind != TripPlaceKind.Excursion) }
     var chosen by rememberSaveable { mutableStateOf(placeId != null || presetName != null) }
     val editing = state as? PlaceEditUiState.Editing
-    if (searching && editing != null && editing.canEdit) {
+    if (searching && state == PlaceEditUiState.Loading && kind != null) {
+        // VOB-25: the search opens at once, full page, its skeleton waiting for the destination;
+        // no sheet over the map first, then a jump to the page.
+        PlaceSearchScreen(
+            state = PlaceSearchUiState(kind = kind),
+            destination = null,
+            onType = {},
+            onRetry = {},
+            onChoose = {},
+            onChooseTyped = {},
+            onBack = onDone,
+        )
+    } else if (searching && editing != null && editing.canEdit) {
         val search: PlaceSearchViewModel = viewModel(
             key = "place_search",
             factory = viewModelFactory {

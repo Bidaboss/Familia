@@ -2,7 +2,13 @@ package fr.familia.app.feature.trips.place
 
 import androidx.activity.compose.BackHandler
 import fr.familia.app.core.ui.elidedStringResource
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,30 +25,41 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.place.FoundPlace
-import fr.familia.app.core.place.PLACE_SEARCH_RADIUS
 import fr.familia.app.core.place.SearchFailure
 import fr.familia.app.core.place.distanceLabel
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripFormScaffold
 import fr.familia.app.feature.trips.TripSearchField
@@ -62,7 +79,8 @@ import fr.familia.app.core.theme.FamRadius
 @Composable
 fun PlaceSearchScreen(
     state: PlaceSearchUiState,
-    destination: String,
+    /** Null while the destination is still read (VOB-25): the page opens at once, the line comes after. */
+    destination: String?,
     onType: (String) -> Unit,
     onRetry: () -> Unit,
     onChoose: (FoundPlace) -> Unit,
@@ -99,13 +117,15 @@ fun PlaceSearchScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             TripSearchField(label = stringResource(R.string.place_search_field), value = state.text, onValueChange = onType)
-            SkyHint(
-                if (destination.isEmpty()) {
-                    stringResource(R.string.place_search_hint_nowhere)
-                } else {
-                    elidedStringResource(R.string.place_search_hint, PLACE_SEARCH_RADIUS / 1000, destination)
-                },
-            )
+            if (destination != null) {
+                SkyHint(
+                    if (destination.isEmpty()) {
+                        stringResource(R.string.place_search_hint_nowhere)
+                    } else {
+                        elidedStringResource(R.string.place_search_hint, destination)
+                    },
+                )
+            }
 
             val typed = state.text.trim()
             if (typed.isNotEmpty()) {
@@ -117,13 +137,11 @@ fun PlaceSearchScreen(
                 )
             }
 
+            if (state.searching || state.results == PlaceSearchResults.Loading) {
+                SearchWaitLine(state, destination, onRetry)
+            }
             when (val results = state.results) {
-                PlaceSearchResults.Loading -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    repeat(3) {
-                        Box(Modifier.fillMaxWidth().height(56.dp).clip(FamRadius.CardShape).background(Color.White.copy(alpha = 0.6f)))
-                    }
-                    SkyHint(stringResource(R.string.place_search_loading))
-                }
+                PlaceSearchResults.Loading -> SearchSkeleton()
                 PlaceSearchResults.NoPoint -> SkyHint(stringResource(R.string.place_search_no_point))
                 is PlaceSearchResults.Failed -> Column {
                     SkyHint(stringResource(failureText(results.cause)))
@@ -136,14 +154,27 @@ fun PlaceSearchScreen(
                 is PlaceSearchResults.Found -> if (results.places.isEmpty()) {
                     SkyHint(stringResource(if (typed.isEmpty()) R.string.place_search_none_around else R.string.place_search_none))
                 } else {
-                    results.places.forEach { place ->
-                        val distance = distanceLabel(place.meters)
-                        SearchRow(
-                            icon = placeKindIcon(state.kind),
-                            title = place.name,
-                            detail = listOfNotNull(place.genre, distance, place.address).joinToString(" · "),
-                            onClick = { onChoose(place) },
+                    // A new question on its way: the places found stay, paler, under a thin bar (VOB-01).
+                    if (state.searching) {
+                        LinearProgressIndicator(
+                            color = TripPathColors.Ink,
+                            trackColor = Color.White,
+                            modifier = Modifier.fillMaxWidth().height(3.dp),
                         )
+                    }
+                    Column(
+                        Modifier.alpha(if (state.searching) 0.6f else 1f),
+                        verticalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        results.places.forEach { place ->
+                            val distance = distanceLabel(place.meters)
+                            SearchRow(
+                                icon = placeKindIcon(state.kind),
+                                title = place.name,
+                                detail = listOfNotNull(place.genre, distance, place.address).joinToString(" · "),
+                                onClick = { onChoose(place) },
+                            )
+                        }
                     }
                 }
             }
@@ -152,6 +183,71 @@ fun PlaceSearchScreen(
                 fontSize = FamSize.Note,
                 color = TripPathColors.InkSoft,
                 modifier = Modifier.padding(top = 8.dp, bottom = 8.dp),
+            )
+        }
+    }
+}
+
+/**
+ * What the search is doing, said aloud by TalkBack (VOB-01): « On cherche des restaurants autour
+ * de … », then past 4 s that it is long, then past 10 s « Réessayer » and the way out by the name.
+ */
+@Composable
+private fun SearchWaitLine(state: PlaceSearchUiState, destination: String?, onRetry: () -> Unit) {
+    val text = when {
+        state.wait != SearchWait.Short -> stringResource(R.string.place_search_long)
+        destination.isNullOrEmpty() -> stringResource(R.string.place_search_loading)
+        else -> elidedStringResource(
+            when (state.kind) {
+                TripPlaceKind.Lodging -> R.string.place_search_loading_lodging
+                TripPlaceKind.Restaurant -> R.string.place_search_loading_restaurant
+                TripPlaceKind.Spot, TripPlaceKind.Excursion -> R.string.place_search_loading_spot
+            },
+            destination,
+        )
+    }
+    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
+        Text(text, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold, color = TripPathColors.Ink)
+        if (state.wait == SearchWait.VeryLong) {
+            SkyHint(stringResource(R.string.place_search_stuck))
+            TextButton(
+                onClick = onRetry,
+                colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
+                modifier = Modifier.heightIn(min = 56.dp),
+            ) { Text(stringResource(R.string.action_retry), fontWeight = FontWeight.ExtraBold) }
+        }
+    }
+}
+
+/**
+ * Three lines of 72 dp that breathe (VOB-01): white, with a 1 dp edge, alpha 0.55 to 1 in 900 ms;
+ * still when the phone turned animations off. Before, white at 60 % on the sky could not be seen.
+ */
+@Composable
+private fun SearchSkeleton() {
+    val context = LocalContext.current
+    val still = LocalInspectionMode.current || remember { animationsOff(context) }
+    val alpha = if (still) {
+        1f
+    } else {
+        val breath = rememberInfiniteTransition(label = "placeSearch")
+        val value by breath.animateFloat(
+            initialValue = 0.55f,
+            targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(900), RepeatMode.Reverse),
+            label = "placeSearchAlpha",
+        )
+        value
+    }
+    Column(Modifier.clearAndSetSemantics { }.alpha(alpha), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        repeat(3) {
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(72.dp)
+                    .clip(FamRadius.CardShape)
+                    .background(Color.White)
+                    .border(1.dp, Fam.Edge, FamRadius.CardShape),
             )
         }
     }

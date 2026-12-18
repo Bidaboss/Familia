@@ -139,6 +139,16 @@ internal object VoyageScreens {
         // Règle 20: the search of each kind, with places found, a typed name and no answer.
         screen("a restaurant, with « Choisir un autre »") { PlaceEditScreen(previewPlaceEditState(), {}, {}, {}, {}, onSearch = {}) },
         screen("the search of a restaurant") { PlaceSearchScreen(previewPlaceSearchState(), "Ajaccio", {}, {}, {}, {}, {}) },
+        // VOB-01: a wait explained, then « Réessayer »; the places kept while a new question goes.
+        screen("the search of a restaurant, a long wait") {
+            PlaceSearchScreen(
+                previewPlaceSearchState(results = PlaceSearchResults.Loading).copy(searching = true, wait = fr.familia.app.feature.trips.place.SearchWait.VeryLong),
+                "Ajaccio", {}, {}, {}, {}, {},
+            )
+        },
+        screen("the search of a restaurant, asking again") {
+            PlaceSearchScreen(previewPlaceSearchState(text = "pi").copy(searching = true), "Ajaccio", {}, {}, {}, {}, {})
+        },
         screen("the search of a spot, no answer") {
             PlaceSearchScreen(previewPlaceSearchState(kind = TripPlaceKind.Spot, text = "plage", results = PlaceSearchResults.Failed(fr.familia.app.core.place.SearchFailure.Busy)), "Ajaccio", {}, {}, {}, {}, {})
         },

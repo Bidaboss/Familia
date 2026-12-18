@@ -4621,11 +4621,16 @@
     <string name="place_search_restaurant">Trouver un restaurant</string>
     <string name="place_search_spot">Trouver un spot</string>
     <string name="place_search_field">Nom ou mot (pizza, plage, camping…)</string>
-    <string name="place_search_hint">Autour de %2$s (%1$d km), les plus proches d’abord.</string>
+    <string name="place_search_hint">Autour de %1$s, les plus proches d’abord.</string>
     <string name="place_search_hint_nowhere">Autour de la destination, les plus proches d’abord.</string>
     <string name="place_search_add_typed">Ajouter « %1$s »</string>
     <string name="place_search_add_typed_hint">Il n’est pas dans la liste : tu l’ajoutes avec ce nom.</string>
     <string name="place_search_loading">On cherche autour de la destination…</string>
+    <string name="place_search_loading_lodging">On cherche des hébergements autour de %1$s…</string>
+    <string name="place_search_loading_restaurant">On cherche des restaurants autour de %1$s…</string>
+    <string name="place_search_loading_spot">On cherche des lieux à voir autour de %1$s…</string>
+    <string name="place_search_long">C’est un peu long : OpenStreetMap répond lentement.</string>
+    <string name="place_search_stuck">Tu peux réessayer, ou écrire le nom puis toucher « Ajouter ».</string>
     <string name="place_search_no_point">Cette destination n’a pas de point sur la carte : écris le nom du lieu puis touche « Ajouter ».</string>
     <string name="place_search_failed">OpenStreetMap n’a pas pu répondre à cette demande. Réessaie, ou écris le nom puis touche « Ajouter ».</string>
     <string name="place_search_failed_offline">Le téléphone n’arrive pas à joindre OpenStreetMap : pas de réseau, ou un Wi-Fi qui demande de se connecter ou qui bloque ce site. Réessaie, ou écris le nom puis touche « Ajouter ».</string>

@@ -33,7 +33,29 @@ data class PlaceSearchUiState(
     val kind: TripPlaceKind,
     val text: String = "",
     val results: PlaceSearchResults = PlaceSearchResults.Loading,
+    /**
+     * A question is on its way (VOB-01). The places found before stay shown, paler, under a thin
+     * bar: a key typed never empties the list.
+     */
+    val searching: Boolean = false,
+    /** How long the question has waited: the screen explains past 4 s, offers « Réessayer » past 10 s. */
+    val wait: SearchWait = SearchWait.Short,
 )
+
+/** How long a search has been waiting (VOB-01). */
+enum class SearchWait {
+    Short,
+
+    /** Past [SLOW_SEARCH_MS]: « C'est un peu long… ». */
+    Long,
+
+    /** Past [STUCK_SEARCH_MS]: « Réessayer », and the way out « Écris le nom puis touche Ajouter ». */
+    VeryLong,
+}
+
+/** When the screen says the search is long, then offers to try again (VOB-01). */
+const val SLOW_SEARCH_MS = 4_000L
+const val STUCK_SEARCH_MS = 10_000L
 
 /**
  * The search dedicated to each kind of place (récit 103, règle 20): the named accommodations,
@@ -55,6 +77,7 @@ class PlaceSearchViewModel(
     val uiState: StateFlow<PlaceSearchUiState> = _uiState.asStateFlow()
 
     private var job: Job? = null
+    private var clock: Job? = null
 
     init {
         run(wait = false)
@@ -80,14 +103,24 @@ class PlaceSearchViewModel(
             return
         }
         val state = _uiState.value
-        _uiState.value = state.copy(results = PlaceSearchResults.Loading)
+        // The places already found stay (VOB-01); anything else becomes the skeleton.
+        val kept = state.results.takeIf { it is PlaceSearchResults.Found } ?: PlaceSearchResults.Loading
+        _uiState.value = state.copy(results = kept, searching = true, wait = SearchWait.Short)
+        clock?.cancel()
+        clock = viewModelScope.launch {
+            delay(SLOW_SEARCH_MS)
+            _uiState.value = _uiState.value.copy(wait = SearchWait.Long)
+            delay(STUCK_SEARCH_MS - SLOW_SEARCH_MS)
+            _uiState.value = _uiState.value.copy(wait = SearchWait.VeryLong)
+        }
         job = viewModelScope.launch {
             if (wait) delay(waitMillis)
             val results = when (val answer = service.search(lat, lng, state.kind, state.text.trim())) {
                 is PlaceSearchAnswer.Found -> PlaceSearchResults.Found(answer.places)
                 is PlaceSearchAnswer.Failed -> PlaceSearchResults.Failed(answer.cause)
             }
-            _uiState.value = _uiState.value.copy(results = results)
+            clock?.cancel()
+            _uiState.value = _uiState.value.copy(results = results, searching = false, wait = SearchWait.Short)
         }
     }
 
