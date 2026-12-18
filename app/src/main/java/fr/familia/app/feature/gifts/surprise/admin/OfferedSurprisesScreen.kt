@@ -47,7 +47,6 @@ import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.creamGlass
-import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import java.time.Instant
@@ -137,7 +136,6 @@ fun OfferedSurprisesScreen(
 /** One surprise in its glass card: 🎁 in a pale round, the title, for whom and when, then « Annuler ». */
 @Composable
 private fun OfferedCard(surprise: OfferedSurprise, onCancel: () -> Unit) {
-    val large = isLargeText()
     Column(Modifier.fillMaxWidth().creamGlass().padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         GlassInk {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -170,10 +168,6 @@ private fun OfferedCard(surprise: OfferedSurprise, onCancel: () -> Unit) {
                         )
                     }
                 }
-                if (!surprise.cancelAsked && !large) {
-                    Spacer(Modifier.width(10.dp))
-                    GlassButton(stringResource(R.string.offered_surprises_cancel_short), onClick = onCancel, strong = true)
-                }
             }
             if (surprise.cancelAsked) {
                 Text(
@@ -182,9 +176,9 @@ private fun OfferedCard(surprise: OfferedSurprise, onCancel: () -> Unit) {
                     style = MaterialTheme.typography.bodySmall,
                     color = GlassColors.Warning,
                 )
-            } else if (large) {
-                // Large text: the button on its own line, so no word is cut in two.
-                GlassButton(stringResource(R.string.offered_surprises_cancel_short), onClick = onCancel, strong = true, modifier = Modifier.fillMaxWidth())
+            } else {
+                // Always on its own line, the whole width: beside the words it squeezed the dates (AUDIT-25, CAD-34).
+                GlassButton(stringResource(R.string.offered_surprises_cancel), onClick = onCancel, strong = true, modifier = Modifier.fillMaxWidth())
             }
         }
     }

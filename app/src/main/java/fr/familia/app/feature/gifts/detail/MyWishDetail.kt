@@ -84,8 +84,9 @@ internal fun MyWishDetail(
             Surface(shape = CircleShape, color = Color.White, contentColor = WishLook.Ink, border = BorderStroke(1.dp, WishLook.Edge)) {
                 BackButton(onClick = onBack)
             }
+            // « Mon envie », not the title again: cut by « … » here, it is whole just below (AUDIT-25, CAD-48).
             Text(
-                item.title,
+                stringResource(R.string.my_wish_bar_title),
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.ExtraBold,
                 textAlign = TextAlign.Center,

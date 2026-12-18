@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.surprise
 
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.BorderStroke
@@ -242,17 +243,18 @@ private fun Pill(text: String, back: Color, text2: Color) {
 /** « 🎁 Je le prends » and, for an adult, « 👪 Cadeau commun ». */
 @Composable
 private fun TakeButtons(state: SurpriseUiState.Ready, row: ResultRow, actions: SurpriseActions) {
-    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // One under the other in large text (AUDIT-25, SideBySide).
+    SideBySide(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) { item ->
         OutlinedButton(
             onClick = { actions.onTakeAlone(row) },
             shape = FamRadius.LargeShape,
-            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+            modifier = item.heightIn(min = 56.dp),
         ) { Text("🎁 " + stringResource(R.string.surprise_take_alone), fontWeight = FontWeight.ExtraBold, color = Brown, textAlign = TextAlign.Center) }
         if (state.isAdult) {
             OutlinedButton(
                 onClick = { actions.onTakeTogether(row) },
                 shape = FamRadius.LargeShape,
-                modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                modifier = item.heightIn(min = 56.dp),
             ) { Text("👪 " + stringResource(R.string.surprise_take_together), fontWeight = FontWeight.ExtraBold, color = Brown, textAlign = TextAlign.Center) }
         }
     }
