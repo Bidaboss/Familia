@@ -374,12 +374,24 @@ fun TripSatelliteMap(
                         applied[0] = look; applied[1] = tilted; applied[3] = selected; applied[4] = photoMarkers.toMap()
                         map.gestures.addOnMapClickListener(
                             OnMapClickListener { point ->
+                                // AUDIT-30 (VOA-02): a square of 56 dp around the finger, not the drawn round of 26 dp;
+                                // the nearest step in it is chosen, and only an empty square lowers the sheet.
+                                val at = map.mapboxMap.pixelForCoordinate(point)
+                                val half = TOUCH_HALF_DP * density
                                 map.mapboxMap.queryRenderedFeatures(
-                                    RenderedQueryGeometry(map.mapboxMap.pixelForCoordinate(point)),
+                                    RenderedQueryGeometry(com.mapbox.maps.ScreenBox(com.mapbox.maps.ScreenCoordinate(at.x - half, at.y - half), com.mapbox.maps.ScreenCoordinate(at.x + half, at.y + half))),
                                     RenderedQueryOptions(listOf("home-steps-dots", "home-done-dots", "home-next-dot", "home-cluster", "home-photo-icons", "home-next-photo-icon"), null),
                                 ) { result ->
-                                    val feature = result.value?.firstOrNull()?.queriedFeature?.feature
-                                    val index = feature?.getNumberProperty("i")?.toInt()
+                                    val found = result.value.orEmpty().map { it.queriedFeature.feature }
+                                    val nearest = found
+                                        .mapNotNull { f -> f.getNumberProperty("i")?.toInt()?.takeIf { it in points.indices } }
+                                        .distinct()
+                                        .minByOrNull { i ->
+                                            val p = map.mapboxMap.pixelForCoordinate(points[i].toPoint())
+                                            (p.x - at.x) * (p.x - at.x) + (p.y - at.y) * (p.y - at.y)
+                                        }
+                                    val feature = if (nearest != null) null else found.firstOrNull { it.hasProperty("point_count") }
+                                    val index = nearest
                                     when {
                                         feature?.hasProperty("point_count") == true -> map.camera.easeTo(
                                             CameraOptions.Builder().center(point).zoom(map.mapboxMap.cameraState.zoom + 2.0).build(),
@@ -749,3 +761,6 @@ private fun putEsriImagery(style: Style) {
     }
     rasters.forEach { style.setStyleLayerProperty(it.id, "visibility", com.mapbox.bindgen.Value("none")) }
 }
+
+/** AUDIT-30 (VOA-02): half the side of the square looked at around a touch on the map: 56 dp in all. */
+internal const val TOUCH_HALF_DP = 28.0

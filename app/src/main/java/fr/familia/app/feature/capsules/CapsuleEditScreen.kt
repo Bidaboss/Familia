@@ -1,5 +1,6 @@
 package fr.familia.app.feature.capsules
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -123,9 +124,31 @@ fun CapsuleEditScreen(state: CapsuleEditUiState, actions: CapsuleEditActions, on
     val onDay = editing?.step == CapsuleStep.Day
     // On the day, « ← » goes back to the message, which is kept.
     BackHandler(enabled = onDay && editing?.isSaving == false) { actions.onPrevious() }
+    // On the message, a capsule begun is asked before it is lost (audit du 18/12, CAD-02).
+    val form = editing?.form
+    val begun = !onDay && form != null && (form.text.isNotBlank() || form.photos.isNotEmpty() || form.recipientIds.isNotEmpty())
+    var confirmLeave by rememberSaveable { mutableStateOf(false) }
+    BackHandler(enabled = begun && editing?.isSaving == false) { confirmLeave = true }
+    if (confirmLeave) {
+        FamConfirmDialog(
+            title = stringResource(R.string.capsule_leave_title),
+            body = stringResource(R.string.capsule_leave_body),
+            confirm = stringResource(R.string.dialog_leave_discard),
+            dismiss = stringResource(R.string.capsule_leave_keep),
+            danger = true,
+            onConfirm = { confirmLeave = false; onBack() },
+            onDismiss = { confirmLeave = false },
+        )
+    }
     GlassPage(
         title = stringResource(R.string.capsules_add),
-        onBack = { if (onDay) actions.onPrevious() else onBack() },
+        onBack = {
+            when {
+                onDay -> actions.onPrevious()
+                begun -> confirmLeave = true
+                else -> onBack()
+            }
+        },
         actions = { HelpButton(ScreenHelp.Capsules) },
         bottomBar = {
             if (editing != null) {
