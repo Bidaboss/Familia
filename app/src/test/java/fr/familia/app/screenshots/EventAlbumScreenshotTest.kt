@@ -2,7 +2,13 @@ package fr.familia.app.screenshots
 
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performScrollTo
 import com.github.takahirom.roborazzi.captureRoboImage
+import org.junit.Rule
 import fr.familia.app.core.album.AlbumPhotosSection
 import fr.familia.app.core.album.PhotoActions
 import fr.familia.app.core.album.previewAlbumPhotos
@@ -41,9 +47,22 @@ class EventAlbumScreenshotTest {
     @Config(fontScale = 2f)
     fun eventAlbumFontScale200() = capture("evenement_album_police_200", content = event)
 
+    @Test
+    @Config(fontScale = 1.3f)
+    fun eventAlbumFontScale130() = capture("evenement_album_police_130", content = event)
+
+    @get:Rule
+    val compose = createComposeRule()
+
+    /**
+     * AUDIT-27 (PLA-22, 18/12): the section is under the fold of the event. Captured without scrolling,
+     * these captures showed only the top of the event, the same for « À apporter » and the album: the
+     * page is scrolled to the photos of the album (« Voir les 4 photos ») first.
+     */
     private fun capture(name: String, darkTheme: Boolean = false, content: @Composable () -> Unit) {
-        captureRoboImage("build/outputs/roborazzi/$name.png") {
-            FamiliaTheme(darkTheme = darkTheme) { content() }
-        }
+        compose.setContent { FamiliaTheme(darkTheme = darkTheme) { content() } }
+        compose.onAllNodesWithText("Voir les", substring = true).onFirst().performScrollTo()
+        compose.waitForIdle()
+        compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }
 }
