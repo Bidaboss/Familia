@@ -173,7 +173,7 @@ describe('against the emulator', () => {
   }
 
   beforeEach(async () => {
-    for (const c of ['members', 'gazettePosts', 'gazetteThreads', 'trips', 'helpRequests', 'quietQueue', 'whoIsIt', 'polls', 'gazetteReactNotices', 'notifyLog', 'burstQueue']) await db.recursiveDelete(db.collection(c));
+    for (const c of ['members', 'gazettePosts', 'gazetteThreads', 'trips', 'helpRequests', 'quietQueue', 'whoIsIt', 'polls', 'gazetteReactNotices', 'gazetteTileNotices', 'notifyLog', 'burstQueue']) await db.recursiveDelete(db.collection(c));
     for (const id of people) {
       await db.doc(`members/${id}`).set({ firstName: id, profile: 'adult', householdId: 'h1', parentIds: [] });
       await db.doc(`members/${id}/devices/phone-${id}`).set({});
