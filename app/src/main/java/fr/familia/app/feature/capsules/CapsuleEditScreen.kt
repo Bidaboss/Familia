@@ -443,7 +443,7 @@ private fun OpenDayButton(day: LocalDate?, first: LocalDate, last: LocalDate, en
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                     open = false
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
             },
             dismissButton = {
                 TextButton(onClick = { open = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }

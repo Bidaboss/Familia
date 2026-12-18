@@ -1,6 +1,7 @@
 package fr.familia.app.feature.members.admin
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.formatTime
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -11,14 +12,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -223,7 +224,7 @@ private fun ReadState(days: CustodyDays?) {
         readAt == null -> stringResource(R.string.custody_admin_not_read) to false
         else -> {
             val at = readAt.atZone(FAMILY_ZONE)
-            val time = at.format(TIME)
+            val time = formatTime(at.toLocalTime())
             val whenRead = if (at.toLocalDate() == today) {
                 stringResource(R.string.custody_admin_read_today, time)
             } else {
@@ -243,6 +244,5 @@ private fun ReadState(days: CustodyDays?) {
 
 internal fun readDay(date: LocalDate): String = date.format(DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE))
 
-private val TIME = DateTimeFormatter.ofPattern("H 'h' mm", Locale.FRANCE)
 private const val URL_MAX = 500
 private const val URL_HINT = "https://calendar.google.com/calendar/ical/…/basic.ics"

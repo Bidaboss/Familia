@@ -94,6 +94,7 @@ import fr.familia.app.feature.trips.joinNames
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.TripPageAction
 import fr.familia.app.feature.trips.detail.TripDetailUiState
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
 import kotlinx.coroutines.Dispatchers
@@ -109,6 +110,7 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.core.ui.ErrorState
 
 /** « Documents » of [tripId] (récit 105, règle 41), for those who go only. */
 @Composable
@@ -182,6 +184,9 @@ fun TripDocumentsRoute(container: AppContainer?, currentMember: Member, tripId: 
         canDelete = { document -> canDeleteDocument(document, currentMember, shown?.canManage == true) },
         people = people,
         meId = currentMember.id,
+        tripState = trip,
+        onRetryTrip = detail::retry,
+        onRetry = documents::retry,
         onShare = { document -> sharing = document },
         onAdd = { pick.launch(TripDocumentTypes) },
         onOpen = { document ->
@@ -262,6 +267,11 @@ fun TripDocumentsScreen(
     /** Sans réseau (récit 137); null: nothing said. */
     offline: OfflineLook? = null,
     onKeepOffline: () -> Unit = {},
+    /** The trip: until it is read, [allowed] is not known (VOB-05). */
+    tripState: TripDetailUiState? = null,
+    onRetryTrip: () -> Unit = {},
+    /** « Réessayer » when the documents failed to load. */
+    onRetry: () -> Unit = {},
 ) {
     var deleting by remember { mutableStateOf<TripDocument?>(null) }
     // Fiche F3: the light blue page, the rows in white, « Ajouter un document » the full button at the bottom.
@@ -276,6 +286,12 @@ fun TripDocumentsScreen(
         null
     }
     TripPage(title = stringResource(R.string.documents_title), onBack = onBack, action = action) {
+        // Whether this member goes is known only once the trip is read (VOB-05): until then, its
+        // skeleton or its error, never « réservés à ceux qui partent ».
+        if (tripState != null && tripState !is TripDetailUiState.Success) {
+            TripNotLoaded(tripState, onRetryTrip, onBack)
+            return@TripPage
+        }
         if (loading && allowed) {
             SkeletonList()
             return@TripPage
@@ -309,7 +325,7 @@ fun TripDocumentsScreen(
             }
             when (state) {
                 DocumentsState.Loading -> Unit
-                DocumentsState.Failed -> Text(stringResource(R.string.documents_failed), fontSize = FamSize.Body)
+                DocumentsState.Failed -> ErrorState(onRetry = onRetry, inCard = true, title = stringResource(R.string.documents_not_loaded))
                 is DocumentsState.Ready -> {
                     if (state.documents.isEmpty()) {
                         Text(stringResource(R.string.documents_empty), fontSize = FamSize.Body)

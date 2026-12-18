@@ -1,6 +1,7 @@
 package fr.familia.app.feature.gifts
 
 import fr.familia.app.feature.families.FamilyMark
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -334,7 +335,7 @@ private fun SoonRow(state: GiftsUiState.Success, birthday: Birthday, onOpenList:
     GiftCard(
         Modifier.fillMaxWidth().heightIn(min = 56.dp),
         onClick = { onOpenList(wishesFor(state, member.id)) },
-        onClickLabel = stringResource(R.string.gifts_v2_open_wishes, name),
+        onClickLabel = elidedStringResource(R.string.gifts_v2_open_wishes, name),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MemberAvatar(member, size = 48.dp)
@@ -342,7 +343,7 @@ private fun SoonRow(state: GiftsUiState.Success, birthday: Birthday, onOpenList:
                 Text(name, style = MaterialTheme.typography.titleMedium)
                 state.sections.firstOrNull { it.member.id == member.id }?.family?.let { FamilyMark(it) }
                 Text(
-                    stringResource(R.string.gifts_birthday_of, name),
+                    elidedStringResource(R.string.gifts_birthday_of, name),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -368,7 +369,7 @@ private fun SoonRow(state: GiftsUiState.Success, birthday: Birthday, onOpenList:
 private fun PersonRow(state: GiftsUiState.Success, section: GiftPersonSection, fresh: Int, onOpenList: (String) -> Unit) {
     val member = section.member
     val count = section.wishes?.let { state.wishPreviews[it.id]?.count } ?: 0
-    EdgedCard(memberColor(member), onClick = { onOpenList(wishesFor(state, member.id)) }, onClickLabel = stringResource(R.string.gifts_v2_open_wishes, member.firstName)) {
+    EdgedCard(memberColor(member), onClick = { onOpenList(wishesFor(state, member.id)) }, onClickLabel = elidedStringResource(R.string.gifts_v2_open_wishes, member.firstName)) {
         Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MemberAvatar(member, size = 48.dp)
             Column(Modifier.weight(1f)) {

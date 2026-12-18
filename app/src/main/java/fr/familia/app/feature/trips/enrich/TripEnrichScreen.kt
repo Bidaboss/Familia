@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.enrich
 
 import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.formatTime
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,12 +36,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -79,6 +80,7 @@ import fr.familia.app.feature.trips.TripPageCard
 import fr.familia.app.feature.trips.TripPageCheck
 import fr.familia.app.feature.trips.TripPageField
 import fr.familia.app.feature.trips.detail.TripDetailUiState
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.placeName
@@ -90,7 +92,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.ui.SkeletonList
 
 /** « Enrichir avec une IA » of [tripId] (récit 106), for those who go. */
 @Composable
@@ -125,6 +126,8 @@ fun TripEnrichRoute(container: AppContainer?, currentMember: Member, tripId: Str
         onToggle = enrich::toggle,
         onAdd = enrich::add,
         onBack = onBack,
+        tripState = trip,
+        onRetryTrip = detail::retry,
     )
 }
 
@@ -154,6 +157,9 @@ fun TripEnrichScreen(
     onAdd: () -> Unit,
     onBack: () -> Unit,
     startStep: EnrichStep = EnrichStep.Copy,
+    /** The trip while [loading]: its skeleton, its error or « plus disponible » (VOB-04). */
+    tripState: TripDetailUiState = TripDetailUiState.Loading,
+    onRetryTrip: () -> Unit = {},
 ) {
     var chosen by rememberSaveable { mutableStateOf(startStep) }
     var choosing by rememberSaveable { mutableStateOf(false) }
@@ -187,7 +193,7 @@ fun TripEnrichScreen(
         action = action,
     ) {
         if (loading) {
-            SkeletonList()
+            TripNotLoaded(tripState, onRetryTrip, onBack)
             return@TripPage
         }
         Column(
@@ -391,7 +397,7 @@ private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle:
                 Line(
                     title = stringResource(R.string.enrich_place, stringResource(kindLabel(place.kind)), place.name),
                     kind = place.kind,
-                    detail = listOfNotNull(place.address, place.arriveTime?.let { stringResource(R.string.enrich_at, it.format(HOUR)) }, place.note).joinToString(" · ").ifEmpty { null },
+                    detail = listOfNotNull(place.address, place.arriveTime?.let { stringResource(R.string.enrich_at, formatTime(it)) }, place.note).joinToString(" · ").ifEmpty { null },
                     checked = parentOn && placeKey(d, p) in state.ticked,
                     enabled = parentOn && !state.saving && state.added == null,
                     modifier = Modifier.padding(start = if (destination.isNew) 24.dp else 0.dp),
@@ -501,7 +507,6 @@ private val DoneGreen = Fam.Success
 private val DoneGreenText = Fam.Success
 private const val MAX_PROMPT_CHARS = 20_000
 
-private val HOUR: DateTimeFormatter = DateTimeFormatter.ofPattern("H 'h' mm", Locale.FRANCE)
 private val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
 
 private fun day(date: LocalDate?): String = date?.format(DAY).orEmpty()

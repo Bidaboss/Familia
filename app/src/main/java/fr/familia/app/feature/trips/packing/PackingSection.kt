@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.packing
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -110,7 +111,7 @@ fun PackingBags(state: PackingUiState, actions: PackingActions) {
                     modifier = Modifier.heightIn(min = 56.dp),
                     colors = ButtonDefaults.textButtonColors(contentColor = TripPathColors.Ink),
                 ) {
-                    Text(stringResource(R.string.action_ok))
+                    Text(stringResource(R.string.action_close))
                 }
             }
         }
@@ -127,7 +128,7 @@ internal fun BagCard(bag: BagUiState, actions: PackingActions) {
     val variant = TripPathColors.Ink.copy(alpha = 0.7f)
     // Fiche F3: the title in Fredoka over the white card of the lines, on the light blue page.
     Text(
-        if (bag.owner.isMe) stringResource(R.string.packing_my_bag) else stringResource(R.string.packing_bag_of, bag.owner.firstName),
+        if (bag.owner.isMe) stringResource(R.string.packing_my_bag) else elidedStringResource(R.string.packing_bag_of, bag.owner.firstName),
         fontFamily = titleFontFamily,
         fontSize = FamSize.Lead,
         fontWeight = FontWeight.Bold,

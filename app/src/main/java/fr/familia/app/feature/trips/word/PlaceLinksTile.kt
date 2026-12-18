@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.word
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -44,7 +45,7 @@ fun PlaceLinksTile(place: String) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             links.forEach { link ->
                 val label = when (link.kind) {
-                    PlaceLinkKind.Restaurants -> stringResource(R.string.place_links_restaurants, name)
+                    PlaceLinkKind.Restaurants -> elidedStringResource(R.string.place_links_restaurants, name)
                     PlaceLinkKind.Hotels -> stringResource(R.string.place_links_hotels, name)
                     PlaceLinkKind.Tripadvisor -> stringResource(R.string.place_links_tripadvisor, name)
                 }

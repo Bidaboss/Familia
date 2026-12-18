@@ -1,6 +1,7 @@
 package fr.familia.app.feature.recipes
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconToggleButton
@@ -140,7 +141,7 @@ private fun Content(
                 Text(recipe.title, style = MaterialTheme.typography.headlineSmall, modifier = Modifier.semantics { heading() })
                 val servings = recipe.servings?.let { pluralStringResource(R.plurals.recipe_servings, it, it) }
                 val minutes = recipe.minutes?.let { recipeDuration(it) }
-                val line = listOfNotNull(state.origin?.let { stringResource(R.string.recipe_from, it) }, servings, minutes).joinToString(" · ")
+                val line = listOfNotNull(state.origin?.let { elidedStringResource(R.string.recipe_from, it) }, servings, minutes).joinToString(" · ")
                 if (line.isNotEmpty()) Text(line, style = MaterialTheme.typography.bodyLarge, color = muted)
                 RecipeChips(recipe)
                 if (bookOn && recipe.story.isNotBlank()) {

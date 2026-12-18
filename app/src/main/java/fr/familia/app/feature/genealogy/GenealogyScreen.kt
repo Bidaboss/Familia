@@ -1,6 +1,7 @@
 package fr.familia.app.feature.genealogy
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.Arrangement
@@ -503,7 +504,7 @@ internal fun PersonCard(
     ) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             if (photo != null) {
-                val open = stringResource(R.string.photo_of, person.firstName)
+                val open = elidedStringResource(R.string.photo_of, person.firstName)
                 Box(
                     Modifier.size(56.dp).clickable(role = Role.Button, onClickLabel = open) { fullPhoto = true },
                     contentAlignment = Alignment.Center,

@@ -1,6 +1,8 @@
 package fr.familia.app.feature.planning
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.SHORT_WEEK_DAYS
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -36,17 +38,17 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -378,7 +380,7 @@ private fun NextRow(day: PlanningDay, cards: PlanningCards) {
     val onClick: (() -> Unit)?
     when {
         birthday != null -> {
-            title = stringResource(R.string.planning_birthday_of, birthday.member.firstName)
+            title = elidedStringResource(R.string.planning_birthday_of, birthday.member.firstName)
             kind = PlanningKind.Birthday
             onClick = null
         }
@@ -413,7 +415,7 @@ private fun NextRow(day: PlanningDay, cards: PlanningCards) {
                 time != null -> {
                     val (hours, minutes) = hourParts(time)
                     Text(hours, fontFamily = titleFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Heading, lineHeight = 24.sp, color = tint.ink)
-                    Text(minutes, fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = tint.ink)
+                    if (minutes.isNotEmpty()) Text(minutes, fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = tint.ink)
                 }
                 else -> Text(stringResource(R.string.planning_all_day), fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = tint.ink)
             }
@@ -572,7 +574,7 @@ private fun MonthDays(
         val width: Dp = (maxWidth - gap * 6) / 7
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
             Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.clearAndSetSemantics { }) {
-                WEEK_DAYS.forEach { name ->
+                SHORT_WEEK_DAYS.forEach { name ->
                     Text(
                         name,
                         color = SoftInk,
@@ -764,8 +766,8 @@ private fun HourTile(time: LocalTime?, tint: Tint) {
     }
     val (hours, minutes) = hourParts(time)
     Tile(tint, spoken = fr.familia.app.core.ui.formatTime(time)) {
-        Text(hours, fontFamily = titleFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Hero, lineHeight = 28.sp, color = tint.ink)
-        Text(minutes, fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = tint.ink)
+        Text(hours, fontFamily = titleFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Heading, lineHeight = 26.sp, maxLines = 1, color = tint.ink)
+        if (minutes.isNotEmpty()) Text(minutes, fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = tint.ink)
     }
 }
 
@@ -864,7 +866,7 @@ private fun BirthdayCard(birthday: Birthday, onShare: (() -> Unit)?) {
             Text(allDay, color = tint.ink, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
         }
         CardBody(
-            title = stringResource(R.string.planning_birthday_of, birthday.member.firstName),
+            title = elidedStringResource(R.string.planning_birthday_of, birthday.member.firstName),
             place = null,
             note = pluralStringResource(R.plurals.birthday_age, birthday.age, birthday.age),
             modifier = Modifier.weight(1f),
@@ -917,13 +919,13 @@ private val MONTH = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRANCE)
 private val DAY_MONTH = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
 private val DAY_MONTH_YEAR = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)
 private val SHORT_DAY_MONTH = DateTimeFormatter.ofPattern("d MMM", Locale.FRANCE)
-private val WEEK_DAYS = listOf("Lun", "Mar", "Mer", "Jeu", "Ven", "Sam", "Dim")
 
 /** The color of an event: terracotta for a party, violet otherwise, as in the frise of the Accueil. */
 internal fun eventTone(event: Event): DayTone = if (isFestive(event.title)) DayTone.Party else DayTone.Organise
 
-/** « 18 » and « h00 » for 18:00. */
-internal fun hourParts(time: LocalTime): Pair<String, String> = time.hour.toString() to "h%02d".format(time.minute)
+/** « 18 h » and nothing under it for 18:00, « 14 h » and « 30 » under it for 14:30 (AUDIT-33, TRA-14). */
+internal fun hourParts(time: LocalTime): Pair<String, String> =
+    "${time.hour}\u00A0h" to if (time.minute == 0) "" else time.minute.toString().padStart(2, '0')
 
 /**
  * The two ends of « Du … au … » for the week from [monday]: « 18 » and « 24 novembre » in one month,

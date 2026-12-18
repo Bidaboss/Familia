@@ -40,14 +40,14 @@ class MembersScreenTest {
         compose.setContent {
             FamiliaTheme { MembersScreen(stateOf("d"), onRetry = {}, onOpenProfile = {}, today = today) }
         }
-        compose.onNodeWithText("6 personnes · 2 foyers").assertIsDisplayed()
+        compose.onNodeWithText("6\u00A0personnes · 2\u00A0foyers").assertIsDisplayed()
         compose.onNodeWithText("Mon foyer").assertIsDisplayed()
         // My own birthday is in 5 days; Lou is a child of 12.
-        compose.onNodeWithText("🎂 Dans 5 jours").assertIsDisplayed()
-        compose.onNodeWithText("Enfant · 12 ans").assertIsDisplayed()
+        compose.onNodeWithText("🎂 Dans 5\u00A0jours").assertIsDisplayed()
+        compose.onNodeWithText("Enfant · 12\u00A0ans").assertIsDisplayed()
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Foyer Martin"))
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Administrateur principal"))
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Enfant sans l'appli · 5 ans"))
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Enfant sans l’appli · 5\u00A0ans"))
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Autres"))
         compose.onNodeWithText("Jules").assertIsDisplayed()
     }

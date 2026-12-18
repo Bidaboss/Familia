@@ -1,6 +1,7 @@
 package fr.familia.app.core.share
 
 import fr.familia.app.core.data.familyToday
+import fr.familia.app.core.ui.elide
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.model.TripKind
 import android.content.Context
@@ -81,7 +82,7 @@ fun birthdayShare(context: Context, birthday: Birthday, today: LocalDate = famil
     return ShareContent(
         title = birthdayTitle(context, name),
         lines = listOf(context.getString(R.string.share_card_birthday_line, age)),
-        text = context.getString(R.string.share_birthday_text, name, age, lower(day)),
+        text = elide(context.getString(R.string.share_birthday_text, name, age, lower(day))),
         link = shareLink(ShareKind.Birthday, birthday.member.id),
         festiveDate = birthday.date,
         birthday = true,
@@ -122,7 +123,7 @@ fun tripShare(context: Context, trip: Trip, today: LocalDate = familyToday(), ph
 
 /** A good news: whose it is and its text; [photo] only once [goodNewsPhotoAllowed] said yes (carte EXPERT-2). The text keeps « Actualité de … ». */
 fun goodNewsShare(context: Context, news: GoodNews, whoseName: String, photo: Bitmap? = null): ShareContent {
-    val title = context.getString(R.string.share_goodnews_title, whoseName)
+    val title = elide(context.getString(R.string.share_goodnews_title, whoseName))
     val text = news.text.trim()
     val excerpt = if (text.length > SHARE_EXCERPT_MAX) text.take(SHARE_EXCERPT_MAX).trimEnd() + "…" else text
     return ShareContent(
@@ -153,16 +154,16 @@ fun wishesShareContent(listId: String, title: String, text: String, square: Squa
 
 /** Récit 141, carte 4: violet to orange, « Les envies de … », « Sa liste est dans Familia »; no wish, no reservation. */
 fun wishesShare(context: Context, listId: String, beneficiaryName: String): ShareContent {
-    val title = context.getString(R.string.gift_wishes_of, beneficiaryName)
+    val title = elide(context.getString(R.string.gift_wishes_of, beneficiaryName))
     val square = SquareCard(
         tag = context.getString(R.string.share_wishes_tag),
         icon = "🎁",
         body = context.getString(R.string.share_wishes_card_line),
         button = context.getString(R.string.share_wishes_button),
         look = WishesLook,
-        title = context.getString(R.string.share_wishes_card_title, beneficiaryName),
+        title = elide(context.getString(R.string.share_wishes_card_title, beneficiaryName)),
     )
-    return wishesShareContent(listId, title, context.getString(R.string.share_wishes_text, beneficiaryName), square)
+    return wishesShareContent(listId, title, elide(context.getString(R.string.share_wishes_text, beneficiaryName)), square)
 }
 
 /** Enough of a good news to read on the image and in the message: the rest is in Familia. */

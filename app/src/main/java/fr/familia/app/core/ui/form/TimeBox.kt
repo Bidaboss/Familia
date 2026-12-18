@@ -102,7 +102,7 @@ fun TimeBox(
             onDismissRequest = { clock = false },
             text = { TimePicker(state = pickerState) },
             confirmButton = {
-                FamDialogButton(stringResource(R.string.action_ok), onClick = {
+                FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     onPick(LocalTime.of(pickerState.hour, pickerState.minute))
                     clock = false
                 }, strong = true)

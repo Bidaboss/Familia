@@ -10,8 +10,20 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-/** "10 h 00", the French way, with non-breaking spaces so it never splits over two lines. */
-fun formatTime(time: LocalTime): String = "${time.hour}\u00A0h\u00A0${time.minute.toString().padStart(2, '0')}"
+/**
+ * « 10 h », « 10 h 05 »: the one way the app writes an hour (audit du 18/12, AUDIT-33, TRA-14), with
+ * non-breaking spaces so it never splits over two lines. No « 10 h 00 », no « 10h00 ».
+ */
+fun formatTime(time: LocalTime): String =
+    if (time.minute == 0) "${time.hour}\u00A0h" else "${time.hour}\u00A0h\u00A0${time.minute.toString().padStart(2, '0')}"
+
+/** « lun. 14 », the short day of a narrow column or a small tile. */
+fun formatShortDay(date: LocalDate): String = frenchDate(date, "EEE d")
+
+/** « lun. », « mar. »… « dim. »: the heads of the columns of a month, Monday first, as java.time writes them. */
+val SHORT_WEEK_DAYS: List<String> = (1..7).map {
+    java.time.DayOfWeek.of(it).getDisplayName(java.time.format.TextStyle.SHORT, Locale.FRANCE)
+}
 
 /** "Samedi 21 novembre", "Dimanche 1er novembre", with the year only when it is not the current one. */
 fun formatDay(date: LocalDate, today: LocalDate): String =

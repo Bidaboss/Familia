@@ -1,6 +1,7 @@
 package fr.familia.app.feature.feedback
 
 import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.frenchDateTime
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.ui.graphics.Color
@@ -80,9 +81,6 @@ import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.FamiliaPreviews
 import coil.compose.AsyncImage
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import fr.familia.app.core.ui.LoadingState
 
 /** The form, stateless: every change goes through the callbacks. */
@@ -400,7 +398,6 @@ private fun kindLabel(kind: Feedback.Kind): Int = when (kind) {
     Feedback.Kind.Problem -> R.string.feedback_kind_problem
 }
 
-private val feedbackTimeFormat = DateTimeFormatter.ofPattern("d MMMM 'à' HH'h'mm", Locale.FRANCE)
 
 /** « Camille · 12 novembre à 14h05 · Familia 1.4.0 · Android 14 · Google Pixel 8 · depuis l'Aide ». */
 @Composable
@@ -408,7 +405,7 @@ private fun feedbackLine(item: Feedback): String {
     val c = item.context
     val parts = listOfNotNull(
         item.authorName,
-        item.createdAt?.let { feedbackTimeFormat.format(it.atZone(ZoneId.systemDefault())) },
+        item.createdAt?.let { frenchDateTime(it) },
         c.appVersion.takeIf { it.isNotBlank() }?.let { stringResource(R.string.feedback_version, it) },
         c.android.takeIf { it.isNotBlank() }?.let { stringResource(R.string.feedback_android, it) },
         c.device.takeIf { it.isNotBlank() },
@@ -419,7 +416,7 @@ private fun feedbackLine(item: Feedback): String {
 
 @Composable
 private fun feedbackDay(item: Feedback): String =
-    item.createdAt?.let { feedbackTimeFormat.format(it.atZone(ZoneId.systemDefault())) } ?: stringResource(R.string.feedback_sending)
+    item.createdAt?.let { frenchDateTime(it) } ?: stringResource(R.string.feedback_sending)
 
 private val previewContext = FeedbackContext("1.4.0", "14", "Google Pixel 8", FeedbackOrigin.Family)
 

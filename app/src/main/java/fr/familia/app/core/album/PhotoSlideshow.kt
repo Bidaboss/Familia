@@ -1,6 +1,7 @@
 package fr.familia.app.core.album
 
 import androidx.compose.animation.Crossfade
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -119,7 +120,7 @@ fun PhotoSlideshow(photos: List<AlbumPhoto>, onClose: () -> Unit) {
                 Crossfade(targetState = photos[shown], animationSpec = tween(800), label = "slideshow") { photo ->
                     StorageImage(
                         path = photo.photoPath,
-                        contentDescription = stringResource(R.string.album_photo_by, photo.authorName),
+                        contentDescription = elidedStringResource(R.string.album_photo_by, photo.authorName),
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Fit,
                         showLoading = true,

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -84,7 +85,7 @@ fun PlaceCover(
         when (val shown = layer) {
             null, CoverLayer.Drawn -> MiniLandscape(landscape, Modifier.fillMaxSize())
             is CoverLayer.Photo -> {
-                val description = stringResource(R.string.place_cover_photo, place.orEmpty())
+                val description = elidedStringResource(R.string.place_cover_photo, place.orEmpty())
                 AsyncImage(
                     model = shown.photo.url,
                     contentDescription = description,

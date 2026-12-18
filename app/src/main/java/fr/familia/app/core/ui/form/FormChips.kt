@@ -147,7 +147,7 @@ fun DayChips(
         DatePickerDialog(
             onDismissRequest = { calendar = false },
             confirmButton = {
-                FamDialogButton(stringResource(R.string.action_ok), onClick = {
+                FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     pickerState.selectedDateMillis?.let { millis -> onPick(Instant.ofEpochMilli(millis).atZone(ZoneOffset.UTC).toLocalDate()) }
                     calendar = false
                 }, strong = true)

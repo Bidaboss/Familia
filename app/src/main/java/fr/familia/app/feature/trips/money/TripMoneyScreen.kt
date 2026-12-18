@@ -78,9 +78,9 @@ import fr.familia.app.core.money.Currencies
 import fr.familia.app.core.money.OpenExchangeRates
 import fr.familia.app.core.money.TripCurrency
 import fr.familia.app.core.ui.FormSubmitButton
-import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.feature.trips.TripPageField
 import fr.familia.app.feature.trips.detail.TripDetailUiState
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.phrases.rememberAbroadCountries
@@ -129,6 +129,8 @@ fun TripMoneyRoute(container: AppContainer?, currentMember: Member, tripId: Stri
         onRetry = money::refresh,
         onBack = onBack,
         saving = saving,
+        tripState = state,
+        onRetryTrip = detail::retry,
     )
 }
 
@@ -155,6 +157,9 @@ fun TripMoneyScreen(
     onBack: () -> Unit,
     stepCurrency: TripCurrency? = null,
     saving: Boolean = false,
+    /** The trip while [loading]: its skeleton, its error or « plus disponible » (VOB-04). */
+    tripState: TripDetailUiState = TripDetailUiState.Loading,
+    onRetryTrip: () -> Unit = {},
 ) {
     val stepOnly = stepOnlyCurrency(stepCurrency, currency)
     var pickedCode by rememberSaveable(currency.code) { mutableStateOf(currency.code) }
@@ -191,7 +196,7 @@ fun TripMoneyScreen(
                     CloseRound(onBack)
                 }
                 if (loading) {
-                    LoadingState(Modifier.heightIn(min = 160.dp))
+                    TripNotLoaded(tripState, onRetryTrip, onBack, Modifier.heightIn(min = 160.dp))
                     return@CompositionLocalProvider
                 }
                 Column(

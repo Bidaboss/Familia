@@ -312,7 +312,7 @@ private fun DateField(date: LocalDate?, missing: Boolean, onPick: (LocalDate) ->
         DatePickerDialog(
             onDismissRequest = { picker = false },
             confirmButton = {
-                FamDialogButton(stringResource(R.string.action_ok), onClick = {
+                FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     pickerState.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                     picker = false
                 }, strong = true)

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.gifts
 
 import androidx.compose.runtime.Composable
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.ui.res.stringResource
 import fr.familia.app.R
 import fr.familia.app.core.model.GiftList
@@ -37,7 +38,7 @@ fun listTitle(list: GiftList, beneficiaryName: String, isMine: Boolean): String 
     list.kind == GiftListKind.Ideas -> stringResource(R.string.gift_ideas_of, beneficiaryName)
     list.kind != GiftListKind.Wishes -> list.title
     isMine -> stringResource(R.string.gift_my_wishes)
-    else -> stringResource(R.string.gift_wishes_of, beneficiaryName)
+    else -> elidedStringResource(R.string.gift_wishes_of, beneficiaryName)
 }
 
 /** « Noël · Vendredi 25 décembre », with « Surprise pour Camille » in front of a surprise list. */

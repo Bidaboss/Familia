@@ -1,6 +1,7 @@
 package fr.familia.app.feature.expenses
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -227,7 +228,7 @@ private fun Content(
                                 modifier = Modifier.weight(1f),
                             )
                             if (actions != null && row.canUndo) {
-                                val undoLabel = stringResource(R.string.expenses_settled_undo, row.fromName, row.toName)
+                                val undoLabel = elidedStringResource(R.string.expenses_settled_undo, row.fromName, row.toName)
                                 TextButton(
                                     onClick = { actions.onUndo(row) },
                                     modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = undoLabel },

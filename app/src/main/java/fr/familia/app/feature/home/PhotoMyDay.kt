@@ -1,6 +1,7 @@
 package fr.familia.app.feature.home
 
 import fr.familia.app.core.ui.form.RsvpChoices
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.model.RsvpStatus
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -222,7 +223,7 @@ internal fun PhotoAnswerCard(
             todo.event.title,
             todo.event.time?.let { "${dayShortLabel(todo.event.date, today)} · ${formatTime(it)}" } ?: dayShortLabel(todo.event.date, today),
         ) { actions.onOpenEvent(todo.event.id) }
-        is HomeTodo.Vote -> AnswerText("🗳️", todo.poll.question, stringResource(R.string.home_r1_poll_by, todo.poll.authorName)) { actions.onOpenPoll(todo.poll.id) }
+        is HomeTodo.Vote -> AnswerText("🗳️", todo.poll.question, elidedStringResource(R.string.home_r1_poll_by, todo.poll.authorName)) { actions.onOpenPoll(todo.poll.id) }
     }
     Column(Modifier.fillMaxWidth().photoCard().clickable(onClick = onOpen).padding(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -521,7 +522,7 @@ private fun PhotoSurpriseToRateCard(rate: PhotoSurpriseToRate, onOpen: () -> Uni
     val title = if (rate.beneficiaryName.isBlank()) {
         stringResource(R.string.home_photo_surprise_rate_anonymous)
     } else {
-        stringResource(R.string.home_photo_surprise_rate_title, rate.beneficiaryName)
+        elidedStringResource(R.string.home_photo_surprise_rate_title, rate.beneficiaryName)
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,

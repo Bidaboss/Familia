@@ -1,6 +1,7 @@
 package fr.familia.app.feature.yearago
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -153,7 +154,7 @@ fun YearAgoContent(
             is YearAgoMemory.News -> {
                 thumbnail = memory.news.photoIds.firstOrNull()?.let { memory.news.thumbnailPath(it) }
                 title = memory.news.text
-                detail = stringResource(R.string.year_ago_news, memory.news.authorName)
+                detail = elidedStringResource(R.string.year_ago_news, memory.news.authorName)
                 openLabel = stringResource(R.string.goodnews_open)
             }
             is YearAgoMemory.Photo -> {

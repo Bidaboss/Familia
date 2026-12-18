@@ -138,7 +138,7 @@ fun WhoIsItRevealDayDialog(days: ClosedRange<LocalDate>, initial: LocalDate?, on
                     onDismiss()
                 },
                 modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.action_ok)) }
+            ) { Text(stringResource(R.string.action_choose)) }
         },
         dismissButton = {
             TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }

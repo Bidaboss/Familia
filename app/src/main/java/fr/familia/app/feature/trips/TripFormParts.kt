@@ -208,7 +208,7 @@ internal fun TripDayBox(
         DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {
-                FamDialogButton(stringResource(R.string.action_ok), onClick = {
+                FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     pickerState.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                     open = false
                 }, strong = true)

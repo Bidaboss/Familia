@@ -242,7 +242,7 @@ private fun BringFolded(
     val faces = items.flatMap { it.takers }.distinct().mapNotNull { members[it] }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("🧺", fontSize = FamSize.Display, modifier = Modifier.clearAndSetSemantics { })
-        Text(stringResource(R.string.bring_count, taken, total), style = GazettePostStyle, textAlign = TextAlign.Center)
+        Text(pluralStringResource(R.plurals.bring_count, taken, taken, total), style = GazettePostStyle, textAlign = TextAlign.Center)
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(vertical = 6.dp).clearAndSetSemantics { }) {
             faces.take(8).forEach { MemberAvatar(it, size = 28.dp) }
         }

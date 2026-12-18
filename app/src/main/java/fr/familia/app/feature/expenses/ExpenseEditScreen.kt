@@ -1,6 +1,7 @@
 package fr.familia.app.feature.expenses
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -220,7 +221,7 @@ private fun Form(
                 })
                 if (checked && form.mode == SplitMode.Amounts) {
                     Field(
-                        label = stringResource(R.string.expense_household_amount, household.name),
+                        label = elidedStringResource(R.string.expense_household_amount, household.name),
                         value = form.amounts[household.id].orEmpty(),
                         onValue = { value -> onChange { it.copy(amounts = it.amounts + (household.id to value)) } },
                         error = null,

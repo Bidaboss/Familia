@@ -1,6 +1,7 @@
 package fr.familia.app.feature.members.admin
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -72,14 +73,14 @@ internal fun CalendarLinksSection(family: Family, repository: CalendarFeedReposi
                     onClick = { confirming = adult.id },
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.calendar_links_cut, adult.firstName)) }
+                ) { Text(elidedStringResource(R.string.calendar_links_cut, adult.firstName)) }
             }
         }
         result?.let { shown ->
             Text(
                 when (shown) {
-                    is CutResult.Done -> stringResource(R.string.calendar_links_cut_done, shown.firstName)
-                    is CutResult.Queued -> stringResource(R.string.calendar_links_cut_queued, shown.firstName)
+                    is CutResult.Done -> elidedStringResource(R.string.calendar_links_cut_done, shown.firstName)
+                    is CutResult.Queued -> elidedStringResource(R.string.calendar_links_cut_queued, shown.firstName)
                     CutResult.Failed -> stringResource(R.string.calendar_links_cut_failed)
                 },
                 style = MaterialTheme.typography.bodyMedium,
@@ -91,7 +92,7 @@ internal fun CalendarLinksSection(family: Family, repository: CalendarFeedReposi
     val asked: Member? = adults.firstOrNull { it.id == confirming }
     if (asked != null) {
         FamConfirmDialog(
-            title = stringResource(R.string.calendar_links_confirm_title, asked.firstName),
+            title = elidedStringResource(R.string.calendar_links_confirm_title, asked.firstName),
             body = stringResource(R.string.calendar_links_confirm_body),
             confirm = stringResource(R.string.dialog_cut_link),
             danger = true,

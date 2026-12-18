@@ -63,7 +63,7 @@ class CalendarOfferBandTest {
     }
 
     private companion object {
-        const val QUESTION = "Tu viens ! Tu l'ajoutes à l'agenda de ton téléphone ?"
+        const val QUESTION = "Tu viens\u202F! Tu l’ajoutes à l’agenda de ton téléphone\u202F?"
         const val ADD = "Ajouter à mon agenda"
         const val NEVER = "Ne plus proposer"
         const val CLOSE = "Fermer"

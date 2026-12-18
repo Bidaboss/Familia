@@ -6,6 +6,7 @@ import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.provider.OpenableColumns
 import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
@@ -14,12 +15,15 @@ import androidx.media3.effect.Presentation
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.EditedMediaItemSequence
 import androidx.media3.transformer.Effects
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
 import androidx.media3.transformer.VideoEncoderSettings
+import fr.familia.app.core.crash.PendingCrashStore
+import fr.familia.app.core.crash.pendingCrash
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -58,29 +62,88 @@ class Media3VideoReducer(context: Context) : VideoReducer {
 
     override suspend fun reduce(source: String, output: File, onProgress: (Float) -> Unit): ReducedVideo {
         val uri = Uri.parse(source)
-        val facts = withContext(Dispatchers.IO) { readFacts(uri) }
-        if (facts.durationMs > VideoLimits.MAX_DURATION_MS) throw VideoTooLongException(facts.durationMs)
+        // Unknown facts are no reason to give up: Transformer often reads what the retriever cannot.
+        val facts = withContext(Dispatchers.IO) { runCatching { readFacts(uri) }.onFailure(::report).getOrNull() }
+        if (facts != null && facts.durationMs > VideoLimits.MAX_DURATION_MS) throw VideoTooLongException(facts.durationMs)
         output.parentFile?.mkdirs()
         output.delete()
 
-        val (width, height) = displayedSize(facts.width, facts.height, facts.rotation)
-        val effects = reducedSize(width, height)?.let { (w, h) ->
-            Effects(emptyList(), listOf(Presentation.createForWidthAndHeight(w, h, Presentation.LAYOUT_SCALE_TO_FIT)))
-        } ?: Effects.EMPTY
+        val effects = facts?.let { displayedSize(it.width, it.height, it.rotation) }
+            ?.let { (width, height) -> reducedSize(width, height) }
+            ?.let { (w, h) -> Effects(emptyList(), listOf(Presentation.createForWidthAndHeight(w, h, Presentation.LAYOUT_SCALE_TO_FIT))) }
+            ?: Effects.EMPTY
         val item = EditedMediaItem.Builder(MediaItem.fromUri(uri)).setEffects(effects).build()
-        export(item, output, onProgress)
+        val reduced = try {
+            export(item, output, onProgress, Composition.HDR_MODE_KEEP_HDR)
+            true
+        } catch (first: VideoNotReadableException) {
+            report(first)
+            // A second try in plain colours (an HDR video on a phone that cannot edit it), then the video as it is.
+            try {
+                export(item, output, onProgress, Composition.HDR_MODE_TONE_MAP_HDR_TO_SDR_USING_OPEN_GL)
+                true
+            } catch (second: VideoNotReadableException) {
+                report(second)
+                false
+            }
+        }
+        if (!reduced) withContext(Dispatchers.IO) { copyAsIs(uri, output) }
 
+        val durationMs = facts?.durationMs ?: withContext(Dispatchers.IO) { runCatching { readFacts(Uri.fromFile(output)).durationMs }.getOrNull() }
+        if (durationMs == null) {
+            output.delete()
+            throw VideoNotReadableException()
+        }
+        if (durationMs > VideoLimits.MAX_DURATION_MS) {
+            output.delete()
+            throw VideoTooLongException(durationMs)
+        }
         val bytes = output.length()
         if (bytes > VideoLimits.MAX_BYTES) {
             output.delete()
             throw VideoTooBigException(bytes)
         }
-        val thumbnail = withContext(Dispatchers.IO) { thumbnailOf(output, facts.durationMs) }
-        if (thumbnail == null) {
+        // The thumbnail from the reduced video, else from the chosen one, else a plain dark picture:
+        // a video that plays is never refused for its thumbnail.
+        val thumbnail = withContext(Dispatchers.IO) {
+            thumbnailOf(output.absolutePath, durationMs) ?: thumbnailOf(source, durationMs) ?: plainThumbnail()
+        }
+        return ReducedVideo(output, thumbnail, durationMs)
+    }
+
+    /**
+     * When the phone cannot reduce it, the chosen video is sent as it is if it already fits: an MP4
+     * of 20 Mo at most (a short video filmed by the phone). Otherwise [VideoNotReadableException].
+     */
+    private fun copyAsIs(uri: Uri, output: File) {
+        val resolver = appContext.contentResolver
+        val bytes = runCatching { resolver.openAssetFileDescriptor(uri, "r")?.use { it.length } }.getOrNull()?.takeIf { it >= 0 }
+            ?: runCatching {
+                resolver.query(uri, arrayOf(OpenableColumns.SIZE), null, null, null)?.use { if (it.moveToFirst()) it.getLong(0) else null }
+            }.getOrNull()
+            ?: -1L
+        if (!canSendAsIs(resolver.getType(uri), bytes)) {
             output.delete()
             throw VideoNotReadableException()
         }
-        return ReducedVideo(output, thumbnail, facts.durationMs)
+        try {
+            resolver.openInputStream(uri)?.use { input -> output.outputStream().use { input.copyTo(it) } }
+                ?: throw VideoNotReadableException()
+        } catch (e: VideoNotReadableException) {
+            output.delete()
+            throw e
+        } catch (e: Exception) {
+            output.delete()
+            throw VideoNotReadableException(e)
+        }
+    }
+
+    /**
+     * A video the phone could not reduce leaves a report in « Plantages » (without any name or
+     * message), so that the admin sees on which phone and why.
+     */
+    private fun report(error: Throwable) {
+        runCatching { PendingCrashStore(appContext).add(pendingCrash(error, REPORT_SCREEN, System.currentTimeMillis())) }
     }
 
     private data class Facts(val durationMs: Long, val width: Int, val height: Int, val rotation: Int)
@@ -108,7 +171,7 @@ class Media3VideoReducer(context: Context) : VideoReducer {
     }
 
     /** H.264 around 1,5 Mbit/s and AAC, driven from the main thread as Transformer wants. */
-    private suspend fun export(item: EditedMediaItem, output: File, onProgress: (Float) -> Unit) = withContext(Dispatchers.Main) {
+    private suspend fun export(item: EditedMediaItem, output: File, onProgress: (Float) -> Unit, hdrMode: Int) = withContext(Dispatchers.Main) {
         suspendCancellableCoroutine { continuation ->
             val encoders = DefaultEncoderFactory.Builder(appContext)
                 .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(VideoLimits.VIDEO_BITRATE).build())
@@ -145,18 +208,22 @@ class Media3VideoReducer(context: Context) : VideoReducer {
                     output.delete()
                 }
             }
-            transformer.start(item, output.absolutePath)
+            output.delete()
+            val composition = Composition.Builder(EditedMediaItemSequence(item)).setHdrMode(hdrMode).build()
+            transformer.start(composition, output.absolutePath)
             mainHandler.postDelayed(poll, PROGRESS_EVERY_MS)
         }
     }
 
     /** A picture taken one second in (or at the middle of a shorter video), 480 px at most, 64 Ko at most. */
-    private fun thumbnailOf(video: File, durationMs: Long): ByteArray? {
+    private fun thumbnailOf(video: String, durationMs: Long): ByteArray? {
         val retriever = MediaMetadataRetriever()
         return try {
-            retriever.setDataSource(video.absolutePath)
+            if (video.startsWith("content:")) retriever.setDataSource(appContext, Uri.parse(video)) else retriever.setDataSource(video)
             val atUs = minOf(1_000L, durationMs / 2) * 1000
-            val frame = retriever.getFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC) ?: return null
+            val frame = retriever.getFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                ?: retriever.getFrameAtTime(0L, MediaMetadataRetriever.OPTION_CLOSEST)
+                ?: return null
             val (w, h) = thumbnailSize(frame.width, frame.height)
             val small = if (w == frame.width && h == frame.height) frame else Bitmap.createScaledBitmap(frame, w, h, true)
             firstJpegUnder { quality ->
@@ -169,7 +236,17 @@ class Media3VideoReducer(context: Context) : VideoReducer {
         }
     }
 
+    /** A small dark picture, when no frame of the video could be read. */
+    private fun plainThumbnail(): ByteArray {
+        val picture = Bitmap.createBitmap(PLAIN_WIDTH, PLAIN_HEIGHT, Bitmap.Config.ARGB_8888).apply { eraseColor(PLAIN_COLOR) }
+        return ByteArrayOutputStream().also { picture.compress(Bitmap.CompressFormat.JPEG, 80, it) }.toByteArray()
+    }
+
     private companion object {
         const val PROGRESS_EVERY_MS = 300L
+        const val REPORT_SCREEN = "video"
+        const val PLAIN_WIDTH = 320
+        const val PLAIN_HEIGHT = 180
+        const val PLAIN_COLOR = 0xFF2B2420.toInt()
     }
 }

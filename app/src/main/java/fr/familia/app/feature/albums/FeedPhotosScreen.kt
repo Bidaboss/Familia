@@ -1,6 +1,7 @@
 package fr.familia.app.feature.albums
 
 import androidx.compose.foundation.clickable
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -119,7 +120,7 @@ fun FeedPhotosScreen(state: FeedPhotosUiState, month: YearMonth, onBack: () -> U
                                 row.forEach { photo ->
                                     StorageImage(
                                         photo.thumbnailPath,
-                                        stringResource(R.string.albums_feed_photo, photo.authorName),
+                                        elidedStringResource(R.string.albums_feed_photo, photo.authorName),
                                         Modifier
                                             .weight(1f)
                                             .aspectRatio(1f)

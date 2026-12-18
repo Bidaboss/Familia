@@ -6,21 +6,21 @@
     <!-- « 1 min 40 · fait avec 9 stories » -->
     <string name="story_end_film_line">%1$s · %2$s</string>
     <plurals name="story_end_film_stories">
-        <item quantity="one">fait avec %1$d story</item>
-        <item quantity="many">fait avec %1$d stories</item>
-        <item quantity="other">fait avec %1$d stories</item>
+        <item quantity="one">fait avec %1$d story</item>
+        <item quantity="many">fait avec %1$d stories</item>
+        <item quantity="other">fait avec %1$d stories</item>
     </plurals>
     <plurals name="story_end_film_travellers">
-        <item quantity="one">%1$d voyageur a ajouté à ses stories</item>
-        <item quantity="many">%1$d voyageurs ont ajouté à leurs stories</item>
-        <item quantity="other">%1$d voyageurs ont ajouté à leurs stories</item>
+        <item quantity="one">%1$d voyageur a ajouté à ses stories</item>
+        <item quantity="many">%1$d voyageurs ont ajouté à leurs stories</item>
+        <item quantity="other">%1$d voyageurs ont ajouté à leurs stories</item>
     </plurals>
     <string name="story_end_film_publish">Publier le film dans la gazette</string>
     <string name="story_end_film_publishing">Le film part dans la gazette…</string>
     <string name="story_end_film_done">Le film est dans la gazette.</string>
     <string name="story_end_film_already">Le film du voyage était déjà publié.</string>
     <string name="story_end_film_published">Publié dans la gazette par %1$s</string>
-    <string name="story_end_film_failed">Le film n\'a pas pu être publié. Réessaie.</string>
+    <string name="story_end_film_failed">Le film n’a pas pu être publié. Réessaie.</string>
     <string name="story_end_film_too_big">Le film est trop lourd pour être publié (20 Mo au plus).</string>
     <string name="story_end_film_download">⬇ Télécharger</string>
     <string name="story_end_film_ai">✨ Vrai film avec une IA</string>

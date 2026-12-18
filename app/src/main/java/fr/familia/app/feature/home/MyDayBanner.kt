@@ -1,6 +1,7 @@
 package fr.familia.app.feature.home
 
 import fr.familia.app.core.ui.form.RsvpChoices
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.model.RsvpStatus
 import android.content.Context
 import androidx.compose.animation.animateContentSize
@@ -392,7 +393,7 @@ internal fun myDayLines(
                     add(MyDayLine("answer-${event.id}", "📅", event.title, detail, "", onAction = {}, onAnswer = { r1.onAnswer(event.id, it) }))
                 }
                 is HomeTodo.Vote -> add(
-                    MyDayLine("vote-${todo.poll.id}", "🗳️", todo.poll.question, stringResource(R.string.home_r1_poll_by, todo.poll.authorName), stringResource(R.string.home_r1_vote)) {
+                    MyDayLine("vote-${todo.poll.id}", "🗳️", todo.poll.question, elidedStringResource(R.string.home_r1_poll_by, todo.poll.authorName), stringResource(R.string.home_r1_vote)) {
                         actions.onOpenPoll(todo.poll.id)
                     },
                 )
@@ -403,7 +404,7 @@ internal fun myDayLines(
                 val title = if (rate.beneficiaryName.isBlank()) {
                     stringResource(R.string.home_photo_surprise_rate_anonymous)
                 } else {
-                    stringResource(R.string.home_photo_surprise_rate_title, rate.beneficiaryName)
+                    elidedStringResource(R.string.home_photo_surprise_rate_title, rate.beneficiaryName)
                 }
                 add(
                     MyDayLine("rate-${rate.surpriseId}", "🎁", title, pluralStringResource(R.plurals.home_photo_surprise_rate_count, rate.count, rate.count), reply) {
@@ -450,7 +451,7 @@ internal fun myDayLines(
 
 @Composable
 private fun dayItemWhat(item: DayItem): String =
-    if (item.open is DayOpen.Birthday) stringResource(R.string.home_r1_birthday, item.what) else item.what
+    if (item.open is DayOpen.Birthday) elidedStringResource(R.string.home_r1_birthday, item.what) else item.what
 
 private fun dayItemEmoji(item: DayItem): String = when (item.open) {
     is DayOpen.Birthday -> "🎂"
