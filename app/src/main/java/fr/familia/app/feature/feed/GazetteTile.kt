@@ -2,6 +2,7 @@ package fr.familia.app.feature.feed
 
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.TextUnit
 import fr.familia.app.core.photo.StorageImage
@@ -464,9 +465,12 @@ internal fun GazetteMemberFoot(
     // of J'aime and Commenter go, then it takes its own line above the buttons.
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
+    // The font of the screen (the theme's), as the texts are drawn.
+    val measured = LocalTextStyle.current.merge(style)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val room = maxWidth - 12.dp
-        fun widthOf(text: String, size: TextUnit) = with(density) { measurer.measure(text, style.copy(fontSize = size), softWrap = false).size.width.toDp() }
+        // The padding of the row, and a little air so that nothing touches the edge.
+        val room = maxWidth - 20.dp
+        fun widthOf(text: String, size: TextUnit) = with(density) { measurer.measure(text, measured.copy(fontSize = size), softWrap = false).size.width.toDp() }
         val summaryWidth = if (summary.isEmpty()) 0.dp else widthOf(summary, FamSize.Note) + 28.dp
         // A button: its emoji and 2 × 10 of padding, 56 at least (the emoji grows with the font).
         val iconsWidth = maxOf(56.dp, widthOf(mine ?: "♡", FamSize.Title) + 20.dp) +
