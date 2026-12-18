@@ -1,5 +1,6 @@
 package fr.familia.app.feature.families
 
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.FamDialogButton
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.FamConfirmDialog
@@ -195,28 +196,47 @@ fun FamiliesScreen(
 @Composable
 private fun FamilyRow(card: FamilyCard, isOpen: Boolean, onOpen: () -> Unit, onRename: () -> Unit, onDelete: (() -> Unit)? = null) {
     val color = familyColor(card.colorIndex)
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .heightIn(min = 72.dp)
-            .creamGlass()
-            .clickable(role = Role.Button, onClick = onOpen)
-            .padding(horizontal = 16.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val big = isLargeText()
+    val nameAndDot = @Composable { modifier: Modifier ->
         Box(Modifier.size(28.dp).background(color, CircleShape))
         Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
+        Column(modifier) {
             Text(card.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             if (isOpen) Text(stringResource(R.string.families_open), style = MaterialTheme.typography.bodySmall, color = color)
         }
-        TextButton(onClick = onRename, modifier = Modifier.heightIn(min = 56.dp)) {
+    }
+    val rename = @Composable { modifier: Modifier ->
+        TextButton(onClick = onRename, modifier = modifier.heightIn(min = 56.dp)) {
             Text(stringResource(R.string.families_rename))
         }
+    }
+    val delete = @Composable { modifier: Modifier ->
         if (onDelete != null) {
-            TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 56.dp)) {
+            TextButton(onClick = onDelete, modifier = modifier.heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.families_delete_action))
             }
+        }
+    }
+    val frame = Modifier
+        .fillMaxWidth()
+        .heightIn(min = 72.dp)
+        .creamGlass()
+        .clickable(role = Role.Button, onClick = onOpen)
+        .padding(horizontal = 16.dp, vertical = 12.dp)
+    if (big) {
+        // In large text the name keeps its line, the two actions go under it (AUDIT-25, FAM-31).
+        Column(frame) {
+            Row(verticalAlignment = Alignment.CenterVertically) { nameAndDot(Modifier.weight(1f)) }
+            Column(Modifier.padding(start = 42.dp)) {
+                rename(Modifier)
+                delete(Modifier)
+            }
+        }
+    } else {
+        Row(frame, verticalAlignment = Alignment.CenterVertically) {
+            nameAndDot(Modifier.weight(1f))
+            rename(Modifier)
+            delete(Modifier)
         }
     }
 }

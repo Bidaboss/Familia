@@ -22,9 +22,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.AccountTree
+import androidx.compose.material.icons.outlined.MyLocation
+import androidx.compose.material.icons.outlined.ZoomIn
+import androidx.compose.material.icons.outlined.ZoomOut
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -78,7 +82,7 @@ import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.feature.members.photo.MemberPhotoViewer
 import fr.familia.app.core.ui.MemberAvatar
-import fr.familia.app.core.ui.SideBySide
+import fr.familia.app.core.ui.FamRoundButton
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.members.profileLine
@@ -247,26 +251,31 @@ private fun ReadyTree(
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp).heightIn(min = 56.dp),
                 ) { Text(stringResource(R.string.genealogy_kin_add)) }
             }
-            SideBySide(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), spacing = 12.dp) { item ->
-                OutlinedButton(
+            // Three rounds of 56 dp, their word spoken: words in three equal buttons broke in the middle
+            // (« Réduir / e », « Agran / dir ») even at 100 % (AUDIT-25, FAM-02).
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterHorizontally),
+            ) {
+                FamRoundButton(
+                    stringResource(R.string.genealogy_zoom_out),
                     onClick = { zoom = (zoom / 1.25f).coerceAtLeast(MIN_ZOOM) },
                     enabled = zoom > MIN_ZOOM,
-                    modifier = item.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.genealogy_zoom_out)) }
-                OutlinedButton(
+                ) { Icon(Icons.Outlined.ZoomOut, contentDescription = null) }
+                FamRoundButton(
+                    stringResource(R.string.genealogy_zoom_in),
                     onClick = { zoom = (zoom * 1.25f).coerceAtMost(MAX_ZOOM) },
                     enabled = zoom < MAX_ZOOM,
-                    modifier = item.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.genealogy_zoom_in)) }
+                ) { Icon(Icons.Outlined.ZoomIn, contentDescription = null) }
                 // Moved too far, or lost: back to the start (relecture #122).
-                OutlinedButton(
+                FamRoundButton(
+                    stringResource(R.string.genealogy_recenter),
                     onClick = {
                         zoom = 1f
                         pan = Offset.Zero
                     },
                     enabled = zoom != 1f || pan != Offset.Zero,
-                    modifier = item.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.genealogy_recenter)) }
+                ) { Icon(Icons.Outlined.MyLocation, contentDescription = null) }
             }
             Box(
                 Modifier
