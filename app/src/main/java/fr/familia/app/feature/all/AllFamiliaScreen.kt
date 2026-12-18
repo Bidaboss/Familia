@@ -182,6 +182,7 @@ fun AllFamiliaScreen(modules: List<AllModule>, onBack: () -> Unit) {
                     // l'admin le 05/12, spec tout-familia/etirement). Small phone or text at 130 %: no stretch,
                     // the screen scrolls as before.
                     val stretch = perLine == 2 && maxHeight >= STRETCH_FROM
+                    val narrow = perLine == 2 && maxWidth < NARROW_TILES
                     val viewport = maxHeight - 24.dp
                     StretchColumn(
                         minHeight = if (stretch) viewport else 0.dp,
@@ -243,7 +244,7 @@ fun AllFamiliaScreen(modules: List<AllModule>, onBack: () -> Unit) {
                                     ) {
                                         // A tile alone on its line (« Qui est-ce ? » of the 3 of « Se souvenir ») takes the
                                         // whole width, so the grid of 9 has no hole (récit 143).
-                                        row.forEach { module -> ModuleTile(module, large = stretch, narrow = perLine == 2 && maxWidth < NARROW_TILES, modifier = Modifier.weight(1f).fillMaxHeight()) }
+                                        row.forEach { module -> ModuleTile(module, large = stretch, narrow = narrow, modifier = Modifier.weight(1f).fillMaxHeight()) }
                                     }
                                 }
                             }
