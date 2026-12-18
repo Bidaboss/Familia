@@ -1,6 +1,7 @@
 package fr.familia.app.feature.albums
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -178,7 +179,7 @@ fun MovePhotosSheet(
 @Composable
 private fun sheetTitles(albums: List<IndexedAlbum>): Map<String, String> = albums.associate { album ->
     album.key to if (album.kind == AlbumKind.Moments) {
-        stringResource(R.string.album_move_moments, monthName(album.month).lowercase(Locale.FRENCH), album.month.year)
+        elidedStringResource(R.string.album_move_moments, monthName(album.month).lowercase(Locale.FRENCH), album.month.year)
     } else {
         album.title
     }

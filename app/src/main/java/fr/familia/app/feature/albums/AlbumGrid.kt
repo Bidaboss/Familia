@@ -1,6 +1,7 @@
 package fr.familia.app.feature.albums
 
 import androidx.compose.material.icons.filled.PlayArrow
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.ui.text.style.TextOverflow
 import fr.familia.app.core.video.videoDurationLabel
 import androidx.compose.foundation.layout.Row
@@ -632,7 +633,7 @@ private fun GridPhoto(
     onClick: () -> Unit,
     onLongClick: (() -> Unit)?,
 ) {
-    val description = stringResource(R.string.album_photo_by, photo.authorName)
+    val description = elidedStringResource(R.string.album_photo_by, photo.authorName)
     val stateText = when {
         !selecting -> null
         selected -> stringResource(R.string.album_photo_selected)

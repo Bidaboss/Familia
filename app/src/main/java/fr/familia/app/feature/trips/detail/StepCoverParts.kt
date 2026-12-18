@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.detail
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -216,7 +217,7 @@ private fun AlbumCoverSheet(photos: List<AlbumPhoto>, onPick: (AlbumPhoto) -> Un
             items(photos, key = { it.id }) { photo ->
                 StorageImage(
                     path = photo.thumbnailPath,
-                    contentDescription = stringResource(R.string.album_photo_by, photo.authorName),
+                    contentDescription = elidedStringResource(R.string.album_photo_by, photo.authorName),
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(1f)

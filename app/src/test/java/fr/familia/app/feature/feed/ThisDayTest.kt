@@ -94,12 +94,12 @@ class ThisDayTest {
         compose.setContent {
             FamiliaTheme { Surface { Column { ThisDayTicket(day, open, onEvents = { open = !open }, onImage = {}) } } }
         }
-        compose.onNodeWithText("L'image du jour").assertIsDisplayed()
-        compose.onNodeWithText("Photo : Jean Exemple · CC BY-SA 4.0 · Wikimedia Commons").assertIsDisplayed()
+        compose.onNodeWithText("L’image du jour").assertIsDisplayed()
+        compose.onNodeWithText("Photo\u00A0: Jean Exemple · CC BY-SA 4.0 · Wikimedia Commons").assertIsDisplayed()
         compose.onNodeWithText("Sacre à Notre-Dame.").assertDoesNotExist()
         compose.onNodeWithText("📜 Ce jour-là · 3").performClick()
         compose.onNodeWithText("Sacre à Notre-Dame.").assertIsDisplayed()
-        compose.onNodeWithText("Source : Wikipédia en français").assertIsDisplayed()
+        compose.onNodeWithText("Source\u00A0: Wikipédia en français").assertIsDisplayed()
     }
 
     @Test
@@ -129,7 +129,7 @@ class ThisDayTest {
     @Test
     fun `the viewer gives the caption, the credit and the way to Commons`() {
         compose.setContent { FamiliaTheme { ThisDayViewer(day, onClose = {}) } }
-        compose.onNodeWithText("Photo : Jean Exemple").assertExists()
+        compose.onNodeWithText("Photo\u00A0: Jean Exemple").assertExists()
         compose.onNodeWithText("Licence CC BY-SA 4.0 · Wikimedia Commons").assertExists()
         compose.onNodeWithText("Voir sur Wikimedia Commons ↗").assertExists()
     }

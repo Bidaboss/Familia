@@ -1,6 +1,7 @@
 package fr.familia.app.feature.members.photo
 
 import androidx.compose.foundation.Image
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.rememberTransformableState
@@ -78,7 +79,7 @@ fun MemberPhotoViewer(firstName: String, photo: ImageBitmap, onDismiss: () -> Un
         Box(Modifier.fillMaxSize().background(Color.Black)) {
             Image(
                 bitmap = photo,
-                contentDescription = stringResource(R.string.photo_of, firstName),
+                contentDescription = elidedStringResource(R.string.photo_of, firstName),
                 contentScale = ContentScale.Fit,
                 modifier = Modifier
                     .fillMaxSize()

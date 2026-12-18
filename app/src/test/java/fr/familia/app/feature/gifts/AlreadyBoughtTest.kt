@@ -244,7 +244,7 @@ class AlreadyBoughtTest {
         sheet(seesContributors = true, canContribute = false)
         assertEquals(1, count("Camille"))
         // The name, never what it gave (récit 93).
-        assertEquals(0, count("Camille :"))
+        assertEquals(0, count("Camille\u00A0:"))
         assertEquals(0, count("Je participe"))
     }
 

@@ -228,7 +228,7 @@ private fun EndSection(form: EventForm, invalid: Boolean, onChange: ((EventForm)
         DatePickerDialog(
             onDismissRequest = { datePicker = false },
             confirmButton = {
-                FamDialogButton(stringResource(R.string.action_ok), onClick = {
+                FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     pickerState.selectedDateMillis?.let { millis -> onChange { it.copy(end = RepeatEnd.OnDay(millis.toUtcDate())) } }
                     datePicker = false
                 }, strong = true)

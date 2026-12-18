@@ -70,7 +70,7 @@ class TripsHandAddedTest {
         compose.onNodeWithText("Souvenirs", substring = true, useUnmergedTree = true).performClick()
         compose.waitForIdle()
         compose.onAllNodesWithContentDescription("Le tour des îles, ", substring = true).assertCountEquals(1)
-        compose.onNodeWithContentDescription("Samoure · 3 j, Camilles · 2 j, Noé · 1 j", substring = true).assertExists()
+        compose.onNodeWithContentDescription("Samoure · 3\u00A0j, Camilles · 2\u00A0j, Noé · 1\u00A0j", substring = true).assertExists()
         compose.onAllNodesWithContentDescription("Camilles, ", substring = true).assertCountEquals(0)
     }
 }

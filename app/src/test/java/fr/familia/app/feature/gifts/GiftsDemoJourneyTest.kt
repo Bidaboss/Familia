@@ -86,7 +86,7 @@ class GiftsDemoJourneyTest {
 
     private fun assertNoText(text: String) {
         compose.waitForIdle()
-        assertEquals("« $text » must not show", 0, compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size)
+        assertEquals("«\u00A0$text\u00A0» must not show", 0, compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size)
     }
 
     /** Adds an item through the real form, as [author], on the wishes of the person celebrated. */
@@ -127,7 +127,7 @@ class GiftsDemoJourneyTest {
         waitForText("Je le prends")
         // The button may lie under the fold of the half-open sheet: take it as the button does.
         giver.take(store.itemsOf(wishes).single().id)
-        waitForText("Tu l'as réservé")
+        waitForText("Tu l’as réservé")
         assertEquals(ClaimType.Solo, store.claimsOf(wishes).single().type)
     }
 

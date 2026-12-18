@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.detail
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.height
@@ -587,7 +588,7 @@ private fun PlaceLine(place: TripPlace, actions: TimelineActions, onChooseDay: (
             place.arriveTime?.let { Text(formatTime(it), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.padding(start = 8.dp)) }
         }
         if (onChooseDay != null) {
-            val described = stringResource(R.string.day_choose_a11y, place.name)
+            val described = elidedStringResource(R.string.day_choose_a11y, place.name)
             Box(
                 Modifier
                     .heightIn(min = 56.dp)
@@ -653,7 +654,7 @@ private fun WordLine(access: WordAccess, place: String, onOpen: () -> Unit) {
     val write = access is WordAccess.Write
     val text = when (access) {
         WordAccess.Write -> stringResource(R.string.day_word_write)
-        is WordAccess.Read -> stringResource(R.string.day_word_read, access.author, place)
+        is WordAccess.Read -> elidedStringResource(R.string.day_word_read, access.author, place)
     }
     val shape = FamRadius.LargeShape
     Box(

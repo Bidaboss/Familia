@@ -283,9 +283,9 @@ class DemoScenarioJourneyTest {
         compose.mainClock.autoAdvance = false
         compose.onNodeWithText("Lancer le diaporama").performClick()
         compose.mainClock.advanceTimeBy(500)
-        compose.onNodeWithText("1 sur 3").assertExists()
+        compose.onNodeWithText("1\u00A0sur 3").assertExists()
         compose.mainClock.advanceTimeBy(4_000)
-        compose.onNodeWithText("2 sur 3").assertExists()
+        compose.onNodeWithText("2\u00A0sur 3").assertExists()
         compose.onNodeWithText("Fermer").performClick()
         compose.mainClock.advanceTimeBy(500)
         assertEquals(0, compose.onAllNodesWithText("sur 3", substring = true).fetchSemanticsNodes().size)
@@ -298,7 +298,7 @@ class DemoScenarioJourneyTest {
 
     private fun assertNoText(text: String) {
         compose.waitForIdle()
-        assertEquals("« $text » must not show", 0, compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size)
+        assertEquals("«\u00A0$text\u00A0» must not show", 0, compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size)
     }
 
     /** Before any screen is shown: runs the main looper until [done]. */

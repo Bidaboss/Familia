@@ -40,6 +40,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
@@ -282,7 +283,7 @@ private fun DefiCard(defi: MonthDefi, members: List<Member>, today: LocalDate, o
             Column(Modifier.weight(1f)) {
                 Text(defi.draft.title, color = Color(0xFF3A2A1A), fontSize = 19.sp, fontWeight = FontWeight.ExtraBold)
                 Text(
-                    stringResource(R.string.defi_card_took, defi.took(members), members.size) + " · " +
+                    defi.took(members).let { took -> pluralStringResource(R.plurals.defi_card_took, took, took, members.size) } + " · " +
                         fr.familia.app.feature.defis.daysLeftLabel(defi, today),
                     color = Color(0xFF6B5A48),
                     fontSize = FamSize.Note,

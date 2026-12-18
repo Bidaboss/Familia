@@ -96,7 +96,7 @@ fun BringProgress(taken: Int, total: Int, modifier: Modifier = Modifier) {
             Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxHeight().background(if (taken == total && total > 0) Fam.BandGreen else Fam.BandTerracotta))
         }
         Spacer(Modifier.width(10.dp))
-        Text(stringResource(R.string.bring_count, taken, total), color = Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Black)
+        Text(pluralStringResource(R.plurals.bring_count, taken, taken, total), color = Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Black)
     }
 }
 

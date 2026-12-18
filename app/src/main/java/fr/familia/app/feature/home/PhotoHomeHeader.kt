@@ -1,6 +1,7 @@
 package fr.familia.app.feature.home
 
 import androidx.compose.foundation.Image
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -139,7 +140,7 @@ private fun HomeLogo() {
  */
 @Composable
 private fun FamilyTreeSwitch(switch: FamilySwitch) {
-    val label = stringResource(R.string.families_switch, switch.next.name)
+    val label = elidedStringResource(R.string.families_switch, switch.next.name)
     Box(
         Modifier
             .size(56.dp)

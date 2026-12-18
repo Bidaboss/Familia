@@ -159,7 +159,7 @@ fun DefiTicket(
         }
         val took = defi.took(members)
         val takenNames = members.filter { it.id in defi.participantIds }.joinToString(", ") { it.firstName }
-        val count = stringResource(R.string.defi_card_took, took, members.size)
+        val count = pluralStringResource(R.plurals.defi_card_took, took, took, members.size)
         GazetteProgress(
             if (members.isEmpty()) 0f else took.toFloat() / members.size,
             Modifier.padding(top = 10.dp).clearAndSetSemantics { contentDescription = if (takenNames.isEmpty()) count else "$count : $takenNames" },

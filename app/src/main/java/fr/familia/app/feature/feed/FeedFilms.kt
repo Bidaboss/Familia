@@ -9,6 +9,7 @@ import fr.familia.app.core.data.gazetteThreadId
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import fr.familia.app.R
@@ -124,7 +125,7 @@ class FilmFeedCard(
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
-                stringResource(R.string.feed_film_text, frenchDate(film.day, "d MMMM"), film.photoCount),
+                pluralStringResource(R.plurals.feed_film_text, film.photoCount, frenchDate(film.day, "d MMMM"), film.photoCount),
                 style = GazettePostStyle.copy(fontSize = FamSize.Title, lineHeight = 24.sp),
                 modifier = Modifier.padding(top = 4.dp),
             )

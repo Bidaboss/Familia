@@ -1,6 +1,7 @@
 package fr.familia.app.feature.gifts.surprise
 
 import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
@@ -145,9 +146,9 @@ internal fun suggestedTitle(form: SurpriseForm, beneficiary: Member): String {
     val name = beneficiary.firstName
     return when (form.occasion) {
         SurpriseOccasion.Birthday -> form.date?.let { ageOn(beneficiary, it) }
-            ?.let { stringResource(R.string.surprise_title_birthday, it, name) }
-            ?: stringResource(R.string.surprise_title_birthday_plain, name)
-        SurpriseOccasion.Christmas -> stringResource(R.string.surprise_title_christmas, name)
+            ?.let { elidedStringResource(R.string.surprise_title_birthday, it, name) }
+            ?: elidedStringResource(R.string.surprise_title_birthday_plain, name)
+        SurpriseOccasion.Christmas -> elidedStringResource(R.string.surprise_title_christmas, name)
         SurpriseOccasion.Other -> stringResource(R.string.surprise_title_other, name)
     }
 }
@@ -326,7 +327,7 @@ private fun DateField(date: LocalDate?, error: String?, onPick: (LocalDate) -> U
         DatePickerDialog(
             onDismissRequest = { picker = false },
             confirmButton = {
-                FamDialogButton(stringResource(R.string.action_ok), onClick = {
+                FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     pickerState.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                     picker = false
                 }, strong = true)

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.feed
 
 import fr.familia.app.core.theme.FamGazetteShapes
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -98,7 +99,7 @@ class CapsuleFeedCard(val capsule: Capsule, private val today: LocalDate) : Feed
             onAction = open,
             onOpen = open,
         ) {
-            Text(stringResource(R.string.feed_capsule_opened, capsule.authorName), style = GazettePostStyle.copy(fontSize = FamSize.Title, lineHeight = 24.sp))
+            Text(elidedStringResource(R.string.feed_capsule_opened, capsule.authorName), style = GazettePostStyle.copy(fontSize = FamSize.Title, lineHeight = 24.sp))
             val detail = when {
                 months == null -> null
                 months < 12 -> pluralStringResource(R.plurals.feed_capsule_written_months, months.toInt(), months.toInt())
@@ -135,7 +136,7 @@ class YearAgoFeedCard(val memory: YearAgoMemory, day: LocalDate) : FeedCard {
             is YearAgoMemory.News -> {
                 thumbnail = m.news.photoIds.firstOrNull()?.let { m.news.thumbnailPath(it) }
                 title = m.news.text
-                detail = stringResource(R.string.year_ago_news, m.news.authorName)
+                detail = elidedStringResource(R.string.year_ago_news, m.news.authorName)
                 open = { navigation.onOpenGoodNews(m.news.id) }
             }
             is YearAgoMemory.Photo -> {

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.gifts.surprise
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -110,7 +111,7 @@ internal fun Results(state: SurpriseUiState.Ready, actions: SurpriseActions, tab
         }
         if (state.isReady) item(key = "ready") { ReadyBanner() }
         if (state.declined) item(key = "declined") { SurpriseNotice(stringResource(R.string.surprise_declined_notice)) }
-        item(key = "intro") { Hint(stringResource(R.string.surprise_results_intro, name)) }
+        item(key = "intro") { Hint(elidedStringResource(R.string.surprise_results_intro, name)) }
         if (state.results.isEmpty()) item(key = "none") { Hint(stringResource(R.string.surprise_results_none)) }
         items(state.results, key = { "result-${it.proposal.id}" }) { row ->
             ResultTile(state, row, actions, onRemove = { removing = row.proposal.id })
@@ -183,9 +184,9 @@ private fun ResultTile(state: SurpriseUiState.Ready, row: ResultRow, actions: Su
                     p.price?.let { Text(euros(it), style = MaterialTheme.typography.bodyMedium) }
                     Pill(
                         text = when {
-                            wish -> "♥ " + stringResource(R.string.surprise_wish_of, state.beneficiary.firstName)
+                            wish -> "♥ " + elidedStringResource(R.string.surprise_wish_of, state.beneficiary.firstName)
                             row.isMine -> "💡 " + stringResource(R.string.surprise_my_idea)
-                            else -> "💡 " + stringResource(R.string.surprise_idea_of, p.authorName)
+                            else -> "💡 " + elidedStringResource(R.string.surprise_idea_of, p.authorName)
                         },
                         back = if (wish) WishPillBack else IdeaPillBack,
                         text2 = if (wish) WishPillText else IdeaPillText,

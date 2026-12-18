@@ -1,6 +1,7 @@
 package fr.familia.app.feature.gifts.surprise
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -229,7 +230,7 @@ private fun DayCard(name: String, onOffered: () -> Unit) {
     }
     if (asking) {
         FamConfirmDialog(
-            title = stringResource(R.string.surprise_offered_confirm_title, name),
+            title = elidedStringResource(R.string.surprise_offered_confirm_title, name),
             body = stringResource(R.string.surprise_offered_confirm_body, name),
             confirm = stringResource(R.string.surprise_offered_action),
             onConfirm = { asking = false; onOffered() },
@@ -282,7 +283,7 @@ private fun Proposals(state: SurpriseUiState.Ready, actions: SurpriseActions, ta
         }
         item(key = "wishes-title") {
             Column(Modifier.padding(top = 8.dp)) {
-                SectionTitle(stringResource(R.string.surprise_wishes_title, name))
+                SectionTitle(elidedStringResource(R.string.surprise_wishes_title, name))
                 Text(
                     stringResource(if (state.wishes.isEmpty()) R.string.surprise_wishes_none else R.string.surprise_wishes_body, name),
                     style = MaterialTheme.typography.bodyMedium,
@@ -305,7 +306,7 @@ private fun Proposals(state: SurpriseUiState.Ready, actions: SurpriseActions, ta
         item(key = "others-title") { SectionTitle(stringResource(R.string.surprise_ideas_of_others), Modifier.padding(top = 8.dp)) }
         if (state.othersIdeas.isEmpty()) item(key = "others-none") { Hint(stringResource(R.string.surprise_ideas_of_others_none)) }
         items(state.othersIdeas, key = { it.proposal.id }) { row ->
-            val by = if (row.isMine) stringResource(R.string.surprise_my_idea) else stringResource(R.string.surprise_idea_of, row.proposal.authorName)
+            val by = if (row.isMine) stringResource(R.string.surprise_my_idea) else elidedStringResource(R.string.surprise_idea_of, row.proposal.authorName)
             ProposalTile(row, by, state.surprise.memberIds.size, actions.onRate)
         }
 
