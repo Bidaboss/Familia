@@ -83,6 +83,14 @@ internal class SheetMotion {
     }
 }
 
+/**
+ * AUDIT-17: the height of the sheet of the trip shown last (0, 1 or 2). A page opened from it (Valise,
+ * Documents, a place…) opens at the same height; going back, the trip keeps its own.
+ */
+internal object TripSheetHeight {
+    @Volatile var level: Int = 1
+}
+
 @Composable
 internal fun rememberSheetMotion(): SheetMotion = remember { SheetMotion() }
 
@@ -99,14 +107,18 @@ internal fun SheetMotion.height(maxHeight: Dp, level: Int, sheeted: Boolean = tr
     val instant = remember { animationsOff(context) }
     val animated = remember { Animatable(target, Dp.VectorConverter) }
     val held = heldDp
-    LaunchedEffect(target, held == null) {
+    // AUDIT-17: the map coming (the steps loaded) or going is a new layout, not a move: no animation then.
+    var lastSheeted by remember { mutableStateOf(sheeted) }
+    val layoutChanged = lastSheeted != sheeted
+    LaunchedEffect(target, held == null, sheeted) {
         if (held != null) return@LaunchedEffect
         releasedFromDp?.let { animated.snapTo(it.dp) }
         releasedFromDp = null
         if (animated.value != target) {
             moving = true
-            if (instant) animated.snapTo(target) else animated.animateTo(target)
+            if (instant || layoutChanged) animated.snapTo(target) else animated.animateTo(target)
         }
+        lastSheeted = sheeted
         moving = false
     }
     val shown = if (held != null) held.dp else animated.value

@@ -413,7 +413,6 @@ fun TripDetailRoute(
             trip = shown.trip,
             steps = shown.steps,
             focusId = page,
-            startLevel = 1,
         ) { inSheet ->
             DestinationPage(
                 container = container,
