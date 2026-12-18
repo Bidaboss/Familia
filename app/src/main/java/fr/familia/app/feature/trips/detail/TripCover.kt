@@ -249,7 +249,7 @@ private val CoverCream = Fam.Cream
 
 /** « août » over « 2027 », « 8 » over « JOURS » (F1: 19 sp heavy, then 12 sp capitals). */
 /**
- * « août 2027 · 14 jours · 4 421 km » (page d'un voyage v1 A): the figures of the trip in a white bar
+ * « 14 jours · 4 421 km » (page d'un voyage v1 A, AUDIT-19): the figures of the trip in a white bar
  * of their own under the photo, never over it. The kilometres only once two steps are on the map.
  */
 @Composable
@@ -260,7 +260,7 @@ fun TripFiguresBar(trip: Trip, steps: List<TripStep>, modifier: Modifier = Modif
         modifier.fillMaxWidth().heightIn(min = 56.dp).clip(FamRadius.LargeShape).background(Color.White).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        BarFigure(frenchDate(trip.startDate, "MMMM yyyy"), stringResource(R.string.trip_cover_figure_departure), Modifier.weight(1f))
+        // AUDIT-19: no month here, the dates are written once, « 11 → 16 avril 2027 » with its pencil.
         BarFigure("$days", pluralStringResource(R.plurals.trip_cover_figure_days, days), Modifier.weight(1f))
         if (km != null) {
             BarFigure(java.text.NumberFormat.getIntegerInstance(java.util.Locale.FRANCE).format(km), stringResource(R.string.trip_cover_figure_km), Modifier.weight(1f))

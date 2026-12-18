@@ -120,18 +120,31 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
         if (plan.lodgings.isEmpty() && aboard != null && row.nights > 0) Box(inset) { AboardTile(aboard, nightsLabel(row.start, row.end)) }
         if (full && add != null) Box(inset) { AddButton(stringResource(R.string.destination_add_a11y, placeKindLabel(TripPlaceKind.Lodging)), stringResource(R.string.day_add_lodging)) { add(row.step.id, TripPlaceKind.Lodging, null) } }
         // Ajouter-pastilles: the days follow each other on the thread, without a gap.
+        // AUDIT-18: two empty days or more in a row are one line, opened into days by a touch.
+        var opened by remember(row.step.id) { mutableStateOf(emptySet<LocalDate>()) }
         Column {
-            plan.days.forEach { day ->
-                // Plusieurs destinations: the day one arrives and the day one leaves are marked.
-                val mark = when {
-                    day.number == 1 -> R.string.day_mark_arrival
-                    day.date == row.end && plan.days.size > 1 -> R.string.day_mark_departure
-                    else -> null
+            dayRuns(plan.days, row.end).forEach { run ->
+                if (run.size >= 2 && run.first().date !in opened) {
+                    EmptyDaysRow(
+                        run,
+                        actions,
+                        add?.let { a -> { kind: TripPlaceKind -> a(row.step.id, kind, run.first().date) } },
+                        onOpen = { opened = opened + run.first().date },
+                    )
+                } else {
+                    run.forEach { day ->
+                        // Plusieurs destinations: the day one arrives and the day one leaves are marked.
+                        val mark = when {
+                            day.number == 1 -> R.string.day_mark_arrival
+                            day.date == row.end && plan.days.size > 1 -> R.string.day_mark_departure
+                            else -> null
+                        }
+                        DayRow(
+                            day, actions, add?.let { a -> { kind: TripPlaceKind -> a(row.step.id, kind, day.date) } }, mark,
+                            word = if (day.number == 1) wordLine(row, actions) else null,
+                        )
+                    }
                 }
-                DayRow(
-                    day, actions, add?.let { a -> { kind: TripPlaceKind -> a(row.step.id, kind, day.date) } }, mark,
-                    word = if (day.number == 1) wordLine(row, actions) else null,
-                )
             }
         }
         if (plan.toPlace.isNotEmpty()) {
@@ -277,6 +290,72 @@ private fun DayRow(
                 }
                 if (onAdd != null) Box(Modifier.padding(start = 4.dp)) { DayChips(long, dayChipKinds(actions.cruise), onAdd) }
               }
+            }
+        }
+    }
+}
+
+/**
+ * Pure rule (AUDIT-18): the days of a stay cut in runs. Two empty days or more that follow each other
+ * make one run; the day of arrival (day 1) and the day of departure ([end], when the stay has more
+ * than one day) are always alone, and so is a day with something planned.
+ */
+internal fun dayRuns(days: List<PlanDay>, end: LocalDate): List<List<PlanDay>> {
+    val runs = mutableListOf<MutableList<PlanDay>>()
+    days.forEach { day ->
+        val apart = day.number == 1 || (day.date == end && days.size > 1)
+        val groupable = day.isEmpty && !apart
+        val last = runs.lastOrNull()
+        val lastGroupable = last != null && last.all { it.isEmpty && it.number != 1 && !(it.date == end && days.size > 1) }
+        if (groupable && lastGroupable && last!!.last().date.plusDays(1) == day.date) last.add(day) else runs.add(mutableListOf(day))
+    }
+    return runs
+}
+
+/** « 15 → 19 mars », « 30 mars → 2 avril »: the first and the last day of a run of empty days. */
+internal fun emptyRunDates(from: LocalDate, to: LocalDate): Pair<String, String> =
+    if (from.month == to.month) frenchDate(from, "d") to frenchDate(to, "d MMMM") else frenchDate(from, "d MMMM") to frenchDate(to, "d MMMM")
+
+/**
+ * AUDIT-18: several empty days in a row on one line of the thread, « 15 → 19 mars · rien de prévu »,
+ * with the pastilles Resto and Spot that add on the first of these days. A touch shows the days.
+ */
+@Composable
+private fun EmptyDaysRow(run: List<PlanDay>, actions: TimelineActions, onAdd: ((TripPlaceKind) -> Unit)?, onOpen: () -> Unit) {
+    val first = run.first()
+    val last = run.last()
+    val (from, to) = emptyRunDates(first.date, last.date)
+    val said = stringResource(R.string.day_empty_run_a11y, frenchDate(first.date, "d MMMM"), frenchDate(last.date, "d MMMM"))
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .drawBehind {
+                val x = RAIL_X.toPx()
+                drawLine(RailThread, Offset(x, 0f), Offset(x, size.height), strokeWidth = 2.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(4.dp.toPx(), 4.dp.toPx())))
+            }
+            .padding(bottom = 8.dp),
+    ) {
+        Column(Modifier.width(DATE_RAIL).padding(top = 6.dp).clearAndSetSemantics { }) {
+            Column(Modifier.background(TripPathColors.Sky).padding(2.dp)) {
+                Text(stringResource(R.string.day_rail_numbers, first.number, last.number), fontSize = FamSize.Note, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = RailNumber, maxLines = 1, softWrap = false)
+            }
+        }
+        Box(Modifier.weight(1f)) {
+            MomentCard {
+                Column {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 56.dp)
+                            .clickable(role = Role.Button, onClick = onOpen)
+                            .clearAndSetSemantics { contentDescription = said }
+                            .padding(horizontal = 8.dp),
+                        contentAlignment = Alignment.CenterStart,
+                    ) {
+                        Text(stringResource(R.string.day_empty_run, from, to), style = MaterialTheme.typography.bodyMedium, color = InkSoft)
+                    }
+                    if (onAdd != null) Box(Modifier.padding(start = 4.dp)) { DayChips(frenchDate(first.date, "EEEE d MMMM"), dayChipKinds(actions.cruise), onAdd) }
+                }
             }
         }
     }
