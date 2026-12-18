@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -43,7 +41,6 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.goodnews.HeartReaction
 import fr.familia.app.feature.goodnews.nextReaction
-import fr.familia.app.feature.goodnews.reactionName
 import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
@@ -199,12 +196,12 @@ private fun GoodNewsFeedActions(
         Spacer(Modifier.weight(1f))
         if (news.commentCount > 0) {
             val description = pluralStringResource(R.plurals.feed_comment_count, news.commentCount, news.commentCount)
-            TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = 48.dp).semantics { contentDescription = description }) {
+            TextButton(onClick = onOpen, modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = description }) {
                 Text("💬 ${news.commentCount}")
             }
         }
         if (canWrite && comments != null && !writing) {
-            TextButton(onClick = { writing = true }, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(onClick = { writing = true }, modifier = Modifier.heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.feed_comment))
             }
         }
@@ -221,7 +218,7 @@ private fun GoodNewsFeedActions(
             maxLength = EventComment.MAX_TEXT,
         )
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextButton(onClick = { writing = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+            TextButton(onClick = { writing = false }, modifier = Modifier.heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.action_cancel))
             }
             Spacer(Modifier.weight(1f))
@@ -247,7 +244,7 @@ private fun GoodNewsFeedActions(
                         }
                     }
                 },
-                modifier = Modifier.heightIn(min = 48.dp),
+                modifier = Modifier.heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.recipe_comment_send)) }
         }
     }

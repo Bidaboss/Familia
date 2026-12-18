@@ -1,10 +1,9 @@
 package fr.familia.app.feature.announcements
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.NotificationsActive
-import androidx.compose.ui.graphics.Color
 import fr.familia.app.core.theme.dayHeaderTextStyle
-import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
@@ -29,17 +28,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Campaign
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,9 +63,7 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.canSendAnnouncement
 import fr.familia.app.core.model.leavesAtEight
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
-import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.HouseholdMemberPicker
 import fr.familia.app.core.ui.LoadingState
 import fr.familia.app.core.ui.frenchDateTime
@@ -193,39 +186,23 @@ fun AnnouncementsScreen(
     }
     if (confirming) {
         val atEight = leavesAtEight(urgent, now())
-        AlertDialog(
-            onDismissRequest = { confirming = false },
-            title = { Text(pluralStringResource(R.plurals.announcements_confirm_title, selected.size, selected.size)) },
-            text = {
-                Text(stringResource(if (atEight) R.string.announcements_confirm_morning else R.string.announcements_confirm_now))
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirming = false
-                        onSend()
-                    },
-                    enabled = canSend,
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.announcements_confirm_send)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirming = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
+        FamConfirmDialog(
+            title = pluralStringResource(R.plurals.announcements_confirm_title, selected.size, selected.size),
+            body = stringResource(if (atEight) R.string.announcements_confirm_morning else R.string.announcements_confirm_now),
+            confirm = stringResource(R.string.announcements_confirm_send),
+            confirmEnabled = canSend,
+            onConfirm = { confirming = false; onSend() },
+            onDismiss = { confirming = false },
         )
     }
     if (failed) {
-        AlertDialog(
-            onDismissRequest = onFailureShown,
-            title = { Text(stringResource(R.string.announcements_failed_title)) },
-            text = { Text(stringResource(R.string.announcements_failed_body)) },
-            confirmButton = {
-                TextButton(onClick = onFailureShown, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_ok))
-                }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.announcements_failed_title),
+            body = stringResource(R.string.announcements_failed_body),
+            confirm = stringResource(R.string.action_close),
+            dismiss = null,
+            onConfirm = onFailureShown,
+            onDismiss = onFailureShown,
         )
     }
 }

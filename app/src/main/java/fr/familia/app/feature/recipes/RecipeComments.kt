@@ -1,10 +1,10 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -197,18 +197,14 @@ fun RecipeCommentsSection(
     }
     val target = state.comments.firstOrNull { it.comment.id == removing }
     if (target != null) {
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text(stringResource(R.string.recipe_comment_remove_title)) },
-            text = { Text(target.comment.text) },
-            confirmButton = {
-                TextButton(onClick = { removing = null; onRemove(target) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.recipe_remove_confirm), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { removing = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_keep)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.recipe_comment_remove_title),
+            body = target.comment.text,
+            confirm = stringResource(R.string.dialog_remove_comment),
+            dismiss = stringResource(R.string.action_keep),
+            danger = true,
+            onConfirm = { removing = null; onRemove(target) },
+            onDismiss = { removing = null },
         )
     }
 }

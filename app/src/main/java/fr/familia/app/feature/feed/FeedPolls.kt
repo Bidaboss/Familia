@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -22,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -526,20 +526,12 @@ private fun PollMenu(actions: PollMenuActions, onModify: () -> Unit, onClose: ()
 @Composable
 private fun PollConfirmDialog(which: PollConfirm, onConfirm: () -> Unit, onDismiss: () -> Unit) {
     val close = which == PollConfirm.Close
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (close) R.string.poll_close_title else R.string.poll_delete_title)) },
-        text = { Text(stringResource(if (close) R.string.poll_close_body else R.string.poll_delete_body)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(
-                    stringResource(if (close) R.string.poll_close_confirm else R.string.poll_delete_confirm),
-                    color = if (close) Fam.Ink else MaterialTheme.colorScheme.error,
-                )
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-        },
+    FamConfirmDialog(
+        title = stringResource(if (close) R.string.poll_close_title else R.string.poll_delete_title),
+        body = stringResource(if (close) R.string.poll_close_body else R.string.poll_delete_body),
+        confirm = stringResource(if (close) R.string.dialog_close_poll else R.string.dialog_delete_poll),
+        danger = !close,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
     )
 }

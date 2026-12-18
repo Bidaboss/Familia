@@ -1,5 +1,6 @@
 package fr.familia.app.feature.goodnews
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.Context
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -17,12 +18,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.FavoriteBorder
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -215,16 +214,16 @@ private fun ReactorsDialog(reactions: Map<String, Reaction>, nameOf: (String) ->
     val rows = reactions.entries
         .map { (id, reaction) -> (nameOf(id) ?: unknown) to reaction }
         .sortedWith(compareBy({ it.second.ordinal }, { it.first }))
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.goodnews_reactions_who)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.goodnews_reactions_who),
+        confirm = stringResource(R.string.goodnews_reactions_close),
+        dismiss = null,
+        onConfirm = onDismiss,
+        onDismiss = onDismiss,
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 rows.forEach { (name, reaction) -> Text("${reaction.emoji}  $name", style = MaterialTheme.typography.bodyLarge) }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.goodnews_reactions_close)) }
         },
     )
 }

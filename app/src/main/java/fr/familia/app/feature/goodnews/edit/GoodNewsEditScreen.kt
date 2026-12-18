@@ -1,5 +1,6 @@
 package fr.familia.app.feature.goodnews.edit
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -31,7 +31,6 @@ import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Face
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -41,7 +40,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.semantics.Role
@@ -71,7 +69,6 @@ import fr.familia.app.core.mention.MentionTextField
 import fr.familia.app.core.mention.mentionedIds
 import fr.familia.app.core.ui.pickGroups
 import fr.familia.app.core.model.GoodNews
-import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.BackButton
@@ -149,18 +146,23 @@ fun GoodNewsEditScreen(
         }
     }
     if (confirmLeave) {
-        AlertDialog(
-            onDismissRequest = { confirmLeave = false },
-            title = { Text(stringResource(R.string.goodnews_leave_title)) },
-            confirmButton = { TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.member_leave_keep)) } },
-            dismissButton = { TextButton(onClick = { confirmLeave = false; onBack() }) { Text(stringResource(R.string.member_leave_discard)) } },
+        FamConfirmDialog(
+            title = stringResource(R.string.goodnews_leave_title),
+            confirm = stringResource(R.string.dialog_leave_discard),
+            dismiss = stringResource(R.string.trip_leave_keep),
+            danger = true,
+            onConfirm = { confirmLeave = false; onBack() },
+            onDismiss = { confirmLeave = false },
         )
     }
     editing?.failure?.let { failure ->
-        AlertDialog(
-            onDismissRequest = onDismissFailure,
-            title = { Text(stringResource(R.string.goodnews_action_failed_title)) },
-            text = {
+        FamConfirmDialog(
+            title = stringResource(R.string.goodnews_action_failed_title),
+            confirm = stringResource(R.string.action_close),
+            dismiss = null,
+            onConfirm = onDismissFailure,
+            onDismiss = onDismissFailure,
+            content = {
                 Text(
                     stringResource(
                         when (failure) {
@@ -170,7 +172,6 @@ fun GoodNewsEditScreen(
                     ),
                 )
             },
-            confirmButton = { TextButton(onClick = onDismissFailure) { Text(stringResource(R.string.action_ok)) } },
         )
     }
 }
