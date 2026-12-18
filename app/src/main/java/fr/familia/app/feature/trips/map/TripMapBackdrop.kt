@@ -52,13 +52,11 @@ internal fun backdropSheetShare(level: Int): Float = when (level) {
 }
 
 /**
- * The arrival of « Modifier » (récit 111, règle 4), from the reference video: the sheet opens high
- * then goes down, then the camera goes out to the whole globe and dives back on the steps, in one
+ * The arrival of « Modifier » (récit 111, règle 4), from the reference video: the sheet stays where
+ * it opens (AUDIT-30), the camera goes out to the whole globe and dives back on the steps, in one
  * move of about 2.9 s of camera (300 + 1 100 + 1 500 ms, close to the 2.5 s of the prototype), stopped by a touch.
  */
 internal object EditArrival {
-    /** The sheet stays high this long before it goes down. */
-    const val SHEET_HIGH_MS = 600L
     /** After the map is drawn, the camera waits for the sheet to be down. */
     const val CAMERA_WAIT_MS = 300L
     /** DESIGN-101 B: about 6 s in all, slow enough to see the trip arrive, cut by a touch. */
@@ -128,20 +126,10 @@ fun TripMapBackdrop(
     val mapLayout = satelliteMapUsable(token, allowed && !saving, talkBack = false) && placed.isNotEmpty()
     val withMap = mapLayout && !failed
     val playArrival = playsEditArrival(arrival, withMap, remember { animationsOff(context) })
-    // Played once: back from a page opened here, or the screen turned, it does not come again.
-    var arrivalDone by rememberSaveable { mutableStateOf(false) }
     var level by rememberSaveable { mutableStateOf((startLevel ?: TripSheetHeight.level).coerceIn(0, 2)) }
     // Fiche F2 §4: the screen in the sheet may put its title over the map (round back, title pill, help).
     val header = remember { BackdropHeader() }
-    // The steps arrive after the form: the sheet goes from the whole screen to high, then down.
-    LaunchedEffect(playArrival) {
-        if (!playArrival || arrivalDone) return@LaunchedEffect
-        arrivalDone = true
-        level = 2
-        delay(EditArrival.SHEET_HIGH_MS)
-        // The person already moved the sheet: it stays where they put it. Down to the middle (retour du 25/11 soir).
-        if (level == 2) level = 1
-    }
+    // AUDIT-30 (VOA-17): the arrival no longer moves the sheet up then down; only the camera plays it.
     var selected by rememberSaveable(focusId) { mutableStateOf<Int?>(null) }
     LaunchedEffect(placed, focusId) { if (selected == null) selected = focusIndex(placed, focusId) }
     // The keyboard open: the sheet takes the whole screen, so the field being typed stays above it.
