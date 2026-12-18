@@ -66,9 +66,24 @@ class FeedViewModel(
     val refreshing: StateFlow<Boolean> get() = refreshingNow
     private val refreshingNow = MutableStateFlow(false)
 
-    /** The family once read (null inside: no family, without Firebase); null: not read yet. */
-    private val knownFamily: StateFlow<Known?> = families.map { Known(it) }.catch { emit(Known(null)) }
+    /** « Réessayer » after the family failed: its listener is opened again. */
+    private val familyTries = MutableStateFlow(0)
+
+    /**
+     * The family once read (null inside: no family, without Firebase); null: not read yet. A family
+     * that could not be read is [Known.failed] (GAZ-04): the screen says so instead of waiting forever.
+     */
+    private val knownFamily: StateFlow<Known?> = familyTries
+        .flatMapLatest { families.map { Known(it) }.catch { emit(Known(null, failed = true)) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MS), null)
+
+    /** True when the family could not be read: the gazette shows the error and « Réessayer ». */
+    val familyFailed: StateFlow<Boolean> = knownFamily.map { it?.failed == true }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MS), false)
+
+    /** What failed among the sources of the window shown (GAZ-04); [FeedFailure.None] when all answered. */
+    val failure: StateFlow<FeedFailure> get() = failureNow
+    private val failureNow = MutableStateFlow(FeedFailure.None)
 
     val family: StateFlow<Family?> = knownFamily.map { it?.family }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_AFTER_MS), null)
@@ -91,9 +106,14 @@ class FeedViewModel(
                 val window = FeedWindow(pages, clock())
                 val sources = sourcesOf(what)
                 if (sources.isEmpty()) {
+                    failureNow.value = FeedFailure.None
                     flowOf(emptyList())
                 } else {
-                    combine(sources.map { source -> source.cards(window).catch { emit(emptyList()) } }) { lists -> mergeFeed(lists.toList()) }
+                    // A source that fails gives no card, and says it failed (GAZ-04): never a silent hole.
+                    combine(sources.map { source -> source.cards(window).map { SourceCards(it) }.catch { emit(SourceCards(emptyList(), failed = true)) } }) { answers ->
+                        failureNow.value = feedFailure(answers.count { it.failed }, answers.size)
+                        mergeFeed(answers.map { it.cards })
+                    }
                 }.onEach { list ->
                     loaded.update { it + (window.pages to list.size) }
                     refreshingNow.value = false
@@ -131,7 +151,15 @@ class FeedViewModel(
         }
     }
 
-    private class Known(val family: Family?)
+    /** « Réessayer » (GAZ-04): the family again if it failed, and every source from now. */
+    fun retry() {
+        if (knownFamily.value?.failed == true) familyTries.update { it + 1 }
+        refresh()
+    }
+
+    private class Known(val family: Family?, val failed: Boolean = false)
+
+    private class SourceCards(val cards: List<FeedCard>, val failed: Boolean = false)
 
     private class ScreenInputs(val me: Member, val yearAgo: Flow<YearAgoMemory?>?, val reviewYear: Int?)
 
@@ -157,6 +185,24 @@ class FeedInputs(
         other.today == today && other.yearAgo === yearAgo && other.reviewYear == reviewYear
 
     override fun hashCode(): Int = listOf(me.id, family, today, reviewYear).hashCode()
+}
+
+/** What did not load in the gazette (GAZ-04). */
+enum class FeedFailure {
+    /** Every source answered. */
+    None,
+
+    /** Some sources failed: their cards are missing, the others show, under a band « Réessayer ». */
+    Partial,
+
+    /** Every source failed: the gazette shows the error, never « Rien de nouveau ». */
+    All,
+}
+
+internal fun feedFailure(failed: Int, total: Int): FeedFailure = when {
+    failed == 0 -> FeedFailure.None
+    failed >= total -> FeedFailure.All
+    else -> FeedFailure.Partial
 }
 
 /** « Voir plus ancien » goes back 14 days each time, 12 weeks at most. */
