@@ -98,10 +98,10 @@ fun GiftListRoute(
             onRelease = viewModel::release,
             onSetClaimOccasion = if (showClaimOccasion) viewModel::setClaimOccasion else null,
             onSetShare = viewModel::setShare,
-            onLeaveShare = viewModel::leaveShare,
+            onLater = viewModel::later,
+            onUndo = viewModel::undo,
             onMarkReceived = viewModel::markReceived,
             onContribute = viewModel::contribute,
-            onWithdrawContribution = viewModel::withdrawContribution,
             onOpenList = onOpenList,
             onOpenBeneficiary = onOpenBeneficiary,
             onOfferWish = {
