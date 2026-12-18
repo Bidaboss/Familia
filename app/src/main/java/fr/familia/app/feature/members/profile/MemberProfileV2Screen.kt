@@ -79,6 +79,7 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.frenchDate
@@ -337,9 +338,9 @@ private fun NowCard(card: MemberCard, editable: Boolean, onSave: (String) -> Boo
 @Composable
 private fun ContactButtons(phone: String) {
     val context = LocalContext.current
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        GlassButton(Icons.Outlined.Phone, stringResource(R.string.profile_v2_call), Modifier.weight(1f)) { dial(context, phone) }
-        GlassButton(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.profile_v2_message), Modifier.weight(1f)) { message(context, phone) }
+    SideBySide(Modifier.fillMaxWidth(), spacing = 12.dp) { item ->
+        GlassButton(Icons.Outlined.Phone, stringResource(R.string.profile_v2_call), item) { dial(context, phone) }
+        GlassButton(Icons.Outlined.ChatBubbleOutline, stringResource(R.string.profile_v2_message), item) { message(context, phone) }
     }
 }
 

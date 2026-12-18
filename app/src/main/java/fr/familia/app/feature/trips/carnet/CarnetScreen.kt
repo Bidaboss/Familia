@@ -92,6 +92,9 @@ internal object CarnetColors {
     val Sea = Color(0xFFCFE3E2)
     val Paper = Color(0xFFFFFBF3)
     val Stamps = listOf(Color(0xFFB5452E), Color(0xFF2E6B4F), Color(0xFF2F4F7F), Color(0xFF8A5A14), Color(0xFF6B3F7A), Color(0xFF1F6F78))
+
+    /** The coral of a text of normal size (AUDIT-29, VOB-10): the deep red of the first stamp, 5,3:1 on [Paper]; [Coral] stays for the shapes. */
+    val CoralText: Color get() = Stamps[0]
 }
 
 private val monthYear = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.FRENCH)

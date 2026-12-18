@@ -20,6 +20,7 @@ import type { Notice } from './logic';
 import type { Sender } from './store';
 import { mentionTitle, namedIn, newlyNamed } from './mentions';
 import { deliver, loadPrefs, noticeTime } from './prefs';
+import { type DigestTile, purgeOldTileNotices, tilesForDigest } from './gazetteTiles';
 
 /** What the server reads of a comment of the gazette. */
 export interface GazetteCommentData {
@@ -346,22 +347,38 @@ function namesOf(posts: DigestPost[]): string {
   return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`;
 }
 
+/** « 3 autres nouveautés », « une autre nouveauté ». */
+function moreTiles(n: number, other: boolean): string {
+  if (n === 1) return other ? 'une autre nouveauté' : 'une nouveauté';
+  return `${n} ${other ? 'autres ' : ''}nouveautés`;
+}
+
 /**
- * The résumé of 18 h for [memberId], or null when nobody else published: the publications of
- * [posts] but theirs and those that named them (they heard « t'a nommé » at once). A single one
- * reads as at once and opens it; several open the gazette.
+ * The résumé of 18 h for [memberId], or null when nothing came for them: the publications of
+ * [posts] but theirs and those that named them (they heard « t'a nommé » at once), and the tiles of
+ * [tiles] told to them (gazetteTiles.ts, l'admin 18/12). A single one reads as at once and opens it;
+ * several open the gazette.
  */
-export function gazetteDigestNotice(memberId: string, posts: DigestPost[]): Notice | null {
+export function gazetteDigestNotice(memberId: string, posts: DigestPost[], tiles: DigestTile[] = []): Notice | null {
   const others = posts.filter((p) => p.authorId !== memberId && !(p.mentionIds ?? []).includes(memberId));
-  if (others.length === 0) return null;
-  if (others.length === 1) {
+  const mine = tiles.filter((t) => t.recipientIds.includes(memberId));
+  if (others.length + mine.length === 0) return null;
+  if (others.length === 1 && mine.length === 0) {
     const [post] = others;
     return { ...gazetteNotice(`post:${post.id}`, `${post.authorName} a publié dans la gazette`, postBody(post), false), postDigest: true };
   }
+  if (others.length === 0 && mine.length === 1) {
+    const [tile] = mine;
+    return { ...gazetteNotice(tile.threadId, tile.title, tile.body, false), postDigest: true };
+  }
+  const postsPart = others.length === 0 ? '' : `${others.length === 1 ? 'Une publication' : `${others.length} publications`} de ${namesOf(others)}`;
+  const body = others.length === 0
+    ? preview(`${moreTiles(mine.length, false)} : ${mine.map((t) => t.title).join(' · ')}`)
+    : mine.length === 0 ? postsPart : `${postsPart} et ${moreTiles(mine.length, true)}`;
   return {
     channel: 'comments',
     title: 'Aujourd\'hui dans la gazette',
-    body: `${others.length} publications de ${namesOf(others)}`,
+    body: body.charAt(0).toUpperCase() + body.slice(1),
     tag: 'gazette:jour',
     postDigest: true,
   };
@@ -376,6 +393,11 @@ export function gazetteDigestNotice(memberId: string, posts: DigestPost[]): Noti
 export async function sendGazetteDigest(db: Firestore, send: Sender, now: Date = noticeTime()): Promise<number> {
   const withApp = await membersWithApp(db);
   const prefs = await loadPrefs(db, withApp);
+  try {
+    await purgeOldTileNotices(db, now);
+  } catch (e) {
+    console.error('gazetteTileNotices purge', e);
+  }
   const daily = withApp.filter((id) => prefs.get(id)?.dailyPosts === true);
   if (daily.length === 0) return 0;
   const end = Math.floor(now.getTime() / 3_600_000) * 3_600_000;
@@ -387,10 +409,12 @@ export async function sendGazetteDigest(db: Firestore, send: Sender, now: Date =
   const posts = docs.docs
     .map((d) => ({ ...(d.data() as Omit<DigestPost, 'id'>), id: d.id }))
     .filter((p) => typeof p.authorId === 'string');
-  if (posts.length === 0) return 0;
+  // Each tile told the 24 hours before (l'admin, 18/12), then the old ones go.
+  const tiles = await tilesForDigest(db, end - POST_DIGEST_MS, end);
+  if (posts.length === 0 && tiles.length === 0) return 0;
   let sent = 0;
   for (const id of daily) {
-    const notice = gazetteDigestNotice(id, posts);
+    const notice = gazetteDigestNotice(id, posts, tiles);
     if (notice) sent += await deliver(db, send, [id], notice, now);
   }
   return sent;

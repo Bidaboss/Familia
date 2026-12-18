@@ -84,6 +84,7 @@ fun birthdayShare(context: Context, birthday: Birthday, today: LocalDate = famil
         text = context.getString(R.string.share_birthday_text, name, age, lower(day)),
         link = shareLink(ShareKind.Birthday, birthday.member.id),
         festiveDate = birthday.date,
+        birthday = true,
     )
 }
 

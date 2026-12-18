@@ -56,6 +56,9 @@ object Fam {
     /** An @mention, the challenges (replaces the three lilacs). 6.7:1. */
     val Mention = Color(0xFF5A45B5)
 
+    /** The text of a lilac pill (« Quiz », « Judo » of the days of the Accueil): 5.8:1 on its #C9B8F5 (AUDIT-29, TRA-06). */
+    val MentionDeep = Color(0xFF3F2E8F)
+
     /** The tab that is on, the badge of news. Never text. */
     val Highlight = Color(0xFFF2C14E)
 
