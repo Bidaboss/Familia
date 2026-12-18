@@ -64,8 +64,6 @@ import fr.familia.app.feature.events.edit.EventFormError
 import fr.familia.app.feature.events.edit.previewEventState
 import fr.familia.app.feature.planning.PlanningMode
 import fr.familia.app.feature.planning.PlanningScreen
-import fr.familia.app.feature.home.HomeActions
-import fr.familia.app.feature.home.previewHome
 import fr.familia.app.feature.planning.previewPlanning
 import fr.familia.app.feature.members.edit.FormError
 import fr.familia.app.feature.members.edit.MemberEditScreen
@@ -121,8 +119,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
-import fr.familia.app.feature.home.HomeR1bisActions
-import fr.familia.app.feature.home.HomeR1bisScreen
 
 /**
  * Renders the screens on the JVM and saves PNG files, so each pull request carries light and dark
@@ -353,35 +349,6 @@ class ScreenshotTest {
     @Test
     fun appIconChoice() = capture("apparence_icone") {
         Surface { IconSection(AppIcon.Terre, changed = true, onChoose = {}) }
-    }
-
-    /** The Accueil in each theme, as on the board of the themes (DESIGN-7). */
-    @Test
-    fun homeInEveryTheme() {
-        FamiliaThemeId.entries.drop(1).forEach { theme ->
-            captureRoboImage("build/outputs/roborazzi/accueil_theme_${theme.key}.png") {
-                FamiliaTheme(theme = theme) {
-                    Box(Modifier.themeBackground()) { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions()) }
-                }
-            }
-        }
-    }
-
-    @Test
-    fun homeLight() = capture("accueil_clair") {
-        Surface { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions()) }
-    }
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun homeDark() = capture("accueil_sombre", darkTheme = true) {
-        Surface { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions()) }
-    }
-
-    @Test
-    @Config(fontScale = 2f)
-    fun homeFontScale200() = capture("accueil_police_200") {
-        Surface { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions()) }
     }
 
     @Test

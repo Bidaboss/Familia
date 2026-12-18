@@ -19,8 +19,9 @@ import fr.familia.app.feature.feed.FeedNavigation
 import fr.familia.app.feature.feed.LocalFeedGlass
 import fr.familia.app.feature.feed.LocalFeedNavigation
 import fr.familia.app.feature.feed.rememberFeedState
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import fr.familia.app.core.data.currentDayFlow
 import fr.familia.app.core.model.isToConfirm
@@ -39,7 +40,6 @@ import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.custody.CustodyChooserHost
@@ -59,16 +59,11 @@ import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.FamiliaThemeId
 import fr.familia.app.core.theme.PhotoScroll
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.unit.dp
 import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.FamiliaPreviews
-import fr.familia.app.feature.goodnews.home.GoodNewsHomeCard
 import fr.familia.app.feature.yearago.MemoryAlbum
 import java.time.Instant
 import java.time.LocalDate
@@ -112,7 +107,6 @@ fun HomeRoute(
     actions: HomeActions,
     onOpenGoodNewsFeed: () -> Unit = {},
     onOpenGoodNews: (String) -> Unit = {},
-    onPublishGoodNews: () -> Unit = {},
     /** « Publier dans la gazette » (récit 117). */
     onPublishPost: () -> Unit = {},
     onEditPost: (String) -> Unit = {},
@@ -125,9 +119,6 @@ fun HomeRoute(
     onOpenDiscover: (DiscoverModule) -> Unit = {},
     /** Opens the recipe of the chip « Nouvelle recette ». */
     onOpenRecipe: (String) -> Unit = {},
-    /** « Tout Familia » of the R1 bis Accueil, and the sum of the badges of its drawer. */
-    onOpenAll: () -> Unit = {},
-    allBadge: Int = 0,
     /** « Défis » (R1 bis), opened from the card of the challenge of the month. */
     onOpenChallenges: () -> Unit = {},
     /** « Notre année en famille », from 26/12 to 10/01: opens the year. */
@@ -217,16 +208,6 @@ fun HomeRoute(
             onOpenDefi = onOpenChallenges,
         )
     }
-    // On the photo (règles 2 et 13), without the gazette: the greeting and the free top of the photo,
-    // scrolling with the day.
-    val photoTop: (@Composable () -> Unit)? = photo?.let { p ->
-        {
-            Column {
-                p.header(null)
-                Spacer(Modifier.height(PHOTO_FREE_TOP))
-            }
-        }
-    }
     Box(if (photo != null) Modifier.nestedScroll(photo.scroll.connection) else Modifier) {
     // My surprises, for « À répondre » on the photo: the one of the day waits for « C'est offert ».
     // « Je ne participe pas » is final: a surprise I left never asks me to confirm it (only the ones of
@@ -287,7 +268,6 @@ fun HomeRoute(
     CustodyChooserHost(container, custody, choosingPlace, onClose = { choosingPlace = false })
     HomeR1bisScreen(
         custodyLine = custodyLine,
-        top = photoTop,
         mySurprises = mySurprises,
         surprisesToRate = surprisesToRate,
         myDayOpen = myDayOpen,
@@ -323,18 +303,11 @@ fun HomeRoute(
             onPacking = actions.onOpenPacking,
             onOpenTrip = actions.onOpenTrip,
         ),
-        // The old card of the gauge (récit 35) is gone: the défi of the month is a card of the gazette.
-        challenge = null,
         actions = actions,
-        r1 = HomeR1bisActions(onAnswer = viewModel::answer, onOpenAll = onOpenAll),
-        goodNews = { modifier, compact -> GoodNewsHomeCard(container, currentMember, onOpenGoodNewsFeed, onOpenGoodNews, onPublishGoodNews, modifier, compact) },
-        allBadge = allBadge,
+        r1 = HomeR1bisActions(onAnswer = viewModel::answer),
     )
     }
 }
-
-/** The free top of the photo, under the greeting, where nothing is written (règle 13, A1: 170 dp). */
-private val PHOTO_FREE_TOP = 170.dp
 
 /**
  * The gazette under « Ma journée », with the photo (« Bonjour », the date, then the banner, prototype
@@ -408,5 +381,5 @@ internal fun previewHome(): HomeUiState.Ready {
 @FamiliaPreviews
 @Composable
 private fun HomeScreenPreview() {
-    FamiliaTheme { Surface { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions()) } }
+    FamiliaTheme { Surface { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions(), feed = { banner, _ -> banner() }) } }
 }

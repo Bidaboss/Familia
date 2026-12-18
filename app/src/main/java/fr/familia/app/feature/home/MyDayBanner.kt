@@ -349,6 +349,9 @@ class MyDayBannerPreferences(context: Context) {
     }
 }
 
+/** A surprise of mine with proposals I have not rated yet: who it is for, and how many. */
+data class PhotoSurpriseToRate(val surpriseId: String, val beneficiaryName: String, val count: Int)
+
 /** The lines of the banner: [answers] first (their count is the badge), then [others]; [calm] when nothing waits. */
 class MyDayLines(val answers: List<MyDayLine>, val others: List<MyDayLine>, val calm: String)
 

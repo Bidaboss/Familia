@@ -34,8 +34,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 
 /**
- * The R1 bis presentation (spec DESIGN du 17/11): the Accueil in Classique with its « pépins », in the
- * two dark themes (Arcade, Cosmos), at 200 % font size and on a tablet, then Tout Familia. Fictional data.
+ * The banner « Ma journée » at the top of the gazette (piste B, 29/11), then Tout Familia. The whole
+ * Accueil is in AccueilReelScreenshotTest; the old frise of R1 bis is gone (AUDIT-27, 18/12).
+ * Fictional data.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -62,10 +63,6 @@ class R1bisScreenshotTest {
     }
     private val state = HomeUiState.Ready(today = today, todos = listOf(HomeTodo.Answer(judo)), days = days)
 
-    private val home: @Composable () -> Unit = {
-        Surface { HomeR1bisScreen(state, HomeActions(), HomeR1bisActions(), allBadge = 2) }
-    }
-
     private val all: @Composable () -> Unit = {
         Surface {
             AllFamiliaScreen(
@@ -84,46 +81,6 @@ class R1bisScreenshotTest {
             )
         }
     }
-
-    @Test
-    fun homeClassic() = capture("r1bis_accueil_classique", content = home)
-
-    @Test
-    fun homeLake() = capture("r1bis_accueil_lac", theme = FamiliaThemeId.Lake, content = home)
-
-    @Test
-    fun homeSunset() = capture("r1bis_accueil_coucher", theme = FamiliaThemeId.Sunset, content = home)
-
-    /** Lac de montagne and Coucher de soleil at 130 %, with the two other fonts (récit 113, DESIGN-45 and 46). */
-    @Test
-    @Config(fontScale = 1.3f)
-    fun homeLakeFontScale130() = capture("r1bis_accueil_lac_130", theme = FamiliaThemeId.Lake, titleFont = TitleFont.Elegant, bodyFont = BodyFont.Legible, content = home)
-
-    @Test
-    @Config(fontScale = 1.3f)
-    fun homeSunsetFontScale130() = capture("r1bis_accueil_coucher_130", theme = FamiliaThemeId.Sunset, titleFont = TitleFont.Sober, bodyFont = BodyFont.Legible, content = home)
-
-    /** AUDIT-1 (17/12): Classique at 130 %, « Tout le planning » goes under the title of the day. */
-    @Test
-    @Config(fontScale = 1.3f)
-    fun homeClassicFontScale130() = capture("r1bis_accueil_classique_130", content = home)
-
-    /** AUDIT-1 (17/12): a long title of the day (« Aujourd'hui, mercredi 30 septembre ») at 130 %. */
-    @Test
-    @Config(fontScale = 1.3f)
-    fun homeLongDayFontScale130() = capture("r1bis_accueil_titre_long_130") {
-        val long = LocalDate.of(2026, 9, 30)
-        val shifted = state.copy(today = long, days = days.mapIndexed { i, day -> day.copy(date = long.plusDays(i.toLong())) })
-        Surface { HomeR1bisScreen(shifted, HomeActions(), HomeR1bisActions(), allBadge = 2) }
-    }
-
-    @Test
-    @Config(fontScale = 2f)
-    fun homeFontScale200() = capture("r1bis_accueil_police_200", content = home)
-
-    @Test
-    @Config(qualifiers = "w960dp-h600dp-xhdpi")
-    fun homeTablet() = capture("r1bis_accueil_tablette", content = home)
 
     /** La gazette is the Accueil (récit 115): the banner « Ma journée » at its top (piste B, 29/11). */
     private fun gazette(open: Boolean, pinned: Boolean = false): @Composable () -> Unit = {

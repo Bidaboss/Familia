@@ -47,7 +47,7 @@ class MainScreensAccessibilityTest {
     private val me = Member("a", "Camille", null, null, "h1", MemberProfile.Adult, false, emptyList(), null)
 
     @Test
-    fun `the Accueil`() = compose.checkAccessibility { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions()) }
+    fun `the Accueil`() = compose.checkAccessibility { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions(), feed = { banner, _ -> banner() }, myDayOpen = true) }
 
     @Test
     fun `the Planning by month`() = compose.checkAccessibility {
