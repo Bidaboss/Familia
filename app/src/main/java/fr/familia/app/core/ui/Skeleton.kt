@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.photo.LocalOnline
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamGazetteShapes
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
 import kotlinx.coroutines.delay
@@ -169,23 +170,6 @@ fun SkeletonListRow(modifier: Modifier = Modifier) {
     }
 }
 
-/** A post of the gazette: avatar, name, time, a 4:3 photo, two lines. */
-@Composable
-fun SkeletonPost(modifier: Modifier = Modifier) {
-    SkeletonCard(modifier) {
-        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-            SkeletonAvatar()
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                SkeletonTitle()
-                SkeletonLine(0.35f)
-            }
-        }
-        SkeletonBlock(Modifier.fillMaxWidth().aspectRatio(4f / 3f))
-        SkeletonLine(0.9f)
-        SkeletonLine(0.7f)
-    }
-}
-
 /** A list loading: [count] list rows, 12 dp apart. */
 @Composable
 fun SkeletonList(modifier: Modifier = Modifier, count: Int = 4) {
@@ -194,11 +178,46 @@ fun SkeletonList(modifier: Modifier = Modifier, count: Int = 4) {
     }
 }
 
-/** The gazette loading: two grey posts. */
+/**
+ * A tile of the gazette loading (GAZ-11), in the shape of the real « ticket »: the cream tile of
+ * radius 24, a sand band of 64 dp with a grey avatar and name, three lines, then a foot of 56 dp.
+ * No jump in shape or height when the tiles come.
+ */
 @Composable
-fun SkeletonFeed(modifier: Modifier = Modifier, count: Int = 2) {
+fun SkeletonGazetteTile(modifier: Modifier = Modifier) {
+    val shape = FamGazetteShapes.Tile
+    Column(
+        modifier
+            .fillMaxWidth()
+            .shadow(4.dp, shape)
+            .clip(shape)
+            .background(Fam.Cream),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().height(64.dp).background(Fam.Sand).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SkeletonAvatar(size = 40.dp)
+            SkeletonTitle(fraction = 0.5f)
+        }
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            SkeletonLine(0.9f, height = 16.dp)
+            SkeletonLine(0.8f, height = 16.dp)
+            SkeletonLine(0.6f, height = 16.dp)
+        }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(Fam.Sand))
+        Row(Modifier.fillMaxWidth().height(56.dp).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+            SkeletonLine(0.3f)
+        }
+    }
+}
+
+/** The gazette loading: three tiles in the shape of the real ones (GAZ-11), 18 dp apart like them. */
+@Composable
+fun SkeletonFeed(modifier: Modifier = Modifier, count: Int = 3) {
     Skeleton(modifier) {
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) { repeat(count) { SkeletonPost() } }
+        Column(verticalArrangement = Arrangement.spacedBy(18.dp)) { repeat(count) { SkeletonGazetteTile() } }
     }
 }
 
