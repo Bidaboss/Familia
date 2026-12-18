@@ -1,6 +1,7 @@
 package fr.familia.app.feature.gifts.notebook
 
 import androidx.compose.foundation.BorderStroke
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -128,7 +129,7 @@ private fun ChoosingContent(state: ProposeIdeaUiState.Choosing, actions: Propose
     ) {
         FormTile(Icons.Outlined.CardGiftcard, entry.title, accent = accent) {
             entry.price?.let { Text(formatEuros(it), style = MaterialTheme.typography.bodyLarge) }
-            FormHint(stringResource(R.string.notebook_propose_body, name))
+            FormHint(elidedStringResource(R.string.notebook_propose_body, name))
         }
         FormTile(Icons.AutoMirrored.Outlined.List, stringResource(R.string.notebook_propose_where), accent = accent) {
             Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {

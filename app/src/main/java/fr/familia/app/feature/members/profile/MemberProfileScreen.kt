@@ -1,6 +1,7 @@
 package fr.familia.app.feature.members.profile
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -95,7 +96,7 @@ fun MemberProfileScreen(
                             ready == null -> ""
                             editing != null -> stringResource(R.string.profile_edit)
                             ready.isMe -> stringResource(R.string.profile_v2_my_page)
-                            else -> stringResource(R.string.profile_v2_page_title, ready.member.firstName)
+                            else -> elidedStringResource(R.string.profile_v2_page_title, ready.member.firstName)
                         }
                         Text(title, style = onPhotoStyle(MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold)), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     },

@@ -29,9 +29,9 @@ class PlanningV2Test {
     }
 
     @Test
-    fun `the hour block shows the hours big and the minutes under`() {
-        assertEquals("18" to "h00", hourParts(LocalTime.of(18, 0)))
-        assertEquals("9" to "h05", hourParts(LocalTime.of(9, 5)))
+    fun `the hour block shows « 14 h » big and the minutes under`() {
+        assertEquals("18\u00A0h" to "", hourParts(LocalTime.of(18, 0)))
+        assertEquals("9\u00A0h" to "05", hourParts(LocalTime.of(9, 5)))
     }
 
     @Test

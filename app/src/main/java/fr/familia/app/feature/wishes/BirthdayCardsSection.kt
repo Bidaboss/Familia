@@ -1,6 +1,7 @@
 package fr.familia.app.feature.wishes
 
 import androidx.compose.foundation.layout.Arrangement
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -100,7 +101,7 @@ fun WishCard(card: BirthdayCard, onLike: (() -> Unit)? = null) {
             Column(Modifier.weight(1f)) {
                 Text(card.text, style = MaterialTheme.typography.bodyLarge)
                 Text(
-                    stringResource(R.string.wishes_from, card.authorName),
+                    elidedStringResource(R.string.wishes_from, card.authorName),
                     style = MaterialTheme.typography.labelLarge,
                     color = FamiliaClay.colors.onTintVariant(ClayTint.Birthday),
                 )

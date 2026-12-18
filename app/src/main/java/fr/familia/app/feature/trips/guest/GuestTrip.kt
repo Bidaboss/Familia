@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.guest
 
 import androidx.compose.foundation.clickable
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
@@ -229,7 +230,7 @@ internal fun GuestTripScreen(
                         stringResource(R.string.guest_trip_dates, frenchDate(trip.startDate, "d MMMM"), frenchDate(trip.endDate, "d MMMM yyyy")),
                         style = MaterialTheme.typography.titleMedium,
                     )
-                    Text(stringResource(R.string.guest_trip_of, trip.creatorName), style = MaterialTheme.typography.bodyMedium)
+                    Text(elidedStringResource(R.string.guest_trip_of, trip.creatorName), style = MaterialTheme.typography.bodyMedium)
                 }
             }
             if (steps.isNotEmpty()) {

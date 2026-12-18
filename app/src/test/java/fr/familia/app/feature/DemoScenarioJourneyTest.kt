@@ -232,7 +232,7 @@ class DemoScenarioJourneyTest {
         assertEquals(news.photoPath(news.photoIds.single()), uploader.sent.single().second)
         // Back on the feed, where it shows once.
         waitForText("Joyeux anniversaire !")
-        assertEquals(1, compose.onAllNodesWithText("Joyeux anniversaire !").fetchSemanticsNodes().size)
+        assertEquals(1, compose.onAllNodesWithText("Joyeux anniversaire\u202F!").fetchSemanticsNodes().size)
     }
 
     // --- Les photos: the album of the meal, then « Lancer le diaporama ».
@@ -298,7 +298,7 @@ class DemoScenarioJourneyTest {
 
     private fun assertNoText(text: String) {
         compose.waitForIdle()
-        assertEquals("« $text » must not show", 0, compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size)
+        assertEquals("«\u00A0$text\u00A0» must not show", 0, compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size)
     }
 
     /** Before any screen is shown: runs the main looper until [done]. */

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.albums
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -360,7 +361,7 @@ internal fun kindLabel(kind: AlbumKind): String = when (kind) {
 /** The name of an album: its own, or « Photos de novembre » for Moments. */
 @Composable
 internal fun albumTitle(album: IndexedAlbum): String =
-    if (album.kind == AlbumKind.Moments) stringResource(R.string.albums_moments_title, monthName(album.month).lowercase(Locale.FRENCH))
+    if (album.kind == AlbumKind.Moments) elidedStringResource(R.string.albums_moments_title, monthName(album.month).lowercase(Locale.FRENCH))
     else album.title
 
 /** « ▶ Diaporama de novembre », a cream pill across the width (maquette albums-v2 écran 1). */
@@ -378,7 +379,7 @@ private fun SlideshowButton(month: YearMonth, onClick: () -> Unit) {
     ) {
         Icon(Icons.Outlined.Slideshow, contentDescription = null, tint = GlassColors.Brown)
         Text(
-            stringResource(R.string.albums_slideshow, monthName(month).lowercase()),
+            elidedStringResource(R.string.albums_slideshow, monthName(month).lowercase()),
             color = GlassColors.Brown,
             fontWeight = FontWeight.ExtraBold,
             style = MaterialTheme.typography.bodyMedium,

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.detail
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -165,7 +166,7 @@ fun TripCoverCard(
         ) {
             Text(trip.title, fontFamily = titleFontFamily, fontSize = FamSize.Display, lineHeight = 32.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Where it leaves from, else its first destination, under the name.
-            val under = departure?.let { stringResource(R.string.trip_cover_departure, it) } ?: place.name.takeIf { place.fromStep }
+            val under = departure?.let { elidedStringResource(R.string.trip_cover_departure, it) } ?: place.name.takeIf { place.fromStep }
             if (under != null) {
                 Text(under, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

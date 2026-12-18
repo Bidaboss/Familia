@@ -340,7 +340,7 @@ internal fun PollCard(row: PollRow, today: LocalDate, onOpen: (String) -> Unit) 
                 stringResource(R.string.poll_result, row.leaders.joinToString(" / ") { optionLabel(poll, it, today) })
             !row.isOpen -> stringResource(R.string.poll_closed)
             else -> buildString {
-                append(stringResource(R.string.poll_answers_count, row.answeredCount, row.askedCount))
+                append(pluralStringResource(R.plurals.poll_answers_count, row.answeredCount, row.answeredCount, row.askedCount))
                 poll.closesAt?.let { append(" · ").append(stringResource(R.string.poll_closes_on, closingDayLabel(lastDayOf(it)))) }
             }
         }

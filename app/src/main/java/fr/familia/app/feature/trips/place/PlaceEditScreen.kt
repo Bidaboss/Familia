@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.place
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.formatTime
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -36,12 +37,12 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -776,7 +777,7 @@ internal fun defaultHour(kind: TripPlaceKind): LocalTime = when (kind) {
 }
 
 /** « 20 h 30 », « 9 h ». */
-internal fun hourText(time: LocalTime): String = if (time.minute == 0) "${time.hour} h" else "${time.hour} h ${"%02d".format(java.util.Locale.ROOT, time.minute)}"
+internal fun hourText(time: LocalTime): String = formatTime(time)
 
 /** « € » for the euro or no money, the French symbol of [code] else, the code itself when unknown. */
 internal fun currencySymbol(code: String?): String {

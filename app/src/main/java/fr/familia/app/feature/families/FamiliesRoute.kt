@@ -1,6 +1,7 @@
 package fr.familia.app.feature.families
 
 import androidx.compose.runtime.Composable
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -50,7 +51,7 @@ fun FamiliesRoute(container: AppContainer?, currentMember: Member, onBack: () ->
     val createdText = stringResource(R.string.families_created, "%s")
     val deletedText = stringResource(R.string.families_deleted, "%s")
     val notEmptyText = stringResource(R.string.families_not_empty)
-    val addedText = stringResource(R.string.families_added_existing, "{1}", "{2}")
+    val addedText = elidedStringResource(R.string.families_added_existing, "{1}", "{2}")
     val alreadyText = stringResource(R.string.families_already_there)
     var adding by remember { mutableStateOf<AddingTo?>(null) }
     fun run(block: suspend () -> String?) {

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.polls.edit
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -110,7 +111,7 @@ internal fun HelpSections(
         if (!help.anyDay && help.day != null) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 GlassButton(
-                    help.start?.let { stringResource(R.string.poll_help_from, frenchTime(it)) } ?: stringResource(R.string.poll_help_from_pick),
+                    help.start?.let { elidedStringResource(R.string.poll_help_from, frenchTime(it)) } ?: stringResource(R.string.poll_help_from_pick),
                     onClick = { timePicker = "start" },
                     modifier = Modifier.weight(1f),
                 )
@@ -151,7 +152,7 @@ internal fun HelpSections(
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { millis -> set { it.copy(day = millis.toUtcDate(), anyDay = false) } }
                     dayPicker = false
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
             },
             dismissButton = { TextButton(onClick = { dayPicker = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
         ) { DatePicker(state = pickerState) }
@@ -168,7 +169,7 @@ internal fun HelpSections(
                     val time = LocalTime.of(pickerState.hour, pickerState.minute)
                     set { if (which == "start") it.copy(start = time) else it.copy(end = time) }
                     timePicker = null
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
             },
             dismissButton = {
                 // « Sans heure »: no start means no end either.

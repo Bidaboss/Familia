@@ -1,6 +1,7 @@
 package fr.familia.app.feature.recipes.book
 
 import androidx.compose.foundation.layout.Arrangement
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -165,7 +166,7 @@ private fun RecipeRow(item: BookRecipe, checked: Boolean, onToggle: () -> Unit) 
         Column(Modifier.weight(1f)) {
             Text(item.recipe.title, style = MaterialTheme.typography.bodyLarge)
             // Its chapter in the book (the category), then where it comes from.
-            val about = listOfNotNull(stringResource(item.recipe.category.look.labelRes), item.origin?.let { stringResource(R.string.recipe_from, it) })
+            val about = listOfNotNull(stringResource(item.recipe.category.look.labelRes), item.origin?.let { elidedStringResource(R.string.recipe_from, it) })
             if (about.isNotEmpty()) {
                 Text(about.joinToString(" · "), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

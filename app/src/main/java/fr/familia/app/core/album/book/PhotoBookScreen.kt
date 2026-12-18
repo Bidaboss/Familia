@@ -1,6 +1,7 @@
 package fr.familia.app.core.album.book
 
 import androidx.compose.foundation.layout.Arrangement
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -227,7 +228,7 @@ private fun PhotoRow(photo: BookPhoto, chosen: Boolean, isCover: Boolean, isFirs
             Checkbox(checked = chosen, onCheckedChange = null)
             StorageImage(
                 path = photo.photo.thumbnailPath,
-                contentDescription = stringResource(R.string.album_photo_by, photo.photo.authorName),
+                contentDescription = elidedStringResource(R.string.album_photo_by, photo.photo.authorName),
                 modifier = Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)),
             )
             Column(Modifier.weight(1f)) {

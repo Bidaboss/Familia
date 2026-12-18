@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.voice
 
 import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.elidedStringResource
 import android.Manifest
 import android.content.Context
 import android.content.pm.PackageManager
@@ -158,7 +159,7 @@ fun VoiceNoteDialog(destination: String, onSend: (file: File, seconds: Int) -> U
                     when (current) {
                         Recording.Idle -> stringResource(if (allowed) R.string.voice_ready else R.string.voice_needs_mic, voiceDuration(TripVoiceNotes.MAX_SECONDS))
                         Recording.On -> stringResource(R.string.voice_recording, voiceDuration(elapsed), voiceDuration(TripVoiceNotes.MAX_SECONDS))
-                        is Recording.Done -> stringResource(R.string.voice_done, voiceDuration(current.seconds))
+                        is Recording.Done -> elidedStringResource(R.string.voice_done, voiceDuration(current.seconds))
                         Recording.Failed -> stringResource(R.string.voice_failed)
                     },
                     style = MaterialTheme.typography.bodyLarge,

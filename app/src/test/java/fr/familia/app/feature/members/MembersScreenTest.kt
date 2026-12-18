@@ -47,7 +47,7 @@ class MembersScreenTest {
         compose.onNodeWithText("Enfant · 12 ans").assertIsDisplayed()
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Foyer Martin"))
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Administrateur principal"))
-        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Enfant sans l'appli · 5 ans"))
+        compose.onNode(hasScrollAction()).performScrollToNode(hasText("Enfant sans l’appli · 5\u00A0ans"))
         compose.onNode(hasScrollAction()).performScrollToNode(hasText("Autres"))
         compose.onNodeWithText("Jules").assertIsDisplayed()
     }

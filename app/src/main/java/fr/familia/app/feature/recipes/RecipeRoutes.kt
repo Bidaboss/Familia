@@ -1,6 +1,7 @@
 package fr.familia.app.feature.recipes
 
 import androidx.compose.runtime.Composable
+import fr.familia.app.core.ui.elide
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -137,7 +138,7 @@ fun RecipeDetailRoute(container: AppContainer?, currentMember: Member, recipeId:
     val labels = RecipeShareLabels(
         ingredients = stringResource(R.string.recipe_ingredients),
         steps = stringResource(R.string.recipe_steps),
-        from = { context.getString(R.string.recipe_from, it) },
+        from = { elide(context.getString(R.string.recipe_from, it)) },
         servings = { context.resources.getQuantityString(R.plurals.recipe_servings, it, it) },
     )
     val chooser = stringResource(R.string.recipe_share_chooser)

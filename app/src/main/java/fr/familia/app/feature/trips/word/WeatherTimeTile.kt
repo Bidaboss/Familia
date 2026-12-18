@@ -1,15 +1,16 @@
 package fr.familia.app.feature.trips.word
 
 import androidx.compose.material.icons.Icons
+import fr.familia.app.core.ui.formatTime
 import androidx.compose.material.icons.outlined.WbSunny
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.res.stringResource
 import fr.familia.app.R
 import fr.familia.app.core.place.OpenMeteoWeather
@@ -22,7 +23,6 @@ import fr.familia.app.feature.trips.TripTile
 import kotlinx.coroutines.delay
 import java.time.Instant
 import java.time.ZoneId
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -71,7 +71,7 @@ fun WeatherTimeLine(lat: Double, lng: Double, weather: PlaceWeather?, color: and
 
 /** « 12 °C, couvert · 23 h 40 sur place », and the difference with France when there is one. */
 internal fun weatherLine(weather: WeatherNow, at: Instant, home: ZoneId = ZoneId.of("Europe/Paris")): String {
-    val time = at.atZone(weather.zone).format(DateTimeFormatter.ofPattern("H 'h' mm", Locale.FRANCE))
+    val time = formatTime(at.atZone(weather.zone).toLocalTime())
     val gap = (weather.zone.rules.getOffset(at).totalSeconds - home.rules.getOffset(at).totalSeconds) / 3600.0
     val gapText = when {
         gap == 0.0 -> ""

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.albums
 
 import fr.familia.app.core.video.VideoPlayerSheet
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.video.VideoThumbnail
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.background
@@ -149,7 +150,7 @@ fun AlbumPhotoViewer(
                         VideoThumbnail(shown.thumbPath, { playing = shown.path }, Modifier.fillMaxWidth().aspectRatio(1f), shown.videoMs)
                     }
                 } else {
-                    ZoomablePhoto(shown.path, stringResource(R.string.album_photo_by, shown.authorName))
+                    ZoomablePhoto(shown.path, elidedStringResource(R.string.album_photo_by, shown.authorName))
                 }
             }
             playing?.let { path -> VideoPlayerSheet(path, onClose = { playing = null }) }

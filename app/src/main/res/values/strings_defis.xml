@@ -51,7 +51,11 @@
     <string name="feed_tag_defi">Défi</string>
     <string name="defi_card_title">Défi du mois</string>
     <string name="defi_card_new_label">NOUVEAU</string>
-    <string name="defi_card_took">%1$d / %2$d ont participé</string>
+    <plurals name="defi_card_took">
+        <item quantity="one">%1$d / %2$d a participé</item>
+        <item quantity="many">%1$d / %2$d ont participé</item>
+        <item quantity="other">%1$d / %2$d ont participé</item>
+    </plurals>
     <string name="defi_card_last_day">dernier jour</string>
     <plurals name="defi_card_days_left">
         <item quantity="one">encore %1$d jour</item>

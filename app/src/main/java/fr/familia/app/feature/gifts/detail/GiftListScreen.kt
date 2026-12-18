@@ -1,6 +1,7 @@
 package fr.familia.app.feature.gifts.detail
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.BorderStroke
@@ -313,7 +314,7 @@ private fun Header(state: GiftListUiState.Success, onOpenBeneficiary: ((String) 
         // Someone else's list: their sizes and tastes are one touch away (récit 7 bis).
         if (onOpenBeneficiary != null && !state.isMine) {
             ClayLink(
-                stringResource(R.string.gift_list_beneficiary_card, state.beneficiary.firstName),
+                elidedStringResource(R.string.gift_list_beneficiary_card, state.beneficiary.firstName),
                 onClick = { onOpenBeneficiary(state.beneficiary.id) },
             )
         }
@@ -407,7 +408,7 @@ private fun SharedWishCard(shared: SharedWishRow, onOpen: () -> Unit) {
     ClayCard(
         modifier = Modifier.fillMaxWidth(),
         onClick = onOpen,
-        onClickLabel = stringResource(R.string.gift_shared_wish_open, shared.ownerName),
+        onClickLabel = elidedStringResource(R.string.gift_shared_wish_open, shared.ownerName),
         contentPadding = ClaySpacing.card,
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -454,7 +455,7 @@ private fun ItemDetails(row: ItemRow, tint: ClayTint, forMe: Boolean = false) {
         row.item.price?.let { stringResource(R.string.gift_item_price, formatEuros(it)) },
         // What a wish is for (récit 9 ter), when it says so.
         row.item.occasion?.let { wishOccasionLabel(it, forMe) },
-        if (row.isSurpriseIdea) stringResource(R.string.gift_item_idea_of, row.item.authorName) else null,
+        if (row.isSurpriseIdea) elidedStringResource(R.string.gift_item_idea_of, row.item.authorName) else null,
         // « Cadeau commun avec… » (récit 73).
         row.sharedWithName?.let { stringResource(R.string.gift_item_co_with, it) },
     ).joinToString(" · ")
@@ -882,7 +883,7 @@ private fun RemoveChildWish(title: String, childName: String, onRemove: () -> Un
     if (confirm) {
         FamConfirmDialog(
             title = stringResource(R.string.wish_detail_remove_title, title),
-            body = stringResource(R.string.wish_remove_child_body, childName),
+            body = elidedStringResource(R.string.wish_remove_child_body, childName),
             confirm = stringResource(R.string.dialog_remove_wish),
             dismiss = stringResource(R.string.wish_detail_keep),
             danger = true,

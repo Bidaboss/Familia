@@ -110,10 +110,12 @@
     <string name="carnet_edited">%1$s modifié</string>
     <plurals name="carnet_edit_save_days">
         <item quantity="one">Enregistrer · %1$d jour</item>
+        <item quantity="many">Enregistrer · %1$d jours</item>
         <item quantity="other">Enregistrer · %1$d jours</item>
     </plurals>
     <plurals name="carnet_add_save_days">
         <item quantity="one">Ajouter au carnet · %1$d jour</item>
+        <item quantity="many">Ajouter au carnet · %1$d jours</item>
         <item quantity="other">Ajouter au carnet · %1$d jours</item>
     </plurals>
     <!-- « Avec qui ? » (récit 123 suite) -->

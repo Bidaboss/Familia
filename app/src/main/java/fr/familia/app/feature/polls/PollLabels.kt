@@ -1,6 +1,7 @@
 package fr.familia.app.feature.polls
 
 import androidx.compose.runtime.Composable
+import fr.familia.app.core.ui.formatShortDay
 import androidx.compose.ui.res.stringResource
 import fr.familia.app.R
 import fr.familia.app.core.model.Poll
@@ -8,8 +9,6 @@ import fr.familia.app.core.ui.formatDay
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.core.ui.frenchDate
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 /** « Samedi 19 décembre, 12 h 30 » for a date option, the text itself for a free poll. */
 fun optionLabel(poll: Poll, index: Int, today: LocalDate): String {
@@ -20,10 +19,10 @@ fun optionLabel(poll: Poll, index: Int, today: LocalDate): String {
     return if (time == null) dayLabel else "$dayLabel, ${formatTime(time)}"
 }
 
-/** « sam. 19/12 », the header of a column of the answers table. */
+/** « sam. 19 », the header of a column of the answers table. */
 fun shortDateLabel(poll: Poll, index: Int): String {
     val day = Poll.dateOption(poll.options.getOrNull(index).orEmpty())?.first ?: return ""
-    return day.format(shortFormatter)
+    return formatShortDay(day)
 }
 
 @Composable
@@ -38,4 +37,3 @@ fun kindLabel(kind: Poll.Kind): String = stringResource(
 /** « 19 décembre », for « Réponses jusqu'au … ». */
 fun closingDayLabel(day: LocalDate): String = frenchDate(day, "d MMMM")
 
-private val shortFormatter = DateTimeFormatter.ofPattern("EEE d/MM", Locale.FRANCE)

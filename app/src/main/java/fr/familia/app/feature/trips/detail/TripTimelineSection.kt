@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.detail
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -247,7 +248,7 @@ fun TripTimelineSection(trip: Trip, steps: List<TripStep>, actions: TimelineActi
                 Modifier.fillMaxWidth().clip(FamRadius.SmallShape).background(Deep).padding(start = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(stringResource(R.string.timeline_changed, name), color = Color.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+                Text(elidedStringResource(R.string.timeline_changed, name), color = Color.White, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
                 TextButton(onClick = { actions.onUndo(before); undo = null }, modifier = Modifier.heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.timeline_undo), color = TripSheetColors.Highlight, fontWeight = FontWeight.Bold)
                 }
@@ -402,7 +403,7 @@ private fun EndRow(text: String, day: LocalDate, icon: ImageVector, round: Color
  */
 @Composable
 internal fun PlannedPill(planned: Int, total: Int) {
-    val description = stringResource(R.string.timeline_planned_a11y, planned, total)
+    val description = pluralStringResource(R.plurals.timeline_planned_a11y, planned, planned, total)
     val done = total > 0 && planned >= total
     Row(
         Modifier
@@ -432,7 +433,7 @@ internal fun PlannedPill(planned: Int, total: Int) {
             trackColor = TripSheetColors.Track,
         )
         Text(
-            stringResource(R.string.timeline_planned, planned, total),
+            pluralStringResource(R.plurals.timeline_planned, total, planned, total),
             style = MaterialTheme.typography.labelLarge.copy(fontSize = FamSize.Note),
             color = Ink,
             fontWeight = FontWeight.ExtraBold,
@@ -639,7 +640,7 @@ internal fun StepPhotoStrip(photos: List<AlbumPhoto>, destination: String, onOpe
         photos.take(STRIP_PHOTOS).forEach { photo ->
             StorageImage(
                 path = photo.thumbnailPath,
-                contentDescription = stringResource(R.string.album_photo_by, photo.authorName),
+                contentDescription = elidedStringResource(R.string.album_photo_by, photo.authorName),
                 modifier = Modifier
                     .size(56.dp)
                     .clip(shape)
@@ -693,7 +694,7 @@ internal fun VoiceNoteRow(note: TripVoiceNote, actions: TimelineActions) {
             )
         }
         Text(
-            stringResource(R.string.voice_note_by, note.authorName, voiceDuration(note.seconds)),
+            elidedStringResource(R.string.voice_note_by, note.authorName, voiceDuration(note.seconds)),
             style = MaterialTheme.typography.bodyMedium,
             color = Deep,
             modifier = Modifier.weight(1f),

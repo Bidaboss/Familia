@@ -1,6 +1,7 @@
 package fr.familia.app.feature.recipes.book
 
 import android.content.ActivityNotFoundException
+import fr.familia.app.core.ui.elide
 import android.content.Context
 import android.content.Intent
 import androidx.compose.runtime.Composable
@@ -73,7 +74,7 @@ private suspend fun printBook(context: Context, content: BookContent, container:
         category = { context.getString(it.look.chapterRes) },
         ingredients = context.getString(R.string.recipe_ingredients),
         steps = context.getString(R.string.recipe_steps),
-        from = { context.getString(R.string.recipe_from, it) },
+        from = { elide(context.getString(R.string.recipe_from, it)) },
         writtenBy = { context.getString(R.string.recipe_written_by, it) },
         servings = { res.getQuantityString(R.plurals.recipe_servings, it, it) },
     )

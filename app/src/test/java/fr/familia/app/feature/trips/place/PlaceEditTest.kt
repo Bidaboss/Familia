@@ -203,8 +203,8 @@ class PlaceEditTest {
 
     @Test
     fun `hours and money read as in France`() {
-        assertEquals("20 h", hourText(LocalTime.of(20, 0)))
-        assertEquals("9 h 05", hourText(LocalTime.of(9, 5)))
+        assertEquals("20\u00A0h", hourText(LocalTime.of(20, 0)))
+        assertEquals("9\u00A0h\u00A005", hourText(LocalTime.of(9, 5)))
         assertEquals("€", currencySymbol(null))
         assertEquals("€", currencySymbol("EUR"))
         assertEquals("XYZ", currencySymbol("XYZ"))

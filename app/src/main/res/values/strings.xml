@@ -1,5 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!--
+    Lexique des actions (audit du 18/12, AUDIT-33). Un mot = un geste, partout dans l'appli :
+    - Supprimer : le contenu disparaît pour toute la famille (publication, actualité, recette, sondage, capsule).
+    - Retirer : enlever d'une liste sans rien détruire (valise, participant, carte de vœux).
+    - Enregistrer : le bouton d'un formulaire.
+    - Choisir : le bouton d'un sélecteur de date ou d'heure (jamais « OK »).
+    - Annuler : fermer sans rien faire, ou défaire dans un message du bas. Seul sur un bouton, il dit ce qu'il annule (« Annuler la surprise »).
+    - Fermer : la fenêtre qui informe seulement.
+    On écrit « chef de foyer », jamais « chef de famille ».
+    Typographie : lancer scripts/typographie-textes.mjs après avoir ajouté des textes (TypographyTest le vérifie).
+    -->
     <string name="app_name">Familia</string>
     <!-- The name under the icon. « Familia Test » in the test APK (src/essai). -->
     <string name="launcher_name">Familia</string>
@@ -135,14 +146,14 @@
     <string name="members_empty_title">La famille arrive bientôt</string>
     <string name="members_empty_body">Les membres de la famille et leurs foyers apparaîtront ici.</string>
     <string name="members_error_title">La famille ne s\'affiche pas</string>
-    <string name="members_error_body">L\'appli n\'a pas pu lire la liste de la famille. Réessaie, et si ça continue, préviens un chef de famille.</string>
+    <string name="members_error_body">L\'appli n\'a pas pu lire la liste de la famille. Réessaie, et si ça continue, préviens un chef de foyer.</string>
     <string name="members_add">Ajouter un membre</string>
     <string name="action_back">Retour</string>
     <string name="action_retry">Réessayer</string>
     <string name="action_cancel">Annuler</string>
     <string name="action_create">Créer</string>
     <string name="action_clear">Effacer</string>
-    <string name="action_ok">OK</string>
+    <string name="action_choose">Choisir</string>
     <string name="member_add_title">Ajouter un membre</string>
     <string name="member_edit_title">Modifier le membre</string>
     <string name="member_not_found_title">Cette fiche ne s\'ouvre pas</string>
@@ -169,10 +180,10 @@
     <string name="home_new_recipe">Nouvelle recette : %1$s</string>
     <string name="administration_error_body">L\'appli n\'a pas pu lire la famille. Vérifie ta connexion, puis réessaie.</string>
     <string name="administration_not_allowed_title">Réservé à l\'admin principal</string>
-    <string name="administration_not_allowed_body">Ce menu sert à nommer les chefs de famille, gérer les foyers et sauvegarder les données.</string>
+    <string name="administration_not_allowed_body">Ce menu sert à nommer les chefs de foyer, gérer les foyers et sauvegarder les données.</string>
     <string name="administration_failed_title">Ça n\'a pas marché</string>
     <string name="administration_failed_body">Le changement n\'a pas été accepté. Réessaie, et si ça recommence, vérifie que tu es toujours admin principal.</string>
-    <string name="administration_chefs_title">Chefs de famille</string>
+    <string name="administration_chefs_title">Chefs de foyer</string>
     <string name="administration_owner_row">Admin principal : tous les droits</string>
     <string name="administration_households_title">Foyers</string>
     <plurals name="administration_household_members">
@@ -193,14 +204,17 @@
     <string name="administration_todo_title">À traiter</string>
     <plurals name="administration_todo_feedback">
         <item quantity="one">%1$d retour non lu</item>
+        <item quantity="many">%1$d retours non lus</item>
         <item quantity="other">%1$d retours non lus</item>
     </plurals>
     <plurals name="administration_todo_crashes">
         <item quantity="one">%1$d plantage à regarder</item>
+        <item quantity="many">%1$d plantages à regarder</item>
         <item quantity="other">%1$d plantages à regarder</item>
     </plurals>
     <plurals name="administration_badge">
         <item quantity="one">%1$d à traiter</item>
+        <item quantity="many">%1$d à traiter</item>
         <item quantity="other">%1$d à traiter</item>
     </plurals>
     <string name="administration_tile_family">Famille</string>
@@ -303,6 +317,7 @@
     <string name="place_links_hint">Ces liens ouvrent une autre appli (Google Maps ou Tripadvisor) avec le nom du lieu. Familia ne garde rien.</string>
     <plurals name="trip_countdown_nights">
         <item quantity="one">%d nuit avant le départ</item>
+        <item quantity="many">%d nuits avant le départ</item>
         <item quantity="other">%d nuits avant le départ</item>
     </plurals>
     <string name="trip_countdown_tomorrow">Demain, c\'est le départ</string>
@@ -357,6 +372,7 @@
     <string name="timeline_insert_start_a11y">Ajouter au début du voyage</string>
     <plurals name="timeline_photos_a11y">
         <item quantity="one">%1$d photo à %2$s</item>
+        <item quantity="many">%1$d photos à %2$s</item>
         <item quantity="other">%1$d photos à %2$s</item>
     </plurals>
     <string name="quick_add_title">Ajouter à %1$s</string>
@@ -385,6 +401,7 @@
     <string name="timeline_photo_add">Ajouter des photos à %1$s</string>
     <plurals name="timeline_photos_without_step">
         <item quantity="one">%d photo sans étape</item>
+        <item quantity="many">%d photos sans étape</item>
         <item quantity="other">%d photos sans étape</item>
     </plurals>
     <string name="timeline_title">Le trajet</string>
@@ -411,10 +428,19 @@
     <string name="add_destination_add_a11y">ajouter au voyage</string>
     <string name="timeline_start">Le voyage commence</string>
     <string name="timeline_end">Le voyage se termine</string>
-    <string name="timeline_planned">%1$d/%2$d nuits planifiées</string>
-    <string name="timeline_planned_a11y">%1$d nuits planifiées sur %2$d</string>
+    <plurals name="timeline_planned">
+        <item quantity="one">%1$d/%2$d nuit planifiée</item>
+        <item quantity="many">%1$d/%2$d nuits planifiées</item>
+        <item quantity="other">%1$d/%2$d nuits planifiées</item>
+    </plurals>
+    <plurals name="timeline_planned_a11y">
+        <item quantity="one">%1$d nuit planifiée sur %2$d</item>
+        <item quantity="many">%1$d nuits planifiées sur %2$d</item>
+        <item quantity="other">%1$d nuits planifiées sur %2$d</item>
+    </plurals>
     <plurals name="timeline_missing">
         <item quantity="one">%1$d nuit sans destination</item>
+        <item quantity="many">%1$d nuits sans destination</item>
         <item quantity="other">%1$d nuits sans destination</item>
     </plurals>
     <string name="timeline_dates">%1$s – %2$s</string>
@@ -455,10 +481,12 @@
     <string name="trip_route_row">Étape %1$d sur %2$d, %3$s, %4$s</string>
     <plurals name="trip_route_words">
         <item quantity="one">%d mot</item>
+        <item quantity="many">%d mots</item>
         <item quantity="other">%d mots</item>
     </plurals>
     <plurals name="trip_route_photos">
         <item quantity="one">%d photo</item>
+        <item quantity="many">%d photos</item>
         <item quantity="other">%d photos</item>
     </plurals>
     <string name="usage_title">Utilisation</string>
@@ -484,10 +512,12 @@
     <string name="usage_health_week">Semaine du %1$s : %2$s, %3$s</string>
     <plurals name="usage_health_posts">
         <item quantity="one">%d actualité</item>
+        <item quantity="many">%d actualités</item>
         <item quantity="other">%d actualités</item>
     </plurals>
     <plurals name="usage_health_reactions">
         <item quantity="one">%d réaction</item>
+        <item quantity="many">%d réactions</item>
         <item quantity="other">%d réactions</item>
     </plurals>
     <string name="usage_people_title">Par personne</string>
@@ -505,7 +535,7 @@
     <!-- Arbre généalogique (PRD, récit 40) -->
     <string name="genealogy_title">Arbre généalogique</string>
     <string name="genealogy_empty_title">L\'arbre de la famille prend racine ici</string>
-    <string name="genealogy_empty_body">Bientôt, tu y verras qui est le parent de qui, des arrière-grands-parents aux plus petits. L\'admin principal et les chefs de famille ajoutent les liens.</string>
+    <string name="genealogy_empty_body">Bientôt, tu y verras qui est le parent de qui, des arrière-grands-parents aux plus petits. L\'admin principal et les chefs de foyer ajoutent les liens.</string>
     <string name="genealogy_failed_title">L\'arbre ne s\'affiche pas</string>
     <string name="genealogy_failed_body">Vérifie ta connexion, puis reviens sur cet écran.</string>
     <string name="genealogy_zoom_in">Agrandir</string>
@@ -574,7 +604,7 @@
     <string name="household_rename_action">Renommer le foyer %1$s</string>
     <string name="household_rename_title">Renommer le foyer</string>
     <string name="household_rename_failed_title">Le nom n\'a pas changé</string>
-    <string name="household_rename_failed_body">Ça n\'a pas marché. Réessaie, et si ça recommence, vérifie que tu es toujours chef de famille.</string>
+    <string name="household_rename_failed_body">Ça n\'a pas marché. Réessaie, et si ça recommence, vérifie que tu es toujours chef de foyer.</string>
     <string name="member_birth_date">Date de naissance</string>
     <string name="member_birth_date_change">Changer</string>
     <string name="member_birth_date_none">Choisir une date</string>
@@ -626,7 +656,6 @@
     <string name="feedback_failed">Ton message n\'est pas parti. Vérifie ta connexion, puis réessaie.</string>
     <string name="feedback_list_title">Retours</string>
     <string name="feedback_list_help">Les idées et les problèmes envoyés par la famille.</string>
-    <string name="feedback_list_count">%1$d nouvelle(s)</string>
     <string name="feedback_list_empty_title">Aucun retour pour l\'instant</string>
     <string name="feedback_list_empty_body">Les idées et les problèmes de la famille arriveront ici, avec une notification.</string>
     <string name="feedback_list_error_title">Les retours ne s\'affichent pas</string>
@@ -883,8 +912,8 @@
     <string name="onboarding_add_title">Ajouter un événement</string>
     <string name="onboarding_add_body">Touche le bouton « Ajouter », donne un titre et une date. Toute la famille le voit aussitôt.</string>
     <string name="onboarding_answer_title">Dire si tu viens</string>
-    <string name="onboarding_answer_body">Sur un événement, réponds « Je viens », « Peut-être » ou « Je ne viens pas ». Tu peux aussi répondre pour tes enfants.</string>
-    <string name="onboarding_answer_body_child">Sur un événement, réponds « Je viens », « Peut-être » ou « Je ne viens pas ».</string>
+    <string name="onboarding_answer_body">Sur un événement, réponds « Je viens », « Peut-être » ou « Non ». Tu peux aussi répondre pour tes enfants.</string>
+    <string name="onboarding_answer_body_child">Sur un événement, réponds « Je viens », « Peut-être » ou « Non ».</string>
     <string name="onboarding_gifts_title">Les cadeaux</string>
     <string name="onboarding_gifts_body">Note tes idées dans « Mes envies » pour que la famille trouve quoi t\'offrir. Réserve un cadeau pour quelqu\'un : la personne ne le voit pas.</string>
     <string name="onboarding_help_title">Un coup de main ?</string>
@@ -915,17 +944,17 @@
     <string name="help_topic_closed">Replié</string>
     <string name="help_contact_title">Un souci ?</string>
     <string name="help_contact_body">Demande à %1$s, qui gère l\'appli pour la famille.</string>
-    <string name="help_contact_body_unknown">Demande à un chef de famille, qui gère l\'appli.</string>
+    <string name="help_contact_body_unknown">Demande à un chef de foyer, qui gère l\'appli.</string>
     <string name="help_screen_planning_title">Le planning</string>
     <string name="help_screen_planning_body">• Les événements à venir, jour par jour, anniversaires compris\n• « Mois » : le mois entier d\'un coup d\'œil\n• Touche un événement : le détail et ta réponse\n• « Ajouter » : crée un événement</string>
     <string name="help_screen_event_detail_title">L\'événement</string>
-    <string name="help_screen_event_detail_body">• Réponds : « Je viens », « Peut-être » ou « Je ne viens pas »\n• Un adulte répond aussi pour ses enfants\n• Pour modifier : l\'auteur, les parents de l\'enfant concerné, les chefs de famille, l\'admin principal</string>
+    <string name="help_screen_event_detail_body">• Réponds : « Je viens », « Peut-être » ou « Non »\n• Un adulte répond aussi pour ses enfants\n• Pour modifier : l\'auteur, les parents de l\'enfant concerné, les chefs de foyer, l\'admin principal</string>
     <string name="help_screen_event_edit_title">Ajouter ou modifier un événement</string>
     <string name="help_screen_event_edit_body">• Titre et date : obligatoires\n• Heure, lieu, note : facultatifs\n• Pour qui : toi, ton foyer, un de tes enfants ou toute la famille\n• La famille est prévenue dès que tu enregistres</string>
     <string name="help_screen_family_title">La famille</string>
     <string name="help_screen_administration_title">L\'administration</string>
-    <string name="help_screen_administration_body">• Touche une tuile pour ouvrir ses réglages, ou cherche un réglage en haut\n• Carte jaune « À traiter » : retours non lus et plantages\n• Un chef de famille renomme son foyer et gère ses événements\n• Seul l\'admin principal ajoute, modifie ou retire un membre\n• Le crayon renomme un foyer ; un foyer vide peut être supprimé</string>
-    <string name="help_screen_family_body">• Les membres, rangés par foyer\n• « Arbre » : l\'arbre de la famille\n• Recettes, capsule et « Qui est-ce ? » : dans « Tout Familia »\n• Tes réglages : ta photo, en haut à droite\n• Seul l\'admin principal ajoute un membre, dans « Gérer »\n• Un parent ou un chef de famille complète la fiche des enfants de son foyer : surnom, photo, envies</string>
+    <string name="help_screen_administration_body">• Touche une tuile pour ouvrir ses réglages, ou cherche un réglage en haut\n• Carte jaune « À traiter » : retours non lus et plantages\n• Un chef de foyer renomme son foyer et gère ses événements\n• Seul l\'admin principal ajoute, modifie ou retire un membre\n• Le crayon renomme un foyer ; un foyer vide peut être supprimé</string>
+    <string name="help_screen_family_body">• Les membres, rangés par foyer\n• « Arbre » : l\'arbre de la famille\n• Recettes, capsule et « Qui est-ce ? » : dans « Tout Familia »\n• Tes réglages : ta photo, en haut à droite\n• Seul l\'admin principal ajoute un membre, dans « Gérer »\n• Un parent ou un chef de foyer complète la fiche des enfants de son foyer : surnom, photo, envies</string>
     <string name="help_screen_gifts_title">Cadeaux</string>
     <string name="help_screen_gifts_body">• En haut : les prochains anniversaires\n• Dessous : la liste de chacun\n• « Mes envies » : à remplir toute l\'année\n• Listes d\'occasion (Noël…) : « Nouvelle liste » pour en créer une</string>
     <string name="help_screen_gift_list_title">Une liste</string>
@@ -941,9 +970,9 @@
     <string name="help_topic_add_title">Ajouter un événement</string>
     <string name="help_topic_add_body">• Touche « Ajouter »\n• Titre et date obligatoires ; heure, lieu, note facultatifs\n• Pour qui : toi, ton foyer, un enfant ou toute la famille</string>
     <string name="help_topic_edit_title">Modifier ou supprimer</string>
-    <string name="help_topic_edit_body">• Peuvent le faire : l\'auteur, les parents de l\'enfant concerné, les chefs de famille du foyer de l\'auteur, l\'admin principal\n• Une suppression prévient la famille</string>
+    <string name="help_topic_edit_body">• Peuvent le faire : l\'auteur, les parents de l\'enfant concerné, les chefs du foyer de l\'auteur, l\'admin principal\n• Une suppression prévient la famille</string>
     <string name="help_topic_answers_title">Qui vient</string>
-    <string name="help_topic_answers_body">• Réponds : « Je viens », « Peut-être » ou « Je ne viens pas »\n• Un adulte répond aussi pour ses enfants\n• Le planning montre combien vous serez</string>
+    <string name="help_topic_answers_body">• Réponds : « Je viens », « Peut-être » ou « Non »\n• Un adulte répond aussi pour ses enfants\n• Le planning montre combien vous serez</string>
     <string name="help_topic_notifications_title">Notifications et rappels</string>
     <string name="help_topic_notifications_body">• Tu es prévenu d\'un événement qui te concerne : ajouté, modifié, supprimé\n• Jamais pour tes propres changements\n• La veille à 18\u00A0h : rappel si tu as répondu « Je viens » ou « Peut-être »\n• Pour le couper : ta photo en haut à droite, puis « Notifications »</string>
     <string name="help_topic_family_title">La famille</string>
@@ -966,7 +995,7 @@
     <string name="nav_gifts">Cadeaux</string>
     <string name="nav_gifts_child">Mes envies</string>
     <string name="gifts_error_title">Les cadeaux ne s\'affichent pas</string>
-    <string name="gifts_error_body">L\'appli n\'a pas pu lire les cadeaux. Réessaie, et si ça continue, préviens un chef de famille.</string>
+    <string name="gifts_error_body">L\'appli n\'a pas pu lire les cadeaux. Réessaie, et si ça continue, préviens un chef de foyer.</string>
     <string name="gifts_open_list">ouvrir la liste</string>
     <string name="gifts_wishes_none">Pas encore d\'envie</string>
     <plurals name="gifts_wishes_preview">
@@ -1026,11 +1055,13 @@
     <string name="surprise_no_rating">Aucune note</string>
     <plurals name="surprise_few_ratings">
         <item quantity="one">%d note</item>
+        <item quantity="many">%d notes</item>
         <item quantity="other">%d notes</item>
     </plurals>
     <string name="surprise_average">★ %1$s · %2$d votes sur %3$d</string>
     <plurals name="surprise_star">
         <item quantity="one">%d étoile</item>
+        <item quantity="many">%d étoiles</item>
         <item quantity="other">%d étoiles</item>
     </plurals>
     <string name="surprise_my_ideas">Mes idées (%1$d)</string>
@@ -1180,7 +1211,11 @@
     <string name="notebook_occasions">Occasion</string>
     <string name="notebook_no_occasion">Sans occasion</string>
     <string name="notebook_occasion_year">%1$s %2$d</string>
-    <string name="notebook_bought_of">%1$d sur %2$d achetés</string>
+    <plurals name="notebook_bought_of">
+        <item quantity="one">%1$d sur %2$d acheté</item>
+        <item quantity="many">%1$d sur %2$d achetés</item>
+        <item quantity="other">%1$d sur %2$d achetés</item>
+    </plurals>
     <string name="notebook_spent">%1$s dépensés</string>
     <string name="notebook_spent_of_budget">%1$s sur %2$s de budget</string>
     <string name="notebook_set_budget">Fixer un budget</string>
@@ -1344,12 +1379,12 @@
     <string name="goodnews_photo_of">Photo partagée par %1$s</string>
     <string name="goodnews_menu">Plus d\'actions</string>
     <string name="goodnews_edit">Modifier</string>
-    <string name="goodnews_remove">Retirer</string>
+    <string name="goodnews_remove">Supprimer</string>
     <string name="goodnews_hide">Masquer pour moi</string>
     <string name="goodnews_unhide">Afficher à nouveau pour moi</string>
-    <string name="goodnews_remove_title">Retirer cette actualité ?</string>
+    <string name="goodnews_remove_title">Supprimer cette actualité ?</string>
     <string name="goodnews_remove_body">Elle disparaîtra pour toute la famille, avec ses photos.</string>
-    <string name="goodnews_remove_confirm">Retirer</string>
+    <string name="goodnews_remove_confirm">Supprimer</string>
     <string name="goodnews_action_failed_title">Ça n\'a pas marché</string>
     <string name="goodnews_action_failed_body">Vérifie ta connexion et réessaie.</string>
     <string name="goodnews_reaction">Réagir avec %1$s, %2$d en tout</string>
@@ -1371,6 +1406,7 @@
     <string name="mention_pick">Nommer %1$s</string>
     <plurals name="goodnews_reactions_total">
         <item quantity="one">%d réaction</item>
+        <item quantity="many">%d réactions</item>
         <item quantity="other">%d réactions</item>
     </plurals>
     <string name="goodnews_load_more">Voir les plus anciennes</string>
@@ -1379,7 +1415,7 @@
     <string name="goodnews_empty_action">Partager la première</string>
     <string name="empty_share_good_news">Partager une actualité en attendant</string>
     <string name="goodnews_error_title">Les actualités ne s\'affichent pas</string>
-    <string name="goodnews_error_body">L\'appli n\'a pas pu les lire. Réessaie, et si ça continue, préviens un chef de famille.</string>
+    <string name="goodnews_error_body">L\'appli n\'a pas pu les lire. Réessaie, et si ça continue, préviens un chef de foyer.</string>
     <string name="goodnews_missing_title">Cette actualité n\'existe plus</string>
     <string name="feed_label_good_news">Actualité</string>
     <string name="feed_good_news_photo">Photo de l\'actualité</string>
@@ -1472,6 +1508,7 @@
     <string name="gazette_post_published_word">a publié un mot</string>
     <plurals name="gazette_post_published_photos">
         <item quantity="one">a publié une photo</item>
+        <item quantity="many">a publié %1$d photos</item>
         <item quantity="other">a publié %1$d photos</item>
     </plurals>
     <string name="gazette_post_edited">modifié</string>
@@ -1493,6 +1530,7 @@
     <string name="feed_label_address">Bonne adresse</string>
     <plurals name="feed_wishes_added">
         <item quantity="one">%1$s a ajouté %2$d envie</item>
+        <item quantity="many">%1$s a ajouté %2$d envies</item>
         <item quantity="other">%1$s a ajouté %2$d envies</item>
     </plurals>
     <string name="feed_social_failed">Pas de réseau : réessaie dans un moment.</string>
@@ -1688,6 +1726,7 @@
     <string name="trip_created_by">Préparé par %1$s</string>
     <plurals name="trip_followers">
         <item quantity="one">Suivi par %d membre de la famille</item>
+        <item quantity="many">Suivi par %d membres de la famille</item>
         <item quantity="other">Suivi par %d membres de la famille</item>
     </plurals>
     <string name="trip_edit">Modifier</string>
@@ -2275,11 +2314,11 @@
     <string name="recipe_steps">Étapes</string>
     <string name="recipe_written_by">Notée par %1$s</string>
     <string name="recipe_edit">Modifier la recette</string>
-    <string name="recipe_remove">Retirer la recette</string>
-    <string name="recipe_remove_title">Retirer « %1$s » ?</string>
+    <string name="recipe_remove">Supprimer la recette</string>
+    <string name="recipe_remove_title">Supprimer « %1$s » ?</string>
     <string name="recipe_remove_body">Elle disparaît du carnet pour toute la famille.</string>
-    <string name="recipe_remove_confirm">Retirer</string>
-    <string name="recipe_remove_failed">La recette n\'a pas pu être retirée. Vérifie la connexion et réessaie.</string>
+    <string name="recipe_remove_confirm">Supprimer</string>
+    <string name="recipe_remove_failed">La recette n\'a pas pu être supprimée. Vérifie la connexion et réessaie.</string>
     <string name="recipe_missing_title">Recette introuvable</string>
     <string name="recipe_missing_body">Elle a peut-être été retirée du carnet.</string>
     <string name="recipe_author_only">Seule la personne qui l\'a notée peut la modifier ou la retirer.</string>
@@ -2344,6 +2383,7 @@
     <string name="photo_book_square">Carré 21 × 21 cm, comme les livres photo des boutiques</string>
     <plurals name="photo_book_count">
         <item quantity="one">%1$d photo choisie, %2$d pages</item>
+        <item quantity="many">%1$d photos choisies, %2$d pages</item>
         <item quantity="other">%1$d photos choisies, %2$d pages</item>
     </plurals>
     <string name="photo_book_earlier">Plus tôt</string>
@@ -2384,7 +2424,7 @@
     <string name="help_screen_recipes_title">Le carnet de recettes</string>
     <string name="help_screen_recipes_body">• Les recettes de la famille, par catégorie\n• Cherche par nom, ingrédient, étiquette ou personne\n• « Nouvelle recette » : un ingrédient par ligne, une étape par ligne\n• Seul l\'auteur modifie, ajoute jusqu\'à 3 photos ou retire la recette\n• Chacun peut commenter\n• Partager envoie le texte, sans les photos</string>
     <string name="help_screen_genealogy_title">L\'arbre généalogique</string>
-    <string name="help_screen_genealogy_body">• Les plus anciens au tronc, une ligne par génération\n• Glisse du doigt pour te déplacer\n• Touche une personne : ses liens, et ton mot pour elle (« Mamie »…), que toi seul vois\n• « Ajouter un proche » : quelqu\'un sans compte\n• L\'admin et les chefs de famille complètent tout l\'arbre</string>
+    <string name="help_screen_genealogy_body">• Les plus anciens au tronc, une ligne par génération\n• Glisse du doigt pour te déplacer\n• Touche une personne : ses liens, et ton mot pour elle (« Mamie »…), que toi seul vois\n• « Ajouter un proche » : quelqu\'un sans compte\n• L\'admin et les chefs de foyer complètent tout l\'arbre</string>
     <string name="help_screen_capsules_title">Les capsules temporelles</string>
     <string name="help_screen_capsules_body">• Un message pour plus tard : un texte et jusqu\'à 3 photos\n• Tu choisis qui la recevra et le jour : de 1 mois à 5 ans\n• Scellée : toi seul peux la lire, personne ne sait qu\'elle existe, pas même l\'admin\n• Le jour venu : notification, puis une enveloppe à ouvrir\n• Supprimable tant qu\'elle n\'est pas ouverte, jamais modifiable</string>
     <string name="month_empty">Pas encore de photo ce mois-ci. Celles des voyages et des événements viendront se ranger ici.</string>
@@ -2601,6 +2641,7 @@
     <string name="trip_past_days_hint">Pour un voyage déjà fait : la date de retour suit le nombre de jours.</string>
     <plurals name="trip_form_nights">
         <item quantity="one">%1$d nuitée</item>
+        <item quantity="many">%1$d nuitées</item>
         <item quantity="other">%1$d nuitées</item>
     </plurals>
     <string name="trip_start_label">Départ</string>
@@ -2677,18 +2718,22 @@
     <string name="figures_title">Le voyage en chiffres</string>
     <plurals name="figures_steps">
         <item quantity="one">Étape</item>
+        <item quantity="many">Étapes</item>
         <item quantity="other">Étapes</item>
     </plurals>
     <plurals name="figures_days">
         <item quantity="one">Jour</item>
+        <item quantity="many">Jours</item>
         <item quantity="other">Jours</item>
     </plurals>
     <plurals name="figures_places">
         <item quantity="one">Lieu</item>
+        <item quantity="many">Lieux</item>
         <item quantity="other">Lieux</item>
     </plurals>
     <plurals name="figures_photos">
         <item quantity="one">Photo</item>
+        <item quantity="many">Photos</item>
         <item quantity="other">Photos</item>
     </plurals>
     <string name="figures_distance">Distance à vol d\'oiseau</string>
@@ -2794,6 +2839,7 @@
     <string name="home_banner_to_answer">à répondre</string>
     <plurals name="home_banner_count">
         <item quantity="one">%1$d à répondre</item>
+        <item quantity="many">%1$d à répondre</item>
         <item quantity="other">%1$d à répondre</item>
     </plurals>
     <string name="home_banner_calm">Rien d\'urgent</string>
@@ -2807,6 +2853,7 @@
     <string name="home_banner_challenge">Défi du mois</string>
     <plurals name="home_banner_today_count">
         <item quantity="one">%1$d chose aujourd\'hui</item>
+        <item quantity="many">%1$d choses aujourd\'hui</item>
         <item quantity="other">%1$d choses aujourd\'hui</item>
     </plurals>
     <string name="home_banner_today_next">Prochaine : %1$s</string>
@@ -2816,10 +2863,12 @@
     <string name="home_photo_quiet">Une journée tranquille.</string>
     <plurals name="home_photo_today_count">
         <item quantity="one">%1$d chose aujourd\'hui</item>
+        <item quantity="many">%1$d choses aujourd\'hui</item>
         <item quantity="other">%1$d choses aujourd\'hui</item>
     </plurals>
     <plurals name="home_photo_day_count">
         <item quantity="one">%1$d chose %2$s</item>
+        <item quantity="many">%1$d choses %2$s</item>
         <item quantity="other">%1$d choses %2$s</item>
     </plurals>
     <string name="home_photo_to_answer">À répondre</string>
@@ -2830,6 +2879,7 @@
     <string name="home_photo_change">Changer</string>
     <plurals name="home_photo_more_answers">
         <item quantity="one">Et %1$d autre chose à répondre ›</item>
+        <item quantity="many">Et %1$d autres choses à répondre ›</item>
         <item quantity="other">Et %1$d autres choses à répondre ›</item>
     </plurals>
     <string name="home_photo_upcoming">À venir</string>
@@ -2837,12 +2887,14 @@
     <string name="home_photo_upcoming_none">Rien de prévu dans le mois</string>
     <plurals name="home_photo_in_days">
         <item quantity="one">dans %1$d jour</item>
+        <item quantity="many">dans %1$d jours</item>
         <item quantity="other">dans %1$d jours</item>
     </plurals>
     <string name="home_photo_brief">En bref</string>
     <string name="home_photo_feed">La gazette de la famille</string>
     <plurals name="home_photo_feed_news">
         <item quantity="one">%1$d nouveauté</item>
+        <item quantity="many">%1$d nouveautés</item>
         <item quantity="other">%1$d nouveautés</item>
     </plurals>
     <string name="home_photo_surprise_day">C\'est le jour J : confirme</string>
@@ -2851,10 +2903,12 @@
     <string name="home_photo_surprise_rate_anonymous">Une surprise</string>
     <plurals name="home_photo_surprise_rate_count">
         <item quantity="one">%1$d idée à noter</item>
+        <item quantity="many">%1$d idées à noter</item>
         <item quantity="other">%1$d idées à noter</item>
     </plurals>
     <plurals name="home_photo_surprises_count">
         <item quantity="one">%1$d surprise à confirmer</item>
+        <item quantity="many">%1$d surprises à confirmer</item>
         <item quantity="other">%1$d surprises à confirmer</item>
     </plurals>
     <string name="home_photo_feed_none">Rien de nouveau depuis ta dernière visite</string>
@@ -3175,7 +3229,11 @@
     <string name="poll_by_me">Par moi</string>
     <string name="poll_to_answer">À toi de répondre</string>
     <string name="poll_to_answer_for">À répondre pour %1$s</string>
-    <string name="poll_answers_count">%1$d réponses sur %2$d</string>
+    <plurals name="poll_answers_count">
+        <item quantity="one">%1$d réponse sur %2$d</item>
+        <item quantity="many">%1$d réponses sur %2$d</item>
+        <item quantity="other">%1$d réponses sur %2$d</item>
+    </plurals>
     <string name="poll_closes_on">Réponses jusqu\'au %1$s</string>
     <string name="poll_closed">Terminé</string>
     <string name="poll_chosen_date">Date retenue : %1$s</string>
@@ -3251,7 +3309,6 @@
     <string name="poll_question_locked">Des réponses sont arrivées : la question ne change plus.</string>
     <string name="poll_modify_answered">%1$d sur %2$d ont déjà répondu. Changer une date efface les réponses à cette date.</string>
     <string name="poll_until">jusqu\'au %1$s</string>
-    <string name="poll_answered_count">%1$d sur %2$d ont répondu</string>
     <string name="poll_for_author">Pour l\'auteur</string>
     <string name="poll_author_hint">Choisir la date crée l\'événement dans le Planning.</string>
     <plurals name="poll_author_hint_count">
@@ -3332,7 +3389,11 @@
     <string name="bring_add_open">Je rajoute…</string>
     <string name="bring_many">plusieurs possibles</string>
     <string name="bring_you">Toi</string>
-    <string name="bring_count">%1$d sur %2$d pris</string>
+    <plurals name="bring_count">
+        <item quantity="one">%1$d sur %2$d pris</item>
+        <item quantity="many">%1$d sur %2$d pris</item>
+        <item quantity="other">%1$d sur %2$d pris</item>
+    </plurals>
     <plurals name="bring_more">
         <item quantity="one">Voir l\'autre</item>
         <item quantity="many">Voir les %d autres</item>
@@ -3475,6 +3536,7 @@
     <string name="gifts_v2_my_wishes_none">Aucune envie pour l\'instant</string>
     <plurals name="gifts_v2_my_wishes_line">
         <item quantity="one">%d envie · ma fiche</item>
+        <item quantity="many">%d envies · ma fiche</item>
         <item quantity="other">%d envies · ma fiche</item>
     </plurals>
     <string name="gifts_v2_add_wish">Ajouter une envie</string>
@@ -3485,20 +3547,24 @@
     <string name="gifts_v2_open_wishes">ouvrir les envies de %1$s</string>
     <plurals name="gifts_v2_surprises_bar">
         <item quantity="one">%d surprise en préparation</item>
+        <item quantity="many">%d surprises en préparation</item>
         <item quantity="other">%d surprises en préparation</item>
     </plurals>
     <string name="gifts_v2_archived">Listes archivées (%1$d)</string>
     <plurals name="gifts_in_days">
         <item quantity="one">demain</item>
+        <item quantity="many">dans %d jours</item>
         <item quantity="other">dans %d jours</item>
     </plurals>
     <string name="gifts_next_no_wish">Pas encore d\'envie</string>
     <plurals name="gifts_wishes_count">
         <item quantity="one">%d envie</item>
+        <item quantity="many">%d envies</item>
         <item quantity="other">%d envies</item>
     </plurals>
     <plurals name="gifts_new_wishes">
         <item quantity="one">%d nouvelle</item>
+        <item quantity="many">%d nouvelles</item>
         <item quantity="other">%d nouvelles</item>
     </plurals>
     <string name="feature_who_is_it">Qui est-ce ?</string>
@@ -3725,6 +3791,7 @@
     <string name="whats_new_position">%1$d sur %2$d</string>
     <plurals name="whats_new_swipe_hint">
         <item quantity="one">Fais glisser la carte vers la gauche : encore %1$d nouveauté →</item>
+        <item quantity="many">Fais glisser la carte vers la gauche : encore %1$d nouveautés →</item>
         <item quantity="other">Fais glisser la carte vers la gauche : encore %1$d nouveautés →</item>
     </plurals>
     <string name="whats_new_try">Essayer</string>
@@ -3777,6 +3844,7 @@
     <!-- « Qui est-ce ? » v2 (récit 131) : dévoilement à date fixe, à 18 h. -->
     <plurals name="who_is_it_locked_days">
         <item quantity="one">🔒 Dévoilé dans %1$d jour</item>
+        <item quantity="many">🔒 Dévoilé dans %1$d jours</item>
         <item quantity="other">🔒 Dévoilé dans %1$d jours</item>
     </plurals>
     <string name="who_is_it_locked_today">🔒 Dévoilé aujourd\'hui à %1$s</string>
@@ -3784,6 +3852,7 @@
     <string name="who_is_it_revealed">✅ Dévoilé !</string>
     <plurals name="who_is_it_answered_count">
         <item quantity="one">%1$d sur %2$d a répondu</item>
+        <item quantity="many">%1$d sur %2$d ont répondu</item>
         <item quantity="other">%1$d sur %2$d ont répondu</item>
     </plurals>
     <string name="who_is_it_nobody_yet">Personne n\'a encore répondu.</string>
@@ -3821,6 +3890,7 @@
     <string name="who_is_it_row_revealed">✅ Dévoilé · %1$s</string>
     <plurals name="who_is_it_answers">
         <item quantity="one">%1$d réponse</item>
+        <item quantity="many">%1$d réponses</item>
         <item quantity="other">%1$d réponses</item>
     </plurals>
     <string name="who_is_it_section_guess">Ta réponse ?</string>
@@ -3953,10 +4023,12 @@
     <string name="carpool_full">C\'est complet</string>
     <plurals name="carpool_seats_left">
         <item quantity="one">%1$d place libre sur %2$d</item>
+        <item quantity="many">%1$d places libres sur %2$d</item>
         <item quantity="other">%1$d places libres sur %2$d</item>
     </plurals>
     <plurals name="carpool_seats">
         <item quantity="one">%1$d place</item>
+        <item quantity="many">%1$d places</item>
         <item quantity="other">%1$d places</item>
     </plurals>
     <string name="carpool_seats_fewer">Une place de moins</string>
@@ -4143,6 +4215,7 @@
     <string name="packing_round_ready">Valise, tout est prêt</string>
     <plurals name="packing_round_todo">
         <item quantity="one">Valise, %1$d chose à faire</item>
+        <item quantity="many">Valise, %1$d choses à faire</item>
         <item quantity="other">Valise, %1$d choses à faire</item>
     </plurals>
     <string name="packing_everyone">Pour tout le monde</string>
@@ -4177,10 +4250,12 @@
     <string name="year_numbers_title">En %1$d, la famille a partagé</string>
     <plurals name="year_numbers_good_news">
         <item quantity="one">%d actualité</item>
+        <item quantity="many">%d actualités</item>
         <item quantity="other">%d actualités</item>
     </plurals>
     <plurals name="year_numbers_events">
         <item quantity="one">%d moment vécu ensemble</item>
+        <item quantity="many">%d moments vécus ensemble</item>
         <item quantity="other">%d moments vécus ensemble</item>
     </plurals>
     <string name="year_photos_title">Une photo par mois</string>
@@ -4206,7 +4281,7 @@
     <string name="offered_surprises_for_on">Pour %1$s · le %2$s</string>
     <string name="offered_surprises_offered_on">« C\'est offert » le %1$s</string>
     <string name="offered_surprises_cancel">Annuler « C\'est offert »</string>
-    <string name="offered_surprises_cancel_short">Annuler</string>
+    <string name="offered_surprises_cancel_short">Annuler la surprise</string>
     <string name="offered_surprises_cancel_title">Annuler « C\'est offert » ?</string>
     <string name="offered_surprises_cancel_body">« %1$s » pour %2$s revient « À confirmer » en haut de Cadeaux, et ses membres sont prévenus.</string>
     <string name="offered_surprises_cancel_asked">Annulation demandée : la surprise revient « À confirmer ».</string>
@@ -4235,6 +4310,7 @@
     </plurals>
     <plurals name="announcements_confirm_title">
         <item quantity="one">Envoyer à %1$d personne ?</item>
+        <item quantity="many">Envoyer à %1$d personnes ?</item>
         <item quantity="other">Envoyer à %1$d personnes ?</item>
     </plurals>
     <string name="announcements_confirm_now">Le message part tout de suite. Tu ne pourras pas le reprendre.</string>
@@ -4247,6 +4323,7 @@
     <string name="announcements_sent_empty">Rien d\'envoyé pour l\'instant.</string>
     <plurals name="announcements_sent_to">
         <item quantity="one">%1$d personne</item>
+        <item quantity="many">%1$d personnes</item>
         <item quantity="other">%1$d personnes</item>
     </plurals>
     <string name="announcements_delivery_pending">en cours</string>
@@ -4371,16 +4448,19 @@
     <string name="feed_birthday_pill">🎂 Anniversaire · aujourd\'hui</string>
     <plurals name="feed_birthday_turns">
         <item quantity="one">%1$s fête son premier anniversaire</item>
+        <item quantity="many">%1$s fête ses %2$d ans</item>
         <item quantity="other">%1$s fête ses %2$d ans</item>
     </plurals>
     <plurals name="feed_birthday_a11y">
         <item quantity="one">Anniversaire. %1$s fête son premier anniversaire aujourd\'hui.</item>
+        <item quantity="many">Anniversaire. %1$s fête ses %2$d ans aujourd\'hui.</item>
         <item quantity="other">Anniversaire. %1$s fête ses %2$d ans aujourd\'hui.</item>
     </plurals>
     <string name="feed_birthday_wish">Lui souhaiter</string>
     <string name="feed_label_album">Photos</string>
     <plurals name="feed_album_photos">
         <item quantity="one">%1$d nouvelle photo</item>
+        <item quantity="many">%1$d nouvelles photos</item>
         <item quantity="other">%1$d nouvelles photos</item>
     </plurals>
     <plurals name="gazette_album_added">
@@ -4390,6 +4470,7 @@
     </plurals>
     <plurals name="feed_album_authors">
         <item quantity="one">%1$s et %2$d autre</item>
+        <item quantity="many">%1$s et %2$d autres</item>
         <item quantity="other">%1$s et %2$d autres</item>
     </plurals>
     <string name="feed_label_recipe">Recette</string>
@@ -4397,13 +4478,19 @@
     <string name="feed_label_word">Mot d\'étape</string>
     <string name="feed_word_where">%1$s · %2$s</string>
     <string name="feed_label_film">Film du jour</string>
-    <string name="feed_film_text">Le film du %1$s, %2$d photos.</string>
+    <plurals name="feed_film_text">
+        <item quantity="one">Le film du %1$s, %2$d photo.</item>
+        <item quantity="many">Le film du %1$s, %2$d photos.</item>
+        <item quantity="other">Le film du %1$s, %2$d photos.</item>
+    </plurals>
     <plurals name="feed_word_photos">
         <item quantity="one">📷 %1$d photo</item>
+        <item quantity="many">📷 %1$d photos</item>
         <item quantity="other">📷 %1$d photos</item>
     </plurals>
     <plurals name="feed_word_hearts">
         <item quantity="one">❤️ %1$d</item>
+        <item quantity="many">❤️ %1$d</item>
         <item quantity="other">❤️ %1$d</item>
     </plurals>
     <!-- Se souvenir en un seul lieu (récit 71) -->
@@ -4734,6 +4821,7 @@
     <string name="custody_admin_read_on">Lu le %1$s à %2$s</string>
     <plurals name="custody_admin_found">
         <item quantity="one">%d jour de garde trouvé</item>
+        <item quantity="many">%d jours de garde trouvés</item>
         <item quantity="other">%d jours de garde trouvés</item>
     </plurals>
     <string name="custody_admin_saved">Enregistré.</string>

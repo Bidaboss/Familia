@@ -1,6 +1,7 @@
 package fr.familia.app.feature.members.edit
 
 import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
@@ -320,7 +321,7 @@ private fun RemoveButton(firstName: String, soleParentOf: List<String>, enabled:
     if (confirm) {
         FamConfirmDialog(
             title = stringResource(R.string.member_remove_title, firstName),
-            body = stringResource(R.string.member_remove_body, firstName),
+            body = elidedStringResource(R.string.member_remove_body, firstName),
             confirm = stringResource(R.string.dialog_remove_member),
             dismiss = stringResource(R.string.action_keep),
             danger = true,
@@ -467,7 +468,7 @@ internal fun BirthDateField(date: LocalDate?, inFuture: Boolean, today: LocalDat
         DatePickerDialog(
             onDismissRequest = { pickerOpen = false },
             confirmButton = {
-                FamDialogButton(stringResource(R.string.action_ok), onClick = {
+                FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     pickerState.selectedDateMillis?.let { onPick(it.toUtcDate()) }
                     pickerOpen = false
                 }, strong = true)

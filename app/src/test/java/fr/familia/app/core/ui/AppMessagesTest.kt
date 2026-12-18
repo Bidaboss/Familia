@@ -53,7 +53,7 @@ class AppMessagesTest {
     fun `a full-screen window shows its message over it`() {
         compose.setContent { FamiliaTheme { WithMessages { } } }
         compose.runOnIdle { AppMessages.say("Le partage n'a pas marché") }
-        compose.onNodeWithText("Le partage n'a pas marché").assertIsDisplayed()
+        compose.onNodeWithText("Le partage n’a pas marché").assertIsDisplayed()
     }
 
     @Test

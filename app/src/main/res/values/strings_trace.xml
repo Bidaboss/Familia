@@ -53,6 +53,7 @@
     <string name="trace_figure_hours">de trace</string>
     <plurals name="trace_figure_steps">
         <item quantity="one">étape</item>
+        <item quantity="many">étapes</item>
         <item quantity="other">étapes</item>
     </plurals>
     <string name="trace_start">Départ · %1$s</string>
@@ -67,10 +68,12 @@
     <string name="trace_share_title">Partager ton tracé ?</string>
     <plurals name="trace_steps_count">
         <item quantity="one">%1$d étape</item>
+        <item quantity="many">%1$d étapes</item>
         <item quantity="other">%1$d étapes</item>
     </plurals>
     <plurals name="trace_share_audience">
         <item quantity="one">👀 Visible par ceux qui suivent le voyage · %1$d personne</item>
+        <item quantity="many">👀 Visible par ceux qui suivent le voyage · %1$d personnes</item>
         <item quantity="other">👀 Visible par ceux qui suivent le voyage · %1$d personnes</item>
     </plurals>
     <string name="trace_share_where">📖 Ajouté à la story du jour et à la carte du jour</string>
@@ -83,6 +86,7 @@
     <string name="trace_legend_row">%1$s · %2$s km</string>
     <plurals name="trace_today_shared">
         <item quantity="one">🗺 %1$d tracé partagé aujourd\'hui</item>
+        <item quantity="many">🗺 %1$d tracés partagés aujourd\'hui</item>
         <item quantity="other">🗺 %1$d tracés partagés aujourd\'hui</item>
     </plurals>
     <string name="trace_route_title">🗺 Le trajet complet</string>

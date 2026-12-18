@@ -1,6 +1,7 @@
 package fr.familia.app.feature.defis.admin
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
@@ -193,7 +194,7 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
         }
         if (sections.isExhausted) {
             val from = sections.current?.proposedMonth?.plusMonths(1) ?: YearMonth.now()
-            Banner(stringResource(R.string.defis_admin_exhausted, from.defiLabel().lowercase()))
+            Banner(elidedStringResource(R.string.defis_admin_exhausted, from.defiLabel().lowercase()))
         }
         sections.current?.let { current ->
             Block {

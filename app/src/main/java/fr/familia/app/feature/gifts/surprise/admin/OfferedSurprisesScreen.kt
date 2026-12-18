@@ -1,6 +1,7 @@
 package fr.familia.app.feature.gifts.surprise.admin
 
 import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.SkeletonList
 import androidx.compose.foundation.background
@@ -51,7 +52,6 @@ import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
@@ -163,7 +163,7 @@ private fun OfferedCard(surprise: OfferedSurprise, onCancel: () -> Unit) {
                     )
                     surprise.offeredAt?.let {
                         Text(
-                            stringResource(R.string.offered_surprises_offered_on, dayFormat.format(it.atZone(ZoneId.systemDefault()))),
+                            stringResource(R.string.offered_surprises_offered_on, dayFormat.format(it.atZone(FAMILY_ZONE))),
                             fontWeight = FontWeight.Bold,
                             style = MaterialTheme.typography.bodySmall,
                             color = GlassColors.Soft,

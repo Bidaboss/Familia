@@ -1,6 +1,7 @@
 package fr.familia.app.core.album
 
 import androidx.compose.runtime.getValue
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.runtime.setValue
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.photo.ZoomablePhoto
@@ -160,7 +161,7 @@ fun PhotoGrid(photos: List<AlbumPhoto>, onOpen: (AlbumPhoto) -> Unit) {
                     } else {
                         StorageImage(
                             path = photo.thumbnailPath,
-                            contentDescription = stringResource(R.string.album_photo_by, photo.authorName),
+                            contentDescription = elidedStringResource(R.string.album_photo_by, photo.authorName),
                             modifier = Modifier.weight(1f).aspectRatio(1f).clip(shape)
                                 .clickable(onClickLabel = open) { onOpen(photo) },
                         )
@@ -302,7 +303,7 @@ fun PhotoViewer(state: AlbumPhotosUiState, startId: String, onRemove: (AlbumPhot
                         Text(stringResource(R.string.album_photo_close))
                     }
                     Text(
-                        current?.let { stringResource(R.string.album_photo_by, it.authorName) }.orEmpty(),
+                        current?.let { elidedStringResource(R.string.album_photo_by, it.authorName) }.orEmpty(),
                         style = MaterialTheme.typography.titleMedium,
                         modifier = Modifier.weight(1f),
                     )
@@ -331,7 +332,7 @@ fun PhotoViewer(state: AlbumPhotosUiState, startId: String, onRemove: (AlbumPhot
                 HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { photos[it].id }, beyondViewportPageCount = 1) { page ->
                     val photo = photos[page]
                     // Pinch, double touch, move once zoomed, as in the gazette (l'admin, 29/11).
-                    ZoomablePhoto(photo.photoPath, stringResource(R.string.album_photo_by, photo.authorName))
+                    ZoomablePhoto(photo.photoPath, elidedStringResource(R.string.album_photo_by, photo.authorName))
                 }
                 Text(
                     stringResource(R.string.album_photo_position, pager.currentPage + 1, photos.size),

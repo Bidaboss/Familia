@@ -43,7 +43,7 @@ class TripDocumentsTilesTest {
             }
         }
         compose.onAllNodes(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.RadioButton)).assertCountEquals(2)
-        compose.onNodeWithText("Privé : toi seul").assertIsSelected()
+        compose.onNodeWithText("Privé\u00A0: toi seul").assertIsSelected()
         compose.onNodeWithText("Partagé avec…").performClick()
         assertTrue(shared)
         compose.onNodeWithText("Partagé avec…").assertIsSelected()
