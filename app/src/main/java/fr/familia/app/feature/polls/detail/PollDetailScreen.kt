@@ -1,5 +1,7 @@
 package fr.familia.app.feature.polls.detail
 
+import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.FamDialogButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -18,7 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -162,7 +163,7 @@ fun PollDetailScreen(
         AlertDialog(
             onDismissRequest = onDismissError,
             text = { Text(stringResource(R.string.poll_action_failed)) },
-            confirmButton = { TextButton(onClick = onDismissError) { Text(stringResource(R.string.action_ok)) } },
+            confirmButton = { FamDialogButton(stringResource(R.string.action_close), onClick = onDismissError, strong = true) },
         )
     }
 }
@@ -251,19 +252,20 @@ private fun Content(
     }
 
     if (confirmClose) {
-        Confirm(
+        FamConfirmDialog(
             title = stringResource(R.string.poll_close_title),
             body = stringResource(R.string.poll_close_body),
-            confirm = stringResource(R.string.poll_close_confirm),
+            confirm = stringResource(R.string.dialog_close_poll),
             onConfirm = { confirmClose = false; onClose() },
             onDismiss = { confirmClose = false },
         )
     }
     if (confirmDelete) {
-        Confirm(
+        FamConfirmDialog(
             title = stringResource(R.string.poll_delete_title),
             body = stringResource(R.string.poll_delete_body),
-            confirm = stringResource(R.string.poll_delete_confirm),
+            confirm = stringResource(R.string.dialog_delete_poll),
+            danger = true,
             onConfirm = { confirmDelete = false; onDelete() },
             onDismiss = { confirmDelete = false },
         )
@@ -271,10 +273,12 @@ private fun Content(
     val index = choosing
     if (index != null) {
         var title by rememberSaveable { mutableStateOf(poll.question.trim().removeSuffix("?").trim()) }
-        AlertDialog(
-            onDismissRequest = { choosing = null },
-            title = { Text(stringResource(R.string.poll_choose_title, optionLabel(poll, index, today).lowercase())) },
-            text = {
+        FamConfirmDialog(
+            title = stringResource(R.string.poll_choose_title, optionLabel(poll, index, today).lowercase()),
+            confirm = stringResource(R.string.poll_choose_confirm),
+            onConfirm = { choosing = null; onChooseDate(index, title) },
+            onDismiss = { choosing = null },
+            content = {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Text(stringResource(R.string.poll_choose_body))
                     OutlinedTextField(
@@ -286,10 +290,6 @@ private fun Content(
                     )
                 }
             },
-            confirmButton = {
-                TextButton(onClick = { choosing = null; onChooseDate(index, title) }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.poll_choose_confirm)) }
-            },
-            dismissButton = { TextButton(onClick = { choosing = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
         )
     }
 }
@@ -388,19 +388,20 @@ private fun HelpContent(
         }
     }
     if (confirmClose) {
-        Confirm(
+        FamConfirmDialog(
             title = stringResource(R.string.poll_close_title),
             body = stringResource(R.string.poll_help_close_body),
-            confirm = stringResource(R.string.poll_close_confirm),
+            confirm = stringResource(R.string.dialog_close_poll),
             onConfirm = { confirmClose = false; onClose() },
             onDismiss = { confirmClose = false },
         )
     }
     if (confirmDelete) {
-        Confirm(
+        FamConfirmDialog(
             title = stringResource(R.string.poll_delete_title),
             body = stringResource(R.string.poll_delete_body),
-            confirm = stringResource(R.string.poll_delete_confirm),
+            confirm = stringResource(R.string.dialog_delete_poll),
+            danger = true,
             onConfirm = { confirmDelete = false; onDelete() },
             onDismiss = { confirmDelete = false },
         )
@@ -785,17 +786,6 @@ private fun answerLabel(answer: DateAnswer): String = stringResource(
         DateAnswer.No -> R.string.poll_answer_no
     },
 )
-
-@Composable
-private fun Confirm(title: String, body: String, confirm: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(body) },
-        confirmButton = { TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = 56.dp)) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
-    )
-}
 
 /** Fictional data for previews and screenshots. */
 /** A « coup de main » with one helper found out of two (récit 129 bis), for previews and screenshots. */

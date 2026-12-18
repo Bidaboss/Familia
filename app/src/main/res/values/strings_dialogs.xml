@@ -27,4 +27,7 @@
     <string name="dialog_remove_member">Retirer de la famille</string>
     <string name="dialog_delete_household">Supprimer le foyer</string>
     <string name="dialog_cut_link">Couper le lien</string>
+    <string name="dialog_delete_poll">Supprimer le sondage</string>
+    <string name="action_close">Fermer</string>
+    <string name="dialog_close_poll">Terminer le sondage</string>
 </resources>
