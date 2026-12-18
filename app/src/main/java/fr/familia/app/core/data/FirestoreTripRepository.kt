@@ -18,6 +18,9 @@ import fr.familia.app.core.model.TripLandscape
 import fr.familia.app.core.model.TripArrival
 import fr.familia.app.core.model.TripItem
 import fr.familia.app.core.model.TripStep
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -26,6 +29,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
 import java.util.Date
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Trips live in `trips/{tripId}` and their steps in `trips/{tripId}/steps/{stepId}`. See
@@ -36,9 +40,20 @@ class FirestoreTripRepository(private val db: FamilyRoot) : TripRepository {
     override suspend fun followedTripsFromServer(memberId: String): List<Trip> =
         db.collection(TRIPS).whereArrayContains("readerIds", memberId).get(Source.SERVER).metered("FirestoreTripRepository:36").await().documents.mapNotNull { it.toTrip() }
 
-    override fun observeFollowedTrips(memberId: String): Flow<List<Trip>> = callbackFlow {
+    /** One listener for the whole app (AUDIT-13): Accueil, Voyages and the trip screens share it. */
+    override fun observeFollowedTrips(memberId: String): Flow<List<Trip>> {
+        val familyId = db.familyId
+        return sharedFollowed.getOrPut(familyId to memberId) {
+            listenFollowedTrips(FamilyRoot(db.db, fixed = familyId), memberId).sharedWhileUsed(scope)
+        }
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val sharedFollowed = ConcurrentHashMap<Pair<String, String>, Flow<List<Trip>>>()
+
+    private fun listenFollowedTrips(root: FamilyRoot, memberId: String): Flow<List<Trip>> = callbackFlow {
         // The rules only let a member read the trips they follow, so the query must say so.
-        val registration = db.collection(TRIPS)
+        val registration = root.collection(TRIPS)
             .whereArrayContains("readerIds", memberId)
             .meteredListener("FirestoreTripRepository:42") { snapshot, error ->
                 if (error != null) {

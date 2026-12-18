@@ -9,12 +9,17 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.FirebaseFirestoreException
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.photo.PhotoRefusedException
+import fr.familia.app.core.data.sharedWhileUsed
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.tasks.await
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 
 /** Photo records in `{folder}/photos/{authorId}_{slot}` (docs/data-model.md). */
 class FirestoreAlbumPhotoRepository(private val db: FamilyRoot) : AlbumPhotoRepository {
@@ -40,9 +45,22 @@ class FirestoreAlbumPhotoRepository(private val db: FamilyRoot) : AlbumPhotoRepo
         }
     }
 
-    /** Photos and videos together: one listener (Firestore shares it between the two flows above). */
-    private fun observeAll(folder: String): Flow<List<AlbumPhoto>> = callbackFlow {
-        val registration = photos(folder).meteredListener("FirestoreAlbumPhotoRepository:44") { snapshot, error ->
+    /**
+     * Photos and videos together, one listener per album for the whole app (AUDIT-13): the album,
+     * its grid and the gazette share it, and it stops a minute after the last screen left.
+     */
+    private fun observeAll(folder: String): Flow<List<AlbumPhoto>> {
+        val familyId = db.familyId
+        return shared.getOrPut(familyId to folder) {
+            listenAll(FamilyRoot(db.db, fixed = familyId), folder).sharedWhileUsed(scope)
+        }
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val shared = ConcurrentHashMap<Pair<String, String>, Flow<List<AlbumPhoto>>>()
+
+    private fun listenAll(root: FamilyRoot, folder: String): Flow<List<AlbumPhoto>> = callbackFlow {
+        val registration = root.document(folder).collection(PHOTOS).meteredListener("FirestoreAlbumPhotoRepository:44") { snapshot, error ->
             when {
                 // No longer allowed to see the album (unticked from a trip): no photos.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> {
