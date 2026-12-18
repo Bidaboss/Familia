@@ -79,6 +79,7 @@ import fr.familia.app.feature.trips.TripPageCard
 import fr.familia.app.feature.trips.TripPageCheck
 import fr.familia.app.feature.trips.TripPageField
 import fr.familia.app.feature.trips.detail.TripDetailUiState
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.placeName
@@ -90,7 +91,6 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.ui.SkeletonList
 
 /** « Enrichir avec une IA » of [tripId] (récit 106), for those who go. */
 @Composable
@@ -125,6 +125,8 @@ fun TripEnrichRoute(container: AppContainer?, currentMember: Member, tripId: Str
         onToggle = enrich::toggle,
         onAdd = enrich::add,
         onBack = onBack,
+        tripState = trip,
+        onRetryTrip = detail::retry,
     )
 }
 
@@ -154,6 +156,9 @@ fun TripEnrichScreen(
     onAdd: () -> Unit,
     onBack: () -> Unit,
     startStep: EnrichStep = EnrichStep.Copy,
+    /** The trip while [loading]: its skeleton, its error or « plus disponible » (VOB-04). */
+    tripState: TripDetailUiState = TripDetailUiState.Loading,
+    onRetryTrip: () -> Unit = {},
 ) {
     var chosen by rememberSaveable { mutableStateOf(startStep) }
     var choosing by rememberSaveable { mutableStateOf(false) }
@@ -187,7 +192,7 @@ fun TripEnrichScreen(
         action = action,
     ) {
         if (loading) {
-            SkeletonList()
+            TripNotLoaded(tripState, onRetryTrip, onBack)
             return@TripPage
         }
         Column(

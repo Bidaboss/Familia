@@ -9,6 +9,7 @@ import fr.familia.app.core.model.SurpriseTake
 import fr.familia.app.core.model.TakeKind
 import fr.familia.app.core.model.wishProposalId
 import fr.familia.app.core.data.currentDayFlow
+import fr.familia.app.core.ui.UndoQueue
 import fr.familia.app.core.model.ClaimType
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.GiftClaim
@@ -112,6 +113,54 @@ sealed interface WishSurpriseState {
     data class Joint(val by: String, val gathered: Int, val goal: Int) : WishSurpriseState
 }
 
+/**
+ * A gesture of the list shown done at once and sent a moment later, so « Annuler » in the message
+ * puts everything back as it was (AUDIT-24, CAD-13).
+ */
+data class GiftUndo(val itemId: String, val kind: Kind) {
+    enum class Kind {
+        /** « Je ne le prends plus ». */
+        Release,
+
+        /** « Ne plus participer ». */
+        LeaveShare,
+
+        /** « Retirer ma participation ». */
+        Withdraw,
+    }
+}
+
+/** [row] as it will be once [kinds] are sent: what the screen shows while « Annuler » is offered. */
+internal fun ItemRow.after(kinds: Set<GiftUndo.Kind>, me: String): ItemRow {
+    var row = this
+    if (GiftUndo.Kind.Release in kinds) row = row.copy(claim = null)
+    if (GiftUndo.Kind.LeaveShare in kinds) {
+        row.claim?.let { claim ->
+            val mine = claim.myShare
+            if (mine != null) {
+                row = row.copy(
+                    claim = claim.copy(
+                        myShare = null,
+                        shares = claim.shares.filterNot { it.memberId == me },
+                        total = (claim.total - mine.amount).coerceAtLeast(0.0),
+                    ),
+                )
+            }
+        }
+    }
+    if (GiftUndo.Kind.Withdraw in kinds) {
+        row.contributions?.let { c ->
+            val mine = c.mine
+            if (mine != null) {
+                row = row.copy(
+                    contributions = c.copy(mine = null, total = (c.total - mine).coerceAtLeast(0), parts = c.parts.filterNot { it.memberId == me }),
+                )
+            }
+        }
+    }
+    return row
+}
+
 sealed interface GiftListUiState {
     data object Loading : GiftListUiState
 
@@ -200,7 +249,16 @@ class GiftListViewModel(
         data class Claim(val itemId: String) : Failure
     }
 
-    val uiState: StateFlow<GiftListUiState> = attempt
+    /** « Je ne le prends plus », « Ne plus participer », « Retirer ma participation »: « Annuler » for a moment. */
+    private val undoQueue = UndoQueue<GiftUndo>(viewModelScope, onFailure = { failed.value = Failure.Write })
+
+    val uiState: StateFlow<GiftListUiState> = combine(stored(), undoQueue.pending) { state, pending ->
+        if (state !is GiftListUiState.Success || pending.isEmpty()) return@combine state
+        val byItem = pending.groupBy({ it.itemId }, { it.kind })
+        state.copy(items = state.items.map { row -> byItem[row.item.id]?.let { row.after(it.toSet(), currentMemberId) } ?: row })
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GiftListUiState.Loading)
+
+    private fun stored(): Flow<GiftListUiState> = attempt
         .flatMapLatest { n ->
             val repo = gifts
             if (repo == null || members == null) {
@@ -215,7 +273,6 @@ class GiftListViewModel(
                     }
             }
         }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), GiftListUiState.Loading)
 
     private fun content(repo: GiftRepository, family: Family, stored: GiftList?): Flow<GiftListUiState> {
         val me = family.members.firstOrNull { it.id == currentMemberId } ?: return flowOf(GiftListUiState.Missing)
@@ -497,6 +554,35 @@ class GiftListViewModel(
     }
 
     fun leaveShare(itemId: String) = write { it.leaveShare(listId, itemId, currentMemberId) }
+
+    /**
+     * « Je ne le prends plus », « Ne plus participer » or « Retirer ma participation » (CAD-13): shown
+     * done at once, sent once « Annuler » is no longer offered, so undoing loses nothing.
+     */
+    fun later(undo: GiftUndo) {
+        val repo = gifts ?: return
+        val id = undo.itemId
+        val mine = if (undo.kind == GiftUndo.Kind.Withdraw) {
+            currentSuccess()?.items?.firstOrNull { it.item.id == id }?.contributions?.mine ?: return
+        } else {
+            0
+        }
+        failed.value = null
+        undoQueue.start(undo) {
+            when (undo.kind) {
+                GiftUndo.Kind.Release -> repo.release(listId, id)
+                GiftUndo.Kind.LeaveShare -> repo.leaveShare(listId, id, currentMemberId)
+                GiftUndo.Kind.Withdraw -> repo.removeContribution(listId, id, currentMemberId, mine)
+            }
+        }
+    }
+
+    /** « Annuler » in the message: false when it was already sent (the screen was left). */
+    fun undo(undo: GiftUndo): Boolean = undoQueue.undo(undo)
+
+    override fun onCleared() {
+        undoQueue.flush()
+    }
 
     /** « Je participe » with [amount] whole euros, or a new amount (récit 68). */
     fun contribute(itemId: String, amount: Int) {

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -73,6 +74,7 @@ import fr.familia.app.core.video.AndroidVideoPublisher
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.detail.TripDays
 import fr.familia.app.feature.trips.detail.TripDetailUiState
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.placeName
@@ -85,7 +87,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.ui.SkeletonList
 
 private val Soft = Fam.InkSoft
 private val Orange = Fam.Accent
@@ -147,7 +148,7 @@ fun TripStoriesRoute(
 
     val success = state as? TripDetailUiState.Success
     if (success == null) {
-        TripPage(title = stringResource(R.string.stories_title), onBack = onBack) { SkeletonList() }
+        TripPage(title = stringResource(R.string.stories_title), onBack = onBack) { TripNotLoaded(state, detail::retry, onBack) }
         return
     }
     val trip = success.trip
@@ -415,15 +416,19 @@ private fun PastCard(trip: Trip, story: TripStory, place: String?, folder: Strin
 private fun ComingCard(trip: Trip, day: LocalDate) {
     val label = frenchDate(day, "EEE d MMMM").replaceFirstChar { it.titlecase(java.util.Locale.FRANCE) }
     Row(
-        Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(ComingCard).padding(10.dp).alpha(0.6f),
+        // AUDIT-29 (VOB-11): the texts at full ink (5,9:1, 2,6:1 under the old 60 % opacity); only the image says « à venir ».
+        Modifier.fillMaxWidth().clip(FamRadius.LargeShape).background(ComingCard).padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(width = 76.dp, height = 92.dp).clip(FamRadius.CardShape).background(Color.White.copy(alpha = 0.6f)), contentAlignment = Alignment.Center) {
-            Text("🌅", fontSize = FamSize.Large)
+            Text("🌅", fontSize = FamSize.Large, modifier = Modifier.alpha(0.6f))
         }
         Column(Modifier.weight(1f).padding(start = 10.dp)) {
             Text(stringResource(R.string.stories_day, label, StoryDay.dayNumber(trip, day)), fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = Soft)
-            Text(stringResource(R.string.stories_coming), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft)
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(Icons.Outlined.Schedule, contentDescription = null, tint = Soft, modifier = Modifier.size(16.dp))
+                Text(stringResource(R.string.stories_coming), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Soft)
+            }
         }
     }
 }

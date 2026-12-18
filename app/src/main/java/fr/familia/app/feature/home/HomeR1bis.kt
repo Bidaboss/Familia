@@ -91,7 +91,7 @@ import fr.familia.app.core.theme.FamRadius
 internal data class ToneColors(val pill: Color, val pale: Color, val text: Color)
 
 internal fun toneColors(tone: DayTone): ToneColors = when (tone) {
-    DayTone.Organise -> ToneColors(Color(0xFFC9B8F5), FamPastels[3], Fam.Mention)
+    DayTone.Organise -> ToneColors(Color(0xFFC9B8F5), FamPastels[3], Fam.MentionDeep)
     DayTone.Party -> ToneColors(Color(0xFFF9B99A), Fam.AccentPale, Fam.Ink)
 }
 

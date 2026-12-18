@@ -306,7 +306,7 @@ private fun DayPill(date: LocalDate, today: LocalDate) {
                 fit.text,
                 color = Color.White,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = (fit.size - 1).sp,
+                fontSize = fit.size.sp,
                 lineHeight = 19.sp,
                 maxLines = 1,
                 softWrap = false,
@@ -637,7 +637,8 @@ private fun DayCell(
             .heightIn(min = minHeight)
             .clip(shape)
             .background(if (chosen) Brown else if (gold) CustodyGold else Color.White)
-            .then(if (date == today && !chosen) Modifier.border(2.dp, Coral, shape) else Modifier)
+            // AUDIT-29 (PLA-32): the ring of today in the accent, 5,1:1 on white (2,0:1 in coral).
+            .then(if (date == today && !chosen) Modifier.border(2.dp, Fam.Accent, shape) else Modifier)
             .clickable(role = Role.Tab) { onChoose(date) }
             .semantics {
                 contentDescription = spoken

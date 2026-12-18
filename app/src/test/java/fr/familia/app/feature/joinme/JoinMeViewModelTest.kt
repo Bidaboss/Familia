@@ -135,7 +135,15 @@ class JoinMeViewModelTest {
         var ready = home.uiState.value as JoinMeHomeUiState.Ready
         assertEquals(listOf("adult1"), ready.received.map { it.authorId })
         assertEquals(listOf("adult2"), ready.sent.map { it.authorId })
-        home.stop(ready.sent.single().id)
+        val mine = ready.sent.single().id
+        home.stop(mine)
+        ready = home.uiState.value as JoinMeHomeUiState.Ready
+        assertTrue(ready.sent.isEmpty())
+        // « Partage arrêté · Annuler » (PLA-18): nothing was deleted yet, the same share comes back.
+        assertTrue(home.undoStop(mine))
+        ready = home.uiState.value as JoinMeHomeUiState.Ready
+        assertEquals(listOf(mine), ready.sent.map { it.id })
+        home.stop(mine)
         ready = home.uiState.value as JoinMeHomeUiState.Ready
         assertTrue(ready.sent.isEmpty())
         ticks.value = now.plus(JoinMe.LIFETIME)

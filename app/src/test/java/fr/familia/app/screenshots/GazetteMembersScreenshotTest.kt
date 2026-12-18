@@ -108,6 +108,9 @@ class GazetteMembersScreenshotTest {
     @Test
     fun bigFont() = capture("gazette_v2_membres_police_130", dark = false, scale = 1.3f)
 
+    @Test
+    fun hugeFont() = capture("gazette_v2_membres_police_200", dark = false, scale = 2f)
+
     private fun capture(name: String, dark: Boolean, scale: Float) {
         captureRoboImage("build/outputs/roborazzi/$name.png") {
             FamiliaTheme(darkTheme = dark) {

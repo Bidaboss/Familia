@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.voice
 
+import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.core.ui.FamDialogButton
 import android.Manifest
 import android.content.Context
@@ -149,8 +150,12 @@ fun VoiceNoteDialog(destination: String, onSend: (file: File, seconds: Int) -> U
         }
     }
     val current = state
+    val recording = current == Recording.On
     AlertDialog(
-        onDismissRequest = onDismiss,
+        // While it records, a touch beside the window or Retour no longer loses the note (VOB-14):
+        // « Arrêter » or « Annuler » say it. The window keeps its own layout, its buttons are the common ones.
+        onDismissRequest = { if (!recording) onDismiss() },
+        properties = DialogProperties(dismissOnClickOutside = !recording, dismissOnBackPress = !recording),
         title = { Text(stringResource(R.string.voice_title, destination)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {

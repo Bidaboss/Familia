@@ -273,10 +273,16 @@ fun TripDetailRoute(
     }
     // Fiche F5: a destination touched in « Le trajet » opens its page over the map; a transport its form.
     var pageStay by rememberSaveable { mutableStateOf<String?>(null) }
+    // AUDIT-30: who does not go reads a transport in a small sheet; who goes opens its form.
+    var readStep by rememberSaveable { mutableStateOf<String?>(null) }
     val timeline = TimelineActions(
         onOpen = { id ->
             val isStay = shown?.let { success -> tripTimeline(success.trip, success.steps).destinations.any { it.step.id == id } } == true
-            if (isStay) pageStay = id else onEditStep(id)
+            when {
+                isStay -> pageStay = id
+                shown?.isParticipant == true -> onEditStep(id)
+                else -> readStep = id
+            }
         },
         onNights = if (shown?.isParticipant == true) viewModel::changeNights else null,
         onUndo = viewModel::restoreSteps,
@@ -336,6 +342,9 @@ fun TripDetailRoute(
     )
     // Retour du 25/11 soir : the car and bus lines of « Le trajet » show their time by road.
     androidx.compose.runtime.CompositionLocalProvider(LocalRoadRoutes provides sharedRoadRoutes) {
+    if (shown != null) {
+        shown.steps.firstOrNull { it.id == readStep }?.let { step -> StepReadSheet(step, shown.today, onDismiss = { readStep = null }) }
+    }
     val page = pageStay
     // Récit 142: « 📷 Stories » and the story of today (écran A), from the stories of the trip and my photos of today.
     val storyRepository = container?.tripStoryRepository?.takeIf { !asGuest }

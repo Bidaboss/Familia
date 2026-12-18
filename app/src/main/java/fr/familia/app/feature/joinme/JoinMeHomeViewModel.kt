@@ -4,7 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.JoinMeRepository
 import fr.familia.app.core.model.JoinMe
-import kotlinx.coroutines.CancellationException
+import fr.familia.app.core.ui.UndoQueue
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.launch
 import java.time.Instant
 
 sealed interface JoinMeHomeUiState {
@@ -43,27 +42,32 @@ class JoinMeHomeViewModel(
     private val _stopFailed = MutableStateFlow(false)
     val stopFailed: StateFlow<Boolean> = _stopFailed.asStateFlow()
 
+    /** « Ne plus partager » (PLA-18): hidden at once, stopped once « Annuler » is no longer offered. */
+    private val undoQueue = UndoQueue<String>(viewModelScope, onFailure = { _stopFailed.value = true })
+
     val uiState: StateFlow<JoinMeHomeUiState> =
         if (shares == null) {
             flowOf(JoinMeHomeUiState.Ready(emptyList(), emptyList(), clock()))
         } else {
-            combine(shares.observeReceived(currentMemberId), shares.observeSent(currentMemberId), ticks) { received, sent, now ->
-                JoinMeHomeUiState.Ready(received.filter { it.isActive(now) }, sent.filter { it.isActive(now) }, now)
+            combine(shares.observeReceived(currentMemberId), shares.observeSent(currentMemberId), ticks, undoQueue.pending) { received, sent, now, stopping ->
+                JoinMeHomeUiState.Ready(received.filter { it.isActive(now) }, sent.filter { it.isActive(now) && it.id !in stopping }, now)
             }.catch { emit(JoinMeHomeUiState.Ready(emptyList(), emptyList(), clock())) }
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), JoinMeHomeUiState.Loading)
 
-    /** « Ne plus partager »: the recipients stop seeing it. */
+    /**
+     * « Ne plus partager »: the recipients stop seeing it. Hidden at once and sent a moment later, so
+     * « Annuler » keeps the same share, without a new notification nor a new 2 h (PLA-18).
+     */
     fun stop(shareId: String) {
         val repo = shares ?: return
         _stopFailed.value = false
-        viewModelScope.launch {
-            try {
-                repo.delete(shareId)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (e: Exception) {
-                _stopFailed.value = true
-            }
-        }
+        undoQueue.start(shareId) { repo.delete(shareId) }
+    }
+
+    /** « Annuler »: false when it was already stopped. */
+    fun undoStop(shareId: String): Boolean = undoQueue.undo(shareId)
+
+    override fun onCleared() {
+        undoQueue.flush()
     }
 }

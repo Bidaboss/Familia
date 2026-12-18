@@ -77,7 +77,7 @@ fun GlassPage(
                         title = {
                             Text(
                                 title,
-                                maxLines = 2,
+                                maxLines = topBarTitleMaxLines(),
                                 overflow = TextOverflow.Ellipsis,
                                 style = if (photo != null) LocalTextStyle.current.copy(shadow = PhotoTitleShadow) else LocalTextStyle.current,
                             )

@@ -73,4 +73,14 @@ class VideoLimitsTest {
         org.junit.Assert.assertEquals("", familyFolder(fr.familia.app.core.family.FamilyRoot.ROOT_FAMILY))
         org.junit.Assert.assertEquals("families/f2/", familyFolder("f2"))
     }
+
+    @Test
+    fun `a video the phone cannot reduce goes as it is only when it is a small MP4`() {
+        assertEquals(true, canSendAsIs("video/mp4", 8L * 1024 * 1024))
+        assertEquals(true, canSendAsIs("VIDEO/MP4", VideoLimits.MAX_BYTES))
+        assertEquals(false, canSendAsIs("video/mp4", VideoLimits.MAX_BYTES + 1))
+        assertEquals(false, canSendAsIs("video/mp4", -1L))
+        assertEquals(false, canSendAsIs("video/quicktime", 1_000L))
+        assertEquals(false, canSendAsIs(null, 1_000L))
+    }
 }

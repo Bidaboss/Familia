@@ -404,7 +404,8 @@ private fun StoryCover(shown: StoryShown, member: (String) -> Member?, onOpen: (
                 StorageImage(shownElement.imagePath, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }
         }
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.65f))))
+        // AUDIT-29 (VOB-07): the shade starts higher and ends darker, so that the white caption reads on a light photo (2,2:1 before).
+        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.30f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.82f))))
         fr.familia.app.feature.trips.story.StoryBars(count, at, 1f, Modifier.padding(10.dp))
         if (element is StoryElement.Video) {
             Text("▶", color = Color.White, fontSize = 28.sp, modifier = Modifier.align(Alignment.Center).clearAndSetSemantics { })

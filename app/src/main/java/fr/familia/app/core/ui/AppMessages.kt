@@ -6,8 +6,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -17,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The short messages of the app, in place of an Android Toast (audit design du 11/12): the message
@@ -34,6 +37,21 @@ object AppMessages {
     fun say(message: String) {
         val host = synchronized(hosts) { hosts.lastOrNull() } ?: return
         host.scope.launch { host.state.showConfirmation(message) }
+    }
+
+    /**
+     * Shows [message] with a button [action] (« Annuler », AUDIT-24) for [UNDO_MILLIS]: [onAction]
+     * runs if it is touched in time. A newer message replaces it, without running [onAction].
+     */
+    fun say(message: String, action: String, onAction: () -> Unit) {
+        val host = synchronized(hosts) { hosts.lastOrNull() } ?: return
+        host.scope.launch {
+            host.state.currentSnackbarData?.dismiss()
+            val result = withTimeoutOrNull(UNDO_MILLIS) {
+                host.state.showSnackbar(message, actionLabel = action, duration = SnackbarDuration.Indefinite)
+            }
+            if (result == SnackbarResult.ActionPerformed) onAction()
+        }
     }
 
     /** Same, with a text of the app. */

@@ -18,6 +18,9 @@ import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.SkeletonFeed
 import fr.familia.app.core.ui.SkeletonGrid
 import fr.familia.app.core.ui.SkeletonList
+import fr.familia.app.feature.feed.FeedPartialBand
+import fr.familia.app.feature.trips.detail.TripDetailUiState
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +43,31 @@ class LoadingErrorScreenshotTest {
 
     @Test
     fun feed() = capture("squelette_gazette") { SkeletonFeed() }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun feedFontScale200() = capture("squelette_gazette_police_200") { SkeletonFeed() }
+
+    @Test
+    fun feedPartial() = capture("gazette_erreur_partielle") { FeedPartialBand(onRetry = {}) }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun feedPartialFontScale130() = capture("gazette_erreur_partielle_police_130") { FeedPartialBand(onRetry = {}) }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun feedPartialFontScale200() = capture("gazette_erreur_partielle_police_200") { FeedPartialBand(onRetry = {}) }
+
+    @Test
+    fun tripMissing() = capture("voyage_plus_disponible") { TripNotLoaded(TripDetailUiState.Missing, onRetry = {}, onBack = {}) }
+
+    @Test
+    @Config(fontScale = 2f)
+    fun tripMissingFontScale200() = capture("voyage_plus_disponible_police_200") { TripNotLoaded(TripDetailUiState.Missing, onRetry = {}, onBack = {}) }
+
+    @Test
+    fun tripError() = capture("voyage_erreur") { TripNotLoaded(TripDetailUiState.Error, onRetry = {}, onBack = {}) }
 
     @Test
     fun grid() = capture("squelette_album") { SkeletonGrid() }
