@@ -67,38 +67,24 @@ class DialogsTest {
 
     companion object {
         /** Goes down with each module passed; never up. */
-        const val DIALOG_CEILING = 46
+        const val DIALOG_CEILING = 24
 
-        /** The parts passed, as a piece of their path under the source root. */
-        val DONE = listOf(
-            "fr/familia/app/core/",
-            "fr/familia/app/feature/trips/",
-            "fr/familia/app/feature/gifts/",
-            "fr/familia/app/feature/events/",
-            "fr/familia/app/feature/members/",
-            "fr/familia/app/feature/polls/",
-            "fr/familia/app/feature/feed/",
-            "fr/familia/app/feature/recipes/",
-            "fr/familia/app/feature/goodnews/",
-            "fr/familia/app/feature/albums/",
-            "fr/familia/app/feature/announcements/",
-            "fr/familia/app/feature/capsules/",
-            "fr/familia/app/feature/yearago/",
-            "fr/familia/app/feature/whoisit/",
-            "fr/familia/app/feature/firststeps/",
-        )
+        /** The parts passed, as a piece of their path under the source root: since the last module, the whole app. */
+        val DONE = listOf("fr/familia/app/")
 
-        /** Windows that keep their own layout (a picker, a recorder, a list to choose from), with how many; their buttons through FamDialogButton. */
+        /** Windows that keep their own layout (a picker, a recorder, a list to choose from, a message without title), with how many; their buttons through FamDialogButton or at 56 dp. */
         val KEPT = mapOf(
             "fr/familia/app/core/ui/form/TimeBox.kt" to 1,
-            "fr/familia/app/feature/trips/TripPickers.kt" to 1,
-            "fr/familia/app/feature/trips/voice/VoiceNotes.kt" to 1,
-            "fr/familia/app/feature/trips/enrich/TripEnrichScreen.kt" to 1,
-            "fr/familia/app/feature/gifts/surprise/admin/OfferedSurprisesScreen.kt" to 1,
-            "fr/familia/app/feature/gifts/notebook/NotebookScreen.kt" to 1,
+            "fr/familia/app/feature/auth/GalleryCopyIntroDialog.kt" to 1,
+            "fr/familia/app/feature/crashes/CrashesScreen.kt" to 1,
             "fr/familia/app/feature/events/bring/BringPanel.kt" to 1,
             "fr/familia/app/feature/events/carpool/CarpoolSection.kt" to 1,
             "fr/familia/app/feature/events/edit/EventRepeatSection.kt" to 1,
+            "fr/familia/app/feature/families/FamiliesScreen.kt" to 1,
+            "fr/familia/app/feature/feedback/FeedbackScreens.kt" to 1,
+            "fr/familia/app/feature/firststeps/FirstStepsHomeCard.kt" to 1,
+            "fr/familia/app/feature/gifts/notebook/NotebookScreen.kt" to 1,
+            "fr/familia/app/feature/gifts/surprise/admin/OfferedSurprisesScreen.kt" to 1,
             "fr/familia/app/feature/members/MembersScreen.kt" to 1,
             "fr/familia/app/feature/members/admin/AdministrationScreen.kt" to 2,
             "fr/familia/app/feature/members/manage/ManageFamilyScreen.kt" to 1,
@@ -107,7 +93,10 @@ class DialogsTest {
             "fr/familia/app/feature/polls/edit/HelpFormSections.kt" to 1,
             "fr/familia/app/feature/polls/edit/PollEditScreen.kt" to 1,
             "fr/familia/app/feature/recipes/RecipePicker.kt" to 1,
-            "fr/familia/app/feature/firststeps/FirstStepsHomeCard.kt" to 1,
+            "fr/familia/app/feature/trips/TripPickers.kt" to 1,
+            "fr/familia/app/feature/trips/enrich/TripEnrichScreen.kt" to 1,
+            "fr/familia/app/feature/trips/voice/VoiceNotes.kt" to 1,
+            "fr/familia/app/feature/update/InAppUpdate.kt" to 2,
         )
     }
 }

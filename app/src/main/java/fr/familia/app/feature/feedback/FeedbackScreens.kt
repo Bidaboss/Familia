@@ -1,5 +1,7 @@
 package fr.familia.app.feature.feedback
 
+import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.ui.graphics.Color
 import fr.familia.app.core.theme.themeBackground
@@ -69,16 +71,12 @@ import fr.familia.app.core.model.Feedback
 import fr.familia.app.core.model.FeedbackContext
 import fr.familia.app.core.model.FeedbackOrigin
 import fr.familia.app.core.photo.StorageImage
-import fr.familia.app.core.theme.ClayTint
-import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.BackButton
-import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
 import coil.compose.AsyncImage
 import java.time.Instant
@@ -324,18 +322,14 @@ fun FeedbackListScreen(
     }
     val items = (state as? FeedbackListState.Ready)?.items.orEmpty()
     items.firstOrNull { it.id == removing }?.let { target ->
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text(stringResource(R.string.feedback_remove_title)) },
-            text = { Text(target.text) },
-            confirmButton = {
-                TextButton(onClick = { removing = null; onRemove(target.id) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.feedback_remove), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { removing = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_keep)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.feedback_remove_title),
+            body = target.text,
+            confirm = stringResource(R.string.dialog_delete_feedback),
+            dismiss = stringResource(R.string.action_keep),
+            danger = true,
+            onConfirm = { removing = null; onRemove(target.id) },
+            onDismiss = { removing = null },
         )
     }
     if (onAnswer != null) {
@@ -348,7 +342,7 @@ fun FeedbackListScreen(
             onDismissRequest = onFailureShown,
             text = { Text(stringResource(R.string.feedback_action_failed)) },
             confirmButton = {
-                TextButton(onClick = onFailureShown, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                FamDialogButton(stringResource(R.string.action_close), onClick = onFailureShown, strong = true)
             },
         )
     }
@@ -360,10 +354,12 @@ fun FeedbackListScreen(
 private fun AnswerDialog(target: Feedback, onDismiss: () -> Unit, onSave: (Feedback.Status, String) -> Unit) {
     var status by rememberSaveable(target.id) { mutableStateOf(target.status) }
     var note by rememberSaveable(target.id) { mutableStateOf(target.note.orEmpty()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.feedback_answer_title)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.feedback_answer_title),
+        confirm = stringResource(R.string.feedback_answer_save),
+        onConfirm = { onSave(status, note) },
+        onDismiss = onDismiss,
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Feedback.Status.entries.forEach { option ->
@@ -388,14 +384,6 @@ private fun AnswerDialog(target: Feedback, onDismiss: () -> Unit, onSave: (Feedb
                 )
                 Text(stringResource(R.string.feedback_answer_told), style = MaterialTheme.typography.bodySmall)
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(status, note) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.feedback_answer_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

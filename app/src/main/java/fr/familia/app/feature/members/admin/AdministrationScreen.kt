@@ -203,7 +203,7 @@ fun AdministrationScreen(
             text = { Text(stringResource(R.string.administration_failed_body)) },
             confirmButton = {
                 TextButton(onClick = onFailureShown, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_ok))
+                    Text(stringResource(R.string.action_close))
                 }
             },
         )

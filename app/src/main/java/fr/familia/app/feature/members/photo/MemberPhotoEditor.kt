@@ -213,7 +213,7 @@ private fun PhotoCropDialog(uri: Uri, onConfirm: (ByteArray) -> Unit, onDismiss:
             text = { Text(stringResource(R.string.photo_unreadable_body)) },
             confirmButton = {
                 TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_ok))
+                    Text(stringResource(R.string.action_close))
                 }
             },
         )

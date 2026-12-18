@@ -1,5 +1,6 @@
 package fr.familia.app.feature.families
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -9,12 +10,10 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -68,10 +67,13 @@ fun AddExistingMemberDialog(
     }
     val person = candidates.firstOrNull { it.member.id == chosen }
     val isChild = person != null && person.member.profile != MemberProfile.Adult
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.families_add_existing, familyName)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.families_add_existing, familyName),
+        confirm = stringResource(R.string.families_add_existing_action),
+        confirmEnabled = person != null && household != null && (!isChild || parents.isNotEmpty()),
+        onConfirm = { val h = household; if (person != null && h != null) onConfirm(person, h, if (isChild) parents else emptyList()) },
+        onDismiss = onDismiss,
+        content = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (candidates.isEmpty()) {
                     Text(stringResource(R.string.families_add_existing_none), style = MaterialTheme.typography.bodyLarge)
@@ -93,16 +95,6 @@ fun AddExistingMemberDialog(
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { val h = household; if (person != null && h != null) onConfirm(person, h, if (isChild) parents else emptyList()) },
-                enabled = person != null && household != null && (!isChild || parents.isNotEmpty()),
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.families_add_existing_action)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

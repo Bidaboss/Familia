@@ -1,5 +1,7 @@
 package fr.familia.app.feature.families
 
+import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -154,20 +156,12 @@ fun FamiliesScreen(
         if (card == null) {
             openingId = null
         } else {
-            AlertDialog(
-                onDismissRequest = { openingId = null },
-                title = { Text(stringResource(R.string.families_open_title, card.name)) },
-                text = { Text(stringResource(R.string.families_open_body)) },
-                confirmButton = {
-                    TextButton(onClick = { openingId = null; onOpen(card) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.families_open_action))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { openingId = null }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.action_cancel))
-                    }
-                },
+            FamConfirmDialog(
+                title = stringResource(R.string.families_open_title, card.name),
+                body = stringResource(R.string.families_open_body),
+                confirm = stringResource(R.string.families_open_action),
+                onConfirm = { openingId = null; onOpen(card) },
+                onDismiss = { openingId = null },
             )
         }
     }
@@ -176,20 +170,13 @@ fun FamiliesScreen(
         if (card == null || onDelete == null) {
             deletingId = null
         } else {
-            AlertDialog(
-                onDismissRequest = { deletingId = null },
-                title = { Text(stringResource(R.string.families_delete_title, card.name)) },
-                text = { Text(stringResource(R.string.families_delete_body)) },
-                confirmButton = {
-                    TextButton(onClick = { deletingId = null; onDelete(card) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.families_delete_action))
-                    }
-                },
-                dismissButton = {
-                    TextButton(onClick = { deletingId = null }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.action_cancel))
-                    }
-                },
+            FamConfirmDialog(
+                title = stringResource(R.string.families_delete_title, card.name),
+                body = stringResource(R.string.families_delete_body),
+                confirm = stringResource(R.string.dialog_delete_family),
+                danger = true,
+                onConfirm = { deletingId = null; onDelete(card) },
+                onDismiss = { deletingId = null },
             )
         }
     }
@@ -198,9 +185,7 @@ fun FamiliesScreen(
             onDismissRequest = onMessageShown,
             text = { Text(message) },
             confirmButton = {
-                TextButton(onClick = onMessageShown, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_ok))
-                }
+                FamDialogButton(stringResource(R.string.action_close), onClick = onMessageShown, strong = true)
             },
         )
     }
@@ -248,10 +233,13 @@ private fun FamilyDialog(
     var name by rememberSaveable { mutableStateOf(initial.name) }
     var color by rememberSaveable { mutableStateOf(initial.colorIndex) }
     var household by rememberSaveable { mutableStateOf(householdName.orEmpty()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
+    FamConfirmDialog(
+        title = title,
+        confirm = stringResource(if (householdName != null) R.string.action_create else R.string.member_save),
+        confirmEnabled = name.isNotBlank() && (householdName == null || household.isNotBlank()),
+        onConfirm = { onConfirm(name.trim(), color, household.trim().takeIf { householdName != null }) },
+        onDismiss = onDismiss,
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 OutlinedTextField(
                     value = name,
@@ -295,18 +283,6 @@ private fun FamilyDialog(
                         }
                     }
                 }
-            }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onConfirm(name.trim(), color, household.trim().takeIf { householdName != null }) },
-                enabled = name.isNotBlank() && (householdName == null || household.isNotBlank()),
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(if (householdName != null) R.string.action_create else R.string.action_ok)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.action_cancel))
             }
         },
     )

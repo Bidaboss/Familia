@@ -205,7 +205,7 @@ fun CarpoolContent(
             onDismissRequest = onDismissError,
             text = { Text(stringResource(R.string.carpool_failed)) },
             confirmButton = {
-                FamDialogButton(stringResource(R.string.action_ok), onClick = onDismissError, strong = true)
+                FamDialogButton(stringResource(R.string.action_close), onClick = onDismissError, strong = true)
             },
         )
     }

@@ -1,5 +1,7 @@
 package fr.familia.app.feature.crashes
 
+import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,10 +19,8 @@ import androidx.compose.material.icons.outlined.BugReport
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import fr.familia.app.core.ui.FamiliaTopBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,23 +34,18 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.model.CrashGroup
 import fr.familia.app.core.model.CrashReport
 import fr.familia.app.core.model.crashGroups
-import fr.familia.app.core.theme.ClayTint
-import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
-import fr.familia.app.core.ui.EmptyState
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
@@ -147,32 +142,24 @@ fun CrashesScreen(
         }
     }
     if (testing && onTestCrash != null) {
-        AlertDialog(
-            onDismissRequest = { testing = false },
-            title = { Text(stringResource(R.string.crashes_test_title)) },
-            text = { Text(stringResource(R.string.crashes_test_body)) },
-            confirmButton = {
-                TextButton(onClick = onTestCrash, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.crashes_test_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { testing = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.crashes_test_title),
+            body = stringResource(R.string.crashes_test_body),
+            confirm = stringResource(R.string.crashes_test_confirm),
+            danger = true,
+            onConfirm = onTestCrash,
+            onDismiss = { testing = false },
         )
     }
     val groups = (state as? CrashesState.Ready)?.groups.orEmpty()
     groups.firstOrNull { it.signature == settling }?.let { target ->
-        AlertDialog(
-            onDismissRequest = { settling = null },
-            title = { Text(stringResource(R.string.crashes_settle_title)) },
-            text = { Text(stringResource(R.string.crashes_settle_body, target.errorName)) },
-            confirmButton = {
-                TextButton(onClick = { settling = null; onSettle(target.signature) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.crashes_settle))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { settling = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_keep)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.crashes_settle_title),
+            body = stringResource(R.string.crashes_settle_body, target.errorName),
+            confirm = stringResource(R.string.crashes_settle),
+            dismiss = stringResource(R.string.action_keep),
+            onConfirm = { settling = null; onSettle(target.signature) },
+            onDismiss = { settling = null },
         )
     }
     if (actionFailed) {
@@ -180,7 +167,7 @@ fun CrashesScreen(
             onDismissRequest = onFailureShown,
             text = { Text(stringResource(R.string.crashes_action_failed)) },
             confirmButton = {
-                TextButton(onClick = onFailureShown, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                FamDialogButton(stringResource(R.string.action_close), onClick = onFailureShown, strong = true)
             },
         )
     }
