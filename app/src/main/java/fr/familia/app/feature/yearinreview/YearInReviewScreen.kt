@@ -57,6 +57,7 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.input.pointer.pointerInput
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.frenchDate
 
 
@@ -65,7 +66,7 @@ import fr.familia.app.core.ui.frenchDate
  * (also two buttons for TalkBack). The last page closes it.
  */
 @Composable
-fun YearInReviewScreen(state: YearInReviewUiState, year: Int, onClose: () -> Unit) {
+fun YearInReviewScreen(state: YearInReviewUiState, year: Int, onClose: () -> Unit, onRetry: () -> Unit = {}) {
     var index by rememberSaveable { mutableIntStateOf(0) }
     val pages = state.pages
     val last = (pages.size - 1).coerceAtLeast(0)
@@ -73,7 +74,10 @@ fun YearInReviewScreen(state: YearInReviewUiState, year: Int, onClose: () -> Uni
     BackHandler(enabled = current > 0) { index = current - 1 }
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.primaryContainer) {
         Box(Modifier.fillMaxSize().safeDrawingPadding()) {
-            if (state.loading || pages.isEmpty()) {
+            if (state.failed) {
+                // Not read (REG-15): say so, never an intro and a thank-you with nothing between.
+                ErrorState(onRetry = onRetry)
+            } else if (state.loading || pages.isEmpty()) {
                 CircularProgressIndicator(Modifier.align(Alignment.Center))
             } else {
                 Row(Modifier.fillMaxSize()) {
