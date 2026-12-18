@@ -1,5 +1,6 @@
 package fr.familia.app.feature.polls.edit
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -29,15 +30,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.HelpOutline
 import androidx.compose.material.icons.automirrored.outlined.List
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CalendarMonth
-import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Poll
-import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -80,7 +76,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
@@ -93,7 +88,6 @@ import fr.familia.app.core.model.Poll
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamiliaTheme
-import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.FamiliaPreviews
@@ -109,7 +103,6 @@ import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
-import fr.familia.app.core.ui.form.FormOutlineButton
 import fr.familia.app.core.ui.form.StickyActionBar
 import fr.familia.app.core.ui.formatDay
 import fr.familia.app.core.ui.formatTime
@@ -147,16 +140,14 @@ fun PollEditScreen(
     val modifying = (state as? PollEditUiState.Editing)?.modify != null
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
-        AlertDialog(
-            onDismissRequest = { confirmLeave = false },
-            title = { Text(stringResource(if (modifying) R.string.poll_modify_leave_title else R.string.poll_leave_title)) },
-            text = { Text(stringResource(if (modifying) R.string.poll_modify_leave_body else R.string.poll_leave_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.member_leave_keep)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmLeave = false; onBack() }) { Text(stringResource(R.string.member_leave_discard)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(if (modifying) R.string.poll_modify_leave_title else R.string.poll_leave_title),
+            body = stringResource(if (modifying) R.string.poll_modify_leave_body else R.string.poll_leave_body),
+            confirm = stringResource(R.string.dialog_leave_discard),
+            dismiss = stringResource(R.string.trip_leave_keep),
+            danger = true,
+            onConfirm = { confirmLeave = false; onBack() },
+            onDismiss = { confirmLeave = false },
         )
     }
     // Sondages v2 (29/11, maquette design/sondages/sondages-v2.png): on the photo, in cream glass.
@@ -360,18 +351,13 @@ private fun FormContent(
         }
     }
     if (confirmDelete) {
-        AlertDialog(
-            onDismissRequest = { confirmDelete = false },
-            title = { Text(stringResource(R.string.poll_delete_title)) },
-            text = { Text(stringResource(R.string.poll_delete_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirmDelete = false; onDelete() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.poll_delete_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmDelete = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.poll_delete_title),
+            body = stringResource(R.string.poll_delete_body),
+            confirm = stringResource(R.string.dialog_delete_poll),
+            danger = true,
+            onConfirm = { confirmDelete = false; onDelete() },
+            onDismiss = { confirmDelete = false },
         )
     }
 }
