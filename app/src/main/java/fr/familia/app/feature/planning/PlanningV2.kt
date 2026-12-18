@@ -22,6 +22,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
@@ -426,7 +428,9 @@ private fun NextRow(day: PlanningDay, cards: PlanningCards) {
                     Text(hours, fontFamily = titleFontFamily, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Heading, lineHeight = 24.sp, color = tint.ink)
                     if (minutes.isNotEmpty()) Text(minutes, fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = tint.ink)
                 }
-                else -> Text(stringResource(R.string.planning_all_day), fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = tint.ink)
+                // « Jour / née » in large text: ☀️ instead (AUDIT-25, PLA-02).
+                LocalDensity.current.fontScale >= LARGE_TEXT -> Text("☀️", fontSize = FamSize.Large, maxLines = 1)
+                else -> Text(stringResource(R.string.planning_all_day), fontWeight = FontWeight.Bold, fontSize = FamSize.Note, color = tint.ink, maxLines = 1, softWrap = false)
             }
         }
         Column(Modifier.weight(1f)) {
@@ -759,12 +763,14 @@ private fun Tile(tint: Tint, size: Dp = 62.dp, spoken: String? = null, content: 
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
+        // The tile widens with its text, up to 1.6 times, so « 14 h » is never cut at 200 % (AUDIT-25, PLA-02).
         modifier = Modifier
-            .width(size)
+            .widthIn(min = size, max = size * 1.6f)
+            .width(IntrinsicSize.Max)
             .heightIn(min = size)
             .clip(FamRadius.CardShape)
             .background(tint.pale)
-            .padding(vertical = 6.dp)
+            .padding(horizontal = 4.dp, vertical = 6.dp)
             .then(if (spoken != null) Modifier.clearAndSetSemantics { contentDescription = spoken } else Modifier.clearAndSetSemantics { }),
         content = content,
     )
@@ -880,7 +886,10 @@ private fun BirthdayCard(birthday: Birthday, onShare: (() -> Unit)?) {
         val tint = PlanningKind.Birthday.tint
         Tile(tint, spoken = allDay) {
             Text("🎂", fontSize = FamSize.Large, lineHeight = 28.sp)
-            Text(allDay, color = tint.ink, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note)
+            // The cake says it already: no « Jour / née » in large text (AUDIT-25, PLA-02).
+            if (LocalDensity.current.fontScale < LARGE_TEXT) {
+                Text(allDay, color = tint.ink, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note, maxLines = 1, softWrap = false)
+            }
         }
         CardBody(
             title = elidedStringResource(R.string.planning_birthday_of, birthday.member.firstName),
