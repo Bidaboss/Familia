@@ -1,5 +1,6 @@
 package fr.familia.app.feature.whoisit
 
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.photo.rememberFullScreenPhotos
 import fr.familia.app.core.photo.opensFullScreen
@@ -537,7 +538,8 @@ private fun PostRow(post: WhoIsItPost, meId: String, now: Instant, onClick: () -
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     stringResource(R.string.who_is_it_tag),
-                    color = GlassColors.Orange,
+                    // AUDIT-29 (FAM-29): the ink, the orange read at 4,2:1 on the line color.
+                    color = Fam.Ink,
                     fontWeight = FontWeight.Bold,
                     fontSize = FamSize.Note,
                     modifier = Modifier.clip(RoundedCornerShape(10.dp)).background(GlassColors.Line).padding(horizontal = 8.dp, vertical = 2.dp),

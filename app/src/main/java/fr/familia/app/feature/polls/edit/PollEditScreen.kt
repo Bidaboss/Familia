@@ -33,6 +33,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Close
+import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Poll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
@@ -42,6 +43,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedIconButton
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
@@ -255,8 +257,14 @@ private fun FormContent(
             }
         }
 
+        // AUDIT-29 (PLA-05): the lock and its reason in the normal soft ink, not the grey of a disabled field (1,8:1).
         val lockedHint: (@Composable () -> Unit)? = if (modify?.locked == true) {
-            { Text(stringResource(R.string.poll_question_locked)) }
+            {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Outlined.Lock, contentDescription = null, tint = GlassColors.Soft, modifier = Modifier.size(16.dp))
+                    Text(stringResource(R.string.poll_question_locked), color = GlassColors.Soft)
+                }
+            }
         } else {
             null
         }
@@ -283,6 +291,13 @@ private fun FormContent(
                 supportingText = errorText(errors, PollFormError.QuestionMissing, PollFormError.QuestionTooLong) ?: lockedHint,
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                // A locked question stays readable: brown text, soft label and hint, a visible edge (AUDIT-29, PLA-05).
+                colors = OutlinedTextFieldDefaults.colors(
+                    disabledTextColor = GlassColors.Brown,
+                    disabledLabelColor = GlassColors.Soft,
+                    disabledSupportingTextColor = GlassColors.Soft,
+                    disabledBorderColor = Fam.Edge,
+                ),
                 modifier = Modifier.fillMaxWidth(),
             )
             if (form.kind == Poll.Kind.Help) HelpDetailsField(form, errors, onChange)

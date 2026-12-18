@@ -1310,14 +1310,33 @@ Déroulé (tâche de 30 minutes `arrivalReminder`, pas de nouvel onSchedule) : l
 ### `thisDay/{AAAA-MM-JJ}`
 Écrit par les fonctions seules, lu par la famille, supprimé après 30 jours (contenu Wikimedia seulement, accord de l'admin du 02/12). Vient du flux du jour de Wikipédia en français (`https://fr.wikipedia.org/api/rest_v1/feed/featured/AAAA/MM/JJ`) : `imageUrl` (la vignette de Commons à 1 280 px, une des tailles standard de Wikimedia, ou l'image entière si elle est plus petite ; jamais copiée dans Storage), `imageWidth` et `imageHeight` (la taille de l'original, pour sa forme), `caption` (la description en français, sinon la légende du fichier en français, sinon le nom du fichier : jamais vide), `author`, `license`, `licenseUrl`, `pageUrl` (la page du fichier sur Commons), `events` (trois événements de la date, `year` et `text`, du plus ancien au plus récent), `eventsUrl` (la page « 2 décembre » de Wikipédia, pour le crédit), `source` (`wikipedia-fr`), `day`, `createdAt`. Seules les adresses https de Wikimedia (et de Creative Commons pour la licence) sont gardées.
 
-Déroulé (tâche de 30 minutes `arrivalReminder`, pas de nouvel onSchedule) : à partir de 6 h à Paris, le premier passage sans document du jour lit le flux (15 s, 3 Mo au plus, en-tête `User-Agent` générique avec l'adresse du projet, rien de la famille). Ce même passage supprime d'abord les jours de plus de 30 jours (la carte part avec). Un échec ou un flux vide n'écrit rien : nouvel essai au passage suivant, jusqu'à minuit. Un jour sans réponse n'a pas de document, donc pas de carte (jamais la veille répétée). Ni notification, ni résumé du jour, ni interrupteur.
+Déroulé (tâche de 30 minutes `arrivalReminder`, pas de nouvel onSchedule) : à partir de 6 h à Paris, le premier passage sans document du jour lit le flux (15 s, 3 Mo au plus, en-tête `User-Agent` générique avec l'adresse du projet, rien de la famille). Ce même passage supprime d'abord les jours de plus de 30 jours (la carte part avec). Un échec ou un flux vide n'écrit rien : nouvel essai au passage suivant, jusqu'à minuit. Un jour sans réponse n'a pas de document, donc pas de carte (jamais la veille répétée). Ni notification (DEV-1 du 18/12 : pas de sonnerie chaque matin), ni résumé du jour, ni interrupteur.
 
 ## Notre année dans la gazette (récit 154)
 
 ### `yearTiles/{AAAA}`
 Écrit par les fonctions seules, lu par la famille : `year`, `createdAt`. Un document par année et par famille (une autre famille a le sien sous `families/{fid}/yearTiles/`, jamais celui d'une autre). La tuile « Notre année 2026 » de la gazette, datée du 31/12, ouvre l'écran Notre année (récit 55, dans Albums depuis le récit 143). Ses J'aime vivent sur le fil `gazetteThreads/year:{AAAA}` ; ni commentaire ni mention (les règles refusent les commentaires de ce fil).
 
-Déroulé (tâche de 30 minutes `arrivalReminder`, pas de nouvel onSchedule) : le 31/12 à partir de 6 h à Paris, à partir de 2026, le premier passage crée le document (`create` : un passage en même temps ne fait pas de doublon) ; les passages suivants du jour le trouvent et s'arrêtent ; les autres jours, rien n'est lu. Ni notification, ni résumé du jour. L'appli la montre du 31/12 au 10/01, comme la carte de Notre année dans Albums.
+Déroulé (tâche de 30 minutes `arrivalReminder`, pas de nouvel onSchedule) : le 31/12 à partir de 6 h à Paris, à partir de 2026, le premier passage crée le document (`create` : un passage en même temps ne fait pas de doublon) ; les passages suivants du jour le trouvent et s'arrêtent ; les autres jours, rien n'est lu. Depuis le 18/12, la tuile écrite prévient la famille (voir « Chaque tuile prévient la famille »). L'appli la montre du 31/12 au 10/01, comme la carte de Notre année dans Albums.
+
+## Chaque tuile prévient la famille (l'admin, 18/12)
+
+Les publications des membres préviennent déjà la famille (récit 147), comme les événements, « À apporter », les sondages, les anniversaires, les actualités et, pour qui suit un voyage, sa story, ses films et ses photos. `functions/src/gazetteTiles.ts` ajoute les tuiles qui arrivaient sans bruit :
+
+| Tuile | Déclencheur | Qui est prévenu | Une seule fois par |
+|---|---|---|---|
+| Envies (« Inès a ajouté une envie ») | `onGiftItemWritten`, envie créée d'une liste `wishes`, montrée à sa personne | tous sauf sa personne et qui l'a écrite | personne et jour |
+| Recette | `onRecipeWritten`, création seulement | tous sauf l'auteur | recette |
+| « Qui est-ce ? » | `onWhoIsItCreated` | tous sauf l'auteur | photo |
+| Photos de l'album d'un événement | `onEventPhotoCreated` | ceux que l'événement concerne (et son auteur), sauf qui ajoute | album et jour |
+| Mot de l'étape | `onTripWordCreated` (`trips/{t}/words/{stepId}`) | les lecteurs du voyage (`readerIds`), sauf l'auteur | étape |
+| Défi du mois lancé | `arrivalReminder` (`runDefis`) | toute la famille | mois |
+| « Notre année » | `arrivalReminder` (`writeYearTile`) | toute la famille | année |
+
+L'Image du jour reste sans notification (DEV-1, 18/12). Toujours parmi les membres qui ont l'appli, jamais un enfant sans l'appli. Canal `comments`, marque `newPost` : la nuit (22 h à 8 h) attend 8 h, jamais retenue par le plafond de 3 par heure, et elle suit « Nouvelles publications » (récit 153), jamais l'interrupteur des commentaires. Qui a choisi « Une fois par jour » n'est pas sonné : la tuile vient dans le résumé de 18 h (`sendGazetteDigest`, « Une publication de Camille et 2 autres nouveautés »). Donnée `gazetteThreadId` = la clé de la tuile (`wishes:{id}:{jour}`, `recipe:{id}`, `whoisit:{id}`, `album:events:{id}:{jour}`, `word:{trip}:{étape}`, `defi:{AAAA-MM}`, `year:{AAAA}`) : un appui ouvre la tuile, la marque `gazette:{clé}` remplace la précédente sur le téléphone. Chaque famille passe ses propres déclencheurs et tâches : une tuile ne sonne jamais dans une autre famille.
+
+### `gazetteTileNotices/{clé}`
+Écrit et lu par les fonctions seules (aucune règle ne l'ouvre à l'appli) : `at`, `threadId`, `title`, `body`, `recipientIds`. Sa clé fait sonner une tuile une seule fois (une 2e envie du jour, un déclencheur rejoué) ; le résumé de 18 h le lit. Gardé 3 jours, puis supprimé par le résumé.
 
 ## Question de la semaine (PRD, récit 37)
 

@@ -75,6 +75,7 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.isLargeText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -177,7 +178,8 @@ fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onIma
                         color = palette.text,
                         fontSize = FamSize.Text,
                         lineHeight = 20.sp,
-                        maxLines = 2,
+                        // 4 lines in large text: the story of the photo was cut at 200 % (AUDIT-25, GAZ-20).
+                        maxLines = if (isLargeText()) 4 else 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.padding(top = 10.dp),
                     )

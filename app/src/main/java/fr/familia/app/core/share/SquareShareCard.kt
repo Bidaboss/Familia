@@ -13,7 +13,6 @@ import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
-import android.text.TextUtils
 import androidx.core.content.res.ResourcesCompat
 import fr.familia.app.R
 import kotlin.math.abs
@@ -65,14 +64,20 @@ data class SquareCard(
     val title: String? = null,
 )
 
-/** Bordeaux to orange of a good news (g2 of the mock-up), under its photo when it may go out. */
-val GoodNewsLook = SquareLook.Photo(SquareLook.Gradient(listOf(0xFF8A3A5C.toInt(), 0xFFC2552F.toInt(), 0xFFE8A15A.toInt()), listOf(0f, 0.7f, 1f)))
+/**
+ * Bordeaux to orange of a good news (g2 of the mock-up), under its photo when it may go out. It
+ * ends on a deep orange (AUDIT-29, GAZ-06): the white logo read at 2,2:1 on the light #E8A15A, 5,45:1 now.
+ */
+val GoodNewsLook = SquareLook.Photo(SquareLook.Gradient(listOf(0xFF8A3A5C.toInt(), 0xFFC2552F.toInt(), 0xFFB04A28.toInt()), listOf(0f, 0.7f, 1f)))
 
-/** Violet to orange of « Mes envies » (g4 of the mock-up). */
-val WishesLook = SquareLook.Gradient(listOf(0xFF4B2F8A.toInt(), 0xFF7A3F8F.toInt(), 0xFFC2552F.toInt()), listOf(0f, 0.55f, 1f))
+/** Violet to orange of « Mes envies » (g4 of the mock-up), ending on the deep orange where white reads at 5,45:1. */
+val WishesLook = SquareLook.Gradient(listOf(0xFF4B2F8A.toInt(), 0xFF7A3F8F.toInt(), 0xFFB04A28.toInt()), listOf(0f, 0.55f, 1f))
 
-/** Blue of the poll (g1 of the mock-up). */
-val PollLook = SquareLook.Gradient(listOf(0xFF1F5A7A.toInt(), 0xFF3C8FB0.toInt(), 0xFF7FC4D6.toInt()), listOf(0f, 0.6f, 1f))
+/**
+ * Blue of the poll (g1 of the mock-up), kept deep down to the bottom (AUDIT-29, GAZ-06): the white
+ * title and logo read at 1,95:1 on the light #7FC4D6, 4,8:1 at least now.
+ */
+val PollLook = SquareLook.Gradient(listOf(0xFF1F5A7A.toInt(), 0xFF2A6F8C.toInt(), 0xFF2E7A99.toInt()), listOf(0f, 0.6f, 1f))
 
 /** Draws the square card [card] of [content]. No network, no data beyond what the image shows. */
 internal fun drawSquareShareCard(context: Context, content: ShareContent, card: SquareCard): Bitmap {
@@ -97,9 +102,10 @@ internal fun drawSquareShareCard(context: Context, content: ShareContent, card: 
     val nunito = ResourcesCompat.getFont(context, R.font.nunito) ?: Typeface.SANS_SERIF
     val fraunces = ResourcesCompat.getFont(context, R.font.fraunces) ?: Typeface.SERIF
 
+    val texts = squareTexts(card.title ?: content.title, card, nunito, fraunces)
     if (photo != null) {
-        val veil = LinearGradient(0f, 0f, 0f, 340f, intArrayOf(0x0D000000, 0x0D000000, 0xCC141E28.toInt()), floatArrayOf(0f, 0.3f, 1f), Shader.TileMode.CLAMP)
-        canvas.drawRect(0f, 0f, 340f, 340f, Paint().apply { shader = veil })
+        // AUDIT-29 (GAZ-06): the veil is dark from just above the title down to the foot, whatever the photo.
+        drawTextVeil(canvas, 0f, 340f, from = texts.top - 48f, to = texts.top - 4f, bottom = 340f, alpha = 0.6f)
     } else if (card.icon != null) {
         // The big emoji, centred, its box from 44 to 128.
         val icon = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -125,7 +131,7 @@ internal fun drawSquareShareCard(context: Context, content: ShareContent, card: 
         logo,
     )
 
-    drawSquareTexts(canvas, card.title ?: content.title, card, nunito, fraunces)
+    texts.draw(canvas)
     canvas.restore()
     return bitmap
 }
@@ -171,8 +177,8 @@ private fun drawInviteCard(context: Context, content: ShareContent, card: Square
 
     // The texts, centred, ending 70 above the bottom.
     val width = (340f - 2 * SIDE).toInt()
-    val body = card.body?.takeIf { it.isNotBlank() }?.let { layout(it, squarePaint(nunito, 15f, INVITE_SOFT, weight = 700), width, card.bodyLines, 15f * 1.3f, centred = true) }
-    val title = layout(card.title ?: content.title, squarePaint(fraunces, 27f, INVITE_INK), width, 2, 27f * 1.07f, centred = true)
+    val body = card.body?.takeIf { it.isNotBlank() }?.let { wordLayout(it, squarePaint(nunito, 15f, INVITE_SOFT, weight = 700), width, card.bodyLines, 15f * 1.3f, Layout.Alignment.ALIGN_CENTER) }
+    val title = wordLayout(card.title ?: content.title, squarePaint(fraunces, 27f, INVITE_INK), width, 2, 27f * 1.07f, Layout.Alignment.ALIGN_CENTER)
     val bottom = 340f - 70f
     val bodyTop = if (body != null) bottom - body.height else bottom
     val titleTop = (if (body != null) bodyTop - 8f else bottom) - title.height
@@ -190,35 +196,40 @@ private fun drawInviteCard(context: Context, content: ShareContent, card: Square
     return bitmap
 }
 
-/** The title on two lines at most, the body under it on [SquareCard.bodyLines] at most, both ending above the foot. */
-private fun drawSquareTexts(canvas: Canvas, titleText: String, card: SquareCard, nunito: Typeface, fraunces: Typeface) {
-    val width = (340f - 2 * SIDE).toInt()
-    val bodyText = card.body?.takeIf { it.isNotBlank() }
-    val body = bodyText?.let { layout(it, squarePaint(nunito, 15f, WHITE, weight = 700), width, card.bodyLines, 15f * 1.3f) }
-    val title = layout(titleText, squarePaint(fraunces, 28f, WHITE), width, 2, 28f * 1.07f)
-    val bottom = 340f - TEXT_BOTTOM
-    val bodyTop = if (body != null) bottom - body.height else bottom
-    val titleTop = (if (body != null) bodyTop - 8f else bottom) - title.height
-    canvas.save()
-    canvas.translate(SIDE, titleTop)
-    title.draw(canvas)
-    canvas.restore()
-    if (body != null) {
+/** The title and the body laid out, [top] being the top of the title: the veil starts above it. */
+private class SquareTexts(val title: StaticLayout, val titleTop: Float, val body: StaticLayout?, val bodyTop: Float) {
+    val top: Float get() = titleTop
+
+    fun draw(canvas: Canvas) {
         canvas.save()
-        canvas.translate(SIDE, bodyTop)
-        body.draw(canvas)
+        canvas.translate(SIDE, titleTop)
+        title.draw(canvas)
         canvas.restore()
+        if (body != null) {
+            canvas.save()
+            canvas.translate(SIDE, bodyTop)
+            body.draw(canvas)
+            canvas.restore()
+        }
     }
 }
 
-private fun layout(text: String, paint: TextPaint, width: Int, maxLines: Int, lineHeight: Float, centred: Boolean = false): StaticLayout =
-    StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
-        .setAlignment(if (centred) Layout.Alignment.ALIGN_CENTER else Layout.Alignment.ALIGN_NORMAL)
-        .setMaxLines(maxLines)
-        .setEllipsize(TextUtils.TruncateAt.END)
-        .setIncludePad(false)
-        .setLineSpacing(0f, lineHeight / squareLineHeight(paint))
-        .build()
+/**
+ * The title on two lines at most, cut after a whole word (AUDIT-29, TRA-04), the body under it on
+ * [SquareCard.bodyLines] at most, both ending above the foot.
+ */
+private fun squareTexts(titleText: String, card: SquareCard, nunito: Typeface, fraunces: Typeface): SquareTexts {
+    val width = (340f - 2 * SIDE).toInt()
+    val bodyText = card.body?.takeIf { it.isNotBlank() }
+    val body = bodyText?.let { wordLayout(it, squarePaint(nunito, 15f, WHITE, weight = 700), width, card.bodyLines, 15f * 1.3f) }
+    // Two lines at 28, or three at 24 when the title needs them, always cut after a word (AUDIT-25, GAZ-34).
+    val whole = wordLayout(titleText, squarePaint(fraunces, 28f, WHITE), width, Int.MAX_VALUE, 28f * 1.07f)
+    val title = if (whole.lineCount <= 2) whole else wordLayout(titleText, squarePaint(fraunces, 24f, WHITE), width, 3, 24f * 1.07f)
+    val bottom = 340f - TEXT_BOTTOM
+    val bodyTop = if (body != null) bottom - body.height else bottom
+    val titleTop = (if (body != null) bodyTop - 8f else bottom) - title.height
+    return SquareTexts(title, titleTop, body, bodyTop)
+}
 
 /** The CSS linear-gradient(170deg, …) over the whole square. */
 private fun gradient170(look: SquareLook.Gradient): LinearGradient {

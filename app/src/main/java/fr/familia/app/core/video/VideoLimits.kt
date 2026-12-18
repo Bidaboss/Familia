@@ -30,6 +30,13 @@ class VideoTooBigException(val bytes: Long) : Exception("Video of $bytes bytes")
 /** The phone could not read or reduce the video (a format it does not know, no room left). */
 class VideoNotReadableException(cause: Throwable? = null) : Exception("Video not readable", cause)
 
+/**
+ * Whether a video the phone could not reduce may still go as it is: an MP4 (what Storage accepts
+ * and every phone plays) of [VideoLimits.MAX_BYTES] at most, its size known.
+ */
+fun canSendAsIs(mimeType: String?, bytes: Long): Boolean =
+    mimeType.equals("video/mp4", ignoreCase = true) && bytes in 1..VideoLimits.MAX_BYTES
+
 /** The size of a frame as it is seen, its rotation applied: a portrait video filmed upright stays upright. */
 fun displayedSize(width: Int, height: Int, rotationDegrees: Int): Pair<Int, Int> =
     if (rotationDegrees.mod(180) == 90) height to width else width to height

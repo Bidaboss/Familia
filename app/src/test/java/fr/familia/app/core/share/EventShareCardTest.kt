@@ -59,6 +59,11 @@ class EventShareCardTest {
     }
 
     @Test
+    fun `only a birthday gets the pennants, never an ordinary event`() {
+        assertFalse(eventShare(context, event("Judo", null, null), LocalDate.of(2026, 12, 1)).birthday)
+    }
+
+    @Test
     fun `an event without hour nor place has no line`() {
         assertTrue(eventShare(context, event("Repas", null, " "), LocalDate.of(2026, 12, 1)).lines.isEmpty())
     }
@@ -68,7 +73,7 @@ class EventShareCardTest {
         val birthday = ShareContent(
             title = birthdayTitle(context, "Inès"),
             lines = listOf("🎂 41 ans · toute la famille est invitée"),
-            text = "", link = "", festiveDate = LocalDate.of(2026, 12, 31),
+            text = "", link = "", festiveDate = LocalDate.of(2026, 12, 31), birthday = true,
         )
         val ordinary = eventShare(context, event("Judo de Noé", LocalTime.of(14, 0), "Gymnase Jean-Moulin, 12 rue des Lilas"), LocalDate.of(2026, 12, 1))
         val long = eventShare(

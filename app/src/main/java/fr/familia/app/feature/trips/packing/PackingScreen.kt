@@ -46,9 +46,9 @@ import fr.familia.app.feature.trips.detail.ChecklistActions
 import fr.familia.app.feature.trips.detail.TripChecklist
 import fr.familia.app.feature.trips.detail.TripDetailUiState
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.checklistActions
-import fr.familia.app.core.ui.SkeletonList
 
 /** The number on the round « Valise »: what is left in my bag, plus the lines nobody has taken. */
 fun packingCount(items: List<fr.familia.app.core.model.TripItem>, bags: PackingUiState): Int =
@@ -79,6 +79,7 @@ fun TripPackingRoute(container: AppContainer?, currentMember: Member, tripId: St
         actions = packing.actions(),
         open = open,
         onBack = onBack,
+        onRetry = detail::retry,
     )
 }
 
@@ -91,11 +92,12 @@ fun TripPackingScreen(
     actions: PackingActions,
     open: String?,
     onBack: () -> Unit,
+    onRetry: () -> Unit = {},
 ) {
     val success = state as? TripDetailUiState.Success
     TripPage(title = stringResource(R.string.packing_screen_title), subtitle = success?.trip?.title, onBack = onBack) {
         if (success == null) {
-            SkeletonList()
+            TripNotLoaded(state, onRetry, onBack)
             return@TripPage
         }
         // « À prévoir » is for those who go (récit 86).
