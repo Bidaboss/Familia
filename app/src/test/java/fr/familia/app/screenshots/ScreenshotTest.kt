@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import fr.familia.app.feature.auth.SessionUiState
 import fr.familia.app.feature.auth.SignInScreen
-import fr.familia.app.feature.events.detail.CalendarOffer
 import fr.familia.app.feature.events.detail.EventDetailScreen
 import fr.familia.app.feature.events.detail.previewEventDetail
 import fr.familia.app.core.model.Member
@@ -134,29 +133,30 @@ import fr.familia.app.feature.home.HomeR1bisScreen
 @Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
 class ScreenshotTest {
 
-    @Test
-    fun planningLight() = capture("planning_clair") {
-        FamiliaApp(container = null, currentMember = sampleMember)
+    /*
+     * AUDIT-27 (PLA-22, 18/12): the Planning itself. Through FamiliaApp these captures showed the
+     * tutorial (« 1 sur 6 »), and the app opens on the Accueil anyway: the tab is drawn directly, on
+     * the background of the theme, as in the app.
+     */
+    private val planning: @Composable () -> Unit = {
+        Box(Modifier.themeBackground()) { PlanningScreen(previewPlanning(), {}, null, {}) }
     }
+
+    @Test
+    fun planningLight() = capture("planning_clair", content = planning)
 
     @Test
     @Config(qualifiers = "+night")
-    fun planningDark() = capture("planning_sombre", darkTheme = true) {
-        FamiliaApp(container = null, currentMember = sampleMember)
-    }
+    fun planningDark() = capture("planning_sombre", darkTheme = true, content = planning)
 
     @Test
     @Config(fontScale = 2f)
-    fun planningFontScale200() = capture("planning_police_200") {
-        FamiliaApp(container = null, currentMember = sampleMember)
-    }
+    fun planningFontScale200() = capture("planning_police_200", content = planning)
 
     // AUDIT-1 (17/12): the main screens at 130 %, where a word cut in two shows first.
     @Test
     @Config(fontScale = 1.3f)
-    fun planningFontScale130() = capture("planning_police_130") {
-        FamiliaApp(container = null, currentMember = sampleMember)
-    }
+    fun planningFontScale130() = capture("planning_police_130", content = planning)
 
     @Test
     @Config(fontScale = 1.3f)
@@ -267,8 +267,26 @@ class ScreenshotTest {
 
     @Test
     @Config(fontScale = 2f)
-    fun offlineFontScale200() = capture("hors_ligne_police_200") {
-        FamiliaApp(container = null, currentMember = sampleMember, isOffline = true)
+    fun offlineFontScale200() {
+        seenTutorial()
+        capture("hors_ligne_police_200") { FamiliaApp(container = null, currentMember = sampleMember, isOffline = true) }
+    }
+
+    /** AUDIT-27 (REG-48): the offline band at 100 % too, over the Accueil and its tabs. */
+    @Test
+    fun offlineLight() {
+        seenTutorial()
+        capture("hors_ligne_clair") { FamiliaApp(container = null, currentMember = sampleMember, isOffline = true) }
+    }
+
+    /**
+     * The tutorial and the welcome were seen on this phone (REG-48, 18/12): FamiliaApp then opens on
+     * the Accueil with its band, not on « 1 sur 6 ».
+     */
+    private fun seenTutorial() {
+        val context = org.robolectric.RuntimeEnvironment.getApplication()
+        fr.familia.app.feature.onboarding.OnboardingPreferences(context).markSeen()
+        fr.familia.app.core.welcome.WelcomePreferences(context).style = fr.familia.app.core.welcome.OpeningStyle.None
     }
 
     @Test
@@ -323,12 +341,6 @@ class ScreenshotTest {
     @Test
     fun eventDetailLight() = capture("evenement_detail_clair") {
         EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, onAddToCalendar = {})
-    }
-
-    /** Récit 152: the band right after « Je viens ». */
-    @Test
-    fun eventDetailCalendarOffer() = capture("evenement_detail_agenda_apres_je_viens") {
-        EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, onAddToCalendar = {}, calendarOffer = CalendarOffer({}, {}, {}))
     }
 
     @Test
