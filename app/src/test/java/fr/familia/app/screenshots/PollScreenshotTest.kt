@@ -116,6 +116,10 @@ class PollScreenshotTest {
     fun pollDateFontScale200() = capture("sondage_date_police_200", content = date)
 
     @Test
+    @Config(fontScale = 1.3f)
+    fun pollDateFontScale130() = capture("sondage_date_police_130", content = date)
+
+    @Test
     fun pollDateAuthorLight() = capture("sondage_date_auteur_clair", content = author)
 
     @Test

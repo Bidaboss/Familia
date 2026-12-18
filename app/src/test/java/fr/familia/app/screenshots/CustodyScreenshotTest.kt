@@ -89,6 +89,10 @@ class CustodyScreenshotTest {
     fun planningFontScale200() = capture("garde_planning_police_200", content = planning)
 
     @Test
+    @Config(fontScale = 1.3f)
+    fun planningFontScale130() = capture("garde_planning_police_130", content = planning)
+
+    @Test
     fun ficheMineLight() = capture("garde_fiche_moi_clair", content = ficheMine)
 
     @Test

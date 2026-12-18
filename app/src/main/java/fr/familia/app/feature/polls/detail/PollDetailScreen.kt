@@ -586,20 +586,19 @@ private fun OutFolded(card: AnswerCard, onReopen: () -> Unit, enabled: Boolean) 
 @Composable
 private fun DateAnswerRow(poll: Poll, index: Int, result: OptionResult?, card: AnswerCard, today: LocalDate, onAnswer: (String, Int, DateAnswer) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DayAndHour(poll, index, today, Modifier.weight(1f, fill = false))
-                if (result != null && (result.isLeader || result.isChosen)) LeaderPill(result.isChosen)
-            }
-            if (result != null) {
-                Text(
-                    countsLabel(result),
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = GlassColors.Soft,
-                    textAlign = TextAlign.End,
-                )
-            }
+        // One flat row, the date taking the room, then the counts under it: the nested rows left big holes
+        // around the leading date (AUDIT-25, PLA-01).
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DayAndHour(poll, index, today, Modifier.weight(1f))
+            if (result != null && (result.isLeader || result.isChosen)) LeaderPill(result.isChosen)
+        }
+        if (result != null) {
+            Text(
+                countsLabel(result),
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodySmall,
+                color = GlassColors.Soft,
+            )
         }
         if (result != null) {
             val yes = result.yesNames.size
