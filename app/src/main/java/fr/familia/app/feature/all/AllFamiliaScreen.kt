@@ -321,37 +321,19 @@ private fun ModuleTile(module: AllModule, large: Boolean, narrow: Boolean, modif
     val news = if (module.badge > 0) pluralStringResource(R.plurals.home_r1_all_news, module.badge, module.badge) else null
     // The badge leans out of the corner of the tile, so it sits outside its clip.
     Box(modifier) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxSize()
-                .heightIn(min = 76.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(TileCream)
-                .clickable(role = Role.Button, onClick = module.onOpen)
-                // TalkBack reads « Sondages, Une date, un choix, un coup de main, 1 nouveauté »: emoji and badge are decorative.
-                .semantics(mergeDescendants = true) { if (news != null) stateDescription = news }
-                .padding(horizontal = 10.dp, vertical = if (large) 10.dp else 8.dp),
-        ) {
-            // On a tall phone: a round of 52 and a name of 16 sp (spec du 05/12).
-            // On a phone under 380 dp, a round of 40 and a name of 14 sp, so that « Sondages » keeps its
-            // letters together (AUDIT-25, ACC-01). Sizes of FamSize, line heights of the theme (REG-27).
-            val round = when {
-                large -> 52.dp
-                narrow -> 40.dp
-                else -> 46.dp
-            }
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(round).clip(CircleShape).background(module.family.round)) {
+        // On a tall phone: a round of 52 and a name of 16 sp (spec du 05/12). On a phone under 380 dp,
+        // the round goes above the name, which then has the whole tile, so that « Sondages » keeps its
+        // letters together (AUDIT-25, ACC-01). Sizes of FamSize, line heights of the theme (REG-27).
+        val round: @Composable () -> Unit = {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(if (large) 52.dp else if (narrow) 40.dp else 46.dp).clip(CircleShape).background(module.family.round)) {
                 ModuleEmoji(module.spec.emoji, size = if (large) FamSize.Large else FamSize.Figure, double = module.spec.double)
             }
-            Column(Modifier.padding(start = if (narrow) 8.dp else 10.dp).weight(1f)) {
+        }
+        val texts: @Composable (Modifier) -> Unit = { textModifier ->
+            Column(textModifier) {
                 Text(
                     stringResource(module.spec.labelRes),
-                    fontSize = when {
-                        large -> FamSize.Body
-                        narrow -> FamSize.Note
-                        else -> FamSize.Text
-                    },
+                    fontSize = if (large) FamSize.Body else FamSize.Text,
                     fontWeight = FontWeight.ExtraBold,
                     color = TileName,
                     style = LocalTextStyle.current.copy(lineBreak = LineBreak.Heading),
@@ -364,6 +346,26 @@ private fun ModuleTile(module: AllModule, large: Boolean, narrow: Boolean, modif
                     color = TilePhrase,
                     modifier = Modifier.padding(top = 2.dp),
                 )
+            }
+        }
+        val tile = Modifier
+            .fillMaxSize()
+            .heightIn(min = 76.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(TileCream)
+            .clickable(role = Role.Button, onClick = module.onOpen)
+            // TalkBack reads « Sondages, Une date, un choix, un coup de main, 1 nouveauté »: emoji and badge are decorative.
+            .semantics(mergeDescendants = true) { if (news != null) stateDescription = news }
+            .padding(horizontal = 10.dp, vertical = if (large) 10.dp else 8.dp)
+        if (narrow) {
+            Column(tile) {
+                round()
+                texts(Modifier.fillMaxWidth().padding(top = 6.dp))
+            }
+        } else {
+            Row(tile, verticalAlignment = Alignment.CenterVertically) {
+                round()
+                texts(Modifier.padding(start = 10.dp).weight(1f))
             }
         }
         if (module.badge > 0) {
