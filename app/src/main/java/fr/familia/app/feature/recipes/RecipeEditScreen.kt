@@ -92,6 +92,7 @@ import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.LoadingState
@@ -251,13 +252,14 @@ private fun Form(
 /** « Annuler » and the one filled button, side by side, 56 dp, above the keyboard. */
 @Composable
 private fun ActionBar(text: String, onSave: () -> Unit, onCancel: () -> Unit, enabled: Boolean, busy: Boolean) {
-    Row(
+    // In large text, one under the other: « Enregist / rer » was cut at 200 % (AUDIT-25, FAM-10).
+    SideBySide(
         Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 16.dp, vertical = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+        spacing = 12.dp,
+    ) { item ->
         // « Annuler » white with a light edge, readable on the photo (habillage verre).
-        GlassButton(stringResource(R.string.action_cancel), onClick = onCancel, modifier = Modifier.weight(1f))
-        FormSubmitButton(text, onClick = onSave, enabled = enabled, busy = busy, modifier = Modifier.weight(1f))
+        GlassButton(stringResource(R.string.action_cancel), onClick = onCancel, modifier = item)
+        FormSubmitButton(text, onClick = onSave, enabled = enabled, busy = busy, modifier = item)
     }
 }
 
@@ -489,7 +491,7 @@ private fun Photos(state: RecipeEditUiState.Editing, actions: RecipeEditPhotoAct
                     modifier = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
                 )
                 if (!state.isSaving) {
-                    OutlinedButton(onClick = { actions.onRemove(uri) }, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+                    OutlinedButton(onClick = { actions.onRemove(uri) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                         Text(stringResource(R.string.capsule_edit_photo_remove, index + 1))
                     }
                 }

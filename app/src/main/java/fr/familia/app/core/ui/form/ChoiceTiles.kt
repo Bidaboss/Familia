@@ -30,15 +30,17 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import fr.familia.app.core.ui.LARGE_TEXT_SCALE
+import fr.familia.app.core.ui.VERY_LARGE_TEXT_SCALE
 
 private val ChoiceTileShape = RoundedCornerShape(16.dp)
 
 /**
- * Columns of [ChoiceTiles]: [wanted] at the normal size, 2 at most from 130 % of text, 1 from 180 %.
+ * Columns of [ChoiceTiles]: [wanted] at the normal size, 2 at most from 130 % of text, 1 from 150 %.
  */
 internal fun choiceColumns(wanted: Int, fontScale: Float): Int = when {
-    fontScale >= 1.8f -> 1
-    fontScale >= 1.3f -> minOf(wanted, 2)
+    fontScale >= VERY_LARGE_TEXT_SCALE -> 1
+    fontScale >= LARGE_TEXT_SCALE -> minOf(wanted, 2)
     else -> wanted
 }
 

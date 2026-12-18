@@ -1098,7 +1098,8 @@ private fun TabTopBar(
 
 /**
  * A tab name always on one line: with a large font setting, a wide theme font or a narrow phone,
- * « Planning » used to break into « Plannin / g ». The text shrinks a little until it fits.
+ * « Planning » used to break into « Plannin / g ». The text shrinks a little until it fits, never
+ * under 14 sp (AUDIT-25, TRA-02); past that, it ends with « … » and TalkBack still says the whole name.
  */
 @Composable
 private fun TabLabel(text: String) {
@@ -1109,14 +1110,15 @@ private fun TabLabel(text: String) {
         style = base.copy(fontSize = size),
         maxLines = 1,
         softWrap = false,
-        overflow = TextOverflow.Clip,
+        overflow = TextOverflow.Ellipsis,
         onTextLayout = { layout ->
-            if (layout.hasVisualOverflow && size.value > MIN_TAB_LABEL_SP) size = (size.value * 0.9f).sp
+            if (layout.hasVisualOverflow && size.value > MIN_TAB_LABEL_SP) size = maxOf(size.value * 0.9f, MIN_TAB_LABEL_SP).sp
         },
     )
 }
 
-private const val MIN_TAB_LABEL_SP = 9f
+/** The smallest text of the app (FamSize.Note), also on the bottom bar. */
+private const val MIN_TAB_LABEL_SP = 14f
 
 /** The picto of a tab in the rail of a tablet (récit 120): an emoji in color, 24 sp, or the double one of Cadeaux and Voyages. */
 @Composable

@@ -76,7 +76,7 @@ class FeedTest {
     }
 
     @Test
-    fun `a day pill too narrow falls back on the short date then a smaller letter`() {
+    fun `a day pill too narrow falls back on the short date then 14 sp, never less`() {
         val today = LocalDate.of(2026, 11, 30)
         assertEquals("lun. 30 nov.", feedDayShortLabel(today, today))
         assertEquals("dim. 30 nov. 2025", feedDayShortLabel(LocalDate.of(2025, 11, 30), today))
@@ -84,7 +84,8 @@ class FeedTest {
         assertEquals(DayLabelFit(label, 16), dayLabelFit(0, label, "lun. 30 nov."))
         assertEquals(DayLabelFit("lun. 30 nov.", 16), dayLabelFit(1, label, "lun. 30 nov."))
         assertEquals(DayLabelFit("lun. 30 nov.", 14), dayLabelFit(2, label, "lun. 30 nov."))
-        assertEquals(DayLabelFit("lun. 30 nov.", 13), dayLabelFit(DAY_LABEL_LAST_STEP, label, "lun. 30 nov."))
+        // Never under 14 sp (AUDIT-25): past the last step, the pill ends with « … ».
+        assertEquals(DayLabelFit("lun. 30 nov.", 14), dayLabelFit(DAY_LABEL_LAST_STEP + 1, label, "lun. 30 nov."))
         assertEquals(DayLabelFit(label, 14), dayLabelFit(2, label, null))
     }
 

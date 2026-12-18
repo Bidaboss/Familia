@@ -43,6 +43,7 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.GlassButton
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassSection
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.form.ChipGroup
 import fr.familia.app.core.ui.form.FormChip
 import fr.familia.app.core.ui.form.FormHint
@@ -108,17 +109,17 @@ internal fun HelpSections(
         }
         FormHint(stringResource(R.string.poll_help_any_hint))
         if (!help.anyDay && help.day != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            SideBySide(spacing = 10.dp) { item ->
                 GlassButton(
                     help.start?.let { stringResource(R.string.poll_help_from, frenchTime(it)) } ?: stringResource(R.string.poll_help_from_pick),
                     onClick = { timePicker = "start" },
-                    modifier = Modifier.weight(1f),
+                    modifier = item,
                 )
                 GlassButton(
                     help.end?.let { stringResource(R.string.poll_help_to, frenchTime(it)) } ?: stringResource(R.string.poll_help_to_pick),
                     onClick = { timePicker = "end" },
                     enabled = help.start != null,
-                    modifier = Modifier.weight(1f),
+                    modifier = item,
                 )
             }
             planned[help.day]?.let { PlannedLine(it) }
