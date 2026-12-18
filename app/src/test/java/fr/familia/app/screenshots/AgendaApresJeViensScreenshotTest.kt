@@ -47,7 +47,7 @@ class AgendaApresJeViensScreenshotTest {
                 EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, onAddToCalendar = {}, calendarOffer = CalendarOffer({}, {}, {}))
             }
         }
-        compose.onAllNodesWithText("Tu viens !", substring = true).onFirst().performScrollTo()
+        compose.onAllNodesWithText("agenda de ton", substring = true).onFirst().performScrollTo()
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }
