@@ -1,12 +1,10 @@
 package fr.familia.app.feature.home
 
 import fr.familia.app.core.data.familyToday
-import fr.familia.app.feature.firststeps.rememberFirstSteps
+import fr.familia.app.feature.firststeps.rememberFirstStepsLine
 import fr.familia.app.feature.joinme.JoinMeHomeContent
 import fr.familia.app.feature.joinme.rememberJoinMeHome
 import fr.familia.app.feature.trips.now.rememberNowTravelling
-import fr.familia.app.feature.trips.now.NowTravellingCard
-import fr.familia.app.feature.trips.now.TripDepartureCard
 import fr.familia.app.feature.trips.now.rememberTripDeparture
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -72,7 +70,6 @@ import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.feature.goodnews.home.GoodNewsHomeCard
 import fr.familia.app.feature.yearago.MemoryAlbum
-import fr.familia.app.feature.yearinreview.YearInReviewHomeChip
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalTime
@@ -316,25 +313,21 @@ fun HomeRoute(
                 }
             }
         },
-        firstSteps = rememberFirstSteps(container, currentMember, onOpenTastes = onOpenMyProfile, onOpenGoodNews = onOpenGoodNewsFeed),
+        // AUDIT-28 (18/12): « Mes premiers pas », the departure and the trip under way are lines of the
+        // banner « À la une »; the gazette never showed their old cards. « Bilan de l'année » is gone:
+        // the tile « Notre année » of the gazette tells the year (#998).
+        firstStepsLine = rememberFirstStepsLine(container, currentMember, onOpenTastes = onOpenMyProfile, onOpenGoodNews = onOpenGoodNewsFeed),
+        travelLine = travelLine(
+            rememberTripDeparture(container, currentMember),
+            rememberNowTravelling(container, currentMember),
+            onPacking = actions.onOpenPacking,
+            onOpenTrip = actions.onOpenTrip,
+        ),
         // The old card of the gauge (récit 35) is gone: the défi of the month is a card of the gazette.
         challenge = null,
-        yearInReview = { YearInReviewHomeChip(today, onOpenYear) },
         actions = actions,
         r1 = HomeR1bisActions(onAnswer = viewModel::answer, onOpenAll = onOpenAll),
         goodNews = { modifier, compact -> GoodNewsHomeCard(container, currentMember, onOpenGoodNewsFeed, onOpenGoodNews, onPublishGoodNews, modifier, compact) },
-        // The day before and on the day, those who go see their departure; then « En ce moment ».
-        nowTravelling = rememberTripDeparture(container, currentMember)?.let { departure ->
-            {
-                TripDepartureCard(
-                    departure,
-                    onPacking = { actions.onOpenPacking(departure.tripId) },
-                    onOpen = { actions.onOpenTrip(departure.tripId) },
-                )
-            }
-        } ?: rememberNowTravelling(container, currentMember)?.let { now ->
-            { NowTravellingCard(now, onOpen = { actions.onOpenTrip(now.tripId) }) }
-        },
         allBadge = allBadge,
     )
     }

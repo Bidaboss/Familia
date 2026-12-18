@@ -48,6 +48,8 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.formatTime
+import fr.familia.app.feature.trips.now.NowTravelling
+import fr.familia.app.feature.trips.now.TripDeparture
 import java.time.LocalDate
 
 /*
@@ -367,6 +369,10 @@ internal fun myDayLines(
     defiLine: fr.familia.app.feature.defis.DefiDayLine? = null,
     /** « 📍 À Port-Joie · Changer » (récit 135), for the member of the calendar of custody only. */
     custodyLine: MyDayLine? = null,
+    /** AUDIT-28: « ✈️ Demain, départ pour … · Valise » or « 🧳 En voyage : … · Voir » ([travelLine]). */
+    travelLine: MyDayLine? = null,
+    /** AUDIT-28: « 🌱 Mes premiers pas · Continuer » for a new member, last of the list. */
+    firstStepsLine: MyDayLine? = null,
 ): MyDayLines {
     val today = ready.today
     val reply = stringResource(R.string.home_banner_reply)
@@ -420,6 +426,7 @@ internal fun myDayLines(
     val next = nextOfTheDay(days, today)?.takeUnless { (_, item) -> (item.open as? DayOpen.Event)?.id in answeredEvents }
     val others = buildList {
         custodyLine?.let { add(it) }
+        travelLine?.let { add(it) }
         if (todayItems.size >= 2) {
             // « 2 choses aujourd'hui · Prochaine : Dentiste à 17 h 30 » (prototype v225): the Planning tells the rest.
             val first = todayItems.first()
@@ -443,6 +450,7 @@ internal fun myDayLines(
                 add(MyDayLine("challenge", "🏆", stringResource(R.string.home_banner_challenge), null, stringResource(R.string.home_banner_see), onAction = it))
             }
         }
+        firstStepsLine?.let { add(it) }
     }
     // Only « Rien d'urgent » on the folded line, never the start of the next thing (l'admin, 01/12): it is in the list.
     val calm = stringResource(R.string.home_banner_calm)
@@ -464,4 +472,39 @@ private fun openDayItem(item: DayItem, actions: HomeActions) {
         is DayOpen.Event -> actions.onOpenEvent(target.id)
         is DayOpen.Birthday -> actions.onOpenWishes?.invoke(target.memberId) ?: actions.onOpenPlanning()
     }
+}
+
+/**
+ * AUDIT-28 (18/12): the cards « Départ » and « En ce moment » of the old Accueil, now a line of the
+ * banner. The day before and on the day of a trip I go on: « ✈️ Demain, départ pour Ajaccio ·
+ * Valise » (opens the Valise); during a trip: « 🧳 En voyage : Corse · Jour 3 · Voir » (opens the
+ * trip). The departure wins over a trip under way. Null otherwise. Never in the red count.
+ */
+@Composable
+internal fun travelLine(
+    departure: TripDeparture?,
+    now: NowTravelling?,
+    onPacking: (tripId: String) -> Unit,
+    onOpenTrip: (tripId: String) -> Unit,
+): MyDayLine? {
+    if (departure != null) {
+        val where = departure.place ?: departure.title
+        return MyDayLine(
+            key = "departure-${departure.tripId}",
+            emoji = "✈️",
+            title = stringResource(if (departure.tomorrow) R.string.departure_tomorrow else R.string.departure_today, where),
+            detail = null,
+            action = stringResource(R.string.departure_packing),
+            onAction = { onPacking(departure.tripId) },
+        )
+    }
+    if (now == null) return null
+    return MyDayLine(
+        key = "travelling-${now.tripId}",
+        emoji = "🧳",
+        title = stringResource(R.string.home_banner_travelling, now.title),
+        detail = stringResource(R.string.home_banner_travelling_day, now.day),
+        action = stringResource(R.string.home_banner_see),
+        onAction = { onOpenTrip(now.tripId) },
+    )
 }

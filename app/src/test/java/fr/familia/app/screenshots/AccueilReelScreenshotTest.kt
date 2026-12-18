@@ -29,6 +29,10 @@ import fr.familia.app.core.theme.PhotoBackdrop
 import fr.familia.app.core.theme.PhotoScroll
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.feature.defis.DefiDayLine
+import fr.familia.app.feature.firststeps.FirstStep
+import fr.familia.app.feature.firststeps.FirstStepLine
+import fr.familia.app.feature.firststeps.FirstStepsCard
+import fr.familia.app.feature.firststeps.firstStepsLine
 import fr.familia.app.feature.feed.AlbumFeedCard
 import fr.familia.app.feature.feed.EventFeedCard
 import fr.familia.app.feature.feed.FeedAlbum
@@ -47,6 +51,10 @@ import fr.familia.app.feature.home.HomeR1bisActions
 import fr.familia.app.feature.home.HomeR1bisScreen
 import fr.familia.app.feature.home.HomeTodo
 import fr.familia.app.feature.home.HomeUiState
+import fr.familia.app.feature.home.MyDayBanner
+import fr.familia.app.feature.home.travelLine
+import fr.familia.app.feature.trips.now.NowTravelling
+import fr.familia.app.feature.trips.now.TripDeparture
 import fr.familia.app.feature.home.PhotoHomeHeader
 import fr.familia.app.feature.yearago.MemoryAlbum
 import kotlinx.coroutines.flow.Flow
@@ -132,7 +140,7 @@ class AccueilReelScreenshotTest {
     }
 
     /** The Accueil of HomeRoute: on the photo of [theme] with its header, or on the background of Classique. */
-    private fun home(theme: FamiliaThemeId, open: Boolean = false): @Composable () -> Unit = {
+    private fun home(theme: FamiliaThemeId, open: Boolean = false, travel: Boolean = false): @Composable () -> Unit = {
         val onPhoto = theme.isPhoto
         val scroll = remember { PhotoScroll() }
         val header: (@Composable (summary: (@Composable () -> Unit)?) -> Unit)? = if (onPhoto) {
@@ -148,6 +156,8 @@ class AccueilReelScreenshotTest {
                 myDayOpen = open,
                 onOpenChallenge = {},
                 defiLine = defi,
+                travelLine = if (travel) travelLine(TripDeparture("t1", "Vacances d'hiver", "Clairval", tomorrow = true), null, {}, {}) else null,
+                firstStepsLine = if (travel) firstStepsLine(steps, onStep = {}, onDismiss = {}) else null,
             )
         }
     }
@@ -192,9 +202,44 @@ class AccueilReelScreenshotTest {
     @Config(fontScale = 2f)
     fun christmasFontScale200() = capture("accueil_reel_noel_police_200", FamiliaThemeId.Christmas)
 
-    private fun capture(name: String, theme: FamiliaThemeId, open: Boolean = false) {
+    /*
+     * AUDIT-28 (18/12): the departure of tomorrow and « Mes premiers pas » are lines of the banner,
+     * after the event and before the défi, then the first steps last. Not answers: the red count stays 1.
+     */
+    private val steps = FirstStepsCard.Steps(
+        listOf(FirstStepLine(FirstStep.Photo, done = true), FirstStepLine(FirstStep.Tastes, done = false), FirstStepLine(FirstStep.Reaction, done = false)),
+    )
+
+    @Test
+    fun travelUnfolded() = capture("accueil_reel_bandeau_depart", FamiliaThemeId.Classic, open = true, travel = true)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun travelUnfoldedFontScale130() = capture("accueil_reel_bandeau_depart_police_130", FamiliaThemeId.Classic, open = true, travel = true)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun travelUnfoldedFontScale200() = capture("accueil_reel_bandeau_depart_police_200", FamiliaThemeId.Classic, open = true, travel = true)
+
+    @Test
+    fun travelUnfoldedLake() = capture("accueil_reel_bandeau_depart_lac", FamiliaThemeId.Lake, open = true, travel = true)
+
+    /** The trip under way: « 🧳 En voyage : Corse · Jour 3 · Voir ». */
+    @Test
+    fun travellingLine() {
+        captureRoboImage("build/outputs/roborazzi/accueil_reel_bandeau_en_voyage.png") {
+            FamiliaTheme(darkTheme = false, seeds = true) {
+                val line = travelLine(null, NowTravelling("t1", "Corse", listOf("Inès"), withMe = true, day = 3), {}, {})
+                Box(Modifier.fillMaxSize().themeBackground()) {
+                    MyDayBanner(emptyList(), listOfNotNull(line), "Rien d'urgent", open = true, onToggle = {}, onOpenPlanning = {})
+                }
+            }
+        }
+    }
+
+    private fun capture(name: String, theme: FamiliaThemeId, open: Boolean = false, travel: Boolean = false) {
         captureRoboImage("build/outputs/roborazzi/$name.png") {
-            FamiliaTheme(darkTheme = false, theme = theme, seeds = true) { home(theme, open)() }
+            FamiliaTheme(darkTheme = false, theme = theme, seeds = true) { home(theme, open, travel)() }
         }
     }
 }

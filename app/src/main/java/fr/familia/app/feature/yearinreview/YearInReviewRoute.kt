@@ -17,7 +17,6 @@ import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.data.familyToday
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.ui.LocalIsOwner
-import fr.familia.app.feature.home.HomeChip
 import kotlinx.serialization.Serializable
 import java.time.LocalDate
 
@@ -57,13 +56,6 @@ fun openableReviewYear(today: LocalDate, forCard: Boolean): Int? {
     val simulate = LocalIsOwner.current
     if (forCard && !reviewCardShows(today)) return null
     return reviewYear(today, simulate)
-}
-
-/** The chip of the Accueil, from 26/12 to 10/01: « Notre année 2026 ». For the home screen to place. */
-@Composable
-fun YearInReviewHomeChip(today: LocalDate, onOpen: (Int) -> Unit) {
-    val year = openableReviewYear(today, forCard = true) ?: return
-    HomeChip(stringResource(R.string.year_title, year), onClick = { onOpen(year) })
 }
 
 /** « Revoir notre année », in Bonnes nouvelles, all the next year long. */
