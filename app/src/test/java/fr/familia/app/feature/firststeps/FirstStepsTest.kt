@@ -142,4 +142,14 @@ class FirstStepsTest {
         val CAMILLE = Member("m1", "Camille", null, null, "h1", MemberProfile.Adult, false, emptyList(), null)
         val INES = Member("m2", "Inès", null, null, "h2", MemberProfile.Adult, false, emptyList(), null)
     }
+
+    /** AUDIT-28: « Continuer » of the banner opens the first gesture left, in the order of the card. */
+    @Test
+    fun `the line of the banner goes to the first gesture left`() {
+        val card = FirstStepsCard.Steps(
+            listOf(FirstStepLine(FirstStep.Photo, true), FirstStepLine(FirstStep.Tastes, false), FirstStepLine(FirstStep.Reaction, false)),
+        )
+        assertEquals(FirstStep.Tastes, nextFirstStep(card))
+        assertNull(nextFirstStep(FirstStepsCard.Steps(listOf(FirstStepLine(FirstStep.Photo, true)))))
+    }
 }

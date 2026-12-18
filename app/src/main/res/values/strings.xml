@@ -2852,6 +2852,8 @@
     <string name="home_banner_see">Voir</string>
     <string name="home_banner_open">Ouvrir</string>
     <string name="home_banner_challenge">Défi du mois</string>
+    <string name="home_banner_travelling">En voyage : %1$s</string>
+    <string name="home_banner_travelling_day">Jour %1$d</string>
     <plurals name="home_banner_today_count">
         <item quantity="one">%1$d chose aujourd’hui</item>
         <item quantity="many">%1$d choses aujourd’hui</item>
@@ -4081,6 +4083,8 @@
     <string name="first_steps_bravo_title">Bravo, c’est parti !</string>
     <string name="first_steps_bravo_body">La famille te reconnaît déjà. Bonne découverte de Familia !</string>
     <string name="first_steps_close">Fermer</string>
+    <string name="first_steps_banner_count">Fait : %1$d sur %2$d</string>
+    <string name="first_steps_continue">Continuer</string>
     <string name="first_steps_photo_failed">La photo n’a pas pu être enregistrée. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="gift_item_already_bought_check">Je l’ai déjà acheté, une participation me ferait plaisir</string>
     <string name="gift_item_already_bought_locked">Des proches participent déjà : la case reste cochée.</string>
