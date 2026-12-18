@@ -64,7 +64,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
@@ -406,7 +406,7 @@ private fun YearInReviewCard(onClick: () -> Unit, modifier: Modifier = Modifier)
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(46.dp).clip(CircleShape).background(ModuleFamily.Remember.round)) {
-            ModuleEmoji("✨", size = 23.sp)
+            ModuleEmoji("✨", size = FamSize.Large)
         }
         Column(Modifier.padding(start = 10.dp).weight(1f)) {
             Text(stringResource(R.string.all_year_in_review), color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyMedium)
