@@ -30,7 +30,7 @@ internal object DemoScreens {
     private fun screen(name: String, content: @Composable () -> Unit) = name to content
 
     val all: List<Pair<String, @Composable () -> Unit>> = listOf(
-        screen("l'Accueil") { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions()) },
+        screen("l'Accueil") { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions(), feed = { banner, _ -> banner() }, myDayOpen = true) },
         screen("le Planning par mois") {
             PlanningScreen(previewPlanning(), {}, null, {}, initialMode = PlanningMode.Month)
         },

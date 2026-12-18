@@ -136,7 +136,7 @@ class DemoScenarioJourneyTest {
                         HomeViewModel(members, events, signedIn.member.id, FakeRsvps(), today = flowOf(today))
                     }
                     val homeState by home.uiState.collectAsStateWithLifecycle()
-                    HomeR1bisScreen(homeState, HomeActions(), HomeR1bisActions())
+                    HomeR1bisScreen(homeState, HomeActions(), HomeR1bisActions(), feed = { banner, _ -> banner() })
                 }
             }
         }
