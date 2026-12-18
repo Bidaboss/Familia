@@ -2,13 +2,13 @@
 <resources>
     <!-- Garde-fous avant de perdre des données (audit du 18/12, AUDIT-24). -->
     <string name="action_undo">Annuler</string>
-    <string name="undo_too_late">Trop tard : c\'était déjà envoyé.</string>
+    <string name="undo_too_late">Trop tard : c’était déjà envoyé.</string>
 
     <!-- CAD-01 : « Annuler le cadeau commun » est demandé d'abord. -->
-    <string name="gift_cancel_joint_title">Annuler le cadeau commun ?</string>
+    <string name="gift_cancel_joint_title">Annuler le cadeau commun ?</string>
     <plurals name="gift_cancel_joint_body">
         <item quantity="one">La participation (%2$s) sera retirée, pour toi et pour les autres. Cela ne se défait pas.</item>
-        <item quantity="other">Les %1$d participations (%2$s) seront retirées, pour toi et pour les autres. Cela ne se défait pas.</item>
+        <item quantity="other">Les %1$d participations (%2$s) seront retirées, pour toi et pour les autres. Cela ne se défait pas.</item>
     </plurals>
     <string name="gift_cancel_joint_body_none">Personne ne participe encore. Le cadeau redevient libre.</string>
     <string name="gift_cancel_joint_confirm">Annuler le cadeau</string>
@@ -23,7 +23,7 @@
     <string name="joinme_undo_stop">Partage arrêté</string>
 
     <!-- CAD-02 : quitter une capsule commencée est demandé d'abord. -->
-    <string name="capsule_leave_title">Abandonner cette capsule ?</string>
+    <string name="capsule_leave_title">Abandonner cette capsule ?</string>
     <string name="capsule_leave_body">Ton message, tes photos et tes destinataires seront perdus.</string>
-    <string name="capsule_leave_keep">Continuer d\'écrire</string>
+    <string name="capsule_leave_keep">Continuer d’écrire</string>
 </resources>

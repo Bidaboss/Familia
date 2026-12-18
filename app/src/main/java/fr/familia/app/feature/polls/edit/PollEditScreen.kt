@@ -52,13 +52,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -532,7 +532,7 @@ internal fun DatesSection(
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { millis -> set(day) { it.copy(day = millis.toUtcDate()) } }
                     dayPicker = null
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
             },
             dismissButton = { TextButton(onClick = { dayPicker = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
         ) { DatePicker(state = pickerState) }
@@ -548,7 +548,7 @@ internal fun DatesSection(
                 TextButton(onClick = {
                     set(time) { it.copy(time = LocalTime.of(pickerState.hour, pickerState.minute)) }
                     timePicker = null
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
             },
             dismissButton = {
                 TextButton(onClick = {
@@ -670,7 +670,7 @@ internal fun PlannedLine(planned: List<Event>, modifier: Modifier = Modifier, ex
 internal fun plannedText(planned: List<Event>, free: String): String {
     if (planned.isEmpty()) return "✓ $free"
     val first = planned.sortedWith(compareBy(nullsLast()) { it.time }).first()
-    val hour = first.time?.let { if (it.minute == 0) "${it.hour} h" else "${it.hour} h ${"%02d".format(it.minute)}" }
+    val hour = first.time?.let(::formatTime)
     val more = if (planned.size > 1) " +${planned.size - 1}" else ""
     return "⚠ " + listOfNotNull(first.title, hour).joinToString(" · ") + more
 }
@@ -791,7 +791,7 @@ private fun ClosesSection(form: PollForm, errors: Set<PollFormError>, today: Loc
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { millis -> onChange { it.copy(closesOn = millis.toUtcDate()) } }
                     picker = false
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
             },
             dismissButton = { TextButton(onClick = { picker = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
         ) { DatePicker(state = pickerState) }

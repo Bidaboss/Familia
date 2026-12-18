@@ -78,7 +78,7 @@ class SquareShareCardTest {
         assertTrue(card.body!!.length <= 161)
         assertTrue(card.body!!.endsWith("…"))
         assertEquals("Actualité de Noé", content.title)
-        assertEquals("Une bonne nouvelle d'Inès", goodNewsShare(context, news("Bravo"), "Inès").square!!.title)
+        assertEquals("Une bonne nouvelle d’Inès", goodNewsShare(context, news("Bravo"), "Inès").square!!.title)
         save("bonne_nouvelle", content)
         save("bonne_nouvelle_photo", goodNewsShare(context, news("Premier bain de l'année pour les enfants, l'eau était à 19 degrés…"), "Camille", photo()))
     }

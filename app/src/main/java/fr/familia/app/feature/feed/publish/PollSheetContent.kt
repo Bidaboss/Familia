@@ -426,7 +426,7 @@ private fun ClosesPills(form: PollForm, errors: Set<PollFormError>, today: Local
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { millis -> onChange { it.copy(closesOn = millis.toUtcDate()) } }
                     picker = false
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
             },
             dismissButton = { TextButton(onClick = { picker = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
         ) { DatePicker(state = pickerState) }

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.capsules
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -126,8 +127,8 @@ private fun Envelope(row: CapsuleRow, onOpen: () -> Unit) {
                 modifier = Modifier.semantics { heading() },
             )
             Text(
-                writtenDay(capsule)?.let { stringResource(R.string.capsule_envelope_from, capsule.authorName, capsuleDay(it)) }
-                    ?: stringResource(R.string.capsule_from, capsule.authorName),
+                writtenDay(capsule)?.let { elidedStringResource(R.string.capsule_envelope_from, capsule.authorName, capsuleDay(it)) }
+                    ?: elidedStringResource(R.string.capsule_from, capsule.authorName),
                 style = MaterialTheme.typography.bodyLarge,
                 color = GlassColors.Soft,
                 textAlign = TextAlign.Center,
@@ -186,7 +187,7 @@ private fun Opened(row: CapsuleRow, today: LocalDate) {
     val capsule = row.capsule
     GlassSection(title = null) {
         Text(
-            if (row.isMine) capsuleHeadline(row) else stringResource(R.string.capsule_opened_header, capsule.authorName),
+            if (row.isMine) capsuleHeadline(row) else elidedStringResource(R.string.capsule_opened_header, capsule.authorName),
             style = MaterialTheme.typography.titleLarge,
             fontWeight = FontWeight.ExtraBold,
             modifier = Modifier.semantics { heading() },

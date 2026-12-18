@@ -1,6 +1,7 @@
 package fr.familia.app.feature.dailynudge
 
 import androidx.compose.foundation.layout.Arrangement
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -48,7 +49,7 @@ fun DailyNudgeLine(nudge: DailyNudge, onOpenGoodNews: (String) -> Unit, modifier
         when (nudge) {
             is DailyNudge.ReactToPhoto -> {
                 Text(
-                    stringResource(R.string.daily_nudge_react, nudge.firstName),
+                    elidedStringResource(R.string.daily_nudge_react, nudge.firstName),
                     style = MaterialTheme.typography.bodyLarge,
                 )
                 ClayLink(stringResource(R.string.daily_nudge_react_action), onClick = { onOpenGoodNews(nudge.goodNewsId) })

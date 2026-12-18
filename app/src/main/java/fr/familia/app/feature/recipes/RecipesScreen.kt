@@ -1,6 +1,7 @@
 package fr.familia.app.feature.recipes
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -125,7 +126,7 @@ fun RecipesScreen(
     val member = ready?.memberName
     val fab = rememberFabScroll()
     GlassPage(
-        title = if (member != null) stringResource(R.string.recipes_from_title, member) else stringResource(R.string.recipes_family_title),
+        title = if (member != null) elidedStringResource(R.string.recipes_from_title, member) else stringResource(R.string.recipes_family_title),
         onBack = onBack,
         modifier = Modifier.nestedScroll(fab.connection),
         actions = { HelpButton(ScreenHelp.Recipes) },

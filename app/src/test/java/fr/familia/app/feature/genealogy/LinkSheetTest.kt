@@ -77,18 +77,18 @@ class LinkSheetTest {
                 )
             }
         }
-        compose.onNodeWithText("Enfant · 11 ans").assertExists()
+        compose.onNodeWithText("Enfant · 11\u00A0ans").assertExists()
         compose.onNodeWithText("SES PARENTS").assertExists()
         compose.onNodeWithText("Camille").assertExists()
         compose.onNodeWithText("Choisir ton mot pour Lou").assertExists()
         compose.onNodeWithText("Ajouter un lien").assertExists()
         compose.onNodeWithText("Fermer").assertExists()
-        compose.onAllNodesWithText("Retirer de l'arbre").assertCountEquals(0)
+        compose.onAllNodesWithText("Retirer de l’arbre").assertCountEquals(0)
         compose.onNodeWithText("Modifier sa fiche").performScrollTo().performClick()
         assertTrue(opened)
-        compose.onNodeWithContentDescription("Retirer le lien Parent : Camille").performScrollTo().performClick()
+        compose.onNodeWithContentDescription("Retirer le lien Parent\u00A0: Camille").performScrollTo().performClick()
         // Asked once more, in a dialog.
-        compose.onNodeWithText("Retirer le lien entre Lou et Camille ?").assertExists()
+        compose.onNodeWithText("Retirer le lien entre Lou et Camille\u202F?").assertExists()
         compose.onNodeWithText("Retirer le lien").performClick()
         assertEquals(KinLink.parent("camille", "lou"), removed)
     }
@@ -128,7 +128,7 @@ class LinkSheetTest {
         }
         compose.onNodeWithText("Proche sans compte dans Familia").assertExists()
         compose.onNodeWithText("Modifier sa fiche").performScrollTo().performClick()
-        compose.onNodeWithText("Retirer de l'arbre").performScrollTo().performClick()
+        compose.onNodeWithText("Retirer de l’arbre").performScrollTo().performClick()
         assertTrue(edited && removed)
     }
 
@@ -156,7 +156,7 @@ class LinkSheetTest {
         press("Ajouter un proche")
         assertTrue(added)
         // The poster of the tree is gone (récit 53 removed).
-        compose.onAllNodesWithText("Faire l'affiche de l'arbre", useUnmergedTree = true).assertCountEquals(0)
+        compose.onAllNodesWithText("Faire l’affiche de l’arbre", useUnmergedTree = true).assertCountEquals(0)
     }
 
     @Test

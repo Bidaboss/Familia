@@ -109,7 +109,7 @@ class UpdateSheetTest {
         compose.onNodeWithText("Version installée 1.0.3 · minimum 1.0.8").assertExists()
         compose.onNodeWithText("Plus tard").assertDoesNotExist()
         compose.onNodeWithText("Mettre à jour").performScrollTo().performClick()
-        compose.onNodeWithText("Ça ne marche pas ? Ouvrir le Drive").performScrollTo().performClick()
+        compose.onNodeWithText("Ça ne marche pas\u202F? Ouvrir le Drive").performScrollTo().performClick()
         assertEquals(listOf("update", "drive"), done)
     }
 

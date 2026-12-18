@@ -1,6 +1,7 @@
 package fr.familia.app.feature.home
 
 import fr.familia.app.core.ui.form.RsvpChoices
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaClay
@@ -504,7 +505,7 @@ internal fun DayLine(item: DayItem, actions: HomeActions) {
         )
         Box(Modifier.padding(horizontal = 10.dp).width(4.dp).height(32.dp).clip(FamRadius.Circle).background(tone.pill))
         Column(Modifier.weight(1f)) {
-            val what = if (item.open is DayOpen.Birthday) stringResource(R.string.home_r1_birthday, item.what) else item.what
+            val what = if (item.open is DayOpen.Birthday) elidedStringResource(R.string.home_r1_birthday, item.what) else item.what
             Text(what, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             item.who?.let {
                 Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -527,7 +528,7 @@ private fun TodoR1Card(todo: HomeTodo, today: LocalDate, actions: HomeActions, r
         }
         is HomeTodo.Vote -> TodoShell(
             title = todo.poll.question,
-            detail = stringResource(R.string.home_r1_poll_by, todo.poll.authorName),
+            detail = elidedStringResource(R.string.home_r1_poll_by, todo.poll.authorName),
             onOpen = { actions.onOpenPoll(todo.poll.id) },
         ) {
             FilledTonalButton(onClick = { actions.onOpenPoll(todo.poll.id) }, modifier = Modifier.heightIn(min = 56.dp)) {

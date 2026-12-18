@@ -25,7 +25,7 @@ class AllFamiliaRoundTest {
     fun `TalkBack reads Tout Familia with its news, and a touch opens it`() {
         var opened = 0
         compose.setContent { FamiliaTheme { AllFamiliaRound(news = 3, onClick = { opened++ }) } }
-        compose.onNodeWithContentDescription("Tout Familia, 3 nouveautés").performClick()
+        compose.onNodeWithContentDescription("Tout Familia, 3\u00A0nouveautés").performClick()
         assertEquals(1, opened)
     }
 

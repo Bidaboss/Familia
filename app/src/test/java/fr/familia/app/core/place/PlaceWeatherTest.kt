@@ -28,8 +28,8 @@ class PlaceWeatherTest {
     @Test
     fun `one line with the local time and the gap with France`() {
         val at = Instant.parse("2026-11-23T22:40:00Z")
-        assertEquals("27 °C, quelques nuages · 5 h 40 sur place (+6 h)", weatherLine(WeatherNow(27.4, 2, ZoneId.of("Asia/Bangkok")), at))
-        assertEquals("12 °C, couvert · 23 h 40 sur place", weatherLine(WeatherNow(12.2, 3, ZoneId.of("Europe/Rome")), at))
+        assertEquals("27 °C, quelques nuages · 5\u00A0h\u00A040 sur place (+6 h)", weatherLine(WeatherNow(27.4, 2, ZoneId.of("Asia/Bangkok")), at))
+        assertEquals("12 °C, couvert · 23\u00A0h\u00A040 sur place", weatherLine(WeatherNow(12.2, 3, ZoneId.of("Europe/Rome")), at))
         assertEquals("orage", weatherWords(95))
         assertEquals("temps inconnu", weatherWords(42))
     }

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.members.photo
 
 import android.content.ActivityNotFoundException
+import fr.familia.app.core.ui.elidedStringResource
 import android.content.Context
 import android.content.pm.PackageManager
 import android.graphics.Bitmap
@@ -99,7 +100,7 @@ fun MemberPhotoEditor(
     onSave: (ByteArray) -> Unit,
     onRemove: () -> Unit,
     onDismiss: () -> Unit,
-) = PhotoEditor(stringResource(R.string.photo_of, member.firstName), hasPhoto, onSave, onRemove, onDismiss)
+) = PhotoEditor(elidedStringResource(R.string.photo_of, member.firstName), hasPhoto, onSave, onRemove, onDismiss)
 
 /** The same sheet, under [title], and framing, for anyone: a relative of the tree too (récit 79). */
 @OptIn(ExperimentalMaterial3Api::class)

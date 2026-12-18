@@ -1,6 +1,7 @@
 package fr.familia.app.feature.events.carpool
 
 import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
@@ -237,7 +238,7 @@ private fun CarCard(
                 Icon(Icons.Outlined.DirectionsCar, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                 Spacer(Modifier.width(12.dp))
                 Text(
-                    if (car.isMine) stringResource(R.string.carpool_my_car) else stringResource(R.string.carpool_car_of, car.driver.firstName),
+                    if (car.isMine) stringResource(R.string.carpool_my_car) else elidedStringResource(R.string.carpool_car_of, car.driver.firstName),
                     style = MaterialTheme.typography.titleMedium,
                 )
             }

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.place
 
 import androidx.activity.compose.BackHandler
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -102,7 +103,7 @@ fun PlaceSearchScreen(
                 if (destination.isEmpty()) {
                     stringResource(R.string.place_search_hint_nowhere)
                 } else {
-                    stringResource(R.string.place_search_hint, PLACE_SEARCH_RADIUS / 1000, destination)
+                    elidedStringResource(R.string.place_search_hint, PLACE_SEARCH_RADIUS / 1000, destination)
                 },
             )
 

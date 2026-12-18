@@ -1,6 +1,7 @@
 package fr.familia.app.feature.members.profile
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.border
@@ -225,7 +226,7 @@ private fun Header(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Box {
-            val photoLabel = stringResource(R.string.profile_v2_photo_open, member.firstName)
+            val photoLabel = elidedStringResource(R.string.profile_v2_photo_open, member.firstName)
             Box(Modifier.border(4.dp, Color.White, CircleShape)) {
                 MemberAvatar(
                     member,

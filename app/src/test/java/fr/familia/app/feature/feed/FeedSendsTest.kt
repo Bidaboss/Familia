@@ -32,7 +32,7 @@ class FeedSendsTest {
             FamiliaTheme { FeedSends(listOf(PendingGazetteSend("p1", BackgroundSendState.Sending(0.42f))), {}, {}) }
         }
         compose.onNodeWithText("Ta publication part…").assertExists()
-        compose.onNodeWithText("Envoi des photos : 42 %. Tu peux aller où tu veux.").assertExists()
+        compose.onNodeWithText("Envoi des photos\u00A0: 42 %. Tu peux aller où tu veux.").assertExists()
         compose.onAllNodesWithText("Réessayer").assertCountEquals(0)
     }
 
@@ -45,7 +45,7 @@ class FeedSendsTest {
                 FeedSends(listOf(PendingGazetteSend("p1", BackgroundSendState.Failed(BackgroundSendFailure.Failed))), { retried += it }, { removed += it })
             }
         }
-        compose.onNodeWithText("Ta publication n'est pas partie, réessaie").assertExists()
+        compose.onNodeWithText("Ta publication n’est pas partie, réessaie").assertExists()
         compose.onNodeWithText("Réessayer").performClick()
         compose.onNodeWithText("Retirer").performClick()
         assertEquals(listOf("p1"), retried)

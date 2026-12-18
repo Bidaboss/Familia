@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.enrich
 
 import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.formatTime
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -35,12 +36,12 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -396,7 +397,7 @@ private fun Preview(reading: EnrichReading.Read, state: EnrichUiState, onToggle:
                 Line(
                     title = stringResource(R.string.enrich_place, stringResource(kindLabel(place.kind)), place.name),
                     kind = place.kind,
-                    detail = listOfNotNull(place.address, place.arriveTime?.let { stringResource(R.string.enrich_at, it.format(HOUR)) }, place.note).joinToString(" · ").ifEmpty { null },
+                    detail = listOfNotNull(place.address, place.arriveTime?.let { stringResource(R.string.enrich_at, formatTime(it)) }, place.note).joinToString(" · ").ifEmpty { null },
                     checked = parentOn && placeKey(d, p) in state.ticked,
                     enabled = parentOn && !state.saving && state.added == null,
                     modifier = Modifier.padding(start = if (destination.isNew) 24.dp else 0.dp),
@@ -506,7 +507,6 @@ private val DoneGreen = Fam.Success
 private val DoneGreenText = Fam.Success
 private const val MAX_PROMPT_CHARS = 20_000
 
-private val HOUR: DateTimeFormatter = DateTimeFormatter.ofPattern("H 'h' mm", Locale.FRANCE)
 private val DAY: DateTimeFormatter = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
 
 private fun day(date: LocalDate?): String = date?.format(DAY).orEmpty()

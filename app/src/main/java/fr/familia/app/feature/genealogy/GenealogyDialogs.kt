@@ -1,6 +1,7 @@
 package fr.familia.app.feature.genealogy
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -264,7 +265,7 @@ internal fun KinDialog(kin: Kin?, onSave: (Kin, KinPhotoChange?) -> Unit, onDism
     if (editingPhoto) {
         val name = firstName.trim()
         PhotoEditor(
-            title = if (name.isEmpty()) stringResource(R.string.genealogy_kin_photo) else stringResource(R.string.photo_of, name),
+            title = if (name.isEmpty()) stringResource(R.string.genealogy_kin_photo) else elidedStringResource(R.string.photo_of, name),
             hasPhoto = shownPhoto != null,
             onSave = { jpeg ->
                 newPhoto = jpeg

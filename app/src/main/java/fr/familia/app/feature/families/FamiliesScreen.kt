@@ -1,6 +1,7 @@
 package fr.familia.app.feature.families
 
 import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -136,7 +137,7 @@ fun FamiliesScreen(
         FamilyDialog(
             title = stringResource(R.string.families_new),
             initial = FamilyCard("", "", (families.size * 3) % MemberColors.size),
-            householdName = stringResource(R.string.families_first_household_default, ownerFirstName),
+            householdName = elidedStringResource(R.string.families_first_household_default, ownerFirstName),
             onConfirm = { name, color, household -> creating = false; onCreate(name, color, household.orEmpty()) },
             onDismiss = { creating = false },
         )

@@ -1,6 +1,7 @@
 package fr.familia.app.core.album
 
 import androidx.compose.foundation.clickable
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -161,7 +162,7 @@ private fun AlbumCell(photo: AlbumPhoto, faceOf: ((AlbumPhoto) -> Member?)?, onO
     Box(Modifier.aspectRatio(1f).clip(RoundedCornerShape(16.dp)).clickable(onClickLabel = stringResource(R.string.album_photo_open), onClick = onOpen)) {
         StorageImage(
             path = photo.thumbnailPath,
-            contentDescription = stringResource(R.string.album_photo_by, photo.authorName),
+            contentDescription = elidedStringResource(R.string.album_photo_by, photo.authorName),
             modifier = Modifier.matchParentSize(),
         )
         // The description already names who added it: the face is drawn only.

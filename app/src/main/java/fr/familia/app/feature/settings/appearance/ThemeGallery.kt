@@ -1,6 +1,7 @@
 package fr.familia.app.feature.settings.appearance
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -151,7 +152,7 @@ internal fun PhotoCredits() {
             FamiliaThemeId.photos.forEach { theme ->
                 val credit = ThemePhotos.credit(theme) ?: return@forEach
                 val title = stringResource(theme.labelRes)
-                val by = stringResource(R.string.appearance_credit_by, credit.author)
+                val by = elidedStringResource(R.string.appearance_credit_by, credit.author)
                 val license = stringResource(R.string.appearance_credit_license)
                 val opens = stringResource(R.string.appearance_credit_open, title)
                 HorizontalDivider()
