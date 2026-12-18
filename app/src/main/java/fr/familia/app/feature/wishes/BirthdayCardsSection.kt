@@ -1,5 +1,6 @@
 package fr.familia.app.feature.wishes
 
+import fr.familia.app.core.ui.AppMessages
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -70,7 +71,15 @@ fun BirthdayCardsSection(container: AppContainer?, currentMember: Member, person
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    BirthdayCardsContent(state, person.firstName, viewModel::send, viewModel::remove, viewModel::toggleLike)
+    val removed = stringResource(R.string.wishes_undo_remove)
+    val undo = stringResource(R.string.action_undo)
+    val tooLate = stringResource(R.string.undo_too_late)
+    // CAD-22: one touch, then « Carte retirée · Annuler » puts it back as it was, hearts included.
+    val onRemove = {
+        viewModel.removeLater()
+        AppMessages.say(removed, undo) { if (!viewModel.undoRemove()) AppMessages.say(tooLate) }
+    }
+    BirthdayCardsContent(state, person.firstName, viewModel::send, onRemove, viewModel::toggleLike)
 }
 
 @Composable
@@ -161,13 +170,8 @@ private fun Composer(state: BirthdayCardsState, firstName: String, onSend: (Stri
         if (state.failed) {
             Text(stringResource(R.string.wishes_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite })
         }
-        // FlowRow: at 200 % the two buttons go one under the other instead of squeezing.
+        // FlowRow: at 200 % the two buttons go one under the other instead of squeezing, the main one first.
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (state.mine != null) {
-                TextButton(onClick = onRemove, enabled = !state.saving, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.wishes_remove))
-                }
-            }
             // Dark like the main action of the redone screens.
             Button(
                 onClick = { onSend(text) },
@@ -180,6 +184,12 @@ private fun Composer(state: BirthdayCardsState, firstName: String, onSend: (Stri
                 modifier = Modifier.heightIn(min = 56.dp),
             ) {
                 Text(stringResource(if (state.mine == null) R.string.wishes_send else R.string.wishes_change))
+            }
+            // After the main action (CAD-22): at 200 % it no longer comes first.
+            if (state.mine != null) {
+                TextButton(onClick = onRemove, enabled = !state.saving, modifier = Modifier.heightIn(min = 56.dp)) {
+                    Text(stringResource(R.string.wishes_remove))
+                }
             }
         }
     }
