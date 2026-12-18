@@ -11,7 +11,6 @@ import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.Layout
-import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.core.content.res.ResourcesCompat
@@ -39,7 +38,8 @@ private const val S = WIDTH / 340f
 
 private const val GRADIENT_TOP = 0xFF4B2F8A.toInt()
 private const val GRADIENT_MIDDLE = 0xFF7A3F8F.toInt()
-private const val GRADIENT_BOTTOM = 0xFFC2552F.toInt()
+/** AUDIT-29 (TRA-04): a deep orange, where the white texts read at 5,45:1 (3,3:1 on the old #C2552F lighter end). */
+private const val GRADIENT_BOTTOM = 0xFFB04A28.toInt()
 private const val CREAM = 0xFFFFF8EC.toInt()
 private const val GOLD = 0xFFF3D9A8.toInt()
 private const val MINT = 0xFF9DD6B0.toInt()
@@ -73,7 +73,10 @@ internal fun discLabels(date: LocalDate): Triple<String, String, String> = Tripl
     date.month.getDisplayName(TextStyle.FULL, Locale.FRANCE).uppercase(Locale.FRANCE),
 )
 
-/** Draws the festive card of [content], whose [ShareContent.festiveDate] is set. */
+/**
+ * Draws the festive card of [content], whose [ShareContent.festiveDate] is set. The garland of
+ * pennants is for a birthday only (AUDIT-29, TRA-04): an ordinary event keeps its confetti.
+ */
 internal fun drawEventShareCard(context: Context, content: ShareContent, date: LocalDate): Bitmap {
     val bitmap = Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)
     val canvas = Canvas(bitmap)
@@ -84,7 +87,7 @@ internal fun drawEventShareCard(context: Context, content: ShareContent, date: L
     val nunito = ResourcesCompat.getFont(context, R.font.nunito) ?: Typeface.SANS_SERIF
     val fraunces = ResourcesCompat.getFont(context, R.font.fraunces) ?: Typeface.SERIF
 
-    drawGarland(canvas)
+    if (content.birthday) drawGarland(canvas)
     drawConfetti(canvas)
     drawDisc(canvas, date, nunito)
     val footTop = drawFoot(canvas, context, nunito, fraunces)
@@ -189,25 +192,17 @@ private fun drawFoot(canvas: Canvas, context: Context, nunito: Typeface, fraunce
     return pill.top
 }
 
-/** The title on two lines at most, then each line of [ShareContent.lines] on one line, cut by « … ». */
+/** The title on two lines at most, cut after a whole word, then each line of [ShareContent.lines] on one line, cut by « … ». */
 private fun drawTexts(canvas: Canvas, content: ShareContent, nunito: Typeface, bottom: Float) {
     val width = 340f - 2 * TEXT_SIDE
     val title = heavy(nunito, 25f, CREAM_WHITE)
-    val natural = title.fontMetrics.let { it.descent - it.ascent }
-    val layout = StaticLayout.Builder.obtain(content.title, 0, content.title.length, title, width.toInt())
-        .setAlignment(Layout.Alignment.ALIGN_CENTER)
-        .setMaxLines(2)
-        .setEllipsize(TextUtils.TruncateAt.END)
-        .setIncludePad(false)
-        .setLineSpacing(0f, 25f * 1.08f / natural)
-        .build()
+    val layout = wordLayout(content.title, title, width.toInt(), 2, 25f * 1.08f, Layout.Alignment.ALIGN_CENTER)
     canvas.save()
     canvas.translate(TEXT_SIDE, TEXT_TOP)
     layout.draw(canvas)
     canvas.restore()
 
     val line = heavy(nunito, 14.5f, CREAM_WHITE).centered()
-    line.alpha = (0.95f * 255).toInt()
     val box = 14.5f * 1.25f
     val metrics = line.fontMetrics
     var top = TEXT_TOP + layout.height

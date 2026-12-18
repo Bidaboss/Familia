@@ -11,10 +11,7 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.text.Layout
-import android.text.StaticLayout
 import android.text.TextPaint
-import android.text.TextUtils
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import fr.familia.app.R
@@ -39,6 +36,8 @@ data class ShareContent(
     val tripTag: String? = null,
     /** Récit 141: the square card of SquareShareCard.kt (a poll…), instead of the white one. */
     val square: SquareCard? = null,
+    /** A birthday: only it gets the garland of pennants on the festive card (AUDIT-29, TRA-04). */
+    val birthday: Boolean = false,
 )
 
 /** The text of the message: the text of the item, then the link on its own line, when there is one. */
@@ -109,12 +108,9 @@ fun drawShareCard(context: Context, content: ShareContent): Bitmap {
     return bitmap
 }
 
+/** [text] on [maxLines] lines at most, cut after a whole word (AUDIT-29, TRA-04). */
 private fun drawText(canvas: Canvas, text: String, paint: TextPaint, x: Float, y: Float, width: Float, maxLines: Int): Float {
-    val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width.toInt())
-        .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-        .setMaxLines(maxLines)
-        .setEllipsize(TextUtils.TruncateAt.END)
-        .build()
+    val layout = wordLayout(text, paint, width.toInt(), maxLines, paint.fontMetrics.let { it.descent - it.ascent })
     canvas.save()
     canvas.translate(x, y)
     layout.draw(canvas)
