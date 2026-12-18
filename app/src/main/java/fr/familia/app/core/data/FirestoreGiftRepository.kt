@@ -21,6 +21,9 @@ import fr.familia.app.core.model.GiftShare
 import fr.familia.app.core.model.ReceivedGift
 import fr.familia.app.core.model.SharedWish
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -28,10 +31,12 @@ import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.retryWhen
 import kotlinx.coroutines.tasks.await
 import java.time.LocalDate
+import java.util.concurrent.ConcurrentHashMap
 
 /** Gift lists live in `giftLists/{listId}` and its subcollections. See docs/data-model.md. */
 class FirestoreGiftRepository(private val db: FamilyRoot) : GiftRepository {
@@ -429,7 +434,18 @@ class FirestoreGiftRepository(private val db: FamilyRoot) : GiftRepository {
      * [waitForServerWhenEmpty]: an empty answer from the phone's cache alone is not sent, since the
      * items of a list never opened on this phone are not there yet; the server's answer follows.
      */
-    private fun <T> Query.observe(waitForServerWhenEmpty: Boolean = false, map: (DocumentSnapshot) -> T?): Flow<List<T>> = callbackFlow {
+    private fun <T> Query.observe(waitForServerWhenEmpty: Boolean = false, map: (DocumentSnapshot) -> T?): Flow<List<T>> =
+        sharedQueries.getOrPut(this to waitForServerWhenEmpty) { listen(waitForServerWhenEmpty).sharedWhileUsed(scope) }
+            .map { documents -> documents.mapNotNull(map) }
+
+    /**
+     * One listener per query for the whole app (AUDIT-13): the lists, a wish and the Accueil share it.
+     * The query already holds its family's path, so it is the key on its own.
+     */
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val sharedQueries = ConcurrentHashMap<Pair<Query, Boolean>, Flow<List<DocumentSnapshot>>>()
+
+    private fun Query.listen(waitForServerWhenEmpty: Boolean): Flow<List<DocumentSnapshot>> = callbackFlow {
         // Metadata changes too, when waiting: the server's « still empty » then arrives as well.
         val changes = if (waitForServerWhenEmpty) MetadataChanges.INCLUDE else MetadataChanges.EXCLUDE
         val registration = meteredListener("FirestoreGiftRepository:434", changes) { snapshot, error ->
@@ -437,7 +453,7 @@ class FirestoreGiftRepository(private val db: FamilyRoot) : GiftRepository {
                 close(error)
             } else if (snapshot != null) {
                 if (waitForServerWhenEmpty && snapshot.isEmpty && snapshot.metadata.isFromCache) return@meteredListener
-                trySend(snapshot.documents.mapNotNull(map))
+                trySend(snapshot.documents)
             }
         }
         awaitClose { registration.remove() }

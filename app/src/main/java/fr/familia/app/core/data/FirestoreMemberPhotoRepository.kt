@@ -5,11 +5,15 @@ import fr.familia.app.core.usage.meteredListener
 import com.google.firebase.firestore.Blob
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.tasks.await
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Photos live in `memberPhotos/{memberId}` as `{ jpeg: bytes, updatedAt }` (docs/data-model.md),
@@ -20,15 +24,22 @@ import kotlinx.coroutines.tasks.await
 class FirestoreMemberPhotoRepository(private val db: FamilyRoot) : MemberPhotoRepository {
 
     /** Members' photos, and those of the relatives of the tree (récit 79): their ids never meet. */
-    override fun observePhotos(): Flow<Map<String, MemberPhoto>> =
-        combine(listen(MEMBER_PHOTOS, required = true), listen(KIN_PHOTOS, required = false)) { members, kin -> kin + members }
+    /** One pair of listeners for the whole app (AUDIT-13): every avatar on every screen shares it. */
+    override fun observePhotos(): Flow<Map<String, MemberPhoto>> = shared.getOrPut(db.familyId) {
+        val root = FamilyRoot(db.db, fixed = db.familyId)
+        combine(listen(root, MEMBER_PHOTOS, required = true), listen(root, KIN_PHOTOS, required = false)) { members, kin -> kin + members }
+            .sharedWhileUsed(scope)
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val shared = ConcurrentHashMap<String, Flow<Map<String, MemberPhoto>>>()
 
     /**
      * One collection, live. A [required] one closes the flow on an error; the other just goes
      * empty, so a refused read of the relatives' photos never takes the members' ones away.
      */
-    private fun listen(collection: String, required: Boolean): Flow<Map<String, MemberPhoto>> = callbackFlow {
-        val registration = db.collection(collection).meteredListener("FirestoreMemberPhotoRepository:30") { snapshot, error ->
+    private fun listen(root: FamilyRoot, collection: String, required: Boolean): Flow<Map<String, MemberPhoto>> = callbackFlow {
+        val registration = root.collection(collection).meteredListener("FirestoreMemberPhotoRepository:30") { snapshot, error ->
             if (error != null) {
                 if (required) close(error) else trySend(emptyMap())
                 return@meteredListener
