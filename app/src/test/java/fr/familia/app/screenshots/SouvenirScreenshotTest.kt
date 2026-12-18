@@ -1,7 +1,8 @@
 package fr.familia.app.screenshots
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -62,9 +63,11 @@ class SouvenirScreenshotTest {
         }
     }
 
+    @OptIn(ExperimentalLayoutApi::class)
     private val medals: @Composable () -> Unit = {
         Surface {
-            Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // In a FlowRow, as on a phone of 360 dp: three medals of 128 dp do not hold on one line (GAZ-33).
+            FlowRow(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SouvenirMedal(SouvenirKind.FirstGoodNews, Instant.parse("2026-12-02T10:00:00Z"))
                 SouvenirMedal(SouvenirKind.HelpGiven5, null, counters = SouvenirCounters(helpGiven = 2))
                 SouvenirMedal(SouvenirKind.OneYear, null)
@@ -127,6 +130,14 @@ class SouvenirScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun bravoFontScale200() = capture("souvenir_bravo_police_200", content = bravo)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun bravoFontScale130() = capture("souvenir_bravo_police_130", content = bravo)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun medalsFontScale200() = capture("souvenirs_medaillons_police_200", content = medals)
 
     @Test
     fun settingsLight() = capture("notifications_souvenirs_clair", content = settings)

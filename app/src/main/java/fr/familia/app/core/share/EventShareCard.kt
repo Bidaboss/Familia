@@ -195,8 +195,9 @@ private fun drawFoot(canvas: Canvas, context: Context, nunito: Typeface, fraunce
 /** The title on two lines at most, cut after a whole word, then each line of [ShareContent.lines] on one line, cut by « … ». */
 private fun drawTexts(canvas: Canvas, content: ShareContent, nunito: Typeface, bottom: Float) {
     val width = 340f - 2 * TEXT_SIDE
-    val title = heavy(nunito, 25f, CREAM_WHITE)
-    val layout = wordLayout(content.title, title, width.toInt(), 2, 25f * 1.08f, Layout.Alignment.ALIGN_CENTER)
+    // Two lines at 25, or three at 22 when the title needs them, always cut after a word (AUDIT-25, GAZ-34).
+    val whole = wordLayout(content.title, heavy(nunito, 25f, CREAM_WHITE), width.toInt(), Int.MAX_VALUE, 25f * 1.08f, Layout.Alignment.ALIGN_CENTER)
+    val layout = if (whole.lineCount <= 2) whole else wordLayout(content.title, heavy(nunito, 22f, CREAM_WHITE), width.toInt(), 3, 22f * 1.08f, Layout.Alignment.ALIGN_CENTER)
     canvas.save()
     canvas.translate(TEXT_SIDE, TEXT_TOP)
     layout.draw(canvas)

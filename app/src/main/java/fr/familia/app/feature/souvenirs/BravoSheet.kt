@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -24,6 +26,7 @@ import fr.familia.app.R
 import fr.familia.app.core.model.Souvenir
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
+import fr.familia.app.core.ui.isLargeText
 
 /**
  * The « Bravo » sheet ([DESIGN], SouvenirMedal): shown once on this phone for a new souvenir, on
@@ -39,17 +42,19 @@ fun BravoSheet(kind: SouvenirKind, souvenir: Souvenir, onShow: () -> Unit, onDis
 
 @Composable
 internal fun BravoContent(kind: SouvenirKind, souvenir: Souvenir, onShow: () -> Unit, onDismiss: () -> Unit) {
+    // It scrolls, and the medal is smaller in large text: at 200 %, « Fermer » was out of reach (AUDIT-25, GAZ-05).
     Column(
-        Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp),
+        Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp, vertical = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(
             stringResource(R.string.souvenir_bravo_title),
             style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
             modifier = Modifier.semantics { heading() },
         )
-        SouvenirMedal(kind, souvenir.earnedAt, size = 160.dp)
+        SouvenirMedal(kind, souvenir.earnedAt, size = if (isLargeText()) 112.dp else 160.dp)
         Text(stringResource(kind.title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         Text(
             stringResource(if (souvenir.shown) R.string.souvenir_bravo_shown else R.string.souvenir_bravo_private),
