@@ -77,6 +77,7 @@ import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.LARGE_TEXT_SCALE
 import fr.familia.app.core.ui.ModuleEmoji
 import java.text.Normalizer
 import java.util.Locale
@@ -137,7 +138,7 @@ private fun plain(text: String): String =
     Normalizer.normalize(text, Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase(Locale.FRANCE)
 
 /** How many tiles a line holds: 2, then 1 at full width from a text at 130 % (refonte en tuiles, 01/12). */
-fun modulesPerLine(fontScale: Float): Int = if (fontScale >= 1.3f) 1 else 2
+fun modulesPerLine(fontScale: Float): Int = if (fontScale >= LARGE_TEXT_SCALE) 1 else 2
 
 /**
  * « Tout Familia » on one screen, without scrolling at the normal text size (récit 120, refonte en

@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -29,8 +30,8 @@ import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.FamSize
 
 /** The rise of the round above the bar (DESIGN-55, variante A). */
 val ALL_ROUND_RISE: Dp = 18.dp
@@ -77,13 +78,15 @@ fun AllFamiliaRound(news: Int = 0, onClick: () -> Unit, modifier: Modifier = Mod
                 Modifier
                     .align(Alignment.TopEnd)
                     .offset(x = 2.dp, y = (-2).dp)
-                    .size(24.dp)
+                    // 14 sp like every text (AUDIT-25, TRA-02), in a round of 28 dp that grows with « 9+ ».
+                    .defaultMinSize(minWidth = 28.dp, minHeight = 28.dp)
                     .border(2.dp, ring, CircleShape)
                     .clip(CircleShape)
-                    .background(NEWS_YELLOW),
+                    .background(NEWS_YELLOW)
+                    .padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(if (news > 9) "9+" else news.toString(), color = NEWS_INK, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text(if (news > 9) "9+" else news.toString(), color = NEWS_INK, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
     }

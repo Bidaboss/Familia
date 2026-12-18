@@ -29,23 +29,27 @@ fun KinAvatar(kinId: String, firstName: String, modifier: Modifier = Modifier, s
 /** The same with the [photo] given, such as one just framed and not saved yet. */
 @Composable
 fun KinAvatar(photo: ImageBitmap?, firstName: String, modifier: Modifier = Modifier, size: Dp = 40.dp) {
+    // Grows with the font size like [MemberAvatar], × 1,3 at most (AUDIT-25, TRA-28).
+    val side = avatarSide(size)
     if (photo != null) {
         Image(
             bitmap = photo,
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = modifier.size(size).clip(CircleShape).clearAndSetSemantics {},
+            modifier = modifier.size(side).clip(CircleShape).clearAndSetSemantics {},
         )
         return
     }
     Box(
-        modifier.size(size).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape).clearAndSetSemantics {},
+        modifier.size(side).background(MaterialTheme.colorScheme.secondaryContainer, CircleShape).clearAndSetSemantics {},
         contentAlignment = Alignment.Center,
     ) {
         Text(
             firstName.take(1).uppercase(),
             style = MaterialTheme.typography.titleMedium,
+            fontSize = avatarInitialSize(side),
             color = MaterialTheme.colorScheme.onSecondaryContainer,
+            maxLines = 1,
         )
     }
 }

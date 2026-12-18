@@ -523,15 +523,17 @@ fun FeedDayHeader(
 data class DayLabelFit(val text: String, val size: Int)
 
 /** The last step of [dayLabelFit]: past it, the pill ends with « … » rather than going to the line. */
-const val DAY_LABEL_LAST_STEP = 3
+const val DAY_LABEL_LAST_STEP = 2
 
-/** Step 0 is the whole label, then the [fallback] (or the label) at 16, 14 and 13 sp. */
+/**
+ * Step 0 is the whole label, then the [fallback] (or the label) at 16, then 14 sp: never under
+ * 14 sp, the smallest text of the app (AUDIT-25, TRA-02).
+ */
 fun dayLabelFit(step: Int, label: String, fallback: String?): DayLabelFit {
     val short = fallback ?: label
     return when (step) {
         0 -> DayLabelFit(label, 16)
         1 -> DayLabelFit(short, 16)
-        2 -> DayLabelFit(short, 14)
-        else -> DayLabelFit(short, 13)
+        else -> DayLabelFit(short, 14)
     }
 }
