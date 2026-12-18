@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.story.end
 
+import fr.familia.app.core.ui.SideBySide
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -327,9 +328,10 @@ private fun EndFilmCard(
         if (noPlayer) {
             Text(stringResource(R.string.album_film_no_player), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 6.dp))
         }
-        Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // One under the other in large text (AUDIT-25, SideBySide).
+        SideBySide(Modifier.fillMaxWidth().padding(top = 8.dp)) { item ->
             if (download != null) {
-                LightButton(stringResource(R.string.story_end_film_download), Modifier.weight(1f)) {
+                LightButton(stringResource(R.string.story_end_film_download), item) {
                     val f = published
                     val ready = film as? FilmState.Ready
                     when {
@@ -339,7 +341,7 @@ private fun EndFilmCard(
                     }
                 }
             }
-            LightButton(stringResource(R.string.story_end_film_ai), Modifier.weight(1f), onClick = onAiFilm)
+            LightButton(stringResource(R.string.story_end_film_ai), item, onClick = onAiFilm)
         }
         FilmDownloadLine(download)
     }

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.ui.isLargeText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -91,7 +92,7 @@ fun TripFiguresTile(figures: TripFigures, modifier: Modifier = Modifier) {
             if (figures.showPhotos) add(figures.photos to pluralStringResource(R.plurals.figures_photos, figures.photos))
         }
         // At 130 % and more the grid goes to one column: the figures stay readable.
-        val columns = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2
+        val columns = if (isLargeText()) 1 else 2
         cells.chunked(columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                 row.forEach { (value, label) -> FigureCell(value.toString(), label, Modifier.weight(1f)) }

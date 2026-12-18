@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.ui.SideBySide
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -239,7 +240,8 @@ internal fun TripDatesRow(trip: Trip, onEditTrip: (() -> Unit)?, modifier: Modif
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(line, fontSize = FamSize.Lead, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        // 2 lines: at 200 % « 11 → 16 avril 2027 » lost its year (AUDIT-25, VOA-05).
+        Text(line, fontSize = FamSize.Lead, fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (onEditTrip != null) {
             Icon(
                 Icons.Outlined.Edit,
@@ -305,8 +307,9 @@ internal fun TripQuickButtons(tools: List<TripTool>, modifier: Modifier = Modifi
     if (tools.isEmpty()) return
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         tools.chunked(2).forEach { pills ->
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pills.forEach { tool -> QuickButton(tool, Modifier.weight(1f).fillMaxHeight()) }
+            // One under the other in large text (AUDIT-25, SideBySide).
+            SideBySide(Modifier.fillMaxWidth().height(IntrinsicSize.Min), spacing = 12.dp) { item ->
+                pills.forEach { tool -> QuickButton(tool, item.fillMaxHeight()) }
             }
         }
     }
