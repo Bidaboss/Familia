@@ -1,5 +1,6 @@
 package fr.familia.app.feature.members.profile
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -11,14 +12,12 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Person
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -160,16 +159,14 @@ private fun EditBar(edit: FicheEdit, onCancel: () -> Unit, onSave: () -> Unit) {
 /** « Quitter sans enregistrer ? » (F12): Rester keeps the fields, Quitter drops what was typed. */
 @Composable
 private fun LeaveDialog(onStay: () -> Unit, onLeave: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onStay,
-        title = { Text(stringResource(R.string.profile_edit_leave_title)) },
-        text = { Text(stringResource(R.string.profile_edit_leave_body)) },
-        confirmButton = {
-            TextButton(onClick = onLeave, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.profile_edit_leave_go)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onStay, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.profile_edit_leave_stay)) }
-        },
+    FamConfirmDialog(
+        title = stringResource(R.string.profile_edit_leave_title),
+        body = stringResource(R.string.profile_edit_leave_body),
+        confirm = stringResource(R.string.dialog_leave_discard),
+        dismiss = stringResource(R.string.profile_edit_leave_stay),
+        danger = true,
+        onConfirm = onLeave,
+        onDismiss = onStay,
     )
 }
 

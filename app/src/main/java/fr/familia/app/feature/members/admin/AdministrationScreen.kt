@@ -1,5 +1,6 @@
 package fr.familia.app.feature.members.admin
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.outlined.AdminPanelSettings
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -340,21 +340,14 @@ private fun FamilyPage(
     }
     val toDelete = state.households.firstOrNull { it.household.id == deleting && it.memberCount == 0 }?.household
     if (toDelete != null) {
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text(stringResource(R.string.administration_household_delete_title, toDelete.name)) },
-            text = { Text(stringResource(R.string.administration_household_delete_body)) },
-            confirmButton = {
-                TextButton(
-                    onClick = { onDeleteHousehold(toDelete); deleting = null },
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.administration_household_delete_confirm), color = MaterialTheme.colorScheme.error) }
-            },
-            dismissButton = {
-                TextButton(onClick = { deleting = null }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_keep))
-                }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.administration_household_delete_title, toDelete.name),
+            body = stringResource(R.string.administration_household_delete_body),
+            confirm = stringResource(R.string.dialog_delete_household),
+            dismiss = stringResource(R.string.action_keep),
+            danger = true,
+            onConfirm = { onDeleteHousehold(toDelete); deleting = null },
+            onDismiss = { deleting = null },
         )
     }
 }
@@ -488,10 +481,13 @@ private fun HouseholdLine(row: HouseholdRow, onRename: (() -> Unit)?, onDelete: 
 @Composable
 private fun NewHouseholdDialog(onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.administration_household_add)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.administration_household_add),
+        confirm = stringResource(R.string.action_create),
+        confirmEnabled = name.isNotBlank(),
+        onConfirm = { onConfirm(name) },
+        onDismiss = onDismiss,
+        content = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(MAX_HOUSEHOLD_NAME) },
@@ -499,18 +495,6 @@ private fun NewHouseholdDialog(onConfirm: (String) -> Unit, onDismiss: () -> Uni
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
             )
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { onConfirm(name) },
-                enabled = name.isNotBlank(),
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.action_create)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.action_cancel))
-            }
         },
     )
 }

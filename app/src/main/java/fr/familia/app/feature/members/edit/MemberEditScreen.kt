@@ -1,5 +1,7 @@
 package fr.familia.app.feature.members.edit
 
+import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -20,7 +22,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -32,7 +33,6 @@ import androidx.compose.material.icons.outlined.Group
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.PersonOff
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
@@ -127,18 +127,14 @@ fun MemberEditScreen(
     }
     BackHandler(enabled = hasChanges) { confirmLeave = true }
     if (confirmLeave) {
-        AlertDialog(
-            onDismissRequest = { confirmLeave = false },
-            title = { Text(stringResource(R.string.member_leave_title)) },
-            text = { Text(stringResource(R.string.member_leave_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirmLeave = false }) { Text(stringResource(R.string.member_leave_keep)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmLeave = false; onBack() }) {
-                    Text(stringResource(R.string.member_leave_discard))
-                }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.member_leave_title),
+            body = stringResource(R.string.member_leave_body),
+            confirm = stringResource(R.string.dialog_leave_discard),
+            dismiss = stringResource(R.string.member_leave_keep),
+            danger = true,
+            onConfirm = { confirmLeave = false; onBack() },
+            onDismiss = { confirmLeave = false },
         )
     }
     val editing = state as? MemberEditUiState.Editing
@@ -322,18 +318,14 @@ private fun RemoveButton(firstName: String, soleParentOf: List<String>, enabled:
         )
     }
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.member_remove_title, firstName)) },
-            text = { Text(stringResource(R.string.member_remove_body, firstName)) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; onRemove() }) {
-                    Text(stringResource(R.string.member_remove_confirm), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirm = false }) { Text(stringResource(R.string.action_keep)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.member_remove_title, firstName),
+            body = stringResource(R.string.member_remove_body, firstName),
+            confirm = stringResource(R.string.dialog_remove_member),
+            dismiss = stringResource(R.string.action_keep),
+            danger = true,
+            onConfirm = { confirm = false; onRemove() },
+            onDismiss = { confirm = false },
         )
     }
 }
@@ -403,10 +395,13 @@ private fun HouseholdSection(
     }
     if (dialogOpen && onAddHousehold != null) {
         var name by rememberSaveable { mutableStateOf("") }
-        AlertDialog(
-            onDismissRequest = { dialogOpen = false },
-            title = { Text(stringResource(R.string.member_household_new)) },
-            text = {
+        FamConfirmDialog(
+            title = stringResource(R.string.member_household_new),
+            confirm = stringResource(R.string.action_create),
+            confirmEnabled = name.isNotBlank(),
+            onConfirm = { onAddHousehold(name); dialogOpen = false },
+            onDismiss = { dialogOpen = false },
+            content = {
                 OutlinedTextField(
                     value = name,
                     onValueChange = { name = it.take(MAX_FIRST_NAME) },
@@ -414,15 +409,6 @@ private fun HouseholdSection(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
                 )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = { onAddHousehold(name); dialogOpen = false },
-                    enabled = name.isNotBlank(),
-                ) { Text(stringResource(R.string.action_create)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { dialogOpen = false }) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
@@ -481,13 +467,13 @@ internal fun BirthDateField(date: LocalDate?, inFuture: Boolean, today: LocalDat
         DatePickerDialog(
             onDismissRequest = { pickerOpen = false },
             confirmButton = {
-                TextButton(onClick = {
+                FamDialogButton(stringResource(R.string.action_ok), onClick = {
                     pickerState.selectedDateMillis?.let { onPick(it.toUtcDate()) }
                     pickerOpen = false
-                }) { Text(stringResource(R.string.action_ok)) }
+                }, strong = true)
             },
             dismissButton = {
-                TextButton(onClick = { pickerOpen = false }) { Text(stringResource(R.string.action_cancel)) }
+                FamDialogButton(stringResource(R.string.action_cancel), onClick = { pickerOpen = false })
             },
         ) { DatePicker(state = pickerState) }
     }
