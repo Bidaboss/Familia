@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.ui.isLargeText
 import androidx.compose.foundation.background
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
@@ -164,9 +165,19 @@ fun TripCoverCard(
                 .padding(start = 16.dp, end = 16.dp, top = 34.dp, bottom = 14.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(trip.title, fontFamily = titleFontFamily, fontSize = FamSize.Display, lineHeight = 32.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            // Where it leaves from, else its first destination, under the name.
-            val under = departure?.let { elidedStringResource(R.string.trip_cover_departure, it) } ?: place.name.takeIf { place.fromStep }
+            // 2 lines, a little smaller in large text: « Croisière en Norvège » was cut at 130 % (AUDIT-25, VOA-20).
+            Text(
+                trip.title,
+                fontFamily = titleFontFamily,
+                fontSize = if (isLargeText()) FamSize.Hero else FamSize.Display,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            // Where it leaves from, else its first destination, under the name; never « Venise » under « Venise ».
+            val under = departure?.let { elidedStringResource(R.string.trip_cover_departure, it) }
+                ?: place.name.takeIf { place.fromStep && !it.equals(trip.title.trim(), ignoreCase = true) }
             if (under != null) {
                 Text(under, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }

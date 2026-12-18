@@ -240,7 +240,8 @@ internal fun TripDatesRow(trip: Trip, onEditTrip: (() -> Unit)?, modifier: Modif
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(line, fontSize = FamSize.Lead, fontWeight = FontWeight.Bold, color = Ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        // 2 lines: at 200 % « 11 → 16 avril 2027 » lost its year (AUDIT-25, VOA-05).
+        Text(line, fontSize = FamSize.Lead, fontWeight = FontWeight.Bold, color = Ink, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (onEditTrip != null) {
             Icon(
                 Icons.Outlined.Edit,

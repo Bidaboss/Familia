@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -338,7 +337,7 @@ private fun FilmCover(cover: String?, title: String, line: String, enabled: Bool
     Box(
         Modifier
             .fillMaxWidth()
-            .height(150.dp)
+            .heightIn(min = 150.dp)
             .clip(FamRadius.CardShape)
             .background(CoverDark)
             .alpha(if (enabled) 1f else 0.55f),
@@ -347,17 +346,18 @@ private fun FilmCover(cover: String?, title: String, line: String, enabled: Bool
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f)))))
         Box(
             Modifier
-                .matchParentSize()
+                .fillMaxWidth().heightIn(min = 150.dp)
                 .clickable(enabled = enabled, role = Role.Button, onClick = onWatch)
                 .semantics(mergeDescendants = true) { },
         ) {
+            // ▶ at the bottom right, the words at its left: in the middle it covered the title (AUDIT-25, VOB-06).
             Box(
-                Modifier.align(Alignment.Center).size(52.dp).background(Color.White.copy(alpha = 0.92f), CircleShape),
+                Modifier.align(Alignment.BottomEnd).padding(12.dp).size(52.dp).background(Color.White.copy(alpha = 0.92f), CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = CoverDark, modifier = Modifier.size(32.dp))
             }
-            Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 14.dp, bottom = 10.dp)) {
+            Column(Modifier.align(Alignment.BottomStart).padding(start = 14.dp, end = 76.dp, top = 56.dp, bottom = 10.dp)) {
                 Text(title, color = Color.White, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold)
                 Text(line, color = Color.White.copy(alpha = 0.9f), fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
             }
