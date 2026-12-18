@@ -313,7 +313,8 @@ private fun BringLine(
                         color = if (row.isMine && !item.many) Fam.Success else Fam.InkSoft,
                         fontSize = FamSize.Note,
                         fontWeight = FontWeight.Bold,
-                        maxLines = if (big) 3 else 2,
+                        // « Camille, Noé · plusieurs possibles » needs its 3 lines on a narrow phone (GAZ-23).
+                        maxLines = if (big) 4 else 3,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
