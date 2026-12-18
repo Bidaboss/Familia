@@ -1,5 +1,6 @@
 package fr.familia.app.feature.albums
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,12 +16,10 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -31,7 +30,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,7 +52,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
@@ -254,10 +251,14 @@ fun DeletePhotosSheet(count: Int, fromPosts: Boolean, onDismiss: () -> Unit, onD
 @Composable
 fun AlbumNameDialog(title: String, initial: String, confirm: String, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
     var name by rememberSaveable { mutableStateOf(initial) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
+    FamConfirmDialog(
+        title = title,
+        confirm = confirm,
+        dismiss = stringResource(R.string.album_cancel),
+        confirmEnabled = name.isNotBlank(),
+        onConfirm = { onConfirm(name.trim()) },
+        onDismiss = onDismiss,
+        content = {
             OutlinedTextField(
                 value = name,
                 onValueChange = { name = it.take(ALBUM_TITLE_MAX) },
@@ -267,29 +268,19 @@ fun AlbumNameDialog(title: String, initial: String, confirm: String, onDismiss: 
                 modifier = Modifier.fillMaxWidth(),
             )
         },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(name.trim()) }, enabled = name.isNotBlank(), modifier = Modifier.heightIn(min = 56.dp)) { Text(confirm) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.album_cancel)) }
-        },
     )
 }
 
 /** « Supprimer l'album ? »: the photos moved into it go back where they came from. */
 @Composable
 fun DeleteAlbumDialog(onDismiss: () -> Unit, onDelete: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.album_delete_album_title)) },
-        text = { Text(stringResource(R.string.album_delete_album_body)) },
-        confirmButton = {
-            TextButton(onClick = onDelete, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.album_photo_remove), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.album_cancel)) }
-        },
+    FamConfirmDialog(
+        title = stringResource(R.string.album_delete_album_title),
+        body = stringResource(R.string.album_delete_album_body),
+        confirm = stringResource(R.string.dialog_delete_album),
+        dismiss = stringResource(R.string.album_cancel),
+        danger = true,
+        onConfirm = onDelete,
+        onDismiss = onDismiss,
     )
 }

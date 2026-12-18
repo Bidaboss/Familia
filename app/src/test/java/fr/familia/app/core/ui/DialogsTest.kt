@@ -67,10 +67,26 @@ class DialogsTest {
 
     companion object {
         /** Goes down with each module passed; never up. */
-        const val DIALOG_CEILING = 68
+        const val DIALOG_CEILING = 46
 
         /** The parts passed, as a piece of their path under the source root. */
-        val DONE = listOf("fr/familia/app/core/", "fr/familia/app/feature/trips/", "fr/familia/app/feature/gifts/", "fr/familia/app/feature/events/", "fr/familia/app/feature/members/", "fr/familia/app/feature/polls/")
+        val DONE = listOf(
+            "fr/familia/app/core/",
+            "fr/familia/app/feature/trips/",
+            "fr/familia/app/feature/gifts/",
+            "fr/familia/app/feature/events/",
+            "fr/familia/app/feature/members/",
+            "fr/familia/app/feature/polls/",
+            "fr/familia/app/feature/feed/",
+            "fr/familia/app/feature/recipes/",
+            "fr/familia/app/feature/goodnews/",
+            "fr/familia/app/feature/albums/",
+            "fr/familia/app/feature/announcements/",
+            "fr/familia/app/feature/capsules/",
+            "fr/familia/app/feature/yearago/",
+            "fr/familia/app/feature/whoisit/",
+            "fr/familia/app/feature/firststeps/",
+        )
 
         /** Windows that keep their own layout (a picker, a recorder, a list to choose from), with how many; their buttons through FamDialogButton. */
         val KEPT = mapOf(
@@ -90,6 +106,8 @@ class DialogsTest {
             "fr/familia/app/feature/polls/detail/PollDetailScreen.kt" to 1,
             "fr/familia/app/feature/polls/edit/HelpFormSections.kt" to 1,
             "fr/familia/app/feature/polls/edit/PollEditScreen.kt" to 1,
+            "fr/familia/app/feature/recipes/RecipePicker.kt" to 1,
+            "fr/familia/app/feature/firststeps/FirstStepsHomeCard.kt" to 1,
         )
     }
 }

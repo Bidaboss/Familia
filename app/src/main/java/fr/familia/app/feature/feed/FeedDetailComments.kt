@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -125,26 +125,25 @@ internal fun DetailCommentList(state: EventCommentsUiState, viewModel: EventComm
         }, onRemove = { removing = row.comment.id }) }
     }
     state.rows.firstOrNull { it.comment.id == removing }?.let { target ->
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text(stringResource(R.string.recipe_comment_remove_title)) },
-            text = { Text(target.comment.text) },
-            confirmButton = {
-                TextButton(onClick = { removing = null; viewModel.remove(target) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.recipe_remove_confirm), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { removing = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_keep)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.recipe_comment_remove_title),
+            body = target.comment.text,
+            confirm = stringResource(R.string.dialog_remove_comment),
+            dismiss = stringResource(R.string.action_keep),
+            danger = true,
+            onConfirm = { removing = null; viewModel.remove(target) },
+            onDismiss = { removing = null },
         )
     }
     state.rows.firstOrNull { it.comment.id == editing }?.let { target ->
         val tooLong = editText.trim().length > EventComment.MAX_TEXT
-        AlertDialog(
-            onDismissRequest = { editing = null },
-            title = { Text(stringResource(R.string.event_comment_edit_title)) },
-            text = {
+        FamConfirmDialog(
+            title = stringResource(R.string.event_comment_edit_title),
+            confirm = stringResource(R.string.event_comment_edit_save),
+            confirmEnabled = editText.isNotBlank() && !tooLong,
+            onConfirm = { if (viewModel.edit(target, editText, editMentions)) editing = null },
+            onDismiss = { editing = null },
+            content = {
                 MentionTextField(
                     text = editText,
                     mentionIds = editMentions,
@@ -155,16 +154,6 @@ internal fun DetailCommentList(state: EventCommentsUiState, viewModel: EventComm
                     minLines = 2,
                     maxLength = EventComment.MAX_TEXT,
                 )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = { if (viewModel.edit(target, editText, editMentions)) editing = null },
-                    enabled = editText.isNotBlank() && !tooLong,
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.event_comment_edit_save)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { editing = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }

@@ -30,4 +30,9 @@
     <string name="dialog_delete_poll">Supprimer le sondage</string>
     <string name="action_close">Fermer</string>
     <string name="dialog_close_poll">Terminer le sondage</string>
+    <string name="dialog_delete_post">Supprimer la publication</string>
+    <string name="dialog_remove_good_news">Retirer l\'actualité</string>
+    <string name="dialog_delete_album">Supprimer l\'album</string>
+    <string name="dialog_delete_capsule">Supprimer la capsule</string>
+    <string name="dialog_remove_recipe">Retirer la recette</string>
 </resources>

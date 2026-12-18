@@ -1,5 +1,6 @@
 package fr.familia.app.feature.recipes
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.IconToggleButton
@@ -18,17 +19,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Restaurant
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -40,7 +37,6 @@ import fr.familia.app.core.model.Recipe
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -234,21 +230,13 @@ private fun RemoveButton(title: String, onRemove: () -> Unit) {
     // At the very bottom, white with the red edge of the glass pages (habillage verre).
     GlassButton(stringResource(R.string.recipe_remove), onClick = { confirm = true }, danger = true, modifier = Modifier.fillMaxWidth())
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.recipe_remove_title, title)) },
-            text = { Text(stringResource(R.string.recipe_remove_body)) },
-            // R8: « Annuler » and a filled red « Retirer », 56 dp each.
-            confirmButton = {
-                Button(
-                    onClick = { confirm = false; onRemove() },
-                    colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error, contentColor = MaterialTheme.colorScheme.onError),
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.recipe_remove_confirm)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.recipe_remove_title, title),
+            body = stringResource(R.string.recipe_remove_body),
+            confirm = stringResource(R.string.dialog_remove_recipe),
+            danger = true,
+            onConfirm = { confirm = false; onRemove() },
+            onDismiss = { confirm = false },
         )
     }
 }

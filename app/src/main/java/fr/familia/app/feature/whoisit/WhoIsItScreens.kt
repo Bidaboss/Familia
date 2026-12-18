@@ -1,5 +1,6 @@
 package fr.familia.app.feature.whoisit
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.photo.rememberFullScreenPhotos
 import fr.familia.app.core.photo.opensFullScreen
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -28,13 +28,11 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.PhotoAlbum
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -233,18 +231,12 @@ private fun AuthorReveal(state: WhoIsItPostUiState.Ready, actions: WhoIsItAction
     FormOutlineButton(stringResource(R.string.who_is_it_postpone), { picking = true }, Modifier.fillMaxWidth(), enabled = !state.sending, icon = Icons.Outlined.Event)
     WhoIsItRevealEarlyRow(state.post.revealEarly, actions.onRevealEarly, enabled = !state.sending)
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.who_is_it_reveal_now_title)) },
-            text = { Text(stringResource(R.string.who_is_it_reveal_now_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; actions.onRevealNow() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.who_is_it_reveal_now))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.who_is_it_reveal_now_title),
+            body = stringResource(R.string.who_is_it_reveal_now_body),
+            confirm = stringResource(R.string.who_is_it_reveal_now),
+            onConfirm = { confirm = false; actions.onRevealNow() },
+            onDismiss = { confirm = false },
         )
     }
     if (picking) {
@@ -432,18 +424,14 @@ private fun RemoveButton(onDelete: () -> Unit) {
     var confirm by rememberSaveable { mutableStateOf(false) }
     FormDeleteButton(stringResource(R.string.who_is_it_remove), onClick = { confirm = true })
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(stringResource(R.string.who_is_it_remove_title)) },
-            text = { Text(stringResource(R.string.who_is_it_remove_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirm = false; onDelete() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.who_is_it_remove))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirm = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_keep)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.who_is_it_remove_title),
+            body = stringResource(R.string.who_is_it_remove_body),
+            confirm = stringResource(R.string.who_is_it_remove),
+            dismiss = stringResource(R.string.action_keep),
+            danger = true,
+            onConfirm = { confirm = false; onDelete() },
+            onDismiss = { confirm = false },
         )
     }
 }

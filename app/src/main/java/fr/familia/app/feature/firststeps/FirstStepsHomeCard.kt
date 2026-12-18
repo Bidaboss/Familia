@@ -1,5 +1,6 @@
 package fr.familia.app.feature.firststeps
 
+import fr.familia.app.core.ui.FamDialogButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -86,7 +87,7 @@ fun rememberFirstSteps(
         AlertDialog(
             onDismissRequest = viewModel::photoFailureShown,
             text = { Text(stringResource(R.string.first_steps_photo_failed)) },
-            confirmButton = { TextButton(onClick = viewModel::photoFailureShown) { Text(stringResource(R.string.action_ok)) } },
+            confirmButton = { FamDialogButton(stringResource(R.string.action_close), onClick = viewModel::photoFailureShown, strong = true) },
         )
     }
     // Null when there is nothing to show, so the Accueil keeps no empty block.
@@ -122,7 +123,7 @@ fun FirstStepsCardContent(
             FirstStepsCard.Bravo -> {
                 ClayCardTitle(stringResource(R.string.first_steps_bravo_title))
                 Text(stringResource(R.string.first_steps_bravo_body), style = MaterialTheme.typography.bodyLarge)
-                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.first_steps_close)) }
+                TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.first_steps_close)) }
             }
             is FirstStepsCard.Steps -> {
                 ClayCardTitle(stringResource(R.string.first_steps_title))
@@ -140,8 +141,8 @@ fun FirstStepsCardContent(
                     }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = onLater, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.first_steps_later)) }
-                    TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.first_steps_never)) }
+                    TextButton(onClick = onLater, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.first_steps_later)) }
+                    TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.first_steps_never)) }
                 }
             }
         }

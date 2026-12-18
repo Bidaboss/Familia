@@ -1,5 +1,6 @@
 package fr.familia.app.feature.yearago
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -192,20 +192,12 @@ fun YearAgoContent(
         }
     }
     if (confirmHide && onHideForAll != null) {
-        AlertDialog(
-            onDismissRequest = { confirmHide = false },
-            title = { Text(stringResource(R.string.year_ago_hide_all_title)) },
-            text = { Text(stringResource(R.string.year_ago_hide_all_text)) },
-            confirmButton = {
-                TextButton(onClick = { confirmHide = false; onHideForAll() }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.year_ago_hide_all_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmHide = false }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.year_ago_hide_all_title),
+            body = stringResource(R.string.year_ago_hide_all_text),
+            confirm = stringResource(R.string.year_ago_hide_all_confirm),
+            onConfirm = { confirmHide = false; onHideForAll() },
+            onDismiss = { confirmHide = false },
         )
     }
 }

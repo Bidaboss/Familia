@@ -1,5 +1,6 @@
 package fr.familia.app.feature.feed.publish
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -29,7 +30,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.EditNote
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -190,10 +190,13 @@ fun PostEditScreen(
         }
     }
     editing?.failure?.let { failure ->
-        AlertDialog(
-            onDismissRequest = onDismissFailure,
-            title = { Text(stringResource(R.string.gazette_post_failed_title)) },
-            text = {
+        FamConfirmDialog(
+            title = stringResource(R.string.gazette_post_failed_title),
+            confirm = stringResource(R.string.action_close),
+            dismiss = null,
+            onConfirm = onDismissFailure,
+            onDismiss = onDismissFailure,
+            content = {
                 Text(
                     stringResource(
                         when (failure) {
@@ -206,7 +209,6 @@ fun PostEditScreen(
                     ),
                 )
             },
-            confirmButton = { TextButton(onClick = onDismissFailure) { Text(stringResource(R.string.action_ok)) } },
         )
     }
 }
