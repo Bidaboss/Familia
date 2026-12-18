@@ -64,6 +64,8 @@ import fr.familia.app.core.model.TravelPlace
 import fr.familia.app.feature.trips.carnet.ManualTrip
 import fr.familia.app.feature.trips.carnet.manualGroups
 import androidx.compose.ui.Modifier
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -385,26 +387,19 @@ private fun TripsTitle(souvenirs: Boolean, onChoose: (Boolean) -> Unit, modifier
  */
 @Composable
 private fun GlobeAnimSwitch(on: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
-    val description = stringResource(R.string.globe_list_anim_description)
-    val state = stringResource(if (on) R.string.globe_list_anim_on else R.string.globe_list_anim_off)
-    Box(
-        modifier
-            .size(56.dp)
-            .toggleable(value = on, role = Role.Switch, onValueChange = { onToggle() })
-            .semantics { contentDescription = description; stateDescription = state },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            stringResource(R.string.globe_list_anim),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = Color.White.copy(alpha = if (on) 1f else 0.6f),
-            textDecoration = if (on) null else androidx.compose.ui.text.style.TextDecoration.LineThrough,
-            modifier = Modifier
-                .clip(FamRadius.SmallShape)
-                .background(Color(0xD917333F))
-                .padding(horizontal = 8.dp, vertical = 6.dp),
-        )
+    // AUDIT-22: pause while the globe turns, play once it is stopped, instead of the word « Anim ».
+    val label = stringResource(if (on) R.string.globe_list_anim_stop else R.string.globe_list_anim_start)
+    androidx.compose.material3.IconButton(onClick = onToggle, modifier = modifier.size(56.dp)) {
+        Box(
+            Modifier.size(40.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color(0xD917333F)),
+            contentAlignment = Alignment.Center,
+        ) {
+            androidx.compose.material3.Icon(
+                if (on) androidx.compose.material.icons.Icons.Filled.Pause else androidx.compose.material.icons.Icons.Filled.PlayArrow,
+                contentDescription = label,
+                tint = Color.White,
+            )
+        }
     }
 }
 

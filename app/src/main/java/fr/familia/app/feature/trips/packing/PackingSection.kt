@@ -25,6 +25,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.foundation.layout.size
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -209,13 +211,14 @@ private fun LineRow(line: PackingLine, onToggle: (Boolean) -> Unit, onRemove: ()
             )
         }
         val removeLabel = stringResource(R.string.packing_remove_action, line.label)
-        // Vague 2 A: « Retirer » discreet, in grey on the right; still 56 dp to touch.
-        TextButton(
-            onClick = onRemove,
-            modifier = Modifier.heightIn(min = 56.dp).semantics { contentDescription = removeLabel },
-            colors = ButtonDefaults.textButtonColors(contentColor = variant),
-        ) {
-            Text(stringResource(R.string.packing_remove), fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+        // AUDIT-21: a small grey cross instead of « Retirer » on every line; still 56 dp to touch.
+        androidx.compose.material3.IconButton(onClick = onRemove, modifier = Modifier.size(56.dp)) {
+            androidx.compose.material3.Icon(
+                androidx.compose.material.icons.Icons.Filled.Close,
+                contentDescription = removeLabel,
+                tint = fr.familia.app.core.theme.Fam.InkSoft,
+                modifier = Modifier.size(20.dp),
+            )
         }
     }
 }

@@ -565,7 +565,7 @@ private fun PathContent(
             }
         }
     }
-    if (coverGone) TripStickyBand(state.trip.title, line.planned, line.total, Modifier.align(Alignment.TopCenter))
+    if (coverGone) TripStickyBand(state.trip.title.takeUnless { mapLayout && level == 2 }, line.planned, line.total, Modifier.align(Alignment.TopCenter))
     }
     }
     }

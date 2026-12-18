@@ -198,7 +198,8 @@ private fun TitlePill(title: String, participants: List<String>, onEditTrip: (()
                     lineHeight = 24.sp,
                     fontWeight = FontWeight.Bold,
                     color = Ink,
-                    maxLines = 1,
+                    // AUDIT-23: a long name goes on two lines, the pill taller; « … » only past them.
+                    maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false).semantics { heading() },
                 )
@@ -440,7 +441,9 @@ internal fun TodayStoryCard(story: TodayStory, modifier: Modifier = Modifier) {
  * the name of the trip and « ✓ 13/13 » (its nights planned).
  */
 @Composable
-internal fun TripStickyBand(title: String, planned: Int, total: Int, modifier: Modifier = Modifier) {
+internal fun TripStickyBand(title: String?, planned: Int, total: Int, modifier: Modifier = Modifier) {
+    // AUDIT-20: [title] null at the whole screen, where the bar at the top already says the name.
+    if (title == null && total == 0) return
     Row(
         modifier
             .fillMaxWidth()
@@ -451,16 +454,20 @@ internal fun TripStickyBand(title: String, planned: Int, total: Int, modifier: M
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(
-            title,
-            fontFamily = titleFontFamily,
-            fontSize = 19.sp,
-            fontWeight = FontWeight.Bold,
-            color = Ink,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
+        if (title != null) {
+            Text(
+                title,
+                fontFamily = titleFontFamily,
+                fontSize = 19.sp,
+                fontWeight = FontWeight.Bold,
+                color = Ink,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+        } else {
+            Spacer(Modifier.weight(1f))
+        }
         if (total > 0) PlannedPill(planned, total)
     }
 }

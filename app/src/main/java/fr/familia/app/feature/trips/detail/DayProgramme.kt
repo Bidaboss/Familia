@@ -52,6 +52,8 @@ import fr.familia.app.core.model.TripPlace
 import fr.familia.app.core.model.TripPlaceKind
 import fr.familia.app.core.model.TripStep
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.trips.place.DayChoiceSheet
 import fr.familia.app.feature.trips.place.DayPlan
@@ -348,7 +350,12 @@ private fun EmptyDaysRow(run: List<PlanDay>, actions: TimelineActions, onAdd: ((
                             .fillMaxWidth()
                             .heightIn(min = 56.dp)
                             .clickable(role = Role.Button, onClick = onOpen)
-                            .clearAndSetSemantics { contentDescription = said }
+                            // Read as one button that opens the days (relecture C1).
+                            .clearAndSetSemantics {
+                                contentDescription = said
+                                role = Role.Button
+                                onClick { onOpen(); true }
+                            }
                             .padding(horizontal = 8.dp),
                         contentAlignment = Alignment.CenterStart,
                     ) {
