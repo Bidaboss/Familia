@@ -5,6 +5,7 @@ import fr.familia.app.core.model.Family
 import fr.familia.app.feature.events.FakeMembers
 import fr.familia.app.testing.MainDispatcherRule
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
@@ -30,7 +31,11 @@ class RecapFailureTest {
         val members = FakeMembers()
         var fail = true
         val failing = object : MemberRepository by members {
-            override fun observeFamily(): Flow<Family> = if (fail) flow { throw IOException("offline") } else members.observeFamily()
+            // Cold, like Firestore: each listening asks again, so « Réessayer » reads anew.
+            override fun observeFamily(): Flow<Family> = flow {
+                if (fail) throw IOException("offline")
+                emitAll(members.observeFamily())
+            }
         }
         val vm = RecapViewModel(null, failing, null, null, "m1", none, today)
         backgroundScope.launch { vm.uiState.collect { } }
