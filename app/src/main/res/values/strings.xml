@@ -4280,13 +4280,12 @@
     <!-- Annonces de l'admin (récit 69) -->
     <string name="announcements_title">Envoyer une notification</string>
     <string name="announcements_entry_help">Un message de toi à toute la famille ou à quelques foyers.</string>
-    <string name="offered_surprises_title">Surprises offertes récemment</string>
+    <string name="offered_surprises_title">Surprises offertes</string>
     <string name="offered_surprises_entry_help">Annule un « C’est offert » touché trop tôt.</string>
     <string name="offered_surprises_for">Pour %1$s</string>
     <string name="offered_surprises_for_on">Pour %1$s · le %2$s</string>
     <string name="offered_surprises_offered_on">« C’est offert » le %1$s</string>
     <string name="offered_surprises_cancel">Annuler « C’est offert »</string>
-    <string name="offered_surprises_cancel_short">Annuler la surprise</string>
     <string name="offered_surprises_cancel_title">Annuler « C’est offert » ?</string>
     <string name="offered_surprises_cancel_body">« %1$s » pour %2$s revient « À confirmer » en haut de Cadeaux, et ses membres sont prévenus.</string>
     <string name="offered_surprises_cancel_asked">Annulation demandée : la surprise revient « À confirmer ».</string>
@@ -4749,6 +4748,7 @@
     <string name="wish_detail_keep">Garder</string>
     <string name="wish_form_where">Où trouver le cadeau ?</string>
     <string name="wish_form_where_hint">Magasin, ville, site…</string>
+    <string name="my_wish_bar_title">Mon envie</string>
     <string name="wish_where">📍 Où le trouver : %1$s</string>
     <string name="error_gift_where_too_long">120 caractères au plus.</string>
     <!-- Le détail d'une publication sur noir (retour du 26/11, fiche D1). -->

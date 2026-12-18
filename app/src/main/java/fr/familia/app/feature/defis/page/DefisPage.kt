@@ -292,7 +292,8 @@ private fun DefiCard(defi: MonthDefi, members: List<Member>, today: LocalDate, o
             }
         }
         if (defi.draft.sentence.isNotBlank()) {
-            Text(defi.draft.sentence, color = Color(0xFF3A2A1A), fontSize = FamSize.Note, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // The page is where the rule is read in full: no line limit, the size of a text (AUDIT-25, CAD-08).
+            Text(defi.draft.sentence, color = Color(0xFF3A2A1A), fontSize = FamSize.Text, lineHeight = 22.sp)
         }
         if (onShare != null) {
             Button(
@@ -305,18 +306,19 @@ private fun DefiCard(defi: MonthDefi, members: List<Member>, today: LocalDate, o
     }
 }
 
-/** « LE MOIS PROCHAIN · JANVIER » (l'admin, 30/11 22 h 59): 96 dp, a colored band of 84 dp, no description, no button. */
+/** « LE MOIS PROCHAIN · JANVIER » (l'admin, 30/11 22 h 59): 96 dp at least, a colored band of 84 dp at least, no description, no button. */
 @Composable
 private fun NextMonthTile(item: DefiItem, month: YearMonth) {
     val color = item.draft.color
     val monthName = month.month.getDisplayName(java.time.format.TextStyle.FULL, java.util.Locale.FRENCH)
     Box(
-        Modifier.fillMaxWidth().height(96.dp).creamGlass(24.dp).padding(6.dp),
+        Modifier.fillMaxWidth().heightIn(min = 96.dp).creamGlass(24.dp).padding(6.dp),
     ) {
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(84.dp)
+                // At least, not exactly: a title on 2 lines at 200 % is not cut (AUDIT-25, CAD-24).
+                .heightIn(min = 84.dp)
                 .clip(RoundedCornerShape(20.dp))
                 .background(Brush.linearGradient(listOf(color.top, color.bottom)))
                 .padding(horizontal = 14.dp),

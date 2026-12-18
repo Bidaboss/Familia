@@ -101,8 +101,8 @@ class DesignLocksTest {
         /** 37 on 11/12, 0 since « Toast et petits textes » (AUDIT-9). */
         const val SMALL_CEILING = 0
 
-        /** 25 on 18/12, 13 after the core of AUDIT-25: what is left is in Cadeaux, capsules and Voyages, done by their own PR. */
-        const val WEIGHTED_BUTTON_CEILING = 13
+        /** 25 on 18/12, 13 after the core of AUDIT-25, 8 after Cadeaux and capsules: what is left is in Voyages, done by its own PR. */
+        const val WEIGHTED_BUTTON_CEILING = 8
 
         /** 16 on 18/12, 6 after the core of AUDIT-25: all in Voyages, done by its own PR. */
         const val THRESHOLD_CEILING = 6

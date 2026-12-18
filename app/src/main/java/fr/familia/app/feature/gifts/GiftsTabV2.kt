@@ -11,6 +11,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import fr.familia.app.core.ui.isLargeText
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -302,6 +305,18 @@ private fun MyWishesCard(state: GiftsUiState.Success, mine: GiftPersonSection, a
         onClick = { actions.onOpenList(listId) },
         onClickLabel = stringResource(R.string.gifts_v2_open_my_wishes),
     ) {
+        // In large text the button goes under the words, so « Mes envies » never breaks (AUDIT-25, CAD-05).
+        val big = isLargeText()
+        val add = @Composable { modifier: Modifier ->
+            Button(
+                onClick = { actions.onAddWish(listId) },
+                // A secondary button in a card: plain brown, the radius of the floating one (spec boutons-creation).
+                shape = FamiliaFabDefaults.Shape,
+                colors = ButtonDefaults.buttonColors(containerColor = FamiliaFabDefaults.Edge, contentColor = Color.White),
+                modifier = modifier.heightIn(min = 56.dp),
+            ) { Text(stringResource(R.string.gifts_v2_add_short), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Row(Modifier.heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             MemberAvatar(mine.member, size = 48.dp)
             Column(Modifier.weight(1f)) {
@@ -313,13 +328,9 @@ private fun MyWishesCard(state: GiftsUiState.Success, mine: GiftPersonSection, a
                     color = if (LocalPhotoTheme.current != null) GlassInk.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Button(
-                onClick = { actions.onAddWish(listId) },
-                // A secondary button in a card: plain brown, the radius of the floating one (spec boutons-creation).
-                shape = FamiliaFabDefaults.Shape,
-                colors = ButtonDefaults.buttonColors(containerColor = FamiliaFabDefaults.Edge, contentColor = Color.White),
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.gifts_v2_add_short), fontWeight = FontWeight.Bold) }
+            if (!big) add(Modifier.widthIn(max = 140.dp))
+        }
+        if (big) add(Modifier.fillMaxWidth())
         }
     }
 }
@@ -348,15 +359,24 @@ private fun SoonRow(state: GiftsUiState.Success, birthday: Birthday, onOpenList:
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Surface(shape = FamRadius.Circle, color = Sun) {
-                Text(
-                    inDays(state.today, birthday.date),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = Ink,
-                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                )
-            }
+            if (!isLargeText()) DaysPill(inDays(state.today, birthday.date), Modifier.widthIn(max = 120.dp))
         }
+        // In large text « dans 7 jours » goes under the words instead of squeezing them (AUDIT-25, CAD-06).
+        if (isLargeText()) DaysPill(inDays(state.today, birthday.date), Modifier.padding(start = 60.dp, top = 6.dp))
+    }
+}
+
+/** « dans 7 jours » on a yellow pill. */
+@Composable
+private fun DaysPill(text: String, modifier: Modifier = Modifier) {
+    Surface(shape = FamRadius.Circle, color = Sun, modifier = modifier) {
+        Text(
+            text,
+            style = MaterialTheme.typography.labelLarge,
+            color = Ink,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+        )
     }
 }
 
