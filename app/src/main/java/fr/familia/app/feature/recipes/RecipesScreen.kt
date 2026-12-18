@@ -5,7 +5,7 @@ import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import fr.familia.app.core.ui.usefulTextMaxLines
+import fr.familia.app.core.ui.isLargeText
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
@@ -273,7 +273,7 @@ private fun SearchField(state: RecipesUiState.Ready, onSearch: (String) -> Unit,
         Icon(Icons.Outlined.Search, contentDescription = null, tint = GlassColors.Soft, modifier = Modifier.size(22.dp))
         Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
             if (state.query.isEmpty()) {
-                Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Body, maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
+                Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Body, maxLines = if (isLargeText()) 3 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
             }
             BasicTextField(
                 value = state.query,
