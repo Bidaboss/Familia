@@ -11,6 +11,7 @@ import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.ui.PickGroup
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,14 +53,27 @@ class TripDocumentsViewModel(
     private val _problem = MutableStateFlow<DocumentProblem?>(null)
     val problem: StateFlow<DocumentProblem?> = _problem.asStateFlow()
 
+    private var reading: Job? = null
+
     init {
-        repository?.let { repo ->
-            viewModelScope.launch {
-                repo.observe(tripId, me.id)
-                    .catch { _state.value = DocumentsState.Failed }
-                    .collect { _state.value = DocumentsState.Ready(it) }
-            }
+        read()
+    }
+
+    private fun read() {
+        val repo = repository ?: return
+        reading?.cancel()
+        reading = viewModelScope.launch {
+            repo.observe(tripId, me.id)
+                .catch { _state.value = DocumentsState.Failed }
+                .collect { _state.value = DocumentsState.Ready(it) }
         }
+    }
+
+    /** « Réessayer » after the documents failed to load (VOB-05). */
+    fun retry() {
+        if (repository == null) return
+        _state.value = DocumentsState.Loading
+        read()
     }
 
     fun refuse(problem: DocumentProblem) {

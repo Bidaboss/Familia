@@ -73,6 +73,7 @@ import fr.familia.app.core.video.AndroidVideoPublisher
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.detail.TripDays
 import fr.familia.app.feature.trips.detail.TripDetailUiState
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.placeName
@@ -85,7 +86,6 @@ import java.time.LocalDate
 import java.time.ZoneId
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.ui.SkeletonList
 
 private val Soft = Fam.InkSoft
 private val Orange = Fam.Accent
@@ -147,7 +147,7 @@ fun TripStoriesRoute(
 
     val success = state as? TripDetailUiState.Success
     if (success == null) {
-        TripPage(title = stringResource(R.string.stories_title), onBack = onBack) { SkeletonList() }
+        TripPage(title = stringResource(R.string.stories_title), onBack = onBack) { TripNotLoaded(state, detail::retry, onBack) }
         return
     }
     val trip = success.trip

@@ -52,7 +52,7 @@ import fr.familia.app.feature.trips.money.number
 import fr.familia.app.feature.trips.money.stepCurrency
 import fr.familia.app.feature.trips.phrases.PhraseBook
 import fr.familia.app.feature.trips.phrases.PhraseRow
-import fr.familia.app.feature.trips.phrases.rememberAbroadCountries
+import fr.familia.app.feature.trips.phrases.rememberAbroadCountriesOrNull
 import fr.familia.app.feature.trips.phrases.rememberSpeaker
 import fr.familia.app.feature.trips.phrases.stepPhrases
 import fr.familia.app.feature.trips.safety.EmergencyButtons
@@ -106,7 +106,7 @@ fun TripAboutRoute(
     val success = state as? TripDetailUiState.Success
     TripPage(title = stringResource(R.string.about_places_title), subtitle = success?.trip?.title, onBack = onBack) {
         if (success == null) {
-            SkeletonList()
+            TripNotLoaded(state, detail::retry, onBack)
         } else {
             AboutPlacesContent(container, success, links)
         }
@@ -168,7 +168,13 @@ private fun AboutPlace(container: AppContainer?, row: TimelineRow.Destination, l
     val step = row.step
     val name = placeName(step)
     val steps = remember(step.id, step.lat, step.lng) { listOf(step) }
-    val country = rememberAbroadCountries(container, steps).firstOrNull()
+    // Still looking for the country (VOB-19): a skeleton, not the cards arriving all at once.
+    val countries = rememberAbroadCountriesOrNull(container, steps)
+    if (countries == null) {
+        SkeletonList(count = 3)
+        return
+    }
+    val country = countries.firstOrNull()
     val safety = stepSafetyCountry(country)
     val phrases = stepPhrases(country)
     val currency = stepCurrency(country)

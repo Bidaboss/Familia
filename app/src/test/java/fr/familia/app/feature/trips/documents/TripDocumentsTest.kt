@@ -109,6 +109,21 @@ class TripDocumentsTest {
     }
 
     @Test
+    fun `the documents fail, then Réessayer reads them again (VOB-05)`() = runTest {
+        val repo = FakeDocuments()
+        var fail = true
+        val failing = object : TripDocumentRepository by repo {
+            override fun observe(tripId: String, memberId: String): Flow<List<TripDocument>> =
+                if (fail) kotlinx.coroutines.flow.flow { throw IOException("offline") } else repo.observe(tripId, memberId)
+        }
+        val vm = TripDocumentsViewModel(failing, "t1", me)
+        assertEquals(DocumentsState.Failed, vm.state.value)
+        fail = false
+        vm.retry()
+        assertEquals(DocumentsState.Ready(emptyList()), vm.state.value)
+    }
+
+    @Test
     fun `without the repository (« Voir comme »), nothing is read`() {
         assertEquals(DocumentsState.Failed, TripDocumentsViewModel(null, "t1", me).state.value)
     }

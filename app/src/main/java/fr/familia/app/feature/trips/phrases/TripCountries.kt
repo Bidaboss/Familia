@@ -37,9 +37,17 @@ object TripCountries {
 
 /** The countries abroad of [steps]; empty while they are looked up or when none. */
 @Composable
-fun rememberAbroadCountries(container: AppContainer?, steps: List<TripStep>): List<String> {
+fun rememberAbroadCountries(container: AppContainer?, steps: List<TripStep>): List<String> =
+    rememberAbroadCountriesOrNull(container, steps).orEmpty()
+
+/**
+ * The countries abroad of [steps]; null while they are looked up (VOB-19), so that a page shows a
+ * skeleton then, and « aucun pays » only once it is known.
+ */
+@Composable
+fun rememberAbroadCountriesOrNull(container: AppContainer?, steps: List<TripStep>): List<String>? {
     val locator = container?.placeLocator
-    var state by remember { mutableStateOf(emptyList<String>()) }
+    var state by remember(steps, locator) { mutableStateOf(if (locator == null) emptyList<String>() else null) }
     LaunchedEffect(steps, locator) {
         state = if (locator == null) emptyList() else TripCountries.abroad(steps, locator::countryCodeOf)
     }

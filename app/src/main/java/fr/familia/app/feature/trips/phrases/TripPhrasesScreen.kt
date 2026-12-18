@@ -57,12 +57,12 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.feature.trips.TripPage
 import fr.familia.app.feature.trips.carnet.flagOf
 import fr.familia.app.feature.trips.detail.TripDetailUiState
+import fr.familia.app.feature.trips.detail.TripNotLoaded
 import fr.familia.app.feature.trips.detail.TripDetailViewModel
 import fr.familia.app.feature.trips.detail.TripPathColors
 import java.util.Locale
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
-import fr.familia.app.core.ui.SkeletonList
 
 /**
  * « Phrases utiles » of [tripId] (récit 105, règle 44): one block per country abroad, read by anyone who
@@ -78,24 +78,36 @@ fun TripPhrasesRoute(container: AppContainer?, currentMember: Member, tripId: St
     )
     val state by detail.uiState.collectAsStateWithLifecycle()
     val steps = (state as? TripDetailUiState.Success)?.steps.orEmpty()
-    val abroad = PhraseBook.abroad(rememberAbroadCountries(container, steps))
+    // Null while the phone looks for the countries (VOB-19): a skeleton, never « aucune phrase » first.
+    val abroad = rememberAbroadCountriesOrNull(container, steps)?.let(PhraseBook::abroad)
     val countries = if (country == null) abroad else PhraseBook.abroad(listOf(country))
     TripPhrasesScreen(
-        loading = state !is TripDetailUiState.Success,
-        countries = countries,
+        loading = state !is TripDetailUiState.Success || countries == null,
+        countries = countries.orEmpty(),
         speaker = rememberSpeaker(),
         onBack = onBack,
         tripTitle = (state as? TripDetailUiState.Success)?.trip?.title,
+        tripState = state,
+        onRetryTrip = detail::retry,
     )
 }
 
 /** Stateless. The light blue page of the trips (fiche F3): one white card of phrases per language. */
 @Composable
-fun TripPhrasesScreen(loading: Boolean, countries: List<String>, speaker: Speaker?, onBack: () -> Unit, tripTitle: String? = null) {
+fun TripPhrasesScreen(
+    loading: Boolean,
+    countries: List<String>,
+    speaker: Speaker?,
+    onBack: () -> Unit,
+    tripTitle: String? = null,
+    /** The trip while [loading]: its skeleton, its error or « plus disponible » (VOB-04). */
+    tripState: TripDetailUiState = TripDetailUiState.Loading,
+    onRetryTrip: () -> Unit = {},
+) {
     // The name of the trip under the title (outils A).
     TripPage(title = stringResource(R.string.phrases_title), subtitle = tripTitle, onBack = onBack) {
         if (loading) {
-            SkeletonList()
+            TripNotLoaded(tripState, onRetryTrip, onBack)
             return@TripPage
         }
         Column(
