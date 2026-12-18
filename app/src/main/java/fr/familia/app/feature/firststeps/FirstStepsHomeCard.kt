@@ -44,20 +44,18 @@ import fr.familia.app.core.ui.ClayCardTitle
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.feature.home.MyDayLine
 import fr.familia.app.feature.members.photo.MemberPhotoEditor
 
+/** The state of « Mes premiers pas » and its gestures, shared by the card and the line of the banner. */
+private class FirstStepsHome(val card: FirstStepsCard, val onPhoto: () -> Unit, val viewModel: FirstStepsViewModel)
+
 /**
- * « Mes premiers pas » on the Accueil (récit 61):
- * the card to place, or null when there is nothing to show, or in « Voir comme ». [onOpenTastes] opens
- * my profile, where « Goûts et passions » is filled; [onOpenGoodNews] the feed of the good news.
+ * The view model of « Mes premiers pas » and its windows (the frame of the photo, its failure); null
+ * when there is nothing to show, or in « Voir comme ».
  */
 @Composable
-fun rememberFirstSteps(
-    container: AppContainer?,
-    currentMember: Member,
-    onOpenTastes: () -> Unit,
-    onOpenGoodNews: () -> Unit,
-): (@Composable () -> Unit)? {
+private fun rememberFirstStepsHome(container: AppContainer?, currentMember: Member): FirstStepsHome? {
     if (LocalViewAs.current.viewed != null) return null
     val context = LocalContext.current.applicationContext
     val viewModel: FirstStepsViewModel = viewModel(
@@ -92,17 +90,92 @@ fun rememberFirstSteps(
     }
     // Null when there is nothing to show, so the Accueil keeps no empty block.
     val shown = card ?: return null
+    return FirstStepsHome(shown, onPhoto = { framing = true }, viewModel)
+}
+
+/**
+ * « Mes premiers pas » on the Accueil (récit 61):
+ * the card to place, or null when there is nothing to show, or in « Voir comme ». [onOpenTastes] opens
+ * my profile, where « Goûts et passions » is filled; [onOpenGoodNews] the feed of the good news.
+ */
+@Composable
+fun rememberFirstSteps(
+    container: AppContainer?,
+    currentMember: Member,
+    onOpenTastes: () -> Unit,
+    onOpenGoodNews: () -> Unit,
+): (@Composable () -> Unit)? {
+    val home = rememberFirstStepsHome(container, currentMember) ?: return null
     return {
         FirstStepsCardContent(
-            card = shown,
-            onPhoto = { framing = true },
+            card = home.card,
+            onPhoto = home.onPhoto,
             onTastes = onOpenTastes,
             onReaction = onOpenGoodNews,
-            onLater = viewModel::later,
-            onDismiss = viewModel::dismiss,
+            onLater = home.viewModel::later,
+            onDismiss = home.viewModel::dismiss,
         )
     }
 }
+
+/**
+ * AUDIT-28 (18/12): « Mes premiers pas » as a line of the banner « À la une », the card being gone
+ * with the old Accueil. « 🌱 Mes premiers pas · 1 sur 3 fait · Continuer »: the button opens the
+ * first gesture left to do. The day all is done, « 🎉 Bravo, c'est parti ! · Fermer ». Null when
+ * there is nothing to show, or in « Voir comme ». Not an answer to give: never in the red count.
+ */
+@Composable
+fun rememberFirstStepsLine(
+    container: AppContainer?,
+    currentMember: Member,
+    onOpenTastes: () -> Unit,
+    onOpenGoodNews: () -> Unit,
+): MyDayLine? {
+    val home = rememberFirstStepsHome(container, currentMember) ?: return null
+    return firstStepsLine(
+        home.card,
+        onStep = { step ->
+            when (step) {
+                FirstStep.Photo -> home.onPhoto()
+                FirstStep.Tastes -> onOpenTastes()
+                FirstStep.Reaction -> onOpenGoodNews()
+            }
+        },
+        onDismiss = home.viewModel::dismiss,
+    )
+}
+
+/** The line of the banner for [card]; [onStep] opens a gesture, [onDismiss] closes « Bravo ». */
+@Composable
+internal fun firstStepsLine(card: FirstStepsCard, onStep: (FirstStep) -> Unit, onDismiss: () -> Unit): MyDayLine? = when (card) {
+    FirstStepsCard.Bravo -> MyDayLine(
+        key = "first-steps",
+        emoji = "🎉",
+        title = stringResource(R.string.first_steps_bravo_title),
+        detail = null,
+        action = stringResource(R.string.first_steps_close),
+        onAction = onDismiss,
+    )
+    is FirstStepsCard.Steps -> {
+        val next = nextFirstStep(card)
+        if (next == null) {
+            null
+        } else {
+            val done = card.lines.count { it.done }
+            MyDayLine(
+                key = "first-steps",
+                emoji = "🌱",
+                title = stringResource(R.string.first_steps_title),
+                detail = stringResource(R.string.first_steps_banner_count, done, card.lines.size),
+                action = stringResource(R.string.first_steps_continue),
+                onAction = { onStep(next) },
+            )
+        }
+    }
+}
+
+/** The first gesture left to do, in the order of the card; null when all are done. */
+internal fun nextFirstStep(card: FirstStepsCard.Steps): FirstStep? = card.lines.firstOrNull { !it.done }?.step
 
 /** The card itself, stateless: the gestures with their tick, or « Bravo, c'est parti ! ». No counter. */
 @OptIn(ExperimentalLayoutApi::class)
