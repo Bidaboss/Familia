@@ -14,6 +14,7 @@ import fr.familia.app.feature.gifts.detail.GiftListActions
 import fr.familia.app.feature.gifts.detail.GiftListScreen
 import fr.familia.app.feature.gifts.detail.GiftListUiState
 import fr.familia.app.feature.gifts.detail.GiftListViewModel
+import fr.familia.app.feature.gifts.detail.GiftUndo
 import fr.familia.app.feature.gifts.detail.ItemRow
 import fr.familia.app.feature.gifts.detail.ItemSheetContent
 import fr.familia.app.feature.gifts.detail.contributionGauge
@@ -104,6 +105,22 @@ class AlreadyBoughtTest {
         vm.contribute("bike", 30)
         vm.withdrawContribution("bike")
         assertEquals(listOf("set bike adult2 30 after 25", "remove bike adult2 25"), gifts.written)
+    }
+
+    @Test
+    fun `taking back my part shows at once, waits, and comes back with Annuler`() = runTest {
+        val gifts = Gifts(wishes("adult1"), bike)
+        val vm = viewModel(gifts, "adult2", "wishes-adult1")
+        vm.success()
+        val undo = GiftUndo("bike", GiftUndo.Kind.Withdraw)
+        vm.later(undo)
+        var row = vm.success().items.first { it.item.id == "bike" }
+        assertEquals(ContributionView(total = 20, mine = null, parts = emptyList()), row.contributions)
+        assertTrue("nothing sent while « Annuler » is offered", gifts.written.isEmpty())
+        assertTrue(vm.undo(undo))
+        row = vm.success().items.first { it.item.id == "bike" }
+        assertEquals(25, row.contributions?.mine)
+        assertTrue(gifts.written.isEmpty())
     }
 
     @Test

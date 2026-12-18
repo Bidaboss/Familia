@@ -10,6 +10,7 @@ import fr.familia.app.core.model.BirthdayCard
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.caresFor
 import fr.familia.app.core.model.nextBirthday
+import fr.familia.app.core.ui.UndoQueue
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -89,7 +90,15 @@ class BirthdayCardsViewModel(
             goodNews.observePost(BirthdayCard.newsId(year, person.id)).map { BirthdayWishes.isOpen(it?.createdAt, clock()) }.orElse(false)
         }
 
-    val uiState: StateFlow<BirthdayCardsState> = combine(list, open, saving, failed, likeFailed) { l, o, s, f, lf ->
+    /** « Retirer ma carte » (CAD-22): shown gone at once, removed once « Annuler » is no longer offered. */
+    private val undoQueue = UndoQueue<String>(viewModelScope, onFailure = { failed.value = true })
+
+    /** The cards, without mine while its removal waits. */
+    private val shown: Flow<List<BirthdayCard>> = combine(list, undoQueue.pending) { l, pending ->
+        if (me.id in pending) l.filterNot { it.authorId == me.id } else l
+    }
+
+    val uiState: StateFlow<BirthdayCardsState> = combine(shown, open, saving, failed, likeFailed) { l, o, s, f, lf ->
         BirthdayCardsState(cards = l, canWrite = o, mine = l.firstOrNull { it.authorId == me.id }, saving = s, failed = f, canLike = canLike, likeFailed = lf)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), BirthdayCardsState())
 
@@ -100,13 +109,30 @@ class BirthdayCardsViewModel(
         val state = uiState.value
         val word = text.trim()
         if (!state.canWrite || word.isEmpty() || word.length > BirthdayCard.TEXT_MAX || state.saving) return
-        write { repo.save(BirthdayCard(person.id, me.id, me.firstName, word, y), isNew = state.mine == null) }
+        // Sent again while its removal waits: the card stays and is changed.
+        val kept = undoQueue.undo(me.id)
+        write { repo.save(BirthdayCard(person.id, me.id, me.firstName, word, y), isNew = state.mine == null && !kept) }
     }
 
     fun remove() {
         val repo = cards ?: return
         val mine = uiState.value.mine ?: return
         write { repo.remove(mine) }
+    }
+
+    /** « Retirer ma carte » with « Annuler » for a moment (CAD-22). */
+    fun removeLater() {
+        val repo = cards ?: return
+        val mine = uiState.value.mine ?: return
+        failed.value = false
+        undoQueue.start(me.id) { repo.remove(mine) }
+    }
+
+    /** « Annuler »: false when it was already removed. */
+    fun undoRemove(): Boolean = undoQueue.undo(me.id)
+
+    override fun onCleared() {
+        undoQueue.flush()
     }
 
     /** Puts the heart of [card], or takes it back (récit 149). Offline it shows at once and waits for the network. */

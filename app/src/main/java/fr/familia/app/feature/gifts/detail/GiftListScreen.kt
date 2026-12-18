@@ -1,5 +1,10 @@
 package fr.familia.app.feature.gifts.detail
 
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.AppMessages
+import androidx.compose.ui.res.pluralStringResource
+import androidx.annotation.StringRes
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.SkeletonList
@@ -122,11 +127,15 @@ data class GiftListActions(
     val onEditItem: (itemId: String) -> Unit = {},
     val onTake: (itemId: String) -> Unit = {},
     val onOpenJointGift: (itemId: String) -> Unit = {},
+    /** « Annuler le cadeau commun », once confirmed: the parts of everyone go with it (CAD-01). */
     val onRelease: (itemId: String) -> Unit = {},
+    /** « Je ne le prends plus », « Ne plus participer », « Retirer ma participation »: « Annuler » for a moment (CAD-13). */
+    val onLater: (GiftUndo) -> Unit = {},
+    /** « Annuler » in the message: false when it was already sent. */
+    val onUndo: (GiftUndo) -> Boolean = { false },
     /** The occasion of a reservation of « Mes envies »; null while the reveal is off (wishesReveal). */
     val onSetClaimOccasion: ((itemId: String, occasion: GiftOccasion) -> Unit)? = null,
     val onSetShare: (itemId: String, amount: Double) -> Unit = { _, _ -> },
-    val onLeaveShare: (itemId: String) -> Unit = {},
     val onMarkReceived: (itemId: String, memberId: String, received: Boolean) -> Unit = { _, _, _ -> },
     /** The page of the beneficiary, for their sizes and tastes (récit 7 bis); null while that module is off. */
     val onOpenBeneficiary: ((memberId: String) -> Unit)? = null,
@@ -136,7 +145,6 @@ data class GiftListActions(
     val onShareOutside: (() -> Unit)? = null,
     /** « Je participe » on a wish already bought (récit 68), in whole euros. */
     val onContribute: (itemId: String, amount: Int) -> Unit = { _, _ -> },
-    val onWithdrawContribution: (itemId: String) -> Unit = {},
     /** « Cadeaux communs » (récit 73): opens the list where the shared wish lives. */
     val onOpenList: (listId: String) -> Unit = {},
     /** « Offrir cette envie » (brief §5): opens the surprise for the person, or starts one. */
@@ -639,9 +647,12 @@ private fun ContributionButtons(row: ItemRow, state: GiftListUiState.Success, ac
         Text(stringResource(if (mine == null) R.string.gift_contribute else R.string.gift_contribute_change))
     }
     if (mine != null) {
-        TextButton(onClick = { actions.onWithdrawContribution(id) }, modifier = Modifier.heightIn(min = 56.dp)) {
-            Text(stringResource(R.string.gift_contribute_leave))
-        }
+        val later = rememberLater(actions, R.string.gift_undo_withdraw)
+        FamButton(
+            stringResource(R.string.gift_contribute_leave),
+            onClick = { later(GiftUndo(id, GiftUndo.Kind.Withdraw)) },
+            kind = FamButtonKind.Secondary,
+        )
     }
     if (amountDialog) {
         AmountDialog(
@@ -706,26 +717,29 @@ private fun ReservationButtons(row: ItemRow, state: GiftListUiState.Success, act
                 }
             }
         }
-        claim.type == ClaimType.Solo && claim.isMine ->
-            OutlinedButton(onClick = { actions.onRelease(id) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.gift_release))
-            }
+        claim.type == ClaimType.Solo && claim.isMine -> {
+            val later = rememberLater(actions, R.string.gift_undo_release)
+            FamButton(
+                stringResource(R.string.gift_release),
+                onClick = { later(GiftUndo(id, GiftUndo.Kind.Release)) },
+                kind = FamButtonKind.Secondary,
+            )
+        }
         claim.type == ClaimType.Shared -> {
             if (state.canShare) {
                 Button(onClick = { amountDialog = true }, modifier = Modifier.heightIn(min = 56.dp)) {
                     Text(stringResource(if (claim.myShare == null) R.string.gift_join else R.string.gift_change_share))
                 }
                 if (claim.myShare != null) {
-                    TextButton(onClick = { actions.onLeaveShare(id) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                        Text(stringResource(R.string.gift_leave_share))
-                    }
+                    val later = rememberLater(actions, R.string.gift_undo_leave_share)
+                    FamButton(
+                        stringResource(R.string.gift_leave_share),
+                        onClick = { later(GiftUndo(id, GiftUndo.Kind.LeaveShare)) },
+                        kind = FamButtonKind.Secondary,
+                    )
                 }
             }
-            if (claim.isMine) {
-                TextButton(onClick = { actions.onRelease(id) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.gift_cancel_joint))
-                }
-            }
+            if (claim.isMine) CancelJointGift(id, claim, actions)
         }
     }
     if (amountDialog) {
@@ -734,6 +748,60 @@ private fun ReservationButtons(row: ItemRow, state: GiftListUiState.Success, act
             onConfirm = { amount -> amountDialog = false; actions.onSetShare(id, amount) },
             onDismiss = { amountDialog = false },
         )
+    }
+}
+
+/**
+ * « Annuler le cadeau commun » (audit du 18/12, CAD-01): it takes away the parts of everyone, so it
+ * is red, on its own line 16 dp under « Ne plus participer », and asked first with how many parts
+ * and how much go with it. It cannot be undone, so no « Annuler » afterwards: a message says it is done.
+ */
+@Composable
+private fun CancelJointGift(itemId: String, claim: ClaimView, actions: GiftListActions) {
+    var asking by rememberSaveable(itemId) { mutableStateOf(false) }
+    val done = stringResource(R.string.gift_cancel_joint_done)
+    // fillMaxWidth: alone on its line in the FlowRow; 8 dp here and 8 dp of the row make the 16 dp.
+    Box(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+        FamButton(
+            stringResource(R.string.gift_cancel_joint),
+            onClick = { asking = true },
+            kind = FamButtonKind.Danger,
+        )
+    }
+    if (asking) {
+        val parts = claim.shares.size
+        FamConfirmDialog(
+            title = stringResource(R.string.gift_cancel_joint_title),
+            body = if (parts == 0) {
+                stringResource(R.string.gift_cancel_joint_body_none)
+            } else {
+                pluralStringResource(R.plurals.gift_cancel_joint_body, parts, parts, formatEuros(claim.total))
+            },
+            confirm = stringResource(R.string.gift_cancel_joint_confirm),
+            dismiss = stringResource(R.string.gift_cancel_joint_keep),
+            danger = true,
+            onConfirm = {
+                asking = false
+                actions.onRelease(itemId)
+                AppMessages.say(done)
+            },
+            onDismiss = { asking = false },
+        )
+    }
+}
+
+/**
+ * A gesture shown done at once with « … · Annuler » in the message (CAD-13): « Annuler » puts it
+ * back; if the screen was left meanwhile, it was already sent and the message says so.
+ */
+@Composable
+private fun rememberLater(actions: GiftListActions, @StringRes message: Int): (GiftUndo) -> Unit {
+    val text = stringResource(message)
+    val undo = stringResource(R.string.action_undo)
+    val tooLate = stringResource(R.string.undo_too_late)
+    return { key ->
+        actions.onLater(key)
+        AppMessages.say(text, undo) { if (!actions.onUndo(key)) AppMessages.say(tooLate) }
     }
 }
 
