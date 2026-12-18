@@ -222,7 +222,9 @@ private fun squareTexts(titleText: String, card: SquareCard, nunito: Typeface, f
     val width = (340f - 2 * SIDE).toInt()
     val bodyText = card.body?.takeIf { it.isNotBlank() }
     val body = bodyText?.let { wordLayout(it, squarePaint(nunito, 15f, WHITE, weight = 700), width, card.bodyLines, 15f * 1.3f) }
-    val title = wordLayout(titleText, squarePaint(fraunces, 28f, WHITE), width, 2, 28f * 1.07f)
+    // Two lines at 28, or three at 24 when the title needs them, always cut after a word (AUDIT-25, GAZ-34).
+    val whole = wordLayout(titleText, squarePaint(fraunces, 28f, WHITE), width, Int.MAX_VALUE, 28f * 1.07f)
+    val title = if (whole.lineCount <= 2) whole else wordLayout(titleText, squarePaint(fraunces, 24f, WHITE), width, 3, 24f * 1.07f)
     val bottom = 340f - TEXT_BOTTOM
     val bodyTop = if (body != null) bottom - body.height else bottom
     val titleTop = (if (body != null) bodyTop - 8f else bottom) - title.height

@@ -100,4 +100,7 @@ class GazetteAutoScreenshotTest {
 
     @Test
     fun bigFont() = capture("gazette_v2_auto_police_130", dark = false, scale = 1.3f)
+
+    @Test
+    fun hugeFont() = capture("gazette_v2_auto_police_200", dark = false, scale = 2f)
 }
