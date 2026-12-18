@@ -297,13 +297,15 @@ private fun DayPill(date: LocalDate, today: LocalDate) {
         ) {
             Box(
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.size(30.dp).clip(CircleShape).background(Coral).clearAndSetSemantics { },
+                // The round grows with the text, up to 48 dp, so ☀️ and 📅 are never cut (AUDIT-25, PLA-20).
+                modifier = Modifier.size(minOf(30.dp * LocalDensity.current.fontScale, 48.dp)).clip(CircleShape).background(Coral).clearAndSetSemantics { },
             ) {
                 Text(if (date == today) "☀️" else "📅", style = MaterialTheme.typography.bodyMedium)
             }
             // Always one line (retour du 30/11, grande police) : the date alone, then a smaller letter.
             var step by remember(label) { mutableIntStateOf(0) }
-            val fit = fr.familia.app.feature.feed.dayLabelFit(step, label, date.format(SHORT_DAY))
+            // When it does not fit, « Aujourd'hui » and « Demain » stay and the date goes, not the other way (PLA-20).
+            val fit = fr.familia.app.feature.feed.dayLabelFit(step, label, dayPillShort(date, today))
             Text(
                 fit.text,
                 color = Color.White,
@@ -324,6 +326,13 @@ internal fun dayPillLabel(date: LocalDate, today: LocalDate): String = when (dat
     today -> "Aujourd'hui · " + date.format(SHORT_DAY)
     today.plusDays(1) -> "Demain · " + date.format(SHORT_DAY)
     else -> date.format(if (date.year == today.year) LONG_DAY else LONG_DAY_YEAR).replaceFirstChar { it.titlecase(Locale.FRANCE) }
+}
+
+/** What is left of the pill when the whole label does not fit: « Aujourd'hui », « Demain » or « dim. 29 nov. ». */
+internal fun dayPillShort(date: LocalDate, today: LocalDate): String = when (date) {
+    today -> "Aujourd'hui"
+    today.plusDays(1) -> "Demain"
+    else -> date.format(SHORT_DAY)
 }
 
 /** « Demain, lundi 30 » or « Jeudi 3 décembre »: when the next event is, under an empty day. */
@@ -544,7 +553,17 @@ private fun WeekDays(
         val gap = 4.dp
         val fitted = (maxWidth - gap * 6) / 7
         val width = if (big) maxOf(fitted, 56.dp * LocalDensity.current.fontScale / LARGE_TEXT) else fitted
-        Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+        // In large text the row scrolls: it opens on the chosen day, in the middle, not on Monday (AUDIT-25, PLA-03).
+        val scroll = rememberScrollState()
+        val density = LocalDensity.current
+        val viewport = maxWidth
+        LaunchedEffect(chosen, monday, big, width) {
+            if (!big) return@LaunchedEffect
+            val index = java.time.temporal.ChronoUnit.DAYS.between(monday, chosen).coerceIn(0, 6).toInt()
+            val target = with(density) { ((width + gap) * index - (viewport - width) / 2).toPx() }
+            scroll.animateScrollTo(target.toInt().coerceIn(0, scroll.maxValue))
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(gap), modifier = Modifier.fillMaxWidth().horizontalScroll(scroll)) {
             (0L until 7L).forEach { offset ->
                 val date = monday.plusDays(offset)
                 val tall = if (custody != null) 14.dp else 0.dp
@@ -674,16 +693,10 @@ private fun DayCell(
         ) {
             kinds.forEach { kind -> Box(Modifier.size(6.dp).clip(CircleShape).background(kind.tint.dot)) }
         }
-        place?.let {
-            Text(
-                if (gold) "🏠 $it" else it,
-                color = if (chosen) Color.White else CustodyGoldInk,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = FamSize.Note,
-                maxLines = 1,
-                overflow = TextOverflow.Clip,
-                modifier = Modifier.clearAndSetSemantics { },
-            )
+        // A cell of 45 dp cut the name of the place (« 🏠 », « Port »): 🏠 alone on a day of custody, the whole
+        // name is in the gold band of the chosen day (AUDIT-25, PLA-07).
+        if (place != null && gold) {
+            Text("🏠", fontSize = FamSize.Figure, maxLines = 1, modifier = Modifier.clearAndSetSemantics { })
         }
     }
 }
@@ -761,7 +774,11 @@ private fun Tile(tint: Tint, size: Dp = 62.dp, spoken: String? = null, content: 
 private fun HourTile(time: LocalTime?, tint: Tint) {
     if (time == null) {
         val allDay = stringResource(R.string.planning_all_day)
-        Tile(tint, spoken = allDay) { Text(allDay, color = tint.ink, fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Note) }
+        // « Journée » fills the tile at 100 %: in large text, ☀️ rather than « Jour / née » (AUDIT-25, PLA-02).
+        val sun = LocalDensity.current.fontScale >= LARGE_TEXT
+        Tile(tint, spoken = allDay) {
+            Text(if (sun) "☀️" else allDay, color = tint.ink, fontWeight = FontWeight.ExtraBold, fontSize = if (sun) FamSize.Large else FamSize.Note, maxLines = 1, softWrap = false)
+        }
         return
     }
     val (hours, minutes) = hourParts(time)

@@ -76,6 +76,7 @@ import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -289,8 +290,10 @@ private fun FormContent(
                 // Once someone answered, the question stays as it was asked (récit 127).
                 enabled = modify?.locked != true,
                 supportingText = errorText(errors, PollFormError.QuestionMissing, PollFormError.QuestionTooLong) ?: lockedHint,
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                // The whole text stays readable on up to 4 lines; the key stays « Suivant » (AUDIT-25, PLA-13).
+                singleLine = false,
+                maxLines = 4,
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                 // A locked question stays readable: brown text, soft label and hint, a visible edge (AUDIT-29, PLA-05).
                 colors = OutlinedTextFieldDefaults.colors(
                     disabledTextColor = GlassColors.Brown,
@@ -682,7 +685,8 @@ private fun countsText(count: OptionCount): String =
 
 /** « Sam. 19 déc. », the short day of a proposed date. */
 internal fun shortDayLabel(day: LocalDate): String =
-    day.format(SHORT_DAY).replaceFirstChar { it.titlecase(java.util.Locale.FRANCE) }
+    // Non-breaking spaces: « Sam. 19 déc. » never breaks in two (AUDIT-25, PLA-01).
+    day.format(SHORT_DAY).replaceFirstChar { it.titlecase(java.util.Locale.FRANCE) }.replace(' ', '\u00A0')
 
 private val SHORT_DAY = java.time.format.DateTimeFormatter.ofPattern("EEE d MMM", java.util.Locale.FRANCE)
 

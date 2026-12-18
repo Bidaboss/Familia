@@ -54,7 +54,7 @@ class PollPlannedTest {
 
     @Test
     fun `the short day of a date and the day of the choose button`() {
-        assertEquals("Sam. 19 déc.", shortDayLabel(sat))
+        assertEquals("Sam.\u00A019\u00A0déc.", shortDayLabel(sat))
         val poll = Poll(
             id = "p", kind = Poll.Kind.Date, question = "Quand ?", options = listOf("2026-12-19 12:30", "2026-12-20"),
             multiple = false, askedIds = emptyList(), viewerIds = emptyList(), eventId = null, closesAt = null,
