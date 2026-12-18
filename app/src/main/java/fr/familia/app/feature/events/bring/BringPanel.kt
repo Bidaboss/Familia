@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -41,7 +42,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
@@ -65,7 +70,7 @@ import kotlinx.coroutines.delay
 /*
  * « À apporter » (récit 155, maquette a-apporter-v1 validée par l'admin le 17/12, DESIGN-1): the
  * same lines in the card of the gazette and in the event. Free lines first (orange dot, « Je
- * l'apporte »), then the taken ones (face, name, « Plus moi » on mine, « Moi aussi » on a line
+ * l'apporte »), then the taken ones (face, name, « Je ne l’apporte plus » on mine, « Moi aussi » on a line
  * « plusieurs possibles »), « ＋ Je rajoute… » at the bottom. One touch is enough; the line I just
  * took says so for 5 s with « Annuler ».
  */
@@ -264,6 +269,32 @@ private fun BringLine(
         }
     }
     val mineBackground = if (row.isMine) Modifier.background(Fam.BringMine) else Modifier
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // The button goes under the label in large text, on a very narrow line, or when, beside it, it would leave
+    // less room than the longest word of the label (« Les / cornichons ») (AUDIT-25, GAZ-23).
+    val buttonText = when (button) {
+        BringLineAction.Take -> stringResource(R.string.bring_take)
+        BringLineAction.Join -> stringResource(R.string.bring_join)
+        BringLineAction.Leave, BringLineAction.LetGo -> stringResource(R.string.bring_release_mine)
+        BringLineAction.Free -> stringResource(R.string.bring_release)
+        null -> ""
+    }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelStyle = LocalTextStyle.current.merge(TextStyle(fontSize = FamSize.Lead, fontWeight = FontWeight.Bold))
+    val buttonStyle = LocalTextStyle.current.merge(TextStyle(fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold))
+    val crowded = button != null && with(density) {
+        val word = item.label.split(' ').maxOfOrNull {
+            measurer.measure(it, labelStyle).size.width
+        } ?: 0
+        val buttonWidth = measurer.measure(buttonText, buttonStyle).size.width
+        // The faces and their gap (10), the word, the gap (8), the button and its padding (48), the bin (56) when shown.
+        val shownFaces = item.takers.count { it in members }.coerceIn(1, 3)
+        val faces = (if (item.many) 28 + 21 * (shownFaces - 1) else 34).dp + 10.dp
+        val bin = if (onDelete != null && row.canDelete) 56.dp else 0.dp
+        (faces + word.toDp() + 8.dp + buttonWidth.toDp() + 48.dp + bin) > maxWidth
+    }
+    val under = big || maxWidth < BRING_BUTTON_BESIDE_MIN || crowded
     Column(
         Modifier
             .fillMaxWidth()
@@ -282,12 +313,13 @@ private fun BringLine(
                         color = if (row.isMine && !item.many) Fam.Success else Fam.InkSoft,
                         fontSize = FamSize.Note,
                         fontWeight = FontWeight.Bold,
-                        maxLines = if (big) 3 else 2,
+                        // « Camille, Noé · plusieurs possibles » needs its 3 lines on a narrow phone (GAZ-23).
+                        maxLines = if (big) 4 else 3,
                         overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
-            if (button != null && !big) {
+            if (button != null && !under) {
                 Spacer(Modifier.width(8.dp))
                 drawButton()
             }
@@ -298,8 +330,8 @@ private fun BringLine(
                 }
             }
         }
-        if (button != null && big) {
-            Box(Modifier.padding(top = 6.dp)) { drawButton() }
+        if (button != null && under) {
+            Box(Modifier.padding(start = if (big) 0.dp else 44.dp, top = 6.dp)) { drawButton() }
         }
         val recipe = item.recipeId
         if (recipe != null && onOpenRecipe != null) {
@@ -316,14 +348,18 @@ private fun BringLine(
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Fam.Line))
     }
+    }
 }
+
+/** Below this width, a line puts its button under the label rather than beside it. */
+private val BRING_BUTTON_BESIDE_MIN = 300.dp
 
 /** The one button of a line. */
 enum class BringLineAction { Take, Join, Leave, LetGo, Free }
 
 /**
  * Which button [row] shows, when the list is [open] to me: « Je l'apporte » on a free line, « Moi
- * aussi » / « Plus moi » on a line « plusieurs possibles », « Plus moi » on mine (or my child's),
+ * aussi » / « Je ne l’apporte plus » on a line « plusieurs possibles », « Je ne l’apporte plus » on mine (or my child's),
  * « Libérer » for its author and those who manage the event (in the event only).
  */
 fun bringLineAction(row: BringRow, careIds: Set<String>, open: Boolean): BringLineAction? {

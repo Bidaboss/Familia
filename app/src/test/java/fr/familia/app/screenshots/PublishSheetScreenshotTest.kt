@@ -78,6 +78,12 @@ class PublishSheetScreenshotTest {
     }
 
     @Test
+    @Config(fontScale = 2f)
+    fun pollChoiceFontScale200() = capture("publier_v1_sondage_choix_police_200") {
+        PollSheetScreen(me, previewPollEdit(Poll.Kind.Choice), actions, onBackToPost = {}, onClose = {}, today = today)
+    }
+
+    @Test
     fun pollDates() = capture("publier_v1_sondage_dates") {
         PollSheetScreen(me, previewPollEdit(Poll.Kind.Date), actions, onBackToPost = {}, onClose = {}, today = today)
     }
