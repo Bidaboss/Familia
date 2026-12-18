@@ -21,4 +21,7 @@
     <string name="dialog_remove_idea">Retirer l\'idée</string>
     <string name="dialog_amount_confirm">Valider le montant</string>
     <string name="dialog_save_budget">Enregistrer le budget</string>
+    <string name="dialog_confirm_choice">Valider le choix</string>
+    <string name="dialog_remove_comment">Retirer le commentaire</string>
+    <string name="dialog_delete_event">Supprimer l\'événement</string>
 </resources>

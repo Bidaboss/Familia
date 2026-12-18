@@ -1,5 +1,6 @@
 package fr.familia.app.feature.events.detail
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -26,7 +26,6 @@ import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Event
 import androidx.compose.material.icons.outlined.Groups
 import androidx.compose.material.icons.outlined.Home
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -205,19 +204,17 @@ private fun Content(
         album()
     }
     if (showAnswers) {
-        AlertDialog(
-            onDismissRequest = { showAnswers = false },
-            title = { Text(stringResource(R.string.rsvp_answers_title)) },
-            text = {
+        FamConfirmDialog(
+            title = stringResource(R.string.rsvp_answers_title),
+            confirm = stringResource(R.string.action_ok),
+            dismiss = null,
+            onConfirm = { showAnswers = false },
+            onDismiss = { showAnswers = false },
+            content = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Summary(R.string.rsvp_summary_coming, state.coming)
                     Summary(R.string.rsvp_summary_maybe, state.maybe)
                     Summary(R.string.rsvp_summary_not_coming, state.notComing)
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { showAnswers = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_ok))
                 }
             },
         )

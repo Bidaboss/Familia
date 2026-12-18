@@ -1,5 +1,6 @@
 package fr.familia.app.feature.events.reminders
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -12,12 +13,9 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Alarm
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -102,10 +100,12 @@ fun EventRemindersContent(state: EventRemindersUiState, onSave: (Set<ReminderOff
 private fun RemindersDialog(state: EventRemindersUiState, onDismiss: () -> Unit, onSave: (Set<ReminderOffset>, Boolean) -> Unit) {
     var chosen by remember { mutableStateOf(state.effective.filter { it in state.choices }.toSet()) }
     var everyTime by remember { mutableStateOf(state.fromSeries) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.reminders_title)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.reminders_title),
+        confirm = stringResource(R.string.reminders_save),
+        onConfirm = { onSave(chosen, everyTime) },
+        onDismiss = onDismiss,
+        content = {
             Column {
                 Text(stringResource(R.string.reminders_private), style = MaterialTheme.typography.bodyMedium)
                 state.choices.forEach { offset ->
@@ -129,16 +129,6 @@ private fun RemindersDialog(state: EventRemindersUiState, onDismiss: () -> Unit,
                         FormChip(stringResource(R.string.reminders_every_time), selected = everyTime, onClick = { everyTime = true })
                     }
                 }
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(chosen, everyTime) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.reminders_save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.action_cancel))
             }
         },
     )

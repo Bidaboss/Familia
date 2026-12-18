@@ -67,10 +67,10 @@ class DialogsTest {
 
     companion object {
         /** Goes down with each module passed; never up. */
-        const val DIALOG_CEILING = 95
+        const val DIALOG_CEILING = 85
 
         /** The parts passed, as a piece of their path under the source root. */
-        val DONE = listOf("fr/familia/app/core/", "fr/familia/app/feature/trips/", "fr/familia/app/feature/gifts/")
+        val DONE = listOf("fr/familia/app/core/", "fr/familia/app/feature/trips/", "fr/familia/app/feature/gifts/", "fr/familia/app/feature/events/")
 
         /** Windows that keep their own layout (a picker, a recorder, a list to choose from), with how many; their buttons through FamDialogButton. */
         val KEPT = mapOf(
@@ -80,6 +80,9 @@ class DialogsTest {
             "fr/familia/app/feature/trips/enrich/TripEnrichScreen.kt" to 1,
             "fr/familia/app/feature/gifts/surprise/admin/OfferedSurprisesScreen.kt" to 1,
             "fr/familia/app/feature/gifts/notebook/NotebookScreen.kt" to 1,
+            "fr/familia/app/feature/events/bring/BringPanel.kt" to 1,
+            "fr/familia/app/feature/events/carpool/CarpoolSection.kt" to 1,
+            "fr/familia/app/feature/events/edit/EventRepeatSection.kt" to 1,
         )
     }
 }

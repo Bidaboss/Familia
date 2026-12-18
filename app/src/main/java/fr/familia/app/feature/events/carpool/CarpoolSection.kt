@@ -1,5 +1,7 @@
 package fr.familia.app.feature.events.carpool
 
+import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
@@ -159,18 +160,13 @@ fun CarpoolContent(
         )
     }
     if (withdrawing) {
-        AlertDialog(
-            onDismissRequest = { withdrawing = false },
-            title = { Text(stringResource(R.string.carpool_withdraw_title)) },
-            text = { Text(stringResource(R.string.carpool_withdraw_body)) },
-            confirmButton = {
-                TextButton(onClick = { withdrawing = false; onWithdraw() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.carpool_withdraw))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { withdrawing = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.carpool_withdraw_title),
+            body = stringResource(R.string.carpool_withdraw_body),
+            confirm = stringResource(R.string.carpool_withdraw),
+            danger = true,
+            onConfirm = { withdrawing = false; onWithdraw() },
+            onDismiss = { withdrawing = false },
         )
     }
     choosingFor?.let { driverId ->
@@ -209,7 +205,7 @@ fun CarpoolContent(
             onDismissRequest = onDismissError,
             text = { Text(stringResource(R.string.carpool_failed)) },
             confirmButton = {
-                TextButton(onClick = onDismissError, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                FamDialogButton(stringResource(R.string.action_ok), onClick = onDismissError, strong = true)
             },
         )
     }
@@ -301,10 +297,13 @@ private fun OfferDialog(initial: Ride?, onConfirm: (Int, String, LocalTime?) -> 
     var leaveAt by rememberSaveable { mutableStateOf(initial?.leaveAt?.toString()) }
     val minSeats = maxOf(Ride.MIN_SEATS, initial?.passengers?.size ?: 0)
     val tooLong = from.trim().length > Ride.MAX_FROM
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (initial == null) R.string.carpool_offer else R.string.carpool_edit)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(if (initial == null) R.string.carpool_offer else R.string.carpool_edit),
+        confirm = stringResource(R.string.carpool_offer_confirm),
+        confirmEnabled = !tooLong,
+        onConfirm = { onConfirm(seats, from, leaveAt?.let { runCatching { LocalTime.parse(it) }.getOrNull() }) },
+        onDismiss = onDismiss,
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val fewer = stringResource(R.string.carpool_seats_fewer)
@@ -334,16 +333,6 @@ private fun OfferDialog(initial: Ride?, onConfirm: (Int, String, LocalTime?) -> 
                 )
             }
         },
-        confirmButton = {
-            TextButton(
-                onClick = { onConfirm(seats, from, leaveAt?.let { runCatching { LocalTime.parse(it) }.getOrNull() }) },
-                enabled = !tooLong,
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.carpool_offer_confirm)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-        },
     )
 }
 
@@ -359,10 +348,12 @@ private fun PickRidersDialog(
     onDismiss: () -> Unit,
 ) {
     var chosen by rememberSaveable { mutableStateOf(initial.toList()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = {
+    FamConfirmDialog(
+        title = title,
+        confirm = stringResource(R.string.dialog_confirm_choice),
+        onConfirm = { onConfirm(chosen.toSet()) },
+        onDismiss = onDismiss,
+        content = {
             Column {
                 riders.forEach { r ->
                     val checked = r.id in chosen
@@ -382,12 +373,6 @@ private fun PickRidersDialog(
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onConfirm(chosen.toSet()) }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

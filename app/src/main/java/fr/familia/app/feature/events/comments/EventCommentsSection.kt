@@ -1,5 +1,6 @@
 package fr.familia.app.feature.events.comments
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ChatBubbleOutline
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -183,26 +183,25 @@ fun EventCommentsContent(
         }
     }
     state.rows.firstOrNull { it.comment.id == removing }?.let { target ->
-        AlertDialog(
-            onDismissRequest = { removing = null },
-            title = { Text(stringResource(R.string.recipe_comment_remove_title)) },
-            text = { Text(target.comment.text) },
-            confirmButton = {
-                TextButton(onClick = { removing = null; onRemove(target) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.recipe_remove_confirm), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { removing = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_keep)) }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.recipe_comment_remove_title),
+            body = target.comment.text,
+            confirm = stringResource(R.string.dialog_remove_comment),
+            dismiss = stringResource(R.string.action_keep),
+            danger = true,
+            onConfirm = { removing = null; onRemove(target) },
+            onDismiss = { removing = null },
         )
     }
     state.rows.firstOrNull { it.comment.id == editing }?.let { target ->
         val tooLong = editText.trim().length > EventComment.MAX_TEXT
-        AlertDialog(
-            onDismissRequest = { editing = null },
-            title = { Text(stringResource(R.string.event_comment_edit_title)) },
-            text = {
+        FamConfirmDialog(
+            title = stringResource(R.string.event_comment_edit_title),
+            confirm = stringResource(R.string.event_comment_edit_save),
+            confirmEnabled = editText.isNotBlank() && !tooLong,
+            onConfirm = { if (onEdit(target, editText, editMentions)) editing = null },
+            onDismiss = { editing = null },
+            content = {
                 MentionTextField(
                     text = editText,
                     mentionIds = editMentions,
@@ -214,16 +213,6 @@ fun EventCommentsContent(
                     minLines = 2,
                     maxLength = EventComment.MAX_TEXT,
                 )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = { if (onEdit(target, editText, editMentions)) editing = null },
-                    enabled = editText.isNotBlank() && !tooLong,
-                    modifier = Modifier.heightIn(min = 56.dp),
-                ) { Text(stringResource(R.string.event_comment_edit_save)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { editing = null }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
             },
         )
     }
