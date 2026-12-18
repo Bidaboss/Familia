@@ -468,8 +468,9 @@ internal fun GazetteMemberFoot(
         val room = maxWidth - 12.dp
         fun widthOf(text: String, size: TextUnit) = with(density) { measurer.measure(text, style.copy(fontSize = size), softWrap = false).size.width.toDp() }
         val summaryWidth = if (summary.isEmpty()) 0.dp else widthOf(summary, FamSize.Note) + 28.dp
-        val buttons = if (comment != null) 2 else 1
-        val iconsWidth = 56.dp * buttons
+        // A button: its emoji and 2 × 10 of padding, 56 at least (the emoji grows with the font).
+        val iconsWidth = maxOf(56.dp, widthOf(mine ?: "♡", FamSize.Title) + 20.dp) +
+            (if (comment != null) maxOf(56.dp, widthOf("💬", FamSize.Lead) + 20.dp) else 0.dp)
         val wordsWidth = widthOf(likeLabel, FamSize.Text) + 26.dp + widthOf(mine ?: "♡", FamSize.Title) +
             (if (comment != null) widthOf(commentLabel, FamSize.Text) + 26.dp + widthOf("💬", FamSize.Lead) else 0.dp)
         val iconsOnly = narrow || maxOf(wordsWidth, iconsWidth) + summaryWidth > room
