@@ -325,7 +325,7 @@ fun TripDocumentsScreen(
             }
             when (state) {
                 DocumentsState.Loading -> Unit
-                DocumentsState.Failed -> ErrorState(onRetry = onRetry, inCard = true, title = stringResource(R.string.documents_failed))
+                DocumentsState.Failed -> ErrorState(onRetry = onRetry, inCard = true, title = stringResource(R.string.documents_not_loaded))
                 is DocumentsState.Ready -> {
                     if (state.documents.isEmpty()) {
                         Text(stringResource(R.string.documents_empty), fontSize = FamSize.Body)
