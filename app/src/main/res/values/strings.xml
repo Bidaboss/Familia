@@ -4750,6 +4750,9 @@
     <string name="timeline_add_group_here">Dans cette destination</string>
     <!-- Page d'un voyage, refonte 3 : une carte par jour (01/12) -->
     <string name="day_nothing">Rien de prévu</string>
+    <string name="day_empty_run">%1$s → %2$s · rien de prévu</string>
+    <string name="day_empty_run_a11y">Du %1$s au %2$s, rien de prévu, toucher pour voir les jours</string>
+    <string name="day_rail_numbers">J%1$d–%2$d</string>
     <plurals name="day_lodging_arrival">
         <item quantity="one">arrivée · %1$d nuit</item>
         <item quantity="many">arrivée · %1$d nuits</item>
@@ -4780,7 +4783,6 @@
     <!-- Page d'un voyage, refonte 1 : le haut de la page (01/12) -->
     <string name="trip_dates_arrow">%1$s → %2$s</string>
     <string name="trip_cover_departure">Départ de %1$s</string>
-    <string name="trip_cover_figure_departure">départ</string>
     <string name="trip_enrich_pill_short">Avec l\'IA</string>
     <string name="trip_quick_packing">🧳 Valise</string>
     <string name="trip_quick_documents">📄 Documents</string>
