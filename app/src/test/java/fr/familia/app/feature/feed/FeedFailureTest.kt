@@ -101,7 +101,7 @@ class FeedFailureTest {
     }
 
     @Test
-    fun `the keys of the list: the error replaces « Rien de nouveau », the band comes first`() {
+    fun `in the list the error replaces « Rien de nouveau » and the band comes first`() {
         assertEquals(listOf("error"), feedItemKeys(hasTop = false, cards = emptyList(), canLoadMore = false, failure = FeedFailure.All))
         assertEquals(listOf("error"), feedItemKeys(hasTop = false, cards = emptyList(), canLoadMore = false, failure = FeedFailure.Partial))
         val keys = feedItemKeys(hasTop = true, cards = listOf(Card("ok")), canLoadMore = false, failure = FeedFailure.Partial)
