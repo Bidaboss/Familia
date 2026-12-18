@@ -49,6 +49,7 @@ import fr.familia.app.core.theme.FamiliaThemeId
 import fr.familia.app.core.theme.ThemeChoice
 import fr.familia.app.core.theme.ThemePhotoImage
 import fr.familia.app.core.theme.ThemePhotos
+import fr.familia.app.core.ui.isLargeText
 import java.time.LocalDate
 
 /**
@@ -58,11 +59,13 @@ import java.time.LocalDate
  */
 @Composable
 internal fun ThemeGallery(current: ThemeChoice, today: LocalDate, onChoose: (ThemeChoice) -> Unit) {
+    // 2 columns in large text, so that the names keep their words (AUDIT-25, REG-12).
+    val columns = if (isLargeText()) 2 else GALLERY_COLUMNS
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ThemeChoice.all.chunked(GALLERY_COLUMNS).forEach { row ->
+        ThemeChoice.all.chunked(columns).forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
                 row.forEach { choice -> ThemeThumb(choice, choice == current, today, { onChoose(choice) }, Modifier.weight(1f)) }
-                repeat(GALLERY_COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
             }
         }
     }
@@ -101,14 +104,15 @@ private fun ThemeThumb(choice: ThemeChoice, selected: Boolean, today: LocalDate,
                 ) { Icon(Icons.Filled.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(14.dp)) }
             }
         }
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 6.dp)) {
-            Box(Modifier.size(10.dp).clip(CircleShape).background(accent))
+        // The dot on the first line of the name, the name whole on 3 lines (REG-12).
+        Row(verticalAlignment = Alignment.Top, modifier = Modifier.padding(top = 6.dp)) {
+            Box(Modifier.padding(top = 6.dp).size(10.dp).clip(CircleShape).background(accent))
             Text(
                 name,
                 fontSize = FamSize.Note,
-                maxLines = 2,
+                maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
+                textAlign = TextAlign.Start,
                 style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(start = 4.dp),
             )
