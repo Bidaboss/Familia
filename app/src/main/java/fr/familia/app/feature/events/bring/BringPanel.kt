@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -65,7 +66,7 @@ import kotlinx.coroutines.delay
 /*
  * « À apporter » (récit 155, maquette a-apporter-v1 validée par l'admin le 17/12, DESIGN-1): the
  * same lines in the card of the gazette and in the event. Free lines first (orange dot, « Je
- * l'apporte »), then the taken ones (face, name, « Plus moi » on mine, « Moi aussi » on a line
+ * l'apporte »), then the taken ones (face, name, « Je ne l’apporte plus » on mine, « Moi aussi » on a line
  * « plusieurs possibles »), « ＋ Je rajoute… » at the bottom. One touch is enough; the line I just
  * took says so for 5 s with « Annuler ».
  */
@@ -264,6 +265,9 @@ private fun BringLine(
         }
     }
     val mineBackground = if (row.isMine) Modifier.background(Fam.BringMine) else Modifier
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    // On a narrow line the button would squeeze the label (« Les / cornichons »): it goes under it (AUDIT-25, GAZ-23).
+    val under = big || maxWidth < BRING_BUTTON_BESIDE_MIN
     Column(
         Modifier
             .fillMaxWidth()
@@ -287,7 +291,7 @@ private fun BringLine(
                     )
                 }
             }
-            if (button != null && !big) {
+            if (button != null && !under) {
                 Spacer(Modifier.width(8.dp))
                 drawButton()
             }
@@ -298,8 +302,8 @@ private fun BringLine(
                 }
             }
         }
-        if (button != null && big) {
-            Box(Modifier.padding(top = 6.dp)) { drawButton() }
+        if (button != null && under) {
+            Box(Modifier.padding(start = if (big) 0.dp else 44.dp, top = 6.dp)) { drawButton() }
         }
         val recipe = item.recipeId
         if (recipe != null && onOpenRecipe != null) {
@@ -316,14 +320,18 @@ private fun BringLine(
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(Fam.Line))
     }
+    }
 }
+
+/** Below this width, a line puts its button under the label rather than beside it. */
+private val BRING_BUTTON_BESIDE_MIN = 400.dp
 
 /** The one button of a line. */
 enum class BringLineAction { Take, Join, Leave, LetGo, Free }
 
 /**
  * Which button [row] shows, when the list is [open] to me: « Je l'apporte » on a free line, « Moi
- * aussi » / « Plus moi » on a line « plusieurs possibles », « Plus moi » on mine (or my child's),
+ * aussi » / « Je ne l’apporte plus » on a line « plusieurs possibles », « Je ne l’apporte plus » on mine (or my child's),
  * « Libérer » for its author and those who manage the event (in the event only).
  */
 fun bringLineAction(row: BringRow, careIds: Set<String>, open: Boolean): BringLineAction? {

@@ -1,5 +1,7 @@
 package fr.familia.app.feature.home
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextAlign
 import fr.familia.app.core.ui.form.RsvpChoices
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.model.RsvpStatus
@@ -48,6 +50,7 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.ui.usefulTextMaxLines
 import java.time.LocalDate
 
 /*
@@ -168,7 +171,7 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
                 color = BannerSoft,
                 fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
+                maxLines = usefulTextMaxLines(),
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 8.dp).weight(1f),
             )
@@ -178,7 +181,7 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
                 color = BannerSoft,
                 fontSize = FamSize.Note,
                 fontWeight = FontWeight.Bold,
-                maxLines = 1,
+                maxLines = usefulTextMaxLines(),
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 10.dp).weight(1f),
             )
@@ -195,7 +198,10 @@ private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
         color = Color.White,
         fontSize = FamSize.Note,
         fontWeight = FontWeight.ExtraBold,
-        modifier = modifier.clip(CircleShape).background(BannerRed).padding(horizontal = 8.dp, vertical = 1.dp),
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        // A round up to 2 figures, never an oval (AUDIT-25, GAZ-22).
+        modifier = modifier.widthIn(min = 28.dp).clip(CircleShape).background(BannerRed).padding(horizontal = 6.dp, vertical = 1.dp),
     )
 }
 
@@ -227,7 +233,7 @@ private fun BannerRow(line: MyDayLine) {
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
                     Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     line.detail?.let {
-                        Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -243,7 +249,7 @@ private fun BannerRow(line: MyDayLine) {
         Column(Modifier.padding(start = 12.dp).weight(1f)) {
             Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             line.detail?.let {
-                Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis)
             }
         }
         Box(
@@ -299,7 +305,7 @@ fun MyDayPill(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
             color = BannerSoft,
             fontSize = FamSize.Note,
             fontWeight = FontWeight.Bold,
-            maxLines = 1,
+            maxLines = usefulTextMaxLines(),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 8.dp).weight(1f),
         )

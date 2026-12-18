@@ -164,6 +164,10 @@ class R1bisScreenshotTest {
     fun gazetteHomeFontScale200() = capture("gazette_ma_journee_repliee_police_200", content = gazette(open = false))
 
     @Test
+    @Config(fontScale = 1.3f)
+    fun gazetteMyDayFontScale130() = capture("gazette_ma_journee_depliee_police_130", content = gazette(open = true))
+
+    @Test
     fun allFamilia() = capture("r1bis_tout_familia", content = all)
 
     /** The tiles of cream glass on the photo of the theme (refonte en tuiles, 01/12). */

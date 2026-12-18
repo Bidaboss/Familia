@@ -3375,7 +3375,7 @@
     <string name="bring_add">Ajouter</string>
     <string name="bring_too_long">60 caractères au plus.</string>
     <string name="bring_take">Je l’apporte</string>
-    <string name="bring_release_mine">Plus moi</string>
+    <string name="bring_release_mine">Je ne l’apporte plus</string>
     <string name="bring_release">Libérer</string>
     <string name="bring_delete">Retirer %1$s de la liste</string>
     <string name="bring_delete_title">Retirer « %1$s » de la liste ?</string>
