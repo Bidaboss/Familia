@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.step
 
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -184,7 +185,7 @@ private fun FormContent(
                 // E-64 (b): the ways on one line up to four (two by two in big text), cream edges, the chosen one dark;
                 // five with « Bateau » (récit 125): three then two, the tiles keep their size.
                 columns = when {
-                    LocalDensity.current.fontScale >= 1.3f -> 2
+                    isLargeText() -> 2
                     state.typeOptions.size > 4 -> 3
                     else -> state.typeOptions.size
                 },
@@ -363,7 +364,7 @@ private fun DayAndTime(
     val dayLabel = stringResource(R.string.trip_step_day)
     val timeLabel = stringResource(R.string.trip_step_time)
     Column {
-        if (LocalDensity.current.fontScale >= 1.3f) {
+        if (isLargeText()) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 TripDayBox(dayLabel, day, onDay, Modifier.fillMaxWidth(), initial = initial)
                 TimeBox(time = time, onPick = onTime, modifier = Modifier.fillMaxWidth(), label = timeLabel, clearLabel = null)

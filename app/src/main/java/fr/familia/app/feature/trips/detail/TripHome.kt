@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.ui.SideBySide
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -305,8 +306,9 @@ internal fun TripQuickButtons(tools: List<TripTool>, modifier: Modifier = Modifi
     if (tools.isEmpty()) return
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         tools.chunked(2).forEach { pills ->
-            Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                pills.forEach { tool -> QuickButton(tool, Modifier.weight(1f).fillMaxHeight()) }
+            // One under the other in large text (AUDIT-25, SideBySide).
+            SideBySide(Modifier.fillMaxWidth().height(IntrinsicSize.Min), spacing = 12.dp) { item ->
+                pills.forEach { tool -> QuickButton(tool, item.fillMaxHeight()) }
             }
         }
     }

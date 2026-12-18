@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.carnet
 
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.BorderStroke
@@ -278,7 +279,7 @@ private fun CarnetPart(title: String, content: @Composable () -> Unit) {
 
 /** Two columns, one at 130 % font size and more. */
 @Composable
-private fun columns(normal: Int): Int = if (LocalDensity.current.fontScale >= 1.3f) 1 else normal
+private fun columns(normal: Int): Int = if (isLargeText()) 1 else normal
 
 @Composable
 private fun Passport(carnet: Carnet) {

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.story
 
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.Context
 import android.net.Uri
@@ -297,10 +298,11 @@ private fun TodayCard(
             }
             if (story != null && story.authorId == meId) CreatorMenu(story, onCaption, onRemoveAll)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (story != null && onPlay != null) DarkButton(stringResource(R.string.stories_see), Modifier.weight(1f), light = true) { onPlay(story) }
+        // One under the other in large text (AUDIT-25, SideBySide).
+        SideBySide { item ->
+            if (story != null && onPlay != null) DarkButton(stringResource(R.string.stories_see), item, light = true) { onPlay(story) }
             if (isParticipant && onShare != null) {
-                DarkButton(stringResource(if (story == null) R.string.story_share_mine else R.string.story_add_mine), Modifier.weight(1f), onClick = onShare)
+                DarkButton(stringResource(if (story == null) R.string.story_share_mine else R.string.story_add_mine), item, onClick = onShare)
             }
         }
         val mine = story?.entries?.get(meId)
