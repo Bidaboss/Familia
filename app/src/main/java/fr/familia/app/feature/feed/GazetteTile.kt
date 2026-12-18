@@ -1,6 +1,9 @@
 package fr.familia.app.feature.feed
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.TextUnit
 import fr.familia.app.core.photo.StorageImage
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -40,10 +43,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -428,12 +427,7 @@ internal fun GazetteMemberFoot(
 ) {
     val palette = LocalGazettePalette.current
     val summary = gazetteReactionsText(reactions, reactionCount, commentCount)
-    // The summary is never cut (AUDIT-25, GAZ-01): when it has no room, the words of J'aime and
-    // Commenter go first, then it takes its own line above the buttons.
     val narrow = gazetteIconsOnly()
-    var wordsOff by remember(summary, narrow) { mutableStateOf(narrow) }
-    var summaryAbove by remember(summary, narrow) { mutableStateOf(false) }
-    val iconsOnly = wordsOff
     val chooseLabel = stringResource(R.string.feed_social_choose)
     val commentLabel = stringResource(R.string.feed_comment)
     val whoTitle = stringResource(R.string.feed_who_reacted_title)
@@ -458,11 +452,6 @@ internal fun GazetteMemberFoot(
                 fontWeight = FontWeight.ExtraBold,
                 maxLines = 1,
                 softWrap = false,
-                onTextLayout = { layout ->
-                    if (layout.hasVisualOverflow) {
-                        if (!wordsOff) wordsOff = true else if (!summaryAbove) summaryAbove = true
-                    }
-                },
                 modifier = Modifier
                     .heightIn(min = 40.dp)
                     .background(palette.reactionsPill, FamGazetteShapes.Pill)
@@ -471,64 +460,79 @@ internal fun GazetteMemberFoot(
             )
         }
     }
-    Column(Modifier.fillMaxWidth()) {
-        if (summaryAbove && summary.isNotEmpty()) {
-            Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp), contentAlignment = Alignment.CenterEnd) { summaryPill() }
-        }
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .padding(horizontal = 6.dp),
-        ) {
+    // The summary is never cut (AUDIT-25, GAZ-01): measured first, and when it has no room, the words
+    // of J'aime and Commenter go, then it takes its own line above the buttons.
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val room = maxWidth - 12.dp
+        fun widthOf(text: String, size: TextUnit) = with(density) { measurer.measure(text, style.copy(fontSize = size), softWrap = false).size.width.toDp() }
+        val summaryWidth = if (summary.isEmpty()) 0.dp else widthOf(summary, FamSize.Note) + 28.dp
+        val buttons = if (comment != null) 2 else 1
+        val iconsWidth = 56.dp * buttons
+        val wordsWidth = widthOf(likeLabel, FamSize.Text) + 26.dp + widthOf(mine ?: "♡", FamSize.Title) +
+            (if (comment != null) widthOf(commentLabel, FamSize.Text) + 26.dp + widthOf("💬", FamSize.Lead) else 0.dp)
+        val iconsOnly = narrow || maxOf(wordsWidth, iconsWidth) + summaryWidth > room
+        val summaryAbove = iconsWidth + summaryWidth > room
+        Column(Modifier.fillMaxWidth()) {
+            if (summaryAbove && summary.isNotEmpty()) {
+                Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp), contentAlignment = Alignment.CenterEnd) { summaryPill() }
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier
+                    .fillMaxWidth()
                     .heightIn(min = 56.dp)
-                    .widthIn(min = 56.dp)
-                    .clip(FamGazetteShapes.Button)
-                    .then(if (readOnly) Modifier else Modifier.combinedClickable(onClick = onLike, onLongClick = onChoose))
-                    .padding(horizontal = 10.dp)
-                    .clearAndSetSemantics {
-                        contentDescription = spoken
-                        if (!readOnly) {
-                            role = Role.Button
-                            customActions = listOf(CustomAccessibilityAction(chooseLabel) { onChoose(); true })
-                        }
-                    },
-                horizontalArrangement = Arrangement.Center,
+                    .padding(horizontal = 6.dp),
             ) {
-                Text(mine ?: "♡", style = style.copy(fontSize = FamSize.Title))
-                if (!iconsOnly) {
-                    Spacer(Modifier.width(6.dp))
-                    Text(likeLabel, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-            }
-            if (comment != null) {
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center,
                     modifier = Modifier
                         .heightIn(min = 56.dp)
                         .widthIn(min = 56.dp)
                         .clip(FamGazetteShapes.Button)
-                        .clickable(role = Role.Button, onClick = comment)
+                        .then(if (readOnly) Modifier else Modifier.combinedClickable(onClick = onLike, onLongClick = onChoose))
                         .padding(horizontal = 10.dp)
                         .clearAndSetSemantics {
-                            contentDescription = commentLabel
-                            role = Role.Button
+                            contentDescription = spoken
+                            if (!readOnly) {
+                                role = Role.Button
+                                customActions = listOf(CustomAccessibilityAction(chooseLabel) { onChoose(); true })
+                            }
                         },
+                    horizontalArrangement = Arrangement.Center,
                 ) {
-                    Text("💬", style = style.copy(fontSize = FamSize.Lead))
+                    Text(mine ?: "♡", style = style.copy(fontSize = FamSize.Title))
                     if (!iconsOnly) {
                         Spacer(Modifier.width(6.dp))
-                        Text(commentLabel, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(likeLabel, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
+                if (comment != null) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.Center,
+                        modifier = Modifier
+                            .heightIn(min = 56.dp)
+                            .widthIn(min = 56.dp)
+                            .clip(FamGazetteShapes.Button)
+                            .clickable(role = Role.Button, onClick = comment)
+                            .padding(horizontal = 10.dp)
+                            .clearAndSetSemantics {
+                                contentDescription = commentLabel
+                                role = Role.Button
+                            },
+                    ) {
+                        Text("💬", style = style.copy(fontSize = FamSize.Lead))
+                        if (!iconsOnly) {
+                            Spacer(Modifier.width(6.dp))
+                            Text(commentLabel, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                if (summary.isNotEmpty() && !summaryAbove) summaryPill()
             }
-            Spacer(Modifier.weight(1f))
-            if (summary.isNotEmpty() && !summaryAbove) summaryPill()
         }
     }
 }
