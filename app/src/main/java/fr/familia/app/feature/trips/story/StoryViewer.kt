@@ -290,7 +290,15 @@ fun StoryViewerContent(
                         ),
                     ),
             )
-            Column(Modifier.fillMaxWidth().statusBarsPadding().padding(start = 12.dp, end = 8.dp, top = 12.dp)) {
+            // AUDIT-29 (VOB-08): a veil of its own under the bars and the header, dark down to the date line
+            // (2,6:1 on a light photo before), then clear in its last 32 dp.
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .background(Brush.verticalGradient(0f to Shade.copy(alpha = 0.6f), 0.8f to Shade.copy(alpha = 0.55f), 1f to Color.Transparent))
+                    .statusBarsPadding()
+                    .padding(start = 12.dp, end = 8.dp, top = 12.dp, bottom = 32.dp),
+            ) {
                 StoryBars(pages, at, progress, Modifier.padding(end = 4.dp))
                 StoryViewerHeader(shown, showMute = element is StoryElement.Video, muted = muted, onMute = { muted = !muted }, onClose = close)
             }
@@ -368,7 +376,7 @@ private fun StoryViewerHeader(shown: StoryShown, showMute: Boolean, muted: Boole
             )
             Text(
                 frenchDate(shown.day, "EEE d MMMM") + " · " + pluralStringResource(R.plurals.story_viewer_elements, shown.size, shown.size),
-                color = Color.White.copy(alpha = 0.85f),
+                color = Color.White,
                 fontSize = FamSize.Note,
                 lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold,

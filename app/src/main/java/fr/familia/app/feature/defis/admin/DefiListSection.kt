@@ -1,5 +1,6 @@
 package fr.familia.app.feature.defis.admin
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
@@ -244,7 +245,8 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
             }
         }
         if (sections.done.isNotEmpty()) {
-            Block(Modifier.alpha(0.7f)) {
+            // AUDIT-29 (CAD-25): no more opacity on the whole block (its grey line fell to 3,4:1); full inks, the emoji alone greyed.
+            Block {
                 SectionLabel(stringResource(R.string.defis_admin_done))
                 Spacer(Modifier.height(8.dp))
                 sections.done.forEach { item ->
@@ -253,14 +255,14 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                     ) {
-                        Text(item.draft.emoji, fontSize = FamSize.Large)
+                        Text(item.draft.emoji, fontSize = FamSize.Large, modifier = Modifier.alpha(0.6f))
                         Column(Modifier.weight(1f)) {
-                            Text(item.draft.title, style = MaterialTheme.typography.titleSmall)
+                            Text(item.draft.title, style = MaterialTheme.typography.titleSmall, color = Fam.Ink)
                             item.proposedMonth?.let {
                                 Text(
                                     stringResource(R.string.defis_admin_done_month, it.defiLabel()),
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    color = Fam.InkSoft,
                                 )
                             }
                         }

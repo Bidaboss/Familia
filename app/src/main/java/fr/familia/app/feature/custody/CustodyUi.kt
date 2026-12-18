@@ -1,5 +1,6 @@
 package fr.familia.app.feature.custody
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -233,7 +234,8 @@ fun CustodyDaysRow(custody: Custody, dates: List<LocalDate>, today: LocalDate, n
                     .heightIn(min = 60.dp)
                     .clip(shape)
                     .background(if (with) CustodyGold else Color.White)
-                    .then(if (date == today) Modifier.border(2.dp, GlassColors.Coral, shape) else Modifier)
+                    // AUDIT-29 (PLA-32): the ring of today in the accent, 5,1:1 on white (2,0:1 in coral).
+                    .then(if (date == today) Modifier.border(2.dp, Fam.Accent, shape) else Modifier)
                     .semantics { contentDescription = spoken }
                     .padding(vertical = 6.dp),
             ) {

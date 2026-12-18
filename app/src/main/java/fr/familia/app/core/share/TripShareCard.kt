@@ -5,14 +5,12 @@ import android.graphics.Bitmap
 import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.DashPathEffect
-import android.graphics.LinearGradient
 import android.graphics.Matrix
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
-import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
@@ -40,6 +38,9 @@ private const val BLUE = 0xFFDDEFF7.toInt()
 private const val SEA = 0xFF7FB6D6.toInt()
 private const val LAND = 0xFFCFE6C8.toInt()
 private const val RUST = 0xFFB5541C.toInt()
+
+/** The logo on the blue of B (AUDIT-29, TRA-04): a deep rust, 5,9:1 on the blue (4,2:1 with RUST). */
+private const val RUST_DEEP = 0xFF9A3C17.toInt()
 
 private const val SIDE = 24f
 private const val TEXT_BOTTOM = 62f
@@ -76,12 +77,16 @@ internal fun drawTripShareCard(context: Context, content: ShareContent, tag: Str
     val fraunces = ResourcesCompat.getFont(context, R.font.fraunces) ?: Typeface.SERIF
     val onPhoto = photo != null
 
+    val texts = tripTexts(content, nunito, fraunces, onPhoto)
     if (onPhoto) {
-        // The veil: almost clear down to a third, then dark blue-grey at the bottom.
-        val veil = LinearGradient(0f, 0f, 0f, 340f, intArrayOf(0x0D000000, 0x0D000000, 0xC7141E28.toInt()), floatArrayOf(0f, 0.35f, 1f), Shader.TileMode.CLAMP)
-        canvas.drawRect(0f, 0f, 340f, 340f, Paint().apply { shader = veil })
+        // AUDIT-29 (TRA-04): the veil is dark from just above the title down to the foot, whatever the photo.
+        drawTextVeil(canvas, 0f, 340f, from = texts.top - 48f, to = texts.top - 4f, bottom = 340f, alpha = 0.6f)
     } else {
+        // The globe a little smaller and higher, so that a title on two lines never runs over it.
+        canvas.save()
+        canvas.scale(GLOBE_SCALE, GLOBE_SCALE, 170f, 38f)
         drawGlobe(canvas)
+        canvas.restore()
     }
 
     // The kind, top left.
@@ -92,7 +97,7 @@ internal fun drawTripShareCard(context: Context, content: ShareContent, tag: Str
     val pillHeight = lineHeight(label) + 8f * 2
     val pillBottom = 340f - FOOT_BOTTOM
     drawPill(canvas, context.getString(R.string.share_trip_card_open), label, left = SIDE, top = pillBottom - pillHeight, padX = 15f, padY = 8f, fill = if (onPhoto) CREAM else WHITE)
-    val logo = heavy(fraunces, 22f, if (onPhoto) WHITE else RUST).apply { textAlign = Paint.Align.RIGHT }
+    val logo = heavy(fraunces, 22f, if (onPhoto) WHITE else RUST_DEEP).apply { textAlign = Paint.Align.RIGHT }
     val centre = pillBottom - pillHeight / 2
     canvas.drawText(
         context.getString(R.string.share_card_brand, context.getString(R.string.app_name)),
@@ -101,35 +106,36 @@ internal fun drawTripShareCard(context: Context, content: ShareContent, tag: Str
         logo,
     )
 
-    drawTexts(canvas, content, nunito, fraunces, onPhoto)
+    texts.draw(canvas)
     canvas.restore()
     return bitmap
 }
 
-/** The title on two lines at most, then « … »; the dates on one line under it, just above the foot. */
-private fun drawTexts(canvas: Canvas, content: ShareContent, nunito: Typeface, fraunces: Typeface, onPhoto: Boolean) {
+/** The globe of B drawn at this scale, from the top of the image: its bottom at 182, above any title. */
+private const val GLOBE_SCALE = 0.88f
+
+/** The title laid out above the dates; [top] is the top of the title, where the veil starts. */
+private class TripTexts(val title: StaticLayout, val top: Float, val dates: String?, val datesPaint: TextPaint, val datesBaseline: Float) {
+    fun draw(canvas: Canvas) {
+        if (dates != null) canvas.drawText(dates, SIDE, datesBaseline, datesPaint)
+        canvas.save()
+        canvas.translate(SIDE, top)
+        title.draw(canvas)
+        canvas.restore()
+    }
+}
+
+/** The title on two lines at most, cut after a whole word (AUDIT-29); the dates on one line under it, just above the foot. */
+private fun tripTexts(content: ShareContent, nunito: Typeface, fraunces: Typeface, onPhoto: Boolean): TripTexts {
     val width = 340f - 2 * SIDE
     val dates = heavy(nunito, 15f, if (onPhoto) WHITE else INK_SOFT, weight = 700)
     val datesBottom = 340f - TEXT_BOTTOM
     val datesText = content.lines.firstOrNull { it.isNotBlank() }
-    if (datesText != null) {
-        val shown = TextUtils.ellipsize(datesText, dates, width, TextUtils.TruncateAt.END).toString()
-        canvas.drawText(shown, SIDE, datesBottom - dates.fontMetrics.descent, dates)
-    }
+    val shown = datesText?.let { TextUtils.ellipsize(it, dates, width, TextUtils.TruncateAt.END).toString() }
     val titleBottom = if (datesText != null) datesBottom - lineHeight(dates) - 8f else datesBottom
     val title = heavy(fraunces, 30f, if (onPhoto) WHITE else INK)
-    val natural = lineHeight(title)
-    val layout = StaticLayout.Builder.obtain(content.title, 0, content.title.length, title, width.toInt())
-        .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-        .setMaxLines(2)
-        .setEllipsize(TextUtils.TruncateAt.END)
-        .setIncludePad(false)
-        .setLineSpacing(0f, 30f * 1.05f / natural)
-        .build()
-    canvas.save()
-    canvas.translate(SIDE, titleBottom - layout.height)
-    layout.draw(canvas)
-    canvas.restore()
+    val layout = wordLayout(content.title, title, width.toInt(), 2, 30f * 1.05f)
+    return TripTexts(layout, titleBottom - layout.height, shown, dates, datesBottom - dates.fontMetrics.descent)
 }
 
 /** The globe of B, as the mock-up draws it: the sea, two lands, a dotted route and three rounds. */

@@ -172,8 +172,8 @@ internal fun ManualTripCard(
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text(label, fontWeight = FontWeight.ExtraBold, color = CarnetColors.Coral)
-                    Icon(if (open) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown, contentDescription = null, tint = CarnetColors.Coral, modifier = Modifier.size(20.dp))
+                    Text(label, fontWeight = FontWeight.ExtraBold, color = CarnetColors.CoralText)
+                    Icon(if (open) Icons.Outlined.KeyboardArrowUp else Icons.Outlined.KeyboardArrowDown, contentDescription = null, tint = CarnetColors.CoralText, modifier = Modifier.size(20.dp))
                 }
             }
         }
