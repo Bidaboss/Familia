@@ -47,7 +47,7 @@ import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.feature.home.MyDayLine
 import fr.familia.app.feature.members.photo.MemberPhotoEditor
 
-/** The state of « Mes premiers pas » and its gestures, shared by the card and the line of the banner. */
+/** The state of « Mes premiers pas » and its gestures, for the line of the banner. */
 private class FirstStepsHome(val card: FirstStepsCard, val onPhoto: () -> Unit, val viewModel: FirstStepsViewModel)
 
 /**
@@ -91,31 +91,6 @@ private fun rememberFirstStepsHome(container: AppContainer?, currentMember: Memb
     // Null when there is nothing to show, so the Accueil keeps no empty block.
     val shown = card ?: return null
     return FirstStepsHome(shown, onPhoto = { framing = true }, viewModel)
-}
-
-/**
- * « Mes premiers pas » on the Accueil (récit 61):
- * the card to place, or null when there is nothing to show, or in « Voir comme ». [onOpenTastes] opens
- * my profile, where « Goûts et passions » is filled; [onOpenGoodNews] the feed of the good news.
- */
-@Composable
-fun rememberFirstSteps(
-    container: AppContainer?,
-    currentMember: Member,
-    onOpenTastes: () -> Unit,
-    onOpenGoodNews: () -> Unit,
-): (@Composable () -> Unit)? {
-    val home = rememberFirstStepsHome(container, currentMember) ?: return null
-    return {
-        FirstStepsCardContent(
-            card = home.card,
-            onPhoto = home.onPhoto,
-            onTastes = onOpenTastes,
-            onReaction = onOpenGoodNews,
-            onLater = home.viewModel::later,
-            onDismiss = home.viewModel::dismiss,
-        )
-    }
 }
 
 /**

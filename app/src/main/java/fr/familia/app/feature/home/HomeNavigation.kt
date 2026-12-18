@@ -6,12 +6,10 @@ import androidx.navigation.compose.composable
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.wishesListId
-import fr.familia.app.core.navigation.AllFamiliaDestination
 import fr.familia.app.core.navigation.ChallengesDestination
 import fr.familia.app.core.navigation.EventDetailDestination
 import fr.familia.app.core.navigation.GiftListDestination
 import fr.familia.app.core.navigation.GoodNewsDetailDestination
-import fr.familia.app.core.navigation.GoodNewsEditDestination
 import fr.familia.app.core.navigation.GoodNewsFeedDestination
 import fr.familia.app.core.navigation.HomeRoute as HomeTabRoute
 import fr.familia.app.core.navigation.JoinMeDestination
@@ -84,7 +82,6 @@ fun NavGraphBuilder.homeGraph(
             ),
             onOpenGoodNewsFeed = { navController.navigate(GoodNewsFeedDestination) },
             onOpenGoodNews = { id -> navController.navigate(GoodNewsDetailDestination(id)) },
-            onPublishGoodNews = { navController.navigate(GoodNewsEditDestination()) },
             onPublishPost = onPublishPost,
             onEditPost = onEditPost,
             onOpenWhoIsIt = { id -> navController.navigate(WhoIsItPostDestination(id)) },
@@ -92,7 +89,6 @@ fun NavGraphBuilder.homeGraph(
             onJoinMe = { navController.navigate(JoinMeDestination) { launchSingleTop = true } },
             onJoinChallenge = onJoinChallenge,
             onOpenRecipe = { id -> navController.navigate(RecipeDetailDestination(id)) },
-            onOpenAll = { navController.navigate(AllFamiliaDestination) { launchSingleTop = true } },
             onOpenChallenges = { navController.navigate(ChallengesDestination) { launchSingleTop = true } },
             onOpenYear = { year -> navController.navigate(YearInReviewDestination(year)) { launchSingleTop = true } },
             onOpenMyProfile = { navController.navigate(MemberProfileDestination(currentMember.id)) { launchSingleTop = true } },
