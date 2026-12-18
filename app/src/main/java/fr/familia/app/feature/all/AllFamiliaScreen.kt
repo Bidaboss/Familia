@@ -55,8 +55,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.ui.layout.Layout
@@ -137,6 +137,9 @@ fun filterModules(modules: List<Pair<AllModule, String>>, query: String): List<A
 private fun plain(text: String): String =
     Normalizer.normalize(text, Normalizer.Form.NFD).replace(Regex("\\p{M}"), "").lowercase(Locale.FRANCE)
 
+/** Under this width, the tiles of a line of 2 take a smaller round and name (ACC-01). */
+private val NARROW_TILES = 380.dp
+
 /** How many tiles a line holds: 2, then 1 at full width from a text at 130 % (refonte en tuiles, 01/12). */
 fun modulesPerLine(fontScale: Float): Int = if (fontScale >= LARGE_TEXT_SCALE) 1 else 2
 
@@ -179,6 +182,7 @@ fun AllFamiliaScreen(modules: List<AllModule>, onBack: () -> Unit) {
                     // l'admin le 05/12, spec tout-familia/etirement). Small phone or text at 130 %: no stretch,
                     // the screen scrolls as before.
                     val stretch = perLine == 2 && maxHeight >= STRETCH_FROM
+                    val narrow = perLine == 2 && maxWidth < NARROW_TILES
                     val viewport = maxHeight - 24.dp
                     StretchColumn(
                         minHeight = if (stretch) viewport else 0.dp,
@@ -240,7 +244,7 @@ fun AllFamiliaScreen(modules: List<AllModule>, onBack: () -> Unit) {
                                     ) {
                                         // A tile alone on its line (« Qui est-ce ? » of the 3 of « Se souvenir ») takes the
                                         // whole width, so the grid of 9 has no hole (récit 143).
-                                        row.forEach { module -> ModuleTile(module, large = stretch, modifier = Modifier.weight(1f).fillMaxHeight()) }
+                                        row.forEach { module -> ModuleTile(module, large = stretch, narrow = narrow, modifier = Modifier.weight(1f).fillMaxHeight()) }
                                     }
                                 }
                             }
@@ -313,43 +317,55 @@ private val TileName = Color(0xFF3A2A1A)
 private val TilePhrase = Color(0xFF6B5D4E)
 
 @Composable
-private fun ModuleTile(module: AllModule, large: Boolean, modifier: Modifier) {
+private fun ModuleTile(module: AllModule, large: Boolean, narrow: Boolean, modifier: Modifier) {
     val news = if (module.badge > 0) pluralStringResource(R.plurals.home_r1_all_news, module.badge, module.badge) else null
     // The badge leans out of the corner of the tile, so it sits outside its clip.
     Box(modifier) {
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier
-                .fillMaxSize()
-                .heightIn(min = 76.dp)
-                .clip(RoundedCornerShape(22.dp))
-                .background(TileCream)
-                .clickable(role = Role.Button, onClick = module.onOpen)
-                // TalkBack reads « Sondages, Une date, un choix, un coup de main, 1 nouveauté »: emoji and badge are decorative.
-                .semantics(mergeDescendants = true) { if (news != null) stateDescription = news }
-                .padding(horizontal = 10.dp, vertical = if (large) 10.dp else 8.dp),
-        ) {
-            // On a tall phone: a round of 52 and a name of 16 sp (spec du 05/12).
-            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(if (large) 52.dp else 46.dp).clip(CircleShape).background(module.family.round)) {
-                ModuleEmoji(module.spec.emoji, size = if (large) 26.sp else if (module.spec.double) 22.sp else 23.sp, double = module.spec.double)
+        // On a tall phone: a round of 52 and a name of 16 sp (spec du 05/12). On a phone under 380 dp,
+        // the round goes above the name, which then has the whole tile, so that « Sondages » keeps its
+        // letters together (AUDIT-25, ACC-01). Sizes of FamSize, line heights of the theme (REG-27).
+        val round: @Composable () -> Unit = {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(if (large) 52.dp else if (narrow) 40.dp else 46.dp).clip(CircleShape).background(module.family.round)) {
+                ModuleEmoji(module.spec.emoji, size = if (large) FamSize.Large else FamSize.Figure, double = module.spec.double)
             }
-            Column(Modifier.padding(start = if (large) 10.dp else 9.dp).weight(1f)) {
+        }
+        val texts: @Composable (Modifier) -> Unit = { textModifier ->
+            Column(textModifier) {
                 Text(
                     stringResource(module.spec.labelRes),
-                    fontSize = if (large) 16.sp else 14.5.sp,
-                    lineHeight = if (large) 19.sp else 16.sp,
+                    fontSize = if (large) FamSize.Body else FamSize.Text,
                     fontWeight = FontWeight.ExtraBold,
                     color = TileName,
+                    style = LocalTextStyle.current.copy(lineBreak = LineBreak.Heading),
                 )
                 // Never cut: 2 or 3 lines are fine.
                 Text(
                     stringResource(module.spec.phraseRes),
                     fontSize = FamSize.Note,
-                    lineHeight = 17.sp,
                     fontWeight = FontWeight.Bold,
                     color = TilePhrase,
                     modifier = Modifier.padding(top = 2.dp),
                 )
+            }
+        }
+        val tile = Modifier
+            .fillMaxSize()
+            .heightIn(min = 76.dp)
+            .clip(RoundedCornerShape(22.dp))
+            .background(TileCream)
+            .clickable(role = Role.Button, onClick = module.onOpen)
+            // TalkBack reads « Sondages, Une date, un choix, un coup de main, 1 nouveauté »: emoji and badge are decorative.
+            .semantics(mergeDescendants = true) { if (news != null) stateDescription = news }
+            .padding(horizontal = 10.dp, vertical = if (large) 10.dp else 8.dp)
+        if (narrow) {
+            Column(tile) {
+                round()
+                texts(Modifier.fillMaxWidth().padding(top = 6.dp))
+            }
+        } else {
+            Row(tile, verticalAlignment = Alignment.CenterVertically) {
+                round()
+                texts(Modifier.padding(start = 10.dp).weight(1f))
             }
         }
         if (module.badge > 0) {

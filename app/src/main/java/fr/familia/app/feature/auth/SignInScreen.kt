@@ -20,11 +20,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import fr.familia.app.BuildConfig
 import fr.familia.app.R
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FormSubmitButton
@@ -83,7 +86,18 @@ fun SignInScreen(
                     )
                     when (state) {
                         is SessionUiState.NotAMember -> {
-                            Message(stringResource(R.string.sign_in_not_a_member, state.email), isError = true)
+                            // A title, the address alone on its line, then what to do, on the left (AUDIT-25, REG-23).
+                            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    stringResource(R.string.sign_in_not_a_member_title),
+                                    fontSize = FamSize.Title,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    color = GlassColors.Danger,
+                                    modifier = Modifier.semantics { heading() },
+                                )
+                                Text(state.email, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = GlassColors.Brown)
+                                Text(stringResource(R.string.sign_in_not_a_member), style = MaterialTheme.typography.bodyLarge, color = GlassColors.Brown)
+                            }
                             GlassButton(
                                 stringResource(R.string.sign_in_use_another_account),
                                 onClick = onUseAnotherAccountClick,
