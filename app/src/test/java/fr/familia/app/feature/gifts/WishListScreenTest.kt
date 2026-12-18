@@ -120,7 +120,7 @@ class WishListScreenTest {
         assertEquals(1, count("Ses envies"))
         assertEquals(1, count("Liste créée par Adult1 depuis sa fiche. Adult1 ne voit pas qui réserve."))
         assertEquals(1, count("Libre · nouveau"))
-        assertEquals(1, count("Tu t'en occupes"))
+        assertEquals(1, count("Tu t’en occupes"))
         // No more « Tailles et goûts » here, nor a floating « Ajouter » (correctif E3).
         assertEquals(0, count("Tailles et goûts"))
         assertEquals(0, count("+ Ajouter une envie"))
@@ -160,7 +160,7 @@ class WishListScreenTest {
         }
         assertEquals(1, count("Modifier"))
         compose.onNodeWithText("Retirer").performClick()
-        assertEquals(1, count("Elle disparaît de la liste de Adult1, pour toute la famille."))
+        assertEquals(1, count("Elle disparaît de la liste d’Adult1, pour toute la famille."))
         assertTrue(removed.isEmpty())
         compose.onNodeWithText("Retirer l’envie").performClick()
         assertEquals(listOf("livre"), removed)

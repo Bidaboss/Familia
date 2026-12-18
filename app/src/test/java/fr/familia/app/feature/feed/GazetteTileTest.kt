@@ -59,7 +59,7 @@ class GazetteTileTest {
                         onOpen = {},
                         foot = {
                             GazetteMemberFoot(
-                                mine = null, likeLabel = "J'aime", spoken = "J'aime", readOnly = false, comment = {},
+                                mine = null, likeLabel = "J’aime", spoken = "J’aime", readOnly = false, comment = {},
                                 reactions = listOf("❤️", "😮"), reactionCount = 4, commentCount = 2,
                                 onLike = onLike, onChoose = {}, onWho = onWho,
                             )

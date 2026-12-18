@@ -127,7 +127,7 @@ class GiftsDemoJourneyTest {
         waitForText("Je le prends")
         // The button may lie under the fold of the half-open sheet: take it as the button does.
         giver.take(store.itemsOf(wishes).single().id)
-        waitForText("Tu l'as réservé")
+        waitForText("Tu l’as réservé")
         assertEquals(ClaimType.Solo, store.claimsOf(wishes).single().type)
     }
 

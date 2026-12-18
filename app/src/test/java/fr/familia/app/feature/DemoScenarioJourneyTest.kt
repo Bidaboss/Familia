@@ -232,7 +232,7 @@ class DemoScenarioJourneyTest {
         assertEquals(news.photoPath(news.photoIds.single()), uploader.sent.single().second)
         // Back on the feed, where it shows once.
         waitForText("Joyeux anniversaire !")
-        assertEquals(1, compose.onAllNodesWithText("Joyeux anniversaire\u202F!").fetchSemanticsNodes().size)
+        assertEquals(1, compose.onAllNodesWithText("Joyeux anniversaire !").fetchSemanticsNodes().size)
     }
 
     // --- Les photos: the album of the meal, then « Lancer le diaporama ».

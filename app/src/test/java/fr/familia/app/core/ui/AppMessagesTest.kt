@@ -46,14 +46,14 @@ class AppMessagesTest {
         compose.waitForIdle()
         compose.runOnIdle { AppMessages.say("C'est enregistré") }
         compose.waitForIdle()
-        compose.runOnIdle { assertEquals("C'est enregistré", app.currentSnackbarData?.visuals?.message) }
+        compose.runOnIdle { assertEquals("C’est enregistré", app.currentSnackbarData?.visuals?.message) }
     }
 
     @Test
     fun `a full-screen window shows its message over it`() {
         compose.setContent { FamiliaTheme { WithMessages { } } }
         compose.runOnIdle { AppMessages.say("Le partage n'a pas marché") }
-        compose.onNodeWithText("Le partage n’a pas marché").assertIsDisplayed()
+        compose.onNodeWithText("Le partage n'a pas marché").assertIsDisplayed()
     }
 
     @Test

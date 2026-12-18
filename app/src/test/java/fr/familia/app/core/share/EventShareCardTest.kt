@@ -41,9 +41,9 @@ class EventShareCardTest {
 
     @Test
     fun `de is elided before a vowel or an h`() {
-        assertEquals("Anniversaire d'Inès", birthdayTitle(context, "Inès"))
-        assertEquals("Anniversaire d'Hugo", birthdayTitle(context, "Hugo"))
-        assertEquals("Anniversaire d'Élise", birthdayTitle(context, "Élise"))
+        assertEquals("Anniversaire d’Inès", birthdayTitle(context, "Inès"))
+        assertEquals("Anniversaire d’Hugo", birthdayTitle(context, "Hugo"))
+        assertEquals("Anniversaire d’Élise", birthdayTitle(context, "Élise"))
         assertEquals("Anniversaire de Noé", birthdayTitle(context, "Noé"))
         assertFalse(elides(""))
     }
@@ -52,8 +52,8 @@ class EventShareCardTest {
     fun `an event shows its hour and its place under the title, and the text does not change`() {
         val content = eventShare(context, event("Judo de Noé", LocalTime.of(14, 0), "Gymnase Jean-Moulin"), LocalDate.of(2026, 12, 1))
         assertEquals(LocalDate.of(2026, 12, 2), content.festiveDate)
-        assertEquals(listOf("🕑 14 h 00", "📍 Gymnase Jean-Moulin"), content.lines)
-        assertTrue(content.text.startsWith("Judo de Noé, mercredi 2 décembre à 14 h 00, Gymnase Jean-Moulin."))
+        assertEquals(listOf("🕑 14 h", "📍 Gymnase Jean-Moulin"), content.lines)
+        assertTrue(content.text.startsWith("Judo de Noé, mercredi 2 décembre à 14 h, Gymnase Jean-Moulin."))
         assertFalse(content.text.contains("note"))
         assertEquals("https://familia-93286.web.app/o/event/e1", content.link)
     }

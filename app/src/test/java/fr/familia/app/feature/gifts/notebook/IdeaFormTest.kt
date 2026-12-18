@@ -116,7 +116,7 @@ class IdeaFormTest {
         )
         compose.setContent { FamiliaTheme { NotebookIdeaScreen(state, {}, {}, {}, {}) } }
         assertEquals(1, count("Photo (facultative)"))
-        assertEquals(1, count("Ta photo remplace l'image du lien."))
+        assertEquals(1, count("Ta photo remplace l’image du lien."))
         assertEquals(1, count("Retirer"))
     }
 
@@ -136,9 +136,9 @@ class IdeaFormTest {
         assertEquals(1, count("Une idée pour Adult2"))
         assertEquals(1, count("Toi seul·e verras cette idée. Adult2 et les autres ne la voient pas."))
         assertEquals(1, count("Lien du cadeau"))
-        assertEquals(1, count("Où trouver le cadeau ?"))
+        assertEquals(1, count("Où trouver le cadeau\u202F?"))
         assertEquals(1, count("Note pour moi"))
-        assertEquals(1, count("Enregistrer l'idée"))
+        assertEquals(1, count("Enregistrer l’idée"))
         assertEquals(0, count("Pour qui"))
         assertEquals(0, count("Où en est-il"))
     }
@@ -146,7 +146,7 @@ class IdeaFormTest {
     @Test
     fun `from a surprise, mine until I add it`() {
         compose.setContent { FamiliaTheme { NotebookIdeaScreen(fromMember(surprise = true), {}, {}, {}, {}) } }
-        assertEquals(1, count("tant que tu ne l'ajoutes pas à la surprise. Adult2 ne la voit jamais."))
+        assertEquals(1, count("tant que tu ne l’ajoutes pas à la surprise. Adult2 ne la voit jamais."))
     }
 
     @Test

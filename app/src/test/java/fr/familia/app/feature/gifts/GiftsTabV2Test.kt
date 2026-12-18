@@ -114,8 +114,8 @@ class GiftsTabV2Test {
             wishPreviews = mapOf("wishes-admin1" to WishPreview(6, listOf("Un livre"))),
         )
         show(state)
-        assertEquals(1, count("6 envies"))
-        assertTrue(count("Pas encore d'envie") > 0)
+        assertEquals(1, count("6\u00A0envies"))
+        assertTrue(count("Pas encore d’envie") > 0)
         assertEquals(0, count("idée"))
         assertEquals(0, count("réserv"))
         assertEquals(0, count("Réserv"))
@@ -133,7 +133,7 @@ class GiftsTabV2Test {
             newWishes = mapOf("wishes-admin1" to 2),
         )
         show(state)
-        assertEquals(1, count("2 nouvelles"))
+        assertEquals(1, count("2\u00A0nouvelles"))
         assertEquals(1, count("nouvelle"))
     }
 
@@ -142,7 +142,7 @@ class GiftsTabV2Test {
         val lists = mutableListOf<String>()
         show(stateFor("adult1"), onOpenList = { lists += it })
         assertEquals(1, count("Bientôt"))
-        assertEquals(1, count("dans 9 jours"))
+        assertEquals(1, count("dans 9\u00A0jours"))
         compose.onNodeWithText("dans 9\u00A0jours").performClick()
         compose.waitForIdle()
         assertEquals(listOf("wishes-adult2"), lists)
@@ -158,9 +158,9 @@ class GiftsTabV2Test {
     fun `a surprise in progress leads the tab, with « Préparer une surprise » in the same bar`() {
         val opened = mutableListOf<String>()
         show(stateFor("adult1").copy(surprisePreparedFor = setOf("adult2")), onOpenList = { opened += it })
-        assertEquals(1, count("1 surprise en préparation"))
+        assertEquals(1, count("1\u00A0surprise en préparation"))
         assertEquals(1, count("Préparer une surprise"))
-        assertTrue(top("1 surprise en préparation") < top("Mes envies"))
+        assertTrue(top("1\u00A0surprise en préparation") < top("Mes envies"))
         compose.onNodeWithText("1\u00A0surprise en préparation").performClick()
         compose.waitForIdle()
         assertEquals(listOf("ideas-adult2"), opened)
