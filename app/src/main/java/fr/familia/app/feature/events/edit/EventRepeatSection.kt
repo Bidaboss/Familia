@@ -131,7 +131,7 @@ internal fun RepeatSection(
     if (picking && date != null) {
         FamConfirmDialog(
             title = stringResource(R.string.event_repeat),
-            confirm = stringResource(R.string.action_ok),
+            confirm = stringResource(R.string.action_close),
             dismiss = null,
             onConfirm = { picking = false },
             onDismiss = { picking = false },

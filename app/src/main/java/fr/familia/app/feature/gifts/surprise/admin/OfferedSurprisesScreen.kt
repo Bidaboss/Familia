@@ -128,7 +128,7 @@ fun OfferedSurprisesScreen(
             onDismissRequest = onFailureShown,
             text = { Text(stringResource(R.string.offered_surprises_failed)) },
             confirmButton = {
-                FamDialogButton(stringResource(R.string.action_ok), onClick = onFailureShown, strong = true)
+                FamDialogButton(stringResource(R.string.action_close), onClick = onFailureShown, strong = true)
             },
         )
     }

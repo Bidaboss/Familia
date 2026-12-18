@@ -35,4 +35,8 @@
     <string name="dialog_delete_album">Supprimer l\'album</string>
     <string name="dialog_delete_capsule">Supprimer la capsule</string>
     <string name="dialog_remove_recipe">Retirer la recette</string>
+    <string name="dialog_remove_link">Retirer le lien</string>
+    <string name="dialog_delete_family">Supprimer la famille</string>
+    <string name="dialog_delete_expense">Supprimer la dépense</string>
+    <string name="dialog_delete_feedback">Supprimer le message</string>
 </resources>

@@ -162,7 +162,7 @@ fun MembersScreen(
             text = { Text(stringResource(R.string.household_rename_failed_body)) },
             confirmButton = {
                 TextButton(onClick = onRenameFailureShown, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_ok))
+                    Text(stringResource(R.string.action_close))
                 }
             },
         )

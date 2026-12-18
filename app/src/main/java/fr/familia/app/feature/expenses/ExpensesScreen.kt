@@ -1,5 +1,6 @@
 package fr.familia.app.feature.expenses
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.Context
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -22,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CurrencyExchange
 import androidx.compose.material.icons.outlined.Payments
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.DropdownMenuItem
@@ -268,20 +267,12 @@ private fun Content(
         SharesDialog(state.shareGroups, state.sharesByHousehold, onSave = actions.onSaveShares, onDismiss = { editShares = false })
     }
     if (actions != null && confirmClose) {
-        AlertDialog(
-            onDismissRequest = { confirmClose = false },
-            title = { Text(stringResource(R.string.expenses_close_title)) },
-            text = { Text(stringResource(R.string.expenses_close_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirmClose = false; actions.onSetClosed(true) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.expenses_close))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmClose = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.expenses_close_title),
+            body = stringResource(R.string.expenses_close_body),
+            confirm = stringResource(R.string.expenses_close),
+            onConfirm = { confirmClose = false; actions.onSetClosed(true) },
+            onDismiss = { confirmClose = false },
         )
     }
 }
@@ -295,10 +286,13 @@ private fun SharesDialog(groups: List<ShareGroup>, byHousehold: Boolean, onSave:
     var typed by rememberSaveable { mutableStateOf(groups.flatMap { it.people }.associate { it.id to shareText(it.shares) }) }
     val sums = groups.associate { g -> g.householdId to g.people.map { parsePersonShare(typed[it.id].orEmpty()) } }
     val allValid = sums.values.all { values -> values.all { it != null } && values.sumOf { it ?: 0.0 } >= SHARE_MIN }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.expenses_shares_title)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.expenses_shares_title),
+        confirm = stringResource(R.string.member_save),
+        confirmEnabled = allValid,
+        onConfirm = { if (onSave(typed)) onDismiss() },
+        onDismiss = onDismiss,
+        content = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.expenses_shares_body), style = MaterialTheme.typography.bodyMedium)
                 if (byHousehold) {
@@ -337,16 +331,6 @@ private fun SharesDialog(groups: List<ShareGroup>, byHousehold: Boolean, onSave:
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { if (onSave(typed)) onDismiss() },
-                enabled = allValid,
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.member_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }

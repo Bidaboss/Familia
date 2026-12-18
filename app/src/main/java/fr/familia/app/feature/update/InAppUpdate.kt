@@ -1,5 +1,6 @@
 package fr.familia.app.feature.update
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -235,20 +236,12 @@ fun InAppUpdateDialogs(
             text = { DownloadingContent(step.progress, family, me, photoRepository, onContinue = updater::continueInApp) },
             confirmButton = {},
         )
-        is UpdateStep.Failed -> AlertDialog(
-            onDismissRequest = updater::dismiss,
-            title = { Text(stringResource(R.string.update_failed_title)) },
-            text = { Text(stringResource(R.string.update_failed_body)) },
-            confirmButton = {
-                TextButton(onClick = { updater.openDrive(step.update) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.update_open_drive))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = updater::dismiss, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
+        is UpdateStep.Failed -> FamConfirmDialog(
+            title = stringResource(R.string.update_failed_title),
+            body = stringResource(R.string.update_failed_body),
+            confirm = stringResource(R.string.update_open_drive),
+            onConfirm = { updater.openDrive(step.update) },
+            onDismiss = updater::dismiss,
         )
     }
 }

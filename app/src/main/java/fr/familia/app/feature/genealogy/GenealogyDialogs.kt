@@ -1,5 +1,6 @@
 package fr.familia.app.feature.genealogy
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,12 +16,10 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,10 +52,12 @@ internal const val NEW_KIN = "__new__"
 @Composable
 internal fun WordDialog(person: TreePerson, current: String?, onSave: (String) -> Unit, onDismiss: () -> Unit) {
     var word by rememberSaveable { mutableStateOf(current.orEmpty()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.genealogy_word_title, person.firstName)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.genealogy_word_title, person.firstName),
+        confirm = stringResource(R.string.genealogy_save),
+        onConfirm = { onSave(word) },
+        onDismiss = onDismiss,
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.genealogy_word_help), style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
@@ -68,12 +69,6 @@ internal fun WordDialog(person: TreePerson, current: String?, onSave: (String) -
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-        },
-        confirmButton = {
-            TextButton(onClick = { onSave(word) }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.genealogy_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -100,10 +95,13 @@ internal fun LinkDialog(
         .sortedBy { it.firstName.lowercase() }
     // A person picked for one relation may not be offered for the next one.
     val picked = other?.takeIf { it == NEW_KIN || others.any { p -> p.id == it } }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.genealogy_link_title, person.firstName)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.genealogy_link_title, person.firstName),
+        confirm = stringResource(R.string.genealogy_link_confirm),
+        confirmEnabled = picked != null,
+        onConfirm = { picked?.let { onPick(relation, it) } },
+        onDismiss = onDismiss,
+        content = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Relation.entries.forEach { r ->
@@ -122,16 +120,6 @@ internal fun LinkDialog(
                 }
             }
         },
-        confirmButton = {
-            TextButton(
-                onClick = { picked?.let { onPick(relation, it) } },
-                enabled = picked != null,
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.genealogy_link_confirm)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-        },
     )
 }
 
@@ -149,23 +137,16 @@ internal fun PickPersonDialog(
 ) {
     var picked by rememberSaveable { mutableStateOf<String?>(null) }
     val label = rememberPickLabel(everyone, householdNames)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.genealogy_join_title)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(R.string.genealogy_join_title),
+        confirm = stringResource(R.string.genealogy_join_next),
+        confirmEnabled = picked != null,
+        onConfirm = { picked?.let(onPick) },
+        onDismiss = onDismiss,
+        content = {
             Column(Modifier.verticalScroll(rememberScrollState()).selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 people.forEach { p -> Choice(label(p), selected = picked == p.id) { picked = p.id } }
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = { picked?.let(onPick) },
-                enabled = picked != null,
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.genealogy_join_next)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
         },
     )
 }
@@ -218,10 +199,27 @@ internal fun KinDialog(kin: Kin?, onSave: (Kin, KinPhotoChange?) -> Unit, onDism
     val bornValue = Kin.parseDate(born)
     val diedValue = if (living) "" else Kin.parseDate(died)
     val valid = firstName.isNotBlank() && bornValue != null && diedValue != null
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(if (kin == null) R.string.genealogy_kin_add else R.string.genealogy_kin_edit)) },
-        text = {
+    FamConfirmDialog(
+        title = stringResource(if (kin == null) R.string.genealogy_kin_add else R.string.genealogy_kin_edit),
+        confirm = stringResource(R.string.genealogy_save),
+        confirmEnabled = valid,
+        onConfirm = {
+                    onSave(
+                        Kin(
+                            id = kin?.id.orEmpty(),
+                            firstName = firstName.trim(),
+                            lastName = lastName.trim().ifEmpty { null },
+                            living = living,
+                            born = bornValue?.ifEmpty { null },
+                            died = diedValue?.ifEmpty { null },
+                            note = note.trim().ifEmpty { null },
+                            householdId = kin?.householdId.orEmpty(),
+                        ),
+                        newPhoto?.let { KinPhotoChange.Set(it) } ?: KinPhotoChange.Remove.takeIf { photoRemoved && photo != null },
+                    )
+                },
+        onDismiss = onDismiss,
+        content = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = firstName,
@@ -261,30 +259,6 @@ internal fun KinDialog(kin: Kin?, onSave: (Kin, KinPhotoChange?) -> Unit, onDism
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-        },
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    onSave(
-                        Kin(
-                            id = kin?.id.orEmpty(),
-                            firstName = firstName.trim(),
-                            lastName = lastName.trim().ifEmpty { null },
-                            living = living,
-                            born = bornValue?.ifEmpty { null },
-                            died = diedValue?.ifEmpty { null },
-                            note = note.trim().ifEmpty { null },
-                            householdId = kin?.householdId.orEmpty(),
-                        ),
-                        newPhoto?.let { KinPhotoChange.Set(it) } ?: KinPhotoChange.Remove.takeIf { photoRemoved && photo != null },
-                    )
-                },
-                enabled = valid,
-                modifier = Modifier.heightIn(min = 56.dp),
-            ) { Text(stringResource(R.string.genealogy_save)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
         },
     )
     if (editingPhoto) {
@@ -343,35 +317,25 @@ private fun DateField(value: String, onValue: (String) -> Unit, label: Int, erro
 /** Taking a relative out of the tree takes their links too. */
 @Composable
 internal fun RemoveKinDialog(kin: Kin, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.genealogy_kin_remove_title, kin.firstName)) },
-        text = { Text(stringResource(R.string.genealogy_kin_remove_body)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.genealogy_kin_remove), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-        },
+    FamConfirmDialog(
+        title = stringResource(R.string.genealogy_kin_remove_title, kin.firstName),
+        body = stringResource(R.string.genealogy_kin_remove_body),
+        confirm = stringResource(R.string.genealogy_kin_remove),
+        danger = true,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
     )
 }
 
 /** Asked before a link leaves the tree: it goes for the whole family (relecture #125). */
 @Composable
 internal fun RemoveLinkDialog(firstName: String, otherName: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(R.string.genealogy_link_remove_title, firstName, otherName)) },
-        text = { Text(stringResource(R.string.genealogy_link_remove_body)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm, modifier = Modifier.heightIn(min = 56.dp)) {
-                Text(stringResource(R.string.genealogy_link_remove), color = MaterialTheme.colorScheme.error)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }
-        },
+    FamConfirmDialog(
+        title = stringResource(R.string.genealogy_link_remove_title, firstName, otherName),
+        body = stringResource(R.string.genealogy_link_remove_body),
+        confirm = stringResource(R.string.dialog_remove_link),
+        danger = true,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
     )
 }

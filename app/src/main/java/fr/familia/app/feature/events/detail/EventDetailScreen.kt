@@ -206,7 +206,7 @@ private fun Content(
     if (showAnswers) {
         FamConfirmDialog(
             title = stringResource(R.string.rsvp_answers_title),
-            confirm = stringResource(R.string.action_ok),
+            confirm = stringResource(R.string.action_close),
             dismiss = null,
             onConfirm = { showAnswers = false },
             onDismiss = { showAnswers = false },

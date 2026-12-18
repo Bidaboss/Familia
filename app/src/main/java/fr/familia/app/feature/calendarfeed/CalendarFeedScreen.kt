@@ -1,5 +1,6 @@
 package fr.familia.app.feature.calendarfeed
 
+import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
@@ -7,15 +8,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -231,37 +229,22 @@ fun CalendarFeedScreen(state: CalendarFeedState, busy: Boolean, onRenew: () -> U
         }
     }
     if (confirmRemove) {
-        AlertDialog(
-            onDismissRequest = { confirmRemove = false },
-            title = { Text(stringResource(R.string.calendar_feed_remove_confirm_title)) },
-            text = { Text(stringResource(R.string.calendar_feed_remove_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirmRemove = false; onRemove() }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.calendar_feed_remove), color = MaterialTheme.colorScheme.error)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmRemove = false }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.calendar_feed_remove_confirm_title),
+            body = stringResource(R.string.calendar_feed_remove_body),
+            confirm = stringResource(R.string.calendar_feed_remove),
+            danger = true,
+            onConfirm = { confirmRemove = false; onRemove() },
+            onDismiss = { confirmRemove = false },
         )
     }
     if (confirmRenew) {
-        AlertDialog(
-            onDismissRequest = { confirmRenew = false },
-            title = { Text(stringResource(R.string.calendar_feed_renew_confirm_title)) },
-            text = { Text(stringResource(R.string.calendar_feed_renew_confirm_body)) },
-            confirmButton = {
-                TextButton(onClick = { confirmRenew = false; onRenew() }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.calendar_feed_renew))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { confirmRenew = false }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
+        FamConfirmDialog(
+            title = stringResource(R.string.calendar_feed_renew_confirm_title),
+            body = stringResource(R.string.calendar_feed_renew_confirm_body),
+            confirm = stringResource(R.string.calendar_feed_renew),
+            onConfirm = { confirmRenew = false; onRenew() },
+            onDismiss = { confirmRenew = false },
         )
     }
 }
