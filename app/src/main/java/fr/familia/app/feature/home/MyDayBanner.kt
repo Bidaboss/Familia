@@ -143,32 +143,11 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
     val title = stringResource(R.string.home_photo_my_day)
     val said = if (count > 0) pluralStringResource(R.plurals.home_banner_count, count, count) else calm
     val state = stringResource(if (open) R.string.home_banner_unfolded else R.string.home_banner_folded)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 56.dp)
-            .clickable(onClick = onToggle)
-            .clearAndSetSemantics {
-                contentDescription = "$title, $said"
-                stateDescription = state
-                role = Role.Button
-                heading()
-            }
-            .padding(start = 16.dp, end = 8.dp),
-    ) {
-        Text("☀️", fontSize = FamSize.Title)
-        Text(
-            title,
-            color = BannerBrown,
-            fontSize = FamSize.Lead,
-            fontWeight = FontWeight.ExtraBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 10.dp),
-        )
+    val big = isLargeText()
+    // The count and « à répondre », beside the title, or on their own line in large text (AUDIT-25, ACC-03).
+    val saidPart = @Composable { start: androidx.compose.ui.unit.Dp, modifier: Modifier ->
         if (count > 0) {
-            CountBadge(count, Modifier.padding(start = 10.dp))
+            CountBadge(count, Modifier.padding(start = start))
             Text(
                 stringResource(R.string.home_banner_to_answer),
                 color = BannerSoft,
@@ -176,7 +155,7 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
                 fontWeight = FontWeight.Bold,
                 maxLines = usefulTextMaxLines(),
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 8.dp).weight(1f),
+                modifier = modifier.padding(start = 8.dp),
             )
         } else {
             Text(
@@ -186,10 +165,40 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
                 fontWeight = FontWeight.Bold,
                 maxLines = usefulTextMaxLines(),
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 10.dp).weight(1f),
+                modifier = modifier.padding(start = start),
             )
         }
-        Chevron(open, Modifier.padding(start = 8.dp))
+    }
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(onClick = onToggle)
+            .clearAndSetSemantics {
+                contentDescription = "$title, $said"
+                stateDescription = state
+                role = Role.Button
+                heading()
+            }
+            .padding(start = 16.dp, end = 8.dp, bottom = if (big) 8.dp else 0.dp),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Text("☀️", fontSize = FamSize.Title)
+            Text(
+                title,
+                color = BannerBrown,
+                fontSize = FamSize.Lead,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = usefulTextMaxLines(),
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 10.dp).then(if (big) Modifier.weight(1f) else Modifier),
+            )
+            if (!big) saidPart(10.dp, Modifier.weight(1f))
+            Chevron(open, Modifier.padding(start = 8.dp))
+        }
+        if (big) {
+            Row(verticalAlignment = Alignment.CenterVertically) { saidPart(0.dp, Modifier.weight(1f)) }
+        }
     }
 }
 
@@ -244,20 +253,11 @@ private fun BannerRow(line: MyDayLine) {
         }
         return
     }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-    ) {
-        Text(line.emoji, fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
-        Column(Modifier.padding(start = 12.dp).weight(1f)) {
-            Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = if (isLargeText()) 4 else 2, overflow = TextOverflow.Ellipsis)
-            line.detail?.let {
-                Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis)
-            }
-        }
+    val big = isLargeText()
+    val action = @Composable { modifier: Modifier ->
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier
+            modifier = modifier
                 .heightIn(min = 56.dp)
                 .clip(FamRadius.Circle)
                 .clickable(role = Role.Button, onClickLabel = line.title, onClick = line.onAction)
@@ -273,6 +273,20 @@ private fun BannerRow(line: MyDayLine) {
                 modifier = Modifier.clip(FamRadius.Circle).background(BannerBrown).padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
+    }
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Text(line.emoji, fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
+            Column(Modifier.padding(start = 12.dp).weight(1f)) {
+                Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = if (big) 4 else 2, overflow = TextOverflow.Ellipsis)
+                line.detail?.let {
+                    Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis)
+                }
+            }
+            if (!big) action(Modifier)
+        }
+        // In large text the button goes under, so the words keep the whole width (« Aujourd'h / ui »).
+        if (big) action(Modifier.padding(start = 32.dp))
     }
 }
 
