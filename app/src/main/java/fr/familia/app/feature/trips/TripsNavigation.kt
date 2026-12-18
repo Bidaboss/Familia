@@ -154,7 +154,7 @@ fun NavGraphBuilder.tripsGraph(
         val route = entry.toRoute<TripPlaceAddDestination>()
         // Retour du 02/12: a new excursion opens with the sheet pulled all the way up.
         val excursion = route.kind == TripPlaceKind.Excursion.name
-        TripScreenOverMap(container, route.tripId, focusId = route.stepId, startLevel = if (excursion) 2 else 1) {
+        TripScreenOverMap(container, route.tripId, focusId = route.stepId, startLevel = if (excursion) 2 else null) {
             PlaceEditRoute(
                 container = container,
                 currentMember = currentMember,

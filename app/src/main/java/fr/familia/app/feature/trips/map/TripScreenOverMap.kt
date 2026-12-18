@@ -23,8 +23,8 @@ fun TripScreenOverMap(
     container: AppContainer?,
     tripId: String,
     focusId: String? = null,
-    /** The height the sheet opens at: 1 the middle, 2 the whole screen (a new excursion, retour du 02/12). */
-    startLevel: Int = 1,
+    /** The height the sheet opens at: 2 the whole screen (a new excursion, retour du 02/12); null, the height of the trip's sheet (AUDIT-17). */
+    startLevel: Int? = null,
     content: @Composable () -> Unit,
 ) {
     val repository = container?.tripRepository

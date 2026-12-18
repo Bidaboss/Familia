@@ -104,7 +104,7 @@ fun PlaceEditRoute(
                 trip = trip,
                 steps = steps,
                 focusId = stepId,
-                startLevel = if (kind == TripPlaceKind.Excursion) 2 else 1,
+                startLevel = if (kind == TripPlaceKind.Excursion) 2 else null,
             ) { inSheet ->
                 PlaceEditScreen(
                     state = state,

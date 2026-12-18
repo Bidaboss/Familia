@@ -35,6 +35,7 @@ import fr.familia.app.core.power.rememberBatterySavingAtOpening
 import fr.familia.app.feature.trips.detail.SheetHandle
 import fr.familia.app.feature.trips.detail.sheetDrag
 import fr.familia.app.feature.trips.detail.rememberSheetMotion
+import fr.familia.app.feature.trips.detail.TripSheetHeight
 import fr.familia.app.feature.trips.detail.height
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.mapLabels
@@ -100,8 +101,12 @@ fun TripMapBackdrop(
     focusId: String?,
     /** « Modifier » of a trip (règle 4): the sheet high then in the middle, the map out to the globe and back. */
     arrival: Boolean = false,
-    /** The height the sheet opens at: 0 low, 1 the middle, 2 the whole screen. Retour du 25/11 soir: every sheet of three heights opens in the middle. */
-    startLevel: Int = 1,
+    /**
+     * The height the sheet opens at: 0 low, 1 the middle, 2 the whole screen. Null (AUDIT-17): the height
+     * the sheet of the trip had, so Valise, Documents or a place open where the person left it, without
+     * a height going down then up.
+     */
+    startLevel: Int? = null,
     content: @Composable (inSheet: Boolean) -> Unit,
 ) {
     // Retour du 02/12 (« un volet dans un volet »): inside the sheet of another backdrop, no second map
@@ -125,7 +130,7 @@ fun TripMapBackdrop(
     val playArrival = playsEditArrival(arrival, withMap, remember { animationsOff(context) })
     // Played once: back from a page opened here, or the screen turned, it does not come again.
     var arrivalDone by rememberSaveable { mutableStateOf(false) }
-    var level by rememberSaveable { mutableStateOf(startLevel.coerceIn(0, 2)) }
+    var level by rememberSaveable { mutableStateOf((startLevel ?: TripSheetHeight.level).coerceIn(0, 2)) }
     // Fiche F2 §4: the screen in the sheet may put its title over the map (round back, title pill, help).
     val header = remember { BackdropHeader() }
     // The steps arrive after the form: the sheet goes from the whole screen to high, then down.

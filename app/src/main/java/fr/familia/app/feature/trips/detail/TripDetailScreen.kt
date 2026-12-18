@@ -419,6 +419,8 @@ private fun PathContent(
     // The sheet has three heights: low (the map above), high, and the whole screen (règle 8).
     // Fiche F1 §2: the sheet opens in the middle (48 %).
     var level by rememberSaveable(state.trip.id) { mutableStateOf(1) }
+    // AUDIT-17: the pages opened from here open at this height.
+    androidx.compose.runtime.SideEffect { TripSheetHeight.level = level }
     // E-60: the screen of the trip is there; the log says how long after the touch.
     LaunchedEffect(state.trip.id) { TripOpenTiming.reached("écran") }
     var selected by rememberSaveable(state.trip.id) { mutableStateOf<Int?>(null) }

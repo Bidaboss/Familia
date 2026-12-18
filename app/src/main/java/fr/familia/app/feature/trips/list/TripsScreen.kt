@@ -147,7 +147,9 @@ fun TripsScreen(
     // Règle 46: no globe while the battery is saved (under 20 % unplugged, or Android's saver).
     val saving = rememberBatterySaving()
     // Retour du 25/11 soir : the globe turns even when no trip is planned yet, the sheet saying so under it.
-    val globeOn = globeToken.isNotBlank() && globeAllowed && !globeFailed && !saving && success != null
+    // AUDIT-16: the globe and its sheet do not wait for the trips: back from a trip, the list keeps its height
+    // while it loads, instead of the whole screen for a second then the sheet going down.
+    val globeOn = tripsGlobeOn(globeToken, globeAllowed, globeFailed, saving)
     val markers = if (success == null || !globeOn) {
         emptyList()
     } else if (souvenirs) {
@@ -825,3 +827,7 @@ internal fun previewTrips(): TripsUiState.Success {
 private fun TripsScreenPreview() {
     FamiliaTheme { Surface { TripsScreen(previewTrips(), {}, {}, {}, {}) } }
 }
+
+/** Pure rule (AUDIT-16): the globe with its sheet, or the list on the whole screen; never waits for the trips to load. */
+internal fun tripsGlobeOn(token: String, allowed: Boolean, failed: Boolean, saving: Boolean): Boolean =
+    token.isNotBlank() && allowed && !failed && !saving
