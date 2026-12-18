@@ -77,7 +77,7 @@ class LinkSheetTest {
                 )
             }
         }
-        compose.onNodeWithText("Enfant · 11 ans").assertExists()
+        compose.onNodeWithText("Enfant · 11\u00A0ans").assertExists()
         compose.onNodeWithText("SES PARENTS").assertExists()
         compose.onNodeWithText("Camille").assertExists()
         compose.onNodeWithText("Choisir ton mot pour Lou").assertExists()

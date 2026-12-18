@@ -143,7 +143,7 @@ class GiftsTabV2Test {
         show(stateFor("adult1"), onOpenList = { lists += it })
         assertEquals(1, count("Bientôt"))
         assertEquals(1, count("dans 9 jours"))
-        compose.onNodeWithText("dans 9 jours").performClick()
+        compose.onNodeWithText("dans 9\u00A0jours").performClick()
         compose.waitForIdle()
         assertEquals(listOf("wishes-adult2"), lists)
     }
@@ -161,7 +161,7 @@ class GiftsTabV2Test {
         assertEquals(1, count("1 surprise en préparation"))
         assertEquals(1, count("Préparer une surprise"))
         assertTrue(top("1 surprise en préparation") < top("Mes envies"))
-        compose.onNodeWithText("1 surprise en préparation").performClick()
+        compose.onNodeWithText("1\u00A0surprise en préparation").performClick()
         compose.waitForIdle()
         assertEquals(listOf("ideas-adult2"), opened)
     }

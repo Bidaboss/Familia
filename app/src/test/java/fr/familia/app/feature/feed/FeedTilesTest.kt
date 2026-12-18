@@ -77,18 +77,18 @@ class FeedTilesTest {
         compose.onNodeWithText("Noé").assertIsDisplayed()
         compose.onNodeWithText("Album · Repas de fête · 19\u00A0h\u00A054").assertIsDisplayed()
         compose.onNodeWithText("Repas de fête").assertIsDisplayed()
-        compose.onNodeWithText("23 photos ajoutées").assertIsDisplayed()
-        compose.onNodeWithContentDescription("23 photos").assertIsDisplayed()
+        compose.onNodeWithText("23\u00A0photos ajoutées").assertIsDisplayed()
+        compose.onNodeWithContentDescription("23\u00A0photos").assertIsDisplayed()
     }
 
     @Test
     fun `six wishes show 2, the link unfolds the 4 others in place, then folds them`() {
         compose.setContent { FamiliaTheme { wishes(six).Content(context) } }
         compose.onNodeWithText("Noé").assertIsDisplayed()
-        compose.onNodeWithText("a ajouté 6 envies · 18\u00A0h\u00A048").assertIsDisplayed()
+        compose.onNodeWithText("a ajouté 6\u00A0envies · 18\u00A0h\u00A048").assertIsDisplayed()
         compose.onNodeWithText("Toupie lumineuse").assertIsDisplayed()
         compose.onNodeWithText("Bateau pirate").assertDoesNotExist()
-        compose.onNodeWithContentDescription("+ 4 autres envies").performClick()
+        compose.onNodeWithContentDescription("+ 4\u00A0autres envies").performClick()
         compose.onNodeWithText("Bateau pirate").assertIsDisplayed()
         compose.onNodeWithContentDescription("Voir moins").performClick()
         compose.onNodeWithText("Bateau pirate").assertDoesNotExist()

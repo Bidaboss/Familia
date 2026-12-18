@@ -84,7 +84,7 @@ class PollTileTest {
         assertEquals(true, vote?.out)
         assertEquals("kid1", vote?.memberId)
         compose.onNodeWithText("🙅 Tu n’es pas concerné").assertIsDisplayed()
-        compose.onNodeWithText("0 sur 4 ont répondu · 1 pas concerné").assertIsDisplayed()
+        compose.onNodeWithText("0\u00A0sur 4\u00A0a répondu · 1\u00A0pas concerné").assertIsDisplayed()
         compose.onNodeWithText("Changer").performClick()
         compose.waitForIdle()
         compose.onAllNodesWithContentDescription("Oui")[0].assertIsDisplayed()
