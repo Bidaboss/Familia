@@ -72,6 +72,7 @@ import fr.familia.app.core.photo.LocalPhotoRetry
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.ui.ClaySpacing
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.SkeletonFeed
@@ -108,6 +109,12 @@ class FeedState(
     val sends: List<PendingGazetteSend> = emptyList(),
     val onRetrySend: (String) -> Unit = {},
     val onAbandonSend: (String) -> Unit = {},
+    /** What did not load among the sources (GAZ-04). */
+    val failure: FeedFailure = FeedFailure.None,
+    /** The family could not be read: the error takes the place of the skeleton (GAZ-04). */
+    val familyFailed: Boolean = false,
+    /** « Réessayer » of the error and of the band; null where it cannot (previews, tests). */
+    val onRetry: (() -> Unit)? = null,
 )
 
 /** The brown of « ＋ Publier » (brief §3: « brun très foncé, texte clair »). */
@@ -156,6 +163,8 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
     val canLoadMore by viewModel.canLoadMore.collectAsStateWithLifecycle()
     val refreshing by viewModel.refreshing.collectAsStateWithLifecycle()
     val refreshCount by viewModel.refreshes.collectAsStateWithLifecycle()
+    val failure by viewModel.failure.collectAsStateWithLifecycle()
+    val familyFailed by viewModel.familyFailed.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val prefs = remember(context) { FeedPreferences(context.applicationContext) }
     var seenAt by remember(me.id) { mutableStateOf(prefs.seenAt(me.id)) }
@@ -182,6 +191,9 @@ fun rememberFeedState(container: AppContainer?, me: Member): FeedState {
         sends = sends,
         onRetrySend = { id -> sender?.let { sendScope.launch { runCatching { it.retry(id) } } } },
         onAbandonSend = { id -> sender?.let { sendScope.launch { runCatching { it.abandon(id) } } } },
+        failure = failure,
+        familyFailed = familyFailed,
+        onRetry = viewModel::retry,
         onSeen = {
             val at = Instant.now()
             seenAt = at
@@ -227,6 +239,11 @@ fun FeedList(
     var anchorKey by rememberSaveable(key = "gazette-anchor-key") { mutableStateOf<String?>(null) }
     var anchorOffset by rememberSaveable(key = "gazette-anchor-offset") { mutableIntStateOf(0) }
     var restoring by remember { mutableStateOf(anchorKey != null) }
+    if (context == null && state.familyFailed) {
+        // The family could not be read (GAZ-04): say so, never a skeleton that waits forever.
+        ErrorState(onRetry = { state.onRetry?.invoke() }, modifier = modifier, title = stringResource(R.string.feed_error_title))
+        return
+    }
     if (cards == null || context == null) {
         SkeletonFeed(modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp))
         return
@@ -258,7 +275,7 @@ fun FeedList(
     val openDay = fr.familia.app.feature.planning.LocalOpenPlanningOn.current.takeIf { !context.readOnly }
     val scope = rememberCoroutineScope()
     val topGone by remember(listState) { derivedStateOf { listState.firstVisibleItemIndex > 0 } }
-    val itemKeys = feedItemKeys(top != null, cards, state.canLoadMore, hasSends = state.sends.isNotEmpty())
+    val itemKeys = feedItemKeys(top != null, cards, state.canLoadMore, hasSends = state.sends.isNotEmpty(), failure = state.failure)
     LaunchedEffect(itemKeys, restoring) {
         if (!restoring) return@LaunchedEffect
         anchorIndex(itemKeys, anchorKey)?.let { index ->
@@ -340,7 +357,19 @@ fun FeedList(
         if (state.sends.isNotEmpty()) {
             item(key = FEED_SENDS_KEY) { FeedSends(state.sends, state.onRetrySend, state.onAbandonSend) }
         }
-        if (cards.isEmpty()) {
+        if (cards.isEmpty() && state.failure != FeedFailure.None) {
+            // Nothing came because the sources failed (GAZ-04): never « Rien de nouveau ».
+            item(key = FEED_ERROR_KEY) {
+                ErrorState(
+                    onRetry = { state.onRetry?.invoke() },
+                    inCard = true,
+                    title = stringResource(R.string.feed_error_title),
+                    modifier = Modifier.padding(vertical = 12.dp),
+                )
+            }
+        } else if (state.failure != FeedFailure.None) {
+            item(key = FEED_PARTIAL_KEY) { FeedPartialBand(onRetry = { state.onRetry?.invoke() }) }
+        } else if (cards.isEmpty()) {
             item(key = FEED_EMPTY_KEY) {
                 Text(
                     stringResource(R.string.feed_empty),
@@ -476,6 +505,8 @@ private fun GrowingCard(
 private const val FEED_TOP_KEY = "top"
 private const val FEED_SENDS_KEY = "sends"
 private const val FEED_EMPTY_KEY = "empty"
+private const val FEED_ERROR_KEY = "error"
+private const val FEED_PARTIAL_KEY = "partial"
 private const val FEED_MORE_KEY = "more"
 private const val FEED_DAY_TYPE = "day"
 
@@ -489,10 +520,20 @@ internal const val ANCHOR_WAIT_MS = 15_000L
 internal fun feedDayKey(day: java.time.LocalDate): String = "day-$day"
 
 /** The keys of the items of [FeedList], in their order: the same as its LazyColumn. */
-internal fun feedItemKeys(hasTop: Boolean, cards: List<FeedCard>, canLoadMore: Boolean, hasSends: Boolean = false): List<String> = buildList {
+internal fun feedItemKeys(
+    hasTop: Boolean,
+    cards: List<FeedCard>,
+    canLoadMore: Boolean,
+    hasSends: Boolean = false,
+    failure: FeedFailure = FeedFailure.None,
+): List<String> = buildList {
     if (hasTop) add(FEED_TOP_KEY)
     if (hasSends) add(FEED_SENDS_KEY)
-    if (cards.isEmpty()) add(FEED_EMPTY_KEY)
+    when {
+        failure != FeedFailure.None && cards.isEmpty() -> add(FEED_ERROR_KEY)
+        failure != FeedFailure.None -> add(FEED_PARTIAL_KEY)
+        cards.isEmpty() -> add(FEED_EMPTY_KEY)
+    }
     feedDays(cards).forEach { (day, onDay) ->
         add(feedDayKey(day))
         onDay.forEach { add(it.key) }

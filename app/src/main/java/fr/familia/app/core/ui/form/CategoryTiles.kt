@@ -37,11 +37,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.LARGE_TEXT_SCALE
 
 private val CategoryTileShape = RoundedCornerShape(18.dp)
 
 /** Columns of [CategoryTiles]: 3, or 2 when the text is shown at 130 % or more. */
-internal fun categoryColumns(fontScale: Float): Int = if (fontScale >= 1.3f) 2 else 3
+internal fun categoryColumns(fontScale: Float): Int = if (fontScale >= LARGE_TEXT_SCALE) 2 else 3
 
 /**
  * One category to pick among a few, as tiles with an icon (DESIGN-51, the same drawing as the

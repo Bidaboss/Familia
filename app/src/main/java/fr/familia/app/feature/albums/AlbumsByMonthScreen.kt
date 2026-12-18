@@ -50,7 +50,6 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -85,6 +84,7 @@ import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.all.ModuleFamily
 import fr.familia.app.feature.feed.FeedTag
@@ -120,7 +120,7 @@ fun AlbumsByMonthScreen(
     var naming by rememberSaveable { mutableStateOf(false) }
     val fab = rememberFabScroll()
     // Two a line, one at a very large font size so the titles stay whole.
-    val perLine = if (LocalDensity.current.fontScale >= 1.8f) 1 else 2
+    val perLine = if (isVeryLargeText()) 1 else 2
     val monthLabel = monthLabeler()
     val sections = remember(state, monthLabel) { albumListSections(state.albums, state.feed, state.filter, state.query, monthLabel) }
     if (naming && onNewAlbum != null) {

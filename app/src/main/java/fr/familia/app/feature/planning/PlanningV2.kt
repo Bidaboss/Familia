@@ -306,7 +306,7 @@ private fun DayPill(date: LocalDate, today: LocalDate) {
                 fit.text,
                 color = Color.White,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = (fit.size - 1).sp,
+                fontSize = fit.size.sp,
                 lineHeight = 19.sp,
                 maxLines = 1,
                 softWrap = false,

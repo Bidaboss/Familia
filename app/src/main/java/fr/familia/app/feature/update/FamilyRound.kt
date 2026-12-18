@@ -17,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -26,6 +25,7 @@ import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.ui.isVeryLargeText
 import fr.familia.app.core.welcome.OLIVE_SUN_RADIUS
 import fr.familia.app.core.welcome.WelcomeFruit
 import fr.familia.app.core.welcome.drawMedallion
@@ -61,7 +61,7 @@ fun FamilyRound(family: Family?, me: Member?, photos: Map<String, ImageBitmap>, 
         animationsOff(context)
     }
     // At 200 % text the percentage keeps its room: the drawing goes down to 180 dp.
-    val side = if (LocalDensity.current.fontScale >= 1.5f) 180.dp else 240.dp
+    val side = if (isVeryLargeText()) 180.dp else 240.dp
     if (still) {
         RoundPicture(members, photos, turn = 0f, sway = 0f, modifier = modifier.size(side))
     } else {

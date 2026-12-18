@@ -1,5 +1,8 @@
 package fr.familia.app.feature.joinme
 
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.AppMessages
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ColumnScope
@@ -37,7 +40,6 @@ import fr.familia.app.core.place.streetViewUri
 import fr.familia.app.core.theme.FamiliaClay
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.ClayCard
-import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.LocalClayCardTint
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.formatTime
@@ -68,7 +70,14 @@ fun rememberJoinMeHome(container: AppContainer?, currentMember: Member): JoinMeH
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val stopFailed by viewModel.stopFailed.collectAsStateWithLifecycle()
     val ready = state as? JoinMeHomeUiState.Ready ?: return null
-    return JoinMeHome(ready, stopFailed, viewModel::stop)
+    val stopped = stringResource(R.string.joinme_undo_stop)
+    val undo = stringResource(R.string.action_undo)
+    val tooLate = stringResource(R.string.undo_too_late)
+    // PLA-18: one touch, then « Partage arrêté · Annuler » keeps the same share if touched in time.
+    return JoinMeHome(ready, stopFailed) { id ->
+        viewModel.stop(id)
+        AppMessages.say(stopped, undo) { if (!viewModel.undoStop(id)) AppMessages.say(tooLate) }
+    }
 }
 
 /** The shares, without a card: the home screen puts them at the top of its « À faire » block. */
@@ -109,7 +118,8 @@ fun JoinMeHomeContent(
                     color = FamiliaClay.colors.onTintVariant(tint),
                 )
                 PlaceLines(share.place)
-                ClayLink(stringResource(R.string.joinme_stop), onClick = { onStop(share.id) })
+                // An outlined button, no chevron: it stops the share, it does not open a page (PLA-18).
+                FamButton(stringResource(R.string.joinme_stop), onClick = { onStop(share.id) }, kind = FamButtonKind.Secondary)
             }
         }
         if (stopFailed) {
