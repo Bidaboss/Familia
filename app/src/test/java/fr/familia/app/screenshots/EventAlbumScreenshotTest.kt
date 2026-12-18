@@ -57,11 +57,11 @@ class EventAlbumScreenshotTest {
     /**
      * AUDIT-27 (PLA-22, 18/12): the section is under the fold of the event. Captured without scrolling,
      * these captures showed only the top of the event, the same for « À apporter » and the album: the
-     * page is scrolled to the album « Photos » first.
+     * page is scrolled to the photos of the album (« Voir les 4 photos ») first.
      */
     private fun capture(name: String, darkTheme: Boolean = false, content: @Composable () -> Unit) {
         compose.setContent { FamiliaTheme(darkTheme = darkTheme) { content() } }
-        compose.onAllNodesWithText("Photos").onFirst().performScrollTo()
+        compose.onAllNodesWithText("Voir les", substring = true).onFirst().performScrollTo()
         compose.waitForIdle()
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")
     }

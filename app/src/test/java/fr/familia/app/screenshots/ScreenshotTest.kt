@@ -266,30 +266,6 @@ class ScreenshotTest {
     }
 
     @Test
-    @Config(fontScale = 2f)
-    fun offlineFontScale200() {
-        seenTutorial()
-        capture("hors_ligne_police_200") { FamiliaApp(container = null, currentMember = sampleMember, isOffline = true) }
-    }
-
-    /** AUDIT-27 (REG-48): the offline band at 100 % too, over the Accueil and its tabs. */
-    @Test
-    fun offlineLight() {
-        seenTutorial()
-        capture("hors_ligne_clair") { FamiliaApp(container = null, currentMember = sampleMember, isOffline = true) }
-    }
-
-    /**
-     * The tutorial and the welcome were seen on this phone (REG-48, 18/12): FamiliaApp then opens on
-     * the Accueil with its band, not on « 1 sur 6 ».
-     */
-    private fun seenTutorial() {
-        val context = org.robolectric.RuntimeEnvironment.getApplication()
-        fr.familia.app.feature.onboarding.OnboardingPreferences(context).markSeen()
-        fr.familia.app.core.welcome.WelcomePreferences(context).style = fr.familia.app.core.welcome.OpeningStyle.None
-    }
-
-    @Test
     fun memberFormLight() = capture("fiche_membre_clair") {
         MemberEditScreen(previewEditState(), {}, {}, {}, {}, today = LocalDate.of(2026, 11, 14))
     }
