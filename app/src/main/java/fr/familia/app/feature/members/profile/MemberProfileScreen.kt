@@ -1,5 +1,6 @@
 package fr.familia.app.feature.members.profile
 
+import androidx.compose.material3.LocalTextStyle
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.activity.compose.BackHandler
@@ -46,6 +47,9 @@ import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.FamiliaTopBar
+import fr.familia.app.core.ui.SideBySide
+import fr.familia.app.core.ui.TopBarEditAction
+import fr.familia.app.core.ui.topBarTitleMaxLines
 import fr.familia.app.feature.souvenirs.BravoSheet
 import fr.familia.app.feature.souvenirs.SouvenirKind
 import fr.familia.app.feature.souvenirs.previewSouvenirs
@@ -98,20 +102,23 @@ fun MemberProfileScreen(
                             ready.isMe -> stringResource(R.string.profile_v2_my_page)
                             else -> elidedStringResource(R.string.profile_v2_page_title, ready.member.firstName)
                         }
-                        Text(title, style = onPhotoStyle(MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold)), maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+                        Text(title, style = onPhotoStyle(LocalTextStyle.current.copy(fontWeight = FontWeight.ExtraBold)), maxLines = topBarTitleMaxLines(), overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
                     },
                     navigationIcon = { BackButton(onClick = back) },
                     actions = {
                         // One « Modifier » for the whole page (règle 3), for those who may.
+                        // In large text, a pencil of 56 dp: the words crushed « Ma fiche » to one letter a line (FAM-03).
                         if (ready?.canEdit == true && editing == null) {
-                            Surface(
-                                onClick = onEdit,
-                                shape = MaterialTheme.shapes.extraLarge,
-                                color = Color.Transparent,
-                                modifier = Modifier.heightIn(min = 56.dp).ficheCard(28.dp),
-                            ) {
-                                Box(Modifier.padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
-                                    Text(stringResource(R.string.profile_edit), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = ficheInk())
+                            TopBarEditAction(stringResource(R.string.profile_edit), onClick = onEdit) {
+                                Surface(
+                                    onClick = onEdit,
+                                    shape = MaterialTheme.shapes.extraLarge,
+                                    color = Color.Transparent,
+                                    modifier = Modifier.heightIn(min = 56.dp).ficheCard(28.dp),
+                                ) {
+                                    Box(Modifier.padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+                                        Text(stringResource(R.string.profile_edit), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, color = ficheInk())
+                                    }
                                 }
                             }
                         }
@@ -143,14 +150,14 @@ fun MemberProfileScreen(
 @Composable
 private fun EditBar(edit: FicheEdit, onCancel: () -> Unit, onSave: () -> Unit) {
     Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 3.dp, shadowElevation = 8.dp) {
-        Row(
+        SideBySide(
             Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            OutlinedButton(onClick = onCancel, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+            spacing = 12.dp,
+        ) { item ->
+            OutlinedButton(onClick = onCancel, modifier = item.heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.action_cancel), style = MaterialTheme.typography.titleMedium)
             }
-            Button(onClick = onSave, enabled = edit.canSave, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+            Button(onClick = onSave, enabled = edit.canSave, modifier = item.heightIn(min = 56.dp)) {
                 Text(stringResource(R.string.member_save), style = MaterialTheme.typography.titleMedium)
             }
         }

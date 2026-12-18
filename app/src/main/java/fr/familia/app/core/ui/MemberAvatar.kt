@@ -21,23 +21,42 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.MemberColors
 import fr.familia.app.core.theme.OnMemberColor
 import kotlin.math.absoluteValue
 
+/** The most an avatar grows with the font size: past it, it would crush the name beside it (AUDIT-25, FAM-04). */
+const val AVATAR_MAX_SCALE = 1.3f
+
+/** The side of an avatar of [size] at the font size of the phone: × 1 to × [AVATAR_MAX_SCALE]. */
+@Composable
+fun avatarSide(size: Dp): Dp = size * LocalDensity.current.fontScale.coerceIn(1f, AVATAR_MAX_SCALE)
+
+/**
+ * The letter in an avatar of [side]: 40 % of the disc, so it fills a large one too (FAM-34), and
+ * never under the [style] of the app, so it stays readable in a small one.
+ */
+@Composable
+fun avatarInitialSize(side: Dp, style: TextStyle = MaterialTheme.typography.titleMedium): TextUnit {
+    val fromSide = with(LocalDensity.current) { (side * 0.4f).toSp() }
+    return if (fromSide.value > style.fontSize.value) fromSide else style.fontSize
+}
+
 /**
  * Avatar in the Argile style: a small sphere of the member's color (lighter at the top left,
- * darker at the bottom right) with a soft shadow, and the initial. The circle grows with the font size so the
- * initial always fits (40 dp at normal size). With a profile photo (PRD, récit 3 bis, from
- * [LocalMemberPhotos]) the photo fills the sphere instead. Hidden from TalkBack: the first name
- * next to it already says who it is.
+ * darker at the bottom right) with a soft shadow, and the initial. The circle grows a little with
+ * the font size so the initial always fits (40 dp at normal size, × 1,3 at most: [avatarSide]).
+ * With a profile photo (PRD, récit 3 bis, from [LocalMemberPhotos]) the photo fills the sphere
+ * instead. Hidden from TalkBack: the first name next to it already says who it is.
  */
 @Composable
 fun MemberAvatar(member: Member, modifier: Modifier = Modifier, size: Dp = 40.dp) {
-    val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val side = avatarSide(size)
     val color = memberColor(member)
     val photo: ImageBitmap? = LocalMemberPhotos.current[member.id]
     if (photo != null) {
@@ -46,7 +65,7 @@ fun MemberAvatar(member: Member, modifier: Modifier = Modifier, size: Dp = 40.dp
             contentDescription = null,
             contentScale = ContentScale.Crop,
             modifier = modifier
-                .size(size * fontScale)
+                .size(side)
                 .shadow(3.dp, CircleShape, ambientColor = color, spotColor = color)
                 .clip(CircleShape)
                 .clearAndSetSemantics {},
@@ -55,7 +74,7 @@ fun MemberAvatar(member: Member, modifier: Modifier = Modifier, size: Dp = 40.dp
     }
     Box(
         modifier = modifier
-            .size(size * fontScale)
+            .size(side)
             .shadow(3.dp, CircleShape, ambientColor = color, spotColor = color)
             .clip(CircleShape)
             .background(color)
@@ -83,7 +102,9 @@ fun MemberAvatar(member: Member, modifier: Modifier = Modifier, size: Dp = 40.dp
         Text(
             text = LocalMemberInitials.current[member.id] ?: member.firstName.take(1).uppercase(),
             style = MaterialTheme.typography.titleMedium,
+            fontSize = avatarInitialSize(side),
             color = OnMemberColor,
+            maxLines = 1,
         )
     }
 }

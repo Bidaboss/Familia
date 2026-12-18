@@ -10,8 +10,27 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
-/** From this font scale (Android setting « Taille de la police »), side-by-side buttons stack. */
+/**
+ * From this font scale (Android setting « Taille de la police »), side-by-side buttons stack, titles
+ * and dates take 2 lines before « … », grids lose a column: the one threshold of the app (AUDIT-25,
+ * TRA-03). Read it with [isLargeText], never with a number written on a screen.
+ */
 const val LARGE_TEXT_SCALE = 1.3f
+
+/**
+ * The lines of a useful text kept on one line at the normal size (a title of a tile, a date, a
+ * place): 2 in large text before « … », so that « Voyage program… » shows its words (AUDIT-25, TRA-26).
+ * A text cut on one line only when it is a repeat of something said elsewhere.
+ */
+@Composable
+fun usefulTextMaxLines(): Int = if (isLargeText()) 2 else 1
+
+/** From this font scale, a grid of tiles keeps a single column (AUDIT-25, TRA-26). */
+const val VERY_LARGE_TEXT_SCALE = 1.5f
+
+/** True from [VERY_LARGE_TEXT_SCALE]: one tile a line. */
+@Composable
+fun isVeryLargeText(): Boolean = LocalDensity.current.fontScale >= VERY_LARGE_TEXT_SCALE
 
 /** True when the phone shows large text, so narrow columns would cut words in the middle. */
 @Composable

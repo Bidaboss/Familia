@@ -35,7 +35,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -68,6 +67,7 @@ import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.rememberFabScroll
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
@@ -216,7 +216,7 @@ internal fun PollListCard(row: PollRow, today: LocalDate, onOpen: (String) -> Un
             val action = stringResource(if (row.needsAnswer) R.string.polls_action_answer else R.string.polls_action_see)
             val status: @Composable () -> Unit = { PollStatus(row) }
             val button: @Composable () -> Unit = { CardButton(action, open) }
-            if (LocalDensity.current.fontScale >= 1.3f) {
+            if (isLargeText()) {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 2.dp)) {
                     status()
                     button()

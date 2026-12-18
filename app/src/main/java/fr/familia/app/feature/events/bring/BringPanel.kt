@@ -35,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -59,6 +58,8 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SideBySide
+import fr.familia.app.core.ui.isLargeText
 import kotlinx.coroutines.delay
 
 /*
@@ -78,10 +79,6 @@ class BringActions(
     val add: (label: String, take: Boolean, many: Boolean) -> Boolean,
     val answer: ((RsvpStatus) -> Unit)? = null,
 )
-
-/** Past 115 % of font, the button goes under the line (spec: police 130 %). */
-@Composable
-private fun bigFont(): Boolean = LocalDensity.current.fontScale > 1.15f
 
 /** « 3 sur 7 pris » and its terracotta bar, 10 high. */
 @Composable
@@ -247,7 +244,7 @@ private fun BringLine(
 ) {
     val item = row.item
     val open = access == BringAccess.Open
-    val big = bigFont()
+    val big = isLargeText()
     val names = members.mapValues { it.value.firstName }
     val sub: String? = when {
         item.many -> listOf(bringTakerNames(item, names).takeIf { it.isNotEmpty() }, stringResource(R.string.bring_many)).filterNotNull().joinToString(" · ")
@@ -375,9 +372,9 @@ private fun BringAnswerFirst(answer: ((RsvpStatus) -> Unit)?) {
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         )
         if (answer != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FamButton(stringResource(R.string.bring_coming), { answer(RsvpStatus.Yes) }, leading = "✓")
-                FamButton(stringResource(R.string.bring_maybe), { answer(RsvpStatus.Maybe) }, kind = FamButtonKind.Secondary)
+            SideBySide(spacing = 10.dp) { item ->
+                FamButton(stringResource(R.string.bring_coming), { answer(RsvpStatus.Yes) }, item, leading = "✓")
+                FamButton(stringResource(R.string.bring_maybe), { answer(RsvpStatus.Maybe) }, item, kind = FamButtonKind.Secondary)
             }
         }
     }

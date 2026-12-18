@@ -7,6 +7,8 @@ import java.io.File
 /**
  * Locks of the design audit of 11/12 (AUDIT-9): a message goes through [LocalSnackbarHost], never a
  * Toast ([AppMessages] or [LocalSay]), and no text is drawn under 14 sp. Both stay at 0.
+ * Locks of AUDIT-25 (18/12): buttons side by side go through [SideBySide], and the threshold of
+ * large text is [isLargeText], never a number written on a screen. Both only go down.
  */
 class DesignLocksTest {
 
@@ -31,9 +33,7 @@ class DesignLocksTest {
     @Test
     fun `no text under 14 sp`() {
         val found = sources().flatMap { file ->
-            file.readLines().flatMapIndexed { i, line ->
-                if (file.path() in SMALL_ALLOWED) emptyList() else smallSizes(line).map { "${file.path()}:${i + 1} ($it sp)" }
-            }
+            file.readLines().flatMapIndexed { i, line -> smallSizes(line).map { "${file.path()}:${i + 1} ($it sp)" } }
         }.toList()
         assertTrue(
             "${found.size} textes sous 14 sp (plafond $SMALL_CEILING) : ${found.joinToString()}",
@@ -48,6 +48,37 @@ class DesignLocksTest {
             File(root, path).readLines().mapIndexedNotNull { i, line -> if (clay.containsMatchIn(line)) "$path:${i + 1}" else null }
         }
         assertTrue("Argile dans un formulaire en Verre (AUDIT-12) : ${found.joinToString()}", found.isEmpty())
+    }
+
+    @Test
+    fun `buttons side by side go through SideBySide`() {
+        val found = sources().flatMap { file -> weightedButtons(file.readText()).map { "${file.path()}:$it" } }.toList()
+        assertTrue(
+            "${found.size} boutons en weight(1f) hors SideBySide (plafond $WEIGHTED_BUTTON_CEILING). " +
+                "Passe par SideBySide { item -> … }, qui les empile en grande police : ${found.joinToString()}",
+            found.size <= WEIGHTED_BUTTON_CEILING,
+        )
+    }
+
+    @Test
+    fun `the threshold of large text is isLargeText`() {
+        val written = Regex("""fontScale\s*(>=|>|<=|<)\s*\d""")
+        val found = sources().flatMap { file ->
+            file.readLines().mapIndexedNotNull { i, line -> if (written.containsMatchIn(line)) "${file.path()}:${i + 1}" else null }
+        }.toList()
+        assertTrue(
+            "${found.size} seuils de police écrits à la main (plafond $THRESHOLD_CEILING). " +
+                "Utilise isLargeText() ou LARGE_TEXT_SCALE : ${found.joinToString()}",
+            found.size <= THRESHOLD_CEILING,
+        )
+    }
+
+    @Test
+    fun `the reader of buttons sees a pair in weight, not the one in SideBySide`() {
+        assertTrue(weightedButtons("Row { GlassButton(a, onClick = b, modifier = Modifier.weight(1f)) }") == listOf(1))
+        assertTrue(weightedButtons("Row {\n  Button(\n    onClick = b,\n    modifier = Modifier.weight(1f).heightIn(min = 56.dp),\n  ) { Text(a) }\n}") == listOf(2))
+        assertTrue(weightedButtons("SideBySide { item -> GlassButton(a, onClick = b, modifier = item) }").isEmpty())
+        assertTrue(weightedButtons("Row { Text(a, Modifier.weight(1f)); BackButton(onClick = b) }").isEmpty())
     }
 
     @Test
@@ -70,6 +101,29 @@ class DesignLocksTest {
         /** 37 on 11/12, 0 since « Toast et petits textes » (AUDIT-9). */
         const val SMALL_CEILING = 0
 
+        /** 25 on 18/12, 13 after the core of AUDIT-25: what is left is in Cadeaux, capsules and Voyages, done by their own PR. */
+        const val WEIGHTED_BUTTON_CEILING = 13
+
+        /** 16 on 18/12, 6 after the core of AUDIT-25: all in Voyages, done by its own PR. */
+        const val THRESHOLD_CEILING = 6
+
+        private val buttonCall = Regex("""\b((?:[A-Z]\w*)?Button)\(""")
+
+        /** The lines of [source] where a call to a «…Button» gets Modifier.weight(1f) among its arguments. */
+        fun weightedButtons(source: String): List<Int> = buttonCall.findAll(source).mapNotNull { call ->
+            var end = call.range.last + 1
+            var depth = 1
+            while (depth > 0 && end < source.length) {
+                when (source[end]) {
+                    '(' -> depth++
+                    ')' -> depth--
+                }
+                end++
+            }
+            val args = source.substring(call.range.last + 1, end)
+            if ("Modifier.weight(1f)" in args) source.substring(0, call.range.first).count { it == '\n' } + 1 else null
+        }.toList()
+
         /** The edit forms dressed in glass (AUDIT-12, maquette validée le 11/12). */
         val GLASS_FORMS = listOf(
             "fr/familia/app/feature/events/edit/EventEditScreen.kt",
@@ -81,8 +135,5 @@ class DesignLocksTest {
             "fr/familia/app/feature/trips/place/PlaceEditScreen.kt",
             "fr/familia/app/feature/trips/step/StepEditScreen.kt",
         )
-
-        /** The counters of the round of « Tout Familia » stay at 12 sp, in their small pill (audit 11/12). */
-        val SMALL_ALLOWED = setOf("fr/familia/app/core/navigation/AllFamiliaRound.kt")
     }
 }

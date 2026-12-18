@@ -44,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -77,6 +76,7 @@ import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.creamGlass
 import fr.familia.app.core.ui.form.ChipGroup
@@ -216,9 +216,9 @@ private fun Content(
                         fontWeight = FontWeight.SemiBold,
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                SideBySide(spacing = 10.dp) { item ->
                     if (canClose) {
-                        GlassButton(stringResource(R.string.poll_close_confirm), onClick = { confirmClose = true }, enabled = !state.isBusy, modifier = Modifier.weight(1f))
+                        GlassButton(stringResource(R.string.poll_close_confirm), onClick = { confirmClose = true }, enabled = !state.isBusy, modifier = item)
                     }
                     if (chooseLeader && leader != null) {
                         GlassButton(
@@ -226,7 +226,7 @@ private fun Content(
                             onClick = { choosing = leader },
                             enabled = !state.isBusy,
                             strong = true,
-                            modifier = Modifier.weight(1f),
+                            modifier = item,
                         )
                     }
                 }
@@ -339,18 +339,18 @@ private fun HelpContent(
         state.answers.sortedByDescending { it.isMe }.forEach { card ->
             GlassSection(if (card.isMe) stringResource(R.string.poll_my_answer) else elidedStringResource(R.string.poll_answer_for, card.firstName)) {
                 val answer = card.draft.answers.firstOrNull()
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SideBySide(spacing = 10.dp) { item ->
                     AnswerButton(
                         stringResource(R.string.poll_help_can),
                         selected = answer == DateAnswer.Yes && card.isSaved,
                         onClick = { if (!state.isBusy) onAnswerHelp(card.memberId, DateAnswer.Yes) },
-                        modifier = Modifier.weight(1f),
+                        modifier = item,
                     )
                     AnswerButton(
                         stringResource(R.string.poll_help_cannot),
                         selected = answer == DateAnswer.No && card.isSaved,
                         onClick = { if (!state.isBusy) onAnswerHelp(card.memberId, DateAnswer.No) },
-                        modifier = Modifier.weight(1f),
+                        modifier = item,
                     )
                 }
                 if (card.isSaved) {
@@ -614,17 +614,9 @@ private fun DateAnswerRow(poll: Poll, index: Int, result: OptionResult?, card: A
         }
         val chosen = card.draft.answers.getOrNull(index)
         // In large text the three answers go one under the other (maquette : 3 lignes à 200 %).
-        if (LocalDensity.current.fontScale >= 1.5f) {
-            Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                DateAnswer.entries.forEach { answer ->
-                    AnswerButton(answerLabel(answer), chosen == answer, { onAnswer(card.memberId, index, answer) }, Modifier.fillMaxWidth())
-                }
-            }
-        } else {
-            Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DateAnswer.entries.forEach { answer ->
-                    AnswerButton(answerLabel(answer), chosen == answer, { onAnswer(card.memberId, index, answer) }, Modifier.weight(1f))
-                }
+        SideBySide(Modifier.selectableGroup()) { item ->
+            DateAnswer.entries.forEach { answer ->
+                AnswerButton(answerLabel(answer), chosen == answer, { onAnswer(card.memberId, index, answer) }, item)
             }
         }
     }

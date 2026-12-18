@@ -28,6 +28,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -50,9 +51,18 @@ object FamiliaFabDefaults {
     /** From the right edge and from the bottom bar, the same place on every screen. */
     val Margin = 16.dp
 
-    /** Room under the last card of a list, so that the button never hides it: 56 + 2 × 16. */
-    val ListBottomSpace = 88.dp
+    /**
+     * Room under the last card of a list, so that the button never hides it: 56 + 2 × 16. In large
+     * text the button is a pill whose label may take 2 lines, so the room grows with it (AUDIT-25,
+     * PLA-06, GAZ-30): the button itself does not change.
+     */
+    val ListBottomSpace: Dp
+        @Composable get() = listBottomSpace(LocalDensity.current.fontScale)
 }
+
+/** [FamiliaFabDefaults.ListBottomSpace] at [fontScale]: 88 dp, then 2 lines of the label + its edges and margins. */
+fun listBottomSpace(fontScale: Float): Dp =
+    if (fontScale < LARGE_TEXT_SCALE) 88.dp else maxOf(88.dp, (2 * 22 * fontScale + 64).dp)
 
 /**
  * The main button of a screen that creates or publishes: « ＋ Publier », « ＋ Nouveau voyage »…
@@ -66,7 +76,7 @@ fun FamiliaFab(
     modifier: Modifier = Modifier,
     expanded: Boolean = true,
 ) {
-    val largeFont = LocalDensity.current.fontScale >= 1.3f
+    val largeFont = isLargeText()
     ExtendedFloatingActionButton(
         onClick = onClick,
         expanded = expanded || largeFont,
