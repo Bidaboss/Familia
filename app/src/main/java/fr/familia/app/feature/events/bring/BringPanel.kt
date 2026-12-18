@@ -42,7 +42,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
@@ -266,8 +270,31 @@ private fun BringLine(
     }
     val mineBackground = if (row.isMine) Modifier.background(Fam.BringMine) else Modifier
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-    // On a narrow line the button would squeeze the label (« Les / cornichons »): it goes under it (AUDIT-25, GAZ-23).
-    val under = big || maxWidth < BRING_BUTTON_BESIDE_MIN
+    // The button goes under the label in large text, on a very narrow line, or when, beside it, it would leave
+    // less room than the longest word of the label (« Les / cornichons ») (AUDIT-25, GAZ-23).
+    val buttonText = when (button) {
+        BringLineAction.Take -> stringResource(R.string.bring_take)
+        BringLineAction.Join -> stringResource(R.string.bring_join)
+        BringLineAction.Leave, BringLineAction.LetGo -> stringResource(R.string.bring_release_mine)
+        BringLineAction.Free -> stringResource(R.string.bring_release)
+        null -> ""
+    }
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelStyle = LocalTextStyle.current.merge(TextStyle(fontSize = FamSize.Lead, fontWeight = FontWeight.Bold))
+    val buttonStyle = LocalTextStyle.current.merge(TextStyle(fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold))
+    val crowded = button != null && with(density) {
+        val word = item.label.split(' ').maxOfOrNull {
+            measurer.measure(it, labelStyle).size.width
+        } ?: 0
+        val buttonWidth = measurer.measure(buttonText, buttonStyle).size.width
+        // The faces and their gap (10), the word, the gap (8), the button and its padding (48), the bin (56) when shown.
+        val shownFaces = item.takers.count { it in members }.coerceIn(1, 3)
+        val faces = (if (item.many) 28 + 21 * (shownFaces - 1) else 34).dp + 10.dp
+        val bin = if (onDelete != null && row.canDelete) 56.dp else 0.dp
+        (faces + word.toDp() + 8.dp + buttonWidth.toDp() + 48.dp + bin) > maxWidth
+    }
+    val under = big || maxWidth < BRING_BUTTON_BESIDE_MIN || crowded
     Column(
         Modifier
             .fillMaxWidth()
@@ -324,7 +351,7 @@ private fun BringLine(
 }
 
 /** Below this width, a line puts its button under the label rather than beside it. */
-private val BRING_BUTTON_BESIDE_MIN = 400.dp
+private val BRING_BUTTON_BESIDE_MIN = 300.dp
 
 /** The one button of a line. */
 enum class BringLineAction { Take, Join, Leave, LetGo, Free }
