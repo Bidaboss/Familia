@@ -884,7 +884,7 @@
     <string name="update_required_title">Cette version de Familia ne peut plus marcher</string>
     <string name="update_required_line">La famille utilise une version plus récente. Mets à jour pour la retrouver : 2 minutes, et tes photos, tes listes et ton planning ne bougent pas.</string>
     <string name="update_required_drive">Ça ne marche pas ? Ouvrir le Drive</string>
-    <string name="update_required_versions">Version installée %1$s · minimum %2$s</string>
+    <string name="update_required_versions">Tu as la version\u00A0%1$s, il faut au moins la\u00A0%2$s.</string>
     <string name="whats_new_up_to_date">✓ C’est à jour · version %1$s</string>
     <string name="update_continue_in_app">Continuer dans l’appli</string>
     <string name="update_ready_line">La nouvelle version est téléchargée.</string>

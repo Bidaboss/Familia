@@ -567,6 +567,10 @@ class ScreenshotTest {
         onboarding(answersForChildren = true, index = 3)
     }
 
+    @Test
+    @Config(fontScale = 1.3f)
+    fun onboardingFontScale130() = capture("tuto_clair_police_130") { onboarding(answersForChildren = true, index = 0) }
+
     @Composable
     private fun onboarding(answersForChildren: Boolean, index: Int) {
         OnboardingScreen(onboardingPages(answersForChildren), index, notificationsAllowed = false, {}, {}, {}, {})

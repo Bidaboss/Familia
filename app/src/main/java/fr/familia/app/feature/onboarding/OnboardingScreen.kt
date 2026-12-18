@@ -37,6 +37,12 @@ import fr.familia.app.core.theme.LocalPhotoTheme
 import fr.familia.app.core.theme.PhotoTitleShadow
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.graphics.Color
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
+import androidx.compose.ui.graphics.Brush
+import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.core.ui.isVeryLargeText
 
 /**
  * One screen of the tutorial. Stateless: [index] is the position in [pages]. "Passer" jumps to the
@@ -57,7 +63,15 @@ fun OnboardingScreen(
     val isLast = index == pages.lastIndex
     // The photo of the theme behind, the page on a glass card and the buttons style D (brief habillage verre, 01/12).
     GlassBackdrop(modifier) {
-        Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        // At 200 %, the whole page scrolls, buttons included; up to that, only the card, with a fade at its foot
+        // while there is more to read (AUDIT-25, REG-04).
+        val wholePage = isVeryLargeText()
+        val big = isLargeText()
+        val scroll = rememberScrollState()
+        Column(
+            Modifier.fillMaxSize().safeDrawingPadding().then(if (wholePage) Modifier.verticalScroll(scroll) else Modifier).padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 // White on the photo, like the titles of the glass pages.
                 val photo = LocalPhotoTheme.current != null
@@ -75,24 +89,46 @@ fun OnboardingScreen(
                     }
                 }
             }
-            Column(
-                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.Center,
-            ) {
+            val card = @Composable {
                 GlassCard {
                     Column(
                         Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
+                        horizontalAlignment = if (big) Alignment.Start else Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(16.dp),
                     ) {
-                        Icon(page.icon, contentDescription = null, tint = GlassColors.Lilac, modifier = Modifier.size(96.dp))
+                        Icon(
+                            page.icon,
+                            contentDescription = null,
+                            tint = GlassColors.Lilac,
+                            modifier = Modifier.size(if (big) 64.dp else 96.dp).then(if (big) Modifier.align(Alignment.CenterHorizontally) else Modifier),
+                        )
                         Text(
                             stringResource(page.titleRes),
                             style = MaterialTheme.typography.headlineSmall,
-                            textAlign = TextAlign.Center,
+                            textAlign = if (big) TextAlign.Start else TextAlign.Center,
                             modifier = Modifier.semantics { heading() },
                         )
-                        Text(stringResource(page.bodyRes), style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                        // Long centred lines are hard to follow in large text: they go to the left.
+                        Text(stringResource(page.bodyRes), style = MaterialTheme.typography.bodyLarge, textAlign = if (big) TextAlign.Start else TextAlign.Center)
+                    }
+                }
+            }
+            if (wholePage) {
+                card()
+            } else {
+                Box(Modifier.weight(1f).fillMaxWidth()) {
+                    Column(
+                        modifier = Modifier.fillMaxSize().verticalScroll(scroll),
+                        verticalArrangement = Arrangement.Center,
+                    ) { card() }
+                    if (scroll.canScrollForward) {
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .height(24.dp)
+                                .background(Brush.verticalGradient(listOf(Color.Transparent, GlassColors.Cream))),
+                        )
                     }
                 }
             }

@@ -105,14 +105,14 @@ private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate, fam
     if (familySwitch == null) HomeLogo() else FamilyTreeSwitch(familySwitch)
     Column(Modifier.weight(1f)) {
         Greeting(firstName)
-        // « Famille Martin ▾ » under « Bonjour » (DESIGN-1 B), only for a member of several families.
+        // « Famille Martin » under « Bonjour » (DESIGN-1 B), only for a member of several families. A plain line:
+        // the tree on the left, 56 dp, is the one button that switches family (AUDIT-25, ACC-14).
         familySwitch?.let { switch ->
             Text(
-                switch.current.name + " ▾",
+                switch.current.name,
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note, shadow = PhotoTitleShadow),
                 fontWeight = FontWeight.ExtraBold,
                 color = Color.White,
-                modifier = Modifier.clickable(role = Role.Button, onClick = switch.onSwitch),
             )
         }
         Text(

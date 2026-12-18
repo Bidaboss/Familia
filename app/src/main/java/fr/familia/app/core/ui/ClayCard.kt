@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -241,8 +242,14 @@ fun ClayDot(color: Color, modifier: Modifier = Modifier) {
  */
 @Composable
 fun ClayLink(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    TextButton(onClick = onClick, modifier = modifier.heightIn(min = 56.dp), contentPadding = PaddingValues(horizontal = 4.dp)) {
-        Text(text, style = MaterialTheme.typography.labelLarge)
+    // Rounded corners, not a pill: on 2 lines at 200 %, the pill cut the first letter of the 2nd line (AUDIT-25, REG-01).
+    TextButton(
+        onClick = onClick,
+        modifier = modifier.heightIn(min = 56.dp),
+        shape = RoundedCornerShape(12.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+    ) {
+        Text(text, style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Start)
         Text(" ›", style = MaterialTheme.typography.labelLarge, modifier = Modifier.clearAndSetSemantics { })
     }
 }
