@@ -192,15 +192,20 @@ private fun drawFoot(canvas: Canvas, context: Context, nunito: Typeface, fraunce
 /** The title on two lines at most, then each line of [ShareContent.lines] on one line, cut by « … ». */
 private fun drawTexts(canvas: Canvas, content: ShareContent, nunito: Typeface, bottom: Float) {
     val width = 340f - 2 * TEXT_SIDE
-    val title = heavy(nunito, 25f, CREAM_WHITE)
-    val natural = title.fontMetrics.let { it.descent - it.ascent }
-    val layout = StaticLayout.Builder.obtain(content.title, 0, content.title.length, title, width.toInt())
-        .setAlignment(Layout.Alignment.ALIGN_CENTER)
-        .setMaxLines(2)
-        .setEllipsize(TextUtils.TruncateAt.END)
-        .setIncludePad(false)
-        .setLineSpacing(0f, 25f * 1.08f / natural)
-        .build()
+    // Two lines at 25, or three at 22 when the title needs them (AUDIT-25, GAZ-34).
+    fun titleLayout(size: Float, lines: Int): StaticLayout {
+        val title = heavy(nunito, size, CREAM_WHITE)
+        val natural = title.fontMetrics.let { it.descent - it.ascent }
+        return StaticLayout.Builder.obtain(content.title, 0, content.title.length, title, width.toInt())
+            .setAlignment(Layout.Alignment.ALIGN_CENTER)
+            .setMaxLines(lines)
+            .setEllipsize(TextUtils.TruncateAt.END)
+            .setIncludePad(false)
+            .setLineSpacing(0f, size * 1.08f / natural)
+            .build()
+    }
+    val whole = titleLayout(25f, Int.MAX_VALUE)
+    val layout = if (whole.lineCount <= 2) whole else titleLayout(22f, 3)
     canvas.save()
     canvas.translate(TEXT_SIDE, TEXT_TOP)
     layout.draw(canvas)
