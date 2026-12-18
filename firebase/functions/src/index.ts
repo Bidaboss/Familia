@@ -79,6 +79,7 @@ import { deleteWelcomeOf, isFirstSignIn, sendQueuedWelcomes, welcomeMember } fro
 import { deleteCheersOf, deleteMomentsOf } from './thinkOfMe';
 import { unshareDocuments } from './documentsShared';
 import { dropOriginMember } from './recipes';
+import { announceDefi, announceEventPhotos, announceRecipe, announceStepWord, announceWhoIsIt, announceWish, announceYearTile } from './gazetteTiles';
 import { deleteSharedBy } from './memberShares';
 import { freezeRevealDays, keepReceivedPhoto, thankGivers } from './wishesReveal';
 import { deleteEventReminders, deleteSeriesReminders, sendMyReminders } from './reminders';
@@ -276,6 +277,8 @@ export const onEventPhotoCreated = onDocumentCreated('events/{eventId}/photos/{p
   const line = albumRecordLine('events', event.params.eventId, event.params.photoId, event.data?.data());
   if (line) await addLine(getFirestore(), line);
   await grow('albumPhoto', () => addLeaf(getFirestore(), authorId, treeMark.albumPhoto(event.params.eventId, event.params.photoId), new Date()));
+  // Its tile of the day in the gazette rings once (l'admin, 18/12).
+  await announceEventPhotos(getFirestore(), send, event.params.eventId, authorId, new Date());
 });
 
 // Supprimer une photo d'album (récit 121): whoever removed it (its author, a responsible adult of
@@ -470,6 +473,14 @@ export const onGiftItemWritten = onDocumentWritten('giftLists/{listId}/items/{it
   const before = event.data?.before.data() as GiftItemData | undefined;
   const after = event.data?.after.data() as GiftItemData | undefined;
   await onGiftItemChanged(getFirestore(), send, event.params.listId, event.params.itemId, before, after);
+  // A new wish shown to its person: its tile of the day rings once (l'admin, 18/12).
+  if (!before && after) {
+    try {
+      await announceWish(getFirestore(), send, event.params.listId, after, new Date());
+    } catch (e) {
+      console.error('wish tile', e);
+    }
+  }
   // A wish proposed in a surprise: the proposal follows it, its members learn it (brief § 7).
   try {
     await onWishChangedForSurprises(getFirestore(), send, event.params.listId, event.params.itemId,
@@ -988,6 +999,13 @@ export const onRecipeWritten = onDocumentWritten('recipes/{recipeId}', async (ev
   const after = event.data?.after;
   if (!after?.exists) return;
   await dropOriginMember(getFirestore(), after.ref, after.data());
+  // A new recipe: its tile rings (l'admin, 18/12), never an edit.
+  if (!event.data?.before.exists) await announceRecipe(getFirestore(), send, event.params.recipeId, after.data(), new Date());
+});
+
+// « Le mot de l'étape » (récit 88) written: its tile rings for those who read the trip (l'admin, 18/12).
+export const onTripWordCreated = onDocumentCreated('trips/{tripId}/words/{stepId}', async (event) => {
+  await announceStepWord(getFirestore(), send, event.params.tripId, event.params.stepId, event.data?.data(), new Date());
 });
 
 // Albums v2 (récit 130): a line of the index added, moved or removed. It gets who sees the album
@@ -1016,6 +1034,11 @@ export const onAlbumCoverChosen = onDocumentUpdated('albums/{albumKey}', async (
 
 // « Qui est-ce ? » v2 (récit 131): a guess given or changed. Who answered (never what), the early
 // reveal once every member with the app answered, then the notice of the reveal.
+// A new « Qui est-ce ? »: its tile rings for the family (l'admin, 18/12).
+export const onWhoIsItCreated = onDocumentCreated('whoIsIt/{postId}', async (event) => {
+  await announceWhoIsIt(getFirestore(), send, event.params.postId, event.data?.data(), new Date());
+});
+
 export const onWhoIsItGuessWritten = onDocumentWritten('whoIsIt/{postId}/guesses/{memberId}', async (event) => {
   await onWhoIsItGuess(getFirestore(), send, event.params.postId, new Date());
 });
@@ -1130,7 +1153,9 @@ async function everyHalfHour(): Promise<void> {
   // Les défis du mois (récit 35 ter): the list filled once, the défi launched the 1st from 9 h,
   // the reminder of the 15th in the résumé of the day.
   try {
-    await runDefis(getFirestore(), new Date());
+    const launched = await runDefis(getFirestore(), new Date());
+    // Chaque tuile prévient la famille (l'admin, 18/12): the défi just launched.
+    if (launched) await announceDefi(getFirestore(), send, launched, new Date());
   } catch (e) {
     console.error('defis', e);
   }
@@ -1155,15 +1180,17 @@ async function everyHalfHour(): Promise<void> {
     console.error('custody', e);
   }
   // « Image du jour » et « Ce jour-là » (récit 139): the feed of the day read once, from 6 h; a
-  // failure is tried again at the next run.
+  // failure is tried again at the next run. No notice: it comes in silence (DEV-1, l'admin 18/12).
   try {
     await readThisDay(getFirestore(), fetchFeed, new Date());
   } catch (e) {
     console.error('thisDay', e);
   }
-  // « Notre année » (récit 154): the 31/12 from 6 h, one tile in the gazette of the family; no notice.
+  // « Notre année » (récit 154): the 31/12 from 6 h, one tile in the gazette of the family, told
+  // to the family since 18/12 (l'admin: every tile rings).
   try {
-    await writeYearTile(getFirestore(), new Date());
+    const year = await writeYearTile(getFirestore(), new Date());
+    if (year !== null) await announceYearTile(getFirestore(), send, year, new Date());
   } catch (e) {
     console.error('yearTile', e);
   }

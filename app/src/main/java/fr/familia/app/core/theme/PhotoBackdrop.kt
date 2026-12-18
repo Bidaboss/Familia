@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.requiredHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
@@ -201,14 +202,22 @@ private val TopOnlyVeil = Brush.verticalGradient(
     1f to TopOnlyCream,
 )
 
-/** The titles of section: white with a shadow on the photo, dark brown on the cream of « Le haut seulement ». */
+/**
+ * The titles of section: white with a shadow on the photo, dark brown on the cream of « Le haut
+ * seulement », and the ink of the theme without a photo theme (AUDIT-29, CAD-03): « Contraste fort »
+ * and « Classique » draw a light background, where white read at 1,1:1.
+ */
 val PhotoSectionText: Color
     @Composable @ReadOnlyComposable
-    get() = if (LocalPhotoExtent.current == PhotoExtent.Top) Color(0xFF3A2A1A) else Color.White
+    get() = when {
+        LocalPhotoTheme.current == null -> MaterialTheme.colorScheme.onBackground
+        LocalPhotoExtent.current == PhotoExtent.Top -> Color(0xFF3A2A1A)
+        else -> Color.White
+    }
 
 val PhotoSectionShadow: Shadow?
     @Composable @ReadOnlyComposable
-    get() = if (LocalPhotoExtent.current == PhotoExtent.Top) null else PhotoTitleShadow
+    get() = if (LocalPhotoTheme.current == null || LocalPhotoExtent.current == PhotoExtent.Top) null else PhotoTitleShadow
 
 /** The veil of A5: rgba(20,12,5) at .45, .2 at 30 %, .24 at 60 %, .45 at the bottom. */
 private val PhotoVeil = Brush.verticalGradient(

@@ -18,6 +18,7 @@ import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.CloudOff
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -37,6 +38,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.ui.GlassCard
 import fr.familia.app.core.ui.GlassPage
@@ -62,10 +64,15 @@ fun ExportScreen(state: ExportUiState, onExport: () -> Unit, onBack: () -> Unit,
             Button(
                 onClick = onExport,
                 enabled = !exporting && state != ExportUiState.Picking && state !is ExportUiState.AwaitingDestination,
+                // Off, the colors of FamButton (AUDIT-29, REG-03): « Sauvegarde en cours… » in soft ink on sand, 4,5:1, not grey on grey.
+                colors = ButtonDefaults.buttonColors(
+                    disabledContainerColor = Fam.Sand,
+                    disabledContentColor = Fam.InkSoft,
+                ),
                 modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
             ) {
                 if (exporting) {
-                    CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)
+                    CircularProgressIndicator(Modifier.size(20.dp), color = Fam.InkSoft, strokeWidth = 2.dp)
                     Spacer(Modifier.width(12.dp))
                     Text(stringResource(R.string.export_in_progress))
                 } else {

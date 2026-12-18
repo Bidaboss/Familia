@@ -278,14 +278,20 @@ private fun FormContent(
     }
 }
 
-/** The cream edge of a field at rest, and its dark blue edge while typed (E-64 a): red only after a refused save. */
+/**
+ * The edge of a field at rest, and its dark edge while typed (E-64 a): red only after a refused save.
+ * At rest [Fam.Edge], 3,3:1 on white (AUDIT-29, VOA-12): the cream edge, 1,2:1, did not show where to type.
+ */
+private val FieldEdge = Fam.Edge
+
+/** The cream edge of the kind tiles, which their pictures already outline. */
 private val FieldCream = Fam.Sand
 private val FieldFocus = Fam.Ink
 private val FieldExample = Fam.InkSoft
 
 @Composable
 private fun tripFieldColors() = OutlinedTextFieldDefaults.colors(
-    unfocusedBorderColor = FieldCream,
+    unfocusedBorderColor = FieldEdge,
     focusedBorderColor = FieldFocus,
     cursorColor = FieldFocus,
     focusedLabelColor = FieldFocus,
