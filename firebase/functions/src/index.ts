@@ -79,7 +79,7 @@ import { deleteWelcomeOf, isFirstSignIn, sendQueuedWelcomes, welcomeMember } fro
 import { deleteCheersOf, deleteMomentsOf } from './thinkOfMe';
 import { unshareDocuments } from './documentsShared';
 import { dropOriginMember } from './recipes';
-import { announceDefi, announceEventPhotos, announceRecipe, announceStepWord, announceThisDay, announceWhoIsIt, announceWish, announceYearTile } from './gazetteTiles';
+import { announceDefi, announceEventPhotos, announceRecipe, announceStepWord, announceWhoIsIt, announceWish, announceYearTile } from './gazetteTiles';
 import { deleteSharedBy } from './memberShares';
 import { freezeRevealDays, keepReceivedPhoto, thankGivers } from './wishesReveal';
 import { deleteEventReminders, deleteSeriesReminders, sendMyReminders } from './reminders';
@@ -1180,10 +1180,9 @@ async function everyHalfHour(): Promise<void> {
     console.error('custody', e);
   }
   // « Image du jour » et « Ce jour-là » (récit 139): the feed of the day read once, from 6 h; a
-  // failure is tried again at the next run. The family is told (l'admin, 18/12), at 8 h for those who sleep.
+  // failure is tried again at the next run. No notice: it comes in silence (DEV-1, l'admin 18/12).
   try {
-    const found = await readThisDay(getFirestore(), fetchFeed, new Date());
-    if (found) await announceThisDay(getFirestore(), send, found.day, found.caption, new Date());
+    await readThisDay(getFirestore(), fetchFeed, new Date());
   } catch (e) {
     console.error('thisDay', e);
   }

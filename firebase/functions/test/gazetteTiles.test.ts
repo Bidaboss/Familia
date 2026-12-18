@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import {
-  announceDefi, announceEventPhotos, announceRecipe, announceStepWord, announceThisDay, announceWhoIsIt, announceWish,
+  announceDefi, announceEventPhotos, announceRecipe, announceStepWord, announceWhoIsIt, announceWish,
   announceYearTile, purgeOldTileNotices, tileNotice, TILE_NOTICES,
 } from '../src/gazetteTiles';
 import { gazetteDigestNotice, sendGazetteDigest } from '../src/gazetteNotices';
@@ -130,7 +130,7 @@ describe('each tile against the emulator', () => {
     assert.equal(sent[0][1].body, 'Camille : Quelle vue !');
   });
 
-  test('the défi, « Notre année » and « Image du jour »: the whole family, the night waits for 8 h', async () => {
+  test('the défi and « Notre année »: the whole family, the night waits for 8 h', async () => {
     const { sent, send } = fakeSender();
     await db.doc('defis/2026-12').set({ title: 'Le mois de Noël', emoji: '🎄', sentence: 'Montrez Noël chez vous.' });
     await announceDefi(db, send, '2026-12', NOON);
@@ -140,11 +140,10 @@ describe('each tile against the emulator', () => {
     await announceYearTile(db, send, 2026, NOON);
     assert.equal(sent.length, 4);
     assert.equal(sent[0][1].gazetteThreadId, 'year:2026');
-    sent.length = 0;
-    await announceThisDay(db, send, '2026-12-19', 'Un phare en Bretagne', NIGHT);
-    assert.equal(sent.length, 0);
+    await announceYearTile(db, send, 2027, NIGHT);
+    assert.equal(sent.length, 4);
     const held = await db.doc('quietQueue/camille').get();
-    assert.equal((held.get('items') as Notice[])[0].title, 'L\'image du jour');
+    assert.equal((held.get('items') as Notice[])[0].title, 'Notre année 2027');
   });
 
   test('« Une fois par jour »: no ring, the tile comes in the résumé of 18 h; old tiles go', async () => {

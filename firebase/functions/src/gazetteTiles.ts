@@ -6,7 +6,8 @@
 //   - a new recipe; a new « Qui est-ce ? »;
 //   - photos added to the album of an event, once an album and a day;
 //   - « le mot de l'étape » of a trip, to those who read the trip;
-//   - the défi of the month launched; « Notre année » of the 31/12; « Image du jour ».
+//   - the défi of the month launched; « Notre année » of the 31/12.
+// « Image du jour » stays silent (DEV-1, l'admin 18/12): a ring every morning would be too much.
 //
 // Each one is a notice of the gazette like a new publication (newPost): the night waits for 8 h,
 // never held by the cap of 3 an hour, and it follows « Nouvelles publications » (récit 153): a member
@@ -202,16 +203,6 @@ export async function announceYearTile(db: Firestore, send: Sender, year: number
     threadId: `year:${year}`,
     title: `Notre année ${year}`,
     body: 'L\'histoire de notre année vous attend dans la gazette.',
-    recipientIds: (await membersWithApp(db)).map((m) => m.id),
-  }, now);
-}
-
-/** « Image du jour » (récit 139), read at 6 h: the whole family, at 8 h for those who sleep. */
-export async function announceThisDay(db: Firestore, send: Sender, day: string, caption: string | null, now: Date = noticeTime()): Promise<number> {
-  return announceTile(db, send, `thisDay:${day}`, {
-    threadId: `thisDay:${day}`,
-    title: 'L\'image du jour',
-    body: caption ? preview(caption) : 'Et ce qui s\'est passé un jour comme aujourd\'hui.',
     recipientIds: (await membersWithApp(db)).map((m) => m.id),
   }, now);
 }
