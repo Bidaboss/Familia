@@ -139,7 +139,7 @@ fun PostEditScreen(
     onToggleDefi: () -> Unit = {},
     /** « Vidéo » (récit 120); null: no video on this phone. */
     videos: PostVideoActions? = null,
-    /** « 📅 Événement » (Albums v2): the photos go to the album of that event; null: none. */
+    /** « 🗓️ Événement » (Albums v2): the photos go to the album of that event; null: none. */
     onChooseEvent: (String?) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
@@ -222,8 +222,8 @@ class PostVideoActions(
 
 
 /**
- * « 📅 Événement »: a menu of the events of the last days (title · date), and « Aucun événement ».
- * Chosen: « ✓ 📅 Repas de Noël », filled like the défi, and the photos go to its album, not to the
+ * « 🗓️ Événement »: a menu of the events of the last days (title · date), and « Aucun événement ».
+ * Chosen: « ✓ 🗓️ Repas de Noël », filled like the défi, and the photos go to its album, not to the
  * Moments of the month.
  */
 @Composable
@@ -434,7 +434,7 @@ private fun Form(
                     }
                 }
             }
-            // « 📅 Événement » (Albums v2): with photos, they go to the album of an event of the last days.
+            // « 🗓️ Événement » (Albums v2): with photos, they go to the album of an event of the last days.
             if (state.isNew && form.photos.isNotEmpty() && state.eventOffers.isNotEmpty()) {
                 EventPill(state.eventOffers, form.eventId, onChooseEvent)
             }

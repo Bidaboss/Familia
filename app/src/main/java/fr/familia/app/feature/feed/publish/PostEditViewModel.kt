@@ -58,7 +58,7 @@ class PostEditViewModel(
     private val month: YearMonth = YearMonth.now(ZoneId.of("Europe/Paris")),
     /** Les vidéos (récit 120); null: none on this phone (« Voir comme », tests). */
     private val videos: VideoPublisher? = null,
-    /** « 📅 Événement » (Albums v2, Q1): the events of the last days; null: no chip. */
+    /** « 🗓️ Événement » (Albums v2, Q1): the events of the last days; null: no chip. */
     private val events: EventRepository? = null,
     private val today: LocalDate = LocalDate.now(ZoneId.of("Europe/Paris")),
     /**
@@ -164,7 +164,7 @@ class PostEditViewModel(
         if (offer == null || !s.defiToggleable()) s else s.copy(form = s.form.copy(defi = if (s.form.defi == null) offer.month else null))
     }
 
-    /** « 📅 Événement »: the event whose album takes the photos, or none (Moments). */
+    /** « 🗓️ Événement »: the event whose album takes the photos, or none (Moments). */
     fun chooseEvent(id: String?) = edit { s ->
         if (!s.isNew || (id != null && s.eventOffers.none { it.id == id })) s else s.copy(form = s.form.copy(eventId = id))
     }

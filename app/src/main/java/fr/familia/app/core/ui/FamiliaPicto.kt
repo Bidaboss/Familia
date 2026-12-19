@@ -29,7 +29,8 @@ enum class Picto(
     val alreadyTwo: Boolean = false,
 ) {
     House("🏡", R.drawable.picto_maison),
-    Calendar("📅", R.drawable.picto_calendrier),
+    // The spiral calendar, with no date: the old 📅 of Noto showed « July 17 » everywhere (audit design 19/12, AUDIT-4).
+    Calendar("🗓️", R.drawable.picto_calendrier),
     Gift("🎁", R.drawable.picto_cadeau),
     Handshake("🤝", R.drawable.picto_poignee_de_main),
     Luggage("🧳", R.drawable.picto_voyages_familia, ratio = 1.2f, alreadyTwo = true),
@@ -60,7 +61,8 @@ enum class Picto(
     companion object {
         private fun plain(emoji: String): String = emoji.replace("\uFE0F", "")
 
-        private val byEmoji: Map<String, Picto> = entries.associateBy { plain(it.emoji) }
+        /** 📅, the calendar of the old texts, still finds the calendar. */
+        private val byEmoji: Map<String, Picto> = entries.associateBy { plain(it.emoji) } + (plain("\uD83D\uDCC5") to Calendar)
 
         /** The picto of an emoji, with or without its variation selector; null when the set has none. */
         fun of(emoji: String): Picto? = byEmoji[plain(emoji)]

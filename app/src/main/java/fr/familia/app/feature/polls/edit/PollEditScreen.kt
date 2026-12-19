@@ -464,7 +464,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
     ) {
         Text(
             when (kind) {
-                Poll.Kind.Date -> "📅 "
+                Poll.Kind.Date -> "🗓️ "
                 Poll.Kind.Choice -> "📋 "
                 Poll.Kind.Help -> "🤝 "
             } + kindLabel(kind),
@@ -564,7 +564,7 @@ internal fun DatesSection(
 }
 
 /**
- * One proposed date (maquette): a white card, « 📅 Sam. 19 déc. » and its hour in a pill (each opens
+ * One proposed date (maquette): a white card, « 🗓️ Sam. 19 déc. » and its hour in a pill (each opens
  * its picker), a round × to take it away, and under it what the Planning already holds that day.
  */
 @Composable
@@ -607,7 +607,7 @@ private fun DateCard(
                     .padding(horizontal = 4.dp),
             ) {
                 Text(
-                    "📅 " + (day ?: stringResource(R.string.event_pick_date)),
+                    "🗓️ " + (day ?: stringResource(R.string.event_pick_date)),
                     color = if (day != null) GlassColors.Brown else GlassColors.Soft,
                     fontWeight = FontWeight.ExtraBold,
                     fontSize = if (day != null) 18.sp else 16.sp,

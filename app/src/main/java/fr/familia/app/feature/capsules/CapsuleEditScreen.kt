@@ -419,7 +419,7 @@ private fun Photos(state: CapsuleEditUiState.Editing, actions: CapsuleEditAction
     }
 }
 
-/** « 📅 Choisir un jour »: a calendar where only the days the rules accept can be picked. */
+/** « 🗓️ Choisir un jour »: a calendar where only the days the rules accept can be picked. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun OpenDayButton(day: LocalDate?, first: LocalDate, last: LocalDate, enabled: Boolean, chosen: Boolean, onPick: (LocalDate) -> Unit) {
