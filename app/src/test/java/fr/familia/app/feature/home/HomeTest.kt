@@ -1,6 +1,9 @@
 package fr.familia.app.feature.home
 
+import fr.familia.app.core.model.BringItem
+import fr.familia.app.core.model.BringList
 import fr.familia.app.core.model.EventTarget
+import fr.familia.app.feature.events.bring.FakeBring
 import fr.familia.app.core.model.Rsvp
 import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.model.TripArrival
@@ -49,6 +52,64 @@ class HomeTest {
         val todos = todos(me, family, listOf(answered, open, later, otherHousehold, forMyKid), answers, today)
 
         assertEquals(listOf("open"), todos.map { (it as HomeTodo.Answer).event.id })
+    }
+
+    // « À apporter » (19/12): the list waits in « Ma journée » until I answer it.
+    @Test
+    fun `a list waits for me while I come, bring nothing and did not say « Non concerné »`() {
+        val raclette = TestFamily.event("raclette", TestFamily.admin, date = today.plusDays(3))
+        val notAnswered = TestFamily.event("open", TestFamily.admin, date = today.plusDays(4))
+        val no = TestFamily.event("no", TestFamily.admin, date = today.plusDays(5))
+        val answers = mapOf(
+            "raclette" to listOf(Rsvp(me.id, RsvpStatus.Maybe, me.id)),
+            "no" to listOf(Rsvp(me.id, RsvpStatus.No, me.id)),
+        )
+        val free = BringItem("b1", "Le pain", "admin1", null, null)
+        val taken = BringItem("b2", "Le fromage", "admin1", "admin1", "Admin")
+        val lists = mapOf(
+            "raclette" to HomeBring(listOf(free, taken), emptySet()),
+            "open" to HomeBring(listOf(free), emptySet()),
+            "no" to HomeBring(listOf(free), emptySet()),
+        )
+        val events = listOf(raclette, notAnswered, no)
+
+        val waiting = bringTodos(me, family, events, answers, lists, today).single()
+        assertEquals("raclette", waiting.event.id)
+        assertEquals(1, waiting.taken)
+        assertEquals(2, waiting.total)
+        // « Non concerné », something I bring, or everything taken: nothing left to answer.
+        assertTrue(bringTodos(me, family, events, answers, lists + ("raclette" to HomeBring(listOf(free, taken), setOf(me.id))), today).isEmpty())
+        assertTrue(bringTodos(me, family, events, answers, lists + ("raclette" to HomeBring(listOf(free.copy(takerId = me.id, takerName = "Moi")), emptySet())), today).isEmpty())
+        assertTrue(bringTodos(me, family, events, answers, lists + ("raclette" to HomeBring(listOf(taken), emptySet())), today).isEmpty())
+        // In « Ma journée », with the event that still asks « Tu viens ? ».
+        val todos = homeState(me, family, today, events, answers, emptyList(), bring = lists).todos
+        assertEquals(listOf("raclette", "open"), todos.map { (it as? HomeTodo.Bring)?.event?.id ?: (it as HomeTodo.Answer).event.id })
+        assertTrue(todos.first() is HomeTodo.Bring)
+    }
+
+    @Test
+    fun `what my child without the app brings answers the list for me`() {
+        val parent = TestFamily.otherAdult
+        val raclette = TestFamily.event("raclette", TestFamily.admin, date = today.plusDays(3))
+        val answers = mapOf("raclette" to listOf(Rsvp(parent.id, RsvpStatus.Yes, parent.id)))
+        val lists = mapOf("raclette" to HomeBring(listOf(BringItem("b1", "Le pain", "admin1", "kid2", "Kid2"), BringItem("b2", "Le vin", "admin1", null, null)), emptySet()))
+        assertTrue(bringTodos(parent, family, listOf(raclette), answers, lists, today).isEmpty())
+    }
+
+    @Test
+    fun `the Accueil reads the lists and leaves them once I say « Non concerné »`() = runTest {
+        val raclette = TestFamily.event("raclette", TestFamily.admin, date = today.plusDays(3))
+        val rsvps = FakeRsvps()
+        rsvps.answers.value = mapOf("raclette" to listOf(Rsvp(me.id, RsvpStatus.Yes, me.id)))
+        val bring = FakeBring(listOf(BringItem("b1", "Le pain", "admin1", null, null)))
+        bring.lists.value = listOf(BringList("raclette", raclette.date, 1, 0, Instant.EPOCH))
+        val vm = HomeViewModel(FakeMembers(), FakeEvents(listOf(raclette)), me.id, rsvps, today = flowOf(today), bring = bring)
+        vm.uiState.launchIn(backgroundScope)
+
+        val ready = vm.uiState.first { it is HomeUiState.Ready && it.todos.isNotEmpty() } as HomeUiState.Ready
+        assertTrue(ready.todos.single() is HomeTodo.Bring)
+        bring.setOut("raclette", me.id, me.id, out = true)
+        vm.uiState.first { it is HomeUiState.Ready && it.todos.isEmpty() }
     }
 
     @Test

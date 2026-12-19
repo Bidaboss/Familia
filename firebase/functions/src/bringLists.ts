@@ -25,6 +25,9 @@ import { loadMembers, notify, type Sender } from './store';
 
 export const BRING_LISTS = 'bringLists';
 
+/** events/{eventId}/bringOut/{memberId}: « Non concerné » (19/12), written by the member from the app. */
+export const BRING_OUT = 'bringOut';
+
 /** A line is taken once someone brings it: its taker, or anyone among « plusieurs possibles ». */
 export function isTaken(line: DocumentSnapshot): boolean {
   if (line.get('many') === true) return ((line.get('takerIds') as string[] | undefined) ?? []).length > 0;
@@ -249,7 +252,8 @@ export async function sendBringNotices(db: Firestore, send: Sender, now: Date): 
     if (notice) sent += await notify(db, send, [organizer], notice, now);
   }
 
-  // 3. J-2 (règle 3): what is still free brings the card back up once, and tells those who come and took nothing.
+  // 3. J-2 (règle 3): what is still free brings the card back up once, and tells those who come, took
+  // nothing and did not say « Non concerné » (19/12).
   if (parisHour(now) >= J2_HOUR) {
     const soon = await db.collection(BRING_LISTS).where('date', '==', addDays(today, 2)).get();
     for (const list of soon.docs) {
@@ -263,7 +267,8 @@ export async function sendBringNotices(db: Firestore, send: Sender, now: Date): 
       const organizer = String(event.get('authorId'));
       const answers = await answersOf(db, list.id);
       const coming = [...answers.entries()].filter(([, s]) => s === 'yes').map(([id]) => id);
-      const recipients = withApp(await members(), coming).filter((id) => !takers.has(id) && id !== organizer);
+      const out = new Set((await event.ref.collection(BRING_OUT).get()).docs.map((d) => d.id));
+      const recipients = withApp(await members(), coming).filter((id) => !takers.has(id) && !out.has(id) && id !== organizer);
       if (recipients.length === 0) continue;
       sent += await notify(db, send, recipients, j2Notice(list.id, String(event.get('title')), String(event.get('date')), free), now);
     }

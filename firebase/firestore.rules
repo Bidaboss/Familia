@@ -584,8 +584,10 @@ service cloud.firestore {
     // --- Qui apporte quoi (PRD, récit 4 bis) -------------------------------------------------------
     //
     // events/{eventId}/bring/{itemId}: one thing to bring (entrée, pain…). Every member with the app
-    // adds a line or takes one; a line taken shows the first name of whoever took it, who can let it
-    // go. The label never changes: a wrong line is deleted by its author or by those who manage the event.
+    // adds a line or takes one; a line taken shows the first name of whoever took it, who alone can let
+    // it go (l'admin, 19/12: « seul un membre ayant sélectionné un article peut le libérer »), or the
+    // adult who took it for their child. The label never changes: a wrong line that nobody took is
+    // deleted by its author or by those who manage the event.
 
     function eventPath(eventId) {
       return fp('events/' + eventId);
@@ -611,19 +613,21 @@ service cloud.firestore {
         && b.updatedAt == request.time;
     }
 
-    // The line's author and those who manage the event free a line for anyone.
-    function freesBring(eventId) {
-      return wasByMe('authorId') || canManage(get(eventPath(eventId)).data);
+    // The line's author and those who manage the event delete a line nobody took.
+    function deletesBring(eventId) {
+      return (wasByMe('authorId') || canManage(get(eventPath(eventId)).data))
+        && resource.data.get('takerId', null) == null
+        && resource.data.get('takerIds', []).size() == 0;
     }
 
     // « Plusieurs possibles »: one taker more or one less, a member or a child they answer for
-    // (« Pour qui ? »); the author and those who manage the event take anyone off.
-    function changesBringTakers(eventId, before, after) {
+    // (« Pour qui ? »). Nobody else takes a taker off (l'admin, 19/12).
+    function changesBringTakers(before, after) {
       let added = after.size() > before.size();
       let moved = added ? after.removeAll(before) : before.removeAll(after);
       return moved.size() == 1
         && after.size() - before.size() in [1, -1]
-        && (canAnswerFor(moved[0]) || (!added && freesBring(eventId)));
+        && canAnswerFor(moved[0]);
     }
 
     match /{f=**}/events/{eventId}/bring/{itemId} {
@@ -637,7 +641,7 @@ service cloud.firestore {
         && isBringTaker(nd());
 
       // Take a free line, for oneself or a child one answers for (« Pour qui ? », récit 155), or let
-      // go of one: its taker or their adult, the line's author or those who manage the event.
+      // go of one: its taker or the adult who answers for them, nobody else (l'admin, 19/12).
       allow update: if isMember()
         && isValidBring(nd())
         && (resource.data.get('many', false) == false
@@ -647,11 +651,25 @@ service cloud.firestore {
                    && nd().takerName == mdoc(nd().takerId).firstName)
                   || (resource.data.takerId != null
                       && nd().takerId == null && nd().takerName == null
-                      && (canAnswerFor(resource.data.takerId) || freesBring(eventId))))
+                      && canAnswerFor(resource.data.takerId)))
             : changedOnly(['takerIds', 'updatedAt'])
-              && changesBringTakers(eventId, resource.data.takerIds, nd().takerIds));
+              && changesBringTakers(resource.data.takerIds, nd().takerIds));
 
-      allow delete: if isMember() && freesBring(eventId);
+      allow delete: if isMember() && deletesBring(eventId);
+    }
+
+    // events/{eventId}/bringOut/{memberId}: « Non concerné » on the list (19/12). The list leaves the
+    // member's « Ma journée » and stays as it is for the others, who read « Non concernés : … » under it.
+    // Written and taken back by the member, or the adult who answers for them.
+    match /{f=**}/events/{eventId}/bringOut/{memberId} {
+      allow read: if isMember();
+      allow create, update: if isMember()
+        && exists(eventPath(eventId))
+        && mhas(memberId)
+        && canAnswerFor(memberId)
+        && byMe('saidBy')
+        && isNow('updatedAt');
+      allow delete: if isMember() && canAnswerFor(memberId);
     }
 
     // « À apporter » dans la gazette (récit 155): one document per event that has a list, written

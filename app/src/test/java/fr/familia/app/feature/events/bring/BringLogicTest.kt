@@ -55,6 +55,30 @@ class BringLogicTest {
     }
 
     @Test
+    fun `only whoever took a line lets it go, and a taken line is never deleted (19-12)`() {
+        val byAuthor = bringRows(listOf(mine, free), "admin1", canManage = true).associateBy { it.item.id }
+        assertFalse(byAuthor.getValue("b2").canRelease)
+        assertFalse(byAuthor.getValue("b2").canDelete)
+        assertTrue(byAuthor.getValue("b1").canDelete)
+        assertNull(bringLineAction(byAuthor.getValue("b2"), emptySet(), open = true))
+        val byTaker = bringRows(listOf(mine), "adult1", canManage = false).single()
+        assertTrue(byTaker.canRelease)
+        val child = BringItem("b5", "Le gâteau", "admin1", "kid2", "Kid2")
+        val byParent = bringRows(listOf(child), "adult2", canManage = false, careIds = setOf("kid2")).single()
+        assertTrue(byParent.canRelease)
+        assertEquals(BringLineAction.LetGo, bringLineAction(byParent, setOf("kid2"), open = true))
+    }
+
+    @Test
+    fun `I answered once I or my child bring something; « Non concernés » leaves me and the bringers out`() {
+        assertTrue(bringsSomething(listOf(free, mine), "adult1"))
+        assertTrue(bringsSomething(listOf(many), "adult1", careIds = setOf("adult2")))
+        assertFalse(bringsSomething(listOf(free, manyFree), "adult1"))
+        val names = mapOf("adult1" to "Noé", "adult2" to "Lou", "kid1" to "Jules", "admin1" to "Inès")
+        assertEquals(listOf("Inès", "Jules"), bringOutNames(setOf("adult1", "adult2", "kid1", "admin1"), listOf(many), "adult1", names))
+    }
+
+    @Test
     fun `« Pour qui ? » offers my children without the app who come`() {
         val rsvps = listOf(Rsvp("kid2", RsvpStatus.Yes, "adult2"), Rsvp("kid1", RsvpStatus.Yes, "adult1"))
         assertEquals(listOf("kid2"), bringCareChildren(TestFamily.otherAdult, TestFamily.family, rsvps).map { it.id })

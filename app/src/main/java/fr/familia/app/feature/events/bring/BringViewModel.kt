@@ -22,6 +22,8 @@ data class BringUiState(
     val rows: List<BringRow> = emptyList(),
     /** The family by id: the faces and first names of the takers. */
     val members: Map<String, Member> = emptyMap(),
+    /** Who said « Non concerné » (19/12). */
+    val outIds: Set<String> = emptySet(),
     val isLoading: Boolean = true,
     val failed: Boolean = false,
     val isBusy: Boolean = false,
@@ -29,7 +31,8 @@ data class BringUiState(
 
 /**
  * « Qui apporte quoi » of an event (PRD, récit 4 bis): every member with the app adds a line or takes
- * one, and lets it go. [canManageEvent] (the event's « Modifier ») also frees and deletes any line.
+ * one, and lets it go (only whoever took it: l'admin, 19/12), or says « Non concerné ».
+ * [canManageEvent] (the event's « Modifier ») also deletes a line nobody took.
  * Offline, the writes land in the cache at once and Firestore sends them when the network is back.
  */
 class BringViewModel(
@@ -61,12 +64,14 @@ class BringViewModel(
         if (repo == null || memberRepo == null) {
             flowOf(BringUiState(isLoading = false))
         } else {
-            combine(repo.observe(eventId), memberRepo.observeFamily(), action, care) { items, family, act, cared ->
+            val outs = repo.observeOut(eventId).catch { emit(emptySet()) }
+            combine(repo.observe(eventId), memberRepo.observeFamily(), action, care, outs) { items, family, act, cared, out ->
                 myName = family.members.firstOrNull { it.id == currentMemberId }?.firstName.orEmpty()
                 names = family.members.associate { it.id to it.firstName }
                 BringUiState(
                     rows = bringRows(items, currentMemberId, canManageEvent, cared),
                     members = family.members.associateBy { it.id },
+                    outIds = out,
                     isLoading = false,
                     failed = act.failed,
                     isBusy = act.busy,
@@ -104,13 +109,19 @@ class BringViewModel(
         write { repo.join(eventId, itemId, forId) }
     }
 
-    /** « Je ne l’apporte plus » on a line « plusieurs possibles »; its author and those who manage the event take anyone off. */
+    /** « Je ne l’apporte plus » on a line « plusieurs possibles », for me or a child I answer for, nobody else (19/12). */
     fun leave(itemId: String, forId: String = currentMemberId) {
         val repo = bring ?: return
         val row = uiState.value.rows.firstOrNull { it.item.id == itemId } ?: return
-        if (!row.item.many || forId !in row.item.takerIds) return
-        if (!mayAnswerFor(forId) && row.item.authorId != currentMemberId && !canManageEvent) return
+        if (!row.item.many || forId !in row.item.takerIds || !mayAnswerFor(forId)) return
         write { repo.leave(eventId, itemId, forId) }
+    }
+
+    /** « Non concerné » for me ([out]), or taken back. */
+    fun setOut(out: Boolean) {
+        val repo = bring ?: return
+        if (out == (currentMemberId in uiState.value.outIds)) return
+        write { repo.setOut(eventId, currentMemberId, currentMemberId, out) }
     }
 
     private fun mayAnswerFor(memberId: String): Boolean = memberId == currentMemberId || memberId in careIds
