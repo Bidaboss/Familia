@@ -124,7 +124,9 @@ class FeedbackTest {
         vm.type("Le planning ne charge pas")
         vm.send()
         assertEquals(FeedbackFailure.Refused, vm.uiState.value.failure)
-        assertEquals(listOf<Throwable>(refused), reasons)
+        // The coroutines may hand over a copy of the exception (stack trace recovery): same kind, same words.
+        assertTrue(reasons.single() is PhotoRefusedException)
+        assertEquals("refusé", reasons.single().message)
         assertEquals(FeedbackFailure.Refused, feedbackFailure(RuntimeException("enveloppe", refused)))
         assertEquals(FeedbackFailure.Offline, feedbackFailure(java.io.IOException("réseau")))
     }
