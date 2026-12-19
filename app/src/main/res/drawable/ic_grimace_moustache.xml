@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grimaces sur les photos (récit 160) : moustache. Dessin maison, maquette grimaces-FIGE-v2 (boîte 100 × 100). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:pathData="M50,46 C43,34 27,33 18,45 C13,52 6,52 2,45 C3,62 22,70 36,62 C43,58 47,55 50,55 C53,55 57,58 64,62 C78,70 97,62 98,45 C94,52 87,52 82,45 C73,33 57,34 50,46 Z" android:fillColor="#4A2A14" android:strokeColor="#24130A" android:strokeWidth="2.5" android:strokeLineJoin="round" />
+    <path android:pathData="M30,47 C36,45 42,47 46,51" android:strokeColor="#7A4A2A" android:strokeWidth="2.5" android:strokeLineCap="round" />
+</vector>
