@@ -1,5 +1,6 @@
 package fr.familia.app.core.navigation
 
+import androidx.compose.ui.draw.alpha
 import fr.familia.app.core.mention.LocalMentionFamily
 import fr.familia.app.core.mention.LocalOpenMember
 import fr.familia.app.core.power.LocalBatterySaving
@@ -1103,22 +1104,27 @@ private fun TabTopBar(
 }
 
 /**
- * A tab name always on one line: with a large font setting, a wide theme font or a narrow phone,
- * « Planning » used to break into « Plannin / g ». The text shrinks a little until it fits, never
- * under 14 sp (AUDIT-25, TRA-02); past that, it ends with « … » and TalkBack still says the whole name.
+ * A tab name always on one line and always whole: with a large font setting, a wide theme font or a
+ * narrow phone, « Planning » used to break into « Plannin / g » and « Cadeaux » ended in « Cadea… ».
+ * The text shrinks a little until it fits, never under 14 sp (AUDIT-25, TRA-02); past that, the tab
+ * keeps its picto alone and TalkBack still says the whole name (audit design 19/12, AUDIT-1).
  */
 @Composable
 private fun TabLabel(text: String) {
     val base = MaterialTheme.typography.labelMedium
     var size by remember(text, base) { mutableStateOf(base.fontSize) }
+    var hidden by remember(text, base) { mutableStateOf(false) }
     Text(
         text = text,
         style = base.copy(fontSize = size),
         maxLines = 1,
         softWrap = false,
-        overflow = TextOverflow.Ellipsis,
+        overflow = TextOverflow.Clip,
+        modifier = if (hidden) Modifier.alpha(0f) else Modifier,
         onTextLayout = { layout ->
-            if (layout.hasVisualOverflow && size.value > MIN_TAB_LABEL_SP) size = maxOf(size.value * 0.9f, MIN_TAB_LABEL_SP).sp
+            if (layout.hasVisualOverflow) {
+                if (size.value > MIN_TAB_LABEL_SP) size = maxOf(size.value * 0.9f, MIN_TAB_LABEL_SP).sp else hidden = true
+            }
         },
     )
 }
@@ -1170,7 +1176,8 @@ private fun CompactNavigationBar(content: @Composable RowScope.() -> Unit) {
                 .padding(bottom = maxOf(buttons, 8.dp))
                 .height(64.dp)
                 .selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            // No gap between the tabs: each takes a fifth of the width, so « Cadeaux » keeps its whole
+            // word at 14 sp on 360 dp (audit design 19/12, AUDIT-1); the 64 dp pills stay apart.
             verticalAlignment = Alignment.CenterVertically,
             content = content,
         )
