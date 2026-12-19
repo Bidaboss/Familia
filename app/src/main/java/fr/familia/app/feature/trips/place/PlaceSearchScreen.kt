@@ -154,7 +154,8 @@ fun PlaceSearchScreen(
                 is PlaceSearchResults.Found -> if (results.places.isEmpty()) {
                     SkyHint(stringResource(if (typed.isEmpty()) R.string.place_search_none_around else R.string.place_search_none))
                 } else {
-                    // A new question on its way: the places found stay, paler, under a thin bar (VOB-01).
+                    // A new question on its way: the places found stay, under a thin bar (VOB-01). Not paler,
+                    // as the audit proposed: at 60 % their text no longer reads (contrast under 4.5:1).
                     if (state.searching) {
                         LinearProgressIndicator(
                             color = TripPathColors.Ink,
@@ -162,10 +163,7 @@ fun PlaceSearchScreen(
                             modifier = Modifier.fillMaxWidth().height(3.dp),
                         )
                     }
-                    Column(
-                        Modifier.alpha(if (state.searching) 0.6f else 1f),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         results.places.forEach { place ->
                             val distance = distanceLabel(place.meters)
                             SearchRow(

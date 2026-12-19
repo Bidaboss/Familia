@@ -34,7 +34,7 @@ data class PlaceSearchUiState(
     val text: String = "",
     val results: PlaceSearchResults = PlaceSearchResults.Loading,
     /**
-     * A question is on its way (VOB-01). The places found before stay shown, paler, under a thin
+     * A question is on its way (VOB-01). The places found before stay shown, under a thin
      * bar: a key typed never empties the list.
      */
     val searching: Boolean = false,
