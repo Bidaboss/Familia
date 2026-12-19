@@ -101,6 +101,7 @@ import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -115,6 +116,7 @@ import fr.familia.app.core.ui.VERY_LARGE_TEXT_SCALE
 import fr.familia.app.core.ui.animationsOff
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
  * How the sheet lays its modules out (feuille v2, 19/12): 4 columns at the usual size, 3 with rounds
@@ -338,13 +340,20 @@ private fun SheetContent(
             // From 130 %: the whole height under the status bar, and the list scrolls.
             .then(if (layout == SheetLayout.Grid) Modifier else Modifier.fillMaxHeight())
             .onSizeChanged { height = it.height }
-            .graphicsLayer {
-                translationY = drag()
-                val scale = 1f - 0.1f * back()
-                scaleX = scale
-                scaleY = scale
-                transformOrigin = TransformOrigin(0.5f, 1f)
-            }
+            .offset { IntOffset(0, drag().roundToInt()) }
+            // The layer only during the gesture of Retour: at rest, nothing between the finger and the tiles.
+            .then(
+                if (back() > 0f) {
+                    Modifier.graphicsLayer {
+                        val scale = 1f - 0.1f * back()
+                        scaleX = scale
+                        scaleY = scale
+                        transformOrigin = TransformOrigin(0.5f, 1f)
+                    }
+                } else {
+                    Modifier
+                },
+            )
             // A touch on the sheet itself, between the tiles, does not close it.
             .pointerInput(Unit) { detectTapGestures { } }
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
