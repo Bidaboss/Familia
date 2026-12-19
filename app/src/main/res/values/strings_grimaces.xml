@@ -9,4 +9,44 @@
     <string name="grimace_oreilles_chat">Oreilles de chat</string>
     <string name="grimace_oreilles_lapin">Oreilles de lapin</string>
     <string name="grimace_chapeau_fete">Chapeau de fête</string>
+
+    <!-- La ligne de Publier -->
+    <string name="publish_grimaces_row">Ajouter des grimaces</string>
+    <string name="publish_grimaces_row_hint">Nez rouge, moustache, lunettes…</string>
+    <plurals name="publish_grimaces_added">
+        <item quantity="one">%d photo avec grimaces ajoutée</item>
+        <item quantity="many">%d photos avec grimaces ajoutées</item>
+        <item quantity="other">%d photos avec grimaces ajoutées</item>
+    </plurals>
+    <string name="publish_grimaces_added_hint">L’originale reste. Toucher pour modifier</string>
+    <string name="publish_grimaces_badge">Photo avec grimaces</string>
+    <string name="publish_grimaces_open_photo">Ajouter des grimaces sur la photo %d</string>
+
+    <!-- L'éditeur -->
+    <string name="grimaces_title">Grimaces</string>
+    <string name="grimaces_photo_of">Photo %1$d sur %2$d</string>
+    <string name="grimaces_help">Comment ça marche</string>
+    <string name="grimaces_help_line1">Le téléphone trouve les visages, sans internet. Rien n’est gardé.</string>
+    <string name="grimaces_help_line2">Choisis pour qui, puis touche une grimace. Touche-la encore pour la retirer.</string>
+    <string name="grimaces_help_line3">« Terminé » ajoute une copie avec grimaces juste après la photo. L’originale reste.</string>
+    <string name="grimaces_searching">Je cherche les visages…</string>
+    <plurals name="grimaces_found">
+        <item quantity="one">%d visage trouvé. Touche une grimace pour la poser.</item>
+        <item quantity="many">%d visages trouvés. Une grimace touchée va sur tout le monde.</item>
+        <item quantity="other">%d visages trouvés. Une grimace touchée va sur tout le monde.</item>
+    </plurals>
+    <string name="grimaces_found_more">%1$d visages, j’en ai pris 6 : les plus grands.</string>
+    <string name="grimaces_none">Aucun visage trouvé sur cette photo. Essaie une photo où les visages sont de face et bien nets.</string>
+    <string name="grimaces_cleared">Plus aucune grimace sur cette photo.</string>
+    <string name="grimaces_no_room">Plus de place : 6 photos au plus avec les copies. Retire une photo dans Publier pour ajouter celle-ci.</string>
+    <string name="grimaces_for_who">Pour qui ?</string>
+    <string name="grimaces_everyone">Tout le monde</string>
+    <string name="grimaces_face">Visage %d</string>
+    <string name="grimaces_choose">Choisis une grimace</string>
+    <string name="grimaces_remove_face">Retirer les grimaces du visage %d</string>
+    <string name="grimaces_clear">Tout enlever</string>
+    <string name="grimaces_done">Terminé</string>
+    <string name="grimaces_removed">Grimaces enlevées</string>
+    <string name="grimaces_undo">Annuler</string>
+    <string name="grimaces_photo_number">Photo %d</string>
 </resources>

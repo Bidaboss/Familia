@@ -129,6 +129,12 @@ object Fam {
 
     /** « À apporter »: the background of my own line, [Ink] on it. */
     val BringMine = Color(0xFFFBEFD2)
+
+    /** Grimaces (récit 160): the dark stage under the photo of the editor, in both modes. */
+    val PhotoStage = Color(0xFF1E1712)
+
+    /** Grimaces: the ring of the face chosen, its number, the edge of the number chosen. */
+    val Spotlight = Color(0xFFF0A030)
 }
 
 /**
