@@ -26,6 +26,25 @@ class PlaceSearchTest {
     }
 
     @Test
+    fun `the first question asks within 2 km (VOB-03)`() {
+        assertTrue(placeSearchQuery(TripPlaceKind.Restaurant, lat, lng, "", PLACE_SEARCH_NEAR).contains("(around:2000,41.91920,8.73860)"))
+    }
+
+    @Test
+    fun `an answer is kept a day, for the same point, kind and words (VOB-02)`() {
+        var now = 0L
+        val cache = PlaceSearchCache { now }
+        val place = FoundPlace("Le Port", "Restaurant", null, lat, lng, 100)
+        cache.put(lat, lng, TripPlaceKind.Restaurant, " Port ", listOf(place))
+        // A few metres away, other case and spaces: the same question.
+        assertEquals(listOf(place), cache.get(lat + 0.0001, lng, TripPlaceKind.Restaurant, "port"))
+        assertNull(cache.get(lat, lng, TripPlaceKind.Lodging, "port"))
+        assertNull(cache.get(lat + 0.01, lng, TripPlaceKind.Restaurant, "port"))
+        now = PLACE_SEARCH_CACHE_MS + 1
+        assertNull(cache.get(lat, lng, TripPlaceKind.Restaurant, "port"))
+    }
+
+    @Test
     fun `the typed words filter the name, any case, and can never change the question`() {
         assertTrue(placeSearchQuery(TripPlaceKind.Restaurant, lat, lng, "  Chez   Paulo ").contains("[\"name\"~\"Chez Paulo\",i]"))
         assertEquals("a\\\\.b\\\\(c\\\\)", searchWords("a.b(c)"))

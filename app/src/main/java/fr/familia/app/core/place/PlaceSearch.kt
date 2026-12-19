@@ -11,6 +11,9 @@ import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runInterruptible
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
@@ -60,18 +63,56 @@ interface PlaceSearch {
  * really stopped when a newer one replaces it (a key typed): before, each key left its question
  * running, and the main server answers 429 past two at once from the same phone (retour E-45).
  */
-class OverpassPlaceSearch : PlaceSearch {
+class OverpassPlaceSearch(private val now: () -> Long = System::currentTimeMillis) : PlaceSearch {
+    /** The answers of the last day (VOB-02): back on the search, the list shows at once. */
+    private val cache = PlaceSearchCache(now)
+
     override suspend fun search(lat: Double, lng: Double, kind: TripPlaceKind, text: String): PlaceSearchAnswer {
-        val query = placeSearchQuery(kind, lat, lng, text)
-        var first: SearchFailure? = null
-        for (server in SERVERS) {
-            val answer = withTimeoutOrNull(TIMEOUT_MS) { runInterruptible(Dispatchers.IO) { ask(server, query, lat, lng, kind) } }
-                ?: PlaceSearchAnswer.Failed(SearchFailure.Slow)
-            if (answer is PlaceSearchAnswer.Found) return answer
-            // The cause of the main server is the one said: the others are only a help.
-            if (first == null) first = (answer as PlaceSearchAnswer.Failed).cause
+        cache.get(lat, lng, kind, text)?.let { return PlaceSearchAnswer.Found(it) }
+        // 2 km first (VOB-03): a light question, and really the nearest; 10 km only when that is too few.
+        val near = askAny(placeSearchQuery(kind, lat, lng, text, PLACE_SEARCH_NEAR), lat, lng, kind)
+        val answer = if (near is PlaceSearchAnswer.Found && near.places.size < PLACE_SEARCH_MAX) {
+            val wide = askAny(placeSearchQuery(kind, lat, lng, text, PLACE_SEARCH_RADIUS), lat, lng, kind)
+            if (wide is PlaceSearchAnswer.Found && wide.places.size >= near.places.size) wide else near
+        } else {
+            near
         }
-        return PlaceSearchAnswer.Failed(first ?: SearchFailure.Other)
+        if (answer is PlaceSearchAnswer.Found) cache.put(lat, lng, kind, text, answer.places)
+        return answer
+    }
+
+    /**
+     * The main server [FIRST_MS] at most, then the two others at once (VOB-02): the first that finds
+     * wins, the other is stopped. Before, each server was tried in turn, 12 s each.
+     */
+    private suspend fun askAny(query: String, lat: Double, lng: Double, kind: TripPlaceKind): PlaceSearchAnswer {
+        val main = withTimeoutOrNull(FIRST_MS) { runInterruptible(Dispatchers.IO) { ask(SERVERS.first(), query, lat, lng, kind) } }
+            ?: PlaceSearchAnswer.Failed(SearchFailure.Slow)
+        if (main is PlaceSearchAnswer.Found) return main
+        val helped = coroutineScope {
+            val answers = Channel<PlaceSearchAnswer>(SERVERS.size)
+            val asks = SERVERS.drop(1).map { server ->
+                launch {
+                    answers.send(
+                        withTimeoutOrNull(TIMEOUT_MS) { runInterruptible(Dispatchers.IO) { ask(server, query, lat, lng, kind) } }
+                            ?: PlaceSearchAnswer.Failed(SearchFailure.Slow),
+                    )
+                }
+            }
+            var found: PlaceSearchAnswer? = null
+            for (i in asks.indices) {
+                val answer = answers.receive()
+                if (answer is PlaceSearchAnswer.Found) {
+                    found = answer
+                    // The other one is stopped, its answer no longer awaited.
+                    asks.forEach { it.cancel() }
+                    break
+                }
+            }
+            found
+        }
+        // The cause of the main server is the one said: the others are only a help.
+        return helped ?: main
     }
 
     private fun ask(server: String, query: String, lat: Double, lng: Double, kind: TripPlaceKind): PlaceSearchAnswer = try {
@@ -106,6 +147,9 @@ class OverpassPlaceSearch : PlaceSearch {
 
     private companion object {
         const val TIMEOUT_MS = 12_000L
+
+        /** The main server alone, before the others are asked too. */
+        const val FIRST_MS = 5_000L
         val SERVERS = listOf(
             "https://overpass-api.de/api/interpreter",
             "https://overpass.private.coffee/api/interpreter",
@@ -121,7 +165,44 @@ fun failureOfCode(code: Int): SearchFailure = when (code) {
 }
 
 const val PLACE_SEARCH_RADIUS = 10_000
+
+/** The first radius asked (VOB-03): within it, the nearest really come first. */
+const val PLACE_SEARCH_NEAR = 2_000
 const val PLACE_SEARCH_MAX = 12
+
+/**
+ * The places found for (point rounded to about 100 m, kind, words), kept [PLACE_SEARCH_CACHE_MS]
+ * (VOB-02), [PLACE_SEARCH_CACHE_SIZE] questions at most. Only in memory: nothing is written.
+ */
+internal class PlaceSearchCache(private val now: () -> Long) {
+    private class Kept(val places: List<FoundPlace>, val at: Long)
+
+    private val kept = object : LinkedHashMap<String, Kept>(16, 0.75f, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Kept>?): Boolean = size > PLACE_SEARCH_CACHE_SIZE
+    }
+
+    private fun key(lat: Double, lng: Double, kind: TripPlaceKind, text: String): String =
+        "%.3f,%.3f,%s,%s".format(Locale.US, lat, lng, kind.name, text.trim().replace(Regex("\\s+"), " ").lowercase(Locale.FRENCH))
+
+    @Synchronized
+    fun get(lat: Double, lng: Double, kind: TripPlaceKind, text: String): List<FoundPlace>? {
+        val k = key(lat, lng, kind, text)
+        val found = kept[k] ?: return null
+        if (now() - found.at > PLACE_SEARCH_CACHE_MS) {
+            kept.remove(k)
+            return null
+        }
+        return found.places
+    }
+
+    @Synchronized
+    fun put(lat: Double, lng: Double, kind: TripPlaceKind, text: String, places: List<FoundPlace>) {
+        kept[key(lat, lng, kind, text)] = Kept(places, now())
+    }
+}
+
+internal const val PLACE_SEARCH_CACHE_MS = 24 * 60 * 60 * 1000L
+internal const val PLACE_SEARCH_CACHE_SIZE = 60
 
 /** The OpenStreetMap tags of each kind. */
 private fun filters(kind: TripPlaceKind): List<String> = when (kind) {
@@ -137,12 +218,12 @@ private fun filters(kind: TripPlaceKind): List<String> = when (kind) {
 }
 
 /**
- * The Overpass question: named places of [kind] within [PLACE_SEARCH_RADIUS] of the point, whose
+ * The Overpass question: named places of [kind] within [radius] m of the point, whose
  * name holds the typed [text] (any case) when there is one. The text is escaped: it can never
  * change the question.
  */
-fun placeSearchQuery(kind: TripPlaceKind, lat: Double, lng: Double, text: String): String {
-    val around = "(around:$PLACE_SEARCH_RADIUS,${"%.5f".format(Locale.US, lat)},${"%.5f".format(Locale.US, lng)})"
+fun placeSearchQuery(kind: TripPlaceKind, lat: Double, lng: Double, text: String, radius: Int = PLACE_SEARCH_RADIUS): String {
+    val around = "(around:$radius,${"%.5f".format(Locale.US, lat)},${"%.5f".format(Locale.US, lng)})"
     val words = searchWords(text)
     val name = if (words.isEmpty()) "[\"name\"]" else "[\"name\"~\"$words\",i]"
     val body = filters(kind).joinToString("") { "nwr$it$name$around;" }

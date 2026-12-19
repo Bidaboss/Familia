@@ -10,6 +10,7 @@ import fr.familia.app.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -55,10 +56,32 @@ class PlaceSearchViewModelTest {
         val vm = vm(search)
         vm.type("bis")
         vm.type("bistrot")
-        assertEquals(PlaceSearchResults.Loading, vm.uiState.value.results)
+        // VOB-01: the places found stay while the new question goes, never an empty page.
+        assertEquals(PlaceSearchResults.Found(listOf(port)), vm.uiState.value.results)
+        assertTrue(vm.uiState.value.searching)
         passTheWait()
+        assertFalse(vm.uiState.value.searching)
         assertEquals(listOf("", "bistrot"), search.asked.map { it.second })
         assertEquals(PlaceSearchResults.Found(listOf(port)), vm.uiState.value.results)
+    }
+
+    /** A search that never answers, to see the wait explained. */
+    private class HangingSearch : PlaceSearch {
+        override suspend fun search(lat: Double, lng: Double, kind: TripPlaceKind, text: String): PlaceSearchAnswer =
+            kotlinx.coroutines.awaitCancellation()
+    }
+
+    @Test
+    fun `a long wait is explained after 4 s, and Réessayer comes after 10 s`() {
+        val vm = PlaceSearchViewModel(HangingSearch(), TripPlaceKind.Restaurant, 41.92, 8.74)
+        assertEquals(PlaceSearchResults.Loading, vm.uiState.value.results)
+        assertEquals(SearchWait.Short, vm.uiState.value.wait)
+        dispatcher.scheduler.advanceTimeBy(SLOW_SEARCH_MS + 1)
+        dispatcher.scheduler.runCurrent()
+        assertEquals(SearchWait.Long, vm.uiState.value.wait)
+        dispatcher.scheduler.advanceTimeBy(STUCK_SEARCH_MS - SLOW_SEARCH_MS)
+        dispatcher.scheduler.runCurrent()
+        assertEquals(SearchWait.VeryLong, vm.uiState.value.wait)
     }
 
     @Test
