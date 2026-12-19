@@ -142,7 +142,8 @@ internal object VoyageScreens {
         // VOB-01: a wait explained, then « Réessayer »; the places kept while a new question goes.
         screen("the search of a restaurant, a long wait") {
             PlaceSearchScreen(
-                previewPlaceSearchState(results = PlaceSearchResults.Loading).copy(searching = true, wait = fr.familia.app.feature.trips.place.SearchWait.VeryLong),
+                // With places already found: the breathing skeleton never settles under a stopped clock.
+                previewPlaceSearchState(text = "pi").copy(searching = true, wait = fr.familia.app.feature.trips.place.SearchWait.VeryLong),
                 "Ajaccio", {}, {}, {}, {}, {},
             )
         },
