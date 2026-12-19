@@ -3073,6 +3073,7 @@
     <string name="appearance_extent_top">Le haut seulement</string>
     <string name="appearance_extent_help">Sur l’accueil : la photo derrière tout l’écran, ou seulement en haut, avec des cartes blanches en dessous.</string>
     <string name="appearance_current_photo">Photo actuelle : %1$s</string>
+    <string name="appearance_current_photo_contrast">Pas de photo de fond : « Contraste fort » est allumé. Touche une photo ou éteins-le pour la retrouver.</string>
     <string name="appearance_credits">Crédits des photos</string>
     <string name="appearance_credits_open">Ouvert</string>
     <string name="appearance_credits_closed">Fermé</string>

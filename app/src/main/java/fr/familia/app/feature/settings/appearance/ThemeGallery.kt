@@ -121,11 +121,18 @@ private fun ThemeThumb(choice: ThemeChoice, selected: Boolean, today: LocalDate,
     }
 }
 
-/** « Photo actuelle » (A3 §3): the photo shown now, useful when « Selon la saison » is on. */
+/**
+ * « Photo actuelle » (A3 §3): the photo shown now, useful when « Selon la saison » is on. With
+ * « Contraste fort », no photo is shown at all: the line says so, and how to get it back.
+ */
 @Composable
-internal fun CurrentPhotoLine(current: ThemeChoice, today: LocalDate) {
+internal fun CurrentPhotoLine(current: ThemeChoice, today: LocalDate, highContrast: Boolean = false) {
     Text(
-        stringResource(R.string.appearance_current_photo, stringResource(current.on(today).labelRes)),
+        if (highContrast) {
+            stringResource(R.string.appearance_current_photo_contrast)
+        } else {
+            stringResource(R.string.appearance_current_photo, stringResource(current.on(today).labelRes))
+        },
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
     )
