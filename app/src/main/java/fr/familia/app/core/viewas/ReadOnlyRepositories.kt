@@ -1,6 +1,10 @@
 package fr.familia.app.core.viewas
 
 import fr.familia.app.core.model.WhoIsItPost
+import fr.familia.app.core.data.TaleRepository
+import fr.familia.app.core.model.Tale
+import fr.familia.app.core.model.TaleMine
+import fr.familia.app.core.model.TaleResult
 import fr.familia.app.core.model.WhoIsItGuess
 import fr.familia.app.core.model.WhoIsItAnswer
 import fr.familia.app.core.data.WhoIsItRepository
@@ -311,6 +315,18 @@ class ReadOnlyWhoIsItRepository(private val inner: WhoIsItRepository, private va
     override suspend fun setRevealAt(id: String, at: java.time.Instant?) = guard.refuse()
     override suspend fun setRevealEarly(id: String, early: Boolean) = guard.refuse()
     override suspend fun delete(id: String) = guard.refuse()
+}
+
+class ReadOnlyTaleRepository(private val inner: TaleRepository, private val guard: ViewAsGuard) : TaleRepository {
+    override fun observeLatest(count: Int): Flow<List<Tale>> = inner.observeLatest(count)
+    override fun observeTale(id: String): Flow<Tale?> = inner.observeTale(id)
+    override fun observeMine(taleId: String, memberId: String): Flow<TaleMine?> = inner.observeMine(taleId, memberId)
+    override suspend fun start(text: String): TaleResult = guard.refuse()
+    override suspend fun write(taleId: String, text: String, seen: Int, forId: String?): TaleResult = guard.refuse()
+    override suspend fun reveal(taleId: String): TaleResult = guard.refuse()
+    override suspend fun skip(taleId: String): TaleResult = guard.refuse()
+    override suspend fun bringBack(taleId: String): TaleResult = guard.refuse()
+    override suspend fun hide(taleId: String, index: Int): TaleResult = guard.refuse()
 }
 
 class ReadOnlyBirthdayCardRepository(private val inner: BirthdayCardRepository, private val guard: ViewAsGuard) : BirthdayCardRepository {

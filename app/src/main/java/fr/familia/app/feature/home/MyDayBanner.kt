@@ -73,6 +73,8 @@ data class MyDayLine(
     val action: String,
     /** An event to answer: « Je viens » · « Peut-être » · « Non » under the line in place of [action]. */
     val onAnswer: ((RsvpStatus) -> Unit)? = null,
+    /** A line drawn by its feature (« L'histoire sans fin » and its two buttons, maquette R). */
+    val content: (@Composable () -> Unit)? = null,
     val onAction: () -> Unit,
 )
 
@@ -237,6 +239,10 @@ private fun Rule() {
 /** One thing of the day, with its button (« Répondre », « Voir », « Ouvrir ») of 56 dp to touch. */
 @Composable
 private fun BannerRow(line: MyDayLine) {
+    line.content?.let {
+        it()
+        return
+    }
     val onAnswer = line.onAnswer
     if (onAnswer != null) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
@@ -397,6 +403,8 @@ internal fun myDayLines(
     travelLine: MyDayLine? = null,
     /** AUDIT-28: « 🌱 Mes premiers pas · Continuer » for a new member, last of the list. */
     firstStepsLine: MyDayLine? = null,
+    /** « L'histoire sans fin continue » (maquette R), among the answers while it waits for me. */
+    taleLine: MyDayLine? = null,
 ): MyDayLines {
     val today = ready.today
     val reply = stringResource(R.string.home_banner_reply)
@@ -414,6 +422,7 @@ internal fun myDayLines(
                 )
             }
         }
+        taleLine?.let { add(it) }
         ready.todos.forEach { todo ->
             when (todo) {
                 is HomeTodo.Answer -> {
