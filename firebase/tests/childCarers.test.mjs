@@ -80,6 +80,15 @@ describe('the surnom of a child (récit 114)', () => {
     await assertFails(updateDoc(doc(as(env, SECOND_ADMIN), 'members/kid1'), { firstName: 'Autre' }));
   });
 
+  test('its responsible adult and the chef of its household choose its color, nobody else', async () => {
+    await assertSucceeds(updateDoc(doc(as(env, ADULT), 'members/kid1'), { colorIndex: 4 }));
+    await assertSucceeds(updateDoc(doc(as(env, NEIGHBOUR), 'members/kid3'), { colorIndex: 5, nickname: 'Loulou' }));
+    await assertSucceeds(updateDoc(doc(as(env, SECOND_ADMIN), 'members/kid1'), { colorIndex: 6 }));
+    await assertFails(updateDoc(doc(as(env, ADULT), 'members/kid1'), { colorIndex: 13 }));
+    await assertFails(updateDoc(doc(as(env, OTHER_ADULT), 'members/kid1'), { colorIndex: 4 }));
+    await assertFails(updateDoc(doc(as(env, SECOND_ADMIN), 'members/adult1'), { colorIndex: 4 }));
+  });
+
   test('never the surnom of another adult, even for the chef of their household', async () => {
     await assertFails(updateDoc(doc(as(env, SECOND_ADMIN), 'members/adult1'), { nickname: 'Papi' }));
     await assertFails(updateDoc(doc(as(env, ADULT), 'members/adult2'), { nickname: 'Papi' }));
