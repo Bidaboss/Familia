@@ -186,7 +186,8 @@ private fun Content(
         header()
         HeaderTile(state, onAddToCalendar)
         FormTile(Icons.Outlined.Groups, stringResource(R.string.rsvp_title)) {
-            state.answerers.forEach { AnswerRow(it, onAnswer) }
+            // One line per person, 14 apart (AUDIT-3, rule 12).
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) { state.answerers.forEach { AnswerRow(it, onAnswer) } }
             calendarOffer?.let { CalendarOfferBand(it) }
             if (state.sendFailed) {
                 Text(
@@ -419,26 +420,18 @@ private fun ComingLine(state: EventDetailUiState.Success, onClick: () -> Unit) {
 }
 
 /**
- * One person I answer for (me, then my children): the avatar, the name, then Je viens, Peut-être, Non
- * as one radio group, the chosen one dark. The buttons go under the name when the text is large.
+ * One person I answer for (me, then my children): the avatar of 32 and the name above, then « Je viens ·
+ * Peut-être · Non » on one line under them (AUDIT-3 of 19/12, rule 12), stacked when a word no longer fits.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AnswerRow(answerer: Answerer, onAnswer: (String, RsvpStatus) -> Unit) {
     val name = if (answerer.isMe) stringResource(R.string.rsvp_me) else answerer.member.firstName
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FlowRow(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Row(Modifier.heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-                MemberAvatar(answerer.member, size = 40.dp)
-                Text(name, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(start = 10.dp, end = 4.dp))
-            }
-            // A FlowRow too: at 200 % on a small phone, « Non » goes to the next line instead of off screen.
-            RsvpChoices(answerer.status, onChoose = { onAnswer(answerer.member.id, it) }, who = name)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            MemberAvatar(answerer.member, size = 32.dp)
+            Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 10.dp))
         }
+        RsvpChoices(answerer.status, onChoose = { onAnswer(answerer.member.id, it) }, who = name)
         if (answerer.pending) {
             Text(
                 stringResource(R.string.rsvp_pending),

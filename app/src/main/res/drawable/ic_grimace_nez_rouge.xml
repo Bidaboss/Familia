@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grimaces sur les photos (récit 160) : nez rouge. Dessin maison, maquette grimaces-FIGE-v2 (boîte 100 × 100). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:pathData="M26,52 a24,24 0 1,0 48,0 a24,24 0 1,0 -48,0 Z" android:fillColor="#E5322D" android:strokeColor="#6E1210" android:strokeWidth="3.5" />
+    <group android:rotation="-30" android:pivotX="41" android:pivotY="42">
+        <path android:pathData="M33,42 a8,5.5 0 1,0 16,0 a8,5.5 0 1,0 -16,0 Z" android:fillColor="#FFFFFF" android:fillAlpha="0.75" />
+    </group>
+</vector>
