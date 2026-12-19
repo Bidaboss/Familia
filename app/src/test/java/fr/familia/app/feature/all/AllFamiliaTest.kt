@@ -52,25 +52,24 @@ class AllFamiliaTest {
     }
 
     @Test
-    fun `2 tiles a line, 1 at full width from a text at 130 %`() {
-        assertEquals(2, modulesPerLine(1f))
-        assertEquals(2, modulesPerLine(1.15f))
-        assertEquals(1, modulesPerLine(1.3f))
-        assertEquals(1, modulesPerLine(2f))
+    fun `4 columns, 3 from a text at 130 %, one line per module from 200 % (feuille v2)`() {
+        assertEquals(SheetLayout.Grid, sheetLayoutFor(1f))
+        assertEquals(SheetLayout.Grid, sheetLayoutFor(1.15f))
+        assertEquals(SheetLayout.Large, sheetLayoutFor(1.3f))
+        assertEquals(SheetLayout.Lines, sheetLayoutFor(2f))
+        assertEquals(listOf(4, 3, 1), SheetLayout.entries.map { it.columns })
+    }
+
+    @Test
+    fun `« Qui est-ce ? » with its non-breaking hyphen and space is found with plain ones`() {
+        val named = listOf(module("whoIsIt") to "Qui est\u2011ce\u202F?")
+        assertEquals(listOf("whoIsIt"), filterModules(named, "qui est-ce ?").map { it.key })
+        assertEquals(listOf("whoIsIt"), filterModules(named, "est-ce").map { it.key })
     }
 
     @Test
     fun `each module has its own phrase`() {
         assertEquals(ModuleSpec.entries.size, ModuleSpec.entries.map { it.phraseRes }.toSet().size)
         assertTrue(ModuleSpec.entries.none { it.phraseRes == it.labelRes })
-    }
-
-    @Test
-    fun `the lines of tiles share the free height, up to the maximum`() {
-        assertEquals(listOf(100, 100), stretchedRowHeights(listOf(76, 76), free = 48, max = 120))
-        assertEquals(listOf(120, 120), stretchedRowHeights(listOf(76, 76), free = 400, max = 120))
-        // A taller line (a phrase on 3 lines) keeps its height; nothing free: no change.
-        assertEquals(listOf(130, 96), stretchedRowHeights(listOf(130, 76), free = 40, max = 120))
-        assertEquals(listOf(76, 90), stretchedRowHeights(listOf(76, 90), free = -10, max = 120))
     }
 }
