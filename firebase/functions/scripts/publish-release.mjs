@@ -1,11 +1,15 @@
 // Publishes a release APK for the family (docs/mise-a-jour.md), run by the "APK de publication"
 // workflow with the service account key in GOOGLE_APPLICATION_CREDENTIALS:
 // 1. refuses a version that is not newer than the one in config/app;
-// 2. replaces the APK of the Drive folder, so the download link never changes;
-// 3. then announces the version in config/app, so the "Nouvelle version" banner only shows once
+// 2. sends the APK to Firebase Storage, releases/familia-<versionCode>.apk (CADRAGE-1, 19/12): the
+//    app downloads it from there with the member's Firebase sign-in, no Drive link needed;
+// 3. replaces the APK of the Drive folder too, so the download link never changes: the versions
+//    already installed only know that one (until the Drive is cut, see docs/mise-a-jour.md);
+// 4. then announces the version in config/app, so the "Nouvelle version" banner only shows once
 //    the file is there, with the Drive file id, size and SHA-256 the app checks when it downloads
 //    the APK itself (PRD, récit 6 quater), and the texts of « Quoi de neuf ? » (docs/whats-new,
-//    récit 6 septies): a new file takes this version, the others keep theirs.
+//    récit 6 septies): a new file takes this version, the others keep theirs;
+// 5. removes the older APKs of releases/, keeping this one and the one before.
 // The Drive folder must be shared with the service account as editor, and hold exactly one APK,
 // uploaded once by the main admin. A service account has no Drive space of its own: it can replace the
 // content of a file someone shared, but not create one. No dependency besides firebase-admin.
@@ -14,6 +18,7 @@ import { createHash, createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import { correctionsRelease, correctionTitles, dueFiles, isMilestone, mergeWhatsNew, parisToday, readWhatsNew } from './whats-new.mjs';
 
 const apkPath = process.env.APK_PATH;
@@ -122,6 +127,24 @@ async function drive(url, init = {}) {
   fail("L'API Google Drive ne répond toujours pas. Relance le workflow dans quelques minutes.");
 }
 
+// --- Send the APK to Firebase Storage, before anything is replaced or announced ------------------
+
+const apk = readFileSync(apkPath);
+// The default bucket (US-WEST1, in the free tier), where storage.rules lets a signed-in member read
+// releases/ and nobody write: only this service account (Administrateur Firebase) sends there.
+const bucket = getStorage().bucket(`${projectId}.firebasestorage.app`);
+const storagePath = `releases/familia-${versionCode}.apk`;
+try {
+  await bucket.file(storagePath).save(apk, {
+    resumable: false,
+    contentType: 'application/vnd.android.package-archive',
+    metadata: { cacheControl: 'private, max-age=31536000', metadata: { versionName } },
+  });
+} catch (error) {
+  fail(`L'envoi de l'APK dans le stockage Firebase a échoué (${error.code ?? error.message}). Rien n'a été remplacé ni annoncé.`);
+}
+console.log(`APK envoyé dans le stockage Firebase : ${storagePath}.`);
+
 // --- Find the APK of the folder and replace it ---------------------------------------------------
 
 const query = encodeURIComponent(`'${folderId}' in parents and trashed = false and name contains '.apk'`);
@@ -134,7 +157,6 @@ if (files.length === 0) {
 }
 if (files.length > 1) fail(`Le dossier Drive contient ${files.length} APK. N'en garde qu'un, puis relance.`);
 
-const apk = readFileSync(apkPath);
 const boundary = `familia-${Date.now()}`;
 const newName = `familia-${versionName}.apk`;
 const body = Buffer.concat([
@@ -158,6 +180,7 @@ await configApp.set({
   latestVersionCode: versionCode,
   latestVersionName: versionName,
   apkFileId: files[0].id,
+  apkStoragePath: storagePath,
   apkSize: apk.length,
   apkSha256: createHash('sha256').update(apk).digest('hex'),
   // A file dated later waits for its own version (18/11: all files had taken the same number).
@@ -167,3 +190,19 @@ await configApp.set({
 }, { merge: true });
 console.log(`Version ${versionName} (${versionCode}) annoncée dans config/app.`);
 if (mandatory) console.log(`Mise à jour obligatoire : les versions avant la ${versionName} sont bloquées.`);
+
+// --- Keep only this APK and the one before in releases/ ------------------------------------------
+// The one before stays for a phone that read config/app just before this publication. Never blocks:
+// the version is already announced, a file left over is removed next time.
+try {
+  const [stored] = await bucket.getFiles({ prefix: 'releases/' });
+  const old = stored
+    .map((file) => ({ file, code: Number(/^releases\/familia-(\d+)\.apk$/.exec(file.name)?.[1]) }))
+    .filter(({ code }) => Number.isInteger(code) && code < versionCode)
+    .sort((a, b) => b.code - a.code)
+    .slice(1);
+  for (const { file } of old) await file.delete();
+  if (old.length > 0) console.log(`Anciens APK retirés du stockage : ${old.map(({ file }) => file.name).join(', ')}.`);
+} catch (error) {
+  console.log(`::warning::Les anciens APK du stockage n'ont pas été retirés (${error.code ?? error.message}) : ce sera fait à la prochaine version.`);
+}
