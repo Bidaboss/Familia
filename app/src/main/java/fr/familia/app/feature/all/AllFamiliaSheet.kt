@@ -211,20 +211,20 @@ fun AllFamiliaSheet(
     }
     // The keyboard of « Chercher un module » lifts the sheet above it.
     val keyboard = WindowInsets.ime.asPaddingValues().calculateBottomPadding()
-    Box(modifier.fillMaxSize()) {
+    // A touch beside the sheet closes it. The touch is read here, by the parent, so that the tiles of the
+    // sheet take theirs first: a veil beside the sheet, as a sibling, took the touches of the tiles.
+    Box(
+        modifier
+            .fillMaxSize()
+            .then(if (open) Modifier.pointerInput(Unit) { detectTapGestures { onClose() } } else Modifier),
+    ) {
         AnimatedVisibility(
             visibleState = visible,
             enter = fadeIn(tween(if (still) FADE_MS else RISE_MS)),
             exit = fadeOut(tween(if (still) FADE_MS else FALL_MS)),
         ) {
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .background(Veil)
-                    .pointerInput(Unit) { detectTapGestures { onClose() } }
-                    // The ✕ of the round and Retour close it for TalkBack: the veil says nothing.
-                    .clearAndSetSemantics { },
-            )
+            // The ✕ of the round and Retour close it for TalkBack: the veil says nothing.
+            Box(Modifier.fillMaxSize().background(Veil).clearAndSetSemantics { })
         }
         AnimatedVisibility(
             visibleState = visible,
@@ -345,6 +345,8 @@ private fun SheetContent(
                 scaleY = scale
                 transformOrigin = TransformOrigin(0.5f, 1f)
             }
+            // A touch on the sheet itself, between the tiles, does not close it.
+            .pointerInput(Unit) { detectTapGestures { } }
             .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
             .background(colors.sheet)
             .semantics { paneTitle = title },
