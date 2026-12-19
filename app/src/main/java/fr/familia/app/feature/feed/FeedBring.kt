@@ -106,7 +106,7 @@ fun bringListsForMe(pairs: List<Pair<BringList, Event>>, meId: String, since: In
 /**
  * The card (maquette a-apporter-v1, DESIGN-1 du 17/12): the light terracotta band « À apporter », the
  * date in yellow, 🧺; green « Tout est prévu » ✅ once everything is taken. The title of the event, its
- * time, place and how many come, the bar, the lines, « ＋ Je rajoute… ». Foot: « 📅 Voir l'événement ».
+ * time, place and how many come, the bar, the lines, « ＋ Je rajoute… ». Foot: « 🗓️ Voir l'événement ».
  * No J'aime nor comment: they live in the event.
  */
 class BringFeedCard(
@@ -260,7 +260,7 @@ private fun BringFolded(
     )
 }
 
-/** « 📅 Voir l'événement ». No pill « 🧺 3 / 7 »: the body already says « 3 sur 7 pris » (AUDIT-25, GAZ-23). */
+/** « 🗓️ Voir l'événement ». No pill « 🧺 3 / 7 »: the body already says « 3 sur 7 pris » (AUDIT-25, GAZ-23). */
 @Composable
 private fun BringFoot(onOpen: () -> Unit) {
     Row(

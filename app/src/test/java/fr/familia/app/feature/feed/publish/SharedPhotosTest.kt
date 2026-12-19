@@ -47,6 +47,16 @@ class SharedPhotosTest {
     }
 
     @Test
+    fun `a video from the gallery opens Publier with it, 2 at most, never a photo or a file (AUDIT-4)`() {
+        assertEquals(listOf("content://media/v1"), sharedVideoUris("video/mp4", listOf("content://media/v1"), OWN))
+        val many = (1..5).map { "content://media/v$it" }
+        assertEquals(many.take(GazettePost.VIDEOS_MAX), sharedVideoUris("video/*", many, OWN))
+        assertNull(sharedVideoUris("image/jpeg", listOf("content://media/1"), OWN))
+        assertNull(sharedVideoUris("video/mp4", listOf("file:///sdcard/v.mp4"), OWN))
+        assertNull(sharedVideoUris("video/mp4", listOf("content://fr.familia.app.videos/v.mp4"), OWN))
+    }
+
+    @Test
     fun `never a file of Familia's own providers, even given by another app`() {
         assertNull(sharedPhotoUris("image/jpeg", listOf("content://fr.familia.app.photos/cache/secret.jpg"), OWN))
         assertNull(sharedPhotoUris("image/jpeg", listOf("content://10@fr.familia.app.photos/cache/secret.jpg"), OWN))

@@ -656,6 +656,8 @@
     <string name="feedback_sent">Merci ! C’est envoyé à l’admin de la famille.</string>
     <string name="feedback_back">Retour</string>
     <string name="feedback_failed">Ton message n’est pas parti. Vérifie ta connexion, puis réessaie.</string>
+    <string name="feedback_refused_failed">Familia n’a pas accepté ce message. Réessaie dans un moment ; si ça recommence, signale-le à l’admin de vive voix.</string>
+    <string name="feedback_sent_without_screenshot">La capture n’a pas pu partir, mais ton texte est bien arrivé. Si elle compte, décris ce qu’elle montre dans un autre message.</string>
     <string name="feedback_list_title">Retours</string>
     <string name="feedback_list_help">Les idées et les problèmes envoyés par la famille.</string>
     <string name="feedback_list_empty_title">Aucun retour pour l’instant</string>
@@ -1470,8 +1472,8 @@
     <string name="publish_poll_back">Revenir au mot simple</string>
     <string name="publish_poll_subtitle">Sondage · 👪 Toute la famille</string>
     <string name="publish_closes_pick">Choisir un jour</string>
-    <string name="post_event_chip">📅 Événement</string>
-    <string name="post_event_chosen">✓ 📅 %1$s</string>
+    <string name="post_event_chip">🗓️ Événement</string>
+    <string name="post_event_chosen">✓ 🗓️ %1$s</string>
     <string name="post_event_help">Les photos iront dans l’album de cet événement, au lieu des photos du mois.</string>
     <string name="post_event_none">Aucun événement</string>
     <!-- Vidéos dans la gazette (récit 120) -->
@@ -2292,6 +2294,7 @@
     <string name="profile_edit_profile">Profil</string>
     <string name="profile_edit_household_parents">Foyer et parents</string>
     <string name="profile_edit_color">Couleur</string>
+    <string name="profile_edit_color_mine">Ta couleur, dans le planning et l’arbre</string>
     <string name="profile_edit_remove_section">Retirer de Familia</string>
     <string name="profile_edit_remove_self">Tu es l’administrateur principal : tu ne peux pas être retiré.</string>
     <string name="profile_edit_remove_button">Retirer %1$s de Familia</string>
@@ -3336,7 +3339,7 @@
         <item quantity="many">Choisir la date crée l’événement dans le Planning et prévient les %d personnes qui ont dit oui ou peut-être.</item>
         <item quantity="other">Choisir la date crée l’événement dans le Planning et prévient les %d personnes qui ont dit oui ou peut-être.</item>
     </plurals>
-    <string name="poll_choose_leader">📅 Choisir le %1$s</string>
+    <string name="poll_choose_leader">🗓️ Choisir le %1$s</string>
     <string name="poll_my_answer">Ma réponse</string>
     <string name="poll_answer_for">Réponse de %1$s</string>
     <string name="poll_answer_yes">Oui</string>
@@ -3362,6 +3365,8 @@
     <string name="poll_out_done">%1$s : pas concerné</string>
     <string name="poll_out_done_me">Tu n’es pas concerné</string>
     <string name="poll_out_change">Changer</string>
+    <string name="poll_out_by">%1$s a dit que tu n’es pas concerné. Tu peux quand même répondre.</string>
+    <string name="poll_out_by_adult">Ton parent a dit que tu n’es pas concerné. Tu peux quand même répondre.</string>
     <plurals name="poll_out_count">
         <item quantity="one">%d pas concerné</item>
         <item quantity="many">%d pas concernés</item>
@@ -3429,7 +3434,7 @@
     <string name="bring_done">Tout est prévu</string>
     <string name="bring_mine_done">Toi : %1$s</string>
     <string name="bring_see_list">Voir la liste</string>
-    <string name="bring_see_event">📅 Voir l’événement</string>
+    <string name="bring_see_event">🗓️ Voir l’événement</string>
     <plurals name="bring_coming_count">
         <item quantity="one">%d vient</item>
         <item quantity="many">%d viennent</item>
@@ -3733,7 +3738,7 @@
     <string name="capsule_shortcut_christmas">🎄 Noël prochain</string>
     <string name="capsule_shortcut_one_year">Dans 1 an</string>
     <string name="capsule_shortcut_five_years">Dans 5 ans</string>
-    <string name="capsule_shortcut_pick">📅 Choisir un jour</string>
+    <string name="capsule_shortcut_pick">🗓️ Choisir un jour</string>
     <plurals name="capsule_years">
         <item quantity="one">%1$d an</item>
         <item quantity="many">%1$d ans</item>
@@ -3870,6 +3875,11 @@
     <string name="who_is_it_locked_today">🔒 Dévoilé aujourd’hui à %1$s</string>
     <string name="who_is_it_locked_tomorrow">🔒 Dévoilé demain à %1$s</string>
     <string name="who_is_it_revealed">✅ Dévoilé !</string>
+    <plurals name="feed_who_is_it_answered">
+        <item quantity="one">%1$d personne a répondu</item>
+        <item quantity="many">%1$d personnes ont répondu</item>
+        <item quantity="other">%1$d personnes ont répondu</item>
+    </plurals>
     <plurals name="who_is_it_answered_count">
         <item quantity="one">%1$d sur %2$d a répondu</item>
         <item quantity="many">%1$d sur %2$d ont répondu</item>
@@ -4414,7 +4424,7 @@
         <item quantity="many">Encore %1$d dates à répondre, puis ta réponse part</item>
         <item quantity="other">Encore %1$d dates à répondre, puis ta réponse part</item>
     </plurals>
-    <string name="feed_poll_chosen">📅 Date retenue</string>
+    <string name="feed_poll_chosen">🗓️ Date retenue</string>
     <string name="feed_poll_date_counts">%1$d oui · %2$d peut-être</string>
     <string name="feed_poll_yes">Oui</string>
     <string name="feed_poll_maybe">Peut-être</string>
@@ -4493,6 +4503,16 @@
         <item quantity="one">%1$d photo ajoutée</item>
         <item quantity="many">%1$d photos ajoutées</item>
         <item quantity="other">%1$d photos ajoutées</item>
+    </plurals>
+    <plurals name="gazette_band_album_one">
+        <item quantity="one">a ajouté %1$d photo à l’album</item>
+        <item quantity="many">a ajouté %1$d photos à l’album</item>
+        <item quantity="other">a ajouté %1$d photos à l’album</item>
+    </plurals>
+    <plurals name="gazette_band_album_many">
+        <item quantity="one">ont ajouté %1$d photo à l’album</item>
+        <item quantity="many">ont ajouté %1$d photos à l’album</item>
+        <item quantity="other">ont ajouté %1$d photos à l’album</item>
     </plurals>
     <plurals name="feed_album_authors">
         <item quantity="one">%1$s et %2$d autre</item>

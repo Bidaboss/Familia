@@ -39,4 +39,11 @@ class FeedWhoIsItTest {
         assertEquals(WhoIsItCardAction.See, whoIsItCardAction(p, "c", reveal))
         assertEquals(WhoIsItCardAction.See, whoIsItCardAction(post("old", since), "c", before))
     }
+
+    @Test
+    fun `its card counts who answered, never the author, and nothing before the first answer`() {
+        assertEquals(0, whoIsItAnsweredCount(post("w0", since)))
+        val p = WhoIsItPost("w1", "a", "Camille", "", since, guessers = listOf("b", "a", "c", "b"))
+        assertEquals(2, whoIsItAnsweredCount(p))
+    }
 }

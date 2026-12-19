@@ -6,9 +6,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.ui.unit.sp
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -171,20 +168,25 @@ class AlbumFeedCard(
         if (!dark) {
             // The black detail on a touch.
             val name = if (names.size == 1) names.first() else pluralStringResource(R.plurals.feed_album_authors, names.size - 1, names.first(), names.size - 1)
-            val label = stringResource(R.string.feed_album_label)
-            // The « ticket » v2 (spec-tuiles-gazette-v2, 04/12): the mosaic full width, the name of the album in serif.
+            // The « ticket » v2 (spec-tuiles-gazette-v2, 04/12) with the thin band (AUDIT-2, 19/12): « a ajouté 23 photos
+            // à l'album · 14 h 30 » in the band, the name of the album written once, in serif 20 under it, then the mosaic.
+            val action = pluralStringResource(
+                if (names.size == 1) R.plurals.gazette_band_album_one else R.plurals.gazette_band_album_many,
+                photos.size,
+                photos.size,
+            )
             GazetteMemberTicket(
                 member = context.member(newest.authorId),
                 name = name,
-                subtitle = label + albumCaptionSeparator(album.album.title) + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
+                subtitle = action + " · " + formatTime(at.atZone(FAMILY_ZONE).toLocalTime()),
                 emoji = "📷",
                 onOpen = LocalFeedCardDetail.current ?: openAlbum,
-                top = { GazetteMosaic(photos.map { it.photoPath }) },
+                photos = { GazetteMosaic(photos.map { it.photoPath }) },
             ) {
                 album.album.title.trim().takeIf { it.isNotEmpty() }?.let { title ->
                     Text(
                         title,
-                        style = TextStyle(fontFamily = FontFamily.Serif, fontSize = FamSize.Title, lineHeight = 23.sp, fontWeight = FontWeight.Bold),
+                        style = GazettePostStyle.copy(fontWeight = FontWeight.Bold),
                         maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                     )

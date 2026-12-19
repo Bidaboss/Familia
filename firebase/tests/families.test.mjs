@@ -119,6 +119,24 @@ describe('a member of one family never reads the other (non-fuite)', () => {
     await assertFails(getDocs(collectionGroup(as(env, ONLY_F2), 'bringLists')));
   });
 
+  test("« L'histoire sans fin » stays in its family (récit 158)", async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, `${F2}/tales/t9`), { status: 'open', count: 1, last: 'Il était une fois', startedAt: new Date(0), revealAt: new Date(0) });
+      await setDoc(doc(db, `${F2}/tales/t9/mine/${ONLY_F2.memberId}`), { started: true, lastAt: 1, skipped: false });
+      await setDoc(doc(db, 'tales/t1'), { status: 'open', count: 1, last: 'Un matin', startedAt: new Date(0), revealAt: new Date(0) });
+    });
+    await assertFails(getDoc(doc(as(env, ADULT), `${F2}/tales/t9`)));
+    await assertFails(getDocs(collection(as(env, ADULT), `${F2}/tales`)));
+    await assertFails(getDoc(doc(as(env, ONLY_F2), 'tales/t1')));
+    await assertFails(getDocs(collection(as(env, ONLY_F2), 'tales')));
+    await assertSucceeds(getDoc(doc(as(env, ONLY_F2), `${F2}/tales/t9`)));
+    await assertSucceeds(getDoc(doc(as(env, ONLY_F2), `${F2}/tales/t9/mine/${ONLY_F2.memberId}`)));
+    await assertFails(getDoc(doc(as(env, OTHER_ADULT), `${F2}/tales/t9/mine/${ONLY_F2.memberId}`)));
+    await assertFails(getDocs(collectionGroup(as(env, ONLY_F2), 'tales')));
+    await assertFails(getDocs(collectionGroup(as(env, ONLY_F2), 'mine')));
+  });
+
   test('a stranger reads neither family', async () => {
     const db = as(env, STRANGER);
     await assertFails(getDocs(collection(db, 'gazettePosts')));

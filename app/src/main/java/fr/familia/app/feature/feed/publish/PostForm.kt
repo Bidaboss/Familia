@@ -21,17 +21,17 @@ data class PostForm(
     val place: PostPlace? = null,
     /** « 🏆 Défi » (récit 35 ter): the month of the défi this publication is shared for. */
     val defi: YearMonth? = null,
-    /** « 📅 Événement » (Albums v2, Q1): the event whose album takes its photos; null: Moments. */
+    /** « 🗓️ Événement » (Albums v2, Q1): the event whose album takes its photos; null: Moments. */
     val eventId: String? = null,
 )
 
-/** An event offered to « 📅 Événement »: one of the last days, seen by every member. */
+/** An event offered to « 🗓️ Événement »: one of the last days, seen by every member. */
 data class PostEventOffer(val id: String, val title: String, val date: LocalDate)
 
-/** How far back « 📅 Événement » looks: the photos of a party come the days after. */
+/** How far back « 🗓️ Événement » looks: the photos of a party come the days after. */
 const val POST_EVENT_DAYS_BACK = 7L
 
-/** How many events « 📅 Événement » offers at most, the newest first. */
+/** How many events « 🗓️ Événement » offers at most, the newest first. */
 const val POST_EVENT_OFFERS_MAX = 8
 
 /**
@@ -95,7 +95,7 @@ sealed interface PostEditUiState {
         val placeProblem: PlaceProblem? = null,
         /** The défi of the month in progress, offered as a chip to a new publication; null without one. */
         val defiOffer: MonthDefi? = null,
-        /** « 📅 Événement »: the events of the last days, for a new publication with photos. */
+        /** « 🗓️ Événement »: the events of the last days, for a new publication with photos. */
         val eventOffers: List<PostEventOffer> = emptyList(),
     ) : PostEditUiState {
         val isNew: Boolean get() = existing == null

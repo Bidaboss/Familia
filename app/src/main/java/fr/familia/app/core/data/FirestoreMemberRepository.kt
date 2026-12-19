@@ -167,6 +167,10 @@ class FirestoreMemberRepository(private val db: FamilyRoot) : MemberRepository {
         db.collection(MEMBERS).document(memberId).update("birthDate", birthDate.toString()).await()
     }
 
+    override suspend fun saveColor(memberId: String, colorIndex: Int) {
+        db.collection(MEMBERS).document(memberId).update("colorIndex", colorIndex).await()
+    }
+
     override suspend fun saveNickname(memberId: String, nickname: String?) {
         val value = nickname?.trim()?.takeIf { it.isNotEmpty() }?.take(Member.NICKNAME_MAX)
         db.collection(MEMBERS).document(memberId).update("nickname", value ?: FieldValue.delete()).await()

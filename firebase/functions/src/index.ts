@@ -9,7 +9,7 @@ import { setGlobalOptions } from 'firebase-functions/v2';
 import {
   exportTwins, getFirestore, getMessaging, getStorage,
   onDocumentCreated, onDocumentCreatedWithAuthContext, onDocumentDeleted, onDocumentDeletedWithAuthContext, onDocumentUpdated,
-  onDocumentUpdatedWithAuthContext, onDocumentWritten, onDocumentWrittenWithAuthContext, onSchedule, ROOT_FAMILY, servedFamily,
+  inFamilyOf, onDocumentUpdatedWithAuthContext, onDocumentWritten, onDocumentWrittenWithAuthContext, onSchedule, ROOT_FAMILY, servedFamily,
 } from './familyScope';
 import { catchUpTravelPlaceCopies, syncTravelPlaceCopies } from './travelPlaces';
 import { sendDepartureReminders } from './departures';
@@ -28,6 +28,7 @@ import {
   refreshAlbum, removeLinesOf, sendBackMovedPhotos,
 } from './albumIndex';
 import { announceDueWhoIsIt, announceWhoIsItIfRevealed, onWhoIsItGuess } from './whoIsItReveal';
+import { bringBackTale, deleteTaleStateOf, hideTaleLine, revealDueTales, revealTaleNow, skipTale, startTale, writeTale, type TaleCaller } from './tales';
 import { custodyNeedsRead, fetchIcs, readCustody } from './custody';
 import { fetchFeed, readThisDay } from './thisDay';
 import { writeYearTile } from './yearTile';
@@ -1200,6 +1201,13 @@ async function everyHalfHour(): Promise<void> {
   } catch (e) {
     console.error('whoIsItReveal', e);
   }
+  // « L'histoire sans fin » (récit 158): the story whose day came shows at 9 h, one notice; a story
+  // of a single sentence goes away without a word.
+  try {
+    await revealDueTales(getFirestore(), send, new Date());
+  } catch (e) {
+    console.error('tales', e);
+  }
   // Où est l'admin (récit 135): the calendar of custody, read again every 30 minutes. A failure
   // is written for Administration › Données and never stops the rest.
   try {
@@ -1334,6 +1342,7 @@ const partMemberDeletedAnswers = async (event: Deleted<{ memberId: string }>) =>
   await deleteJoinMeOf(getFirestore(), event.params.memberId);
   await deleteDigestOf(getFirestore(), event.params.memberId);
   await deleteAnnouncementsOf(getFirestore(), event.params.memberId);
+  await deleteTaleStateOf(getFirestore(), event.params.memberId);
 };
 
 // --- Sondages (récits 2 bis et 2 ter) ---------------------------------------------------------
@@ -1443,6 +1452,52 @@ export const guestTripPeopleOf = onCall(async (request) => {
   } catch (e) {
     if (e instanceof GuestMediaRefused) throw new CallError('permission-denied', 'Ce voyage ne vous est plus partagé.');
     console.error('guestTripPeopleOf', e);
+    throw new CallError('internal', 'Réessayez plus tard.');
+  }
+});
+
+// « L'histoire sans fin » (récits 158, 158 bis, 158 ter, tales.ts): every action on a story goes
+// through here, so that its hidden sentences never reach a phone. The phone names its family; the
+// caller must be one of its members (their verified Google address in its memberEmails), or the
+// admin principal for what only they do (reveal, hide a sentence, bring back to the gazette).
+async function taleCaller(familyId: string, email: string): Promise<TaleCaller> {
+  const db = adminFirestore();
+  const rootEntry = await db.doc(`memberEmails/${email}`).get();
+  const owner = (await db.doc('config/family').get()).get('ownerMemberId');
+  const isOwner = rootEntry.exists && typeof owner === 'string' && rootEntry.get('memberId') === owner;
+  const entry = familyId === ROOT_FAMILY ? rootEntry : await db.doc(`families/${familyId}/memberEmails/${email}`).get();
+  const memberId = entry.exists && typeof entry.get('memberId') === 'string' ? (entry.get('memberId') as string) : null;
+  return { memberId, isOwner };
+}
+
+export const tale = onCall(async (request) => {
+  const token = request.auth?.token;
+  const email = typeof token?.email === 'string' && token.email_verified === true ? token.email.toLowerCase() : null;
+  const input = (request.data ?? {}) as Record<string, unknown>;
+  const familyId = typeof input.familyId === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(input.familyId) ? input.familyId : null;
+  if (email === null || familyId === null) throw new CallError('permission-denied', 'Connectez-vous à Familia.');
+  try {
+    if (familyId !== ROOT_FAMILY && !(await adminFirestore().doc(`families/${familyId}`).get()).exists) {
+      throw new CallError('permission-denied', 'Cette famille n\'existe pas.');
+    }
+    const caller = await taleCaller(familyId, email);
+    if (caller.memberId === null && !caller.isOwner) throw new CallError('permission-denied', 'Vous ne faites pas partie de cette famille.');
+    const now = new Date();
+    return await inFamilyOf(familyId, async () => {
+      const db = getFirestore();
+      switch (input.action) {
+        case 'start': return startTale(db, send, caller, input.text, now);
+        case 'write': return writeTale(db, send, caller, input.taleId, input.text, input.seen, input.forId, now);
+        case 'reveal': return revealTaleNow(db, send, caller, input.taleId, now);
+        case 'skip': return skipTale(db, caller, input.taleId);
+        case 'bringBack': return bringBackTale(db, caller, input.taleId, now);
+        case 'hide': return hideTaleLine(db, caller, input.taleId, input.index);
+        default: throw new CallError('invalid-argument', 'Action inconnue.');
+      }
+    });
+  } catch (e) {
+    if (e instanceof CallError) throw e;
+    console.error('tale', e);
     throw new CallError('internal', 'Réessayez plus tard.');
   }
 });

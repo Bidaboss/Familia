@@ -128,6 +128,9 @@ fun FeedbackFormScreen(
                     style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                 )
+                if (state.sentWithoutScreenshot) {
+                    Text(stringResource(R.string.feedback_sent_without_screenshot), style = MaterialTheme.typography.bodyMedium)
+                }
                 Button(onClick = onBack, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.feedback_back))
                 }
@@ -192,8 +195,9 @@ fun FeedbackFormScreen(
                     }
                 }
             }
-            if (state.failed) {
-                Text(stringResource(R.string.feedback_failed), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
+            state.failure?.let { failure ->
+                val text = if (failure == FeedbackFailure.Refused) R.string.feedback_refused_failed else R.string.feedback_failed
+                Text(stringResource(text), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
             }
             Text(stringResource(R.string.feedback_context), style = MaterialTheme.typography.bodySmall)
             if (onOpenMine != null) {

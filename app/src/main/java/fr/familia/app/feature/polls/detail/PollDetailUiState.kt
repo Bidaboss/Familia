@@ -20,6 +20,11 @@ data class AnswerCard(
     val canBeOut: Boolean = false,
     /** « Pas concerné » is saved: the card is folded, with « Changer ». */
     val isOut: Boolean = false,
+    /**
+     * My adult said I am « pas concerné » (retour d'essai, 19/12): their first name ("" when unknown),
+     * shown over my answers, which stay open. Null otherwise.
+     */
+    val outBy: String? = null,
 )
 
 /** One option and who chose it, most yes first in the results. */

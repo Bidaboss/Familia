@@ -28,6 +28,12 @@ class FamiliaPictoTest {
     }
 
     @Test
+    fun `the calendar has no date, and the old one of the texts still finds it`() {
+        assertEquals(Picto.Calendar, Picto.of("🗓️"))
+        assertEquals(Picto.Calendar, Picto.of("\uD83D\uDCC5"))
+    }
+
+    @Test
     fun `an emoji out of the set stays the one of the phone`() {
         assertNull(Picto.of("🦄"))
     }
