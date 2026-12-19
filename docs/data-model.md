@@ -1669,6 +1669,32 @@ La photo est dans Storage à `whoIsIt/{authorId}/{postId}/photo.jpg` (512 Ko au 
 
 `who` (0 à 80 caractères, vide pour « Je ne sais pas »), `year` (entier ou null), `name` (le prénom de celui qui devine), `createdAt` (l'heure de la dernière écriture). Une par membre, à son nom ; l'auteur ne devine pas sa propre photo. Chacun lit la sienne et la change jusqu'au dévoilement ; celles des autres se lisent une fois dévoilé. Après, plus de nouvelle devinette. Une photo d'avant la v2 garde l'ancienne règle : une devinette, jamais changée.
 
+## L'histoire sans fin (PRD, récits 158, 158 bis et 158 ter)
+
+Module `tales`. La famille écrit une histoire une phrase à la fois ; chacun ne voit que la dernière phrase, sans son auteur. Une seule histoire en cours par famille. Tout passe par la fonction appelable `tale` (`functions/src/tales.ts`) : aucun téléphone n'écrit ces documents, et les phrases cachées ne quittent jamais le serveur. Rien dans Quoi de neuf.
+
+### `tales/{taleId}` (lecture : membres ; écriture : serveur seul)
+- En cours : `{ status: 'open', count, last, startedAt, revealAt, updatedAt }` : le nombre de phrases, la dernière phrase sans auteur, la date de dévoilement (9 h à Paris, 7 jours après le jour du lancement).
+- Dévoilée : `status: 'revealed'`, `revealedAt`, `lines: [{ text, authorId, authorName, byId?, byName?, hidden? }]` (`authorId` = pour qui la phrase compte ; `byId` = le parent qui a écrit pour un enfant sans appli ; `hidden: true` = masquée par l'admin principal, sans texte ni auteur), `starterId`, `starterName`, `authorCount`.
+- Remise dans la gazette (158 bis, une fois) : `souvenirAt`, `souvenirById`, `souvenirByName`.
+
+### `tales/{taleId}/mine/{memberId}` (lecture : ce membre seul ; écriture : serveur seul)
+`{ started?, lastAt?, skipped? }` : « Tu l'as lancée », la place de sa dernière phrase, « Pas cette fois » de Ma journée. L'attente se calcule sur le téléphone : il manque `2` phrases si `lastAt == count`, `1` si `lastAt == count - 1`, sinon on peut écrire.
+
+### `taleLines/{taleId}` (lu par personne)
+`{ starterId, lines: [{ text, authorId, byId? }] }` : les phrases cachées.
+
+### La fonction `tale`
+Entrée `{ familyId, action, … }` ; l'appelant doit être membre de la famille (son adresse Google vérifiée dans ses `memberEmails`), ou l'admin principal pour ce qui lui revient.
+- `start { text }` : première phrase (1 à 200 caractères, retours à la ligne remplacés par une espace). Refus `open` si une histoire est en cours.
+- `write { taleId, text, seen, forId? }` : `seen` = le nombre de phrases affiché ; s'il a changé, refus `moved` avec `count` et `last` (écriture simultanée). Refus `wait` avec `missing` si l'auteur est l'un des deux derniers (158 ter). `forId` : un enfant sans appli dont l'appelant est parent ou chef de foyer. À 30 phrases, dévoilement immédiat.
+- `reveal { taleId }` : celui qui l'a lancée ou l'admin principal, dès 2 phrases (sinon `tooShort`).
+- `skip { taleId }` : « Pas cette fois ».
+- `bringBack { taleId }` : remise dans la gazette, une fois (`already` ensuite), sans notification.
+- `hide { taleId, index }` : l'admin principal masque une phrase d'une histoire dévoilée.
+
+Réponse `{ ok: true, taleId }` ou `{ ok: false, reason }`. Deux notifications seulement, comme les tuiles de la gazette (`gazetteTileNotices`, fil `tale:{taleId}`) : « L'histoire sans fin commence » (toute la famille avec l'appli, sauf celui qui l'a lancée) et « L'histoire sans fin est prête » (toute la famille). Le passage des 30 minutes (`arrivalReminder`) dévoile l'histoire dont la date est passée ; une histoire d'une seule phrase disparaît alors sans bruit. J'aime et commentaires (`gazetteThreads/tale:{taleId}`) seulement une fois dévoilée.
+
 ## Le planning dans mon agenda (PRD, récit 49)
 
 Module `calendarFeed`, éteint par défaut. Interrupteur éteint : seul l'admin principal a son lien qui marche.
