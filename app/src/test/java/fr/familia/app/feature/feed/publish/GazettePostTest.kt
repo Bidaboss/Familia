@@ -177,6 +177,17 @@ class GazettePostTest {
     }
 
     @Test
+    fun `a video shared from the gallery is already in a new publication, with the limits of Publier (AUDIT-4)`() = runTest {
+        val vm = PostEditViewModel(FakePosts(), FakeMembers(), FakeUploader(), "adult1", null, videos = FakeVideos(), sharedVideos = listOf("content://g/v1", "content://g/v2", "content://g/v3"))
+        advanceUntilIdle()
+        assertEquals(listOf("content://g/v1", "content://g/v2"), (vm.uiState.value as PostEditUiState.Editing).form.videos)
+        // Where videos cannot go (« Voir comme »), the shared video is left out.
+        val noVideos = PostEditViewModel(FakePosts(), FakeMembers(), FakeUploader(), "adult1", null, sharedVideos = listOf("content://g/v1"))
+        advanceUntilIdle()
+        assertTrue((noVideos.uiState.value as PostEditUiState.Editing).form.videos.isEmpty())
+    }
+
+    @Test
     fun `the gazette shows the publications of its window, newest first`() {
         val list = listOf(post("old", "adult1", 10), post("new", "adult1", 300), post("mid", "adult2", 200), GazettePost("pending", "adult1", "a", "x"))
         assertEquals(listOf("new", "mid"), postsForFeed(list, Instant.ofEpochSecond(100), 10).map { it.id })
