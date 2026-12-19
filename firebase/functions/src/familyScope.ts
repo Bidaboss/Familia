@@ -114,7 +114,8 @@ export function familyMessage<M extends Message>(message: M, scope: Scope | null
   return {
     ...m,
     ...(m.notification ? { notification: { ...m.notification, title: `${scope.name} · ${m.notification.title ?? ''}` } } : {}),
-    data: { ...(m.data ?? {}), familyId: scope.fid },
+    // A notice with buttons (AUDIT-2) carries its title in `data`: it is marked the same way.
+    data: { ...(m.data ?? {}), ...(!m.notification && m.data?.title !== undefined ? { title: `${scope.name} · ${m.data.title}` } : {}), familyId: scope.fid },
   };
 }
 

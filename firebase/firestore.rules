@@ -855,7 +855,7 @@ service cloud.firestore {
       allow create, update: if isMember()
         && myMemberId() == memberId
         && token.size() <= 4096
-        && onlyKeys(['updatedAt'])
+        && onlyKeys(['updatedAt', 'actions'])
         && isNow('updatedAt');
     }
 

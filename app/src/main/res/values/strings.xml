@@ -46,6 +46,8 @@
     <string name="event_detail_back_to_planning">Retour au planning</string>
     <string name="rsvp_title">Tu viens ?</string>
     <string name="rsvp_me">Toi</string>
+    <!-- AUDIT-2 : un bouton d'une notification (Je viens, Peut-être, J'aime) n'a pas pu envoyer -->
+    <string name="notification_action_failed">Ta réponse n’est pas partie. Touche ici pour l’ouvrir dans Familia.</string>
     <string name="rsvp_yes">Je viens</string>
     <string name="rsvp_maybe">Peut-être</string>
     <string name="rsvp_no">Je ne viens pas</string>
@@ -1468,8 +1470,8 @@
     <string name="publish_poll_back">Revenir au mot simple</string>
     <string name="publish_poll_subtitle">Sondage · 👪 Toute la famille</string>
     <string name="publish_closes_pick">Choisir un jour</string>
-    <string name="post_event_chip">📅 Événement</string>
-    <string name="post_event_chosen">✓ 📅 %1$s</string>
+    <string name="post_event_chip">🗓️ Événement</string>
+    <string name="post_event_chosen">✓ 🗓️ %1$s</string>
     <string name="post_event_help">Les photos iront dans l’album de cet événement, au lieu des photos du mois.</string>
     <string name="post_event_none">Aucun événement</string>
     <!-- Vidéos dans la gazette (récit 120) -->
@@ -3331,7 +3333,7 @@
         <item quantity="many">Choisir la date crée l’événement dans le Planning et prévient les %d personnes qui ont dit oui ou peut-être.</item>
         <item quantity="other">Choisir la date crée l’événement dans le Planning et prévient les %d personnes qui ont dit oui ou peut-être.</item>
     </plurals>
-    <string name="poll_choose_leader">📅 Choisir le %1$s</string>
+    <string name="poll_choose_leader">🗓️ Choisir le %1$s</string>
     <string name="poll_my_answer">Ma réponse</string>
     <string name="poll_answer_for">Réponse de %1$s</string>
     <string name="poll_answer_yes">Oui</string>
@@ -3423,7 +3425,7 @@
     <string name="bring_done">Tout est prévu</string>
     <string name="bring_mine_done">Toi : %1$s</string>
     <string name="bring_see_list">Voir la liste</string>
-    <string name="bring_see_event">📅 Voir l’événement</string>
+    <string name="bring_see_event">🗓️ Voir l’événement</string>
     <string name="bring_out">Non concerné</string>
     <string name="bring_out_said">Tu as répondu « Non concerné ».</string>
     <plurals name="bring_out_names">
@@ -3735,7 +3737,7 @@
     <string name="capsule_shortcut_christmas">🎄 Noël prochain</string>
     <string name="capsule_shortcut_one_year">Dans 1 an</string>
     <string name="capsule_shortcut_five_years">Dans 5 ans</string>
-    <string name="capsule_shortcut_pick">📅 Choisir un jour</string>
+    <string name="capsule_shortcut_pick">🗓️ Choisir un jour</string>
     <plurals name="capsule_years">
         <item quantity="one">%1$d an</item>
         <item quantity="many">%1$d ans</item>
@@ -4416,7 +4418,7 @@
         <item quantity="many">Encore %1$d dates à répondre, puis ta réponse part</item>
         <item quantity="other">Encore %1$d dates à répondre, puis ta réponse part</item>
     </plurals>
-    <string name="feed_poll_chosen">📅 Date retenue</string>
+    <string name="feed_poll_chosen">🗓️ Date retenue</string>
     <string name="feed_poll_date_counts">%1$d oui · %2$d peut-être</string>
     <string name="feed_poll_yes">Oui</string>
     <string name="feed_poll_maybe">Peut-être</string>

@@ -236,7 +236,7 @@ fun AccountSheet(
                         }
                         // A child has no link (récit 49): the rules refuse it too.
                         if (calendarFeed != null && member.profile == MemberProfile.Adult) {
-                            add(AccountItem("📅", R.string.account_calendar_feed, go(calendarFeed)))
+                            add(AccountItem("🗓️", R.string.account_calendar_feed, go(calendarFeed)))
                         }
                         // The admin principal finds everyone's time in Administration instead.
                         if (childrenUsage != null && !isOwner && hasChildWithApp) {
