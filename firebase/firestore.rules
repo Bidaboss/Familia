@@ -1189,6 +1189,9 @@ service cloud.firestore {
         || (kind == 'whoisit' && threadPart(threadId, 1) != ''
             && fhas('whoIsIt/' + threadPart(threadId, 1)))
         || (kind == 'album' && threadPart(threadId, 1) == 'trips' && seesTripOf(threadPart(threadId, 2)))
+        // « L'histoire sans fin » (récit 158): every member, once the story is revealed.
+        || (kind == 'tale' && threadPart(threadId, 1) != ''
+            && fdoc('tales/' + threadPart(threadId, 1)).get('status', '') == 'revealed')
         // One photo of an album (Albums v2, récit 130): « photo:events:e1:m1_3 », « photo:trips:t1:m1_3 ».
         // An event « pour quelques membres » (récit 129 bis): those named and the admin principal.
         || (kind == 'photo' && threadPart(threadId, 1) == 'events' && threadPart(threadId, 3) != ''
@@ -4193,6 +4196,20 @@ service cloud.firestore {
     // familyAccess/{email} -> { families: [fid, …] }: the other families of an address, so the app
     // finds them at sign-in. Written by the admin principal with the member and memberEmails of
     // that family; read by its owner only.
+    // --- « L'histoire sans fin » (récits 158, 158 bis, 158 ter) -------------------------------------
+    // tales/{taleId}: the number of sentences, the last one without its author, the day it shows;
+    // once revealed, every sentence with its author. tales/{taleId}/mine/{memberId}: « Tu l'as
+    // lancée », the place of one's last sentence, « Pas cette fois », for that member only. The
+    // hidden sentences (taleLines) are read by nobody. Everything is written by the function « tale »
+    // (functions/src/tales.ts), never by a phone.
+    match /{f=**}/tales/{taleId} {
+      allow read: if isMember();
+    }
+
+    match /{f=**}/tales/{taleId}/mine/{memberId} {
+      allow read: if isMember() && memberId == myMemberId();
+    }
+
     match /familyAccess/{email} {
       allow read: if hasVerifiedEmail() && (email == myEmail() || isOwner());
       allow write: if isOwner()

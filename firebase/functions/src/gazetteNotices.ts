@@ -157,6 +157,9 @@ export async function gazetteThreadViewers(db: Firestore, threadId: string, with
     // « Qui est-ce ? » (retour du 29/11): the whole family, while its photo is there.
     case 'whoisit':
       return first !== '' && (await db.collection('whoIsIt').doc(first).get()).exists ? all : new Set();
+    // « L'histoire sans fin » (récit 158): the whole family, once revealed (no J'aime before).
+    case 'tale':
+      return first !== '' && (await db.collection('tales').doc(first).get()).get('status') === 'revealed' ? all : new Set();
     case 'album':
       if (first === 'events') return all;
       if (first === 'trips' && second !== '') return among((await db.collection('trips').doc(second).get()).get('readerIds'));
