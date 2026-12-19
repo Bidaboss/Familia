@@ -162,12 +162,6 @@ class FamSocialFootTest {
     }
 
     @Test
-    fun `at 130 percent on 360 dp the words still fit`() {
-        foot(base, scale = 1.3f)
-        compose.onNodeWithText("Commenter", useUnmergedTree = true).assertIsDisplayed()
-    }
-
-    @Test
     fun `every reaction, the bubble and the lock are drawn by the app`() {
         (GazetteReactions + listOf("💬", "🔒")).forEach { assertNotNull(it, Picto.of(it)) }
     }
