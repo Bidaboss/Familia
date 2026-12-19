@@ -66,8 +66,9 @@ fun filterModules(modules: List<Pair<AllModule, String>>, query: String): List<A
 private fun plain(text: String): String =
     Normalizer.normalize(text, Normalizer.Form.NFD)
         .replace(Regex("\\p{M}"), "")
-        // « Qui est‑ce ? » keeps its words together with a non-breaking hyphen and space: typed with plain ones, it is found.
+        // « Qui est-ce ? » keeps its words together (word joiners, non-breaking hyphen and space): typed plainly, it is found.
         .replace('\u2011', '-')
+        .replace("\u2060", "")
         .replace('\u00A0', ' ')
         .replace('\u202F', ' ')
         .lowercase(Locale.FRANCE)

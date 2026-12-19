@@ -65,6 +65,8 @@ class AllFamiliaTest {
         val named = listOf(module("whoIsIt") to "Qui est\u2011ce\u202F?")
         assertEquals(listOf("whoIsIt"), filterModules(named, "qui est-ce ?").map { it.key })
         assertEquals(listOf("whoIsIt"), filterModules(named, "est-ce").map { it.key })
+        val joined = listOf(module("whoIsIt") to "Qui est\u2060-\u2060ce\u202F?")
+        assertEquals(listOf("whoIsIt"), filterModules(joined, "qui est-ce ?").map { it.key })
     }
 
     @Test

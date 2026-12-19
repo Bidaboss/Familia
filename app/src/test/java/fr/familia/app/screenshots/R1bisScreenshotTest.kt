@@ -114,7 +114,7 @@ class R1bisScreenshotTest {
                     Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth().height(BAR)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             listOf("Accueil", "Cadeaux", "", "Voyages", "Famille").forEach { tab ->
-                                Text(tab, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+                                Text(tab, textAlign = TextAlign.Center, softWrap = false, maxLines = 1, modifier = Modifier.weight(1f))
                             }
                         }
                     }
