@@ -3360,6 +3360,8 @@
     <string name="poll_out_done">%1$s : pas concerné</string>
     <string name="poll_out_done_me">Tu n’es pas concerné</string>
     <string name="poll_out_change">Changer</string>
+    <string name="poll_out_by">%1$s a dit que tu n’es pas concerné. Tu peux quand même répondre.</string>
+    <string name="poll_out_by_adult">Ton parent a dit que tu n’es pas concerné. Tu peux quand même répondre.</string>
     <plurals name="poll_out_count">
         <item quantity="one">%d pas concerné</item>
         <item quantity="many">%d pas concernés</item>
@@ -4491,6 +4493,16 @@
         <item quantity="one">%1$d photo ajoutée</item>
         <item quantity="many">%1$d photos ajoutées</item>
         <item quantity="other">%1$d photos ajoutées</item>
+    </plurals>
+    <plurals name="gazette_band_album_one">
+        <item quantity="one">a ajouté %1$d photo à l’album</item>
+        <item quantity="many">a ajouté %1$d photos à l’album</item>
+        <item quantity="other">a ajouté %1$d photos à l’album</item>
+    </plurals>
+    <plurals name="gazette_band_album_many">
+        <item quantity="one">ont ajouté %1$d photo à l’album</item>
+        <item quantity="many">ont ajouté %1$d photos à l’album</item>
+        <item quantity="other">ont ajouté %1$d photos à l’album</item>
     </plurals>
     <plurals name="feed_album_authors">
         <item quantity="one">%1$s et %2$d autre</item>

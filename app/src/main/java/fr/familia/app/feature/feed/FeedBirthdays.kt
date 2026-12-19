@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -51,7 +52,8 @@ import kotlinx.coroutines.flow.flowOf
 
 /**
  * « Anniversaire du jour » (récit 67): the birthdays of [today] only, read from the family like the
- * Famille tab (every member sees every birthday). [wishes]: « Lui souhaiter » opens their page.
+ * Famille tab (every member sees every birthday). [wishes]: « Lui souhaiter » opens the field of a
+ * comment on the card, like Commenter (19/12); the card itself opens their page.
  */
 class BirthdayFeedSource(
     private val members: List<Member>,
@@ -68,7 +70,8 @@ fun birthdaysOn(members: List<Member>, day: LocalDate): List<Birthday> =
 
 /**
  * The card of the jour J (DESIGN-59, maquette 1): a large peach card, the photo in a peach ring,
- * « Léon fête ses 10 ans » in the title font, the date, and a black « Lui souhaiter ». Mine: the same
+ * « Léon fête ses 10 ans » in the title font, the date, and a black « Lui souhaiter » that writes a
+ * comment on the card (19/12), the same as Commenter of its foot. Mine: the same
  * card, « C'est ton anniversaire ! » and no button. Pinned at the top of « Aujourd'hui », the
  * youngest first ([pinRank] is the age). Nothing about gifts or surprises: the person sees it.
  */
@@ -89,6 +92,11 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
         val member = birthday.member
         val mine = member.id == context.me.id
         val open = { navigation.onOpenMember(member.id) }
+        // « Lui souhaiter » writes a comment on the tile, like Commenter (19/12). Without the foot
+        // (no Firebase, the previews), it still opens their page.
+        val writeRequest = remember { FeedWriteRequest() }
+        val hasFoot = LocalFeedCardSocial.current != null && LocalFeedSocialEnv.current != null
+        val wish = if (hasFoot) ({ writeRequest.pending = true }) else open
         val title = if (mine) {
             stringResource(R.string.feed_birthday_mine)
         } else {
@@ -144,7 +152,7 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
                     }
                     if (wishes && !mine && !context.readOnly) {
                         Button(
-                            onClick = open,
+                            onClick = wish,
                             colors = ButtonDefaults.buttonColors(containerColor = BirthdayInk, contentColor = Color.White),
                             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
                         ) {
@@ -154,7 +162,7 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
                 }
             }
             // Le pied commun J'aime et Commenter (DESIGN-3 du 19/12, récit 157), on its thread.
-            FeedCardSocial(open)
+            FeedCardSocial(open, writeRequest)
             }
         }
     }

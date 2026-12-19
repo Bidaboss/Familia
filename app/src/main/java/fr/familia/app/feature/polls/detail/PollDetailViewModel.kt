@@ -13,6 +13,7 @@ import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
 import fr.familia.app.core.model.canBeOut
+import fr.familia.app.core.model.isOutByOther
 import fr.familia.app.core.model.helpers
 import fr.familia.app.core.model.leaders
 import fr.familia.app.core.model.notAnswered
@@ -137,8 +138,11 @@ class PollDetailViewModel(
                     isSaved = saved != null && saved == draft && isComplete(poll, draft),
                     incomplete = member.id in missing && !isComplete(poll, draft),
                     canBeOut = canBeOut(poll, member),
-                    // « Changer » puts a draft back: the dates are open again until sent.
-                    isOut = vote?.out == true && member.id !in edited,
+                    // « Changer » puts a draft back: the dates are open again until sent. Said by my adult,
+                    // « pas concerné » leaves my own answers open (retour d'essai, 19/12).
+                    isOut = vote?.out == true && member.id !in edited && !(member.id == me.id && vote?.isOutByOther() == true),
+                    outBy = vote?.takeIf { member.id == me.id && it.isOutByOther() && member.id !in edited }
+                        ?.let { name(it.votedBy) ?: "" },
                 )
             }
         }

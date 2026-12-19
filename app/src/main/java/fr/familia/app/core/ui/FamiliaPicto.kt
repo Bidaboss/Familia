@@ -56,6 +56,11 @@ enum class Picto(
     Party("🎉", R.drawable.picto_fete),
     Speech("💬", R.drawable.picto_bulle),
     Lock("🔒", R.drawable.picto_cadenas),
+    // The thin band of the members' tiles (AUDIT-2, 19/12): a word, a recipe, a Qui est-ce ?, a film.
+    Write("✍️", R.drawable.picto_ecrire),
+    Pan("🍳", R.drawable.picto_poele),
+    Detective("🕵️", R.drawable.picto_detective),
+    Clapper("🎬", R.drawable.picto_clap),
     ;
 
     companion object {

@@ -219,10 +219,10 @@ private val TILE_CORNER = FamRadius.Card
 
 /** The bar of J'aime and comments, when the gazette gave one to the card being drawn (récit 115). */
 @Composable
-internal fun FeedCardSocial(onOpen: (() -> Unit)?) {
+internal fun FeedCardSocial(onOpen: (() -> Unit)?, writeRequest: FeedWriteRequest? = null) {
     val social = LocalFeedCardSocial.current ?: return
     val env = LocalFeedSocialEnv.current ?: return
-    FeedSocialBar(social, env, onOpen, onDetail = LocalFeedCardDetail.current)
+    FeedSocialBar(social, env, onOpen, onDetail = LocalFeedCardDetail.current, writeRequest = writeRequest)
 }
 
 /**

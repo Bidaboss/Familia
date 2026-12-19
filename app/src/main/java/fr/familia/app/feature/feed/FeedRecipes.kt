@@ -81,7 +81,7 @@ class RecipeFeedCard(
             photos?.observePhotos(recipePhotoFolder(recipe.id))?.map { it.firstOrNull() }?.catch { emit(null) } ?: flowOf(null)
         }
         val photo by photoFlow.collectAsStateWithLifecycle(initialValue = null)
-        // The « ticket » v2 (spec-tuiles-gazette-v2 §5, 04/12): the photo rounded 16, the title in serif 20.
+        // The « ticket » v2 (spec-tuiles-gazette-v2 §5, 04/12) with the thin band (AUDIT-2, 19/12): the title in serif 20, then the photo rounded 16.
         GazetteMemberTicket(
             member = context.member(recipe.authorId),
             name = context.member(recipe.authorId)?.firstName ?: recipe.authorName,
@@ -89,15 +89,6 @@ class RecipeFeedCard(
             emoji = "🍳",
             onOpen = { navigation.onOpenRecipe(recipe.id) },
         ) {
-            photo?.let {
-                StorageImage(
-                    it.thumbnailPath,
-                    null,
-                    Modifier.fillMaxWidth().height(160.dp).clip(FamGazetteShapes.Photo),
-                    contentScale = ContentScale.Crop,
-                )
-                Spacer(Modifier.height(10.dp))
-            }
             Text(
                 recipe.title,
                 style = GazettePostStyle,
@@ -109,6 +100,16 @@ class RecipeFeedCard(
             val minutes = recipe.minutes?.let { recipeDuration(it) }
             listOfNotNull(origin, minutes).joinToString(" · ").takeIf { it.isNotEmpty() }?.let { line ->
                 Text(line, color = LocalGazettePalette.current.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            // AUDIT-2 (19/12): the title first, under the thin band; the photo keeps its corners 16 and its margins.
+            photo?.let {
+                Spacer(Modifier.height(10.dp))
+                StorageImage(
+                    it.thumbnailPath,
+                    null,
+                    Modifier.fillMaxWidth().height(160.dp).clip(FamGazetteShapes.Photo),
+                    contentScale = ContentScale.Crop,
+                )
             }
         }
     }
