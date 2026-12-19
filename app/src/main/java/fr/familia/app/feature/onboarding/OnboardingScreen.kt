@@ -1,5 +1,6 @@
 package fr.familia.app.feature.onboarding
 
+import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -99,7 +100,8 @@ fun OnboardingScreen(
                         Icon(
                             page.icon,
                             contentDescription = null,
-                            tint = GlassColors.Lilac,
+                            // The terracotta of Familia, no more the lilac of the mentions (audit design 19/12, AUDIT-4).
+                            tint = Fam.Accent,
                             modifier = Modifier.size(if (big) 64.dp else 96.dp).then(if (big) Modifier.align(Alignment.CenterHorizontally) else Modifier),
                         )
                         Text(

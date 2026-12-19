@@ -128,7 +128,7 @@ fun CustodyFicheContent(
             } else {
                 stringResource(R.string.custody_see_days, joinNames(names))
             }
-            GlassButton("📅 $label", onClick = { showDays = !showDays }, strong = true, modifier = Modifier.fillMaxWidth())
+            GlassButton("🗓️ $label", onClick = { showDays = !showDays }, strong = true, modifier = Modifier.fillMaxWidth())
             if (showDays) {
                 val monday = today.with(DayOfWeek.MONDAY)
                 val weeks = listOf(monday, monday.plusWeeks(1)).map { start -> (0L until 7L).map { start.plusDays(it) } }
