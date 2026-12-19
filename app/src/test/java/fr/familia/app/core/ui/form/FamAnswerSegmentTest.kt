@@ -58,6 +58,16 @@ class FamAnswerSegmentTest {
     }
 
     @Test
+    fun `each part of the line is touched on the whole 56 of the track`() {
+        show(1f, 332, mutableListOf())
+        listOf("Je viens", "Peut-être", "Je ne viens pas").forEach { word ->
+            val node = compose.onNodeWithContentDescription("Noé\u00A0: $word").fetchSemanticsNode()
+            val height = node.size.height / compose.density.density
+            assertTrue("$word touched on $height dp", height >= 56f)
+        }
+    }
+
+    @Test
     fun `at 200 percent the three parts are stacked`() {
         show(2f, 332, mutableListOf())
         val height = compose.onNodeWithTag("track").fetchSemanticsNode().size.height / compose.density.density

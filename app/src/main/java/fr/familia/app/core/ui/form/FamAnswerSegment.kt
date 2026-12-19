@@ -129,7 +129,8 @@ fun FamAnswerSegment(
                 .clip(TrackShape)
                 .background(Fam.AnswerTrack)
                 .border(TrackEdge, Fam.AnswerEdge, TrackShape)
-                .padding(TrackEdge + TrackInset),
+                // Only on the sides: each part is touched on the whole 56 of the track (relecture B1).
+                .padding(horizontal = TrackEdge + TrackInset),
         ) {
             words.forEachIndexed { index, word ->
                 val on = index == chosen
@@ -141,18 +142,26 @@ fun FamAnswerSegment(
                     modifier = Modifier
                         .weight(1f)
                         .fillMaxHeight()
+                        // The touch first, on the whole height; the pill is drawn inside, with its margins.
+                        .part(index, on, enabled, labels[index]) { choose(index) }
                         .drawBehind {
                             if (line) {
-                                val inset = 12.dp.toPx() - (TrackEdge + TrackInset).toPx()
+                                val inset = 12.dp.toPx()
                                 drawLine(Fam.AnswerFilet, Offset(0f, inset), Offset(0f, size.height - inset), 1.dp.toPx())
                             }
                         }
-                        .padding(PartMargin)
-                        .clip(PartShape)
-                        .background(fill)
-                        .part(index, on, enabled, labels[index]) { choose(index) }
-                        .padding(horizontal = PartPadding, vertical = 4.dp),
-                ) { Word(word, on) }
+                        .padding(horizontal = PartMargin, vertical = TrackEdge + TrackInset + PartMargin),
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .fillMaxHeight()
+                            .clip(PartShape)
+                            .background(fill)
+                            .padding(horizontal = PartPadding, vertical = 4.dp),
+                    ) { Word(word, on) }
+                }
             }
         }
     }
