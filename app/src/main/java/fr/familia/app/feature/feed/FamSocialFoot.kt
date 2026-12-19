@@ -102,11 +102,11 @@ data class FootState(
 /** 56 dp high, radius 28 (rule 2). */
 private val FootButtonHeight = 56.dp
 private val FootShape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp)
-private val FootSide = 8.dp
+private val FootSide = 6.dp
 private val FootGap = 8.dp
 private val FootEdge = 1.5.dp
 private val FootTick = 15.dp
-private val FootPadding = 8.dp
+private val FootPadding = 6.dp
 private val FootIconGap = 6.dp
 
 /** 15 sp extra-bold (rule 3). */
