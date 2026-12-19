@@ -41,7 +41,7 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Le pied commun J'aime / Commenter (récit 157, maquette boutons-jaime-commenter-FIGE-v2): each state
  * of the section 2, A to N, in light, in dark and with the font at 130 %; the icons alone at 200 %
- * and on a screen of 320 dp. G (the ripple under the finger) only shows while touched. O, the detail,
+ * and on a screen of 320 dp at 130 % (the words stay while « Commenter » fits its half). G (the ripple under the finger) only shows while touched. O, the detail,
  * comes with the third PR. Fictional names only.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -152,5 +152,5 @@ class FamSocialFootScreenshotTest {
 
     @Test
     @Config(qualifiers = "w320dp-h520dp-xxhdpi")
-    fun iconsOnNarrowScreen() = listOf(cases[2], cases[5]).forEach { capture(it, "M_icones_320dp", dark = false, scale = 1f) }
+    fun iconsOnNarrowScreen() = listOf(cases[2], cases[5]).forEach { capture(it, "M_icones_320dp_police_130", dark = false, scale = 1.3f) }
 }

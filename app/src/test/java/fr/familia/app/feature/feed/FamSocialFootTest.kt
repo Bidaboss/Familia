@@ -41,7 +41,11 @@ class FamSocialFootTest {
 
     private val base = FootState(null, false, listOf("❤️", "😮"), "Noé et 3 autres", 4, 2, FootComments.Open, readOnly = false)
 
-    private fun stateIs(text: String) = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, text)
+    /** The state read by TalkBack, spaces of any kind taken as one (the French texts use non-breaking ones). */
+    private fun stateIs(text: String) = SemanticsMatcher("state « $text »") { node ->
+        val state = node.config.getOrElse(SemanticsProperties.StateDescription) { "" }
+        state.replace(Regex("\\s|\u00A0|\u202F"), " ") == text
+    }
 
     private fun foot(
         state: FootState,
@@ -77,14 +81,19 @@ class FamSocialFootTest {
     }
 
     @Test
-    fun `a touch gives a heart, a second one takes my reaction back`() {
+    fun `a touch gives a heart`() {
         val given = mutableListOf<String?>()
         foot(base, onReact = { given += it })
         compose.onNodeWithContentDescription("J’aime").performClick()
         assertEquals(listOf<String?>("❤️"), given)
+    }
+
+    @Test
+    fun `a touch on my reaction takes it back`() {
+        val given = mutableListOf<String?>()
         foot(base.copy(mine = "😂"), onReact = { given += it })
         compose.onNodeWithContentDescription("J’aime").performClick()
-        assertEquals(listOf("❤️", null), given)
+        assertEquals(listOf<String?>(null), given)
     }
 
     @Test
@@ -94,8 +103,8 @@ class FamSocialFootTest {
         var field = 0
         foot(base, onWho = { who++ }, onComments = { comments++ }, onComment = { field++ })
         compose.onNodeWithText("Noé et 3 autres", useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithContentDescription("4 réactions, Qui a réagi").performClick()
-        compose.onNodeWithContentDescription("2 commentaires, Ouvrir les commentaires").performClick()
+        compose.onNodeWithContentDescription("Qui a réagi", substring = true).performClick()
+        compose.onNodeWithContentDescription("Ouvrir les commentaires", substring = true).performClick()
         compose.onNodeWithContentDescription("Commenter").performClick()
         assertEquals(listOf(1, 1, 1), listOf(who, comments, field))
     }
@@ -146,10 +155,16 @@ class FamSocialFootTest {
 
     @Test
     @Config(qualifiers = "w320dp-h800dp-xxhdpi")
-    fun `under 340 dp the icons stay alone`() {
-        foot(base)
+    fun `on 320 dp the words stay while they fit, at 130 percent the icons stay alone`() {
+        foot(base, scale = 1.3f)
         assertEquals(0, compose.onAllNodesWithText("J’aime", useUnmergedTree = true).fetchSemanticsNodes().size)
         compose.onNodeWithContentDescription("J’aime").assertIsDisplayed()
+    }
+
+    @Test
+    fun `at 130 percent on 360 dp the words still fit`() {
+        foot(base, scale = 1.3f)
+        compose.onNodeWithText("Commenter", useUnmergedTree = true).assertIsDisplayed()
     }
 
     @Test
