@@ -1,8 +1,10 @@
 // La gazette (récits 115, 116): gazetteThreads/{threadId} holds the J'aime of a card of the gazette
 // and, under it, its comments. The phone writes the J'aime and the comments; the server alone keeps
-// what the card shows of the comments: how many (commentCount) and the 2 latest (last), so a card
-// reads one document, never the whole conversation (brief §9, « ne charger les commentaires complets
-// qu'à l'ouverture du détail »). The notifications of the comments: gazetteNotices.ts.
+// what the card shows of the comments: how many (commentCount), the 2 latest (last) and who wrote one
+// (commenterIds, « déjà commenté », récit 157), so a card reads one document, never the whole
+// conversation (brief §9, « ne charger les commentaires complets qu'à l'ouverture du détail »).
+// An event and a recipe keep their comments under their own document: their thread gets only
+// commenterIds (refreshOwnCommenters). The notifications of the comments: gazetteNotices.ts.
 
 import { FieldPath, Firestore, Timestamp } from 'firebase-admin/firestore';
 
@@ -13,6 +15,16 @@ export interface LastComment {
   authorName: string;
   text: string;
   createdAt: Timestamp | null;
+}
+
+/** Who wrote at least one of [docs], each once, sorted (the same list whatever the order read). */
+export function commentersOf(docs: { get(field: string): unknown }[]): string[] {
+  const ids = docs.map((d) => d.get('authorId')).filter((id): id is string => typeof id === 'string' && id !== '');
+  return [...new Set(ids)].sort();
+}
+
+function sameIds(a: unknown, b: string[]): boolean {
+  return Array.isArray(a) && a.length === b.length && a.every((id, i) => id === b[i]);
 }
 
 /** The 2 latest comments are kept on the thread. */
@@ -37,7 +49,10 @@ export async function refreshGazetteThread(db: Firestore, threadId: string): Pro
   const ref = db.collection('gazetteThreads').doc(threadId);
   await db.runTransaction(async (tx) => {
     const thread = await tx.get(ref);
-    const count = (await tx.get(ref.collection('comments').count())).data().count;
+    // Only the author of each comment is read (a family writes a few dozen at most on a card).
+    const authors = await tx.get(ref.collection('comments').select('authorId'));
+    const count = authors.size;
+    const commenterIds = commentersOf(authors.docs);
     const latest = await tx.get(ref.collection('comments').orderBy('createdAt', 'desc').limit(LAST_SHOWN));
     const last: LastComment[] = latest.docs.reverse().map((d) => ({
       id: d.id,
@@ -49,9 +64,38 @@ export async function refreshGazetteThread(db: Firestore, threadId: string): Pro
     if (!thread.exists && count === 0) return;
     const same = thread.exists
       && thread.get('commentCount') === count
-      && JSON.stringify(thread.get('last') ?? []) === JSON.stringify(last);
+      && JSON.stringify(thread.get('last') ?? []) === JSON.stringify(last)
+      && sameIds(thread.get('commenterIds'), commenterIds);
     if (same) return;
-    tx.set(ref, { commentCount: count, last }, { merge: true });
+    tx.set(ref, { commentCount: count, last, commenterIds }, { merge: true });
+  });
+}
+
+/**
+ * Récit 157 (« déjà commenté »): a comment of an event (events/{id}/comments) or of a recipe
+ * (recipes/{id}/comments) was added or removed. Who wrote one is read again from those comments and
+ * kept on the thread of its card (« event:{id} », « recipe:{id} »), next to its J'aime, so the card
+ * reads nothing more. Run twice, the same. Nothing is written once the event or the recipe is gone
+ * (its comments go one by one after it: its thread must not come back), nor for a thread that
+ * would only get an empty list.
+ */
+export async function refreshOwnCommenters(db: Firestore, thing: { event: string } | { recipe: string }): Promise<void> {
+  const [folder, id, threadId] = 'event' in thing
+    ? ['events', thing.event, `event:${thing.event}`]
+    : ['recipes', thing.recipe, `recipe:${thing.recipe}`];
+  const owner = db.collection(folder).doc(id);
+  const ref = db.collection('gazetteThreads').doc(threadId);
+  await db.runTransaction(async (tx) => {
+    const [parent, thread, authors] = await Promise.all([
+      tx.get(owner),
+      tx.get(ref),
+      tx.get(owner.collection('comments').select('authorId')),
+    ]);
+    if (!parent.exists) return;
+    const commenterIds = commentersOf(authors.docs);
+    if (!thread.exists && commenterIds.length === 0) return;
+    if (thread.exists && sameIds(thread.get('commenterIds'), commenterIds)) return;
+    tx.set(ref, { commenterIds }, { merge: true });
   });
 }
 

@@ -103,6 +103,20 @@ jobs:
             echo "::warning::Nettoyage des anciens invités des voyages non fait. Relance « Publier Firebase » plus tard."
           fi
 
+      # Récit 157 (19/12): who already commented on each card, filled once for the comments written
+      # before (gazetteThreads/{id}.commenterIds), in every family. config/rattrapages marks it done:
+      # later runs read one document. A failure is only a warning: the publication is done.
+      - name: Fill who already commented
+        env:
+          FIREBASE_SECRET_ACCOUNT: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
+        run: |
+          key="$RUNNER_TEMP/firebase-key.json"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$FIREBASE_SECRET_ACCOUNT" > "$key"
+          if ! PROJECT_ID=familia-93286 GOOGLE_APPLICATION_CREDENTIALS="$key" node functions/scripts/commenter-ids.mjs; then
+            echo "::warning::Rattrapage « déjà commenté » non fait. Relance « Publier Firebase » plus tard."
+          fi
+
       # AUDIT-16 (11/12): the real photos of production read with the account of a member of the
       # foyer de test (secret SMOKE_EMAIL), as the phone would: red if storage.rules or firestore.rules
       # changed what a member reads (06/12 and 07/12, the emulator was green). Without the secret, or
