@@ -27,18 +27,38 @@ import java.time.format.DateTimeParseException
  */
 class PhotoEncoder(private val context: Context) {
 
-    /** (photo, thumbnail). Throws [IOException] when the file cannot be read as a picture. */
-    suspend fun encodeForUpload(uri: Uri): Pair<ByteArray, ByteArray> = withContext(Dispatchers.IO) {
-        // Short of memory even at a small size: this photo is skipped, the others go on.
-        try {
-            encodeNow(uri)
-        } catch (e: OutOfMemoryError) {
-            throw UnreadablePhotoException("Too big for this phone: $uri")
+    /**
+     * (photo, thumbnail). Throws [IOException] when the file cannot be read as a picture.
+     * [decorate] may draw on the upright picture (longest side 1600 px, mutable) before it is
+     * encoded: the grimaces of récit 160. The file on the phone never changes.
+     */
+    suspend fun encodeForUpload(uri: Uri, decorate: ((Bitmap) -> Unit)? = null): Pair<ByteArray, ByteArray> =
+        withContext(Dispatchers.IO) {
+            // Short of memory even at a small size: this photo is skipped, the others go on.
+            try {
+                encodeNow(uri, decorate)
+            } catch (e: OutOfMemoryError) {
+                throw UnreadablePhotoException("Too big for this phone: $uri")
+            }
         }
-    }
 
-    private fun encodeNow(uri: Uri): Pair<ByteArray, ByteArray> {
-        val source = decode(uri)
+    /**
+     * The picture of [uri], upright, its longest side at most [maxSide]: what the faces of a photo
+     * are looked for in (récit 160). The caller recycles it. Throws [IOException] when it is not a picture.
+     */
+    suspend fun decodeUpright(uri: Uri, maxSide: Int): Bitmap = withContext(Dispatchers.IO) { decode(uri, maxSide) }
+
+    private fun encodeNow(uri: Uri, decorate: ((Bitmap) -> Unit)?): Pair<ByteArray, ByteArray> {
+        val source = decode(uri).let { decoded ->
+            if (decorate == null) return@let decoded
+            val drawable = if (decoded.isMutable) {
+                decoded
+            } else {
+                decoded.copy(Bitmap.Config.ARGB_8888, true).also { decoded.recycle() }
+            }
+            decorate(drawable)
+            drawable
+        }
         return try {
             val photo = scaled(source, PhotoSizing.PHOTO_MAX_SIDE)
             try {
