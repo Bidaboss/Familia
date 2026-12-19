@@ -8,11 +8,11 @@ import fr.familia.app.R
 import fr.familia.app.core.model.RsvpStatus
 
 /**
- * « Je viens » · « Peut-être » · « Non » (AUDIT-3, 17/12): the same three words and the same buttons
- * everywhere an event is answered (the Accueil, Ma journée, the gazette, the page of the event). The
- * pills of the page of the event: the chosen one filled dark, the others with an edge, 56 dp, one
- * radio group, going to the line with large text. [who] is read by TalkBack before the answer
- * (« Moi : Je viens ») when the answer is for someone in a list.
+ * « Je viens » · « Peut-être » · « Non » (AUDIT-3, 17/12): the same three words everywhere an event is
+ * answered (À la une, the gazette, the page of the event). Since AUDIT-3 of 19/12 on one line,
+ * [FamAnswerSegment]: three parts in a track of 56, the chosen one dark, stacked when a word no longer
+ * fits. [who] is read by TalkBack before the answer (« Noé : Je viens ») when the answer is for someone
+ * in a list.
  */
 @Composable
 fun RsvpChoices(
@@ -22,18 +22,20 @@ fun RsvpChoices(
     who: String? = null,
     enabled: Boolean = true,
 ) {
-    ChipGroup(modifier) {
-        RsvpStatus.entries.forEach { status ->
-            val spoken = stringResource(status.spokenRes())
-            FormChip(
-                label = stringResource(status.wordRes()),
-                selected = chosen == status,
-                onClick = { onChoose(status) },
-                description = if (who != null) stringResource(R.string.rsvp_chip_description, who, spoken) else spoken,
-                enabled = enabled,
-            )
-        }
+    val statuses = RsvpStatus.entries
+    val words = statuses.map { stringResource(it.wordRes()) }
+    val labels = statuses.map { status ->
+        val spoken = stringResource(status.spokenRes())
+        if (who != null) stringResource(R.string.rsvp_chip_description, who, spoken) else spoken
     }
+    FamAnswerSegment(
+        words = words,
+        chosen = chosen?.let(statuses::indexOf),
+        onChoose = { onChoose(statuses[it]) },
+        modifier = modifier,
+        labels = labels,
+        enabled = enabled,
+    )
 }
 
 /** The word on the button: « Je viens », « Peut-être », « Non ». */
