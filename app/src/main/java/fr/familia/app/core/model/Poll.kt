@@ -127,6 +127,12 @@ fun pollCount(poll: Poll, votes: List<PollVote>, known: (String) -> Boolean = { 
     return PollCount(answered = answered.size, asked = asked.size - out.size, out = out.size)
 }
 
+/**
+ * « Pas concerné » said by one of their adults, not by the child themself (retour d'essai, 19/12): it
+ * leaves the child free to answer on their own phone, their answers open, without « Changer » first.
+ */
+fun PollVote.isOutByOther(): Boolean = out && votedBy.isNotEmpty() && votedBy != memberId
+
 /** Only a child can be « pas concerné », and never by a « coup de main » (l'admin, 17/12). */
 fun canBeOut(poll: Poll, member: Member): Boolean = poll.kind != Poll.Kind.Help && member.profile != MemberProfile.Adult
 

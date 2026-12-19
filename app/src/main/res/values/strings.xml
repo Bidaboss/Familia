@@ -3360,6 +3360,8 @@
     <string name="poll_out_done">%1$s : pas concerné</string>
     <string name="poll_out_done_me">Tu n’es pas concerné</string>
     <string name="poll_out_change">Changer</string>
+    <string name="poll_out_by">%1$s a dit que tu n’es pas concerné. Tu peux quand même répondre.</string>
+    <string name="poll_out_by_adult">Ton parent a dit que tu n’es pas concerné. Tu peux quand même répondre.</string>
     <plurals name="poll_out_count">
         <item quantity="one">%d pas concerné</item>
         <item quantity="many">%d pas concernés</item>
