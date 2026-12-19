@@ -12,6 +12,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.printToString
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.dp
 import fr.familia.app.core.theme.FamiliaTheme
@@ -52,6 +55,20 @@ class AllFamiliaSheetTest {
                 )
             }
         }
+    }
+
+    @Test
+    fun `debug bounds`() {
+        show()
+        val root = compose.onRoot().fetchSemanticsNode()
+        println("DEBUG root=${root.boundsInRoot} size=${root.size}")
+        listOf("Voyages", "Tout Familia", "Planning").forEach { text ->
+            println("DEBUG $text=${compose.onNodeWithText(text).fetchSemanticsNode().boundsInRoot}")
+        }
+        println("DEBUG loupe=${compose.onNodeWithContentDescription("Chercher un module").fetchSemanticsNode().boundsInRoot}")
+        println("DEBUG tree=" + compose.onRoot(useUnmergedTree = true).printToString(maxDepth = 6))
+        compose.onNodeWithText("Voyages").performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        println("DEBUG events after action=$events")
     }
 
     @Test
