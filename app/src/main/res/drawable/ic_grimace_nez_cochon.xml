@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grimaces sur les photos (récit 160) : nez de cochon. Dessin maison, maquette grimaces-FIGE-v2 (boîte 100 × 100). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:pathData="M20,52 a30,22 0 1,0 60,0 a30,22 0 1,0 -60,0 Z" android:fillColor="#F4A7B9" android:strokeColor="#8E3D52" android:strokeWidth="3.5" />
+    <path android:pathData="M34.5,53 a5.5,8.5 0 1,0 11,0 a5.5,8.5 0 1,0 -11,0 Z" android:fillColor="#8E3D52" />
+    <path android:pathData="M54.5,53 a5.5,8.5 0 1,0 11,0 a5.5,8.5 0 1,0 -11,0 Z" android:fillColor="#8E3D52" />
+    <path android:pathData="M31,38 a7,3.5 0 1,0 14,0 a7,3.5 0 1,0 -14,0 Z" android:fillColor="#FFFFFF" android:fillAlpha="0.55" />
+</vector>

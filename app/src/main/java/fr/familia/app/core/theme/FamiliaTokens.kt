@@ -80,6 +80,18 @@ object Fam {
     /** J'aime or Commenter under the finger (with the ripple). Never text. */
     val FaitAppui = Color(0xFFEBCDB8)
 
+    /** The track of « Je viens · Peut-être · Non » (AUDIT-3, 19/12): the three parts lie on it. */
+    val AnswerTrack = Color(0xFFFFFDF8)
+
+    /** The edge of the track, 1.5 dp: 3.3:1 on the cream, the threshold of a control. Never text. */
+    val AnswerEdge = Color(0xFF9C8669)
+
+    /** The decorative line between two parts of the track. Never text. */
+    val AnswerFilet = Color(0xFFD9C7AE)
+
+    /** The part chosen, white text on it: 14.5:1. */
+    val AnswerChosen = Color(0xFF3B2412)
+
     /** The border of a field: 3.1:1 is enough for a stroke. Never text. */
     val Edge = Color(0xFF9C8B7D)
 

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grimaces sur les photos (récit 160) : oreilles de chat. Dessin maison, maquette grimaces-FIGE-v2 (boîte 100 × 100). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:pathData="M8,96 L20,12 L50,74 Z" android:fillColor="#E58A3A" android:strokeColor="#6B3410" android:strokeWidth="3.5" android:strokeLineJoin="round" />
+    <path android:pathData="M17,84 L23,32 L40,70 Z" android:fillColor="#F6B8C8" />
+    <path android:pathData="M92,96 L80,12 L50,74 Z" android:fillColor="#E58A3A" android:strokeColor="#6B3410" android:strokeWidth="3.5" android:strokeLineJoin="round" />
+    <path android:pathData="M83,84 L77,32 L60,70 Z" android:fillColor="#F6B8C8" />
+</vector>

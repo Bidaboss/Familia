@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grimaces sur les photos (récit 160) : lunettes géantes. Dessin maison, maquette grimaces-FIGE-v2 (boîte 100 × 100). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:pathData="M2,44 L10,46 M98,44 L90,46" android:strokeColor="#1F4A66" android:strokeWidth="5" android:strokeLineCap="round" />
+    <path android:pathData="M9,50 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0 Z" android:fillColor="#D9ECF7" android:fillAlpha="0.55" android:strokeColor="#2F6486" android:strokeWidth="7" />
+    <path android:pathData="M51,50 a20,20 0 1,0 40,0 a20,20 0 1,0 -40,0 Z" android:fillColor="#D9ECF7" android:fillAlpha="0.55" android:strokeColor="#2F6486" android:strokeWidth="7" />
+    <path android:pathData="M43,46 Q50,40 57,46" android:strokeColor="#2F6486" android:strokeWidth="6" android:strokeLineCap="round" />
+    <path android:pathData="M20,42 Q25,37 31,38" android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeAlpha="0.9" android:strokeLineCap="round" />
+    <path android:pathData="M62,42 Q67,37 73,38" android:strokeColor="#FFFFFF" android:strokeWidth="3" android:strokeAlpha="0.9" android:strokeLineCap="round" />
+</vector>
