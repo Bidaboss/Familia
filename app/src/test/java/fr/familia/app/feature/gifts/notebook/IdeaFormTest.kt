@@ -131,9 +131,9 @@ class IdeaFormTest {
     private fun count(text: String) = compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().size
 
     @Test
-    fun `from a member, « Une idée pour » them, only I see it, no choice of person`() {
+    fun `from a member, « Nouvelle idée » for them, only I see it, no choice of person`() {
         compose.setContent { FamiliaTheme { NotebookIdeaScreen(fromMember(), {}, {}, {}, {}) } }
-        assertEquals(1, count("Une idée pour Adult2"))
+        assertEquals(1, count("Nouvelle idée"))
         assertEquals(1, count("Toi seul·e verras cette idée. Adult2 et les autres ne la voient pas."))
         assertEquals(1, count("Lien du cadeau"))
         assertEquals(1, count("Où trouver le cadeau\u202F?"))

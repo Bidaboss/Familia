@@ -127,7 +127,9 @@ private fun ChoosingContent(state: ProposeIdeaUiState.Choosing, actions: Propose
         modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = ClaySpacing.screen, vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        FormTile(Icons.Outlined.CardGiftcard, entry.title, accent = accent) {
+        // CAD-33 (audit 18/12): a fixed head « L'idée » (the tile writes it in capitals), the name of the gift under it.
+        FormTile(Icons.Outlined.CardGiftcard, stringResource(R.string.notebook_propose_idea), accent = accent) {
+            Text(entry.title, style = MaterialTheme.typography.titleMedium, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
             entry.price?.let { Text(formatEuros(it), style = MaterialTheme.typography.bodyLarge) }
             FormHint(elidedStringResource(R.string.notebook_propose_body, name))
         }

@@ -101,12 +101,8 @@ fun NotebookIdeaScreen(
             onDismiss = { confirmLeave = false },
         )
     }
-    val forName = editing?.let { personName(it) }
-    val title = when {
-        editing?.isNew == false -> stringResource(R.string.notebook_idea_edit_title)
-        forName != null -> stringResource(R.string.notebook_idea_for_title, forName)
-        else -> stringResource(R.string.notebook_idea_new_title)
-    }
+    // CAD-33 (audit 18/12): a short title that never cuts; who the idea is for is said in the form.
+    val title = if (editing?.isNew == false) stringResource(R.string.notebook_idea_edit_title) else stringResource(R.string.notebook_idea_new_title)
     // The photo of the theme behind, the cream rounds and glass tiles, like every form (l'admin 01/12).
     GlassPage(title = title, onBack = leave, actions = { HelpButton(ScreenHelp.Notebook) }) { padding ->
         Box(Modifier.padding(padding).fillMaxSize()) {

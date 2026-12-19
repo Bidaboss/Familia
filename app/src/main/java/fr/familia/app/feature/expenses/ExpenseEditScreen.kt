@@ -9,14 +9,16 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.outlined.Attractions
 import androidx.compose.material.icons.outlined.DirectionsCar
 import androidx.compose.material.icons.outlined.Euro
@@ -152,24 +154,19 @@ private fun Form(
                 error = errorMessage(errors, ExpenseFormError.Title),
                 keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
             )
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Field(
-                    label = stringResource(R.string.expense_amount_field),
-                    value = form.amount,
-                    onValue = { value -> onChange { it.copy(amount = value) } },
-                    error = errorMessage(errors, ExpenseFormError.Amount),
-                    keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                    modifier = Modifier.weight(1f),
-                )
-                Field(
-                    label = stringResource(R.string.expense_currency_field),
-                    value = form.currency,
-                    onValue = { value -> onChange { it.copy(currency = value.uppercase().take(3)) } },
-                    error = errorMessage(errors, ExpenseFormError.Currency),
-                    keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
-                    modifier = Modifier.width(112.dp),
-                )
-            }
+            Field(
+                label = stringResource(R.string.expense_amount_field),
+                value = form.amount,
+                onValue = { value -> onChange { it.copy(amount = value) } },
+                error = errorMessage(errors, ExpenseFormError.Amount),
+                keyboard = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+            )
+            // PLA-38 (audit 18/12): a menu of the usual currencies, € first, instead of 3 free letters.
+            CurrencyPicker(
+                currency = form.currency,
+                onCurrency = { code -> onChange { it.copy(currency = code) } },
+                error = errorMessage(errors, ExpenseFormError.Currency),
+            )
             if (form.currency.trim().uppercase() != EURO) {
                 Field(
                     label = stringResource(R.string.expense_rate_field, form.currency.trim().uppercase()),
@@ -269,6 +266,78 @@ private fun Field(
             modifier = Modifier.fillMaxWidth().semantics { contentDescription = label },
         )
         (error ?: hint)?.let { FormHint(it, isError = error != null) }
+    }
+}
+
+/** PLA-38: the usual currencies of the family's trips, in the order of the menu, then « Autre… ». */
+internal val COMMON_CURRENCIES = listOf(EURO, "USD", "GBP", "CHF")
+
+@androidx.annotation.StringRes
+private fun currencyName(code: String): Int = when (code) {
+    "USD" -> R.string.expense_currency_usd
+    "GBP" -> R.string.expense_currency_gbp
+    "CHF" -> R.string.expense_currency_chf
+    else -> R.string.expense_currency_eur
+}
+
+/**
+ * « Devise » (PLA-38): a field that opens the menu « € Euro, $ Dollar américain, £ Livre sterling, CHF Franc
+ * suisse, Autre… »; « Autre… » shows the 3 letters to type under it, as before.
+ */
+@Composable
+private fun CurrencyPicker(currency: String, onCurrency: (String) -> Unit, error: String?) {
+    val code = currency.trim().uppercase()
+    var other by rememberSaveable { mutableStateOf(code !in COMMON_CURRENCIES) }
+    var open by remember { mutableStateOf(false) }
+    val label = stringResource(R.string.expense_currency_field)
+    val shown = if (other) stringResource(R.string.expense_currency_other) else stringResource(currencyName(code))
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        FormLabel(label)
+        Box {
+            Surface(
+                shape = FamRadius.SmallShape,
+                border = androidx.compose.foundation.BorderStroke(1.dp, androidx.compose.material3.MaterialTheme.colorScheme.outline),
+                color = androidx.compose.ui.graphics.Color.Transparent,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .clickable(role = androidx.compose.ui.semantics.Role.DropdownList, onClickLabel = label) { open = true },
+            ) {
+                Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    androidx.compose.material3.Text(shown, modifier = Modifier.weight(1f))
+                    androidx.compose.material3.Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+                }
+            }
+            androidx.compose.material3.DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                COMMON_CURRENCIES.forEach { choice ->
+                    androidx.compose.material3.DropdownMenuItem(
+                        text = { androidx.compose.material3.Text(stringResource(currencyName(choice))) },
+                        onClick = { open = false; other = false; onCurrency(choice) },
+                        modifier = Modifier.heightIn(min = 56.dp),
+                    )
+                }
+                androidx.compose.material3.DropdownMenuItem(
+                    text = { androidx.compose.material3.Text(stringResource(R.string.expense_currency_other)) },
+                    onClick = {
+                        open = false
+                        other = true
+                        if (code in COMMON_CURRENCIES) onCurrency("")
+                    },
+                    modifier = Modifier.heightIn(min = 56.dp),
+                )
+            }
+        }
+        if (other) {
+            Field(
+                label = stringResource(R.string.expense_currency_code_field),
+                value = currency,
+                onValue = { value -> onCurrency(value.uppercase().take(3)) },
+                error = error,
+                keyboard = KeyboardOptions(capitalization = KeyboardCapitalization.Characters),
+            )
+        } else {
+            error?.let { FormHint(it, isError = true) }
+        }
     }
 }
 

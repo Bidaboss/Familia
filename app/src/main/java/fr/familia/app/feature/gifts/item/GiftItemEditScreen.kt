@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.ContentPaste
 import androidx.compose.material.icons.outlined.CardGiftcard
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -399,25 +400,47 @@ internal fun WhiteField(
     )
 }
 
-/** « Colle un lien ici », with the dark « Coller » that takes the link of the clipboard (E6). */
+/**
+ * « Colle un lien ici » (E6). CAD-16 (audit 18/12): « Coller » only shows when the clipboard holds a text,
+ * as a 56 dp round in the field; from 130 % a « Coller le lien » button under it, so the link stays readable.
+ */
 @Composable
 internal fun LinkField(url: String, errors: Set<GiftItemFormError>, enabled: Boolean, onValue: (String) -> Unit, onPaste: (String) -> Unit) {
     val clipboard = LocalClipboardManager.current
-    WhiteField(
-        value = url,
-        onValue = onValue,
-        placeholder = stringResource(R.string.wish_form_link_hint),
-        error = errorText(errors, GiftItemFormError.BadLink),
-        keyboard = KeyboardType.Uri,
-        trailing = {
+    val canPaste = clipboard.hasText()
+    val large = fr.familia.app.core.ui.isLargeText()
+    val paste = { clipboard.getText()?.text?.trim()?.takeIf { it.isNotEmpty() }?.let(onPaste); Unit }
+    val pasteLabel = stringResource(R.string.wish_form_paste_link)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        WhiteField(
+            value = url,
+            onValue = onValue,
+            placeholder = stringResource(R.string.wish_form_link_hint),
+            error = errorText(errors, GiftItemFormError.BadLink),
+            keyboard = KeyboardType.Uri,
+            trailing = if (canPaste && !large) {
+                {
+                    androidx.compose.material3.IconButton(onClick = paste, enabled = enabled, modifier = Modifier.size(56.dp)) {
+                        androidx.compose.material3.Icon(
+                            Icons.Outlined.ContentPaste,
+                            contentDescription = pasteLabel,
+                            tint = WishLook.Dark,
+                        )
+                    }
+                }
+            } else {
+                null
+            },
+        )
+        if (canPaste && large) {
             Button(
-                onClick = { clipboard.getText()?.text?.trim()?.takeIf { it.isNotEmpty() }?.let(onPaste) },
+                onClick = paste,
                 enabled = enabled,
                 colors = ButtonDefaults.buttonColors(containerColor = WishLook.Dark, contentColor = Color.White),
-                modifier = Modifier.padding(end = 6.dp).heightIn(min = 48.dp),
-            ) { Text(stringResource(R.string.wish_form_paste), fontWeight = FontWeight.Bold) }
-        },
-    )
+                modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            ) { Text(pasteLabel, fontWeight = FontWeight.Bold) }
+        }
+    }
 }
 
 /**
