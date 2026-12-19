@@ -487,18 +487,18 @@ class ScreenshotTest {
 
     @Test
     fun updateSheetLight() = capture("mise_a_jour_feuille") {
-        Surface(color = androidx.compose.ui.graphics.Color.White) { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}) }
+        Surface(color = fr.familia.app.core.theme.Fam.Cream) { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}) }
     }
 
     @Test
     fun updateSheetOpenLight() = capture("mise_a_jour_feuille_ce_qui_change") {
-        Surface(color = androidx.compose.ui.graphics.Color.White) { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}, startOpen = true) }
+        Surface(color = fr.familia.app.core.theme.Fam.Cream) { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}, startOpen = true) }
     }
 
     @Test
     @Config(fontScale = 1.3f)
     fun updateSheetFontScale130() = capture("mise_a_jour_feuille_police_130") {
-        Surface(color = androidx.compose.ui.graphics.Color.White) { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}) }
+        Surface(color = fr.familia.app.core.theme.Fam.Cream) { UpdateSheetContent("1.0.12", SAMPLE_UPDATE_CHANGES, {}, {}) }
     }
 
     @Test

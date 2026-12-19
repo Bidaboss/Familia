@@ -334,7 +334,7 @@ private val DayShort = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 @Composable
 private fun PollTags(poll: Poll, now: Instant) {
     val tags = buildList {
-        add(if (poll.kind == Poll.Kind.Date) "📅 " + stringResource(R.string.poll_kind_date) else "🗳️ " + stringResource(R.string.poll_kind_choice))
+        add(if (poll.kind == Poll.Kind.Date) "🗓️ " + stringResource(R.string.poll_kind_date) else "🗳️ " + stringResource(R.string.poll_kind_choice))
         if (poll.kind == Poll.Kind.Choice && poll.multiple) add(stringResource(R.string.feed_poll_multiple))
         val closesAt = poll.closesAt
         when {
