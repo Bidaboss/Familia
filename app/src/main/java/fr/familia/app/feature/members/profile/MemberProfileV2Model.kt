@@ -36,6 +36,7 @@ import fr.familia.app.feature.members.edit.FormError
 import fr.familia.app.feature.members.edit.MAX_FIRST_NAME
 import fr.familia.app.feature.members.edit.MemberForm
 import fr.familia.app.feature.members.edit.validate
+import fr.familia.app.core.theme.MemberColors
 import fr.familia.app.core.ui.sendWrite
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -129,6 +130,12 @@ data class FicheDraft(
     /** My own birth date, which I change myself ([ownBirth]); on another's page the admin principal edits it in [form]. */
     val birthDate: java.time.LocalDate? = null,
     val ownBirth: Boolean = false,
+    /**
+     * The color, changed here ([ownColor]) on my own page and on a child's I look after (19/12);
+     * on any page the admin principal edits it in [form].
+     */
+    val colorIndex: Int? = null,
+    val ownColor: Boolean = false,
     /** Profil, first name, birth date, household, parents and color: the admin principal's only (règle 4), null for anyone else. */
     val form: MemberForm? = null,
 )
@@ -442,6 +449,8 @@ class MemberProfileV2ViewModel(
             address = current.household?.address.orEmpty(),
             birthDate = member.birthDate,
             ownBirth = memberId == readerId && !owner,
+            colorIndex = member.colorIndex,
+            ownColor = !owner,
             form = if (owner) MemberForm.from(member) else null,
         )
         draftStart = start
@@ -459,6 +468,8 @@ class MemberProfileV2ViewModel(
             address = typed.address.take(ADDRESS_MAX),
             birthDate = typed.birthDate.takeIf { draftStart?.ownBirth == true } ?: draftStart?.birthDate,
             ownBirth = draftStart?.ownBirth == true,
+            colorIndex = typed.colorIndex?.takeIf { draftStart?.ownColor == true && it in MemberColors.indices } ?: draftStart?.colorIndex,
+            ownColor = draftStart?.ownColor == true,
             form = typed.form?.copy(firstName = typed.form.firstName.take(MAX_FIRST_NAME)).takeIf { draftStart?.form != null },
         )
     }
@@ -499,6 +510,7 @@ class MemberProfileV2ViewModel(
         val nickname = typed.nickname.trim()
         // A birth date can be changed, not removed, and never set to a day to come.
         val newBirth = typed.birthDate.takeIf { typed.ownBirth && it != start.birthDate }
+        val newColor = typed.colorIndex.takeIf { typed.ownColor && it != start.colorIndex }
         if (newBirth?.isAfter(java.time.LocalDate.now(java.time.ZoneId.of("Europe/Paris"))) == true) {
             tried.value = true
             return
@@ -527,6 +539,7 @@ class MemberProfileV2ViewModel(
                 } else {
                     if (repo != null && nickname != start.nickname.trim()) add(sendWrite(WRITE_TIMEOUT) { repo.saveNickname(memberId, nickname.ifEmpty { null }) })
                     if (repo != null && newBirth != null) add(sendWrite(WRITE_TIMEOUT) { repo.saveBirthDate(memberId, newBirth) })
+                    if (repo != null && newColor != null) add(sendWrite(WRITE_TIMEOUT) { repo.saveColor(memberId, newColor) })
                     if (repo != null && adult && phone != start.phone.trim()) add(sendWrite(WRITE_TIMEOUT) { repo.savePhone(memberId, phone.ifEmpty { null }) })
                 }
                 if (repo != null && household != null) add(sendWrite(WRITE_TIMEOUT) { repo.saveHousehold(household) })

@@ -1,6 +1,10 @@
 package fr.familia.app.feature.feed
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -70,7 +74,10 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamGazetteShapes
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.FamiliaPicto
 import fr.familia.app.core.ui.LocalMemberPhotos
+import fr.familia.app.core.ui.Picto
+import androidx.compose.ui.unit.Dp
 
 /*
  * The tiles of the gazette, style « ticket » v2 (spec-tuiles-gazette-v2 and maquette
@@ -197,9 +204,11 @@ fun GazetteBody(modifier: Modifier = Modifier, content: @Composable ColumnScope.
 private val BandShadow = Shadow(Color.Black.copy(alpha = 0.30f), Offset(0f, 2f), 6f)
 
 /**
- * The band of a member's publication (spec §3): at least 68 high and no maximum; the round avatar of
- * 58, the name in 22 sp and what they did in 14 sp, the emoji of the kind in 30 sp on the right.
- * The text keeps 44 from the right edge, so the name never touches the emoji.
+ * The thin band of a member's publication (AUDIT-2 of 19/12, maquette gazette-allegee-reponse-FIGE-v2,
+ * replaces spec §3): terracotta, at least 52 high and no maximum; the round avatar of 36 in a cream rim
+ * of 2, then two white lines: the name in 15 sp, under it what they did and the hour, WHOLE (it goes to
+ * the line, never « … »). The picto of the kind in 18 on the right, without a pill; « ⋯ », a round of 48 on
+ * my publications, in a touch of 56. TalkBack reads the band at once, « Camille a publié un mot, 18 h 12 ».
  */
 @Composable
 fun GazetteMemberBand(
@@ -208,56 +217,86 @@ fun GazetteMemberBand(
     subtitle: String,
     emoji: String,
     band: GazetteBand = GazetteBand.Member,
-    /** « ⋯ » after the emoji: edit or remove the publication. */
+    /** « ⋯ » after the picto: edit or remove the publication. */
     onMenu: (() -> Unit)? = null,
 ) {
-    val big = gazetteBigFont()
+    val spoken = gazetteBandSpoken(name, subtitle)
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .heightIn(min = 68.dp)
+            .heightIn(min = 52.dp)
             .background(band.color)
-            .padding(start = 10.dp, end = 14.dp, top = if (big) 10.dp else 5.dp, bottom = if (big) 10.dp else 5.dp)
-            .semantics(mergeDescendants = true) { heading() },
+            // The touch of « ⋯ » eats the right margin of 12, as on the maquette.
+            .padding(start = 8.dp, end = if (onMenu != null) 0.dp else 12.dp),
     ) {
-        GazetteAvatar(member, name)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f).padding(end = 8.dp)) {
-            Text(
-                name,
-                style = TextStyle(fontSize = FamSize.Heading, lineHeight = 24.sp, fontWeight = FontWeight.Black, shadow = BandShadow),
-                color = Color.White,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Text(
-                subtitle,
-                style = TextStyle(fontSize = FamSize.Note, lineHeight = 18.sp, fontWeight = FontWeight.Bold),
-                color = Color.White.copy(alpha = 0.95f),
-                // 2 lines at 100 %: the hour and « en attente de réseau » were lost (AUDIT-25, GAZ-02).
-                maxLines = if (big) 3 else 2,
-                overflow = TextOverflow.Ellipsis,
-            )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .weight(1f)
+                // One block for TalkBack; the avatar and the picto are cleared, the texts stay findable.
+                .semantics(mergeDescendants = true) {
+                    contentDescription = spoken
+                    heading()
+                },
+        ) {
+            GazetteAvatar(member, name, size = 36.dp, rim = 2.dp)
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
+                Text(
+                    name,
+                    style = TextStyle(fontSize = FamSize.Text, lineHeight = 19.sp, fontWeight = FontWeight.Black),
+                    color = Color.White,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                // 14 sp and not the 13 of the maquette: no text of the app under 14 sp (AUDIT-9, DesignLocksTest).
+                Text(
+                    subtitle,
+                    style = TextStyle(fontSize = FamSize.Note, lineHeight = 17.5.sp, fontWeight = FontWeight.Bold),
+                    color = Color.White.copy(alpha = 0.95f),
+                )
+            }
+            Spacer(Modifier.width(10.dp))
+            BandPicto(emoji)
         }
-        BandEmoji(emoji, 30)
         if (onMenu != null) {
             val menuLabel = stringResource(R.string.gazette_tile_menu)
+            val press = remember { MutableInteractionSource() }
+            // A touch of 56, the rule of the project (the maquette drew 48): on my publications the band is
+            // then 56 high instead of 52. The ripple stays a round of 48 in the middle.
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .padding(start = 4.dp)
                     .size(56.dp)
-                    .clip(FamGazetteShapes.Button)
-                    .clickable(role = Role.Button, onClick = onMenu)
+                    .clickable(role = Role.Button, interactionSource = press, indication = null, onClick = onMenu)
                     .clearAndSetSemantics {
                         contentDescription = menuLabel
                         role = Role.Button
                     },
             ) {
-                Text("⋯", color = Color.White, fontSize = FamSize.Large, fontWeight = FontWeight.Black)
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.size(48.dp).clip(CircleShape).indication(press, ripple()),
+                ) {
+                    Text("⋯", color = Color.White, fontSize = FamSize.Title, fontWeight = FontWeight.Black)
+                }
             }
         }
+    }
+}
+
+/** « Camille a publié un mot, 18 h 12 »: what TalkBack reads of a thin band (AUDIT-2, rule 7). */
+internal fun gazetteBandSpoken(name: String, subtitle: String): String = "$name ${subtitle.replace(" · ", ", ")}"
+
+/** The picto of the kind in 18, decorative: FamiliaPicto (récit 128), the emoji only when the set has none. */
+@Composable
+private fun BandPicto(emoji: String) {
+    val picto = Picto.of(emoji)
+    if (picto != null) {
+        FamiliaPicto(picto, 18.dp)
+    } else {
+        Text(emoji, fontSize = 18.sp, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
@@ -335,33 +374,36 @@ internal fun gazettePastel(memberId: String): Pair<Color, Color> =
     FamPastels[Math.floorMod(memberId.hashCode(), FamPastels.size)] to Fam.Ink
 
 /**
- * The round avatar of 58 in a band (spec §3): the member's photo, or their pastel and dark initial,
- * in a cream rim of 3 with a light shadow. Fixed in size: the band grows around it.
+ * The round avatar in a band: the member's photo, or their pastel and dark initial, in a cream rim
+ * with a light shadow. 58 in a rim of 3 (spec §3), 36 in a rim of 2 in the thin band (AUDIT-2).
+ * Fixed in size: the band grows around it.
  */
 @Composable
-fun GazetteAvatar(member: Member?, name: String) {
+fun GazetteAvatar(member: Member?, name: String, size: Dp = 58.dp, rim: Dp = 3.dp) {
     val photo = member?.let { LocalMemberPhotos.current[it.id] }
     val modifier = Modifier
-        .size(58.dp)
-        .shadow(3.dp, CircleShape)
+        .size(size)
+        .shadow(if (size < 48.dp) 2.dp else 3.dp, CircleShape)
         .clip(CircleShape)
-        .border(3.dp, Fam.Cream, CircleShape)
+        .border(rim, Fam.Cream, CircleShape)
         .clearAndSetSemantics { }
     if (photo != null) {
         Box(modifier) {
-            Image(photo, null, Modifier.matchParentSize().padding(3.dp).clip(CircleShape), contentScale = ContentScale.Crop)
+            Image(photo, null, Modifier.matchParentSize().padding(rim).clip(CircleShape), contentScale = ContentScale.Crop)
         }
         return
     }
     val (background, ink) = gazettePastel(member?.id ?: name)
+    // The initial keeps the proportion of the 58 (26 sp): 16 sp in the 36. Fixed, the round does not grow.
+    val initial = with(LocalDensity.current) { (size * 0.45f).toSp() }
     Box(modifier.background(background), contentAlignment = Alignment.Center) {
         Text(
             name.trim().take(1).uppercase(),
             color = ink,
-            fontSize = FamSize.Hero,
+            fontSize = initial,
             fontWeight = FontWeight.Black,
             // The initial stays inside its round, whatever the font.
-            style = TextStyle(lineHeight = 26.sp),
+            style = TextStyle(lineHeight = initial),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -396,9 +438,10 @@ fun GazetteActionFoot(
 }
 
 /**
- * A member's publication as a « ticket » v2 (spec §3, §5, §6): the terracotta band with the avatar,
- * [name] and [subtitle], [emoji] on the right; [top] full width under it (the mosaic of an album);
- * then the cream body with [content], the last comment and the foot « ♡ J'aime · 💬 Commenter ».
+ * A member's publication as a « ticket » v2 with the thin band (AUDIT-2, 19/12): the terracotta band
+ * with the avatar, [name] and [subtitle], [emoji] on the right; the cream body with [content] right
+ * under it (the title or the text, 4 on top); [photos] full width of the card after it (the mosaic);
+ * then the last comment and the foot « ♡ J'aime · 💬 Commenter », unchanged (récit 157).
  * A touch elsewhere opens [onOpen].
  */
 @Composable
@@ -412,7 +455,7 @@ fun GazetteMemberTicket(
     onMenu: (() -> Unit)? = null,
     /** Terracotta; blue for the trip (spec §2). */
     band: GazetteBand = GazetteBand.Member,
-    top: (@Composable () -> Unit)? = null,
+    photos: (@Composable () -> Unit)? = null,
     content: (@Composable ColumnScope.() -> Unit)? = null,
 ) {
     GazetteTile(
@@ -420,8 +463,10 @@ fun GazetteMemberTicket(
         onOpen = onOpen,
         modifier = modifier,
     ) {
-        top?.invoke()
-        if (content != null) GazetteBody(content = content)
+        if (content != null) {
+            Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp), content = content)
+        }
+        photos?.invoke()
         FeedCardSocial(onOpen)
     }
 }
@@ -430,7 +475,7 @@ fun GazetteMemberTicket(
 val GazettePostStyle = TextStyle(fontFamily = FontFamily.Serif, fontSize = FamSize.Figure, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold)
 
 /**
- * The mosaic of an album under the band (spec §5): full width, 190 high, 3 apart, 1 photo alone, 2
+ * The mosaic of an album (spec §5, AUDIT-2): full width of the card, 200 high, 3 apart, 1 photo alone, 2
  * side by side, 3 one large and two small, 4 a grid of 2 × 2 with « +n » on the last.
  */
 @Composable
@@ -448,7 +493,7 @@ fun GazetteMosaic(paths: List<String>, modifier: Modifier = Modifier) {
             }
         }
     }
-    Box(modifier.fillMaxWidth().height(190.dp).clearAndSetSemantics { contentDescription = spoken }) {
+    Box(modifier.fillMaxWidth().height(200.dp).clearAndSetSemantics { contentDescription = spoken }) {
         when (paths.size.coerceAtMost(4)) {
             0 -> Unit
             1 -> tile(0, Modifier.fillMaxSize())

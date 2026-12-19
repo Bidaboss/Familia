@@ -36,7 +36,7 @@ import java.time.ZoneId
 
 /**
  * « Identité »: the first name and birth date (locked but for the admin principal), the surnom, the
- * color (the admin's), and « En ce moment » with the card.
+ * color (mine, a child's I look after, anyone's for the admin), and « En ce moment » with the card.
  */
 @Composable
 internal fun IdentityEdit(member: Member, edit: FicheEdit, hasCard: Boolean, onDraft: (FicheDraft) -> Unit) {
@@ -95,6 +95,19 @@ internal fun IdentityEdit(member: Member, edit: FicheEdit, hasCard: Boolean, onD
                 member.birthDate?.let { fr.familia.app.core.ui.frenchDate(it, "d MMMM yyyy") } ?: unknown,
                 stringResource(R.string.profile_edit_lock_birth),
             )
+        }
+        // My own color, or that of a child I look after (19/12), right under the birth date.
+        if (form == null && draft.ownColor) {
+            FicheDivider()
+            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.profile_edit_color), style = MaterialTheme.typography.titleMedium)
+                ColorChoices(draft.colorIndex) { index -> onDraft(draft.copy(colorIndex = index)) }
+                Text(
+                    stringResource(if (draft.ownBirth) R.string.profile_edit_color_mine else R.string.member_color_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = ficheInkSoft(),
+                )
+            }
         }
         if (hasCard) {
             FicheDivider()
