@@ -27,6 +27,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -219,12 +220,14 @@ internal fun DetailCommentField(state: EventCommentsUiState, viewModel: EventCom
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) {
+                val focus = fr.familia.app.feature.events.comments.LocalCommentFieldFocus.current
                 MentionTextField(
                     text = state.draft,
                     mentionIds = state.draftMentionIds,
                     onChange = viewModel::type,
                     groups = mentionGroups(context.me),
                     label = null,
+                    modifier = if (focus != null) Modifier.focusRequester(focus) else Modifier,
                     placeholder = { Text(stringResource(R.string.feed_social_field), color = DetailCream) },
                     maxLength = EventComment.MAX_TEXT,
                     shape = FamRadius.Circle,
