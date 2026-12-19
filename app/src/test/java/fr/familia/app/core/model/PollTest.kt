@@ -77,6 +77,13 @@ class PollTest {
     }
 
     @Test
+    fun `« pas concerné » said by an adult leaves the child free to answer`() {
+        assertTrue(PollVote("kid", votedBy = "parent", out = true).isOutByOther())
+        assertFalse(PollVote("kid", votedBy = "kid", out = true).isOutByOther())
+        assertFalse(PollVote("kid", listOf(DateAnswer.Yes), votedBy = "parent").isOutByOther())
+    }
+
+    @Test
     fun `only a child can be « pas concerné », never by a coup de main`() {
         fun member(profile: MemberProfile) = Member("m", "Noé", null, null, "h", profile, false, emptyList(), null)
         assertTrue(canBeOut(poll(), member(MemberProfile.ChildWithApp)))

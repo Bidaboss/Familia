@@ -252,6 +252,40 @@ class PollViewModelsTest {
     }
 
     @Test
+    fun `a child with the app answers themself after their parent said « pas concerné »`() = runTest {
+        val repo = FakePolls(listOf(poll("p", authorId = "adult2")))
+        repo.vote("p", PollVote("kid1", votedBy = "adult1", out = true))
+        val viewModel = detail(repo, "kid1")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val before = viewModel.uiState.value as PollDetailUiState.Success
+        val mine = before.answers.single()
+        // Retour d'essai (19/12): the answers stay open, with a word on who said it.
+        assertFalse(mine.isOut)
+        assertEquals("Adult1", mine.outBy)
+        assertEquals(1, before.outCount)
+
+        viewModel.setAnswer("kid1", 0, DateAnswer.Yes)
+        viewModel.setAnswer("kid1", 1, DateAnswer.Maybe)
+        viewModel.send("kid1")
+        val vote = repo.votes.value.getValue("p").single()
+        assertEquals(PollVote("kid1", listOf(DateAnswer.Yes, DateAnswer.Maybe), votedBy = "kid1"), vote)
+        val after = viewModel.uiState.value as PollDetailUiState.Success
+        assertEquals(null, after.answers.single().outBy)
+        assertEquals(0, after.outCount)
+    }
+
+    @Test
+    fun `a child who said « pas concerné » themself keeps it folded`() = runTest {
+        val repo = FakePolls(listOf(poll("p", authorId = "adult2")))
+        repo.vote("p", PollVote("kid1", votedBy = "kid1", out = true))
+        val viewModel = detail(repo, "kid1")
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        val mine = (viewModel.uiState.value as PollDetailUiState.Success).answers.single()
+        assertTrue(mine.isOut)
+        assertEquals(null, mine.outBy)
+    }
+
+    @Test
     fun `with one answer only, a new tap replaces the previous one`() = runTest {
         val repo = FakePolls(listOf(poll("p", kind = Poll.Kind.Choice)))
         val viewModel = detail(repo, "adult1")

@@ -514,6 +514,9 @@ private fun AnswerSection(
             OutFolded(card, onReopen = { onReopen(card.memberId) }, enabled = enabled)
             return@GlassSection
         }
+        card.outBy?.let { by ->
+            FormHint("🙅 " + if (by.isNotEmpty()) stringResource(R.string.poll_out_by, by) else stringResource(R.string.poll_out_by_adult))
+        }
         if (poll.kind == Poll.Kind.Date) {
             poll.options.indices.forEach { i ->
                 DateAnswerRow(poll, i, results.firstOrNull { it.index == i }, card, today, onAnswer)

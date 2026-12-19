@@ -61,6 +61,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
 import fr.familia.app.core.model.canBeOut
+import fr.familia.app.core.model.isOutByOther
 import fr.familia.app.core.model.pollCount
 import fr.familia.app.core.model.tally
 import fr.familia.app.core.theme.Fam
@@ -159,7 +160,9 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
         // « 🙅 Pas concerné » (l'admin, 17/12): a child with the app leaves the poll in one touch.
         val canOut = canAnswer && canBeOut(poll, context.me)
         var reopened by remember(poll.id) { mutableStateOf(false) }
-        val isOut = mine?.out == true && !reopened
+        // Said by my adult, « pas concerné » leaves my answers open: the last word is mine (retour d'essai, 19/12).
+        val outByOther = mine?.isOutByOther() == true
+        val isOut = mine?.out == true && !reopened && !outByOther
         val answering = canAnswer && !isOut
         val menuActions = pollMenuActions(poll, !context.readOnly && polls != null && canManagePoll(poll, context.me, context.family), now)
         var menu by remember(poll.id) { mutableStateOf(false) }
@@ -197,7 +200,17 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
             Text(poll.question, style = GazettePostStyle, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
             PollTags(poll, now)
             val tallies = tally(poll, votes)
-            val showResults = mine != null || !canAnswer
+            val showResults = (mine != null && !outByOther) || !canAnswer
+            if (outByOther && canAnswer) {
+                val by = mine?.votedBy?.let { context.member(it)?.firstName }
+                Text(
+                    "🙅 " + if (by != null) stringResource(R.string.poll_out_by, by) else stringResource(R.string.poll_out_by_adult),
+                    fontSize = FamSize.Note,
+                    fontWeight = FontWeight.Bold,
+                    color = Fam.InkSoft,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
             val answers = votes.count { !it.out }
             when (poll.kind) {
                 Poll.Kind.Choice -> poll.options.take(POLL_TILE_OPTIONS).forEachIndexed { index, text ->
