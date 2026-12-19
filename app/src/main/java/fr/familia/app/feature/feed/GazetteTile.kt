@@ -1,6 +1,10 @@
 package fr.familia.app.feature.feed
 
 import androidx.compose.foundation.Image
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.material3.ripple
+import androidx.compose.runtime.remember
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -203,8 +207,8 @@ private val BandShadow = Shadow(Color.Black.copy(alpha = 0.30f), Offset(0f, 2f),
  * The thin band of a member's publication (AUDIT-2 of 19/12, maquette gazette-allegee-reponse-FIGE-v2,
  * replaces spec §3): terracotta, at least 52 high and no maximum; the round avatar of 36 in a cream rim
  * of 2, then two white lines: the name in 15 sp, under it what they did and the hour, WHOLE (it goes to
- * the line, never « … »). The picto of the kind in 18 on the right, without a pill; « ⋯ » in 48 × 48 on
- * my publications. TalkBack reads the band at once, « Camille a publié un mot, 18 h 12 ».
+ * the line, never « … »). The picto of the kind in 18 on the right, without a pill; « ⋯ », a round of 48 on
+ * my publications, in a touch of 56. TalkBack reads the band at once, « Camille a publié un mot, 18 h 12 ».
  */
 @Composable
 fun GazetteMemberBand(
@@ -223,7 +227,7 @@ fun GazetteMemberBand(
             .fillMaxWidth()
             .heightIn(min = 52.dp)
             .background(band.color)
-            // The « ⋯ » of 48 eats the right margin of 12, as on the maquette.
+            // The touch of « ⋯ » eats the right margin of 12, as on the maquette.
             .padding(start = 8.dp, end = if (onMenu != null) 0.dp else 12.dp),
     ) {
         Row(
@@ -258,19 +262,25 @@ fun GazetteMemberBand(
         }
         if (onMenu != null) {
             val menuLabel = stringResource(R.string.gazette_tile_menu)
+            val press = remember { MutableInteractionSource() }
+            // A touch of 56, the rule of the project (the maquette drew 48): on my publications the band is
+            // then 56 high instead of 52. The ripple stays a round of 48 in the middle.
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .padding(start = 2.dp)
-                    .size(48.dp)
-                    .clip(CircleShape)
-                    .clickable(role = Role.Button, onClick = onMenu)
+                    .size(56.dp)
+                    .clickable(role = Role.Button, interactionSource = press, indication = null, onClick = onMenu)
                     .clearAndSetSemantics {
                         contentDescription = menuLabel
                         role = Role.Button
                     },
             ) {
-                Text("⋯", color = Color.White, fontSize = FamSize.Title, fontWeight = FontWeight.Black)
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.size(48.dp).clip(CircleShape).indication(press, ripple()),
+                ) {
+                    Text("⋯", color = Color.White, fontSize = FamSize.Title, fontWeight = FontWeight.Black)
+                }
             }
         }
     }

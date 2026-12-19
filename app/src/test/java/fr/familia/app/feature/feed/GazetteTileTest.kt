@@ -122,6 +122,14 @@ class GazetteTileTest {
     }
 
     @Test
+    fun `the menu of my publication is a touch of 56`() {
+        compose.setContent { FamiliaTheme { GazetteMemberBand(null, "Camille", "a publié un mot · 18 h 12", "✍️", onMenu = {}) } }
+        val node = compose.onNodeWithContentDescription("Options de la publication").fetchSemanticsNode()
+        val side = minOf(node.size.width, node.size.height) / compose.density.density
+        assertTrue("touch of $side dp", side >= 56f)
+    }
+
+    @Test
     fun `TalkBack reads the thin band at once, a comma for each dot`() {
         assertEquals("Camille a publié un mot, 18\u00A0h\u00A012", gazetteBandSpoken("Camille", "a publié un mot · 18\u00A0h\u00A012"))
         assertEquals("Noé a ajouté 23 photos à l’album, 14 h 30", gazetteBandSpoken("Noé", "a ajouté 23 photos à l’album · 14 h 30"))
