@@ -1,5 +1,6 @@
 package fr.familia.app.feature.settings.appearance
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.border
@@ -39,6 +40,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
@@ -56,18 +58,27 @@ import java.time.LocalDate
 /**
  * Réglages > Thème (règle 15, fiche A3): a gallery of 3 columns, « Selon la saison » first. Each
  * picture is 3:4 with 14 dp corners; the chosen one has a 2 dp edge of its accent and a round check;
- * under it, its name and a dot of its accent. A tap applies the theme at once.
+ * under it, its name and a dot of its accent. A tap applies the theme at once. The row « Photos »,
+ * then « Thèmes spéciaux » with the same thumbnails (planche 6 du 20/12); once an animal of « Animaux »
+ * is chosen, the four animals in a row of the same thumbnails under it.
  */
 @Composable
 internal fun ThemeGallery(current: ThemeChoice, today: LocalDate, onChoose: (ThemeChoice) -> Unit) {
     // 2 columns in large text, so that the names keep their words (AUDIT-25, REG-12).
     val columns = if (isLargeText()) 2 else GALLERY_COLUMNS
+    val animal = (current as? ThemeChoice.Photo)?.theme?.takeIf { it.isAnimal }
+    // « Animaux » shows the animal chosen, else the first one; a tap on it keeps the animal chosen.
+    val specials = ThemeChoice.specials.map { choice ->
+        if (animal != null && (choice as? ThemeChoice.Photo)?.theme?.isAnimal == true) ThemeChoice.Photo(animal) else choice
+    }
     Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        ThemeChoice.all.chunked(columns).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                row.forEach { choice -> ThemeThumb(choice, choice == current, today, { onChoose(choice) }, Modifier.weight(1f)) }
-                repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
-            }
+        GalleryTitle(R.string.theme_photos_title)
+        ThumbRows(ThemeChoice.photos, columns, current, today, onChoose)
+        GalleryTitle(R.string.theme_specials_title)
+        ThumbRows(specials, columns, current, today, onChoose, animalsAsOne = true)
+        if (animal != null) {
+            GalleryTitle(R.string.theme_animal_title)
+            ThumbRows(ThemeChoice.animals, columns, current, today, onChoose)
         }
     }
 }
@@ -75,12 +86,46 @@ internal fun ThemeGallery(current: ThemeChoice, today: LocalDate, onChoose: (The
 private const val GALLERY_COLUMNS = 3
 
 @Composable
-private fun ThemeThumb(choice: ThemeChoice, selected: Boolean, today: LocalDate, onClick: () -> Unit, modifier: Modifier) {
+private fun GalleryTitle(@StringRes title: Int) {
+    Text(stringResource(title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 4.dp).semantics { heading() })
+}
+
+/** [choices] in rows of [columns]; [animalsAsOne]: an animal is named « Animaux », the theme of the row. */
+@Composable
+private fun ThumbRows(
+    choices: List<ThemeChoice>,
+    columns: Int,
+    current: ThemeChoice,
+    today: LocalDate,
+    onChoose: (ThemeChoice) -> Unit,
+    animalsAsOne: Boolean = false,
+) {
+    choices.chunked(columns).forEach { row ->
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+            row.forEach { choice ->
+                val asAnimals = animalsAsOne && (choice as? ThemeChoice.Photo)?.theme?.isAnimal == true
+                ThemeThumb(choice, choice == current, today, { onChoose(choice) }, Modifier.weight(1f), asAnimals)
+            }
+            repeat(columns - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+}
+
+@Composable
+private fun ThemeThumb(choice: ThemeChoice, selected: Boolean, today: LocalDate, onClick: () -> Unit, modifier: Modifier, asAnimals: Boolean = false) {
     val shown = choice.on(today)
     val accent = Color(shown.accent ?: 0xFF5A3A2E)
     val dark = Color(shown.dark ?: 0xFF2B2B2B)
-    val name = if (choice == ThemeChoice.Season) stringResource(R.string.theme_season) else stringResource(shown.labelRes)
-    val spoken = if (choice == ThemeChoice.Season) stringResource(R.string.theme_season_now, stringResource(shown.labelRes)) else null
+    val name = when {
+        choice == ThemeChoice.Season -> stringResource(R.string.theme_season)
+        asAnimals -> stringResource(R.string.theme_animals)
+        else -> stringResource(shown.labelRes)
+    }
+    val spoken = when {
+        choice == ThemeChoice.Season -> stringResource(R.string.theme_season_now, stringResource(shown.labelRes))
+        asAnimals -> stringResource(shown.labelRes)
+        else -> null
+    }
     val shape = RoundedCornerShape(14.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -160,7 +205,7 @@ internal fun PhotoCredits() {
         }
         if (open) {
             val uri = LocalUriHandler.current
-            FamiliaThemeId.photos.forEach { theme ->
+            ThemePhotos.credited.forEach { theme ->
                 val credit = ThemePhotos.credit(theme) ?: return@forEach
                 val title = stringResource(theme.labelRes)
                 val by = elidedStringResource(R.string.appearance_credit_by, credit.author)

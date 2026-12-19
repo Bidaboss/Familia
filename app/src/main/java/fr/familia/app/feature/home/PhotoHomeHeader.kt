@@ -39,6 +39,7 @@ import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.LocalSpecialLook
 import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.frenchDate
@@ -162,12 +163,15 @@ private fun FamilyTreeSwitch(switch: FamilySwitch) {
     }
 }
 
-/** « Bonjour Camille 👋 », white on the photo. */
+/** « Bonjour Camille 👋 », white on the photo, or the greeting of a special theme. */
 @Composable
 private fun Greeting(firstName: String) {
+    // Thèmes spéciaux: their own words (« Ohé, Camille ») in their title font, the same size and place.
+    val special = LocalSpecialLook.current
+    val style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 26.sp, shadow = PhotoTitleShadow)
     Text(
-        stringResource(R.string.home_photo_greeting, firstName),
-        style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 26.sp, shadow = PhotoTitleShadow),
+        stringResource(special?.greeting ?: R.string.home_photo_greeting, firstName),
+        style = if (special == null) style else style.copy(fontFamily = special.titleFont, fontWeight = special.titleWeight),
         color = Color.White,
         modifier = Modifier.semantics { heading() },
     )

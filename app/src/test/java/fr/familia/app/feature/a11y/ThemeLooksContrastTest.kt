@@ -42,6 +42,13 @@ abstract class ThemeLooksContrastTest(private val screens: List<Pair<String, @Co
     @Test
     fun christmas() = check(look(FamiliaThemeId.Christmas))
 
+    // Thèmes spéciaux (20/12): the lightest accent of the animals and the gold of Piraterie.
+    @Test
+    fun otter() = check(look(FamiliaThemeId.AnimalOtter))
+
+    @Test
+    fun pirate() = check(look(FamiliaThemeId.Pirate))
+
     @Test
     fun `high contrast`() = check(look(FamiliaThemeId.HighContrast))
 }

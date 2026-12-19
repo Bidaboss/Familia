@@ -31,6 +31,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.specialDark
 
 /**
  * The one look of the button that creates or publishes, on every menu (demande de l'admin du
@@ -98,7 +99,8 @@ fun FamiliaFab(
         // A marked shadow keeps it seen on a light background; the text of an extended button is
         // hidden from TalkBack (Material 3): the button says it.
         modifier = modifier
-            .border(FamiliaFabDefaults.EdgeWidth, FamiliaFabDefaults.Edge, FamiliaFabDefaults.Shape)
+            // Thèmes spéciaux: the edge takes the dark of the theme, the button stays the same.
+            .border(FamiliaFabDefaults.EdgeWidth, specialDark(FamiliaFabDefaults.Edge), FamiliaFabDefaults.Shape)
             .semantics { contentDescription = label },
     )
 }

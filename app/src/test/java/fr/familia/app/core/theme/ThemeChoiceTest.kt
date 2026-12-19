@@ -32,7 +32,8 @@ class ThemeChoiceTest {
     @Test
     fun `Selon la saison first and by default, then the 8 photos`() {
         assertEquals(ThemeChoice.Season, ThemeChoice.all.first())
-        assertEquals(9, ThemeChoice.all.size)
+        assertEquals(9, ThemeChoice.photos.size)
+        assertEquals(ThemeChoice.photos, ThemeChoice.all.take(9))
         assertEquals(ThemeChoice.Season, ThemeChoice.fromKey(null))
         assertEquals(ThemeChoice.Photo(FamiliaThemeId.Lavender), ThemeChoice.fromKey("u_lavande"))
         assertEquals(FamiliaThemeId.Lavender, ThemeChoice.fromKey("u_lavande").on(LocalDate.of(2026, 1, 1)))
