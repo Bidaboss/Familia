@@ -254,7 +254,7 @@ private fun PollSheetForm(
     }
 }
 
-/** « 🗳️ Choix libre / un lieu, un menu… » or « 📅 Trouver une date / oui, peut-être, non »: 64 high, terracotta when chosen. */
+/** « 🗳️ Choix libre / un lieu, un menu… » or « 🗓️ Trouver une date / oui, peut-être, non »: 64 high, terracotta when chosen. */
 @Composable
 private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onClick: () -> Unit) {
     Column(
@@ -270,7 +270,7 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
         Text(
             when (kind) {
                 Poll.Kind.Choice -> "🗳️ "
-                Poll.Kind.Date -> "📅 "
+                Poll.Kind.Date -> "🗓️ "
                 Poll.Kind.Help -> "🤝 "
             } + kindLabel(kind),
             color = Fam.Ink,
