@@ -91,6 +91,21 @@ class FicheEditScreenTest {
     }
 
     @Test
+    fun `I pick my color under my birth date`() {
+        val drafts = mutableListOf<FicheDraft>()
+        show(FicheEdit(draft().copy(ownBirth = true, ownColor = true), changed = false, phoneValid = true), drafts = drafts)
+        assertEquals(1, count("Ta couleur, dans le planning et l’arbre"))
+        compose.onNodeWithContentDescription("Olive").performScrollTo().performClick()
+        assertEquals(2, drafts.last().colorIndex)
+    }
+
+    @Test
+    fun `no color to pick when it is not mine to change`() {
+        show(FicheEdit(draft(), changed = false, phoneValid = true))
+        assertEquals(0, count("dans le planning et l’arbre"))
+    }
+
+    @Test
     fun `what I type goes to the draft`() {
         val drafts = mutableListOf<FicheDraft>()
         show(FicheEdit(draft(), changed = false, phoneValid = true), drafts = drafts)

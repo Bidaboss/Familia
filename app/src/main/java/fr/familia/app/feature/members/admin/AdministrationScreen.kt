@@ -289,7 +289,7 @@ private fun searchEntries(links: AdminLinks, onOpen: (AdminPage) -> Unit): List<
     links.onOpenFeedback?.let { entries += AdminSearchEntry("💬", stringResource(R.string.feedback_list_title), AdminPage.Feedback, listOf("idee", "souci", "probleme", "bug", "avis"), LineEnd.Screen, it) }
     links.onOpenCrashes?.let { entries += AdminSearchEntry("⚠️", stringResource(R.string.crashes_title), AdminPage.Feedback, listOf("crash", "erreur", "bug", "plante"), LineEnd.Screen, it) }
     if (links.calendarLinks != null) {
-        entries += AdminSearchEntry("📅", stringResource(R.string.calendar_links_title), AdminPage.Data, listOf("agenda", "calendrier", "google", "lien", "couper"), LineEnd.Screen) { onOpen(AdminPage.Data) }
+        entries += AdminSearchEntry("🗓️", stringResource(R.string.calendar_links_title), AdminPage.Data, listOf("agenda", "calendrier", "google", "lien", "couper"), LineEnd.Screen) { onOpen(AdminPage.Data) }
     }
     if (links.capsuleLeftovers.isNotEmpty()) {
         entries += AdminSearchEntry("💌", stringResource(R.string.capsule_leftovers_title), AdminPage.Data, listOf("capsule", "ancien", "parti"), LineEnd.Screen) { onOpen(AdminPage.Data) }

@@ -1,5 +1,6 @@
 package fr.familia.app.feature.auth
 
+import fr.familia.app.feature.update.UpdateOlive
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -72,12 +73,9 @@ fun SignInScreen(
                     verticalArrangement = Arrangement.spacedBy(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    Icon(
-                        imageVector = Icons.Outlined.Home,
-                        contentDescription = null, // Decorative: the app name is written below.
-                        modifier = Modifier.size(64.dp),
-                        tint = GlassColors.Lilac,
-                    )
+                    // The olive tree of the icon, as on the screen of an update; decorative, the app name is
+                    // written below (audit design 19/12, AUDIT-4: no more the lilac house of Material).
+                    UpdateOlive(size = 96)
                     Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
                     Text(
                         text = stringResource(R.string.sign_in_intro),

@@ -420,7 +420,7 @@ internal fun myDayLines(
                     val event = todo.event
                     val detail = event.time?.let { "${dayShortLabel(event.date, today)} · ${formatTime(it)}" } ?: dayShortLabel(event.date, today)
                     // AUDIT-3 (17/12): the three answers of the page of the event under the line.
-                    add(MyDayLine("answer-${event.id}", "📅", event.title, detail, "", onAction = {}, onAnswer = { r1.onAnswer(event.id, it) }))
+                    add(MyDayLine("answer-${event.id}", "🗓️", event.title, detail, "", onAction = {}, onAnswer = { r1.onAnswer(event.id, it) }))
                 }
                 is HomeTodo.Vote -> add(
                     MyDayLine("vote-${todo.poll.id}", "🗳️", todo.poll.question, elidedStringResource(R.string.home_r1_poll_by, todo.poll.authorName), stringResource(R.string.home_r1_vote)) {
@@ -457,7 +457,7 @@ internal fun myDayLines(
             val firstWhat = dayItemWhat(first)
             val at = first.time?.let { "$firstWhat à ${formatTime(it)}" } ?: firstWhat
             add(
-                MyDayLine("day", "📅", pluralStringResource(R.plurals.home_banner_today_count, todayItems.size, todayItems.size), stringResource(R.string.home_banner_today_next, at), openLabel) {
+                MyDayLine("day", "🗓️", pluralStringResource(R.plurals.home_banner_today_count, todayItems.size, todayItems.size), stringResource(R.string.home_banner_today_next, at), openLabel) {
                     actions.onOpenPlanning()
                 },
             )
@@ -487,7 +487,7 @@ private fun dayItemWhat(item: DayItem): String =
 
 private fun dayItemEmoji(item: DayItem): String = when (item.open) {
     is DayOpen.Birthday -> "🎂"
-    is DayOpen.Event -> "📅"
+    is DayOpen.Event -> "🗓️"
 }
 
 /** A thing of the frise opens its page, as its line of the day did; a birthday without envies opens the Planning. */

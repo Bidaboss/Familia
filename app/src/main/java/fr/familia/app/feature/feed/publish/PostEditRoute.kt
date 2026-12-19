@@ -65,6 +65,8 @@ fun PostEditSheet(
     withDefi: Boolean = false,
     /** Photos shared from another app (récit 146): the new publication opens with them. */
     sharedPhotos: List<String> = emptyList(),
+    /** A video shared from the gallery (AUDIT-4): the new publication opens with it. */
+    sharedVideos: List<String> = emptyList(),
 ) {
     val app = LocalContext.current.applicationContext
     val online = (app as? FamiliaApplication)?.networkMonitor?.isOnline ?: flowOf(true)
@@ -72,7 +74,7 @@ fun PostEditSheet(
     // (the défi unticked, then the sheet closed) does not come back at the next « Publier » (l'admin, 01/12).
     val opening = rememberSaveable { java.util.UUID.randomUUID().toString() }
     val viewModel: PostEditViewModel = viewModel(
-        key = "gazettePost-$postId-$withDefi-$opening-${sharedPhotos.hashCode()}",
+        key = "gazettePost-$postId-$withDefi-$opening-${sharedPhotos.hashCode()}-${sharedVideos.hashCode()}",
         factory = viewModelFactory {
             initializer {
                 PostEditViewModel(
@@ -86,6 +88,7 @@ fun PostEditSheet(
                     // The photos go in the background (AUDIT-8): the publication arrives even if the app is closed.
                     background = container?.gazettePostRepository?.takeIf { container !is ViewAsContainer }?.let { WorkManagerGazetteSender(app) },
                     sharedPhotos = sharedPhotos.takeIf { postId == null }.orEmpty(),
+                    sharedVideos = sharedVideos.takeIf { postId == null }.orEmpty(),
                 )
             }
         },

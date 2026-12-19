@@ -149,7 +149,7 @@ fun GlassInk(content: @Composable () -> Unit) {
 
 /**
  * A button on the cream glass: white with a light edge; [strong] with the brown edge of the choice
- * that matters (« 📅 Choisir le sam. 19 »), [danger] in red (« Supprimer le sondage »). 56 dp high,
+ * that matters (« 🗓️ Choisir le sam. 19 »), [danger] in red (« Supprimer le sondage »). 56 dp high,
  * and its text wraps in large text.
  */
 @Composable

@@ -49,6 +49,7 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.titleFontFamily
+import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.FamiliaPreviews
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.welcome.OLIVE_RING_RADIUS
@@ -60,9 +61,9 @@ import fr.familia.app.core.welcome.rememberOlivePaths
 internal val UPDATE_YELLOW = Fam.Highlight
 internal val UPDATE_DARK = Color(0xFF1E1B18)
 
-/** The sheet stays white on every theme (DESIGN-47, F). */
-private val SHEET_BACKGROUND = Fam.Surface
-private val SHEET_INK = Color(0xFF1B1B1B)
+/** The sheet stays cream on every theme, as the pages of Familia (DESIGN-47 F; audit design 19/12, AUDIT-4: no more white and black). */
+private val SHEET_BACKGROUND = Fam.Cream
+private val SHEET_INK = Fam.Ink
 private val SHEET_MUTED = Color(0xFF5C5650)
 private val SHEET_KICKER = Fam.Success
 
@@ -139,7 +140,9 @@ internal fun UpdateSheetContent(
         ChangesToggle(open, onToggle = { open = !open })
         Button(
             onClick = onUpdate,
-            colors = ButtonDefaults.buttonColors(containerColor = SHEET_INK, contentColor = Color.White),
+            // The main button of a card in Familia: plain brown, the radius of the floating one (spec boutons-creation).
+            shape = FamiliaFabDefaults.Shape,
+            colors = ButtonDefaults.buttonColors(containerColor = FamiliaFabDefaults.Edge, contentColor = Color.White),
             modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
         ) {
             Text(stringResource(R.string.update_sheet_action), textAlign = TextAlign.Center, fontWeight = FontWeight.SemiBold)

@@ -35,6 +35,7 @@ class FicheEditModelTest {
         val nicknames = mutableListOf<String?>()
         val phones = mutableListOf<String?>()
         val births = mutableListOf<LocalDate>()
+        val colors = mutableListOf<Int>()
         var refuse = false
         override suspend fun saveNickname(memberId: String, nickname: String?) {
             if (refuse) error("refused")
@@ -45,6 +46,9 @@ class FicheEditModelTest {
         }
         override suspend fun saveBirthDate(memberId: String, birthDate: LocalDate) {
             births += birthDate
+        }
+        override suspend fun saveColor(memberId: String, colorIndex: Int) {
+            colors += colorIndex
         }
     }
 
@@ -69,7 +73,7 @@ class FicheEditModelTest {
         val mine = model("adult1", "adult1")
         mine.startEdit()
         val own = TestFamily.family.members.first { it.id == "adult1" }.birthDate
-        assertEquals(FicheDraft("", "", MemberCard("adult1"), birthDate = own, ownBirth = true), mine.edit.value!!.draft)
+        assertEquals(FicheDraft("", "", MemberCard("adult1"), birthDate = own, ownBirth = true, ownColor = true), mine.edit.value!!.draft)
         assertFalse(mine.edit.value!!.canSave)
 
         val theirs = model("adult1", "adult2")
@@ -91,6 +95,47 @@ class FicheEditModelTest {
         runCurrent()
         assertEquals(listOf(LocalDate.of(1961, 3, 4)), members.births)
         assertNull(vm.edit.value)
+    }
+
+    @Test
+    fun `I choose my own color, saved alone`() = runTest {
+        val members = Members()
+        val vm = model("adult1", "adult1", members)
+        vm.startEdit()
+        vm.updateDraft(vm.edit.value!!.draft.copy(colorIndex = 99))
+        assertFalse(vm.edit.value!!.canSave)
+        vm.updateDraft(vm.edit.value!!.draft.copy(colorIndex = 4))
+        assertTrue(vm.edit.value!!.canSave)
+        vm.saveEdit()
+        runCurrent()
+        assertEquals(listOf(4), members.colors)
+        assertTrue(members.nicknames.isEmpty() && members.births.isEmpty())
+        assertNull(vm.edit.value)
+    }
+
+    @Test
+    fun `a parent chooses the color of their child, never its birth date`() = runTest {
+        val members = Members()
+        val vm = model("adult2", "kid2", members)
+        vm.startEdit()
+        val start = vm.edit.value!!.draft
+        assertTrue(start.ownColor)
+        assertFalse(start.ownBirth)
+        vm.updateDraft(start.copy(colorIndex = 7, birthDate = LocalDate.of(2018, 1, 1)))
+        vm.saveEdit()
+        runCurrent()
+        assertEquals(listOf(7), members.colors)
+        assertTrue(members.births.isEmpty())
+    }
+
+    @Test
+    fun `the admin principal keeps the color in the whole member`() = runTest {
+        val members = Members()
+        val vm = model("admin1", "adult2", members)
+        vm.startEdit()
+        assertFalse(vm.edit.value!!.draft.ownColor)
+        vm.updateDraft(vm.edit.value!!.draft.copy(colorIndex = 3))
+        assertNull(vm.edit.value!!.draft.colorIndex)
     }
 
     @Test
