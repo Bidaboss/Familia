@@ -46,6 +46,9 @@ private const val SIDE = 24f
 private const val TEXT_BOTTOM = 62f
 private const val FOOT_BOTTOM = 18f
 
+/** VOB-12: past this many letters, the title of the card is written smaller, on 3 lines at most. */
+private const val LONG_TITLE = 40
+
 private val dayMonth = DateTimeFormatter.ofPattern("d MMMM", Locale.FRANCE)
 private val dayMonthYear = DateTimeFormatter.ofPattern("d MMMM yyyy", Locale.FRANCE)
 
@@ -82,9 +85,11 @@ internal fun drawTripShareCard(context: Context, content: ShareContent, tag: Str
         // AUDIT-29 (TRA-04): the veil is dark from just above the title down to the foot, whatever the photo.
         drawTextVeil(canvas, 0f, 340f, from = texts.top - 48f, to = texts.top - 4f, bottom = 340f, alpha = 0.6f)
     } else {
-        // The globe a little smaller and higher, so that a title on two lines never runs over it.
+        // The globe a little smaller and higher, so that a title on two lines never runs over it; smaller
+        // still when the title takes more room (VOB-12, audit 18/12).
+        val scale = globeScale(texts.top)
         canvas.save()
-        canvas.scale(GLOBE_SCALE, GLOBE_SCALE, 170f, 38f)
+        canvas.scale(scale, scale, 170f, 38f)
         drawGlobe(canvas)
         canvas.restore()
     }
@@ -111,8 +116,17 @@ internal fun drawTripShareCard(context: Context, content: ShareContent, tag: Str
     return bitmap
 }
 
-/** The globe of B drawn at this scale, from the top of the image: its bottom at 182, above any title. */
+/** The globe of B drawn at this scale at most, from the top of the image: its bottom at 182. */
 private const val GLOBE_SCALE = 0.88f
+
+/**
+ * VOB-12: the scale of the globe (around y 38) that keeps its bottom, stroke included, 10 above the title
+ * whose top is [titleTop]: 0,88 for a short title, down to 0,6 for a long one on 3 lines.
+ */
+internal fun globeScale(titleTop: Float): Float = ((titleTop - 10f - 38f) / (GLOBE_BOTTOM - 38f)).coerceIn(0.6f, GLOBE_SCALE)
+
+/** The bottom of the globe drawn at full size: centre 120, radius 82, stroke 1,5. */
+private const val GLOBE_BOTTOM = 203.5f
 
 /** The title laid out above the dates; [top] is the top of the title, where the veil starts. */
 private class TripTexts(val title: StaticLayout, val top: Float, val dates: String?, val datesPaint: TextPaint, val datesBaseline: Float) {
@@ -125,7 +139,10 @@ private class TripTexts(val title: StaticLayout, val top: Float, val dates: Stri
     }
 }
 
-/** The title on two lines at most, cut after a whole word (AUDIT-29); the dates on one line under it, just above the foot. */
+/**
+ * The title on two lines, three for a long one in 26 instead of 30 (VOB-12), cut after a whole word
+ * (AUDIT-29); the dates on one line under it, just above the foot.
+ */
 private fun tripTexts(content: ShareContent, nunito: Typeface, fraunces: Typeface, onPhoto: Boolean): TripTexts {
     val width = 340f - 2 * SIDE
     val dates = heavy(nunito, 15f, if (onPhoto) WHITE else INK_SOFT, weight = 700)
@@ -133,8 +150,10 @@ private fun tripTexts(content: ShareContent, nunito: Typeface, fraunces: Typefac
     val datesText = content.lines.firstOrNull { it.isNotBlank() }
     val shown = datesText?.let { TextUtils.ellipsize(it, dates, width, TextUtils.TruncateAt.END).toString() }
     val titleBottom = if (datesText != null) datesBottom - lineHeight(dates) - 8f else datesBottom
-    val title = heavy(fraunces, 30f, if (onPhoto) WHITE else INK)
-    val layout = wordLayout(content.title, title, width.toInt(), 2, 30f * 1.05f)
+    val long = content.title.length > LONG_TITLE
+    val size = if (long) 26f else 30f
+    val title = heavy(fraunces, size, if (onPhoto) WHITE else INK)
+    val layout = wordLayout(content.title, title, width.toInt(), if (long) 3 else 2, size * 1.05f)
     return TripTexts(layout, titleBottom - layout.height, shown, dates, datesBottom - dates.fontMetrics.descent)
 }
 

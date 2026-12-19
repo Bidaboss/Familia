@@ -29,6 +29,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,7 +61,6 @@ import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.ScreenHelp
 import fr.familia.app.feature.trips.TripCountdown
-import fr.familia.app.feature.trips.headNames
 import fr.familia.app.feature.trips.joinNames
 import fr.familia.app.feature.trips.list.tripLength
 import fr.familia.app.feature.trips.list.tripRangeEnds
@@ -174,8 +177,9 @@ private fun WhiteRound(content: @Composable () -> Unit) {
 /** « Lisbonne ✎ » over « Camille, Inès et 1 autre » (E-4), in a white pill; it opens « Modifier le voyage ». */
 @Composable
 private fun TitlePill(title: String, participants: List<String>, onEditTrip: (() -> Unit)?, modifier: Modifier) {
-    val (shown, others) = headNames(participants)
-    val names = if (others == 0) joinNames(shown) else pluralStringResource(R.plurals.trip_people_more, others, shown.joinToString(", "), others)
+    // VOA-08 (audit 18/12): the names are in the line of the people under the dates; the pill only counts
+    // them, so no first name is cut twice.
+    val names = pluralStringResource(R.plurals.trip_title_people, participants.size, participants.size)
     val everyone = joinNames(participants)
     val editLabel = stringResource(R.string.trip_edit_a11y)
     Surface(
@@ -270,7 +274,17 @@ internal fun TripPeopleRow(people: List<Member>, names: List<String>, modifier: 
                 }
             }
         }
-        Text(everyone, fontSize = FamSize.Text, color = InkSoft, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        // VOA-08: never « … » in the middle of a first name: past 2 lines, the last names become « et 2 autres ».
+        var shown by remember(names) { mutableIntStateOf(names.size) }
+        val line = if (shown >= names.size) everyone else pluralStringResource(R.plurals.trip_people_more, names.size - shown, names.take(shown).joinToString(", "), names.size - shown)
+        Text(
+            line,
+            fontSize = FamSize.Text,
+            color = InkSoft,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            onTextLayout = { if (it.hasVisualOverflow && shown > 1) shown-- },
+        )
     }
 }
 

@@ -506,9 +506,10 @@ private fun PathContent(
             TripDatesRow(state.trip, onEditTrip, Modifier.padding(start = 12.dp, end = 16.dp, top = 4.dp))
         }
         item(key = "people") {
-            Row(Modifier.fillMaxWidth().padding(horizontal = ClaySpacing.screen, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                TripPeopleRow(state.people, state.participants, Modifier.weight(1f))
-                if (onOpenEnrich != null && state.isParticipant) TripEnrichPill(onOpenEnrich, Modifier.padding(start = 8.dp))
+            // VOA-08 (audit 18/12): who goes takes the whole width, « Avec l'IA » goes on its own line under it.
+            Column(Modifier.fillMaxWidth().padding(horizontal = ClaySpacing.screen, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                TripPeopleRow(state.people, state.participants, Modifier.fillMaxWidth())
+                if (onOpenEnrich != null && state.isParticipant) TripEnrichPill(onOpenEnrich)
             }
         }
         if (quickTools.isNotEmpty()) {

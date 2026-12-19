@@ -1770,6 +1770,11 @@
     <string name="trip_day_spoken">Jour %1$d, %2$s</string>
     <string name="trip_day_title">Jour %1$d : %2$s</string>
     <string name="trip_day_today_place">Aujourd’hui, %1$s</string>
+    <plurals name="trip_title_people">
+        <item quantity="one">%1$d personne</item>
+        <item quantity="many">%1$d personnes</item>
+        <item quantity="other">%1$d personnes</item>
+    </plurals>
     <plurals name="trip_people_more">
         <item quantity="one">%1$s et %2$d autre</item>
         <item quantity="many">%1$s et %2$d autres</item>

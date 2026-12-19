@@ -531,11 +531,13 @@ private fun HeroCard(
         HeroFigure(fr.familia.app.core.ui.frenchDate(trip.startDate, "MMMM").replaceFirstChar { it.titlecase() }, trip.startDate.year.toString()),
         HeroFigure("$days", pluralStringResource(R.plurals.trips_figure_days, days)),
         summary.distanceKm?.let { HeroFigure(java.text.NumberFormat.getIntegerInstance(java.util.Locale.FRANCE).format(it), stringResource(R.string.trips_figure_km)) },
-    )
+    ).let { if (isLargeText()) it.take(2) else it } // VOA-01: 2 figures from 130 %.
+    // VOA-01 (audit 18/12): the card grows with the text instead of a fixed 240 dp, so at 200 % the name
+    // no longer runs over the pills: the cover fills the box, and one Column lays out pills then name.
     Box(
         Modifier
             .fillMaxWidth()
-            .height(240.dp)
+            .heightIn(min = 240.dp)
             .clip(FamRadius.LargeShape)
             .clickable(role = Role.Button, onClick = { onOpenTrip(trip.id) })
             .clearAndSetSemantics { contentDescription = "$description. $openLabel" },
@@ -543,6 +545,7 @@ private fun HeroCard(
         // The photo added by hand for the trip (récit 124 b), else the drawn landscape: no photo is looked
         // for any more (demande du 29/11 soir). The labels always show (E-30).
         // The cover of a trip of another family is in its own files (07/12).
+        Box(Modifier.matchParentSize()) {
         fr.familia.app.core.family.FamilyPhotos(summary.family?.id) {
             PlaceCover(
                 place = trip.title,
@@ -554,10 +557,12 @@ private fun HeroCard(
                 showCredit = false,
             )
         }
+        }
+        Column(Modifier.fillMaxWidth().heightIn(min = 240.dp), verticalArrangement = Arrangement.SpaceBetween) {
         // AUDIT-1 (17/12): « Voyage programmé » and « Dans N nuits » overlapped on a narrow card; they share
         // a line when they fit, else « Dans N nuits » goes under the first pill.
         FlowRow(
-            Modifier.align(Alignment.TopStart).fillMaxWidth().padding(12.dp),
+            Modifier.fillMaxWidth().padding(12.dp),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
@@ -602,7 +607,6 @@ private fun HeroCard(
         }
         Column(
             Modifier
-                .align(Alignment.BottomStart)
                 .fillMaxWidth()
                 .background(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))))
                 .padding(start = 16.dp, end = 16.dp, top = 34.dp, bottom = 12.dp),
@@ -611,7 +615,8 @@ private fun HeroCard(
             Text(trip.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
             summary.shownFamily?.let { fr.familia.app.feature.families.FamilyMark(it, Modifier.clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 8.dp, vertical = 2.dp)) }
             // Large text (19 sp bold): over a pale photo or the sand, white keeps the 3:1 of large text.
-            Text(dates, style = MaterialTheme.typography.titleMedium, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // VOA-01: 18 sp (FamSize.Title) on up to 2 lines, so « Du 11 au 16 avril 2027 » is never cut.
+            Text(dates, style = MaterialTheme.typography.titleMedium, fontSize = fr.familia.app.core.theme.FamSize.Title, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.Bottom) {
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(26.dp)) {
                 figures.forEach { figure ->
@@ -624,6 +629,7 @@ private fun HeroCard(
             // Ceux qui partent (demande du 07/12): the participants of the trip, informative only (the card opens it).
             HeroFaces(summary.people)
             }
+        }
         }
     }
 }
