@@ -396,7 +396,6 @@ fun FamiliaApp(
             installedVersionName = BuildConfig.VERSION_NAME,
             minVersionName = required?.minVersionName?.takeIf { it.isNotBlank() } ?: required?.minVersionCode.toString(),
             onUpdate = { update?.let(updater::start) ?: openDownload(context, BuildConfig.DOWNLOAD_URL) },
-            onOpenDrive = { openDownload(context, BuildConfig.DOWNLOAD_URL) },
         )
         return
     }

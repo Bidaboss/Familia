@@ -56,6 +56,8 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.tasks.await
+import com.google.firebase.storage.FirebaseStorage
 import java.io.File
 
 /** Where the in-app update stands (PRD, récit 6 quater). */
@@ -66,17 +68,25 @@ sealed interface UpdateStep {
     data class Downloading(val progress: Float) : UpdateStep
     /** Downloaded and checked while the member went on in the app: the band « Installer » waits. */
     data class Downloaded(val update: AppUpdate, val file: File) : UpdateStep
-    /** The download, the checks or the install failed: the Drive folder is offered instead. */
+    /** The download, the checks or the install failed: « Réessayer » is offered. */
     data class Failed(val update: AppUpdate) : UpdateStep
 }
 
 /**
- * « Mettre à jour » without leaving the app: downloads the APK of the Drive folder, checks its size
- * and SHA-256, then hands it to Android's installer. Without the APK details in config/app, or
- * after any failure, it opens the Drive folder as before.
+ * « Mettre à jour » without leaving the app: downloads the APK from Firebase Storage (CADRAGE-1, or
+ * the Drive file for a version published before), checks its size and SHA-256, then hands it to
+ * Android's installer. After a failure, « Réessayer ». Only without any APK details in config/app
+ * does it still open the Drive folder.
  */
 @Stable
-class InAppUpdater internal constructor(private val context: Context, private val scope: CoroutineScope) {
+class InAppUpdater internal constructor(
+    private val context: Context,
+    private val scope: CoroutineScope,
+    /** The download link of a Storage path, with the member's sign-in (rules: releases/, get only). */
+    private val storageUrl: suspend (String) -> String = { path ->
+        FirebaseStorage.getInstance().reference.child(path).downloadUrl.await().toString()
+    },
+) {
     var step: UpdateStep by mutableStateOf(UpdateStep.Idle)
         private set
 
@@ -111,9 +121,10 @@ class InAppUpdater internal constructor(private val context: Context, private va
         scope.launch {
             val file = File(context.cacheDir, "updates/familia.apk")
             try {
+                val url = apk.storagePath?.let { storageUrl(it) } ?: apk.driveUrl ?: throw ApkDownloadException("No source")
                 withContext(Dispatchers.IO) {
                     var shown = -1
-                    downloadApk(apk, file) { progress ->
+                    downloadApk(url, apk, file) { progress ->
                         // Compose state may be written from another thread; one update per percent is enough.
                         val percent = (progress * 100).toInt()
                         if (percent != shown) {
@@ -163,9 +174,10 @@ class InAppUpdater internal constructor(private val context: Context, private va
         if (ApkInstaller.canInstall(context)) start(asked.update)
     }
 
-    internal fun openDrive(update: AppUpdate) {
+    /** « Réessayer » after a failure: the download starts again from the beginning. */
+    internal fun retry(update: AppUpdate) {
         step = UpdateStep.Idle
-        openDownload(context, update.downloadUrl)
+        start(update)
     }
 
     internal fun installFailed(update: AppUpdate?) {
@@ -190,7 +202,7 @@ fun rememberInAppUpdater(): InAppUpdater {
 }
 
 /**
- * The dialogs of [updater]: the permission explanation, the progress, the failure with the Drive.
+ * The dialogs of [updater]: the permission explanation, the progress, the failure with « Réessayer ».
  * [lastUpdate] is offered again when Android refuses the install. [family], [me] and the photos of
  * [photoRepository] make the round of the family while it downloads.
  */
@@ -218,8 +230,8 @@ fun InAppUpdateDialogs(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { updater.openDrive(step.update) }, modifier = Modifier.heightIn(min = 56.dp)) {
-                    Text(stringResource(R.string.update_open_drive))
+                TextButton(onClick = updater::dismiss, modifier = Modifier.heightIn(min = 56.dp)) {
+                    Text(stringResource(R.string.update_later))
                 }
             },
         )
@@ -239,8 +251,8 @@ fun InAppUpdateDialogs(
         is UpdateStep.Failed -> FamConfirmDialog(
             title = stringResource(R.string.update_failed_title),
             body = stringResource(R.string.update_failed_body),
-            confirm = stringResource(R.string.update_open_drive),
-            onConfirm = { updater.openDrive(step.update) },
+            confirm = stringResource(R.string.action_retry),
+            onConfirm = { updater.retry(step.update) },
             onDismiss = updater::dismiss,
         )
     }

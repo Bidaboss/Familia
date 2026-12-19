@@ -863,14 +863,13 @@
     <string name="update_permission_title">Une autorisation, une seule fois</string>
     <string name="update_permission_body">Pour se mettre à jour toute seule, Familia a besoin de l’autorisation « Installer des applis inconnues ». Active-la sur l’écran qui s’ouvre, puis reviens ici : la mise à jour continue.</string>
     <string name="update_permission_open">Ouvrir le réglage</string>
-    <string name="update_open_drive">Ouvrir le Drive</string>
     <string name="update_downloading_title">Mise à jour en cours</string>
     <string name="update_downloading_line">La nouvelle version arrive.</string>
     <string name="update_downloading_percent">%1$d %%</string>
     <string name="update_downloading_progress">Téléchargement : %1$d %%</string>
     <string name="update_downloading_help">Ensuite, Android te propose d’installer la nouvelle version. S’il propose d’analyser l’appli, touche « Installer sans analyser ». Tes données ne bougent pas.</string>
     <string name="update_failed_title">La mise à jour n’a pas abouti</string>
-    <string name="update_failed_body">Télécharge-la depuis le Drive, puis ouvre le fichier pour l’installer.</string>
+    <string name="update_failed_body">La connexion a peut-être coupé. Rien n’est perdu : touche « Réessayer » pour recommencer.</string>
     <string name="update_action">Mettre à jour</string>
     <string name="update_banner_title">Une nouvelle version est prête</string>
     <string name="update_later">Plus tard</string>
@@ -883,7 +882,6 @@
     <string name="update_required_kicker">MISE À JOUR NÉCESSAIRE</string>
     <string name="update_required_title">Cette version de Familia ne peut plus marcher</string>
     <string name="update_required_line">La famille utilise une version plus récente. Mets à jour pour la retrouver : 2 minutes, et tes photos, tes listes et ton planning ne bougent pas.</string>
-    <string name="update_required_drive">Ça ne marche pas ? Ouvrir le Drive</string>
     <string name="update_required_versions">Tu as la version\u00A0%1$s, il faut au moins la\u00A0%2$s.</string>
     <string name="whats_new_up_to_date">✓ C’est à jour · version %1$s</string>
     <string name="update_continue_in_app">Continuer dans l’appli</string>
