@@ -30,7 +30,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
@@ -122,9 +121,9 @@ internal fun footIconsOnly(): Boolean {
     val screen = LocalConfiguration.current.screenWidthDp.dp
     val density = LocalDensity.current
     val measurer = rememberTextMeasurer()
-    val style = LocalTextStyle.current.merge(FootWord)
     val word = stringResource(R.string.feed_comment)
-    val wordWidth = with(density) { measurer.measure(word, style, softWrap = false).size.width.toDp() }
+    // Measured in the very style it is drawn in (FootWord), at the font size of the phone.
+    val wordWidth = with(density) { measurer.measure(word, FootWord, softWrap = false).size.width.toDp() }
     val picto = with(density) { FamSize.Title.toDp() }
     val half = (screen - ClaySpacing.screen * 2 - FootSide * 2 - FootGap) / 2
     return picto + FootIconGap + wordWidth + FootPadding * 2 > half
