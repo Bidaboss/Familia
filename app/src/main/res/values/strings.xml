@@ -46,6 +46,8 @@
     <string name="event_detail_back_to_planning">Retour au planning</string>
     <string name="rsvp_title">Tu viens ?</string>
     <string name="rsvp_me">Toi</string>
+    <!-- AUDIT-2 : un bouton d'une notification (Je viens, Peut-être, J'aime) n'a pas pu envoyer -->
+    <string name="notification_action_failed">Ta réponse n’est pas partie. Touche ici pour l’ouvrir dans Familia.</string>
     <string name="rsvp_yes">Je viens</string>
     <string name="rsvp_maybe">Peut-être</string>
     <string name="rsvp_no">Je ne viens pas</string>

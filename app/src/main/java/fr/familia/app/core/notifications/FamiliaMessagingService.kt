@@ -22,7 +22,11 @@ class FamiliaMessagingService : FirebaseMessagingService() {
 
     @SuppressLint("MissingPermission") // Checked just below for Android 13 and later.
     override fun onMessageReceived(message: RemoteMessage) {
-        val notification = message.notification ?: return
+        // AUDIT-2: a notice with buttons comes without `notification` (so the app draws it even
+        // when closed); its title, text and channel are in `data`.
+        val notification = message.notification
+        val title = notification?.title ?: message.data[DATA_TITLE] ?: return
+        val body = notification?.body ?: message.data[DATA_BODY].orEmpty()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
             ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
@@ -92,25 +96,57 @@ class FamiliaMessagingService : FirebaseMessagingService() {
             open,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val channel = notification.channelId?.takeIf { it in NotificationChannels.ids } ?: NotificationChannels.EVENTS
-        val built = NotificationCompat.Builder(this, channel)
+        val channel = (notification?.channelId ?: message.data[DATA_CHANNEL])?.takeIf { it in NotificationChannels.ids } ?: NotificationChannels.EVENTS
+        // Notices with the same tag replace each other: the cards of vœux of the day (récit 36).
+        val tag = message.data[EXTRA_NOTIFICATION_TAG]
+        val id = if (tag != null) 0 else message.messageId.hashCode()
+        val builder = NotificationCompat.Builder(this, channel)
             .setSmallIcon(R.drawable.ic_notification)
             .setVisibility(
                 if (channel in NotificationChannels.privateIds) NotificationCompat.VISIBILITY_PRIVATE else NotificationCompat.VISIBILITY_PUBLIC,
             )
             .setColor(ContextCompat.getColor(this, R.color.notification_accent))
-            .setContentTitle(notification.title)
-            .setContentText(notification.body)
-            .setStyle(NotificationCompat.BigTextStyle().bigText(notification.body))
+            .setContentTitle(title)
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
             .setContentIntent(pending)
             .setAutoCancel(true)
-            .build()
-        // Notices with the same tag replace each other: the cards of vœux of the day (récit 36).
-        val tag = message.data[EXTRA_NOTIFICATION_TAG]
-        if (tag != null) {
-            NotificationManagerCompat.from(this).notify(tag, 0, built)
-        } else {
-            NotificationManagerCompat.from(this).notify(message.messageId.hashCode(), built)
+        addActions(builder, message.data, title, channel, tag, id, pending)
+        NotificationManagerCompat.from(this).notify(tag, id, builder.build())
+    }
+
+    /**
+     * AUDIT-2 (19/12): « Je viens » and « Peut-être » on a new event, « J'aime » on a new publication
+     * of the gazette, answered by [NotificationActionReceiver] without opening the app. Only when the
+     * server named the member who answers.
+     */
+    private fun addActions(
+        builder: NotificationCompat.Builder, data: Map<String, String>, title: String, channel: String, tag: String?, id: Int, open: PendingIntent,
+    ) {
+        val memberId = data[NotificationActionReceiver.EXTRA_MEMBER_ID] ?: return
+        fun action(name: String, label: Int, key: String, value: String): NotificationCompat.Action {
+            val intent = Intent(this, NotificationActionReceiver::class.java)
+                .setAction(name)
+                .putExtra(NotificationActionReceiver.EXTRA_MEMBER_ID, memberId)
+                .putExtra(key, value)
+                .putExtra(NotificationActionReceiver.EXTRA_NOTIFICATION_TAG, tag)
+                .putExtra(NotificationActionReceiver.EXTRA_NOTIFICATION_ID, id)
+                .putExtra(NotificationActionReceiver.EXTRA_TITLE, title)
+                .putExtra(NotificationActionReceiver.EXTRA_CHANNEL, channel)
+                .putExtra(NotificationActionReceiver.EXTRA_OPEN, open)
+                .apply { data[EXTRA_FAMILY_ID]?.let { putExtra(EXTRA_FAMILY_ID, it) } }
+            val request = "$name:$tag:$id".hashCode()
+            val pending = PendingIntent.getBroadcast(this, request, intent, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+            return NotificationCompat.Action.Builder(0, getString(label), pending).build()
+        }
+        when (data[DATA_ACTIONS]) {
+            ACTIONS_RSVP -> data[EXTRA_EVENT_ID]?.let { eventId ->
+                builder.addAction(action(NotificationActionReceiver.ACTION_COMING, R.string.rsvp_yes, EXTRA_EVENT_ID, eventId))
+                builder.addAction(action(NotificationActionReceiver.ACTION_MAYBE, R.string.rsvp_maybe, EXTRA_EVENT_ID, eventId))
+            }
+            ACTIONS_LIKE -> data[EXTRA_GAZETTE_THREAD_ID]?.let { threadId ->
+                builder.addAction(action(NotificationActionReceiver.ACTION_LIKE, R.string.feed_social_like, EXTRA_GAZETTE_THREAD_ID, threadId))
+            }
         }
     }
 
@@ -171,5 +207,13 @@ class FamiliaMessagingService : FirebaseMessagingService() {
         /** Same key as functions/src/lendItems.ts (récit 51). */
         const val EXTRA_LEND_ITEM_ID = "lendItemId"
         const val EXTRA_ANNOUNCEMENT_ID = "announcementId"
+
+        /** AUDIT-2: a notice with buttons, drawn by the app; same keys as the `data` of functions/src/index.ts. */
+        const val DATA_TITLE = "title"
+        const val DATA_BODY = "body"
+        const val DATA_CHANNEL = "channel"
+        const val DATA_ACTIONS = "actions"
+        const val ACTIONS_RSVP = "rsvp"
+        const val ACTIONS_LIKE = "like"
     }
 }

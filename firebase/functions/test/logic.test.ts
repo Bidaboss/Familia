@@ -101,6 +101,10 @@ test('change texts name the author and the event', () => {
   assert.equal(changeNotice('deleted', 'e1', event, 'Inès').body, 'Inès a supprimé « Piscine » du samedi 19 décembre.');
   assert.equal(changeNotice('added', 'e1', event, null).body.startsWith('Un membre de la famille a ajouté'), true);
   assert.equal(changeNotice('added', 'e1', event, 'Camille').channel, 'events');
+  // AUDIT-2: « Je viens » and « Peut-être » on a new event only.
+  assert.equal(changeNotice('added', 'e1', event, 'Camille').actions, 'rsvp');
+  assert.equal(changeNotice('edited', 'e1', event, 'Camille').actions, undefined);
+  assert.equal(changeNotice('deleted', 'e1', event, 'Camille').actions, undefined);
 });
 
 test('with « Ajouter à mon agenda » on, a change or a deletion reminds to update the copy (récit 30)', () => {

@@ -112,7 +112,7 @@ export function gazetteNewPostMessage(postId: string, post: GazettePostNoticeDat
   const recipientIds = [...viewers].filter((id) => id !== post.authorId && !named.has(id)).sort();
   if (recipientIds.length === 0) return null;
   const threadId = `post:${postId}`;
-  return { recipientIds, notice: { ...gazetteNotice(threadId, `${post.authorName} a publié dans la gazette`, postBody(post), false), newPost: true } };
+  return { recipientIds, notice: { ...gazetteNotice(threadId, `${post.authorName} a publié dans la gazette`, postBody(post), false), newPost: true, actions: 'like' } };
 }
 
 /** « Inès a réagi à ta publication », « Inès et 2 autres ont réagi à ta publication ». */

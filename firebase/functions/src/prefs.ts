@@ -141,7 +141,13 @@ export async function audience(db: Firestore, memberIds: string[], notice: Filte
   return result;
 }
 
-export type AnySender<N> = (token: string, notice: N) => Promise<'ok' | 'unregistered' | 'error'>;
+/**
+ * The phone a notice goes to: its member, and whether its app shows the buttons of a notification
+ * (AUDIT-2: `actions` on members/{id}/devices/{token}, written by the APK that knows them).
+ */
+export interface Device { memberId: string; actions: boolean }
+
+export type AnySender<N> = (token: string, notice: N, device?: Device) => Promise<'ok' | 'unregistered' | 'error'>;
 
 /** Sends [notice] to every phone of [memberIds], forgetting the phones that are gone. */
 export async function sendToDevices<N>(db: Firestore, send: AnySender<N>, memberIds: string[], notice: N): Promise<number> {
@@ -155,7 +161,7 @@ async function sendCounting<N>(db: Firestore, send: AnySender<N>, memberIds: str
   for (const memberId of memberIds) {
     const devices = await db.collection('members').doc(memberId).collection('devices').get();
     for (const device of devices.docs) {
-      const result = await send(device.id, notice);
+      const result = await send(device.id, notice, { memberId, actions: device.get('actions') === true });
       if (result === 'ok') sent++;
       if (result === 'error') failed++;
       if (result === 'unregistered') await device.ref.delete();
