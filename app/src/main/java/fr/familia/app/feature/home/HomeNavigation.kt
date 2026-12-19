@@ -53,56 +53,62 @@ fun NavGraphBuilder.homeGraph(
     onJoinChallenge: () -> Unit,
 ) {
     composable<HomeTabRoute> {
-        HomeRoute(
-            container = container,
-            currentMember = currentMember,
-            photo = photo(),
-            actions = HomeActions(
-                onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
-                onOpenPlanning = { navController.navigateToTab(TopLevelDestination.Planning) },
-                onOpenWishes = { id -> navController.navigate(GiftListDestination(wishesListId(id))) },
-                onOpenList = { id -> navController.navigate(GiftListDestination(id)) },
-                onOpenSurprise = ({ id -> navController.navigate(SurpriseDestination(id)) }),
-                onOpenGifts = { navController.navigateToTab(TopLevelDestination.Gifts) },
-                onOpenTrip = { id -> navController.navigate(TripDetailDestination(id)) },
-                onOpenPacking = { id -> navController.navigate(TripPackingDestination(id)) },
-                onOpenWord = { tripId, stepId -> navController.navigate(TripWordDestination(tripId, stepId)) },
-                onOpenAlbumPhoto = { album, photoId ->
-                    when (album.kind) {
-                        MemoryAlbum.Kind.Trip -> navController.navigate(TripPhotosDestination(album.id, photoId))
-                        MemoryAlbum.Kind.Event -> navController.navigate(EventAlbumDestination(album.id, photoId))
+        val shownPhoto = photo()
+        // Manga: the texts written on its paper in ink, on the Accueil only (thèmes spéciaux).
+        androidx.compose.runtime.CompositionLocalProvider(
+            fr.familia.app.core.theme.LocalPhotoInk provides if (shownPhoto != null) fr.familia.app.core.theme.accueilInk() else null,
+        ) {
+            HomeRoute(
+                container = container,
+                currentMember = currentMember,
+                photo = shownPhoto,
+                actions = HomeActions(
+                    onOpenEvent = { id -> navController.navigate(EventDetailDestination(id)) },
+                    onOpenPlanning = { navController.navigateToTab(TopLevelDestination.Planning) },
+                    onOpenWishes = { id -> navController.navigate(GiftListDestination(wishesListId(id))) },
+                    onOpenList = { id -> navController.navigate(GiftListDestination(id)) },
+                    onOpenSurprise = ({ id -> navController.navigate(SurpriseDestination(id)) }),
+                    onOpenGifts = { navController.navigateToTab(TopLevelDestination.Gifts) },
+                    onOpenTrip = { id -> navController.navigate(TripDetailDestination(id)) },
+                    onOpenPacking = { id -> navController.navigate(TripPackingDestination(id)) },
+                    onOpenWord = { tripId, stepId -> navController.navigate(TripWordDestination(tripId, stepId)) },
+                    onOpenAlbumPhoto = { album, photoId ->
+                        when (album.kind) {
+                            MemoryAlbum.Kind.Trip -> navController.navigate(TripPhotosDestination(album.id, photoId))
+                            MemoryAlbum.Kind.Event -> navController.navigate(EventAlbumDestination(album.id, photoId))
+                        }
+                    },
+                    onOpenPoll = { id -> navController.navigate(PollDetailDestination(id)) },
+                    onModifyPoll = { id -> navController.navigate(PollModifyDestination(id)) },
+                    onOpenPolls = { navController.navigate(PollsDestination) { launchSingleTop = true } },
+                    onNewPoll = { navController.navigate(PollEditDestination) },
+                    onNewTrip = { navController.navigate(TripEditDestination()) },
+                    onOpenTrips = { navController.navigate(TripsDestination) { launchSingleTop = true } },
+                ),
+                onOpenGoodNewsFeed = { navController.navigate(GoodNewsFeedDestination) },
+                onOpenGoodNews = { id -> navController.navigate(GoodNewsDetailDestination(id)) },
+                onPublishPost = onPublishPost,
+                onEditPost = onEditPost,
+                onOpenWhoIsIt = { id -> navController.navigate(WhoIsItPostDestination(id)) },
+                onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
+                onJoinMe = { navController.navigate(JoinMeDestination) { launchSingleTop = true } },
+                onJoinChallenge = onJoinChallenge,
+                onOpenRecipe = { id -> navController.navigate(RecipeDetailDestination(id)) },
+                onOpenChallenges = { navController.navigate(ChallengesDestination) { launchSingleTop = true } },
+                onOpenYear = { year -> navController.navigate(YearInReviewDestination(year)) { launchSingleTop = true } },
+                onOpenMyProfile = { navController.navigate(MemberProfileDestination(currentMember.id)) { launchSingleTop = true } },
+                onOpenMember = { id -> navController.navigate(MemberProfileDestination(id)) },
+                onOpenCapsule = { id -> navController.navigate(CapsuleDetailDestination(id)) },
+                onOpenDiscover = { module ->
+                    when (module) {
+                        DiscoverModule.Polls -> navController.navigate(PollsDestination) { launchSingleTop = true }
+                        DiscoverModule.Recipes -> navController.navigate(RecipesDestination())
+                        DiscoverModule.Trips -> navController.navigate(TripsDestination) { launchSingleTop = true }
+                        DiscoverModule.Capsules -> navController.navigate(CapsulesDestination) { launchSingleTop = true }
+                        DiscoverModule.Genealogy -> navController.navigate(GenealogyDestination) { launchSingleTop = true }
                     }
                 },
-                onOpenPoll = { id -> navController.navigate(PollDetailDestination(id)) },
-                onModifyPoll = { id -> navController.navigate(PollModifyDestination(id)) },
-                onOpenPolls = { navController.navigate(PollsDestination) { launchSingleTop = true } },
-                onNewPoll = { navController.navigate(PollEditDestination) },
-                onNewTrip = { navController.navigate(TripEditDestination()) },
-                onOpenTrips = { navController.navigate(TripsDestination) { launchSingleTop = true } },
-            ),
-            onOpenGoodNewsFeed = { navController.navigate(GoodNewsFeedDestination) },
-            onOpenGoodNews = { id -> navController.navigate(GoodNewsDetailDestination(id)) },
-            onPublishPost = onPublishPost,
-            onEditPost = onEditPost,
-            onOpenWhoIsIt = { id -> navController.navigate(WhoIsItPostDestination(id)) },
-            onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
-            onJoinMe = { navController.navigate(JoinMeDestination) { launchSingleTop = true } },
-            onJoinChallenge = onJoinChallenge,
-            onOpenRecipe = { id -> navController.navigate(RecipeDetailDestination(id)) },
-            onOpenChallenges = { navController.navigate(ChallengesDestination) { launchSingleTop = true } },
-            onOpenYear = { year -> navController.navigate(YearInReviewDestination(year)) { launchSingleTop = true } },
-            onOpenMyProfile = { navController.navigate(MemberProfileDestination(currentMember.id)) { launchSingleTop = true } },
-            onOpenMember = { id -> navController.navigate(MemberProfileDestination(id)) },
-            onOpenCapsule = { id -> navController.navigate(CapsuleDetailDestination(id)) },
-            onOpenDiscover = { module ->
-                when (module) {
-                    DiscoverModule.Polls -> navController.navigate(PollsDestination) { launchSingleTop = true }
-                    DiscoverModule.Recipes -> navController.navigate(RecipesDestination())
-                    DiscoverModule.Trips -> navController.navigate(TripsDestination) { launchSingleTop = true }
-                    DiscoverModule.Capsules -> navController.navigate(CapsulesDestination) { launchSingleTop = true }
-                    DiscoverModule.Genealogy -> navController.navigate(GenealogyDestination) { launchSingleTop = true }
-                }
-            },
-        )
+            )
+        }
     }
 }

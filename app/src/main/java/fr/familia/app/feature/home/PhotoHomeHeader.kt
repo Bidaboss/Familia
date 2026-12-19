@@ -48,6 +48,7 @@ import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.LocalPhotoInk
 import fr.familia.app.core.theme.LocalSpecialLook
 import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.theme.photoCard
@@ -117,19 +118,22 @@ private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate, fam
         Greeting(firstName)
         // « Famille Martin » under « Bonjour » (DESIGN-1 B), only for a member of several families. A plain line:
         // the tree on the left, 56 dp, is the one button that switches family (AUDIT-25, ACC-14).
+        // Manga: in ink on its paper, without the shadow (LocalPhotoInk).
+        val ink = LocalPhotoInk.current
+        val shadow = if (ink == null) PhotoTitleShadow else null
         familySwitch?.let { switch ->
             Text(
                 switch.current.name,
-                style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note, shadow = PhotoTitleShadow),
+                style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note, shadow = shadow),
                 fontWeight = FontWeight.ExtraBold,
-                color = Color.White,
+                color = ink ?: Color.White,
             )
         }
         Text(
             frenchDate(today, "EEEE d MMMM").replaceFirstChar { it.titlecase(Locale.FRANCE) },
-            style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note, shadow = PhotoTitleShadow),
+            style = MaterialTheme.typography.bodyMedium.copy(fontSize = FamSize.Note, shadow = shadow),
             fontWeight = FontWeight.Bold,
-            color = DateCream,
+            color = ink ?: DateCream,
         )
     }
 }
@@ -195,11 +199,12 @@ private fun FamilyTreeSwitch(switch: FamilySwitch) {
 private fun Greeting(firstName: String) {
     // Thèmes spéciaux: their own words (« Ohé, Camille ») in their title font, the same size and place.
     val special = LocalSpecialLook.current
-    val style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 26.sp, shadow = PhotoTitleShadow)
+    val ink = LocalPhotoInk.current
+    val style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 26.sp, shadow = if (ink == null) PhotoTitleShadow else null)
     Text(
         stringResource(special?.greeting ?: R.string.home_photo_greeting, firstName),
         style = if (special == null) style else style.copy(fontFamily = special.titleFont, fontWeight = special.titleWeight),
-        color = Color.White,
+        color = ink ?: Color.White,
         modifier = Modifier.semantics { heading() },
     )
 }

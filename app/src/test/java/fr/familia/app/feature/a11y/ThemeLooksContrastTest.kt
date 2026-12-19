@@ -47,6 +47,9 @@ abstract class ThemeLooksContrastTest(private val screens: List<Pair<String, @Co
     fun otter() = check(look(FamiliaThemeId.AnimalOtter))
 
     @Test
+    fun manga() = check(look(FamiliaThemeId.Manga))
+
+    @Test
     fun pirate() = check(look(FamiliaThemeId.Pirate))
 
     @Test

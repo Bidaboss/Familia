@@ -189,6 +189,24 @@ val FamPastels: List<Color> = listOf(
  * its [DoneInk] (4.5:1 at least), its [DoneEdge] is a stroke only.
  */
 object FamSpecial {
+    val DbzBadge = Color(0xFFC2410C)
+    val DbzDoneFill = Color(0xFFFFE3BF)
+    val DbzDoneEdge = Color(0xFFF39A2B)
+    val DbzDoneInk = Color(0xFF7A3A06)
+
+    val MangaBadge = Color(0xFFD62828)
+    val MangaDoneFill = Color(0xFFFFE9E6)
+    val MangaDoneEdge = Color(0xFFD62828)
+    val MangaDoneInk = Color(0xFF9E1B1B)
+
+    /** Manga: the greeting, the date, the lines of the days and the titles on its light paper. 15.6:1. */
+    val MangaInk = Color(0xFF141414)
+
+    val ToothlessBadge = Color(0xFF3F7A12)
+    val ToothlessDoneFill = Color(0xFFE6F4D3)
+    val ToothlessDoneEdge = Color(0xFF8CD23C)
+    val ToothlessDoneInk = Color(0xFF2F5A0C)
+
     val AnimalBadge = Color(0xFFB4472A)
     val AnimalDoneFill = Color(0xFFFCE1C8)
     val AnimalDoneInk = Color(0xFF7A3A12)
