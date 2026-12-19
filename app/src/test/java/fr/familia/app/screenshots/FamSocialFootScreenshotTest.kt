@@ -15,12 +15,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.feature.feed.DetailCream
 import fr.familia.app.feature.feed.FamSocialFoot
 import fr.familia.app.feature.feed.FeedCommentLine
 import fr.familia.app.feature.feed.FeedCommentText
@@ -41,8 +43,8 @@ import org.robolectric.annotation.GraphicsMode
 /**
  * Le pied commun J'aime / Commenter (récit 157, maquette boutons-jaime-commenter-FIGE-v2): each state
  * of the section 2, A to N, in light, in dark and with the font at 130 %; the icons alone at 200 %
- * and on a screen of 320 dp at 130 % (the words stay while « Commenter » fits its half). G (the ripple under the finger) only shows while touched. O, the detail,
- * comes with the third PR. Fictional names only.
+ * and on a screen of 320 dp at 130 % (the words stay while « Commenter » fits its half); O, the
+ * detail on black. G (the ripple under the finger) only shows while touched. Fictional names only.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -133,6 +135,33 @@ class FamSocialFootScreenshotTest {
             FamiliaTheme(darkTheme = dark) {
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) { Tile(case) }
+            }
+        }
+    }
+
+    /** O: the detail on black, the same two buttons in cream, the summary under them. */
+    @Composable
+    private fun DetailOnBlack(state: FootState) {
+        Column(Modifier.fillMaxSize().background(Color.Black).padding(16.dp), verticalArrangement = Arrangement.Center) {
+            Text("Camille a publié 3 photos", color = Color.White, style = MaterialTheme.typography.titleMedium)
+            Text("Balade au bord du lac", color = DetailCream, modifier = Modifier.padding(bottom = 16.dp))
+            FamSocialFoot(state, onReact = {}, onComment = {}, onWho = {}, onComments = {}, ink = DetailCream, summaryBelow = true)
+        }
+    }
+
+    private val detailStates = listOf(
+        "O_detail_noir" to FootState("❤️", false, listOf("❤️", "😂"), "Toi et Noé", 2, 2, FootComments.Open, readOnly = false),
+        "O_detail_noir_commente" to FootState(null, true, listOf("😂"), "Noé", 1, 3, FootComments.Open, readOnly = false),
+    )
+
+    @Test
+    fun detail() = listOf(1f to "clair", 1.3f to "police_130").forEach { (scale, variant) ->
+        detailStates.forEach { (name, state) ->
+            captureRoboImage("build/outputs/roborazzi/pied_${name}_$variant.png") {
+                FamiliaTheme {
+                    val density = LocalDensity.current
+                    CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) { DetailOnBlack(state) }
+                }
             }
         }
     }

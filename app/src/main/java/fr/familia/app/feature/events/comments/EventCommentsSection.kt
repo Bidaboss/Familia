@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -58,6 +59,12 @@ internal fun commentCount(length: Int, max: Int): (@Composable () -> Unit)? =
 fun EventCommentsSection(container: AppContainer?, currentMember: Member, eventId: String) {
     CommentsSection(container?.eventCommentRepository, container, currentMember, "event-comments-$eventId", eventId)
 }
+
+/**
+ * The field to write a comment, when a screen wants to give it the focus (« Commenter » in the detail
+ * of a card of the gazette goes down to it and opens the keyboard, récit 157); null elsewhere.
+ */
+val LocalCommentFieldFocus = androidx.compose.runtime.staticCompositionLocalOf<androidx.compose.ui.focus.FocusRequester?> { null }
 
 /**
  * Comments under a document, from [repository]: an event, or a good news (récit 67, with its own
@@ -162,12 +169,14 @@ fun EventCommentsContent(
             Text(stringResource(problemText(it)), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodyMedium)
         }
         if (readOnly) return@Column
+        val focus = LocalCommentFieldFocus.current
         MentionTextField(
             text = state.draft,
             mentionIds = state.draftMentionIds,
             onChange = onType,
             groups = groups,
             label = { Text(stringResource(R.string.recipe_comment_field)) },
+            modifier = if (focus != null) Modifier.focusRequester(focus) else Modifier,
             // L'admin, 19/11: nothing under the field until the end is near.
             supportingText = commentCount(state.draft.length, EventComment.MAX_TEXT),
             minLines = 2,

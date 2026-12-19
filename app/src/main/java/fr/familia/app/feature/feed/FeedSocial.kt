@@ -212,8 +212,10 @@ fun FeedSocialBar(
     onOpen: (() -> Unit)?,
     /** The detail of the card (its thread's comments); the cards with comments of their own open their page. */
     onDetail: (() -> Unit)? = null,
-    /** In the detail itself: the J'aime only, the comments are under it in full. */
+    /** In the detail itself: the same foot, the comments in full under it (état O, récit 157). */
     inDetail: Boolean = false,
+    /** The album viewer keeps its large J'aime alone (hors du pied commun, règle 21 du récit 157). */
+    inViewer: Boolean = false,
 ) {
     // Where the counter of comments leads (brief §4): the detail with all of them, or the page that has them.
     val openComments: (() -> Unit)? = if (social.own == null && onDetail != null) {
@@ -258,8 +260,8 @@ fun FeedSocialBar(
             }
         }
     }
-    if (inDetail) {
-        // In the detail (fiche D1, retour du 26/11): one large button « ♡ J'aime ».
+    if (inViewer) {
+        // The album viewer (inchangée): one large button « ♡ J'aime ».
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             DetailLikeButton(mine, env.readOnly) { reaction -> react(reaction) }
             // Who reacted (maquette du 04/12): under the button, as on the cards.
@@ -267,6 +269,39 @@ fun FeedSocialBar(
                 ReactorsSummary(thread, env.me.id, if (LocalFeedDetailDark.current) DetailCream else BarInk, slim = false) { whoLiked = true }
             }
         }
+        if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
+        return
+    }
+    val memberOf = LocalFeedMember.current
+    val reactors = reactorsText(reactorsLine(thread, env.me.id, stringResource(R.string.feed_reactors_you), memberOf))
+    val footComments = when {
+        social.own == null && !social.commentable -> FootComments.None
+        !open -> FootComments.Closed
+        else -> FootComments.Open
+    }
+    val footState = FootState(
+        mine = mine,
+        commented = thread.commentedBy(env.me.id),
+        reactions = reactionSummary(thread),
+        reactors = reactors,
+        reactionCount = thread.reactions.size,
+        commentCount = comments.count,
+        comments = footComments,
+        readOnly = env.readOnly,
+    )
+    if (inDetail) {
+        // In the detail (état O): the two same buttons, then the summary; the comments in full under it.
+        // Commenter goes down to the field and opens the keyboard, « n commentaires » only goes down.
+        val detail = LocalDetailComments.current
+        FamSocialFoot(
+            state = footState,
+            onReact = { react(it) },
+            onComment = { detail?.write?.invoke() },
+            onWho = if (thread.reactions.isNotEmpty()) ({ whoLiked = true }) else null,
+            onComments = detail?.goDown,
+            ink = if (LocalFeedDetailDark.current) DetailCream else LocalGazettePalette.current.text,
+            summaryBelow = true,
+        )
         if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
         return
     }
@@ -289,13 +324,6 @@ fun FeedSocialBar(
     // Le pied commun (récit 157): the last comment under the content, a thin line over it; then the
     // line of the summary and the two buttons, the same on every tile.
     val palette = LocalGazettePalette.current
-    val memberOf = LocalFeedMember.current
-    val reactors = reactorsText(reactorsLine(thread, env.me.id, stringResource(R.string.feed_reactors_you), memberOf))
-    val footComments = when {
-        social.own == null && !social.commentable -> FootComments.None
-        !open -> FootComments.Closed
-        else -> FootComments.Open
-    }
     Column(Modifier.fillMaxWidth()) {
         comments.last.lastOrNull()?.let { line ->
             Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(palette.thinRule))
@@ -314,16 +342,7 @@ fun FeedSocialBar(
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(palette.rule))
         FamSocialFoot(
-            state = FootState(
-                mine = mine,
-                commented = thread.commentedBy(env.me.id),
-                reactions = reactionSummary(thread),
-                reactors = reactors,
-                reactionCount = thread.reactions.size,
-                commentCount = comments.count,
-                comments = footComments,
-                readOnly = env.readOnly,
-            ),
+            state = footState,
             onReact = { react(it) },
             // Commenter: the field in the tile; without one, the comments of the detail (rule 9).
             onComment = { if (canComment) writing = true else openComments?.invoke() },

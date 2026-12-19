@@ -52,6 +52,10 @@ import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.feature.events.comments.CommentsSection
 import kotlinx.coroutines.delay
+import androidx.compose.runtime.staticCompositionLocalOf
+import kotlinx.coroutines.launch
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.focus.FocusRequester
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /*
@@ -112,6 +116,43 @@ private fun rememberCommentsLanding(): BringIntoViewRequester {
     return requester
 }
 
+/**
+ * In a detail (récit 157, état O): « n commentaires » goes down to the comments already written,
+ * « Commenter » goes down to the field and opens the keyboard. Given by the detail to its foot.
+ */
+class DetailComments(val goDown: () -> Unit, val write: () -> Unit)
+
+/** The [DetailComments] of the detail being drawn; null outside one. */
+val LocalDetailComments = staticCompositionLocalOf<DetailComments?> { null }
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun rememberDetailCommenting(at: BringIntoViewRequester, field: FocusRequester): DetailComments {
+    val scope = rememberCoroutineScope()
+    return remember(at, field) {
+        suspend fun down() {
+            try {
+                at.bringIntoView()
+            } catch (_: IllegalStateException) {
+                // No comments on this card: nothing to go down to.
+            }
+        }
+        DetailComments(
+            goDown = { scope.launch { down() } },
+            write = {
+                scope.launch {
+                    down()
+                    try {
+                        field.requestFocus()
+                    } catch (_: IllegalStateException) {
+                        // No field (read only, closed comments): going down is enough.
+                    }
+                }
+            },
+        )
+    }
+}
+
 /** Over the gazette, full size: every touch stays on it; back closes it. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -136,6 +177,8 @@ internal fun FeedCardDetail(
     }
     val ink = MaterialTheme.colorScheme.onBackground
     val commentsAt = rememberCommentsLanding()
+    val field = remember { FocusRequester() }
+    val detailComments = rememberDetailCommenting(commentsAt, field)
     Box(
         modifier
             .fillMaxSize()
@@ -160,13 +203,14 @@ internal fun FeedCardDetail(
                 ) {
                     card.Content(context)
                 }
-                CompositionLocalProvider(LocalFeedMember provides { context.member(it) }) {
+                CompositionLocalProvider(LocalFeedMember provides { context.member(it) }, LocalDetailComments provides detailComments) {
                     FeedSocialBar(social, env, onOpen = null, inDetail = true)
                 }
                 if (social.commentable && env.comments != null && !commentsOpen(social, env)) {
                     FeedCommentsClosed()
                 } else if (social.commentable && env.comments != null) {
                     Box(Modifier.bringIntoViewRequester(commentsAt)) {
+                    CompositionLocalProvider(fr.familia.app.feature.events.comments.LocalCommentFieldFocus provides field) {
                     CommentsSection(
                         repository = env.comments,
                         container = env.container,
@@ -178,6 +222,7 @@ internal fun FeedCardDetail(
                         // No notice of the comments of the gazette yet (PR 7): nothing to mute.
                         canMute = false,
                     )
+                    }
                     }
                 }
             }
@@ -224,6 +269,8 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
     val comments = if (commentable) rememberDetailComments(env, social) else null
     val commentState = comments?.uiState?.collectAsStateWithLifecycle()?.value
     val commentsAt = rememberCommentsLanding()
+    val field = remember { FocusRequester() }
+    val detailComments = rememberDetailCommenting(commentsAt, field)
     val scheme = MaterialTheme.colorScheme.copy(
         onSurface = Color.White,
         onSurfaceVariant = DetailCream,
@@ -264,7 +311,7 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
                         }
                         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(20.dp)) {
                             // On the black too: « Qui a aimé ? » was dark brown on black (retour du 29/11).
-                            CompositionLocalProvider(LocalFeedMember provides { context.member(it) }, LocalFeedDetailDark provides true) {
+                            CompositionLocalProvider(LocalFeedMember provides { context.member(it) }, LocalFeedDetailDark provides true, LocalDetailComments provides detailComments) {
                                 FeedSocialBar(social, env, onOpen = null, inDetail = true)
                             }
                             if (comments != null && commentState != null) {
@@ -276,7 +323,9 @@ private fun DarkCardDetail(card: FeedCard, social: FeedSocial, context: FeedCont
                         }
                     }
                     if (comments != null && commentState != null && !env.readOnly) {
-                        DetailCommentField(commentState, comments, context)
+                        CompositionLocalProvider(fr.familia.app.feature.events.comments.LocalCommentFieldFocus provides field) {
+                            DetailCommentField(commentState, comments, context)
+                        }
                     }
                 }
             }

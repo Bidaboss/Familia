@@ -218,7 +218,7 @@ fun AlbumPhotoViewer(
                     }
                     if (social != null && photo.threadId.isNotEmpty()) {
                         CompositionLocalProvider(LocalFeedMember provides memberOf, LocalFeedDetailDark provides true) {
-                            FeedSocialBar(FeedSocial(photo.threadId, commentable = false, dark = true), social, onOpen = null, inDetail = true)
+                            FeedSocialBar(FeedSocial(photo.threadId, commentable = false, dark = true), social, onOpen = null, inViewer = true)
                         }
                         // « 💬 3 commentaires »: those of its publication, or its own (spec, photo par photo).
                         PhotoCommentsButton(photo.threadId, social) { commenting = photo.threadId }

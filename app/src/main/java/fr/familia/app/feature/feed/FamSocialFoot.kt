@@ -144,12 +144,14 @@ fun FamSocialFoot(
     onWho: (() -> Unit)?,
     onComments: (() -> Unit)?,
     modifier: Modifier = Modifier,
-    /** The detail on black (PR 3): the same drawing, its normal ink cream. */
+    /** The detail on black: the same drawing, its normal ink cream. */
     ink: Color = LocalGazettePalette.current.text,
+    /** The detail (état O): the buttons first, the summary under them, over the comments in full. */
+    summaryBelow: Boolean = false,
 ) {
     val iconsOnly = footIconsOnly()
     Column(modifier.fillMaxWidth().padding(horizontal = FootSide).padding(bottom = 8.dp)) {
-        FootSummary(state, iconsOnly, ink, onWho, onComments)
+        if (!summaryBelow) FootSummary(state, iconsOnly, ink, onWho, onComments)
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(FootGap)) {
             LikeButton(state, iconsOnly, ink, onReact)
             if (state.comments == FootComments.None) {
@@ -158,6 +160,7 @@ fun FamSocialFoot(
                 CommentButton(state, iconsOnly, ink, onComment)
             }
         }
+        if (summaryBelow) FootSummary(state, iconsOnly, ink, onWho, onComments)
     }
 }
 
