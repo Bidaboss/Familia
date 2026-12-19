@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.FlowRowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Modifier
@@ -43,7 +42,7 @@ fun WordsBeside(
     stackedIndent: Dp = 0.dp,
     stackedGap: Dp = 0.dp,
     start: @Composable () -> Unit,
-    end: @Composable FlowRowScope.() -> Unit,
+    end: @Composable () -> Unit,
 ) {
     val measurer = rememberTextMeasurer()
     val longest = words.maxOfOrNull { longestUnbreakable(measurer, it) } ?: 0
@@ -51,7 +50,7 @@ fun WordsBeside(
     Layout(
         content = {
             Box { start() }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(gap), content = end)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(gap)) { end() }
         },
         modifier = modifier,
     ) { measurables, constraints ->
