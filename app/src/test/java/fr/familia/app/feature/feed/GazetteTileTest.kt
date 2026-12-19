@@ -53,8 +53,15 @@ class GazetteTileTest {
                 }
             }
         }
+        // The thin band (AUDIT-2, 19/12): 52 at least, it grows with the font and never cuts « … ».
         val height = compose.onNodeWithTag("member").fetchSemanticsNode().size.height / compose.density.density
-        assertTrue("band of $height dp", height > 68f)
+        assertTrue("band of $height dp", height > 52f)
+        val sub = compose.onNodeWithText("a écrit un long message pour toute la famille", useUnmergedTree = true).fetchSemanticsNode()
+        val subLayout = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        sub.config[androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult].action?.invoke(subLayout)
+        val lines = subLayout.first()
+        assertTrue("subtitle on ${lines.lineCount} lines", lines.lineCount >= 2)
+        assertTrue((0 until lines.lineCount).none { lines.isLineEllipsized(it) })
         compose.onNodeWithText("VEN. 4 DÉC.", substring = false, useUnmergedTree = true).assertIsDisplayed()
         val label = compose.onNodeWithText("VEN. 4 DÉC.", useUnmergedTree = true).fetchSemanticsNode()
         val layout = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
@@ -106,10 +113,18 @@ class GazetteTileTest {
         )
         compose.setContent { FamiliaTheme { FeedList(state, onPublish = {}) } }
         compose.onNodeWithText("a publié un mot · 18\u00A0h\u00A012").assertIsDisplayed()
+        // TalkBack reads the thin band at once (AUDIT-2, rule 7).
+        compose.onNodeWithContentDescription("Camille a publié un mot, 18\u00A0h\u00A012").assertIsDisplayed()
         compose.onNodeWithText("Premier bain de mer").assertIsDisplayed()
         compose.onNodeWithText("Noé Trop beau !", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithContentDescription("Qui a réagi", substring = true).assertExists()
         compose.onNodeWithContentDescription("Ouvrir les commentaires", substring = true).assertExists()
+    }
+
+    @Test
+    fun `TalkBack reads the thin band at once, a comma for each dot`() {
+        assertEquals("Camille a publié un mot, 18\u00A0h\u00A012", gazetteBandSpoken("Camille", "a publié un mot · 18\u00A0h\u00A012"))
+        assertEquals("Noé a ajouté 23 photos à l’album, 14 h 30", gazetteBandSpoken("Noé", "a ajouté 23 photos à l’album · 14 h 30"))
     }
 
     @Test
