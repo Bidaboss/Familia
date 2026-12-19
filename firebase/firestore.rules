@@ -675,6 +675,7 @@ service cloud.firestore {
         && exists(eventPath(eventId))
         && mhas(memberId)
         && canAnswerFor(memberId)
+        && onlyKeys(['saidBy', 'updatedAt'])
         && byMe('saidBy')
         && isNow('updatedAt');
       allow delete: if isMember() && canAnswerFor(memberId);

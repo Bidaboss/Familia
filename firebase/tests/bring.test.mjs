@@ -235,6 +235,7 @@ describe('non concerné', () => {
     await assertFails(setDoc(out(as(env, OTHER_ADULT)), said(OTHER_ADULT)));
     await assertFails(setDoc(out(as(env, ADULT)), said(OTHER_ADULT)));
     await assertFails(setDoc(out(as(env, ADULT), 'adult1', 'nope'), said(ADULT)));
+    await assertFails(setDoc(out(as(env, ADULT)), { ...said(ADULT), note: 'non' }));
     await assertSucceeds(setDoc(out(as(env, ADULT)), said(ADULT)));
     await assertFails(deleteDoc(out(as(env, OTHER_ADULT))));
   });
