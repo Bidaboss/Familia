@@ -53,6 +53,9 @@ interface MemberRepository {
     /** My own birth date (a real day); nothing else changes (the rules check it is mine). */
     suspend fun saveBirthDate(memberId: String, birthDate: java.time.LocalDate) {}
 
+    /** My own color, or that of a child I look after (19/12); nothing else changes. */
+    suspend fun saveColor(memberId: String, colorIndex: Int) {}
+
     /** A fresh id for a household that is not saved yet. */
     fun newHouseholdId(): String
 
