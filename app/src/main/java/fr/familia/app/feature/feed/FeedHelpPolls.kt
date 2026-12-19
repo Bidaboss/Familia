@@ -1,6 +1,7 @@
 package fr.familia.app.feature.feed
 
 import androidx.compose.foundation.BorderStroke
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -164,7 +165,7 @@ private fun HelpWhen(poll: Poll) {
     val end = help?.endTime
     val time = when {
         start != null && end != null -> "${frenchTime(start)} – ${frenchTime(end)}"
-        start != null -> stringResource(R.string.feed_help_poll_from, frenchTime(start))
+        start != null -> elidedStringResource(R.string.feed_help_poll_from, frenchTime(start))
         else -> null
     }
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {

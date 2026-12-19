@@ -104,7 +104,7 @@ class BringViewModel(
         write { repo.join(eventId, itemId, forId) }
     }
 
-    /** « Plus moi » on a line « plusieurs possibles »; its author and those who manage the event take anyone off. */
+    /** « Je ne l’apporte plus » on a line « plusieurs possibles »; its author and those who manage the event take anyone off. */
     fun leave(itemId: String, forId: String = currentMemberId) {
         val repo = bring ?: return
         val row = uiState.value.rows.firstOrNull { it.item.id == itemId } ?: return

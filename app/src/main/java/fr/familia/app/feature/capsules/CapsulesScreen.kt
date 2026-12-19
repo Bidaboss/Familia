@@ -1,6 +1,7 @@
 package fr.familia.app.feature.capsules
 
 import androidx.annotation.StringRes
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -253,7 +254,7 @@ internal fun capsuleHeadline(row: CapsuleRow): String =
     if (row.isMine) {
         stringResource(R.string.capsule_for, row.recipients.ifEmpty { stringResource(R.string.capsule_for_nobody) })
     } else {
-        stringResource(R.string.capsule_from, row.capsule.authorName)
+        elidedStringResource(R.string.capsule_from, row.capsule.authorName)
     }
 
 /** « Ouverte le 12 décembre 2026 » or « S'ouvre le 12 décembre 2027 ». */

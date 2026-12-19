@@ -41,7 +41,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -180,38 +179,37 @@ private fun VersionPill(versionName: String, latest: Boolean, modifier: Modifier
 /** The orange of the version pill, as the coral edge of the days of the gazette. */
 private val VersionEdge = Color(0xFFF2A25C)
 
-/** A novelty: its tile, title and sentence side by side, then « Essayer »; « NOUVEAU » on the latest version. */
+/**
+ * A novelty: its tile, title and sentence side by side, then « Essayer »; « NOUVEAU » on the latest version, a
+ * straight pill above the title so it never covers it, whatever the size of the text (AUDIT-25, ACC-02).
+ */
 @Composable
 private fun NoveltyCard(card: WhatsNewCard, child: Boolean, isNew: Boolean, onOpen: ((WhatsNewTarget) -> Unit)?) {
     val target = card.target
-    Box {
-        GlassCard(Modifier.padding(top = if (isNew) 6.dp else 0.dp)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
-                WhatsNewTile(card, size = 48.dp, radius = 16.dp, emojiSize = 24.sp)
-                Column(Modifier.weight(1f).padding(end = if (isNew) 40.dp else 0.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                    Text(card.titleFor(child), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Lead, lineHeight = 21.sp)
-                    Text(card.bodyFor(child), color = WhatsNewInk.Body, fontWeight = FontWeight.SemiBold, fontSize = FamSize.Text, lineHeight = 20.sp)
+    GlassCard {
+        Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.Top) {
+            WhatsNewTile(card, size = 48.dp, radius = 16.dp, emojiSize = 24.sp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                if (isNew) {
+                    Text(
+                        stringResource(R.string.whats_new_new_tag).uppercase(java.util.Locale.FRANCE),
+                        color = GlassColors.Brown,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = FamSize.Note,
+                        letterSpacing = 0.7.sp,
+                        modifier = Modifier
+                            .padding(bottom = 4.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(NewTagColor)
+                            .padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
                 }
-            }
-            if (target != null && onOpen != null) {
-                GlassButton(stringResource(R.string.whats_new_try), onClick = { onOpen(target) }, strong = true, modifier = Modifier.padding(top = 6.dp))
+                Text(card.titleFor(child), fontWeight = FontWeight.ExtraBold, fontSize = FamSize.Lead)
+                Text(card.bodyFor(child), color = WhatsNewInk.Body, fontWeight = FontWeight.SemiBold, fontSize = FamSize.Text)
             }
         }
-        if (isNew) {
-            Text(
-                stringResource(R.string.whats_new_new_tag).uppercase(java.util.Locale.FRANCE),
-                color = GlassColors.Brown,
-                fontWeight = FontWeight.ExtraBold,
-                fontSize = FamSize.Note,
-                letterSpacing = 0.7.sp,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .padding(end = 12.dp)
-                    .rotate(4f)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(NewTagColor)
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-            )
+        if (target != null && onOpen != null) {
+            GlassButton(stringResource(R.string.whats_new_try), onClick = { onOpen(target) }, strong = true, modifier = Modifier.padding(top = 6.dp))
         }
     }
 }

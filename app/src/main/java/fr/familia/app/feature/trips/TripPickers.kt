@@ -60,7 +60,7 @@ fun TripDateButton(date: LocalDate?, placeholder: String, onPick: (LocalDate) ->
         DatePickerDialog(
             onDismissRequest = { open = false },
             confirmButton = {
-                FamDialogButton(stringResource(R.string.action_ok), onClick = {
+                FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     pickerState.selectedDateMillis?.let { onPick(it.toUtcDate()) }
                     open = false
                 }, strong = true)
@@ -92,7 +92,7 @@ fun TripTimeButton(time: LocalTime?, placeholder: String, onPick: (LocalTime?) -
             onDismissRequest = { open = false },
             text = { TimePicker(state = pickerState) },
             confirmButton = {
-                FamDialogButton(stringResource(R.string.action_ok), onClick = {
+                FamDialogButton(stringResource(R.string.action_choose), onClick = {
                     onPick(LocalTime.of(pickerState.hour, pickerState.minute))
                     open = false
                 }, strong = true)

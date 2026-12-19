@@ -25,7 +25,7 @@ interface BringRepository {
     /** « Moi aussi » on a line « plusieurs possibles ». */
     suspend fun join(eventId: String, itemId: String, memberId: String) {}
 
-    /** « Plus moi » on a line « plusieurs possibles », or the organizer taking someone off. */
+    /** « Je ne l’apporte plus » on a line « plusieurs possibles », or the organizer taking someone off. */
     suspend fun leave(eventId: String, itemId: String, memberId: String) {}
 
     suspend fun delete(eventId: String, itemId: String)

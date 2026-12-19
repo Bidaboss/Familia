@@ -58,6 +58,10 @@ class AdministrationV2ScreenshotTest {
     fun homeFontScale200() = capture("administration_v2_accueil_police_200", screen("Home"))
 
     @Test
+    @Config(fontScale = 1.3f)
+    fun homeFontScale130() = capture("administration_v2_accueil_police_130", screen("Home"))
+
+    @Test
     fun family() = capture("administration_v2_famille", screen("Family"))
 
     @Test

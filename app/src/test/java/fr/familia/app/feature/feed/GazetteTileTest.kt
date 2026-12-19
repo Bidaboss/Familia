@@ -59,7 +59,7 @@ class GazetteTileTest {
                         onOpen = {},
                         foot = {
                             GazetteMemberFoot(
-                                mine = null, likeLabel = "J'aime", spoken = "J'aime", readOnly = false, comment = {},
+                                mine = null, likeLabel = "J’aime", spoken = "J’aime", readOnly = false, comment = {},
                                 reactions = listOf("❤️", "😮"), reactionCount = 4, commentCount = 2,
                                 onLike = onLike, onChoose = {}, onWho = onWho,
                             )
@@ -73,7 +73,7 @@ class GazetteTileTest {
     @Test
     fun `the foot says J aime and Commenter at the normal font`() {
         foot(1f)
-        compose.onNodeWithText("J'aime", useUnmergedTree = true).assertIsDisplayed()
+        compose.onNodeWithText("J’aime", useUnmergedTree = true).assertIsDisplayed()
         compose.onNodeWithText("Commenter", useUnmergedTree = true).assertIsDisplayed()
     }
 
@@ -82,7 +82,7 @@ class GazetteTileTest {
         foot(1.3f)
         assertEquals(0, compose.onAllNodesWithText("Commenter", useUnmergedTree = true).fetchSemanticsNodes().size)
         compose.onNodeWithContentDescription("Commenter").assertIsDisplayed()
-        compose.onNodeWithContentDescription("J'aime").assertIsDisplayed()
+        compose.onNodeWithContentDescription("J’aime").assertIsDisplayed()
     }
 
     @Test
@@ -91,7 +91,7 @@ class GazetteTileTest {
         var likes = 0
         foot(1f, onWho = { who++ }, onLike = { likes++ })
         compose.onNodeWithContentDescription("❤️😮 4 · 💬 2. Qui a réagi").performClick()
-        compose.onNodeWithContentDescription("J'aime").performClick()
+        compose.onNodeWithContentDescription("J’aime").performClick()
         assertEquals(1, who)
         assertEquals(1, likes)
     }

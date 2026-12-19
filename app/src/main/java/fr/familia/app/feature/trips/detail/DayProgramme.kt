@@ -1,6 +1,9 @@
 package fr.familia.app.feature.trips.detail
 
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.height
@@ -115,7 +118,7 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
     val name = placeName(row.step)
     var choosing by remember { mutableStateOf<TripPlace?>(null) }
     val add = actions.onAddPlace
-    val inset = Modifier.padding(start = DATE_RAIL)
+    val inset = Modifier.padding(start = dateRail())
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         plan.lodgings.forEach { Box(inset) { LodgingTile(it, actions) } }
         val aboard = actions.aboard
@@ -150,13 +153,13 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
             }
         }
         if (plan.toPlace.isNotEmpty()) {
-            Row(Modifier.padding(start = DATE_RAIL).fillMaxWidth().padding(top = 4.dp).semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.Bottom) {
+            Row(Modifier.padding(start = dateRail()).fillMaxWidth().padding(top = 4.dp).semantics(mergeDescendants = true) { heading() }, verticalAlignment = Alignment.Bottom) {
                 Text(stringResource(R.string.day_to_place), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, color = Ink, modifier = Modifier.weight(1f))
                 Text(stringResource(R.string.day_to_place_hint), style = MaterialTheme.typography.labelMedium, color = InkSoft)
             }
             Column(
                 Modifier
-                    .padding(start = DATE_RAIL)
+                    .padding(start = dateRail())
                     .fillMaxWidth()
                     .drawBehind {
                         drawRoundRect(ToPlaceYellow, cornerRadius = CornerRadius(20.dp.toPx()))
@@ -191,6 +194,13 @@ internal fun DayProgramme(row: TimelineRow.Destination, actions: TimelineActions
 
 /** The column of the dates on the thread (ajouter-pastilles D): as wide as the rounds of « Le trajet » and their gap, the thread in its middle. */
 internal val DATE_RAIL = 64.dp
+
+/**
+ * The width of the rail of dates, which grows with the text (up to ×1.7): « mer. 14 » and « Arrivée »
+ * no longer cut at 130 or 200 % (AUDIT-25, VOA-03).
+ */
+@Composable
+internal fun dateRail(): Dp = DATE_RAIL * LocalDensity.current.fontScale.coerceIn(1f, 1.7f)
 private val RAIL_X = 24.dp
 private val RailThread = Color(0xFFB8C7D0)
 private val RailDate = Fam.InkSoft
@@ -245,7 +255,7 @@ private fun DayRow(
             }
             .padding(bottom = 8.dp),
     ) {
-        Column(Modifier.width(DATE_RAIL).padding(top = 6.dp).semantics(mergeDescendants = true) { contentDescription = said; heading() }) {
+        Column(Modifier.width(dateRail()).padding(top = 6.dp).semantics(mergeDescendants = true) { contentDescription = said; heading() }) {
             Column(Modifier.background(TripPathColors.Sky).padding(2.dp)) {
                 Text(railDate(day.date), fontSize = FamSize.Note, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = RailDate, maxLines = 1, overflow = TextOverflow.Ellipsis, softWrap = false)
                 Text(stringResource(R.string.day_rail_number, day.number), fontSize = FamSize.Note, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = RailNumber)
@@ -337,7 +347,7 @@ private fun EmptyDaysRow(run: List<PlanDay>, actions: TimelineActions, onAdd: ((
             }
             .padding(bottom = 8.dp),
     ) {
-        Column(Modifier.width(DATE_RAIL).padding(top = 6.dp).clearAndSetSemantics { }) {
+        Column(Modifier.width(dateRail()).padding(top = 6.dp).clearAndSetSemantics { }) {
             Column(Modifier.background(TripPathColors.Sky).padding(2.dp)) {
                 Text(stringResource(R.string.day_rail_numbers, first.number, last.number), fontSize = FamSize.Note, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = RailNumber, maxLines = 1, softWrap = false)
             }
@@ -587,7 +597,7 @@ private fun PlaceLine(place: TripPlace, actions: TimelineActions, onChooseDay: (
             place.arriveTime?.let { Text(formatTime(it), style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, color = Ink, modifier = Modifier.padding(start = 8.dp)) }
         }
         if (onChooseDay != null) {
-            val described = stringResource(R.string.day_choose_a11y, place.name)
+            val described = elidedStringResource(R.string.day_choose_a11y, place.name)
             Box(
                 Modifier
                     .heightIn(min = 56.dp)
@@ -653,7 +663,7 @@ private fun WordLine(access: WordAccess, place: String, onOpen: () -> Unit) {
     val write = access is WordAccess.Write
     val text = when (access) {
         WordAccess.Write -> stringResource(R.string.day_word_write)
-        is WordAccess.Read -> stringResource(R.string.day_word_read, access.author, place)
+        is WordAccess.Read -> elidedStringResource(R.string.day_word_read, access.author, place)
     }
     val shape = FamRadius.LargeShape
     Box(

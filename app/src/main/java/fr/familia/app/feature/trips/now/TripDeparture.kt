@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.now
 
+import fr.familia.app.core.ui.SideBySide
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -147,17 +148,18 @@ fun TripDepartureCard(state: TripDeparture, onPacking: (() -> Unit)?, onOpen: ()
             )
             if (state.place != null) Text(state.title, fontSize = FamSize.Text, color = TripPathColors.InkSoft)
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // One under the other in large text (AUDIT-25, SideBySide).
+        SideBySide { item ->
             // « Valise » only while packingList is on; « Voir le trajet » then takes the whole row.
             if (onPacking != null) FilledTonalButton(
                 onClick = onPacking,
                 colors = ButtonDefaults.filledTonalButtonColors(containerColor = TripPathColors.Ink, contentColor = Color.White),
-                modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                modifier = item.heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.departure_packing)) }
             OutlinedButton(
                 onClick = onOpen,
                 colors = ButtonDefaults.outlinedButtonColors(containerColor = Color.White, contentColor = TripPathColors.Ink),
-                modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                modifier = item.heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.departure_open)) }
         }
     }

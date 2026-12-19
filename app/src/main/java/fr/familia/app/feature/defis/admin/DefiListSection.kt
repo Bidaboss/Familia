@@ -2,6 +2,8 @@ package fr.familia.app.feature.defis.admin
 
 import fr.familia.app.core.theme.Fam
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.layout.Arrangement
@@ -194,7 +196,7 @@ private fun Lists(sections: DefiSections, failed: Boolean, actions: DefiListActi
         }
         if (sections.isExhausted) {
             val from = sections.current?.proposedMonth?.plusMonths(1) ?: YearMonth.now()
-            Banner(stringResource(R.string.defis_admin_exhausted, from.defiLabel().lowercase()))
+            Banner(elidedStringResource(R.string.defis_admin_exhausted, from.defiLabel().lowercase()))
         }
         sections.current?.let { current ->
             Block {
@@ -374,7 +376,8 @@ private fun DefiRow(
                 contentAlignment = Alignment.Center,
             ) { Text("⋮⋮", color = MaterialTheme.colorScheme.onSurfaceVariant, fontWeight = FontWeight.Bold) }
         }
-        if (rank != null) {
+        // In large text the rank goes (the order already says it) to give its room to the title (AUDIT-25, CAD-07).
+        if (rank != null && !isLargeText()) {
             val rankLabel = stringResource(R.string.defis_admin_rank, rank)
             Box(
                 Modifier
@@ -386,15 +389,14 @@ private fun DefiRow(
         }
         Text(item.draft.emoji, fontSize = FamSize.Hero)
         Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    item.draft.title,
-                    style = MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(1f, fill = false),
-                )
-                if (badge != null) {
-                    Spacer(Modifier.width(6.dp))
+            // The badge under the title: beside it, it broke the title syllable by syllable (AUDIT-25, CAD-07).
+            Text(
+                item.draft.title,
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+            )
+            if (badge != null) {
+                Box(Modifier.padding(top = 2.dp)) {
                     Text(
                         badge,
                         style = MaterialTheme.typography.labelSmall,

@@ -43,6 +43,11 @@ class DefisPageScreenshotTest {
     @Config(qualifiers = "+night")
     fun pageDark() = capture("defis_page_sombre", darkTheme = true, content = page)
 
+    /** The rule read in full and the tile of next month not cut (AUDIT-25, CAD-08, CAD-24). */
+    @Test
+    @Config(fontScale = 2f)
+    fun pageFontScale200() = capture("defis_page_police_200", content = page)
+
     private fun capture(name: String, darkTheme: Boolean = false, content: @Composable () -> Unit) {
         captureRoboImage("build/outputs/roborazzi/$name.png") {
             FamiliaTheme(darkTheme = darkTheme) { content() }

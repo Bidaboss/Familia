@@ -1,9 +1,13 @@
 package fr.familia.app.feature.recipes
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import fr.familia.app.core.ui.isLargeText
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -125,7 +129,7 @@ fun RecipesScreen(
     val member = ready?.memberName
     val fab = rememberFabScroll()
     GlassPage(
-        title = if (member != null) stringResource(R.string.recipes_from_title, member) else stringResource(R.string.recipes_family_title),
+        title = if (member != null) elidedStringResource(R.string.recipes_from_title, member) else stringResource(R.string.recipes_family_title),
         onBack = onBack,
         modifier = Modifier.nestedScroll(fab.connection),
         actions = { HelpButton(ScreenHelp.Recipes) },
@@ -269,7 +273,7 @@ private fun SearchField(state: RecipesUiState.Ready, onSearch: (String) -> Unit,
         Icon(Icons.Outlined.Search, contentDescription = null, tint = GlassColors.Soft, modifier = Modifier.size(22.dp))
         Box(Modifier.weight(1f).padding(horizontal = 10.dp), contentAlignment = Alignment.CenterStart) {
             if (state.query.isEmpty()) {
-                Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
+                Text(hint, color = GlassColors.Soft, fontWeight = FontWeight.Bold, fontSize = FamSize.Body, maxLines = if (isLargeText()) 3 else 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
             }
             BasicTextField(
                 value = state.query,
@@ -288,7 +292,8 @@ private fun SearchField(state: RecipesUiState.Ready, onSearch: (String) -> Unit,
                 Icon(Icons.Outlined.Close, contentDescription = clear, tint = GlassColors.Brown)
             }
         } else {
-            Box(Modifier.size(56.dp))
+            // The square is kept only for ✕: empty, it cut the hint « Chercher une rec… » (AUDIT-25, FAM-07).
+            Spacer(Modifier.width(16.dp))
         }
     }
 }

@@ -1,0 +1,245 @@
+package fr.familia.app.screenshots
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import com.github.takahirom.roborazzi.captureRoboImage
+import fr.familia.app.core.album.AlbumPhoto
+import fr.familia.app.core.data.GazetteThread
+import fr.familia.app.core.data.GazetteThreadRepository
+import fr.familia.app.core.model.Event
+import fr.familia.app.core.model.EventTarget
+import fr.familia.app.core.model.Family
+import fr.familia.app.core.model.Household
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.theme.FamiliaTheme
+import fr.familia.app.core.theme.FamiliaThemeId
+import fr.familia.app.core.theme.PhotoBackdrop
+import fr.familia.app.core.theme.PhotoScroll
+import fr.familia.app.core.theme.themeBackground
+import fr.familia.app.feature.defis.DefiDayLine
+import fr.familia.app.feature.firststeps.FirstStep
+import fr.familia.app.feature.firststeps.FirstStepLine
+import fr.familia.app.feature.firststeps.FirstStepsCard
+import fr.familia.app.feature.firststeps.firstStepsLine
+import fr.familia.app.feature.feed.AlbumFeedCard
+import fr.familia.app.feature.feed.EventFeedCard
+import fr.familia.app.feature.feed.FeedAlbum
+import fr.familia.app.feature.feed.FeedContext
+import fr.familia.app.feature.feed.FeedSocialEnv
+import fr.familia.app.feature.feed.FeedState
+import fr.familia.app.feature.feed.WishesDay
+import fr.familia.app.feature.feed.WishesFeedCard
+import fr.familia.app.feature.home.DayItem
+import fr.familia.app.feature.home.DayOpen
+import fr.familia.app.feature.home.DayTone
+import fr.familia.app.feature.home.HomeActions
+import fr.familia.app.feature.home.HomeDay
+import fr.familia.app.feature.home.HomeGazette
+import fr.familia.app.feature.home.HomeR1bisActions
+import fr.familia.app.feature.home.HomeR1bisScreen
+import fr.familia.app.feature.home.HomeTodo
+import fr.familia.app.feature.home.HomeUiState
+import fr.familia.app.feature.home.MyDayBanner
+import fr.familia.app.feature.home.travelLine
+import fr.familia.app.feature.trips.now.NowTravelling
+import fr.familia.app.feature.trips.now.TripDeparture
+import fr.familia.app.feature.home.PhotoHomeHeader
+import fr.familia.app.feature.yearago.MemoryAlbum
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flowOf
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalTime
+
+/**
+ * AUDIT-27 (ACC-04, 18/12): the Accueil as members see it, not the old frise of the week. The header
+ * (« Bonjour » on the photo), the banner « À la une », then the start of the gazette, built with the
+ * same calls as HomeRoute: HomeR1bisScreen with its feed, HomeGazette and PhotoHomeHeader. In
+ * Classique and on two photo themes, at 100, 130 and 200 %, plus the banner unfolded.
+ * Robolectric loads no photo: the photo themes show the gradient of their two colors, as on a phone
+ * before the photo is there. Fictional family.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
+class AccueilReelScreenshotTest {
+
+    private val today = LocalDate.of(2026, 12, 4)
+    private val adult = Member("a", "Camille", null, null, "h1", MemberProfile.Adult, false, emptyList(), null)
+    private val child = Member("b", "Noé", null, null, "h1", MemberProfile.ChildWithApp, false, emptyList(), null)
+    private val family = Family(listOf(Household("h1", "Foyer Un")), listOf(adult, child))
+
+    private val dinner = Event(
+        "e1", "Repas de fête", today.plusDays(1), LocalTime.of(19, 30), "Chez Noé", null,
+        EventTarget.ForFamily, "a", "Camille", createdAt = Instant.parse("2026-12-03T09:00:00Z"),
+    )
+
+    private val days = (0L until 7L).map { offset ->
+        val date = today.plusDays(offset)
+        HomeDay(
+            date,
+            when (offset) {
+                0L -> listOf(DayItem(LocalTime.of(17, 30), "Judo de Noé", "Camille", "Judo", DayTone.Organise, DayOpen.Event("judo")))
+                3L -> listOf(DayItem(null, "Lou", null, "Lou", DayTone.Party, DayOpen.Birthday("lou")))
+                else -> emptyList()
+            },
+        )
+    }
+
+    private val state = HomeUiState.Ready(today = today, todos = listOf(HomeTodo.Answer(dinner)), days = days)
+
+    private val defi = DefiDayLine("Défi du mois : Le mois de Noël", "3 / 9 · encore 27 jours")
+
+    private fun feed(): FeedState {
+        val album = FeedAlbum(MemoryAlbum(MemoryAlbum.Kind.Event, "e0", "Goûter d'automne"), "events/e0", today)
+        val photos = (1..9).map { AlbumPhoto("events/e0", "a", "Camille", it, Instant.parse("2026-12-04T15:54:00Z")) }
+        val wishes = WishesDay("l1", "b", today, listOf("Fusée en briques", "Toupie lumineuse", "Casque de vélo"), Instant.parse("2026-12-04T17:48:00Z"))
+        return FeedState(
+            cards = listOf(
+                EventFeedCard(dinner, canAnswer = false, rsvps = null, comments = null),
+                AlbumFeedCard(album, today, photos),
+                WishesFeedCard(wishes),
+            ),
+            context = FeedContext(adult, family, today, false),
+            unseen = 0,
+            canLoadMore = false,
+            onMore = {},
+            onSeen = {},
+            social = FeedSocialEnv(Threads, null, adult, false),
+        )
+    }
+
+    private object Threads : GazetteThreadRepository {
+        override fun observe(threadId: String): Flow<GazetteThread> = flowOf(GazetteThread(reactions = mapOf("a" to "🎉"), commentCount = 1))
+        override suspend fun react(threadId: String, memberId: String, reaction: String?) = Unit
+    }
+
+    /** The round of my photo at the top right, as AccountButton draws it without a photo. */
+    @Composable
+    private fun Avatar() {
+        Box(Modifier.size(48.dp).clip(CircleShape).background(Color(0xFFE8875A)), contentAlignment = Alignment.Center) {
+            Text("C", color = Color.White)
+        }
+    }
+
+    /** The Accueil of HomeRoute: on the photo of [theme] with its header, or on the background of Classique. */
+    private fun home(theme: FamiliaThemeId, open: Boolean = false, travel: Boolean = false): @Composable () -> Unit = {
+        val onPhoto = theme.isPhoto
+        val scroll = remember { PhotoScroll() }
+        val header: (@Composable (summary: (@Composable () -> Unit)?) -> Unit)? = if (onPhoto) {
+            { summary -> PhotoHomeHeader(firstName = adult.firstName, today = today, avatar = { Avatar() }, summary = summary) }
+        } else {
+            null
+        }
+        Box(if (onPhoto) Modifier.fillMaxSize() else Modifier.fillMaxSize().themeBackground()) {
+            if (onPhoto) PhotoBackdrop(theme, scroll)
+            HomeR1bisScreen(
+                state, HomeActions(), HomeR1bisActions(),
+                feed = { banner, pill -> HomeGazette(feed(), header, banner, onPublish = {}, pinned = pill) },
+                myDayOpen = open,
+                onOpenChallenge = {},
+                defiLine = defi,
+                travelLine = if (travel) travelLine(TripDeparture("t1", "Vacances d'hiver", "Clairval", tomorrow = true), null, {}, {}) else null,
+                firstStepsLine = if (travel) firstStepsLine(steps, onStep = {}, onDismiss = {}) else null,
+            )
+        }
+    }
+
+    @Test
+    fun classic() = capture("accueil_reel_classique", FamiliaThemeId.Classic)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun classicFontScale130() = capture("accueil_reel_classique_police_130", FamiliaThemeId.Classic)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun classicFontScale200() = capture("accueil_reel_classique_police_200", FamiliaThemeId.Classic)
+
+    /** The banner unfolded: the answer, then the next thing and the défi, then « Tout voir dans le Planning ». */
+    @Test
+    fun classicUnfolded() = capture("accueil_reel_classique_deplie", FamiliaThemeId.Classic, open = true)
+
+    @Test
+    fun lake() = capture("accueil_reel_lac", FamiliaThemeId.Lake)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun lakeFontScale130() = capture("accueil_reel_lac_police_130", FamiliaThemeId.Lake)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun lakeFontScale200() = capture("accueil_reel_lac_police_200", FamiliaThemeId.Lake)
+
+    @Test
+    fun lakeUnfolded() = capture("accueil_reel_lac_deplie", FamiliaThemeId.Lake, open = true)
+
+    @Test
+    fun christmas() = capture("accueil_reel_noel", FamiliaThemeId.Christmas)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun christmasFontScale130() = capture("accueil_reel_noel_police_130", FamiliaThemeId.Christmas)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun christmasFontScale200() = capture("accueil_reel_noel_police_200", FamiliaThemeId.Christmas)
+
+    /*
+     * AUDIT-28 (18/12): the departure of tomorrow and « Mes premiers pas » are lines of the banner,
+     * after the event and before the défi, then the first steps last. Not answers: the red count stays 1.
+     */
+    private val steps = FirstStepsCard.Steps(
+        listOf(FirstStepLine(FirstStep.Photo, done = true), FirstStepLine(FirstStep.Tastes, done = false), FirstStepLine(FirstStep.Reaction, done = false)),
+    )
+
+    @Test
+    fun travelUnfolded() = capture("accueil_reel_bandeau_depart", FamiliaThemeId.Classic, open = true, travel = true)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun travelUnfoldedFontScale130() = capture("accueil_reel_bandeau_depart_police_130", FamiliaThemeId.Classic, open = true, travel = true)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun travelUnfoldedFontScale200() = capture("accueil_reel_bandeau_depart_police_200", FamiliaThemeId.Classic, open = true, travel = true)
+
+    @Test
+    fun travelUnfoldedLake() = capture("accueil_reel_bandeau_depart_lac", FamiliaThemeId.Lake, open = true, travel = true)
+
+    /** The trip under way: « 🧳 En voyage : Corse · Jour 3 · Voir ». */
+    @Test
+    fun travellingLine() {
+        captureRoboImage("build/outputs/roborazzi/accueil_reel_bandeau_en_voyage.png") {
+            FamiliaTheme(darkTheme = false, seeds = true) {
+                val line = travelLine(null, NowTravelling("t1", "Corse", listOf("Inès"), withMe = true, day = 3), {}, {})
+                Box(Modifier.fillMaxSize().themeBackground()) {
+                    MyDayBanner(emptyList(), listOfNotNull(line), "Rien d'urgent", open = true, onToggle = {}, onOpenPlanning = {})
+                }
+            }
+        }
+    }
+
+    private fun capture(name: String, theme: FamiliaThemeId, open: Boolean = false, travel: Boolean = false) {
+        captureRoboImage("build/outputs/roborazzi/$name.png") {
+            FamiliaTheme(darkTheme = false, theme = theme, seeds = true) { home(theme, open, travel)() }
+        }
+    }
+}

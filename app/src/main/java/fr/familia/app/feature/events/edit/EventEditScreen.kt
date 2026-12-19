@@ -36,6 +36,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
@@ -187,9 +188,11 @@ private fun EventFormContent(
                 value = form.title,
                 onValueChange = { value -> onChange { it.copy(title = value) } },
                 isError = EventFormError.TitleMissing in errors || EventFormError.TitleTooLong in errors,
-                singleLine = true,
+                // The whole text stays readable on up to 4 lines; the key stays « Suivant » (AUDIT-25, PLA-13).
+                singleLine = false,
+                maxLines = 4,
                 shape = FamRadius.SmallShape,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
                 modifier = Modifier.fillMaxWidth(),
             )
             val titleError = errorMessage(errors, EventFormError.TitleMissing, EventFormError.TitleTooLong)

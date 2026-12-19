@@ -41,15 +41,15 @@ class EventFormDesignTest {
     fun `a new event says « Ajouter au planning » and has no « Supprimer »`() {
         show(previewEventState(isNew = true))
         compose.onAllNodesWithText("Ajouter au planning").assertCountEquals(1)
-        compose.onAllNodesWithText("Supprimer l'événement").assertCountEquals(0)
+        compose.onAllNodesWithText("Supprimer l’événement").assertCountEquals(0)
     }
 
     @Test
     fun `an event edited says « Enregistrer », with « Supprimer » at the bottom`() {
         show(previewEventState(isNew = false))
         compose.onAllNodesWithText("Enregistrer").assertCountEquals(1)
-        compose.onNodeWithText("Supprimer l'événement").performScrollTo()
-        compose.onAllNodesWithText("Supprimer l'événement").assertCountEquals(1)
+        compose.onNodeWithText("Supprimer l’événement").performScrollTo()
+        compose.onAllNodesWithText("Supprimer l’événement").assertCountEquals(1)
     }
 
     @Test

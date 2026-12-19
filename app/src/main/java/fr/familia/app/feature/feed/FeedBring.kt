@@ -1,9 +1,7 @@
 package fr.familia.app.feature.feed
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,7 +17,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -44,7 +41,6 @@ import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Rsvp
 import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.MemberAvatar
@@ -110,8 +106,8 @@ fun bringListsForMe(pairs: List<Pair<BringList, Event>>, meId: String, since: In
 /**
  * The card (maquette a-apporter-v1, DESIGN-1 du 17/12): the light terracotta band « À apporter », the
  * date in yellow, 🧺; green « Tout est prévu » ✅ once everything is taken. The title of the event, its
- * time, place and how many come, the bar, the lines, « ＋ Je rajoute… ». Foot: « 📅 Voir l'événement »
- * and « 🧺 3 / 7 ». No J'aime nor comment: they live in the event.
+ * time, place and how many come, the bar, the lines, « ＋ Je rajoute… ». Foot: « 📅 Voir l'événement ».
+ * No J'aime nor comment: they live in the event.
  */
 class BringFeedCard(
     val list: BringList,
@@ -193,7 +189,7 @@ class BringFeedCard(
                 )
             },
             onOpen = null,
-            foot = { BringFoot(shownTaken, total, done, open) },
+            foot = { BringFoot(open) },
         ) {
             GazetteBody {
                 Text(event.title, style = GazettePostStyle, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
@@ -242,7 +238,7 @@ private fun BringFolded(
     val faces = items.flatMap { it.takers }.distinct().mapNotNull { members[it] }
     Column(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Text("🧺", fontSize = FamSize.Display, modifier = Modifier.clearAndSetSemantics { })
-        Text(stringResource(R.string.bring_count, taken, total), style = GazettePostStyle, textAlign = TextAlign.Center)
+        Text(pluralStringResource(R.plurals.bring_count, taken, taken, total), style = GazettePostStyle, textAlign = TextAlign.Center)
         Row(horizontalArrangement = Arrangement.spacedBy(2.dp), modifier = Modifier.padding(vertical = 6.dp).clearAndSetSemantics { }) {
             faces.take(8).forEach { MemberAvatar(it, size = 28.dp) }
         }
@@ -264,9 +260,9 @@ private fun BringFolded(
     )
 }
 
-/** « 📅 Voir l'événement » and the pill « 🧺 3 / 7 », green at 7 / 7. */
+/** « 📅 Voir l'événement ». No pill « 🧺 3 / 7 »: the body already says « 3 sur 7 pris » (AUDIT-25, GAZ-23). */
 @Composable
-private fun BringFoot(taken: Int, total: Int, done: Boolean, onOpen: () -> Unit) {
+private fun BringFoot(onOpen: () -> Unit) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
@@ -276,15 +272,5 @@ private fun BringFoot(taken: Int, total: Int, done: Boolean, onOpen: () -> Unit)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Text(stringResource(R.string.bring_see_event), color = Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .heightIn(min = 40.dp)
-                .clip(FamRadius.Circle)
-                .background(if (done) Fam.SuccessPale else Fam.Sand)
-                .padding(horizontal = 12.dp, vertical = 8.dp),
-        ) {
-            Text("🧺 $taken / $total", color = if (done) Fam.Success else Fam.Ink, fontSize = FamSize.Note, fontWeight = FontWeight.Black)
-        }
     }
 }

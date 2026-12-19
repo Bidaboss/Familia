@@ -62,6 +62,10 @@ class BringTileScreenshotTest {
     @Config(fontScale = 1.3f)
     fun bringTileFontScale130() = capture("gazette_tuile_a_apporter_police_130")
 
+    @Test
+    @Config(fontScale = 2f)
+    fun bringTileFontScale200() = capture("gazette_tuile_a_apporter_police_200")
+
     private fun capture(name: String) {
         captureRoboImage("build/outputs/roborazzi/$name.png") { FamiliaTheme { tiles() } }
     }

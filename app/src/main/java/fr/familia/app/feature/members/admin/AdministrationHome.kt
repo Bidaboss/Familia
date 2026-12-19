@@ -61,6 +61,8 @@ import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.creamGlass
+import fr.familia.app.core.ui.isVeryLargeText
+import fr.familia.app.core.ui.usefulTextMaxLines
 import java.text.Normalizer
 import java.util.Locale
 
@@ -136,7 +138,8 @@ internal fun AdminSearchField(query: String, onQuery: (String) -> Unit, modifier
                     color = GlassColors.Soft,
                     fontWeight = FontWeight.Bold,
                     style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
+                    // 2 lines in large text: « Chercher un r… » at 200 % (AUDIT-25, REG-13).
+                    maxLines = usefulTextMaxLines(),
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.clearAndSetSemantics {},
                 )
@@ -204,16 +207,17 @@ internal fun AdminTodoCard(feedbackUnseen: Int, onOpenFeedback: (() -> Unit)?, c
     }
 }
 
-/** The tiles, two by two, each as high as its neighbour (≥ 128 dp). */
+/** The tiles, two by two, each as high as its neighbour (≥ 128 dp); one a line from 150 % of text (REG-13). */
 @Composable
 internal fun AdminTileGrid(tiles: List<AdminPage>, badges: Map<AdminPage, Int>, onOpen: (AdminPage) -> Unit) {
+    val perLine = if (isVeryLargeText()) 1 else 2
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        tiles.chunked(2).forEach { pair ->
+        tiles.chunked(perLine).forEach { pair ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 pair.forEach { page ->
                     AdminTile(page, badges[page] ?: 0, { onOpen(page) }, Modifier.weight(1f).fillMaxHeight())
                 }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
+                if (pair.size < perLine) Spacer(Modifier.weight(1f))
             }
         }
     }

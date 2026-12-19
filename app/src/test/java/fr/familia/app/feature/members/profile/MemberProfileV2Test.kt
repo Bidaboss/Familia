@@ -163,7 +163,7 @@ class MemberProfileV2Test {
         show(TestFamily.adult, isMe = true, state = v2(canEditCard = true))
         assertEquals(1, count("Mes moments"))
         assertEquals(1, count("Ajouter mon téléphone"))
-        assertEquals(1, count("Ajouter l'adresse du foyer"))
+        assertEquals(1, count("Ajouter l’adresse du foyer"))
         assertEquals(1, count("Dis aux autres ce que tu fais"))
         // « Non précisé », never « Aucune »: nobody reads « no allergy » where nothing was written.
         assertEquals(3, count("Non précisé"))
@@ -183,7 +183,7 @@ class MemberProfileV2Test {
     fun `the card of someone else shows what they wrote, with their surnom`() {
         val card = MemberCard("adult2", now = "Je prépare le repas de Noël", allergies = "Arachides", avoid = "Le parfum", top = "M", ring = "52")
         show(TestFamily.otherAdult.copy(nickname = "Mamie"), isMe = false, state = v2(card = card))
-        assertEquals(1, count("« Mamie »"))
+        assertEquals(1, count("«\u00A0Mamie\u00A0»"))
         assertEquals(1, count("Je prépare le repas de Noël"))
         assertEquals(0, count("Changer"))
         assertEquals(1, count("Arachides"))
@@ -199,7 +199,7 @@ class MemberProfileV2Test {
         show(TestFamily.adult, isMe = true, state = v2(card = MemberCard("adult1", now = "Je lis"), canEditCard = true))
         assertEquals(1, count("Je lis"))
         assertEquals(1, count("Changer"))
-        assertEquals(1, count("Ne m'offrez pas"))
+        assertEquals(1, count("Ne m’offrez pas"))
     }
 
     @Test
@@ -214,7 +214,7 @@ class MemberProfileV2Test {
         val parent = TestFamily.adult.copy(phone = "06 12 34 56 78")
         val kin = Kinship(listOf(KinPerson("adult1", "Adult1", parent), KinPerson("k1", "Mamie Rose", null)), emptyList(), emptyList())
         show(TestFamily.kid, isMe = false, state = v2(kin = kin))
-        assertEquals(1, count("Pour joindre Kid1, passe par ses parents : Adult1 et Mamie Rose."))
+        assertEquals(1, count("Pour joindre Kid1, passe par ses parents\u00A0: Adult1 et Mamie Rose."))
         assertEquals(1, count("Appeler Adult1"))
     }
 
@@ -247,7 +247,7 @@ class MemberProfileV2Test {
     fun `the recipes they wrote, without Ajouter une recette`() {
         show(TestFamily.otherAdult, isMe = false, state = v2(recipeCount = 2), onAddRecipe = {})
         assertEquals(1, count("Voir ses recettes"))
-        assertEquals(1, count("2 recettes"))
+        assertEquals(1, count("2\u00A0recettes"))
         assertEquals(0, count("Ajouter une recette"))
     }
 
@@ -271,23 +271,23 @@ class MemberProfileV2Test {
     @Test
     fun `Foyer and Renommer le foyer for who may rename it`() {
         show(TestFamily.admin, isMe = true, state = v2().copy(canRenameHousehold = true, householdSize = 3))
-        assertEquals(1, count("3 personnes"))
+        assertEquals(1, count("3\u00A0personnes"))
         assertEquals(1, count("Renommer le foyer"))
-        assertEquals(1, count("Le nom affiché dans Famille et dans l'arbre"))
+        assertEquals(1, count("Le nom affiché dans Famille et dans l’arbre"))
     }
 
     @Test
     fun `no Foyer for who may not rename it`() {
         show(TestFamily.adult, isMe = true, state = v2().copy(canRenameHousehold = false, householdSize = 3))
         assertEquals(0, count("Renommer le foyer"))
-        assertEquals(0, count("3 personnes"))
+        assertEquals(0, count("3\u00A0personnes"))
     }
 
     @Test
     fun `Mes notes on someone else's page, private and saved on their own`() {
         val made = mutableListOf<String>()
         show(TestFamily.otherAdult, isMe = false, state = v2().copy(note = "Aime les pulls gris"), onMakeIdea = { made += it })
-        assertEquals(1, count("Privé : seul·e toi les vois. Adult2 ne les voit jamais."))
+        assertEquals(1, count("Privé\u00A0: seul·e toi les vois. Adult2 ne les voit jamais."))
         assertEquals(1, count("19 / 500 · enregistré tout seul"))
         compose.onNodeWithText("En faire une idée").performScrollTo().performClick()
         assertEquals(listOf("Aime les pulls gris"), made)

@@ -84,6 +84,10 @@ import fr.familia.app.feature.polls.edit.toUtcDate
 import fr.familia.app.feature.polls.edit.toUtcMillis
 import fr.familia.app.feature.polls.kindLabel
 import java.time.LocalDate
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import fr.familia.app.core.ui.isLargeText
 
 /** What the poll drawn in the sheet does: the same callbacks as « Nouveau sondage ». */
 class PollSheetActions(
@@ -192,9 +196,16 @@ private fun PollSheetForm(
             // Choix libre and Trouver une date, side by side; a child with the app only asks a coup de main.
             val pair = listOf(Poll.Kind.Choice, Poll.Kind.Date).filter { it in state.kinds }
             if (pair.isNotEmpty()) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                if (isLargeText()) {
+                    // Side by side, « Trouver une date » would break in the middle of its words (AUDIT-25, GAZ-31).
                     pair.forEach { kind ->
-                        KindTile(kind, form.kind == kind, Modifier.weight(1f).fillMaxHeight()) { onChange { it.copy(kind = kind) } }
+                        KindTile(kind, form.kind == kind, Modifier.fillMaxWidth()) { onChange { it.copy(kind = kind) } }
+                    }
+                } else {
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
+                        pair.forEach { kind ->
+                            KindTile(kind, form.kind == kind, Modifier.weight(1f).fillMaxHeight()) { onChange { it.copy(kind = kind) } }
+                        }
                     }
                 }
             }
@@ -286,12 +297,15 @@ private fun KindTile(kind: Poll.Kind, selected: Boolean, modifier: Modifier, onC
 private fun QuestionField(form: PollForm, errors: Set<PollFormError>, onChange: ((PollForm) -> PollForm) -> Unit) {
     val wrong = PollFormError.QuestionMissing in errors || PollFormError.QuestionTooLong in errors
     val label = stringResource(R.string.poll_tile_question)
+    val focus = remember { FocusRequester() }
     Column(
         Modifier
             .fillMaxWidth()
             .clip(PublishTileShape)
             .background(Color.White)
             .border(1.5.dp, if (wrong) MaterialTheme.colorScheme.error else Fam.Filet, PublishTileShape)
+            // The whole tile opens the field, not only its first line (GAZ-31).
+            .clickable(onClickLabel = label) { focus.requestFocus() }
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Text(label.uppercase(java.util.Locale.FRANCE), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
@@ -302,7 +316,7 @@ private fun QuestionField(form: PollForm, errors: Set<PollFormError>, onChange: 
             textStyle = style,
             cursorBrush = SolidColor(Fam.BandTerracotta),
             keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp).semantics { contentDescription = label },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 32.dp).focusRequester(focus).semantics { contentDescription = label },
             decorationBox = { inner ->
                 Box {
                     if (form.question.isEmpty()) {
@@ -348,7 +362,7 @@ private fun ChoiceLine(index: Int, text: String, canRemove: Boolean, onChange: (
             modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 14.dp).semantics { contentDescription = label },
             decorationBox = { inner ->
                 Box {
-                    if (text.isEmpty()) Text(label, style = style.copy(color = Fam.InkSoft))
+                    if (text.isEmpty()) Text(label, style = style.copy(color = Fam.InkSoft, fontWeight = FontWeight.Normal))
                     inner()
                 }
             },
@@ -426,7 +440,7 @@ private fun ClosesPills(form: PollForm, errors: Set<PollFormError>, today: Local
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { millis -> onChange { it.copy(closesOn = millis.toUtcDate()) } }
                     picker = false
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
             },
             dismissButton = { TextButton(onClick = { picker = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) } },
         ) { DatePicker(state = pickerState) }

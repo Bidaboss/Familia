@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.story
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -188,7 +189,7 @@ private fun PhotosCard(content: StoryShareContent, state: StoryShareUiState, vie
         }
         val tiles: List<@Composable (Modifier) -> Unit> = buildList {
             content.offered.forEach { photo ->
-                add { m -> PhotoTile(photo.thumbnailPath, photo.id !in state.unticked, stringResource(R.string.album_photo_by, photo.authorName), m) { viewModel.toggle(photo.id) } }
+                add { m -> PhotoTile(photo.thumbnailPath, photo.id !in state.unticked, elidedStringResource(R.string.album_photo_by, photo.authorName), m) { viewModel.toggle(photo.id) } }
             }
             state.videos.forEach { draft ->
                 add { m -> VideoTile(draft, m) { viewModel.removeVideo(draft.id) } }
@@ -234,7 +235,7 @@ private fun PhotoTile(path: String, ticked: Boolean, description: String, modifi
 private fun VideoTile(draft: StoryVideoDraft, modifier: Modifier, onRemove: () -> Unit) {
     val seconds = StoryDay.seconds(draft.prepared.durationMs)
     val length = "%d:%02d".format(seconds / 60, seconds % 60)
-    val description = stringResource(R.string.story_share_video, length)
+    val description = elidedStringResource(R.string.story_share_video, length)
     val on = stringResource(R.string.story_share_checked)
     Box(
         modifier

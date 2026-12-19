@@ -221,16 +221,19 @@ fun DayFilmsPart(
         published.forEach { film ->
             val day = frenchDate(film.day, "d MMMM")
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(
-                    onClick = { scope.launch { playUrl(film)?.let { playVideoUrl(context, it) } } },
-                    modifier = Modifier.weight(1f).heightIn(min = 56.dp),
-                ) {
-                    Icon(Icons.Outlined.PlayArrow, contentDescription = null)
-                    Spacer(Modifier.width(8.dp))
-                    // « Film du 12 avril, par … » then how long it lasts (outils D).
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.day_film_published, day, film.authorName), fontWeight = FontWeight.Bold)
-                        Text(filmDurationText(film.seconds.toDouble()), style = MaterialTheme.typography.bodySmall)
+                // The one button of the line takes the room left by « Télécharger ».
+                Box(Modifier.weight(1f)) {
+                    TextButton(
+                        onClick = { scope.launch { playUrl(film)?.let { playVideoUrl(context, it) } } },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+                    ) {
+                        Icon(Icons.Outlined.PlayArrow, contentDescription = null)
+                        Spacer(Modifier.width(8.dp))
+                        // « Film du 12 avril, par … » then how long it lasts (outils D).
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(R.string.day_film_published, day, film.authorName), fontWeight = FontWeight.Bold)
+                            Text(filmDurationText(film.seconds.toDouble()), style = MaterialTheme.typography.bodySmall)
+                        }
                     }
                 }
                 // « Télécharger » (règle 32): the published film into the gallery, from Storage.

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.photos
 
 import fr.familia.app.core.album.AlbumRights
+import fr.familia.app.core.ui.elidedStringResource
 import kotlinx.coroutines.flow.map
 import fr.familia.app.core.video.AndroidVideoPublisher
 import fr.familia.app.core.viewas.ViewAsContainer
@@ -124,7 +125,7 @@ fun TripPhotosRoute(container: AppContainer?, currentMember: Member, tripId: Str
     val photoCount = pluralStringResource(R.plurals.trip_photo_count, state.photos.size, state.photos.size)
     val travellers = state.photos.map { it.authorId }.distinct().size
     val subtitle = trip?.title?.let { title ->
-        stringResource(R.string.trip_photos_subtitle, title, photoCount, pluralStringResource(R.plurals.trip_photos_travellers, travellers, travellers))
+        elidedStringResource(R.string.trip_photos_subtitle, title, photoCount, pluralStringResource(R.plurals.trip_photos_travellers, travellers, travellers))
     }
     val plan = remember(trip, steps, state.photos) { trip?.let { tripFilmPlan(it, steps, state.photos) } }
     val stories by remember(container, tripId) {

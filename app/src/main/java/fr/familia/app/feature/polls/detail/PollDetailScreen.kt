@@ -1,6 +1,8 @@
 package fr.familia.app.feature.polls.detail
 
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.ui.FamDialogButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -33,11 +35,11 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -335,7 +337,7 @@ private fun HelpContent(
             )
         }
         state.answers.sortedByDescending { it.isMe }.forEach { card ->
-            GlassSection(if (card.isMe) stringResource(R.string.poll_my_answer) else stringResource(R.string.poll_answer_for, card.firstName)) {
+            GlassSection(if (card.isMe) stringResource(R.string.poll_my_answer) else elidedStringResource(R.string.poll_answer_for, card.firstName)) {
                 val answer = card.draft.answers.firstOrNull()
                 SideBySide(spacing = 10.dp) { item ->
                     AnswerButton(
@@ -416,14 +418,14 @@ internal fun helpWhen(poll: Poll, today: LocalDate): String {
     val end = poll.help?.endTime
     return when {
         time != null && end != null -> stringResource(R.string.poll_help_when_range, dayLabel, frenchTime(time), frenchTime(end))
-        time != null -> stringResource(R.string.poll_help_when_from, dayLabel, frenchTime(time))
+        time != null -> elidedStringResource(R.string.poll_help_when_from, dayLabel, frenchTime(time))
         else -> dayLabel
     }
 }
 
 /** « 19 h », « 19 h 30 ». */
 internal fun frenchTime(time: java.time.LocalTime): String =
-    if (time.minute == 0) "${time.hour} h" else "${time.hour} h ${"%02d".format(time.minute)}"
+    formatTime(time)
 
 /** « sam. 19 », the day of « 📅 Choisir le sam. 19 ». */
 internal fun leaderDayLabel(poll: Poll, index: Int): String {
@@ -463,7 +465,7 @@ private fun Header(state: PollDetailUiState.Success, today: LocalDate, onOpenEve
         }
         val by = if (state.isMine) stringResource(R.string.poll_by_me) else stringResource(R.string.poll_by, state.authorName)
         val count = if (state.askedCount > 0 || state.outCount > 0) {
-            stringResource(R.string.poll_answered_count, state.answeredCount, state.askedCount) +
+            pluralStringResource(R.plurals.polls_answered_of, state.answeredCount, state.answeredCount, state.askedCount) +
                 if (state.outCount > 0) " · " + pluralStringResource(R.plurals.poll_out_count, state.outCount, state.outCount) else ""
         } else {
             null
@@ -507,7 +509,7 @@ private fun AnswerSection(
     onReopen: (String) -> Unit,
     enabled: Boolean,
 ) {
-    GlassSection(if (card.isMe) stringResource(R.string.poll_my_answer) else stringResource(R.string.poll_answer_for, card.firstName)) {
+    GlassSection(if (card.isMe) stringResource(R.string.poll_my_answer) else elidedStringResource(R.string.poll_answer_for, card.firstName)) {
         if (card.isOut) {
             OutFolded(card, onReopen = { onReopen(card.memberId) }, enabled = enabled)
             return@GlassSection
@@ -549,7 +551,7 @@ private fun AnswerSection(
                 Text(stringResource(R.string.poll_answer_saved), fontWeight = FontWeight.Bold, color = GlassColors.Green)
             }
         } else if (!card.isMe) {
-            GlassButton(stringResource(R.string.poll_answer_send_for, card.firstName), onClick = { onSend(card.memberId) }, enabled = enabled, strong = true, modifier = Modifier.fillMaxWidth())
+            GlassButton(elidedStringResource(R.string.poll_answer_send_for, card.firstName), onClick = { onSend(card.memberId) }, enabled = enabled, strong = true, modifier = Modifier.fillMaxWidth())
         }
         if (card.canBeOut) {
             FamButton(
@@ -584,20 +586,19 @@ private fun OutFolded(card: AnswerCard, onReopen: () -> Unit, enabled: Boolean) 
 @Composable
 private fun DateAnswerRow(poll: Poll, index: Int, result: OptionResult?, card: AnswerCard, today: LocalDate, onAnswer: (String, Int, DateAnswer) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(top = 4.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                DayAndHour(poll, index, today, Modifier.weight(1f, fill = false))
-                if (result != null && (result.isLeader || result.isChosen)) LeaderPill(result.isChosen)
-            }
-            if (result != null) {
-                Text(
-                    countsLabel(result),
-                    fontWeight = FontWeight.Bold,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = GlassColors.Soft,
-                    textAlign = TextAlign.End,
-                )
-            }
+        // One flat row, the date taking the room, then the counts under it: the nested rows left big holes
+        // around the leading date (AUDIT-25, PLA-01).
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            DayAndHour(poll, index, today, Modifier.weight(1f))
+            if (result != null && (result.isLeader || result.isChosen)) LeaderPill(result.isChosen)
+        }
+        if (result != null) {
+            Text(
+                countsLabel(result),
+                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.bodySmall,
+                color = GlassColors.Soft,
+            )
         }
         if (result != null) {
             val yes = result.yesNames.size
@@ -633,7 +634,7 @@ private fun DayAndHour(poll: Poll, index: Int, today: LocalDate, modifier: Modif
         Text(shortDayLabel(day), fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleMedium)
         if (time != null) {
             Text(
-                if (time.minute == 0) "${time.hour} h" else "${time.hour} h ${"%02d".format(time.minute)}",
+                formatTime(time),
                 fontWeight = FontWeight.SemiBold,
                 style = MaterialTheme.typography.bodyMedium,
                 color = GlassColors.Soft,

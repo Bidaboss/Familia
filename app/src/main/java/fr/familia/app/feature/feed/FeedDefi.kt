@@ -1,5 +1,7 @@
 package fr.familia.app.feature.feed
 
+import androidx.compose.ui.text.style.TextOverflow
+import fr.familia.app.core.ui.isLargeText
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -153,13 +155,15 @@ fun DefiTicket(
                 fontSize = FamSize.Text,
                 lineHeight = 20.sp,
                 fontWeight = FontWeight.SemiBold,
-                maxLines = 3,
+                // Never cut flat: « … » at the end, and room for the whole rule in large text (AUDIT-25, CAD-08).
+                maxLines = if (isLargeText()) 6 else 3,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 4.dp),
             )
         }
         val took = defi.took(members)
         val takenNames = members.filter { it.id in defi.participantIds }.joinToString(", ") { it.firstName }
-        val count = stringResource(R.string.defi_card_took, took, members.size)
+        val count = pluralStringResource(R.plurals.defi_card_took, took, took, members.size)
         GazetteProgress(
             if (members.isEmpty()) 0f else took.toFloat() / members.size,
             Modifier.padding(top = 10.dp).clearAndSetSemantics { contentDescription = if (takenNames.isEmpty()) count else "$count : $takenNames" },

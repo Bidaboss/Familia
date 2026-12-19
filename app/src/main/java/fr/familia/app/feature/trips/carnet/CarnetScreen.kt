@@ -1,6 +1,8 @@
 package fr.familia.app.feature.trips.carnet
 
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -277,7 +279,7 @@ private fun CarnetPart(title: String, content: @Composable () -> Unit) {
 
 /** Two columns, one at 130 % font size and more. */
 @Composable
-private fun columns(normal: Int): Int = if (LocalDensity.current.fontScale >= 1.3f) 1 else normal
+private fun columns(normal: Int): Int = if (isLargeText()) 1 else normal
 
 @Composable
 private fun Passport(carnet: Carnet) {
@@ -570,7 +572,7 @@ private fun Manual(
     if (target != null && onRemove != null) {
         FamConfirmDialog(
             title = stringResource(R.string.carnet_remove_title, target.title),
-            body = target.sharedByName?.let { stringResource(R.string.carnet_leave_body, it) } ?: stringResource(R.string.carnet_remove_body),
+            body = target.sharedByName?.let { elidedStringResource(R.string.carnet_leave_body, it) } ?: stringResource(R.string.carnet_remove_body),
             confirm = stringResource(R.string.dialog_remove_from_carnet),
             danger = true,
             onConfirm = { asking = null; onRemove(target) },

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.export
 
 import androidx.lifecycle.ViewModel
+import fr.familia.app.core.data.FAMILY_ZONE
 import androidx.lifecycle.viewModelScope
 import fr.familia.app.core.data.ExportOfflineException
 import fr.familia.app.core.data.ExportRepository
@@ -10,7 +11,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import java.time.Instant
-import java.time.ZoneId
 
 sealed interface ExportUiState {
     data object Idle : ExportUiState
@@ -58,7 +58,7 @@ class ExportViewModel(
             _uiState.value = try {
                 val at = now()
                 json = familyExportJson(repo.loadFamilyData(memberId), at, appVersion)
-                ExportUiState.AwaitingDestination(exportFileName(at.atZone(ZoneId.systemDefault()).toLocalDate()))
+                ExportUiState.AwaitingDestination(exportFileName(at.atZone(FAMILY_ZONE).toLocalDate()))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: ExportOfflineException) {

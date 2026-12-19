@@ -93,7 +93,7 @@ class PlanningAddTest {
     @Test
     fun `the card « Sondages » says what waits for me and opens the polls`() {
         show()
-        compose.onNodeWithText("1 sondage attend ta réponse").performClick()
+        compose.onNodeWithText("1\u00A0sondage attend ta réponse").performClick()
         assertEquals(listOf("polls"), done)
     }
 

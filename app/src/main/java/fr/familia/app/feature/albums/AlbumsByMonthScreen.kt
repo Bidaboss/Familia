@@ -1,6 +1,7 @@
 package fr.familia.app.feature.albums
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,7 +64,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import fr.familia.app.core.theme.FamSize
 import fr.familia.app.R
 import fr.familia.app.core.album.AlbumKind
 import fr.familia.app.core.album.IndexedAlbum
@@ -363,7 +364,7 @@ internal fun kindLabel(kind: AlbumKind): String = when (kind) {
 /** The name of an album: its own, or « Photos de novembre » for Moments. */
 @Composable
 internal fun albumTitle(album: IndexedAlbum): String =
-    if (album.kind == AlbumKind.Moments) stringResource(R.string.albums_moments_title, monthName(album.month).lowercase(Locale.FRENCH))
+    if (album.kind == AlbumKind.Moments) elidedStringResource(R.string.albums_moments_title, monthName(album.month).lowercase(Locale.FRENCH))
     else album.title
 
 /** « ▶ Diaporama de novembre », a cream pill across the width (maquette albums-v2 écran 1). */
@@ -381,7 +382,7 @@ private fun SlideshowButton(month: YearMonth, onClick: () -> Unit) {
     ) {
         Icon(Icons.Outlined.Slideshow, contentDescription = null, tint = GlassColors.Brown)
         Text(
-            stringResource(R.string.albums_slideshow, monthName(month).lowercase()),
+            elidedStringResource(R.string.albums_slideshow, monthName(month).lowercase()),
             color = GlassColors.Brown,
             fontWeight = FontWeight.ExtraBold,
             style = MaterialTheme.typography.bodyMedium,
@@ -408,7 +409,7 @@ private fun YearInReviewCard(onClick: () -> Unit, modifier: Modifier = Modifier)
             .padding(horizontal = 12.dp, vertical = 8.dp),
     ) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.size(46.dp).clip(CircleShape).background(ModuleFamily.Remember.round)) {
-            ModuleEmoji("✨", size = 23.sp)
+            ModuleEmoji("✨", size = FamSize.Large)
         }
         Column(Modifier.padding(start = 10.dp).weight(1f)) {
             Text(stringResource(R.string.all_year_in_review), color = GlassColors.Brown, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.bodyMedium)

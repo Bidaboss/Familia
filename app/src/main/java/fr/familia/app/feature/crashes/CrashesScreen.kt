@@ -1,6 +1,7 @@
 package fr.familia.app.feature.crashes
 
 import fr.familia.app.core.ui.FamDialogButton
+import fr.familia.app.core.ui.frenchDateTime
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -47,9 +48,6 @@ import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassEmptyState
 import fr.familia.app.core.ui.GlassPage
 import java.time.Instant
-import java.time.ZoneId
-import java.time.format.DateTimeFormatter
-import java.util.Locale
 import fr.familia.app.core.ui.LoadingState
 
 /** What the screen shows: the kinds of crash, the one that crashed last first. */
@@ -59,7 +57,6 @@ sealed interface CrashesState {
     data class Ready(val groups: List<CrashGroup>) : CrashesState
 }
 
-private val crashTimeFormat = DateTimeFormatter.ofPattern("d MMM 'à' HH'h'mm", Locale.FRANCE)
 
 /**
  * « Plantages » (PRD, récit 6 sexies, rév. 220), for the admin principal: each kind of crash with
@@ -183,7 +180,7 @@ private fun TestCrashButton(onClick: () -> Unit) {
 private fun crashLine(group: CrashGroup): String {
     val latest = group.latest
     return listOfNotNull(
-        stringResource(R.string.crashes_last, crashTimeFormat.format(latest.crashedAt.atZone(ZoneId.systemDefault()))),
+        stringResource(R.string.crashes_last, frenchDateTime(latest.crashedAt, "d MMM")),
         // map is inline, so stringResource may be called in it (joinToString takes a plain lambda).
         group.versions.map { stringResource(R.string.feedback_version, it) }.joinToString(", "),
         latest.screen.takeIf { it.isNotBlank() }?.let { stringResource(R.string.crashes_screen, it) },

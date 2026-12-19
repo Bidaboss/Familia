@@ -401,7 +401,7 @@ private fun Photos(state: CapsuleEditUiState.Editing, actions: CapsuleEditAction
                 modifier = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant),
             )
             if (!state.isSaving) {
-                OutlinedButton(onClick = { actions.onRemovePhoto(uri) }, modifier = Modifier.weight(1f).heightIn(min = 56.dp)) {
+                OutlinedButton(onClick = { actions.onRemovePhoto(uri) }, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
                     Text(stringResource(R.string.capsule_edit_photo_remove, index + 1))
                 }
             }
@@ -443,7 +443,7 @@ private fun OpenDayButton(day: LocalDate?, first: LocalDate, last: LocalDate, en
                 TextButton(onClick = {
                     pickerState.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
                     open = false
-                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_ok)) }
+                }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_choose)) }
             },
             dismissButton = {
                 TextButton(onClick = { open = false }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.action_cancel)) }

@@ -1,6 +1,7 @@
 package fr.familia.app.feature.gifts.detail
 
 import androidx.activity.compose.BackHandler
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -227,7 +228,7 @@ private fun LazyListScope.wishesTab(
     items(state.sharedWishes, key = { "shared-${it.listId}-${it.item.id}" }) { shared ->
         GlassRow(
             onClick = { actions.onOpenList(shared.listId) },
-            onClickLabel = stringResource(R.string.gift_shared_wish_open, shared.ownerName),
+            onClickLabel = elidedStringResource(R.string.gift_shared_wish_open, shared.ownerName),
         ) {
             Vignette(shared.item.title, size = 52) { WishPicture(shared.item) }
             Column(Modifier.weight(1f)) {

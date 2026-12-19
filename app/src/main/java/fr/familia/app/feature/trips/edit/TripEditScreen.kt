@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.edit
 
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.FamConfirmDialog
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -332,7 +333,7 @@ private fun PreviewBanner(form: TripForm, cover: (@Composable (Modifier) -> Unit
  */
 @Composable
 private fun DateBoxes(form: TripForm, onChange: ((TripForm) -> TripForm) -> Unit) {
-    val stacked = LocalDensity.current.fontScale >= 1.3f
+    val stacked = isLargeText()
     var open by rememberSaveable { mutableStateOf(false) }
     val start: @Composable (Modifier) -> Unit = { modifier ->
         TripDayBox(stringResource(R.string.trip_start_label), form.startDate, modifier = modifier, onPick = {}, onOpen = { open = true })

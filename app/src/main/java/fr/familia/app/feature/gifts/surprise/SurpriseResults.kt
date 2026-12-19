@@ -1,6 +1,8 @@
 package fr.familia.app.feature.gifts.surprise
 
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.FamConfirmDialog
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -110,7 +112,7 @@ internal fun Results(state: SurpriseUiState.Ready, actions: SurpriseActions, tab
         }
         if (state.isReady) item(key = "ready") { ReadyBanner() }
         if (state.declined) item(key = "declined") { SurpriseNotice(stringResource(R.string.surprise_declined_notice)) }
-        item(key = "intro") { Hint(stringResource(R.string.surprise_results_intro, name)) }
+        item(key = "intro") { Hint(elidedStringResource(R.string.surprise_results_intro, name)) }
         if (state.results.isEmpty()) item(key = "none") { Hint(stringResource(R.string.surprise_results_none)) }
         items(state.results, key = { "result-${it.proposal.id}" }) { row ->
             ResultTile(state, row, actions, onRemove = { removing = row.proposal.id })
@@ -183,9 +185,9 @@ private fun ResultTile(state: SurpriseUiState.Ready, row: ResultRow, actions: Su
                     p.price?.let { Text(euros(it), style = MaterialTheme.typography.bodyMedium) }
                     Pill(
                         text = when {
-                            wish -> "♥ " + stringResource(R.string.surprise_wish_of, state.beneficiary.firstName)
+                            wish -> "♥ " + elidedStringResource(R.string.surprise_wish_of, state.beneficiary.firstName)
                             row.isMine -> "💡 " + stringResource(R.string.surprise_my_idea)
-                            else -> "💡 " + stringResource(R.string.surprise_idea_of, p.authorName)
+                            else -> "💡 " + elidedStringResource(R.string.surprise_idea_of, p.authorName)
                         },
                         back = if (wish) WishPillBack else IdeaPillBack,
                         text2 = if (wish) WishPillText else IdeaPillText,
@@ -241,17 +243,18 @@ private fun Pill(text: String, back: Color, text2: Color) {
 /** « 🎁 Je le prends » and, for an adult, « 👪 Cadeau commun ». */
 @Composable
 private fun TakeButtons(state: SurpriseUiState.Ready, row: ResultRow, actions: SurpriseActions) {
-    Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // One under the other in large text (AUDIT-25, SideBySide).
+    SideBySide(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 12.dp)) { item ->
         OutlinedButton(
             onClick = { actions.onTakeAlone(row) },
             shape = FamRadius.LargeShape,
-            modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+            modifier = item.heightIn(min = 56.dp),
         ) { Text("🎁 " + stringResource(R.string.surprise_take_alone), fontWeight = FontWeight.ExtraBold, color = Brown, textAlign = TextAlign.Center) }
         if (state.isAdult) {
             OutlinedButton(
                 onClick = { actions.onTakeTogether(row) },
                 shape = FamRadius.LargeShape,
-                modifier = Modifier.weight(1f).heightIn(min = 56.dp),
+                modifier = item.heightIn(min = 56.dp),
             ) { Text("👪 " + stringResource(R.string.surprise_take_together), fontWeight = FontWeight.ExtraBold, color = Brown, textAlign = TextAlign.Center) }
         }
     }

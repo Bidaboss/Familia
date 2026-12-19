@@ -1,5 +1,6 @@
 package fr.familia.app.feature.trips.list
 
+import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.feature.trips.TripOpenTiming
@@ -728,7 +729,7 @@ internal sealed interface SouvenirItem {
 /** « Souvenirs »: the past trips, most recent first, two by row. */
 @Composable
 private fun Souvenirs(state: TripsUiState.Success, onOpenTrip: (String) -> Unit, handAdded: List<TravelPlace> = emptyList(), onOpenCarnet: (() -> Unit)? = null) {
-    val columns = if (LocalDensity.current.fontScale >= 1.3f) 1 else 2
+    val columns = if (isLargeText()) 1 else 2
     // The trips and the hand-added trips (règle 38, one card each, its places inside) together, the most recent first.
     val cards = (state.past.map { SouvenirItem.Trip(it) } + manualGroups(handAdded).map { SouvenirItem.HandAdded(it) }).sortedByDescending { it.date }
     LazyColumn(

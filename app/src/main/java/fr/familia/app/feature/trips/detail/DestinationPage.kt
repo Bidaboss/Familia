@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.detail
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -229,7 +230,7 @@ private fun DestinationCard(
             onDismiss = { picking = false },
             fixedStart = true,
             latest = latestDeparture(success.trip, success.steps, stay),
-            title = stringResource(R.string.destination_departure_title, name),
+            title = elidedStringResource(R.string.destination_departure_title, name),
         )
     }
 }

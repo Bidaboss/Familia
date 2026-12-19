@@ -204,7 +204,8 @@ fun TripDatesScreen(
                         fontFamily = titleFontFamily,
                         fontSize = FamSize.Large,
                         fontWeight = FontWeight.Bold,
-                        maxLines = 1,
+                        // 2 lines: beside Back and « Enregistrer » it read « Dates du vo… » at 100 % (AUDIT-25, VOA-16).
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f).semantics { heading() },
                     )

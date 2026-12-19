@@ -370,7 +370,7 @@ private fun AccountRow(
             .padding(horizontal = 10.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.width(30.dp), contentAlignment = Alignment.Center) { ModuleEmoji(emoji, 20.sp) }
+        Box(Modifier.width(30.dp), contentAlignment = Alignment.Center) { ModuleEmoji(emoji, FamSize.Figure) }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(labelRes), fontWeight = FontWeight.Bold, fontSize = FamSize.Body)

@@ -55,6 +55,10 @@ class WhatsNewScreenshotTest {
     @Config(fontScale = 2f)
     fun historyFontScale200() = capture("quoi_de_neuf_historique_police_200", content = history)
 
+    @Test
+    @Config(fontScale = 1.3f)
+    fun historyFontScale130() = capture("quoi_de_neuf_historique_police_130", content = history)
+
     private fun capture(name: String, darkTheme: Boolean = false, content: @Composable () -> Unit) {
         captureRoboImage("build/outputs/roborazzi/$name.png") {
             FamiliaTheme(darkTheme = darkTheme) { content() }

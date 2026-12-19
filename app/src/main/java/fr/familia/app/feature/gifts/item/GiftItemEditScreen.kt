@@ -1,5 +1,6 @@
 package fr.familia.app.feature.gifts.item
 
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.FamConfirmDialog
 import android.content.ActivityNotFoundException
 import android.content.pm.PackageManager
@@ -545,9 +546,10 @@ internal fun PhotoField(edit: PhotoEdit, stored: String?, title: String, hasLink
         }
         return
     }
-    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    // One under the other in large text (AUDIT-25, SideBySide).
+    SideBySide(spacing = 12.dp) { item ->
         if (hasCamera) {
-            DashedButton("📷 " + stringResource(R.string.photo_take), enabled, Modifier.weight(1f)) {
+            DashedButton("📷 " + stringResource(R.string.photo_take), enabled, item) {
                 val uri = newCameraUri(context)
                 cameraFile = uri.toString()
                 try {
@@ -557,7 +559,7 @@ internal fun PhotoField(edit: PhotoEdit, stored: String?, title: String, hasLink
                 }
             }
         }
-        DashedButton("🖼 " + stringResource(R.string.wish_form_gallery), enabled, Modifier.weight(1f)) {
+        DashedButton("🖼 " + stringResource(R.string.wish_form_gallery), enabled, item) {
             gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
     }

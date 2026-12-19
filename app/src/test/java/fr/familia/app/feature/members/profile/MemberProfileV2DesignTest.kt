@@ -114,22 +114,22 @@ class MemberProfileV2DesignTest {
     @Test
     fun `soon before someone else's birthday, a dark row in Cadeaux and the pill under the name`() {
         show(TestFamily.otherAdult.copy(birthDate = LocalDate.of(1990, 6, 20)), isMe = false)
-        assertEquals(1, count("Son anniversaire est dans 10 jours"))
-        assertEquals(1, count("Anniversaire dans 10 jours"))
+        assertEquals(1, count("Son anniversaire est dans 10\u00A0jours"))
+        assertEquals(1, count("Anniversaire dans 10\u00A0jours"))
     }
 
     @Test
     fun `on my own page, the pill but never the dark row`() {
         show(TestFamily.adult.copy(birthDate = LocalDate.of(1990, 6, 20)), isMe = true)
         assertEquals(0, count("Son anniversaire"))
-        assertEquals(1, count("Anniversaire dans 10 jours"))
+        assertEquals(1, count("Anniversaire dans 10\u00A0jours"))
     }
 
     @Test
     fun `an adult's age is not written`() {
         show(TestFamily.otherAdult.copy(birthDate = LocalDate.of(1985, 2, 3)), isMe = false)
         assertEquals(1, count("anniversaire le 3 février"))
-        assertEquals(0, count("41 ans"))
+        assertEquals(0, count("41\u00A0ans"))
     }
 
     @Test

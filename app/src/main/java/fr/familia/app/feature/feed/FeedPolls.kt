@@ -251,7 +251,7 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
                 )
             }
             val count = pollCount(poll, votes)
-            val answered = stringResource(R.string.poll_answered_count, count.answered, count.asked) +
+            val answered = pluralStringResource(R.plurals.polls_answered_of, count.answered, count.answered, count.asked) +
                 if (count.out > 0) " · " + pluralStringResource(R.plurals.poll_out_count, count.out, count.out) else ""
             val answeredNow = mine != null && !mine.out
             val left = if (poll.kind == Poll.Kind.Date) poll.options.indices.count { (local[it] ?: mine?.answers?.getOrNull(it)) == null } else 0

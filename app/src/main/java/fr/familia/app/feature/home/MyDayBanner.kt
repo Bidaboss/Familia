@@ -1,6 +1,9 @@
 package fr.familia.app.feature.home
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.text.style.TextAlign
 import fr.familia.app.core.ui.form.RsvpChoices
+import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.model.RsvpStatus
 import android.content.Context
 import androidx.compose.animation.animateContentSize
@@ -47,6 +50,10 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.dayShortLabel
 import fr.familia.app.core.ui.formatTime
+import fr.familia.app.core.ui.isLargeText
+import fr.familia.app.core.ui.usefulTextMaxLines
+import fr.familia.app.feature.trips.now.NowTravelling
+import fr.familia.app.feature.trips.now.TripDeparture
 import java.time.LocalDate
 
 /*
@@ -136,9 +143,34 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
     val title = stringResource(R.string.home_photo_my_day)
     val said = if (count > 0) pluralStringResource(R.plurals.home_banner_count, count, count) else calm
     val state = stringResource(if (open) R.string.home_banner_unfolded else R.string.home_banner_folded)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
+    val big = isLargeText()
+    // The count and « à répondre », beside the title, or on their own line in large text (AUDIT-25, ACC-03).
+    val saidPart = @Composable { start: androidx.compose.ui.unit.Dp, modifier: Modifier ->
+        if (count > 0) {
+            CountBadge(count, Modifier.padding(start = start))
+            Text(
+                stringResource(R.string.home_banner_to_answer),
+                color = BannerSoft,
+                fontSize = FamSize.Note,
+                fontWeight = FontWeight.Bold,
+                maxLines = usefulTextMaxLines(),
+                overflow = TextOverflow.Ellipsis,
+                modifier = modifier.padding(start = 8.dp),
+            )
+        } else {
+            Text(
+                calm,
+                color = BannerSoft,
+                fontSize = FamSize.Note,
+                fontWeight = FontWeight.Bold,
+                maxLines = usefulTextMaxLines(),
+                overflow = TextOverflow.Ellipsis,
+                modifier = modifier.padding(start = start),
+            )
+        }
+    }
+    Column(
+        Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .clickable(onClick = onToggle)
@@ -148,41 +180,25 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
                 role = Role.Button
                 heading()
             }
-            .padding(start = 16.dp, end = 8.dp),
+            .padding(start = 16.dp, end = 8.dp, bottom = if (big) 8.dp else 0.dp),
     ) {
-        Text("☀️", fontSize = FamSize.Title)
-        Text(
-            title,
-            color = BannerBrown,
-            fontSize = FamSize.Lead,
-            fontWeight = FontWeight.ExtraBold,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 10.dp),
-        )
-        if (count > 0) {
-            CountBadge(count, Modifier.padding(start = 10.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Text("☀️", fontSize = FamSize.Title)
             Text(
-                stringResource(R.string.home_banner_to_answer),
-                color = BannerSoft,
-                fontSize = FamSize.Note,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
+                title,
+                color = BannerBrown,
+                fontSize = FamSize.Lead,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = usefulTextMaxLines(),
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 8.dp).weight(1f),
+                modifier = Modifier.padding(start = 10.dp).then(if (big) Modifier.weight(1f) else Modifier),
             )
-        } else {
-            Text(
-                calm,
-                color = BannerSoft,
-                fontSize = FamSize.Note,
-                fontWeight = FontWeight.Bold,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(start = 10.dp).weight(1f),
-            )
+            if (!big) saidPart(10.dp, Modifier.weight(1f))
+            Chevron(open, Modifier.padding(start = 8.dp))
         }
-        Chevron(open, Modifier.padding(start = 8.dp))
+        if (big) {
+            Row(verticalAlignment = Alignment.CenterVertically) { saidPart(0.dp, Modifier.weight(1f)) }
+        }
     }
 }
 
@@ -194,7 +210,10 @@ private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
         color = Color.White,
         fontSize = FamSize.Note,
         fontWeight = FontWeight.ExtraBold,
-        modifier = modifier.clip(CircleShape).background(BannerRed).padding(horizontal = 8.dp, vertical = 1.dp),
+        textAlign = TextAlign.Center,
+        maxLines = 1,
+        // A round up to 2 figures, never an oval (AUDIT-25, GAZ-22).
+        modifier = modifier.widthIn(min = 28.dp).clip(CircleShape).background(BannerRed).padding(horizontal = 6.dp, vertical = 1.dp),
     )
 }
 
@@ -224,9 +243,9 @@ private fun BannerRow(line: MyDayLine) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(line.emoji, fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
-                    Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = if (isLargeText()) 4 else 2, overflow = TextOverflow.Ellipsis)
                     line.detail?.let {
-                        Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -234,20 +253,11 @@ private fun BannerRow(line: MyDayLine) {
         }
         return
     }
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp),
-    ) {
-        Text(line.emoji, fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
-        Column(Modifier.padding(start = 12.dp).weight(1f)) {
-            Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            line.detail?.let {
-                Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
+    val big = isLargeText()
+    val action = @Composable { modifier: Modifier ->
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier
+            modifier = modifier
                 .heightIn(min = 56.dp)
                 .clip(FamRadius.Circle)
                 .clickable(role = Role.Button, onClickLabel = line.title, onClick = line.onAction)
@@ -258,11 +268,25 @@ private fun BannerRow(line: MyDayLine) {
                 color = Color.White,
                 fontSize = FamSize.Note,
                 fontWeight = FontWeight.ExtraBold,
-                maxLines = 1,
+                maxLines = usefulTextMaxLines(),
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.clip(FamRadius.Circle).background(BannerBrown).padding(horizontal = 14.dp, vertical = 8.dp),
             )
         }
+    }
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
+            Text(line.emoji, fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
+            Column(Modifier.padding(start = 12.dp).weight(1f)) {
+                Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = if (big) 4 else 2, overflow = TextOverflow.Ellipsis)
+                line.detail?.let {
+                    Text(it, color = BannerSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, maxLines = usefulTextMaxLines(), overflow = TextOverflow.Ellipsis)
+                }
+            }
+            if (!big) action(Modifier)
+        }
+        // In large text the button goes under, so the words keep the whole width (« Aujourd'h / ui »).
+        if (big) action(Modifier.padding(start = 32.dp))
     }
 }
 
@@ -298,7 +322,7 @@ fun MyDayPill(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
             color = BannerSoft,
             fontSize = FamSize.Note,
             fontWeight = FontWeight.Bold,
-            maxLines = 1,
+            maxLines = usefulTextMaxLines(),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 8.dp).weight(1f),
         )
@@ -346,6 +370,9 @@ class MyDayBannerPreferences(context: Context) {
     }
 }
 
+/** A surprise of mine with proposals I have not rated yet: who it is for, and how many. */
+data class PhotoSurpriseToRate(val surpriseId: String, val beneficiaryName: String, val count: Int)
+
 /** The lines of the banner: [answers] first (their count is the badge), then [others]; [calm] when nothing waits. */
 class MyDayLines(val answers: List<MyDayLine>, val others: List<MyDayLine>, val calm: String)
 
@@ -366,6 +393,10 @@ internal fun myDayLines(
     defiLine: fr.familia.app.feature.defis.DefiDayLine? = null,
     /** « 📍 À Port-Joie · Changer » (récit 135), for the member of the calendar of custody only. */
     custodyLine: MyDayLine? = null,
+    /** AUDIT-28: « ✈️ Demain, départ pour … · Valise » or « 🧳 En voyage : … · Voir » ([travelLine]). */
+    travelLine: MyDayLine? = null,
+    /** AUDIT-28: « 🌱 Mes premiers pas · Continuer » for a new member, last of the list. */
+    firstStepsLine: MyDayLine? = null,
 ): MyDayLines {
     val today = ready.today
     val reply = stringResource(R.string.home_banner_reply)
@@ -392,7 +423,7 @@ internal fun myDayLines(
                     add(MyDayLine("answer-${event.id}", "📅", event.title, detail, "", onAction = {}, onAnswer = { r1.onAnswer(event.id, it) }))
                 }
                 is HomeTodo.Vote -> add(
-                    MyDayLine("vote-${todo.poll.id}", "🗳️", todo.poll.question, stringResource(R.string.home_r1_poll_by, todo.poll.authorName), stringResource(R.string.home_r1_vote)) {
+                    MyDayLine("vote-${todo.poll.id}", "🗳️", todo.poll.question, elidedStringResource(R.string.home_r1_poll_by, todo.poll.authorName), stringResource(R.string.home_r1_vote)) {
                         actions.onOpenPoll(todo.poll.id)
                     },
                 )
@@ -403,7 +434,7 @@ internal fun myDayLines(
                 val title = if (rate.beneficiaryName.isBlank()) {
                     stringResource(R.string.home_photo_surprise_rate_anonymous)
                 } else {
-                    stringResource(R.string.home_photo_surprise_rate_title, rate.beneficiaryName)
+                    elidedStringResource(R.string.home_photo_surprise_rate_title, rate.beneficiaryName)
                 }
                 add(
                     MyDayLine("rate-${rate.surpriseId}", "🎁", title, pluralStringResource(R.plurals.home_photo_surprise_rate_count, rate.count, rate.count), reply) {
@@ -419,6 +450,7 @@ internal fun myDayLines(
     val next = nextOfTheDay(days, today)?.takeUnless { (_, item) -> (item.open as? DayOpen.Event)?.id in answeredEvents }
     val others = buildList {
         custodyLine?.let { add(it) }
+        travelLine?.let { add(it) }
         if (todayItems.size >= 2) {
             // « 2 choses aujourd'hui · Prochaine : Dentiste à 17 h 30 » (prototype v225): the Planning tells the rest.
             val first = todayItems.first()
@@ -442,6 +474,7 @@ internal fun myDayLines(
                 add(MyDayLine("challenge", "🏆", stringResource(R.string.home_banner_challenge), null, stringResource(R.string.home_banner_see), onAction = it))
             }
         }
+        firstStepsLine?.let { add(it) }
     }
     // Only « Rien d'urgent » on the folded line, never the start of the next thing (l'admin, 01/12): it is in the list.
     val calm = stringResource(R.string.home_banner_calm)
@@ -450,7 +483,7 @@ internal fun myDayLines(
 
 @Composable
 private fun dayItemWhat(item: DayItem): String =
-    if (item.open is DayOpen.Birthday) stringResource(R.string.home_r1_birthday, item.what) else item.what
+    if (item.open is DayOpen.Birthday) elidedStringResource(R.string.home_r1_birthday, item.what) else item.what
 
 private fun dayItemEmoji(item: DayItem): String = when (item.open) {
     is DayOpen.Birthday -> "🎂"
@@ -463,4 +496,39 @@ private fun openDayItem(item: DayItem, actions: HomeActions) {
         is DayOpen.Event -> actions.onOpenEvent(target.id)
         is DayOpen.Birthday -> actions.onOpenWishes?.invoke(target.memberId) ?: actions.onOpenPlanning()
     }
+}
+
+/**
+ * AUDIT-28 (18/12): the cards « Départ » and « En ce moment » of the old Accueil, now a line of the
+ * banner. The day before and on the day of a trip I go on: « ✈️ Demain, départ pour Ajaccio ·
+ * Valise » (opens the Valise); during a trip: « 🧳 En voyage : Corse · Jour 3 · Voir » (opens the
+ * trip). The departure wins over a trip under way. Null otherwise. Never in the red count.
+ */
+@Composable
+internal fun travelLine(
+    departure: TripDeparture?,
+    now: NowTravelling?,
+    onPacking: (tripId: String) -> Unit,
+    onOpenTrip: (tripId: String) -> Unit,
+): MyDayLine? {
+    if (departure != null) {
+        val where = departure.place ?: departure.title
+        return MyDayLine(
+            key = "departure-${departure.tripId}",
+            emoji = "✈️",
+            title = stringResource(if (departure.tomorrow) R.string.departure_tomorrow else R.string.departure_today, where),
+            detail = null,
+            action = stringResource(R.string.departure_packing),
+            onAction = { onPacking(departure.tripId) },
+        )
+    }
+    if (now == null) return null
+    return MyDayLine(
+        key = "travelling-${now.tripId}",
+        emoji = "🧳",
+        title = stringResource(R.string.home_banner_travelling, now.title),
+        detail = stringResource(R.string.home_banner_travelling_day, now.day),
+        action = stringResource(R.string.home_banner_see),
+        onAction = { onOpenTrip(now.tripId) },
+    )
 }

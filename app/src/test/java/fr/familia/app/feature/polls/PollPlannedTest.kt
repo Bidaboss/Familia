@@ -45,16 +45,16 @@ class PollPlannedTest {
     @Test
     fun `the line under a date says free, or the first event with its hour and how many more`() {
         assertEquals("✓ Rien de prévu", plannedText(emptyList(), "Rien de prévu"))
-        assertEquals("⚠ Judo de Noé · 10 h", plannedText(listOf(event("1", "Judo de Noé", sun, LocalTime.of(10, 0))), "x"))
+        assertEquals("⚠ Judo de Noé · 10\u00A0h", plannedText(listOf(event("1", "Judo de Noé", sun, LocalTime.of(10, 0))), "x"))
         assertEquals(
-            "⚠ Réveillon · 20 h 30 +1",
+            "⚠ Réveillon · 20\u00A0h\u00A030 +1",
             plannedText(listOf(event("1", "Réveillon", sun, LocalTime.of(20, 30)), event("2", "Messe", sun, LocalTime.of(23, 0))), "x"),
         )
     }
 
     @Test
     fun `the short day of a date and the day of the choose button`() {
-        assertEquals("Sam. 19 déc.", shortDayLabel(sat))
+        assertEquals("Sam.\u00A019\u00A0déc.", shortDayLabel(sat))
         val poll = Poll(
             id = "p", kind = Poll.Kind.Date, question = "Quand ?", options = listOf("2026-12-19 12:30", "2026-12-20"),
             multiple = false, askedIds = emptyList(), viewerIds = emptyList(), eventId = null, closesAt = null,

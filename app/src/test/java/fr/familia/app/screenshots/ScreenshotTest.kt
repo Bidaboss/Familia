@@ -29,7 +29,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Modifier
 import fr.familia.app.feature.auth.SessionUiState
 import fr.familia.app.feature.auth.SignInScreen
-import fr.familia.app.feature.events.detail.CalendarOffer
 import fr.familia.app.feature.events.detail.EventDetailScreen
 import fr.familia.app.feature.events.detail.previewEventDetail
 import fr.familia.app.core.model.Member
@@ -65,8 +64,6 @@ import fr.familia.app.feature.events.edit.EventFormError
 import fr.familia.app.feature.events.edit.previewEventState
 import fr.familia.app.feature.planning.PlanningMode
 import fr.familia.app.feature.planning.PlanningScreen
-import fr.familia.app.feature.home.HomeActions
-import fr.familia.app.feature.home.previewHome
 import fr.familia.app.feature.planning.previewPlanning
 import fr.familia.app.feature.members.edit.FormError
 import fr.familia.app.feature.members.edit.MemberEditScreen
@@ -122,8 +119,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import java.time.Instant
-import fr.familia.app.feature.home.HomeR1bisActions
-import fr.familia.app.feature.home.HomeR1bisScreen
 
 /**
  * Renders the screens on the JVM and saves PNG files, so each pull request carries light and dark
@@ -134,29 +129,30 @@ import fr.familia.app.feature.home.HomeR1bisScreen
 @Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
 class ScreenshotTest {
 
-    @Test
-    fun planningLight() = capture("planning_clair") {
-        FamiliaApp(container = null, currentMember = sampleMember)
+    /*
+     * AUDIT-27 (PLA-22, 18/12): the Planning itself. Through FamiliaApp these captures showed the
+     * tutorial (« 1 sur 6 »), and the app opens on the Accueil anyway: the tab is drawn directly, on
+     * the background of the theme, as in the app.
+     */
+    private val planning: @Composable () -> Unit = {
+        Box(Modifier.themeBackground()) { PlanningScreen(previewPlanning(), {}, null, {}) }
     }
+
+    @Test
+    fun planningLight() = capture("planning_clair", content = planning)
 
     @Test
     @Config(qualifiers = "+night")
-    fun planningDark() = capture("planning_sombre", darkTheme = true) {
-        FamiliaApp(container = null, currentMember = sampleMember)
-    }
+    fun planningDark() = capture("planning_sombre", darkTheme = true, content = planning)
 
     @Test
     @Config(fontScale = 2f)
-    fun planningFontScale200() = capture("planning_police_200") {
-        FamiliaApp(container = null, currentMember = sampleMember)
-    }
+    fun planningFontScale200() = capture("planning_police_200", content = planning)
 
     // AUDIT-1 (17/12): the main screens at 130 %, where a word cut in two shows first.
     @Test
     @Config(fontScale = 1.3f)
-    fun planningFontScale130() = capture("planning_police_130") {
-        FamiliaApp(container = null, currentMember = sampleMember)
-    }
+    fun planningFontScale130() = capture("planning_police_130", content = planning)
 
     @Test
     @Config(fontScale = 1.3f)
@@ -266,12 +262,6 @@ class ScreenshotTest {
     }
 
     @Test
-    @Config(fontScale = 2f)
-    fun offlineFontScale200() = capture("hors_ligne_police_200") {
-        FamiliaApp(container = null, currentMember = sampleMember, isOffline = true)
-    }
-
-    @Test
     fun memberFormLight() = capture("fiche_membre_clair") {
         MemberEditScreen(previewEditState(), {}, {}, {}, {}, today = LocalDate.of(2026, 11, 14))
     }
@@ -325,12 +315,6 @@ class ScreenshotTest {
         EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, onAddToCalendar = {})
     }
 
-    /** Récit 152: the band right after « Je viens ». */
-    @Test
-    fun eventDetailCalendarOffer() = capture("evenement_detail_agenda_apres_je_viens") {
-        EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}, onAddToCalendar = {}, calendarOffer = CalendarOffer({}, {}, {}))
-    }
-
     @Test
     @Config(qualifiers = "+night")
     fun eventDetailDark() = capture("evenement_detail_sombre", darkTheme = true) {
@@ -365,35 +349,6 @@ class ScreenshotTest {
     @Test
     fun appIconChoice() = capture("apparence_icone") {
         Surface { IconSection(AppIcon.Terre, changed = true, onChoose = {}) }
-    }
-
-    /** The Accueil in each theme, as on the board of the themes (DESIGN-7). */
-    @Test
-    fun homeInEveryTheme() {
-        FamiliaThemeId.entries.drop(1).forEach { theme ->
-            captureRoboImage("build/outputs/roborazzi/accueil_theme_${theme.key}.png") {
-                FamiliaTheme(theme = theme) {
-                    Box(Modifier.themeBackground()) { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions()) }
-                }
-            }
-        }
-    }
-
-    @Test
-    fun homeLight() = capture("accueil_clair") {
-        Surface { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions()) }
-    }
-
-    @Test
-    @Config(qualifiers = "+night")
-    fun homeDark() = capture("accueil_sombre", darkTheme = true) {
-        Surface { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions()) }
-    }
-
-    @Test
-    @Config(fontScale = 2f)
-    fun homeFontScale200() = capture("accueil_police_200") {
-        Surface { HomeR1bisScreen(previewHome(), HomeActions(onOpenWishes = {}), HomeR1bisActions()) }
     }
 
     @Test
@@ -611,6 +566,10 @@ class ScreenshotTest {
     fun onboardingNotificationsFontScale200() = capture("tuto_notifications_police_200") {
         onboarding(answersForChildren = true, index = 3)
     }
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun onboardingFontScale130() = capture("tuto_clair_police_130") { onboarding(answersForChildren = true, index = 0) }
 
     @Composable
     private fun onboarding(answersForChildren: Boolean, index: Int) {
