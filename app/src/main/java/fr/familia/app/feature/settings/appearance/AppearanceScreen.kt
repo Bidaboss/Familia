@@ -112,9 +112,14 @@ fun AppearanceScreen(
                         )
                     }
                     FormHint(stringResource(R.string.appearance_extent_help))
-                    ThemeGallery(current, today, onChoose)
+                    // A photo chosen while « Contraste fort » is on would change nothing on screen (retour
+                    // d'essai du 19/12, « le fond d'écran ne se charge pas »): choosing it turns it off.
+                    ThemeGallery(current, today) { choice ->
+                        onChoose(choice)
+                        if (highContrast) onHighContrast(false)
+                    }
                     FormHint(stringResource(R.string.appearance_theme_help))
-                    CurrentPhotoLine(current, today)
+                    CurrentPhotoLine(current, today, highContrast)
                     HighContrastRow(highContrast, onHighContrast)
                     PhotoCredits()
                 }
