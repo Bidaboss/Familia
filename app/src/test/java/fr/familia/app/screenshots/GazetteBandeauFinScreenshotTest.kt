@@ -1,16 +1,8 @@
 package fr.familia.app.screenshots
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.dp
 import com.github.takahirom.roborazzi.captureRoboImage
 import fr.familia.app.core.album.AlbumPhoto
 import fr.familia.app.core.data.GazetteLastComment
@@ -32,9 +24,9 @@ import fr.familia.app.feature.feed.AlbumFeedCard
 import fr.familia.app.feature.feed.EventFeedCard
 import fr.familia.app.feature.feed.FeedAlbum
 import fr.familia.app.feature.feed.FeedContext
+import fr.familia.app.feature.feed.FeedList
+import fr.familia.app.feature.feed.FeedState
 import fr.familia.app.feature.feed.FeedSocialEnv
-import fr.familia.app.feature.feed.GazetteTileGap
-import fr.familia.app.feature.feed.LocalFeedSocialEnv
 import fr.familia.app.feature.feed.PollFeedCard
 import fr.familia.app.feature.feed.PostFeedCard
 import fr.familia.app.feature.feed.RecipeFeedCard
@@ -94,10 +86,7 @@ class GazetteBandeauFinScreenshotTest {
         captureRoboImage("build/outputs/roborazzi/$name.png") {
             FamiliaTheme(darkTheme = false) {
                 val density = LocalDensity.current
-                CompositionLocalProvider(
-                    LocalDensity provides Density(density.density, scale),
-                    LocalFeedSocialEnv provides FeedSocialEnv(Threads, null, me, false),
-                ) {
+                CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
                     val context = FeedContext(me, family, today, false)
                     val word = GazettePost("p1", "a", "Camille", "Premier bain de mer de l'hiver, l'eau était à 12 degrés et personne n'a reculé.", createdAt = at(18, 12))
                     val photos = GazettePost("p2", "b", "Noé", "Le sapin est prêt", photoIds = listOf("x1", "x2", "x3"), createdAt = at(17, 40))
@@ -112,21 +101,28 @@ class GazetteBandeauFinScreenshotTest {
                         .copy(question = "Galette des rois : quel dimanche ?", authorName = "Théo", createdAt = at(11, 20))
                     val recipe = Recipe("r1", "Tarte aux pommes", "Mamie", null, 6, "", "", emptyList(), "a", "Camille", at(10, 2), minutes = 45)
                     val whoIsIt = WhoIsItPost("w1", "b", "Noé", "Un mariage, au printemps", at(9, 30), revealAt = Instant.parse("2099-12-05T10:00:00Z"))
-                    Column(
-                        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(GazetteTileGap),
-                    ) {
-                        PostFeedCard(word, posts = null).Content(context)
-                        PostFeedCard(photos, posts = null).Content(context)
-                        EventFeedCard(event, canAnswer = true, rsvps = FakeRsvps(), comments = null).Content(context)
-                        AlbumFeedCard(album, today, albumPhotos).Content(context)
-                        WishesFeedCard(wishes).Content(context)
-                        PollFeedCard(dates, FakePolls(listOf(dates))).Content(context)
-                        RecipeFeedCard(recipe, FakeRecipes(), null).Content(context)
-                        WhoIsItFeedCard(whoIsIt).Content(context)
-                        // A tile made by Familia keeps its light band (rule 3).
-                        YearTileFeedCard(2026).Content(context)
-                    }
+                    // Through FeedList, as in the app: the foot J'aime / Commenter under each tile (récit 157).
+                    val state = FeedState(
+                        cards = listOf(
+                            PostFeedCard(word, posts = null),
+                            PostFeedCard(photos, posts = null),
+                            EventFeedCard(event, canAnswer = true, rsvps = FakeRsvps(), comments = null),
+                            AlbumFeedCard(album, today, albumPhotos),
+                            WishesFeedCard(wishes),
+                            PollFeedCard(dates, FakePolls(listOf(dates))),
+                            RecipeFeedCard(recipe, FakeRecipes(), null),
+                            WhoIsItFeedCard(whoIsIt),
+                            // A tile made by Familia keeps its light band (rule 3).
+                            YearTileFeedCard(2026),
+                        ),
+                        context = context,
+                        unseen = 0,
+                        canLoadMore = false,
+                        onMore = {},
+                        onSeen = {},
+                        social = FeedSocialEnv(Threads, null, me, false),
+                    )
+                    FeedList(state, onPublish = {})
                 }
             }
         }
