@@ -1,5 +1,8 @@
 package fr.familia.app.feature.trips.detail
 
+import fr.familia.app.core.ui.KeptWords
+import fr.familia.app.core.ui.WordsBeside
+import androidx.compose.ui.text.style.LineBreak
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
@@ -366,35 +369,41 @@ private fun MenuGroupTitle(text: String) {
     )
 }
 
-/** « Le voyage commence » and « Le voyage se termine » (F2 §1): a 48 dp round on the line, the text, the day in capitals. */
+/**
+ * « Le voyage commence » and « Le voyage se termine » (F2 §1): a 48 dp round on the line, the text, the
+ * day in capitals. The [trailing] pill goes under the words when it would break one (« commenc / e »,
+ * audit design 19/12, AUDIT-1).
+ */
 @Composable
 private fun EndRow(text: String, day: LocalDate, icon: ImageVector, round: Color, trailing: @Composable () -> Unit, headingText: String? = null) {
     val spokenDay = frenchDate(day, "EEEE d MMMM yyyy")
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(
-            Modifier
-                .weight(1f)
-                .semantics(mergeDescendants = true) {
+    val dayText = frenchDate(day, "EEE d MMMM yyyy").uppercase(java.util.Locale.FRANCE)
+    val textStyle = MaterialTheme.typography.titleMedium.copy(fontSize = FamSize.Lead, fontWeight = FontWeight.Bold, lineBreak = LineBreak.Heading)
+    val dayStyle = MaterialTheme.typography.labelMedium.copy(fontSize = FamSize.Note, letterSpacing = 0.3.sp, fontWeight = FontWeight.ExtraBold, lineBreak = LineBreak.Heading)
+    WordsBeside(
+        words = listOf(KeptWords(text, textStyle), KeptWords(dayText, dayStyle)),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        lead = ROUND_SIZE + 12.dp,
+        stackedIndent = ROUND_SIZE + 12.dp,
+        stackedGap = 4.dp,
+        start = {
+            Row(
+                Modifier.semantics(mergeDescendants = true) {
                     contentDescription = listOfNotNull(headingText, text, spokenDay).joinToString(", ")
                     if (headingText != null) heading()
                 },
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Box(Modifier.size(ROUND_SIZE).clip(CircleShape).background(round), contentAlignment = Alignment.Center) {
-                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Box(Modifier.size(ROUND_SIZE).clip(CircleShape).background(round), contentAlignment = Alignment.Center) {
+                    Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
+                }
+                Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                    Text(text, style = textStyle, color = Ink)
+                    Text(dayText, style = dayStyle, color = InkSoft)
+                }
             }
-            Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(text, style = MaterialTheme.typography.titleMedium.copy(fontSize = FamSize.Lead), fontWeight = FontWeight.Bold, color = Ink)
-                Text(
-                    frenchDate(day, "EEE d MMMM yyyy").uppercase(java.util.Locale.FRANCE),
-                    style = MaterialTheme.typography.labelMedium.copy(fontSize = FamSize.Note, letterSpacing = 0.3.sp),
-                    fontWeight = FontWeight.ExtraBold,
-                    color = InkSoft,
-                )
-            }
-        }
-        trailing()
-    }
+        },
+    ) { trailing() }
 }
 
 /**
