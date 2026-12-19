@@ -3867,6 +3867,11 @@
     <string name="who_is_it_locked_today">🔒 Dévoilé aujourd’hui à %1$s</string>
     <string name="who_is_it_locked_tomorrow">🔒 Dévoilé demain à %1$s</string>
     <string name="who_is_it_revealed">✅ Dévoilé !</string>
+    <plurals name="feed_who_is_it_answered">
+        <item quantity="one">%1$d personne a répondu</item>
+        <item quantity="many">%1$d personnes ont répondu</item>
+        <item quantity="other">%1$d personnes ont répondu</item>
+    </plurals>
     <plurals name="who_is_it_answered_count">
         <item quantity="one">%1$d sur %2$d a répondu</item>
         <item quantity="many">%1$d sur %2$d ont répondu</item>
