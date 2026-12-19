@@ -120,12 +120,13 @@ class AccountActions(
  * version waits, a yellow dot at its top right (maquette mise-a-jour v2, B); the target stays the photo.
  */
 @Composable
-fun AccountButton(
-    member: Member,
-    onClick: () -> Unit,
-    /** Secret 2 (récit 159 ter), on the Accueil only: a long press makes my photo do a barrel roll. */
-    secretRoll: Boolean = false,
-) {
+fun AccountButton(member: Member, onClick: () -> Unit) {
+    AccountButton(member, secretRoll = false, onClick = onClick)
+}
+
+/** The same; [secretRoll] (récit 159 ter, secret 2), on the Accueil only: a long press makes my photo do a barrel roll. */
+@Composable
+fun AccountButton(member: Member, secretRoll: Boolean, onClick: () -> Unit) {
     val update = LocalUpdateOffer.current
     // While the update downloads in the background, a green ring that fills up takes the place of the dot (C bis).
     val updater = LocalInAppUpdater.current
