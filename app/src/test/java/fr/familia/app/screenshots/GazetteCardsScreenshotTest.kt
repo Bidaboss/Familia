@@ -56,7 +56,8 @@ import java.time.LocalTime
 
 /**
  * Les cartes de la gazette mises au prototype (retour du 26/11): the top on two lines, the day mark
- * in its orange pill, « ❤️ Tu as réagi », « 💬 3 Commenter », « ❤️😂 Toi et Noé » and the 2 last comments.
+ * in its orange pill; since the récit 157 the common foot: the last comment, « ❤️😂 Toi et Noé · 3 commentaires »,
+ * then « ❤️ J'aime » filled and « 💬 ✓ Commenter » (I commented).
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

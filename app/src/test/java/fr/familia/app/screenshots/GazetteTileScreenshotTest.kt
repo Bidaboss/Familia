@@ -20,7 +20,9 @@ import fr.familia.app.feature.feed.GazetteBand
 import fr.familia.app.feature.feed.GazetteBody
 import fr.familia.app.feature.feed.GazetteLightBand
 import fr.familia.app.feature.feed.GazetteMemberBand
-import fr.familia.app.feature.feed.GazetteMemberFoot
+import fr.familia.app.feature.feed.FamSocialFoot
+import fr.familia.app.feature.feed.FootComments
+import fr.familia.app.feature.feed.FootState
 import fr.familia.app.feature.feed.GazetteTile
 import fr.familia.app.feature.feed.GazetteTileGap
 import org.junit.Test
@@ -49,10 +51,9 @@ class GazetteTileScreenshotTest {
                 band = { GazetteMemberBand(null, "Camille", "a écrit · il y a 2 h", "✍️") },
                 onOpen = {},
                 foot = {
-                    GazetteMemberFoot(
-                        mine = null, likeLabel = "J'aime", spoken = "J'aime", readOnly = false, comment = {},
-                        reactions = listOf("❤️", "😮"), reactionCount = 4, commentCount = 2,
-                        onLike = {}, onChoose = {}, onWho = {},
+                    FamSocialFoot(
+                        FootState(null, false, listOf("❤️", "😮"), "Noé et 3 autres", 4, 2, FootComments.Open, readOnly = false),
+                        onReact = {}, onComment = {}, onWho = {}, onComments = {},
                     )
                 },
             ) { GazetteBody { Text("Premier bain de mer de l'hiver, l'eau était à 12 degrés et personne n'a reculé.") } }

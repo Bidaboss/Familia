@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -209,9 +208,7 @@ class StoryFeedCard(val trip: Trip, val shown: StoryShown, override val at: Inst
                     val social = LocalFeedCardSocial.current
                     val env = LocalFeedSocialEnv.current
                     if (social != null && env != null) {
-                        CompositionLocalProvider(LocalFeedBarPill provides ActPill) {
-                            FeedSocialBar(social, env, onOpen = { open = true }, onDetail = LocalFeedCardDetail.current)
-                        }
+                        FeedSocialBar(social, env, onOpen = { open = true }, onDetail = LocalFeedCardDetail.current)
                     }
                 },
             )
@@ -236,7 +233,6 @@ private val StickerInk = Color(0xFF3B2412)
 private val RingFrom = Color(0xFFE8743B)
 private val RingMid = Color(0xFFD9487A)
 private val RingSeen = Color(0xFFC9D3DA)
-private val ActPill = Color(0xFFF6EFE4)
 
 /** « JOUR 3 · PORT-BLEU », « JOUR 3 » without a step that day. */
 fun storySticker(dayLabel: String, place: String?): String =

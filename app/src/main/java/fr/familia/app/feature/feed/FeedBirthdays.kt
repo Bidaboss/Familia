@@ -108,6 +108,7 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
             border = BorderStroke(1.5.dp, FeedTone.Peach.bar),
             modifier = Modifier.fillMaxWidth(),
         ) {
+            Column {
             Box(Modifier.clickable(onClick = open)) {
                 Confetti(Modifier.matchParentSize())
                 Column(
@@ -151,6 +152,9 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
                         }
                     }
                 }
+            }
+            // Le pied commun J'aime et Commenter (DESIGN-3 du 19/12, récit 157), on its thread.
+            FeedCardSocial(open)
             }
         }
     }

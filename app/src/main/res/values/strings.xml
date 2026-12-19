@@ -4439,7 +4439,10 @@
     </plurals>
     <!-- Les six réactions de la gazette (maquette tuiles-reactions-v1, 04/12) -->
     <string name="feed_who_reacted_title">Qui a réagi</string>
-    <string name="feed_social_reacted">Tu as réagi</string>
+    <string name="feed_comment_done">Déjà commenté</string>
+    <string name="feed_comment_closed">Désactivé, réponds d’abord</string>
+    <string name="feed_comments_answer_first">Réponds d’abord</string>
+    <string name="feed_comments_open">Ouvrir les commentaires</string>
     <string name="feed_social_reacted_spoken">Ta réaction : %1$s. Touche pour la retirer</string>
     <string name="feed_reaction_heart">Cœur</string>
     <string name="feed_reaction_laugh">Rire</string>

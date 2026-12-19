@@ -46,6 +46,15 @@ enum class Picto(
     Sun("☀️", R.drawable.picto_soleil),
     Camera("📷", R.drawable.picto_appareil_photo),
     Pin("📍", R.drawable.picto_epingle),
+    // J'aime and Commenter of the gazette (récit 157): the six reactions, the bubble and the lock.
+    Heart("❤️", R.drawable.picto_coeur),
+    Laugh("😂", R.drawable.picto_rire),
+    Clap("👏", R.drawable.picto_bravo),
+    Wow("😮", R.drawable.picto_waouh),
+    Sad("😢", R.drawable.picto_triste),
+    Party("🎉", R.drawable.picto_fete),
+    Speech("💬", R.drawable.picto_bulle),
+    Lock("🔒", R.drawable.picto_cadenas),
     ;
 
     companion object {
