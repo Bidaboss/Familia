@@ -193,7 +193,7 @@ class PostFeedCard(
         }
         val onMenu: (() -> Unit)? = if (canEdit || canRemove) ({ menu = true }) else null
         if (!dark) {
-            // The « ticket » v2 (spec-tuiles-gazette-v2, 04/12): the terracotta band, the photos full width, the text in serif.
+            // The « ticket » v2 (spec-tuiles-gazette-v2, 04/12) with the thin band (AUDIT-2, 19/12): the text in serif, then the photos full width.
             val author = context.member(post.authorId)
             val hasBody = post.text.isNotBlank() || post.videoIds.isNotEmpty() || post.place != null
             GazetteMemberTicket(
@@ -203,7 +203,7 @@ class PostFeedCard(
                 emoji = postEmoji(post),
                 onOpen = LocalFeedCardDetail.current,
                 onMenu = onMenu,
-                top = if (post.photoIds.isNotEmpty()) ({ GazetteMosaic(post.photoIds.map(post::photoPath)) }) else null,
+                photos = if (post.photoIds.isNotEmpty()) ({ GazetteMosaic(post.photoIds.map(post::photoPath)) }) else null,
                 content = if (!hasBody) null else ({
                     if (post.videoIds.isNotEmpty()) PostVideos(post)
                     if (post.text.isNotBlank()) {

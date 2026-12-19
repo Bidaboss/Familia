@@ -14,7 +14,10 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.BuildConfig
 import fr.familia.app.R
+import fr.familia.app.core.crash.PendingCrashStore
+import fr.familia.app.core.crash.pendingCrash
 import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.model.Feedback
 import fr.familia.app.core.model.FeedbackContext
 import fr.familia.app.core.model.FeedbackOrigin
@@ -31,6 +34,9 @@ data class FeedbackFormDestination(val origin: String = FeedbackOrigin.Family.ke
 /** « Retours », opened from Administration by the admin principal. */
 @Serializable
 data object FeedbackListDestination
+
+/** The screen named in « Plantages » for a request that did not go. */
+private const val FEEDBACK_REPORT_SCREEN = "Une idée ? Un souci ? (envoi)"
 
 /** « Mes demandes »: what one sent, and the answers. */
 @Serializable
@@ -67,8 +73,11 @@ fun FeedbackFormRoute(
     val viewModel: FeedbackFormViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                // A screenshot needs Storage; without it the form only takes the text.
-                val encode: (suspend (String) -> ByteArray)? = container?.photoStorage?.let {
+                // A screenshot needs Storage; without it the form only takes the text. Another family
+                // keeps its feedback folder closed in storage.rules (families/{fid}/feedback): no
+                // button there, rather than a picture that can never go.
+                val inFamilyOfToday = container?.openFamilyId == FamilyRoot.ROOT_FAMILY
+                val encode: (suspend (String) -> ByteArray)? = container?.photoStorage?.takeIf { inFamilyOfToday }?.let {
                     val encoder = PhotoEncoder(appContext)
                     val toJpeg: suspend (String) -> ByteArray = { uri ->
                         encoder.encodeSingle(
@@ -80,7 +89,18 @@ fun FeedbackFormRoute(
                     }
                     toJpeg
                 }
-                FeedbackFormViewModel(container?.feedbackRepository, currentMember, feedbackContext(origin), createSavedStateHandle(), encode)
+                // The reason of a send that did not go (or of a screenshot left out) goes to « Plantages ».
+                val report: (Throwable) -> Unit = { error ->
+                    PendingCrashStore(appContext).add(pendingCrash(error, FEEDBACK_REPORT_SCREEN, System.currentTimeMillis()))
+                }
+                FeedbackFormViewModel(
+                    container?.feedbackRepository,
+                    currentMember,
+                    feedbackContext(origin),
+                    createSavedStateHandle(),
+                    encode,
+                    onFailure = report,
+                )
             }
         },
     )

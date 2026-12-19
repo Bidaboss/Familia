@@ -75,7 +75,9 @@ class FeedTilesTest {
         val photos = (1..23).map { AlbumPhoto("events/e1", "b", "Noé", it, Instant.parse("2026-12-04T18:54:00Z")) }
         compose.setContent { FamiliaTheme { AlbumFeedCard(album, LocalDate.of(2026, 12, 4), photos).Content(context) } }
         compose.onNodeWithText("Noé").assertIsDisplayed()
-        compose.onNodeWithText("Album · Repas de fête · 19\u00A0h\u00A054").assertIsDisplayed()
+        // AUDIT-2 (19/12): the name of the album once, under the band; the band says what was done and when.
+        compose.onNodeWithText("a ajouté 23\u00A0photos à l’album · 19\u00A0h\u00A054").assertIsDisplayed()
+        compose.onNodeWithContentDescription("Noé a ajouté 23\u00A0photos à l’album, 19\u00A0h\u00A054").assertIsDisplayed()
         compose.onNodeWithText("Repas de fête").assertIsDisplayed()
         compose.onNodeWithText("23\u00A0photos ajoutées").assertIsDisplayed()
         compose.onNodeWithContentDescription("23\u00A0photos").assertIsDisplayed()
