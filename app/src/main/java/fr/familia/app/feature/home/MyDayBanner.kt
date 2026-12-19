@@ -252,7 +252,8 @@ private fun BannerRow(line: MyDayLine) {
                     }
                 }
             }
-            RsvpChoices(null, onChoose = onAnswer, modifier = Modifier.padding(start = 40.dp, top = 4.dp), who = line.title)
+            // AUDIT-3 (19/12): the track on the whole width of the banner, under the line.
+            RsvpChoices(null, onChoose = onAnswer, modifier = Modifier.padding(top = 6.dp), who = line.title)
         }
         return
     }

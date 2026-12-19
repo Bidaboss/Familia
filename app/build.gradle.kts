@@ -123,6 +123,14 @@ android {
         // Robolectric renders Compose screens on the JVM for the screenshot tests.
         unitTests.isIncludeAndroidResources = true
     }
+    // The native code is compressed in the APK (récit 160, 20/12): the face model of the grimaces
+    // brings 14 MB of native code for the two processors, 6 MB once compressed. Android unpacks it
+    // at install, so the APK the family downloads stays small (the Mapbox globe shrinks the same way).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
     lint {
         warningsAsErrors = false
         abortOnError = true
@@ -166,6 +174,9 @@ dependencies {
     implementation(libs.media3.database)
     // A video is sent in the background, again from where it stopped after a cut (récit 120).
     implementation(libs.androidx.work.runtime)
+    // The grimaces on the photos (récit 160): faces found on the phone, offline. The model is built
+    // into the APK (not the Google Play services version), so it works on every phone of the family.
+    implementation(libs.mlkit.face.detection)
     // The globe of the trip (récit 94, essai du SDK): the map view of Mapbox, its public token in the release build only.
     implementation("com.mapbox.maps:android:11.35.2")
     debugImplementation(libs.androidx.compose.ui.tooling)

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grimaces sur les photos (récit 160) : chapeau de fête. Dessin maison, maquette grimaces-FIGE-v2 (boîte 100 × 100). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <path android:pathData="M50,14 L78,94 L22,94 Z" android:fillColor="#2F7A4E" android:strokeColor="#173D27" android:strokeWidth="3.5" android:strokeLineJoin="round" />
+    <path android:pathData="M41,40 L59,40 M34,60 L66,60 M28,79 L72,79" android:strokeColor="#F5C518" android:strokeWidth="7" android:strokeLineCap="round" />
+    <path android:pathData="M40,13 a10,10 0 1,0 20,0 a10,10 0 1,0 -20,0 Z" android:fillColor="#E5322D" android:strokeColor="#6E1210" android:strokeWidth="3" />
+    <path android:pathData="M18,95 Q50,102 82,95" android:strokeColor="#173D27" android:strokeWidth="5" android:strokeLineCap="round" />
+</vector>

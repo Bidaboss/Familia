@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grimaces sur les photos (récit 160) : oreilles de lapin. Dessin maison, maquette grimaces-FIGE-v2 (boîte 100 × 100). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="100dp"
+    android:height="100dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+    <group android:rotation="-10" android:pivotX="34" android:pivotY="48">
+        <path android:pathData="M21,48 a13,44 0 1,0 26,0 a13,44 0 1,0 -26,0 Z" android:fillColor="#FFF8EE" android:strokeColor="#6E5A48" android:strokeWidth="3.5" />
+    </group>
+    <group android:rotation="-10" android:pivotX="34" android:pivotY="50">
+        <path android:pathData="M28,50 a6,32 0 1,0 12,0 a6,32 0 1,0 -12,0 Z" android:fillColor="#F6B8C8" />
+    </group>
+    <group android:rotation="10" android:pivotX="66" android:pivotY="48">
+        <path android:pathData="M53,48 a13,44 0 1,0 26,0 a13,44 0 1,0 -26,0 Z" android:fillColor="#FFF8EE" android:strokeColor="#6E5A48" android:strokeWidth="3.5" />
+    </group>
+    <group android:rotation="10" android:pivotX="66" android:pivotY="50">
+        <path android:pathData="M60,50 a6,32 0 1,0 12,0 a6,32 0 1,0 -12,0 Z" android:fillColor="#F6B8C8" />
+    </group>
+</vector>
