@@ -29,6 +29,7 @@ import fr.familia.app.feature.gifts.LocalLinkImages
 import fr.familia.app.feature.gifts.share.SharedWish
 import fr.familia.app.feature.gifts.share.sharedWish
 import fr.familia.app.feature.feed.publish.sharedPhotos
+import fr.familia.app.feature.feed.publish.sharedVideos
 import fr.familia.app.feature.auth.SessionRoute
 import fr.familia.app.feature.feed.GazetteThreadRequest
 import fr.familia.app.feature.home.TodayOpenRequest
