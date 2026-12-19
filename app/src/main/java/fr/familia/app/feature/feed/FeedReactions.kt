@@ -168,7 +168,8 @@ fun ReactionPickerPill(mine: String?, onPick: (String) -> Unit) {
                         selected = chosen
                     },
             ) {
-                Text(reaction, fontSize = FamSize.Display)
+                // The same picto on every phone (récit 128, rule 19 of the récit 157).
+                fr.familia.app.core.ui.ModuleEmoji(reaction, FamSize.Display)
             }
         }
     }
@@ -188,7 +189,7 @@ private fun EmojiPile(emojis: List<String>) {
                     .background(Color.White)
                     .border(1.5.dp, ReactionEdge, CircleShape),
             ) {
-                Text(emoji, fontSize = FamSize.Text)
+                fr.familia.app.core.ui.ModuleEmoji(emoji, FamSize.Text)
             }
         }
     }

@@ -280,9 +280,6 @@ private val GLASS_CORNER = FamRadius.Large
  */
 data class FeedCream(val background: Color, val strip: Color, val pill: Color)
 
-/** The pill drawn behind J'aime and Commenter in a [FeedCream] card; null elsewhere. */
-val LocalFeedBarPill = staticCompositionLocalOf<Color?> { null }
-
 private val CREAM_STRIP = 8.dp
 
 /**
@@ -307,7 +304,6 @@ private fun CreamCard(
     MaterialTheme(colorScheme = scheme, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes) {
         CompositionLocalProvider(
             androidx.compose.material3.LocalContentColor provides GlassInk,
-            LocalFeedBarPill provides cream.pill,
         ) {
             Column(
                 modifier

@@ -68,6 +68,18 @@ object Fam {
     /** The thin edge of a floating cream pill (the reactions of the gazette, 04/12). Never text. */
     val Filet = Color(0xFFE4D3B8)
 
+    /** « Déjà fait » on J'aime and Commenter (récit 157): the button I already used. Its text is [FaitEncre]. */
+    val Fait = Color(0xFFF6DDCC)
+
+    /** The edge of a [Fait] button, 1.5 dp: 4:1 on the cream, so the state never hangs on the tint alone. */
+    val FaitTrait = Color(0xFFB5653F)
+
+    /** The text of a [Fait] button: 5.4:1 on it. */
+    val FaitEncre = Color(0xFF8E4322)
+
+    /** J'aime or Commenter under the finger (with the ripple). Never text. */
+    val FaitAppui = Color(0xFFEBCDB8)
+
     /** The border of a field: 3.1:1 is enough for a stroke. Never text. */
     val Edge = Color(0xFF9C8B7D)
 

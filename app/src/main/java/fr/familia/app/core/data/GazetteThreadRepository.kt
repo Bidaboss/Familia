@@ -43,8 +43,13 @@ data class GazetteThread(
     val reactions: Map<String, String> = emptyMap(),
     val commentCount: Int = 0,
     val last: List<GazetteLastComment> = emptyList(),
+    /** Who wrote at least one comment still there (récit 157), kept by the server, events and recipes too. */
+    val commenterIds: Set<String> = emptySet(),
 ) {
     fun reactionOf(memberId: String): String? = reactions[memberId]
+
+    /** « Déjà commenté »: the server's list, or one of the latest comments shown, while it catches up. */
+    fun commentedBy(memberId: String): Boolean = memberId in commenterIds || last.any { it.authorId == memberId }
 }
 
 /** The thread of a card: its key with « / » turned into « : » (the rules read its kind there). */
@@ -97,5 +102,6 @@ internal fun DocumentSnapshot.toThread(): GazetteThread {
             at = (row["createdAt"] as? Timestamp)?.toDate()?.toInstant(),
         )
     }
-    return GazetteThread(reactions, (getLong("commentCount") ?: 0L).toInt(), last)
+    val commenterIds = (get("commenterIds") as? List<*>).orEmpty().filterIsInstance<String>().toSet()
+    return GazetteThread(reactions, (getLong("commentCount") ?: 0L).toInt(), last, commenterIds)
 }

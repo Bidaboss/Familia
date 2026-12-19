@@ -6,11 +6,9 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.Modifier
 import fr.familia.app.core.theme.FamiliaTheme
@@ -25,8 +23,7 @@ import org.robolectric.annotation.GraphicsMode
 
 /**
  * The socle of the tiles « ticket » v2 (spec-tuiles-gazette-v2): the band grows with the font, the
- * yellow label stays whole, the foot keeps its icons with a large font, the pill opens who reacted,
- * dark mode takes the brown body. Fictional names only.
+ * yellow label stays whole, the tile stays cream. The foot: FamSocialFootTest. Fictional names only.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -37,63 +34,8 @@ class GazetteTileTest {
     val compose = createComposeRule()
 
     @Test
-    fun `the pill says the two first reactions, their count and the comments`() {
-        assertEquals("❤️😮 4 · 💬 2", gazetteReactionsText(listOf("❤️", "😮", "😂"), 4, 2))
-        assertEquals("❤️ 1", gazetteReactionsText(listOf("❤️"), 1, 0))
-        assertEquals("💬 3", gazetteReactionsText(emptyList(), 0, 3))
-        assertEquals("", gazetteReactionsText(emptyList(), 0, 0))
-    }
-
-    @Test
     fun `a pastel stays the same for a member`() {
         assertEquals(gazettePastel("m1"), gazettePastel("m1"))
-    }
-
-    private fun foot(scale: Float, onWho: () -> Unit = {}, onLike: () -> Unit = {}) {
-        compose.setContent {
-            FamiliaTheme {
-                val density = LocalDensity.current
-                CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
-                    GazetteTile(
-                        band = { GazetteMemberBand(null, "Camille", "a écrit · il y a 2 h", "✍️") },
-                        onOpen = {},
-                        foot = {
-                            GazetteMemberFoot(
-                                mine = null, likeLabel = "J’aime", spoken = "J’aime", readOnly = false, comment = {},
-                                reactions = listOf("❤️", "😮"), reactionCount = 4, commentCount = 2,
-                                onLike = onLike, onChoose = {}, onWho = onWho,
-                            )
-                        },
-                    ) { GazetteBody { Text("Premier bain de mer") } }
-                }
-            }
-        }
-    }
-
-    @Test
-    fun `the foot says J aime and Commenter at the normal font`() {
-        foot(1f)
-        compose.onNodeWithText("J’aime", useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithText("Commenter", useUnmergedTree = true).assertIsDisplayed()
-    }
-
-    @Test
-    fun `at 130 percent the foot keeps its icons, their names stay spoken`() {
-        foot(1.3f)
-        assertEquals(0, compose.onAllNodesWithText("Commenter", useUnmergedTree = true).fetchSemanticsNodes().size)
-        compose.onNodeWithContentDescription("Commenter").assertIsDisplayed()
-        compose.onNodeWithContentDescription("J’aime").assertIsDisplayed()
-    }
-
-    @Test
-    fun `the pill opens who reacted, J aime gives a reaction`() {
-        var who = 0
-        var likes = 0
-        foot(1f, onWho = { who++ }, onLike = { likes++ })
-        compose.onNodeWithContentDescription("❤️😮 4 · 💬 2. Qui a réagi").performClick()
-        compose.onNodeWithContentDescription("J’aime").performClick()
-        assertEquals(1, who)
-        assertEquals(1, likes)
     }
 
     @Test
@@ -166,7 +108,8 @@ class GazetteTileTest {
         compose.onNodeWithText("a publié un mot · 18\u00A0h\u00A012").assertIsDisplayed()
         compose.onNodeWithText("Premier bain de mer").assertIsDisplayed()
         compose.onNodeWithText("Noé Trop beau !", useUnmergedTree = true).assertIsDisplayed()
-        compose.onNodeWithContentDescription("❤️ 1 · 💬 1. Qui a réagi").assertIsDisplayed()
+        compose.onNodeWithContentDescription("1 réaction, Qui a réagi").assertIsDisplayed()
+        compose.onNodeWithContentDescription("1 commentaire, Ouvrir les commentaires").assertIsDisplayed()
     }
 
     @Test

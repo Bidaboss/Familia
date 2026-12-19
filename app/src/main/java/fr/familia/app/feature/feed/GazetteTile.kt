@@ -396,156 +396,6 @@ fun GazetteActionFoot(
 }
 
 /**
- * « 💬 2 · ❤️😮 4 »: the pill of the foot of a member's tile (spec §6), the two first reactions and
- * their count, then the comments. Empty when nobody reacted nor commented.
- */
-internal fun gazetteReactionsText(reactions: List<String>, reactionCount: Int, commentCount: Int): String = buildList {
-    if (reactionCount > 0) add(reactions.take(2).joinToString("") + " " + reactionCount)
-    if (commentCount > 0) add("💬 $commentCount")
-}.joinToString(" · ")
-
-/**
- * The foot of a member's tile (spec §6): « ♡ J'aime » and « 💬 Commenter » on the left, the cream
- * pill « ❤️😮 4 · 💬 2 » on the right, 40 high in a touch of 56 that opens « Qui a réagi ». On a
- * narrow screen or with a large font, the words go and the icons stay. A long press on J'aime chooses
- * among the six reactions.
- */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-internal fun GazetteMemberFoot(
-    mine: String?,
-    likeLabel: String,
-    spoken: String,
-    readOnly: Boolean,
-    /** Opens the field or the comments; null: the tile takes no comment. */
-    comment: (() -> Unit)?,
-    reactions: List<String>,
-    reactionCount: Int,
-    commentCount: Int,
-    onLike: () -> Unit,
-    onChoose: () -> Unit,
-    onWho: (() -> Unit)?,
-) {
-    val palette = LocalGazettePalette.current
-    val summary = gazetteReactionsText(reactions, reactionCount, commentCount)
-    val narrow = gazetteIconsOnly()
-    val chooseLabel = stringResource(R.string.feed_social_choose)
-    val commentLabel = stringResource(R.string.feed_comment)
-    val whoTitle = stringResource(R.string.feed_who_reacted_title)
-    val style = TextStyle(fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = palette.text)
-    val summaryPill: @Composable () -> Unit = {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .heightIn(min = 56.dp)
-                .widthIn(min = 56.dp)
-                .clip(FamGazetteShapes.Pill)
-                .then(if (onWho != null) Modifier.clickable(onClickLabel = whoTitle, role = Role.Button, onClick = onWho) else Modifier)
-                .clearAndSetSemantics {
-                    contentDescription = "$summary. $whoTitle"
-                    if (onWho != null) role = Role.Button
-                },
-        ) {
-            Text(
-                summary,
-                color = palette.reactionsInk,
-                fontSize = FamSize.Note,
-                fontWeight = FontWeight.ExtraBold,
-                maxLines = 1,
-                softWrap = false,
-                modifier = Modifier
-                    .heightIn(min = 40.dp)
-                    .background(palette.reactionsPill, FamGazetteShapes.Pill)
-                    .wrapContentHeight(Alignment.CenterVertically)
-                    .padding(horizontal = 14.dp),
-            )
-        }
-    }
-    // The summary is never cut (AUDIT-25, GAZ-01): measured first, and when it has no room, the words
-    // of J'aime and Commenter go, then it takes its own line above the buttons.
-    val measurer = rememberTextMeasurer()
-    val density = LocalDensity.current
-    // The font of the screen (the theme's), as the texts are drawn.
-    val measured = LocalTextStyle.current.merge(style)
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        // The padding of the row, and a little air so that nothing touches the edge.
-        val room = maxWidth - 20.dp
-        fun widthOf(text: String, size: TextUnit) = with(density) { measurer.measure(text, measured.copy(fontSize = size), softWrap = false).size.width.toDp() }
-        val summaryWidth = if (summary.isEmpty()) 0.dp else widthOf(summary, FamSize.Note) + 28.dp
-        // A button: its emoji and 2 × 10 of padding, 56 at least (the emoji grows with the font).
-        val iconsWidth = maxOf(56.dp, widthOf(mine ?: "♡", FamSize.Title) + 20.dp) +
-            (if (comment != null) maxOf(56.dp, widthOf("💬", FamSize.Lead) + 20.dp) else 0.dp)
-        val wordsWidth = widthOf(likeLabel, FamSize.Text) + 26.dp + widthOf(mine ?: "♡", FamSize.Title) +
-            (if (comment != null) widthOf(commentLabel, FamSize.Text) + 26.dp + widthOf("💬", FamSize.Lead) else 0.dp)
-        val iconsOnly = narrow || maxOf(wordsWidth, iconsWidth) + summaryWidth > room
-        val summaryAbove = iconsWidth + summaryWidth > room
-        Column(Modifier.fillMaxWidth()) {
-            if (summaryAbove && summary.isNotEmpty()) {
-                Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp), contentAlignment = Alignment.CenterEnd) { summaryPill() }
-            }
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 56.dp)
-                    .padding(horizontal = 6.dp),
-            ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .heightIn(min = 56.dp)
-                        .widthIn(min = 56.dp)
-                        .clip(FamGazetteShapes.Button)
-                        .then(if (readOnly) Modifier else Modifier.combinedClickable(onClick = onLike, onLongClick = onChoose))
-                        .padding(horizontal = 10.dp)
-                        .clearAndSetSemantics {
-                            contentDescription = spoken
-                            if (!readOnly) {
-                                role = Role.Button
-                                customActions = listOf(CustomAccessibilityAction(chooseLabel) { onChoose(); true })
-                            }
-                        },
-                    horizontalArrangement = Arrangement.Center,
-                ) {
-                    Text(mine ?: "♡", style = style.copy(fontSize = FamSize.Title))
-                    if (!iconsOnly) {
-                        Spacer(Modifier.width(6.dp))
-                        Text(likeLabel, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-                if (comment != null) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.Center,
-                        modifier = Modifier
-                            .heightIn(min = 56.dp)
-                            .widthIn(min = 56.dp)
-                            .clip(FamGazetteShapes.Button)
-                            .clickable(role = Role.Button, onClick = comment)
-                            .padding(horizontal = 10.dp)
-                            .clearAndSetSemantics {
-                                contentDescription = commentLabel
-                                role = Role.Button
-                            },
-                    ) {
-                        Text("💬", style = style.copy(fontSize = FamSize.Lead))
-                        if (!iconsOnly) {
-                            Spacer(Modifier.width(6.dp))
-                            Text(commentLabel, style = style, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        }
-                    }
-                }
-                Spacer(Modifier.weight(1f))
-                if (summary.isNotEmpty() && !summaryAbove) summaryPill()
-            }
-        }
-    }
-}
-
-/** The foot of a member's tile: the pill of reactions on the right (spec §6). */
-private val GazetteTicketBar = FeedBarLook(pill = Fam.Sand, ink = Fam.Ink, textInk = Fam.Ink, ticket = true)
-
-/**
  * A member's publication as a « ticket » v2 (spec §3, §5, §6): the terracotta band with the avatar,
  * [name] and [subtitle], [emoji] on the right; [top] full width under it (the mosaic of an album);
  * then the cream body with [content], the last comment and the foot « ♡ J'aime · 💬 Commenter ».
@@ -572,7 +422,7 @@ fun GazetteMemberTicket(
     ) {
         top?.invoke()
         if (content != null) GazetteBody(content = content)
-        CompositionLocalProvider(LocalFeedBarLook provides GazetteTicketBar) { FeedCardSocial(onOpen) }
+        FeedCardSocial(onOpen)
     }
 }
 
@@ -684,7 +534,7 @@ fun GazetteAutoSocialTile(
         modifier = modifier,
     ) {
         GazetteBody(content = content)
-        CompositionLocalProvider(LocalFeedBarLook provides GazetteTicketBar) { FeedCardSocial(onOpen) }
+        FeedCardSocial(onOpen)
     }
 }
 

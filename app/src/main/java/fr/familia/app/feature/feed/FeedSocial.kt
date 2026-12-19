@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
@@ -23,7 +22,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -190,25 +188,6 @@ val LocalFeedSocialEnv = staticCompositionLocalOf<FeedSocialEnv?> { null }
 /** The social part of the card being drawn, set by the gazette around each card. */
 val LocalFeedCardSocial = staticCompositionLocalOf<FeedSocial?> { null }
 
-/**
- * The look of the bar in a tile of its own (tuiles photos et envies, 04/12): J'aime and Commenter as
- * two pills of [pillHeight] sharing the width, drawn in their 56 dp of touch, their text [ink]; who
- * reacted and the last comments in [textInk]. No line over the bar.
- */
-data class FeedBarLook(
-    val pill: Color,
-    val ink: Color,
-    val textInk: Color,
-    val pillHeight: androidx.compose.ui.unit.Dp = 48.dp,
-    /** A thin line over the buttons, 10 dp from them (the event, maquette tuiles-compact-v1). */
-    val divider: Boolean = false,
-    /** The foot of a « ticket » v2 tile (spec-tuiles-gazette-v2 §6): one line, the pill of reactions on the right. */
-    val ticket: Boolean = false,
-)
-
-/** The [FeedBarLook] of the tile being drawn; null: the bar of every card. */
-val LocalFeedBarLook = staticCompositionLocalOf<FeedBarLook?> { null }
-
 /** Opens the detail of the card being drawn, with all its comments; null: the card has no detail of its own. */
 val LocalFeedCardDetail = staticCompositionLocalOf<(() -> Unit)?> { null }
 
@@ -262,7 +241,6 @@ fun FeedSocialBar(
     val mine = thread.reactionOf(env.me.id)
     val scope = rememberCoroutineScope()
     val failed = stringResource(R.string.feed_social_failed)
-    var choosing by remember { mutableStateOf(false) }
     var whoLiked by remember { mutableStateOf(false) }
     // Not saved: leaving the gazette for another menu closes an unused field (l'admin, 06/12).
     var writing by remember(social.threadId) { mutableStateOf(false) }
@@ -308,204 +286,56 @@ fun FeedSocialBar(
             false
         }
     }
-    val look = LocalFeedBarLook.current
-    if (look?.ticket == true) {
-        // The tiles « ticket » v2 (spec-tuiles-gazette-v2 §5 and §6): the last comment under the
-        // content, a thin line over it; then the line of the foot and the foot itself.
-        val palette = LocalGazettePalette.current
-        Column(Modifier.fillMaxWidth()) {
-            comments.last.lastOrNull()?.let { line ->
-                Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(palette.thinRule))
-                Box(
-                    contentAlignment = Alignment.CenterStart,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 56.dp)
-                        .then(if (openComments != null) Modifier.combinedClickable(onClick = openComments) else Modifier)
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                ) {
-                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides palette.commentText) {
-                        FeedCommentText(line)
-                    }
-                }
-            }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(palette.rule))
-            Box {
-                GazetteMemberFoot(
-                    mine = mine,
-                    likeLabel = likeLabel(mine),
-                    spoken = likeSpoken(mine),
-                    readOnly = env.readOnly,
-                    comment = if (social.own != null || social.commentable) (if (canComment) ({ writing = true }) else openComments ?: {}) else null,
-                    reactions = reactionSummary(thread),
-                    reactionCount = thread.reactions.size,
-                    commentCount = comments.count,
-                    onLike = { react(if (mine == null) GazetteReactions.first() else null) },
-                    onChoose = { choosing = true },
-                    onWho = if (thread.reactions.isNotEmpty()) ({ whoLiked = true }) else openComments,
-                )
-                if (choosing) {
-                    ReactionPicker(
-                        mine = mine,
-                        onPick = { reaction ->
-                            choosing = false
-                            react(if (reaction == mine) null else reaction)
-                        },
-                        onDismiss = { choosing = false },
-                    )
-                }
-            }
-            if (writing && canComment) {
-                Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) { FeedCommentField(onSend = send, onClose = { writing = false }) }
-            }
-        }
-        if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
-        return
+    // Le pied commun (récit 157): the last comment under the content, a thin line over it; then the
+    // line of the summary and the two buttons, the same on every tile.
+    val palette = LocalGazettePalette.current
+    val memberOf = LocalFeedMember.current
+    val reactors = reactorsText(reactorsLine(thread, env.me.id, stringResource(R.string.feed_reactors_you), memberOf))
+    val footComments = when {
+        social.own == null && !social.commentable -> FootComments.None
+        !open -> FootComments.Closed
+        else -> FootComments.Open
     }
-    val ink = look?.ink ?: BarInk
-    val textInk = look?.textInk ?: BarInk
-    val style = if (look != null) BarStyle.copy(fontSize = FamSize.Body) else BarStyle
-    val pillHeight = look?.pillHeight ?: BAR_PILL
-    // In a tile of its own, J'aime and Commenter share the width and the text under them takes its ink.
-    fun Modifier.wide(scope: androidx.compose.foundation.layout.RowScope): Modifier = if (look != null) with(scope) { this@wide.weight(1f) } else this
-    androidx.compose.runtime.CompositionLocalProvider(
-        androidx.compose.material3.LocalContentColor provides (if (look != null) textInk else androidx.compose.material3.LocalContentColor.current),
-    ) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        if (look == null || look.divider) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        if (look?.divider == true) Spacer(Modifier.height(4.dp))
-        // J'aime and Commenter on one line; who reacted under them (maquette du 04/12).
-        // In a cream card (« Question de la semaine »), J'aime and Commenter are pills of 44 dp drawn in their 56 dp.
-        val pill = look?.pill ?: LocalFeedBarPill.current
-        FlowRow(
-            verticalArrangement = Arrangement.Center,
-            horizontalArrangement = Arrangement.spacedBy(if (pill != null) 8.dp else 0.dp),
-            maxItemsInEachRow = if (look != null) 2 else Int.MAX_VALUE,
-        ) {
-            val likeLabel = likeLabel(mine)
-            val spoken = likeSpoken(mine)
-            val chooseLabel = stringResource(R.string.feed_social_choose)
-            Box(Modifier.wide(this)) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = if (look != null) Arrangement.Center else Arrangement.Start,
-                    modifier = Modifier
-                        .then(if (look != null) Modifier.fillMaxWidth() else Modifier)
-                        .heightIn(min = 56.dp)
-                        .widthIn(min = 56.dp)
-                        .clip(FamRadius.CardShape)
-                        .barPill(pill, pillHeight)
-                        .then(
-                            if (env.readOnly) {
-                                Modifier
-                            } else {
-                                // A touch gives (or takes back) ❤️; a long press chooses among the six (04/12).
-                                Modifier.combinedClickable(
-                                    onClick = { react(if (mine == null) GazetteReactions.first() else null) },
-                                    onLongClick = { choosing = true },
-                                )
-                            },
-                        )
-                        .padding(horizontal = 8.dp)
-                        .clearAndSetSemantics {
-                            contentDescription = spoken
-                            if (!env.readOnly) {
-                                role = Role.Button
-                                customActions = listOf(CustomAccessibilityAction(chooseLabel) { choosing = true; true })
-                            }
-                        },
-                ) {
-                    // « ♡ J'aime », then « ❤️ Tu as réagi » (maquette du 04/12): 18 sp, bold, dark brown.
-                    Text(mine ?: "♡", style = style, color = ink)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        likeLabel,
-                        style = style,
-                        color = ink,
-                        maxLines = if (look != null) 1 else Int.MAX_VALUE,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = if (look != null) Modifier.weight(1f, fill = false) else Modifier,
-                    )
-                }
-                if (choosing) {
-                    ReactionPicker(
-                        mine = mine,
-                        onPick = { reaction ->
-                            choosing = false
-                            react(if (reaction == mine) null else reaction)
-                        },
-                        onDismiss = { choosing = false },
-                    )
-                }
-            }
-            if (!inDetail && (social.own != null || social.commentable)) {
-                val commentLabel = stringResource(R.string.feed_comment)
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = if (look != null) Arrangement.Center else Arrangement.Start,
-                    modifier = Modifier
-                        .wide(this)
-                        .heightIn(min = 56.dp)
-                        .clip(FamRadius.CardShape)
-                        .barPill(pill, pillHeight)
-                        .then(
-                            when {
-                                // 💬 opens the field in the card (brief §4); without it, the card.
-                                canComment -> Modifier.combinedClickable(onClick = { writing = true })
-                                openComments != null -> Modifier.combinedClickable(onClick = openComments)
-                                else -> Modifier
-                            },
-                        )
-                        .padding(horizontal = 8.dp)
-                        .clearAndSetSemantics {
-                            contentDescription = commentLabel
-                            role = Role.Button
-                        },
-                ) {
-                    // « 💬 2 Commenter » (prototype).
-                    Text("💬", style = style, color = ink)
-                    Spacer(Modifier.width(8.dp))
-                    if (comments.count > 0) {
-                        Text("${comments.count}", style = style, color = ink)
-                        Spacer(Modifier.width(6.dp))
-                    }
-                    Text(commentLabel, style = style, color = ink, maxLines = if (look != null) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis)
+    Column(Modifier.fillMaxWidth()) {
+        comments.last.lastOrNull()?.let { line ->
+            Box(Modifier.padding(horizontal = 16.dp).fillMaxWidth().height(1.dp).background(palette.thinRule))
+            Box(
+                contentAlignment = Alignment.CenterStart,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .then(if (openComments != null) Modifier.combinedClickable(onClick = openComments) else Modifier)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalContentColor provides palette.commentText) {
+                    FeedCommentText(line)
                 }
             }
         }
-        if (thread.reactions.isNotEmpty()) {
-            // « ❤️😂👏 Noé, Inès et 4 autres »: who gave which reaction.
-            ReactorsSummary(thread, env.me.id, textInk) { whoLiked = true }
+        Box(Modifier.fillMaxWidth().height(1.dp).background(palette.rule))
+        FamSocialFoot(
+            state = FootState(
+                mine = mine,
+                commented = thread.commentedBy(env.me.id),
+                reactions = reactionSummary(thread),
+                reactors = reactors,
+                reactionCount = thread.reactions.size,
+                commentCount = comments.count,
+                comments = footComments,
+                readOnly = env.readOnly,
+            ),
+            onReact = { react(it) },
+            // Commenter: the field in the tile; without one, the comments of the detail (rule 9).
+            onComment = { if (canComment) writing = true else openComments?.invoke() },
+            onWho = if (thread.reactions.isNotEmpty()) ({ whoLiked = true }) else null,
+            onComments = openComments,
+        )
+        if (writing && canComment) {
+            Box(Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp)) { FeedCommentField(onSend = send, onClose = { writing = false }) }
         }
-        if (!inDetail) {
-            // The 2 last comments; a touch opens the card with all of them (brief §4).
-            val shown = comments.last.takeLast(FEED_COMMENTS_SHOWN)
-            if (shown.isNotEmpty()) {
-                val allLabel = pluralStringResource(R.plurals.feed_comment_count, comments.count, comments.count)
-                Column(
-                    if (openComments != null) {
-                        Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 56.dp)
-                            .clip(FamRadius.SmallShape)
-                            .combinedClickable(onClickLabel = allLabel, onClick = openComments)
-                    } else {
-                        Modifier
-                    },
-                    verticalArrangement = Arrangement.spacedBy(2.dp, Alignment.CenterVertically),
-                ) { shown.forEach { FeedCommentText(it) } }
-            }
-        }
-        if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
-        if (!inDetail && writing && canComment) FeedCommentField(onSend = send, onClose = { writing = false })
     }
-    }
+    if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
 }
-
-/** « J'aime », or « Tu as réagi » once I reacted (maquette du 04/12). */
-@Composable
-private fun likeLabel(mine: String?): String =
-    stringResource(if (mine == null) R.string.feed_social_like else R.string.feed_social_reacted)
 
 /** What a reader of the screen says of the button: « J'aime », or « Ta réaction : Rire. Touche pour la retirer ». */
 @Composable
@@ -524,7 +354,7 @@ private fun DetailLikeButton(mine: String?, readOnly: Boolean, onReact: (String?
     val background = if (dark) Color(0xFF2A2622) else MaterialTheme.colorScheme.surfaceVariant
     val outline = if (dark) Color(0xFF4A433C) else MaterialTheme.colorScheme.outlineVariant
     val ink = if (dark) Color.White else MaterialTheme.colorScheme.onSurface
-    val likeLabel = likeLabel(mine)
+    val likeLabel = stringResource(R.string.feed_social_like)
     val spoken = likeSpoken(mine)
     val chooseLabel = stringResource(R.string.feed_social_choose)
     var choosing by remember { mutableStateOf(false) }
@@ -577,18 +407,6 @@ private fun DetailLikeButton(mine: String?, readOnly: Boolean, onReact: (String?
 /** The ink and the size of the bar (prototype: 18 sp, 700, #3A2A1A). */
 private val BarInk = Fam.Ink
 
-/** The height of a pill of the bar, drawn in the middle of its 56 dp of touch. */
-private val BAR_PILL = 44.dp
-
-/** A pill of [pill] (44 dp high, rounded) behind a button of the bar, with room on its sides. */
-private fun Modifier.barPill(pill: Color?, height: androidx.compose.ui.unit.Dp = BAR_PILL): Modifier = if (pill == null) {
-    this
-} else {
-    drawBehind {
-        val h = height.toPx().coerceAtMost(size.height)
-        drawRoundRect(pill, topLeft = Offset(0f, (size.height - h) / 2), size = Size(size.width, h), cornerRadius = CornerRadius(h / 2))
-    }.padding(horizontal = 6.dp)
-}
 private val BarStyle = androidx.compose.ui.text.TextStyle(fontSize = FamSize.Title, fontWeight = FontWeight.Bold)
 
 /** A member of the family, for « Qui a réagi »: their photo and first name; given by the gazette. */
