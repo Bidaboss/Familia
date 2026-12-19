@@ -287,6 +287,8 @@ fun FamiliaApp(
     onSharedWishOpened: () -> Unit = {},
     /** Photos shared from the gallery or another app (récit 146): « Publier » opens with them, once. */
     sharedPhotos: List<String>? = null,
+    /** A video shared from the gallery (AUDIT-4): « Publier » opens with it, once, like [sharedPhotos]. */
+    sharedVideos: List<String>? = null,
     onSharedPhotosOpened: () -> Unit = {},
     /** The member of a shared birthday link (récit 31): their page opens once. */
     openMemberId: String? = null,
@@ -697,9 +699,11 @@ fun FamiliaApp(
         // « Publier dans Familia » from the share menu of the phone (récit 146): a new publication
         // with the photos already in, over what was open.
         var sheetPhotos by rememberSaveable { mutableStateOf(emptyList<String>()) }
-        LaunchedEffect(sharedPhotos) {
-            if (sharedPhotos != null) {
-                sheetPhotos = sharedPhotos
+        var sheetVideos by rememberSaveable { mutableStateOf(emptyList<String>()) }
+        LaunchedEffect(sharedPhotos, sharedVideos) {
+            if (sharedPhotos != null || sharedVideos != null) {
+                sheetPhotos = sharedPhotos.orEmpty()
+                sheetVideos = sharedVideos.orEmpty()
                 postSheet = PostSheetNew
                 onSharedPhotosOpened()
             }
@@ -712,12 +716,14 @@ fun FamiliaApp(
                 onClose = {
                     postSheet = null
                     sheetPhotos = emptyList()
+                    sheetVideos = emptyList()
                 },
                 // « Partager … » of the défi of the month (récit 35 ter): its chip on from the start.
                 withDefi = which == PostSheetDefi,
                 // « 📊 Faire un sondage » (l'admin, 30/11): drawn in the sheet itself since the v1 of 05/12.
                 canPoll = canAskPoll(currentMember),
                 sharedPhotos = sheetPhotos,
+                sharedVideos = sheetVideos,
             )
         }
         if (accountOpen) {

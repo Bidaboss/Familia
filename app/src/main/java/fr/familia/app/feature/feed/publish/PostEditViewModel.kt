@@ -68,6 +68,8 @@ class PostEditViewModel(
     private val background: GazetteSender? = null,
     /** Photos shared from another app (récit 146): already in a new publication, as if just picked. */
     private val sharedPhotos: List<String> = emptyList(),
+    /** A video shared from the gallery (AUDIT-4): already in, as if just picked; none where videos cannot go. */
+    private val sharedVideos: List<String> = emptyList(),
 ) : ViewModel() {
 
     private val state = MutableStateFlow<PostEditUiState>(PostEditUiState.Loading)
@@ -105,6 +107,7 @@ class PostEditViewModel(
             // Récit 150: while a défi is in progress, « 🏆 Défi » is ticked from the start (members forgot
             // it, nobody counted); it is unticked only for a publication that has nothing to do with it.
             val form = PostForm(defi = offer?.month).withPhotos(sharedPhotos)
+                .let { if (videos != null && sharedVideos.isNotEmpty()) it.withVideos(sharedVideos) else it }
             val eventOffers = events?.let { repo ->
                 withTimeoutOrNull(DEFI_READ_MS) {
                     runCatching { postEventOffers(repo.observeBetween(today.minusDays(POST_EVENT_DAYS_BACK), today).first(), today) }.getOrNull()
