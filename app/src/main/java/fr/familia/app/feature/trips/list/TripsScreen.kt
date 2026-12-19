@@ -615,8 +615,9 @@ private fun HeroCard(
             Text(trip.title, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
             summary.shownFamily?.let { fr.familia.app.feature.families.FamilyMark(it, Modifier.clip(FamRadius.CardShape).background(Color.White).padding(horizontal = 8.dp, vertical = 2.dp)) }
             // Large text (19 sp bold): over a pale photo or the sand, white keeps the 3:1 of large text.
-            // VOA-01: 18 sp (FamSize.Title) on up to 2 lines, so « Du 11 au 16 avril 2027 » is never cut.
-            Text(dates, style = MaterialTheme.typography.titleMedium, fontSize = fr.familia.app.core.theme.FamSize.Title, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // VOA-01: on up to 2 lines, so « Du 11 au 16 avril 2027 » is never cut. It stays at 19 sp bold: under
+            // 18,66 it is no longer large text, and white on the sand would need 4,5:1 (VoyageScreensContrastTest).
+            Text(dates, style = MaterialTheme.typography.titleMedium, fontSize = 19.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Row(verticalAlignment = Alignment.Bottom) {
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(26.dp)) {
                 figures.forEach { figure ->
