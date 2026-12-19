@@ -41,8 +41,10 @@ describe('phones', () => {
     await assertFails(deleteDoc(device(as(env, ADMIN), 'adult1')));
   });
 
-  test('a phone holds nothing but its refresh time, set by the server', async () => {
+  test('a phone holds nothing but its refresh time, set by the server, and whether it shows buttons', async () => {
     const db = as(env, ADULT);
+    // AUDIT-2: the APK that draws the buttons of a notification says so.
+    await assertSucceeds(setDoc(device(db, 'adult1'), { updatedAt: serverTimestamp(), actions: true }));
     await assertFails(setDoc(device(db, 'adult1'), { updatedAt: Timestamp.fromMillis(0) }));
     await assertFails(setDoc(device(db, 'adult1'), { updatedAt: serverTimestamp(), model: 'Pixel' }));
   });

@@ -77,6 +77,11 @@
             android:name=".feature.update.InstallResultReceiver"
             android:exported="false" />
 
+        <!-- AUDIT-2 : les boutons « Je viens », « Peut-être » et « J'aime » des notifications. -->
+        <receiver
+            android:name=".core.notifications.NotificationActionReceiver"
+            android:exported="false" />
+
         <!-- singleTop: a tapped notification reuses the open app instead of stacking a second one.
              No launcher entry of its own: the 3 icon aliases below open it. It stays exported so
              that a shortcut made before the aliases still opens the app. -->

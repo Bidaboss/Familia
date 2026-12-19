@@ -30,6 +30,17 @@ describe('familyScope, without the emulator', () => {
     assert.deepEqual(other.data, { eventId: 'e1', familyId: 'f2' });
   });
 
+  test('a notification with buttons (AUDIT-2) carries its title in data: it names the family too', () => {
+    const message = { token: 't', data: { eventId: 'e1', title: 'Nouvel événement', body: 'Dimanche' } };
+    assert.deepEqual(familyMessage(message, null), message);
+    const other = familyMessage(message, { fid: 'f2', name: 'Famille 2' });
+    assert.equal(other.data.title, 'Famille 2 · Nouvel événement');
+    assert.equal((other.data as Record<string, string>).familyId, 'f2');
+    // With a `notification`, its own title is the one marked, data unchanged.
+    const both = familyMessage({ token: 't', notification: { title: 'Repas' }, data: { title: 'x' } }, { fid: 'f2', name: 'Famille 2' });
+    assert.equal(both.data.title, 'x');
+  });
+
   test('a file of another family is in its folder', () => {
     const app = initializeApp({ projectId: 'demo-familia', storageBucket: 'demo-familia.appspot.com' }, 'scope-bucket');
     const bucket = scopedBucket(adminStorage(app).bucket(), 'f2');

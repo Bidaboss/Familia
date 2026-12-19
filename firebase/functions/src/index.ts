@@ -73,7 +73,7 @@ import { clearEndedPostPlaces, GazettePostData, onGazettePostRemoved } from './g
 import { GazetteCommentData, GazettePostNoticeData, notifyGazetteComment, notifyGazettePostMentions, notifyGazetteReactions, sendGazetteDigest, sendHeldGazetteReactions } from './gazetteNotices';
 import { deleteGoodNewsComments, GoodNewsCommentData, onGoodNewsCommentCreated, onGoodNewsCommentDeleted } from './goodNewsComments';
 import { orphanReportDue, reportOrphanGoodNewsPhotos, type StoredFile } from './orphanPhotos';
-import { capBursts, deleteQuietQueueOf, PRIVATE_CHANNELS, sendBurstHeld, sendHeldNotices } from './prefs';
+import { capBursts, deleteQuietQueueOf, type Device, PRIVATE_CHANNELS, sendBurstHeld, sendHeldNotices } from './prefs';
 import { deleteBirthdayCardsOf, onBirthdayCardCreated, onBirthdayCardLiked, startBirthdays, type BirthdayCard } from './birthdayWishes';
 import { deleteWelcomeOf, isFirstSignIn, sendQueuedWelcomes, welcomeMember } from './welcome';
 import { deleteCheersOf, deleteMomentsOf } from './thinkOfMe';
@@ -114,32 +114,43 @@ capBursts();
 const UNREGISTERED = new Set(['messaging/registration-token-not-registered', 'messaging/invalid-registration-token']);
 
 
-const send: Sender = async (token: string, notice: Notice) => {
+const send: Sender = async (token: string, notice: Notice, device?: Device) => {
   try {
+    const data: Record<string, string> = {
+      ...(notice.eventId ? { eventId: notice.eventId } : {}),
+      ...(notice.listId ? { listId: notice.listId } : {}),
+      ...(notice.tripId ? { tripId: notice.tripId } : {}),
+      ...(notice.tripFamilyId ? { tripFamilyId: notice.tripFamilyId } : {}),
+      ...(notice.weeklyQuestionId ? { weeklyQuestionId: notice.weeklyQuestionId } : {}),
+      ...(notice.pollId ? { pollId: notice.pollId } : {}),
+      ...(notice.joinMeId ? { joinMeId: notice.joinMeId } : {}),
+      ...(notice.capsuleId ? { capsuleId: notice.capsuleId } : {}),
+      ...(notice.feedback ? { feedback: notice.feedback } : {}),
+      ...(notice.souvenirKey ? { souvenirKey: notice.souvenirKey } : {}),
+      ...(notice.recapWeek ? { recapWeek: notice.recapWeek } : {}),
+      ...(notice.birthdayOf ? { birthdayOf: notice.birthdayOf } : {}),
+      ...(notice.welcomeOf ? { welcomeOf: notice.welcomeOf } : {}),
+      ...(notice.goodDeals ? { goodDeals: notice.goodDeals } : {}),
+      ...(notice.lendItemId ? { lendItemId: notice.lendItemId } : {}),
+      ...(notice.announcementId ? { announcementId: notice.announcementId } : {}),
+      ...(notice.surpriseId ? { surpriseId: notice.surpriseId } : {}),
+      ...(notice.gazetteThreadId ? { gazetteThreadId: notice.gazetteThreadId } : {}),
+      ...(notice.tag ? { notificationTag: notice.tag } : {}),
+    };
+    if (notice.actions && device?.actions) {
+      // AUDIT-2: no `notification`, so the app draws it with its buttons even when closed. The text
+      // and the channel go in `data`; `memberId` says who answers. Only to a phone whose APK knows it.
+      await getMessaging().send({
+        token,
+        data: { ...data, title: notice.title, body: notice.body, channel: notice.channel, actions: notice.actions, memberId: device.memberId },
+        android: { priority: 'high' },
+      });
+      return 'ok';
+    }
     await getMessaging().send({
       token,
       notification: { title: notice.title, body: notice.body },
-      data: {
-        ...(notice.eventId ? { eventId: notice.eventId } : {}),
-        ...(notice.listId ? { listId: notice.listId } : {}),
-        ...(notice.tripId ? { tripId: notice.tripId } : {}),
-        ...(notice.tripFamilyId ? { tripFamilyId: notice.tripFamilyId } : {}),
-        ...(notice.weeklyQuestionId ? { weeklyQuestionId: notice.weeklyQuestionId } : {}),
-        ...(notice.pollId ? { pollId: notice.pollId } : {}),
-        ...(notice.joinMeId ? { joinMeId: notice.joinMeId } : {}),
-        ...(notice.capsuleId ? { capsuleId: notice.capsuleId } : {}),
-        ...(notice.feedback ? { feedback: notice.feedback } : {}),
-        ...(notice.souvenirKey ? { souvenirKey: notice.souvenirKey } : {}),
-        ...(notice.recapWeek ? { recapWeek: notice.recapWeek } : {}),
-        ...(notice.birthdayOf ? { birthdayOf: notice.birthdayOf } : {}),
-        ...(notice.welcomeOf ? { welcomeOf: notice.welcomeOf } : {}),
-        ...(notice.goodDeals ? { goodDeals: notice.goodDeals } : {}),
-        ...(notice.lendItemId ? { lendItemId: notice.lendItemId } : {}),
-        ...(notice.announcementId ? { announcementId: notice.announcementId } : {}),
-        ...(notice.surpriseId ? { surpriseId: notice.surpriseId } : {}),
-        ...(notice.gazetteThreadId ? { gazetteThreadId: notice.gazetteThreadId } : {}),
-        ...(notice.tag ? { notificationTag: notice.tag } : {}),
-      },
+      data,
       // A surprise never shows on the lock screen (audit 2.2): only « Familia » and the channel.
       android: { notification: { channelId: notice.channel, ...(notice.tag ? { tag: notice.tag } : {}), ...(PRIVATE_CHANNELS.has(notice.channel) ? { visibility: 'private' as const } : {}) } },
     });

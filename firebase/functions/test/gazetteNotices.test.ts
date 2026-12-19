@@ -97,6 +97,9 @@ describe('a new publication and the reactions (récit 147)', () => {
     assert.equal(message?.notice.body, 'Au parc avec @Inès');
     assert.equal(message?.notice.gazetteThreadId, 'post:p1');
     assert.equal(message?.notice.channel, 'comments');
+    // AUDIT-2: « J'aime » on the notification of a new publication, never on a mention or a comment.
+    assert.equal(message?.notice.actions, 'like');
+    assert.equal(gazetteCommentMessages('post:p1', comment(), everyone, [], byCamille)[0].notice.actions, undefined);
   });
 
   test('a new publication is never held back by the cap of 3 an hour, a comment is', () => {
