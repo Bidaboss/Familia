@@ -2292,6 +2292,7 @@
     <string name="profile_edit_profile">Profil</string>
     <string name="profile_edit_household_parents">Foyer et parents</string>
     <string name="profile_edit_color">Couleur</string>
+    <string name="profile_edit_color_mine">Ta couleur, dans le planning et l’arbre</string>
     <string name="profile_edit_remove_section">Retirer de Familia</string>
     <string name="profile_edit_remove_self">Tu es l’administrateur principal : tu ne peux pas être retiré.</string>
     <string name="profile_edit_remove_button">Retirer %1$s de Familia</string>

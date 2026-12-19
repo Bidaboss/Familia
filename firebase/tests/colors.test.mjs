@@ -1,4 +1,5 @@
-// Lot 3c rules: an admin may store a member's color, one of the 13 colors of the app.
+// Lot 3c rules: an admin may store a member's color, one of the 13 colors of the app; since 19/12 a
+// member stores their own too.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { doc, updateDoc } from 'firebase/firestore';
@@ -23,7 +24,10 @@ describe('member color', () => {
     await assertFails(updateDoc(doc(db, 'members/adult1'), { colorIndex: 'red' }));
   });
 
-  test('a member who is not admin cannot change a color, even their own', async () => {
-    await assertFails(updateDoc(doc(as(env, ADULT), 'members/adult1'), { colorIndex: 3 }));
+  // 19/12: each member chooses their own color in their fiche; never another adult's.
+  test('a member who is not admin changes their own color only', async () => {
+    await assertSucceeds(updateDoc(doc(as(env, ADULT), 'members/adult1'), { colorIndex: 3 }));
+    await assertFails(updateDoc(doc(as(env, ADULT), 'members/adult1'), { colorIndex: 'red' }));
+    await assertFails(updateDoc(doc(as(env, ADULT), 'members/admin1'), { colorIndex: 3 }));
   });
 });

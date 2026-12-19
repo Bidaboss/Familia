@@ -1,4 +1,5 @@
-// Récit 114 (lot A5): the surnom of a member, set by the member or the admin principal only.
+// Récit 114 (lot A5): the surnom of a member, set by the member or the admin principal only; the
+// birth date (06/12) and the color (19/12) of a member, set by the member too.
 // Fictional family from helpers.mjs: admin1 (admin principal), admin2 (chef of h1), adult1, adult2 in h1.
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
@@ -37,6 +38,18 @@ describe('surnom (récit 114)', () => {
     await assertFails(updateDoc(mine, { birthDate: 1960 }));
     await assertFails(updateDoc(mine, { birthDate: '1960-01-01', firstName: 'Autre' }));
     await assertFails(updateDoc(doc(as(env, OTHER_ADULT), 'members/adult1'), { birthDate: '1961-02-02' }));
+  });
+
+  test('a member changes their own color, one of the 13, and nobody else does but the admin principal', async () => {
+    const mine = doc(as(env, ADULT), 'members/adult1');
+    await assertSucceeds(updateDoc(mine, { colorIndex: 0 }));
+    await assertSucceeds(updateDoc(mine, { colorIndex: 12, nickname: 'Mamie', birthDate: '1960-01-01' }));
+    await assertFails(updateDoc(mine, { colorIndex: 13 }));
+    await assertFails(updateDoc(mine, { colorIndex: -1 }));
+    await assertFails(updateDoc(mine, { colorIndex: 3, firstName: 'Autre' }));
+    await assertFails(updateDoc(doc(as(env, OTHER_ADULT), 'members/adult1'), { colorIndex: 3 }));
+    await assertFails(updateDoc(doc(as(env, SECOND_ADMIN), 'members/adult1'), { colorIndex: 3 }));
+    await assertSucceeds(updateDoc(doc(as(env, ADMIN), 'members/adult1'), { colorIndex: 3 }));
   });
 
   test('nobody else sets it but the admin principal, not even a chef of the household', async () => {
