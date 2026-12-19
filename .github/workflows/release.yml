@@ -119,7 +119,7 @@ jobs:
             echo '```'
             grep -E "SHA-256|SHA-1" signature.txt
             echo '```'
-            echo "L'APK est déposé dans le dossier Drive et annoncé à la famille (étape « Publish to the family »)."
+            echo "L'APK est rangé dans le stockage Firebase, déposé dans le dossier Drive et annoncé à la famille (étape « Publish to the family »)."
             echo "Il reste aussi téléchargeable 24 h dans l'artefact **familia-apk** ci-dessous."
           } >> "$GITHUB_STEP_SUMMARY"
 

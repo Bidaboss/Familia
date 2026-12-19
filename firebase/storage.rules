@@ -483,6 +483,16 @@ service firebase.storage {
       allow delete: if isFamMember() && authorIn(resource.name.split('/')) == famMemberId();
     }
 
+    // Mise à jour sans Drive (CADRAGE-1, 19/12): releases/familia-{versionCode}.apk, sent by the
+    // « APK de publication » workflow with the service account (which these rules never limit),
+    // named in config/app.apkStoragePath. Anyone signed in with a verified address downloads it by
+    // its exact path (no listing), a member of another family too: no document is read (LIMIT
+    // above), and the same file was already on a Drive link shared with the invitation. Nobody
+    // writes or removes it from the app.
+    match /releases/{fileName} {
+      allow get: if hasVerifiedEmail() && fileName.matches('^familia-[0-9]{1,7}[.]apk$');
+    }
+
     // --- Everything else is closed --------------------------------------------------------------
     match /{allPaths=**} {
       allow read, write: if false;

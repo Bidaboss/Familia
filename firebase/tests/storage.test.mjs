@@ -899,3 +899,38 @@ describe('files of another family', () => {
     await assertFails(uploadString(ref(storageAs(ONLY_F2), 'gazettePosts/adult9/q4/a.jpg'), 'x', 'raw', jpeg));
   });
 });
+
+describe('releases folder (mise à jour sans Drive, CADRAGE-1)', () => {
+  const apk = { contentType: 'application/vnd.android.package-archive' };
+  const unverified = (account) =>
+    env.authenticatedContext(account.uid, { email: account.email, email_verified: false }).storage();
+
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.storage().ref('releases/familia-120.apk').putString('x'.repeat(1000), 'raw', apk);
+    });
+  });
+
+  test('anyone signed in with a verified address downloads the APK by its path', async () => {
+    await assertSucceeds(getBytes(ref(storageAs(ADULT), 'releases/familia-120.apk')));
+    await assertSucceeds(getBytes(ref(storageAs(STRANGER), 'releases/familia-120.apk')));
+  });
+
+  test('a signed-out visitor or an unverified address is refused', async () => {
+    await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), 'releases/familia-120.apk')));
+    await assertFails(getBytes(ref(unverified(ADULT), 'releases/familia-120.apk')));
+  });
+
+  test('nobody sends, replaces or removes an APK from the app, the admin included', async () => {
+    await assertFails(uploadString(ref(storageAs(ADMIN), 'releases/familia-121.apk'), 'x', 'raw', apk));
+    await assertFails(uploadString(ref(storageAs(ADMIN), 'releases/familia-120.apk'), 'x', 'raw', apk));
+    await assertFails(deleteObject(ref(storageAs(ADMIN), 'releases/familia-120.apk')));
+  });
+
+  test('only an APK of the folder is readable, nothing else in it', async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await ctx.storage().ref('releases/notes.txt').putString('x', 'raw', { contentType: 'text/plain' });
+    });
+    await assertFails(getBytes(ref(storageAs(ADULT), 'releases/notes.txt')));
+  });
+});
