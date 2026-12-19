@@ -1,5 +1,8 @@
 package fr.familia.app.feature.gifts
 
+import androidx.compose.ui.text.style.LineBreak
+import fr.familia.app.core.ui.WordsBeside
+import fr.familia.app.core.ui.KeptWords
 import fr.familia.app.feature.families.FamilyMark
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
@@ -305,32 +308,38 @@ private fun MyWishesCard(state: GiftsUiState.Success, mine: GiftPersonSection, a
         onClick = { actions.onOpenList(listId) },
         onClickLabel = stringResource(R.string.gifts_v2_open_my_wishes),
     ) {
-        // In large text the button goes under the words, so « Mes envies » never breaks (AUDIT-25, CAD-05).
-        val big = isLargeText()
-        val add = @Composable { modifier: Modifier ->
+        val titleStyle = MaterialTheme.typography.titleLarge.copy(lineBreak = LineBreak.Heading)
+        // « Mes envies » keeps its line: when it has no room beside « + Ajouter », the button goes under
+        // the words, as in large text (AUDIT-25 CAD-05, audit design 19/12 AUDIT-1).
+        WordsBeside(
+            words = listOf(KeptWords(stringResource(R.string.gift_my_wishes), titleStyle, whole = true)),
+            modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+            lead = 48.dp + 12.dp,
+            gap = 12.dp,
+            stackedIndent = 48.dp + 12.dp,
+            stackedGap = 10.dp,
+            start = {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    MemberAvatar(mine.member, size = 48.dp)
+                    Column(Modifier.weight(1f)) {
+                        Text(stringResource(R.string.gift_my_wishes), style = titleStyle, modifier = Modifier.semantics { heading() })
+                        mine.family?.let { FamilyMark(it) }
+                        Text(
+                            if (count == 0) stringResource(R.string.gifts_v2_my_wishes_none) else pluralStringResource(R.plurals.gifts_v2_my_wishes_line, count, count),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = if (LocalPhotoTheme.current != null) GlassInk.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            },
+        ) {
             Button(
                 onClick = { actions.onAddWish(listId) },
                 // A secondary button in a card: plain brown, the radius of the floating one (spec boutons-creation).
                 shape = FamiliaFabDefaults.Shape,
                 colors = ButtonDefaults.buttonColors(containerColor = FamiliaFabDefaults.Edge, contentColor = Color.White),
-                modifier = modifier.heightIn(min = 56.dp),
+                modifier = Modifier.heightIn(min = 56.dp),
             ) { Text(stringResource(R.string.gifts_v2_add_short), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
-        }
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Row(Modifier.heightIn(min = 56.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MemberAvatar(mine.member, size = 48.dp)
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(R.string.gift_my_wishes), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
-                mine.family?.let { FamilyMark(it) }
-                Text(
-                    if (count == 0) stringResource(R.string.gifts_v2_my_wishes_none) else pluralStringResource(R.plurals.gifts_v2_my_wishes_line, count, count),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (LocalPhotoTheme.current != null) GlassInk.copy(alpha = 0.75f) else MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (!big) add(Modifier.widthIn(max = 140.dp))
-        }
-        if (big) add(Modifier.fillMaxWidth())
         }
     }
 }

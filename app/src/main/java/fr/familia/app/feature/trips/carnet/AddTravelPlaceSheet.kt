@@ -1,5 +1,8 @@
 package fr.familia.app.feature.trips.carnet
 
+import androidx.compose.ui.text.style.LineBreak
+import fr.familia.app.core.ui.WordsBeside
+import fr.familia.app.core.ui.KeptWords
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.FormSubmitButton
 import androidx.compose.foundation.layout.Arrangement
@@ -302,7 +305,7 @@ private fun StopCard(
     ) {
         val picked = stop.place
         val label = stringResource(R.string.carnet_add_stop, number)
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        val leadParts = @Composable {
             if (handle != null) {
                 // ⠿: a long drag moves the place up or down (maquette « carnet-modifier-voyage »); TalkBack
                 // gets « Monter » and « Descendre » instead.
@@ -326,18 +329,42 @@ private fun StopCard(
             Box(Modifier.size(32.dp).clip(CircleShape).background(CarnetColors.Ink), contentAlignment = Alignment.Center) {
                 Text("$number", color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Bold)
             }
-            if (picked != null) {
-                val placeName = stop.label.ifBlank { placeLabel(picked) }
-                Text(placeName, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 10.dp).semantics { contentDescription = "$label : $placeName" })
-                TextButton(onClick = { stop.place = null; stop.label = ""; onChange() }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.carnet_add_change)) }
-            } else {
-                Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 10.dp))
-            }
+        }
+        val remove = @Composable {
             if (onRemove != null) {
                 val described = stringResource(R.string.carnet_add_stop_remove, picked?.title ?: label)
                 androidx.compose.material3.IconButton(onClick = onRemove, modifier = Modifier.size(56.dp)) {
                     Icon(Icons.Filled.Close, contentDescription = described, tint = MaterialTheme.colorScheme.error)
                 }
+            }
+        }
+        if (picked != null) {
+            val placeName = stop.label.ifBlank { placeLabel(picked) }
+            val nameStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold, lineBreak = LineBreak.Heading)
+            // The ⠿ (56), the number (32) and their gap (10) before the name.
+            val lead = (if (handle != null) 56.dp else 0.dp) + 32.dp + 10.dp
+            // « Saint-Jean-de-Luz » stays whole: « Changer » and ✕ go under it when it has no room (audit design 19/12, AUDIT-1).
+            WordsBeside(
+                words = listOf(KeptWords(placeName, nameStyle)),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                lead = lead,
+                gap = 0.dp,
+                stackedIndent = lead - 12.dp,
+                start = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        leadParts()
+                        Text(placeName, style = nameStyle, modifier = Modifier.padding(start = 10.dp).semantics { contentDescription = "$label : $placeName" })
+                    }
+                },
+            ) {
+                TextButton(onClick = { stop.place = null; stop.label = ""; onChange() }, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.carnet_add_change)) }
+                remove()
+            }
+        } else {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                leadParts()
+                Text(label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(start = 10.dp))
+                remove()
             }
         }
         if (picked == null) {

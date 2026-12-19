@@ -1,5 +1,8 @@
 package fr.familia.app.feature.gifts.surprise
 
+import androidx.compose.ui.text.style.LineBreak
+import fr.familia.app.core.ui.WordsBeside
+import fr.familia.app.core.ui.KeptWords
 import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.FamConfirmDialog
 import fr.familia.app.core.ui.elidedStringResource
@@ -375,8 +378,15 @@ private fun MyPart(row: ResultRow, actions: SurpriseActions) {
 @Composable
 private fun RemovedRow(row: ResultRow, enabled: Boolean, onPutBack: () -> Unit) {
     Surface(color = Color.White, contentColor = Ink, shape = FamRadius.CardShape, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(row.proposal.title, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(vertical = 12.dp))
+        // The idea never breaks in a word: « Remettre » goes under it when it has no room (audit design 19/12, AUDIT-1).
+        val titleStyle = MaterialTheme.typography.bodyLarge.copy(lineBreak = LineBreak.Heading)
+        WordsBeside(
+            words = listOf(KeptWords(row.proposal.title, titleStyle)),
+            modifier = Modifier.padding(start = 14.dp, end = 4.dp),
+            gap = 0.dp,
+            stackedIndent = 0.dp,
+            start = { Text(row.proposal.title, style = titleStyle, modifier = Modifier.padding(vertical = 12.dp)) },
+        ) {
             if (enabled) {
                 TextButton(onClick = onPutBack, modifier = Modifier.heightIn(min = 56.dp)) { Text(stringResource(R.string.surprise_put_back)) }
             }
