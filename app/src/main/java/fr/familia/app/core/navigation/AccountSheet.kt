@@ -122,9 +122,9 @@ class AccountActions(
 @Composable
 fun AccountButton(
     member: Member,
+    onClick: () -> Unit,
     /** Secret 2 (récit 159 ter), on the Accueil only: a long press makes my photo do a barrel roll. */
     secretRoll: Boolean = false,
-    onClick: () -> Unit,
 ) {
     val update = LocalUpdateOffer.current
     // While the update downloads in the background, a green ring that fills up takes the place of the dot (C bis).
