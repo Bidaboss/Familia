@@ -44,6 +44,7 @@ import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.dayHeaderTextStyle
 import fr.familia.app.core.ui.MemberAvatar
 import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.feature.secrets.BirthdayCake
 import java.time.Instant
 import java.time.LocalDate
 import java.util.Locale
@@ -148,6 +149,8 @@ class BirthdayFeedCard(val birthday: Birthday, private val wishes: Boolean) : Fe
                                 Text(title, style = dayHeaderTextStyle(), color = BirthdayInk)
                                 Text(date, style = MaterialTheme.typography.bodyLarge, color = BirthdayInkSoft)
                             }
+                            // Secret 4 (récit 159 ter): a touch on the cake blows the candles out.
+                            BirthdayCake()
                         }
                     }
                     if (wishes && !mine && !context.readOnly) {

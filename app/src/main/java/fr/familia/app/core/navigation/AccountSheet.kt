@@ -3,6 +3,19 @@ package fr.familia.app.core.navigation
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.graphicsLayer
+import fr.familia.app.core.ui.animationsOff
+import fr.familia.app.feature.secrets.LocalSecretStage
+import kotlin.math.PI
+import kotlin.math.sin
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -63,6 +76,7 @@ import fr.familia.app.core.photo.GalleryCopies
 import fr.familia.app.core.photo.GalleryCopySettings
 import fr.familia.app.core.photo.canCopyToGallery
 import fr.familia.app.core.share.canShareApp
+import fr.familia.app.core.theme.FamEmoji
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassInk
@@ -107,6 +121,12 @@ class AccountActions(
  */
 @Composable
 fun AccountButton(member: Member, onClick: () -> Unit) {
+    AccountButton(member, secretRoll = false, onClick = onClick)
+}
+
+/** The same; [secretRoll] (récit 159 ter, secret 2), on the Accueil only: a long press makes my photo do a barrel roll. */
+@Composable
+fun AccountButton(member: Member, secretRoll: Boolean, onClick: () -> Unit) {
     val update = LocalUpdateOffer.current
     // While the update downloads in the background, a green ring that fills up takes the place of the dot (C bis).
     val updater = LocalInAppUpdater.current
@@ -116,14 +136,73 @@ fun AccountButton(member: Member, onClick: () -> Unit) {
         update != null -> stringResource(R.string.account_open_update)
         else -> stringResource(R.string.account_open)
     }
+    val face: @Composable (Modifier) -> Unit = { faceModifier -> MemberAvatar(member, size = 40.dp, modifier = faceModifier) }
+    if (secretRoll && LocalSecretStage.current != null) {
+        RollingAccountButton(label, onClick) { roll -> AccountFace(downloading, update != null) { face(roll) } }
+        return
+    }
     IconButton(onClick = onClick, modifier = Modifier.size(56.dp).semantics { contentDescription = label }) {
+        AccountFace(downloading, update != null) { face(Modifier) }
+    }
+}
+
+/** My photo, with the green ring of a download or the dot of an update waiting. */
+@Composable
+private fun AccountFace(downloading: UpdateStep.Downloading?, update: Boolean, face: @Composable () -> Unit) {
         Box(Modifier.size(50.dp).clearAndSetSemantics { }, contentAlignment = Alignment.Center) {
-            MemberAvatar(member, size = 40.dp)
+            face()
             when {
                 downloading != null -> UpdateRing(downloading.progress, size = 50.dp)
-                update != null -> UpdateDot(Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 3.dp))
+                update -> UpdateDot(Modifier.align(Alignment.TopEnd).padding(top = 3.dp, end = 3.dp))
             }
         }
+}
+
+/**
+ * The avatar button of the Accueil: a touch opens the menu, a long press rolls my photo once around
+ * (0,9 s). Nothing tells it: a secret. With the animations off on the phone, 🌀 shows a moment instead.
+ */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable
+private fun RollingAccountButton(label: String, onClick: () -> Unit, content: @Composable (Modifier) -> Unit) {
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val turn = remember { Animatable(0f) }
+    var spun by remember { mutableStateOf(false) }
+    Box(
+        Modifier
+            .size(56.dp)
+            .clip(CircleShape)
+            .combinedClickable(
+                role = Role.Button,
+                onClick = onClick,
+                onLongClick = {
+                    if (turn.isRunning || spun) return@combinedClickable
+                    scope.launch {
+                        if (animationsOff(context)) {
+                            spun = true
+                            delay(1_200)
+                            spun = false
+                        } else {
+                            turn.snapTo(0f)
+                            turn.animateTo(1f, tween(900, easing = FastOutSlowInEasing))
+                        }
+                    }
+                },
+            )
+            .semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
+        content(
+            Modifier.graphicsLayer {
+                val t = turn.value
+                rotationZ = t * 360f
+                val grow = 1f + 0.18f * sin(t * PI.toFloat())
+                scaleX = grow
+                scaleY = grow
+            },
+        )
+        if (spun) Text("🌀", fontSize = FamEmoji.Badge, modifier = Modifier.clearAndSetSemantics { })
     }
 }
 
