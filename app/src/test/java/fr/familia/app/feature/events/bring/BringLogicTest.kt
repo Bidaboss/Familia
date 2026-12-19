@@ -70,7 +70,7 @@ class BringLogicTest {
     }
 
     @Test
-    fun `I answered once I or my child bring something; « Non concernés » leaves me and the bringers out`() {
+    fun `I answered once I or my child bring something, and « Non concernés » leaves me and the bringers out`() {
         assertTrue(bringsSomething(listOf(free, mine), "adult1"))
         assertTrue(bringsSomething(listOf(many), "adult1", careIds = setOf("adult2")))
         assertFalse(bringsSomething(listOf(free, manyFree), "adult1"))
