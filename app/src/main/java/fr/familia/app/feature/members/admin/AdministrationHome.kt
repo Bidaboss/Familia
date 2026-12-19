@@ -82,6 +82,9 @@ internal enum class AdminPage(@StringRes val title: Int, @StringRes val help: In
     Follow(R.string.administration_tile_follow, R.string.administration_tile_follow_help, "📊", FamPastels[3]),
     Data(R.string.administration_tile_data, R.string.administration_tile_data_help, "💾", Fam.Sand),
     ViewAs(R.string.administration_tile_view_as, R.string.administration_tile_view_as_help, "🎭", FamPastels[0]),
+
+    /** « Surprises cachées » (récit 159 ter): the secrets of the app, for the admin principal only. */
+    Secrets(R.string.administration_tile_secrets, R.string.administration_tile_secrets_help, "🥚", FamPastels[1]),
 }
 
 /** What a line shows at its end: › opens a screen, ↗ opens a site. */
@@ -265,7 +268,7 @@ private fun AdminTile(page: AdminPage, badge: Int, onClick: () -> Unit, modifier
 }
 
 @Composable
-private fun EmojiRound(emoji: String, round: Color, size: Int) {
+internal fun EmojiRound(emoji: String, round: Color, size: Int) {
     Box(Modifier.size(size.dp).clip(CircleShape).background(round), contentAlignment = Alignment.Center) {
         ModuleEmoji(emoji, (size * 0.5f).sp)
     }

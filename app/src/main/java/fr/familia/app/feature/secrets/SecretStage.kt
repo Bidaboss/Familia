@@ -1,0 +1,65 @@
+package fr.familia.app.feature.secrets
+
+import androidx.compose.runtime.Stable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.geometry.Offset
+import fr.familia.app.feature.defis.tree.DefiAnimal
+
+/** One little show over the Accueil (récit 159 ter): at most 5 s, never in a loop. */
+sealed interface SecretShow {
+    /** How long it plays, animations on. */
+    val durationMs: Int
+
+    /** After a shake: the rain of the season, and an animal of the challenge tree bouncing across. */
+    data class Rain(val kind: RainKind, val animal: DefiAnimal, val seed: Int) : SecretShow {
+        override val durationMs = 4_500
+    }
+
+    /** 5 touches on the logo: the tree loses its leaves, then blooms again. */
+    data class Bloom(val seed: Int) : SecretShow {
+        override val durationMs = 4_000
+    }
+
+    /** The 3rd shake before the next surprise: « Arrête, j'ai le tournis ! ». */
+    data object Dizzy : SecretShow {
+        override val durationMs = 2_500
+    }
+
+    /** The gazette pulled past its very end: an animal asleep snores « Tu as tout lu ». */
+    data object Snore : SecretShow {
+        override val durationMs = 4_000
+    }
+}
+
+/**
+ * The stage of the Accueil: one show at a time, and where the logo is (the leaves fall from it).
+ * Provided by the Accueil only: nothing plays anywhere else.
+ */
+@Stable
+class SecretStage {
+    var show by mutableStateOf<SecretShow?>(null)
+        private set
+
+    /** The middle of the logo, in the coordinates of the root; null while it is not on screen. */
+    var logoCenter by mutableStateOf<Offset?>(null)
+
+    /** Plays [next] unless a show is already playing; true when it starts. */
+    fun play(next: SecretShow): Boolean {
+        if (show != null) return false
+        show = next
+        return true
+    }
+
+    fun end() {
+        show = null
+    }
+}
+
+/** The stage of the Accueil; null everywhere else. */
+val LocalSecretStage = compositionLocalOf<SecretStage?> { null }
+
+/** The animals that can bounce after a shake: the guests of the challenge tree, the nest apart. */
+val BouncingAnimals: List<DefiAnimal> = DefiAnimal.entries.filter { it != DefiAnimal.NEST }

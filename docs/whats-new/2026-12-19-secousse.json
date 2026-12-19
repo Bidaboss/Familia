@@ -1,0 +1,11 @@
+{
+  "cards": [
+    {
+      "id": "secouer-surprise",
+      "title": "Secoue ton téléphone",
+      "body": "Sur l'Accueil, secoue ton téléphone : une petite pluie de saison tombe. Tu peux l'éteindre dans Apparence.",
+      "childTitle": "Secoue ton téléphone !",
+      "childBody": "Sur l'Accueil, secoue ton téléphone : une surprise tombe du ciel."
+    }
+  ]
+}
