@@ -109,7 +109,7 @@ internal object HomeWindow {
 }
 
 /**
- * The lists « À apporter » still waiting for me (Kévin, 19/12: « tant que je n'ai pas répondu »): an
+ * The lists « À apporter » still waiting for me (l'admin, 19/12: « tant que je n'ai pas répondu »): an
  * event of the window that concerns me, where I said « Je viens » or « Peut-être » (before that, the
  * event asks me to answer it). It leaves once I (or a child I answer for) bring something, once I said
  * « Non concerné », or once nothing is left free (« Tout est prévu »: nothing to answer).
