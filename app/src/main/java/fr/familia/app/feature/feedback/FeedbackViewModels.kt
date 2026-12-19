@@ -7,6 +7,8 @@ import fr.familia.app.core.data.FeedbackRepository
 import fr.familia.app.core.model.Feedback
 import fr.familia.app.core.model.FeedbackContext
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.photo.PhotoRefusedException
+import com.google.firebase.firestore.FirebaseFirestoreException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,13 +28,45 @@ data class FeedbackFormState(
     val text: String = "",
     val isSending: Boolean = false,
     val sent: Boolean = false,
-    val failed: Boolean = false,
+    /** Why the last send did not go, null when it did or none was tried. */
+    val failure: FeedbackFailure? = null,
+    /** Sent, but the screenshot could not go with it: the text went alone. */
+    val sentWithoutScreenshot: Boolean = false,
     /** The screenshot chosen on the phone, as a content URI, before it is sent. */
     val screenshot: String? = null,
     /** False when Storage is not there: no button to add one. */
     val canAddScreenshot: Boolean = false,
 ) {
     val canSend: Boolean get() = text.isNotBlank() && text.trim().length <= Feedback.MAX_TEXT && !isSending
+    val failed: Boolean get() = failure != null
+}
+
+/**
+ * Why a request did not go (retour d'essai du 19/12): « vérifie ta connexion » was said for every
+ * failure, even when the phone was online and the request was refused. A screenshot that cannot go
+ * is no failure any more: the text goes alone (FeedbackFormState.sentWithoutScreenshot).
+ */
+enum class FeedbackFailure {
+    /** No network, or too slow: try again later. */
+    Offline,
+
+    /** Firestore said no: the phone is online, « vérifie ta connexion » would be wrong. */
+    Refused,
+}
+
+/** The kind of [error], looking through its causes. */
+fun feedbackFailure(error: Throwable): FeedbackFailure {
+    var current: Throwable? = error
+    var depth = 0
+    while (current != null && depth < 8) {
+        when {
+            current is PhotoRefusedException -> return FeedbackFailure.Refused
+            current is FirebaseFirestoreException && current.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> return FeedbackFailure.Refused
+        }
+        current = current.cause
+        depth++
+    }
+    return FeedbackFailure.Offline
 }
 
 /**
@@ -49,6 +83,8 @@ class FeedbackFormViewModel(
     private val encodeScreenshot: (suspend (String) -> ByteArray)? = null,
     private val writeTimeoutMillis: Long = 4_000,
     private val uploadTimeoutMillis: Long = 30_000,
+    /** Keeps the reason of a failure for « Plantages », so the admin sees why it did not go. */
+    private val onFailure: (Throwable) -> Unit = {},
 ) : ViewModel() {
 
     private val status = MutableStateFlow(FeedbackFormState(canAddScreenshot = encodeScreenshot != null))
@@ -69,40 +105,55 @@ class FeedbackFormViewModel(
 
     fun type(text: String) {
         savedState[TEXT] = text.take(Feedback.MAX_TEXT)
-        status.value = status.value.copy(failed = false)
+        status.value = status.value.copy(failure = null)
     }
 
     /** A picture chosen in the photo picker, or null to take it off. */
     fun pickScreenshot(uri: String?) {
         savedState[SHOT] = uri
-        status.value = status.value.copy(failed = false)
+        status.value = status.value.copy(failure = null)
     }
 
     fun send() {
         val repo = feedback ?: return
         val state = uiState.value
         if (!state.canSend) return
-        status.value = status.value.copy(isSending = true, failed = false)
+        status.value = status.value.copy(isSending = true, failure = null)
         viewModelScope.launch {
             try {
                 val shot = state.screenshot
                 val encode = encodeScreenshot
-                if (shot != null && encode != null) {
-                    // The picture needs the network: a request that cannot go is said, not kept.
-                    val bytes = encode(shot)
-                    withTimeoutOrNull(uploadTimeoutMillis) { repo.send(state.kind, state.text.trim(), me, context, bytes) }
-                        ?: throw IllegalStateException("Too slow")
+                // The picture needs the network: when it cannot go (refused, too slow, unreadable),
+                // the text still goes alone, so a problem always reaches the admin (retour d'essai
+                // du 19/12: nothing went, and « vérifie ta connexion » hid the reason).
+                val withShot = if (shot != null && encode != null) {
+                    try {
+                        val bytes = encode(shot)
+                        withTimeoutOrNull(uploadTimeoutMillis) { repo.send(state.kind, state.text.trim(), me, context, bytes) }
+                            ?: throw IllegalStateException("Screenshot too slow")
+                        true
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        runCatching { onFailure(e) }
+                        false
+                    }
                 } else {
+                    false
+                }
+                if (!withShot) {
                     // Offline, Firestore keeps it and sends it later.
                     withTimeoutOrNull(writeTimeoutMillis) { repo.send(state.kind, state.text.trim(), me, context) }
                 }
+                val shotLeftOut = shot != null && encode != null && !withShot
                 savedState[TEXT] = ""
                 savedState[SHOT] = null
-                status.value = status.value.copy(isSending = false, sent = true)
+                status.value = status.value.copy(isSending = false, sent = true, sentWithoutScreenshot = shotLeftOut)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                status.value = status.value.copy(isSending = false, failed = true)
+                runCatching { onFailure(e) }
+                status.value = status.value.copy(isSending = false, failure = feedbackFailure(e))
             }
         }
     }
