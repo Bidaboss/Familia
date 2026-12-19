@@ -123,6 +123,14 @@ android {
         // Robolectric renders Compose screens on the JVM for the screenshot tests.
         unitTests.isIncludeAndroidResources = true
     }
+    // The native code is compressed in the APK (récit 160, 20/12): the face model of the grimaces
+    // brings 14 MB of native code for the two processors, 6 MB once compressed. Android unpacks it
+    // at install, so the APK the family downloads stays small (the Mapbox globe shrinks the same way).
+    packaging {
+        jniLibs {
+            useLegacyPackaging = true
+        }
+    }
     lint {
         warningsAsErrors = false
         abortOnError = true
