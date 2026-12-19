@@ -77,6 +77,7 @@ import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.ui.ClayLink
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.EmptyState
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.FamiliaFab
 import fr.familia.app.core.ui.FamiliaFabDefaults
 import fr.familia.app.core.ui.GlassColors
@@ -117,6 +118,7 @@ fun AlbumsByMonthScreen(
     onNewAlbum: ((String) -> Unit)? = null,
     /** « Notre année », its card at the head (récit 143): it left Tout Familia; null: no year to open. */
     onOpenYear: (() -> Unit)? = null,
+    onRetry: () -> Unit = {},
 ) {
     var naming by rememberSaveable { mutableStateOf(false) }
     val fab = rememberFabScroll()
@@ -144,6 +146,7 @@ fun AlbumsByMonthScreen(
         Box(Modifier.padding(padding).fillMaxSize()) {
             when {
                 state.loading -> SkeletonList(Modifier.fillMaxSize().padding(horizontal = ClaySpacing.screen, vertical = 16.dp))
+                state.isEmpty && state.failed -> ErrorState(onRetry = onRetry, modifier = Modifier.padding(16.dp).creamGlass())
                 state.isEmpty -> GlassInk {
                     Column(Modifier.fillMaxSize()) {
                         if (onOpenYear != null) {

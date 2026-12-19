@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -35,7 +34,9 @@ import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Trip
 import fr.familia.app.core.photo.StorageImage
+import fr.familia.app.core.ui.ErrorState
 import fr.familia.app.core.ui.GlassCard
+import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.GlassSection
@@ -74,7 +75,7 @@ fun RecapRoute(
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    RecapScreen(state, onBack, onOpenGoodNews, onOpenTrip)
+    RecapScreen(state, onBack, onOpenGoodNews, onOpenTrip, onRetry = viewModel::retry)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -85,11 +86,13 @@ fun RecapScreen(
     onOpenGoodNews: (String) -> Unit,
     onOpenTrip: (String) -> Unit,
     modifier: Modifier = Modifier,
+    onRetry: () -> Unit = {},
 ) {
     // The photo of the theme behind, the cream rounds and glass tiles (brief habillage verre, 01/12).
     GlassPage(title = stringResource(R.string.recap_title), onBack = onBack, modifier = modifier) { padding ->
         when (state) {
-            RecapUiState.Loading -> Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            RecapUiState.Loading -> SkeletonList(Modifier.fillMaxSize().padding(padding).padding(16.dp))
+            RecapUiState.Error -> ErrorState(onRetry = onRetry, modifier = Modifier.padding(padding))
             is RecapUiState.Ready -> LazyColumn(
                 modifier = Modifier.fillMaxSize().padding(padding),
                 contentPadding = PaddingValues(16.dp),

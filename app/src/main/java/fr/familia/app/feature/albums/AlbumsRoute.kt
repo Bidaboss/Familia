@@ -105,6 +105,7 @@ fun AlbumsRoute(
         state, today, onBack, viewModel::setFilter, viewModel::setQuery, openAlbum, onOpenMonth, onOpenFeedPhotos, onOpenTrips,
         onNewAlbum = newAlbum.takeIf { container != null && !readOnly },
         onOpenYear = onOpenYear,
+        onRetry = viewModel::retry,
     )
 }
 

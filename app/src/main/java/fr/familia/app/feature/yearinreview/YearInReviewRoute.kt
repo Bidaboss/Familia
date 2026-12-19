@@ -43,7 +43,7 @@ fun YearInReviewRoute(container: AppContainer?, currentMember: Member, year: Int
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
-    YearInReviewScreen(state, year, onClose = onBack)
+    YearInReviewScreen(state, year, onClose = onBack, onRetry = viewModel::retry)
 }
 
 /**

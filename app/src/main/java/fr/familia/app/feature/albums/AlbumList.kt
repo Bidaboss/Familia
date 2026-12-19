@@ -50,6 +50,8 @@ data class AlbumListUiState(
     val feed: List<FeedPhotoAlbum> = emptyList(),
     val filter: AlbumFilter = AlbumFilter.All,
     val query: String = "",
+    /** The albums could not be read (REG-15): with nothing to show, the error, not « aucun album ». */
+    val failed: Boolean = false,
 ) {
     val isEmpty: Boolean get() = albums.none { it.photoCount > 0 || it.kind == AlbumKind.Custom } && feed.isEmpty()
 
@@ -135,6 +137,7 @@ class AlbumListViewModel(
 ) : ViewModel() {
     private val filter = MutableStateFlow(AlbumFilter.All)
     private val query = MutableStateFlow("")
+    private val tries = MutableStateFlow(0)
 
     /** Plusieurs familles (récit 145): the open family's mark and the member's other families. */
     private val others = MutableStateFlow<Pair<fr.familia.app.core.family.FamilyTag?, List<AlbumsSource>>>(null to emptyList())
@@ -147,8 +150,11 @@ class AlbumListViewModel(
     val uiState: StateFlow<AlbumListUiState> = if (index == null) {
         MutableStateFlow(AlbumListUiState(loading = false)) // Firebase not configured (previews).
     } else {
-        val own = index.observeAlbums(memberId)
-            .catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
+        // « Réessayer » opens the listener again; a failure is kept apart from « aucun album ».
+        val own = tries.flatMapLatest {
+            index.observeAlbums(memberId).map { it to false }
+                .catch { e -> if (e is CancellationException) throw e else emit(emptyList<IndexedAlbum>() to true) }
+        }
         val albums = combine(own, others.flatMapLatest { (openTag, sources) ->
             if (sources.isEmpty()) {
                 flowOf(openTag to emptyList())
@@ -161,15 +167,20 @@ class AlbumListViewModel(
                     },
                 ) { parts -> openTag to parts.flatMap { it } }
             }
-        }) { mine, (openTag, extra) -> withOtherFamilies(mine, openTag, extra) }
+        }) { (mine, failed), (openTag, extra) -> withOtherFamilies(mine, openTag, extra) to failed }
         val fromFeed = goodNews?.observeBetween(
             today.minusMonths(FEED_MONTHS_BACK).withDayOfMonth(1).atStartOfDay(FAMILY_ZONE).toInstant(),
             now.plusSeconds(DAY_SECONDS),
         )?.map { feedPhotoAlbums(it, memberId) }
             ?.catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
             ?: flowOf(emptyList())
-        combine(albums, fromFeed, filter, query) { a, f, fi, q -> AlbumListUiState(false, a, f, fi, q) }
+        combine(albums, fromFeed, filter, query) { (a, failed), f, fi, q -> AlbumListUiState(false, a, f, fi, q, failed) }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AlbumListUiState())
+    }
+
+    /** « Réessayer » after the albums failed to load. */
+    fun retry() {
+        tries.value++
     }
 
     fun setFilter(value: AlbumFilter) {
