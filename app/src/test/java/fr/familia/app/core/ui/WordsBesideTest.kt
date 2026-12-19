@@ -19,12 +19,15 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 /**
  * A text never breaks in a word beside its buttons (audit design 19/12, AUDIT-1): the buttons stay
  * beside it while its longest word has room, and go under it otherwise.
  */
 @RunWith(RobolectricTestRunner::class)
+// Real text widths: without the native graphics, every word measures 0.
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [34], qualifiers = "w360dp-h780dp-xxhdpi")
 class WordsBesideTest {
 
