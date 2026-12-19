@@ -671,13 +671,14 @@ internal fun drawSteps(style: Style, points: List<GeoPoint>, names: List<String>
     val notDone = Expression.eq(Expression.get("done"), Expression.literal(0.0))
     val done = Expression.eq(Expression.get("done"), Expression.literal(1.0))
     addLayer(circleLayer("home-cluster", "home-steps") { filter(Expression.has("point_count")); circleRadius(18.0); circleColor("#111111"); circleStrokeColor("#FFFFFF"); circleStrokeWidth(3.0) })
-    addLayer(symbolLayer("home-cluster-count", "home-steps") { filter(Expression.has("point_count")); textField(get("point_count_abbreviated")); textSize(13.0); textColor("#FFFFFF"); textAllowOverlap(true) })
-    addLayer(circleLayer("home-steps-dots", "home-steps") { filter(Expression.all(single, notDone)); circleRadius(13.0); circleColor("#111111"); circleStrokeColor("#FFFFFF"); circleStrokeWidth(3.0) })
-    addLayer(circleLayer("home-done-dots", "home-steps") { filter(Expression.all(single, done)); circleRadius(13.0); circleColor("#2E7D32"); circleStrokeColor("#FFFFFF"); circleStrokeWidth(3.0) })
-    addLayer(circleLayer("home-next-dot", "home-next") { circleRadius(18.0); circleColor("#FFD84A"); circleStrokeColor("#111111"); circleStrokeWidth(4.0) })
-    addLayer(circleLayer("home-selected-ring", "home-selected") { circleRadius(24.0); circleColor("#000000"); circleOpacity(0.0); circleStrokeColor("#FFFFFF"); circleStrokeWidth(4.0) })
+    addLayer(symbolLayer("home-cluster-count", "home-steps") { filter(Expression.has("point_count")); textField(get("point_count_abbreviated")); textSize(14.0); textColor("#FFFFFF"); textAllowOverlap(true) })
+    addLayer(circleLayer("home-steps-dots", "home-steps") { filter(Expression.all(single, notDone)); circleRadius(18.0); circleColor("#111111"); circleStrokeColor("#FFFFFF"); circleStrokeWidth(3.0) })
+    addLayer(circleLayer("home-done-dots", "home-steps") { filter(Expression.all(single, done)); circleRadius(18.0); circleColor("#2E7D32"); circleStrokeColor("#FFFFFF"); circleStrokeWidth(3.0) })
+    addLayer(circleLayer("home-next-dot", "home-next") { circleRadius(20.0); circleColor("#FFD84A"); circleStrokeColor("#111111"); circleStrokeWidth(4.0) })
+    addLayer(circleLayer("home-selected-ring", "home-selected") { circleRadius(26.0); circleColor("#000000"); circleOpacity(0.0); circleStrokeColor("#FFFFFF"); circleStrokeWidth(4.0) })
     // The number in the round (none for the departure), a tick once arrived.
-    addLayer(symbolLayer("home-steps-numbers", "home-steps") { filter(single); textField(get("n")); textSize(13.0); textColor("#FFFFFF"); textAllowOverlap(true) })
+    // VOA-21 (audit 18/12): 14 at least, in a round of 18 to keep the room.
+    addLayer(symbolLayer("home-steps-numbers", "home-steps") { filter(single); textField(get("n")); textSize(14.0); textColor("#FFFFFF"); textAllowOverlap(true) })
     addLayer(symbolLayer("home-next-number", "home-next") { textField(get("n")); textSize(15.0); textColor("#111111"); textAllowOverlap(true) })
     // The place is written under the next step and the chosen one only.
     addLayer(

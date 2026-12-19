@@ -358,7 +358,7 @@ fun TripsGlobe(
                                 addGlobeTerrain(style)
                                 // Before the trips: its layer lies under their dots.
                                 addHandAdded(style)
-                                addMarkers(style, accentHex(accent))
+                                addMarkers(style, accentHex(accent), context.resources.configuration.fontScale)
                                 showSpots(style, currentSpots.value, souvenirs, context)
                             }.onFailure {
                                 // A layer refused: the globe stays (never the landscape over a map that shows), the reason goes to « Plantages ».
@@ -487,7 +487,8 @@ private fun labelBitmap(context: Context, name: String): android.graphics.Bitmap
     val text = if (name.length > 28) name.take(27).trimEnd() + "…" else name
     val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
         color = 0xFF17333F.toInt()
-        textSize = 12f * context.resources.configuration.fontScale.coerceAtMost(1.3f) * density
+        // VOA-21 (audit 18/12): 14 sp at least, and it follows the text of the phone up to 160 %.
+        textSize = mapTextSize(context.resources.configuration.fontScale).toFloat() * density
         typeface = android.graphics.Typeface.create(android.graphics.Typeface.DEFAULT, android.graphics.Typeface.BOLD)
     }
     val padX = 8f * density
@@ -502,7 +503,14 @@ private fun labelBitmap(context: Context, name: String): android.graphics.Bitmap
     return bitmap
 }
 
-private fun addMarkers(style: Style, accent: String) {
+/** VOA-21: the size of a text drawn on the map, 14 × the text of the phone, up to 160 %. */
+internal fun mapTextSize(fontScale: Float): Double = 14.0 * fontScale.coerceIn(1f, 1.6f)
+
+private fun addMarkers(style: Style, accent: String, fontScale: Float) {
+    val count = mapTextSize(fontScale)
+    // The dots grow with their number, so it stays inside.
+    val small = maxOf(9.0, count * 0.7)
+    val big = maxOf(12.0, count * 0.8)
     val empty = FeatureCollection.fromFeatures(emptyList())
     style.addSource(geoJsonSource("trips-other") { featureCollection(empty) })
     style.addSource(geoJsonSource("trips-next") { featureCollection(empty) })
@@ -518,13 +526,13 @@ private fun addMarkers(style: Style, accent: String) {
             },
         )
     }
-    style.addLayer(circleLayer("trips-other-dots", "trips-other") { circleRadius(9.0); circleColor(accent); circleStrokeColor("#FFFFFF"); circleStrokeWidth(2.0) })
-    style.addLayer(circleLayer("trips-past-dots", "trips-past") { circleRadius(9.0); circleColor("#FFFFFF"); circleStrokeColor("#E8833A"); circleStrokeWidth(2.0) })
-    style.addLayer(circleLayer("trips-next-dots", "trips-next") { circleRadius(12.0); circleColor(accent); circleStrokeColor("#FFFFFF"); circleStrokeWidth(3.0) })
+    style.addLayer(circleLayer("trips-other-dots", "trips-other") { circleRadius(small); circleColor(accent); circleStrokeColor("#FFFFFF"); circleStrokeWidth(2.0) })
+    style.addLayer(circleLayer("trips-past-dots", "trips-past") { circleRadius(small); circleColor("#FFFFFF"); circleStrokeColor("#E8833A"); circleStrokeWidth(2.0) })
+    style.addLayer(circleLayer("trips-next-dots", "trips-next") { circleRadius(big); circleColor(accent); circleStrokeColor("#FFFFFF"); circleStrokeWidth(3.0) })
     // Several trips at the same place: their number in the dot.
-    style.addLayer(symbolLayer("trips-other-count", "trips-other") { textField(get("count")); textSize(12.0); textColor("#111111"); textAllowOverlap(true) })
-    style.addLayer(symbolLayer("trips-past-count", "trips-past") { textField(get("count")); textSize(12.0); textColor("#111111"); textAllowOverlap(true) })
-    style.addLayer(symbolLayer("trips-next-count", "trips-next") { textField(get("count")); textSize(13.0); textColor("#111111"); textAllowOverlap(true) })
+    style.addLayer(symbolLayer("trips-other-count", "trips-other") { textField(get("count")); textSize(count); textColor("#111111"); textAllowOverlap(true) })
+    style.addLayer(symbolLayer("trips-past-count", "trips-past") { textField(get("count")); textSize(count); textColor("#111111"); textAllowOverlap(true) })
+    style.addLayer(symbolLayer("trips-next-count", "trips-next") { textField(get("count")); textSize(count); textColor("#111111"); textAllowOverlap(true) })
 }
 
 /*
