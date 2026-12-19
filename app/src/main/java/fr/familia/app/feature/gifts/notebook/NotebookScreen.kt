@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.text.KeyboardOptions
@@ -202,25 +201,26 @@ private fun Content(state: NotebookUiState.Success, actions: NotebookActions) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun OccasionPicker(state: NotebookUiState.Success, onSelect: (NotebookOccasion) -> Unit, onToggleArchive: () -> Unit) {
     val label = stringResource(R.string.notebook_occasions)
-    // The pills of the redone screens (refonte globale, lot 2): one occasion at a time.
-    LazyRow(
+    // The pills of the redone screens (refonte globale, lot 2): one occasion at a time. CAD-32 (audit 18/12):
+    // they wrap on several lines instead of a row that scrolls and cut its last pill (« San… »).
+    FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = Modifier.selectableGroup().semantics { contentDescription = label },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = label },
     ) {
-        items(state.occasions, key = { "${it.occasion}-${it.year}" }) { occasion ->
+        state.occasions.forEach { occasion ->
             FormChip(label = occasionName(occasion), selected = occasion == state.selected, onClick = { onSelect(occasion) })
         }
         if (state.archivedCount > 0) {
-            item(key = "archive") {
-                FormChip(
-                    label = stringResource(R.string.notebook_archive, state.archivedCount),
-                    selected = state.showArchive,
-                    onClick = onToggleArchive,
-                )
-            }
+            FormChip(
+                label = stringResource(R.string.notebook_archive, state.archivedCount),
+                selected = state.showArchive,
+                onClick = onToggleArchive,
+            )
         }
     }
 }

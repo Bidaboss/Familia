@@ -21,6 +21,15 @@ class TripShareCardTest {
         assertEquals("11 mai → 15 mai 2027", tripCardDates(LocalDate.of(2027, 5, 11), LocalDate.of(2027, 5, 15)))
     }
 
+    @Test
+    fun `the globe shrinks so that its bottom stays above a long title, VOB-12`() {
+        assertEquals(0.88f, globeScale(260f), 0.001f)
+        val scale = globeScale(170f)
+        assertTrue(scale < 0.88f)
+        assertTrue(38f + (203.5f - 38f) * scale <= 160.01f)
+        assertEquals(0.6f, globeScale(60f), 0.001f)
+    }
+
     private fun member(id: String, profile: MemberProfile, parents: List<String> = emptyList()) =
         Member(id, id, null, null, "h1", profile, false, parents, null)
 

@@ -71,13 +71,13 @@ object MarkerPhotos {
         paint.shader = null
         // The number of the step (none for the departure, ✓ once arrived) in a small dark round.
         if (label.isNotEmpty()) {
-            val badge = 9f * density
+            val badge = 11f * density
             val cx = sizePx - badge
             val cy = sizePx - badge
             paint.color = 0xFF111111.toInt()
             canvas.drawCircle(cx, cy, badge, paint)
             paint.color = 0xFFFFFFFF.toInt()
-            paint.textSize = 11f * density
+            paint.textSize = 14f * density // VOA-21: 14 at least
             paint.typeface = Typeface.DEFAULT_BOLD
             paint.textAlign = Paint.Align.CENTER
             canvas.drawText(label, cx, cy - (paint.descent() + paint.ascent()) / 2f, paint)

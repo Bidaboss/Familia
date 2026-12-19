@@ -278,6 +278,8 @@ fun StoryTicket(
 /** 84 dp, blue 135°, the yellow sticker leaning −2°, the name of the trip in white, 🎞️ on the right. */
 @Composable
 private fun StoryBand(shown: StoryShown) {
+    // VOB-07 (audit 18/12): a Column, no longer a Box with the name at a fixed 34 dp: at 200 % the sticker
+    // grew over the name of the trip. Sticker, 6 dp, then the name; the band grows past 84 dp if needed.
     Box(
         Modifier
             .fillMaxWidth()
@@ -285,42 +287,44 @@ private fun StoryBand(shown: StoryShown) {
             .background(Brush.linearGradient(listOf(BandFrom, BandTo))),
     ) {
         Text(
-            storySticker(stringResource(R.string.story_card_day, shown.dayNumber), shown.place),
-            color = StickerInk,
-            fontSize = FamSize.Note,
-            fontWeight = FontWeight.Black,
-            letterSpacing = 0.4.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier
-                .padding(start = 12.dp, top = 10.dp, end = 72.dp)
-                .rotate(-2f)
-                .clip(FamRadius.SmallShape)
-                .background(Sticker)
-                .padding(horizontal = 8.dp, vertical = 3.dp),
-        )
-        Text(
             "🎞️",
             fontSize = 36.sp,
             modifier = Modifier.align(Alignment.BottomEnd).padding(end = 14.dp, bottom = 8.dp).clearAndSetSemantics { },
         )
-        Text(
-            shown.tripTitle,
-            color = Color.White,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            style = TextStyle(
-                fontFamily = titleFontFamily,
-                fontSize = FamSize.Large,
-                lineHeight = 28.sp,
-                fontWeight = FontWeight.SemiBold,
-                shadow = Shadow(Color.Black.copy(alpha = 0.35f), Offset(0f, 1f), 3f),
-            ),
-            modifier = Modifier
-                .align(Alignment.BottomStart)
-                .padding(start = 14.dp, end = 72.dp, top = 34.dp, bottom = 10.dp)
-                .semantics { heading() },
-        )
+        Column(Modifier.fillMaxWidth().heightIn(min = 84.dp).padding(end = 72.dp), verticalArrangement = Arrangement.SpaceBetween) {
+            Text(
+                storySticker(stringResource(R.string.story_card_day, shown.dayNumber), shown.place),
+                color = StickerInk,
+                fontSize = FamSize.Note,
+                fontWeight = FontWeight.Black,
+                letterSpacing = 0.4.sp,
+                maxLines = fr.familia.app.core.ui.usefulTextMaxLines(),
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .padding(start = 12.dp, top = 10.dp)
+                    .rotate(-2f)
+                    .clip(FamRadius.SmallShape)
+                    .background(Sticker)
+                    .padding(horizontal = 8.dp, vertical = 3.dp),
+            )
+            Spacer(Modifier.height(6.dp))
+            Text(
+                shown.tripTitle,
+                color = Color.White,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                style = TextStyle(
+                    fontFamily = titleFontFamily,
+                    fontSize = FamSize.Large,
+                    lineHeight = 28.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    shadow = Shadow(Color.Black.copy(alpha = 0.35f), Offset(0f, 1f), 3f),
+                ),
+                modifier = Modifier
+                    .padding(start = 14.dp, bottom = 10.dp)
+                    .semantics { heading() },
+            )
+        }
     }
 }
 
