@@ -68,7 +68,7 @@ import { queueAlbumInvitations } from './albumInvites';
 import { deleteDigestOf, sendDigests } from './digest';
 import { onDefiPost, onDefiPostEdited, runDefis } from './defis';
 import { sendWeeklyRecap } from './recap';
-import { deleteGazetteThreadsOfThing, refreshGazetteThread } from './gazetteThreads';
+import { deleteGazetteThreadsOfThing, refreshGazetteThread, refreshOwnCommenters } from './gazetteThreads';
 import { clearEndedPostPlaces, GazettePostData, onGazettePostRemoved } from './gazettePosts';
 import { GazetteCommentData, GazettePostNoticeData, notifyGazetteComment, notifyGazettePostMentions, notifyGazetteReactions, sendGazetteDigest, sendHeldGazetteReactions } from './gazetteNotices';
 import { deleteGoodNewsComments, GoodNewsCommentData, onGoodNewsCommentCreated, onGoodNewsCommentDeleted } from './goodNewsComments';
@@ -355,9 +355,20 @@ const partMemberDeleted = async (event: Deleted<{ memberId: string }>) => {
 };
 
 // Commentaires d'un événement (récit 28): those who follow the event are told.
+// Who commented is kept on the thread of its card (« déjà commenté », récit 157), even if the notice fails.
 export const onEventCommentCreated = onDocumentCreated('events/{eventId}/comments/{commentId}', async (event) => {
   const data = event.data?.data() as CommentData | undefined;
-  if (data) await onCommentCreated(getFirestore(), send, event.params.eventId, event.params.commentId, data);
+  const results = await Promise.allSettled([
+    refreshOwnCommenters(getFirestore(), { event: event.params.eventId }),
+    data ? onCommentCreated(getFirestore(), send, event.params.eventId, event.params.commentId, data) : Promise.resolve(),
+  ]);
+  const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
+  if (failed) throw failed.reason;
+});
+
+// A comment of an event removed (by its author, or at the end of its days): who commented, again.
+export const onEventCommentRemoved = onDocumentDeleted('events/{eventId}/comments/{commentId}', async (event) => {
+  await refreshOwnCommenters(getFirestore(), { event: event.params.eventId });
 });
 
 // « Une idée ? Un souci ? » (récit 6 sexies): the admin principal is told of each new one.
@@ -991,6 +1002,12 @@ export const onRecipeDeleted = onDocumentDeleted('recipes/{recipeId}', async (ev
   ]);
   const failed = results.find((r): r is PromiseRejectedResult => r.status === 'rejected');
   if (failed) throw failed.reason;
+});
+
+// A comment of a recipe added or removed (never edited): who commented, kept on the thread of its card (récit 157).
+export const onRecipeCommentWritten = onDocumentWritten('recipes/{recipeId}/comments/{commentId}', async (event) => {
+  if (event.data?.before.exists && event.data?.after.exists) return;
+  await refreshOwnCommenters(getFirestore(), { recipe: event.params.recipeId });
 });
 
 // Récit 114 (lot A1): a recipe belongs to its author only. One written by an older app with a
