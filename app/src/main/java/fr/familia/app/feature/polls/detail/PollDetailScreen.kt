@@ -96,7 +96,7 @@ import java.util.Locale
 
 /**
  * One poll, in the language of the Planning v2 (maquette Sondages v2, page 3): the header, « Ma
- * réponse » with its bars, the answers of my children, « Pour l'auteur » (« Terminer » and « 📅
+ * réponse » with its bars, the answers of my children, « Pour l'auteur » (« Terminer » and « 🗓️
  * Choisir le sam. 19 »), the results and the table by household. Stateless.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -427,7 +427,7 @@ internal fun helpWhen(poll: Poll, today: LocalDate): String {
 internal fun frenchTime(time: java.time.LocalTime): String =
     formatTime(time)
 
-/** « sam. 19 », the day of « 📅 Choisir le sam. 19 ». */
+/** « sam. 19 », the day of « 🗓️ Choisir le sam. 19 ». */
 internal fun leaderDayLabel(poll: Poll, index: Int): String {
     val day = Poll.dateOption(poll.options.getOrNull(index).orEmpty())?.first ?: return ""
     return day.format(LEADER_DAY)
@@ -513,6 +513,9 @@ private fun AnswerSection(
         if (card.isOut) {
             OutFolded(card, onReopen = { onReopen(card.memberId) }, enabled = enabled)
             return@GlassSection
+        }
+        card.outBy?.let { by ->
+            FormHint("🙅 " + if (by.isNotEmpty()) stringResource(R.string.poll_out_by, by) else stringResource(R.string.poll_out_by_adult))
         }
         if (poll.kind == Poll.Kind.Date) {
             poll.options.indices.forEach { i ->

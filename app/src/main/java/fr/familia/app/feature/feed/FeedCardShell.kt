@@ -176,7 +176,7 @@ private fun PlainOrGlassCard(
  * information, never touched.
  */
 enum class FeedTag(val emoji: String, @StringRes val word: Int, val background: Color, val ink: Color) {
-    Event("📅", R.string.feed_tag_event, FamPastels[3], Fam.Mention),
+    Event("🗓️", R.string.feed_tag_event, FamPastels[3], Fam.Mention),
     /** A publication shared for the défi of the month (récit 35 ter). */
     Defi("🏆", R.string.feed_tag_defi, FamPastels[4], Color(0xFF7A5A00)),
     Poll("📊", R.string.feed_tag_poll, FamPastels[0], Color(0xFF1F5E96)),
@@ -195,7 +195,7 @@ enum class FeedTag(val emoji: String, @StringRes val word: Int, val background: 
 /** The cream edge of a label, so that it reads on the card as on the photo. */
 private val TagEdge = Fam.Cream
 
-/** « 📅 Événement »: 11,5 sp bold, radius 12, about 26 dp high, a cream edge of 2 dp and a soft shadow. */
+/** « 🗓️ Événement »: 11,5 sp bold, radius 12, about 26 dp high, a cream edge of 2 dp and a soft shadow. */
 @Composable
 fun FeedTagLabel(tag: FeedTag, modifier: Modifier = Modifier) {
     val shape = FamRadius.SmallShape
@@ -219,10 +219,10 @@ private val TILE_CORNER = FamRadius.Card
 
 /** The bar of J'aime and comments, when the gazette gave one to the card being drawn (récit 115). */
 @Composable
-internal fun FeedCardSocial(onOpen: (() -> Unit)?) {
+internal fun FeedCardSocial(onOpen: (() -> Unit)?, writeRequest: FeedWriteRequest? = null) {
     val social = LocalFeedCardSocial.current ?: return
     val env = LocalFeedSocialEnv.current ?: return
-    FeedSocialBar(social, env, onOpen, onDetail = LocalFeedCardDetail.current)
+    FeedSocialBar(social, env, onOpen, onDetail = LocalFeedCardDetail.current, writeRequest = writeRequest)
 }
 
 /**

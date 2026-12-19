@@ -77,6 +77,11 @@
             android:name=".feature.update.InstallResultReceiver"
             android:exported="false" />
 
+        <!-- AUDIT-2 : les boutons « Je viens », « Peut-être » et « J'aime » des notifications. -->
+        <receiver
+            android:name=".core.notifications.NotificationActionReceiver"
+            android:exported="false" />
+
         <!-- singleTop: a tapped notification reuses the open app instead of stacking a second one.
              No launcher entry of its own: the 3 icon aliases below open it. It stays exported so
              that a shortcut made before the aliases still opens the app. -->
@@ -170,7 +175,8 @@
             </intent-filter>
         </activity-alias>
         <!-- Récit 146: photos shared from the gallery or another app open Publier with them already
-             in. On from install, so a member who is not signed in sees the login first. -->
+             in. On from install, so a member who is not signed in sees the login first. AUDIT-4:
+             a video too, with the limits of Publier. -->
         <activity-alias
             android:name=".ShareToGazette"
             android:enabled="true"
@@ -181,11 +187,13 @@
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
             </intent-filter>
             <intent-filter>
                 <action android:name="android.intent.action.SEND_MULTIPLE" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="image/*" />
+                <data android:mimeType="video/*" />
             </intent-filter>
         </activity-alias>
     </application>

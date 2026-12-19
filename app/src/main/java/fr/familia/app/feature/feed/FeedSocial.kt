@@ -29,6 +29,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -216,6 +217,8 @@ fun FeedSocialBar(
     inDetail: Boolean = false,
     /** The album viewer keeps its large J'aime alone (hors du pied commun, règle 21 du récit 157). */
     inViewer: Boolean = false,
+    /** A button of the card itself that opens the field, like Commenter (« Lui souhaiter », 19/12). */
+    writeRequest: FeedWriteRequest? = null,
 ) {
     // Where the counter of comments leads (brief §4): the detail with all of them, or the page that has them.
     val openComments: (() -> Unit)? = if (social.own == null && onDetail != null) {
@@ -321,6 +324,14 @@ fun FeedSocialBar(
             false
         }
     }
+    // « Lui souhaiter » (19/12): the same as Commenter, asked from above the foot.
+    val asked = writeRequest?.pending == true
+    LaunchedEffect(asked) {
+        if (asked) {
+            writeRequest?.pending = false
+            if (canComment) writing = true else openComments?.invoke()
+        }
+    }
     // Le pied commun (récit 157): the last comment under the content, a thin line over it; then the
     // line of the summary and the two buttons, the same on every tile.
     val palette = LocalGazettePalette.current
@@ -354,6 +365,15 @@ fun FeedSocialBar(
         }
     }
     if (whoLiked) WhoReactedSheet(thread, onClose = { whoLiked = false })
+}
+
+/**
+ * A button of a card, above its foot, that opens the field of its comments like Commenter: the
+ * « Lui souhaiter » of the birthday (19/12). Handled once by the foot, then put back.
+ */
+@Stable
+class FeedWriteRequest {
+    var pending by mutableStateOf(false)
 }
 
 /** What a reader of the screen says of the button: « J'aime », or « Ta réaction : Rire. Touche pour la retirer ». */

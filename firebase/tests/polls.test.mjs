@@ -132,6 +132,10 @@ test('a child is « pas concerné » by a date or free poll, by themself or thei
   await assertSucceeds(setDoc(doc(as(env, CHILD), `polls/p1/votes/${CHILD.memberId}`), out(CHILD.memberId)));
   await assertSucceeds(setDoc(doc(as(env, ADULT), `polls/p2/votes/${CHILD.memberId}`), out(CHILD.memberId, ADULT.memberId)));
   // « Changer »: the dates answered again replace it.
+  // Retour d'essai (19/12): the child answers themself after their adult said « pas concerné ».
+  await assertSucceeds(setDoc(doc(as(env, ADULT), `polls/p1/votes/${CHILD.memberId}`), out(CHILD.memberId, ADULT.memberId)));
+  await assertSucceeds(setDoc(doc(as(env, CHILD), `polls/p1/votes/${CHILD.memberId}`), vote(CHILD.memberId, ['yes', 'no'])));
+  await assertSucceeds(setDoc(doc(as(env, CHILD), `polls/p2/votes/${CHILD.memberId}`), { memberId: CHILD.memberId, choices: [0], votedBy: CHILD.memberId, updatedAt: serverTimestamp() }));
   await assertSucceeds(setDoc(doc(as(env, CHILD), `polls/p1/votes/${CHILD.memberId}`), vote(CHILD.memberId, ['yes', 'no'])));
   await assertFails(setDoc(doc(as(env, OTHER_ADULT), `polls/p1/votes/${OTHER_ADULT.memberId}`), out(OTHER_ADULT.memberId)));
   await assertFails(setDoc(doc(as(env, CHILD), `polls/p1/votes/${CHILD.memberId}`), { ...out(CHILD.memberId), out: 'yes' }));

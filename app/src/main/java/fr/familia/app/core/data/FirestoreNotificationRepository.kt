@@ -22,7 +22,9 @@ class FirestoreNotificationRepository(
     override suspend fun registerThisDevice(memberId: String) {
         val token = messaging.token.await()
         db.collection("members").document(memberId).collection("devices").document(token)
-            .set(mapOf("updatedAt" to FieldValue.serverTimestamp()))
+            // actions (AUDIT-2): this APK draws the buttons « Je viens », « Peut-être » and « J'aime »,
+            // so the server may send it the notices that carry them.
+            .set(mapOf("updatedAt" to FieldValue.serverTimestamp(), "actions" to true))
             .await()
     }
 

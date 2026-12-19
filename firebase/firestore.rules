@@ -223,7 +223,7 @@ service cloud.firestore {
     function isValidMember(m) {
       return m.keys().hasOnly(['firstName', 'email', 'birthDate', 'householdId', 'profile', 'isAdmin', 'parentIds', 'uid', 'colorIndex', 'phone', 'nickname'])
         && (!('nickname' in m) || isNickname(m.nickname))
-        && (!('colorIndex' in m) || (m.colorIndex >= 0 && m.colorIndex <= 12))
+        && isColor(m)
         // Coordonnées (récit 66): an optional phone, for an adult only, never for a child.
         && (!('phone' in m) || (isPhone(m.phone) && m.profile == 'adult'))
         && m.firstName.size() <= 40
@@ -236,6 +236,11 @@ service cloud.firestore {
         // An adult or a child with the app may wait for their address: they cannot sign in until
         // it is added, and the email index only exists once it is.
         && (m.profile != 'childWithoutApp' || m.email == null);
+    }
+
+    // One of the 13 member colors, or none.
+    function isColor(m) {
+      return !('colorIndex' in m) || (m.colorIndex >= 0 && m.colorIndex <= 12);
     }
 
     // The email index and the member document must always agree, in the same batched write.
@@ -279,22 +284,25 @@ service cloud.firestore {
 
       // Coordonnées (récit 66): an adult sets or removes their own phone. Récit 114: anyone with the
       // app sets or removes their own surnom (« Mamie »), and anyone changes their own birth date to a real
-      // day (retour d'essai du 06/12). Nothing else of their own card: first name, profile, household and
-      // parents are the admin principal's.
-      allow update: if inSpace(f) && changedOnly(['phone', 'nickname', 'birthDate'])
+      // day (retour d'essai du 06/12), and their own color (19/12, sa fiche). Nothing else of their own
+      // card: first name, profile, household and parents are the admin principal's.
+      allow update: if inSpace(f) && changedOnly(['phone', 'nickname', 'birthDate', 'colorIndex'])
         && isMember()
         && myMemberId() == memberId
         && (!changedAny(['birthDate']) || (nd().birthDate is string && isDay(nd().birthDate)))
         && (!changedAny(['phone'])
             || (resource.data.profile == 'adult'
                 && (!('phone' in nd()) || isPhone(nd().phone))))
-        && (!('nickname' in nd()) || isNickname(nd().nickname));
+        && (!('nickname' in nd()) || isNickname(nd().nickname))
+        && isColor(nd());
 
-      // Récit 114 (l'admin, 25/11 19 h 52): whoever looks after a child sets or removes its surnom.
-      // Its first name, birth date, profile, household and parents stay the admin principal's.
-      allow update: if inSpace(f) && changedOnly(['nickname'])
+      // Récit 114 (l'admin, 25/11 19 h 52): whoever looks after a child sets or removes its surnom,
+      // and its color (19/12). Its first name, birth date, profile, household and parents stay the
+      // admin principal's.
+      allow update: if inSpace(f) && changedOnly(['nickname', 'colorIndex'])
         && caresFor(memberId)
-        && (!('nickname' in nd()) || isNickname(nd().nickname));
+        && (!('nickname' in nd()) || isNickname(nd().nickname))
+        && isColor(nd());
 
       // Only the admin principal adds a member (the family rarely grows, so the chefs have no
       // button for it). No linked account yet.
@@ -837,7 +845,7 @@ service cloud.firestore {
       allow create, update: if isMember()
         && myMemberId() == memberId
         && token.size() <= 4096
-        && onlyKeys(['updatedAt'])
+        && onlyKeys(['updatedAt', 'actions'])
         && isNow('updatedAt');
     }
 
@@ -1181,6 +1189,9 @@ service cloud.firestore {
         || (kind == 'whoisit' && threadPart(threadId, 1) != ''
             && fhas('whoIsIt/' + threadPart(threadId, 1)))
         || (kind == 'album' && threadPart(threadId, 1) == 'trips' && seesTripOf(threadPart(threadId, 2)))
+        // « L'histoire sans fin » (récit 158): every member, once the story is revealed.
+        || (kind == 'tale' && threadPart(threadId, 1) != ''
+            && fdoc('tales/' + threadPart(threadId, 1)).get('status', '') == 'revealed')
         // One photo of an album (Albums v2, récit 130): « photo:events:e1:m1_3 », « photo:trips:t1:m1_3 ».
         // An event « pour quelques membres » (récit 129 bis): those named and the admin principal.
         || (kind == 'photo' && threadPart(threadId, 1) == 'events' && threadPart(threadId, 3) != ''
@@ -4185,6 +4196,20 @@ service cloud.firestore {
     // familyAccess/{email} -> { families: [fid, …] }: the other families of an address, so the app
     // finds them at sign-in. Written by the admin principal with the member and memberEmails of
     // that family; read by its owner only.
+    // --- « L'histoire sans fin » (récits 158, 158 bis, 158 ter) -------------------------------------
+    // tales/{taleId}: the number of sentences, the last one without its author, the day it shows;
+    // once revealed, every sentence with its author. tales/{taleId}/mine/{memberId}: « Tu l'as
+    // lancée », the place of one's last sentence, « Pas cette fois », for that member only. The
+    // hidden sentences (taleLines) are read by nobody. Everything is written by the function « tale »
+    // (functions/src/tales.ts), never by a phone.
+    match /{f=**}/tales/{taleId} {
+      allow read: if isMember();
+    }
+
+    match /{f=**}/tales/{taleId}/mine/{memberId} {
+      allow read: if isMember() && memberId == myMemberId();
+    }
+
     match /familyAccess/{email} {
       allow read: if hasVerifiedEmail() && (email == myEmail() || isOwner());
       allow write: if isOwner()

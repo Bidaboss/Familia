@@ -8,12 +8,12 @@ import {
 } from './logic';
 import { loadRides, rideLines } from './carpool';
 import { topUpSeries } from './series';
-import { deliver, noticeTime } from './prefs';
+import { deliver, noticeTime, type Device } from './prefs';
 import { deleteTravelPlaceCopiesOf } from './travelPlaces';
 import { inRootFamily } from './families';
 
 /** Sends one notification to one phone. "unregistered" means the app was uninstalled. */
-export type Sender = (token: string, notice: Notice) => Promise<'ok' | 'unregistered' | 'error'>;
+export type Sender = (token: string, notice: Notice, device?: Device) => Promise<'ok' | 'unregistered' | 'error'>;
 
 export async function loadMembers(db: Firestore): Promise<Member[]> {
   const snapshot = await db.collection('members').get();

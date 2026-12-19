@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,14 +44,12 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.R
-import fr.familia.app.core.ui.isLargeText
 import fr.familia.app.core.data.FAMILY_ZONE
 import fr.familia.app.core.data.PollRepository
 import fr.familia.app.core.data.gazetteThreadId
@@ -61,10 +58,13 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.model.PollVote
 import fr.familia.app.core.model.canBeOut
+import fr.familia.app.core.model.isOutByOther
 import fr.familia.app.core.model.pollCount
 import fr.familia.app.core.model.tally
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.form.FamAnswerSegment
+import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.FamButton
@@ -77,7 +77,6 @@ import fr.familia.app.feature.polls.detail.frenchTime
 import fr.familia.app.feature.polls.lastDayOf
 import java.time.Instant
 import java.time.LocalDate
-import java.time.format.DateTimeFormatter
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.catch
@@ -159,7 +158,9 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
         // « 🙅 Pas concerné » (l'admin, 17/12): a child with the app leaves the poll in one touch.
         val canOut = canAnswer && canBeOut(poll, context.me)
         var reopened by remember(poll.id) { mutableStateOf(false) }
-        val isOut = mine?.out == true && !reopened
+        // Said by my adult, « pas concerné » leaves my answers open: the last word is mine (retour d'essai, 19/12).
+        val outByOther = mine?.isOutByOther() == true
+        val isOut = mine?.out == true && !reopened && !outByOther
         val answering = canAnswer && !isOut
         val menuActions = pollMenuActions(poll, !context.readOnly && polls != null && canManagePoll(poll, context.me, context.family), now)
         var menu by remember(poll.id) { mutableStateOf(false) }
@@ -197,7 +198,17 @@ class PollFeedCard(val poll: Poll, private val polls: PollRepository?) : FeedCar
             Text(poll.question, style = GazettePostStyle, maxLines = 4, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
             PollTags(poll, now)
             val tallies = tally(poll, votes)
-            val showResults = mine != null || !canAnswer
+            val showResults = (mine != null && !outByOther) || !canAnswer
+            if (outByOther && canAnswer) {
+                val by = mine?.votedBy?.let { context.member(it)?.firstName }
+                Text(
+                    "🙅 " + if (by != null) stringResource(R.string.poll_out_by, by) else stringResource(R.string.poll_out_by_adult),
+                    fontSize = FamSize.Note,
+                    fontWeight = FontWeight.Bold,
+                    color = Fam.InkSoft,
+                    modifier = Modifier.padding(top = 8.dp),
+                )
+            }
             val answers = votes.count { !it.out }
             when (poll.kind) {
                 Poll.Kind.Choice -> poll.options.take(POLL_TILE_OPTIONS).forEachIndexed { index, text ->
@@ -327,14 +338,13 @@ private val TagBackground = Fam.Sand
 private val TagInk = Fam.Ink
 private val ResultFill = Fam.Sand
 private val MineFill = Fam.AccentPale
-private val DayShort = DateTimeFormatter.ofPattern("EEE", Locale.FRANCE)
 
 /** « 🗳️ Choix libre », « Plusieurs réponses », « ⏳ jusqu'au 21 déc. » or « Terminé ». */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun PollTags(poll: Poll, now: Instant) {
     val tags = buildList {
-        add(if (poll.kind == Poll.Kind.Date) "📅 " + stringResource(R.string.poll_kind_date) else "🗳️ " + stringResource(R.string.poll_kind_choice))
+        add(if (poll.kind == Poll.Kind.Date) "🗓️ " + stringResource(R.string.poll_kind_date) else "🗳️ " + stringResource(R.string.poll_kind_choice))
         if (poll.kind == Poll.Kind.Choice && poll.multiple) add(stringResource(R.string.feed_poll_multiple))
         val closesAt = poll.closesAt
         when {
@@ -423,9 +433,12 @@ private fun Faces(members: List<Member>) {
 }
 
 /**
- * One date of « Trouver une date »: the day in a dark square, the hour and « 6 oui · 2 ? », then the
- * three rounds of 44 (✓ oui, ? peut-être, ✕ non) while I can answer. The date chosen says so.
+ * One date of « Trouver une date » (AUDIT-3 of 19/12, maquette section 4): « Dim. 3 janv. » and the hour
+ * on the left, « 4 oui · 1 peut-être » on the right, then « Oui · Peut-être · Non » on one line
+ * ([FamAnswerSegment]) while I can answer, inactive at 45 % when I no longer can but answered. The date
+ * chosen says so.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun DateRow(
     day: LocalDate,
@@ -438,69 +451,29 @@ private fun DateRow(
     enabled: Boolean,
     onAnswer: (DateAnswer) -> Unit,
 ) {
-    val below = isLargeText()
     Column {
-        if (!first) Box(Modifier.fillMaxWidth().padding(top = 6.dp).height(1.dp).background(Fam.Line))
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            // Three touches of 56 and the day fit in 300 dp (a 360 dp screen): no room lost between them.
-            horizontalArrangement = Arrangement.spacedBy(0.dp),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(top = 6.dp),
+        if (!first) Box(Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 6.dp).height(1.dp).background(Fam.Line))
+        FlowRow(
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = 6.dp, bottom = 6.dp),
         ) {
-            Column(
-                horizontalAlignment = Alignment.CenterHorizontally,
-                modifier = Modifier.widthIn(min = 48.dp).clip(FamRadius.SmallShape).background(if (chosen) Fam.Success else Fam.Ink).padding(horizontal = 6.dp, vertical = 4.dp),
-            ) {
-                Text(day.format(DayShort).trimEnd('.').uppercase(Locale.FRANCE), color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
-                Text("${day.dayOfMonth}", color = Color.White, fontSize = FamSize.Figure, fontWeight = FontWeight.Black)
-            }
-            if (below) Spacer(Modifier.weight(1f)) else DateWords(chosen, time, yes, maybe, Modifier.weight(1f).padding(start = 8.dp, end = 2.dp))
-            if (enabled || answer != null) {
-                AnswerRound("✓", stringResource(R.string.feed_poll_yes), Fam.Success, answer == DateAnswer.Yes, enabled) { onAnswer(DateAnswer.Yes) }
-                AnswerRound("?", stringResource(R.string.feed_poll_maybe), Fam.Highlight, answer == DateAnswer.Maybe, enabled, ink = Fam.Ink) { onAnswer(DateAnswer.Maybe) }
-                AnswerRound("✕", stringResource(R.string.feed_poll_no), Fam.Danger, answer == DateAnswer.No, enabled) { onAnswer(DateAnswer.No) }
-            }
+            val head = listOfNotNull(
+                frenchDate(day, "EEE d MMM").replaceFirstChar { it.titlecase(Locale.FRANCE) },
+                time,
+                if (chosen) stringResource(R.string.feed_poll_chosen) else null,
+            ).joinToString(" · ")
+            Text(head, fontSize = FamSize.Text, fontWeight = FontWeight.Black, color = if (chosen) Fam.Success else Fam.Ink, modifier = Modifier.padding(end = 10.dp))
+            Text(stringResource(R.string.feed_poll_date_counts, yes, maybe), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Fam.InkSoft)
         }
-        // AUDIT-1 (17/12): at a large font size the hour and « 1 oui · 0 peut-être » go under the line, on
-        // the whole width, instead of being cut in the middle of a word between the day and the rounds.
-        if (below) DateWords(chosen, time, yes, maybe, Modifier.fillMaxWidth().padding(top = 4.dp))
-    }
-}
-
-/** The hour (or « Date choisie ») and the counts of one date. */
-@Composable
-private fun DateWords(chosen: Boolean, time: String?, yes: Int, maybe: Int, modifier: Modifier) {
-    Column(modifier) {
-        val head = listOfNotNull(if (chosen) stringResource(R.string.feed_poll_chosen) else null, time).joinToString(" · ")
-        if (head.isNotEmpty()) Text(head, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, color = if (chosen) Fam.Success else Fam.Ink)
-        Text(stringResource(R.string.feed_poll_date_counts, yes, maybe), fontSize = FamSize.Note, fontWeight = FontWeight.Bold, color = Fam.InkSoft)
-    }
-}
-
-/** A round of 44 in a touch of 56 (the rule of the project): filled with [color] when it is my answer. */
-@Composable
-private fun AnswerRound(symbol: String, label: String, color: Color, on: Boolean, enabled: Boolean, ink: Color = color, onClick: () -> Unit) {
-    Box(
-        contentAlignment = Alignment.Center,
-        modifier = Modifier
-            .size(56.dp)
-            .clip(CircleShape)
-            .clickable(enabled = enabled && !on, role = Role.RadioButton, onClick = onClick)
-            .semantics {
-                contentDescription = label
-                selected = on
-                role = Role.RadioButton
-            },
-    ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(44.dp)
-                .clip(CircleShape)
-                .background(if (on) color else Fam.Surface)
-                .border(2.dp, if (on) color else Fam.Filet, CircleShape),
-        ) {
-            Text(symbol, color = if (on) (if (ink == color) Color.White else ink) else ink, fontSize = FamSize.Title, fontWeight = FontWeight.Black)
+        if (enabled || answer != null) {
+            val answers = DateAnswer.entries
+            FamAnswerSegment(
+                words = listOf(stringResource(R.string.feed_poll_yes), stringResource(R.string.feed_poll_maybe), stringResource(R.string.feed_poll_no)),
+                chosen = answer?.let(answers::indexOf),
+                onChoose = { onAnswer(answers[it]) },
+                enabled = enabled,
+            )
         }
     }
 }

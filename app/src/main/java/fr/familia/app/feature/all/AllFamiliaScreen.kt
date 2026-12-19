@@ -104,7 +104,7 @@ enum class ModuleSpec(
     val family: ModuleFamily,
     val double: Boolean = false,
 ) {
-    Planning("planning", R.string.all_planning, R.string.all_planning_phrase, "📅", ModuleFamily.Organise),
+    Planning("planning", R.string.all_planning, R.string.all_planning_phrase, "🗓️", ModuleFamily.Organise),
     // Entraide, Bons plans and On se prête are gone (récit 129 bis): a coup de main is a sondage.
     Polls("polls", R.string.all_polls, R.string.all_polls_phrase, "📊", ModuleFamily.Organise),
     /** Until « Dire où je suis » of the gazette (récit 117): then it leaves the menu. */

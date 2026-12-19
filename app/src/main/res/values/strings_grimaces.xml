@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Grimaces sur les photos (récit 160) : les noms des 8 grimaces maison. -->
+<resources>
+    <string name="grimace_nez_rouge">Nez rouge</string>
+    <string name="grimace_nez_cochon">Nez de cochon</string>
+    <string name="grimace_moustache">Moustache</string>
+    <string name="grimace_lunettes_geantes">Lunettes géantes</string>
+    <string name="grimace_lunettes_etoiles">Lunettes étoiles</string>
+    <string name="grimace_oreilles_chat">Oreilles de chat</string>
+    <string name="grimace_oreilles_lapin">Oreilles de lapin</string>
+    <string name="grimace_chapeau_fete">Chapeau de fête</string>
+</resources>

@@ -8,6 +8,9 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.feedbackOrder
 import fr.familia.app.core.model.newCount
+import fr.familia.app.core.photo.PhotoRefusedException
+import fr.familia.app.core.photo.UnreadablePhotoException
+import androidx.lifecycle.SavedStateHandle
 import fr.familia.app.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -24,13 +27,19 @@ import org.junit.Rule
 import org.junit.Test
 import java.time.Instant
 
-private class FakeFeedback(initial: List<Feedback> = emptyList(), private val failWith: Exception? = null) : FeedbackRepository {
+private class FakeFeedback(
+    initial: List<Feedback> = emptyList(),
+    private val failWith: Exception? = null,
+    /** Thrown only for a request that carries a screenshot. */
+    private val failScreenshotWith: Exception? = null,
+) : FeedbackRepository {
     val all = MutableStateFlow(initial)
     private var next = 0
     var lastScreenshot: ByteArray? = null
     var removedScreenshot: String? = null
     override suspend fun send(kind: Feedback.Kind, text: String, me: Member, context: FeedbackContext, screenshot: ByteArray?) {
         failWith?.let { throw it }
+        if (screenshot != null) failScreenshotWith?.let { throw it }
         lastScreenshot = screenshot
         val id = "n${next++}"
         val shot = screenshot?.let { Feedback.screenshotPath(me.id, id) }
@@ -102,7 +111,71 @@ class FeedbackTest {
         assertEquals(Feedback.MAX_TEXT, vm.uiState.value.text.length)
         vm.send()
         assertTrue(vm.uiState.value.failed)
+        assertEquals(FeedbackFailure.Offline, vm.uiState.value.failure)
         assertFalse(vm.uiState.value.sent)
+    }
+
+    @Test
+    fun `a refused request says so, not « vérifie ta connexion », and its reason is kept`() = runTest {
+        val reasons = mutableListOf<Throwable>()
+        val refused = PhotoRefusedException(IllegalStateException("refusé"))
+        val vm = FeedbackFormViewModel(FakeFeedback(failWith = refused), camille, context, writeTimeoutMillis = 1_000, onFailure = { reasons += it })
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.type("Le planning ne charge pas")
+        vm.send()
+        assertEquals(FeedbackFailure.Refused, vm.uiState.value.failure)
+        // The coroutines may hand over a copy of the exception (stack trace recovery): same kind, same words.
+        assertTrue(reasons.single() is PhotoRefusedException)
+        assertEquals("refusé", reasons.single().message)
+        assertEquals(FeedbackFailure.Refused, feedbackFailure(RuntimeException("enveloppe", refused)))
+        assertEquals(FeedbackFailure.Offline, feedbackFailure(java.io.IOException("réseau")))
+    }
+
+    @Test
+    fun `a screenshot that cannot go leaves the text to go alone, and says so`() = runTest {
+        val reasons = mutableListOf<Throwable>()
+        val repo = FakeFeedback(failScreenshotWith = PhotoRefusedException(IllegalStateException("refusé")))
+        val vm = FeedbackFormViewModel(
+            repo, camille, context, SavedStateHandle(), encodeScreenshot = { byteArrayOf(1, 2, 3) },
+            writeTimeoutMillis = 1_000, onFailure = { reasons += it },
+        )
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.type("Le bouton ne répond pas")
+        vm.pickScreenshot("content://capture/1")
+        vm.send()
+        val sent = repo.all.value.single()
+        assertEquals("Le bouton ne répond pas", sent.text)
+        assertNull(sent.screenshot)
+        assertTrue(vm.uiState.value.sent)
+        assertTrue(vm.uiState.value.sentWithoutScreenshot)
+        assertEquals(1, reasons.size)
+    }
+
+    @Test
+    fun `an unreadable screenshot leaves the text to go alone too`() = runTest {
+        val repo = FakeFeedback()
+        val vm = FeedbackFormViewModel(
+            repo, camille, context, SavedStateHandle(), encodeScreenshot = { throw UnreadablePhotoException("partie") },
+            writeTimeoutMillis = 1_000,
+        )
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.type("Une idée")
+        vm.pickScreenshot("content://capture/2")
+        vm.send()
+        assertNull(repo.all.value.single().screenshot)
+        assertTrue(vm.uiState.value.sentWithoutScreenshot)
+    }
+
+    @Test
+    fun `a screenshot that goes is no news`() = runTest {
+        val repo = FakeFeedback()
+        val vm = FeedbackFormViewModel(repo, camille, context, SavedStateHandle(), encodeScreenshot = { byteArrayOf(7) }, writeTimeoutMillis = 1_000)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+        vm.type("Une idée")
+        vm.pickScreenshot("content://capture/3")
+        vm.send()
+        assertEquals("feedback/m1/n0.jpg", repo.all.value.single().screenshot)
+        assertFalse(vm.uiState.value.sentWithoutScreenshot)
     }
 
     @Test

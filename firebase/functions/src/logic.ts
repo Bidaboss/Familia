@@ -96,6 +96,11 @@ export interface Notice {
   reaction?: boolean;
   /** Keeps the night and the settings, but is never held back by the cap of 3 an hour (récit 149). */
   uncapped?: boolean;
+  /**
+   * AUDIT-2 (19/12): buttons on the notification, answered without opening the app. `rsvp`: « Je
+   * viens » and « Peut-être » of a new event; `like`: « J'aime » of a new publication of the gazette.
+   */
+  actions?: 'rsvp' | 'like';
 }
 
 export type ChangeKind = 'added' | 'edited' | 'deleted';
@@ -218,7 +223,7 @@ export function changeNotice(
     ? `${who} a supprimé « ${event.title} » du ${formatDay(event.date)}.`
     : `${who} a ${kind === 'added' ? 'ajouté' : 'modifié'} « ${event.title} », ${formatWhen(event)}.`;
   const hint = calendarHint && kind !== 'added' ? CALENDAR_HINT[kind] : '';
-  return { channel: 'events', title, body: body + repeat + hint, eventId };
+  return { channel: 'events', title, body: body + repeat + hint, eventId, ...(kind === 'added' ? { actions: 'rsvp' as const } : {}) };
 }
 
 export interface Reminder {
