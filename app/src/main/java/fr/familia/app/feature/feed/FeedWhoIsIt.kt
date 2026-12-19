@@ -109,7 +109,7 @@ fun whoIsItStatus(post: WhoIsItPost, now: Instant): String {
 }
 
 /**
- * How many answered (Kévin, 19/12 : « quand une personne a répondu, il faut indiquer x personnes ont
+ * How many answered (l'admin, 19/12 : « quand une personne a répondu, il faut indiquer x personnes ont
  * répondu ») : the number only, never who nor what, so the game stays a secret until the reveal.
  * The author never guesses; left out all the same.
  */
