@@ -166,6 +166,9 @@ dependencies {
     implementation(libs.media3.database)
     // A video is sent in the background, again from where it stopped after a cut (récit 120).
     implementation(libs.androidx.work.runtime)
+    // The grimaces on the photos (récit 160): faces found on the phone, offline. The model is built
+    // into the APK (not the Google Play services version), so it works on every phone of the family.
+    implementation(libs.mlkit.face.detection)
     // The globe of the trip (récit 94, essai du SDK): the map view of Mapbox, its public token in the release build only.
     implementation("com.mapbox.maps:android:11.35.2")
     debugImplementation(libs.androidx.compose.ui.tooling)
