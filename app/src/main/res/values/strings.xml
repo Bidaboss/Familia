@@ -656,6 +656,8 @@
     <string name="feedback_sent">Merci ! C’est envoyé à l’admin de la famille.</string>
     <string name="feedback_back">Retour</string>
     <string name="feedback_failed">Ton message n’est pas parti. Vérifie ta connexion, puis réessaie.</string>
+    <string name="feedback_refused_failed">Familia n’a pas accepté ce message. Réessaie dans un moment ; si ça recommence, signale-le à l’admin de vive voix.</string>
+    <string name="feedback_sent_without_screenshot">La capture n’a pas pu partir, mais ton texte est bien arrivé. Si elle compte, décris ce qu’elle montre dans un autre message.</string>
     <string name="feedback_list_title">Retours</string>
     <string name="feedback_list_help">Les idées et les problèmes envoyés par la famille.</string>
     <string name="feedback_list_empty_title">Aucun retour pour l’instant</string>
@@ -3870,6 +3872,11 @@
     <string name="who_is_it_locked_today">🔒 Dévoilé aujourd’hui à %1$s</string>
     <string name="who_is_it_locked_tomorrow">🔒 Dévoilé demain à %1$s</string>
     <string name="who_is_it_revealed">✅ Dévoilé !</string>
+    <plurals name="feed_who_is_it_answered">
+        <item quantity="one">%1$d personne a répondu</item>
+        <item quantity="many">%1$d personnes ont répondu</item>
+        <item quantity="other">%1$d personnes ont répondu</item>
+    </plurals>
     <plurals name="who_is_it_answered_count">
         <item quantity="one">%1$d sur %2$d a répondu</item>
         <item quantity="many">%1$d sur %2$d ont répondu</item>
