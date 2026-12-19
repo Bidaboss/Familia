@@ -201,5 +201,63 @@ describe('households', () => {
   });
 });
 
+// Retour d'essai du 19/12: the admin principal saves the whole member, as the app does. A child
+// with several responsible adults, a birth date, a color and a surnom spent the limit of 1000
+// expressions, and adding its Google address (or any change) was refused.
+describe('a full child saved by the admin principal', () => {
+  const KID = { memberId: 'kid5' };
+  const kidDoc = (overrides = {}) => adultDoc(KID, {
+    email: null, profile: 'childWithApp', birthDate: '2015-03-02', colorIndex: 3, nickname: 'Titi',
+    parentIds: ['adult1', 'adult2', 'adult3', 'admin2'], ...overrides,
+  });
+
+  async function put(path, data) {
+    await env.withSecurityRulesDisabled(async (ctx) => { await setDoc(doc(ctx.firestore(), path), data); });
+  }
+
+  test('adding its Google address, with its entry, is accepted', async () => {
+    await put('members/kid5', kidDoc());
+    const db = as(env, ADMIN);
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'members/kid5'), kidDoc({ email: 'kid5@example.com' }));
+    batch.set(doc(db, 'memberEmails/kid5@example.com'), { memberId: 'kid5' });
+    await assertSucceeds(batch.commit());
+  });
+
+  test('changing its first name, or its address, is accepted', async () => {
+    await put('members/kid5', kidDoc({ email: 'old5@example.com' }));
+    await put('memberEmails/old5@example.com', { memberId: 'kid5' });
+    const db = as(env, ADMIN);
+    await assertSucceeds(setDoc(doc(db, 'members/kid5'), kidDoc({ email: 'old5@example.com', firstName: 'Autre' })));
+    const batch = writeBatch(db);
+    batch.set(doc(db, 'members/kid5'), kidDoc({ email: 'kid5@example.com' }));
+    batch.delete(doc(db, 'memberEmails/old5@example.com'));
+    batch.set(doc(db, 'memberEmails/kid5@example.com'), { memberId: 'kid5' });
+    await assertSucceeds(batch.commit());
+  });
+
+  test('in another family, the address also goes in familyAccess', async () => {
+    const F2 = 'families/f2';
+    await put('families/f2', { name: 'Famille 2', colorIndex: 5 });
+    await put(`${F2}/households/h1`, { name: 'Foyer' });
+    for (const m of [ADULT, OTHER_ADULT]) await put(`${F2}/members/${m.memberId}`, adultDoc(m));
+    await put(`${F2}/members/kid5`, kidDoc({ parentIds: ['adult1', 'adult2'] }));
+    const db = as(env, ADMIN);
+    const batch = writeBatch(db);
+    batch.set(doc(db, `${F2}/members/kid5`), kidDoc({ parentIds: ['adult1', 'adult2'], email: 'kid5@example.com' }));
+    batch.set(doc(db, `${F2}/memberEmails/kid5@example.com`), { memberId: 'kid5' });
+    batch.set(doc(db, 'familyAccess/kid5@example.com'), { families: ['f2'] });
+    await assertSucceeds(batch.commit());
+  });
+
+  test('a responsible adult still only changes its surnom', async () => {
+    await put('members/kid5', kidDoc());
+    const db = as(env, ADULT);
+    await assertSucceeds(updateDoc(doc(db, 'members/kid5'), { nickname: 'Loulou' }));
+    await assertFails(updateDoc(doc(db, 'members/kid5'), { firstName: 'Autre' }));
+    await assertFails(updateDoc(doc(db, 'members/kid5'), { nickname: 'Loulou2', birthDate: '2015-03-03' }));
+  });
+});
+
 // SECOND_ADMIN is seeded so the "remove the other admin" case has someone to remove.
 void SECOND_ADMIN;
