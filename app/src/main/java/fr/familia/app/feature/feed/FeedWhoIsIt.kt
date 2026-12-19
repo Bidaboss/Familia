@@ -108,6 +108,13 @@ fun whoIsItStatus(post: WhoIsItPost, now: Instant): String {
     }
 }
 
+/**
+ * How many answered (l'admin, 19/12 : « quand une personne a répondu, il faut indiquer x personnes ont
+ * répondu ») : the number only, never who nor what, so the game stays a secret until the reveal.
+ * The author never guesses; left out all the same.
+ */
+fun whoIsItAnsweredCount(post: WhoIsItPost): Int = post.guessers.distinct().count { it != post.authorId }
+
 /** What the button of the card says: guess, see my answer before the reveal, see them all after. */
 enum class WhoIsItCardAction { Guess, Mine, See }
 
@@ -161,6 +168,15 @@ class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
             }
             Spacer(Modifier.height(8.dp))
             Text(whoIsItStatus(post, now), color = inks.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+            val answered = whoIsItAnsweredCount(post)
+            if (answered > 0) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    pluralStringResource(R.plurals.feed_who_is_it_answered, answered, answered),
+                    color = inks.softText,
+                    fontSize = FamSize.Note,
+                )
+            }
             val action = whoIsItCardAction(post, context.me.id, now)
             if (!context.readOnly || action == WhoIsItCardAction.See) {
                 val label = when (action) {

@@ -68,7 +68,7 @@ class GazetteMembersScreenshotTest {
             Instant.parse("2026-12-04T14:48:00Z"),
         )
         val recipe = Recipe("r1", "Tarte aux pommes", "Mamie", null, 6, "", "", emptyList(), "a", "Camille", Instant.parse("2026-12-04T12:00:00Z"), minutes = 45)
-        val whoIsIt = WhoIsItPost("w1", "b", "Noé", "Un mariage, au printemps", Instant.parse("2026-12-04T10:00:00Z"), revealAt = Instant.parse("2099-12-05T10:00:00Z"))
+        val whoIsIt = WhoIsItPost("w1", "b", "Noé", "Un mariage, au printemps", Instant.parse("2026-12-04T10:00:00Z"), revealAt = Instant.parse("2099-12-05T10:00:00Z"), guessers = listOf("c", "d"))
         return FeedState(
             cards = listOf(
                 PostFeedCard(word, posts = null),
