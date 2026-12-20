@@ -4038,6 +4038,19 @@ service cloud.firestore {
         && isNow('createdAt');
     }
 
+    // --- « Versions de l'appli » (l'admin, 20/12) -------------------------------------------------
+    // appVersions/{memberId}: the version of the family's app a member last opened, written by their
+    // own phone at each launch (versionCode, versionName, seenAt). Only the admin principal reads
+    // them, in Administration; nobody removes them.
+    match /{f=**}/appVersions/{memberId} {
+      allow read: if isOwner();
+      allow create, update: if isMember()
+        && memberId == myMemberId()
+        && exactKeys(['versionCode', 'versionName', 'seenAt'])
+        && nd().versionName.size() <= 40
+        && isNow('seenAt');
+    }
+
     // --- « Qui est-ce ? » (récit 43) -----------------------------------------------------------------
     // whoIsIt/{postId}: an old photo scanned by a member, file in Storage at
     // whoIsIt/{authorId}/{postId}/photo.jpg. Every member sees the photo, its hint and who answered

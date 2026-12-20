@@ -225,6 +225,8 @@ import fr.familia.app.feature.trips.TripsDestination
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import fr.familia.app.feature.whoisit.WhoIsItDestination
+import fr.familia.app.feature.tales.TalesDestination
+import fr.familia.app.feature.tales.talesGraph
 import java.time.LocalDate
 
 
@@ -544,6 +546,14 @@ fun FamiliaApp(
     }
     // The journal of the map of a trip (retour du 01/12) goes to « Plantages » for the admin only.
     SideEffect { MapJournal.enabled = currentMember.isAdmin }
+    // « Versions de l'appli » (l'admin, 20/12): the family's app tells which version it runs, once a
+    // launch. A test APK never does, it is not the family's app.
+    LaunchedEffect(container, currentMember.id) {
+        if (BuildConfig.DOWNLOAD_URL.isBlank()) return@LaunchedEffect
+        val versions = container?.appVersionRepository ?: return@LaunchedEffect
+        runCatching { versions.report(currentMember.id, BuildConfig.VERSION_CODE.toLong(), BuildConfig.VERSION_NAME) }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+    }
     LaunchedEffect(container, currentMember.id) {
         val crashes = container?.crashRepository ?: return@LaunchedEffect
         val store = PendingCrashStore(context.applicationContext)
@@ -922,6 +932,7 @@ fun FamiliaApp(
                     recipesGraph(navController, container, currentMember)
                     capsulesGraph(navController, container, currentMember)
                     whoIsItGraph(navController, container, currentMember)
+                    talesGraph(navController, container, currentMember, onWriteTale = { postSheet = PostSheetTale })
                     genealogyGraph(navController, container, currentMember)
                     goodNewsGraph(navController, container, currentMember)
                     membersGraph(
@@ -1254,6 +1265,9 @@ private fun allModules(navController: NavHostController): List<AllModule> = buil
     }
     module(ModuleSpec.WhoIsIt) {
         navController.navigate(WhoIsItDestination) { launchSingleTop = true }
+    }
+    module(ModuleSpec.Tales) {
+        navController.navigate(TalesDestination) { launchSingleTop = true }
     }
 }
 

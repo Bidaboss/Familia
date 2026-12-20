@@ -61,6 +61,8 @@ enum class Picto(
     Pan("🍳", R.drawable.picto_poele),
     Detective("🕵️", R.drawable.picto_detective),
     Clapper("🎬", R.drawable.picto_clap),
+    // « L'histoire sans fin » (récit 158): the dragon drawn for Familia, its round in Tout Familia.
+    Dragon("🐉", R.drawable.ic_histoire_sans_fin),
     ;
 
     companion object {
