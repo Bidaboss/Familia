@@ -262,7 +262,8 @@
     <string name="families_first_household">Ton foyer dans cette famille</string>
     <string name="families_first_household_default">Foyer de %1$s</string>
     <string name="families_name_root_title">Nommer ta famille actuelle</string>
-    <string name="families_rename">Renommer</string>
+    <string name="families_rename">Modifier</string>
+    <string name="families_edit_title">Modifier la famille</string>
     <string name="families_add_existing">Ajouter un membre existant à %1$s</string>
     <string name="families_add_existing_none">Tous les membres des autres familles sont déjà dans celle-ci.</string>
     <string name="families_add_existing_parents">Ses parents dans cette famille</string>

@@ -148,7 +148,7 @@ fun FamiliesScreen(
     editingId?.let { id ->
         val card = families.firstOrNull { it.id == id } ?: FamilyCard(ROOT_ID, "", 0)
         FamilyDialog(
-            title = stringResource(if (card.isRoot && root == null) R.string.families_name_root_title else R.string.families_rename),
+            title = stringResource(if (card.isRoot && root == null) R.string.families_name_root_title else R.string.families_edit_title),
             initial = card,
             householdName = null,
             onConfirm = { name, color, _ -> editingId = null; onSaveCard(card.copy(name = name, colorIndex = color)) },
