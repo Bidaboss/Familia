@@ -46,7 +46,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
@@ -249,22 +248,24 @@ private fun waitWords(wait: Int, open: Tale): String {
     return pluralStringResource(R.plurals.tale_sheet_wait, wait, day)
 }
 
-/** The traits of the hidden sentences, then the last one in serif italic and who it is from. */
+/** How many sentences stay hidden, then the three last ones in serif italic and who the last is from. */
 @Composable
 private fun LastSentence(open: Tale, mine: TaleMine?) {
-    val hidden = (open.count - 1).coerceAtLeast(0)
+    val hidden = taleHiddenCount(open)
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (hidden > 0) {
             Text(pluralStringResource(R.plurals.tale_hidden_sentences, hidden, hidden), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
         }
-        Text(
-            "«\u00A0${open.last}\u00A0»",
-            style = TextStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = FamSize.Figure, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold),
-            color = Fam.Ink,
-        )
+        TaleRecentText(open, Fam.Ink, Fam.InkSoft)
         val mineLast = mine?.lastAt != null && mine.lastAt == open.count && taleWait(open.count, mine) > 0
         Text(
-            stringResource(if (mineLast) R.string.tale_sheet_last_mine else R.string.tale_sheet_last_secret),
+            stringResource(
+                when {
+                    mineLast -> R.string.tale_sheet_last_mine
+                    open.shown.size > 1 -> R.string.tale_sheet_recent_secret
+                    else -> R.string.tale_sheet_last_secret
+                },
+            ),
             color = Fam.InkSoft,
             fontSize = FamSize.Note,
             fontWeight = FontWeight.Bold,

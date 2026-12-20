@@ -77,6 +77,14 @@ class PostEditViewModel(
     private val sharedVideos: List<String> = emptyList(),
     /** The grimaces on the photos (récit 160); null: not offered (tests, « Voir comme »). */
     private val grimaces: GrimaceStudio? = null,
+    /**
+     * « Ajouter des grimaces » on a photo of an album (l'admin, 20/12): [sharedPhotos] holds its local
+     * copy, the editor opens at once, only the copy with grimaces goes, and nothing of this publication
+     * enters an album. The photo of the album is never changed.
+     */
+    private val fromAlbum: Boolean = false,
+    /** The photo of the album in Storage, its file path: removed from the album, its copy goes too (DEV-1). */
+    private val albumPhotoPath: String? = null,
 ) : ViewModel() {
 
     private val state = MutableStateFlow<PostEditUiState>(PostEditUiState.Loading)
@@ -91,9 +99,17 @@ class PostEditViewModel(
     /** The videos already reduced, by their URI, so a retry does not reduce them again. */
     private val preparedVideos = mutableMapOf<String, PreparedVideo>()
 
+    // Before init: from an album, init opens the editor at once, and it already needs these.
+    private val scans = mutableMapOf<String, Job>()
+
+    /** Every copy with grimaces made in this sheet, forgotten when it closes. */
+    private val madeCopies = mutableSetOf<String>()
+
     init {
         viewModelScope.launch {
             state.value = runCatching { initial() }.getOrDefault(PostEditUiState.Unavailable)
+            // From an album, the editor of grimaces opens on the photo at once.
+            if (fromAlbum) openGrimaces()
             isOnline.catch { }.collect { online ->
                 state.update { if (it is PostEditUiState.Editing) it.copy(offline = !online) else it }
             }
@@ -124,6 +140,8 @@ class PostEditViewModel(
                 form, null, me, candidates, groups, defiOffer = offer, eventOffers = eventOffers,
                 videosWifiOnly = runCatching { videos?.wifiOnly }.getOrNull() ?: false,
                 grimacesHighlighted = grimaces?.let { !it.openedOnce } ?: false,
+                keepOriginals = !fromAlbum,
+                fromAlbum = fromAlbum,
             )
         }
         val post = posts?.observePost(postId)?.first()
@@ -169,10 +187,6 @@ class PostEditViewModel(
     /** « Ajouter des grimaces » is offered: a new publication with a photo, on a phone that can. */
     val canGrimace: Boolean get() = grimaces != null
 
-    private val scans = mutableMapOf<String, Job>()
-
-    /** Every copy with grimaces made in this sheet, forgotten when it closes. */
-    private val madeCopies = mutableSetOf<String>()
 
     /**
      * Opens the editor on [photo] (an original or its copy), or on the first photo. Its faces are
@@ -486,7 +500,7 @@ class PostEditViewModel(
         val publisher = videos
         if (s.form.videos.isNotEmpty() && publisher == null) return s.copy(failure = PostFailure.Failed)
         val id = pendingId ?: repo.newId().also { pendingId = it }
-        val draft = GazettePost(
+        var draft = GazettePost(
             id = id,
             authorId = s.me.id,
             authorName = s.me.firstName,
@@ -499,6 +513,25 @@ class PostEditViewModel(
             videoIds = s.form.videos.map { repo.newId() },
             // Only with photos: a word alone has nothing to put in an album.
             eventId = s.form.eventId?.takeIf { id -> photos.isNotEmpty() && s.eventOffers.any { it.id == id } },
+        )
+        // The copies with grimaces stay in the gazette (l'admin, 20/12), and from an album nothing goes back to one.
+        val copies = s.grimaces.copies()
+        val ids = photos.zip(draft.photoIds).toMap()
+        // DEV-1 (l'admin, 20/12): each copy names the file of its original in an album, so the server
+        // takes the copy away when the original leaves the album. An original not published has none.
+        val grimaceOf = copies.mapNotNull { copy ->
+            val copyId = ids[copy] ?: return@mapNotNull null
+            val original = originalOf(copy, s.grimaces)
+            val origin = when {
+                fromAlbum && original in sharedPhotos -> albumPhotoPath
+                original in ids && !fromAlbum -> draft.photoPath(ids.getValue(original))
+                else -> null
+            }
+            origin?.let { copyId to it }
+        }.toMap()
+        draft = draft.copy(
+            gazetteOnly = photos.zip(draft.photoIds).filter { (uri, _) -> uri in copies || (fromAlbum && uri in sharedPhotos) }.map { it.second },
+            grimaceOf = grimaceOf,
         )
         val total = photos.size
         return try {
@@ -572,6 +605,8 @@ class PostEditViewModel(
     override fun onCleared() {
         // Published, the copies were already read (the background sender keeps its own encoded files),
         // so they leave the phone in every case: no photo of faces stays behind (note C1 of #1084).
+        // The local copy of the photo of the album goes too (the album keeps its own).
+        if (fromAlbum) sharedPhotos.forEach { grimaces?.forget(it) }
         madeCopies.forEach { copy -> grimaces?.forget(copy) }
         madeCopies.clear()
         preparedVideos.values.forEach { video ->

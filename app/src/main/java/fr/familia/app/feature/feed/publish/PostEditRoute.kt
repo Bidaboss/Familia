@@ -11,6 +11,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +53,13 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
 /**
+ * « Ajouter des grimaces » on a photo of an album (l'admin, 20/12): opens « Publier » on a copy of the
+ * photo at [path] in Storage, the editor of grimaces at once. Null where nothing may be published
+ * (« Voir comme », previews).
+ */
+val LocalAddGrimaces = staticCompositionLocalOf<((path: String) -> Unit)?> { null }
+
+/**
  * « Publier dans la gazette » in a sheet that rises from the bottom over the gazette, still seen
  * darkened above it (prototype, retour du 26/11: never a page). Closed by ✕, by a touch on the
  * gazette, or by « retour »; when something would be lost, it asks first. [postId] set: « Modifier
@@ -76,6 +84,10 @@ fun PostEditSheet(
     sharedVideos: List<String> = emptyList(),
     /** Opened by « Écrire la suite » of the tile or of Ma journée: straight to the story (maquette D). */
     withTale: Boolean = false,
+    /** « Ajouter des grimaces » on a photo of an album (l'admin, 20/12): [sharedPhotos] holds its local copy. */
+    fromAlbum: Boolean = false,
+    /** The file of that photo of the album in Storage (DEV-1). */
+    albumPhotoPath: String? = null,
 ) {
     val app = LocalContext.current.applicationContext
     val online = (app as? FamiliaApplication)?.networkMonitor?.isOnline ?: flowOf(true)
@@ -83,7 +95,7 @@ fun PostEditSheet(
     // (the défi unticked, then the sheet closed) does not come back at the next « Publier » (l'admin, 01/12).
     val opening = rememberSaveable { java.util.UUID.randomUUID().toString() }
     val viewModel: PostEditViewModel = viewModel(
-        key = "gazettePost-$postId-$withDefi-$opening-${sharedPhotos.hashCode()}-${sharedVideos.hashCode()}",
+        key = "gazettePost-$postId-$withDefi-$opening-${sharedPhotos.hashCode()}-${sharedVideos.hashCode()}-$fromAlbum",
         factory = viewModelFactory {
             initializer {
                 PostEditViewModel(
@@ -100,6 +112,8 @@ fun PostEditSheet(
                     sharedVideos = sharedVideos.takeIf { postId == null }.orEmpty(),
                     // The grimaces on the photos (récit 160): a new publication, where publishing is possible.
                     grimaces = container?.gazettePostRepository?.takeIf { container !is ViewAsContainer && postId == null }?.let { AndroidGrimaceStudio(app) },
+                    fromAlbum = fromAlbum && postId == null,
+                    albumPhotoPath = albumPhotoPath?.takeIf { fromAlbum && postId == null },
                 )
             }
         },

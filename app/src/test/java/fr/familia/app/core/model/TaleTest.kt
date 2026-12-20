@@ -21,6 +21,18 @@ class TaleTest {
     }
 
     @Test
+    fun `one reads the three last sentences, or the last one on a story of before`() {
+        val before = Tale("t", false, 5, "Cinq.", null, null)
+        assertEquals(listOf("Cinq."), before.shown)
+        assertEquals(4, fr.familia.app.feature.tales.taleHiddenCount(before))
+        val now = before.copy(recent = listOf("Trois.", "Quatre.", "Cinq."))
+        assertEquals(listOf("Trois.", "Quatre.", "Cinq."), now.shown)
+        assertEquals(2, fr.familia.app.feature.tales.taleHiddenCount(now))
+        val begun = Tale("t", false, 1, "Un.", null, null, recent = listOf("Un."))
+        assertEquals(0, fr.familia.app.feature.tales.taleHiddenCount(begun))
+    }
+
+    @Test
     fun `a sentence loses its line breaks and its spaces around`() {
         assertEquals("Il était une fois un chat.", cleanTaleText("  Il était une fois\n\n un chat.  "))
         assertEquals("", cleanTaleText(" \n "))

@@ -1344,7 +1344,14 @@ service cloud.firestore {
     }
 
     function isGazettePost(p) {
-      return only(p, ['authorId', 'authorName', 'text', 'photoIds', 'videoIds', 'mentionIds', 'createdAt', 'editedAt', 'loc', 'locLive', 'defi', 'eventId'])
+      return only(p, ['authorId', 'authorName', 'text', 'photoIds', 'videoIds', 'mentionIds', 'createdAt', 'editedAt', 'loc', 'locLive', 'defi', 'eventId', 'gazetteOnly', 'grimaceOf', 'grimaceFrom'])
+        // The copies with grimaces (l'admin, 20/12): some of its photos, kept out of the albums by the server.
+        && (!('gazetteOnly' in p) || (p.gazetteOnly is list && p.gazetteOnly.size() <= 6 && p.photoIds.hasAll(p.gazetteOnly)))
+        // DEV-1: each copy and the file of its original in an album (grimaceFrom: the same files, to find them).
+        && (('grimaceOf' in p) == ('grimaceFrom' in p))
+        && (!('grimaceOf' in p) || (p.grimaceOf is map && p.grimaceOf.size() <= 6 && p.gazetteOnly.hasAll(p.grimaceOf.keys())
+          && p.grimaceFrom is list && p.grimaceFrom.size() <= 6
+          && p.grimaceFrom.hasAll(p.grimaceOf.values()) && p.grimaceOf.values().hasAll(p.grimaceFrom)))
         // The chip « 🏆 Défi » (récit 35 ter): the month of the défi, AAAA-MM; the server checks it.
         && (!('defi' in p) || isDefiMonth(p.defi))
         && p.text.size() <= 1000

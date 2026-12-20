@@ -107,7 +107,8 @@ class GazetteBackgroundSendTest {
 
     @Test
     fun `a send started in the second family stays there when tried again after a switch`() {
-        val post = GazettePost(id = "p1", authorId = "m1", authorName = "Inès", text = "Au lac", photoIds = listOf("a"))
+        // The copies with grimaces (gazetteOnly) stay out of the albums after a retry too.
+        val post = GazettePost(id = "p1", authorId = "m1", authorName = "Inès", text = "Au lac", photoIds = listOf("a", "g"), gazetteOnly = listOf("g"), grimaceOf = mapOf("g" to "gazettePosts/m1/p1/a.jpg"))
         // What start() keeps beside the photos: the data of the work, with the family open then.
         val kept = withSendFamily(GazetteSendData.of(post, emptyList()), "f2").toByteArray()
         // « Réessayer » later, another family open meanwhile: the work reads the family from what was kept.

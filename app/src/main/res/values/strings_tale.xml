@@ -22,8 +22,8 @@
     </plurals>
     <string name="tale_menu_a11y">ouvrir le menu de l’histoire</string>
     <string name="tale_admin_reveal">Dévoiler l’histoire maintenant</string>
-    <!-- TalkBack : « Histoire en cours, 4 phrases, dernière phrase : … » -->
-    <string name="tale_open_a11y">Histoire en cours, %1$s, dernière phrase : %2$s</string>
+    <!-- TalkBack : « Histoire en cours, 4 phrases, à lire : … » -->
+    <string name="tale_open_a11y">Histoire en cours, %1$s, à lire : %2$s</string>
     <plurals name="tale_hidden_sentences">
         <item quantity="one">%1$d phrase cachée</item>
         <item quantity="many">%1$d phrases cachées</item>
@@ -82,6 +82,7 @@
     <string name="tale_sheet_final">🔒 Une fois envoyée, ta phrase ne se modifie plus.</string>
     <string name="tale_sheet_last_mine">Ta phrase, la dernière écrite</string>
     <string name="tale_sheet_last_secret">La dernière phrase · son auteur reste secret</string>
+    <string name="tale_sheet_recent_secret">Les dernières phrases · leurs auteurs restent secrets</string>
     <string name="tale_sheet_for_me">moi</string>
     <string name="tale_sheet_for">J’écris pour : %1$s</string>
     <string name="tale_sheet_empty">Écris au moins un mot avant d’envoyer.</string>

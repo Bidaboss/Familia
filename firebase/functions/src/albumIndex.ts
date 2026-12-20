@@ -133,14 +133,17 @@ export function albumRecordLine(kind: 'events' | 'trips', parentId: string, phot
  * Q1 de PRODUIT). Its Moments stays its album of origin: removing the event sends the photos back
  * there. A video (videoIds, récit 120) has its {videoId}.mp4 as path and no length (the publication
  * keeps none): the phone knows it is a video by its .mp4 (bug 20/12, « les vidéos n'apparaissent
- * pas dans les albums »).
+ * pas dans les albums »). The photos named in gazetteOnly (the copies with grimaces) get no line.
  */
 export function postLines(postId: string, data: Record<string, unknown> | undefined): IndexedPhoto[] {
   if (!data || !SAFE_ID.test(postId)) return [];
   const authorId = text(data.authorId);
   const createdAt = toTimestamp(data.createdAt);
-  const photoIds = fileIds(data.photoIds);
-  const videoIds = fileIds(data.videoIds).filter((v) => !photoIds.includes(v));
+  // The copies with grimaces (gazetteOnly, l'admin 20/12) stay in the gazette, never in an album.
+  const gazetteOnly = Array.isArray(data.gazetteOnly) ? data.gazetteOnly : [];
+  const allPhotoIds = fileIds(data.photoIds);
+  const photoIds = allPhotoIds.filter((p) => !gazetteOnly.includes(p));
+  const videoIds = fileIds(data.videoIds).filter((v) => !allPhotoIds.includes(v));
   if (!SAFE_ID.test(authorId) || !createdAt) return [];
   const originKey = momentsKey(createdAt.toDate());
   const eventId = text(data.eventId);
@@ -461,4 +464,56 @@ export async function removePostPhoto(
   // A removed publication takes all its files itself (onGazettePostDeleted).
   if (outcome === 'photo') await remove([text(before.path), text(before.thumbPath)].filter((p) => p.startsWith(`gazettePosts/`)));
   return outcome;
+}
+
+/**
+ * DEV-1 (l'admin, 20/12): the file [originPath] left its album (the line was deleted), so the copies
+ * with grimaces made of it (grimaceOf, found by grimaceFrom) leave their publications too, with their
+ * files. A publication left with no photo, no video and no text goes (its own trigger takes the rest).
+ * Returns how many copies went.
+ */
+export async function removeGrimaceCopies(
+  db: Firestore,
+  remove: (paths: string[]) => Promise<void>,
+  originPath: string,
+): Promise<number> {
+  if (originPath === '') return 0;
+  const posts = await db.collection('gazettePosts').where('grimaceFrom', 'array-contains', originPath).get();
+  let gone = 0;
+  for (const doc of posts.docs) {
+    const files: string[] = [];
+    await db.runTransaction(async (tx) => {
+      const post = await tx.get(doc.ref);
+      if (!post.exists) return;
+      const links = post.get('grimaceOf');
+      const map: Record<string, string> = links && typeof links === 'object' ? (links as Record<string, string>) : {};
+      const copies = Object.keys(map).filter((id) => map[id] === originPath);
+      if (copies.length === 0) return;
+      const keep = (v: unknown) => (Array.isArray(v) ? v.filter((id) => typeof id === 'string' && !copies.includes(id)) : []);
+      const photoIds = keep(post.get('photoIds'));
+      const videoIds = Array.isArray(post.get('videoIds')) ? post.get('videoIds') : [];
+      const authorId = text(post.get('authorId'));
+      if (SAFE_ID.test(authorId)) {
+        for (const id of copies) files.push(`gazettePosts/${authorId}/${doc.id}/${id}.jpg`, `gazettePosts/${authorId}/${doc.id}/${id}-thumb.jpg`);
+      }
+      gone += copies.length;
+      if (photoIds.length === 0 && videoIds.length === 0 && text(post.get('text')).trim() === '' && !post.get('loc')) {
+        // A removed publication takes all its files itself (onGazettePostDeleted).
+        files.length = 0;
+        tx.delete(doc.ref);
+        return;
+      }
+      const left = Object.fromEntries(Object.entries(map).filter(([id]) => !copies.includes(id)));
+      const from = [...new Set(Object.values(left))];
+      const gazetteOnly = keep(post.get('gazetteOnly'));
+      tx.update(doc.ref, {
+        photoIds,
+        gazetteOnly: gazetteOnly.length > 0 ? gazetteOnly : FieldValue.delete(),
+        grimaceOf: from.length > 0 ? left : FieldValue.delete(),
+        grimaceFrom: from.length > 0 ? from : FieldValue.delete(),
+      });
+    });
+    if (files.length > 0) await remove(files);
+  }
+  return gone;
 }
