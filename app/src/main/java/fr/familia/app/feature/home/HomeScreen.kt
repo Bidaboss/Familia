@@ -42,6 +42,18 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.core.power.LocalBatterySaving
+import fr.familia.app.core.ui.rememberTick
+import fr.familia.app.feature.secrets.BouncingAnimals
+import fr.familia.app.feature.secrets.ListenForShake
+import fr.familia.app.feature.secrets.LocalSecretStage
+import fr.familia.app.feature.secrets.SecretShow
+import fr.familia.app.feature.secrets.SecretStage
+import fr.familia.app.feature.secrets.SecretStageLayer
+import fr.familia.app.feature.secrets.ShakeGate
+import fr.familia.app.feature.secrets.ShakeOutcome
+import fr.familia.app.feature.secrets.rainKind
+import fr.familia.app.feature.secrets.rememberShakeOn
 import fr.familia.app.feature.custody.CustodyChooserHost
 import fr.familia.app.feature.custody.custodySource
 import fr.familia.app.feature.custody.rememberCustody
@@ -60,6 +72,12 @@ import fr.familia.app.core.theme.FamiliaThemeId
 import fr.familia.app.core.theme.PhotoScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Velocity
+import androidx.compose.ui.unit.dp
 import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.core.ui.ClayCard
 import fr.familia.app.core.ui.ClayCardTitle
@@ -209,7 +227,21 @@ fun HomeRoute(
             onOpenDefi = onOpenChallenges,
         )
     }
+    // Secousse surprise and the secrets (récit 159 ter): one stage for the Accueil, the shake listened to
+    // only while it is in front, the setting on and the battery not saving, never in « Voir comme ».
+    val stage = remember { SecretStage() }
+    val birthdayToday = (state as? HomeUiState.Ready)?.birthdays?.any { it.date == today } == true
+    val shakeGate = remember { ShakeGate() }
+    val tick = rememberTick()
+    ListenForShake(enabled = rememberShakeOn() && !LocalBatterySaving.current && LocalViewAs.current.viewed == null) { now ->
+        when (shakeGate.onShake(now)) {
+            ShakeOutcome.Surprise -> if (stage.play(SecretShow.Rain(rainKind(today, birthdayToday), BouncingAnimals.random(), now.toInt()))) tick()
+            ShakeOutcome.Dizzy -> stage.play(SecretShow.Dizzy)
+            ShakeOutcome.Nothing -> Unit
+        }
+    }
     Box(if (photo != null) Modifier.nestedScroll(photo.scroll.connection) else Modifier) {
+    CompositionLocalProvider(LocalSecretStage provides stage) {
     // My surprises, for « À répondre » on the photo: the one of the day waits for « C'est offert ».
     // « Je ne participe pas » is final: a surprise I left never asks me to confirm it (only the ones of
     // the day are checked, one small listener each).
@@ -308,6 +340,8 @@ fun HomeRoute(
         r1 = HomeR1bisActions(onAnswer = viewModel::answer),
     )
     }
+    SecretStageLayer(stage, Modifier.matchParentSize())
+    }
 }
 
 /**
@@ -326,8 +360,42 @@ internal fun HomeGazette(
     pinned: (@Composable (onTop: () -> Unit) -> Unit)?,
 ) {
     val top: @Composable () -> Unit = if (photoHeader != null) ({ photoHeader(banner) }) else banner
+    // Secret 3 (récit 159 ter): the gazette pulled on past its very end, once everything is read,
+    // wakes nobody: an animal asleep snores « Tu as tout lu ».
+    val stage = LocalSecretStage.current
+    val allRead = feed.cards != null && !feed.canLoadMore
+    val pullPx = with(LocalDensity.current) { SNORE_PULL.toPx() }
+    val pastEnd = remember(stage, allRead, pullPx) { if (stage != null && allRead) PastEndPull(pullPx) { stage.play(SecretShow.Snore) } else null }
     CompositionLocalProvider(LocalFeedGlass provides (photoHeader != null)) {
-        FeedList(feed, top = top, onPublish = onPublish, pinned = pinned)
+        Box(if (pastEnd != null) Modifier.nestedScroll(pastEnd) else Modifier) {
+            FeedList(feed, top = top, onPublish = onPublish, pinned = pinned)
+        }
+    }
+}
+
+/** How far the gazette is pulled past its end, in one gesture, for the animal asleep. */
+private val SNORE_PULL = 140.dp
+
+/**
+ * Adds up what a drag could not scroll at the bottom of the gazette (the list is at its end) and
+ * calls [onReached] once past [thresholdPx]; nothing is taken from the scroll, the stretch stays.
+ */
+private class PastEndPull(private val thresholdPx: Float, private val onReached: () -> Unit) : NestedScrollConnection {
+    private var pulled = 0f
+
+    override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
+        if (source != NestedScrollSource.UserInput || available.y >= 0f) return Offset.Zero
+        pulled -= available.y
+        if (pulled >= thresholdPx) {
+            pulled = Float.NEGATIVE_INFINITY
+            onReached()
+        }
+        return Offset.Zero
+    }
+
+    override suspend fun onPreFling(available: Velocity): Velocity {
+        pulled = 0f
+        return Velocity.Zero
     }
 }
 
