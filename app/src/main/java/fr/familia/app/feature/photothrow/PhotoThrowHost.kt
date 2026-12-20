@@ -30,7 +30,7 @@ class PhotoThrow internal constructor(
     var catching by mutableStateOf(prefs.catching)
         private set
 
-    fun setCatching(on: Boolean) {
+    fun turnCatching(on: Boolean) {
         prefs.catching = on
         catching = on
     }

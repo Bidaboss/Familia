@@ -111,7 +111,7 @@ fun PhotoThrowStage(path: String, album: String?, onClose: () -> Unit) {
         toss.asked = true
         if (result.isNotEmpty() && result.values.all { it }) {
             // Given once for both: this phone now catches too, the sheet G will not come.
-            toss.setCatching(true)
+            toss.turnCatching(true)
             step = afterPermission(context)
         } else {
             onClose()
