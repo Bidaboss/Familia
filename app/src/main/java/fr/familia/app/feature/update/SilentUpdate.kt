@@ -12,7 +12,6 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.WorkQuery
 import androidx.work.WorkerParameters
-import androidx.work.await
 import androidx.work.workDataOf
 import fr.familia.app.BuildConfig
 import fr.familia.app.feature.trips.trace.DayTraceService
@@ -148,12 +147,14 @@ class SilentInstallWorker(context: Context, params: WorkerParameters) : Coroutin
 
     /** Another work of Familia running (gazette, good news, videos) or the day trace on. */
     private suspend fun busy(): Boolean {
-        val others = runCatching {
-            WorkManager.getInstance(applicationContext)
-                .getWorkInfos(WorkQuery.fromStates(WorkInfo.State.RUNNING))
-                .await()
-                .any { it.id != id }
-        }.getOrDefault(false)
+        val others = withContext(Dispatchers.IO) {
+            runCatching {
+                val running: List<WorkInfo> = WorkManager.getInstance(applicationContext)
+                    .getWorkInfos(WorkQuery.fromStates(WorkInfo.State.RUNNING))
+                    .get()
+                running.any { info -> info.id != id }
+            }.getOrDefault(false)
+        }
         return others || traceRecording()
     }
 

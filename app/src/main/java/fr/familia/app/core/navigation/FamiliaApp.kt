@@ -397,7 +397,6 @@ fun FamiliaApp(
     val updater = rememberInAppUpdater()
     // Mise à jour silencieuse (CADRAGE-1, 20/12): Android 12+, permission given, on Wi-Fi. The APK
     // downloads without a word and installs a few minutes after the member left the app.
-    val appContext = context.applicationContext
     val silentRefused by remember(appContext) { SilentUpdate.refusedVersion(appContext) }.collectAsState()
     val silentUpdate = SilentUpdate.applies(appContext, update, silentRefused)
     // Decided once per version: on Wi-Fi now, nothing is announced; otherwise the pop-up, as before.
