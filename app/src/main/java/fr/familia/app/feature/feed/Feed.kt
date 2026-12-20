@@ -110,7 +110,7 @@ class FeedNavigation(
     val onOpenDefi: (() -> Unit)? = null,
     /** « Partager … » of the défi of the month: Publier, its chip on. */
     val onShareDefi: () -> Unit = {},
-    /** « ✍️ Écrire la suite » of « L'histoire sans fin » (récit 158): Publier, turned into the story. */
+    /** « Écrire la suite » of « L'histoire sans fin » (récit 158): Publier, turned into the story. */
     val onWriteTale: () -> Unit = {},
 )
 

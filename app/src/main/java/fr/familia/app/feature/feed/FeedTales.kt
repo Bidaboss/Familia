@@ -95,6 +95,7 @@ class TaleOpenFeedCard(val tale: Tale, val mine: TaleMine?, private val tales: T
         )
         if (confirm) {
             TaleRevealDialog(
+                count = tale.count,
                 onConfirm = {
                     confirm = false
                     scope.launch {
