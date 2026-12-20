@@ -17,6 +17,20 @@ enum class RainKind(val emoji: String) {
     Confetti("🎉"),
 }
 
+/**
+ * What a shake of the Accueil plays, chosen by the admin principal in Administration › Surprises
+ * cachées (config/app.shakeShow). The Santa Claus on his unicorn by default (l'admin, 21/12).
+ */
+enum class ShakeShowChoice(val key: String) {
+    Santa("santa"),
+    Season("season"),
+    ;
+
+    companion object {
+        fun fromKey(key: String?): ShakeShowChoice = entries.firstOrNull { it.key == key } ?: Santa
+    }
+}
+
 /** The rain of [day]; [birthdayToday]: someone of the family has their birthday that day. */
 fun rainKind(day: LocalDate, birthdayToday: Boolean): RainKind = when {
     birthdayToday -> RainKind.Confetti

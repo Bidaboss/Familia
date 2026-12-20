@@ -1,6 +1,11 @@
 package fr.familia.app.feature.secrets
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import com.airbnb.lottie.LottieComposition
+import com.airbnb.lottie.compose.LottieAnimation
+import com.airbnb.lottie.compose.LottieCompositionSpec
+import com.airbnb.lottie.compose.rememberLottieComposition
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -100,8 +105,9 @@ fun SecretStageLayer(stage: SecretStage, modifier: Modifier = Modifier) {
  * fall from in this box (the 👋 of « Bonjour »). Drawn apart for the screenshots.
  */
 @Composable
-fun SecretFrame(show: SecretShow, progress: Float, still: Boolean, logo: Offset?) {
+fun SecretFrame(show: SecretShow, progress: Float, still: Boolean, logo: Offset?, santa: LottieComposition? = null) {
     when (show) {
+        SecretShow.Santa -> if (still) StillEmoji("🎅") else Santa(progress, santa)
         is SecretShow.Rain -> if (still) StillEmoji(show.kind.emoji) else Rain(show, progress)
         is SecretShow.Bloom -> if (still) StillEmoji("🌸") else Bloom(show.seed, progress, logo)
         SecretShow.Dizzy -> Bubble(R.string.secrets_dizzy, "😵‍💫", Alignment.Center, wobble = if (still) 0f else progress)
@@ -199,6 +205,38 @@ private fun BouncingAnimal(show: SecretShow.Rain, progress: Float) {
             modifier = Modifier
                 .size(size)
                 .offset { IntOffset(x.roundToInt(), y.roundToInt()) },
+        )
+    }
+}
+
+/** Up, the ride, then down again: the share of the show each part takes. */
+private const val SANTA_RISE = 0.14f
+
+/**
+ * Santa Claus on his unicorn (res/raw/secret_santa_unicorn.json, LottieFiles, free licence): he comes
+ * up from below the bottom of the screen, plays his 3 s once, then goes back down. [given]: the
+ * composition read already (screenshots); otherwise it is read here, in the background.
+ */
+@Composable
+private fun Santa(progress: Float, given: LottieComposition?) {
+    val loaded by rememberLottieComposition(LottieCompositionSpec.RawRes(R.raw.secret_santa_unicorn))
+    val composition = given ?: loaded
+    BoxWithConstraints(Modifier.fillMaxSize().clearAndSetSemantics { }, contentAlignment = Alignment.BottomCenter) {
+        val side = minOf(maxWidth * 0.8f, 320.dp)
+        val sidePx = with(LocalDensity.current) { side.toPx() }
+        // 0 in place, 1 hidden below the bottom of the screen.
+        val down = when {
+            progress < SANTA_RISE -> 1f - progress / SANTA_RISE
+            progress > 1f - SANTA_RISE -> (progress - (1f - SANTA_RISE)) / SANTA_RISE
+            else -> 0f
+        }.let { FastOutSlowInEasing.transform(it) }
+        val ride = ((progress - SANTA_RISE) / (1f - 2 * SANTA_RISE)).coerceIn(0f, 1f)
+        LottieAnimation(
+            composition = composition,
+            progress = { ride },
+            modifier = Modifier
+                .size(side)
+                .graphicsLayer { translationY = down * sidePx },
         )
     }
 }

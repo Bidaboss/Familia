@@ -18,6 +18,11 @@ sealed interface SecretShow {
         override val durationMs = 4_500
     }
 
+    /** After a shake, when the admin chose it: Santa Claus on his unicorn comes up from the bottom. */
+    data object Santa : SecretShow {
+        override val durationMs = 4_200
+    }
+
     /** 5 touches on « Bonjour 👋 »: the leaves fall, then everything blooms again. */
     data class Bloom(val seed: Int) : SecretShow {
         override val durationMs = 4_000
