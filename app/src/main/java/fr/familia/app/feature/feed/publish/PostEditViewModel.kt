@@ -97,6 +97,12 @@ class PostEditViewModel(
     /** The videos already reduced, by their URI, so a retry does not reduce them again. */
     private val preparedVideos = mutableMapOf<String, PreparedVideo>()
 
+    // Before init: from an album, init opens the editor at once, and it already needs these.
+    private val scans = mutableMapOf<String, Job>()
+
+    /** Every copy with grimaces made in this sheet, forgotten when it closes. */
+    private val madeCopies = mutableSetOf<String>()
+
     init {
         viewModelScope.launch {
             state.value = runCatching { initial() }.getOrDefault(PostEditUiState.Unavailable)
@@ -179,10 +185,6 @@ class PostEditViewModel(
     /** « Ajouter des grimaces » is offered: a new publication with a photo, on a phone that can. */
     val canGrimace: Boolean get() = grimaces != null
 
-    private val scans = mutableMapOf<String, Job>()
-
-    /** Every copy with grimaces made in this sheet, forgotten when it closes. */
-    private val madeCopies = mutableSetOf<String>()
 
     /**
      * Opens the editor on [photo] (an original or its copy), or on the first photo. Its faces are
