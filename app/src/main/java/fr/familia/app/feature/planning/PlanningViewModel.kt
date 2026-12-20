@@ -134,7 +134,7 @@ class PlanningViewModel(
                         combine(
                             source.events.observeBetween(planningStart(today), planningHorizon(today)),
                             source.members.observeFamily(),
-                            // The trips followed there too, as in « Voyages » (Kévin, 20/12: « les voyages dans le planning »).
+                            // The trips followed there too, as in « Voyages » (l'admin, 20/12 : « les voyages dans le planning »).
                             followedTrips(source.trips, source.meId),
                         ) { list, family, trips ->
                             val shown = trips.filter { it.endDate >= tripsStart(today) }

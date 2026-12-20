@@ -63,7 +63,7 @@ fun PlanningRoute(
     LaunchedEffect(container, currentMember.email) {
         loadOtherFamilies(container, currentMember)?.let { (open, sources) -> viewModel.setOtherFamilies(open, sources) }
     }
-    // DEV-9: the trips of other families shared with this account, as in « Voyages » (Kévin, 20/12).
+    // DEV-9: the trips of other families shared with this account, as in « Voyages » (l'admin, 20/12).
     val sharedLabel = stringResource(R.string.guest_trip_mark)
     LaunchedEffect(container, currentMember.uid) {
         val uid = currentMember.uid ?: return@LaunchedEffect
