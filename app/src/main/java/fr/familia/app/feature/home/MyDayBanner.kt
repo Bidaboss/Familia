@@ -442,12 +442,13 @@ internal fun myDayLines(
                     // AUDIT-3 (17/12): the three answers of the page of the event under the line.
                     add(MyDayLine("answer-${event.id}", "🗓️", event.title, detail, "", onAction = {}, onAnswer = { r1.onAnswer(event.id, it) }))
                 }
-                // « À apporter » (19/12): until I take something or say « Non concerné », in the event.
+                // « À apporter » (20/12): until the list is complete or I say « Non concerné »; once I bring
+                // something, « Ouvrir » instead of « Répondre ».
                 is HomeTodo.Bring -> {
                     val event = todo.event
                     val detail = "${dayShortLabel(event.date, today)} · ${pluralStringResource(R.plurals.bring_count, todo.taken, todo.taken, todo.total)}"
                     add(
-                        MyDayLine("bring-${event.id}", "🧺", elidedStringResource(R.string.home_banner_bring_title, event.title), detail, reply) {
+                        MyDayLine("bring-${event.id}", "🧺", elidedStringResource(R.string.home_banner_bring_title, event.title), detail, if (todo.mine) openLabel else reply) {
                             actions.onOpenEvent(event.id)
                         },
                     )
