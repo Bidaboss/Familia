@@ -47,6 +47,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import androidx.compose.material.icons.outlined.Celebration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.runtime.remember
+import fr.familia.app.feature.secrets.SecretPreferences
+import fr.familia.app.feature.secrets.rememberShakeOn
 import fr.familia.app.core.theme.BodyFont
 import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.PhotoExtent
@@ -151,6 +156,9 @@ fun AppearanceScreen(
             item(key = "opening") {
                 OpeningSection(opening, onChooseOpening)
             }
+            item(key = "shake") {
+                ShakeSection()
+            }
         }
     }
 }
@@ -244,6 +252,27 @@ private fun IconPicture(icon: AppIcon) {
             contentDescription = null,
             modifier = Modifier.requiredSize(72.dp).align(Alignment.Center),
         )
+    }
+}
+
+/** « Secouer pour une surprise » (récit 159 ter): on by default, kept on this phone. */
+@Composable
+private fun ShakeSection() {
+    val context = LocalContext.current
+    val prefs = remember(context) { SecretPreferences(context.applicationContext) }
+    val on = rememberShakeOn()
+    FormTile(icon = Icons.Outlined.Celebration, title = stringResource(R.string.secrets_shake_title)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .toggleable(value = on, role = Role.Switch, onValueChange = { prefs.shakeOn = it }),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(R.string.secrets_shake_help), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Switch(checked = on, onCheckedChange = null)
+        }
     }
 }
 

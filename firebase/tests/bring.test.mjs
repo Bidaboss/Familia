@@ -109,13 +109,16 @@ describe('taking and letting go', () => {
     await assertFails(updateDoc(item(as(env, KID)), { label: 'Autre chose', updatedAt: serverTimestamp() }));
   });
 
-  test('the line\'s author and those who manage the event free a line; another member does not', async () => {
+  // l'admin, 19/12: « seul un membre ayant sélectionné un article peut le libérer ».
+  test('only whoever took a line lets it go: not its author, nor those who manage the event', async () => {
     await seedLine('adult1', 'adult1');
     await assertFails(updateDoc(item(as(env, KID)), release()));
-    await assertSucceeds(updateDoc(item(as(env, OTHER_ADULT)), release()));
-    await seedLine('adult1', 'adult1');
-    await assertSucceeds(updateDoc(item(as(env, ADMIN)), release()));
+    await assertFails(updateDoc(item(as(env, OTHER_ADULT)), release()));
+    await assertFails(updateDoc(item(as(env, ADMIN)), release()));
     await seedLine('kid1', 'adult1');
+    await assertFails(updateDoc(item(as(env, KID)), release()));
+    await assertSucceeds(updateDoc(item(as(env, ADULT)), release()));
+    await seedLine('adult1', 'kid1');
     await assertSucceeds(updateDoc(item(as(env, KID)), release()));
   });
 });
@@ -127,6 +130,19 @@ describe('deleting a line', () => {
     await assertSucceeds(deleteDoc(item(as(env, ADULT))));
     await seedLine('adult1');
     await assertSucceeds(deleteDoc(item(as(env, OTHER_ADULT))));
+  });
+
+  test('a line someone took is never deleted under them (l\'admin, 19/12)', async () => {
+    await seedLine('adult1', 'kid1');
+    await assertFails(deleteDoc(item(as(env, ADULT))));
+    await assertFails(deleteDoc(item(as(env, OTHER_ADULT))));
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      await setDoc(item(ctx.firestore()), {
+        label: 'Les boissons', authorId: 'adult1', takerId: null, takerName: null, many: true, takerIds: ['kid1'],
+        createdAt: Timestamp.fromMillis(0), updatedAt: Timestamp.fromMillis(0),
+      });
+    });
+    await assertFails(deleteDoc(item(as(env, ADULT))));
   });
 });
 
@@ -192,13 +208,36 @@ describe('plusieurs possibles', () => {
     await assertFails(updateDoc(item(db), { many: false, updatedAt: serverTimestamp() }));
   });
 
-  test('the author and those who manage the event take anyone off, another member does not', async () => {
+  test('nobody takes someone else off, not even the author or those who manage the event (l\'admin, 19/12)', async () => {
     await seedMany(['kid1', 'adult2'], 'adult1');
     await assertFails(updateDoc(item(as(env, KID)), takers(['kid1'])));
-    await assertSucceeds(updateDoc(item(as(env, ADULT)), takers(['adult2'])));
-    await assertSucceeds(updateDoc(item(as(env, OTHER_ADULT)), takers([])));
-    await seedMany(['kid1'], 'adult1');
-    await assertSucceeds(updateDoc(item(as(env, ADMIN)), takers([])));
+    await assertFails(updateDoc(item(as(env, OTHER_ADULT)), takers(['adult2'])));
+    await assertFails(updateDoc(item(as(env, ADMIN)), takers(['kid1'])));
+    await assertSucceeds(updateDoc(item(as(env, OTHER_ADULT)), takers(['kid1'])));
+    await assertSucceeds(updateDoc(item(as(env, ADULT)), takers([])));
+  });
+});
+
+// « Non concerné » (19/12): the list leaves my « Ma journée », the others read it under the list.
+describe('non concerné', () => {
+  const out = (db, memberId = 'adult1', eventId = 'e1') => doc(db, `events/${eventId}/bringOut/${memberId}`);
+  const said = (by) => ({ saidBy: by.memberId, updatedAt: serverTimestamp() });
+
+  test('a member says it for themselves or their child, then takes it back; everyone reads it', async () => {
+    await assertSucceeds(setDoc(out(as(env, ADULT)), said(ADULT)));
+    await assertSucceeds(setDoc(out(as(env, ADULT), 'kid2'), said(ADULT)));
+    await assertSucceeds(getDoc(out(as(env, OTHER_ADULT))));
+    await assertSucceeds(deleteDoc(out(as(env, ADULT))));
+    await assertFails(getDoc(out(as(env, STRANGER))));
+  });
+
+  test('nobody says it for someone else, in someone else\'s name, or on a missing event', async () => {
+    await assertFails(setDoc(out(as(env, OTHER_ADULT)), said(OTHER_ADULT)));
+    await assertFails(setDoc(out(as(env, ADULT)), said(OTHER_ADULT)));
+    await assertFails(setDoc(out(as(env, ADULT), 'adult1', 'nope'), said(ADULT)));
+    await assertFails(setDoc(out(as(env, ADULT)), { ...said(ADULT), note: 'non' }));
+    await assertSucceeds(setDoc(out(as(env, ADULT)), said(ADULT)));
+    await assertFails(deleteDoc(out(as(env, OTHER_ADULT))));
   });
 });
 

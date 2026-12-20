@@ -3397,7 +3397,6 @@
     <string name="bring_too_long">60 caractères au plus.</string>
     <string name="bring_take">Je l’apporte</string>
     <string name="bring_release_mine">Je ne l’apporte plus</string>
-    <string name="bring_release">Libérer</string>
     <string name="bring_delete">Retirer %1$s de la liste</string>
     <string name="bring_delete_title">Retirer « %1$s » de la liste ?</string>
     <string name="bring_delete_confirm">Retirer</string>
@@ -3432,6 +3431,14 @@
     <string name="bring_mine_done">Toi : %1$s</string>
     <string name="bring_see_list">Voir la liste</string>
     <string name="bring_see_event">🗓️ Voir l’événement</string>
+    <string name="bring_out">Non concerné</string>
+    <string name="bring_out_said">Tu as répondu « Non concerné ».</string>
+    <plurals name="bring_out_names">
+        <item quantity="one">Non concerné : %1$s</item>
+        <item quantity="many">Non concernés : %1$s</item>
+        <item quantity="other">Non concernés : %1$s</item>
+    </plurals>
+    <string name="home_banner_bring_title">À apporter : %1$s</string>
     <plurals name="bring_coming_count">
         <item quantity="one">%d vient</item>
         <item quantity="many">%d viennent</item>

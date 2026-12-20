@@ -48,6 +48,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.model.CapsuleLeftover
 import fr.familia.app.core.model.Household
 import fr.familia.app.core.model.Member
@@ -131,7 +132,7 @@ fun AdministrationScreen(
         onOpenExport, onOpenUsage, consumption, capsuleLeftovers, onDeleteCapsuleLeftovers,
         viewAsMembers.takeIf { onViewAs != null && it.isNotEmpty() }?.let { { choosingViewAs = true } },
         onShareApp, onOpenFeedback, feedbackUnseen, onOpenCrashes, crashCount, onOpenAnnouncements, onOpenOfferedSurprises,
-        calendarLinks, onOpenFamilies,
+        calendarLinks, onOpenFamilies, secrets = LocalIsOwner.current,
     )
     val fab = rememberFabScroll()
     GlassPage(
@@ -171,6 +172,7 @@ fun AdministrationScreen(
                         AdminPage.Feedback -> FeedbackPage(links)
                         AdminPage.Follow -> FollowPage(onOpenUsage, consumption)
                         AdminPage.Data -> DataPage(links)
+                        AdminPage.Secrets -> SecretsPage()
                         // Opened straight from their tile: never a screen of their own.
                         AdminPage.Surprises, AdminPage.ViewAs, AdminPage.Families -> Unit
                     }
@@ -227,6 +229,8 @@ private class AdminLinks(
     val onOpenOfferedSurprises: (() -> Unit)?,
     val calendarLinks: (@Composable () -> Unit)?,
     val onOpenFamilies: (() -> Unit)? = null,
+    /** « Surprises cachées »: the admin principal only. */
+    val secrets: Boolean = false,
 ) {
     /** The tiles of the home, in the order of the maquette; a tile with nothing behind it is not shown. */
     fun tiles(): List<AdminPage> = AdminPage.entries.filter { page ->
@@ -237,6 +241,7 @@ private class AdminLinks(
             AdminPage.Feedback -> onOpenFeedback != null || onOpenCrashes != null
             AdminPage.ViewAs -> onViewAs != null
             AdminPage.Families -> onOpenFamilies != null
+            AdminPage.Secrets -> secrets
             else -> true
         }
     }

@@ -1,6 +1,9 @@
 package fr.familia.app.feature.home
 
 import fr.familia.app.core.model.Birthday
+import fr.familia.app.core.model.BringItem
+import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.model.RsvpStatus
 import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.EventTarget
 import fr.familia.app.core.model.Family
@@ -36,7 +39,18 @@ sealed interface HomeTodo {
 
     /** A poll that asks me and that I have not answered (PRD, récits 2 bis et 2 ter). */
     data class Vote(val poll: Poll, override val date: LocalDate) : HomeTodo
+
+    /**
+     * « À apporter » (19/12): the list of an event I come to, where something is still free, I bring
+     * nothing and did not say « Non concerné ». [taken] of its [total] lines are taken.
+     */
+    data class Bring(val event: Event, val taken: Int, val total: Int) : HomeTodo {
+        override val date: LocalDate get() = event.date
+    }
 }
+
+/** What the Accueil reads of the list of an event: its lines, and who said « Non concerné ». */
+data class HomeBring(val items: List<BringItem>, val outIds: Set<String>)
 
 /**
  * A poll where I voted: it stays on the Accueil until its end, then [HomeWindow.POLL_RESULT_DAYS]
@@ -94,6 +108,44 @@ internal object HomeWindow {
     const val TRIPS_SHOWN = 2
 }
 
+/**
+ * The lists « À apporter » still waiting for me (l'admin, 19/12: « tant que je n'ai pas répondu »): an
+ * event of the window that concerns me, where I said « Je viens » or « Peut-être » (before that, the
+ * event asks me to answer it). It leaves once I (or a child I answer for) bring something, once I said
+ * « Non concerné », or once nothing is left free (« Tout est prévu »: nothing to answer).
+ */
+internal fun bringTodos(
+    me: Member,
+    family: Family,
+    events: List<Event>,
+    answers: Map<String, List<Rsvp>>,
+    lists: Map<String, HomeBring>,
+    today: LocalDate,
+): List<HomeTodo.Bring> {
+    val careIds = family.members.filter { it.profile == MemberProfile.ChildWithoutApp && me.id in it.parentIds }.map { it.id }.toSet()
+    return bringCandidates(me, family, events, answers, today).mapNotNull { event ->
+        val list = lists[event.id] ?: return@mapNotNull null
+        val items = list.items
+        val taken = items.count { it.isTaken }
+        when {
+            items.isEmpty() || taken == items.size -> null
+            me.id in list.outIds -> null
+            items.any { item -> item.takers.any { it == me.id || it in careIds } } -> null
+            else -> HomeTodo.Bring(event, taken, items.size)
+        }
+    }
+}
+
+/** The events whose list the Accueil reads: of the window, concerning me, where I come or may come. */
+internal fun bringCandidates(me: Member, family: Family, events: List<Event>, answers: Map<String, List<Rsvp>>, today: LocalDate): List<Event> {
+    val last = today.plusDays(HomeWindow.TODO_DAYS)
+    return events.filter { event ->
+        event.date in today..last &&
+            concerns(event.target, me, family) &&
+            answers[event.id].orEmpty().any { it.memberId == me.id && (it.status == RsvpStatus.Yes || it.status == RsvpStatus.Maybe) }
+    }
+}
+
 /** What I still have to answer: my own answer only, never one for a child of someone else. */
 internal fun todos(
     me: Member,
@@ -102,6 +154,7 @@ internal fun todos(
     answers: Map<String, List<Rsvp>>,
     today: LocalDate,
     toVote: List<HomeTodo.Vote> = emptyList(),
+    bring: List<HomeTodo.Bring> = emptyList(),
 ): List<HomeTodo> {
     val last = today.plusDays(HomeWindow.TODO_DAYS)
     val toAnswer = events
@@ -110,7 +163,7 @@ internal fun todos(
         // An empty list: the answer could not be read, so « À faire » does not ask again (note C de #317).
         .filterNot { event -> answers[event.id]?.let { list -> list.isEmpty() || list.any { it.memberId == me.id } } == true }
         .map { HomeTodo.Answer(it) }
-    return (toAnswer + toVote).sortedBy { it.date }.take(HomeWindow.TODO_SHOWN)
+    return (toAnswer + toVote + bring).sortedBy { it.date }.take(HomeWindow.TODO_SHOWN)
 }
 
 /**
@@ -190,13 +243,14 @@ internal fun homeState(
     toVote: List<HomeTodo.Vote> = emptyList(),
     voted: List<HomeVoted> = emptyList(),
     pollsOn: Boolean = false,
+    bring: Map<String, HomeBring> = emptyMap(),
 ): HomeUiState.Ready {
     val week = week(me, family, events, today)
     val birthdays = birthdays(family, today)
     return HomeUiState.Ready(
         today = today,
         // The polls have their own block now, so « À faire pour moi » no longer lists them.
-        todos = todos(me, family, events, answers, today),
+        todos = todos(me, family, events, answers, today, bring = bringTodos(me, family, events, answers, bring, today)),
         week = week.take(HomeWindow.WEEK_SHOWN),
         weekMore = (week.size - HomeWindow.WEEK_SHOWN).coerceAtLeast(0),
         days = homeDays(today, week, birthdays),

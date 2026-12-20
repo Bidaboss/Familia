@@ -187,3 +187,24 @@ object FamSize {
     /** The big figures of a recap. */
     val Display = 30.sp
 }
+
+/**
+ * The emoji of the little shows of the Accueil (récit 159 ter): drawings more than text, so apart
+ * from [FamSize]. Never under 14 sp either.
+ */
+object FamEmoji {
+    /** An emoji that falls (snowflake, leaf, flower). */
+    val Drop = 26.sp
+
+    /** A small emoji on a drawing (the puff of the cake). */
+    val Small = 18.sp
+
+    /** The emoji over the avatar, animations off. */
+    val Badge = 28.sp
+
+    /** The face of a bubble (😵‍💫, 😴). */
+    val Face = 44.sp
+
+    /** The one still emoji that replaces a show, animations off. */
+    val Still = 72.sp
+}
