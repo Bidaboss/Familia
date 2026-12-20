@@ -1,6 +1,5 @@
 package fr.familia.app.feature.tales
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,11 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -56,6 +52,9 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamButtonTone
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Tale
@@ -86,10 +85,10 @@ import java.util.Locale
  */
 
 /** The traits of the hidden sentences (#E2D6C2, 10 high, varied widths). */
-private val TraitColor = Color(0xFFE2D6C2)
+private val TraitColor = Fam.Trait
 
 /** The orange edge of a card that waits for my answer (R2). */
-private val WaitsEdge = Color(0xFFF0A030)
+private val WaitsEdge = Fam.Waits
 
 private val TraitWidths = listOf(1f, 0.82f, 0.64f)
 
@@ -146,7 +145,7 @@ fun TaleBand(label: String, band: GazetteBand = GazetteBand.Auto, menu: (@Compos
 /** The title and its label side by side when both fit, else the label under the title. */
 @Composable
 private fun TitleAndLabel(title: String, label: String, modifier: Modifier) {
-    val titleStyle = TextStyle(fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow, color = Color.White)
+    val titleStyle = TextStyle(fontSize = FamSize.Band, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow, color = Color.White)
     Layout(
         content = {
             Text(title, style = titleStyle)
@@ -207,35 +206,6 @@ fun TalePair(first: @Composable (Modifier) -> Unit, second: @Composable (Modifie
                 placeables[1].place(0, placeables[0].height + gap)
             }
         }
-    }
-}
-
-/** The action of the story: plain blue, 56 high (« ✍️ Écrire la suite », « ✍️ Commencer une histoire »). */
-@Composable
-fun TaleButton(text: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        shape = RoundedCornerShape(28.dp),
-        colors = ButtonDefaults.buttonColors(containerColor = Fam.BandBlue, contentColor = Color.White),
-        modifier = modifier.heightIn(min = 56.dp),
-    ) {
-        Text(text, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold)
-    }
-}
-
-/** The secondary action: blue outline (« 🎭 Dévoiler », « ↻ Remettre dans la gazette »). */
-@Composable
-fun TaleOutlineButton(text: String, enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        shape = RoundedCornerShape(28.dp),
-        border = BorderStroke(2.dp, if (enabled) Fam.BandBlue else Fam.Filet),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Fam.BandBlue),
-        modifier = modifier.heightIn(min = 56.dp),
-    ) {
-        Text(text, fontSize = FamSize.Body, fontWeight = FontWeight.ExtraBold)
     }
 }
 
@@ -351,8 +321,8 @@ fun TaleOpenFoot(tale: Tale, mine: TaleMine?, actions: TaleTileActions, readOnly
     val wait = taleWait(tale.count, mine)
     val reveal = actions.onReveal?.takeIf { mine?.started == true && tale.count >= Tale.MIN_TO_REVEAL }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val write = @Composable { m: Modifier -> TaleButton(stringResource(R.string.tale_write), enabled = !readOnly, onClick = actions.onWrite, modifier = m.fillMaxWidth()) }
-        val unveil = @Composable { m: Modifier -> TaleOutlineButton(stringResource(R.string.tale_reveal), enabled = !readOnly, onClick = { reveal?.invoke() }, modifier = m.fillMaxWidth()) }
+        val write = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_write), onClick = actions.onWrite, modifier = m.fillMaxWidth(), tone = FamButtonTone.Story, enabled = !readOnly) }
+        val unveil = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_reveal), onClick = { reveal?.invoke() }, modifier = m.fillMaxWidth(), kind = FamButtonKind.Secondary, tone = FamButtonTone.Story, enabled = !readOnly) }
         when {
             wait > 0 && reveal != null -> {
                 TaleWaitLine(wait)
@@ -430,7 +400,7 @@ fun TaleRevealedBody(
         Text(
             intro ?: stringResource(R.string.tale_ready_help, sentences, authors),
             color = palette.softText,
-            fontSize = 14.5.sp,
+            fontSize = FamSize.Text,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.padding(bottom = 6.dp),
         )
@@ -533,7 +503,7 @@ private fun TaleSentence(
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
                     GazetteAvatar(author, line.authorName, size = 32.dp, rim = 2.dp)
                     Spacer(Modifier.width(8.dp))
-                    Text(who, color = Fam.FaitEncre, fontSize = 14.5.sp, fontWeight = FontWeight.Black)
+                    Text(who, color = Fam.FaitEncre, fontSize = FamSize.Text, fontWeight = FontWeight.Black)
                 }
             }
         }

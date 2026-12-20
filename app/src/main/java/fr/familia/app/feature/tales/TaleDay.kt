@@ -20,7 +20,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -28,6 +27,9 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamButtonTone
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Tale
@@ -45,7 +47,7 @@ import kotlinx.coroutines.launch
  */
 
 /** The pale blue of the round under the dragon (R). */
-private val TaleDayRound = Color(0xFFE3EEF5)
+private val TaleDayRound = Fam.BandBluePale
 
 /**
  * The line of « Ma journée » for the story being written, or null when it does not wait for me
@@ -110,16 +112,18 @@ fun TaleDayRow(title: String, detail: String, onWrite: () -> Unit, onSkip: () ->
             }
         }
         TalePair(
-            first = { m -> TaleButton(stringResource(R.string.tale_write), enabled = true, onClick = onWrite, modifier = m) },
+            first = { m -> FamButton(stringResource(R.string.tale_write), onClick = onWrite, modifier = m, tone = FamButtonTone.Story) },
             second = { m ->
-                TaleOutlineButton(
+                FamButton(
                     stringResource(R.string.tale_day_skip),
-                    enabled = !skipping,
                     onClick = {
                         skipping = true
                         onSkip()
                     },
                     modifier = m,
+                    kind = FamButtonKind.Secondary,
+                    tone = FamButtonTone.Story,
+                    enabled = !skipping,
                 )
             },
             modifier = Modifier.padding(start = 52.dp, top = 8.dp),

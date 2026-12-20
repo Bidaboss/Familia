@@ -221,8 +221,8 @@ private fun WriteForm(state: TaleSheetUiState.Ready, open: Tale, actions: TaleSh
     }
 }
 
-private val TaleOrange = Color(0xFFF0A030)
-private val TaleOrangePale = Color(0xFFFFF1DC)
+private val TaleOrange = Fam.Waits
+private val TaleOrangePale = Fam.WaitsPale
 
 @Composable
 private fun Notice(text: String, background: Color, edge: Color) {
@@ -306,7 +306,7 @@ private fun SentenceField(label: String, hint: String, text: String, onText: (St
             .padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Text(label.uppercase(java.util.Locale.FRANCE), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
-        val style = TextStyle(fontFamily = FontFamily.Serif, fontSize = 19.sp, lineHeight = 25.sp, color = Fam.Ink, fontWeight = FontWeight.SemiBold)
+        val style = TextStyle(fontFamily = FontFamily.Serif, fontSize = FamSize.Title, lineHeight = 25.sp, color = Fam.Ink, fontWeight = FontWeight.SemiBold)
         BasicTextField(
             value = text,
             onValueChange = { value -> if (value.length <= Tale.MAX_TEXT) onText(value) },
