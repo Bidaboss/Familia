@@ -6,6 +6,9 @@ import fr.familia.app.core.data.DefiRepository
 import fr.familia.app.core.data.EventRepository
 import fr.familia.app.core.data.GazettePostRepository
 import fr.familia.app.core.data.MemberRepository
+import fr.familia.app.core.grimace.Grimace
+import fr.familia.app.core.grimace.GrimaceStudio
+import fr.familia.app.core.grimace.GrimaceTarget
 import fr.familia.app.core.model.GazettePost
 import fr.familia.app.core.model.gazetteMentionCandidates
 import fr.familia.app.core.model.PostPlace
@@ -70,6 +73,8 @@ class PostEditViewModel(
     private val sharedPhotos: List<String> = emptyList(),
     /** A video shared from the gallery (AUDIT-4): already in, as if just picked; none where videos cannot go. */
     private val sharedVideos: List<String> = emptyList(),
+    /** The grimaces on the photos (récit 160); null: not offered (tests, « Voir comme »). */
+    private val grimaces: GrimaceStudio? = null,
 ) : ViewModel() {
 
     private val state = MutableStateFlow<PostEditUiState>(PostEditUiState.Loading)
@@ -116,6 +121,7 @@ class PostEditViewModel(
             return PostEditUiState.Editing(
                 form, null, me, candidates, groups, defiOffer = offer, eventOffers = eventOffers,
                 videosWifiOnly = runCatching { videos?.wifiOnly }.getOrNull() ?: false,
+                grimacesHighlighted = grimaces?.let { !it.openedOnce } ?: false,
             )
         }
         val post = posts?.observePost(postId)?.first()
@@ -138,7 +144,150 @@ class PostEditViewModel(
 
     fun addPhotos(uris: List<String>) = edit { if (!it.isNew) it else it.copy(form = it.form.withPhotos(uris), errors = emptySet()) }
 
-    fun removePhoto(uri: String) = edit { it.copy(form = it.form.copy(photos = it.form.photos - uri)) }
+    /**
+     * The ✕ of a thumbnail. On a copy with grimaces: the copy only, its grimaces forgotten. On an
+     * original: the original and its copy (l'admin, 20/12).
+     */
+    fun removePhoto(uri: String) = edit { s ->
+        val original = originalOf(uri, s.grimaces)
+        val work = s.grimaces[original]
+        when {
+            work?.copy == uri -> {
+                grimaces?.forget(uri)
+                s.copy(form = s.form.copy(photos = s.form.photos - uri), grimaces = s.grimaces + (original to PhotoGrimaces(scan = work.scan)))
+            }
+            work != null -> {
+                work.copy?.let { grimaces?.forget(it) }
+                s.copy(form = s.form.copy(photos = s.form.photos - uri - listOfNotNull(work.copy).toSet()), grimaces = s.grimaces - uri)
+            }
+            else -> s.copy(form = s.form.copy(photos = s.form.photos - uri))
+        }
+    }
+
+    /** « Ajouter des grimaces » is offered: a new publication with a photo, on a phone that can. */
+    val canGrimace: Boolean get() = grimaces != null
+
+    private val scans = mutableMapOf<String, Job>()
+
+    /**
+     * Opens the editor on [photo] (an original or its copy), or on the first photo. Its faces are
+     * looked for the first time only, never before the member asks (récit 160).
+     */
+    fun openGrimaces(photo: String? = null) {
+        val studio = grimaces ?: return
+        edit { s ->
+            val originals = originalsOf(s.form.photos, s.grimaces)
+            val target = photo?.let { originalOf(it, s.grimaces) } ?: originals.firstOrNull()
+            if (!s.isNew || target == null || target !in originals) return@edit s
+            studio.markOpened()
+            s.copy(grimaceEditor = GrimaceEditor(target), grimacesHighlighted = false)
+        }
+        scanEditorPhoto()
+    }
+
+    /** « Photo 2 sur 3 »: another photo in the editor. */
+    fun chooseGrimacePhoto(photo: String) {
+        editGrimaces { s, editor ->
+            if (photo !in originalsOf(s.form.photos, s.grimaces)) s else s.copy(grimaceEditor = GrimaceEditor(photo))
+        }
+        scanEditorPhoto()
+    }
+
+    private fun scanEditorPhoto() {
+        val studio = grimaces ?: return
+        val s = state.value as? PostEditUiState.Editing ?: return
+        val photo = s.grimaceEditor?.photo ?: return
+        if (s.grimaces[photo]?.scan != null || scans[photo]?.isActive == true) return
+        scans[photo] = viewModelScope.launch {
+            val scan = studio.scan(photo)
+            state.update { current ->
+                if (current !is PostEditUiState.Editing) return@update current
+                val work = current.grimaces[photo] ?: PhotoGrimaces()
+                current.copy(grimaces = current.grimaces + (photo to work.copy(scan = scan)))
+            }
+        }
+    }
+
+    /** « Tout le monde » or one face, from its number or from a touch on the photo. */
+    fun chooseGrimaceTarget(target: GrimaceTarget) = editGrimaces { s, editor -> s.copy(grimaceEditor = editor.copy(target = target)) }
+
+    /** A tile: put on the target, or taken off when it already wears it. */
+    fun toggleGrimace(grimace: Grimace) = editOutfit { work, editor ->
+        val faces = work.scan?.faces?.size ?: 0
+        work.copy(outfit = work.outfit.toggled(grimace, editor.target, faces))
+    }
+
+    /** « Retirer les grimaces du visage n ». */
+    fun removeFaceGrimaces(index: Int) = editOutfit { work, _ -> work.copy(outfit = work.outfit.withoutFace(index)) }
+
+    /** « Tout enlever »: no confirmation, an « Annuler » of 6 s instead. */
+    fun clearGrimaces() = editGrimaces { s, editor ->
+        val work = s.grimaces[editor.photo] ?: return@editGrimaces s
+        if (work.outfit.isEmpty) return@editGrimaces s
+        s.copy(
+            grimaces = s.grimaces + (editor.photo to work.copy(outfit = work.outfit.cleared())),
+            grimaceEditor = editor.copy(undo = work.outfit, target = GrimaceTarget.Everyone),
+        )
+    }
+
+    fun undoClearGrimaces() = editGrimaces { s, editor ->
+        val undo = editor.undo ?: return@editGrimaces s
+        val work = s.grimaces[editor.photo] ?: PhotoGrimaces()
+        s.copy(grimaces = s.grimaces + (editor.photo to work.copy(outfit = undo)), grimaceEditor = editor.copy(undo = null))
+    }
+
+    /** The 6 s of « Annuler » are over. */
+    fun forgetGrimacesUndo() = editGrimaces { s, editor -> s.copy(grimaceEditor = editor.copy(undo = null)) }
+
+    /**
+     * « Terminé », « ‹ » or « retour »: back to « Publier », keeping what is on. Each original wearing
+     * grimaces gets its copy just after it (drawn again only when its grimaces changed); one with none
+     * left loses its copy. Without room for every copy (6 photos at most), the new ones wait.
+     */
+    fun finishGrimaces() {
+        val studio = grimaces ?: return
+        val start = state.value as? PostEditUiState.Editing ?: return
+        val editor = start.grimaceEditor ?: return
+        if (editor.finishing) return
+        val room = roomForCopies(start.form.photos, start.form.videos.size, start.grimaces)
+        state.update { if (it is PostEditUiState.Editing) it.copy(grimaceEditor = editor.copy(finishing = true)) else it }
+        viewModelScope.launch {
+            val before = state.value as? PostEditUiState.Editing ?: return@launch
+            val originals = originalsOf(before.form.photos, before.grimaces)
+            val next = before.grimaces.toMutableMap()
+            for (original in originals) {
+                val work = next[original] ?: continue
+                if (work.outfit == work.copiedOutfit && (work.copy != null || work.outfit.isEmpty)) continue
+                if (work.outfit.isEmpty) {
+                    work.copy?.let(studio::forget)
+                    next[original] = work.copy(copy = null, copiedOutfit = null)
+                    continue
+                }
+                // Without room, only the copies already there are drawn again.
+                if (!room && work.copy == null) continue
+                val scan = work.scan ?: continue
+                val made = studio.makeCopy(original, scan, work.outfit) ?: continue
+                work.copy?.let(studio::forget)
+                next[original] = work.copy(copy = made, copiedOutfit = work.outfit)
+            }
+            state.update { current ->
+                if (current !is PostEditUiState.Editing) return@update current
+                val kept = originalsOf(current.form.photos, current.grimaces)
+                current.copy(form = current.form.copy(photos = withCopies(kept, next)), grimaces = next, grimaceEditor = null)
+            }
+        }
+    }
+
+    private fun editGrimaces(change: (PostEditUiState.Editing, GrimaceEditor) -> PostEditUiState.Editing) = edit { s ->
+        val editor = s.grimaceEditor
+        if (editor == null || editor.finishing) s else change(s, editor)
+    }
+
+    private fun editOutfit(change: (PhotoGrimaces, GrimaceEditor) -> PhotoGrimaces) = editGrimaces { s, editor ->
+        val work = s.grimaces[editor.photo] ?: return@editGrimaces s
+        if (work.scan == null) return@editGrimaces s
+        s.copy(grimaces = s.grimaces + (editor.photo to change(work, editor)), grimaceEditor = editor.copy(undo = null))
+    }
 
     /** « 🎬 Ajouter une vidéo » (récit 120): only where this phone can make and send one. */
     val canPublishVideos: Boolean get() = videos != null
@@ -358,8 +507,10 @@ class PostEditViewModel(
         }
     }
 
-    /** Closed without publishing: the videos reduced for nothing leave the phone. */
+    /** Closed without publishing: the videos reduced for nothing leave the phone, and so do the copies with grimaces. */
     override fun onCleared() {
+        val left = state.value as? PostEditUiState.Editing
+        if (left != null) left.grimaces.copies().forEach { copy -> grimaces?.forget(copy) }
         preparedVideos.values.forEach { video ->
             java.io.File(video.video).delete()
             java.io.File(video.thumbnail).delete()

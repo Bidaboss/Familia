@@ -6,6 +6,8 @@ import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -58,6 +60,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
@@ -146,6 +149,8 @@ fun PostEditScreen(
     videos: PostVideoActions? = null,
     /** « 🗓️ Événement » (Albums v2): the photos go to the album of that event; null: none. */
     onChooseEvent: (String?) -> Unit = {},
+    /** « Ajouter des grimaces » (récit 160); null: not on this phone. */
+    grimaces: GrimaceActions? = null,
     modifier: Modifier = Modifier,
 ) {
     val editing = state as? PostEditUiState.Editing
@@ -180,7 +185,7 @@ fun PostEditScreen(
                     title = stringResource(R.string.gazette_post_missing_title),
                     body = stringResource(R.string.gazette_post_missing_body),
                 )
-                is PostEditUiState.Editing -> Form(state, onText, onAddPhotos, onRemovePhoto, onMentions, onCancelSending, onLocate, onRemovePlace, onPoll, onToggleDefi, videos, onChooseEvent, taleRow, onTale)
+                is PostEditUiState.Editing -> Form(state, onText, onAddPhotos, onRemovePhoto, onMentions, onCancelSending, onLocate, onRemovePlace, onPoll, onToggleDefi, videos, onChooseEvent, taleRow, onTale, grimaces)
             }
         }
         editing?.let {
@@ -194,6 +199,7 @@ fun PostEditScreen(
             )
         }
     }
+    if (editing != null && grimaces != null) GrimaceEditorDialog(editing, grimaces)
     editing?.failure?.let { failure ->
         FamConfirmDialog(
             title = stringResource(R.string.gazette_post_failed_title),
@@ -310,6 +316,7 @@ private fun Form(
     onChooseEvent: (String?) -> Unit,
     taleRow: TaleRowState?,
     onTale: () -> Unit,
+    grimaces: GrimaceActions?,
 ) {
     val form = state.form
     val context = LocalContext.current
@@ -371,7 +378,15 @@ private fun Form(
         )
 
         if (state.isNew) {
-            NewMedia(state, onRemovePhoto, videos, onAddMore = if (state.canAddPhotos && !state.isSaving) pickPhotos else null)
+            NewMedia(
+                state, onRemovePhoto, videos,
+                onAddMore = if (state.canAddPhotos && !state.isSaving) pickPhotos else null,
+                onOpenGrimaces = grimaces?.takeIf { !state.isSaving }?.onOpen,
+            )
+            // « Ajouter des grimaces » (récit 160): only with a photo, never for a video alone.
+            if (grimaces != null && state.originalPhotos.isNotEmpty() && !state.isSaving) {
+                GrimacesRow(state, onOpen = { grimaces.onOpen(null) })
+            }
         } else {
             val existing = state.existing!!
             if (existing.photoIds.isNotEmpty()) {
@@ -481,23 +496,46 @@ private val ThumbShape = RoundedCornerShape(14.dp)
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun NewMedia(state: PostEditUiState.Editing, onRemovePhoto: (String) -> Unit, videos: PostVideoActions?, onAddMore: (() -> Unit)?) {
+private fun NewMedia(
+    state: PostEditUiState.Editing,
+    onRemovePhoto: (String) -> Unit,
+    videos: PostVideoActions?,
+    onAddMore: (() -> Unit)?,
+    onOpenGrimaces: ((String?) -> Unit)? = null,
+) {
     val form = state.form
     if (form.photos.isEmpty() && form.videos.isEmpty()) return
     FlowRow(
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
+        val copies = state.grimaces.copies()
         form.photos.forEachIndexed { index, uri ->
+            val isCopy = uri in copies
+            val openLabel = stringResource(R.string.publish_grimaces_open_photo, index + 1)
+            val photoLabel = stringResource(R.string.goodnews_photo_number, index + 1)
+            val copyLabel = stringResource(R.string.publish_grimaces_badge)
             Thumb(
                 removeLabel = stringResource(R.string.goodnews_photo_remove, index + 1),
                 onRemove = if (state.isSaving) null else ({ onRemovePhoto(uri) }),
+                // A copy with grimaces gets its round « Grimaces » of 28 on its bottom left corner.
+                badge = isCopy,
             ) {
                 AsyncImage(
                     model = uri,
-                    contentDescription = stringResource(R.string.goodnews_photo_number, index + 1),
+                    contentDescription = if (isCopy) "$photoLabel · $copyLabel" else photoLabel,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize().background(Fam.AccentPale),
+                    modifier = Modifier
+                        .matchParentSize()
+                        .background(Fam.AccentPale)
+                        // A touch on a thumbnail opens the editor of grimaces on that photo (récit 160).
+                        .then(
+                            if (onOpenGrimaces != null) {
+                                Modifier.clickable(role = Role.Button, onClickLabel = openLabel) { onOpenGrimaces(uri) }
+                            } else {
+                                Modifier
+                            },
+                        ),
                 )
             }
         }
@@ -533,9 +571,28 @@ private fun NewMedia(state: PostEditUiState.Editing, onRemovePhoto: (String) -> 
 
 /** A thumbnail of 64 with its round brown ✕ on the top right corner (touch zone 56). */
 @Composable
-private fun Thumb(removeLabel: String, onRemove: (() -> Unit)?, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
+private fun Thumb(
+    removeLabel: String,
+    onRemove: (() -> Unit)?,
+    badge: Boolean = false,
+    content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit,
+) {
     Box(Modifier.padding(top = 12.dp, end = 12.dp)) {
         Box(Modifier.size(64.dp).clip(ThumbShape), content = content)
+        if (badge) {
+            Box(
+                Modifier
+                    .align(Alignment.BottomStart)
+                    .offset(x = (-6).dp, y = 6.dp)
+                    .size(28.dp)
+                    .clip(CircleShape)
+                    .background(Fam.Surface)
+                    .border(1.5.dp, Fam.Ink, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Image(painterResource(R.drawable.ic_grimaces), contentDescription = null, modifier = Modifier.size(22.dp))
+            }
+        }
         if (onRemove != null) {
             Box(
                 Modifier

@@ -157,6 +157,12 @@ object Fam {
 
     /** The title of a group on [Panel]: 5.0:1 on it, 5.6:1 on [Cream]. */
     val PanelInk = Color(0xFF6B5D4E)
+
+    /** Grimaces (récit 160): the dark stage under the photo of the editor, in both modes. */
+    val PhotoStage = Color(0xFF1E1712)
+
+    /** Grimaces: the ring of the face chosen, its number, the edge of the number chosen. */
+    val Spotlight = Color(0xFFF0A030)
 }
 
 /**

@@ -37,8 +37,11 @@ data class DetectedFace(
         }
 }
 
-/** The faces of one photo, in the pixels of the [width] × [height] picture they were found in. */
-data class FaceScan(val width: Int, val height: Int, val faces: List<DetectedFace>) {
+/**
+ * The faces of one photo, in the pixels of the [width] × [height] picture they were found in.
+ * [found] counts every face seen, also those left out by [FaceSelection] (« 8 visages, j'en ai pris 6 »).
+ */
+data class FaceScan(val width: Int, val height: Int, val faces: List<DetectedFace>, val found: Int = faces.size) {
     companion object {
         /** No face: nothing found in time, or the photo could not be read. */
         fun none(width: Int = 0, height: Int = 0) = FaceScan(width, height, emptyList())

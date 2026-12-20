@@ -32,6 +32,7 @@ import fr.familia.app.FamiliaApplication
 import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.data.AppContainer
+import fr.familia.app.core.grimace.AndroidGrimaceStudio
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.place.AndroidPlaceLocator
 import fr.familia.app.core.theme.PaperTheme
@@ -97,6 +98,8 @@ fun PostEditSheet(
                     background = container?.gazettePostRepository?.takeIf { container !is ViewAsContainer }?.let { WorkManagerGazetteSender(app) },
                     sharedPhotos = sharedPhotos.takeIf { postId == null }.orEmpty(),
                     sharedVideos = sharedVideos.takeIf { postId == null }.orEmpty(),
+                    // The grimaces on the photos (récit 160): a new publication, where publishing is possible.
+                    grimaces = container?.gazettePostRepository?.takeIf { container !is ViewAsContainer && postId == null }?.let { AndroidGrimaceStudio(app) },
                 )
             }
         },
@@ -239,6 +242,21 @@ fun PostEditSheet(
                     onRemovePlace = viewModel::removePlace,
                     onToggleDefi = viewModel::toggleDefi,
                     onChooseEvent = viewModel::chooseEvent,
+                    grimaces = if (viewModel.canGrimace) {
+                        GrimaceActions(
+                            onOpen = viewModel::openGrimaces,
+                            onPhoto = viewModel::chooseGrimacePhoto,
+                            onTarget = viewModel::chooseGrimaceTarget,
+                            onToggle = viewModel::toggleGrimace,
+                            onRemoveFace = viewModel::removeFaceGrimaces,
+                            onClear = viewModel::clearGrimaces,
+                            onUndo = viewModel::undoClearGrimaces,
+                            onUndoOver = viewModel::forgetGrimacesUndo,
+                            onFinish = viewModel::finishGrimaces,
+                        )
+                    } else {
+                        null
+                    },
                     videos = if (viewModel.canPublishVideos) {
                         PostVideoActions(viewModel::addVideos, viewModel::removeVideo, viewModel::setVideosWifiOnly)
                     } else {

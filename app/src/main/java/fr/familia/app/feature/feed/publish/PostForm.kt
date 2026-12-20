@@ -97,7 +97,19 @@ sealed interface PostEditUiState {
         val defiOffer: MonthDefi? = null,
         /** « 🗓️ Événement »: the events of the last days, for a new publication with photos. */
         val eventOffers: List<PostEventOffer> = emptyList(),
+        /** The grimaces of each original photo (récit 160), by its URI. */
+        val grimaces: Map<String, PhotoGrimaces> = emptyMap(),
+        /** The editor of grimaces, open over the sheet; null: closed. */
+        val grimaceEditor: GrimaceEditor? = null,
+        /** The blue edge of « Ajouter des grimaces », until the editor is opened once on this phone. */
+        val grimacesHighlighted: Boolean = false,
     ) : PostEditUiState {
+        /** The photos chosen by the member, without the copies with grimaces. */
+        val originalPhotos: List<String> get() = originalsOf(form.photos, grimaces)
+
+        /** How many copies with grimaces the publication holds. */
+        val grimaceCopies: Int get() = grimaces.copies().size
+
         val isNew: Boolean get() = existing == null
         /**
          * « 🏆 Défi » can be ticked: a new publication, or an existing one that has no défi or the one in
