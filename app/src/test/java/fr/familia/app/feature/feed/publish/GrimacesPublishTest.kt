@@ -343,4 +343,53 @@ class GrimacesPublishTest {
         assertTrue(outfit.dressedFaces.isEmpty())
         assertTrue(Grimace.PARTY_HAT in outfit.free)
     }
+
+    @Test
+    fun `without the originals only the copy goes, and the original comes back with room`() = runTest {
+        val posts = FakePosts()
+        val uploader = FakeUploader()
+        val studio = FakeStudio(faces = 1)
+        val vm = PostEditViewModel(posts, FakeMembers(), uploader, "adult1", null, sharedPhotos = listOf("content://g/a", "content://g/b"), grimaces = studio)
+        advanceUntilIdle()
+        vm.openGrimaces()
+        advanceUntilIdle()
+        vm.toggleGrimace(Grimace.RED_NOSE)
+        vm.finishGrimaces()
+        advanceUntilIdle()
+        assertTrue(editing(vm).keepOriginals)
+        vm.keepOriginals(false)
+        assertEquals(listOf("file:///grimaces/copy0.jpg", "content://g/b"), editing(vm).photosToSend)
+        vm.keepOriginals(true)
+        assertEquals(3, editing(vm).photosToSend.size)
+        vm.keepOriginals(false)
+        vm.save()
+        advanceUntilIdle()
+        assertEquals(PostEditUiState.Done, vm.uiState.value)
+        assertEquals(2, posts.published.single().photoIds.size)
+        assertEquals(listOf("file:///grimaces/copy0.jpg", "content://g/b"), uploader.sent.map { it.first })
+    }
+
+    @Test
+    fun `without the originals every copy fits, and the originals cannot come back past 6`() = runTest {
+        val photos = (1..4).map { "content://g/$it" }
+        val vm = newPublication(FakeStudio(faces = 1), photos)
+        advanceUntilIdle()
+        vm.keepOriginals(false)
+        vm.openGrimaces("content://g/1")
+        advanceUntilIdle()
+        vm.toggleGrimace(Grimace.RED_NOSE)
+        for (photo in listOf("content://g/2", "content://g/3")) {
+            vm.chooseGrimacePhoto(photo)
+            advanceUntilIdle()
+            vm.toggleGrimace(Grimace.RED_NOSE)
+        }
+        vm.finishGrimaces()
+        advanceUntilIdle()
+        val s = editing(vm)
+        assertEquals(4, s.photosToSend.size)
+        assertEquals(7, s.form.photos.size)
+        assertFalse(s.canKeepOriginals)
+        vm.keepOriginals(true)
+        assertFalse(editing(vm).keepOriginals)
+    }
 }

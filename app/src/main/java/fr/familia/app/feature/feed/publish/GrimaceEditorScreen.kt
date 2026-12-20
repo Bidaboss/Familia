@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
@@ -38,6 +39,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -130,6 +132,8 @@ class GrimaceActions(
     val onNudge: (x: Int, y: Int, grow: Int) -> Unit = { _, _, _ -> },
     /** « Retirer nez rouge ». */
     val onRemovePicked: () -> Unit = {},
+    /** « Publier aussi la photo d'origine », in « Publier ». */
+    val onKeepOriginals: (Boolean) -> Unit = {},
 )
 
 /** How long « Grimaces enlevées · Annuler » stays (brief : 6 s, no window of confirmation). */
@@ -426,7 +430,7 @@ private fun Panel(
     actions: GrimaceActions,
     modifier: Modifier = Modifier,
 ) {
-    val waitsForRoom = waitsForRoom(editor.photo, state.form.photos, state.form.videos.size, state.grimaces)
+    val waitsForRoom = waitsForRoom(editor.photo, state.form.photos, state.form.videos.size, state.grimaces, state.keepOriginals)
     val large = isLargeText()
     val clear: @Composable (Modifier) -> Unit = { item ->
         FamButton(
@@ -784,29 +788,67 @@ private fun DoneButton(enabled: Boolean, busy: Boolean, onClick: () -> Unit, mod
 /**
  * « Ajouter des grimaces » under the thumbnails of « Publier » (cut like « Faire un sondage »), with a
  * blue edge until the editor is opened once; after it, « 1 photo avec grimaces ajoutée » and « L'originale
- * reste. Toucher pour modifier ».
+ * reste. Toucher pour modifier », then « Publier aussi la photo d'origine » (on at first): off, only the
+ * copies go (the admin, 20/12).
  */
 @Composable
-internal fun GrimacesRow(state: PostEditUiState.Editing, onOpen: () -> Unit, modifier: Modifier = Modifier) {
+internal fun GrimacesRow(
+    state: PostEditUiState.Editing,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+    onKeepOriginals: (Boolean) -> Unit = {},
+) {
     val copies = state.grimaceCopies
     val title = if (copies > 0) pluralStringResource(R.plurals.publish_grimaces_added, copies, copies) else stringResource(R.string.publish_grimaces_row)
-    val hint = stringResource(if (copies > 0) R.string.publish_grimaces_added_hint else R.string.publish_grimaces_row_hint)
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier
+    val hint = stringResource(
+        when {
+            copies == 0 -> R.string.publish_grimaces_row_hint
+            state.keepOriginals -> R.string.publish_grimaces_added_hint
+            else -> R.string.publish_grimaces_replaced_hint
+        },
+    )
+    Column(
+        modifier
             .fillMaxWidth()
-            .heightIn(min = 56.dp)
             .clip(PublishTileShape)
             .background(Fam.Surface)
-            .border(if (state.grimacesHighlighted) 2.dp else 1.5.dp, if (state.grimacesHighlighted) Fam.BandBlue else Fam.Filet, PublishTileShape)
-            .clickable(role = Role.Button, onClick = onOpen)
-            .padding(horizontal = 16.dp, vertical = 8.dp),
+            .border(if (state.grimacesHighlighted) 2.dp else 1.5.dp, if (state.grimacesHighlighted) Fam.BandBlue else Fam.Filet, PublishTileShape),
     ) {
-        Image(painterResource(R.drawable.ic_grimaces), contentDescription = null, modifier = Modifier.size(28.dp))
-        Column(Modifier.weight(1f).padding(start = 12.dp)) {
-            Text(title, color = Fam.Ink, fontSize = FamSize.Body, fontWeight = FontWeight.Bold)
-            Text(hint, color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .clickable(role = Role.Button, onClick = onOpen)
+                .padding(horizontal = 16.dp, vertical = 8.dp),
+        ) {
+            Image(painterResource(R.drawable.ic_grimaces), contentDescription = null, modifier = Modifier.size(28.dp))
+            Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                Text(title, color = Fam.Ink, fontSize = FamSize.Body, fontWeight = FontWeight.Bold)
+                Text(hint, color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+            }
+            Text("›", color = Fam.Ink, fontSize = FamSize.Heading, fontWeight = FontWeight.Bold)
         }
-        Text("›", color = Fam.Ink, fontSize = FamSize.Heading, fontWeight = FontWeight.Bold)
+        if (copies > 0) {
+            // Back on only while the originals fit in the 6 photos.
+            val enabled = state.keepOriginals || state.canKeepOriginals
+            Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(Fam.Filet))
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 56.dp)
+                    .toggleable(value = state.keepOriginals, enabled = enabled, role = Role.Switch, onValueChange = onKeepOriginals)
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+            ) {
+                Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                    Text(stringResource(R.string.publish_grimaces_keep), color = Fam.Ink, fontSize = FamSize.Body, fontWeight = FontWeight.Bold)
+                    if (!enabled) {
+                        Text(stringResource(R.string.publish_grimaces_keep_full), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+                    }
+                }
+                Switch(checked = state.keepOriginals, onCheckedChange = null, enabled = enabled)
+            }
+        }
     }
 }

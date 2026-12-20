@@ -19,6 +19,9 @@
         <item quantity="other">%d photos avec grimaces ajoutées</item>
     </plurals>
     <string name="publish_grimaces_added_hint">L’originale reste. Toucher pour modifier</string>
+    <string name="publish_grimaces_replaced_hint">L’originale ne part pas. Toucher pour modifier</string>
+    <string name="publish_grimaces_keep">Publier aussi la photo d’origine</string>
+    <string name="publish_grimaces_keep_full">Plus de place : 6 photos au plus.</string>
     <string name="publish_grimaces_badge">Photo avec grimaces</string>
     <string name="publish_grimaces_open_photo">Ajouter des grimaces sur la photo %d</string>
 

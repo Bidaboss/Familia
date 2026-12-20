@@ -385,7 +385,7 @@ private fun Form(
             )
             // « Ajouter des grimaces » (récit 160): only with a photo, never for a video alone.
             if (grimaces != null && state.originalPhotos.isNotEmpty() && !state.isSaving) {
-                GrimacesRow(state, onOpen = { grimaces.onOpen(null) })
+                GrimacesRow(state, onOpen = { grimaces.onOpen(null) }, onKeepOriginals = grimaces.onKeepOriginals)
             }
         } else {
             val existing = state.existing!!
@@ -510,7 +510,8 @@ private fun NewMedia(
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         val copies = state.grimaces.copies()
-        form.photos.forEachIndexed { index, uri ->
+        // Without « Publier aussi la photo d'origine », an original with grimaces is not shown: what is seen goes.
+        state.photosToSend.forEachIndexed { index, uri ->
             val isCopy = uri in copies
             val openLabel = stringResource(R.string.publish_grimaces_open_photo, index + 1)
             val photoLabel = stringResource(R.string.goodnews_photo_number, index + 1)
@@ -683,7 +684,7 @@ private fun SendingProgress(state: PostEditUiState.Editing, onCancel: () -> Unit
             when {
                 video != null -> stringResource(R.string.gazette_post_preparing_video, video, state.form.videos.size)
                 photo == 0 -> stringResource(R.string.goodnews_saving)
-                else -> stringResource(R.string.goodnews_sending_photo, photo, state.form.photos.size)
+                else -> stringResource(R.string.goodnews_sending_photo, photo, state.photosToSend.size)
             },
             style = MaterialTheme.typography.bodyLarge,
             modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },

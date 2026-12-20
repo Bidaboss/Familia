@@ -91,6 +91,20 @@ class GrimacesScreenshotTest {
     }
 
     @Test
+    fun publierWithoutOriginal() = capture("grimaces_publier_sans_originale") {
+        val copy = "file:///grimaces/copie.jpg"
+        PostEditScreen(
+            PostEditUiState.Editing(
+                PostForm(text = "Le goûter du dimanche !", photos = listOf(photos[0], copy, photos[1])),
+                null, me, emptyList(),
+                grimaces = mapOf(photos[0] to PhotoGrimaces(scan = scan, outfit = dressed, copy = copy, copiedOutfit = dressed)),
+                keepOriginals = false,
+            ),
+            {}, {}, {}, {}, {}, {}, {}, onClose = {}, grimaces = actions,
+        )
+    }
+
+    @Test
     fun searching() = capture("grimaces_recherche") {
         val s = state(GrimaceOutfit(), scanned = null)
         GrimaceEditorScreen(s, s.grimaceEditor!!, actions)
