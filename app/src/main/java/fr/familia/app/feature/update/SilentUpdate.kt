@@ -124,12 +124,13 @@ object SilentUpdate {
             .setInitialDelay(INSTALL_DELAY_MINUTES, TimeUnit.MINUTES)
             .setInputData(workDataOf(KEY_FILE to file.absolutePath, KEY_VERSION_CODE to versionCode))
             .build()
-        WorkManager.getInstance(context).enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.REPLACE, request)
+        // Without WorkManager (screen tests), nothing to schedule.
+        runCatching { WorkManager.getInstance(context).enqueueUniqueWork(WORK_NAME, ExistingWorkPolicy.REPLACE, request) }
     }
 
     /** The member is back in the app: nothing installs under their fingers. */
     fun cancelInstall(context: Context) {
-        WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
+        runCatching { WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME) }
     }
 }
 
