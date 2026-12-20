@@ -38,6 +38,9 @@ enum class FamButtonKind {
 enum class FamButtonTone(internal val strong: Color) {
     Family(Fam.Accent),
     Trip(Fam.TripNavy),
+
+    /** « L'histoire sans fin », an activity of the family: the blue of its band, outlined in blue. */
+    Story(Fam.BandBlue),
 }
 
 /**
@@ -80,12 +83,16 @@ fun FamButton(
             modifier = sized,
         ) { label() }
     } else {
-        val ink = if (kind == FamButtonKind.Danger) Fam.Danger else if (tone == FamButtonTone.Trip) Fam.TripNavy else Fam.Ink
+        val ink = if (kind == FamButtonKind.Danger) Fam.Danger else if (tone == FamButtonTone.Family) Fam.Ink else tone.strong
         OutlinedButton(
             onClick = onClick,
             enabled = enabled,
             shape = shape,
-            border = BorderStroke(if (kind == FamButtonKind.Danger) 2.dp else 1.5.dp, if (kind == FamButtonKind.Danger) ink else Fam.Filet),
+            border = when {
+                kind == FamButtonKind.Danger -> BorderStroke(2.dp, ink)
+                tone == FamButtonTone.Story -> BorderStroke(2.dp, if (enabled) ink else Fam.Filet)
+                else -> BorderStroke(1.5.dp, Fam.Filet)
+            },
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = Fam.Surface,
                 contentColor = ink,

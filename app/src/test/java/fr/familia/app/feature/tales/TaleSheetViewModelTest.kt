@@ -1,0 +1,139 @@
+package fr.familia.app.feature.tales
+
+import fr.familia.app.core.model.Family
+import fr.familia.app.core.model.Household
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.model.TaleMine
+import fr.familia.app.core.model.TaleResult
+import fr.familia.app.feature.events.FakeMembers
+import fr.familia.app.testing.MainDispatcherRule
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+
+class TaleSheetViewModelTest {
+
+    @get:Rule
+    val main = MainDispatcherRule()
+
+    private val me = Member("a", "Camille", null, null, "h1", MemberProfile.Adult, false, emptyList(), null)
+    private val small = Member("c", "Jules", null, null, "h1", MemberProfile.ChildWithoutApp, false, listOf("a"), null)
+    private val family = Family(listOf(Household("h1", "Foyer Un")), listOf(me, small))
+    private val starters = listOf("Un", "Deux", "Trois", "Quatre")
+
+    private fun vm(tales: FakeTales) = TaleSheetViewModel(tales, FakeMembers(family), "a", starters, pick = { it.take(3) })
+
+    private fun ready(vm: TaleSheetViewModel) = vm.uiState.value as TaleSheetUiState.Ready
+
+    private fun kotlinx.coroutines.test.TestScope.watch(vm: TaleSheetViewModel) {
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { vm.uiState.collect {} }
+    }
+
+    @Test
+    fun `without a story, the volet begins one with three beginnings`() = runTest {
+        val vm = vm(FakeTales())
+        watch(vm)
+        val state = ready(vm)
+        assertNull(state.open)
+        assertEquals(listOf("Un", "Deux", "Trois"), state.starters)
+        assertEquals(listOf(small), state.children)
+        vm.choose("Deux")
+        assertEquals("Deux", ready(vm).text)
+        assertEquals("Deux", ready(vm).chosen)
+    }
+
+    @Test
+    fun `an empty sentence is not sent and says why`() = runTest {
+        val tales = FakeTales()
+        val vm = vm(tales)
+        watch(vm)
+        assertFalse(ready(vm).canSend)
+        vm.send()
+        assertTrue(ready(vm).emptyTouched)
+        assertTrue(tales.calls.isEmpty())
+    }
+
+    @Test
+    fun `beginning a story sends the cleaned sentence then closes`() = runTest {
+        val tales = FakeTales()
+        val vm = vm(tales)
+        watch(vm)
+        vm.setText("Un matin,\nle chat avait disparu. ")
+        vm.send()
+        assertEquals(listOf("start:Un matin, le chat avait disparu."), tales.calls)
+        assertEquals(TaleSheetUiState.Done, vm.uiState.value)
+    }
+
+    @Test
+    fun `the next sentence carries the count seen, and someone faster keeps my text`() = runTest {
+        val tales = FakeTales()
+        tales.latest.value = listOf(tale(count = 4))
+        val vm = vm(tales)
+        watch(vm)
+        vm.setText("Mais la boussole indiquait la cuisine")
+        tales.next = TaleResult.Moved(5, "Une autre suite.")
+        vm.send()
+        assertEquals(listOf("write:t1:Mais la boussole indiquait la cuisine:4:null"), tales.calls)
+        val state = ready(vm)
+        assertTrue(state.moved)
+        assertEquals("Mais la boussole indiquait la cuisine", state.text)
+    }
+
+    @Test
+    fun `one of the two last authors waits and cannot send`() = runTest {
+        val tales = FakeTales()
+        tales.latest.value = listOf(tale(count = 4))
+        tales.mine.value = TaleMine(lastAt = 4)
+        val vm = vm(tales)
+        watch(vm)
+        assertEquals(2, ready(vm).wait)
+        vm.setText("Encore moi")
+        assertFalse(ready(vm).canSend)
+    }
+
+    @Test
+    fun `writing for a child goes with the child, who may still have to wait`() = runTest {
+        val tales = FakeTales()
+        tales.latest.value = listOf(tale(count = 4))
+        tales.mine.value = TaleMine(lastAt = 4)
+        val vm = vm(tales)
+        watch(vm)
+        vm.writeFor("c")
+        assertEquals(0, ready(vm).wait)
+        vm.setText("Le chat a ri")
+        tales.next = TaleResult.Wait(1)
+        vm.send()
+        assertEquals(listOf("write:t1:Le chat a ri:4:c"), tales.calls)
+        assertEquals(1, ready(vm).childWait)
+    }
+
+    @Test
+    fun `a failure keeps the text and says so`() = runTest {
+        val tales = FakeTales()
+        tales.fails = true
+        val vm = vm(tales)
+        watch(vm)
+        vm.setText("Il neigeait")
+        vm.send()
+        val state = ready(vm)
+        assertTrue(state.failed)
+        assertFalse(state.sending)
+        assertEquals("Il neigeait", state.text)
+        assertTrue(vm.hasChanges)
+    }
+
+    @Test
+    fun `a text over 200 characters is not taken`() = runTest {
+        val vm = vm(FakeTales())
+        watch(vm)
+        vm.setText("a".repeat(201))
+        assertEquals("", ready(vm).text)
+    }
+}

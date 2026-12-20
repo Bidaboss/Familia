@@ -91,6 +91,7 @@ class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminI
     override val recipeRepository = base.recipeRepository?.let { ReadOnlyRecipeRepository(it, guard) }
     override val capsuleRepository = base.capsuleRepository?.let { ReadOnlyCapsuleRepository(it, guard) }
     override val whoIsItRepository = base.whoIsItRepository?.let { ReadOnlyWhoIsItRepository(it, guard) }
+    override val taleRepository = base.taleRepository?.let { ReadOnlyTaleRepository(it, guard) }
     override val goodNewsRepository = base.goodNewsRepository?.let { ReadOnlyGoodNewsRepository(it, guard) }
     override val genealogyRepository = base.genealogyRepository?.let { ReadOnlyGenealogyRepository(it, guard) }
     override val souvenirRepository = base.souvenirRepository?.let { ReadOnlySouvenirRepository(it, guard) }
@@ -115,6 +116,7 @@ class ViewAsContainer(private val base: AppContainer, guard: ViewAsGuard, adminI
     override val feedbackRepository = base.feedbackRepository?.let { ReadOnlyFeedbackRepository(it, guard) }
     // Nothing is sent or settled through someone else's eyes.
     override val crashRepository: fr.familia.app.core.data.CrashRepository? = null
+    override val appVersionRepository: fr.familia.app.core.data.AppVersionRepository? = null
     override val announcementRepository: fr.familia.app.core.data.AnnouncementRepository? = null
     override val joinMeRepository = base.joinMeRepository?.let { ReadOnlyJoinMeRepository(it, guard) }
     override val placeLocator = base.placeLocator

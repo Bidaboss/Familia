@@ -225,6 +225,8 @@ import fr.familia.app.feature.trips.TripsDestination
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import fr.familia.app.feature.whoisit.WhoIsItDestination
+import fr.familia.app.feature.tales.TalesDestination
+import fr.familia.app.feature.tales.talesGraph
 import java.time.LocalDate
 
 
@@ -544,6 +546,14 @@ fun FamiliaApp(
     }
     // The journal of the map of a trip (retour du 01/12) goes to « Plantages » for the admin only.
     SideEffect { MapJournal.enabled = currentMember.isAdmin }
+    // « Versions de l'appli » (l'admin, 20/12): the family's app tells which version it runs, once a
+    // launch. A test APK never does, it is not the family's app.
+    LaunchedEffect(container, currentMember.id) {
+        if (BuildConfig.DOWNLOAD_URL.isBlank()) return@LaunchedEffect
+        val versions = container?.appVersionRepository ?: return@LaunchedEffect
+        runCatching { versions.report(currentMember.id, BuildConfig.VERSION_CODE.toLong(), BuildConfig.VERSION_NAME) }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+    }
     LaunchedEffect(container, currentMember.id) {
         val crashes = container?.crashRepository ?: return@LaunchedEffect
         val store = PendingCrashStore(context.applicationContext)
@@ -726,7 +736,7 @@ fun FamiliaApp(
             PostEditSheet(
                 container = container,
                 currentMember = currentMember,
-                postId = which.takeIf { it != PostSheetNew && it != PostSheetDefi },
+                postId = which.takeIf { it != PostSheetNew && it != PostSheetDefi && it != PostSheetTale },
                 onClose = {
                     postSheet = null
                     sheetPhotos = emptyList()
@@ -734,6 +744,8 @@ fun FamiliaApp(
                 },
                 // « Partager … » of the défi of the month (récit 35 ter): its chip on from the start.
                 withDefi = which == PostSheetDefi,
+                // « L'histoire sans fin » (récit 158): opened on the story, from its tile or Ma journée.
+                withTale = which == PostSheetTale,
                 // « 📊 Faire un sondage » (l'admin, 30/11): drawn in the sheet itself since the v1 of 05/12.
                 canPoll = canAskPoll(currentMember),
                 sharedPhotos = sheetPhotos,
@@ -779,7 +791,8 @@ fun FamiliaApp(
         val onMembers = currentDestination.isOn(TopLevelDestination.Members)
         LaunchedEffect(onMembers, onPlanningPage) { giftsScroll.reset() }
         Box(if (photoTheme != null) Modifier.fillMaxSize() else Modifier.fillMaxSize().themeBackground()) {
-        if (photoTheme != null) PhotoBackdrop(photoTheme, photoScroll)
+        // Manga: its light paper has no veil on the Accueil, whose texts are then in ink (accueilInk).
+        if (photoTheme != null) PhotoBackdrop(photoTheme, photoScroll, veil = fr.familia.app.core.theme.accueilInk() == null)
         if (giftsPhoto != null) PhotoBackdrop(giftsPhoto, giftsScroll)
         Scaffold(
             // The theme's background and its pattern show behind the tabs, the photo behind the Accueil and Cadeaux.
@@ -908,6 +921,7 @@ fun FamiliaApp(
                         onPublishPost = { postSheet = PostSheetNew },
                         onEditPost = { id -> postSheet = id },
                         onJoinChallenge = { postSheet = PostSheetDefi },
+                        onWriteTale = { postSheet = PostSheetTale },
                     )
                     planningGraph(navController, container, currentMember, planningStart = { planningStart }, onPlanningStartShown = { planningStart = null })
                     pollsGraph(navController, container, currentMember)
@@ -918,6 +932,7 @@ fun FamiliaApp(
                     recipesGraph(navController, container, currentMember)
                     capsulesGraph(navController, container, currentMember)
                     whoIsItGraph(navController, container, currentMember)
+                    talesGraph(navController, container, currentMember, onWriteTale = { postSheet = PostSheetTale })
                     genealogyGraph(navController, container, currentMember)
                     goodNewsGraph(navController, container, currentMember)
                     membersGraph(
@@ -1251,6 +1266,9 @@ private fun allModules(navController: NavHostController): List<AllModule> = buil
     module(ModuleSpec.WhoIsIt) {
         navController.navigate(WhoIsItDestination) { launchSingleTop = true }
     }
+    module(ModuleSpec.Tales) {
+        navController.navigate(TalesDestination) { launchSingleTop = true }
+    }
 }
 
 private fun NavDestination?.isOn(destination: TopLevelDestination): Boolean =
@@ -1309,3 +1327,6 @@ private const val PostSheetNew = ""
 
 /** A new publication for the défi of the month: not an id (ids are letters and digits only). */
 private const val PostSheetDefi = "#defi"
+
+/** The sheet opened on « L'histoire sans fin » (récit 158). */
+private const val PostSheetTale = "#tale"

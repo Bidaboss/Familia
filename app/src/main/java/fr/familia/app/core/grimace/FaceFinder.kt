@@ -52,7 +52,7 @@ class FaceFinder(private val context: Context) {
                 detector.process(InputImage.fromBitmap(picture, 0)).await()
             }
             val faces = found.orEmpty().map { it.toDetectedFace() }
-            FaceScan(picture.width, picture.height, FaceSelection.select(faces, picture.width))
+            FaceScan(picture.width, picture.height, FaceSelection.select(faces, picture.width), found = faces.size)
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

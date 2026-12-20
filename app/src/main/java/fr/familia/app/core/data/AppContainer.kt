@@ -175,6 +175,9 @@ interface AppContainer {
 
     /** « Qui est-ce ? » (récit 43). */
     val whoIsItRepository: WhoIsItRepository? get() = null
+
+    /** « L'histoire sans fin » (récit 158): every action through the function « tale ». */
+    val taleRepository: TaleRepository? get() = null
     val souvenirRepository: SouvenirRepository?
     val birthdayCardRepository: BirthdayCardRepository?
     /** « On y va ensemble » (récit 52). */
@@ -227,6 +230,9 @@ interface AppContainer {
 
     /** « Plantages » (récit 6 sexies, rév. 220). Null in the fakes of the tests. */
     val crashRepository: CrashRepository? get() = null
+
+    /** « Versions de l'appli » (l'admin, 20/12). Null in the fakes of the tests. */
+    val appVersionRepository: AppVersionRepository? get() = null
 
     /** « Envoyer une notification » (récit 69). Null in the fakes of the tests. */
     val announcementRepository: AnnouncementRepository? get() = null
@@ -345,6 +351,7 @@ class FirebaseAppContainer(
     override val genealogyRepository: GenealogyRepository? by lazy { familyRoot?.let { FirestoreGenealogyRepository(it) } }
 
     override val whoIsItRepository: WhoIsItRepository? by lazy { familyRoot?.let { FirestoreWhoIsItRepository(it) } }
+    override val taleRepository: TaleRepository? by lazy { familyRoot?.let { FirestoreTaleRepository(it, FirebaseFunctions.getInstance(FUNCTIONS_REGION)) } }
 
     override val souvenirRepository: SouvenirRepository? by lazy { familyRoot?.let { FirestoreSouvenirRepository(it) } }
     override val birthdayCardRepository: BirthdayCardRepository? by lazy { familyRoot?.let { FirestoreBirthdayCardRepository(it) } }
@@ -458,6 +465,7 @@ class FirebaseAppContainer(
     /** « Une idée ? Un souci ? » (PRD, récit 6 sexies). */
     override val feedbackRepository: FeedbackRepository? by lazy { familyRoot?.let { FirestoreFeedbackRepository(it, photoStorage) } }
     override val crashRepository: CrashRepository? by lazy { familyRoot?.let { FirestoreCrashRepository(it) } }
+    override val appVersionRepository: AppVersionRepository? by lazy { familyRoot?.let { FirestoreAppVersionRepository(it) } }
 
     /** Annonces de l'admin (PRD, récit 69). */
     override val announcementRepository: AnnouncementRepository? by lazy { familyRoot?.let { FirestoreAnnouncementRepository(it) } }

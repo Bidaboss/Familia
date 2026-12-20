@@ -52,6 +52,7 @@ import fr.familia.app.core.theme.FamiliaThemeId
 import fr.familia.app.core.theme.ThemeChoice
 import fr.familia.app.core.theme.ThemePhotoImage
 import fr.familia.app.core.theme.ThemePhotos
+import fr.familia.app.core.theme.specialLook
 import fr.familia.app.core.ui.isLargeText
 import java.time.LocalDate
 
@@ -222,6 +223,21 @@ internal fun PhotoCredits() {
                 ) {
                     Text(title, style = MaterialTheme.typography.bodyLarge)
                     Text("$by · $license", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            // The special themes drawn with characters: who owns them (SOURCES.md), a line without a link.
+            FamiliaThemeId.entries.forEach { theme ->
+                val owners = specialLook(theme)?.owners ?: return@forEach
+                HorizontalDivider()
+                Column(
+                    Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 56.dp)
+                        .semantics(mergeDescendants = true) {}
+                        .padding(vertical = 8.dp),
+                ) {
+                    Text(stringResource(theme.labelRes), style = MaterialTheme.typography.bodyLarge)
+                    Text(stringResource(owners), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }

@@ -23,12 +23,12 @@ class AllFamiliaTest {
     }
 
     @Test
-    fun `the menu holds 9 modules, in the order of the brief, without the gazette, « Où je suis », Entraide nor « Notre année » (récits 117, 120, 129 bis et 143)`() {
+    fun `the menu holds 10 modules, in the order of the brief, without the gazette, « Où je suis », Entraide nor « Notre année » (récits 117, 120, 129 bis, 143 et 158)`() {
         assertEquals(
             listOf(
                 "planning", "polls",
                 "gifts", "trips", "recipes", "challenges",
-                "albums", "capsule", "whoIsIt",
+                "albums", "capsule", "whoIsIt", "tales",
             ),
             ModuleSpec.entries.map { it.key },
         )
@@ -37,11 +37,12 @@ class AllFamiliaTest {
     }
 
     @Test
-    fun `three groups, « Qui est-ce ? » always in « Se souvenir », last`() {
+    fun `three groups, « Qui est-ce ? » and « L'histoire sans fin » in « Se souvenir », the story last`() {
         assertEquals(ModuleFamily.Remember, ModuleSpec.WhoIsIt.family)
-        assertEquals(ModuleSpec.WhoIsIt, ModuleSpec.entries.last())
+        assertEquals(ModuleFamily.Remember, ModuleSpec.Tales.family)
+        assertEquals(ModuleSpec.Tales, ModuleSpec.entries.last())
         assertEquals(
-            listOf(2, 4, 3),
+            listOf(2, 4, 4),
             ModuleFamily.entries.map { family -> ModuleSpec.entries.count { it.family == family } },
         )
     }

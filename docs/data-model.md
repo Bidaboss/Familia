@@ -1547,6 +1547,16 @@ Cloud Functions (`functions/src/feedback.ts`) :
 
 Une demande reste quand son auteur quitte la famille : l'admin principal la voit toujours dans « Retours », avec le prénom écrit à l'envoi, et peut la supprimer avec sa capture. L'auteur parti ne la lit plus, car il n'est plus membre. Aucune notification ne part vers lui.
 
+### `appVersions/{memberId}` (« Versions de l'appli », l'admin, 20/12/2026)
+
+| Champ | Type | Description |
+|---|---|---|
+| `versionCode` | nombre | Le `versionCode` de l'appli de la famille que ce membre a ouverte en dernier |
+| `versionName` | texte (40 au plus) | Son nom affiché, par exemple « 1.0.42 » |
+| `seenAt` | horodatage du serveur | Le moment de cette ouverture |
+
+Écrit par le téléphone du membre lui-même, à chaque lancement de l'appli de la famille (seulement l’APK de publication, jamais un APK de test). Seul l'admin principal le lit, dans Administration, « Suivi », « Versions de l'appli » : chaque membre qui peut avoir l'appli, sa version, et « Ancienne version » s'il n'a encore rien écrit (une version d'avant cette liste). Personne ne le supprime.
+
 ### `crashReports/{reportId}` (« Plantages », PRD, récit 6 sexies, rév. 220)
 
 Une erreur que l'appli n'a pas rattrapée. Il n'y a pas de Crashlytics, rien ne part chez un tiers. Le gestionnaire (`core/crash/CrashCatcher.kt`, installé au tout début de `FamiliaApplication`) écrit le rapport sur le téléphone, puis laisse Android fermer l'appli. Au lancement suivant, une fois le membre connecté, l'appli l'envoie, puis l'oublie. L'id est tiré sur le téléphone : un deuxième envoi est refusé, donc rien n'est compté deux fois. Le téléphone garde 10 rapports au plus.
@@ -1676,7 +1686,7 @@ Module `tales`. La famille écrit une histoire une phrase à la fois ; chacun ne
 ### `tales/{taleId}` (lecture : membres ; écriture : serveur seul)
 - En cours : `{ status: 'open', count, last, startedAt, revealAt, updatedAt }` : le nombre de phrases, la dernière phrase sans auteur, la date de dévoilement (9 h à Paris, 7 jours après le jour du lancement).
 - Dévoilée : `status: 'revealed'`, `revealedAt`, `lines: [{ text, authorId, authorName, byId?, byName?, hidden? }]` (`authorId` = pour qui la phrase compte ; `byId` = le parent qui a écrit pour un enfant sans appli ; `hidden: true` = masquée par l'admin principal, sans texte ni auteur), `starterId`, `starterName`, `authorCount`.
-- Remise dans la gazette (158 bis, une fois) : `souvenirAt`, `souvenirById`, `souvenirByName`.
+- Remise dans la gazette (158 bis, une fois) : `souvenirAt`, `souvenirById`, `souvenirByName`. La gazette lit les histoires remises depuis sa fenêtre (`souvenirAt >= since`, tuile verte X, même fil `tale:{id}`) ; le menu de Tout Familia lit les 60 dernières histoires.
 
 ### `tales/{taleId}/mine/{memberId}` (lecture : ce membre seul ; écriture : serveur seul)
 `{ started?, lastAt?, skipped? }` : « Tu l'as lancée », la place de sa dernière phrase, « Pas cette fois » de Ma journée. L'attente se calcule sur le téléphone : il manque `2` phrases si `lastAt == count`, `1` si `lastAt == count - 1`, sinon on peut écrire.

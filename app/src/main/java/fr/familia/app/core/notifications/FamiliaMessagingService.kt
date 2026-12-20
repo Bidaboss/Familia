@@ -101,7 +101,8 @@ class FamiliaMessagingService : FirebaseMessagingService() {
         val tag = message.data[EXTRA_NOTIFICATION_TAG]
         val id = if (tag != null) 0 else message.messageId.hashCode()
         val builder = NotificationCompat.Builder(this, channel)
-            .setSmallIcon(R.drawable.ic_notification)
+            // « L'histoire sans fin » has its own silhouette, the dragon (maquette FIGE-v6, règle 6).
+            .setSmallIcon(if (gazetteThreadId?.startsWith("tale:") == true) R.drawable.ic_stat_histoire_sans_fin else R.drawable.ic_notification)
             .setVisibility(
                 if (channel in NotificationChannels.privateIds) NotificationCompat.VISIBILITY_PRIVATE else NotificationCompat.VISIBILITY_PUBLIC,
             )

@@ -130,6 +130,16 @@ object Fam {
     /** Image du jour, Défi du mois, the whole trip. */
     val BandBlue = Color(0xFF2F6486)
 
+    /** The round under the dragon of « L'histoire sans fin » in Ma journée. */
+    val BandBluePale = Color(0xFFE3EEF5)
+
+    /** A card that waits for my answer: its 3 dp edge (R2), the box « quelqu'un a écrit avant toi ». */
+    val Waits = Color(0xFFF0A030)
+    val WaitsPale = Color(0xFFFFF1DC)
+
+    /** A hidden sentence of « L'histoire sans fin », drawn as a trait. */
+    val Trait = Color(0xFFE2D6C2)
+
     /** The memories: capsule, Il y a un an, Notre année. */
     val BandGreen = Color(0xFF2F7A4E)
 
@@ -147,6 +157,12 @@ object Fam {
 
     /** The title of a group on [Panel]: 5.0:1 on it, 5.6:1 on [Cream]. */
     val PanelInk = Color(0xFF6B5D4E)
+
+    /** Grimaces (récit 160): the dark stage under the photo of the editor, in both modes. */
+    val PhotoStage = Color(0xFF1E1712)
+
+    /** Grimaces: the ring of the face chosen, its number, the edge of the number chosen. */
+    val Spotlight = Color(0xFFF0A030)
 }
 
 /**
@@ -189,6 +205,24 @@ val FamPastels: List<Color> = listOf(
  * its [DoneInk] (4.5:1 at least), its [DoneEdge] is a stroke only.
  */
 object FamSpecial {
+    val DbzBadge = Color(0xFFC2410C)
+    val DbzDoneFill = Color(0xFFFFE3BF)
+    val DbzDoneEdge = Color(0xFFF39A2B)
+    val DbzDoneInk = Color(0xFF7A3A06)
+
+    val MangaBadge = Color(0xFFD62828)
+    val MangaDoneFill = Color(0xFFFFE9E6)
+    val MangaDoneEdge = Color(0xFFD62828)
+    val MangaDoneInk = Color(0xFF9E1B1B)
+
+    /** Manga: the greeting, the date, the lines of the days and the titles on its light paper. 15.6:1. */
+    val MangaInk = Color(0xFF141414)
+
+    val ToothlessBadge = Color(0xFF3F7A12)
+    val ToothlessDoneFill = Color(0xFFE6F4D3)
+    val ToothlessDoneEdge = Color(0xFF8CD23C)
+    val ToothlessDoneInk = Color(0xFF2F5A0C)
+
     val AnimalBadge = Color(0xFFB4472A)
     val AnimalDoneFill = Color(0xFFFCE1C8)
     val AnimalDoneInk = Color(0xFF7A3A12)
