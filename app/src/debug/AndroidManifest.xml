@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Debug builds only, never Familia nor Familia Test (src/essai). -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- Workflow « Mise à jour silencieuse » : lance l'installation silencieuse sur émulateur.
+             Protégé par DUMP : seul adb (shell) peut l'appeler, aucune appli. -->
+        <receiver
+            android:name=".feature.update.SilentUpdateProbeReceiver"
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
+    </application>
+</manifest>

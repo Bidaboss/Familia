@@ -95,25 +95,62 @@ class InAppUpdater internal constructor(
     var inBackground: Boolean by mutableStateOf(false)
         private set
 
+    /**
+     * Mise à jour silencieuse (CADRAGE-1, 20/12): the download was started by the app itself, on
+     * Wi-Fi, and nothing of it shows (no ring, no band); it installs once the member left the app.
+     */
+    var silent: Boolean by mutableStateOf(false)
+        private set
+
     fun start(update: AppUpdate) {
         when (step) {
             // Already on its way: « Mettre à jour » shows the dialog again.
             is UpdateStep.Downloading -> {
                 inBackground = false
+                silent = false
                 return
             }
             is UpdateStep.Downloaded -> return installDownloaded()
             else -> Unit
         }
         inBackground = false
+        silent = false
         val apk = update.apk ?: return
         if (!ApkInstaller.canInstall(context)) {
             step = UpdateStep.AskPermission(update)
             return
         }
+        download(update, apk)
+    }
+
+    /**
+     * Mise à jour silencieuse: downloads [update] in the background (Wi-Fi, or mobile data after 3 days), without
+     * any dialog. Already downloaded and intact, it is kept. A failure stays silent: the next opening
+     * tries again.
+     */
+    fun prepareSilently(update: AppUpdate) {
+        val apk = update.apk ?: return
+        if (step != UpdateStep.Idle) return
+        if (!SilentUpdate.mayDownload(context, update.versionCode)) return
+        silent = true
+        inBackground = true
+        scope.launch {
+            val file = SilentUpdate.fileFor(context, update.versionCode)
+            val intact = withContext(Dispatchers.IO) { runCatching { apkMatches(file, apk) }.getOrDefault(false) }
+            if (!silent || step != UpdateStep.Idle) return@launch
+            if (intact) step = UpdateStep.Downloaded(update, file) else download(update, apk)
+        }
+    }
+
+    /** Android refused the silent way, or the phone no longer allows it: the update shows again. */
+    fun leaveSilent() {
+        silent = false
+    }
+
+    private fun download(update: AppUpdate, apk: ApkFile) {
         step = UpdateStep.Downloading(0f)
         scope.launch {
-            val file = File(context.cacheDir, "updates/familia.apk")
+            val file = SilentUpdate.fileFor(context, update.versionCode)
             try {
                 val url = storageUrl(apk.storagePath)
                 withContext(Dispatchers.IO) {
@@ -131,11 +168,12 @@ class InAppUpdater internal constructor(
                     step = UpdateStep.Downloaded(update, file)
                     return@launch
                 }
-                withContext(Dispatchers.IO) { ApkInstaller.install(context, file) }
+                withContext(Dispatchers.IO) { ApkInstaller.install(context, file, versionCode = update.versionCode) }
                 step = UpdateStep.Idle
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                step = UpdateStep.Failed(update)
+                // Nobody asked for a silent download: no failure dialog, the next opening tries again.
+                step = if (silent) UpdateStep.Idle else UpdateStep.Failed(update)
             }
         }
     }
@@ -149,10 +187,11 @@ class InAppUpdater internal constructor(
     fun installDownloaded() {
         val ready = step as? UpdateStep.Downloaded ?: return
         inBackground = false
+        silent = false
         step = UpdateStep.Idle
         scope.launch {
             try {
-                withContext(Dispatchers.IO) { ApkInstaller.install(context, ready.file) }
+                withContext(Dispatchers.IO) { ApkInstaller.install(context, ready.file, versionCode = ready.update.versionCode) }
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
                 step = UpdateStep.Failed(ready.update)
@@ -181,6 +220,7 @@ class InAppUpdater internal constructor(
 
     fun dismiss() {
         inBackground = false
+        silent = false
         step = UpdateStep.Idle
     }
 }

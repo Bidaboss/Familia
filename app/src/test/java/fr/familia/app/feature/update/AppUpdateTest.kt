@@ -17,7 +17,7 @@ class AppUpdateTest {
     @Test
     fun `a newer version is offered with its apk in Firebase Storage`() {
         assertEquals(
-            AppUpdate("0.2.0", ApkFile("releases/familia-2.apk", 1000, sha)),
+            AppUpdate("0.2.0", ApkFile("releases/familia-2.apk", 1000, sha), versionCode = 2),
             availableUpdate(config(2, "0.2.0"), installedVersionCode = 1, familyRelease = true),
         )
     }

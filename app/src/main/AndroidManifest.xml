@@ -8,6 +8,9 @@
     <!-- « Mettre à jour » installs the new version from the app (PRD, récit 6 quater). Android asks
          the member once, in the settings, and checks the signature of every APK. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+    <!-- Mise à jour silencieuse (CADRAGE-1, 20/12): from Android 12, Familia updates itself without
+         the « Installer » question. Granted at install, nothing to ask. -->
+    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- « Rejoignez-moi » (récit 33): the position is read once, while the app is in use. Never in the background. -->
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />

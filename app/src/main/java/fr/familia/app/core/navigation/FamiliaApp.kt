@@ -76,6 +76,7 @@ import fr.familia.app.feature.update.availableUpdate
 import fr.familia.app.feature.update.InAppUpdateDialogs
 import fr.familia.app.feature.update.LocalInAppUpdater
 import fr.familia.app.feature.update.rememberInAppUpdater
+import fr.familia.app.feature.update.SilentUpdate
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.memberInitials
 import fr.familia.app.core.model.UsageScreen
@@ -134,6 +135,9 @@ import fr.familia.app.core.grimace.AndroidGrimaceStudio
 import fr.familia.app.feature.help.LocalOpenHelp
 import fr.familia.app.feature.help.ScreenHelp
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -392,6 +396,31 @@ fun FamiliaApp(
     val appConfig by configs.collectAsStateWithLifecycle(initialValue = null)
     val update = appConfig?.let { availableUpdate(it, BuildConfig.VERSION_CODE, BuildConfig.FAMILY_RELEASE) }
     val updater = rememberInAppUpdater()
+    // Mise à jour silencieuse (CADRAGE-1, 20/12): Android 12+, permission given, on Wi-Fi (mobile data
+    // after 3 days without Wi-Fi). The APK
+    // downloads without a word and installs a few minutes after the member left the app.
+    val silentRefused by remember(appContext) { SilentUpdate.refusedVersion(appContext) }.collectAsState()
+    val silentUpdate = SilentUpdate.applies(appContext, update, silentRefused)
+    // Decided once per version: downloading silently now (Wi-Fi, or mobile data after 3 days without
+    // Wi-Fi), nothing is announced; otherwise the pop-up, as before.
+    val silentNow = remember(update?.versionCode, silentUpdate) {
+        silentUpdate && update != null && SilentUpdate.mayDownload(appContext, update.versionCode)
+    }
+    LaunchedEffect(appContext) { withContext(Dispatchers.IO) { SilentUpdate.cleanUp(appContext) } }
+    LaunchedEffect(silentUpdate, update?.versionCode) {
+        if (silentUpdate && update != null) updater.prepareSilently(update) else updater.leaveSilent()
+    }
+    LifecycleStartEffect(silentUpdate, update?.versionCode) {
+        // Back in the app: nothing installs under the member's fingers; on Wi-Fi now, the download starts.
+        SilentUpdate.cancelInstall(appContext)
+        if (silentUpdate && update != null) updater.prepareSilently(update)
+        onStopOrDispose {
+            val ready = updater.step as? UpdateStep.Downloaded
+            if (silentUpdate && updater.silent && ready != null) {
+                SilentUpdate.scheduleInstall(appContext, ready.file, ready.update.versionCode)
+            }
+        }
+    }
     // The family is read live, for the dialog of an update.
     val liveFamilyFlow = remember(container) {
         container?.memberRepository?.observeFamily()?.catch { emit(Family(emptyList(), emptyList())) } ?: flowOf(null)
@@ -1054,7 +1083,9 @@ fun FamiliaApp(
                 }
                 // The pop-up of a new version, only at the opening of a tab, never over a form.
                 val sheetUpdate = update?.takeIf {
-                    onTab && shouldShowUpdateSheet(it, updateSheetSeen, updateFirstShownAt, updateReminded, openedAt)
+                    // Silent way: no pop-up before; « C'est à jour » and its news come after (Quoi de neuf).
+                    !silentNow && !updater.silent &&
+                        onTab && shouldShowUpdateSheet(it, updateSheetSeen, updateFirstShownAt, updateReminded, openedAt)
                 }
                 if (sheetUpdate != null) {
                     val seen = {
@@ -1079,7 +1110,7 @@ fun FamiliaApp(
                     )
                 }
                 // Downloaded while the member went on in the app (maquette mise-a-jour v2, C bis): just above the tabs.
-                if (onTab && updater.step is UpdateStep.Downloaded) {
+                if (onTab && updater.step is UpdateStep.Downloaded && !updater.silent) {
                     UpdateReadyBanner(
                         onInstall = updater::installDownloaded,
                         modifier = Modifier

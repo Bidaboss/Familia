@@ -45,7 +45,7 @@ class UpdateCheckViewModelTest {
     @Test
     fun `a newer version is offered with its apk`() = runTest {
         val vm = UpdateCheckViewModel(FakeConfig { newer() }, 1, true)
-        assertEquals(UpdateCheckUiState.Available(AppUpdate("0.2.0", apk)), vm.uiState.value)
+        assertEquals(UpdateCheckUiState.Available(AppUpdate("0.2.0", apk, versionCode = 2)), vm.uiState.value)
     }
 
     @Test
@@ -67,7 +67,7 @@ class UpdateCheckViewModelTest {
         assertEquals(UpdateCheckUiState.Offline, vm.uiState.value)
         repo.result = { newer() }
         vm.check()
-        assertEquals(UpdateCheckUiState.Available(AppUpdate("0.2.0", apk)), vm.uiState.value)
+        assertEquals(UpdateCheckUiState.Available(AppUpdate("0.2.0", apk, versionCode = 2)), vm.uiState.value)
         assertEquals(2, repo.fetches)
     }
 

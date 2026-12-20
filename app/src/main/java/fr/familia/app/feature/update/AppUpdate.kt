@@ -5,8 +5,11 @@ import fr.familia.app.core.whatsnew.WhatsNew
 import fr.familia.app.core.whatsnew.WhatsNewRelease
 import fr.familia.app.core.whatsnew.WhatsNewTarget
 
-/** A newer version than the one installed, and [apk], the file the app downloads and installs itself. */
-data class AppUpdate(val versionName: String, val apk: ApkFile? = null)
+/**
+ * A newer version than the one installed: [apk] is the file the app downloads and installs itself
+ * (Firebase Storage). [versionCode] names the downloaded file and the silent install (0 when unknown).
+ */
+data class AppUpdate(val versionName: String, val apk: ApkFile? = null, val versionCode: Long = 0L)
 
 /**
  * The APK as described in config/app; checked before it is installed. [storagePath] is its place in
@@ -37,7 +40,7 @@ fun availableUpdate(config: AppConfig, installedVersionCode: Int, familyRelease:
     val latest = config.latestVersionCode ?: return null
     if (latest <= installedVersionCode) return null
     val apk = apkFile(config) ?: return null
-    return AppUpdate(config.latestVersionName?.trim()?.takeIf { it.isNotEmpty() } ?: latest.toString(), apk)
+    return AppUpdate(config.latestVersionName?.trim()?.takeIf { it.isNotEmpty() } ?: latest.toString(), apk, latest.toLong())
 }
 
 /**
