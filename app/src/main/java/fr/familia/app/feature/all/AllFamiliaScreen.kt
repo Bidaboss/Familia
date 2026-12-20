@@ -1,6 +1,5 @@
 package fr.familia.app.feature.all
 
-import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.ui.graphics.Color
 import fr.familia.app.R
@@ -33,8 +32,6 @@ enum class ModuleSpec(
     val emoji: String,
     val family: ModuleFamily,
     val double: Boolean = false,
-    /** A picto drawn for Familia in place of the emoji (the dragon of « L'histoire sans fin »). */
-    @DrawableRes val icon: Int? = null,
 ) {
     Planning("planning", R.string.all_planning, R.string.all_planning_phrase, "🗓️", ModuleFamily.Organise),
     // Entraide, Bons plans and On se prête are gone (récit 129 bis): a coup de main is a sondage.
@@ -49,7 +46,7 @@ enum class ModuleSpec(
     // « Notre année » left the menu for the head of Albums (récit 143, AUDIT-4).
     WhoIsIt("whoIsIt", R.string.all_who_is_it, R.string.all_who_is_it_phrase, "🧐", ModuleFamily.Remember),
     // 4th round of « Se souvenir » (maquette FIGE-v6, T): the row fills, the sheet does not grow.
-    Tales("tales", R.string.all_tales, R.string.all_tales_phrase, "🐉", ModuleFamily.Remember, icon = R.drawable.ic_histoire_sans_fin),
+    Tales("tales", R.string.all_tales, R.string.all_tales_phrase, "🐉", ModuleFamily.Remember),
 }
 
 /** One round of the menu: only the modules on for me, each opening its screen. */
