@@ -297,7 +297,7 @@ fun TaleOpenBody(tale: Tale, mine: TaleMine?) {
             }
         }
         Text(
-            "« ${tale.last} »",
+            "«\u00A0${tale.last}\u00A0»",
             style = TextStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = FamSize.Figure, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold),
             color = palette.text,
         )

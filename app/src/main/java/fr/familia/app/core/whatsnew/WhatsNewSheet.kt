@@ -345,7 +345,7 @@ internal val previewWhatsNew = WhatsNewRelease(
     cards = listOf(
         WhatsNewCard("carnet", "Le carnet de recettes", "Garde les plats de la famille et ajoute la photo du tien.", open = "recipes"),
         WhatsNewCard(
-            "voyages", "Les voyages", "Prépare le prochain voyage et dis « bien arrivé » en un geste.",
+            "voyages", "Les voyages", "Prépare le prochain voyage et dis «\u00A0bien arrivé\u00A0» en un geste.",
             childBody = "Regarde où part la famille et ajoute tes photos.", open = "trips",
         ),
         WhatsNewCard("theme", "Plus de couleurs", "Choisis la couleur de l'appli dans les réglages."),

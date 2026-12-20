@@ -12,9 +12,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -27,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -35,8 +38,10 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -199,8 +204,13 @@ private fun PastTaleRow(tale: Tale, onClick: () -> Unit) {
             Text(stringResource(R.string.tale_menu_row_detail, sentences, authors), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
         }
     }
+    // One width for every date, the widest month: the first words of the stories line up (audit design 20/12).
+    val dateStyle = LocalTextStyle.current.merge(TextStyle(fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold))
+    val measurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val dateWidth = with(density) { measurer.measure(WIDEST_DATE, dateStyle, softWrap = false).size.width.toDp() }
     val dateText = @Composable { modifier: Modifier ->
-        Text(date, color = Fam.BandBlue, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, modifier = modifier)
+        Text(date, color = Fam.BandBlue, style = dateStyle, modifier = modifier)
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -219,12 +229,15 @@ private fun PastTaleRow(tale: Tale, onClick: () -> Unit) {
                 text(Modifier)
             }
         } else {
-            dateText(Modifier.padding(end = 12.dp))
+            dateText(Modifier.padding(end = 12.dp).widthIn(min = dateWidth))
             text(Modifier.weight(1f))
         }
         Text("›", color = Fam.Ink, fontSize = FamSize.Heading, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp).clearAndSetSemantics { })
     }
 }
+
+/** The widest short date (« 30 sept. »), for the column of dates of « Nos histoires ». */
+private const val WIDEST_DATE = "30\u00A0sept."
 
 /** No story yet: the dragon and one sentence, never a white screen (V). */
 @Composable

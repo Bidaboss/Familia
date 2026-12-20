@@ -244,7 +244,8 @@ private fun Notice(text: String, background: Color, edge: Color) {
 /** « ⏳ Deux autres membres doivent écrire avant que tu puisses réécrire. L'histoire se dévoile dim. 27 déc. » */
 @Composable
 private fun waitWords(wait: Int, open: Tale): String {
-    val day = open.revealAt?.let { taleDayLabel(it) }.orEmpty()
+    // « dim. 27 déc. » already ends with its dot: the sentence gives the last one (audit design 20/12).
+    val day = open.revealAt?.let { taleDayLabel(it) }.orEmpty().removeSuffix(".")
     return pluralStringResource(R.plurals.tale_sheet_wait, wait, day)
 }
 
@@ -257,7 +258,7 @@ private fun LastSentence(open: Tale, mine: TaleMine?) {
             Text(pluralStringResource(R.plurals.tale_hidden_sentences, hidden, hidden), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
         }
         Text(
-            "« ${open.last} »",
+            "«\u00A0${open.last}\u00A0»",
             style = TextStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = FamSize.Figure, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold),
             color = Fam.Ink,
         )

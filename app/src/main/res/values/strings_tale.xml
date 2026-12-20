@@ -100,7 +100,7 @@
     <string name="tale_reveal_not_yet">Pas encore</string>
 
     <!-- La ligne de Publier (A, A bis) -->
-    <string name="tale_row_start">Commencer une histoire sans fin</string>
+    <string name="tale_row_start">Commencer une histoire</string>
     <string name="tale_row_start_detail">Une phrase chacun, dévoilée à la fin</string>
     <string name="tale_row_write">Écrire la suite de l’histoire</string>
     <plurals name="tale_row_wait">

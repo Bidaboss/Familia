@@ -138,7 +138,7 @@ internal fun CustodyAdminSection(
             } else {
                 stringResource(R.string.custody_band_with, joinNames(names), word.trim())
             }
-            Text("« $example »", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("«\u00A0$example\u00A0»", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (title.isNotBlank() && placeWith.isNotBlank() && placeWithout.isNotBlank()) {
             Text(
