@@ -52,6 +52,7 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.SideBySide
 import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.core.ui.rememberTick
 
@@ -142,18 +143,9 @@ fun CatchLanding(caught: CaughtPhoto, sender: Member, onClose: () -> Unit) {
                     }
                 }
                 Spacer(Modifier.height(20.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    FamButton(
-                        stringResource(R.string.photo_throw_close),
-                        onClick = onClose,
-                        kind = FamButtonKind.Secondary,
-                        modifier = Modifier.weight(1f),
-                    )
-                    FamButton(
-                        stringResource(R.string.photo_throw_see_big),
-                        onClick = { big = true },
-                        modifier = Modifier.weight(1f),
-                    )
+                SideBySide(spacing = 12.dp) { item ->
+                    FamButton(stringResource(R.string.photo_throw_close), onClick = onClose, kind = FamButtonKind.Secondary, modifier = item)
+                    FamButton(stringResource(R.string.photo_throw_see_big), onClick = { big = true }, modifier = item)
                 }
             }
         }
