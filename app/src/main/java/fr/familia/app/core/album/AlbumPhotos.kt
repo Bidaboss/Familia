@@ -58,6 +58,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.R
+import fr.familia.app.feature.photothrow.ThrowButton
+import fr.familia.app.feature.photothrow.countsThrowTouches
+import fr.familia.app.feature.photothrow.rememberThrowSecret
 import fr.familia.app.core.photo.StorageImage
 import fr.familia.app.core.photo.keepPhotoAccess
 import fr.familia.app.core.video.VideoPlayerSheet
@@ -329,10 +332,15 @@ fun PhotoViewer(state: AlbumPhotosUiState, startId: String, onRemove: (AlbumPhot
                     }
                 }
                 // The photos on either side load too, so swiping on a weak network shows them at once.
-                HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { photos[it].id }, beyondViewportPageCount = 1) { page ->
-                    val photo = photos[page]
-                    // Pinch, double touch, move once zoomed, as in the gazette (l'admin, 29/11).
-                    ZoomablePhoto(photo.photoPath, elidedStringResource(R.string.album_photo_by, photo.authorName))
+                // Lancer une photo (PRODUIT-10): 5 quick touches show « ✨ Lancer », hidden otherwise.
+                val secret = rememberThrowSecret()
+                Box(Modifier.weight(1f).fillMaxWidth().countsThrowTouches(secret)) {
+                    HorizontalPager(pager, Modifier.fillMaxSize(), key = { photos[it].id }, beyondViewportPageCount = 1) { page ->
+                        val photo = photos[page]
+                        // Pinch, double touch, move once zoomed, as in the gazette (l'admin, 29/11).
+                        ZoomablePhoto(photo.photoPath, elidedStringResource(R.string.album_photo_by, photo.authorName))
+                    }
+                    ThrowButton(secret, photos.getOrNull(pager.currentPage)?.photoPath)
                 }
                 Text(
                     stringResource(R.string.album_photo_position, pager.currentPage + 1, photos.size),

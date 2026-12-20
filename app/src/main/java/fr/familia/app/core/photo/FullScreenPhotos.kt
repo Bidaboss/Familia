@@ -47,6 +47,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import fr.familia.app.R
+import fr.familia.app.feature.photothrow.ThrowButton
+import fr.familia.app.feature.photothrow.countsThrowTouches
+import fr.familia.app.feature.photothrow.rememberThrowSecret
 
 /**
  * The photos of [paths] alone on black, the whole screen (retour du 29/11): no text, no comment.
@@ -61,7 +64,9 @@ fun FullScreenPhotos(paths: List<String>, start: Int, onClose: () -> Unit) {
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         val pager = rememberPagerState(initialPage = start.coerceIn(0, (paths.size - 1).coerceAtLeast(0))) { paths.size }
-        Box(Modifier.fillMaxSize().background(Color.Black)) {
+        // Lancer une photo (PRODUIT-10): 5 quick touches show « ✨ Lancer », hidden otherwise.
+        val secret = rememberThrowSecret()
+        Box(Modifier.fillMaxSize().background(Color.Black).countsThrowTouches(secret)) {
             HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = 1) { page ->
                 ZoomablePhoto(paths[page])
             }
@@ -72,6 +77,7 @@ fun FullScreenPhotos(paths: List<String>, start: Int, onClose: () -> Unit) {
             ) {
                 Icon(Icons.Outlined.Close, contentDescription = stringResource(R.string.photo_viewer_close))
             }
+            ThrowButton(secret, paths.getOrNull(pager.currentPage))
             if (paths.size > 1) {
                 Text(
                     "${pager.currentPage + 1} / ${paths.size}",
