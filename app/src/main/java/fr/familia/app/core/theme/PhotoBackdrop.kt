@@ -330,6 +330,38 @@ fun Modifier.photoCard(radius: Dp = 24.dp): Modifier {
     }
 }
 
+/**
+ * The body of a tile of the Accueil (gazette, « À la une ») on a photo or special theme, in glass
+ * (DEV-1 de l'admin, 20/12: « les tuiles cachent tout »): the same shape, only its fill changes. On
+ * Android 12 and newer the photo is blurred behind a cream at 55 %, so its colors show through and the
+ * text stays readable; before, without blur, the 85 % cream of [photoCard]. Without a photo, or with
+ * « Le haut seulement » (the tiles lie on the cream), the [opaque] fill as before.
+ */
+@Composable
+fun Modifier.photoTile(shape: androidx.compose.ui.graphics.Shape, opaque: Color): Modifier {
+    val haze = LocalPhotoHaze.current
+    return when {
+        LocalPhotoTheme.current == null || LocalPhotoExtent.current == PhotoExtent.Top -> clip(shape).background(opaque)
+        haze != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S ->
+            clip(shape).hazeEffect(haze, TileGlassStyle).border(1.dp, Color.White.copy(alpha = 0.5f), shape)
+        else -> clip(shape).background(PhotoCardColor).border(1.dp, Color.White.copy(alpha = 0.5f), shape)
+    }
+}
+
+/** True when the tiles of the Accueil are in glass ([photoTile]): then they cast no shadow, which would darken them. */
+val tilesInGlass: Boolean
+    @Composable @ReadOnlyComposable
+    get() = LocalPhotoTheme.current != null && LocalPhotoExtent.current == PhotoExtent.Full
+
+/** The glass of the tiles: more of the photo than [PhotoGlassStyle] (55 % of cream, 20 dp of blur). */
+private val TileGlassStyle = HazeStyle(
+    backgroundColor = Color(0xFFFFFAF2),
+    tint = HazeTint(Color(0x8CFFFAF2)),
+    blurRadius = 20.dp,
+    noiseFactor = 0f,
+    fallbackTint = HazeTint(Color(0xD9FFFAF2)),
+)
+
 /** The glass of A5 with the real blur: 16 dp of blur under a cream at 62 %, no grain. */
 private val PhotoGlassStyle = HazeStyle(
     backgroundColor = Color(0xFFFFFAF2),

@@ -47,6 +47,7 @@ import fr.familia.app.core.model.Surprise
 import fr.familia.app.core.model.surprisesToConfirm
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.LocalSpecialLook
+import fr.familia.app.core.theme.photoTile
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.dayShortLabel
@@ -107,8 +108,8 @@ fun MyDayBanner(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(FamRadius.LargeShape)
-            .background(BannerCream)
+            // DEV-1 (20/12): in glass on a photo, like the tiles of the gazette.
+            .photoTile(FamRadius.LargeShape, BannerCream)
             .animateContentSize(),
     ) {
         BannerTop(answers.size, calm, open, onToggle)
