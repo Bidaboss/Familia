@@ -50,18 +50,20 @@ fun originalOf(photo: String, grimaces: Map<String, PhotoGrimaces>): String =
  * most together). The copies already there keep their place; those that wait for one get it in the
  * order of the photos, as long as there is room: with 4 photos and 3 dressed, 2 copies, not none.
  */
-fun copiesThatFit(photos: List<String>, videos: Int, grimaces: Map<String, PhotoGrimaces>): Set<String> {
+fun copiesThatFit(photos: List<String>, videos: Int, grimaces: Map<String, PhotoGrimaces>, keepOriginals: Boolean = true): Set<String> {
     val originals = originalsOf(photos, grimaces)
     val dressed = originals.filter { grimaces[it]?.outfit?.isEmpty == false }
+    // Without the originals, a copy takes the place of its original: each fits.
+    if (!keepOriginals) return dressed.filter { grimaces[it]?.copy == null }.toSet()
     val kept = dressed.count { grimaces[it]?.copy != null }
     val free = (GazettePost.PHOTOS_MAX - originals.size - videos - kept).coerceAtLeast(0)
     return dressed.filter { grimaces[it]?.copy == null }.take(free).toSet()
 }
 
 /** Whether the original [photo], dressed, waits for room for its copy. */
-fun waitsForRoom(photo: String, photos: List<String>, videos: Int, grimaces: Map<String, PhotoGrimaces>): Boolean {
+fun waitsForRoom(photo: String, photos: List<String>, videos: Int, grimaces: Map<String, PhotoGrimaces>, keepOriginals: Boolean = true): Boolean {
     val work = grimaces[photo] ?: return false
-    return work.copy == null && !work.outfit.isEmpty && photo !in copiesThatFit(photos, videos, grimaces)
+    return work.copy == null && !work.outfit.isEmpty && photo !in copiesThatFit(photos, videos, grimaces, keepOriginals)
 }
 
 /**

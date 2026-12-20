@@ -257,6 +257,7 @@ fun PostEditSheet(
                             onAdjust = viewModel::adjustGrimace,
                             onNudge = viewModel::nudgeGrimace,
                             onRemovePicked = viewModel::removePickedGrimace,
+                            onKeepOriginals = viewModel::keepOriginals,
                         )
                     } else {
                         null

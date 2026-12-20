@@ -103,12 +103,20 @@ sealed interface PostEditUiState {
         val grimaceEditor: GrimaceEditor? = null,
         /** The blue edge of « Ajouter des grimaces », until the editor is opened once on this phone. */
         val grimacesHighlighted: Boolean = false,
+        /** « Publier aussi la photo d'origine » (on at first): off, an original with grimaces is not sent. */
+        val keepOriginals: Boolean = true,
     ) : PostEditUiState {
         /** The photos chosen by the member, without the copies with grimaces. */
         val originalPhotos: List<String> get() = originalsOf(form.photos, grimaces)
 
         /** How many copies with grimaces the publication holds. */
         val grimaceCopies: Int get() = grimaces.copies().size
+
+        /** What « Publier » sends and shows: every photo, or, without the originals, each copy in place of its original. */
+        val photosToSend: List<String> get() = if (keepOriginals) form.photos else form.photos - grimaces.filterValues { it.copy != null }.keys
+
+        /** The originals can come back only while everything fits in the 6 photos. */
+        val canKeepOriginals: Boolean get() = form.photos.size + form.videos.size <= GazettePost.PHOTOS_MAX
 
         val isNew: Boolean get() = existing == null
         /**
@@ -121,7 +129,7 @@ sealed interface PostEditUiState {
             return isNew || linked == null || linked == offer.month.toString()
         }
         val isSaving: Boolean get() = sendingPhoto != null || preparingVideo != null
-        val canAddPhotos: Boolean get() = isNew && form.photos.size + form.videos.size < GazettePost.PHOTOS_MAX
+        val canAddPhotos: Boolean get() = isNew && photosToSend.size + form.videos.size < GazettePost.PHOTOS_MAX
         val canAddVideos: Boolean get() = canAddPhotos && form.videos.size < GazettePost.VIDEOS_MAX
         val canPublish: Boolean get() = form.validate(
             hasPhotos = form.photos.isNotEmpty() || form.videos.isNotEmpty() || existing?.photoIds?.isNotEmpty() == true || existing?.videoIds?.isNotEmpty() == true,

@@ -213,6 +213,14 @@ class PostEditViewModel(
         }
     }
 
+    /**
+     * « Publier aussi la photo d'origine »: off, only the copies with grimaces go, not their originals.
+     * Back on only while the originals fit in the 6 photos.
+     */
+    fun keepOriginals(keep: Boolean) = edit { s ->
+        if (!s.isNew || (keep && !s.canKeepOriginals)) s else s.copy(keepOriginals = keep)
+    }
+
     /** « Tout le monde » or one face, from its number or from a touch on the photo. */
     fun chooseGrimaceTarget(target: GrimaceTarget) = editGrimaces { s, editor -> s.copy(grimaceEditor = editor.copy(target = target)) }
 
@@ -296,7 +304,7 @@ class PostEditViewModel(
         val start = state.value as? PostEditUiState.Editing ?: return
         val editor = start.grimaceEditor ?: return
         if (editor.finishing) return
-        val fit = copiesThatFit(start.form.photos, start.form.videos.size, start.grimaces)
+        val fit = copiesThatFit(start.form.photos, start.form.videos.size, start.grimaces, start.keepOriginals)
         state.update { if (it is PostEditUiState.Editing) it.copy(grimaceEditor = editor.copy(finishing = true)) else it }
         viewModelScope.launch {
             val before = state.value as? PostEditUiState.Editing ?: return@launch
@@ -471,8 +479,10 @@ class PostEditViewModel(
 
     private suspend fun publish(s: PostEditUiState.Editing): PostEditUiState {
         val repo = posts ?: return s.copy(failure = PostFailure.Failed)
+        // Without « Publier aussi la photo d'origine », an original with grimaces stays on the phone.
+        val photos = s.photosToSend
         val upload = uploader
-        if (s.form.photos.isNotEmpty() && upload == null) return s.copy(failure = PostFailure.Failed)
+        if (photos.isNotEmpty() && upload == null) return s.copy(failure = PostFailure.Failed)
         val publisher = videos
         if (s.form.videos.isNotEmpty() && publisher == null) return s.copy(failure = PostFailure.Failed)
         val id = pendingId ?: repo.newId().also { pendingId = it }
@@ -482,15 +492,15 @@ class PostEditViewModel(
             authorName = s.me.firstName,
             text = s.form.text.trim(),
             // A photo not fully sent gets a new id: Storage never replaces a file.
-            photoIds = s.form.photos.map { uri -> sentPhotos[uri] ?: repo.newId() },
+            photoIds = photos.map { uri -> sentPhotos[uri] ?: repo.newId() },
             mentionIds = mentionsOf(s),
             place = s.form.place,
             defi = s.form.defi?.takeIf { it == s.defiOffer?.month }?.toString(),
             videoIds = s.form.videos.map { repo.newId() },
             // Only with photos: a word alone has nothing to put in an album.
-            eventId = s.form.eventId?.takeIf { id -> s.form.photos.isNotEmpty() && s.eventOffers.any { it.id == id } },
+            eventId = s.form.eventId?.takeIf { id -> photos.isNotEmpty() && s.eventOffers.any { it.id == id } },
         )
-        val total = s.form.photos.size
+        val total = photos.size
         return try {
             // The videos first: a video too long is told before any photo is sent.
             val prepared = s.form.videos.mapIndexed { index, uri ->
@@ -506,15 +516,15 @@ class PostEditViewModel(
             val sender = background
             if (sender != null && total > 0) {
                 // The same ids at the next try: what already arrived is not sent again.
-                s.form.photos.zip(draft.photoIds).forEach { (uri, photoId) -> sentPhotos[uri] = photoId }
+                photos.zip(draft.photoIds).forEach { (uri, photoId) -> sentPhotos[uri] = photoId }
                 state.value = sendingState(s, 1, 0f)
-                sender.start(draft, s.form.photos.zip(draft.photoIds), prepared)
+                sender.start(draft, photos.zip(draft.photoIds), prepared)
                 // The reduced videos are the work's now: they leave the phone once sent, even if this screen goes.
                 preparedVideos.clear()
                 // The window closes at once (l'admin, 12/12): the gazette shows the publication on its way.
                 return PostEditUiState.Done
             }
-            s.form.photos.zip(draft.photoIds).forEachIndexed { index, (uri, photoId) ->
+            photos.zip(draft.photoIds).forEachIndexed { index, (uri, photoId) ->
                 if (sentPhotos[uri] == photoId) return@forEachIndexed
                 sendPhoto(s, index, total) { onProgress -> upload!!.upload(uri, draft.photoPath(photoId), draft.thumbnailPath(photoId), onProgress) }
                 sentPhotos[uri] = photoId
