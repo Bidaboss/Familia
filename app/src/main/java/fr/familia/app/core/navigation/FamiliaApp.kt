@@ -685,7 +685,16 @@ fun FamiliaApp(
         LocalPhotoExtent provides photoExtent,
         // One blur for the screens on the photo (Accueil, Cadeaux): PhotoBackdrop feeds it, photoCard shows it.
         LocalPhotoHaze provides remember { dev.chrisbanes.haze.HazeState() },
+        // Lancer une photo au téléphone d'à côté (PRODUIT-10): never while « Voir comme ».
+        fr.familia.app.feature.photothrow.LocalPhotoThrow provides fr.familia.app.feature.photothrow.rememberPhotoThrow(
+            familyId = container?.openFamilyId,
+            self = currentMember,
+            family = liveFamily,
+            enabled = container != null && !viewingAs,
+        ),
     ) {
+        // A photo thrown by the family nearby lands over whatever is open (écran E).
+        fr.familia.app.feature.photothrow.PhotoCatcher()
         // Pinned: the title bar stays, and takes the surface color once the content scrolls under it
         // (audit DESIGN n°4), so the theme's pattern no longer mixes with the title.
         val topBarScroll = TopAppBarDefaults.pinnedScrollBehavior()
