@@ -22,6 +22,8 @@ data class PersonUsage(
     val seconds30: Int,
     /** Over 30 days, most used first; empty for a responsible adult, who sees the totals only. */
     val screens: List<ScreenTime>,
+    /** Plusieurs familles (l'admin, 20/12): the families this person is in, when the report adds several up. */
+    val families: List<String> = emptyList(),
 )
 
 /** « Santé de la famille » (carte ENG-4): good news published in a week, and the reactions they got. */
@@ -62,8 +64,24 @@ sealed interface UsageUiState {
     data object Loading : UsageUiState
     data object Error : UsageUiState
     /** [family] is null for a responsible adult, who only sees their children. */
-    data class Ready(val family: FamilyUsage?, val people: List<PersonUsage>) : UsageUiState
+    data class Ready(
+        val family: FamilyUsage?,
+        val people: List<PersonUsage>,
+        /** Plusieurs familles (l'admin, 20/12): the families added up, empty for one family only. */
+        val familyNames: List<String> = emptyList(),
+        /** The families that could not be read this time: the totals leave them out. */
+        val missing: List<String> = emptyList(),
+    ) : UsageUiState
 }
+
+/** One family read for the report of the admin principal: its members with the app and what they did there. */
+data class FamilyRead(
+    val name: String,
+    val members: List<Member>,
+    val days: List<UsageDay>,
+    val olderLastDays: Map<String, LocalDate?>,
+    val goodNews: List<GoodNews>,
+)
 
 object UsageReport {
     const val DAYS = 30L
@@ -135,6 +153,29 @@ object UsageReport {
             reads = reads(days.filter { it.memberId in ids }, today),
         )
         return UsageUiState.Ready(family, people)
+    }
+
+    /**
+     * Plusieurs familles (l'admin, 20/12): the report of the admin principal over every family read,
+     * without changing family. A person in several families (same id) is counted once, with the time
+     * spent in each added up; [missing] names the families that could not be read.
+     */
+    fun buildAll(
+        families: List<FamilyRead>,
+        missing: List<String>,
+        today: LocalDate,
+        zone: ZoneId = ZoneId.systemDefault(),
+    ): UsageUiState.Ready {
+        val members = families.flatMap { it.members }.distinctBy { it.id }.sortedBy { it.firstName.lowercase() }
+        val older = members.associate { m -> m.id to families.mapNotNull { it.olderLastDays[m.id] }.maxOrNull() }
+        val ready = build(members, families.flatMap { it.days }, older, families.flatMap { it.goodNews }, today, full = true, zone)
+        if (families.size <= 1) return ready.copy(missing = missing)
+        val namesOf = members.associate { m -> m.id to families.filter { f -> f.members.any { it.id == m.id } }.map { it.name } }
+        return ready.copy(
+            people = ready.people.map { it.copy(families = namesOf[it.member.id].orEmpty()) },
+            familyNames = families.map { it.name },
+            missing = missing,
+        )
     }
 
     /** The documents read over 7 days (AUDIT-13), from every day counted, even one with no time spent. */
