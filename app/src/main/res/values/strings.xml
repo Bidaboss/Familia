@@ -2953,6 +2953,8 @@
     </plurals>
     <string name="all_search">Chercher un module</string>
     <string name="all_none">Aucun module ne porte ce nom.</string>
+    <string name="all_close">Fermer Tout Familia</string>
+    <string name="all_search_close">Fermer la recherche</string>
     <string name="all_family_organise">S’organiser</string>
     <string name="all_family_treat">Se faire plaisir</string>
     <string name="all_family_remember">Se souvenir</string>
@@ -2962,7 +2964,8 @@
     <string name="all_trips">Voyages</string>
     <string name="all_recipes">Recettes</string>
     <string name="all_capsule">Capsule</string>
-    <string name="all_who_is_it">Qui est-ce ?</string>
+    <!-- The hyphen of the font held by two word joiners (U+2060): « Qui » then « est-ce ? », never « est- / ce » (feuille v2, 19/12). A non-breaking hyphen (U+2011) is missing from Nunito. -->
+    <string name="all_who_is_it">Qui est⁠-⁠ce ?</string>
     <string name="all_year_in_review">Notre année</string>
     <string name="all_challenges">Défis</string>
     <string name="all_albums">Albums</string>
