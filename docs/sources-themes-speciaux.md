@@ -20,7 +20,7 @@ Fonds composés pour Familia à partir d'images officielles (liens directs, pas 
 |---|---|---|---|
 | theme_s_dbz.webp | Dragon Ball Z | Toei Animation, Bird Studio, Shueisha | Kamé House : static.wikia.nocookie.net/dragonball/images/8/88/Kame_House_Episode_16.png ; Goku : static.wikia.nocookie.net/dragonball/images/b/ba/Goku_anime_profile.png |
 | theme_s_manga.webp | Manga | Toei Animation, Shueisha, Studio Pierrot | Luffy : static.wikia.nocookie.net/onepiece/images/6/6d/Monkey_D._Luffy_Anime_Post_Timeskip_Infobox.png ; Chopper : static.wikia.nocookie.net/onepiece/images/a/af/Tony_Tony_Chopper_Anime_Post_Timeskip_Infobox.png ; Naruto : static.wikia.nocookie.net/naruto/images/d/d6/Naruto_Part_I.png ; Kakashi : static.wikia.nocookie.net/naruto/images/2/27/Kakashi_Hatake.png |
-| theme_s_krokmou.webp | Krokmou | DreamWorks Animation | Beurk : static.wikia.nocookie.net/howtotrainyourdragon/images/e/e1/DEOTBpt1-Berk.PNG ; Krokmou : static.wikia.nocookie.net/howtotrainyourdragon/images/1/18/HTTYD_1_-_Toothless_-_Night_Fury_.png |
+| theme_s_krokmou.webp | Krokmou | DreamWorks Animation | Fond d'écran « Krokmou et Furie Éclair en cœur au coucher du soleil », fourni par l'admin le 20/12 (DEV-2), auteur non indiqué, recadré et agrandi en 1080 × 2340 |
 
 La trame du Manga et les étoiles de Krokmou sont dessinées pour Familia.
 
