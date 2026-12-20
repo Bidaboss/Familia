@@ -193,6 +193,9 @@ class ReadOnlyBringRepository(private val inner: BringRepository, private val gu
     override suspend fun leave(eventId: String, itemId: String, memberId: String) = guard.refuse()
     override fun observeLists(from: java.time.LocalDate) = inner.observeLists(from)
     override suspend fun delete(eventId: String, itemId: String) = guard.refuse()
+    // « Non concerné » (19/12): read as the member sees it, never written in « Voir comme ».
+    override fun observeOut(eventId: String): Flow<Set<String>> = inner.observeOut(eventId)
+    override suspend fun setOut(eventId: String, memberId: String, saidBy: String, out: Boolean) = guard.refuse()
 }
 
 class ReadOnlyEventCommentRepository(private val inner: EventCommentRepository, private val guard: ViewAsGuard) : EventCommentRepository {
