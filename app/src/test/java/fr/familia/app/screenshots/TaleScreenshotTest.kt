@@ -39,7 +39,11 @@ import fr.familia.app.feature.feed.TaleOpenFeedCard
 import fr.familia.app.feature.feed.TaleRevealedFeedCard
 import fr.familia.app.feature.home.MyDayBanner
 import fr.familia.app.feature.home.MyDayLine
+import fr.familia.app.feature.feed.TaleArchiveFeedCard
+import fr.familia.app.feature.feed.TaleSouvenirFeedCard
 import fr.familia.app.feature.tales.TaleDayRow
+import fr.familia.app.feature.tales.TalesMenuScreen
+import fr.familia.app.feature.tales.TalesMenuState
 import fr.familia.app.feature.tales.TalePublishRow
 import fr.familia.app.feature.tales.TaleRevealedTile
 import fr.familia.app.feature.tales.TaleRowState
@@ -59,7 +63,8 @@ import java.time.LocalDate
 /**
  * « L'histoire sans fin » (maquette histoire-sans-fin-FIGE-v6): the tiles of the gazette (H, I, J
  * with the orange edge R2, K with its foot), a revealed story with sentences opened (L) and the
- * detail (M), the volet of Publier (A, A bis, B to F), and « Ma journée » (R, S). At 100, 130 and
+ * detail (M), the volet of Publier (A, A bis, B to F), « Ma journée » (R, S), the menu (U, V,
+ * empty), a past story (W) and the souvenir in the gazette (X); the round T is in R1bisScreenshotTest. At 100, 130 and
  * 200 % on 360 dp, and at 100 % on 320 dp. The app is always light. The confirmation G is the
  * common window of the app (FamConfirmDialog), already captured elsewhere. Fictional names only.
  */
@@ -225,6 +230,103 @@ class TaleScreenshotTest {
             MyDayBanner(listOf(event), emptyList(), "Rien d'urgent", open = true, onToggle = {}, onOpenPlanning = {})
         }
     }
+
+    private val past = listOf(
+        revealed,
+        Tale(
+            "t8", true, 14, "", started, revealAt, revealedAt = Instant.parse("2026-11-29T08:00:00Z"),
+            lines = listOf(TaleLine("Ce Noël-là, il a neigé du chocolat.", "b", "Noé")), authorCount = 8,
+        ),
+        Tale(
+            "t7", true, 9, "", started, revealAt, revealedAt = Instant.parse("2026-11-08T08:00:00Z"),
+            lines = listOf(TaleLine("Personne n'avait jamais ouvert la porte du grenier, jusqu'à ce mercredi de pluie.", "a", "Camille")), authorCount = 6,
+        ),
+    )
+
+    /** U: a story being written, the rule folded, « Nos histoires ». */
+    private fun menuU(name: String, scale: Float) = capture(name, scale) {
+        val open = open("t1", 4, "…alors le facteur a sorti une boussole et a dit : suivez-moi.")
+        TalesMenuScreen(TalesMenuState(open, TaleMine(started = false, lastAt = 2), past.drop(1)), camille, family, today, false, null, {}, {}, {})
+    }
+
+    /** V: nothing being written, the rule open, « Commencer une histoire »; then the very first time, empty. */
+    private fun menuV(name: String, scale: Float, empty: Boolean = false) = capture(name, scale) {
+        TalesMenuScreen(TalesMenuState(null, null, if (empty) emptyList() else past), camille, family, today, false, null, {}, {}, {})
+    }
+
+    /** W: a past story read again, « Remettre dans la gazette »; X: the souvenir in the gazette, its foot. */
+    private fun souvenir(name: String, scale: Float) = capture(name, scale) {
+        val brought = revealed.copy(souvenirAt = Instant.parse("2026-12-27T09:30:00Z"), souvenirById = "a", souvenirByName = "Camille")
+        Column(Modifier.fillMaxWidth().background(Fam.Cream).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Caption("W")
+            TaleArchiveFeedCard(revealed.copy(lines = sentences.take(4), count = 4), null, canBringBack = true).Content(FeedContext(camille, family, today, false))
+            Caption("W, déjà remise")
+            TaleArchiveFeedCard(brought.copy(lines = sentences.take(2), count = 2), null, canBringBack = true).Content(FeedContext(camille, family, today, false))
+            Caption("X")
+            val state = FeedState(
+                cards = listOf(TaleSouvenirFeedCard(brought, null)),
+                context = FeedContext(camille, family, today, false),
+                unseen = 0,
+                canLoadMore = false,
+                onMore = {},
+                onSeen = {},
+                social = FeedSocialEnv(Threads, null, camille, false),
+            )
+            Box(Modifier.heightIn(max = 2400.dp)) { FeedList(state, onPublish = {}) }
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w360dp-h1600dp-xxhdpi")
+    fun menuU100() = menuU("tale_menu_u_100", 1f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h2000dp-xxhdpi")
+    fun menuU130() = menuU("tale_menu_u_130", 1.3f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h3200dp-xxhdpi")
+    fun menuU200() = menuU("tale_menu_u_200", 2f)
+
+    @Test
+    @Config(qualifiers = "w320dp-h1800dp-xxhdpi")
+    fun menuU320() = menuU("tale_menu_u_320dp", 1f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h1600dp-xxhdpi")
+    fun menuV100() = menuV("tale_menu_v_100", 1f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h2000dp-xxhdpi")
+    fun menuV130() = menuV("tale_menu_v_130", 1.3f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h3200dp-xxhdpi")
+    fun menuV200() = menuV("tale_menu_v_200", 2f)
+
+    @Test
+    @Config(qualifiers = "w320dp-h1800dp-xxhdpi")
+    fun menuV320() = menuV("tale_menu_v_320dp", 1f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h1200dp-xxhdpi")
+    fun menuEmpty() = menuV("tale_menu_v_vide_100", 1f, empty = true)
+
+    @Test
+    @Config(qualifiers = "w360dp-h4400dp-xxhdpi")
+    fun souvenir100() = souvenir("tale_souvenir_100", 1f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h5600dp-xxhdpi")
+    fun souvenir130() = souvenir("tale_souvenir_130", 1.3f)
+
+    @Test
+    @Config(qualifiers = "w360dp-h9000dp-xxhdpi")
+    fun souvenir200() = souvenir("tale_souvenir_200", 2f)
+
+    @Test
+    @Config(qualifiers = "w320dp-h5000dp-xxhdpi")
+    fun souvenir320() = souvenir("tale_souvenir_320dp", 1f)
 
     @Test
     fun gazette100() = gazette("tale_gazette_100", 1f)

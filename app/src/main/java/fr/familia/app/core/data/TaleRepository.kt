@@ -17,6 +17,9 @@ interface TaleRepository {
     /** One story; null once gone (a story of a single sentence at its date). */
     fun observeTale(id: String): Flow<Tale?>
 
+    /** The stories put back in the gazette since [since] (« Remettre dans la gazette », X), newest first. */
+    fun observeSouvenirs(since: java.time.Instant): Flow<List<Tale>>
+
     /** What [memberId] reads of their own part in [taleId]; null before they took part, or when unreadable. */
     fun observeMine(taleId: String, memberId: String): Flow<TaleMine?>
 

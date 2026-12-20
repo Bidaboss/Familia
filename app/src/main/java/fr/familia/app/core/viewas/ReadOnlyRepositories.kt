@@ -320,6 +320,7 @@ class ReadOnlyWhoIsItRepository(private val inner: WhoIsItRepository, private va
 class ReadOnlyTaleRepository(private val inner: TaleRepository, private val guard: ViewAsGuard) : TaleRepository {
     override fun observeLatest(count: Int): Flow<List<Tale>> = inner.observeLatest(count)
     override fun observeTale(id: String): Flow<Tale?> = inner.observeTale(id)
+    override fun observeSouvenirs(since: java.time.Instant): Flow<List<Tale>> = inner.observeSouvenirs(since)
     override fun observeMine(taleId: String, memberId: String): Flow<TaleMine?> = inner.observeMine(taleId, memberId)
     override suspend fun start(text: String): TaleResult = guard.refuse()
     override suspend fun write(taleId: String, text: String, seen: Int, forId: String?): TaleResult = guard.refuse()

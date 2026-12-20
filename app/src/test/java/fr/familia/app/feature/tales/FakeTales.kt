@@ -30,6 +30,9 @@ class FakeTales(
 
     override fun observeLatest(count: Int): Flow<List<Tale>> = latest.map { it.take(count) }
 
+    override fun observeSouvenirs(since: Instant): Flow<List<Tale>> =
+        latest.map { list -> list.filter { it.souvenirAt?.isBefore(since) == false }.sortedByDescending { it.souvenirAt } }
+
     override fun observeTale(id: String): Flow<Tale?> = latest.map { list -> list.firstOrNull { it.id == id } }
 
     override fun observeMine(taleId: String, memberId: String): Flow<TaleMine?> = mine
