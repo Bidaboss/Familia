@@ -23,6 +23,7 @@ import fr.familia.app.core.data.AppVersionSeen
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.ui.GlassColors
 import fr.familia.app.core.ui.pickGroups
 import java.time.Instant
@@ -98,8 +99,9 @@ private fun VersionLine(row: AppVersionRow) {
     }
     val (emoji, round) = when (row.status) {
         VersionStatus.UpToDate -> "✅" to GlassColors.GreenPale
-        VersionStatus.Behind -> "⏳" to GlassColors.LilacPale
-        VersionStatus.Unknown -> "❔" to GlassColors.LilacPale
+        // Amber: late, it waits for a gesture; sand: nothing known. The lilac left with AUDIT-4 (audit design 20/12).
+        VersionStatus.Behind -> "⏳" to Fam.WaitsPale
+        VersionStatus.Unknown -> "❔" to Fam.Sand
     }
     Row(
         Modifier

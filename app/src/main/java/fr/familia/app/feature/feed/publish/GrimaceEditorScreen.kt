@@ -800,7 +800,7 @@ private fun DoneButton(enabled: Boolean, busy: Boolean, onClick: () -> Unit, mod
 
 /**
  * « Ajouter des grimaces » under the thumbnails of « Publier » (cut like « Faire un sondage »), with a
- * blue edge until the editor is opened once; after it, « 1 photo avec grimaces ajoutée » and « L'originale
+ * terracotta edge until the editor is opened once; after it, « 1 photo avec grimaces ajoutée » and « L'originale
  * reste. Toucher pour modifier », then « Publier aussi la photo d'origine » (on at first): off, only the
  * copies go (the admin, 20/12).
  */
@@ -825,7 +825,7 @@ internal fun GrimacesRow(
             .fillMaxWidth()
             .clip(PublishTileShape)
             .background(Fam.Surface)
-            .border(if (state.grimacesHighlighted) 2.dp else 1.5.dp, if (state.grimacesHighlighted) Fam.BandBlue else Fam.Filet, PublishTileShape),
+            .border(if (state.grimacesHighlighted) 2.dp else 1.5.dp, if (state.grimacesHighlighted) Fam.Accent else Fam.Filet, PublishTileShape),
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
@@ -837,8 +837,9 @@ internal fun GrimacesRow(
         ) {
             Image(painterResource(R.drawable.ic_grimaces), contentDescription = null, modifier = Modifier.size(28.dp))
             Column(Modifier.weight(1f).padding(start = 12.dp)) {
-                Text(title, color = Fam.Ink, fontSize = FamSize.Body, fontWeight = FontWeight.Bold)
-                Text(hint, color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+                // Both lines on the left, whatever the sheet around says (audit design 20/12).
+                Text(title, color = Fam.Ink, fontSize = FamSize.Body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
+                Text(hint, color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
             }
             Text("›", color = Fam.Ink, fontSize = FamSize.Heading, fontWeight = FontWeight.Bold)
         }
