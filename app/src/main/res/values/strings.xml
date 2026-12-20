@@ -1468,7 +1468,7 @@
     <string name="gazette_post_hint">Un mot, une nouvelle, une photo à partager…</string>
     <string name="gazette_post_close">Fermer</string>
     <string name="gazette_post_add_photo">📷 Ajouter une photo</string>
-    <string name="publish_text_count">%1$d / %2$,d</string>
+    <string name="publish_text_count">%1$d / %2$s</string>
     <string name="publish_add">Ajouter</string>
     <string name="publish_tile_photo">Photo</string>
     <string name="publish_tile_video">Vidéo</string>

@@ -76,6 +76,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import fr.familia.app.R
+import fr.familia.app.core.ui.frenchCount
 import fr.familia.app.feature.tales.TalePublishRow
 import fr.familia.app.feature.tales.TaleRowState
 import fr.familia.app.core.theme.Fam
@@ -401,7 +402,7 @@ private fun Form(
 
         // « 57 / 1 000 », small, on the right.
         Text(
-            stringResource(R.string.publish_text_count, form.text.length, GazettePost.TEXT_MAX),
+            stringResource(R.string.publish_text_count, form.text.length, frenchCount(GazettePost.TEXT_MAX)),
             color = if (PostFormError.TextTooLong in state.errors) MaterialTheme.colorScheme.error else Fam.InkSoft,
             fontSize = FamSize.Note,
             fontWeight = FontWeight.Bold,
