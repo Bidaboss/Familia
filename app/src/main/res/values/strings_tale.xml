@@ -46,7 +46,7 @@
     </plurals>
 
     <!-- La tuile dévoilée (K, L, M) -->
-    <string name="tale_ready_help">Elle est prête ! %1$s, %2$s. Touche une phrase pour voir qui l’a écrite.</string>
+    <string name="tale_ready_help">Elle est prête ! %1$s, %2$s. Touche une phrase pour voir qui l’a écrite.</string>
     <string name="tale_show_authors">👀 Montrer tous les auteurs</string>
     <string name="tale_hide_authors">👀 Cacher les auteurs</string>
     <string name="tale_read_all">Lire toute l’histoire (%1$d phrases) ›</string>
@@ -76,7 +76,7 @@
     <string name="tale_sheet_starters">Un début pour t’aider</string>
     <string name="tale_sheet_first">Ta première phrase</string>
     <string name="tale_sheet_first_hint">Ou invente ton propre début…</string>
-    <string name="tale_sheet_moved">✋ Quelqu’un vient d’écrire la suite avant toi. Voici la nouvelle dernière phrase ; ton texte est gardé, adapte-le si tu veux.</string>
+    <string name="tale_sheet_moved">✋ Quelqu’un vient d’écrire la suite avant toi. Voici la nouvelle dernière phrase ; ton texte est gardé, adapte-le si tu veux.</string>
     <string name="tale_sheet_next">Ta suite</string>
     <string name="tale_sheet_next_hint">Et ensuite…</string>
     <string name="tale_sheet_final">🔒 Une fois envoyée, ta phrase ne se modifie plus.</string>
@@ -95,7 +95,7 @@
         <item quantity="many">%1$s a écrit l’une des deux dernières phrases : encore %2$d phrases avant son tour.</item>
         <item quantity="other">%1$s a écrit l’une des deux dernières phrases : encore %2$d phrases avant son tour.</item>
     </plurals>
-    <string name="tale_reveal_title">Dévoiler l’histoire maintenant ?</string>
+    <string name="tale_reveal_title">Dévoiler l’histoire maintenant ?</string>
     <string name="tale_reveal_body">Plus personne ne pourra écrire. Toute la famille recevra « L’histoire est prête » et verra qui a écrit quoi.</string>
     <string name="tale_reveal_not_yet">Pas encore</string>
 

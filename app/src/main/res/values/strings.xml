@@ -1782,9 +1782,9 @@
     <string name="trip_day_title">Jour %1$d : %2$s</string>
     <string name="trip_day_today_place">Aujourd’hui, %1$s</string>
     <plurals name="trip_title_people">
-        <item quantity="one">%1$d personne</item>
-        <item quantity="many">%1$d personnes</item>
-        <item quantity="other">%1$d personnes</item>
+        <item quantity="one">%1$d personne</item>
+        <item quantity="many">%1$d personnes</item>
+        <item quantity="other">%1$d personnes</item>
     </plurals>
     <plurals name="trip_people_more">
         <item quantity="one">%1$s et %2$d autre</item>
@@ -3915,9 +3915,9 @@
     <string name="who_is_it_locked_tomorrow">🔒 Dévoilé demain à %1$s</string>
     <string name="who_is_it_revealed">✅ Dévoilé !</string>
     <plurals name="feed_who_is_it_answered">
-        <item quantity="one">%1$d personne a répondu</item>
-        <item quantity="many">%1$d personnes ont répondu</item>
-        <item quantity="other">%1$d personnes ont répondu</item>
+        <item quantity="one">%1$d personne a répondu</item>
+        <item quantity="many">%1$d personnes ont répondu</item>
+        <item quantity="other">%1$d personnes ont répondu</item>
     </plurals>
     <plurals name="who_is_it_answered_count">
         <item quantity="one">%1$d sur %2$d a répondu</item>
@@ -4149,7 +4149,7 @@
     <string name="first_steps_bravo_title">Bravo, c’est parti !</string>
     <string name="first_steps_bravo_body">La famille te reconnaît déjà. Bonne découverte de Familia !</string>
     <string name="first_steps_close">Fermer</string>
-    <string name="first_steps_banner_count">Fait : %1$d sur %2$d</string>
+    <string name="first_steps_banner_count">Fait : %1$d sur %2$d</string>
     <string name="first_steps_continue">Continuer</string>
     <string name="first_steps_photo_failed">La photo n’a pas pu être enregistrée. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="gift_item_already_bought_check">Je l’ai déjà acheté, une participation me ferait plaisir</string>
