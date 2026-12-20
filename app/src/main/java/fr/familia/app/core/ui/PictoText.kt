@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.em
 /**
  * A text that begins with an emoji (« 🗓️ Voir l'événement », « ⏳ jusqu'au 21 déc. »): when the set of
  * [Picto] has it, the app draws it, the same on every phone (never the « July 17 » of an old calendar,
- * audit design 20/12); else the text as it is. TalkBack reads the words only.
+ * audit design 20/12); else the text as it is. TalkBack reads it as before, emoji included.
  */
 @Composable
 fun PictoText(
@@ -39,7 +39,8 @@ fun PictoText(
         return
     }
     val shown = buildAnnotatedString {
-        appendInlineContent(PICTO_ID, "")
+        // The emoji itself as the text behind the picto (never empty): copied or read, the words stay the same.
+        appendInlineContent(PICTO_ID, text.substring(0, space))
         append(text.substring(space))
     }
     val inline = mapOf(
