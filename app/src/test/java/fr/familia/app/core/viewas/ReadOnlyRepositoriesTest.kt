@@ -39,6 +39,17 @@ class ReadOnlyRepositoriesTest {
     }
 
     @Test
+    fun `« Non concerné » is read as the member sees it, never written`() = runTest {
+        val real = fr.familia.app.feature.events.bring.FakeBring()
+        real.outs.value = setOf("adult1")
+        val bring = ReadOnlyBringRepository(real, guard)
+        assertEquals(setOf("adult1"), bring.observeOut("e1").first())
+        assertRefused { bring.setOut("e1", "adult1", "adult1", out = false) }
+        assertEquals(setOf("adult1"), real.outs.value)
+        assertEquals(1, refused)
+    }
+
+    @Test
     fun `an event is read, never saved nor deleted`() = runTest {
         val event = TestFamily.event("e1", TestFamily.adult)
         val real = FakeEvents(listOf(event))
