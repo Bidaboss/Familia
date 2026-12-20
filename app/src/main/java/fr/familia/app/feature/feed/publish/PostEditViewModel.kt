@@ -7,6 +7,8 @@ import fr.familia.app.core.data.EventRepository
 import fr.familia.app.core.data.GazettePostRepository
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.grimace.Grimace
+import fr.familia.app.core.grimace.GrimaceOutfit
+import fr.familia.app.core.grimace.GrimacePick
 import fr.familia.app.core.grimace.GrimaceStudio
 import fr.familia.app.core.grimace.GrimaceTarget
 import fr.familia.app.core.model.GazettePost
@@ -169,6 +171,9 @@ class PostEditViewModel(
 
     private val scans = mutableMapOf<String, Job>()
 
+    /** Every copy with grimaces made in this sheet, forgotten when it closes. */
+    private val madeCopies = mutableSetOf<String>()
+
     /**
      * Opens the editor on [photo] (an original or its copy), or on the first photo. Its faces are
      * looked for the first time only, never before the member asks (récit 160).
@@ -211,10 +216,51 @@ class PostEditViewModel(
     /** « Tout le monde » or one face, from its number or from a touch on the photo. */
     fun chooseGrimaceTarget(target: GrimaceTarget) = editGrimaces { s, editor -> s.copy(grimaceEditor = editor.copy(target = target)) }
 
-    /** A tile: put on the target, or taken off when it already wears it. */
-    fun toggleGrimace(grimace: Grimace) = editOutfit { work, editor ->
-        val faces = work.scan?.faces?.size ?: 0
-        work.copy(outfit = work.outfit.toggled(grimace, editor.target, faces))
+    /**
+     * A tile: put on the target, or taken off when it already wears it. Without a face found, it goes
+     * « À la main » in the middle of the photo, ready to be moved (PR 3).
+     */
+    fun toggleGrimace(grimace: Grimace) = editGrimaces { s, editor ->
+        val work = s.grimaces[editor.photo] ?: return@editGrimaces s
+        val scan = work.scan ?: return@editGrimaces s
+        val faces = scan.faces.size
+        val target = effectiveTarget(editor.target, faces)
+        val outfit = work.outfit.toggled(grimace, target, faces, GrimaceOutfit.handPlacement(scan))
+        val picked = when {
+            target != GrimaceTarget.ByHand -> editor.picked?.takeIf { outfit.grimaceOf(it) != null }
+            grimace in outfit.free -> GrimacePick.Free(grimace)
+            else -> editor.picked?.takeIf { it != GrimacePick.Free(grimace) }
+        }
+        s.copy(grimaces = s.grimaces + (editor.photo to work.copy(outfit = outfit)), grimaceEditor = editor.copy(undo = null, picked = picked))
+    }
+
+    /** A touch on a grimace of the photo (or on nothing: [pick] null). */
+    fun pickGrimace(pick: GrimacePick?) = editGrimaces { s, editor -> s.copy(grimaceEditor = editor.copy(picked = pick)) }
+
+    /** Moves the grimace touched by ([dx], [dy]) and multiplies its size by [scale], in the pixels of the scan. */
+    fun adjustGrimace(dx: Float, dy: Float, scale: Float) = editOutfit { work, editor ->
+        val pick = editor.picked ?: return@editOutfit work
+        work.copy(outfit = work.outfit.adjusted(pick, dx, dy, scale))
+    }
+
+    /** One step of the arrows ◀ ▲ ▼ ▶ (3 % of the photo) or of − ＋ (WCAG 2.5.7: never the drag alone). */
+    fun nudgeGrimace(stepX: Int, stepY: Int, grow: Int) {
+        val s = state.value as? PostEditUiState.Editing ?: return
+        val scan = s.grimaceEditor?.let { s.grimaces[it.photo]?.scan } ?: return
+        val step = maxOf(scan.width, scan.height) * NUDGE
+        val scale = when {
+            grow > 0 -> RESIZE
+            grow < 0 -> 1f / RESIZE
+            else -> 1f
+        }
+        adjustGrimace(stepX * step, stepY * step, scale)
+    }
+
+    /** « Retirer nez rouge »: the grimace touched leaves the photo. */
+    fun removePickedGrimace() = editGrimaces { s, editor ->
+        val pick = editor.picked ?: return@editGrimaces s
+        val work = s.grimaces[editor.photo] ?: return@editGrimaces s
+        s.copy(grimaces = s.grimaces + (editor.photo to work.copy(outfit = work.outfit.without(pick))), grimaceEditor = editor.copy(picked = null, undo = null))
     }
 
     /** « Retirer les grimaces du visage n ». */
@@ -226,7 +272,7 @@ class PostEditViewModel(
         if (work.outfit.isEmpty) return@editGrimaces s
         s.copy(
             grimaces = s.grimaces + (editor.photo to work.copy(outfit = work.outfit.cleared())),
-            grimaceEditor = editor.copy(undo = work.outfit, target = GrimaceTarget.Everyone),
+            grimaceEditor = editor.copy(undo = work.outfit, target = GrimaceTarget.Everyone, picked = null),
         )
     }
 
@@ -267,6 +313,7 @@ class PostEditViewModel(
                 if (!room && work.copy == null) continue
                 val scan = work.scan ?: continue
                 val made = studio.makeCopy(original, scan, work.outfit) ?: continue
+                madeCopies += made
                 work.copy?.let(studio::forget)
                 next[original] = work.copy(copy = made, copiedOutfit = work.outfit)
             }
@@ -286,7 +333,10 @@ class PostEditViewModel(
     private fun editOutfit(change: (PhotoGrimaces, GrimaceEditor) -> PhotoGrimaces) = editGrimaces { s, editor ->
         val work = s.grimaces[editor.photo] ?: return@editGrimaces s
         if (work.scan == null) return@editGrimaces s
-        s.copy(grimaces = s.grimaces + (editor.photo to change(work, editor)), grimaceEditor = editor.copy(undo = null))
+        val changed = change(work, editor)
+        // The grimace touched is let go once it leaves the photo.
+        val picked = editor.picked?.takeIf { changed.outfit.grimaceOf(it) != null }
+        s.copy(grimaces = s.grimaces + (editor.photo to changed), grimaceEditor = editor.copy(undo = null, picked = picked))
     }
 
     /** « 🎬 Ajouter une vidéo » (récit 120): only where this phone can make and send one. */
@@ -509,8 +559,10 @@ class PostEditViewModel(
 
     /** Closed without publishing: the videos reduced for nothing leave the phone, and so do the copies with grimaces. */
     override fun onCleared() {
-        val left = state.value as? PostEditUiState.Editing
-        if (left != null) left.grimaces.copies().forEach { copy -> grimaces?.forget(copy) }
+        // Published, the copies were already read (the background sender keeps its own encoded files),
+        // so they leave the phone in every case: no photo of faces stays behind (note C1 of #1084).
+        madeCopies.forEach { copy -> grimaces?.forget(copy) }
+        madeCopies.clear()
         preparedVideos.values.forEach { video ->
             java.io.File(video.video).delete()
             java.io.File(video.thumbnail).delete()
@@ -526,6 +578,12 @@ class PostEditViewModel(
         s.form.mentionIds.filter { id -> s.candidates.any { it.id == id } }.sorted().take(GazettePost.MENTIONS_MAX)
 
     internal companion object {
+        /** A step of the arrows of the grimaces: 3 % of the longer side of the photo. */
+        const val NUDGE = 0.03f
+
+        /** A step of − ＋ of the grimaces. */
+        const val RESIZE = 1.15f
+
         const val WRITE_TIMEOUT_MS = 10_000L
         const val DEFI_READ_MS = 3_000L
         const val ONLINE_RETRIES = 2

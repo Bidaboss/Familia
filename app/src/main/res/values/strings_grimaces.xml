@@ -27,7 +27,7 @@
     <string name="grimaces_photo_of">Photo %1$d sur %2$d</string>
     <string name="grimaces_help">Comment ça marche</string>
     <string name="grimaces_help_line1">Le téléphone trouve les visages, sans internet. Rien n’est gardé.</string>
-    <string name="grimaces_help_line2">Choisis pour qui, puis touche une grimace. Touche-la encore pour la retirer.</string>
+    <string name="grimaces_help_line2">Choisis pour qui, puis touche une grimace. Touche-la encore pour la retirer. Sur la photo, touche-la pour la déplacer ou changer sa taille.</string>
     <string name="grimaces_help_line3">« Terminé » ajoute une copie avec grimaces juste après la photo. L’originale reste.</string>
     <string name="grimaces_searching">Je cherche les visages…</string>
     <plurals name="grimaces_found">
@@ -35,8 +35,8 @@
         <item quantity="many">%d visages trouvés. Une grimace touchée va sur tout le monde.</item>
         <item quantity="other">%d visages trouvés. Une grimace touchée va sur tout le monde.</item>
     </plurals>
-    <string name="grimaces_found_more">%1$d visages, j’en ai pris 6 : les plus grands.</string>
-    <string name="grimaces_none">Aucun visage trouvé sur cette photo. Essaie une photo où les visages sont de face et bien nets.</string>
+    <string name="grimaces_found_more">%1$d visages, j’en ai pris 6 : les plus grands. Les autres peuvent avoir une grimace à la main.</string>
+    <string name="grimaces_none">Aucun visage trouvé sur cette photo. Tu peux poser une grimace à la main, puis la déplacer.</string>
     <string name="grimaces_cleared">Plus aucune grimace sur cette photo.</string>
     <string name="grimaces_no_room">Plus de place : 6 photos au plus avec les copies. Retire une photo dans Publier pour ajouter celle-ci.</string>
     <string name="grimaces_for_who">Pour qui ?</string>
@@ -48,5 +48,22 @@
     <string name="grimaces_done">Terminé</string>
     <string name="grimaces_removed">Grimaces enlevées</string>
     <string name="grimaces_undo">Annuler</string>
-    <string name="grimaces_photo_number">Photo %d</string>
+    <string name="grimaces_photo_a11y">Photo %1$d sur %2$d</string>
+    <string name="grimaces_photo_dressed_a11y">Photo %1$d sur %2$d, avec grimaces</string>
+    <string name="grimaces_by_hand">À la main</string>
+    <string name="grimaces_face_a11y">Visage %1$d sur %2$d, porte %3$s</string>
+    <string name="grimaces_face_a11y_bare">Visage %1$d sur %2$d, sans grimace</string>
+    <string name="grimaces_and">" et "</string>
+    <string name="grimaces_tile_off">%1$s. Toucher pour poser.</string>
+    <string name="grimaces_tile_on_everyone">%1$s : sur tout le monde. Toucher pour retirer.</string>
+    <string name="grimaces_tile_on_face">%1$s : sur le visage %2$d. Toucher pour retirer.</string>
+    <string name="grimaces_tile_on_hand">%1$s : posée à la main. Toucher pour retirer.</string>
+    <string name="grimaces_move_title">Déplacer et changer la taille</string>
+    <string name="grimaces_move_left">Vers la gauche</string>
+    <string name="grimaces_move_up">Vers le haut</string>
+    <string name="grimaces_move_down">Vers le bas</string>
+    <string name="grimaces_move_right">Vers la droite</string>
+    <string name="grimaces_smaller">Plus petit</string>
+    <string name="grimaces_bigger">Plus grand</string>
+    <string name="grimaces_remove_one">Retirer %1$s</string>
 </resources>

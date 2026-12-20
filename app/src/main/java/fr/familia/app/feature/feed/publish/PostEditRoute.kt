@@ -253,6 +253,10 @@ fun PostEditSheet(
                             onUndo = viewModel::undoClearGrimaces,
                             onUndoOver = viewModel::forgetGrimacesUndo,
                             onFinish = viewModel::finishGrimaces,
+                            onPick = viewModel::pickGrimace,
+                            onAdjust = viewModel::adjustGrimace,
+                            onNudge = viewModel::nudgeGrimace,
+                            onRemovePicked = viewModel::removePickedGrimace,
                         )
                     } else {
                         null
