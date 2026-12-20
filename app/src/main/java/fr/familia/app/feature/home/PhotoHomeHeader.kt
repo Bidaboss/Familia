@@ -1,6 +1,15 @@
 package fr.familia.app.feature.home
 
 import androidx.compose.foundation.Image
+import android.os.SystemClock
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.remember
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import fr.familia.app.feature.secrets.LocalSecretStage
+import fr.familia.app.feature.secrets.SecretShow
+import fr.familia.app.feature.secrets.TapCounter
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -102,7 +111,7 @@ private fun GreetingRow(firstName: String, today: LocalDate, familySwitch: Famil
 
 @Composable
 private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate, familySwitch: FamilySwitch?) {
-    if (familySwitch == null) HomeLogo() else FamilyTreeSwitch(familySwitch)
+    if (familySwitch == null) HomeLogo(secret = true) else FamilyTreeSwitch(familySwitch)
     Column(Modifier.weight(1f)) {
         Greeting(firstName)
         // « Famille Martin » under « Bonjour » (DESIGN-1 B), only for a member of several families. A plain line:
@@ -124,10 +133,28 @@ private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate, fam
     }
 }
 
-/** The olive tree of the app in its red ring. */
+/**
+ * The olive tree of the app in its red ring. [secret] (récit 159 ter, secret 1): 5 touches in a row
+ * make its leaves fall, then it blooms again; nothing shows it can be touched. Off inside the
+ * switch of families, where a touch changes family.
+ */
 @Composable
-private fun HomeLogo() {
-    Box(Modifier.size(48.dp).clip(CircleShape).background(colorResource(R.color.ic_launcher_background))) {
+private fun HomeLogo(secret: Boolean = false) {
+    val stage = LocalSecretStage.current?.takeIf { secret }
+    val taps = remember { TapCounter() }
+    val secretTouch = if (stage == null) {
+        Modifier
+    } else {
+        Modifier
+            .onGloballyPositioned { stage.logoCenter = it.boundsInRoot().center }
+            .pointerInput(stage) {
+                detectTapGestures {
+                    val now = SystemClock.uptimeMillis()
+                    if (taps.onTap(now)) stage.play(SecretShow.Bloom(now.toInt()))
+                }
+            }
+    }
+    Box(Modifier.size(48.dp).then(secretTouch).clip(CircleShape).background(colorResource(R.color.ic_launcher_background))) {
         // The foreground is drawn on the 108 grid: its middle 72 is what the launcher shows.
         Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(72.dp).align(Alignment.Center))
     }

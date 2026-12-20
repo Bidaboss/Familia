@@ -1,0 +1,65 @@
+package fr.familia.app.feature.members.admin
+
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import fr.familia.app.R
+import fr.familia.app.core.ui.GlassColors
+
+/** One secret: its emoji, the gesture, and what it does. */
+private class SecretLine(val emoji: String, @StringRes val gesture: Int, @StringRes val effect: Int)
+
+/** The secrets of récit 159 ter, in the order of the PRD, and the shake first (it is public). */
+private val SecretLines = listOf(
+    SecretLine("📳", R.string.secrets_admin_shake_title, R.string.secrets_admin_shake_body),
+    SecretLine("🌳", R.string.secrets_admin_logo_title, R.string.secrets_admin_logo_body),
+    SecretLine("🌀", R.string.secrets_admin_roll_title, R.string.secrets_admin_roll_body),
+    SecretLine("😴", R.string.secrets_admin_snore_title, R.string.secrets_admin_snore_body),
+    SecretLine("🎂", R.string.secrets_admin_cake_title, R.string.secrets_admin_cake_body),
+)
+
+/**
+ * 🥚 Surprises cachées (récit 159 ter): read only, the admin principal only, no switch. The one place
+ * where the secrets are written: neither the help nor « Quoi de neuf » tells them.
+ */
+@Composable
+internal fun SecretsPage() {
+    AdminBlock(null) {
+        SecretLines.forEachIndexed { i, line ->
+            if (i > 0) AdminDivider()
+            val gesture = stringResource(line.gesture)
+            val effect = stringResource(line.effect)
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 60.dp)
+                    .padding(horizontal = 16.dp, vertical = 10.dp)
+                    .semantics(mergeDescendants = true) { },
+                verticalAlignment = Alignment.Top,
+            ) {
+                EmojiRound(line.emoji, GlassColors.LilacPale, 40)
+                Spacer(Modifier.width(14.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(gesture, fontWeight = FontWeight.ExtraBold, style = MaterialTheme.typography.titleSmall, color = GlassColors.Brown)
+                    Text(effect, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.bodySmall, color = GlassColors.Soft)
+                }
+            }
+        }
+    }
+    AdminNote(stringResource(R.string.secrets_admin_note))
+}
