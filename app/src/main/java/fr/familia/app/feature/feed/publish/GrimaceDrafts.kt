@@ -2,6 +2,7 @@ package fr.familia.app.feature.feed.publish
 
 import fr.familia.app.core.grimace.FaceScan
 import fr.familia.app.core.grimace.GrimaceOutfit
+import fr.familia.app.core.grimace.GrimacePick
 import fr.familia.app.core.grimace.GrimaceTarget
 import fr.familia.app.core.model.GazettePost
 
@@ -19,13 +20,16 @@ data class PhotoGrimaces(
 
 /**
  * The editor of grimaces, open over « Publier » on [photo] (an original). [undo] is what « Tout
- * enlever » took away, for its « Annuler » of 6 s; [finishing] while the copies are drawn.
+ * enlever » took away, for its « Annuler » of 6 s; [finishing] while the copies are drawn. Without
+ * a face found, a touched grimace goes « À la main » whatever [target] says.
  */
 data class GrimaceEditor(
     val photo: String,
     val target: GrimaceTarget = GrimaceTarget.Everyone,
     val undo: GrimaceOutfit? = null,
     val finishing: Boolean = false,
+    /** The grimace touched on the photo, to move and resize (PR 3); null: none. */
+    val picked: GrimacePick? = null,
 )
 
 /** The copies with grimaces among [photos]. */
@@ -58,3 +62,6 @@ fun roomForCopies(photos: List<String>, videos: Int, grimaces: Map<String, Photo
  */
 fun withCopies(originals: List<String>, grimaces: Map<String, PhotoGrimaces>): List<String> =
     originals.flatMap { original -> listOfNotNull(original, grimaces[original]?.copy) }
+
+/** Without a face found, a touched grimace goes « À la main », whatever the target chosen. */
+fun effectiveTarget(target: GrimaceTarget, faces: Int): GrimaceTarget = if (faces == 0) GrimaceTarget.ByHand else target

@@ -11,15 +11,11 @@ import androidx.core.content.ContextCompat
 class GrimaceRenderer(private val context: Context) {
 
     /**
-     * Draws the [outfit] of the faces of [scan] on [canvas], a picture [scale] times as big as the
-     * scanned one. The head comes first and the nose last, so a red nose sits over the glasses.
+     * Draws the [outfit] of [scan] on [canvas], a picture [scale] times as big as the scanned one, in
+     * the order of [GrimaceOutfit.drawn]: the head first, the nose last, those put by hand on top.
      */
     fun draw(canvas: Canvas, scan: FaceScan, outfit: GrimaceOutfit, scale: Float) {
-        scan.faces.forEachIndexed { index, face ->
-            outfit.grimacesOf(index)
-                .sortedBy { DRAW_ORDER.indexOf(it.place) }
-                .forEach { grimace -> draw(canvas, grimace, GrimacePlacement.place(grimace, face), scale) }
-        }
+        outfit.drawn(scan).forEach { draw(canvas, it.grimace, it.placement, scale) }
     }
 
     private fun draw(canvas: Canvas, grimace: Grimace, placement: Placement, scale: Float) {
@@ -32,9 +28,5 @@ class GrimaceRenderer(private val context: Context) {
         canvas.rotate(placement.rotationDegrees)
         drawing.draw(canvas)
         canvas.restoreToCount(saved)
-    }
-
-    private companion object {
-        val DRAW_ORDER = listOf(GrimacePlace.HEAD, GrimacePlace.EYES, GrimacePlace.MOUTH, GrimacePlace.NOSE)
     }
 }

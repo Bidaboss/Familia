@@ -1,11 +1,15 @@
 package fr.familia.app.feature.feed.publish
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -38,7 +42,10 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -56,6 +63,7 @@ import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -64,6 +72,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -82,7 +92,7 @@ import fr.familia.app.core.grimace.FaceScan
 import fr.familia.app.core.grimace.FaceSelection
 import fr.familia.app.core.grimace.Grimace
 import fr.familia.app.core.grimace.GrimaceOutfit
-import fr.familia.app.core.grimace.GrimacePlace
+import fr.familia.app.core.grimace.GrimacePick
 import fr.familia.app.core.grimace.GrimacePlacement
 import fr.familia.app.core.grimace.GrimaceTarget
 import fr.familia.app.core.theme.Fam
@@ -92,8 +102,10 @@ import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamiliaTopBar
 import fr.familia.app.core.ui.SideBySide
+import fr.familia.app.core.ui.animationsOff
 import fr.familia.app.core.ui.isLargeText
 import kotlinx.coroutines.delay
+import java.util.Locale
 import kotlin.math.hypot
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -109,6 +121,14 @@ class GrimaceActions(
     val onUndo: () -> Unit,
     val onUndoOver: () -> Unit,
     val onFinish: () -> Unit,
+    /** A touch on a grimace of the photo, or on nothing (null). */
+    val onPick: (GrimacePick?) -> Unit = {},
+    /** A drag (dx, dy in the pixels of the scan) or a pinch (scale) on the grimace touched. */
+    val onAdjust: (dx: Float, dy: Float, scale: Float) -> Unit = { _, _, _ -> },
+    /** The arrows ◀ ▲ ▼ ▶ (-1, 0, 1 on each axis) and − ＋ (-1 or 1). */
+    val onNudge: (x: Int, y: Int, grow: Int) -> Unit = { _, _, _ -> },
+    /** « Retirer nez rouge ». */
+    val onRemovePicked: () -> Unit = {},
 )
 
 /** How long « Grimaces enlevées · Annuler » stays (brief : 6 s, no window of confirmation). */
@@ -171,7 +191,7 @@ internal fun GrimaceEditorScreen(state: PostEditUiState.Editing, editor: Grimace
             val panelMax = (maxHeight - 200.dp).coerceAtLeast(200.dp)
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth().heightIn(min = 200.dp)) {
-                    PhotoStage(editor.photo, scan, work.outfit, editor.target, actions.onTarget)
+                    PhotoStage(editor.photo, scan, work.outfit, editor, actions)
                     if (editor.undo != null) {
                         UndoBanner(actions.onUndo, Modifier.align(Alignment.BottomCenter).padding(12.dp))
                     }
@@ -199,12 +219,27 @@ private fun grimacePainters(): Map<Grimace, Painter> = Grimace.entries.associate
 /**
  * The photo, fitted on the dark stage, with the grimaces drawn where they will be in the copy, a ring
  * in double line on each face (brown under, white dashes over; orange when chosen) and its number
- * under the chin. A touch on a face chooses it.
+ * under the chin. A touch on a grimace takes it (orange dashes and 4 handles), to drag or pinch; a
+ * touch on a face chooses it. Each grimace appears with a small bounce (0.6 → 1 in 180 ms), not
+ * when the animations of the phone are off.
  */
 @Composable
-private fun PhotoStage(photo: String, scan: FaceScan?, outfit: GrimaceOutfit, target: GrimaceTarget, onTarget: (GrimaceTarget) -> Unit) {
+private fun PhotoStage(photo: String, scan: FaceScan?, outfit: GrimaceOutfit, editor: GrimaceEditor, actions: GrimaceActions) {
     val painters = grimacePainters()
     val density = LocalDensity.current
+    val context = LocalContext.current
+    val drawn = scan?.let { outfit.drawn(it) }.orEmpty()
+    // Not a state: only the values of the Animatable are read, when drawing.
+    val bounce = remember { HashMap<Pair<GrimacePick, Grimace>, Animatable<Float, AnimationVector1D>>() }
+    val still = remember { animationsOff(context) }
+    // A grimace taken away bounces again when it comes back.
+    bounce.keys.retainAll(drawn.map { it.pick to it.grimace }.toSet())
+    drawn.forEach { item ->
+        val grows = bounce.getOrPut(item.pick to item.grimace) { Animatable(if (still) 1f else 0.6f) }
+        key(item.pick, item.grimace) {
+            LaunchedEffect(Unit) { grows.animateTo(1f, tween(BOUNCE_MS)) }
+        }
+    }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val width = constraints.maxWidth.toFloat()
         val height = constraints.maxHeight.toFloat()
@@ -214,7 +249,10 @@ private fun PhotoStage(photo: String, scan: FaceScan?, outfit: GrimaceOutfit, ta
         val left = fit?.let { (width - scanWidth * it) / 2f } ?: 0f
         val top = fit?.let { (height - scanHeight * it) / 2f } ?: 0f
         val faces = scan?.faces.orEmpty()
-        val chosen = (target as? GrimaceTarget.Face)?.index
+        val chosen = (editor.target as? GrimaceTarget.Face)?.index
+        val picked = editor.picked
+        val latestDrawn by rememberUpdatedState(drawn)
+        val latestPicked by rememberUpdatedState(picked)
         AsyncImage(
             model = photo,
             contentDescription = null,
@@ -224,15 +262,13 @@ private fun PhotoStage(photo: String, scan: FaceScan?, outfit: GrimaceOutfit, ta
                 .drawWithContent {
                     drawContent()
                     if (fit == null) return@drawWithContent
-                    faces.forEachIndexed { index, face ->
-                        outfit.grimacesOf(index).sortedBy { DRAW_ORDER.indexOf(it.place) }.forEach { grimace ->
-                            val at = GrimacePlacement.place(grimace, face)
-                            val side = at.size * fit
-                            translate(left + at.centerX * fit, top + at.centerY * fit) {
-                                rotate(at.rotationDegrees, pivot = Offset.Zero) {
-                                    translate(-side / 2f, -side / 2f) {
-                                        with(painters.getValue(grimace)) { draw(Size(side, side)) }
-                                    }
+                    drawn.forEach { item ->
+                        val at = item.placement
+                        val side = at.size * fit * (bounce[item.pick to item.grimace]?.value ?: 1f)
+                        translate(left + at.centerX * fit, top + at.centerY * fit) {
+                            rotate(at.rotationDegrees, pivot = Offset.Zero) {
+                                translate(-side / 2f, -side / 2f) {
+                                    with(painters.getValue(item.grimace)) { draw(Size(side, side)) }
                                 }
                             }
                         }
@@ -251,37 +287,92 @@ private fun PhotoStage(photo: String, scan: FaceScan?, outfit: GrimaceOutfit, ta
                             )
                         }
                     }
+                    // The grimace taken: orange dashes and its 4 handles.
+                    drawn.firstOrNull { it.pick == picked }?.let { item ->
+                        val at = item.placement
+                        val half = at.size * fit / 2f
+                        translate(left + at.centerX * fit, top + at.centerY * fit) {
+                            rotate(at.rotationDegrees, pivot = Offset.Zero) {
+                                val box = androidx.compose.ui.geometry.Rect(-half, -half, half, half)
+                                drawRect(Fam.Ink, box.topLeft, box.size, style = Stroke(4.dp.toPx()))
+                                drawRect(
+                                    Fam.Spotlight, box.topLeft, box.size,
+                                    style = Stroke(2.5.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(8.dp.toPx(), 6.dp.toPx()))),
+                                )
+                                listOf(box.topLeft, box.topRight, box.bottomLeft, box.bottomRight).forEach { corner ->
+                                    drawCircle(Color.White, 7.dp.toPx(), corner)
+                                    drawCircle(Fam.Spotlight, 7.dp.toPx(), corner, style = Stroke(2.5.dp.toPx()))
+                                }
+                            }
+                        }
+                    }
                 }
                 .pointerInput(scan, fit) {
                     detectTapGestures { tap ->
                         if (fit == null) return@detectTapGestures
-                        val hit = faces.indices.firstOrNull { index ->
-                            val face = faces[index]
-                            val radius = RING * GrimacePlacement.halfHeight(face) * fit
-                            hypot(tap.x - (left + face.centerX * fit), tap.y - (top + face.centerY * fit)) <= radius
+                        // The grimace on top first, then the faces; elsewhere: let go.
+                        val hit = latestDrawn.lastOrNull { item ->
+                            val at = item.placement
+                            hypot(tap.x - (left + at.centerX * fit), tap.y - (top + at.centerY * fit)) <= at.size * fit / 2f
                         }
-                        if (hit != null) onTarget(GrimaceTarget.Face(hit))
+                        if (hit != null) {
+                            actions.onPick(hit.pick)
+                            return@detectTapGestures
+                        }
+                        val face = faces.indices.firstOrNull { index ->
+                            val f = faces[index]
+                            hypot(tap.x - (left + f.centerX * fit), tap.y - (top + f.centerY * fit)) <= RING * GrimacePlacement.halfHeight(f) * fit
+                        }
+                        actions.onPick(null)
+                        if (face != null) actions.onTarget(GrimaceTarget.Face(face))
+                    }
+                }
+                .pointerInput(scan, fit) {
+                    // Drag and pinch the grimace taken; the arrows of the panel do the same without a gesture.
+                    detectTransformGestures { _, pan, zoom, _ ->
+                        if (fit == null || latestPicked == null) return@detectTransformGestures
+                        actions.onAdjust(pan.x / fit, pan.y / fit, zoom)
                     }
                 },
         )
-        // The numbers under the chins: drawn as text, so they grow with the font of the phone.
         if (fit != null) {
             faces.forEachIndexed { index, face ->
                 val radius = RING * GrimacePlacement.halfHeight(face) * fit
                 val x = left + face.centerX * fit
-                val y = top + face.centerY * fit + radius
+                val y = top + face.centerY * fit
                 val half = with(density) { 14.dp.toPx() }
+                // TalkBack: « Visage 2 sur 3, porte nez rouge et lunettes géantes »; never more about the face.
+                val worn = outfit.grimacesOf(index).map { stringResource(it.label).lowercase(Locale.FRANCE) }
+                val said = if (worn.isEmpty()) {
+                    stringResource(R.string.grimaces_face_a11y_bare, index + 1, faces.size)
+                } else {
+                    stringResource(R.string.grimaces_face_a11y, index + 1, faces.size, worn.joinToString(stringResource(R.string.grimaces_and)))
+                }
+                val sideDp = with(density) { (radius * 2f).toDp() }
+                Box(
+                    Modifier
+                        .offset { IntOffset((x - radius).roundToInt(), (y - radius).roundToInt()) }
+                        .size(sideDp)
+                        .semantics {
+                            contentDescription = said
+                            role = Role.Button
+                            onClick { actions.onTarget(GrimaceTarget.Face(index)); true }
+                        },
+                )
                 FaceNumber(
                     number = index + 1,
                     chosen = index == chosen,
-                    modifier = Modifier.offset { IntOffset((x - half).roundToInt(), (y - half).roundToInt()) },
+                    modifier = Modifier
+                        .offset { IntOffset((x - half).roundToInt(), (y + radius - half).roundToInt()) }
+                        .clearAndSetSemantics { },
                 )
             }
         }
     }
 }
 
-private val DRAW_ORDER = listOf(GrimacePlace.HEAD, GrimacePlace.EYES, GrimacePlace.MOUTH, GrimacePlace.NOSE)
+/** The small bounce of a grimace that appears. */
+private const val BOUNCE_MS = 180
 
 @Composable
 private fun FaceNumber(number: Int, chosen: Boolean, modifier: Modifier = Modifier) {
@@ -343,22 +434,35 @@ private fun Panel(
         ) {
             if (originals.size > 1) PhotoChoice(state, editor, originals, actions.onPhoto)
             StatusLine(work, editor, waitsForRoom)
-            val ready = faces.isNotEmpty()
+            // Once the faces are searched, a grimace can go on: on a face, or by hand without one.
+            val ready = work.scan != null
+            val found = work.scan?.found ?: 0
+            val target = effectiveTarget(editor.target, faces.size)
             PublishSectionTitle(stringResource(R.string.grimaces_for_who))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TargetPill(stringResource(R.string.grimaces_everyone), editor.target == GrimaceTarget.Everyone, ready, wide = true) {
-                    actions.onTarget(GrimaceTarget.Everyone)
+                if (faces.isNotEmpty()) {
+                    TargetPill(stringResource(R.string.grimaces_everyone), target == GrimaceTarget.Everyone, ready, wide = true) {
+                        actions.onTarget(GrimaceTarget.Everyone)
+                    }
                 }
                 faces.indices.forEach { index ->
-                    val chosen = editor.target == GrimaceTarget.Face(index)
+                    val chosen = target == GrimaceTarget.Face(index)
                     TargetPill("${index + 1}", chosen, ready, wide = false, description = stringResource(R.string.grimaces_face, index + 1)) {
                         actions.onTarget(GrimaceTarget.Face(index))
                     }
                 }
+                // « À la main »: alone without a face, or for the faces left out beyond 6.
+                if (ready && (faces.isEmpty() || found > faces.size)) {
+                    TargetPill(stringResource(R.string.grimaces_by_hand), target == GrimaceTarget.ByHand, ready, wide = true) {
+                        actions.onTarget(GrimaceTarget.ByHand)
+                    }
+                }
             }
             PublishSectionTitle(stringResource(R.string.grimaces_choose))
-            GrimaceGrid(work.outfit, editor.target, faces.size, ready, actions.onToggle)
-            val face = (editor.target as? GrimaceTarget.Face)?.index
+            GrimaceGrid(work.outfit, target, faces.size, ready, actions.onToggle)
+            val picked = editor.picked?.let { pick -> work.outfit.grimaceOf(pick) }
+            if (picked != null) MoveControls(picked, actions)
+            val face = (target as? GrimaceTarget.Face)?.index
             if (face != null) {
                 FamButton(
                     stringResource(R.string.grimaces_remove_face, face + 1),
@@ -430,6 +534,47 @@ private fun StatusLine(work: PhotoGrimaces, editor: GrimaceEditor, waitsForRoom:
     }
 }
 
+/**
+ * « DÉPLACER ET CHANGER LA TAILLE » for the grimace touched on the photo: ◀ ▲ ▼ ▶ − ＋, each 56 by 56,
+ * do what the finger does (never a gesture alone, WCAG 2.5.7), then « Retirer nez rouge ».
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MoveControls(grimace: Grimace, actions: GrimaceActions) {
+    val name = stringResource(grimace.label).lowercase(Locale.FRANCE)
+    PublishSectionTitle(stringResource(R.string.grimaces_move_title))
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf(
+            Triple("◀", R.string.grimaces_move_left, Triple(-1, 0, 0)),
+            Triple("▲", R.string.grimaces_move_up, Triple(0, -1, 0)),
+            Triple("▼", R.string.grimaces_move_down, Triple(0, 1, 0)),
+            Triple("▶", R.string.grimaces_move_right, Triple(1, 0, 0)),
+            Triple("−", R.string.grimaces_smaller, Triple(0, 0, -1)),
+            Triple("＋", R.string.grimaces_bigger, Triple(0, 0, 1)),
+        ).forEach { (sign, label, step) ->
+            val said = stringResource(label)
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(Fam.Surface)
+                    .border(1.5.dp, Fam.Filet, RoundedCornerShape(16.dp))
+                    .clickable(role = Role.Button, onClickLabel = said) { actions.onNudge(step.first, step.second, step.third) }
+                    .semantics { contentDescription = said },
+            ) {
+                Text(sign, color = Fam.Ink, fontSize = FamSize.Title, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { })
+            }
+        }
+    }
+    FamButton(
+        stringResource(R.string.grimaces_remove_one, name),
+        onClick = actions.onRemovePicked,
+        kind = FamButtonKind.Secondary,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
 /** « Tout le monde » or a number, 56 high; chosen: dark brown, white text, and an orange edge for a number. */
 @Composable
 private fun TargetPill(text: String, chosen: Boolean, enabled: Boolean, wide: Boolean, description: String? = null, onClick: () -> Unit) {
@@ -474,7 +619,16 @@ private fun GrimaceGrid(outfit: GrimaceOutfit, target: GrimaceTarget, faces: Int
             Grimace.entries.chunked(columns).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                     row.forEach { grimace ->
-                        GrimaceTile(grimace, outfit.isTicked(grimace, target, faces), enabled, { onToggle(grimace) }, Modifier.weight(1f))
+                        val ticked = outfit.isTicked(grimace, target, faces)
+                        val name = stringResource(grimace.label)
+                        // TalkBack: « Nez rouge : sur tout le monde. Toucher pour retirer. »
+                        val said = when {
+                            !ticked -> stringResource(R.string.grimaces_tile_off, name)
+                            target is GrimaceTarget.Face -> stringResource(R.string.grimaces_tile_on_face, name, target.index + 1)
+                            target == GrimaceTarget.ByHand -> stringResource(R.string.grimaces_tile_on_hand, name)
+                            else -> stringResource(R.string.grimaces_tile_on_everyone, name)
+                        }
+                        GrimaceTile(grimace, ticked, enabled, said, columns == 1, { onToggle(grimace) }, Modifier.weight(1f))
                     }
                     // The last row keeps the width of the others.
                     repeat(columns - row.size) { Box(Modifier.weight(1f)) }
@@ -490,37 +644,55 @@ private val TILE_SIDE_PADDING = 4.dp
 private val TileShape = RoundedCornerShape(16.dp)
 
 @Composable
-private fun GrimaceTile(grimace: Grimace, ticked: Boolean, enabled: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier) {
+private fun GrimaceTile(
+    grimace: Grimace,
+    ticked: Boolean,
+    enabled: Boolean,
+    said: String,
+    alone: Boolean,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val look = Modifier
+        .fillMaxWidth()
+        .heightIn(min = if (alone) 56.dp else 84.dp)
+        .clip(TileShape)
+        .background(if (ticked) Fam.AccentPale else Fam.Surface)
+        .border(if (ticked) 2.dp else 1.5.dp, if (ticked) Fam.BandTerracotta else Fam.Filet, TileShape)
+        .toggleable(value = ticked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
+        .semantics { contentDescription = said }
+        .padding(horizontal = if (alone) 12.dp else TILE_SIDE_PADDING, vertical = 6.dp)
+        .alpha(if (enabled) 1f else 0.4f)
+    val name: @Composable (Modifier) -> Unit = { place ->
+        Text(
+            stringResource(grimace.label),
+            color = Fam.Ink,
+            fontSize = FamSize.Note,
+            fontWeight = FontWeight.Bold,
+            textAlign = if (alone) TextAlign.Start else TextAlign.Center,
+            lineHeight = 17.sp,
+            maxLines = 2,
+            modifier = place.clearAndSetSemantics { },
+        )
+    }
     Box(modifier) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 84.dp)
-                .clip(TileShape)
-                .background(if (ticked) Fam.AccentPale else Fam.Surface)
-                .border(if (ticked) 2.dp else 1.5.dp, if (ticked) Fam.BandTerracotta else Fam.Filet, TileShape)
-                .toggleable(value = ticked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
-                .padding(horizontal = TILE_SIDE_PADDING, vertical = 6.dp)
-                .alpha(if (enabled) 1f else 0.4f),
-        ) {
-            Image(painterResource(grimace.drawing), contentDescription = null, modifier = Modifier.size(40.dp))
-            Text(
-                stringResource(grimace.label),
-                color = Fam.Ink,
-                fontSize = FamSize.Note,
-                fontWeight = FontWeight.Bold,
-                textAlign = TextAlign.Center,
-                lineHeight = 17.sp,
-                maxLines = 2,
-            )
+        if (alone) {
+            // One a row (very large text): the drawing on the left, its name on the right.
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = look) {
+                Image(painterResource(grimace.drawing), contentDescription = null, modifier = Modifier.size(40.dp))
+                name(Modifier.weight(1f).padding(start = 12.dp, end = 24.dp))
+            }
+        } else {
+            Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = look) {
+                Image(painterResource(grimace.drawing), contentDescription = null, modifier = Modifier.size(40.dp))
+                name(Modifier)
+            }
         }
         if (ticked) {
             Box(
                 Modifier.align(Alignment.TopEnd).offset(x = 4.dp, y = (-4).dp).size(22.dp).clip(CircleShape).background(Fam.BandTerracotta),
                 contentAlignment = Alignment.Center,
-            ) { Text("✓", color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold) }
+            ) { Text("✓", color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { }) }
         }
     }
 }
@@ -532,7 +704,12 @@ private fun PhotoChoice(state: PostEditUiState.Editing, editor: GrimaceEditor, o
         originals.forEachIndexed { index, photo ->
             val chosen = photo == editor.photo
             val dressed = state.grimaces[photo]?.outfit?.isEmpty == false
-            val label = stringResource(R.string.grimaces_photo_number, index + 1)
+            // TalkBack: « Photo 1 sur 3, avec grimaces ».
+            val label = if (dressed) {
+                stringResource(R.string.grimaces_photo_dressed_a11y, index + 1, originals.size)
+            } else {
+                stringResource(R.string.grimaces_photo_a11y, index + 1, originals.size)
+            }
             Box(
                 Modifier
                     .size(56.dp)

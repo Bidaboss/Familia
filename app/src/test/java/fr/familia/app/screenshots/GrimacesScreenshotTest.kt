@@ -11,6 +11,8 @@ import fr.familia.app.core.grimace.FacePoint
 import fr.familia.app.core.grimace.FaceScan
 import fr.familia.app.core.grimace.Grimace
 import fr.familia.app.core.grimace.GrimaceOutfit
+import fr.familia.app.core.grimace.GrimacePick
+import fr.familia.app.core.grimace.GrimacePlace
 import fr.familia.app.core.grimace.GrimaceTarget
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
@@ -54,12 +56,12 @@ class GrimacesScreenshotTest {
     private val scan = FaceScan(1280, 960, listOf(face(300f, 560f, 150f), face(640f, 500f, 170f), face(980f, 580f, 140f)))
     private val photos = listOf("content://dessin/1", "content://dessin/2")
 
-    private fun state(outfit: GrimaceOutfit, target: GrimaceTarget = GrimaceTarget.Everyone, scanned: FaceScan? = scan) =
+    private fun state(outfit: GrimaceOutfit, target: GrimaceTarget = GrimaceTarget.Everyone, scanned: FaceScan? = scan, picked: GrimacePick? = null) =
         PostEditUiState.Editing(
             PostForm(text = "Le goûter du dimanche !", photos = photos),
             null, me, emptyList(),
             grimaces = mapOf(photos[0] to PhotoGrimaces(scan = scanned, outfit = outfit)),
-            grimaceEditor = GrimaceEditor(photos[0], target = target),
+            grimaceEditor = GrimaceEditor(photos[0], target = target, picked = picked),
         )
 
     private val dressed = GrimaceOutfit()
@@ -109,6 +111,27 @@ class GrimacesScreenshotTest {
     @Test
     fun noFace() = capture("grimaces_aucun_visage") {
         val s = state(GrimaceOutfit(), scanned = FaceScan(1280, 960, emptyList()))
+        GrimaceEditorScreen(s, s.grimaceEditor!!, actions)
+    }
+
+    @Test
+    fun byHand() = capture("grimaces_a_la_main") {
+        val empty = FaceScan(1280, 960, emptyList())
+        val outfit = GrimaceOutfit().toggled(Grimace.MOUSTACHE, GrimaceTarget.ByHand, 0, GrimaceOutfit.handPlacement(empty))
+        val s = state(outfit, scanned = empty, picked = GrimacePick.Free(Grimace.MOUSTACHE))
+        GrimaceEditorScreen(s, s.grimaceEditor!!, actions)
+    }
+
+    @Test
+    fun pickedOnFace() = capture("grimaces_grimace_choisie") {
+        val s = state(dressed, picked = GrimacePick.Worn(1, GrimacePlace.HEAD))
+        GrimaceEditorScreen(s, s.grimaceEditor!!, actions)
+    }
+
+    @Test
+    @Config(fontScale = 1.5f)
+    fun veryBigFont() = capture("grimaces_police_150") {
+        val s = state(dressed)
         GrimaceEditorScreen(s, s.grimaceEditor!!, actions)
     }
 
