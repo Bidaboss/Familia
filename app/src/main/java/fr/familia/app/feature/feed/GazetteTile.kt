@@ -201,7 +201,7 @@ fun GazetteBody(modifier: Modifier = Modifier, content: @Composable ColumnScope.
     Column(modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 12.dp), content = content)
 }
 
-private val BandShadow = Shadow(Color.Black.copy(alpha = 0.30f), Offset(0f, 2f), 6f)
+internal val BandShadow = Shadow(Color.Black.copy(alpha = 0.30f), Offset(0f, 2f), 6f)
 
 /**
  * The thin band of a member's publication (AUDIT-2 of 19/12, maquette gazette-allegee-reponse-FIGE-v2,

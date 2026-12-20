@@ -130,6 +130,16 @@ object Fam {
     /** Image du jour, Défi du mois, the whole trip. */
     val BandBlue = Color(0xFF2F6486)
 
+    /** The round under the dragon of « L'histoire sans fin » in Ma journée. */
+    val BandBluePale = Color(0xFFE3EEF5)
+
+    /** A card that waits for my answer: its 3 dp edge (R2), the box « quelqu'un a écrit avant toi ». */
+    val Waits = Color(0xFFF0A030)
+    val WaitsPale = Color(0xFFFFF1DC)
+
+    /** A hidden sentence of « L'histoire sans fin », drawn as a trait. */
+    val Trait = Color(0xFFE2D6C2)
+
     /** The memories: capsule, Il y a un an, Notre année. */
     val BandGreen = Color(0xFF2F7A4E)
 
