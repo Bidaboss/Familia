@@ -31,6 +31,8 @@ private val SecretLines = listOf(
     SecretLine("🌀", R.string.secrets_admin_roll_title, R.string.secrets_admin_roll_body),
     SecretLine("😴", R.string.secrets_admin_snore_title, R.string.secrets_admin_snore_body),
     SecretLine("🎂", R.string.secrets_admin_cake_title, R.string.secrets_admin_cake_body),
+    // Lancer une photo au téléphone d'à côté (PRODUIT-10).
+    SecretLine("🎩", R.string.secrets_admin_throw_title, R.string.secrets_admin_throw_body),
 )
 
 /**
