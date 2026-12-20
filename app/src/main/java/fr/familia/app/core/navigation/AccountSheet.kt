@@ -110,7 +110,7 @@ fun AccountButton(member: Member, onClick: () -> Unit) {
     val update = LocalUpdateOffer.current
     // While the update downloads in the background, a green ring that fills up takes the place of the dot (C bis).
     val updater = LocalInAppUpdater.current
-    val downloading = (updater?.step as? UpdateStep.Downloading)?.takeIf { updater?.inBackground == true }
+    val downloading = (updater?.step as? UpdateStep.Downloading)?.takeIf { updater?.inBackground == true && !updater.silent }
     val label = when {
         downloading != null -> stringResource(R.string.account_open_downloading)
         update != null -> stringResource(R.string.account_open_update)

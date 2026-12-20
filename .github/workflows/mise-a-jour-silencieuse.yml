@@ -1,0 +1,92 @@
+name: Mise à jour silencieuse
+
+# Checks on real Android emulators (12, 14 and 15) that Familia updates itself without any dialog
+# (CADRAGE-1, 20/12). Two debug APKs differ only by their version number; the first is installed
+# by adb (like an APK opened from the phone: Familia is not its « installer of record »), the
+# second is installed by the app itself, the way it does in the background (silent = true). The
+# check passes only if the new version is installed and Android asked nothing. Runs on a pull request
+# that touches the update, and by hand from the Actions tab. Nothing of the family is touched.
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "app/src/main/java/fr/familia/app/feature/update/**"
+      - "app/src/main/AndroidManifest.xml"
+      - "app/src/debug/**"
+      - "scripts/verifier-mise-a-jour-silencieuse.sh"
+      - ".github/workflows/mise-a-jour-silencieuse.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build two versions
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+
+      # Same throwaway debug key for both (one machine): the second can update the first.
+      - name: Build version 1000 then 1001
+        run: |
+          mkdir -p apks
+          scripts/gradle-reessai.sh assembleDebug -PfamiliaVersionCode=1000 -PfamiliaVersionName=silence-1000
+          cp app/build/outputs/apk/debug/*.apk apks/v1000.apk
+          scripts/gradle-reessai.sh assembleDebug -PfamiliaVersionCode=1001 -PfamiliaVersionName=silence-1001
+          cp app/build/outputs/apk/debug/*.apk apks/v1001.apk
+          ls -l apks
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: silence-apks
+          path: apks/*.apk
+          retention-days: 1
+
+  emulator:
+    name: Android API ${{ matrix.api }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [31, 34, 35]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: silence-apks
+          path: apks
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Update by itself, without a dialog
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: bash scripts/verifier-mise-a-jour-silencieuse.sh ${{ matrix.api }}

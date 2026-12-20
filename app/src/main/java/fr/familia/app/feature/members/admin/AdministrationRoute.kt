@@ -18,6 +18,12 @@ import fr.familia.app.core.model.newCount
 import fr.familia.app.core.share.hasInstallLink
 import fr.familia.app.core.share.shareApp
 import fr.familia.app.core.viewas.LocalViewAs
+import fr.familia.app.core.family.FamilyAccess
+import fr.familia.app.core.family.allFamilies
+import fr.familia.app.core.family.allFamiliesCrashes
+import fr.familia.app.core.family.allFamiliesFeedback
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.res.stringResource
@@ -26,6 +32,9 @@ import fr.familia.app.core.ui.LocalSay
 import fr.familia.app.feature.secrets.ShakeShowChoice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import java.text.Collator
@@ -73,11 +82,11 @@ fun AdministrationRoute(
         .filter { it.id != currentMember.id }
         .sortedWith(compareBy(Collator.getInstance(Locale.FRENCH)) { it.firstName })
     val context = LocalContext.current
-    val feedbacks = remember(container) { container?.feedbackRepository?.observeAll()?.catch { emit(emptyList()) } ?: flowOf(emptyList()) }
+    val feedbacks = remember(container) { container?.allFamiliesFeedback()?.observeAll()?.catch { emit(emptyList()) } ?: flowOf(emptyList()) }
     val feedback by feedbacks.collectAsStateWithLifecycle(initialValue = emptyList())
     // Each kind still there is to look at: « Marquer comme réglé » removes it.
     val crashKinds = remember(container) {
-        container?.crashRepository?.observeAll()?.map { crashGroups(it).size }?.catch { emit(0) } ?: flowOf(0)
+        container?.allFamiliesCrashes()?.observeAll()?.map { crashGroups(it).size }?.catch { emit(0) } ?: flowOf(0)
     }
     val crashCount by crashKinds.collectAsStateWithLifecycle(initialValue = 0)
     AdministrationScreen(
@@ -137,7 +146,14 @@ private fun appVersionsCard(container: AppContainer?, family: Family?): (@Compos
         val seen by seenFlow.collectAsStateWithLifecycle(initialValue = emptyList())
         val configFlow = remember(container) { container.appConfigRepository?.observeAppConfig()?.catch { } ?: flowOf(null) }
         val config by configFlow.collectAsStateWithLifecycle(initialValue = null)
-        AppVersionsSection(family, appVersionRows(family.members, seen, config?.latestVersionCode))
+        // Plusieurs familles (l'admin, 20/12): every family at once, without changing family.
+        val allFlow = remember(container) { allFamilyVersions(container) }
+        val all by allFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+        if (all.size > 1) {
+            AllAppVersionsSection(allAppVersionRows(all, config?.latestVersionCode))
+        } else {
+            AppVersionsSection(family, appVersionRows(family.members, seen, config?.latestVersionCode))
+        }
     }
 }
 
@@ -156,6 +172,21 @@ private fun shakeShowCard(container: AppContainer?): (@Composable () -> Unit)? {
             }
         }
     }
+}
+
+/** Each family's members and versions, live; empty with one family only (the open one shows as before). */
+@OptIn(ExperimentalCoroutinesApi::class)
+private fun allFamilyVersions(container: AppContainer): Flow<List<FamilyVersions>> =
+    flow { emit(allFamilies(container)) }.flatMapLatest { families ->
+        if (families.size <= 1) flowOf(emptyList()) else combine(families.map(::familyVersions)) { it.filterNotNull() }
+    }.catch { emit(emptyList()) }
+
+/** One family; null when it cannot be read, so the others still show. */
+private fun familyVersions(access: FamilyAccess): Flow<FamilyVersions?> {
+    val members = access.container.memberRepository ?: return flowOf(null)
+    val versions = access.container.appVersionRepository?.observeAll()?.catch { emit(emptyList()) } ?: flowOf(emptyList())
+    val read: Flow<FamilyVersions?> = combine(members.observeFamily(), versions) { family, seen -> FamilyVersions(access.tag.name, family, seen) }
+    return read.catch { emit(null) }
 }
 
 /** « Liens d'agenda »: cut an adult's calendar link. */
