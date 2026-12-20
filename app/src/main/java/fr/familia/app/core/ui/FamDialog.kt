@@ -3,18 +3,21 @@ package fr.familia.app.core.ui
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
+import fr.familia.app.core.theme.Fam
 
 /**
  * The window that asks before an action (audit design du 17/12, AUDIT-2), the same in every module:
@@ -22,7 +25,8 @@ import fr.familia.app.R
  * [confirm], both 56 dp high. [confirm] names the action (« Supprimer la photo », « Quitter sans
  * enregistrer »), never « OK », « Oui » or « Confirmer » alone; with [danger] it is red, always for
  * a deletion. [dismiss] null: a single button (a reminder that only says « Continuer »). [content]
- * goes under the body (a field, a choice) when the window needs one.
+ * goes under the body (a field, a choice) when the window needs one. [filled]: [confirm] filled in
+ * terracotta, for an action that cannot be undone and is not a deletion (« Dévoiler » a story).
  */
 @Composable
 fun FamConfirmDialog(
@@ -34,6 +38,7 @@ fun FamConfirmDialog(
     dismiss: String? = stringResource(R.string.action_cancel),
     danger: Boolean = false,
     confirmEnabled: Boolean = true,
+    filled: Boolean = false,
     content: (@Composable () -> Unit)? = null,
 ) {
     AlertDialog(
@@ -52,7 +57,7 @@ fun FamConfirmDialog(
             body != null -> { { Text(body) } }
             else -> null
         },
-        confirmButton = { FamDialogButton(confirm, onConfirm, danger = danger, enabled = confirmEnabled, strong = true) },
+        confirmButton = { FamDialogButton(confirm, onConfirm, danger = danger, enabled = confirmEnabled, strong = true, filled = filled && !danger) },
         dismissButton = dismiss?.let { { FamDialogButton(it, onDismiss) } },
     )
 }
@@ -69,7 +74,20 @@ fun FamDialogButton(
     danger: Boolean = false,
     enabled: Boolean = true,
     strong: Boolean = false,
+    /** Filled in terracotta, white words (see [FamConfirmDialog]). */
+    filled: Boolean = false,
 ) {
+    if (filled) {
+        Button(
+            onClick = onClick,
+            enabled = enabled,
+            colors = ButtonDefaults.buttonColors(containerColor = Fam.Accent, contentColor = Color.White, disabledContainerColor = Fam.Sand, disabledContentColor = Fam.InkSoft),
+            modifier = modifier.heightIn(min = 56.dp),
+        ) {
+            Text(text, fontWeight = FontWeight.Bold)
+        }
+        return
+    }
     TextButton(
         onClick = onClick,
         enabled = enabled,
