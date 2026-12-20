@@ -17,8 +17,9 @@ data class BringRow(
     val item: BringItem,
     /** I bring it: I took it, or I am among those of a line « plusieurs possibles ». */
     val isMine: Boolean,
-    /** « Libérer » a line someone else took: its author, the parent of the child who took it, or one who manages the event. */
+    /** « Je ne l’apporte plus »: only whoever took it, or the adult who took it for their child (l'admin, 19/12). */
     val canRelease: Boolean,
+    /** Its author or one who manages the event retires it, only while nobody took it (l'admin, 19/12). */
     val canDelete: Boolean,
 )
 
@@ -52,8 +53,8 @@ fun bringRows(items: List<BringItem>, meId: String, canManage: Boolean, careIds:
         BringRow(
             item = item,
             isMine = mine,
-            canRelease = item.takerId != null && (mine || item.takerId in careIds || item.authorId == meId || canManage),
-            canDelete = item.authorId == meId || canManage,
+            canRelease = item.takerId != null && (mine || item.takerId in careIds),
+            canDelete = (item.authorId == meId || canManage) && !item.isTaken,
         )
     }
 
@@ -75,6 +76,19 @@ fun bringCareChildren(me: Member, family: Family, rsvps: List<Rsvp>): List<Membe
 /** The first names of those who bring [item], « Jules, Lou »: [names] knows the family, the line knows its single taker. */
 fun bringTakerNames(item: BringItem, names: Map<String, String>): String =
     if (item.many) item.takerIds.mapNotNull { names[it] }.joinToString(", ") else item.takerName ?: item.takerId?.let { names[it] }.orEmpty()
+
+/** I (or a child I answer for) bring something on the list: I answered it. */
+fun bringsSomething(items: List<BringItem>, meId: String, careIds: Set<String> = emptySet()): Boolean =
+    items.any { item -> item.takers.any { it == meId || it in careIds } }
+
+/**
+ * « Non concernés : Jules, Lou » under the list (19/12): those who said it, me apart (I read my own
+ * line), and never one who brings something after all.
+ */
+fun bringOutNames(outIds: Set<String>, items: List<BringItem>, meId: String, names: Map<String, String>): List<String> {
+    val bringing = items.flatMap { it.takers }.toSet()
+    return outIds.filter { it != meId && it !in bringing }.mapNotNull { names[it]?.takeIf { n -> n.isNotBlank() } }.sorted()
+}
 
 /** The last lines of the card before « Voir les n autres » (spec: 5 lines at most). */
 const val BRING_CARD_LINES = 5

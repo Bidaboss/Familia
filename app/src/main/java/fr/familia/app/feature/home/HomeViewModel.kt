@@ -2,6 +2,7 @@ package fr.familia.app.feature.home
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import fr.familia.app.core.data.BringRepository
 import fr.familia.app.core.data.EventRepository
 import fr.familia.app.core.data.MemberRepository
 import fr.familia.app.core.data.PollRepository
@@ -52,6 +53,8 @@ class HomeViewModel(
     /** Null while the polls module is off: no block « Sondages ». */
     private val polls: PollRepository? = null,
     private val clock: () -> Instant = Instant::now,
+    /** « À apporter » (19/12): the lists I have not answered join « Ma journée ». */
+    private val bring: BringRepository? = null,
 ) : ViewModel() {
 
     /** Read once and shared by the cards, so no card adds its own listener on the family. */
@@ -66,12 +69,15 @@ class HomeViewModel(
             } else {
                 // Only the weeks the home screen shows, and only my own answers (lectures Firestore).
                 val window = events.observeBetween(day, day.plusDays(HomeWindow.TODO_DAYS))
+                val answersFlow = myAnswers(window)
                 combine(
                     shared,
                     window,
-                    myAnswers(window),
+                    answersFlow,
                     combine(followedTrips(shared, day), openPolls()) { t, p -> t to p },
-                ) { fam, list, answers, extras ->
+                    // Firestore shares one listener between identical queries: the window is read once.
+                    bringLists(shared, window, answersFlow, day),
+                ) { fam, list, answers, extras, lists ->
                     val me = fam.members.firstOrNull { it.id == currentMemberId }
                     if (me == null) {
                         HomeUiState.Ready(day)
@@ -79,7 +85,7 @@ class HomeViewModel(
                         val (asked, votes) = extras.second
                         val now = clock()
                         val toVote = pollsToVote(me, asked, votes, now, day)
-                        homeState(me, fam, day, list, answers, extras.first, toVote, pollsVoted(me, asked, votes, now), pollsOn = polls != null)
+                        homeState(me, fam, day, list, answers, extras.first, toVote, pollsVoted(me, asked, votes, now), pollsOn = polls != null, bring = lists)
                     }
                 }.catch { e ->
                     if (e is CancellationException) throw e
@@ -104,6 +110,41 @@ class HomeViewModel(
             }
             combine(arrivals, family) { found, fam -> homeTrips(list, found, fam, day) }
         }
+    }
+
+    /**
+     * The lists « À apporter » of the events I come or may come to (19/12): their lines and who said
+     * « Non concerné », two small listeners per such event. Read again only when those events change.
+     */
+    private fun bringLists(
+        family: Flow<Family>,
+        window: Flow<List<Event>>,
+        answers: Flow<Map<String, List<Rsvp>>>,
+        day: LocalDate,
+    ): Flow<Map<String, HomeBring>> {
+        val repo = bring ?: return flowOf(emptyMap())
+        // Only the events that have a list (bringLists, one small query): no listener on the others.
+        val withList = bonus(repo.observeLists(day).map { lists -> lists.map { it.eventId }.toSet() }, emptySet())
+        val ids = combine(family, window, answers, withList) { fam, list, mine, listed ->
+            val me = fam.members.firstOrNull { it.id == currentMemberId } ?: return@combine emptyList()
+            bringCandidates(me, fam, list, mine, day).map { it.id }.filter { it in listed }
+        }.distinctUntilChanged()
+        return ids.flatMapLatest { list ->
+            if (list.isEmpty()) {
+                flowOf(emptyMap())
+            } else {
+                combine(
+                    list.map { id ->
+                        // « Non concerné » unreadable (rules not published yet): the list still waits for me.
+                        val out = repo.observeOut(id).catch { e ->
+                            if (e is CancellationException) throw e
+                            emit(emptySet())
+                        }
+                        bonus(combine(repo.observe(id), out) { items, said -> id to HomeBring(items, said) }, id to HomeBring(emptyList(), emptySet()))
+                    },
+                ) { it.toMap() }
+            }
+        }.onStart { emit(emptyMap()) }
     }
 
     /** The open polls that ask me, with their votes: one listener per such poll, a handful at most. */

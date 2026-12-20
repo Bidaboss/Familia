@@ -166,7 +166,7 @@ La photo vient d'Unsplash la première fois (il faut Internet), puis elle reste 
 
 1. Avec un thème photo, ouvre l'onglet Famille. **Attendu :** la photo du thème en bandeau en haut (environ 230 dp), le titre « Famille » en blanc dessus, puis la liste dans une carte blanche aux coins hauts arrondis qui chevauche le bas de la photo.
 2. Fais défiler la liste. **Attendu :** le bandeau remonte avec le contenu, et le titre redevient foncé quand la barre de titre se colore.
-3. Ouvre Tout Familia (le rond du milieu). **Attendu :** le même bandeau derrière « Tout Familia », titre blanc, qui remonte quand on fait défiler les modules.
+3. Ouvre Tout Familia (le rond du milieu). **Attendu :** depuis la feuille v2 (19/12), une feuille crème par-dessus l'onglet, la photo reste derrière le voile (voir « Tout Familia en feuille »).
 4. Avec Contraste fort, ou le module Thèmes éteint : ni bandeau ni carte blanche, l'écran d'avant.
 
 ## Réglages > Thème : galerie, étendue de la photo, crédits (récit 113, PR 3)
@@ -716,7 +716,7 @@ Seule présentation depuis DESIGN-29 / PRODUIT-131 : l'interrupteur « Nouvelle 
 3. Un jour avec 2 événements ou plus. **Attendu :** un petit rond avec le nombre en haut à droite de la case. TalkBack lit « Mercredi 18, 2 événements ».
 4. Un événement auquel tu n'as pas répondu. **Attendu :** une carte dans « À faire » avec « J'y vais » et « Non ». Touche « J'y vais » : la carte disparaît, et l'événement te compte parmi ceux qui viennent.
 5. Touche « + ». **Attendu :** Un événement, Une photo, Une actualité, Une envie (2 × 2), Un coup de main sur toute la largeur, puis Annuler. « Une photo » ouvre le choix de l'album ; les autres choix ouvrent leur formulaire. Voyages et albums d'événements éteints : « Une photo » disparaît et « Un coup de main » rejoint la grille.
-6. Touche « Tout Familia ». **Attendu :** « Chercher un module », puis les modules en ronds sous S'organiser, Se faire plaisir et Se souvenir. Défis et Albums y sont quand leur module est allumé. Tape « ou je » : seul « Où je suis » reste.
+6. Touche « Tout Familia ». **Attendu :** la feuille, la loupe en haut à droite, puis les modules en ronds sous S'organiser, Se faire plaisir et Se souvenir.
 7. Onglet **Famille**. **Attendu :** « Nous N, en M foyers », une carte de couleur par foyer avec tous ses membres, puis « Nos trésors ». Deux prénoms qui commencent par la même lettre ont deux lettres dans leur pastille.
 8. Onglet **Planning**. **Attendu :** « Semaine » d'abord, la frise du lundi au dimanche, les flèches changent de semaine, « Aujourd'hui » revient à cette semaine. Sous un événement avec des « oui » : les petites pastilles de ceux qui viennent (6 au plus, puis « +N »).
 9. En Classique clair, regarde le fond. **Attendu :** de petits pépins discrets ; en Contraste fort, aucun motif. L'onglet allumé est dans une pilule jaune.
@@ -1534,10 +1534,23 @@ Un téléphone avec l'appli d'avant, puis « APK de publication » lancé pour u
 8. Ouvre un événement existant, puis Modifier. **Attendu :** « Modifier l'événement », le bouton « Enregistrer » en bas, et « Supprimer l'événement » tout en bas de la page, en rouge pâle. Pour une série, « Enregistrer » demande toujours « Cette fois seulement » ou « Celle-ci et les suivantes ».
 9. Avec le texte à 130 % puis au maximum : les pilules vont à la ligne, rien n'est coupé. TalkBack lit les titres de tuile comme des en-têtes, et les pilules et les ronds comme des boutons radio.
 
+## Tout Familia en feuille (feuille v2, DESIGN-1 et DESIGN-2 du 19/12)
+
+1. Sur l'Accueil, touche le rond noir du milieu. **Attendu :** une feuille crème monte (environ 0,3 s) au-dessus de la barre du bas, qui reste visible ; le reste de l'écran passe sous un voile sombre. Le rond affiche une croix. En haut : une poignée, « Tout Familia » et une loupe ronde. Puis trois panneaux beiges : S'organiser (Planning, Sondages), Se faire plaisir (Cadeaux, Voyages, Recettes, Défis), Se souvenir (Albums, Capsule, Qui est-ce ?), 4 par ligne, le nom sous chaque rond. « Qui est-ce ? » tient sur 2 lignes au pire (« Qui » puis « est-ce ? »), jamais « est- » seul.
+2. Appuie sur Voyages sans lâcher. **Attendu :** un fond un peu plus sombre aux coins arrondis derrière toute la tuile, rien ne bouge. Lâche : la feuille se ferme et Voyages s'ouvre.
+3. Rouvre la feuille et ferme-la de 4 façons, une à la fois : la croix du rond ; toucher le voile (en haut de l'écran) ; glisser la feuille vers le bas ; le geste Retour (la feuille rétrécit en suivant le doigt, puis se ferme ; si tu relâches le geste sans aller au bout, elle reprend sa place). **Attendu :** chaque fois la feuille descend (0,2 s), la croix redevient le rond à points, l'écran d'avant est intact.
+4. Feuille ouverte, touche l'onglet Famille. **Attendu :** la feuille se ferme et Famille s'ouvre.
+5. Touche la loupe. **Attendu :** le champ « Chercher un module » remplace le titre, le clavier s'ouvre et la feuille remonte au-dessus. Tape « ca » : restent Cadeaux et Capsule, le panneau S'organiser disparaît. Tape « zzz » : « Aucun module ne porte ce nom. ». Touche la croix à droite du champ : la recherche se vide et le titre revient.
+6. Téléphone en police 130 % (Réglages › Affichage › Taille de la police). **Attendu :** la feuille prend toute la hauteur sous l'heure, 3 modules par ligne, ronds plus grands, on fait défiler. À 200 % : une ligne par module (rond, nom, pastille jaune à droite).
+7. Animations supprimées (Accessibilité › Supprimer les animations). **Attendu :** la feuille apparaît et disparaît en fondu court, sans glisser.
+8. Contraste fort. **Attendu :** feuille blanche, panneaux bordés de noir, texte noir.
+9. TalkBack : rond fermé « Tout Familia » (« Tout Familia, 5 nouveautés » s'il y en a), rond ouvert « Fermer Tout Familia », à l'ouverture « Tout Familia », chaque tuile « Sondages, 2 nouveautés ».
+10. Tablette. **Attendu :** la feuille garde au plus 640 dp de large, centrée.
+
 ## Barre du bas : Tout Familia au centre, Planning en page (récit 82, DESIGN-55)
 
 1. Ouvre Familia. **Attendu :** la barre affiche Accueil, Cadeaux, un rond noir au centre (légèrement au-dessus de la barre, avec un anneau clair et la pastille jaune s'il y a des nouveautés), Entraide et Famille. Il n'y a plus d'onglet Planning, ni la barre noire « Tout Familia » au-dessus des onglets.
-2. Touche le rond noir : « Tout Familia » s'ouvre, avec Planning en tête.
+2. Touche le rond noir : la feuille « Tout Familia » s'ouvre, avec Planning en tête.
 3. Sur l'Accueil, touche « Tout le planning ». **Attendu :** le Planning s'ouvre comme une page, avec un rond Retour à gauche du titre, « + Ajouter » en bas et la carte Sondages. Dans la barre, Accueil reste allumé.
 4. Touche le rond Retour, puis refais l'étape 3 et utilise le retour d'Android : les deux ramènent à l'Accueil.
 5. Touche une notification d'événement ou d'un sondage : l'événement ou le Planning s'ouvre comme avant.

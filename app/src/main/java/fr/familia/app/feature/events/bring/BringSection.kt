@@ -77,6 +77,7 @@ fun BringSection(
         onJoin = viewModel::join,
         onLeave = viewModel::leave,
         onDelete = viewModel::delete,
+        onSetOut = viewModel::setOut,
         onDismissError = viewModel::dismissError,
         recipePicker = if (onOpenRecipe != null) recipePicker(container) else null,
         onOpenRecipe = onOpenRecipe,
@@ -104,6 +105,8 @@ fun BringContent(
     onLeave: (itemId: String, forId: String) -> Unit,
     onDelete: (String) -> Unit,
     onDismissError: () -> Unit,
+    /** « Non concerné » (19/12); null: not offered (previews). */
+    onSetOut: ((Boolean) -> Unit)? = null,
     /** « Joindre une recette »: shows the picker, which gives back the recipe's id and title. */
     recipePicker: (@Composable (onPick: (id: String, title: String) -> Unit, onDismiss: () -> Unit) -> Unit)? = null,
     /** « Voir la recette » on a line that has one. */
@@ -146,7 +149,9 @@ fun BringContent(
                 add = { label, take, many ->
                     onAdd(label, take, recipeId, many).also { added -> if (added) recipeId = null }
                 },
+                setOut = onSetOut,
             ),
+            outIds = state.outIds,
             careChildren = careChildren,
             onOpenRecipe = onOpenRecipe,
             onDelete = { row -> deleting = row.item.id },
