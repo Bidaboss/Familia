@@ -86,6 +86,8 @@ fun PostEditSheet(
     withTale: Boolean = false,
     /** « Ajouter des grimaces » on a photo of an album (l'admin, 20/12): [sharedPhotos] holds its local copy. */
     fromAlbum: Boolean = false,
+    /** The file of that photo of the album in Storage (DEV-1). */
+    albumPhotoPath: String? = null,
 ) {
     val app = LocalContext.current.applicationContext
     val online = (app as? FamiliaApplication)?.networkMonitor?.isOnline ?: flowOf(true)
@@ -111,6 +113,7 @@ fun PostEditSheet(
                     // The grimaces on the photos (récit 160): a new publication, where publishing is possible.
                     grimaces = container?.gazettePostRepository?.takeIf { container !is ViewAsContainer && postId == null }?.let { AndroidGrimaceStudio(app) },
                     fromAlbum = fromAlbum && postId == null,
+                    albumPhotoPath = albumPhotoPath?.takeIf { fromAlbum && postId == null },
                 )
             }
         },

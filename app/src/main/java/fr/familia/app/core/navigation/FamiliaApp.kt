@@ -737,6 +737,7 @@ fun FamiliaApp(
         var sheetVideos by rememberSaveable { mutableStateOf(emptyList<String>()) }
         // « Ajouter des grimaces » on a photo of an album (l'admin, 20/12): its local copy in sheetPhotos.
         var sheetFromAlbum by rememberSaveable { mutableStateOf(false) }
+        var sheetAlbumPath by rememberSaveable { mutableStateOf<String?>(null) }
         val grimacesContext = LocalContext.current.applicationContext
         val photoUnreadable = stringResource(R.string.album_grimaces_unreadable)
         val addGrimaces: ((String) -> Unit)? = if (viewingAs || container?.photoStorage == null) {
@@ -752,6 +753,7 @@ fun FamiliaApp(
                         sheetPhotos = listOf(local)
                         sheetVideos = emptyList()
                         sheetFromAlbum = true
+                        sheetAlbumPath = path
                         postSheet = PostSheetNew
                     }
                 }
@@ -775,6 +777,7 @@ fun FamiliaApp(
                     sheetPhotos = emptyList()
                     sheetVideos = emptyList()
                     sheetFromAlbum = false
+                    sheetAlbumPath = null
                 },
                 // « Partager … » of the défi of the month (récit 35 ter): its chip on from the start.
                 withDefi = which == PostSheetDefi,
@@ -785,6 +788,7 @@ fun FamiliaApp(
                 sharedPhotos = sheetPhotos,
                 sharedVideos = sheetVideos,
                 fromAlbum = sheetFromAlbum,
+                albumPhotoPath = sheetAlbumPath,
             )
         }
         if (accountOpen) {

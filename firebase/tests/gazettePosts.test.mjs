@@ -99,6 +99,15 @@ describe('« 📅 Événement » (Albums v2, Q1)', () => {
     await assertFails(updateDoc(ref(db, 'p5'), { gazetteOnly: ['a1'], editedAt: serverTimestamp() }));
   });
 
+  test('DEV-1: each copy names the file of its original, with grimaceFrom the same files', async () => {
+    const db = as(env, ADULT);
+    const links = { gazetteOnly: ['a2'], grimaceOf: { a2: 'events/e1/x/3.jpg' }, grimaceFrom: ['events/e1/x/3.jpg'] };
+    await assertSucceeds(setDoc(ref(db, 'p1'), post(ADULT, links)));
+    await assertFails(setDoc(ref(db, 'p2'), post(ADULT, { ...links, grimaceFrom: ['events/e1/x/4.jpg'] })));
+    await assertFails(setDoc(ref(db, 'p3'), post(ADULT, { gazetteOnly: ['a2'], grimaceOf: { a2: 'events/e1/x/3.jpg' } })));
+    await assertFails(setDoc(ref(db, 'p4'), post(ADULT, { ...links, grimaceOf: { a1: 'events/e1/x/3.jpg' } })));
+  });
+
   test('chosen at the publication only: never added nor changed, the text still changes once the event is gone', async () => {
     await stored(post(ADULT));
     await assertFails(updateDoc(ref(as(env, ADULT)), { eventId: 'e1', editedAt: serverTimestamp() }));

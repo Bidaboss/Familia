@@ -6,7 +6,7 @@ import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import {
   addLine, albumAccess, albumRecordLine, keyOfLine, momentsKey, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums,
-  parseAlbumKey, postLines, refreshAlbum, isWhoIsItRevealed, removeLinesOf, removePostPhoto, revealWhoIsItIfDue, sendBackMovedPhotos, whoIsItLine,
+  parseAlbumKey, postLines, refreshAlbum, isWhoIsItRevealed, removeGrimaceCopies, removeLinesOf, removePostPhoto, revealWhoIsItIfDue, sendBackMovedPhotos, whoIsItLine,
   wholeFamily,
 } from '../src/albumIndex';
 
@@ -319,5 +319,32 @@ describe('a photo of Moments removed from Albums (Q4)', () => {
     await db.doc('gazettePosts/p1').set({ authorId: 'lou', text: 'Belle journée', photoIds: ['a'] });
     assert.equal(await removePostPhoto(db, async () => {}, line('a')), 'photo');
     assert.deepEqual((await db.doc('gazettePosts/p1').get()).data(), { authorId: 'lou', text: 'Belle journée', photoIds: [] });
+  });
+
+  test('DEV-1: an original leaves its album, its copies with grimaces leave the gazette', async () => {
+    const removed: string[][] = [];
+    const remove = async (paths: string[]) => { removed.push(paths); };
+    const album = 'events/e1/sam/3.jpg';
+    // The original and its copy in the same publication, and a copy of a photo of an album in another.
+    await db.doc('gazettePosts/p1').set({
+      authorId: 'lou', text: 'Au parc', photoIds: ['a', 'g', 'h'], gazetteOnly: ['g', 'h'],
+      grimaceOf: { g: 'gazettePosts/lou/p1/a.jpg', h: album }, grimaceFrom: ['gazettePosts/lou/p1/a.jpg', album],
+    });
+    await db.doc('gazettePosts/p2').set({ authorId: 'ana', text: '', photoIds: ['k'], gazetteOnly: ['k'], grimaceOf: { k: album }, grimaceFrom: [album] });
+    assert.equal(await removeGrimaceCopies(db, remove, 'gazettePosts/lou/p1/a.jpg'), 1);
+    const p1 = (await db.doc('gazettePosts/p1').get()).data();
+    assert.deepEqual([p1?.photoIds, p1?.gazetteOnly, p1?.grimaceOf, p1?.grimaceFrom], [['a', 'h'], ['h'], { h: album }, [album]]);
+    assert.deepEqual(removed, [['gazettePosts/lou/p1/g.jpg', 'gazettePosts/lou/p1/g-thumb.jpg']]);
+    // The photo of the album goes: its copies go everywhere; p2, left empty, goes (its trigger takes its files).
+    assert.equal(await removeGrimaceCopies(db, remove, album), 2);
+    const after = (await db.doc('gazettePosts/p1').get()).data();
+    assert.deepEqual(after?.photoIds, ['a']);
+    assert.equal('grimaceOf' in (after ?? {}), false);
+    assert.equal('gazetteOnly' in (after ?? {}), false);
+    assert.equal((await db.doc('gazettePosts/p2').get()).exists, false);
+    assert.equal(removed.length, 2);
+    // Nothing named, or nothing made of it: nothing.
+    assert.equal(await removeGrimaceCopies(db, remove, ''), 0);
+    assert.equal(await removeGrimaceCopies(db, remove, 'events/e1/sam/9.jpg'), 0);
   });
 });
