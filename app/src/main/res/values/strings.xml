@@ -3073,6 +3073,19 @@
     <string name="theme_lavender">Lavande</string>
     <string name="theme_coast">Côte sauvage</string>
     <string name="theme_contrast">Contraste fort</string>
+    <!-- Thèmes spéciaux (DESIGN-3, 20/12) -->
+    <string name="theme_specials_title">Thèmes spéciaux</string>
+    <string name="theme_photos_title">Photos</string>
+    <string name="theme_animals">Animaux</string>
+    <string name="theme_animal_title">L’animal</string>
+    <string name="theme_animal_fox">Renard</string>
+    <string name="theme_animal_red_panda">Panda roux</string>
+    <string name="theme_animal_otter">Loutre</string>
+    <string name="theme_animal_snow_fox">Renard des neiges</string>
+    <string name="theme_pirate">Piraterie</string>
+    <string name="theme_greeting_animals">Coucou %1$s 🐾</string>
+    <string name="theme_greeting_pirate">Ohé, %1$s</string>
+    <string name="theme_calm_pirate">Mer calme : rien à l’horizon.</string>
     <string name="theme_contrast_help">Fond uni, sans photo, textes plus marqués. Pour mieux lire.</string>
     <string name="appearance_extent_title">Étendue de la photo</string>
     <string name="appearance_extent_full">Tout l’écran</string>

@@ -14,6 +14,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -24,6 +25,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -69,9 +71,24 @@ object ThemePhotos {
         FamiliaThemeId.Coast to ThemePhoto("yfQRbv7oYCg", "photo-1500828131278-8de6878641b8", "José Duarte"),
     )
 
+    /**
+     * The Unsplash photos under the pictures of the special themes (SOURCES.md): their picture is in the
+     * app (ThemePicture), never downloaded, but their author is credited all the same (règle 19).
+     */
+    private val specials: Map<FamiliaThemeId, ThemePhoto> = mapOf(
+        FamiliaThemeId.AnimalFox to ThemePhoto("tIfrzHxhPYQ", "photo-1516934024742-b461fba47600", "Sunguk Kim"),
+        FamiliaThemeId.AnimalRedPanda to ThemePhoto("OApeDBma_zY", "photo-1542880941-1abfea46bba6", "Julien Mussard"),
+        FamiliaThemeId.AnimalOtter to ThemePhoto("f4eIym3dD1U", "photo-1708273434243-06393bf41ec5", "Jakub Neskora"),
+        FamiliaThemeId.AnimalSnowFox to ThemePhoto("L6_MQVHz3Eg", "photo-1639182946622-7de9d7efa6b4", "Jeremy Hynes"),
+        FamiliaThemeId.Pirate to ThemePhoto("6NjswWHgQoY", "photo-1625509976131-86d1ba268e09", "Raimond Klavins"),
+    )
+
     fun url(theme: FamiliaThemeId): String? = photos[theme]?.url
 
-    fun credit(theme: FamiliaThemeId): ThemePhoto? = photos[theme]
+    fun credit(theme: FamiliaThemeId): ThemePhoto? = photos[theme] ?: specials[theme]
+
+    /** The themes credited in « Crédits des photos », in the order of Réglages > Thème. */
+    val credited: List<FamiliaThemeId> get() = FamiliaThemeId.entries.filter { it in photos || it in specials }
 
     /** Every photo, for [prefetchThemePhotos]. */
     val urls: List<String> get() = photos.values.map { it.url }
@@ -94,16 +111,62 @@ fun prefetchThemePhotos(context: android.content.Context) {
     }
 }
 
-/** The photo of [theme], cropped to fill, over the gradient of its two colors until it is loaded. */
+/** The photo of [theme] (or the picture of a special theme), cropped to fill, over the gradient of its two colors until it is loaded. */
 @Composable
 fun ThemePhotoImage(theme: FamiliaThemeId, modifier: Modifier = Modifier) {
     val accent = Color(theme.accent ?: return)
     val dark = Color(theme.dark ?: return)
     Box(modifier) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(dark, accent, dark))))
+        // A special theme: its picture is in the app (DESIGN-2, l'admin 19/12), shown at once, offline too.
+        theme.picture?.let { picture -> ThemePicture(picture, Modifier.fillMaxSize()) }
         ThemePhotos.url(theme)?.let { url ->
             AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
+    }
+}
+
+/**
+ * The picture of a special theme, read from the app at about the size shown: a thumbnail of Réglages
+ * never holds the whole 1080 × 2340 picture. Decoded once per size and kept ([SpecialPictures]).
+ */
+@Composable
+private fun ThemePicture(@androidx.annotation.DrawableRes picture: Int, modifier: Modifier) {
+    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    BoxWithConstraints(modifier) {
+        val wanted = with(LocalDensity.current) { maxWidth.toPx() }.toInt()
+        val bitmap = remember(picture, wanted) { SpecialPictures.get(resources, picture, wanted) }
+        if (bitmap != null) {
+            androidx.compose.foundation.Image(bitmap, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        }
+    }
+}
+
+/** The pictures of the special themes already read, by picture and step of size (a few Mo at most). */
+internal object SpecialPictures {
+    private val cache = object : android.util.LruCache<String, androidx.compose.ui.graphics.ImageBitmap>(16 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: androidx.compose.ui.graphics.ImageBitmap) = value.width * value.height * 4
+    }
+
+    /** [picture] read at the largest power of 2 under its 1080 px still at least [wanted] px wide. */
+    fun get(resources: android.content.res.Resources, picture: Int, wanted: Int): androidx.compose.ui.graphics.ImageBitmap? {
+        val sample = sampleFor(PICTURE_WIDTH, wanted)
+        val key = "$picture:$sample"
+        cache.get(key)?.let { return it }
+        val options = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+        val bitmap = android.graphics.BitmapFactory.decodeResource(resources, picture, options) ?: return null
+        return bitmap.asImageBitmap().also { cache.put(key, it) }
+    }
+
+    /** The width of every picture of a special theme (dev-fonds, 1080 × 2340). */
+    private const val PICTURE_WIDTH = 1080
+
+    /** The power of 2 that keeps [width] at least [wanted] wide (1 when nothing is wanted). */
+    fun sampleFor(width: Int, wanted: Int): Int {
+        if (wanted <= 0) return 1
+        var sample = 1
+        while (width / (sample * 2) >= wanted) sample *= 2
+        return sample
     }
 }
 

@@ -1,5 +1,6 @@
 package fr.familia.app.core.theme
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.darkColorScheme
@@ -93,9 +94,18 @@ class FamiliaThemeSpec(
  * The looks of the app. [key] is what the phone keeps. Classic is Argile, while the Thèmes module is
  * off; then the 8 photo themes (A5, DESIGN-159 B: the Unsplash ones at launch), each with its [accent]
  * (« Je viens », the avatar, the counters) and its [dark] (the switch, the chosen day, the central
- * button); and « Contraste fort », chosen apart (règle 18).
+ * button); the special themes (thèmes spéciaux, DESIGN-3 du 20/12), whose picture is in the app
+ * ([picture]) and which add a few colors, a title font and a greeting (SpecialLook); and « Contraste
+ * fort », chosen apart (règle 18).
  */
-enum class FamiliaThemeId(val key: String, @StringRes val labelRes: Int, val accent: Long? = null, val dark: Long? = null) {
+enum class FamiliaThemeId(
+    val key: String,
+    @StringRes val labelRes: Int,
+    val accent: Long? = null,
+    val dark: Long? = null,
+    /** The background of a special theme, 1080 × 2340, in the app itself; null for the Unsplash photos. */
+    @DrawableRes val picture: Int? = null,
+) {
     Classic("classic", R.string.theme_classic),
     Clouds("u_nuages", R.string.theme_clouds, 0xFF6E8FB5, 0xFF2B3A4E),
     Alps("u_alpes", R.string.theme_alps, 0xFF4F8A6B, 0xFF24392F),
@@ -105,15 +115,37 @@ enum class FamiliaThemeId(val key: String, @StringRes val labelRes: Int, val acc
     Lake("u_lac", R.string.theme_lake, 0xFF2F9AA8, 0xFF1C3940),
     Lavender("u_lavande", R.string.theme_lavender, 0xFF8A6BC0, 0xFF33284A),
     Coast("u_cote", R.string.theme_coast, 0xFF3C8FB8, 0xFF1D3848),
+
+    // Thèmes spéciaux. « Animaux » is one theme with four animals to choose from (sous-choix).
+    AnimalFox("s_animaux_renard", R.string.theme_animal_fox, 0xFFEE8A3C, 0xFF3B2416, R.drawable.theme_s_animaux_renard),
+    AnimalRedPanda("s_animaux_panda_roux", R.string.theme_animal_red_panda, 0xFFD4603A, 0xFF2A1611, R.drawable.theme_s_animaux_panda_roux),
+    AnimalOtter("s_animaux_loutre", R.string.theme_animal_otter, 0xFFC79A6B, 0xFF2B2620, R.drawable.theme_s_animaux_loutre),
+    AnimalSnowFox("s_animaux_renard_neige", R.string.theme_animal_snow_fox, 0xFFEE8A3C, 0xFF3B2416, R.drawable.theme_s_animaux_renard_neige),
+    Pirate("s_piraterie", R.string.theme_pirate, 0xFFC9A24A, 0xFF1E1A16, R.drawable.theme_s_piraterie),
+
     HighContrast("contrast", R.string.theme_contrast),
     ;
 
-    /** True for the 8 themes with a photo. */
+    /** True for the themes with a picture behind the Accueil: the photos and the special themes. */
     val isPhoto: Boolean get() = accent != null
 
+    /** True for a special theme (SpecialLook). */
+    val isSpecial: Boolean get() = picture != null
+
+    /** True for one of the four animals of « Animaux ». */
+    val isAnimal: Boolean get() = key.startsWith(ANIMAL_PREFIX)
+
     companion object {
+        private const val ANIMAL_PREFIX = "s_animaux_"
+
         /** The photo themes, in the order of Réglages > Thème. */
-        val photos: List<FamiliaThemeId> = entries.filter { it.isPhoto }
+        val photos: List<FamiliaThemeId> = entries.filter { it.isPhoto && !it.isSpecial }
+
+        /** The four animals of « Animaux », in the order of their row. */
+        val animals: List<FamiliaThemeId> = entries.filter { it.isAnimal }
+
+        /** The special themes, one thumbnail each (« Animaux » once, by its first animal). */
+        val specials: List<FamiliaThemeId> = entries.filter { it.isSpecial && (!it.isAnimal || it == animals.first()) }
     }
 }
 

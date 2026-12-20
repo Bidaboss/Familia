@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.specialDark
 
 /*
  * « Je viens · Peut-être · Non » on one line (AUDIT-3 of 19/12, maquette gazette-allegee-reponse-FIGE-v2,
@@ -171,7 +172,8 @@ fun FamAnswerSegment(
 @Composable
 private fun animatedFill(on: Boolean, track: Boolean = false): Color {
     val rest = if (track) Color.Transparent else Fam.AnswerTrack
-    return animateColorAsState(if (on) Fam.AnswerChosen else rest, tween(150), label = "answer").value
+    // Thèmes spéciaux: only the part chosen takes the dark of the theme; the track and the words stay.
+    return animateColorAsState(if (on) specialDark(Fam.AnswerChosen) else rest, tween(150), label = "answer").value
 }
 
 @Composable
