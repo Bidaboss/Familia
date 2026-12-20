@@ -2,6 +2,8 @@
 <!-- Lancer une photo au téléphone d'à côté (PRODUIT-10, maquette lancer-photo-FIGE-v3). Caché :
      jamais dans Quoi de neuf ni dans les notes de version (consigne de l'admin, 20/12). -->
 <resources>
+    <!-- A : le bouton qui apparaît à la 5e touche. -->
+    <string name="photo_throw_button">Lancer</string>
     <!-- B : celui qui lance, la toute première fois. -->
     <string name="photo_throw_ask_title">Un petit tour de magie</string>
     <string name="photo_throw_ask_body">Pour lancer une photo, Familia cherche les téléphones de la famille juste à côté, ouverts sur Familia. Il ne cherche rien d’autre, et seulement pendant le lancer.</string>
@@ -23,6 +25,15 @@
     <string name="photo_throw_missed_title">La photo n’est pas arrivée</string>
     <string name="photo_throw_missed_body">Rapproche les deux téléphones et réessaie.</string>
     <string name="photo_throw_retry">Réessayer</string>
+    <!-- G : tout le monde, une seule fois, sans dire où ni quoi. -->
+    <string name="photo_throw_welcome_title">Un tour de magie se cache dans Familia</string>
+    <string name="photo_throw_welcome_body">Pour qu’il marche aussi sur ton téléphone, Familia doit pouvoir sentir les téléphones de la famille juste à côté. Android demande ton accord une seule fois. On ne te dit pas où il se cache 😉</string>
+    <!-- Réglages › Apparence. -->
+    <string name="photo_throw_setting_title">Tour de magie</string>
+    <string name="photo_throw_setting_help">Familia sent les téléphones de la famille juste à côté, seulement quand il est ouvert.</string>
+    <!-- Admin › Surprises cachées. -->
+    <string name="secrets_admin_throw_title">5 touches rapides sur une photo ouverte en grand</string>
+    <string name="secrets_admin_throw_body">Le bouton « ✨ Lancer » apparaît : on pousse la photo vers un téléphone de la famille posé à côté et ouvert sur Familia, elle tombe sur son écran. Rien n’est gardé. Toujours visible avec TalkBack. Recevoir les photos se règle dans Apparence.</string>
     <!-- E : chez celui qui reçoit. -->
     <string name="photo_throw_caught_title">%1$s t’a lancé une photo ✨</string>
     <string name="photo_throw_caught_album">Album « %1$s »</string>

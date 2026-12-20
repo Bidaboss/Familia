@@ -76,6 +76,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import fr.familia.app.R
+import fr.familia.app.feature.tales.TalePublishRow
+import fr.familia.app.feature.tales.TaleRowState
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.mention.MentionTextField
 import fr.familia.app.core.model.GazettePost
@@ -138,6 +140,9 @@ fun PostEditScreen(
     onRemovePlace: () -> Unit = {},
     /** « 📊 Faire un sondage »: the sheet becomes the poll, the text kept; null: not offered. */
     onPoll: (() -> Unit)? = null,
+    /** « Commencer une histoire sans fin » or « Écrire la suite » (A, A bis); null: not offered. */
+    taleRow: TaleRowState? = null,
+    onTale: () -> Unit = {},
     /** « Je participe au défi du mois » (récit 35 ter): ticked or not. */
     onToggleDefi: () -> Unit = {},
     /** « Vidéo » (récit 120); null: no video on this phone. */
@@ -180,7 +185,7 @@ fun PostEditScreen(
                     title = stringResource(R.string.gazette_post_missing_title),
                     body = stringResource(R.string.gazette_post_missing_body),
                 )
-                is PostEditUiState.Editing -> Form(state, onText, onAddPhotos, onRemovePhoto, onMentions, onCancelSending, onLocate, onRemovePlace, onPoll, onToggleDefi, videos, onChooseEvent, grimaces)
+                is PostEditUiState.Editing -> Form(state, onText, onAddPhotos, onRemovePhoto, onMentions, onCancelSending, onLocate, onRemovePlace, onPoll, onToggleDefi, videos, onChooseEvent, taleRow, onTale, grimaces)
             }
         }
         editing?.let {
@@ -309,6 +314,8 @@ private fun Form(
     onToggleDefi: () -> Unit,
     videos: PostVideoActions?,
     onChooseEvent: (String?) -> Unit,
+    taleRow: TaleRowState?,
+    onTale: () -> Unit,
     grimaces: GrimaceActions?,
 ) {
     val form = state.form
@@ -456,6 +463,10 @@ private fun Form(
             // « 📊 Faire un sondage »: a new publication only, never once a photo, a video or a place is on it.
             if (state.isNew && onPoll != null && form.photos.isEmpty() && form.videos.isEmpty() && form.place == null && !state.locating) {
                 PublishLinkRow("📊", stringResource(R.string.publish_poll_row), onClick = onPoll)
+            }
+            // « L'histoire sans fin » (A, A bis): under the poll, on the same conditions.
+            if (state.isNew && taleRow != null && form.photos.isEmpty() && form.videos.isEmpty() && form.place == null && !state.locating) {
+                TalePublishRow(taleRow, onClick = onTale)
             }
             // « Je participe au défi du mois » (récit 35 ter): a check box (l'admin, 05/12).
             val offer = state.defiOffer

@@ -175,6 +175,9 @@ interface AppContainer {
 
     /** « Qui est-ce ? » (récit 43). */
     val whoIsItRepository: WhoIsItRepository? get() = null
+
+    /** « L'histoire sans fin » (récit 158): every action through the function « tale ». */
+    val taleRepository: TaleRepository? get() = null
     val souvenirRepository: SouvenirRepository?
     val birthdayCardRepository: BirthdayCardRepository?
     /** « On y va ensemble » (récit 52). */
@@ -345,6 +348,7 @@ class FirebaseAppContainer(
     override val genealogyRepository: GenealogyRepository? by lazy { familyRoot?.let { FirestoreGenealogyRepository(it) } }
 
     override val whoIsItRepository: WhoIsItRepository? by lazy { familyRoot?.let { FirestoreWhoIsItRepository(it) } }
+    override val taleRepository: TaleRepository? by lazy { familyRoot?.let { FirestoreTaleRepository(it, FirebaseFunctions.getInstance(FUNCTIONS_REGION)) } }
 
     override val souvenirRepository: SouvenirRepository? by lazy { familyRoot?.let { FirestoreSouvenirRepository(it) } }
     override val birthdayCardRepository: BirthdayCardRepository? by lazy { familyRoot?.let { FirestoreBirthdayCardRepository(it) } }

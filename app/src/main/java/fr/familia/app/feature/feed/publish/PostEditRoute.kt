@@ -20,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -42,6 +43,11 @@ import fr.familia.app.feature.polls.edit.PollEditUiState
 import fr.familia.app.feature.polls.edit.PollEditViewModel
 import fr.familia.app.feature.polls.rememberPlanned
 import fr.familia.app.core.viewas.ViewAsContainer
+import fr.familia.app.feature.tales.TaleSheetActions
+import fr.familia.app.feature.tales.TaleSheetScreen
+import fr.familia.app.feature.tales.TaleSheetUiState
+import fr.familia.app.feature.tales.TaleSheetViewModel
+import fr.familia.app.feature.tales.rememberTaleRow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 
@@ -68,6 +74,8 @@ fun PostEditSheet(
     sharedPhotos: List<String> = emptyList(),
     /** A video shared from the gallery (AUDIT-4): the new publication opens with it. */
     sharedVideos: List<String> = emptyList(),
+    /** Opened by « Écrire la suite » of the tile or of Ma journée: straight to the story (maquette D). */
+    withTale: Boolean = false,
 ) {
     val app = LocalContext.current.applicationContext
     val online = (app as? FamiliaApplication)?.networkMonitor?.isOnline ?: flowOf(true)
@@ -119,14 +127,35 @@ fun PostEditSheet(
     }
     val pollState = pollViewModel?.uiState?.collectAsStateWithLifecycle()?.value
     val pollEditing = pollState as? PollEditUiState.Editing
+    // « L'histoire sans fin » in the sheet (maquette A to F), like the poll: never in a modification.
+    val taleRepository = container?.taleRepository
+    val taleAllowed = postId == null && taleRepository != null
+    var taleMode by rememberSaveable { mutableStateOf(withTale && taleAllowed) }
+    var taleOpened by rememberSaveable { mutableStateOf(withTale && taleAllowed) }
+    // From the row of Publier: « ‹ Revenir au mot simple » brings the text back.
+    var taleFromRow by rememberSaveable { mutableStateOf(false) }
+    val starters = stringArrayResource(R.array.tale_starters).toList()
+    val taleViewModel: TaleSheetViewModel? = if (taleAllowed && taleOpened) {
+        viewModel(
+            key = "gazetteTale-$opening",
+            factory = viewModelFactory {
+                initializer { TaleSheetViewModel(taleRepository, container?.memberRepository, currentMember.id, starters) }
+            },
+        )
+    } else {
+        null
+    }
+    val taleState = taleViewModel?.uiState?.collectAsStateWithLifecycle()?.value
+    val taleReady = taleState as? TaleSheetUiState.Ready
+    val taleRow = if (taleAllowed) rememberTaleRow(taleRepository, currentMember.id) else null
     // The location permission is asked « pendant l'utilisation de l'appli », only when the member wants it.
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { granted ->
         if (granted.values.any { it }) viewModel.locate() else viewModel.locationRefused()
     }
     val locator = container?.placeLocator
     var confirmLeave by rememberSaveable { mutableStateOf(false) }
-    val anyChanges = hasChanges(state) || pollEditing?.hasChanges == true
-    val anySaving = (state as? PostEditUiState.Editing)?.isSaving == true || pollEditing?.isSaving == true
+    val anyChanges = hasChanges(state) || pollEditing?.hasChanges == true || taleReady?.text?.isNotBlank() == true
+    val anySaving = (state as? PostEditUiState.Editing)?.isSaving == true || pollEditing?.isSaving == true || taleReady?.sending == true
     val keep by rememberUpdatedState(anyChanges || anySaving)
     val saving by rememberUpdatedState(anySaving)
     val sheet = rememberModalBottomSheetState(
@@ -145,8 +174,8 @@ fun PostEditSheet(
     val close: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { onClose() } }
     // Published or sent: a short vibration as the sheet goes (audit design).
     val tick = rememberTick()
-    LaunchedEffect(state, pollState) {
-        if (state == PostEditUiState.Done || pollState == PollEditUiState.Done) {
+    LaunchedEffect(state, pollState, taleState) {
+        if (state == PostEditUiState.Done || pollState == PollEditUiState.Done || taleState == TaleSheetUiState.Done) {
             tick()
             close()
         }
@@ -165,8 +194,22 @@ fun PostEditSheet(
         PaperTheme {
             // « retour » in the poll: back to the text first.
             BackHandler(enabled = pollMode && !anySaving) { pollMode = false }
+            BackHandler(enabled = taleMode && taleFromRow && !anySaving) { taleMode = false }
             val me = (state as? PostEditUiState.Editing)?.me
-            if (pollMode && pollViewModel != null && me != null) {
+            if (taleMode && taleViewModel != null && me != null) {
+                TaleSheetScreen(
+                    me = me,
+                    state = taleState ?: TaleSheetUiState.Loading,
+                    actions = TaleSheetActions(
+                        onText = taleViewModel::setText,
+                        onChoose = taleViewModel::choose,
+                        onWriteFor = taleViewModel::writeFor,
+                        onSend = taleViewModel::send,
+                    ),
+                    onBackToPost = if (taleFromRow) ({ taleMode = false }) else null,
+                    onClose = { if (anyChanges) confirmLeave = true else close() },
+                )
+            } else if (pollMode && pollViewModel != null && me != null) {
                 PollSheetScreen(
                     me = me,
                     state = pollState ?: PollEditUiState.Loading,
@@ -224,6 +267,12 @@ fun PostEditSheet(
                         pollOpened = true
                         pollMode = true
                     }) else null,
+                    taleRow = taleRow,
+                    onTale = {
+                        taleOpened = true
+                        taleFromRow = true
+                        taleMode = true
+                    },
                 )
             }
         }

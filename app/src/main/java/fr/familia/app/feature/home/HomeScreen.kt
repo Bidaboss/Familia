@@ -59,6 +59,7 @@ import fr.familia.app.feature.custody.custodySource
 import fr.familia.app.feature.custody.rememberCustody
 import fr.familia.app.feature.discover.DiscoverModule
 import fr.familia.app.R
+import fr.familia.app.feature.tales.rememberTaleDayLine
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Birthday
 import fr.familia.app.core.model.Event
@@ -133,6 +134,8 @@ fun HomeRoute(
     onJoinMe: () -> Unit = {},
     /** A Bonne nouvelle linked to the challenge of a foyer (récit 35 bis). */
     onJoinChallenge: () -> Unit = {},
+    /** « L'histoire sans fin » (récit 158): Publier turned into the story (tile, Ma journée). */
+    onWriteTale: () -> Unit = {},
     /** Opens the module of « À découvrir » (AVIS-19). */
     onOpenDiscover: (DiscoverModule) -> Unit = {},
     /** Opens the recipe of the chip « Nouvelle recette ». */
@@ -225,6 +228,7 @@ fun HomeRoute(
             onOpenWhoIsIt = onOpenWhoIsIt,
             onShareDefi = onJoinChallenge,
             onOpenDefi = onOpenChallenges,
+            onWriteTale = onWriteTale,
         )
     }
     // Secousse surprise and the secrets (récit 159 ter): one stage for the Accueil, the shake listened to
@@ -329,6 +333,7 @@ fun HomeRoute(
         // AUDIT-28 (18/12): « Mes premiers pas », the departure and the trip under way are lines of the
         // banner « À la une »; the gazette never showed their old cards. « Bilan de l'année » is gone:
         // the tile « Notre année » of the gazette tells the year (#998).
+        taleLine = rememberTaleDayLine(container, currentMember, onWrite = onWriteTale),
         firstStepsLine = rememberFirstStepsLine(container, currentMember, onOpenTastes = onOpenMyProfile, onOpenGoodNews = onOpenGoodNewsFeed),
         travelLine = travelLine(
             rememberTripDeparture(container, currentMember),

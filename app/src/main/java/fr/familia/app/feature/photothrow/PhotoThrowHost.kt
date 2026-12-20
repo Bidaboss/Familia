@@ -1,5 +1,10 @@
 package fr.familia.app.feature.photothrow
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -8,10 +13,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.LifecycleStartEffect
+import fr.familia.app.R
 import fr.familia.app.core.model.Family
 import fr.familia.app.core.model.Member
+import kotlinx.coroutines.delay
 
 /**
  * What the throw needs, for the screens of the open family: the mark of the family, who I am, the
@@ -83,8 +96,59 @@ fun PhotoCatcher() {
             if (toss.member(caught.fromMemberId) != null) landed = caught
         }
     }
+    ThrowWelcome(toss)
     landed?.let { caught ->
         val sender = toss.member(caught.fromMemberId)
         if (sender != null) CatchLanding(caught, sender, onClose = { landed = null })
     }
 }
+
+/**
+ * Écran G: at the first opening after the update, once, for everyone, the sheet « Un tour de magie se
+ * cache dans Familia », which tells neither what nor where. « Autoriser »: this phone catches from
+ * now on, with no question per photo. « Pas maintenant »: Réglages › Apparence, later.
+ */
+@Composable
+private fun ThrowWelcome(toss: PhotoThrow) {
+    val context = LocalContext.current
+    var open by remember { mutableStateOf(false) }
+    LaunchedEffect(toss) {
+        if (toss.asked) return@LaunchedEffect
+        // After the first screen settles, not over the opening itself.
+        delay(WELCOME_DELAY_MS)
+        if (!toss.asked) open = true
+    }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        toss.turnCatching(result.isNotEmpty() && result.values.all { it })
+        open = false
+    }
+    if (!open) return
+    fun later() {
+        toss.asked = true
+        open = false
+    }
+    Dialog(
+        onDismissRequest = ::later,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))) {
+            AskSheet(
+                title = stringResource(R.string.photo_throw_welcome_title),
+                body = stringResource(R.string.photo_throw_welcome_body),
+                onAllow = {
+                    toss.asked = true
+                    if (NearbyPermissions.granted(context)) {
+                        toss.turnCatching(true)
+                        open = false
+                    } else {
+                        ask.launch(NearbyPermissions.required().toTypedArray())
+                    }
+                },
+                onNotNow = ::later,
+                modifier = Modifier.align(Alignment.BottomCenter),
+            )
+        }
+    }
+}
+
+private const val WELCOME_DELAY_MS = 2_000L
