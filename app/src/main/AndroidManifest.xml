@@ -19,6 +19,17 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- « Note vocale » (récit 104, règle 35): the microphone, asked the first time, only while recording. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Lancer une photo au téléphone d'à côté (PRODUIT-10): Nearby Connections, only while Familia is
+         on screen. « Appareils à proximité » from Android 12, the position above on older phones.
+         Asked once, never in the background. -->
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
+    <uses-permission android:name="android.permission.BLUETOOTH_SCAN" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADVERTISE" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.NEARBY_WIFI_DEVICES" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
 
     <!-- « Partager Familia » (récit 1 bis bis) puts WhatsApp first when it is installed. -->
     <queries>
