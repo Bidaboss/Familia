@@ -23,7 +23,7 @@ class UpdateSheetTest {
     @get:Rule
     val compose = createComposeRule()
 
-    private val update = AppUpdate("1.0.12", "https://drive.google.com/drive/folders/abc")
+    private val update = AppUpdate("1.0.12")
     private val day = 24L * 60 * 60 * 1000
     private val first = 1_000_000_000_000L
 

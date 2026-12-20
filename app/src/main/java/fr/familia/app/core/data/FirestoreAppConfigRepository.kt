@@ -45,7 +45,6 @@ class FirestoreAppConfigRepository(private val db: FamilyRoot) : AppConfigReposi
     private fun toConfig(snapshot: DocumentSnapshot?) = AppConfig(
         latestVersionCode = snapshot?.getLong("latestVersionCode"),
         latestVersionName = snapshot?.getString("latestVersionName"),
-        apkFileId = snapshot?.getString("apkFileId"),
         apkStoragePath = snapshot?.getString("apkStoragePath"),
         apkSize = snapshot?.getLong("apkSize"),
         apkSha256 = snapshot?.getString("apkSha256"),

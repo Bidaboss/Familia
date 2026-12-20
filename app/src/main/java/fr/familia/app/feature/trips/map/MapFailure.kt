@@ -110,10 +110,10 @@ object MapFailureLog {
 
     /**
      * Keeps [failure] on the phone with the crashes: it reaches « Plantages » at the next launch.
-     * A test APK has no token on purpose (no Drive folder either): that is not a failure to report.
+     * A test APK has no token on purpose (it is not the family's app): that is not a failure to report.
      */
     fun record(context: Context, failure: MapUnavailable, where: String = CrashCatcher.screen) {
-        if (failure is MapUnavailable.NoToken && BuildConfig.DOWNLOAD_URL.isBlank()) return
+        if (failure is MapUnavailable.NoToken && !BuildConfig.FAMILY_RELEASE) return
         val key = failure.javaClass.name + "|" + where
         synchronized(written) { if (!written.add(key)) return }
         runCatching { PendingCrashStore(context.applicationContext).add(pendingCrash(failure, mapFailureScreen(where, failure), System.currentTimeMillis())) }

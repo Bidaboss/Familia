@@ -64,7 +64,6 @@ import fr.familia.app.feature.update.LocalUpdateOffer
 import fr.familia.app.feature.update.updateChanges
 import fr.familia.app.feature.update.updateRequired
 import fr.familia.app.feature.update.UpdateRequiredScreen
-import fr.familia.app.feature.update.openDownload
 import fr.familia.app.feature.update.UpdateReadyBanner
 import fr.familia.app.feature.update.UpdateStep
 import fr.familia.app.feature.update.UpdatePreferences
@@ -384,7 +383,7 @@ fun FamiliaApp(
             ?: flowOf(null)
     }
     val appConfig by configs.collectAsStateWithLifecycle(initialValue = null)
-    val update = appConfig?.let { availableUpdate(it, BuildConfig.VERSION_CODE, BuildConfig.DOWNLOAD_URL) }
+    val update = appConfig?.let { availableUpdate(it, BuildConfig.VERSION_CODE, BuildConfig.FAMILY_RELEASE) }
     val updater = rememberInAppUpdater()
     // The family is read live, for the dialog of an update.
     val liveFamilyFlow = remember(container) {
@@ -400,7 +399,7 @@ fun FamiliaApp(
         UpdateRequiredScreen(
             installedVersionName = BuildConfig.VERSION_NAME,
             minVersionName = required?.minVersionName?.takeIf { it.isNotBlank() } ?: required?.minVersionCode.toString(),
-            onUpdate = { update?.let(updater::start) ?: openDownload(context, BuildConfig.DOWNLOAD_URL) },
+            onUpdate = { update?.let(updater::start) },
         )
         return
     }

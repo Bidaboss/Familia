@@ -4,16 +4,15 @@ import fr.familia.app.core.whatsnew.WhatsNewRelease
 import kotlinx.coroutines.flow.Flow
 
 /**
- * `config/app`, written by the « APK de publication » workflow once the new APK is in the Drive
- * folder (docs/mise-a-jour.md). Null fields mean the document is missing or incomplete. The folder
- * link is not here: it is fixed in the app (BuildConfig.DOWNLOAD_URL). [apkFileId], [apkSize] and
- * [apkSha256] describe the APK itself, so the app can download and check it (PRD, récit 6 quater).
+ * `config/app`, written by the « APK de publication » workflow once the new APK is in Firebase
+ * Storage (docs/mise-a-jour.md). Null fields mean the document is missing or incomplete.
+ * [apkStoragePath], [apkSize] and [apkSha256] describe the APK itself, so the app can download and
+ * check it (PRD, récit 6 quater).
  */
 data class AppConfig(
     val latestVersionCode: Long?,
     val latestVersionName: String?,
-    val apkFileId: String? = null,
-    /** releases/familia-<versionCode>.apk in Firebase Storage (CADRAGE-1); preferred to the Drive. */
+    /** releases/familia-<versionCode>.apk in Firebase Storage (CADRAGE-1). */
     val apkStoragePath: String? = null,
     val apkSize: Long? = null,
     val apkSha256: String? = null,
