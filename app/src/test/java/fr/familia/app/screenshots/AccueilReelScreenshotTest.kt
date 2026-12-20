@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -27,6 +28,8 @@ import fr.familia.app.core.theme.FamiliaTheme
 import fr.familia.app.core.theme.FamiliaThemeId
 import fr.familia.app.core.theme.PhotoBackdrop
 import fr.familia.app.core.theme.PhotoScroll
+import fr.familia.app.core.theme.LocalPhotoInk
+import fr.familia.app.core.theme.accueilInk
 import fr.familia.app.core.theme.themeBackground
 import fr.familia.app.feature.defis.DefiDayLine
 import fr.familia.app.feature.firststeps.FirstStep
@@ -148,8 +151,11 @@ class AccueilReelScreenshotTest {
         } else {
             null
         }
+        // As HomeNavigation and FamiliaApp: Manga without veil, its texts in ink.
+        val ink = if (onPhoto) accueilInk() else null
         Box(if (onPhoto) Modifier.fillMaxSize() else Modifier.fillMaxSize().themeBackground()) {
-            if (onPhoto) PhotoBackdrop(theme, scroll)
+            if (onPhoto) PhotoBackdrop(theme, scroll, veil = ink == null)
+            CompositionLocalProvider(LocalPhotoInk provides ink) {
             HomeR1bisScreen(
                 state, HomeActions(), HomeR1bisActions(),
                 feed = { banner, pill -> HomeGazette(feed(), header, banner, onPublish = {}, pinned = pill) },
@@ -159,6 +165,7 @@ class AccueilReelScreenshotTest {
                 travelLine = if (travel) travelLine(TripDeparture("t1", "Vacances d'hiver", "Clairval", tomorrow = true), null, {}, {}) else null,
                 firstStepsLine = if (travel) firstStepsLine(steps, onStep = {}, onDismiss = {}) else null,
             )
+            }
         }
     }
 
@@ -236,6 +243,39 @@ class AccueilReelScreenshotTest {
     @Test
     @Config(fontScale = 2f)
     fun pirateFontScale200() = capture("accueil_reel_s_piraterie_police_200", FamiliaThemeId.Pirate)
+
+    @Test
+    fun dbz() = capture("accueil_reel_s_dbz", FamiliaThemeId.Dbz)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun dbzFontScale130() = capture("accueil_reel_s_dbz_police_130", FamiliaThemeId.Dbz)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun dbzFontScale200() = capture("accueil_reel_s_dbz_police_200", FamiliaThemeId.Dbz)
+
+    @Test
+    fun manga() = capture("accueil_reel_s_manga", FamiliaThemeId.Manga)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun mangaFontScale130() = capture("accueil_reel_s_manga_police_130", FamiliaThemeId.Manga)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun mangaFontScale200() = capture("accueil_reel_s_manga_police_200", FamiliaThemeId.Manga)
+
+    @Test
+    fun toothless() = capture("accueil_reel_s_krokmou", FamiliaThemeId.Toothless)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun toothlessFontScale130() = capture("accueil_reel_s_krokmou_police_130", FamiliaThemeId.Toothless)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun toothlessFontScale200() = capture("accueil_reel_s_krokmou_police_200", FamiliaThemeId.Toothless)
 
     @Test
     fun pirateUnfolded() = capture("accueil_reel_s_piraterie_deplie", FamiliaThemeId.Pirate, open = true)
