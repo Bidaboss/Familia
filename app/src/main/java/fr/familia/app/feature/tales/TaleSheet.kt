@@ -388,7 +388,7 @@ private fun Problems(state: TaleSheetUiState.Ready) {
 }
 
 /**
- * « Dévoiler l'histoire ? » (Kévin 20/12, maquette tuile-histoire-FIGE-v2 état 5): the common window
+ * « Dévoiler l'histoire ? » (l'admin 20/12, maquette tuile-histoire-FIGE-v2 état 5): the common window
  * before every « Dévoiler », in the tile, the menu and for the admin, because it is not undone; the
  * [count] sentences in its words, « Annuler » then « Dévoiler » filled. The reveal of the 7th day or at
  * 30 sentences is the server's and asks nothing.
