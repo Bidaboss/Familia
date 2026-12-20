@@ -100,7 +100,11 @@ class TaleScreenshotTest {
         lines = sentences, starterId = "a", starterName = "Camille", authorCount = 5,
     )
 
-    private fun open(id: String, count: Int, last: String) = Tale(id, false, count, last, started, revealAt)
+    /** A story being written: the two sentences before [last] read with it (l'admin, 20/12). */
+    private fun open(id: String, count: Int, last: String) = Tale(
+        id, false, count, last, started, revealAt,
+        recent = sentences.filterNot { it.hidden }.take(count - 1).takeLast(Tale.RECENT - 1).map { it.text } + last,
+    )
 
     private object Threads : GazetteThreadRepository {
         override fun observe(threadId: String): Flow<GazetteThread> = flowOf(

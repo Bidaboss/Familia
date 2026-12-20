@@ -4,8 +4,8 @@ import java.time.Instant
 
 /**
  * « L'histoire sans fin » (récits 158, 158 bis, 158 ter): the family writes a story one sentence at a
- * time. While it is written, a phone reads only [count], the [last] sentence without its author and
- * the day it shows ([revealAt]); once revealed, every sentence with its author ([lines]). Everything is
+ * time. While it is written, a phone reads only [count], the [last] sentence and the three last ones
+ * ([recent], l'admin 20/12) without their authors, and the day it shows ([revealAt]); once revealed, every sentence with its author ([lines]). Everything is
  * written by the function « tale » of the server. See docs/data-model.md.
  */
 data class Tale(
@@ -24,13 +24,21 @@ data class Tale(
     val souvenirAt: Instant? = null,
     val souvenirById: String? = null,
     val souvenirByName: String = "",
+    /** The three last sentences, the oldest first (empty on a story written before 20/12). */
+    val recent: List<String> = emptyList(),
 ) {
+    /** What one reads of the story being written: the three last sentences, or [last] alone. */
+    val shown: List<String> get() = recent.filter { it.isNotBlank() }.takeLast(RECENT).ifEmpty { listOf(last).filter { it.isNotBlank() } }
+
     /** The first sentence, once revealed (the title in « Nos histoires »). */
     val first: String get() = lines.firstOrNull { !it.hidden }?.text.orEmpty()
 
     companion object {
         /** The longest sentence. */
         const val MAX_TEXT = 200
+
+        /** The last sentences one reads while the story is written (l'admin, 20/12). */
+        const val RECENT = 3
 
         /** Sentences of others to wait for after one's last (158 ter). */
         const val WAIT = 2
