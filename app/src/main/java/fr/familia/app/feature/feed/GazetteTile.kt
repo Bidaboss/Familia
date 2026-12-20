@@ -70,6 +70,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.photoTile
+import fr.familia.app.core.theme.tilesInGlass
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamGazetteShapes
 import fr.familia.app.core.theme.FamPastels
@@ -179,9 +181,15 @@ fun GazetteTile(
     Column(
         modifier
             .fillMaxWidth()
-            .shadow(elevation = 8.dp, shape = TileShape, ambientColor = Color.Black.copy(alpha = 0.28f), spotColor = Color.Black.copy(alpha = 0.28f))
-            .clip(TileShape)
-            .background(palette.body)
+            // DEV-1 (20/12): in glass on a photo, without the shadow that would darken it.
+            .then(
+                if (tilesInGlass) {
+                    Modifier
+                } else {
+                    Modifier.shadow(elevation = 8.dp, shape = TileShape, ambientColor = Color.Black.copy(alpha = 0.28f), spotColor = Color.Black.copy(alpha = 0.28f))
+                },
+            )
+            .photoTile(TileShape, palette.body)
             .then(if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier),
     ) {
         band()
