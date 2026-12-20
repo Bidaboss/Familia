@@ -225,6 +225,8 @@ import fr.familia.app.feature.trips.TripsDestination
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import fr.familia.app.feature.whoisit.WhoIsItDestination
+import fr.familia.app.feature.tales.TalesDestination
+import fr.familia.app.feature.tales.talesGraph
 import java.time.LocalDate
 
 
@@ -789,7 +791,8 @@ fun FamiliaApp(
         val onMembers = currentDestination.isOn(TopLevelDestination.Members)
         LaunchedEffect(onMembers, onPlanningPage) { giftsScroll.reset() }
         Box(if (photoTheme != null) Modifier.fillMaxSize() else Modifier.fillMaxSize().themeBackground()) {
-        if (photoTheme != null) PhotoBackdrop(photoTheme, photoScroll)
+        // Manga: its light paper has no veil on the Accueil, whose texts are then in ink (accueilInk).
+        if (photoTheme != null) PhotoBackdrop(photoTheme, photoScroll, veil = fr.familia.app.core.theme.accueilInk() == null)
         if (giftsPhoto != null) PhotoBackdrop(giftsPhoto, giftsScroll)
         Scaffold(
             // The theme's background and its pattern show behind the tabs, the photo behind the Accueil and Cadeaux.
@@ -929,6 +932,7 @@ fun FamiliaApp(
                     recipesGraph(navController, container, currentMember)
                     capsulesGraph(navController, container, currentMember)
                     whoIsItGraph(navController, container, currentMember)
+                    talesGraph(navController, container, currentMember, onWriteTale = { postSheet = PostSheetTale })
                     genealogyGraph(navController, container, currentMember)
                     goodNewsGraph(navController, container, currentMember)
                     membersGraph(
@@ -1261,6 +1265,9 @@ private fun allModules(navController: NavHostController): List<AllModule> = buil
     }
     module(ModuleSpec.WhoIsIt) {
         navController.navigate(WhoIsItDestination) { launchSingleTop = true }
+    }
+    module(ModuleSpec.Tales) {
+        navController.navigate(TalesDestination) { launchSingleTop = true }
     }
 }
 

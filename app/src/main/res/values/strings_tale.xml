@@ -119,6 +119,28 @@
     <string name="tale_day_detail">%1$s · se dévoile %2$s</string>
     <string name="tale_day_skip">Pas cette fois</string>
 
+    <!-- Le menu (T, U, V, W) et le souvenir (X) -->
+    <string name="all_tales">L’histoire sans fin</string>
+    <string name="all_tales_phrase">Une phrase chacun, dévoilée à la fin</string>
+    <string name="tale_menu_rules">📜 La règle du jeu</string>
+    <string name="tale_menu_rules_shown">dépliée</string>
+    <string name="tale_menu_rules_hidden">repliée</string>
+    <string name="tale_menu_rule_1">Quelqu’un commence l’histoire avec une phrase.</string>
+    <string name="tale_menu_rule_2">Chacun à son tour écrit la suite, en ne voyant que la dernière phrase.</string>
+    <string name="tale_menu_rule_3">Après ta phrase, attends que 2 autres membres aient écrit.</string>
+    <string name="tale_menu_rule_4">Au bout de 7 jours, l’histoire se dévoile : touche une phrase pour voir qui l’a écrite.</string>
+    <string name="tale_menu_current">En cours</string>
+    <string name="tale_menu_start">✍️ Commencer une histoire</string>
+    <string name="tale_menu_past">Nos histoires · %1$d</string>
+    <string name="tale_menu_row_detail">%1$s · %2$s</string>
+    <string name="tale_menu_empty">Sans histoire en cours, le dragon s’ennuie.</string>
+    <string name="tale_archive_intro">%1$s, %2$s. Touche une phrase pour voir qui l’a écrite.</string>
+    <string name="tale_bring_back">↻ Remettre dans la gazette</string>
+    <string name="tale_bring_back_help">Elle reviendra en souvenir, avec ses J’aime et ses commentaires.</string>
+    <string name="tale_brought_back">Remise dans la gazette le %1$s.</string>
+    <string name="tale_souvenir_intro">Souvenir remis par %1$s · %2$s, %3$s</string>
+    <string name="tale_souvenir_read_all">Relire toute l’histoire ›</string>
+
     <!-- Trois débuts tirés au hasard (au moins 20, aucun vrai prénom) -->
     <string-array name="tale_starters">
         <item>Un matin, le chat de Papy avait disparu…</item>

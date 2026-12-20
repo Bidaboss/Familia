@@ -43,6 +43,29 @@ data class SpecialLook(
     val badge: Color,
     val done: DoneColors,
     @StringRes val calm: Int? = null,
+    /**
+     * Manga: a light paper without the veil of the photos. The greeting, the date, the lines of the
+     * days and the titles of section are then in this ink, without their shadow, instead of white.
+     */
+    val ink: Color? = null,
+    /** Who owns the characters drawn in the picture, for « Crédits des photos »; null without any. */
+    @StringRes val owners: Int? = null,
+)
+
+/** Luckiest Guy (Apache 2.0), for Dragon Ball Z. */
+internal val LuckiestGuy = FontFamily(Font(R.font.luckiest_guy, FontWeight.Normal))
+
+/** Bangers (OFL), the lettering of the comics, for Manga. */
+internal val Bangers = FontFamily(Font(R.font.bangers, FontWeight.Normal))
+
+/** Cinzel (OFL) at its heaviest, 900, for Krokmou. */
+@OptIn(androidx.compose.ui.text.ExperimentalTextApi::class)
+internal val Cinzel = FontFamily(
+    Font(
+        R.font.cinzel,
+        FontWeight.Black,
+        variationSettings = androidx.compose.ui.text.font.FontVariation.Settings(androidx.compose.ui.text.font.FontVariation.weight(FontWeight.Black.weight)),
+    ),
 )
 
 /** IM Fell English SC (OFL), printing types of the 18th century, for Piraterie. */
@@ -59,6 +82,34 @@ private fun animals(edge: Color) = SpecialLook(
 
 /** The look of [id], or null for a theme that is not special. */
 fun specialLook(id: FamiliaThemeId): SpecialLook? = when (id) {
+    FamiliaThemeId.Dbz -> SpecialLook(
+        greeting = R.string.theme_greeting_dbz,
+        titleFont = LuckiestGuy,
+        dayFont = true,
+        badge = FamSpecial.DbzBadge,
+        done = DoneColors(FamSpecial.DbzDoneFill, FamSpecial.DbzDoneEdge, FamSpecial.DbzDoneInk),
+        calm = R.string.theme_calm_dbz,
+        owners = R.string.theme_owners_dbz,
+    )
+    FamiliaThemeId.Manga -> SpecialLook(
+        greeting = R.string.theme_greeting_manga,
+        titleFont = Bangers,
+        dayFont = true,
+        badge = FamSpecial.MangaBadge,
+        done = DoneColors(FamSpecial.MangaDoneFill, FamSpecial.MangaDoneEdge, FamSpecial.MangaDoneInk),
+        calm = R.string.theme_calm_manga,
+        ink = FamSpecial.MangaInk,
+        owners = R.string.theme_owners_manga,
+    )
+    FamiliaThemeId.Toothless -> SpecialLook(
+        greeting = R.string.theme_greeting_toothless,
+        titleFont = Cinzel,
+        titleWeight = FontWeight.Black,
+        badge = FamSpecial.ToothlessBadge,
+        done = DoneColors(FamSpecial.ToothlessDoneFill, FamSpecial.ToothlessDoneEdge, FamSpecial.ToothlessDoneInk),
+        calm = R.string.theme_calm_toothless,
+        owners = R.string.theme_owners_toothless,
+    )
     FamiliaThemeId.AnimalFox, FamiliaThemeId.AnimalSnowFox -> animals(FamSpecial.FoxDoneEdge)
     FamiliaThemeId.AnimalRedPanda -> animals(FamSpecial.RedPandaDoneEdge)
     FamiliaThemeId.AnimalOtter -> animals(FamSpecial.OtterDoneEdge)

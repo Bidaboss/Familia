@@ -91,6 +91,8 @@ class R1bisScreenshotTest {
         AllModule(ModuleSpec.Albums, badge = 3) {},
         AllModule(ModuleSpec.Capsule) {},
         AllModule(ModuleSpec.WhoIsIt) {},
+        // 4th round of « Se souvenir » (L'histoire sans fin, maquette T).
+        AllModule(ModuleSpec.Tales) {},
     )
 
     /**
