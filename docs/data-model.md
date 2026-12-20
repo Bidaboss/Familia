@@ -1555,7 +1555,7 @@ Une demande reste quand son auteur quitte la famille : l'admin principal la voit
 | `versionName` | texte (40 au plus) | Son nom affiché, par exemple « 1.0.42 » |
 | `seenAt` | horodatage du serveur | Le moment de cette ouverture |
 
-Écrit par le téléphone du membre lui-même, à chaque lancement de l'appli de la famille (`BuildConfig.FAMILY_RELEASE` ; jamais un APK de test). Seul l'admin principal le lit, dans Administration, « Suivi », « Versions de l'appli » : chaque membre qui peut avoir l'appli, sa version, et « Ancienne version » s'il n'a encore rien écrit (une version d'avant cette liste). Personne ne le supprime.
+Écrit par le téléphone du membre lui-même, à chaque lancement de l'appli de la famille (seulement l’APK de publication, jamais un APK de test). Seul l'admin principal le lit, dans Administration, « Suivi », « Versions de l'appli » : chaque membre qui peut avoir l'appli, sa version, et « Ancienne version » s'il n'a encore rien écrit (une version d'avant cette liste). Personne ne le supprime.
 
 ### `crashReports/{reportId}` (« Plantages », PRD, récit 6 sexies, rév. 220)
 

@@ -547,7 +547,7 @@ fun FamiliaApp(
     // « Versions de l'appli » (l'admin, 20/12): the family's app tells which version it runs, once a
     // launch. A test APK never does, it is not the family's app.
     LaunchedEffect(container, currentMember.id) {
-        if (!BuildConfig.FAMILY_RELEASE) return@LaunchedEffect
+        if (BuildConfig.DOWNLOAD_URL.isBlank()) return@LaunchedEffect
         val versions = container?.appVersionRepository ?: return@LaunchedEffect
         runCatching { versions.report(currentMember.id, BuildConfig.VERSION_CODE.toLong(), BuildConfig.VERSION_NAME) }
             .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
