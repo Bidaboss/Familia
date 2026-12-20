@@ -34,13 +34,13 @@ enum class FamButtonKind {
     Danger,
 }
 
-/** Where the button sits: everywhere [Fam.Accent], in Voyages the navy of the trips. */
+/**
+ * Where the button sits: everywhere [Fam.Accent], in Voyages the navy of the trips. One filled look in
+ * the family (DEV-1, 20/12): « Publier » and the « send » of a sheet keep their brown, the rest terracotta.
+ */
 enum class FamButtonTone(internal val strong: Color) {
     Family(Fam.Accent),
     Trip(Fam.TripNavy),
-
-    /** « L'histoire sans fin », an activity of the family: the blue of its band, outlined in blue. */
-    Story(Fam.BandBlue),
 }
 
 /**
@@ -90,7 +90,6 @@ fun FamButton(
             shape = shape,
             border = when {
                 kind == FamButtonKind.Danger -> BorderStroke(2.dp, ink)
-                tone == FamButtonTone.Story -> BorderStroke(2.dp, if (enabled) ink else Fam.Filet)
                 else -> BorderStroke(1.5.dp, Fam.Filet)
             },
             colors = ButtonDefaults.outlinedButtonColors(
