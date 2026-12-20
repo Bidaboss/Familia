@@ -355,11 +355,11 @@ val tilesInGlass: Boolean
 
 /** The glass of the tiles: more of the photo than [PhotoGlassStyle] (55 % of cream, 20 dp of blur). */
 private val TileGlassStyle = HazeStyle(
-    backgroundColor = Color(0xFFFFFAF2),
-    tint = HazeTint(Color(0x8CFFFAF2)),
+    backgroundColor = PhotoCardColor.copy(alpha = 1f),
+    tint = HazeTint(PhotoCardColor.copy(alpha = 0.55f)),
     blurRadius = 20.dp,
     noiseFactor = 0f,
-    fallbackTint = HazeTint(Color(0xD9FFFAF2)),
+    fallbackTint = HazeTint(PhotoCardColor),
 )
 
 /** The glass of A5 with the real blur: 16 dp of blur under a cream at 62 %, no grain. */
