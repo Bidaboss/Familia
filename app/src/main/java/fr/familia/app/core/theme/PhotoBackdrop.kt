@@ -202,7 +202,13 @@ private const val PARALLAX = 0.25f
  * the theme.
  */
 @Composable
-fun PhotoBackdrop(theme: FamiliaThemeId, scroll: PhotoScroll, modifier: Modifier = Modifier) {
+fun PhotoBackdrop(
+    theme: FamiliaThemeId,
+    scroll: PhotoScroll,
+    modifier: Modifier = Modifier,
+    /** False on the light paper of Manga, on the Accueil only: its texts are then in ink ([LocalPhotoInk]). */
+    veil: Boolean = true,
+) {
     if (!theme.isPhoto) return
     val density = LocalDensity.current
     val top = LocalPhotoExtent.current == PhotoExtent.Top
@@ -232,7 +238,7 @@ fun PhotoBackdrop(theme: FamiliaThemeId, scroll: PhotoScroll, modifier: Modifier
             ThemePhotoImage(theme, Modifier.fillMaxSize())
             if (top) Box(Modifier.fillMaxSize().background(TopOnlyVeil))
         }
-        if (!top) Box(Modifier.fillMaxSize().background(PhotoVeil))
+        if (!top && veil) Box(Modifier.fillMaxSize().background(PhotoVeil))
     }
 }
 
@@ -275,12 +281,24 @@ val PhotoSectionText: Color
     get() = when {
         LocalPhotoTheme.current == null -> MaterialTheme.colorScheme.onBackground
         LocalPhotoExtent.current == PhotoExtent.Top -> Color(0xFF3A2A1A)
-        else -> Color.White
+        else -> LocalPhotoInk.current ?: Color.White
     }
 
 val PhotoSectionShadow: Shadow?
     @Composable @ReadOnlyComposable
-    get() = if (LocalPhotoTheme.current == null || LocalPhotoExtent.current == PhotoExtent.Top) null else PhotoTitleShadow
+    get() = if (LocalPhotoTheme.current == null || LocalPhotoExtent.current == PhotoExtent.Top || LocalPhotoInk.current != null) null else PhotoTitleShadow
+
+/**
+ * The ink of the texts written straight on the picture, where it has no veil: Manga on the Accueil
+ * (thèmes spéciaux, brief du 20/12: « bonjour et traits du jour en encre »). Null: white with a shadow.
+ * Provided by the Accueil only, under « Tout l'écran ».
+ */
+val LocalPhotoInk = staticCompositionLocalOf<Color?> { null }
+
+/** [LocalPhotoInk] for the Accueil on [theme]: the ink of a special theme without veil, else null. */
+@Composable
+@ReadOnlyComposable
+fun accueilInk(): Color? = if (LocalPhotoExtent.current == PhotoExtent.Full) LocalSpecialLook.current?.ink else null
 
 /** The veil of A5: rgba(20,12,5) at .45, .2 at 30 %, .24 at 60 %, .45 at the bottom. */
 private val PhotoVeil = Brush.verticalGradient(
