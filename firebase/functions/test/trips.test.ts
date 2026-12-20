@@ -69,10 +69,10 @@ describe('logic', () => {
   test('the notice names everyone of the trip, without guessing anyone\'s gender', () => {
     const notice = arrivalNotice('t1', corse, step(), 'Sam', members);
     assert.equal(notice.title, 'Arrivée à Ajaccio');
-    assert.equal(notice.body, 'Corse : arrivée de Lou, Noé et Sam, signalée par Sam.');
+    assert.equal(notice.body, 'Corse : arrivée de Lou, Noé et Sam, signalée par Sam.');
     assert.equal(notice.tripId, 't1');
     const alone = arrivalNotice('t1', { ...corse, participantIds: ['sam'] }, step(), 'Sam', members);
-    assert.equal(alone.body, 'Corse : Sam a signalé son arrivée.');
+    assert.equal(alone.body, 'Corse : Sam a signalé son arrivée.');
   });
 });
 
@@ -96,7 +96,7 @@ describe('store', () => {
     const count = await notifyArrival(db, send, 't1', step({ arrivedAt: Timestamp.now(), arrivedBy: 'lou' }), 'uid-lou');
     assert.equal(count, 3);
     assert.deepEqual(sent.map((s) => s.token).sort(), ['token-ines', 'token-max', 'token-sam']);
-    assert.equal(sent[0].notice.body, 'Corse : arrivée de Lou, Noé et Sam, signalée par Lou.');
+    assert.equal(sent[0].notice.body, 'Corse : arrivée de Lou, Noé et Sam, signalée par Lou.');
   });
 
   test('a member unticked from the followers is never told', async () => {
@@ -114,7 +114,7 @@ describe('store', () => {
     assert.equal(await sendArrivalReminders(db, send, now), 2);
     assert.deepEqual(sent.map((s) => s.token).sort(), ['token-lou', 'token-sam']);
     assert.equal(sent[0].notice.channel, 'trips');
-    assert.equal(sent[0].notice.body, 'Corse, Ajaccio : touche « Bien arrivé » pour rassurer la famille.');
+    assert.equal(sent[0].notice.body, 'Corse, Ajaccio : touche « Bien arrivé » pour rassurer la famille.');
     assert.equal((await db.doc('trips/t1/steps/due').get()).get('remindAt'), null);
     assert.ok((await db.doc('trips/t1/steps/later').get()).get('remindAt'));
     // Nothing is sent twice.
@@ -215,7 +215,7 @@ describe('photos groupées (récit 104, règle 34)', () => {
     assert.equal(await sendTripPhotoDigests(db, send, plus(16 * 60000)), 3);
     // Zoé does not follow the trip; Lou, the only author, is not told of their own photos.
     assert.deepEqual(sent.map((s) => s.token).sort(), ['token-ines', 'token-max', 'token-sam']);
-    assert.equal(sent[0].notice.title, 'Corse : 2 nouvelles photos');
+    assert.equal(sent[0].notice.title, 'Corse : 2 nouvelles photos');
     assert.equal(sent[0].notice.body, 'Par Lou.');
     assert.equal(sent[0].notice.tripId, 't1');
     assert.equal((await db.collection(PHOTO_BURSTS).doc('t1').get()).exists, false);
@@ -226,7 +226,7 @@ describe('photos groupées (récit 104, règle 34)', () => {
     const { sent, send } = fakeSender();
     for (let minute = 0; minute <= 44; minute += 4) await addTripPhotoToBurst(db, 't1', 'lou', plus(minute * 60000));
     assert.equal(await sendTripPhotoDigests(db, send, plus(46 * 60000)), 3);
-    assert.equal(sent[0].notice.title, 'Corse : 12 nouvelles photos');
+    assert.equal(sent[0].notice.title, 'Corse : 12 nouvelles photos');
   });
 
   test('with several authors, every follower is told, the authors too', async () => {
@@ -253,7 +253,7 @@ describe('photos groupées (récit 104, règle 34)', () => {
     assert.deepEqual(left.get('counts'), { sam: 1 });
     sent.length = 0;
     await sendTripPhotoDigests(db, base, plus(31 * 60000));
-    assert.equal(sent[0].notice.title, 'Corse : une nouvelle photo');
+    assert.equal(sent[0].notice.title, 'Corse : une nouvelle photo');
     assert.equal(sent[0].notice.body, 'Par Sam.');
   });
 
@@ -314,7 +314,7 @@ describe('film de la journée (récit 108, règle 32)', () => {
     assert.equal(filmDay('2027-07-12'), '12 juillet');
     assert.equal(filmDay('nope'), 'nope');
     const notice = filmNotice('t1', corse, 'Ajaccio, Corse', '2027-07-12', 'Lou');
-    assert.equal(notice.title, 'Corse : le film du 12 juillet');
+    assert.equal(notice.title, 'Corse : le film du 12 juillet');
     assert.equal(notice.body, 'Ajaccio, par Lou. Touche pour le voir.');
     assert.equal(notice.tripId, 't1');
     assert.equal(filmNotice('t1', corse, null, '2027-07-12', null).body, 'par un participant. Touche pour le voir.');
@@ -329,7 +329,7 @@ describe('film de la journée (récit 108, règle 32)', () => {
     const count = await notifyFilm(db, send, 't1', { authorId: 'lou', authorName: 'Lou', stepId: 's1', day: '2027-07-12' });
     // Followers: lou (the author), sam, noe (no app), ines, max.
     assert.deepEqual(sent.map((s) => s.token).sort(), ['token-ines', 'token-max', 'token-sam']);
-    assert.equal(sent.every((s) => s.notice.title === 'Corse : le film du 12 juillet'), true);
+    assert.equal(sent.every((s) => s.notice.title === 'Corse : le film du 12 juillet'), true);
     assert.equal(count, sent.length);
     assert.equal((await db.collection(PHOTO_BURSTS).doc('t1').get()).exists, true);
   });
@@ -387,7 +387,7 @@ describe('la story du jour (récit 142)', () => {
 
   test('the notice says the trip, the day and who shared it', () => {
     const notice = storyNotice('t1', corse, '2027-07-12', 'Lou');
-    assert.equal(notice.title, 'Corse : la story du 12 juillet');
+    assert.equal(notice.title, 'Corse : la story du 12 juillet');
     assert.equal(notice.body, 'Lou a partagé la journée. Touche pour la voir.');
     assert.equal(notice.tripId, 't1');
     assert.equal(storyNotice('t1', corse, '2027-07-12', null).body, 'Un participant a partagé la journée. Touche pour la voir.');

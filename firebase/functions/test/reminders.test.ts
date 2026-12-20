@@ -59,7 +59,7 @@ describe('when a reminder rings, without the emulator', () => {
       title: 'Piscine', date: '2026-11-21', time: '15:00', place: 'Annecy', note: null, targetType: 'family', targetMemberId: null, householdId: null,
     };
     const notice = myReminderNotice('e1', event, 'h1');
-    assert.equal(notice.title, 'Dans 1 h : Piscine');
+    assert.equal(notice.title, 'Dans 1 h : Piscine');
     assert.equal(notice.body, '15 h 00 · Annecy');
     assert.equal(notice.direct, true);
     assert.equal(notice.channel, 'reminders');
@@ -97,7 +97,7 @@ describe('sending, against the emulator', () => {
     await db.doc('members/camille/reminders/e1').set({ eventId: 'e1', offsets: ['h1', 'h3'] });
     const { sent, send } = collect();
     assert.equal(await sendMyReminders(db, send, at14), 2); // 1 h and 3 h before: both are due within 2 h.
-    assert.deepEqual(sent.map(([t, n]) => [t, n.title]), [['phone-camille', 'Dans 1 h : Piscine'], ['phone-camille', 'Dans 3 h : Piscine']]);
+    assert.deepEqual(sent.map(([t, n]) => [t, n.title]), [['phone-camille', 'Dans 1 h : Piscine'], ['phone-camille', 'Dans 3 h : Piscine']]);
     assert.equal(await sendMyReminders(db, send, new Date('2026-11-21T13:30:00Z')), 0);
   });
 
@@ -139,7 +139,7 @@ describe('sending, against the emulator', () => {
     await db.doc('events/s1_20261121/rsvps/sam').set({ status: 'maybe' });
     const { sent, send } = collect();
     await sendMyReminders(db, send, at14);
-    assert.deepEqual(sent.map(([t, n]) => [t, n.title]).sort(), [['phone-camille', 'Dans 1 h : Piscine'], ['phone-ines', 'Dans 1 h : Piscine']]);
+    assert.deepEqual(sent.map(([t, n]) => [t, n.title]).sort(), [['phone-camille', 'Dans 1 h : Piscine'], ['phone-ines', 'Dans 1 h : Piscine']]);
   });
 
   test('a deleted series takes its reminders with it, the others stay', async () => {

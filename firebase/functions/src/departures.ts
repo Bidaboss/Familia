@@ -38,7 +38,7 @@ export function departureNotice(tripId: string, trip: Pick<TripData, 'title'>, s
   const at = step.departTime ? ` à ${formatTime(step.departTime)}` : '';
   return {
     channel: 'trips',
-    title: `${trip.title} : départ ${when}`,
+    title: `${trip.title} : départ ${when}`,
     body: `${WORDS[step.type] ?? 'Départ'} pour ${step.place}${at}.`,
     tripId,
   };

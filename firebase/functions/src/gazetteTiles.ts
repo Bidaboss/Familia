@@ -141,7 +141,7 @@ export async function announceWhoIsIt(db: Firestore, send: Sender, postId: strin
   const name = typeof post.authorName === 'string' && post.authorName.trim() !== '' ? post.authorName.trim() : nameOf(members, authorId, 'Quelqu\'un');
   return announceTile(db, send, `whoisit:${postId}`, {
     threadId: `whoisit:${postId}`,
-    title: `${name} lance un « Qui est-ce ? »`,
+    title: `${name} lance un « Qui est-ce ? »`,
     body: 'Devine qui est sur la photo.',
     recipientIds: everyoneBut(members, authorId),
   }, now);
@@ -160,7 +160,7 @@ export async function announceEventPhotos(db: Firestore, send: Sender, eventId: 
   return announceTile(db, send, `album:events:${eventId}:${day}`, {
     threadId: `album:events:${eventId}:${day}`,
     title: `${nameOf(members, authorId, 'Quelqu\'un')} a ajouté des photos`,
-    body: `Album : ${String(event.title ?? '').trim() || 'un événement'}`,
+    body: `Album : ${String(event.title ?? '').trim() || 'un événement'}`,
     recipientIds: seeing.filter((id) => id !== authorId),
   }, now);
 }
@@ -177,8 +177,8 @@ export async function announceStepWord(db: Firestore, send: Sender, tripId: stri
   const title = String(trip.get('title') ?? '').trim();
   return announceTile(db, send, `word:${tripId}:${stepId}`, {
     threadId: `word:${tripId}:${stepId}`,
-    title: title ? `${title} : le mot de l'étape` : 'Le mot de l\'étape',
-    body: `${name} : ${preview(typeof word.text === 'string' ? word.text : '')}`.replace(/ : $/, ''),
+    title: title ? `${title} : le mot de l'étape` : 'Le mot de l\'étape',
+    body: `${name} : ${preview(typeof word.text === 'string' ? word.text : '')}`.replace(/ : $/, ''),
     recipientIds: members.map((m) => m.id).filter((id) => readers.has(id) && id !== authorId),
   }, now);
 }
@@ -191,7 +191,7 @@ export async function announceDefi(db: Firestore, send: Sender, month: string, n
   const title = String(defi.get('title') ?? '').trim();
   return announceTile(db, send, `defi:${month}`, {
     threadId: `defi:${month}`,
-    title: `Nouveau défi du mois${title ? ` : ${title}` : ''}${emoji ? ` ${emoji}` : ''}`,
+    title: `Nouveau défi du mois${title ? ` : ${title}` : ''}${emoji ? ` ${emoji}` : ''}`,
     body: preview(String(defi.get('sentence') ?? '')),
     recipientIds: (await membersWithApp(db)).map((m) => m.id),
   }, now);

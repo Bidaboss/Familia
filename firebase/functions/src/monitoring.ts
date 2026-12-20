@@ -28,7 +28,7 @@ async function get(path: string, params: Record<string, string>): Promise<Record
     } catch {
       // Not JSON: the text is kept as it is.
     }
-    throw new Error(`Monitoring ${response.status} (${path}) : ${message}`.slice(0, 300));
+    throw new Error(`Monitoring ${response.status} (${path}) : ${message}`.slice(0, 300));
   }
   return (await response.json()) as Record<string, unknown>;
 }

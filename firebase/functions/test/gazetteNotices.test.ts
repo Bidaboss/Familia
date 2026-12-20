@@ -16,7 +16,7 @@ const NOON = new Date('2026-11-18T11:00:00Z');
 const NIGHT = new Date('2026-11-18T22:30:00Z');
 
 function comment(overrides: Partial<GazetteCommentData> = {}): GazetteCommentData {
-  return { text: 'Trop beau !', authorId: 'jules', authorName: 'Jules', ...overrides };
+  return { text: 'Trop beau !', authorId: 'jules', authorName: 'Jules', ...overrides };
 }
 
 const everyone = new Set(['camille', 'ines', 'noe', 'jules', 'lou']);
@@ -31,7 +31,7 @@ describe('who is told of a comment', () => {
     assert.equal(messages[0].notice.channel, 'comments');
     assert.equal(messages[0].notice.gazetteThreadId, 'post:p1');
     assert.equal(messages[0].notice.tag, 'gazette:post:p1');
-    assert.equal(messages[0].notice.body, 'Trop beau !');
+    assert.equal(messages[0].notice.body, 'Trop beau !');
     assert.equal(messages[0].notice.direct, undefined);
   });
 
@@ -125,7 +125,7 @@ describe('a new publication and the reactions (récit 147)', () => {
   });
 });
 
-describe('« Nouvelles publications : Une fois par jour » (récit 153)', () => {
+describe('« Nouvelles publications : Une fois par jour » (récit 153)', () => {
   const posts: DigestPost[] = [
     { id: 'p1', authorId: 'camille', authorName: 'Camille', text: 'Au parc' },
     { id: 'p2', authorId: 'ines', authorName: 'Inès', photoIds: ['a'], mentionIds: ['noe'] },
@@ -254,7 +254,7 @@ describe('against the emulator', () => {
       ['phone-noe', 'Camille a publié dans la gazette'],
     ]);
     sent.length = 0;
-    await notifyGazettePostMentions(db, send, 'p2', post, { ...post, text: 'Coucou !' }, NOON);
+    await notifyGazettePostMentions(db, send, 'p2', post, { ...post, text: 'Coucou !' }, NOON);
     assert.equal(sent.length, 0);
   });
 

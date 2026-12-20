@@ -75,6 +75,6 @@ describe('reportOrphanGoodNewsPhotos', () => {
     assert.deepEqual(prefixes, ['goodNews/']);
     assert.deepEqual(orphans.map((f) => f.name), ['goodNews/camille/n1/p2.jpg']);
     assert.match(logs[0], /1 photo\(s\) orpheline\(s\) sur 2, 2 Ko, rien n'est supprimé/);
-    assert.equal(logs[1], 'orphanPhotos : serait supprimée goodNews/camille/n1/p2.jpg');
+    assert.equal(logs[1], 'orphanPhotos : serait supprimée goodNews/camille/n1/p2.jpg');
   });
 });

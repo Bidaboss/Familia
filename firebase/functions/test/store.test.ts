@@ -176,9 +176,9 @@ test('at 18 h, those coming tomorrow are reminded, children without the app thro
   assert.deepEqual(
     sent.map((s) => [s.token, s.notice.title]).sort(),
     [
-      ['token-camille', 'Demain : Repas (pour Noé)'],
-      ['token-ines', 'Demain : Repas'],
-      ['token-old', 'Demain : Repas'],
+      ['token-camille', 'Demain : Repas (pour Noé)'],
+      ['token-ines', 'Demain : Repas'],
+      ['token-old', 'Demain : Repas'],
     ],
   );
 });

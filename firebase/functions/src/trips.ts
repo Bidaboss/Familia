@@ -51,16 +51,16 @@ export function arrivalNotice(tripId: string, trip: TripData, step: StepData, ac
   const names = trip.participantIds.map((id) => byId.get(id)).filter((n): n is string => !!n);
   const who = actorName ?? 'Un participant';
   const body = names.length <= 1
-    ? `${trip.title} : ${who} a signalé son arrivée.`
-    : `${trip.title} : arrivée de ${joinNames(names)}, signalée par ${who}.`;
+    ? `${trip.title} : ${who} a signalé son arrivée.`
+    : `${trip.title} : arrivée de ${joinNames(names)}, signalée par ${who}.`;
   return { channel: 'trips', title: `Arrivée à ${step.place}`, body, tripId };
 }
 
 export function reminderNotice(tripId: string, trip: TripData, step: StepData): Notice {
   return {
     channel: 'trips',
-    title: 'Bien arrivé ?',
-    body: `${trip.title}, ${step.place} : touche « Bien arrivé » pour rassurer la famille.`,
+    title: 'Bien arrivé ?',
+    body: `${trip.title}, ${step.place} : touche « Bien arrivé » pour rassurer la famille.`,
     tripId,
   };
 }
@@ -214,7 +214,7 @@ export async function addTripPhotoToBurst(db: Firestore, tripId: string, authorI
 
 /** « Corse : 5 nouvelles photos », « Par Lou et Sam. » */
 export function photoBurstNotice(tripId: string, trip: TripData, count: number, authorNames: string[]): Notice {
-  const title = count === 1 ? `${trip.title} : une nouvelle photo` : `${trip.title} : ${count} nouvelles photos`;
+  const title = count === 1 ? `${trip.title} : une nouvelle photo` : `${trip.title} : ${count} nouvelles photos`;
   const body = authorNames.length === 0 ? 'Touche pour les voir.' : `Par ${joinNames(authorNames)}.`;
   return { channel: 'trips', title, body, tripId };
 }
@@ -301,7 +301,7 @@ export function filmDay(day: string): string {
 export function filmNotice(tripId: string, trip: TripData, place: string | null, day: string, authorName: string | null): Notice {
   const where = place ? `${place.split(',')[0].trim()}, ` : '';
   const who = authorName ? `par ${authorName}` : 'par un participant';
-  return { channel: 'trips', title: `${trip.title} : le film du ${filmDay(day)}`, body: `${where}${who}. Touche pour le voir.`, tripId };
+  return { channel: 'trips', title: `${trip.title} : le film du ${filmDay(day)}`, body: `${where}${who}. Touche pour le voir.`, tripId };
 }
 
 /** A film was published: the followers are told once, and the photos waiting to be told go with it. */
@@ -398,7 +398,7 @@ export function isEmptyStory(data: StoryData | undefined): boolean {
 /** « Corse : la story du 12 juillet », « Lou a partagé sa journée. Touche pour la voir. » */
 export function storyNotice(tripId: string, trip: TripData, day: string, authorName: string | null): Notice {
   const who = authorName ?? 'Un participant';
-  return { channel: 'trips', title: `${trip.title} : la story du ${filmDay(day)}`, body: `${who} a partagé la journée. Touche pour la voir.`, tripId };
+  return { channel: 'trips', title: `${trip.title} : la story du ${filmDay(day)}`, body: `${who} a partagé la journée. Touche pour la voir.`, tripId };
 }
 
 /** A story was created: the followers of the trip with the app are told once, its creator left out. */
@@ -485,7 +485,7 @@ export function endFilmNotice(tripId: string, trip: TripData, storyCount: number
   const made = storyCount && storyCount > 0 ? `Fait avec ${storyCount === 1 ? '1 story' : `${storyCount} stories`}, ` : '';
   const who = authorName ? `par ${authorName}` : 'par le créateur du voyage';
   const body = `${made}${who}. Touche pour le voir.`;
-  return { channel: 'trips', title: `${trip.title} : le film du voyage`, body: body.charAt(0).toUpperCase() + body.slice(1), tripId };
+  return { channel: 'trips', title: `${trip.title} : le film du voyage`, body: body.charAt(0).toUpperCase() + body.slice(1), tripId };
 }
 
 /** The film of the trip was published: its followers with the app are told once, its author left out. */
@@ -527,7 +527,7 @@ export function storyReminderNotice(tripId: string, trip: TripData, photos: numb
     return { channel: 'storyReminder', title: trip.title, body: `Ajoute tes photos à la story de ${trip.title}. Touche pour les choisir.`, tripId };
   }
   const added = photos === 1 ? '1 photo' : `${photos} photos`;
-  return { channel: 'storyReminder', title: `${trip.title} : ta story du jour ?`, body: `Tu as ajouté ${added} aujourd'hui. Touche pour partager ta story.`, tripId };
+  return { channel: 'storyReminder', title: `${trip.title} : ta story du jour ?`, body: `Tu as ajouté ${added} aujourd'hui. Touche pour partager ta story.`, tripId };
 }
 
 /**

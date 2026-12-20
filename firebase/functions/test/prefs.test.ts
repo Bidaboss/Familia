@@ -8,8 +8,8 @@ import { Sender } from '../src/store';
 
 describe('my notification settings, without the emulator', () => {
   const planning: Notice = { channel: 'events', title: 'Nouvel événement', body: 'Galette' };
-  const news: Notice = { channel: 'goodNews', title: 'Bonne nouvelle', body: 'Code !' };
-  const joinMe: Notice = { channel: 'joinMe', title: 'Noé : rejoins-moi', body: 'Au parc' };
+  const news: Notice = { channel: 'goodNews', title: 'Bonne nouvelle', body: 'Code !' };
+  const joinMe: Notice = { channel: 'joinMe', title: 'Noé : rejoins-moi', body: 'Au parc' };
 
   test('everything by default; « L\'essentiel » and « Presque rien » are switches set at once', () => {
     assert.equal(allows(prefsFrom(undefined), news), true);
@@ -73,7 +73,7 @@ describe('my notification settings, without the emulator', () => {
     const out = morningNotices([news, { ...news, title: 'Bonne nouvelle de Noé' }, gift]);
     assert.equal(out.length, 2);
     assert.equal(out[0].title, 'Cette nuit dans Familia');
-    assert.equal(out[0].body, '2 notifications : Bonne nouvelle · Bonne nouvelle de Noé');
+    assert.equal(out[0].body, '2 notifications : Bonne nouvelle · Bonne nouvelle de Noé');
     assert.equal(out[0].channel, 'goodNews');
     assert.deepEqual(out[1], gift);
   });
@@ -83,19 +83,19 @@ describe('the avalanche du 21, without the emulator', () => {
   test('what waited is one notice; the cards of the day keep the last, a surprise its own channel', () => {
     const out = burstNotices<Notice>([
       { channel: 'goodNews', title: 'Bonne nouvelle de Inès', body: 'a' },
-      { channel: 'birthdays', title: 'Joyeux anniversaire !', body: 'Inès t\'a envoyé une carte de vœux.', tag: 'cards' },
+      { channel: 'birthdays', title: 'Joyeux anniversaire !', body: 'Inès t\'a envoyé une carte de vœux.', tag: 'cards' },
       { channel: 'gifts', title: 'Cadeau réservé', body: '…' },
       { channel: 'goodNews', title: 'Bonne nouvelle de Noé', body: 'b' },
-      { channel: 'birthdays', title: 'Joyeux anniversaire !', body: 'Inès et Noé t\'ont envoyé une carte de vœux.', tag: 'cards' },
+      { channel: 'birthdays', title: 'Joyeux anniversaire !', body: 'Inès et Noé t\'ont envoyé une carte de vœux.', tag: 'cards' },
     ]);
     assert.equal(out.length, 2);
     assert.equal(out[0].title, 'Dans Familia');
     assert.equal(out[0].channel, 'goodNews');
-    assert.equal(out[0].body, '3 notifications : Bonne nouvelle de Inès · Bonne nouvelle de Noé · Joyeux anniversaire !');
+    assert.equal(out[0].body, '3 notifications : Bonne nouvelle de Inès · Bonne nouvelle de Noé · Joyeux anniversaire !');
     assert.equal(out[1].channel, 'gifts');
     const cards = burstNotices<Notice>([
-      { channel: 'birthdays', title: 'Joyeux anniversaire !', body: 'Inès', tag: 'cards' },
-      { channel: 'birthdays', title: 'Joyeux anniversaire !', body: 'Inès et Noé', tag: 'cards' },
+      { channel: 'birthdays', title: 'Joyeux anniversaire !', body: 'Inès', tag: 'cards' },
+      { channel: 'birthdays', title: 'Joyeux anniversaire !', body: 'Inès et Noé', tag: 'cards' },
     ]);
     assert.deepEqual(cards.map((n) => n.body), ['Inès et Noé']);
     // An ask to answer is never lost in the group: it comes first and the group says so.
@@ -103,7 +103,7 @@ describe('the avalanche du 21, without the emulator', () => {
       { channel: 'goodNews', title: 'Bonne nouvelle de Inès', body: 'a' },
       { channel: 'helpRequests', title: 'Une demande de prêt', body: 'Perceuse', direct: true, lendItemId: 'i1' },
     ]);
-    assert.equal(turn[0].body, "Une demande attend ta réponse. 2 notifications : Une demande de prêt · Bonne nouvelle de Inès");
+    assert.equal(turn[0].body, "Une demande attend ta réponse. 2 notifications : Une demande de prêt · Bonne nouvelle de Inès");
     // And it stays aimed at me, so the night does not hold it until 8 h (note C de #295).
     assert.equal(turn[0].direct, true);
     assert.equal(burstNotices<Notice>([{ channel: 'goodNews', title: 'a', body: 'a' }, { channel: 'goodNews', title: 'b', body: 'b' }])[0].direct, undefined);
@@ -146,7 +146,7 @@ describe('my notification settings against the emulator', () => {
     await batch.commit();
   });
 
-  const news: Notice = { channel: 'goodNews', title: 'Bonne nouvelle', body: 'Code !' };
+  const news: Notice = { channel: 'goodNews', title: 'Bonne nouvelle', body: 'Code !' };
 
   test('a muted notice is not sent at all; the night is held for 8 h, then sent once', async () => {
     const { sent, send } = fakeSender();
@@ -158,7 +158,7 @@ describe('my notification settings against the emulator', () => {
     assert.equal(await sendHeldNotices(db, send, night), 0); // Still the night.
     assert.equal(await sendHeldNotices(db, send, morning), 1);
     assert.equal(sent[1].token, 'token-lou');
-    assert.equal(sent[1].notice.body, '2 notifications : Bonne nouvelle · Bonne nouvelle de Noé');
+    assert.equal(sent[1].notice.body, '2 notifications : Bonne nouvelle · Bonne nouvelle de Noé');
     assert.equal((await db.doc('quietQueue/lou').get()).exists, false);
     assert.equal(await sendHeldNotices(db, send, morning), 0);
   });
@@ -200,7 +200,7 @@ describe('my notification settings against the emulator', () => {
   test('at 8 h the whole night is one notice, a surprise apart: no avalanche on waking up', async () => {
     const { sent, send } = fakeSender();
     await deliver(db, send, ['lou'], news, night);
-    await deliver(db, send, ['lou'], { channel: 'welcome', title: 'Inès vient d’arriver', body: 'Dis-lui bonjour !' }, night);
+    await deliver(db, send, ['lou'], { channel: 'welcome', title: 'Inès vient d’arriver', body: 'Dis-lui bonjour !' }, night);
     await deliver(db, send, ['lou'], { channel: 'comments', title: 'Sam a commenté', body: 'Bravo' }, night);
     await deliver(db, send, ['lou'], { channel: 'gifts', title: 'Une surprise', body: '…' }, night);
     assert.equal(sent.length, 0);
@@ -227,7 +227,7 @@ describe('my notification settings against the emulator', () => {
     const { sent, send } = fakeSender();
     const noon = new Date('2026-11-21T11:00:00Z');
     await db.doc('config/presentation').set({ on: true, until: null });
-    const welcome: Notice = { channel: 'welcome', title: "Inès vient d'arriver", body: 'Dis-lui bonjour !' };
+    const welcome: Notice = { channel: 'welcome', title: "Inès vient d'arriver", body: 'Dis-lui bonjour !' };
     assert.equal(await deliver(db, send, ['camille', 'lou'], welcome, noon), 2);
     assert.equal(await deliver(db, send, ['camille'], { channel: 'comments', title: 'Sam a réagi', body: 'Bravo', reaction: true } as Notice, noon), 1);
     assert.equal(sent.length, 3);
@@ -244,12 +244,12 @@ describe('my notification settings against the emulator', () => {
       }
       assert.equal(sent.length, 3);
       assert.equal((await db.doc('burstQueue/camille').get()).get('items').length, 2);
-      assert.equal(await deliver(db, send, ['camille'], { channel: 'joinMe', title: 'Noé : rejoins-moi', body: 'Au parc' } as Notice, noon), 1);
+      assert.equal(await deliver(db, send, ['camille'], { channel: 'joinMe', title: 'Noé : rejoins-moi', body: 'Au parc' } as Notice, noon), 1);
       // Still 3 in the hour: the grouped notice waits.
       assert.equal(await sendBurstHeld(db, send, new Date('2026-11-21T11:30:00Z')), 0);
       assert.equal(await sendBurstHeld(db, send, new Date('2026-11-21T12:01:00Z')), 1);
       assert.equal(sent[4].notice.title, 'Dans Familia');
-      assert.equal(sent[4].notice.body, '2 notifications : Bonne nouvelle de Jules · Bonne nouvelle de Lou');
+      assert.equal(sent[4].notice.body, '2 notifications : Bonne nouvelle de Jules · Bonne nouvelle de Lou');
       assert.equal((await db.doc('burstQueue/camille').get()).exists, false);
       // The grouped notice took a place: two more go at once, the third waits.
       for (const name of ['A', 'B', 'C']) await deliver(db, send, ['camille'], { ...news, title: name }, new Date('2026-11-21T12:02:00Z'));

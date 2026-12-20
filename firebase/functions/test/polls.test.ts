@@ -14,7 +14,7 @@ import { Sender } from '../src/store';
 
 function poll(overrides: Partial<PollData> = {}): PollData {
   return {
-    kind: 'choice', question: 'Barbecue ou raclette ?', options: ['Barbecue', 'Raclette'], multiple: false,
+    kind: 'choice', question: 'Barbecue ou raclette ?', options: ['Barbecue', 'Raclette'], multiple: false,
     askedIds: ['camille', 'ines', 'noe'], viewerIds: ['camille', 'ines', 'noe'], closed: false, chosen: null,
     createdEventId: null, authorId: 'camille', authorName: 'Camille', ...overrides,
   };
@@ -24,7 +24,7 @@ const vote = (memberId: string, choices: number[]): VoteData => ({ memberId, cho
 
 describe('texts and result', () => {
   test('a new poll says who asks what', () => {
-    assert.equal(newPollNotice('p1', poll()).body, 'Camille te demande ton avis : « Barbecue ou raclette ? »');
+    assert.equal(newPollNotice('p1', poll()).body, 'Camille te demande ton avis : « Barbecue ou raclette ? »');
     assert.match(newPollNotice('p1', poll({ kind: 'date', question: 'Repas de Noël' })).body, /propose des dates pour « Repas de Noël »/);
     assert.equal(newPollNotice('p1', poll()).pollId, 'p1');
   });
@@ -37,7 +37,7 @@ describe('texts and result', () => {
   test('the result names the winner, or the tie, or nobody', () => {
     const p = poll({ options: ['Barbecue', 'Raclette', 'Crêpes'], multiple: true });
     assert.deepEqual(winners(p, [vote('a', [1]), vote('b', [1, 2]), vote('c', [0])]), [1]);
-    assert.equal(resultNotice('p1', p, [vote('a', [1]), vote('b', [1, 2])]).body, '« Barbecue ou raclette ? » : Raclette l\'emporte (2 voix).');
+    assert.equal(resultNotice('p1', p, [vote('a', [1]), vote('b', [1, 2])]).body, '« Barbecue ou raclette ? » : Raclette l\'emporte (2 voix).');
     assert.match(resultNotice('p1', p, [vote('a', [0]), vote('b', [2])]).body, /égalité entre Barbecue et Crêpes \(1 voix chacun\)/);
     assert.match(resultNotice('p1', p, []).body, /^Personne n'a voté/);
   });
@@ -235,7 +235,7 @@ describe('the date chosen (récit 127)', () => {
     const p = poll({ kind: 'date', question: 'Repas de Noël', options: ['2026-12-19', '2026-12-20 12:30'], chosen: 1 });
     const n = chosenNotice('p1', p, 'poll-p1');
     assert.equal(n.title, 'Date retenue');
-    assert.equal(n.body, `« Repas de Noël » : dimanche 20 décembre à ${formatTime('12:30')}. C'est dans le Planning, avec ta réponse.`);
+    assert.equal(n.body, `« Repas de Noël » : dimanche 20 décembre à ${formatTime('12:30')}. C'est dans le Planning, avec ta réponse.`);
     assert.equal(n.eventId, 'poll-p1');
   });
 });
@@ -279,14 +279,14 @@ describe('the date chosen, against the emulator (récit 127)', () => {
 
 describe('« Demander un coup de main » (récit 129 bis)', () => {
   const help = (overrides: Partial<PollData> = {}): PollData => poll({
-    kind: 'help', question: 'Qui peut garder Noé vendredi soir ?', options: ['2026-12-04 19:00'],
+    kind: 'help', question: 'Qui peut garder Noé vendredi soir ?', options: ['2026-12-04 19:00'],
     help: { wanted: 2, details: 'Il dîne à 19 h 30.', endTime: '23:00', place: 'Foyer Martin', placeKind: 'household', placeHouseholdId: 'h1' },
     ...overrides,
   });
   const yesNo = (memberId: string, answer: 'yes' | 'no', votedBy = memberId): VoteData => ({ memberId, answers: [answer], votedBy });
 
   test('a new one says who asks', () => {
-    assert.equal(newPollNotice('p1', help()).body, 'Camille demande : « Qui peut garder Noé vendredi soir ? »');
+    assert.equal(newPollNotice('p1', help()).body, 'Camille demande : « Qui peut garder Noé vendredi soir ? »');
   });
 
   test('the yes of those asked count, in order', () => {
@@ -311,8 +311,8 @@ describe('« Demander un coup de main » (récit 129 bis)', () => {
 
   test('the notice names the helpers', () => {
     assert.equal(namesList(['Inès', 'Noé', 'Lou']), 'Inès, Noé et Lou');
-    assert.equal(helpCompleteNotice('p1', help(), ['Inès', 'Noé'], 'poll-p1').body, "« Qui peut garder Noé vendredi soir ? » Avec Inès et Noé. C'est dans le Planning.");
-    assert.equal(helpCompleteNotice('p1', help(), ['Inès'], null).body, '« Qui peut garder Noé vendredi soir ? » Avec Inès.');
+    assert.equal(helpCompleteNotice('p1', help(), ['Inès', 'Noé'], 'poll-p1').body, "« Qui peut garder Noé vendredi soir ? » Avec Inès et Noé. C'est dans le Planning.");
+    assert.equal(helpCompleteNotice('p1', help(), ['Inès'], null).body, '« Qui peut garder Noé vendredi soir ? » Avec Inès.');
   });
 });
 
@@ -321,7 +321,7 @@ describe('« Demander un coup de main », against the emulator (récit 129 bis)'
   const db = getFirestore(app);
   after(() => deleteApp(app));
   const help = (overrides: Record<string, unknown> = {}) => ({
-    ...poll({ kind: 'help', question: 'Qui peut aider au déménagement ?', options: ['2026-12-05 09:00'] }),
+    ...poll({ kind: 'help', question: 'Qui peut aider au déménagement ?', options: ['2026-12-05 09:00'] }),
     askedIds: ['camille', 'ines', 'noe', 'lou'], viewerIds: ['camille', 'ines', 'noe', 'lou'],
     help: { wanted: 2, details: null, endTime: null, place: null, placeKind: null, placeHouseholdId: null },
     ...overrides,

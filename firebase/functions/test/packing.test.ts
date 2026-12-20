@@ -23,9 +23,9 @@ describe('packing, without the emulator', () => {
     const left = new Map([['camille', 1], ['ines', 3], ['noe', 2], ['lou', 4], ['sam', 0]]);
     const msgs = packingMessages('t1', 'Corse', ['camille', 'ines', 'noe', 'lou', 'sam'], left, MEMBERS);
     assert.deepEqual(msgs.map((m) => m.recipientId), ['camille', 'ines', 'lou']);
-    assert.equal(msgs[0].notice.body, 'Corse : il reste 1 objet dans ta valise.');
-    assert.equal(msgs[1].notice.body, 'Corse : il reste 3 objets dans ta valise, la valise de Noé n\'est pas prête.');
-    assert.equal(msgs[1].notice.title, 'Demain, on part !');
+    assert.equal(msgs[0].notice.body, 'Corse : il reste 1 objet dans ta valise.');
+    assert.equal(msgs[1].notice.body, 'Corse : il reste 3 objets dans ta valise, la valise de Noé n\'est pas prête.');
+    assert.equal(msgs[1].notice.title, 'Demain, on part !');
     assert.equal(msgs[1].notice.tripId, 't1');
     assert.equal(msgs[1].notice.channel, 'trips');
   });
@@ -72,7 +72,7 @@ describe('packing against the emulator', () => {
     assert.equal(await sendPackingReminders(db, sender(bodies), new Date('2027-07-09T15:00:00Z')), 0); // 17 h
     await sendPackingReminders(db, sender(bodies), evening);
     await sendPackingReminders(db, sender(bodies), new Date('2027-07-09T17:00:00Z'));
-    assert.deepEqual(bodies, ['Corse : il reste 1 objet dans ta valise.']);
+    assert.deepEqual(bodies, ['Corse : il reste 1 objet dans ta valise.']);
   });
 
   test('not when turned off in the settings', async () => {

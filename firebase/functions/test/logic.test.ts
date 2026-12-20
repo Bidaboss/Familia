@@ -122,10 +122,10 @@ test('the reminder goes to those coming or maybe coming, children without the ap
   assert.deepEqual(
     result.map((r) => [r.recipientId, r.notice.title]),
     [
-      ['camille', 'Demain : Piscine (pour Lina et Noé)'], // one reminder for both children
-      ['ines', 'Demain : Piscine'],
-      ['jade', 'Demain : Piscine'],
-      ['sam', 'Demain : Piscine (pour Noé)'], // Sam is not coming, Noé is
+      ['camille', 'Demain : Piscine (pour Lina et Noé)'], // one reminder for both children
+      ['ines', 'Demain : Piscine'],
+      ['jade', 'Demain : Piscine'],
+      ['sam', 'Demain : Piscine (pour Noé)'], // Sam is not coming, Noé is
     ],
   );
   assert.equal(result[0].notice.body, `10${NBSP}h${NBSP}00 · Centre aquatique`);
@@ -135,7 +135,7 @@ test('the reminder goes to those coming or maybe coming, children without the ap
 test('an adult coming with their child gets one reminder that says so', () => {
   const answers = new Map<string, RsvpStatus>([['camille', 'yes'], ['lina', 'yes']]);
   const result = reminders(members, 'e1', { ...event, time: null, place: null }, answers, new Set());
-  assert.deepEqual(result.map((r) => r.notice.title), ['Demain : Piscine (avec Lina)']);
+  assert.deepEqual(result.map((r) => r.notice.title), ['Demain : Piscine (avec Lina)']);
   assert.equal(result[0].notice.body, 'Journée'); // the same word as the planning
 });
 
@@ -149,8 +149,8 @@ test('« Qui apporte quoi » (récit 4 bis): the reminder says what each one bri
   const bringing = new Map([['camille', ['Le pain', 'Le fromage']], ['jade', ['Les boissons']], ['sam', ['Le dessert']], ['gone', ['X']]]);
   const result = reminders(members, 'e1', event, answers, new Set(), bringing);
   assert.deepEqual(result.map((r) => r.recipientId), ['camille', 'jade']); // Sam said no; a member who left gets nothing
-  assert.equal(result[0].notice.body, `10${NBSP}h${NBSP}00 · Centre aquatique\nTu apportes : Le pain, Le fromage`);
-  assert.equal(result[1].notice.body, `10${NBSP}h${NBSP}00 · Centre aquatique\nTu apportes : Les boissons`);
+  assert.equal(result[0].notice.body, `10${NBSP}h${NBSP}00 · Centre aquatique\nTu apportes : Le pain, Le fromage`);
+  assert.equal(result[1].notice.body, `10${NBSP}h${NBSP}00 · Centre aquatique\nTu apportes : Les boissons`);
 });
 
 test('the author of a change is read from authId, whatever authType says (« api_key » in production)', () => {

@@ -216,7 +216,7 @@ export async function celebrateChallenge(
   const host = await hostName(db, c);
   try {
     await db.collection('goodNews').doc(`challenge-${c.month}`).create({
-      text: `${c.emoji} Défi réussi : ${c.title}${host ? `, lancé par ${host}` : ''}. Bravo à toute la famille !`,
+      text: `${c.emoji} Défi réussi : ${c.title}${host ? `, lancé par ${host}` : ''}. Bravo à toute la famille !`,
       photoIds: [], authorId: 'familia', authorName: 'Familia', forMemberId: 'familia', householdId: null,
       mentionIds: [], reactions: {}, hiddenByIds: [], challengeMonth: c.month, createdAt: now, updatedAt: now,
     });

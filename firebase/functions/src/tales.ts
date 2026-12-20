@@ -164,7 +164,7 @@ export async function startTale(db: Firestore, send: Sender, caller: TaleCaller,
   await announceTile(db, send, taleThreadId(ref.id), {
     threadId: taleThreadId(ref.id),
     title: 'L\'histoire sans fin commence',
-    body: 'À toi d\'écrire la suite ?',
+    body: 'À toi d\'écrire la suite ?',
     recipientIds: await membersWithAppBut(db, me.id),
   }, now);
   return { ok: true, taleId: ref.id };
@@ -245,7 +245,7 @@ export async function revealTale(db: Firestore, send: Sender, taleId: string, no
   await announceTile(db, send, `${taleThreadId(taleId)}:ready`, {
     threadId: taleThreadId(taleId),
     title: 'L\'histoire sans fin est prête',
-    body: `${done.count} phrases, ${done.authorCount} ${done.authorCount > 1 ? 'auteurs' : 'auteur'}. Qui a écrit quoi ?`,
+    body: `${done.count} phrases, ${done.authorCount} ${done.authorCount > 1 ? 'auteurs' : 'auteur'}. Qui a écrit quoi ?`,
     recipientIds: await membersWithAppBut(db),
   }, now);
   return true;

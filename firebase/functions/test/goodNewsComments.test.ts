@@ -12,7 +12,7 @@ import {
 const NOON = new Date('2026-11-18T11:00:00Z');
 
 function comment(overrides: Partial<GoodNewsCommentData> = {}): GoodNewsCommentData {
-  return { text: 'Champion !', authorId: 'jules', authorName: 'Jules', ...overrides };
+  return { text: 'Champion !', authorId: 'jules', authorName: 'Jules', ...overrides };
 }
 
 const everyone = new Set(['camille', 'ines', 'noe', 'jules', 'lou']);
@@ -25,7 +25,7 @@ describe('who is told', () => {
     assert.equal(messages[1].notice.title, 'Jules a aussi commenté l\'actualité');
     assert.equal(messages[0].notice.channel, 'comments');
     assert.equal(messages[0].notice.goodNewsId, 'n1');
-    assert.equal(messages[0].notice.body, 'Champion !');
+    assert.equal(messages[0].notice.body, 'Champion !');
   });
 
   test('who is named « @Prénom » hears it once, directly, even with the comments muted', () => {

@@ -22,7 +22,7 @@ export interface JoinMeData {
 export function joinMeNotice(shareId: string, share: JoinMeData): Notice {
   const where = [share.name, share.address].filter((s): s is string => !!s).join(' · ') || 'Sa position du moment';
   const body = share.note ? `${where}\n${share.note}` : where;
-  return { channel: 'joinMe', title: `${share.authorName} : rejoins-moi`, body, joinMeId: shareId };
+  return { channel: 'joinMe', title: `${share.authorName} : rejoins-moi`, body, joinMeId: shareId };
 }
 
 /** Who is told: every recipient but the author. */

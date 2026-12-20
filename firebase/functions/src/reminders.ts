@@ -91,7 +91,7 @@ export interface ReminderNotice {
 
 export function myReminderNotice(eventId: string, event: EventData, offset: ReminderOffset): ReminderNotice {
   const details = [event.time ? formatTime(event.time) : 'Journée', event.place].filter(Boolean).join(' · ');
-  return { channel: 'reminders', title: `${LEAD[offset]} : ${event.title}`, body: details, eventId, direct: true };
+  return { channel: 'reminders', title: `${LEAD[offset]} : ${event.title}`, body: details, eventId, direct: true };
 }
 
 /** Keeps only the known offsets, once each, in their order. */

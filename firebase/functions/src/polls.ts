@@ -52,11 +52,11 @@ export function formatOption(option: string): string {
 
 export function newPollNotice(pollId: string, poll: PollData): Notice {
   if (poll.kind === 'help') {
-    return { channel: 'events', title: 'Un coup de main ?', body: `${poll.authorName} demande : « ${poll.question} »`, pollId };
+    return { channel: 'events', title: 'Un coup de main ?', body: `${poll.authorName} demande : « ${poll.question} »`, pollId };
   }
   const body = poll.kind === 'date'
     ? `${poll.authorName} propose des dates pour « ${poll.question} ». Dis quand tu es disponible.`
-    : `${poll.authorName} te demande ton avis : « ${poll.question} »`;
+    : `${poll.authorName} te demande ton avis : « ${poll.question} »`;
   return { channel: 'events', title: 'Nouveau sondage', body, pollId };
 }
 
@@ -74,8 +74,8 @@ export function resultNotice(pollId: string, poll: PollData, votes: VoteData[]):
   const voices = `${count} voix`;
   let body: string;
   if (won.length === 0) body = `Personne n'a voté pour « ${poll.question} ».`;
-  else if (won.length === 1) body = `« ${poll.question} » : ${poll.options[won[0]]} l'emporte (${voices}).`;
-  else body = `« ${poll.question} » : égalité entre ${won.map((i) => poll.options[i]).join(' et ')} (${voices} chacun).`;
+  else if (won.length === 1) body = `« ${poll.question} » : ${poll.options[won[0]]} l'emporte (${voices}).`;
+  else body = `« ${poll.question} » : égalité entre ${won.map((i) => poll.options[i]).join(' et ')} (${voices} chacun).`;
   return { channel: 'events', title: 'Résultat du sondage', body, pollId };
 }
 
@@ -83,7 +83,7 @@ export function chooseDateNotice(pollId: string, poll: PollData): Notice {
   return {
     channel: 'events',
     title: 'Sondage terminé',
-    body: `Les réponses pour « ${poll.question} » sont là : choisis la date.`,
+    body: `Les réponses pour « ${poll.question} » sont là : choisis la date.`,
     pollId,
   };
 }
@@ -102,7 +102,7 @@ export function chosenNotice(pollId: string, poll: PollData, eventId: string): N
   return {
     channel: 'events',
     title: 'Date retenue',
-    body: `« ${poll.question} » : ${option}. C'est dans le Planning, avec ta réponse.`,
+    body: `« ${poll.question} » : ${option}. C'est dans le Planning, avec ta réponse.`,
     pollId,
     eventId,
   };
@@ -314,7 +314,7 @@ export function helpCompleteNotice(pollId: string, poll: PollData, helperNames: 
   const planning = eventId ? " C'est dans le Planning." : '';
   return {
     channel: 'events',
-    title: "Coup de main : c'est complet",
+    title: "Coup de main : c'est complet",
     body: `« ${poll.question} »${who}${planning}`,
     pollId,
     ...(eventId ? { eventId } : {}),

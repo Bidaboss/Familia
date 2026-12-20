@@ -75,7 +75,7 @@ export function goodNewsMessages(
   const messages: GoodNewsMessage[] = [];
   if (others.length > 0) {
     const title = forName ? `Actualité pour ${forName}` : `Actualité de ${n.authorName}`;
-    const body = forName ? `${n.authorName} : ${preview(n.text)}` : preview(n.text);
+    const body = forName ? `${n.authorName} : ${preview(n.text)}` : preview(n.text);
     messages.push({ recipientIds: others, notice: { channel: 'goodNews', title, body, goodNewsId: id } });
   }
   if (parents.length > 0) {

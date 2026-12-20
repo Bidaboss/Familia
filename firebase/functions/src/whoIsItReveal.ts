@@ -69,7 +69,7 @@ export function revealNotice(postId: string, authorName: string): Notice {
   const name = authorName.trim();
   return {
     channel: 'souvenirs',
-    title: 'Qui est-ce ?',
+    title: 'Qui est-ce ?',
     body: name === '' ? 'Les réponses de la photo sont là.' : `Les réponses de la photo ${ofName(name)} sont là.`,
     gazetteThreadId: `whoisit:${postId}`,
     tag: `whoisit:${postId}`,

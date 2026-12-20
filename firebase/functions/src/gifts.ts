@@ -80,8 +80,8 @@ export function isDueForReveal(list: { kind?: string; date?: string | null; reve
 export function revealNotice(listId: string, title: string): Notice {
   return {
     channel: 'gifts',
-    title: `« ${title} » : découvre tes cadeaux`,
-    body: 'L\'occasion est passée : tu peux voir qui t\'a offert quoi, pour remercier.',
+    title: `« ${title} » : découvre tes cadeaux`,
+    body: 'L\'occasion est passée : tu peux voir qui t\'a offert quoi, pour remercier.',
     listId,
   };
 }
