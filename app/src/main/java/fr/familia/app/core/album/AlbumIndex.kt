@@ -70,12 +70,16 @@ data class IndexedPhoto(
     val sourcePath: String = "",
     /** False in or from an album only some see: it never moves. */
     val movable: Boolean = true,
-    /** A video of an event or a trip (récit 120): its length; [path] is then its MP4. Null for a photo. */
+    /**
+     * A video of an event or a trip (récit 120): its length; [path] is then its MP4. Null for a photo,
+     * and for a video of the gazette, whose publication keeps no length.
+     */
     val videoMs: Long? = null,
     /** When its line was written, so when it arrived in the albums (récit 148); null for an old line. */
     val createdAt: Instant? = null,
 ) {
-    val isVideo: Boolean get() = videoMs != null
+    /** A video: of an album (with its length), or of a publication of the gazette (its .mp4 only, bug 20/12). */
+    val isVideo: Boolean get() = videoMs != null || path.endsWith(".mp4")
 }
 
 /** Where a photo of an album was sent from. */

@@ -288,14 +288,15 @@ class PostEditViewModel(
     /**
      * « Terminé », « ‹ » or « retour »: back to « Publier », keeping what is on. Each original wearing
      * grimaces gets its copy just after it (drawn again only when its grimaces changed); one with none
-     * left loses its copy. Without room for every copy (6 photos at most), the new ones wait.
+     * left loses its copy. New copies are added in the order of the photos while there is room (6
+     * photos at most); the others wait.
      */
     fun finishGrimaces() {
         val studio = grimaces ?: return
         val start = state.value as? PostEditUiState.Editing ?: return
         val editor = start.grimaceEditor ?: return
         if (editor.finishing) return
-        val room = roomForCopies(start.form.photos, start.form.videos.size, start.grimaces)
+        val fit = copiesThatFit(start.form.photos, start.form.videos.size, start.grimaces)
         state.update { if (it is PostEditUiState.Editing) it.copy(grimaceEditor = editor.copy(finishing = true)) else it }
         viewModelScope.launch {
             val before = state.value as? PostEditUiState.Editing ?: return@launch
@@ -309,8 +310,8 @@ class PostEditViewModel(
                     next[original] = work.copy(copy = null, copiedOutfit = null)
                     continue
                 }
-                // Without room, only the copies already there are drawn again.
-                if (!room && work.copy == null) continue
+                // A new copy only where there is room; those already there are drawn again.
+                if (work.copy == null && original !in fit) continue
                 val scan = work.scan ?: continue
                 val made = studio.makeCopy(original, scan, work.outfit) ?: continue
                 madeCopies += made

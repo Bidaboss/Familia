@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.story
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -310,7 +311,7 @@ private fun WordCard(caption: String, onCaption: (String) -> Unit) {
         BasicTextField(
             value = caption,
             onValueChange = onCaption,
-            textStyle = TextStyle(fontSize = FamSize.Body, fontWeight = FontWeight.Bold, lineHeight = 22.sp, color = TripPathColors.Ink),
+            textStyle = TextStyle(fontSize = FamSize.Body, fontWeight = FontWeight.Bold, lineHeight = 22.sp, color = TripPathColors.Ink).inRunningFont(),
             minLines = 8,
             modifier = Modifier
                 .fillMaxWidth()
