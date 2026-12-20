@@ -38,6 +38,10 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -115,6 +119,8 @@ fun AlbumPhotoViewer(
     onSetCover: ((IndexedPhoto) -> Unit)? = null,
     /** The photo chosen as cover, which is not offered again. */
     coverKey: String? = null,
+    /** « Ajouter des grimaces » (l'admin, 20/12): « Publier » on a copy; null: not offered. Never a video. */
+    onGrimaces: ((IndexedPhoto) -> Unit)? = null,
 ) {
     Dialog(
         onDismissRequest = onClose,
@@ -185,6 +191,9 @@ fun AlbumPhotoViewer(
                         .background(Color.Black.copy(alpha = 0.55f))
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                 )
+                if (photo != null && !photo.isVideo && onGrimaces != null) {
+                    GrimacesButton { onGrimaces(photo) }
+                }
                 val cover = onSetCover?.takeIf { photo != null && photo.key != coverKey }
                 if (photo != null && (allowed.any || cover != null)) {
                     PhotoMenu(allowed, onMove = { onMove(photo) }, onDelete = { onDelete(photo) }, onCover = cover?.let { { it(photo) } })
@@ -310,6 +319,20 @@ private fun PhotoMenu(allowed: AlbumPhotoRights, onMove: () -> Unit, onDelete: (
             }
         }
     }
+}
+
+/**
+ * « Ajouter des grimaces » (l'admin, 20/12): a round of 56 dp on the dark veil, the icon of the
+ * grimaces; the photo of the album is never changed, a copy goes to « Publier ».
+ */
+@Composable
+private fun GrimacesButton(onClick: () -> Unit) {
+    val label = stringResource(R.string.album_grimaces_add)
+    IconButton(
+        onClick = onClick,
+        colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.55f), contentColor = Color.White),
+        modifier = Modifier.padding(end = 8.dp).size(56.dp).clip(CircleShape).semantics { contentDescription = label },
+    ) { Image(painterResource(R.drawable.ic_grimaces), contentDescription = null, modifier = Modifier.size(32.dp)) }
 }
 
 /** A round button of 56 dp, white on a dark veil, so it reads on any photo. */

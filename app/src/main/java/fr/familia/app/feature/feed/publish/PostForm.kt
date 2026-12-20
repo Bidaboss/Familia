@@ -105,6 +105,8 @@ sealed interface PostEditUiState {
         val grimacesHighlighted: Boolean = false,
         /** « Publier aussi la photo d'origine » (on at first): off, an original with grimaces is not sent. */
         val keepOriginals: Boolean = true,
+        /** Opened by « Ajouter des grimaces » on a photo of an album: only the copy goes, no choice. */
+        val fromAlbum: Boolean = false,
     ) : PostEditUiState {
         /** The photos chosen by the member, without the copies with grimaces. */
         val originalPhotos: List<String> get() = originalsOf(form.photos, grimaces)

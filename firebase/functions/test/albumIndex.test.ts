@@ -80,6 +80,10 @@ describe('keys and lines', () => {
       ['gazettePosts/sam/p4/v1.mp4', 'gazettePosts/sam/p4/v1-thumb.jpg', 'post~p4~v1'],
     ]);
     assert.deepEqual(postLines('p5', { authorId: 'sam', videoIds: ['v1'], createdAt: NOV }).map((l) => l.path), ['gazettePosts/sam/p5/v1.mp4']);
+    // A copy with grimaces (gazetteOnly) stays in the gazette: no line in an album.
+    const grimaced = postLines('p6', { authorId: 'sam', photoIds: ['a1', 'g2'], gazetteOnly: ['g2'], createdAt: NOV });
+    assert.deepEqual(grimaced.map((l) => l.path), ['gazettePosts/sam/p6/a1.jpg']);
+    assert.deepEqual(postLines('p7', { authorId: 'sam', photoIds: ['g2'], gazetteOnly: ['g2'], createdAt: NOV }), []);
     assert.equal(whoIsItLine('w1', { authorId: 'ines', createdAt: NOV })?.path, 'whoIsIt/ines/w1/photo.jpg');
   });
 

@@ -44,6 +44,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import fr.familia.app.feature.feed.publish.LocalAddGrimaces
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -543,6 +544,7 @@ fun AlbumGridScreen(
     opened?.let { start ->
         // Gone meanwhile (the album read again from the top): nothing is opened.
         if (start < state.photos.size) {
+            val addGrimaces = LocalAddGrimaces.current
             AlbumPhotoViewer(
                 photos = state.photos,
                 start = start,
@@ -562,6 +564,12 @@ fun AlbumGridScreen(
                 },
                 onSetCover = actions.onSetCover?.let { set -> { photo: IndexedPhoto -> set(photo.key) } },
                 coverKey = album?.coverPhotoKey,
+                onGrimaces = addGrimaces?.let { add ->
+                    { photo: IndexedPhoto ->
+                        opened = null
+                        add(photo.path)
+                    }
+                },
             )
         }
     }

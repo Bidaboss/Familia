@@ -392,4 +392,44 @@ class GrimacesPublishTest {
         vm.keepOriginals(true)
         assertFalse(editing(vm).keepOriginals)
     }
+
+    @Test
+    fun `a copy with grimaces stays in the gazette, out of the albums`() = runTest {
+        val posts = FakePosts()
+        val vm = PostEditViewModel(posts, FakeMembers(), FakeUploader(), "adult1", null, sharedPhotos = listOf("content://g/a", "content://g/b"), grimaces = FakeStudio())
+        advanceUntilIdle()
+        vm.openGrimaces()
+        advanceUntilIdle()
+        vm.toggleGrimace(Grimace.RED_NOSE)
+        vm.finishGrimaces()
+        advanceUntilIdle()
+        vm.save()
+        advanceUntilIdle()
+        val post = posts.published.single()
+        assertEquals(3, post.photoIds.size)
+        assertEquals(listOf(post.photoIds[1]), post.gazetteOnly)
+    }
+
+    @Test
+    fun `from an album the editor opens at once, only the copy goes, and nothing goes back to an album`() = runTest {
+        val posts = FakePosts()
+        val uploader = FakeUploader()
+        val studio = FakeStudio(faces = 1)
+        val album = "file:///grimaces/album-1.jpg"
+        val vm = PostEditViewModel(posts, FakeMembers(), uploader, "adult1", null, sharedPhotos = listOf(album), grimaces = studio, fromAlbum = true)
+        advanceUntilIdle()
+        assertEquals(album, editing(vm).grimaceEditor?.photo)
+        assertEquals(listOf(album), studio.scanned)
+        assertFalse(editing(vm).keepOriginals)
+        vm.toggleGrimace(Grimace.PARTY_HAT)
+        vm.finishGrimaces()
+        advanceUntilIdle()
+        assertEquals(listOf("file:///grimaces/copy0.jpg"), editing(vm).photosToSend)
+        vm.save()
+        advanceUntilIdle()
+        val post = posts.published.single()
+        assertEquals(1, post.photoIds.size)
+        assertEquals(post.photoIds, post.gazetteOnly)
+        assertEquals(listOf("file:///grimaces/copy0.jpg"), uploader.sent.map { it.first })
+    }
 }

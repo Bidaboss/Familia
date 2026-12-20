@@ -842,7 +842,7 @@ internal fun GrimacesRow(
             }
             Text("›", color = Fam.Ink, fontSize = FamSize.Heading, fontWeight = FontWeight.Bold)
         }
-        if (copies > 0) {
+        if (copies > 0 && !state.fromAlbum) {
             // Back on only while the originals fit in the 6 photos.
             val enabled = state.keepOriginals || state.canKeepOriginals
             Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(Fam.Filet))

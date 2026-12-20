@@ -85,7 +85,8 @@ class FirestoreGazettePostRepository(private val db: FamilyRoot) : GazettePostRe
             ) + (post.place?.let { place -> placeFields(place) } ?: emptyMap()) +
                 (post.defi?.let { mapOf("defi" to it) } ?: emptyMap()) +
                 (post.videoIds.takeIf { it.isNotEmpty() }?.let { mapOf("videoIds" to it) } ?: emptyMap()) +
-                (post.eventId?.let { mapOf("eventId" to it) } ?: emptyMap()),
+                (post.eventId?.let { mapOf("eventId" to it) } ?: emptyMap()) +
+                (post.gazetteOnly.takeIf { it.isNotEmpty() }?.let { mapOf("gazetteOnly" to it) } ?: emptyMap()),
         ).await()
     }
 
@@ -154,5 +155,6 @@ internal fun DocumentSnapshot.toGazettePost(): GazettePost? {
         defi = getString("defi"),
         videoIds = videoIds,
         eventId = getString("eventId"),
+        gazetteOnly = (get("gazetteOnly") as? List<*>)?.filterIsInstance<String>().orEmpty(),
     )
 }
