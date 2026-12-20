@@ -96,6 +96,7 @@ describe('beginning a story', () => {
     assert.equal(tale?.status, 'open');
     assert.equal(tale?.count, 1);
     assert.equal(tale?.last, 'Un matin, le chat avait disparu.');
+    assert.deepEqual(tale?.recent, ['Un matin, le chat avait disparu.']);
     assert.equal(tale?.lines, undefined);
     assert.equal(tale?.starterId, undefined);
     assert.ok(!JSON.stringify(tale).includes('camille'));
@@ -150,6 +151,9 @@ describe('writing the next sentence', () => {
     const tale = (await db.doc(`${TALES}/${taleId}`).get()).data();
     assert.equal(tale?.count, 4);
     assert.equal(tale?.last, 'Enfin moi.');
+    // The three last sentences, the oldest first, without their authors (Kévin, 20/12).
+    assert.deepEqual(tale?.recent, ['Il était sur le toit.', 'Avec une échelle.', 'Enfin moi.']);
+    assert.ok(!JSON.stringify(tale).includes('Un matin'));
     assert.equal((await db.doc(`${TALES}/${taleId}/mine/camille`).get()).get('lastAt'), 4);
     assert.equal((await db.doc(`${TALES}/${taleId}/mine/camille`).get()).get('started'), true);
     assert.equal((await db.doc(`${TALES}/${taleId}/mine/noe`).get()).get('lastAt'), 3);

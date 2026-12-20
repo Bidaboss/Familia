@@ -43,10 +43,13 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -275,8 +278,8 @@ private fun AdminMenu(onReveal: () -> Unit, readOnly: Boolean) {
 @Composable
 fun TaleOpenBody(tale: Tale, mine: TaleMine?) {
     val palette = LocalGazettePalette.current
-    val hidden = (tale.count - 1).coerceAtLeast(0)
-    val spoken = stringResource(R.string.tale_open_a11y, pluralStringResource(R.plurals.tale_sentences, tale.count, tale.count), tale.last)
+    val hidden = taleHiddenCount(tale)
+    val spoken = stringResource(R.string.tale_open_a11y, pluralStringResource(R.plurals.tale_sentences, tale.count, tale.count), tale.shown.joinToString(" "))
     Column(
         Modifier
             .fillMaxWidth()
@@ -296,13 +299,34 @@ fun TaleOpenBody(tale: Tale, mine: TaleMine?) {
                 }
             }
         }
-        Text(
-            "«\u00A0${tale.last}\u00A0»",
-            style = TextStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = FamSize.Figure, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold),
-            color = palette.text,
-        )
+        TaleRecentText(tale, palette.text, palette.softText)
         Text(taleStatus(tale, mine), color = palette.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
     }
+}
+
+/** The sentences still hidden under traits: all but the three last ones one reads. */
+fun taleHiddenCount(tale: Tale): Int = (tale.count - tale.shown.size.coerceAtLeast(1)).coerceAtLeast(0)
+
+/**
+ * The three last sentences of the story being written (Kévin, 20/12), in one quote and serif italic,
+ * the oldest first: the two before in [soft], the last one in [ink], so it stays the one to follow.
+ */
+@Composable
+fun TaleRecentText(tale: Tale, ink: Color, soft: Color) {
+    val shown = tale.shown
+    val text = buildAnnotatedString {
+        append("«\u00A0")
+        shown.forEachIndexed { i, sentence ->
+            if (i > 0) append(" ")
+            if (i < shown.lastIndex) withStyle(SpanStyle(color = soft)) { append(sentence) } else append(sentence)
+        }
+        append("\u00A0»")
+    }
+    Text(
+        text,
+        style = TextStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = FamSize.Figure, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold),
+        color = ink,
+    )
 }
 
 /** « Se dévoile dim. 27 déc. », « Ta phrase · se dévoile … », « Tu l'as lancée · se dévoile … ». */

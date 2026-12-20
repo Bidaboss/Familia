@@ -1,14 +1,15 @@
 // « L'histoire sans fin » (récits 158, 158 bis, 158 ter): the family writes a story one sentence
-// at a time. Each one sees only the last sentence, without its author; 7 days after it began (or
+// at a time. Each one sees only the three last sentences, without their authors; 7 days after it began (or
 // sooner, by who began it), the whole story shows and a tap on a sentence tells who wrote it.
 //
 // Every write goes through the function « tale » (index.ts), never straight from the phone, so
 // that the hidden sentences live where only the server reads:
 //
 //   tales/{taleId}            read by every member, written by the server only:
-//                             { status: 'open' | 'revealed', count, last, startedAt, revealAt,
-//                               updatedAt } while it is written: the number of sentences, the last
-//                             one without its author, the day it shows. Once revealed, also
+//                             { status: 'open' | 'revealed', count, last, recent, startedAt,
+//                               revealAt, updatedAt } while it is written: the number of sentences,
+//                             the last one and the three last ([recent], the oldest first), without
+//                             their authors, the day it shows. Once revealed, also
 //                             { revealedAt, lines: [{ text, authorId, authorName, byId?, byName?,
 //                             hidden? }], starterId, starterName, authorCount }. A story brought
 //                             back to the gazette (158 bis): { souvenirAt, souvenirById, souvenirByName }.
@@ -57,6 +58,8 @@ export const TALE_TEXT_MAX = 200;
 export const TALE_MAX_LINES = 30;
 /** Days between the beginning and the reveal. */
 export const TALE_DAYS = 7;
+/** How many of the last sentences a member reads while the story is written (Kévin, 20/12). */
+export const TALE_RECENT = 3;
 /** How many sentences of others must come after one's last before one writes again (158 ter). */
 export const TALE_WAIT = 2;
 
@@ -170,7 +173,7 @@ export async function startTale(db: Firestore, send: Sender, caller: TaleCaller,
     }
     if ((await openTaleId(db, tx)) !== null) return false;
     const at = Timestamp.fromDate(now);
-    tx.create(ref, { status: 'open', count: 1, last: clean, startedAt: at, revealAt: Timestamp.fromDate(taleRevealAt(now)), updatedAt: at });
+    tx.create(ref, { status: 'open', count: 1, last: clean, recent: [clean], startedAt: at, revealAt: Timestamp.fromDate(taleRevealAt(now)), updatedAt: at });
     tx.create(db.collection(TALE_LINES).doc(ref.id), { starterId: me.id, lines: [{ text: clean, authorId: me.id }] });
     tx.create(ref.collection(TALE_MINE).doc(me.id), { started: true, lastAt: 1, skipped: false });
     tx.set(lock, { taleId: ref.id, at });
@@ -215,8 +218,9 @@ export async function writeTale(
     if (missing > 0) return { ok: false, reason: 'wait', missing };
     const line: TaleLine = authorId === me.id ? { text: clean, authorId } : { text: clean, authorId, byId: me.id };
     // The whole list, not arrayUnion: two equal sentences of the same author must both stay.
-    tx.update(secret.ref, { lines: [...lines, line] });
-    tx.update(ref, { count: count + 1, last: clean, updatedAt: Timestamp.fromDate(now) });
+    const all = [...lines, line];
+    tx.update(secret.ref, { lines: all });
+    tx.update(ref, { count: count + 1, last: clean, recent: all.slice(-TALE_RECENT).map((l) => l.text), updatedAt: Timestamp.fromDate(now) });
     tx.set(ref.collection(TALE_MINE).doc(authorId), { lastAt: count + 1 }, { merge: true });
     return count + 1 >= TALE_MAX_LINES ? 'full' : { ok: true, taleId };
   });

@@ -109,6 +109,7 @@ internal fun DocumentSnapshot.toTale(): Tale? {
         souvenirAt = getTimestamp("souvenirAt")?.toInstant(),
         souvenirById = getString("souvenirById"),
         souvenirByName = getString("souvenirByName").orEmpty(),
+        recent = (get("recent") as? List<*>).orEmpty().filterIsInstance<String>(),
     )
 }
 
