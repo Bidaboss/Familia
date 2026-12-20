@@ -65,8 +65,9 @@ import java.time.LocalDate
  * with the orange edge R2, K with its foot), a revealed story with sentences opened (L) and the
  * detail (M), the volet of Publier (A, A bis, B to F), « Ma journée » (R, S), the menu (U, V,
  * empty), a past story (W) and the souvenir in the gazette (X); the round T is in R1bisScreenshotTest. At 100, 130 and
- * 200 % on 360 dp, and at 100 % on 320 dp. The app is always light. The confirmation G is the
- * common window of the app (FamConfirmDialog), already captured elsewhere. Fictional names only.
+ * 200 % on 360 dp, and at 100 % on 320 dp. The app is always light. The bookmark (maquette
+ * tuile-histoire-FIGE-v2): 4 sentences, 2 sentences with « Dévoiler », waiting, 200 %, and the window
+ * « Dévoiler l'histoire ? » in [TaleConfirmScreenshotTest]. Fictional names only.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -155,6 +156,31 @@ class TaleScreenshotTest {
             FeedList(state, onPublish = {})
         }
     }
+
+    /** The bookmark (maquette v2): 1 · 4 sentences, 2 · 2 sentences and I began it, 3 · I wait, then 1 sentence secret. */
+    private fun bookmark(name: String, scale: Float) = capture(name, scale) {
+        val context = FeedContext(camille, family, today, false)
+        Column(Modifier.fillMaxWidth().background(Fam.Cream).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Caption("1 · 4 phrases")
+            TaleOpenFeedCard(open("t1", 4, "Mais la boussole indiquait la cuisine de Mamie, pile sur le pot de confiture."), null, null).Content(context)
+            Caption("2 · 2 phrases, lanceur")
+            TaleOpenFeedCard(open("t2", 2, "La carte montrait une croix rouge au fond du jardin, juste sous le vieux cerisier."), TaleMine(started = true, lastAt = 1), null).Content(context)
+            Caption("3 · attente")
+            TaleOpenFeedCard(open("t3", 6, "Dans la cuisine, la boussole s'est mise à tourner comme une toupie."), TaleMine(lastAt = 6), null).Content(context)
+            Caption("3 phrases : 1 secrète")
+            TaleOpenFeedCard(open("t4", 3, "Alors le facteur a sorti une boussole de sa sacoche et a dit : suivez-moi."), null, null).Content(context)
+        }
+    }
+
+    @Test
+    fun bookmark100() = bookmark("tale_marque_page_100", 1f)
+
+    @Test
+    fun bookmark200() = bookmark("tale_marque_page_200", 2f)
+
+    @Test
+    @Config(qualifiers = "w320dp-h5200dp-xxhdpi")
+    fun bookmark320() = bookmark("tale_marque_page_320dp", 1f)
 
     /** L: two sentences opened in the gazette; M: the detail, a hidden sentence, all the authors. */
     private fun reveal(name: String, scale: Float) = capture(name, scale) {

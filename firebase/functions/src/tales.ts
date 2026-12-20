@@ -8,7 +8,7 @@
 //   tales/{taleId}            read by every member, written by the server only:
 //                             { status: 'open' | 'revealed', count, last, recent, startedAt,
 //                               revealAt, updatedAt } while it is written: the number of sentences,
-//                             the last one and the three last ([recent], the oldest first), without
+//                             the last one and the two last ([recent], the oldest first), without
 //                             their authors, the day it shows. Once revealed, also
 //                             { revealedAt, lines: [{ text, authorId, authorName, byId?, byName?,
 //                             hidden? }], starterId, starterName, authorCount }. A story brought
@@ -58,8 +58,8 @@ export const TALE_TEXT_MAX = 200;
 export const TALE_MAX_LINES = 30;
 /** Days between the beginning and the reveal. */
 export const TALE_DAYS = 7;
-/** How many of the last sentences a member reads while the story is written (l'admin, 20/12). */
-export const TALE_RECENT = 3;
+/** How many of the last sentences a member reads while the story is written (l'admin, 20/12: 2 since the bookmark). */
+export const TALE_RECENT = 2;
 /** How many sentences of others must come after one's last before one writes again (158 ter). */
 export const TALE_WAIT = 2;
 

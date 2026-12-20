@@ -94,7 +94,7 @@ private fun taleDayDetail(open: Tale): String {
 
 /**
  * R: the dragon on a pale blue round, « L'histoire sans fin continue », the count and the day (the
- * last sentence is not copied: it is read on opening), then « ✍️ Écrire la suite » and « Pas cette
+ * last sentence is not copied: it is read on opening), then « Écrire la suite » (the quill) and « Pas cette
  * fois », side by side when they fit, else stacked (measured).
  */
 @Composable
@@ -111,7 +111,7 @@ fun TaleDayRow(title: String, detail: String, onWrite: () -> Unit, onSkip: () ->
             }
         }
         TalePair(
-            first = { m -> FamButton(stringResource(R.string.tale_write), onClick = onWrite, modifier = m) },
+            first = { m -> FamButton(stringResource(R.string.tale_write), onClick = onWrite, modifier = m, icon = TaleQuillPicto) },
             second = { m ->
                 FamButton(
                     stringResource(R.string.tale_day_skip),

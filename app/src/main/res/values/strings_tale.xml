@@ -29,20 +29,22 @@
         <item quantity="many">%1$d phrases cachées</item>
         <item quantity="other">%1$d phrases cachées</item>
     </plurals>
-    <plurals name="tale_more_hidden">
-        <item quantity="one">+ %1$d autre phrase cachée</item>
-        <item quantity="many">+ %1$d autres phrases cachées</item>
-        <item quantity="other">+ %1$d autres phrases cachées</item>
+    <!-- Le marque-page des phrases cachées (maquette tuile-histoire-FIGE-v2) -->
+    <plurals name="tale_bookmark">
+        <item quantity="one">%1$d phrase gardée secrète</item>
+        <item quantity="many">%1$d phrases gardées secrètes</item>
+        <item quantity="other">%1$d phrases gardées secrètes</item>
     </plurals>
+    <string name="tale_bookmark_reveal">Toute l’histoire se dévoile %1$s</string>
     <string name="tale_status">Se dévoile %1$s</string>
     <string name="tale_status_mine">Ta phrase · se dévoile %1$s</string>
     <string name="tale_status_started">Tu l’as lancée · se dévoile %1$s</string>
-    <string name="tale_write">✍️ Écrire la suite</string>
-    <string name="tale_reveal">🎭 Dévoiler</string>
+    <string name="tale_write">Écrire la suite</string>
+    <string name="tale_reveal">Dévoiler</string>
     <plurals name="tale_wait">
-        <item quantity="one">✓ Tu pourras écrire après %1$d autre phrase.</item>
-        <item quantity="many">✓ Tu pourras écrire après %1$d autres phrases.</item>
-        <item quantity="other">✓ Tu pourras écrire après %1$d autres phrases.</item>
+        <item quantity="one">Tu pourras écrire après %1$d autre phrase.</item>
+        <item quantity="many">Tu pourras écrire après %1$d autres phrases.</item>
+        <item quantity="other">Tu pourras écrire après %1$d autres phrases.</item>
     </plurals>
 
     <!-- La tuile dévoilée (K, L, M) -->
@@ -96,9 +98,12 @@
         <item quantity="many">%1$s a écrit l’une des deux dernières phrases : encore %2$d phrases avant son tour.</item>
         <item quantity="other">%1$s a écrit l’une des deux dernières phrases : encore %2$d phrases avant son tour.</item>
     </plurals>
-    <string name="tale_reveal_title">Dévoiler l’histoire maintenant ?</string>
-    <string name="tale_reveal_body">Plus personne ne pourra écrire. Toute la famille recevra « L’histoire est prête » et verra qui a écrit quoi.</string>
-    <string name="tale_reveal_not_yet">Pas encore</string>
+    <string name="tale_reveal_title">Dévoiler l’histoire ?</string>
+    <plurals name="tale_reveal_body">
+        <item quantity="one">Toute la famille lira %1$d phrase et saura qui l’a écrite. Personne ne pourra plus écrire la suite.</item>
+        <item quantity="many">Toute la famille lira les %1$d phrases et saura qui les a écrites. Personne ne pourra plus écrire la suite.</item>
+        <item quantity="other">Toute la famille lira les %1$d phrases et saura qui les a écrites. Personne ne pourra plus écrire la suite.</item>
+    </plurals>
 
     <!-- La ligne de Publier (A, A bis) -->
     <string name="tale_row_start">Commencer une histoire</string>
