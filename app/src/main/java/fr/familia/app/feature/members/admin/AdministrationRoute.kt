@@ -20,6 +20,8 @@ import fr.familia.app.core.share.shareApp
 import fr.familia.app.core.viewas.LocalViewAs
 import fr.familia.app.core.family.FamilyAccess
 import fr.familia.app.core.family.allFamilies
+import fr.familia.app.core.family.allFamiliesCrashes
+import fr.familia.app.core.family.allFamiliesFeedback
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -73,11 +75,11 @@ fun AdministrationRoute(
         .filter { it.id != currentMember.id }
         .sortedWith(compareBy(Collator.getInstance(Locale.FRENCH)) { it.firstName })
     val context = LocalContext.current
-    val feedbacks = remember(container) { container?.feedbackRepository?.observeAll()?.catch { emit(emptyList()) } ?: flowOf(emptyList()) }
+    val feedbacks = remember(container) { container?.allFamiliesFeedback()?.observeAll()?.catch { emit(emptyList()) } ?: flowOf(emptyList()) }
     val feedback by feedbacks.collectAsStateWithLifecycle(initialValue = emptyList())
     // Each kind still there is to look at: « Marquer comme réglé » removes it.
     val crashKinds = remember(container) {
-        container?.crashRepository?.observeAll()?.map { crashGroups(it).size }?.catch { emit(0) } ?: flowOf(0)
+        container?.allFamiliesCrashes()?.observeAll()?.map { crashGroups(it).size }?.catch { emit(0) } ?: flowOf(0)
     }
     val crashCount by crashKinds.collectAsStateWithLifecycle(initialValue = 0)
     AdministrationScreen(
