@@ -41,7 +41,7 @@ class SpecialThemeGalleryTest {
         var current: ThemeChoice by mutableStateOf(ThemeChoice.Season)
         compose.setContent { FamiliaTheme { Surface { ThemeGallery(current, today) { current = it } } } }
         compose.onNodeWithText("Thèmes spéciaux").assertExists()
-        compose.onNodeWithText("Piraterie").assertExists()
+        listOf("Dragon Ball Z", "Manga", "Krokmou", "Piraterie").forEach { compose.onNodeWithText(it).assertExists() }
         compose.onAllNodesWithText("Loutre").assertCountEqualsZero()
         compose.onNodeWithText("Animaux").performClick()
         assertEquals(ThemeChoice.Photo(FamiliaThemeId.AnimalFox), current)

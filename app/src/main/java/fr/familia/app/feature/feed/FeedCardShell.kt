@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.LocalPhotoInk
 import fr.familia.app.core.theme.LocalSpecialLook
 import fr.familia.app.core.theme.specialAccent
 import fr.familia.app.core.theme.specialDark
@@ -460,7 +461,8 @@ fun FeedDayHeader(
     fallback: String? = null,
 ) {
     val glass = LocalFeedGlass.current
-    val line = if (glass) Color.White else MaterialTheme.colorScheme.outlineVariant
+    // Manga: the lines of the day in ink on its paper (LocalPhotoInk).
+    val line = if (glass) LocalPhotoInk.current ?: Color.White else MaterialTheme.colorScheme.outlineVariant
     val ring = specialAccent(DayOrange)
     val special = LocalSpecialLook.current
     Row(

@@ -3,7 +3,6 @@ package fr.familia.app.core.theme
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,12 +16,15 @@ class SpecialThemesTest {
     }
 
     @Test
-    fun `Animaux is one thumbnail with four animals, then Piraterie`() {
+    fun `five special themes, Animaux one thumbnail with four animals`() {
         assertEquals(
             listOf("s_animaux_renard", "s_animaux_panda_roux", "s_animaux_loutre", "s_animaux_renard_neige"),
             FamiliaThemeId.animals.map { it.key },
         )
-        assertEquals(listOf(FamiliaThemeId.AnimalFox, FamiliaThemeId.Pirate), FamiliaThemeId.specials)
+        assertEquals(
+            listOf(FamiliaThemeId.Dbz, FamiliaThemeId.Manga, FamiliaThemeId.AnimalFox, FamiliaThemeId.Toothless, FamiliaThemeId.Pirate),
+            FamiliaThemeId.specials,
+        )
         assertTrue(FamiliaThemeId.photos.none { it.isSpecial })
         FamiliaThemeId.entries.filter { it.isSpecial }.forEach { assertTrue(it.name, it.isPhoto && it.picture != null) }
     }
@@ -44,6 +46,11 @@ class SpecialThemesTest {
         assertEquals(Color(0xFF7A1F1F), specialLook(FamiliaThemeId.Pirate)!!.badge)
         assertEquals(Color(0xFFD4603A), specialLook(FamiliaThemeId.AnimalRedPanda)!!.done.edge)
         assertEquals(Color(0xFFEE8A3C), specialLook(FamiliaThemeId.AnimalSnowFox)!!.done.edge)
+        assertEquals(Color(0xFF141414), specialLook(FamiliaThemeId.Manga)!!.ink)
+        assertNull(specialLook(FamiliaThemeId.Dbz)!!.ink)
+        assertTrue(specialLook(FamiliaThemeId.Dbz)!!.dayFont && specialLook(FamiliaThemeId.Manga)!!.dayFont)
+        assertTrue(!specialLook(FamiliaThemeId.Toothless)!!.dayFont && !specialLook(FamiliaThemeId.Pirate)!!.dayFont)
+        assertEquals(Color(0xFF3F7A12), specialLook(FamiliaThemeId.Toothless)!!.badge)
         assertNull(specialLook(FamiliaThemeId.Lake))
         assertNull(specialLook(FamiliaThemeId.HighContrast))
         assertNull(specialLook(FamiliaThemeId.Classic))
@@ -60,14 +67,19 @@ class SpecialThemesTest {
     }
 
     @Test
-    fun `every special picture made of an Unsplash photo credits its author`() {
+    fun `every special picture credits its photo or the owners of its characters`() {
         FamiliaThemeId.entries.filter { it.isSpecial }.forEach { id ->
             val credit = ThemePhotos.credit(id)
-            assertNotNull(id.name, credit)
-            assertTrue(credit!!.page.startsWith("https://unsplash.com/photos/"))
+            val owners = specialLook(id)!!.owners
+            assertTrue(id.name, (credit != null) != (owners != null))
+            if (credit != null) assertTrue(credit.page.startsWith("https://unsplash.com/photos/"))
             // Never downloaded: the picture is in the app.
             assertNull(ThemePhotos.url(id))
         }
+        assertEquals(
+            listOf(FamiliaThemeId.Dbz, FamiliaThemeId.Manga, FamiliaThemeId.Toothless),
+            FamiliaThemeId.entries.filter { specialLook(it)?.owners != null },
+        )
         assertEquals(ThemePhotos.credited.size, ThemePhotos.credited.toSet().size)
         assertEquals(8, ThemePhotos.urls.size)
     }

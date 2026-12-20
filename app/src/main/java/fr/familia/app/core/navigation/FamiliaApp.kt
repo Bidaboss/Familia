@@ -783,7 +783,8 @@ fun FamiliaApp(
         val onMembers = currentDestination.isOn(TopLevelDestination.Members)
         LaunchedEffect(onMembers, onPlanningPage) { giftsScroll.reset() }
         Box(if (photoTheme != null) Modifier.fillMaxSize() else Modifier.fillMaxSize().themeBackground()) {
-        if (photoTheme != null) PhotoBackdrop(photoTheme, photoScroll)
+        // Manga: its light paper has no veil on the Accueil, whose texts are then in ink (accueilInk).
+        if (photoTheme != null) PhotoBackdrop(photoTheme, photoScroll, veil = fr.familia.app.core.theme.accueilInk() == null)
         if (giftsPhoto != null) PhotoBackdrop(giftsPhoto, giftsScroll)
         Scaffold(
             // The theme's background and its pattern show behind the tabs, the photo behind the Accueil and Cadeaux.

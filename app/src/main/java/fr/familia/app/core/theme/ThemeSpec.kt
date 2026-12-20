@@ -116,11 +116,14 @@ enum class FamiliaThemeId(
     Lavender("u_lavande", R.string.theme_lavender, 0xFF8A6BC0, 0xFF33284A),
     Coast("u_cote", R.string.theme_coast, 0xFF3C8FB8, 0xFF1D3848),
 
-    // Thèmes spéciaux. « Animaux » is one theme with four animals to choose from (sous-choix).
+    // Thèmes spéciaux, in the order of their row. « Animaux » is one theme with four animals to choose from (sous-choix).
+    Dbz("s_dbz", R.string.theme_dbz, 0xFFF39A2B, 0xFF1F3C88, R.drawable.theme_s_dbz),
+    Manga("s_manga", R.string.theme_manga, 0xFFD62828, 0xFF141414, R.drawable.theme_s_manga),
     AnimalFox("s_animaux_renard", R.string.theme_animal_fox, 0xFFEE8A3C, 0xFF3B2416, R.drawable.theme_s_animaux_renard),
     AnimalRedPanda("s_animaux_panda_roux", R.string.theme_animal_red_panda, 0xFFD4603A, 0xFF2A1611, R.drawable.theme_s_animaux_panda_roux),
     AnimalOtter("s_animaux_loutre", R.string.theme_animal_otter, 0xFFC79A6B, 0xFF2B2620, R.drawable.theme_s_animaux_loutre),
     AnimalSnowFox("s_animaux_renard_neige", R.string.theme_animal_snow_fox, 0xFFEE8A3C, 0xFF3B2416, R.drawable.theme_s_animaux_renard_neige),
+    Toothless("s_krokmou", R.string.theme_toothless, 0xFF8CD23C, 0xFF172033, R.drawable.theme_s_krokmou),
     Pirate("s_piraterie", R.string.theme_pirate, 0xFFC9A24A, 0xFF1E1A16, R.drawable.theme_s_piraterie),
 
     HighContrast("contrast", R.string.theme_contrast),
