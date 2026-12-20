@@ -19,7 +19,9 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.NavigationRail
 import fr.familia.app.feature.families.rememberFamilySwitch
-import fr.familia.app.feature.all.AllFamiliaScreen
+import fr.familia.app.feature.all.AllFamiliaSheet
+import fr.familia.app.feature.all.AllFamiliaVeil
+import androidx.compose.ui.unit.coerceAtLeast
 import fr.familia.app.feature.all.AllModule
 import fr.familia.app.feature.all.ModuleSpec
 import androidx.compose.foundation.layout.RowScope
@@ -399,7 +401,6 @@ fun FamiliaApp(
             installedVersionName = BuildConfig.VERSION_NAME,
             minVersionName = required?.minVersionName?.takeIf { it.isNotBlank() } ?: required?.minVersionCode.toString(),
             onUpdate = { update?.let(updater::start) ?: openDownload(context, BuildConfig.DOWNLOAD_URL) },
-            onOpenDrive = { openDownload(context, BuildConfig.DOWNLOAD_URL) },
         )
         return
     }
@@ -684,12 +685,24 @@ fun FamiliaApp(
         LocalPhotoExtent provides photoExtent,
         // One blur for the screens on the photo (Accueil, Cadeaux): PhotoBackdrop feeds it, photoCard shows it.
         LocalPhotoHaze provides remember { dev.chrisbanes.haze.HazeState() },
+        // Lancer une photo au téléphone d'à côté (PRODUIT-10): never while « Voir comme ».
+        fr.familia.app.feature.photothrow.LocalPhotoThrow provides fr.familia.app.feature.photothrow.rememberPhotoThrow(
+            familyId = container?.openFamilyId,
+            self = currentMember,
+            family = liveFamily,
+            enabled = container != null && !viewingAs,
+        ),
     ) {
+        // A photo thrown by the family nearby lands over whatever is open (écran E).
+        fr.familia.app.feature.photothrow.PhotoCatcher()
         // Pinned: the title bar stays, and takes the surface color once the content scrolls under it
         // (audit DESIGN n°4), so the theme's pattern no longer mixes with the title.
         val topBarScroll = TopAppBarDefaults.pinnedScrollBehavior()
         // The sheet of my photo (DESIGN-12): my profile and the settings that were under Famille.
         var accountOpen by rememberSaveable { mutableStateOf(false) }
+        // Tout Familia is a sheet over the tab (feuille v2, DESIGN-1 du 19/12), opened by the round of the bar.
+        var allOpen by rememberSaveable { mutableStateOf(false) }
+        LaunchedEffect(onTab, detailOpen) { if (!onTab || detailOpen) allOpen = false }
         // Plusieurs familles (récit 145): the tree of the Accueil opens the other family (null for one family).
         val familySwitch = rememberFamilySwitch(container, currentMember)
         // A tablet of 7 inches or more, in portrait (600 dp) or landscape: the rail instead of the bar.
@@ -780,7 +793,7 @@ fun FamiliaApp(
                 // The tabs get a title bar, with the « ? » of their screen (spec « tuto et aide », récit 26).
                 val tab = TopLevelDestination.entries.firstOrNull { currentDestination.isOn(it) }
                 // The Voyages list draws its own sky-colored bar.
-                if (tab != null && tab != TopLevelDestination.Trips && photoTheme == null) {
+                if (tab != null && tab != TopLevelDestination.Trips && photoTheme == null) Box {
                     TabTopBar(
                         tab, currentMember,
                         scrollBehavior = topBarScroll,
@@ -790,6 +803,8 @@ fun FamiliaApp(
                         // The Planning is a page (récit 82): the round « Retour » goes back to the Accueil.
                         onBack = if (TopLevelDestination.isPage(tab)) ({ if (!navController.popBackStack()) navController.navigateToTab(TopLevelDestination.Home) }) else null,
                     )
+                    // The veil of Tout Familia covers the title bar too.
+                    AllFamiliaVeil(allOpen, onClose = { allOpen = false }, modifier = Modifier.matchParentSize())
                 }
             },
             bottomBar = {
@@ -807,7 +822,11 @@ fun FamiliaApp(
                         val selected = currentDestination.isOn(destination) || (destination == TopLevelDestination.Home && onPlanningPage)
                         NavigationBarItem(
                             selected = selected,
-                            onClick = { navController.navigateToTab(destination) },
+                            // A tab touched while Tout Familia is open closes it and opens the tab.
+                            onClick = {
+                                allOpen = false
+                                navController.navigateToTab(destination)
+                            },
                             // R1 bis: the tab on shows in a yellow pill, its icon dark on it.
                             colors = NavigationBarItemDefaults.colors(indicatorColor = LocalClayStyle.current.tabPill, selectedIconColor = Color(0xFF1B1B1B)),
                             // The label below already names the tab: the picto is decorative.
@@ -818,14 +837,16 @@ fun FamiliaApp(
                 }
                 }
                 AllFamiliaRound(
-                    onClick = { navController.navigate(AllFamiliaDestination) { launchSingleTop = true } },
+                    onClick = { allOpen = !allOpen },
                     modifier = Modifier.align(Alignment.TopCenter),
+                    open = allOpen,
                 )
                 }
             },
         ) { innerPadding ->
             // Consumed here, so the inner screens with their own Scaffold do not add the system bars again.
             // R1 bis on a tablet (§5): the tabs go to a rail on the left (the gazette has « ＋ Publier », brief §3).
+            Box(Modifier.fillMaxSize()) {
             Row(Modifier.padding(innerPadding).consumeWindowInsets(innerPadding)) {
             if (onTab && useRail && !detailOpen) {
                 NavigationRail(
@@ -835,7 +856,10 @@ fun FamiliaApp(
                         val selected = currentDestination.isOn(destination) || (destination == TopLevelDestination.Home && onPlanningPage)
                         NavigationRailItem(
                             selected = selected,
-                            onClick = { navController.navigateToTab(destination) },
+                            onClick = {
+                                allOpen = false
+                                navController.navigateToTab(destination)
+                            },
                             colors = NavigationRailItemDefaults.colors(indicatorColor = LocalClayStyle.current.tabPill, selectedIconColor = Color(0xFF1B1B1B)),
                             // The label below already names the tab: the emoji is decorative.
                             icon = { TabEmoji(destination) },
@@ -843,7 +867,7 @@ fun FamiliaApp(
                         )
                     }
                     Spacer(Modifier.height(12.dp))
-                    AllFamiliaRound(onClick = { navController.navigate(AllFamiliaDestination) { launchSingleTop = true } })
+                    AllFamiliaRound(onClick = { allOpen = !allOpen }, open = allOpen)
                 }
             }
             Column(Modifier.weight(1f)) {
@@ -874,7 +898,7 @@ fun FamiliaApp(
                                     PhotoHomeHeader(
                                         firstName = currentMember.firstName,
                                         today = today,
-                                        avatar = { AccountButton(currentMember) { accountOpen = true } },
+                                        avatar = { AccountButton(currentMember, onClick = { accountOpen = true }, secretRoll = true) },
                                         summary = summary,
                                         familySwitch = familySwitch,
                                     )
@@ -909,14 +933,6 @@ fun FamiliaApp(
                     // Trips (V3): no tab (carte DESIGN-4), they open from the planning.
                     tripsGraph(navController, container, currentMember, viewingAs = viewingAs, onAccount = { accountOpen = true })
                     // The screens of the app itself, tied to its state (Tout Familia, Quoi de neuf, the tutorial, the theme).
-                    composable<AllFamiliaDestination> {
-                        // Se souvenir en un seul lieu (récit 71): only with the fil on; off, nothing moves.
-                        // No green note about the memories that moved (l'admin le 18/11, 23 h 47).
-                        AllFamiliaScreen(
-                            modules = allModules(navController),
-                            onBack = { navController.popBackStack() },
-                        )
-                    }
                     composable<WhatsNewDestination> {
                         WhatsNewRoute(
                             container = container,
@@ -1019,6 +1035,18 @@ fun FamiliaApp(
                 TapGuardWhileNavigating(navController)
                 }
             }
+            }
+            // Tout Familia over the tab, stopping at the bar; the round rising above the bar hides the end of
+            // the sheet, which it leaves empty (feuille v2, 19/12).
+            val barShown = onTab && !useRail && !detailOpen
+            val barSpace = innerPadding.calculateBottomPadding()
+            AllFamiliaSheet(
+                open = allOpen,
+                modules = allModules(navController),
+                onClose = { allOpen = false },
+                barSpace = if (barShown) (barSpace - ALL_ROUND_RISE).coerceAtLeast(0.dp) else barSpace,
+                underRound = if (barShown) ALL_ROUND_RISE else 0.dp,
+            )
             }
         }
         }
@@ -1251,12 +1279,8 @@ private fun NavHostController.openWhatsNew(target: WhatsNewTarget) {
     }
 }
 
-/**
- * From Tout Familia to a tab: Tout Familia closes first, so that it is not saved with the tab it was
- * opened from and does not come back over it (retour d'essai, 20/11: Famille brought it back).
- */
+/** From Tout Familia to a tab: the sheet is already closed (feuille v2), the tab opens as from the bar. */
 private fun NavHostController.leaveAllFamiliaFor(destination: TopLevelDestination) {
-    popBackStack<AllFamiliaDestination>(inclusive = true)
     navigateToTab(destination)
 }
 
@@ -1278,7 +1302,7 @@ internal fun AnimatedContentTransitionScope<NavBackStackEntry>.touchesPhotoPage(
 
 /** The pages that draw their own photo, over the tabs that lie on the photo of the app. */
 internal fun NavDestination.isPhotoPage(): Boolean =
-    hasRoute<MemberProfileDestination>() || hasRoute<GiftListDestination>() || hasRoute<AllFamiliaDestination>()
+    hasRoute<MemberProfileDestination>() || hasRoute<GiftListDestination>()
 
 /** The sheet of a new publication (an id is never empty). */
 private const val PostSheetNew = ""

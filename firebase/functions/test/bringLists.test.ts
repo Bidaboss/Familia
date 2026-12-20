@@ -216,6 +216,19 @@ describe('J-2', () => {
     assert.equal(again.sent.length, 0);
   });
 
+  test('« Non concerné » is never reminded (19/12)', async () => {
+    await family();
+    await db.doc('events/e1/bring/b1').set(line('Le pain', 1000));
+    await db.doc('events/e1/bringOut/lou').set({ saidBy: 'lou', updatedAt: Timestamp.fromMillis(0) });
+    await syncBringList(db, 'e1');
+    await db.doc(`${BRING_LISTS}/e1`).update({ announced: true });
+    const { sent, send } = fakeSender();
+    await sendBringNotices(db, send, J2);
+    // Lou said it, Inès did not: only Inès is reminded.
+    assert.deepEqual(sent.map((s) => s.token), ['token-ines']);
+    assert.ok((await db.doc(`${BRING_LISTS}/e1`).get()).get('resurfacedAt'));
+  });
+
   test('a list all taken does not come back up', async () => {
     await family();
     await db.doc('events/e1/bring/b1').set(line('Le pain', 1000, { takerId: 'ines', takerName: 'Inès' }));

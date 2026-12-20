@@ -54,6 +54,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.theme.LocalSpecialLook
+import fr.familia.app.core.theme.specialAccent
+import fr.familia.app.core.theme.specialDark
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
@@ -458,6 +461,8 @@ fun FeedDayHeader(
 ) {
     val glass = LocalFeedGlass.current
     val line = if (glass) Color.White else MaterialTheme.colorScheme.outlineVariant
+    val ring = specialAccent(DayOrange)
+    val special = LocalSpecialLook.current
     Row(
         modifier.fillMaxWidth().padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -470,8 +475,9 @@ fun FeedDayHeader(
             modifier = Modifier
                 .weight(1f, fill = false)
                 .clip(FamRadius.LargeShape)
-                .background(DayBrown)
-                .border(BorderStroke(2.5.dp, DayOrange), FamRadius.LargeShape)
+                // Thèmes spéciaux: the dark of the theme inside, its accent around (the same pill).
+                .background(specialDark(DayBrown))
+                .border(BorderStroke(2.5.dp, ring), FamRadius.LargeShape)
                 .then(
                     if (onOpen != null) {
                         Modifier
@@ -488,7 +494,7 @@ fun FeedDayHeader(
                 )
                 .padding(start = 5.dp, end = 16.dp, top = 5.dp, bottom = 5.dp),
         ) {
-            Box(Modifier.size(32.dp).clip(CircleShape).background(DayOrange), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(32.dp).clip(CircleShape).background(ring), contentAlignment = Alignment.Center) {
                 Text(emoji, fontSize = FamSize.Body, modifier = Modifier.clearAndSetSemantics { })
             }
             Spacer(Modifier.width(10.dp))
@@ -498,7 +504,9 @@ fun FeedDayHeader(
                 fit.text,
                 color = Color.White,
                 fontSize = fit.size.sp,
-                fontWeight = FontWeight.ExtraBold,
+                // DBZ and Manga write the day in their title font; Krokmou and Piraterie keep Nunito (too small).
+                fontFamily = special?.takeIf { it.dayFont }?.titleFont,
+                fontWeight = if (special?.dayFont == true) special.titleWeight else FontWeight.ExtraBold,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,

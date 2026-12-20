@@ -83,6 +83,8 @@ class BringActions(
     val leave: (itemId: String, forId: String) -> Unit,
     val add: (label: String, take: Boolean, many: Boolean) -> Boolean,
     val answer: ((RsvpStatus) -> Unit)? = null,
+    /** « Non concerné » (19/12), or taken back with false; null: not offered. */
+    val setOut: ((Boolean) -> Unit)? = null,
 )
 
 /** « 3 sur 7 pris » and its terracotta bar, 10 high. */
@@ -126,6 +128,8 @@ fun BringPanel(
     onDelete: ((BringRow) -> Unit)? = null,
     /** Under the field of « Je rajoute… »: « Joindre une recette » in the event. */
     addExtra: (@Composable () -> Unit)? = null,
+    /** Who said « Non concerné » (19/12). */
+    outIds: Set<String> = emptySet(),
 ) {
     var justTook by rememberSaveable { mutableStateOf<String?>(null) }
     var forWho by rememberSaveable { mutableStateOf<Pair<String, Boolean>?>(null) }
@@ -192,10 +196,25 @@ fun BringPanel(
                     .padding(vertical = 16.dp),
             )
         }
+        val setOut = actions.setOut
+        // « Non concerné » (19/12): offered while I bring nothing; it takes the list out of my « Ma journée ».
+        if (access == BringAccess.Open && setOut != null && !bringsSomething(rows.map { it.item }, me.id, careIds)) {
+            BringNotConcerned(out = me.id in outIds, enabled = enabled, onSet = setOut)
+        }
         when (access) {
             BringAccess.AnswerFirst -> BringAnswerFirst(actions.answer)
             BringAccess.Open -> BringAddForm(isOrganizer, enabled, actions.add, addExtra)
             BringAccess.ReadOnly -> Unit
+        }
+        val outNames = bringOutNames(outIds, rows.map { it.item }, me.id, members.mapValues { it.value.firstName })
+        if (outNames.isNotEmpty()) {
+            Text(
+                pluralStringResource(R.plurals.bring_out_names, outNames.size, outNames.joinToString(", ")),
+                color = Fam.InkSoft,
+                fontSize = FamSize.Note,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(top = 8.dp),
+            )
         }
     }
     val asked = forWho
@@ -257,14 +276,13 @@ private fun BringLine(
         item.isTaken -> bringTakerNames(item, names)
         else -> null
     }
-    val button = bringLineAction(row, careIds, open).takeUnless { it == BringLineAction.Free && onDelete == null }
+    val button = bringLineAction(row, careIds, open)
     val drawButton = @Composable {
         when (button) {
             BringLineAction.Take -> FamButton(stringResource(R.string.bring_take), onTake, enabled = enabled)
             BringLineAction.Join -> FamButton(stringResource(R.string.bring_join), onJoin, kind = FamButtonKind.Secondary, enabled = enabled)
             BringLineAction.Leave -> FamButton(stringResource(R.string.bring_release_mine), onLeave, kind = FamButtonKind.Secondary, enabled = enabled)
             BringLineAction.LetGo -> FamButton(stringResource(R.string.bring_release_mine), onRelease, kind = FamButtonKind.Secondary, enabled = enabled)
-            BringLineAction.Free -> FamButton(stringResource(R.string.bring_release), onRelease, kind = FamButtonKind.Secondary, enabled = enabled)
             null -> Unit
         }
     }
@@ -276,7 +294,6 @@ private fun BringLine(
         BringLineAction.Take -> stringResource(R.string.bring_take)
         BringLineAction.Join -> stringResource(R.string.bring_join)
         BringLineAction.Leave, BringLineAction.LetGo -> stringResource(R.string.bring_release_mine)
-        BringLineAction.Free -> stringResource(R.string.bring_release)
         null -> ""
     }
     val measurer = rememberTextMeasurer()
@@ -354,13 +371,31 @@ private fun BringLine(
 /** Below this width, a line puts its button under the label rather than beside it. */
 private val BRING_BUTTON_BESIDE_MIN = 300.dp
 
+/**
+ * « Non concerné » (19/12): a secondary button under the lines; once said, « Tu n'es pas concerné »
+ * with « Annuler », so a wrong touch is undone at once.
+ */
+@Composable
+private fun BringNotConcerned(out: Boolean, enabled: Boolean, onSet: (Boolean) -> Unit) {
+    if (out) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.bring_out_said), color = Fam.InkSoft, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            TextButton(onClick = { onSet(false) }, enabled = enabled, modifier = Modifier.heightIn(min = 56.dp)) {
+                Text(stringResource(R.string.bring_undo), color = Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Bold, textDecoration = TextDecoration.Underline)
+            }
+        }
+    } else {
+        FamButton(stringResource(R.string.bring_out), { onSet(true) }, kind = FamButtonKind.Secondary, enabled = enabled, modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
 /** The one button of a line. */
-enum class BringLineAction { Take, Join, Leave, LetGo, Free }
+enum class BringLineAction { Take, Join, Leave, LetGo }
 
 /**
  * Which button [row] shows, when the list is [open] to me: « Je l'apporte » on a free line, « Moi
- * aussi » / « Je ne l’apporte plus » on a line « plusieurs possibles », « Je ne l’apporte plus » on mine (or my child's),
- * « Libérer » for its author and those who manage the event (in the event only).
+ * aussi » / « Je ne l’apporte plus » on a line « plusieurs possibles », « Je ne l’apporte plus » on mine (or my child's).
+ * Nobody else lets a line go (l'admin, 19/12: « seul un membre ayant sélectionné un article peut le libérer »).
  */
 fun bringLineAction(row: BringRow, careIds: Set<String>, open: Boolean): BringLineAction? {
     val item = row.item
@@ -370,7 +405,6 @@ fun bringLineAction(row: BringRow, careIds: Set<String>, open: Boolean): BringLi
         item.many -> if (item.takers.size < BringItem.MAX_TAKERS) BringLineAction.Join else null
         !item.isTaken -> BringLineAction.Take
         row.isMine || item.takerId in careIds -> BringLineAction.LetGo
-        row.canRelease -> BringLineAction.Free
         else -> null
     }
 }

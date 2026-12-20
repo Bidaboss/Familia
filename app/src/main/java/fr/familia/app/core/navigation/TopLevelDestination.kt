@@ -238,7 +238,3 @@ enum class TopLevelDestination(
         fun isPage(tab: TopLevelDestination): Boolean = tab !in TABS
     }
 }
-
-/** « Tout Familia », the drawer of every module (R1 bis, §3). */
-@Serializable
-data object AllFamiliaDestination

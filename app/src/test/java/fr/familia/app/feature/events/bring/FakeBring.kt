@@ -31,6 +31,12 @@ class FakeBring(initial: List<BringItem> = emptyList(), private val failWith: Ex
         failWith?.let { throw it }
         items.value = items.value.filter { it.id != itemId }
     }
+    val outs = MutableStateFlow<Set<String>>(emptySet())
+    override fun observeOut(eventId: String): Flow<Set<String>> = outs
+    override suspend fun setOut(eventId: String, memberId: String, saidBy: String, out: Boolean) {
+        failWith?.let { throw it }
+        outs.value = if (out) outs.value + memberId else outs.value - memberId
+    }
     override fun observeLists(from: LocalDate): Flow<List<BringList>> = lists.map { all -> all.filter { !it.date.isBefore(from) } }
     private fun change(id: String, block: (BringItem) -> BringItem) {
         failWith?.let { throw it }

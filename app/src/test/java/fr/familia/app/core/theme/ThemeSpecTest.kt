@@ -17,7 +17,7 @@ class ThemeSpecTest {
     }
 
     @Test
-    fun `eight photo themes between Argile and Contraste fort, each with its two colors`() {
+    fun `eight photo themes, then the special ones, between Argile and Contraste fort, each with its two colors`() {
         assertEquals(FamiliaThemeId.Classic, FamiliaThemeId.entries.first())
         assertEquals(FamiliaThemeId.HighContrast, FamiliaThemeId.entries.last())
         assertEquals(

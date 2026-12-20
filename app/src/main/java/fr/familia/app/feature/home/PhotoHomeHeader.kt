@@ -1,6 +1,15 @@
 package fr.familia.app.feature.home
 
 import androidx.compose.foundation.Image
+import android.os.SystemClock
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.runtime.remember
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import fr.familia.app.feature.secrets.LocalSecretStage
+import fr.familia.app.feature.secrets.SecretShow
+import fr.familia.app.feature.secrets.TapCounter
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -39,6 +48,7 @@ import fr.familia.app.R
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.LocalSpecialLook
 import fr.familia.app.core.theme.PhotoTitleShadow
 import fr.familia.app.core.theme.photoCard
 import fr.familia.app.core.ui.frenchDate
@@ -102,7 +112,7 @@ private fun GreetingRow(firstName: String, today: LocalDate, familySwitch: Famil
 
 @Composable
 private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate, familySwitch: FamilySwitch?) {
-    if (familySwitch == null) HomeLogo() else FamilyTreeSwitch(familySwitch)
+    if (familySwitch == null) HomeLogo(secret = true) else FamilyTreeSwitch(familySwitch)
     Column(Modifier.weight(1f)) {
         Greeting(firstName)
         // « Famille Martin » under « Bonjour » (DESIGN-1 B), only for a member of several families. A plain line:
@@ -124,10 +134,28 @@ private fun RowScope.GreetingRowContent(firstName: String, today: LocalDate, fam
     }
 }
 
-/** The olive tree of the app in its red ring. */
+/**
+ * The olive tree of the app in its red ring. [secret] (récit 159 ter, secret 1): 5 touches in a row
+ * make its leaves fall, then it blooms again; nothing shows it can be touched. Off inside the
+ * switch of families, where a touch changes family.
+ */
 @Composable
-private fun HomeLogo() {
-    Box(Modifier.size(48.dp).clip(CircleShape).background(colorResource(R.color.ic_launcher_background))) {
+private fun HomeLogo(secret: Boolean = false) {
+    val stage = LocalSecretStage.current?.takeIf { secret }
+    val taps = remember { TapCounter() }
+    val secretTouch = if (stage == null) {
+        Modifier
+    } else {
+        Modifier
+            .onGloballyPositioned { stage.logoCenter = it.boundsInRoot().center }
+            .pointerInput(stage) {
+                detectTapGestures {
+                    val now = SystemClock.uptimeMillis()
+                    if (taps.onTap(now)) stage.play(SecretShow.Bloom(now.toInt()))
+                }
+            }
+    }
+    Box(Modifier.size(48.dp).then(secretTouch).clip(CircleShape).background(colorResource(R.color.ic_launcher_background))) {
         // The foreground is drawn on the 108 grid: its middle 72 is what the launcher shows.
         Image(painterResource(R.drawable.ic_launcher_foreground), contentDescription = null, modifier = Modifier.requiredSize(72.dp).align(Alignment.Center))
     }
@@ -162,12 +190,15 @@ private fun FamilyTreeSwitch(switch: FamilySwitch) {
     }
 }
 
-/** « Bonjour Camille 👋 », white on the photo. */
+/** « Bonjour Camille 👋 », white on the photo, or the greeting of a special theme. */
 @Composable
 private fun Greeting(firstName: String) {
+    // Thèmes spéciaux: their own words (« Ohé, Camille ») in their title font, the same size and place.
+    val special = LocalSpecialLook.current
+    val style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 26.sp, shadow = PhotoTitleShadow)
     Text(
-        stringResource(R.string.home_photo_greeting, firstName),
-        style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 26.sp, shadow = PhotoTitleShadow),
+        stringResource(special?.greeting ?: R.string.home_photo_greeting, firstName),
+        style = if (special == null) style else style.copy(fontFamily = special.titleFont, fontWeight = special.titleWeight),
         color = Color.White,
         modifier = Modifier.semantics { heading() },
     )

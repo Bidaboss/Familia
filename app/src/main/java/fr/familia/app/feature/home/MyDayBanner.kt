@@ -46,6 +46,7 @@ import fr.familia.app.R
 import fr.familia.app.core.model.Surprise
 import fr.familia.app.core.model.surprisesToConfirm
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.LocalSpecialLook
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.dayShortLabel
@@ -188,7 +189,9 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
                 title,
                 color = BannerBrown,
                 fontSize = FamSize.Lead,
-                fontWeight = FontWeight.ExtraBold,
+                // Thèmes spéciaux: « À la une » in the title font of the theme, the rest in Nunito.
+                fontFamily = LocalSpecialLook.current?.titleFont,
+                fontWeight = LocalSpecialLook.current?.titleWeight ?: FontWeight.ExtraBold,
                 maxLines = usefulTextMaxLines(),
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 10.dp).then(if (big) Modifier.weight(1f) else Modifier),
@@ -213,7 +216,7 @@ private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
         textAlign = TextAlign.Center,
         maxLines = 1,
         // A round up to 2 figures, never an oval (AUDIT-25, GAZ-22).
-        modifier = modifier.widthIn(min = 28.dp).clip(CircleShape).background(BannerRed).padding(horizontal = 6.dp, vertical = 1.dp),
+        modifier = modifier.widthIn(min = 28.dp).clip(CircleShape).background(LocalSpecialLook.current?.badge ?: BannerRed).padding(horizontal = 6.dp, vertical = 1.dp),
     )
 }
 
@@ -316,7 +319,8 @@ fun MyDayPill(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
             .padding(start = 16.dp, end = 4.dp),
     ) {
         Text("☀️", fontSize = FamSize.Body)
-        Text(title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
+        val special = LocalSpecialLook.current
+        Text(title, color = BannerBrown, fontSize = FamSize.Text, fontFamily = special?.titleFont, fontWeight = special?.titleWeight ?: FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
         CountBadge(count, Modifier.padding(start = 8.dp))
         Text(
             stringResource(R.string.home_banner_to_answer),
@@ -423,6 +427,16 @@ internal fun myDayLines(
                     // AUDIT-3 (17/12): the three answers of the page of the event under the line.
                     add(MyDayLine("answer-${event.id}", "🗓️", event.title, detail, "", onAction = {}, onAnswer = { r1.onAnswer(event.id, it) }))
                 }
+                // « À apporter » (19/12): until I take something or say « Non concerné », in the event.
+                is HomeTodo.Bring -> {
+                    val event = todo.event
+                    val detail = "${dayShortLabel(event.date, today)} · ${pluralStringResource(R.plurals.bring_count, todo.taken, todo.taken, todo.total)}"
+                    add(
+                        MyDayLine("bring-${event.id}", "🧺", elidedStringResource(R.string.home_banner_bring_title, event.title), detail, reply) {
+                            actions.onOpenEvent(event.id)
+                        },
+                    )
+                }
                 is HomeTodo.Vote -> add(
                     MyDayLine("vote-${todo.poll.id}", "🗳️", todo.poll.question, elidedStringResource(R.string.home_r1_poll_by, todo.poll.authorName), stringResource(R.string.home_r1_vote)) {
                         actions.onOpenPoll(todo.poll.id)
@@ -447,7 +461,7 @@ internal fun myDayLines(
     }
     val todayItems = days.firstOrNull { it.date == today }?.items.orEmpty()
     // The event that waits for an answer is already above: it is not repeated as « the next thing » (retour d'essai du 03/12).
-    val answeredEvents = ready.todos.filterIsInstance<HomeTodo.Answer>().map { it.event.id }.toSet()
+    val answeredEvents = ready.todos.mapNotNull { (it as? HomeTodo.Answer)?.event?.id ?: (it as? HomeTodo.Bring)?.event?.id }.toSet()
     val next = nextOfTheDay(days, today)?.takeUnless { (_, item) -> (item.open as? DayOpen.Event)?.id in answeredEvents }
     val others = buildList {
         custodyLine?.let { add(it) }
@@ -478,7 +492,8 @@ internal fun myDayLines(
         firstStepsLine?.let { add(it) }
     }
     // Only « Rien d'urgent » on the folded line, never the start of the next thing (l'admin, 01/12): it is in the list.
-    val calm = stringResource(R.string.home_banner_calm)
+    // Thèmes spéciaux: the word of the theme where the app already says « Rien d'urgent » (Piraterie…).
+    val calm = stringResource(LocalSpecialLook.current?.calm ?: R.string.home_banner_calm)
     return MyDayLines(answers, others, calm)
 }
 

@@ -107,6 +107,8 @@ fun FamiliaTheme(
         LocalClayStyle provides style,
         LocalTitleFont provides titleFont,
         LocalPhotoTheme provides theme.takeIf { it.isPhoto },
+        // Thèmes spéciaux: « Contraste fort » is another theme, so it cuts the special look too.
+        LocalSpecialLook provides specialLook(theme),
     ) {
         MaterialTheme(
             colorScheme = if (dark) spec.dark ?: spec.light else spec.light,
@@ -128,6 +130,7 @@ fun PaperTheme(content: @Composable () -> Unit) {
         LocalClayColors provides spec.lightClay,
         LocalClayStyle provides spec.style,
         LocalPhotoTheme provides null,
+        LocalSpecialLook provides null,
     ) {
         MaterialTheme(colorScheme = spec.light, typography = MaterialTheme.typography, shapes = MaterialTheme.shapes, content = content)
     }

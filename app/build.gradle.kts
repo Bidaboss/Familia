@@ -177,6 +177,9 @@ dependencies {
     // The grimaces on the photos (récit 160): faces found on the phone, offline. The model is built
     // into the APK (not the Google Play services version), so it works on every phone of the family.
     implementation(libs.mlkit.face.detection)
+    // Lancer une photo au téléphone d'à côté (PRODUIT-10): Nearby Connections, Bluetooth and Wi-Fi,
+    // offline, free, without key. Only the path of a photo passes between two phones of the family.
+    implementation(libs.play.services.nearby)
     // The globe of the trip (récit 94, essai du SDK): the map view of Mapbox, its public token in the release build only.
     implementation("com.mapbox.maps:android:11.35.2")
     debugImplementation(libs.androidx.compose.ui.tooling)

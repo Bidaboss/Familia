@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lancer une photo au téléphone d'à côté (PRODUIT-10, maquette lancer-photo-FIGE-v3). Caché :
+     jamais dans Quoi de neuf ni dans les notes de version (consigne de l'admin, 20/12). -->
+<resources>
+    <!-- B : celui qui lance, la toute première fois. -->
+    <string name="photo_throw_ask_title">Un petit tour de magie</string>
+    <string name="photo_throw_ask_body">Pour lancer une photo, Familia cherche les téléphones de la famille juste à côté, ouverts sur Familia. Il ne cherche rien d’autre, et seulement pendant le lancer.</string>
+    <string name="photo_throw_allow">Autoriser</string>
+    <string name="photo_throw_not_now">Pas maintenant</string>
+    <!-- C : prêt à lancer. -->
+    <string name="photo_throw_looking">On cherche les téléphones à côté…</string>
+    <string name="photo_throw_push">Pousse la photo vers quelqu’un</string>
+    <string name="photo_throw_to">Lancer à %1$s</string>
+    <string name="photo_throw_photo">La photo à lancer</string>
+    <string name="photo_throw_cancel">Annuler</string>
+    <!-- D : elle s'envole. -->
+    <string name="photo_throw_done">Hop ! Lancée à %1$s</string>
+    <!-- F : personne, Bluetooth éteint, pas arrivée. -->
+    <string name="photo_throw_nobody_title">Personne à côté pour l’attraper 🙈</string>
+    <string name="photo_throw_nobody_body">L’autre téléphone doit être ouvert sur Familia, à quelques pas de toi.</string>
+    <string name="photo_throw_bluetooth_title">Le Bluetooth est éteint</string>
+    <string name="photo_throw_bluetooth_body">Allume-le en tirant le haut de l’écran vers le bas, puis réessaie.</string>
+    <string name="photo_throw_missed_title">La photo n’est pas arrivée</string>
+    <string name="photo_throw_missed_body">Rapproche les deux téléphones et réessaie.</string>
+    <string name="photo_throw_retry">Réessayer</string>
+    <!-- E : chez celui qui reçoit. -->
+    <string name="photo_throw_caught_title">%1$s t’a lancé une photo ✨</string>
+    <string name="photo_throw_caught_album">Album « %1$s »</string>
+    <string name="photo_throw_caught_photo">La photo lancée par %1$s</string>
+    <string name="photo_throw_close">Fermer</string>
+    <string name="photo_throw_see_big">Voir en grand</string>
+</resources>

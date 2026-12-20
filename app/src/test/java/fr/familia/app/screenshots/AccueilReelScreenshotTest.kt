@@ -203,6 +203,44 @@ class AccueilReelScreenshotTest {
     fun christmasFontScale200() = capture("accueil_reel_noel_police_200", FamiliaThemeId.Christmas)
 
     /*
+     * Thèmes spéciaux (DESIGN-3 du 20/12): the same Accueil, only the background, the colors, the title
+     * font and the greeting change. Their picture is in the app, so it shows here too.
+     */
+    @Test
+    fun fox() = capture("accueil_reel_s_renard", FamiliaThemeId.AnimalFox)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun foxFontScale130() = capture("accueil_reel_s_renard_police_130", FamiliaThemeId.AnimalFox)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun foxFontScale200() = capture("accueil_reel_s_renard_police_200", FamiliaThemeId.AnimalFox)
+
+    @Test
+    fun redPanda() = capture("accueil_reel_s_panda_roux", FamiliaThemeId.AnimalRedPanda)
+
+    @Test
+    fun otter() = capture("accueil_reel_s_loutre", FamiliaThemeId.AnimalOtter)
+
+    @Test
+    fun snowFox() = capture("accueil_reel_s_renard_neige", FamiliaThemeId.AnimalSnowFox)
+
+    @Test
+    fun pirate() = capture("accueil_reel_s_piraterie", FamiliaThemeId.Pirate)
+
+    @Test
+    @Config(fontScale = 1.3f)
+    fun pirateFontScale130() = capture("accueil_reel_s_piraterie_police_130", FamiliaThemeId.Pirate)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun pirateFontScale200() = capture("accueil_reel_s_piraterie_police_200", FamiliaThemeId.Pirate)
+
+    @Test
+    fun pirateUnfolded() = capture("accueil_reel_s_piraterie_deplie", FamiliaThemeId.Pirate, open = true)
+
+    /*
      * AUDIT-28 (18/12): the departure of tomorrow and « Mes premiers pas » are lines of the banner,
      * after the event and before the défi, then the first steps last. Not answers: the red count stays 1.
      */
