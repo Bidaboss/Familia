@@ -1468,7 +1468,7 @@
     <string name="gazette_post_hint">Un mot, une nouvelle, une photo à partager…</string>
     <string name="gazette_post_close">Fermer</string>
     <string name="gazette_post_add_photo">📷 Ajouter une photo</string>
-    <string name="publish_text_count">%1$d / %2$,d</string>
+    <string name="publish_text_count">%1$d / %2$s</string>
     <string name="publish_add">Ajouter</string>
     <string name="publish_tile_photo">Photo</string>
     <string name="publish_tile_video">Vidéo</string>
@@ -3458,8 +3458,6 @@
     <string name="bring_took">✓ Tu apportes : %1$s</string>
     <string name="bring_undo">Annuler</string>
     <string name="bring_answer_first">Tu viens ? Réponds d’abord pour prendre quelque chose.</string>
-    <string name="bring_coming">Je viens</string>
-    <string name="bring_maybe">Peut-être</string>
     <string name="bring_for_who">Pour qui ?</string>
     <string name="bring_for_me">Moi</string>
     <string name="bring_done">Tout est prévu</string>

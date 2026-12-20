@@ -63,7 +63,7 @@ import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.MemberAvatar
-import fr.familia.app.core.ui.SideBySide
+import fr.familia.app.core.ui.form.RsvpChoices
 import fr.familia.app.core.ui.isLargeText
 import kotlinx.coroutines.delay
 
@@ -279,7 +279,8 @@ private fun BringLine(
     val button = bringLineAction(row, careIds, open)
     val drawButton = @Composable {
         when (button) {
-            BringLineAction.Take -> FamButton(stringResource(R.string.bring_take), onTake, enabled = enabled)
+            // Outlined, like « Moi aussi »: the one filled button of the card is « Je viens » (audit design 20/12).
+            BringLineAction.Take -> FamButton(stringResource(R.string.bring_take), onTake, kind = FamButtonKind.Secondary, enabled = enabled)
             BringLineAction.Join -> FamButton(stringResource(R.string.bring_join), onJoin, kind = FamButtonKind.Secondary, enabled = enabled)
             BringLineAction.Leave -> FamButton(stringResource(R.string.bring_release_mine), onLeave, kind = FamButtonKind.Secondary, enabled = enabled)
             BringLineAction.LetGo -> FamButton(stringResource(R.string.bring_release_mine), onRelease, kind = FamButtonKind.Secondary, enabled = enabled)
@@ -426,7 +427,7 @@ private fun BringFaces(item: BringItem, members: Map<String, Member>) {
     }
 }
 
-/** Not answered yet (spec « En plus »): « Tu viens ? Réponds d'abord… », then « ✓ Je viens » and « Peut-être ». */
+/** Not answered yet (spec « En plus »): « Tu viens ? Réponds d'abord… », then Je viens, Peut-être, Non. */
 @Composable
 private fun BringAnswerFirst(answer: ((RsvpStatus) -> Unit)?) {
     Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -442,10 +443,8 @@ private fun BringAnswerFirst(answer: ((RsvpStatus) -> Unit)?) {
                 .padding(horizontal = 12.dp, vertical = 10.dp),
         )
         if (answer != null) {
-            SideBySide(spacing = 10.dp) { item ->
-                FamButton(stringResource(R.string.bring_coming), { answer(RsvpStatus.Yes) }, item, leading = "✓")
-                FamButton(stringResource(R.string.bring_maybe), { answer(RsvpStatus.Maybe) }, item, kind = FamButtonKind.Secondary)
-            }
+            // The same track as the event, À la une and Ma journée: one way of answering (audit design 20/12).
+            RsvpChoices(null, onChoose = answer)
         }
     }
 }
