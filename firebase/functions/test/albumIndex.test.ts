@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { deleteApp, initializeApp } from 'firebase-admin/app';
 import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import {
-  addLine, albumAccess, albumRecordLine, momentsKey, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums,
+  addLine, albumAccess, albumRecordLine, keyOfLine, momentsKey, onAlbumAccessChanged, onLineWritten, onTripChangedForAlbums,
   parseAlbumKey, postLines, refreshAlbum, isWhoIsItRevealed, removeLinesOf, removePostPhoto, revealWhoIsItIfDue, sendBackMovedPhotos, whoIsItLine,
   wholeFamily,
 } from '../src/albumIndex';
@@ -73,6 +73,13 @@ describe('keys and lines', () => {
     const forEvent = postLines('p2', { authorId: 'sam', photoIds: ['a1'], createdAt: NOV, eventId: 'e1' })[0];
     assert.deepEqual([forEvent.albumKey, forEvent.originKey, forEvent.threadId], ['events:e1', 'moments:2026-11', 'post:p2']);
     assert.equal(postLines('p3', { authorId: 'sam', photoIds: ['a1'], createdAt: NOV, eventId: '../e1' })[0].albumKey, 'moments:2026-11');
+    // Bug 20/12: the videos of a publication go into Albums too, after its photos, by their .mp4.
+    const withVideos = postLines('p4', { authorId: 'sam', photoIds: ['a1'], videoIds: ['v1', 'v1', 'a1', '../x'], createdAt: NOV });
+    assert.deepEqual(withVideos.map((l) => [l.path, l.thumbPath, keyOfLine(l)]), [
+      ['gazettePosts/sam/p4/a1.jpg', 'gazettePosts/sam/p4/a1-thumb.jpg', 'post~p4~a1'],
+      ['gazettePosts/sam/p4/v1.mp4', 'gazettePosts/sam/p4/v1-thumb.jpg', 'post~p4~v1'],
+    ]);
+    assert.deepEqual(postLines('p5', { authorId: 'sam', videoIds: ['v1'], createdAt: NOV }).map((l) => l.path), ['gazettePosts/sam/p5/v1.mp4']);
     assert.equal(whoIsItLine('w1', { authorId: 'ines', createdAt: NOV })?.path, 'whoIsIt/ines/w1/photo.jpg');
   });
 
@@ -289,6 +296,19 @@ describe('a photo of Moments removed from Albums (Q4)', () => {
     // Already gone, or another kind of line: nothing.
     assert.equal(await removePostPhoto(db, remove, line('b')), 'none');
     assert.equal(await removePostPhoto(db, remove, { ...line('a'), source: 'event' }), 'none');
+  });
+
+  test('a video leaves its publication the same way; the publication stays while it has a photo', async () => {
+    const removed: string[][] = [];
+    const remove = async (paths: string[]) => { removed.push(paths); };
+    const video = (id: string) => ({ ...line(id), path: `gazettePosts/lou/p1/${id}.mp4` });
+    await db.doc('gazettePosts/p1').set({ authorId: 'lou', text: '', photoIds: ['a'], videoIds: ['v'] });
+    assert.equal(await removePostPhoto(db, remove, video('v')), 'photo');
+    assert.deepEqual((await db.doc('gazettePosts/p1').get()).get('videoIds'), []);
+    assert.deepEqual((await db.doc('gazettePosts/p1').get()).get('photoIds'), ['a']);
+    assert.deepEqual(removed, [['gazettePosts/lou/p1/v.mp4', 'gazettePosts/lou/p1/v-thumb.jpg']]);
+    await db.doc('gazettePosts/p2').set({ authorId: 'lou', text: '', photoIds: [], videoIds: ['v'] });
+    assert.equal(await removePostPhoto(db, remove, { ...video('v'), sourcePath: 'gazettePosts/p2' }), 'post');
   });
 
   test('a publication with a text keeps it, without photo', async () => {
