@@ -78,6 +78,7 @@ import fr.familia.app.core.money.Currencies
 import fr.familia.app.core.money.OpenExchangeRates
 import fr.familia.app.core.money.TripCurrency
 import fr.familia.app.core.ui.FormSubmitButton
+import fr.familia.app.core.ui.withFontSpaces
 import fr.familia.app.feature.trips.TripPageField
 import fr.familia.app.feature.trips.detail.TripDetailUiState
 import fr.familia.app.feature.trips.detail.TripNotLoaded
@@ -412,5 +413,5 @@ private const val MAX_AMOUNT_CHARS = 12
 internal fun number(value: Double): String {
     val format = NumberFormat.getNumberInstance(Locale.FRANCE)
     format.maximumFractionDigits = if (value >= 1000) 0 else if (value >= 1) 2 else 4
-    return format.format(value)
+    return withFontSpaces(format.format(value))
 }
