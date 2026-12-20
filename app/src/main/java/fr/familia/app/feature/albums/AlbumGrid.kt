@@ -658,15 +658,15 @@ private fun GridPhoto(
             contentDescription = description,
             modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (selecting && !allowed) 0.4f else 1f },
         )
-        // A video (récit 120): a small ▶ and its length; it plays in the full screen.
-        photo.videoMs?.let { ms ->
+        // A video (récit 120): a small ▶ and its length when it is known; it plays in the full screen.
+        if (photo.isVideo) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(4.dp).clip(FamRadius.SmallShape)
                     .background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 4.dp, vertical = 1.dp),
             ) {
                 Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(R.string.album_video), tint = Color.White, modifier = Modifier.size(16.dp))
-                Text(videoDurationLabel(ms), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White)
+                photo.videoMs?.let { ms -> Text(videoDurationLabel(ms), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.Bold, color = Color.White) }
             }
         }
         if (selecting && selected) {

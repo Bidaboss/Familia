@@ -128,26 +128,31 @@ export function albumRecordLine(kind: 'events' | 'trips', parentId: string, phot
 }
 
 /**
- * The lines of the photos of a publication of the gazette: into Moments of its month, or into the
- * album of its event when it was published « 📅 pour un événement » (eventId, Q1 de PRODUIT). Its
- * Moments stays its album of origin: removing the event sends the photos back there.
+ * The lines of the photos and the videos of a publication of the gazette: into Moments of its
+ * month, or into the album of its event when it was published « 📅 pour un événement » (eventId,
+ * Q1 de PRODUIT). Its Moments stays its album of origin: removing the event sends the photos back
+ * there. A video (videoIds, récit 120) has its {videoId}.mp4 as path and no length (the publication
+ * keeps none): the phone knows it is a video by its .mp4 (bug 20/12, « les vidéos n'apparaissent
+ * pas dans les albums »).
  */
 export function postLines(postId: string, data: Record<string, unknown> | undefined): IndexedPhoto[] {
   if (!data || !SAFE_ID.test(postId)) return [];
   const authorId = text(data.authorId);
   const createdAt = toTimestamp(data.createdAt);
-  const photoIds = Array.isArray(data.photoIds) ? data.photoIds.filter((p): p is string => typeof p === 'string' && /^[A-Za-z0-9_]{1,40}$/.test(p)) : [];
+  const photoIds = fileIds(data.photoIds);
+  const videoIds = fileIds(data.videoIds).filter((v) => !photoIds.includes(v));
   if (!SAFE_ID.test(authorId) || !createdAt) return [];
   const originKey = momentsKey(createdAt.toDate());
   const eventId = text(data.eventId);
   const albumKey = SAFE_ID.test(eventId) ? `events:${eventId}` : originKey;
-  return photoIds.map((photoId) => ({
+  const files = [...photoIds.map((id) => ({ id, ext: '.jpg' })), ...videoIds.map((id) => ({ id, ext: '.mp4' }))];
+  return files.map(({ id, ext }) => ({
     albumKey,
     originKey,
     source: 'post' as const,
     sourcePath: `gazettePosts/${postId}`,
-    path: `gazettePosts/${authorId}/${postId}/${photoId}.jpg`,
-    thumbPath: `gazettePosts/${authorId}/${postId}/${photoId}-thumb.jpg`,
+    path: `gazettePosts/${authorId}/${postId}/${id}${ext}`,
+    thumbPath: `gazettePosts/${authorId}/${postId}/${id}-thumb.jpg`,
     authorId,
     authorName: text(data.authorName),
     shotAt: createdAt,
@@ -155,6 +160,15 @@ export function postLines(postId: string, data: Record<string, unknown> | undefi
     threadId: `post:${postId}`,
   }));
 }
+
+/** The ids of the photos or the videos of a publication, without doubles: as storage.rules names their files. */
+function fileIds(value: unknown): string[] {
+  if (!Array.isArray(value)) return [];
+  return [...new Set(value.filter((p): p is string => typeof p === 'string' && FILE_ID.test(p)))];
+}
+
+const FILE_ID = /^[A-Za-z0-9_]{1,40}$/;
+const FILE_EXT = /\.(jpg|mp4)$/;
 
 /** The line of the photo of a « Qui est-ce ? »: into Moments of the month it was published. */
 export function whoIsItLine(postId: string, data: Record<string, unknown> | undefined): IndexedPhoto | null {
@@ -180,7 +194,7 @@ export function whoIsItLine(postId: string, data: Record<string, unknown> | unde
 
 /** The key of a line, from its source path: one line per photo. */
 export function keyOfLine(line: IndexedPhoto): string {
-  if (line.source === 'post') return photoKey('post', line.sourcePath.split('/')[1], line.path.split('/').pop()!.replace(/\.jpg$/, ''));
+  if (line.source === 'post') return photoKey('post', line.sourcePath.split('/')[1], line.path.split('/').pop()!.replace(FILE_EXT, ''));
   if (line.source === 'whoisit') return photoKey('whoisit', line.sourcePath.split('/')[1], 'photo');
   const [, parentId, , photoId] = line.sourcePath.split('/');
   return photoKey(line.source, parentId, photoId);
@@ -423,19 +437,25 @@ export async function removePostPhoto(
 ): Promise<'none' | 'photo' | 'post'> {
   if (before.source !== 'post') return 'none';
   const [collection, postId] = text(before.sourcePath).split('/');
-  const photoId = text(before.path).split('/').pop()?.replace(/\.jpg$/, '') ?? '';
+  const fileName = text(before.path).split('/').pop() ?? '';
+  const photoId = fileName.replace(FILE_EXT, '');
+  // A video of the publication (videoIds) leaves it the same way as a photo (photoIds).
+  const field = fileName.endsWith('.mp4') ? 'videoIds' : 'photoIds';
+  const other = field === 'videoIds' ? 'photoIds' : 'videoIds';
   if (collection !== 'gazettePosts' || !SAFE_ID.test(postId ?? '') || photoId === '') return 'none';
   const ref = db.collection('gazettePosts').doc(postId);
   const outcome = await db.runTransaction(async (tx) => {
     const post = await tx.get(ref);
-    const ids = post.get('photoIds');
+    const ids = post.get(field);
     if (!post.exists || !Array.isArray(ids) || !ids.includes(photoId)) return 'none' as const;
     const left = ids.filter((id) => id !== photoId);
-    if (left.length === 0 && text(post.get('text')).trim() === '') {
+    const others = post.get(other);
+    const othersLeft = Array.isArray(others) && others.length > 0;
+    if (left.length === 0 && !othersLeft && text(post.get('text')).trim() === '') {
       tx.delete(ref);
       return 'post' as const;
     }
-    tx.update(ref, { photoIds: left });
+    tx.update(ref, { [field]: left });
     return 'photo' as const;
   });
   // A removed publication takes all its files itself (onGazettePostDeleted).
