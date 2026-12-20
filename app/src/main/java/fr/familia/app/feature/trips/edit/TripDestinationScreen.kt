@@ -72,6 +72,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.R
 import fr.familia.app.core.place.Place
@@ -259,7 +260,7 @@ private fun SearchField(query: String, onQueryChange: (String) -> Unit, onSearch
         value = query,
         onValueChange = onQueryChange,
         singleLine = true,
-        textStyle = TextStyle(fontSize = FamSize.Body, color = TripPathColors.Ink),
+        textStyle = TextStyle(fontSize = FamSize.Body, color = TripPathColors.Ink).inRunningFont(),
         cursorBrush = SolidColor(TripPathColors.Ink),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Search),
         keyboardActions = KeyboardActions(onSearch = { onSearch() }),

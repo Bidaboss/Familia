@@ -67,6 +67,7 @@ import fr.familia.app.core.model.Event
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Poll
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.ui.EmptyState
 import fr.familia.app.core.ui.SkeletonList
 import fr.familia.app.core.ui.form.FormHint
@@ -351,7 +352,7 @@ private fun ChoiceLine(index: Int, text: String, canRemove: Boolean, onChange: (
         Box(Modifier.size(30.dp).clip(CircleShape).background(Fam.Sand), contentAlignment = Alignment.Center) {
             Text("${index + 1}", color = Fam.Ink, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
         }
-        val style = TextStyle(fontSize = FamSize.Body, fontWeight = FontWeight.Bold, color = Fam.Ink)
+        val style = TextStyle(fontSize = FamSize.Body, fontWeight = FontWeight.Bold, color = Fam.Ink).inRunningFont()
         BasicTextField(
             value = text,
             onValueChange = { value -> onChange { f -> f.copy(choices = f.choices.mapIndexed { i, c -> if (i == index) value else c }) } },

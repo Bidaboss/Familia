@@ -29,6 +29,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -77,6 +78,7 @@ import fr.familia.app.core.model.Member
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inLabelFont
 import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.rememberTick
 import kotlinx.coroutines.CancellationException
@@ -446,7 +448,9 @@ private fun DetailLikeButton(mine: String?, readOnly: Boolean, onReact: (String?
 /** The ink and the size of the bar (prototype: 18 sp, 700, #3A2A1A). */
 private val BarInk = Fam.Ink
 
-private val BarStyle = androidx.compose.ui.text.TextStyle(fontSize = FamSize.Title, fontWeight = FontWeight.Bold)
+private val BarStyle: androidx.compose.ui.text.TextStyle
+    @Composable @ReadOnlyComposable
+    get() = androidx.compose.ui.text.TextStyle(fontSize = FamSize.Title, fontWeight = FontWeight.Bold).inLabelFont()
 
 /** A member of the family, for « Qui a réagi »: their photo and first name; given by the gazette. */
 val LocalFeedMember = staticCompositionLocalOf<(String) -> Member?> { { null } }

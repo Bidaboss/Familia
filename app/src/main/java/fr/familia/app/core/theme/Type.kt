@@ -208,3 +208,24 @@ object FamEmoji {
     /** The one still emoji that replaces a show, animations off. */
     val Still = 72.sp
 }
+
+/*
+ * A TextStyle(...) written on a screen replaces the whole current style, its font too: without
+ * fontFamily, Android draws it in Roboto (audit design 20/12). These give it the font of the theme,
+ * and keep a font chosen on purpose (the serif of the stories, a monospace).
+ */
+
+/** In the running font of the theme (Nunito, or Atkinson for « Très lisible »). */
+@Composable
+@ReadOnlyComposable
+fun TextStyle.inRunningFont(): TextStyle = if (fontFamily != null) this else copy(fontFamily = MaterialTheme.typography.bodyLarge.fontFamily)
+
+/** In the font of the buttons and labels (Fredoka, or Atkinson for « Très lisible »). */
+@Composable
+@ReadOnlyComposable
+fun TextStyle.inLabelFont(): TextStyle = if (fontFamily != null) this else copy(fontFamily = MaterialTheme.typography.labelLarge.fontFamily)
+
+/** In the title font chosen in Apparence (« Police des titres »). */
+@Composable
+@ReadOnlyComposable
+fun TextStyle.inTitleFont(): TextStyle = if (fontFamily != null) this else copy(fontFamily = MaterialTheme.typography.titleLarge.fontFamily)

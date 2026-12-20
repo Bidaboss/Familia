@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.R
+import fr.familia.app.core.theme.inTitleFont
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
 import fr.familia.app.core.ui.FamButtonTone
@@ -145,7 +146,7 @@ fun TaleBand(label: String, band: GazetteBand = GazetteBand.Auto, menu: (@Compos
 /** The title and its label side by side when both fit, else the label under the title. */
 @Composable
 private fun TitleAndLabel(title: String, label: String, modifier: Modifier) {
-    val titleStyle = TextStyle(fontSize = FamSize.Band, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow, color = Color.White)
+    val titleStyle = TextStyle(fontSize = FamSize.Band, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow, color = Color.White).inTitleFont()
     Layout(
         content = {
             Text(title, style = titleStyle)
