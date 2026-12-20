@@ -8,6 +8,10 @@ import fr.familia.app.feature.custody.rememberCustody
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.flowOf
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import fr.familia.app.R
+import fr.familia.app.core.family.FamilyTag
+import kotlinx.coroutines.CancellationException
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -28,6 +32,8 @@ fun PlanningRoute(
     onAddEvent: (day: java.time.LocalDate?) -> Unit,
     onOpenEvent: (eventId: String) -> Unit,
     onOpenTrip: (tripId: String) -> Unit = {},
+    /** DEV-9: a trip of a family the member is not in, shared with their account. */
+    onOpenGuestTrip: (familyId: String, tripId: String) -> Unit = { _, _ -> },
     /** Récit 75: « Un sondage » of « + Ajouter », and the card « Sondages »; null while the module is off. */
     onAddPoll: (() -> Unit)? = null,
     onOpenPolls: (() -> Unit)? = null,
@@ -57,6 +63,35 @@ fun PlanningRoute(
     LaunchedEffect(container, currentMember.email) {
         loadOtherFamilies(container, currentMember)?.let { (open, sources) -> viewModel.setOtherFamilies(open, sources) }
     }
+    // DEV-9: the trips of other families shared with this account, as in « Voyages » (Kévin, 20/12).
+    val sharedLabel = stringResource(R.string.guest_trip_mark)
+    LaunchedEffect(container, currentMember.uid) {
+        val uid = currentMember.uid ?: return@LaunchedEffect
+        val repo = container?.tripRepository ?: return@LaunchedEffect
+        val mine = try {
+            currentMember.email?.let { container.memberRepository?.familiesOf(it) }.orEmpty().toSet()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            emptySet()
+        } + container.openFamilyId
+        repo.observeGuestTrips(uid)
+            .catch { e -> if (e is CancellationException) throw e else emit(emptyList()) }
+            .collect { list ->
+                // A trip of a family the member belongs to shows as theirs, never twice.
+                viewModel.setGuestTrips(
+                    list.filter { it.familyId !in mine }.map { shared ->
+                        PlanningTrip(
+                            shared.trip,
+                            listOf(shared.trip.creatorName),
+                            ongoing = false,
+                            family = FamilyTag(shared.familyId, sharedLabel, 7),
+                            guestFamilyId = shared.familyId,
+                        )
+                    },
+                )
+            }
+    }
     // Récit 135: shown of course in the Planning of the household of the calendar of custody only
     // (l'admin, 30/11); the other households see it on the member's page.
     val custody = rememberCustody(container)
@@ -72,6 +107,8 @@ fun PlanningRoute(
         me = currentMember,
         onOpenEvent = onOpenEvent,
         onOpenTrip = onOpenTrip,
+        onOpenGuestTrip = onOpenGuestTrip,
+        onOpenOtherTrip = { familyId, tripId -> openTripInFamily(screenContext, container, familyId, tripId) },
         onShareBirthday = ({ birthday -> share(screenContext, birthdayShare(screenContext, birthday, familyToday())) }),
         onAddEvent = onAddEvent,
         onAddPoll = onAddPoll,

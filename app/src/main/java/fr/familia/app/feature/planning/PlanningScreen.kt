@@ -71,6 +71,9 @@ fun PlanningScreen(
     /** Plusieurs familles (récit 145): the filter of families, and an event of another family. */
     onFamilyFilter: (String?) -> Unit = {},
     onOpenOtherEvent: (familyId: String, eventId: String) -> Unit = { _, _ -> },
+    /** A trip of another family of the member, and one shared with their account (DEV-9). */
+    onOpenOtherTrip: (familyId: String, tripId: String) -> Unit = { _, _ -> },
+    onOpenGuestTrip: (familyId: String, tripId: String) -> Unit = { _, _ -> },
 ) {
     var choosing by rememberSaveable { mutableStateOf(false) }
     // The day touched in the Planning (epoch day): a new event starts on it (retour d'essai 07/12).
@@ -91,6 +94,8 @@ fun PlanningScreen(
                     custody = custody,
                     onFamilyFilter = onFamilyFilter,
                     onOpenOtherEvent = onOpenOtherEvent,
+                    onOpenOtherTrip = onOpenOtherTrip,
+                    onOpenGuestTrip = onOpenGuestTrip,
                     onChosen = { chosenDay = it.toEpochDay() },
                     top = pollsCard.takeIf { onOpenPolls != null && polls.open > 0 },
                 )

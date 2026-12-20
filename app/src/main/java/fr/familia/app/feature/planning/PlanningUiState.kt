@@ -36,7 +36,22 @@ data class PlanningDay(
 )
 
 /** A trip the member follows, in the planning (PRD, récit 11). */
-data class PlanningTrip(val trip: Trip, val participants: List<String>, val ongoing: Boolean)
+data class PlanningTrip(
+    val trip: Trip,
+    val participants: List<String>,
+    val ongoing: Boolean,
+    /** Plusieurs familles (récit 145): its family, for a member of several; null otherwise. */
+    val family: FamilyTag? = null,
+    /** Its followers other than the one who looks, by their accounts, to tell which families it concerns (DESIGN-2). */
+    val followers: Set<String> = emptySet(),
+    /** DESIGN-2 (17/12): the trip concerns every family of the one who looks, so its mark is not shown. */
+    val sharedByAllMyFamilies: Boolean = false,
+    /** DEV-9: a trip of a family the member is not in, shared with their account; it opens as a guest there. */
+    val guestFamilyId: String? = null,
+) {
+    /** The mark shown on its card, as in the list « Voyages ». */
+    val shownFamily: FamilyTag? get() = family.takeUnless { sharedByAllMyFamilies }
+}
 
 sealed interface PlanningUiState {
     data object Loading : PlanningUiState
@@ -50,6 +65,8 @@ sealed interface PlanningUiState {
         /** Plusieurs familles (récit 145): the member's families (empty for a member of one) and the one chosen (null: all). */
         val families: List<FamilyTag> = emptyList(),
         val familyFilter: String? = null,
+        /** The accounts of the open family's members other than the one who looks (DESIGN-2: which families a trip concerns). */
+        val memberAccounts: Set<String> = emptySet(),
     ) : PlanningUiState
     data object Error : PlanningUiState
 }
