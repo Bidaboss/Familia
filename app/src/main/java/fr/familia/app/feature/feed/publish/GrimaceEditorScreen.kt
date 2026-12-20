@@ -188,6 +188,19 @@ internal fun GrimaceEditorScreen(state: PostEditUiState.Editing, editor: Grimace
                 IconButton(onClick = { help = true }, modifier = Modifier.size(56.dp).semantics { contentDescription = helpLabel }) {
                     Text("?", color = Fam.Ink, fontSize = FamSize.Title, fontWeight = FontWeight.Bold, modifier = Modifier.clearAndSetSemantics { })
                 }
+                // « Valider » always in sight at the top (l'admin, 20/12: the back arrow was not obvious).
+                val waits = waitsForRoom(editor.photo, state.form.photos, state.form.videos.size, state.grimaces, state.keepOriginals)
+                Surface(
+                    onClick = { if (!editor.finishing) actions.onFinish() },
+                    enabled = !waits,
+                    shape = RoundedCornerShape(28.dp),
+                    color = if (waits) Fam.Sand else Fam.Spotlight,
+                    modifier = Modifier.padding(start = 4.dp, end = 8.dp).heightIn(min = 56.dp),
+                ) {
+                    Box(Modifier.heightIn(min = 56.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+                        Text(stringResource(R.string.grimaces_validate), color = Fam.Ink, fontSize = FamSize.Body, fontWeight = FontWeight.Bold)
+                    }
+                }
             },
             containerColor = Fam.PhotoStage,
             contentColor = Color.White,

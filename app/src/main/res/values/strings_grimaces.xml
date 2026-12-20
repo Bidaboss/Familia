@@ -49,6 +49,7 @@
     <string name="grimaces_remove_face">Retirer les grimaces du visage %d</string>
     <string name="grimaces_clear">Tout enlever</string>
     <string name="grimaces_done">Terminé</string>
+    <string name="grimaces_validate">Valider</string>
     <string name="grimaces_removed">Grimaces enlevées</string>
     <string name="grimaces_undo">Annuler</string>
     <string name="grimaces_photo_a11y">Photo %1$d sur %2$d</string>
