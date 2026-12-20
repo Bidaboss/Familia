@@ -39,6 +39,28 @@ class BringScreenshotTest {
         }
     }
 
+    /** « Non concerné » (19/12): I bring nothing, so the button shows; Lou said it, under the lines. */
+    private val notConcerned: @Composable () -> Unit = {
+        Surface {
+            EventDetailScreen(previewEventDetail(), { _, _ -> }, {}, {}, {}) {
+                val state = previewBring().let { base ->
+                    base.copy(rows = base.rows.filter { !it.isMine && it.item.id != "b3" }, outIds = setOf("lou"))
+                }
+                BringContent(
+                    state, previewBringMembers().getValue("me"), BringAccess.Open, isOrganizer = false, careChildren = emptyList(),
+                    { _, _, _, _ -> true }, { _, _ -> }, {}, { _, _ -> }, { _, _ -> }, {}, {}, onSetOut = {},
+                )
+            }
+        }
+    }
+
+    @Test
+    fun bringNotConcerned() = capture("evenement_apporte_non_concerne", content = notConcerned)
+
+    @Test
+    @Config(fontScale = 2f)
+    fun bringNotConcernedFontScale200() = capture("evenement_apporte_non_concerne_police_200", content = notConcerned)
+
     @Test
     fun bringLight() = capture("evenement_apporte_clair", content = event)
 

@@ -30,6 +30,15 @@ interface BringRepository {
 
     suspend fun delete(eventId: String, itemId: String)
 
+    /**
+     * « Non concerné » (19/12): who said the list of the event is not for them, updated live. The list
+     * leaves their « Ma journée » and stays as it is for the others.
+     */
+    fun observeOut(eventId: String): Flow<Set<String>> = flowOf(emptySet())
+
+    /** Says « Non concerné » for [memberId] ([out]), or takes it back; [saidBy] is me. */
+    suspend fun setOut(eventId: String, memberId: String, saidBy: String, out: Boolean) {}
+
     /** The lists of the events of [from] and after (la gazette, récit 155), updated live. */
     fun observeLists(from: LocalDate): Flow<List<BringList>> = flowOf(emptyList())
 }

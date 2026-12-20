@@ -75,6 +75,28 @@ class FirestoreBringRepository(private val db: FamilyRoot) : BringRepository {
             .await()
     }
 
+    private fun outs(eventId: String) = db.collection("events").document(eventId).collection("bringOut")
+
+    override fun observeOut(eventId: String): Flow<Set<String>> = callbackFlow {
+        val registration = outs(eventId).meteredListener("FirestoreBringRepository:out") { snapshot, error ->
+            if (error != null) {
+                close(error)
+            } else if (snapshot != null) {
+                trySend(snapshot.documents.map { it.id }.toSet())
+            }
+        }
+        awaitClose { registration.remove() }
+    }
+
+    override suspend fun setOut(eventId: String, memberId: String, saidBy: String, out: Boolean) {
+        val ref = outs(eventId).document(memberId)
+        if (out) {
+            ref.set(mapOf("saidBy" to saidBy, "updatedAt" to FieldValue.serverTimestamp())).await()
+        } else {
+            ref.delete().await()
+        }
+    }
+
     override fun observeLists(from: LocalDate): Flow<List<BringList>> = callbackFlow {
         val registration = db.collection("bringLists").whereGreaterThanOrEqualTo("date", from.toString())
             .meteredListener("FirestoreBringRepository:lists") { snapshot, error ->

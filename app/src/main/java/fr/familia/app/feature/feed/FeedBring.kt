@@ -125,6 +125,8 @@ class BringFeedCard(
         val open = { navigation.onOpenEvent(event.id) }
         val itemsFlow = remember(event.id, bring) { bring.observe(event.id).catch { emit(emptyList()) } }
         val items by itemsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+        val outFlow = remember(event.id, bring) { bring.observeOut(event.id).catch { emit(emptySet()) } }
+        val outIds by outFlow.collectAsStateWithLifecycle(initialValue = emptySet())
         val rsvpFlow = remember(event.id, rsvps) { rsvps?.observeRsvps(event.id)?.catch { emit(emptyList()) } ?: flowOf(emptyList<Rsvp>()) }
         val answers by rsvpFlow.collectAsStateWithLifecycle(initialValue = emptyList())
         val me = context.me
@@ -172,6 +174,7 @@ class BringFeedCard(
                 }
             },
             answer = rsvps?.let { repo -> { status: RsvpStatus -> write { repo.setRsvp(event.id, me.id, status, me.id) } } },
+            setOut = { out -> write { bring.setOut(event.id, me.id, me.id, out) } },
         )
         val coming = answers.count { it.status == RsvpStatus.Yes }
         val meta = listOfNotNull(
@@ -201,7 +204,7 @@ class BringFeedCard(
                     if (access == BringAccess.Open) {
                         BringPanel(
                             rows = emptyList(), access = access, me = me, members = members, isOrganizer = isOrganizer,
-                            enabled = !busy, actions = actions, careChildren = careChildren,
+                            enabled = !busy, actions = actions, careChildren = careChildren, outIds = outIds,
                         )
                     }
                 } else {
@@ -217,6 +220,7 @@ class BringFeedCard(
                         careChildren = careChildren,
                         maxLines = if (expanded) null else BRING_CARD_LINES,
                         onMore = open,
+                        outIds = outIds,
                     )
                 }
             }
