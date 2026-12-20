@@ -55,7 +55,6 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
-import fr.familia.app.core.ui.FamButtonTone
 import fr.familia.app.core.ui.GlassPage
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.ui.isVeryLargeText
@@ -128,7 +127,7 @@ fun TalesMenuScreen(
                     TaleOpenFeedCard(open, state.mine, tales).Content(FeedContext(me, family ?: Family(emptyList(), listOf(me)), today, readOnly))
                 }
             } else {
-                FamButton(stringResource(R.string.tale_menu_start), onClick = onWrite, modifier = Modifier.fillMaxWidth(), tone = FamButtonTone.Story, enabled = !readOnly)
+                FamButton(stringResource(R.string.tale_menu_start), onClick = onWrite, modifier = Modifier.fillMaxWidth(), enabled = !readOnly)
             }
             if (state.past.isEmpty()) {
                 TalesEmpty()
@@ -283,7 +282,6 @@ fun TaleBringBack(tale: Tale, allowed: Boolean, onBringBack: () -> Unit) {
             },
             modifier = Modifier.fillMaxWidth(),
             kind = FamButtonKind.Secondary,
-            tone = FamButtonTone.Story,
             enabled = !sending,
         )
         Text(stringResource(R.string.tale_bring_back_help), color = Fam.InkSoft, fontSize = FamSize.Note, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())

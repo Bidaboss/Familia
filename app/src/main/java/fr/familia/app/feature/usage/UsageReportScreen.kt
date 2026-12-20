@@ -85,10 +85,22 @@ private fun ReadyContent(state: UsageUiState.Ready, today: LocalDate) {
         modifier = Modifier.fillMaxSize(),
     ) {
         val family = state.family
+        val all = state.familyNames.isNotEmpty()
+        if (state.missing.isNotEmpty()) {
+            item(key = "missing") {
+                GlassCard {
+                    Text(
+                        stringResource(R.string.usage_missing, state.missing.joinToString(", ")),
+                        style = MaterialTheme.typography.bodyLarge,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+        }
         if (family != null) {
-            item(key = "family") { FamilyCard(family) }
-            item(key = "health") { HealthCard(family.health) }
-            if (family.reads.total > 0) item(key = "reads") { ReadsCard(family.reads) }
+            item(key = "family") { FamilyCard(family, state.familyNames) }
+            item(key = "health") { HealthCard(family.health, all) }
+            if (family.reads.total > 0) item(key = "reads") { ReadsCard(family.reads, all) }
             item(key = "people-title") { GlassCard { SectionTitle(stringResource(R.string.usage_people_title)) } }
         }
         if (state.people.isEmpty()) {
@@ -106,10 +118,20 @@ private fun SectionTitle(text: String) {
 }
 
 @Composable
-private fun FamilyCard(family: FamilyUsage) {
+private fun FamilyCard(family: FamilyUsage, familyNames: List<String>) {
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionTitle(stringResource(R.string.usage_family_title))
+            if (familyNames.isEmpty()) {
+                SectionTitle(stringResource(R.string.usage_family_title))
+            } else {
+                // Plusieurs familles (l'admin, 20/12): every family added up, people counted once.
+                SectionTitle(stringResource(R.string.usage_all_title))
+                Text(
+                    stringResource(R.string.usage_all_families, familyNames.joinToString(", ")),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             Text(
                 stringResource(R.string.usage_active, family.active7, family.active30, family.withApp),
                 style = MaterialTheme.typography.bodyLarge,
@@ -202,11 +224,11 @@ private fun ValueCell(text: String) {
 
 /** Relevé des lectures (AUDIT-13): for the admin principal, to see which screens cost the most. */
 @Composable
-private fun ReadsCard(reads: ReadsReport) {
+private fun ReadsCard(reads: ReadsReport, all: Boolean) {
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SectionTitle(stringResource(R.string.usage_reads_title))
-            Text(stringResource(R.string.usage_reads_total, reads.total), style = MaterialTheme.typography.bodyLarge)
+            Text(stringResource(if (all) R.string.usage_reads_total_all else R.string.usage_reads_total, reads.total), style = MaterialTheme.typography.bodyLarge)
             reads.perDay.forEach { (day, count) -> CountLine(shortDate(day), count) }
             Text(stringResource(R.string.usage_reads_screens), style = MaterialTheme.typography.titleMedium)
             reads.screens.forEach { (screen, count) -> CountLine(screen.removeSuffix("Destination"), count) }
@@ -225,10 +247,10 @@ private fun CountLine(label: String, count: Int) {
 }
 
 @Composable
-private fun HealthCard(weeks: List<WeekHealth>) {
+private fun HealthCard(weeks: List<WeekHealth>, all: Boolean) {
     GlassCard {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionTitle(stringResource(R.string.usage_health_title))
+            SectionTitle(stringResource(if (all) R.string.usage_health_all_title else R.string.usage_health_title))
             weeks.forEach { week ->
                 Text(
                     stringResource(
@@ -252,6 +274,13 @@ private fun PersonCard(person: PersonUsage, today: LocalDate, showLastDay: Boole
                 MemberAvatar(person.member)
                 Column(Modifier.weight(1f)) {
                     Text(person.member.firstName, style = MaterialTheme.typography.titleMedium)
+                    if (person.families.isNotEmpty()) {
+                        Text(
+                            stringResource(R.string.usage_person_families, person.families.joinToString(", ")),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     if (showLastDay) {
                         Text(
                             lastVisit(person.lastDay, today),

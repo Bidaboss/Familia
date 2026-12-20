@@ -58,7 +58,6 @@ import fr.familia.app.R
 import fr.familia.app.core.theme.inTitleFont
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
-import fr.familia.app.core.ui.FamButtonTone
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.MemberProfile
 import fr.familia.app.core.model.Tale
@@ -346,8 +345,8 @@ fun TaleOpenFoot(tale: Tale, mine: TaleMine?, actions: TaleTileActions, readOnly
     val wait = taleWait(tale.count, mine)
     val reveal = actions.onReveal?.takeIf { mine?.started == true && tale.count >= Tale.MIN_TO_REVEAL }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        val write = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_write), onClick = actions.onWrite, modifier = m.fillMaxWidth(), tone = FamButtonTone.Story, enabled = !readOnly) }
-        val unveil = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_reveal), onClick = { reveal?.invoke() }, modifier = m.fillMaxWidth(), kind = FamButtonKind.Secondary, tone = FamButtonTone.Story, enabled = !readOnly) }
+        val write = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_write), onClick = actions.onWrite, modifier = m.fillMaxWidth(), enabled = !readOnly) }
+        val unveil = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_reveal), onClick = { reveal?.invoke() }, modifier = m.fillMaxWidth(), kind = FamButtonKind.Secondary, enabled = !readOnly) }
         when {
             wait > 0 && reveal != null -> {
                 TaleWaitLine(wait)

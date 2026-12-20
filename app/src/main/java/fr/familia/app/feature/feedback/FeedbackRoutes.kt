@@ -18,6 +18,7 @@ import fr.familia.app.core.crash.PendingCrashStore
 import fr.familia.app.core.crash.pendingCrash
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.family.FamilyRoot
+import fr.familia.app.core.family.allFamiliesFeedback
 import fr.familia.app.core.model.Feedback
 import fr.familia.app.core.model.FeedbackContext
 import fr.familia.app.core.model.FeedbackOrigin
@@ -120,7 +121,7 @@ fun FeedbackFormRoute(
 @Composable
 fun FeedbackListRoute(container: AppContainer?, onBack: () -> Unit) {
     val viewModel: FeedbackListViewModel = viewModel(
-        factory = viewModelFactory { initializer { FeedbackListViewModel(container?.feedbackRepository) } },
+        factory = viewModelFactory { initializer { FeedbackListViewModel(container?.allFamiliesFeedback()) } },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val actionFailed by viewModel.actionFailed.collectAsStateWithLifecycle()

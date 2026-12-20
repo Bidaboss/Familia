@@ -137,6 +137,9 @@ fun PlanningV2(
     /** Plusieurs familles (récit 145): « Les deux » or one family, and an event of another family. */
     onFamilyFilter: (String?) -> Unit = {},
     onOpenOtherEvent: (familyId: String, eventId: String) -> Unit = { _, _ -> },
+    /** A trip of another family of the member opens there; a trip shared with their account opens as a guest (DEV-9). */
+    onOpenOtherTrip: (familyId: String, tripId: String) -> Unit = { _, _ -> },
+    onOpenGuestTrip: (familyId: String, tripId: String) -> Unit = { _, _ -> },
     /** The day touched, each time it changes (today at first): « + Ajouter » starts a new event on it. */
     onChosen: (LocalDate) -> Unit = {},
 ) {
@@ -158,6 +161,8 @@ fun PlanningV2(
         me?.id, child, state.today, state.days, onOpenEvent, onOpenTrip, onShareBirthday,
         openFamilyId = state.families.firstOrNull()?.id,
         onOpenOtherEvent = onOpenOtherEvent,
+        onOpenOtherTrip = onOpenOtherTrip,
+        onOpenGuestTrip = onOpenGuestTrip,
     )
     val dots: (LocalDate) -> List<PlanningKind> = { date -> dayKinds(byDate[date], date in state.tripDays) }
     val custodyMarks: CustodyMarks? = custody?.let { c -> CustodyMarks(c.custody) }
@@ -225,10 +230,22 @@ private class PlanningCards(
     /** Plusieurs familles (récit 145): an event of another family than the open one opens there. */
     val openFamilyId: String? = null,
     val onOpenOtherEvent: (familyId: String, eventId: String) -> Unit = { _, _ -> },
+    val onOpenOtherTrip: (familyId: String, tripId: String) -> Unit = { _, _ -> },
+    val onOpenGuestTrip: (familyId: String, tripId: String) -> Unit = { _, _ -> },
 ) {
     fun open(item: PlanningItem) {
         val family = item.family
         if (family != null && openFamilyId != null && family.id != openFamilyId) onOpenOtherEvent(family.id, item.event.id) else onOpenEvent(item.event.id)
+    }
+
+    /** A trip of the open family opens here; one of another family opens there; one shared with the account, as a guest. */
+    fun open(item: PlanningTrip) {
+        val family = item.family
+        when {
+            item.guestFamilyId != null -> onOpenGuestTrip(item.guestFamilyId, item.trip.id)
+            family != null && openFamilyId != null && family.id != openFamilyId -> onOpenOtherTrip(family.id, item.trip.id)
+            else -> onOpenTrip(item.trip.id)
+        }
     }
 }
 
@@ -252,7 +269,7 @@ private fun LazyListScope.dayBlocks(dates: List<LocalDate>, byDate: Map<LocalDat
             CardSlot { BirthdayCard(birthday, cards.onShareBirthday?.let { share -> { share(birthday) } }) }
         }
         items(day.trips, key = { "v2-trip-$date-${it.trip.id}" }) { trip ->
-            CardSlot { TripCard(trip, date, onClick = { cards.onOpenTrip(trip.trip.id) }) }
+            CardSlot { TripCard(trip, date, onClick = { cards.open(trip) }) }
         }
         items(day.items, key = { "v2-event-${it.family?.id.orEmpty()}-${it.event.id}" }) { item ->
             CardSlot { EventCard(item, cards, onClick = { cards.open(item) }) }
@@ -397,7 +414,7 @@ private fun NextRow(day: PlanningDay, cards: PlanningCards) {
         trip != null -> {
             title = stringResource(R.string.planning_trip, trip.trip.title)
             kind = PlanningKind.Trip
-            onClick = { cards.onOpenTrip(trip.trip.id) }
+            onClick = { cards.open(trip) }
         }
         else -> {
             title = event?.event?.title.orEmpty()
@@ -919,7 +936,9 @@ private fun TripCard(item: PlanningTrip, date: LocalDate, onClick: () -> Unit) {
             place = stringResource(R.string.planning_v2_trip_dates, from, to),
             note = item.participants.takeIf { it.isNotEmpty() }?.let { stringResource(R.string.trip_with, fr.familia.app.feature.trips.joinNames(it)) },
             modifier = Modifier.weight(1f),
-        )
+        ) {
+            item.shownFamily?.let { fr.familia.app.feature.families.FamilyMark(it) }
+        }
     }
 }
 

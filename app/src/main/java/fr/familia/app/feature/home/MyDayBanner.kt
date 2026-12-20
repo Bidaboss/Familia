@@ -1,7 +1,9 @@
 package fr.familia.app.feature.home
 
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextAlign
+import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.form.RsvpChoices
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.model.RsvpStatus
@@ -47,6 +49,7 @@ import fr.familia.app.core.model.Surprise
 import fr.familia.app.core.model.surprisesToConfirm
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.LocalSpecialLook
+import fr.familia.app.core.theme.photoTile
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.dayShortLabel
@@ -107,8 +110,8 @@ fun MyDayBanner(
     Column(
         modifier
             .fillMaxWidth()
-            .clip(FamRadius.LargeShape)
-            .background(BannerCream)
+            // DEV-1 (20/12): in glass on a photo, like the tiles of the gazette.
+            .photoTile(FamRadius.LargeShape, BannerCream)
             .animateContentSize(),
     ) {
         BannerTop(answers.size, calm, open, onToggle)
@@ -146,8 +149,9 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
     val title = stringResource(R.string.home_photo_my_day)
     val said = if (count > 0) pluralStringResource(R.plurals.home_banner_count, count, count) else calm
     val state = stringResource(if (open) R.string.home_banner_unfolded else R.string.home_banner_folded)
-    val big = isLargeText()
-    // The count and « à répondre », beside the title, or on their own line in large text (AUDIT-25, ACC-03).
+    // The count and « à répondre », beside the title, or on their own line in large text (AUDIT-25, ACC-03)
+    // and on a small phone, where « à répon… » was cut (audit design 20/12).
+    val big = isLargeText() || LocalConfiguration.current.screenWidthDp < NARROW_PHONE_DP
     val saidPart = @Composable { start: androidx.compose.ui.unit.Dp, modifier: Modifier ->
         if (count > 0) {
             CountBadge(count, Modifier.padding(start = start))
@@ -207,6 +211,9 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
     }
 }
 
+/** Under this width (a phone of 320 dp), « 1 à répondre » goes under « À la une ». */
+private const val NARROW_PHONE_DP = 360
+
 /** The red round with the number of actions. */
 @Composable
 private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
@@ -250,7 +257,7 @@ private fun BannerRow(line: MyDayLine) {
     if (onAnswer != null) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(line.emoji, fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
+                ModuleEmoji(line.emoji, FamSize.Figure)
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
                     Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = if (isLargeText()) 4 else 2, overflow = TextOverflow.Ellipsis)
                     line.detail?.let {
@@ -286,7 +293,7 @@ private fun BannerRow(line: MyDayLine) {
     }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-            Text(line.emoji, fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
+            ModuleEmoji(line.emoji, FamSize.Figure)
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
                 Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = if (big) 4 else 2, overflow = TextOverflow.Ellipsis)
                 line.detail?.let {
@@ -436,12 +443,13 @@ internal fun myDayLines(
                     // AUDIT-3 (17/12): the three answers of the page of the event under the line.
                     add(MyDayLine("answer-${event.id}", "🗓️", event.title, detail, "", onAction = {}, onAnswer = { r1.onAnswer(event.id, it) }))
                 }
-                // « À apporter » (19/12): until I take something or say « Non concerné », in the event.
+                // « À apporter » (20/12): until the list is complete or I say « Non concerné »; once I bring
+                // something, « Ouvrir » instead of « Répondre ».
                 is HomeTodo.Bring -> {
                     val event = todo.event
                     val detail = "${dayShortLabel(event.date, today)} · ${pluralStringResource(R.plurals.bring_count, todo.taken, todo.taken, todo.total)}"
                     add(
-                        MyDayLine("bring-${event.id}", "🧺", elidedStringResource(R.string.home_banner_bring_title, event.title), detail, reply) {
+                        MyDayLine("bring-${event.id}", "🧺", elidedStringResource(R.string.home_banner_bring_title, event.title), detail, if (todo.mine) openLabel else reply) {
                             actions.onOpenEvent(event.id)
                         },
                     )

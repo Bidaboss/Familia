@@ -498,6 +498,13 @@
     <string name="usage_error_title">L’utilisation ne s’affiche pas</string>
     <string name="usage_error_body">Vérifie ta connexion, puis réessaie.</string>
     <string name="usage_family_title">La famille</string>
+    <!-- Plusieurs familles (l'admin, 20/12): the report adds every family up, for the admin principal only. -->
+    <string name="usage_all_title">Toutes les familles</string>
+    <string name="usage_all_families">Cumul : %1$s</string>
+    <string name="usage_missing">Pas lu cette fois, hors du cumul : %1$s. Réessaie plus tard.</string>
+    <string name="usage_health_all_title">Santé des familles</string>
+    <string name="usage_reads_total_all">%1$d documents lus par les téléphones de toutes les familles</string>
+    <string name="usage_person_families">Familles : %1$s</string>
     <string name="usage_active">Membres actifs : %1$d sur 7 jours, %2$d sur 30 jours (sur %3$d avec l’appli).</string>
     <string name="usage_opens_title">Ouvertures de l’appli, 30 derniers jours</string>
     <string name="usage_opens_none">Aucune ouverture sur 30 jours.</string>
@@ -881,7 +888,7 @@
     <string name="update_downloading_line">La nouvelle version arrive.</string>
     <string name="update_downloading_percent">%1$d %%</string>
     <string name="update_downloading_progress">Téléchargement : %1$d %%</string>
-    <string name="update_downloading_help">Ensuite, Android te propose d’installer la nouvelle version. S’il propose d’analyser l’appli, touche « Installer sans analyser ». Tes données ne bougent pas.</string>
+    <string name="update_downloading_help">Ensuite, Familia s’installe toute seule et se ferme : rouvre-la, la nouvelle version t’attend. Si Android pose quand même une question, touche « Mettre à jour » ou « Installer sans analyser ». Tes données ne bougent pas.</string>
     <string name="update_failed_title">La mise à jour n’a pas abouti</string>
     <string name="update_failed_body">La connexion a peut-être coupé. Rien n’est perdu : touche « Réessayer » pour recommencer.</string>
     <string name="update_action">Mettre à jour</string>
@@ -1469,7 +1476,7 @@
     <string name="gazette_post_hint">Un mot, une nouvelle, une photo à partager…</string>
     <string name="gazette_post_close">Fermer</string>
     <string name="gazette_post_add_photo">📷 Ajouter une photo</string>
-    <string name="publish_text_count">%1$d / %2$,d</string>
+    <string name="publish_text_count">%1$d / %2$s</string>
     <string name="publish_add">Ajouter</string>
     <string name="publish_tile_photo">Photo</string>
     <string name="publish_tile_video">Vidéo</string>
@@ -3459,8 +3466,6 @@
     <string name="bring_took">✓ Tu apportes : %1$s</string>
     <string name="bring_undo">Annuler</string>
     <string name="bring_answer_first">Tu viens ? Réponds d’abord pour prendre quelque chose.</string>
-    <string name="bring_coming">Je viens</string>
-    <string name="bring_maybe">Peut-être</string>
     <string name="bring_for_who">Pour qui ?</string>
     <string name="bring_for_me">Moi</string>
     <string name="bring_done">Tout est prévu</string>

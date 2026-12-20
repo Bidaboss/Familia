@@ -20,6 +20,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -54,9 +55,9 @@ class HomeTest {
         assertEquals(listOf("open"), todos.map { (it as HomeTodo.Answer).event.id })
     }
 
-    // « À apporter » (19/12): the list waits in « Ma journée » until I answer it.
+    // « À apporter » (20/12): the list stays in « À la une » until it is complete, answered or not.
     @Test
-    fun `a list waits for me while I come, bring nothing and did not say « Non concerné »`() {
+    fun `a list stays for me while I come, something is free and I did not say « Non concerné »`() {
         val raclette = TestFamily.event("raclette", TestFamily.admin, date = today.plusDays(3))
         val notAnswered = TestFamily.event("open", TestFamily.admin, date = today.plusDays(4))
         val no = TestFamily.event("no", TestFamily.admin, date = today.plusDays(5))
@@ -77,9 +78,15 @@ class HomeTest {
         assertEquals("raclette", waiting.event.id)
         assertEquals(1, waiting.taken)
         assertEquals(2, waiting.total)
-        // « Non concerné », something I bring, or everything taken: nothing left to answer.
+        assertFalse(waiting.mine)
+        // I already bring something but a line is still free: the list stays, marked as mine.
+        val mineTaken = free.copy(id = "b3", takerId = me.id, takerName = "Moi")
+        val answered = bringTodos(me, family, events, answers, lists + ("raclette" to HomeBring(listOf(free, mineTaken), emptySet())), today).single()
+        assertTrue(answered.mine)
+        assertEquals(1, answered.taken)
+        // « Non concerné » or everything taken (even by me): it leaves.
         assertTrue(bringTodos(me, family, events, answers, lists + ("raclette" to HomeBring(listOf(free, taken), setOf(me.id))), today).isEmpty())
-        assertTrue(bringTodos(me, family, events, answers, lists + ("raclette" to HomeBring(listOf(free.copy(takerId = me.id, takerName = "Moi")), emptySet())), today).isEmpty())
+        assertTrue(bringTodos(me, family, events, answers, lists + ("raclette" to HomeBring(listOf(mineTaken), emptySet())), today).isEmpty())
         assertTrue(bringTodos(me, family, events, answers, lists + ("raclette" to HomeBring(listOf(taken), emptySet())), today).isEmpty())
         // In « Ma journée », with the event that still asks « Tu viens ? ».
         val todos = homeState(me, family, today, events, answers, emptyList(), bring = lists).todos
@@ -88,12 +95,12 @@ class HomeTest {
     }
 
     @Test
-    fun `what my child without the app brings answers the list for me`() {
+    fun `what my child without the app brings counts as mine`() {
         val parent = TestFamily.otherAdult
         val raclette = TestFamily.event("raclette", TestFamily.admin, date = today.plusDays(3))
         val answers = mapOf("raclette" to listOf(Rsvp(parent.id, RsvpStatus.Yes, parent.id)))
         val lists = mapOf("raclette" to HomeBring(listOf(BringItem("b1", "Le pain", "admin1", "kid2", "Kid2"), BringItem("b2", "Le vin", "admin1", null, null)), emptySet()))
-        assertTrue(bringTodos(parent, family, listOf(raclette), answers, lists, today).isEmpty())
+        assertTrue(bringTodos(parent, family, listOf(raclette), answers, lists, today).single().mine)
     }
 
     @Test

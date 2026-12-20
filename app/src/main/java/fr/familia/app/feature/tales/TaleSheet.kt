@@ -54,6 +54,7 @@ import androidx.compose.ui.unit.sp
 import fr.familia.app.R
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import fr.familia.app.core.data.TaleRepository
+import fr.familia.app.core.ui.frenchCount
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.catch
@@ -324,7 +325,7 @@ private fun SentenceField(label: String, hint: String, text: String, onText: (St
             },
         )
         Text(
-            stringResource(R.string.publish_text_count, text.length, Tale.MAX_TEXT),
+            stringResource(R.string.publish_text_count, text.length, frenchCount(Tale.MAX_TEXT)),
             color = Fam.InkSoft,
             fontSize = FamSize.Note,
             fontWeight = FontWeight.Bold,

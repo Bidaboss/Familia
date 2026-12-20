@@ -43,7 +43,7 @@ class UpdateCheckViewModelTest {
     @Test
     fun `a newer version is offered with the drive folder`() = runTest {
         val vm = UpdateCheckViewModel(FakeConfig { AppConfig(2, "0.2.0") }, 1, url)
-        assertEquals(UpdateCheckUiState.Available(AppUpdate("0.2.0", url)), vm.uiState.value)
+        assertEquals(UpdateCheckUiState.Available(AppUpdate("0.2.0", url, versionCode = 2)), vm.uiState.value)
     }
 
     @Test
@@ -59,7 +59,7 @@ class UpdateCheckViewModelTest {
         assertEquals(UpdateCheckUiState.Offline, vm.uiState.value)
         repo.result = { AppConfig(2, "0.2.0") }
         vm.check()
-        assertEquals(UpdateCheckUiState.Available(AppUpdate("0.2.0", url)), vm.uiState.value)
+        assertEquals(UpdateCheckUiState.Available(AppUpdate("0.2.0", url, versionCode = 2)), vm.uiState.value)
         assertEquals(2, repo.fetches)
     }
 

@@ -29,7 +29,6 @@ import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import fr.familia.app.core.ui.FamButton
 import fr.familia.app.core.ui.FamButtonKind
-import fr.familia.app.core.ui.FamButtonTone
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
 import fr.familia.app.core.model.Tale
@@ -112,7 +111,7 @@ fun TaleDayRow(title: String, detail: String, onWrite: () -> Unit, onSkip: () ->
             }
         }
         TalePair(
-            first = { m -> FamButton(stringResource(R.string.tale_write), onClick = onWrite, modifier = m, tone = FamButtonTone.Story) },
+            first = { m -> FamButton(stringResource(R.string.tale_write), onClick = onWrite, modifier = m) },
             second = { m ->
                 FamButton(
                     stringResource(R.string.tale_day_skip),
@@ -122,7 +121,6 @@ fun TaleDayRow(title: String, detail: String, onWrite: () -> Unit, onSkip: () ->
                     },
                     modifier = m,
                     kind = FamButtonKind.Secondary,
-                    tone = FamButtonTone.Story,
                     enabled = !skipping,
                 )
             },

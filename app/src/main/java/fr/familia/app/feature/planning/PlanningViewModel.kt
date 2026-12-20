@@ -21,6 +21,8 @@ import fr.familia.app.feature.events.canManage
 import fr.familia.app.feature.events.edit.TargetChoice
 import fr.familia.app.feature.events.targetName
 import fr.familia.app.feature.trips.firstNames
+import fr.familia.app.feature.trips.list.accountKeys
+import fr.familia.app.feature.trips.list.followersOf
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -69,6 +71,13 @@ class PlanningViewModel(
         others.value = open to sources
     }
 
+    /** DEV-9: the trips of families the member is not in, shared with their account (as in « Voyages »). */
+    private val guests = MutableStateFlow<List<PlanningTrip>>(emptyList())
+
+    fun setGuestTrips(list: List<PlanningTrip>) {
+        guests.value = list
+    }
+
     /** « Les deux » (null) or one family. */
     fun setFamilyFilter(familyId: String?) {
         familyFilter.value = familyId
@@ -92,6 +101,7 @@ class PlanningViewModel(
                         today = day,
                         scope = scope,
                         tripDays = tripDays(upcoming, day),
+                        memberAccounts = otherAccounts(family, currentMemberId),
                     )
                 }
                     .onStart { if (n > 0) emit(PlanningUiState.Loading) }
@@ -106,26 +116,38 @@ class PlanningViewModel(
             if (state !is PlanningUiState.Success) {
                 flowOf(state)
             } else {
-                combine(otherDays(state.today), familyFilter) { (openTag, extra), filter -> withOtherFamilies(state, openTag, extra, filter) }
+                combine(otherDays(state.today), familyFilter, guests) { (openTag, extra), filter, shared ->
+                    withGuestTrips(withOtherFamilies(state, openTag, extra, filter), shared)
+                }
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), PlanningUiState.Loading)
 
     /** The days of each other family, as the open one's (its members, its rights); a failure leaves it out. */
-    private fun otherDays(today: LocalDate): Flow<Pair<FamilyTag?, List<Pair<FamilyTag, List<PlanningDay>>>>> =
+    private fun otherDays(today: LocalDate): Flow<Pair<FamilyTag?, List<OtherFamilyDays>>> =
         others.flatMapLatest { (openTag, sources) ->
             if (sources.isEmpty()) {
                 flowOf(openTag to emptyList())
             } else {
                 combine(
                     sources.map { source ->
-                        combine(source.events.observeBetween(planningStart(today), planningHorizon(today)), source.members.observeFamily()) { list, family ->
-                            source.tag to days(list, family, emptyMap(), today, PlanningScope.Family, meId = source.meId)
+                        combine(
+                            source.events.observeBetween(planningStart(today), planningHorizon(today)),
+                            source.members.observeFamily(),
+                            // The trips followed there too, as in « Voyages » (l'admin, 20/12 : « les voyages dans le planning »).
+                            followedTrips(source.trips, source.meId),
+                        ) { list, family, trips ->
+                            val shown = trips.filter { it.endDate >= tripsStart(today) }
+                            OtherFamilyDays(
+                                source.tag,
+                                days(list, family, emptyMap(), today, PlanningScope.Family, shown, meId = source.meId),
+                                otherAccounts(family, source.meId),
+                            )
                         }
-                            .onStart { emit(source.tag to emptyList()) }
+                            .onStart { emit(OtherFamilyDays(source.tag, emptyList())) }
                             .catch { e ->
                                 if (e is CancellationException) throw e
-                                emit(source.tag to emptyList())
+                                emit(OtherFamilyDays(source.tag, emptyList()))
                             }
                     },
                 ) { parts -> openTag to parts.toList() }
@@ -163,8 +185,8 @@ class PlanningViewModel(
             }
 
     /** Trips are a bonus too: if they cannot load, the planning still shows, without them. */
-    private fun followedTrips(): Flow<List<Trip>> =
-        (trips?.observeFollowedTrips(currentMemberId) ?: flowOf(emptyList()))
+    private fun followedTrips(repo: TripRepository? = trips, memberId: String = currentMemberId): Flow<List<Trip>> =
+        (repo?.observeFollowedTrips(memberId) ?: flowOf(emptyList()))
             .onStart { emit(emptyList()) }
             .catch { e ->
                 if (e is CancellationException) throw e
@@ -191,6 +213,8 @@ class PlanningViewModel(
         meId: String = currentMemberId,
     ): List<PlanningDay> {
         val me = family.members.firstOrNull { it.id == meId }
+        val byId = family.members.associateBy { it.id }
+        val myKeys = me?.let(::accountKeys).orEmpty()
         // An answer from a member who has left the family no longer counts.
         val memberIds = family.members.map { it.id }.toSet()
         // An event only shows to those it concerns, in « Famille » as in « Mon foyer » (l'admin, 30/11);
@@ -206,7 +230,12 @@ class PlanningViewModel(
                 date = date,
                 birthdays = birthdaysByDay[date].orEmpty(),
                 trips = tripsByDay[date].orEmpty().map {
-                    PlanningTrip(it, firstNames(it.participantIds, family), ongoing = it.startDate <= today && it.endDate >= today)
+                    PlanningTrip(
+                        it,
+                        firstNames(it.participantIds, family),
+                        ongoing = it.startDate <= today && it.endDate >= today,
+                        followers = followersOf(it, byId, meId) - myKeys,
+                    )
                 },
                 items = eventsByDay[date].orEmpty().map { event ->
                     val isMe = event.target is EventTarget.ForSelf && event.target.memberId == meId
@@ -264,23 +293,41 @@ class PlanningSource(
     val events: EventRepository,
     val members: MemberRepository,
     val meId: String,
+    /** Its trips, those the member follows there; null: none shown. */
+    val trips: TripRepository? = null,
 )
+
+/** The days of another family, and the accounts of its members other than the one who looks (DESIGN-2). */
+internal data class OtherFamilyDays(val tag: FamilyTag, val days: List<PlanningDay>, val accounts: Set<String> = emptySet())
+
+/** The accounts of [family]'s members other than [meId] and the accounts of [meId] (the same person elsewhere). */
+internal fun otherAccounts(family: Family, meId: String): Set<String> {
+    val mine = family.members.firstOrNull { it.id == meId }?.let(::accountKeys).orEmpty()
+    return family.members.filter { it.id != meId }.flatMap(::accountKeys).toSet() - mine
+}
 
 /**
  * Plusieurs familles (récit 145): the open family's days and those of the other families, merged
- * day by day, each event marked with its family; [filter] keeps one family (null: all). Nothing
- * changes for a member of one family (no other family).
+ * day by day, each event and trip marked with its family; [filter] keeps one family (null: all).
+ * Nothing changes for a member of one family (no other family). DESIGN-2 (17/12): a trip that
+ * concerns every family of the member shows no mark, as in « Voyages ».
  */
 internal fun withOtherFamilies(
     state: PlanningUiState.Success,
     openTag: FamilyTag?,
-    extra: List<Pair<FamilyTag, List<PlanningDay>>>,
+    extra: List<OtherFamilyDays>,
     filter: String?,
 ): PlanningUiState.Success {
     if (openTag == null || extra.isEmpty()) return state
-    val all = listOf(openTag to state.days) + extra
-    val kept = all.filter { (tag, _) -> filter == null || tag.id == filter }
-    val byDate = kept.flatMap { (tag, days) -> days.map { day -> day.copy(items = day.items.map { it.copy(family = tag) }) } }
+    val all = listOf(OtherFamilyDays(openTag, state.days, state.memberAccounts)) + extra
+    val kept = all.filter { filter == null || it.tag.id == filter }
+    fun mark(trip: PlanningTrip, tag: FamilyTag) = trip.copy(
+        family = tag,
+        sharedByAllMyFamilies = all.all { other -> other.tag.id == tag.id || trip.followers.any { it in other.accounts } },
+    )
+    val byDate = kept.flatMap { part ->
+        part.days.map { day -> day.copy(items = day.items.map { it.copy(family = part.tag) }, trips = day.trips.map { mark(it, part.tag) }) }
+    }
         .groupBy { it.date }
     val days = byDate.toSortedMap().map { (date, parts) ->
         PlanningDay(
@@ -291,5 +338,27 @@ internal fun withOtherFamilies(
             trips = parts.flatMap { it.trips }.distinctBy { it.trip.id },
         )
     }
-    return state.copy(days = days, families = all.map { it.first }, familyFilter = filter)
+    // The green dots of the month: the days of the trips kept only (a family filtered out loses its own).
+    val openKept = kept.any { it.tag.id == openTag.id }
+    val tripDays = (if (openKept) state.tripDays else emptySet()) + days.filter { it.trips.isNotEmpty() }.map { it.date }
+    return state.copy(days = days, families = all.map { it.tag }, familyFilter = filter, tripDays = tripDays)
+}
+
+/**
+ * DEV-9: the trips of families the member is not in, shared with their account, on every day they
+ * cover, as in « Voyages ». Only while every family is shown (a filter on one family hides them).
+ */
+internal fun withGuestTrips(state: PlanningUiState.Success, shared: List<PlanningTrip>): PlanningUiState.Success {
+    if (shared.isEmpty() || state.familyFilter != null) return state
+    val mine = state.days.flatMap { day -> day.trips.map { it.trip.id } }.toSet()
+    val byId = shared.filter { it.trip.id !in mine }.associateBy { it.trip.id }
+    if (byId.isEmpty()) return state
+    val byDay = tripsByDay(byId.values.map { it.trip }, state.today)
+    val existing = state.days.associateBy { it.date }
+    val days = (existing.keys + byDay.keys).sorted().map { date ->
+        val day = existing[date] ?: PlanningDay(date, emptyList())
+        val added = byDay[date].orEmpty().mapNotNull { byId[it.id] }.map { it.copy(ongoing = it.trip.startDate <= state.today && it.trip.endDate >= state.today) }
+        if (added.isEmpty()) day else day.copy(trips = day.trips + added)
+    }
+    return state.copy(days = days, tripDays = state.tripDays + byDay.keys)
 }
