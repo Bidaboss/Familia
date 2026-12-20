@@ -353,15 +353,6 @@ val tilesInGlass: Boolean
     @Composable @ReadOnlyComposable
     get() = LocalPhotoTheme.current != null && LocalPhotoExtent.current == PhotoExtent.Full
 
-/** The glass of the tiles: more of the photo than [PhotoGlassStyle] (55 % of cream, 20 dp of blur). */
-private val TileGlassStyle = HazeStyle(
-    backgroundColor = PhotoCardColor.copy(alpha = 1f),
-    tint = HazeTint(PhotoCardColor.copy(alpha = 0.55f)),
-    blurRadius = 20.dp,
-    noiseFactor = 0f,
-    fallbackTint = HazeTint(PhotoCardColor),
-)
-
 /** The glass of A5 with the real blur: 16 dp of blur under a cream at 62 %, no grain. */
 private val PhotoGlassStyle = HazeStyle(
     backgroundColor = Color(0xFFFFFAF2),
@@ -379,6 +370,15 @@ val LocalPhotoHaze = staticCompositionLocalOf<HazeState?> { null }
 
 /** The cream of the cards on the photo, 85 % opaque. */
 val PhotoCardColor = Color(0xD9FFFAF2)
+
+/** The glass of the tiles: more of the photo than [PhotoGlassStyle] (55 % of cream, 20 dp of blur). */
+private val TileGlassStyle = HazeStyle(
+    backgroundColor = PhotoCardColor.copy(alpha = 1f),
+    tint = HazeTint(PhotoCardColor.copy(alpha = 0.55f)),
+    blurRadius = 20.dp,
+    noiseFactor = 0f,
+    fallbackTint = HazeTint(PhotoCardColor),
+)
 
 /** The white titles on the photo (règle 11), with their shadow. */
 val PhotoTitleShadow = Shadow(color = Color(0x99000000), offset = Offset(0f, 2f), blurRadius = 6f)
