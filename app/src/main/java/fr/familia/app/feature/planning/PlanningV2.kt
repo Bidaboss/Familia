@@ -86,7 +86,6 @@ import fr.familia.app.core.model.custodyShortName
 import fr.familia.app.core.photo.CoverThumbnail
 import fr.familia.app.core.share.ShareButton
 import fr.familia.app.core.theme.Fam
-import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.FamiliaTheme
@@ -693,9 +692,10 @@ private fun DayCell(
         )
         Row(
             horizontalArrangement = Arrangement.spacedBy(2.dp),
-            modifier = Modifier.padding(top = 2.dp).height(7.dp).clearAndSetSemantics { },
+            modifier = Modifier.padding(top = 2.dp).height(9.dp).clearAndSetSemantics { },
         ) {
-            kinds.forEach { kind -> Box(Modifier.size(6.dp).clip(CircleShape).background(kind.tint.dot)) }
+            // A white ring, so that each dot stands out on the brown day touched and the gold of custody.
+            kinds.forEach { kind -> Box(Modifier.size(9.dp).clip(CircleShape).background(Color.White).padding(1.dp).clip(CircleShape).background(kind.tint.dot)) }
         }
         // A cell of 45 dp cut the name of the place (« 🏠 », « Port »): 🏠 alone on a day of custody, the whole
         // name is in the gold band of the chosen day (AUDIT-25, PLA-07).
@@ -729,14 +729,15 @@ private fun countOf(day: PlanningDay?): Int = day?.let { it.birthdays.size + it.
 /**
  * The kinds of things the planning shows, each with its color (maquette; the inks a bit darker for a
  * contrast of 4.5 on their tile): a birthday framboise, a
- * party or an outing orange, a trip green, every other event lilac. The events have no type (the admin
+ * party or an outing orange, a trip green, every other event blue. The events have no type (the admin
  * wants none), so the party is found by its title, as in the frise of the Accueil.
  */
 internal enum class PlanningKind(val tint: Tint) {
-    Birthday(Tint(Color(0xFFF8E1EE), Color(0xFF9E3069), Color(0xFFB03A78))),
-    Party(Tint(Fam.AccentPale, Fam.Ink, Fam.Accent)), // Accent on AccentPale is 4.46:1: the text stays in ink.
-    Trip(Tint(Fam.SuccessPale, Fam.Success, Fam.Success)),
-    Family(Tint(FamPastels[3], Fam.Mention, Fam.Mention)),
+    Birthday(Tint(Color(0xFFF8E1EE), Color(0xFF9E3069), Fam.PlanningDotBirthday)),
+    Party(Tint(Fam.AccentPale, Fam.Ink, Fam.PlanningDotParty)), // Accent on AccentPale is 4.46:1: the text stays in ink.
+    Trip(Tint(Fam.SuccessPale, Fam.Success, Fam.PlanningDotTrip)),
+    // Blue since 20/12: the lilac was too close to the framboise of a birthday.
+    Family(Tint(Fam.BandBluePale, Fam.BandBlue, Fam.PlanningDotFamily)),
 }
 
 /** The pale tile, its ink, and the dot under the day. */

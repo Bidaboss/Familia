@@ -105,6 +105,14 @@ object Fam {
     val TripSky = Color(0xFFDDEFF7)
 
     /** The blue of what is chosen in Voyages, and the edge of the 4 buttons of a trip (spec du 05/12). */
+    /**
+     * The dots under a day of the Planning (20/12, Kévin : « trop proches ») : four hues far apart,
+     * pink, orange, green and blue, each ringed in white so it reads on the white, gold or brown day.
+     */
+    val PlanningDotBirthday = Color(0xFFE0287D)
+    val PlanningDotParty = Color(0xFFF28C1B)
+    val PlanningDotTrip = Color(0xFF2E9D4C)
+    val PlanningDotFamily = Color(0xFF2D6FD6)
     val TripBlue = Color(0xFF2F6F8F)
 
     /** The navy of the count of « Valise ». */
