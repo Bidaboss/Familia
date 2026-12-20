@@ -34,6 +34,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -142,26 +143,55 @@ fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onIma
         foot = if (day.events.isEmpty()) null else ({ ThisDayEvents(day, eventsOpen, onEvents) }),
     ) {
         // Retour d'essai du 10/12: the image of the day did not show and nothing said why. A refused or slow big size
-        // is asked again at a smaller standard size of Wikimedia, then the reason goes to « Plantages ».
+        // is asked again at a smaller standard size of Wikimedia. Retour du 20/12 (HTTP 429): « too many requests » is
+        // not about the size, so the same image is asked again later instead of three sizes at once, and only the
+        // final failure goes to « Plantages ».
         var step by remember(day.imageUrl) { mutableStateOf(0) }
-        val failed = step >= THIS_DAY_WIDTHS.size
+        var waits by remember(day.imageUrl) { mutableStateOf(0) }
+        var attempt by remember(day.imageUrl) { mutableStateOf(0) }
+        var waitMillis by remember(day.imageUrl) { mutableStateOf<Long?>(null) }
+        var failed by remember(day.imageUrl) { mutableStateOf(false) }
         val context = androidx.compose.ui.platform.LocalContext.current
+        LaunchedEffect(day.imageUrl, waitMillis) {
+            val wait = waitMillis ?: return@LaunchedEffect
+            kotlinx.coroutines.delay(wait)
+            waitMillis = null
+            attempt++
+        }
         if (hasImage) {
             val palette = LocalGazettePalette.current
             GazetteBody {
                 if (!failed) {
                     val open = stringResource(R.string.feed_photo_open)
+                    val url = thisDayImageAt(day.imageUrl, step)
+                    // A new try is a new request (same address, same cache key): an error is never cached.
+                    val request = remember(url, attempt) {
+                        coil.request.ImageRequest.Builder(context).data(url).setParameter("essai", attempt, memoryCacheKey = null).build()
+                    }
                     AsyncImage(
-                        model = thisDayImageAt(day.imageUrl, step),
+                        model = request,
                         contentDescription = day.caption,
                         contentScale = ContentScale.Crop,
                         onState = {
-                            if (it is AsyncImagePainter.State.Error) {
+                            if (it is AsyncImagePainter.State.Error && waitMillis == null) {
                                 val reason = it.result.throwable
-                                fr.familia.app.core.place.PhotoFailureLog.record(
-                                    context, "image du jour ${THIS_DAY_WIDTHS[step.coerceAtMost(THIS_DAY_WIDTHS.lastIndex)]}px ${reason.javaClass.simpleName}: ${reason.message.orEmpty()}",
+                                val http = reason as? coil.network.HttpException
+                                val next = thisDayAfterError(
+                                    code = http?.response?.code,
+                                    retryAfterSeconds = http?.response?.header("Retry-After")?.trim()?.toLongOrNull(),
+                                    waits = waits,
+                                    step = step,
                                 )
-                                step++
+                                when (next) {
+                                    is ThisDayRetry.Wait -> { waits++; waitMillis = next.millis }
+                                    ThisDayRetry.Smaller -> step++
+                                    ThisDayRetry.GiveUp -> {
+                                        failed = true
+                                        fr.familia.app.core.place.PhotoFailureLog.record(
+                                            context, "image du jour ${THIS_DAY_WIDTHS[step.coerceAtMost(THIS_DAY_WIDTHS.lastIndex)]}px ${reason.javaClass.simpleName}: ${reason.message.orEmpty()}",
+                                        )
+                                    }
+                                }
                             }
                         },
                         modifier = Modifier
@@ -192,6 +222,32 @@ fun ThisDayTicket(day: ThisDay, eventsOpen: Boolean, onEvents: () -> Unit, onIma
 
 /** The widths asked in turn, all standard thumbnail steps of Wikimedia: the server's one (1 280), then smaller. */
 internal val THIS_DAY_WIDTHS = listOf(1280, 960, 500)
+
+/** What follows a failed try of the image of the day. */
+internal sealed interface ThisDayRetry {
+    /** Ask the same image again after [millis]. */
+    data class Wait(val millis: Long) : ThisDayRetry
+    /** Ask the next, smaller standard size now. */
+    data object Smaller : ThisDayRetry
+    /** No image today: the card keeps its caption and credit. */
+    data object GiveUp : ThisDayRetry
+}
+
+/** How many times a « too many requests » is waited out before giving up. */
+internal const val THIS_DAY_MAX_WAITS = 2
+
+/**
+ * After an error of try [step]: a refusal for too many requests (429) or a busy server (503) is waited out, its
+ * Retry-After respected (30 s then 60 s at least, 5 min at most), never answered by asking other sizes at once,
+ * which only adds requests; any other error tries the next smaller size, then gives up.
+ */
+internal fun thisDayAfterError(code: Int?, retryAfterSeconds: Long?, waits: Int, step: Int): ThisDayRetry = when {
+    code == 429 || code == 503 ->
+        if (waits >= THIS_DAY_MAX_WAITS) ThisDayRetry.GiveUp
+        else ThisDayRetry.Wait(maxOf(30_000L * (waits + 1), (retryAfterSeconds ?: 0L) * 1000L).coerceAtMost(300_000L))
+    step + 1 < THIS_DAY_WIDTHS.size -> ThisDayRetry.Smaller
+    else -> ThisDayRetry.GiveUp
+}
 
 /** The image at the width of try [step]: Commons makes any standard size from the address of another (« NNNpx- »). */
 internal fun thisDayImageAt(url: String?, step: Int): String? {
