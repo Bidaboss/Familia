@@ -41,10 +41,11 @@ sealed interface HomeTodo {
     data class Vote(val poll: Poll, override val date: LocalDate) : HomeTodo
 
     /**
-     * « À apporter » (19/12): the list of an event I come to, where something is still free, I bring
-     * nothing and did not say « Non concerné ». [taken] of its [total] lines are taken.
+     * « À apporter »: the list of an event I come to, where something is still free and I did not say
+     * « Non concerné » (l'admin, 20/12: it stays until the list is complete, also once I answered it).
+     * [taken] of its [total] lines are taken; [mine]: I (or a child I answer for) already bring something.
      */
-    data class Bring(val event: Event, val taken: Int, val total: Int) : HomeTodo {
+    data class Bring(val event: Event, val taken: Int, val total: Int, val mine: Boolean = false) : HomeTodo {
         override val date: LocalDate get() = event.date
     }
 }
@@ -109,10 +110,11 @@ internal object HomeWindow {
 }
 
 /**
- * The lists « À apporter » still waiting for me (l'admin, 19/12: « tant que je n'ai pas répondu »): an
- * event of the window that concerns me, where I said « Je viens » or « Peut-être » (before that, the
- * event asks me to answer it). It leaves once I (or a child I answer for) bring something, once I said
- * « Non concerné », or once nothing is left free (« Tout est prévu »: nothing to answer).
+ * The lists « À apporter » shown in « À la une » (l'admin, 20/12: « tant qu'elles ne sont pas complètes,
+ * pour ceux qui ont déjà répondu et ceux qui n'ont pas répondu »): an event of the window that concerns
+ * me, where I said « Je viens » or « Peut-être » (before that, the event asks me to answer it). It stays
+ * when I (or a child I answer for) already bring something, and leaves only once I said « Non concerné »
+ * or once nothing is left free (« Tout est prévu »).
  */
 internal fun bringTodos(
     me: Member,
@@ -130,8 +132,7 @@ internal fun bringTodos(
         when {
             items.isEmpty() || taken == items.size -> null
             me.id in list.outIds -> null
-            items.any { item -> item.takers.any { it == me.id || it in careIds } } -> null
-            else -> HomeTodo.Bring(event, taken, items.size)
+            else -> HomeTodo.Bring(event, taken, items.size, mine = items.any { item -> item.takers.any { it == me.id || it in careIds } })
         }
     }
 }
