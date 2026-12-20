@@ -48,6 +48,11 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import fr.familia.app.R
 import androidx.compose.material.icons.outlined.Celebration
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.material.icons.outlined.AutoAwesome
+import fr.familia.app.feature.photothrow.LocalPhotoThrow
+import fr.familia.app.feature.photothrow.NearbyPermissions
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.runtime.remember
 import fr.familia.app.feature.secrets.SecretPreferences
@@ -158,6 +163,9 @@ fun AppearanceScreen(
             }
             item(key = "shake") {
                 ShakeSection()
+            }
+            item(key = "magic") {
+                MagicSection()
             }
         }
     }
@@ -271,6 +279,47 @@ private fun ShakeSection() {
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.secrets_shake_help), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
+            Switch(checked = on, onCheckedChange = null)
+        }
+    }
+}
+
+/**
+ * « Tour de magie » (PRODUIT-10): whether this phone catches the photos of the family nearby. Says
+ * neither what nor where, like the sheet G. Turned on, it asks Android first when needed.
+ */
+@Composable
+private fun MagicSection() {
+    val toss = LocalPhotoThrow.current ?: return
+    val context = LocalContext.current
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { result ->
+        toss.asked = true
+        toss.turnCatching(result.isNotEmpty() && result.values.all { it })
+    }
+    val on = toss.catching
+    FormTile(icon = Icons.Outlined.AutoAwesome, title = stringResource(R.string.photo_throw_setting_title)) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .heightIn(min = 56.dp)
+                .toggleable(
+                    value = on,
+                    role = Role.Switch,
+                    onValueChange = { wanted ->
+                        when {
+                            !wanted -> toss.turnCatching(false)
+                            NearbyPermissions.granted(context) -> {
+                                toss.asked = true
+                                toss.turnCatching(true)
+                            }
+                            else -> ask.launch(NearbyPermissions.required().toTypedArray())
+                        }
+                    },
+                ),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Text(stringResource(R.string.photo_throw_setting_help), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
             Switch(checked = on, onCheckedChange = null)
         }
     }

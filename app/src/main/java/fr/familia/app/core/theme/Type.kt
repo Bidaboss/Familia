@@ -175,6 +175,9 @@ object FamSize {
     /** The title of a section on a photo or a sky. */
     val Heading = 22.sp
 
+    /** The title of a light band of the gazette (« L'histoire sans fin »). */
+    val Band = 19.sp
+
     /** A large title, an emoji of a tile. */
     val Large = 24.sp
 

@@ -1,0 +1,550 @@
+package fr.familia.app.feature.tales
+
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import fr.familia.app.R
+import fr.familia.app.core.ui.FamButton
+import fr.familia.app.core.ui.FamButtonKind
+import fr.familia.app.core.ui.FamButtonTone
+import fr.familia.app.core.model.Member
+import fr.familia.app.core.model.MemberProfile
+import fr.familia.app.core.model.Tale
+import fr.familia.app.core.model.TaleLine
+import fr.familia.app.core.model.TaleMine
+import fr.familia.app.core.model.ageOn
+import fr.familia.app.core.model.taleWait
+import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.ui.frenchDate
+import fr.familia.app.core.ui.isVeryLargeText
+import fr.familia.app.feature.feed.BandShadow
+import fr.familia.app.feature.feed.GazetteAvatar
+import fr.familia.app.feature.feed.GazetteBand
+import fr.familia.app.feature.feed.GazetteLabel
+import fr.familia.app.feature.feed.GazetteTile
+import fr.familia.app.feature.feed.LocalGazettePalette
+import java.time.Instant
+import java.time.LocalDate
+import java.util.Locale
+
+/*
+ * « L'histoire sans fin » dans la gazette (récits 158, 158 ter ; maquette histoire-sans-fin-FIGE-v6,
+ * états H à M). Two tiles made by Familia, with the light blue band of the automatic tiles (spec
+ * tuiles v2 §4) and the dragon: the story being written (no J'aime nor Commenter, a single action),
+ * then the story revealed (its sentences, a touch tells who wrote one, the foot of 19/12). The same
+ * tiles go in the menu of the story (PR 3).
+ */
+
+/** The traits of the hidden sentences (#E2D6C2, 10 high, varied widths). */
+private val TraitColor = Fam.Trait
+
+/** The orange edge of a card that waits for my answer (R2). */
+private val WaitsEdge = Fam.Waits
+
+private val TraitWidths = listOf(1f, 0.82f, 0.64f)
+
+/** The widest share of a trait: the last sentence is always read whole under them. */
+const val TALE_MAX_TRAITS = 3
+
+/** Sentences shown in the gazette before « Lire toute l'histoire » (3 at 200 %). */
+const val TALE_TILE_LINES = 8
+const val TALE_TILE_LINES_HUGE = 3
+
+/** What the tile of a story being written lets me do. */
+class TaleTileActions(
+    /** « ✍️ Écrire la suite »: the volet D. */
+    val onWrite: () -> Unit = {},
+    /** « 🎭 Dévoiler »: the confirmation G (who began it); null: not offered. */
+    val onReveal: (() -> Unit)? = null,
+    /** The admin principal reveals from « ⋯ » of the band; null: not offered. */
+    val onAdminReveal: (() -> Unit)? = null,
+)
+
+/** « dim. 27 déc. »: the day it shows. */
+fun taleDayLabel(at: Instant): String = frenchDate(at, "EEE d MMM")
+
+/** « 27 DÉC. »: the yellow label of a revealed story. */
+fun taleDateLabel(at: Instant): String = frenchDate(at, "d MMM").uppercase(Locale.FRANCE)
+
+/**
+ * The band of the two tiles: blue, « L'histoire sans fin » in 19 sp, the yellow [label] (never cut),
+ * the dragon. The label goes under the title when the three do not hold on one line (measured, not
+ * a threshold): in the menu, at 130 % and 200 %. [onMenu]: « ⋯ » of 56 for the admin principal.
+ */
+@Composable
+fun TaleBand(label: String, band: GazetteBand = GazetteBand.Auto, menu: (@Composable () -> Unit)? = null) {
+    val title = stringResource(R.string.tale_title)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 52.dp)
+            .background(band.color)
+            .semantics(mergeDescendants = true) { heading() },
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(start = 14.dp, end = if (menu != null) 0.dp else 10.dp, top = 8.dp, bottom = 8.dp)) {
+            TitleAndLabel(title, label, Modifier.weight(1f))
+            Image(
+                painterResource(R.drawable.ic_histoire_sans_fin),
+                contentDescription = null,
+                modifier = Modifier.padding(start = 8.dp).size(34.dp).clearAndSetSemantics { },
+            )
+            menu?.invoke()
+        }
+    }
+}
+
+/** The title and its label side by side when both fit, else the label under the title. */
+@Composable
+private fun TitleAndLabel(title: String, label: String, modifier: Modifier) {
+    val titleStyle = TextStyle(fontSize = FamSize.Band, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow, color = Color.White)
+    Layout(
+        content = {
+            Text(title, style = titleStyle)
+            GazetteLabel(label)
+        },
+        modifier = modifier,
+    ) { measurables, constraints ->
+        val gap = 8.dp.roundToPx()
+        val (titleM, labelM) = measurables
+        val oneLine = titleM.maxIntrinsicWidth(constraints.maxHeight) + gap + labelM.maxIntrinsicWidth(constraints.maxHeight) <= constraints.maxWidth
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val labelP = labelM.measure(loose)
+        if (oneLine) {
+            val titleP = titleM.measure(loose.copy(maxWidth = (constraints.maxWidth - labelP.width - gap).coerceAtLeast(0)))
+            val height = maxOf(titleP.height, labelP.height)
+            layout(constraints.maxWidth, height) {
+                titleP.place(0, (height - titleP.height) / 2)
+                labelP.place(titleP.width + gap, (height - labelP.height) / 2)
+            }
+        } else {
+            val titleP = titleM.measure(loose)
+            val spacing = 6.dp.roundToPx()
+            layout(constraints.maxWidth, titleP.height + spacing + labelP.height) {
+                titleP.place(0, 0)
+                labelP.place(0, titleP.height + spacing)
+            }
+        }
+    }
+}
+
+/**
+ * Two buttons side by side only when both labels hold in half the width (measured), else one under
+ * the other on the whole width (maquette J, P, Q).
+ */
+@Composable
+fun TalePair(first: @Composable (Modifier) -> Unit, second: @Composable (Modifier) -> Unit, modifier: Modifier = Modifier, spacing: Dp = 10.dp) {
+    Layout(
+        content = {
+            first(Modifier)
+            second(Modifier)
+        },
+        modifier = modifier.fillMaxWidth(),
+    ) { measurables, constraints ->
+        val gap = spacing.roundToPx()
+        val half = (constraints.maxWidth - gap) / 2
+        val fits = measurables.all { it.maxIntrinsicWidth(Constraints.Infinity) <= half }
+        if (fits) {
+            val placeables = measurables.map { it.measure(Constraints.fixedWidth(half).copy(minHeight = 0, maxHeight = constraints.maxHeight)) }
+            val height = placeables.maxOf { it.height }
+            layout(constraints.maxWidth, height) {
+                placeables[0].place(0, (height - placeables[0].height) / 2)
+                placeables[1].place(half + gap, (height - placeables[1].height) / 2)
+            }
+        } else {
+            val placeables = measurables.map { it.measure(Constraints.fixedWidth(constraints.maxWidth).copy(minHeight = 0, maxHeight = Constraints.Infinity)) }
+            layout(constraints.maxWidth, placeables[0].height + gap + placeables[1].height) {
+                placeables[0].place(0, 0)
+                placeables[1].place(0, placeables[0].height + gap)
+            }
+        }
+    }
+}
+
+/** Whether the story waits for my sentence: in « À répondre », with the orange edge (R, R2). */
+fun taleWaitsForMe(tale: Tale, mine: TaleMine?): Boolean =
+    !tale.revealed && taleWait(tale.count, mine) == 0 && mine?.skipped != true
+
+/**
+ * The tile of the story being written (H, I, J, R2): the traits of the hidden sentences (3 at most,
+ * then « + n »), the last sentence in serif italic, « Se dévoile dim. 27 déc. », then a single
+ * action. [readOnly] (« Voir comme »): the buttons greyed.
+ */
+@Composable
+fun TaleOpenTile(
+    tale: Tale,
+    mine: TaleMine?,
+    actions: TaleTileActions,
+    readOnly: Boolean,
+    modifier: Modifier = Modifier,
+    onOpen: (() -> Unit)? = null,
+) {
+    val waits = taleWaitsForMe(tale, mine) && !readOnly
+    val edge = if (waits) Modifier.border(3.dp, WaitsEdge, RoundedCornerShape(26.dp)) else Modifier
+    val count = pluralStringResource(R.plurals.tale_sentences_label, tale.count, tale.count).uppercase(Locale.FRANCE)
+    GazetteTile(
+        band = {
+            TaleBand(count, menu = actions.onAdminReveal?.let { reveal -> { AdminMenu(reveal, readOnly) } })
+        },
+        onOpen = onOpen,
+        modifier = modifier.then(edge),
+    ) {
+        TaleOpenBody(tale, mine)
+        TaleOpenFoot(tale, mine, actions, readOnly)
+    }
+}
+
+@Composable
+private fun AdminMenu(onReveal: () -> Unit, readOnly: Boolean) {
+    var open by remember { mutableStateOf(false) }
+    val label = stringResource(R.string.tale_menu_a11y)
+    Box {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(56.dp)
+                .semantics { contentDescription = label }
+                .clickable(role = Role.Button, onClickLabel = label) { open = true },
+        ) {
+            Text("⋯", color = Color.White, fontSize = FamSize.Heading, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.tale_admin_reveal), fontSize = FamSize.Body) },
+                enabled = !readOnly,
+                onClick = {
+                    open = false
+                    onReveal()
+                },
+                modifier = Modifier.heightIn(min = 56.dp),
+            )
+        }
+    }
+}
+
+/** The body of the story being written: TalkBack hears it at once, the traits as one label. */
+@Composable
+fun TaleOpenBody(tale: Tale, mine: TaleMine?) {
+    val palette = LocalGazettePalette.current
+    val hidden = (tale.count - 1).coerceAtLeast(0)
+    val spoken = stringResource(R.string.tale_open_a11y, pluralStringResource(R.plurals.tale_sentences, tale.count, tale.count), tale.last)
+    Column(
+        Modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp)
+            .semantics(mergeDescendants = true) { contentDescription = spoken },
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (hidden > 0) {
+            val hiddenLabel = pluralStringResource(R.plurals.tale_hidden_sentences, hidden, hidden)
+            Column(Modifier.clearAndSetSemantics { contentDescription = hiddenLabel }, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                repeat(minOf(hidden, TALE_MAX_TRAITS)) { i ->
+                    Box(Modifier.fillMaxWidth(TraitWidths[i]).height(10.dp).clip(RoundedCornerShape(5.dp)).background(TraitColor))
+                }
+                if (hidden > TALE_MAX_TRAITS) {
+                    val more = hidden - TALE_MAX_TRAITS
+                    Text(pluralStringResource(R.plurals.tale_more_hidden, more, more), color = palette.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+                }
+            }
+        }
+        Text(
+            "« ${tale.last} »",
+            style = TextStyle(fontFamily = FontFamily.Serif, fontStyle = FontStyle.Italic, fontSize = FamSize.Figure, lineHeight = 27.sp, fontWeight = FontWeight.SemiBold),
+            color = palette.text,
+        )
+        Text(taleStatus(tale, mine), color = palette.softText, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+    }
+}
+
+/** « Se dévoile dim. 27 déc. », « Ta phrase · se dévoile … », « Tu l'as lancée · se dévoile … ». */
+@Composable
+fun taleStatus(tale: Tale, mine: TaleMine?): String {
+    val day = tale.revealAt?.let { taleDayLabel(it) }.orEmpty()
+    return when {
+        mine?.lastAt != null && mine.lastAt == tale.count -> stringResource(R.string.tale_status_mine, day)
+        mine?.started == true -> stringResource(R.string.tale_status_started, day)
+        else -> stringResource(R.string.tale_status, day)
+    }
+}
+
+/** The single action of the story being written, or the calm line of the two last authors (I). */
+@Composable
+fun TaleOpenFoot(tale: Tale, mine: TaleMine?, actions: TaleTileActions, readOnly: Boolean) {
+    val wait = taleWait(tale.count, mine)
+    val reveal = actions.onReveal?.takeIf { mine?.started == true && tale.count >= Tale.MIN_TO_REVEAL }
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val write = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_write), onClick = actions.onWrite, modifier = m.fillMaxWidth(), tone = FamButtonTone.Story, enabled = !readOnly) }
+        val unveil = @Composable { m: Modifier -> FamButton(stringResource(R.string.tale_reveal), onClick = { reveal?.invoke() }, modifier = m.fillMaxWidth(), kind = FamButtonKind.Secondary, tone = FamButtonTone.Story, enabled = !readOnly) }
+        when {
+            wait > 0 && reveal != null -> {
+                TaleWaitLine(wait)
+                unveil(Modifier)
+            }
+            wait > 0 -> TaleWaitLine(wait)
+            reveal != null -> TalePair(write, unveil)
+            else -> write(Modifier)
+        }
+    }
+}
+
+/** « ✓ Tu pourras écrire après 2 autres phrases. »: 56 high, not touchable. */
+@Composable
+fun TaleWaitLine(wait: Int) {
+    val palette = LocalGazettePalette.current
+    Box(Modifier.fillMaxWidth().heightIn(min = 56.dp), contentAlignment = Alignment.CenterStart) {
+        Text(pluralStringResource(R.plurals.tale_wait, wait, wait), color = palette.softText, fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
+    }
+}
+
+/**
+ * The tile of a revealed story (K, L, and the detail M with [inDetail]): « Elle est prête ! 9 phrases,
+ * 6 auteurs. Touche une phrase pour voir qui l'a écrite. », then the sentences in serif; a touch opens
+ * the author under the sentence, another closes it. In the gazette, 8 sentences at most (3 at 200 %)
+ * then « Lire toute l'histoire (n phrases) › » ([onReadAll]). [foot]: the foot of 19/12, as it is.
+ */
+@Composable
+fun TaleRevealedTile(
+    tale: Tale,
+    members: List<Member>,
+    today: LocalDate,
+    inDetail: Boolean,
+    onReadAll: (() -> Unit)?,
+    modifier: Modifier = Modifier,
+    band: GazetteBand = GazetteBand.Auto,
+    /** The admin principal hides a sentence (« ⋯ » on the sentence, in the detail only). */
+    onHide: ((Int) -> Unit)? = null,
+    intro: String? = null,
+    shownMax: Int? = null,
+    readAllLabel: String? = null,
+    /** The sentences already open (captures of the maquette L); a touch opens or closes the others. */
+    openedAtFirst: Set<Int> = emptySet(),
+    foot: @Composable () -> Unit = {},
+) {
+    val label = taleDateLabel(tale.revealedAt ?: tale.startedAt ?: Instant.EPOCH)
+    GazetteTile(band = { TaleBand(label, band) }, onOpen = null, modifier = modifier) {
+        TaleRevealedBody(tale, members, today, inDetail, onReadAll, onHide, intro, shownMax, readAllLabel, openedAtFirst)
+        foot()
+    }
+}
+
+@Composable
+fun TaleRevealedBody(
+    tale: Tale,
+    members: List<Member>,
+    today: LocalDate,
+    inDetail: Boolean,
+    onReadAll: (() -> Unit)?,
+    onHide: ((Int) -> Unit)? = null,
+    intro: String? = null,
+    shownMax: Int? = null,
+    readAllLabel: String? = null,
+    openedAtFirst: Set<Int> = emptySet(),
+) {
+    val palette = LocalGazettePalette.current
+    // Nothing is kept: the tile comes back closed at the next opening.
+    var opened by remember(tale.id) { mutableStateOf(openedAtFirst) }
+    var all by rememberSaveable(tale.id) { mutableStateOf(false) }
+    val limit = shownMax ?: if (isVeryLargeText()) TALE_TILE_LINES_HUGE else TALE_TILE_LINES
+    val shown = if (inDetail) tale.lines else tale.lines.take(limit)
+    Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 8.dp)) {
+        val sentences = pluralStringResource(R.plurals.tale_sentences, tale.count, tale.count)
+        val authors = pluralStringResource(R.plurals.tale_authors, tale.authorCount, tale.authorCount)
+        Text(
+            intro ?: stringResource(R.string.tale_ready_help, sentences, authors),
+            color = palette.softText,
+            fontSize = FamSize.Text,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(bottom = 6.dp),
+        )
+        shown.forEachIndexed { index, line ->
+            if (index > 0) DottedRule()
+            TaleSentence(
+                index = index,
+                line = line,
+                tale = tale,
+                members = members,
+                today = today,
+                open = all || index in opened,
+                onToggle = { opened = if (index in opened) opened - index else opened + index },
+                onHide = onHide?.takeIf { inDetail && !line.hidden }?.let { hide -> { hide(index) } },
+            )
+        }
+        if (inDetail) {
+            TaleLink(stringResource(if (all) R.string.tale_hide_authors else R.string.tale_show_authors), all) { all = !all; if (!all) opened = emptySet() }
+        } else if (tale.lines.size > shown.size && onReadAll != null) {
+            TaleLink(readAllLabel ?: if (isVeryLargeText()) stringResource(R.string.tale_read_all_short) else stringResource(R.string.tale_read_all, tale.lines.size), null, onReadAll)
+        }
+    }
+}
+
+@Composable
+private fun DottedRule() {
+    val color = LocalGazettePalette.current.rule
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(1.dp)
+            .drawBehind {
+                drawLine(color, Offset(0f, 0f), Offset(size.width, 0f), strokeWidth = 1.dp.toPx(), pathEffect = PathEffect.dashPathEffect(floatArrayOf(3.dp.toPx(), 4.dp.toPx())))
+            },
+    )
+}
+
+/** « Lire toute l'histoire (9 phrases) › », « 👀 Montrer tous les auteurs »: 56 high. */
+@Composable
+private fun TaleLink(text: String, on: Boolean?, onClick: () -> Unit) {
+    val state = when (on) {
+        true -> stringResource(R.string.tale_authors_shown)
+        false -> stringResource(R.string.tale_authors_hidden)
+        null -> null
+    }
+    Box(
+        contentAlignment = Alignment.CenterStart,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .then(if (state != null) Modifier.semantics { stateDescription = state } else Modifier),
+    ) {
+        Text(text, color = Fam.BandBlue, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold)
+    }
+}
+
+/**
+ * One revealed sentence: a zone of 48 at least, a button for TalkBack (« Phrase 2, touche pour voir
+ * qui l'a écrite »). Open: the « déjà fait » cream, the terracotta edge, the avatar 32 and the name.
+ */
+@Composable
+private fun TaleSentence(
+    index: Int,
+    line: TaleLine,
+    tale: Tale,
+    members: List<Member>,
+    today: LocalDate,
+    open: Boolean,
+    onToggle: () -> Unit,
+    onHide: (() -> Unit)?,
+) {
+    val palette = LocalGazettePalette.current
+    if (line.hidden) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
+            Text(stringResource(R.string.tale_line_hidden), color = palette.softText, fontSize = FamSize.Text, fontStyle = FontStyle.Italic)
+        }
+        return
+    }
+    val author = members.firstOrNull { it.id == line.authorId }
+    val who = taleAuthorLabel(line, tale, author, today)
+    val shape = RoundedCornerShape(12.dp)
+    val spoken = if (open) stringResource(R.string.tale_line_open_a11y, index + 1, who) else stringResource(R.string.tale_line_a11y, index + 1)
+    Row(verticalAlignment = Alignment.Top, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        Column(
+            Modifier
+                .weight(1f)
+                .heightIn(min = 56.dp)
+                .clip(shape)
+                .then(if (open) Modifier.background(Fam.Fait).border(1.5.dp, Fam.FaitTrait, shape) else Modifier)
+                .clickable(onClick = onToggle)
+                .semantics(mergeDescendants = true) {
+                    role = Role.Button
+                    contentDescription = "$spoken. ${line.text}"
+                }
+                .padding(horizontal = 8.dp, vertical = 8.dp),
+        ) {
+            Text(line.text, style = TextStyle(fontFamily = FontFamily.Serif, fontSize = FamSize.Title, lineHeight = 25.sp, fontWeight = FontWeight.SemiBold), color = palette.text)
+            if (open) {
+                Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = 8.dp)) {
+                    GazetteAvatar(author, line.authorName, size = 32.dp, rim = 2.dp)
+                    Spacer(Modifier.width(8.dp))
+                    Text(who, color = Fam.FaitEncre, fontSize = FamSize.Text, fontWeight = FontWeight.Black)
+                }
+            }
+        }
+        if (onHide != null) {
+            HideMenu(onHide)
+        }
+    }
+}
+
+@Composable
+private fun HideMenu(onHide: () -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    val label = stringResource(R.string.tale_hide_line)
+    Box {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(56.dp).semantics { contentDescription = label }.clickable(role = Role.Button, onClickLabel = label) { open = true },
+        ) {
+            Text("⋯", color = LocalGazettePalette.current.softText, fontSize = FamSize.Heading, fontWeight = FontWeight.Black, modifier = Modifier.clearAndSetSemantics { })
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.tale_hide_line), fontSize = FamSize.Body) },
+                onClick = {
+                    open = false
+                    onHide()
+                },
+                modifier = Modifier.heightIn(min = 56.dp),
+            )
+        }
+    }
+}
+
+/** « Noé », « Jules, 7 ans », « Écrit pour Jules par Inès », « Camille · a lancé l'histoire ». */
+@Composable
+fun taleAuthorLabel(line: TaleLine, tale: Tale, author: Member?, today: LocalDate): String {
+    val name = author?.firstName ?: line.authorName
+    val base = when {
+        line.byId != null -> stringResource(R.string.tale_written_for, name, line.byName)
+        author != null && author.profile != MemberProfile.Adult -> ageOn(author, today)?.let { pluralStringResource(R.plurals.tale_child_age, it, name, it) } ?: name
+        else -> name
+    }
+    return if (line.authorId == tale.starterId && line.byId == null) stringResource(R.string.tale_started_by, base) else base
+}

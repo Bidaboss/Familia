@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- L'histoire sans fin (récits 158, 158 bis, 158 ter) : une phrase chacun, dévoilée à la fin -->
+    <string name="tale_title">L’histoire sans fin</string>
+    <string name="tale_failed">L’histoire n’a pas suivi. Vérifie ta connexion, puis réessaie.</string>
+
+    <!-- La tuile en cours (H, I, J, R2) -->
+    <plurals name="tale_sentences_label">
+        <item quantity="one">%1$d phrase</item>
+        <item quantity="many">%1$d phrases</item>
+        <item quantity="other">%1$d phrases</item>
+    </plurals>
+    <plurals name="tale_sentences">
+        <item quantity="one">%1$d phrase</item>
+        <item quantity="many">%1$d phrases</item>
+        <item quantity="other">%1$d phrases</item>
+    </plurals>
+    <plurals name="tale_authors">
+        <item quantity="one">%1$d auteur</item>
+        <item quantity="many">%1$d auteurs</item>
+        <item quantity="other">%1$d auteurs</item>
+    </plurals>
+    <string name="tale_menu_a11y">ouvrir le menu de l’histoire</string>
+    <string name="tale_admin_reveal">Dévoiler l’histoire maintenant</string>
+    <!-- TalkBack : « Histoire en cours, 4 phrases, dernière phrase : … » -->
+    <string name="tale_open_a11y">Histoire en cours, %1$s, dernière phrase : %2$s</string>
+    <plurals name="tale_hidden_sentences">
+        <item quantity="one">%1$d phrase cachée</item>
+        <item quantity="many">%1$d phrases cachées</item>
+        <item quantity="other">%1$d phrases cachées</item>
+    </plurals>
+    <plurals name="tale_more_hidden">
+        <item quantity="one">+ %1$d autre phrase cachée</item>
+        <item quantity="many">+ %1$d autres phrases cachées</item>
+        <item quantity="other">+ %1$d autres phrases cachées</item>
+    </plurals>
+    <string name="tale_status">Se dévoile %1$s</string>
+    <string name="tale_status_mine">Ta phrase · se dévoile %1$s</string>
+    <string name="tale_status_started">Tu l’as lancée · se dévoile %1$s</string>
+    <string name="tale_write">✍️ Écrire la suite</string>
+    <string name="tale_reveal">🎭 Dévoiler</string>
+    <plurals name="tale_wait">
+        <item quantity="one">✓ Tu pourras écrire après %1$d autre phrase.</item>
+        <item quantity="many">✓ Tu pourras écrire après %1$d autres phrases.</item>
+        <item quantity="other">✓ Tu pourras écrire après %1$d autres phrases.</item>
+    </plurals>
+
+    <!-- La tuile dévoilée (K, L, M) -->
+    <string name="tale_ready_help">Elle est prête ! %1$s, %2$s. Touche une phrase pour voir qui l’a écrite.</string>
+    <string name="tale_show_authors">👀 Montrer tous les auteurs</string>
+    <string name="tale_hide_authors">👀 Cacher les auteurs</string>
+    <string name="tale_read_all">Lire toute l’histoire (%1$d phrases) ›</string>
+    <string name="tale_read_all_short">Lire toute l’histoire ›</string>
+    <string name="tale_authors_shown">tous les auteurs sont visibles</string>
+    <string name="tale_authors_hidden">les auteurs sont cachés</string>
+    <string name="tale_line_hidden">Phrase masquée par l’administrateur.</string>
+    <string name="tale_line_a11y">Phrase %1$d, touche pour voir qui l’a écrite</string>
+    <string name="tale_line_open_a11y">Phrase %1$d, écrite par %2$s</string>
+    <string name="tale_hide_line">Masquer cette phrase</string>
+    <string name="tale_written_for">Écrit pour %1$s par %2$s</string>
+    <string name="tale_started_by">%1$s · a lancé l’histoire</string>
+    <plurals name="tale_child_age">
+        <item quantity="one">%1$s, %2$d an</item>
+        <item quantity="many">%1$s, %2$d ans</item>
+        <item quantity="other">%1$s, %2$d ans</item>
+    </plurals>
+
+    <!-- Le volet d'écriture, dans Publier (B à G) -->
+    <string name="tale_sheet_new_subtitle">Nouvelle histoire sans fin · toute la famille</string>
+    <string name="tale_sheet_write_subtitle">Écrit la suite de l’histoire</string>
+    <string name="tale_close">Fermer</string>
+    <string name="tale_start_send">Commencer l’histoire</string>
+    <string name="tale_write_send">Envoyer ma phrase</string>
+    <string name="tale_sheet_rule">🤫 Chacun ne verra que la dernière phrase. L’histoire entière se dévoile dans 7 jours, ou quand tu le décides.</string>
+    <string name="tale_sheet_started_meanwhile">✋ Quelqu’un vient de commencer une histoire avant toi. Ton texte est gardé : tu peux l’envoyer comme suite.</string>
+    <string name="tale_sheet_starters">Un début pour t’aider</string>
+    <string name="tale_sheet_first">Ta première phrase</string>
+    <string name="tale_sheet_first_hint">Ou invente ton propre début…</string>
+    <string name="tale_sheet_moved">✋ Quelqu’un vient d’écrire la suite avant toi. Voici la nouvelle dernière phrase ; ton texte est gardé, adapte-le si tu veux.</string>
+    <string name="tale_sheet_next">Ta suite</string>
+    <string name="tale_sheet_next_hint">Et ensuite…</string>
+    <string name="tale_sheet_final">🔒 Une fois envoyée, ta phrase ne se modifie plus.</string>
+    <string name="tale_sheet_last_mine">Ta phrase, la dernière écrite</string>
+    <string name="tale_sheet_last_secret">La dernière phrase · son auteur reste secret</string>
+    <string name="tale_sheet_for_me">moi</string>
+    <string name="tale_sheet_for">J’écris pour : %1$s</string>
+    <string name="tale_sheet_empty">Écris au moins un mot avant d’envoyer.</string>
+    <plurals name="tale_sheet_wait">
+        <item quantity="one">⏳ Un autre membre doit écrire avant que tu puisses réécrire. L’histoire se dévoile %1$s.</item>
+        <item quantity="many">⏳ Deux autres membres doivent écrire avant que tu puisses réécrire. L’histoire se dévoile %1$s.</item>
+        <item quantity="other">⏳ Deux autres membres doivent écrire avant que tu puisses réécrire. L’histoire se dévoile %1$s.</item>
+    </plurals>
+    <plurals name="tale_sheet_child_wait">
+        <item quantity="one">%1$s a écrit l’une des deux dernières phrases : encore %2$d phrase avant son tour.</item>
+        <item quantity="many">%1$s a écrit l’une des deux dernières phrases : encore %2$d phrases avant son tour.</item>
+        <item quantity="other">%1$s a écrit l’une des deux dernières phrases : encore %2$d phrases avant son tour.</item>
+    </plurals>
+    <string name="tale_reveal_title">Dévoiler l’histoire maintenant ?</string>
+    <string name="tale_reveal_body">Plus personne ne pourra écrire. Toute la famille recevra « L’histoire est prête » et verra qui a écrit quoi.</string>
+    <string name="tale_reveal_not_yet">Pas encore</string>
+
+    <!-- La ligne de Publier (A, A bis) -->
+    <string name="tale_row_start">Commencer une histoire sans fin</string>
+    <string name="tale_row_start_detail">Une phrase chacun, dévoilée à la fin</string>
+    <string name="tale_row_write">Écrire la suite de l’histoire</string>
+    <plurals name="tale_row_wait">
+        <item quantity="one">encore %1$d phrase avant ton tour</item>
+        <item quantity="many">encore %1$d phrases avant ton tour</item>
+        <item quantity="other">encore %1$d phrases avant ton tour</item>
+    </plurals>
+    <plurals name="tale_row_written">
+        <item quantity="one">%1$d phrase déjà écrite</item>
+        <item quantity="many">%1$d phrases déjà écrites</item>
+        <item quantity="other">%1$d phrases déjà écrites</item>
+    </plurals>
+
+    <!-- Ma journée, à répondre (R, S) -->
+    <string name="tale_day_title">L’histoire sans fin continue</string>
+    <string name="tale_day_detail">%1$s · se dévoile %2$s</string>
+    <string name="tale_day_skip">Pas cette fois</string>
+
+    <!-- Trois débuts tirés au hasard (au moins 20, aucun vrai prénom) -->
+    <string-array name="tale_starters">
+        <item>Un matin, le chat de Papy avait disparu…</item>
+        <item>Personne n’avait jamais ouvert la porte du grenier…</item>
+        <item>Ce Noël-là, il a neigé du chocolat…</item>
+        <item>Le jour où la voiture de Papy a parlé…</item>
+        <item>En creusant dans le jardin, on a trouvé une petite boîte rouillée…</item>
+        <item>Le frigo s’est mis à chanter au milieu de la nuit…</item>
+        <item>Un pigeon a frappé à la fenêtre avec une lettre dans le bec…</item>
+        <item>Ce matin, toutes les chaussettes de la maison avaient changé de couleur…</item>
+        <item>Mamie a reçu un colis qui faisait du bruit…</item>
+        <item>Pendant le pique-nique, la nappe s’est envolée avec le gâteau…</item>
+        <item>Le chien du voisin est revenu avec un chapeau de pirate…</item>
+        <item>Au fond du placard, il y avait un escalier que personne ne connaissait…</item>
+        <item>La télé s’est allumée toute seule sur une émission où on se voyait…</item>
+        <item>Un dragon minuscule dormait dans la boîte à biscuits…</item>
+        <item>Ce jour-là, la pluie tombait vers le haut…</item>
+        <item>Le vieux vélo du garage s’est mis à rouler tout seul…</item>
+        <item>Sur la plage, une bouteille a échoué avec une carte dedans…</item>
+        <item>La poule de la ferme a pondu un œuf doré…</item>
+        <item>Pendant le repas de famille, la soupe s’est mise à parler…</item>
+        <item>Le sapin de Noël a disparu dans la nuit, avec toutes ses boules…</item>
+        <item>Un matin, tous les réveils de la maison sonnaient à l’envers…</item>
+        <item>Dans le train des vacances, un passager avait une valise qui bougeait…</item>
+        <item>Le nouveau voisin ne sortait que les nuits de pleine lune…</item>
+        <item>En rangeant la cave, on a trouvé une carte au trésor signée « Arrière-grand-père »…</item>
+    </string-array>
+</resources>

@@ -63,6 +63,7 @@ import fr.familia.app.R
 import fr.familia.app.core.data.GazetteReactions
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.LocalSpecialLook
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.animationsOff
@@ -242,18 +243,20 @@ private fun footColors(done: Boolean, pressed: Boolean, ink: Color): FootColors 
     val context = LocalContext.current
     val off = remember(context) { animationsOff(context) }
     val spec: AnimationSpec<Color> = if (off) snap() else tween(150)
+    // Thèmes spéciaux: « déjà fait » in the tint, edge and ink of the theme; the same button.
+    val themed = LocalSpecialLook.current?.done
     val fill by animateColorAsState(
         when {
-            pressed -> Fam.FaitAppui
-            done -> Fam.Fait
+            pressed -> themed?.pressed ?: Fam.FaitAppui
+            done -> themed?.fill ?: Fam.Fait
             else -> Color.Transparent
         },
         spec,
         label = "foot-fill",
     )
     // The edge is there in every state, transparent at rest: the button never moves by a pixel.
-    val edge by animateColorAsState(if (done) Fam.FaitTrait else Color.Transparent, spec, label = "foot-edge")
-    val text by animateColorAsState(if (done) Fam.FaitEncre else ink, spec, label = "foot-text")
+    val edge by animateColorAsState(if (done) themed?.edge ?: Fam.FaitTrait else Color.Transparent, spec, label = "foot-edge")
+    val text by animateColorAsState(if (done) themed?.ink ?: Fam.FaitEncre else ink, spec, label = "foot-text")
     return FootColors(fill, edge, text)
 }
 

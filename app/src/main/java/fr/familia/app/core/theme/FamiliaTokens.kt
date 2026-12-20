@@ -130,6 +130,16 @@ object Fam {
     /** Image du jour, Défi du mois, the whole trip. */
     val BandBlue = Color(0xFF2F6486)
 
+    /** The round under the dragon of « L'histoire sans fin » in Ma journée. */
+    val BandBluePale = Color(0xFFE3EEF5)
+
+    /** A card that waits for my answer: its 3 dp edge (R2), the box « quelqu'un a écrit avant toi ». */
+    val Waits = Color(0xFFF0A030)
+    val WaitsPale = Color(0xFFFFF1DC)
+
+    /** A hidden sentence of « L'histoire sans fin », drawn as a trait. */
+    val Trait = Color(0xFFE2D6C2)
+
     /** The memories: capsule, Il y a un an, Notre année. */
     val BandGreen = Color(0xFF2F7A4E)
 
@@ -182,3 +192,22 @@ val FamPastels: List<Color> = listOf(
     Color(0xFFEDE7F8),
     Color(0xFFFFF4D6),
 )
+
+/**
+ * Les thèmes spéciaux (DESIGN-3 du 20/12, brief-dev-themes-speciaux.md): the few colors they add to
+ * their photo theme (SpecialLook). [Badge]s carry a white figure (5:1 at least); a [DoneFill] carries
+ * its [DoneInk] (4.5:1 at least), its [DoneEdge] is a stroke only.
+ */
+object FamSpecial {
+    val AnimalBadge = Color(0xFFB4472A)
+    val AnimalDoneFill = Color(0xFFFCE1C8)
+    val AnimalDoneInk = Color(0xFF7A3A12)
+    val FoxDoneEdge = Color(0xFFEE8A3C)
+    val RedPandaDoneEdge = Color(0xFFD4603A)
+    val OtterDoneEdge = Color(0xFFC79A6B)
+
+    val PirateBadge = Color(0xFF7A1F1F)
+    val PirateDoneFill = Color(0xFFF3E6C4)
+    val PirateDoneEdge = Color(0xFFB08A3A)
+    val PirateDoneInk = Color(0xFF5A3E10)
+}

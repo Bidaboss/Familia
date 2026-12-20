@@ -46,6 +46,7 @@ import fr.familia.app.R
 import fr.familia.app.core.model.Surprise
 import fr.familia.app.core.model.surprisesToConfirm
 import fr.familia.app.core.theme.Fam
+import fr.familia.app.core.theme.LocalSpecialLook
 import fr.familia.app.core.theme.FamRadius
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.dayShortLabel
@@ -73,6 +74,8 @@ data class MyDayLine(
     val action: String,
     /** An event to answer: « Je viens » · « Peut-être » · « Non » under the line in place of [action]. */
     val onAnswer: ((RsvpStatus) -> Unit)? = null,
+    /** A line drawn by its feature (« L'histoire sans fin » and its two buttons, maquette R). */
+    val content: (@Composable () -> Unit)? = null,
     val onAction: () -> Unit,
 )
 
@@ -188,7 +191,9 @@ private fun BannerTop(count: Int, calm: String, open: Boolean, onToggle: () -> U
                 title,
                 color = BannerBrown,
                 fontSize = FamSize.Lead,
-                fontWeight = FontWeight.ExtraBold,
+                // Thèmes spéciaux: « À la une » in the title font of the theme, the rest in Nunito.
+                fontFamily = LocalSpecialLook.current?.titleFont,
+                fontWeight = LocalSpecialLook.current?.titleWeight ?: FontWeight.ExtraBold,
                 maxLines = usefulTextMaxLines(),
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = 10.dp).then(if (big) Modifier.weight(1f) else Modifier),
@@ -213,7 +218,7 @@ private fun CountBadge(count: Int, modifier: Modifier = Modifier) {
         textAlign = TextAlign.Center,
         maxLines = 1,
         // A round up to 2 figures, never an oval (AUDIT-25, GAZ-22).
-        modifier = modifier.widthIn(min = 28.dp).clip(CircleShape).background(BannerRed).padding(horizontal = 6.dp, vertical = 1.dp),
+        modifier = modifier.widthIn(min = 28.dp).clip(CircleShape).background(LocalSpecialLook.current?.badge ?: BannerRed).padding(horizontal = 6.dp, vertical = 1.dp),
     )
 }
 
@@ -237,6 +242,10 @@ private fun Rule() {
 /** One thing of the day, with its button (« Répondre », « Voir », « Ouvrir ») of 56 dp to touch. */
 @Composable
 private fun BannerRow(line: MyDayLine) {
+    line.content?.let {
+        it()
+        return
+    }
     val onAnswer = line.onAnswer
     if (onAnswer != null) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
@@ -316,7 +325,8 @@ fun MyDayPill(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier) {
             .padding(start = 16.dp, end = 4.dp),
     ) {
         Text("☀️", fontSize = FamSize.Body)
-        Text(title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
+        val special = LocalSpecialLook.current
+        Text(title, color = BannerBrown, fontSize = FamSize.Text, fontFamily = special?.titleFont, fontWeight = special?.titleWeight ?: FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 8.dp))
         CountBadge(count, Modifier.padding(start = 8.dp))
         Text(
             stringResource(R.string.home_banner_to_answer),
@@ -398,6 +408,8 @@ internal fun myDayLines(
     travelLine: MyDayLine? = null,
     /** AUDIT-28: « 🌱 Mes premiers pas · Continuer » for a new member, last of the list. */
     firstStepsLine: MyDayLine? = null,
+    /** « L'histoire sans fin continue » (maquette R), among the answers while it waits for me. */
+    taleLine: MyDayLine? = null,
 ): MyDayLines {
     val today = ready.today
     val reply = stringResource(R.string.home_banner_reply)
@@ -415,6 +427,7 @@ internal fun myDayLines(
                 )
             }
         }
+        taleLine?.let { add(it) }
         ready.todos.forEach { todo ->
             when (todo) {
                 is HomeTodo.Answer -> {
@@ -488,7 +501,8 @@ internal fun myDayLines(
         firstStepsLine?.let { add(it) }
     }
     // Only « Rien d'urgent » on the folded line, never the start of the next thing (l'admin, 01/12): it is in the list.
-    val calm = stringResource(R.string.home_banner_calm)
+    // Thèmes spéciaux: the word of the theme where the app already says « Rien d'urgent » (Piraterie…).
+    val calm = stringResource(LocalSpecialLook.current?.calm ?: R.string.home_banner_calm)
     return MyDayLines(answers, others, calm)
 }
 

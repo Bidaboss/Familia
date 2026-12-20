@@ -684,7 +684,16 @@ fun FamiliaApp(
         LocalPhotoExtent provides photoExtent,
         // One blur for the screens on the photo (Accueil, Cadeaux): PhotoBackdrop feeds it, photoCard shows it.
         LocalPhotoHaze provides remember { dev.chrisbanes.haze.HazeState() },
+        // Lancer une photo au téléphone d'à côté (PRODUIT-10): never while « Voir comme ».
+        fr.familia.app.feature.photothrow.LocalPhotoThrow provides fr.familia.app.feature.photothrow.rememberPhotoThrow(
+            familyId = container?.openFamilyId,
+            self = currentMember,
+            family = liveFamily,
+            enabled = container != null && !viewingAs,
+        ),
     ) {
+        // A photo thrown by the family nearby lands over whatever is open (écran E).
+        fr.familia.app.feature.photothrow.PhotoCatcher()
         // Pinned: the title bar stays, and takes the surface color once the content scrolls under it
         // (audit DESIGN n°4), so the theme's pattern no longer mixes with the title.
         val topBarScroll = TopAppBarDefaults.pinnedScrollBehavior()
@@ -716,7 +725,7 @@ fun FamiliaApp(
             PostEditSheet(
                 container = container,
                 currentMember = currentMember,
-                postId = which.takeIf { it != PostSheetNew && it != PostSheetDefi },
+                postId = which.takeIf { it != PostSheetNew && it != PostSheetDefi && it != PostSheetTale },
                 onClose = {
                     postSheet = null
                     sheetPhotos = emptyList()
@@ -724,6 +733,8 @@ fun FamiliaApp(
                 },
                 // « Partager … » of the défi of the month (récit 35 ter): its chip on from the start.
                 withDefi = which == PostSheetDefi,
+                // « L'histoire sans fin » (récit 158): opened on the story, from its tile or Ma journée.
+                withTale = which == PostSheetTale,
                 // « 📊 Faire un sondage » (l'admin, 30/11): drawn in the sheet itself since the v1 of 05/12.
                 canPoll = canAskPoll(currentMember),
                 sharedPhotos = sheetPhotos,
@@ -898,6 +909,7 @@ fun FamiliaApp(
                         onPublishPost = { postSheet = PostSheetNew },
                         onEditPost = { id -> postSheet = id },
                         onJoinChallenge = { postSheet = PostSheetDefi },
+                        onWriteTale = { postSheet = PostSheetTale },
                     )
                     planningGraph(navController, container, currentMember, planningStart = { planningStart }, onPlanningStartShown = { planningStart = null })
                     pollsGraph(navController, container, currentMember)
@@ -1299,3 +1311,6 @@ private const val PostSheetNew = ""
 
 /** A new publication for the défi of the month: not an id (ids are letters and digits only). */
 private const val PostSheetDefi = "#defi"
+
+/** The sheet opened on « L'histoire sans fin » (récit 158). */
+private const val PostSheetTale = "#tale"
