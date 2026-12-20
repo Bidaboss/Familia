@@ -33,6 +33,8 @@ private val SecretLines = listOf(
     SecretLine("🎂", R.string.secrets_admin_cake_title, R.string.secrets_admin_cake_body),
     // Lancer une photo au téléphone d'à côté (PRODUIT-10).
     SecretLine("🎩", R.string.secrets_admin_throw_title, R.string.secrets_admin_throw_body),
+    // La chanson cachée: its music is chosen on the line « Musique » just below.
+    SecretLine("🎵", R.string.secrets_admin_song_title, R.string.secrets_admin_song_body),
 )
 
 /**
@@ -63,5 +65,6 @@ internal fun SecretsPage() {
             }
         }
     }
+    SecretSongLine()
     AdminNote(stringResource(R.string.secrets_admin_note))
 }

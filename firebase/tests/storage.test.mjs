@@ -934,3 +934,29 @@ describe('releases folder (mise à jour sans Drive, CADRAGE-1)', () => {
     await assertFails(getBytes(ref(storageAs(ADULT), 'releases/notes.txt')));
   });
 });
+
+describe('secret song of the Accueil (surprises cachées)', () => {
+  const song = 'secrets/song';
+  const mp3 = { contentType: 'audio/mpeg' };
+  const unverified = (account) =>
+    env.authenticatedContext(account.uid, { email: account.email, email_verified: false }).storage();
+
+  test('only the admin principal sends or replaces the song, a sound of at most 15 Mo', async () => {
+    await assertSucceeds(uploadString(ref(storageAs(ADMIN), song), 'x'.repeat(1000), 'raw', mp3));
+    await assertSucceeds(uploadString(ref(storageAs(ADMIN), song), 'y'.repeat(1000), 'raw', { contentType: 'audio/mp4' }));
+    await assertFails(uploadString(ref(storageAs(ADULT), song), 'x', 'raw', mp3));
+    await assertFails(uploadString(ref(storageAs(STRANGER), song), 'x', 'raw', mp3));
+    await assertFails(uploadString(ref(storageAs(ADMIN), song), 'x', 'raw', jpeg));
+    await assertFails(uploadString(ref(storageAs(ADMIN), song), 'x'.repeat(15 * 1024 * 1024 + 1), 'raw', mp3));
+    await assertFails(uploadString(ref(storageAs(ADMIN), 'secrets/other'), 'x', 'raw', mp3));
+  });
+
+  test('anyone signed in with a verified address fetches it, nobody removes it', async () => {
+    await uploadString(ref(storageAs(ADMIN), song), 'x', 'raw', mp3);
+    await assertSucceeds(getBytes(ref(storageAs(ADULT), song)));
+    await assertSucceeds(getMetadata(ref(storageAs(STRANGER), song)));
+    await assertFails(getBytes(ref(env.unauthenticatedContext().storage(), song)));
+    await assertFails(getBytes(ref(unverified(ADULT), song)));
+    await assertFails(deleteObject(ref(storageAs(ADMIN), song)));
+  });
+});
