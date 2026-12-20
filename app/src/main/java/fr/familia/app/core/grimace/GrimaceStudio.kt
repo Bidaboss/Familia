@@ -92,11 +92,26 @@ class AndroidGrimaceStudio(private val context: Context) : GrimaceStudio {
         folder.listFiles()?.filter { it.lastModified() < limit }?.forEach { it.delete() }
     }
 
-    private companion object {
-        const val FOLDER = "grimaces"
-        const val PREFS = "grimaces"
-        const val KEY_OPENED = "openedOnce"
-        const val KEEP_DAYS = 3L
+    companion object {
+        /**
+         * Keeps the photo of an album [jpeg] in the app's own files, for « Ajouter des grimaces » (l'admin,
+         * 20/12): its address, or null when it cannot be written. Forgotten like a copy.
+         */
+        suspend fun keepAlbumPhoto(context: Context, jpeg: ByteArray): String? = withContext(Dispatchers.IO) {
+            try {
+                val folder = File(context.filesDir, FOLDER).apply { mkdirs() }
+                val file = File(folder, "album-${UUID.randomUUID()}.jpg")
+                file.writeBytes(jpeg)
+                Uri.fromFile(file).toString()
+            } catch (e: java.io.IOException) {
+                null
+            }
+        }
+
+        private const val FOLDER = "grimaces"
+        private const val PREFS = "grimaces"
+        private const val KEY_OPENED = "openedOnce"
+        private const val KEEP_DAYS = 3L
 
         /** Encoded again at sending (300 Ko): a high quality here, so the photo loses nothing twice. */
         const val COPY_QUALITY = 95

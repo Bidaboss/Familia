@@ -44,6 +44,8 @@ data class GazettePost(
     val videoIds: List<String> = emptyList(),
     /** « 🗓️ Événement » (Albums v2, Q1): its photos go to the album of this event, not to Moments. */
     val eventId: String? = null,
+    /** Its photos that stay in the gazette, never in an album: the copies with grimaces (l'admin, 20/12). */
+    val gazetteOnly: List<String> = emptyList(),
 ) {
     val isEdited: Boolean get() = editedAt != null
 

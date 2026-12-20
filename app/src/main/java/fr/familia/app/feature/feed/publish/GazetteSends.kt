@@ -108,6 +108,7 @@ internal object GazetteSendData {
     private const val DEFI = "defi"
     private const val VIDEOS = "videoIds"
     private const val EVENT = "eventId"
+    private const val GAZETTE_ONLY = "gazetteOnly"
     private const val VIDEO_FILES = "videoFiles"
     private const val VIDEO_THUMBS = "videoThumbs"
 
@@ -121,6 +122,7 @@ internal object GazetteSendData {
         .putString(DEFI, post.defi)
         .putStringArray(VIDEOS, post.videoIds.toTypedArray())
         .putString(EVENT, post.eventId)
+        .putStringArray(GAZETTE_ONLY, post.gazetteOnly.toTypedArray())
         .putStringArray(VIDEO_FILES, videos.map { it.video }.toTypedArray())
         .putStringArray(VIDEO_THUMBS, videos.map { it.thumbnail }.toTypedArray())
         .apply {
@@ -152,6 +154,7 @@ internal object GazetteSendData {
             defi = data.getString(DEFI),
             videoIds = data.getStringArray(VIDEOS)?.toList().orEmpty(),
             eventId = data.getString(EVENT),
+            gazetteOnly = data.getStringArray(GAZETTE_ONLY)?.toList().orEmpty(),
         )
     }
 

@@ -70,4 +70,6 @@
     <string name="grimaces_smaller">Plus petit</string>
     <string name="grimaces_bigger">Plus grand</string>
     <string name="grimaces_remove_one">Retirer %1$s</string>
+    <string name="album_grimaces_add">Ajouter des grimaces</string>
+    <string name="album_grimaces_unreadable">La photo n’a pas pu être ouverte. Réessaie quand le réseau revient.</string>
 </resources>

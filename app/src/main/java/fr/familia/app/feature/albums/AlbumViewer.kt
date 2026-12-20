@@ -38,6 +38,9 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.res.painterResource
+import androidx.compose.foundation.Image
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -115,6 +118,8 @@ fun AlbumPhotoViewer(
     onSetCover: ((IndexedPhoto) -> Unit)? = null,
     /** The photo chosen as cover, which is not offered again. */
     coverKey: String? = null,
+    /** « Ajouter des grimaces » (l'admin, 20/12): « Publier » on a copy; null: not offered. Never a video. */
+    onGrimaces: ((IndexedPhoto) -> Unit)? = null,
 ) {
     Dialog(
         onDismissRequest = onClose,
@@ -185,6 +190,16 @@ fun AlbumPhotoViewer(
                         .background(Color.Black.copy(alpha = 0.55f))
                         .padding(horizontal = 12.dp, vertical = 4.dp),
                 )
+                if (photo != null && !photo.isVideo && onGrimaces != null) {
+                    // « Ajouter des grimaces » (l'admin, 20/12): the photo of the album is never changed, a copy goes to « Publier ».
+                    ViewerButton(
+                        onClick = { onGrimaces(photo) },
+                        label = stringResource(R.string.album_grimaces_add),
+                        modifier = Modifier,
+                        painter = painterResource(R.drawable.ic_grimaces),
+                        insets = false,
+                    )
+                }
                 val cover = onSetCover?.takeIf { photo != null && photo.key != coverKey }
                 if (photo != null && (allowed.any || cover != null)) {
                     PhotoMenu(allowed, onMove = { onMove(photo) }, onDelete = { onDelete(photo) }, onCover = cover?.let { { it(photo) } })
@@ -312,16 +327,31 @@ private fun PhotoMenu(allowed: AlbumPhotoRights, onMove: () -> Unit, onDelete: (
     }
 }
 
-/** A round button of 56 dp, white on a dark veil, so it reads on any photo. */
+/**
+ * A round button of 56 dp, white on a dark veil, so it reads on any photo: an [icon], or a drawing
+ * ([painter], the grimaces); [insets] false inside a row that already keeps clear of the bars.
+ */
 @Composable
-private fun ViewerButton(onClick: () -> Unit, label: String, modifier: Modifier, icon: ImageVector) {
+private fun ViewerButton(
+    onClick: () -> Unit,
+    label: String,
+    modifier: Modifier,
+    icon: ImageVector? = null,
+    painter: Painter? = null,
+    insets: Boolean = true,
+) {
     IconButton(
         onClick = onClick,
         colors = IconButtonDefaults.iconButtonColors(containerColor = Color.Black.copy(alpha = 0.55f), contentColor = Color.White),
         modifier = modifier
-            .safeDrawingPadding()
-            .padding(8.dp)
+            .then(if (insets) Modifier.safeDrawingPadding().padding(8.dp) else Modifier.padding(end = 8.dp))
             .size(56.dp)
             .clip(CircleShape),
-    ) { Icon(icon, contentDescription = label) }
+    ) {
+        if (painter != null) {
+            Image(painter, contentDescription = label, modifier = Modifier.size(32.dp))
+        } else if (icon != null) {
+            Icon(icon, contentDescription = label)
+        }
+    }
 }

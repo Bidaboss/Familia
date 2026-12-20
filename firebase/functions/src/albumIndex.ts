@@ -133,14 +133,17 @@ export function albumRecordLine(kind: 'events' | 'trips', parentId: string, phot
  * Q1 de PRODUIT). Its Moments stays its album of origin: removing the event sends the photos back
  * there. A video (videoIds, récit 120) has its {videoId}.mp4 as path and no length (the publication
  * keeps none): the phone knows it is a video by its .mp4 (bug 20/12, « les vidéos n'apparaissent
- * pas dans les albums »).
+ * pas dans les albums »). The photos named in gazetteOnly (the copies with grimaces) get no line.
  */
 export function postLines(postId: string, data: Record<string, unknown> | undefined): IndexedPhoto[] {
   if (!data || !SAFE_ID.test(postId)) return [];
   const authorId = text(data.authorId);
   const createdAt = toTimestamp(data.createdAt);
-  const photoIds = fileIds(data.photoIds);
-  const videoIds = fileIds(data.videoIds).filter((v) => !photoIds.includes(v));
+  // The copies with grimaces (gazetteOnly, l'admin 20/12) stay in the gazette, never in an album.
+  const gazetteOnly = Array.isArray(data.gazetteOnly) ? data.gazetteOnly : [];
+  const allPhotoIds = fileIds(data.photoIds);
+  const photoIds = allPhotoIds.filter((p) => !gazetteOnly.includes(p));
+  const videoIds = fileIds(data.videoIds).filter((v) => !allPhotoIds.includes(v));
   if (!SAFE_ID.test(authorId) || !createdAt) return [];
   const originKey = momentsKey(createdAt.toDate());
   const eventId = text(data.eventId);

@@ -129,7 +129,9 @@ import fr.familia.app.feature.help.HelpButton
 import fr.familia.app.feature.help.HelpRoute
 import fr.familia.app.feature.feed.FeedOpenRequest
 import fr.familia.app.feature.feed.FeedDetailOpen
+import fr.familia.app.feature.feed.publish.LocalAddGrimaces
 import fr.familia.app.feature.feed.publish.PostEditSheet
+import fr.familia.app.core.grimace.AndroidGrimaceStudio
 import fr.familia.app.feature.help.LocalOpenHelp
 import fr.familia.app.feature.help.ScreenHelp
 import androidx.compose.runtime.LaunchedEffect
@@ -733,6 +735,28 @@ fun FamiliaApp(
         // with the photos already in, over what was open.
         var sheetPhotos by rememberSaveable { mutableStateOf(emptyList<String>()) }
         var sheetVideos by rememberSaveable { mutableStateOf(emptyList<String>()) }
+        // « Ajouter des grimaces » on a photo of an album (l'admin, 20/12): its local copy in sheetPhotos.
+        var sheetFromAlbum by rememberSaveable { mutableStateOf(false) }
+        val grimacesContext = LocalContext.current.applicationContext
+        val photoUnreadable = stringResource(R.string.album_grimaces_unreadable)
+        val addGrimaces: ((String) -> Unit)? = if (viewingAs || container?.photoStorage == null) {
+            null
+        } else {
+            { path ->
+                scope.launch {
+                    val jpeg = runCatching { container?.photoStorage?.bytes(path) }.getOrNull()
+                    val local = jpeg?.let { AndroidGrimaceStudio.keepAlbumPhoto(grimacesContext, it) }
+                    if (local == null) {
+                        snackbar.showSnackbar(photoUnreadable)
+                    } else {
+                        sheetPhotos = listOf(local)
+                        sheetVideos = emptyList()
+                        sheetFromAlbum = true
+                        postSheet = PostSheetNew
+                    }
+                }
+            }
+        }
         LaunchedEffect(sharedPhotos, sharedVideos) {
             if (sharedPhotos != null || sharedVideos != null) {
                 sheetPhotos = sharedPhotos.orEmpty()
@@ -750,6 +774,7 @@ fun FamiliaApp(
                     postSheet = null
                     sheetPhotos = emptyList()
                     sheetVideos = emptyList()
+                    sheetFromAlbum = false
                 },
                 // « Partager … » of the défi of the month (récit 35 ter): its chip on from the start.
                 withDefi = which == PostSheetDefi,
@@ -759,6 +784,7 @@ fun FamiliaApp(
                 canPoll = canAskPoll(currentMember),
                 sharedPhotos = sheetPhotos,
                 sharedVideos = sheetVideos,
+                fromAlbum = sheetFromAlbum,
             )
         }
         if (accountOpen) {
@@ -901,6 +927,7 @@ fun FamiliaApp(
                     Modifier.weight(1f),
                     enabled = onTab && useRail && !currentDestination.isOn(TopLevelDestination.Trips),
                 ) {
+                CompositionLocalProvider(LocalAddGrimaces provides addGrimaces) {
                 NavHost(
                     navController = navController,
                     startDestination = startTab.route,
@@ -1020,6 +1047,7 @@ fun FamiliaApp(
                             },
                         )
                     }
+                }
                 }
                 // The pop-up of a new version, only at the opening of a tab, never over a form.
                 val sheetUpdate = update?.takeIf {

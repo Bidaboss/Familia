@@ -89,6 +89,16 @@ describe('« 📅 Événement » (Albums v2, Q1)', () => {
     await assertFails(setDoc(ref(db, 'p5'), post(ADULT, { eventId: 3 })));
   });
 
+  test('copies with grimaces: some of its own photos, kept out of the albums, never changed later', async () => {
+    const db = as(env, ADULT);
+    await assertSucceeds(setDoc(ref(db, 'p1'), post(ADULT, { gazetteOnly: ['a2'] })));
+    await assertSucceeds(setDoc(ref(db, 'p2'), post(ADULT, { gazetteOnly: ['a1', 'a2'] })));
+    await assertFails(setDoc(ref(db, 'p3'), post(ADULT, { gazetteOnly: ['zz'] })));
+    await assertFails(setDoc(ref(db, 'p4'), post(ADULT, { gazetteOnly: 'a2' })));
+    await stored(post(ADULT), 'p5');
+    await assertFails(updateDoc(ref(db, 'p5'), { gazetteOnly: ['a1'], editedAt: serverTimestamp() }));
+  });
+
   test('chosen at the publication only: never added nor changed, the text still changes once the event is gone', async () => {
     await stored(post(ADULT));
     await assertFails(updateDoc(ref(as(env, ADULT)), { eventId: 'e1', editedAt: serverTimestamp() }));
