@@ -30,6 +30,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -65,7 +66,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -451,19 +454,38 @@ private fun TargetPill(text: String, chosen: Boolean, enabled: Boolean, wide: Bo
     }
 }
 
-/** The 8 tiles, 4 a row: the drawing (40) and its name (14 sp); worn by the target: terracotta edge, pale fill and ✓. */
+/**
+ * The 8 tiles: the drawing (40) and its name (14 sp); worn by the target: terracotta edge, pale fill
+ * and ✓. 4 a row while each word of each name fits the tile, measured in its own style, else 3, else 2,
+ * else one a row: never « Moustach / e ».
+ */
 @Composable
 private fun GrimaceGrid(outfit: GrimaceOutfit, target: GrimaceTarget, faces: Int, enabled: Boolean, onToggle: (Grimace) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Grimace.entries.chunked(4).forEach { row ->
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                row.forEach { grimace ->
-                    GrimaceTile(grimace, outfit.isTicked(grimace, target, faces), enabled, { onToggle(grimace) }, Modifier.weight(1f))
+    val measurer = rememberTextMeasurer()
+    val style = LocalTextStyle.current.merge(TextStyle(fontSize = FamSize.Note, fontWeight = FontWeight.Bold))
+    val words = Grimace.entries.flatMap { stringResource(it.label).split(' ') }
+    val density = LocalDensity.current
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val longest = words.maxOf { measurer.measure(it, style).size.width }
+        val gap = with(density) { 8.dp.roundToPx() }
+        val inside = with(density) { (TILE_SIDE_PADDING * 2 + 2.dp).roundToPx() }
+        val columns = listOf(4, 3, 2).firstOrNull { n -> (constraints.maxWidth - gap * (n - 1)) / n - inside >= longest } ?: 1
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Grimace.entries.chunked(columns).forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    row.forEach { grimace ->
+                        GrimaceTile(grimace, outfit.isTicked(grimace, target, faces), enabled, { onToggle(grimace) }, Modifier.weight(1f))
+                    }
+                    // The last row keeps the width of the others.
+                    repeat(columns - row.size) { Box(Modifier.weight(1f)) }
                 }
             }
         }
     }
 }
+
+/** The inner margin of a tile on each side. */
+private val TILE_SIDE_PADDING = 4.dp
 
 private val TileShape = RoundedCornerShape(16.dp)
 
@@ -480,7 +502,7 @@ private fun GrimaceTile(grimace: Grimace, ticked: Boolean, enabled: Boolean, onT
                 .background(if (ticked) Fam.AccentPale else Fam.Surface)
                 .border(if (ticked) 2.dp else 1.5.dp, if (ticked) Fam.BandTerracotta else Fam.Filet, TileShape)
                 .toggleable(value = ticked, enabled = enabled, role = Role.Checkbox, onValueChange = { onToggle() })
-                .padding(horizontal = 2.dp, vertical = 6.dp)
+                .padding(horizontal = TILE_SIDE_PADDING, vertical = 6.dp)
                 .alpha(if (enabled) 1f else 0.4f),
         ) {
             Image(painterResource(grimace.drawing), contentDescription = null, modifier = Modifier.size(40.dp))
