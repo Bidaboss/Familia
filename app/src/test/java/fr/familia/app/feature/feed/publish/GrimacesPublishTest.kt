@@ -5,6 +5,8 @@ import fr.familia.app.core.grimace.DetectedFace
 import fr.familia.app.core.grimace.FaceScan
 import fr.familia.app.core.grimace.Grimace
 import fr.familia.app.core.grimace.GrimaceOutfit
+import fr.familia.app.core.grimace.GrimacePick
+import fr.familia.app.core.grimace.GrimacePlace
 import fr.familia.app.core.grimace.GrimaceStudio
 import fr.familia.app.core.grimace.GrimaceTarget
 import fr.familia.app.core.model.GazettePost
@@ -261,5 +263,57 @@ class GrimacesPublishTest {
         vm.removeFaceGrimaces(1)
         val outfit = editing(vm).grimaces.getValue("content://g/a").outfit
         assertEquals(setOf(0, 2), outfit.dressedFaces)
+    }
+
+    @Test
+    fun `without a face a grimace goes by hand in the middle, taken, then moved with the arrows`() = runTest {
+        val vm = newPublication(FakeStudio(faces = 0))
+        advanceUntilIdle()
+        vm.openGrimaces()
+        advanceUntilIdle()
+        vm.toggleGrimace(Grimace.RED_NOSE)
+        val start = editing(vm).grimaces.getValue("content://g/a").outfit.free.getValue(Grimace.RED_NOSE)
+        assertEquals(640f, start.centerX)
+        assertEquals(480f, start.centerY)
+        assertEquals(GrimacePick.Free(Grimace.RED_NOSE), editing(vm).grimaceEditor?.picked)
+        vm.nudgeGrimace(1, 0, 0)
+        vm.nudgeGrimace(0, -1, 1)
+        val moved = editing(vm).grimaces.getValue("content://g/a").outfit.free.getValue(Grimace.RED_NOSE)
+        val step = 1280 * PostEditViewModel.NUDGE
+        assertEquals(640f + step, moved.centerX, 0.01f)
+        assertEquals(480f - step, moved.centerY, 0.01f)
+        assertEquals(start.size * PostEditViewModel.RESIZE, moved.size, 0.01f)
+    }
+
+    @Test
+    fun `the grimace touched on a face is moved by a drag, then removed alone`() = runTest {
+        val vm = newPublication(FakeStudio(faces = 2))
+        advanceUntilIdle()
+        vm.openGrimaces()
+        advanceUntilIdle()
+        vm.toggleGrimace(Grimace.RED_NOSE)
+        vm.toggleGrimace(Grimace.CAT_EARS)
+        val nose = GrimacePick.Worn(1, GrimacePlace.NOSE)
+        vm.pickGrimace(nose)
+        vm.adjustGrimace(20f, 0f, 1f)
+        assertEquals(nose, editing(vm).grimaceEditor?.picked)
+        vm.removePickedGrimace()
+        val outfit = editing(vm).grimaces.getValue("content://g/a").outfit
+        assertEquals(listOf(Grimace.CAT_EARS), outfit.grimacesOf(1))
+        assertEquals(listOf(Grimace.RED_NOSE, Grimace.CAT_EARS), outfit.grimacesOf(0))
+        assertNull(editing(vm).grimaceEditor?.picked)
+    }
+
+    @Test
+    fun `by hand, a grimace goes on no face, for those left out beyond 6`() = runTest {
+        val vm = newPublication(FakeStudio(faces = 2))
+        advanceUntilIdle()
+        vm.openGrimaces()
+        advanceUntilIdle()
+        vm.chooseGrimaceTarget(GrimaceTarget.ByHand)
+        vm.toggleGrimace(Grimace.PARTY_HAT)
+        val outfit = editing(vm).grimaces.getValue("content://g/a").outfit
+        assertTrue(outfit.dressedFaces.isEmpty())
+        assertTrue(Grimace.PARTY_HAT in outfit.free)
     }
 }
