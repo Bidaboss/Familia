@@ -46,13 +46,22 @@ fun originalOf(photo: String, grimaces: Map<String, PhotoGrimaces>): String =
     grimaces.entries.firstOrNull { it.value.copy == photo }?.key ?: photo
 
 /**
- * Whether « Terminé » can add every copy needed: the originals, one copy for each original wearing
- * grimaces, and the videos, 6 at most together (PRD 160 bis).
+ * The originals whose new copy « Terminé » can add (PRD 160 bis: originals, copies and videos, 6 at
+ * most together). The copies already there keep their place; those that wait for one get it in the
+ * order of the photos, as long as there is room: with 4 photos and 3 dressed, 2 copies, not none.
  */
-fun roomForCopies(photos: List<String>, videos: Int, grimaces: Map<String, PhotoGrimaces>): Boolean {
+fun copiesThatFit(photos: List<String>, videos: Int, grimaces: Map<String, PhotoGrimaces>): Set<String> {
     val originals = originalsOf(photos, grimaces)
-    val copies = originals.count { grimaces[it]?.outfit?.isEmpty == false }
-    return originals.size + copies + videos <= GazettePost.PHOTOS_MAX
+    val dressed = originals.filter { grimaces[it]?.outfit?.isEmpty == false }
+    val kept = dressed.count { grimaces[it]?.copy != null }
+    val free = (GazettePost.PHOTOS_MAX - originals.size - videos - kept).coerceAtLeast(0)
+    return dressed.filter { grimaces[it]?.copy == null }.take(free).toSet()
+}
+
+/** Whether the original [photo], dressed, waits for room for its copy. */
+fun waitsForRoom(photo: String, photos: List<String>, videos: Int, grimaces: Map<String, PhotoGrimaces>): Boolean {
+    val work = grimaces[photo] ?: return false
+    return work.copy == null && !work.outfit.isEmpty && photo !in copiesThatFit(photos, videos, grimaces)
 }
 
 /**

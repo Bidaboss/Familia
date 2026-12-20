@@ -426,8 +426,7 @@ private fun Panel(
     actions: GrimaceActions,
     modifier: Modifier = Modifier,
 ) {
-    val room = roomForCopies(state.form.photos, state.form.videos.size, state.grimaces)
-    val waitsForRoom = !room && work.copy == null && !work.outfit.isEmpty
+    val waitsForRoom = waitsForRoom(editor.photo, state.form.photos, state.form.videos.size, state.grimaces)
     val large = isLargeText()
     val clear: @Composable (Modifier) -> Unit = { item ->
         FamButton(
