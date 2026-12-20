@@ -176,7 +176,10 @@ class FamSocialFootScreenshotTest {
     fun bigFont() = cases.forEach { capture(it, "police_130", dark = false, scale = 1.3f) }
 
     /** M: past 130 % the words go, on every tile at once; « 2 commentaires » becomes « 💬 2 ». */
+    // A taller screen: at 200 % the tile is higher than 520 dp, and the last row (the foot) was
+    // squeezed by the capture itself, not by the gazette, which scrolls (audit design 20/12, P1).
     @Test
+    @Config(qualifiers = "w360dp-h900dp-xxhdpi")
     fun iconsAt200() = listOf(cases[2], cases[5], cases[7]).forEach { capture(it, "M_icones_police_200", dark = false, scale = 2f) }
 
     @Test

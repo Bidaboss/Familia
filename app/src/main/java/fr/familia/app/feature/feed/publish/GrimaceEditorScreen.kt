@@ -10,6 +10,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -187,10 +188,12 @@ internal fun GrimaceEditorScreen(state: PostEditUiState.Editing, editor: Grimace
             containerColor = Fam.PhotoStage,
             contentColor = Color.White,
         )
+        // In large text the photo gives way to the panel, so that the grimaces show (audit design 20/12, P1).
+        val stageMin = if (isLargeText()) STAGE_MIN_LARGE else STAGE_MIN
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
-            val panelMax = (maxHeight - 200.dp).coerceAtLeast(200.dp)
+            val panelMax = (maxHeight - stageMin).coerceAtLeast(200.dp)
             Column(Modifier.fillMaxSize()) {
-                Box(Modifier.weight(1f).fillMaxWidth().heightIn(min = 200.dp)) {
+                Box(Modifier.weight(1f).fillMaxWidth().heightIn(min = stageMin)) {
                     PhotoStage(editor.photo, scan, work.outfit, editor, actions)
                     if (editor.undo != null) {
                         UndoBanner(actions.onUndo, Modifier.align(Alignment.BottomCenter).padding(12.dp))
@@ -211,6 +214,10 @@ internal fun GrimaceEditorScreen(state: PostEditUiState.Editing, editor: Grimace
         }
     }
 }
+
+/** The least height of the photo; in large text, less, so that the grid of grimaces stays in sight. */
+private val STAGE_MIN = 200.dp
+private val STAGE_MIN_LARGE = 150.dp
 
 /** The 8 drawings, read once for the stage. */
 @Composable
@@ -421,6 +428,16 @@ private fun Panel(
 ) {
     val room = roomForCopies(state.form.photos, state.form.videos.size, state.grimaces)
     val waitsForRoom = !room && work.copy == null && !work.outfit.isEmpty
+    val large = isLargeText()
+    val clear: @Composable (Modifier) -> Unit = { item ->
+        FamButton(
+            stringResource(R.string.grimaces_clear),
+            onClick = actions.onClear,
+            kind = FamButtonKind.Secondary,
+            enabled = !work.outfit.isEmpty && !editor.finishing,
+            modifier = item,
+        )
+    }
     Column(
         modifier
             .fillMaxWidth()
@@ -439,7 +456,8 @@ private fun Panel(
             val found = work.scan?.found ?: 0
             val target = effectiveTarget(editor.target, faces.size)
             PublishSectionTitle(stringResource(R.string.grimaces_for_who))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // One row that slides sideways: never « 3 » alone on a second line that pushes the grid down.
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (faces.isNotEmpty()) {
                     TargetPill(stringResource(R.string.grimaces_everyone), target == GrimaceTarget.Everyone, ready, wide = true) {
                         actions.onTarget(GrimaceTarget.Everyone)
@@ -472,25 +490,16 @@ private fun Panel(
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
-        }
-        val clear: @Composable (Modifier) -> Unit = { item ->
-            FamButton(
-                stringResource(R.string.grimaces_clear),
-                onClick = actions.onClear,
-                kind = FamButtonKind.Secondary,
-                enabled = !work.outfit.isEmpty && !editor.finishing,
-                modifier = item,
-            )
+            // In large text « Tout enlever » ends the list (with its « Annuler »), « Terminé » alone stays below.
+            if (large) clear(Modifier.fillMaxWidth().padding(bottom = 4.dp))
         }
         val done: @Composable (Modifier) -> Unit = { item ->
             DoneButton(enabled = !waitsForRoom, busy = editor.finishing, onClick = actions.onFinish, modifier = item)
         }
-        SideBySide(Modifier.fillMaxWidth().padding(16.dp)) { item ->
-            // Stacked in large text, « Terminé » on top (maquette v2).
-            if (isLargeText()) {
-                done(item)
-                clear(item)
-            } else {
+        if (large) {
+            done(Modifier.fillMaxWidth().padding(16.dp))
+        } else {
+            SideBySide(Modifier.fillMaxWidth().padding(16.dp)) { item ->
                 clear(item)
                 done(item)
             }
