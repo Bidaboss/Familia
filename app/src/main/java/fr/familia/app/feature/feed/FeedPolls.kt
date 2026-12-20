@@ -63,6 +63,7 @@ import fr.familia.app.core.model.pollCount
 import fr.familia.app.core.model.tally
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamRadius
+import fr.familia.app.core.ui.PictoText
 import fr.familia.app.core.ui.form.FamAnswerSegment
 import fr.familia.app.core.ui.frenchDate
 import fr.familia.app.core.theme.FamSize
@@ -354,7 +355,7 @@ private fun PollTags(poll: Poll, now: Instant) {
     }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.padding(top = 10.dp, bottom = 2.dp)) {
         tags.forEach { tag ->
-            Text(
+            PictoText(
                 tag,
                 fontSize = FamSize.Note,
                 fontWeight = FontWeight.ExtraBold,

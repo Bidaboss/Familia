@@ -44,6 +44,7 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.ui.AppMessages
 import fr.familia.app.core.ui.MemberAvatar
+import fr.familia.app.core.ui.PictoText
 import fr.familia.app.core.ui.formatTime
 import fr.familia.app.feature.events.bring.BRING_CARD_LINES
 import fr.familia.app.feature.events.bring.BringAccess
@@ -275,6 +276,6 @@ private fun BringFoot(onOpen: () -> Unit) {
             .clickable(role = Role.Button, onClick = onOpen)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
-        Text(stringResource(R.string.bring_see_event), color = Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
+        PictoText(stringResource(R.string.bring_see_event), color = Fam.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f))
     }
 }
