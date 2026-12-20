@@ -58,7 +58,7 @@ export const TALE_TEXT_MAX = 200;
 export const TALE_MAX_LINES = 30;
 /** Days between the beginning and the reveal. */
 export const TALE_DAYS = 7;
-/** How many of the last sentences a member reads while the story is written (Kévin, 20/12). */
+/** How many of the last sentences a member reads while the story is written (l'admin, 20/12). */
 export const TALE_RECENT = 3;
 /** How many sentences of others must come after one's last before one writes again (158 ter). */
 export const TALE_WAIT = 2;

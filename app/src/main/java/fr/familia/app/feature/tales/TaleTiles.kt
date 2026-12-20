@@ -308,7 +308,7 @@ fun TaleOpenBody(tale: Tale, mine: TaleMine?) {
 fun taleHiddenCount(tale: Tale): Int = (tale.count - tale.shown.size.coerceAtLeast(1)).coerceAtLeast(0)
 
 /**
- * The three last sentences of the story being written (Kévin, 20/12), in one quote and serif italic,
+ * The three last sentences of the story being written (l'admin, 20/12), in one quote and serif italic,
  * the oldest first: the two before in [soft], the last one in [ink], so it stays the one to follow.
  */
 @Composable

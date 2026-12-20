@@ -5,7 +5,7 @@ import java.time.Instant
 /**
  * « L'histoire sans fin » (récits 158, 158 bis, 158 ter): the family writes a story one sentence at a
  * time. While it is written, a phone reads only [count], the [last] sentence and the three last ones
- * ([recent], Kévin 20/12) without their authors, and the day it shows ([revealAt]); once revealed, every sentence with its author ([lines]). Everything is
+ * ([recent], l'admin 20/12) without their authors, and the day it shows ([revealAt]); once revealed, every sentence with its author ([lines]). Everything is
  * written by the function « tale » of the server. See docs/data-model.md.
  */
 data class Tale(
@@ -37,7 +37,7 @@ data class Tale(
         /** The longest sentence. */
         const val MAX_TEXT = 200
 
-        /** The last sentences one reads while the story is written (Kévin, 20/12). */
+        /** The last sentences one reads while the story is written (l'admin, 20/12). */
         const val RECENT = 3
 
         /** Sentences of others to wait for after one's last (158 ter). */

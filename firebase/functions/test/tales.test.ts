@@ -151,7 +151,7 @@ describe('writing the next sentence', () => {
     const tale = (await db.doc(`${TALES}/${taleId}`).get()).data();
     assert.equal(tale?.count, 4);
     assert.equal(tale?.last, 'Enfin moi.');
-    // The three last sentences, the oldest first, without their authors (Kévin, 20/12).
+    // The three last sentences, the oldest first, without their authors (l'admin, 20/12).
     assert.deepEqual(tale?.recent, ['Il était sur le toit.', 'Avec une échelle.', 'Enfin moi.']);
     assert.ok(!JSON.stringify(tale).includes('Un matin'));
     assert.equal((await db.doc(`${TALES}/${taleId}/mine/camille`).get()).get('lastAt'), 4);
