@@ -38,9 +38,19 @@ class AppVersionRowsTest {
     }
 
     @Test
-    fun `without a version announced, any version seen counts as up to date`() {
-        val rows = appVersionRows(listOf(member("a"), member("b")), listOf(seen("a", 3)), latestVersionCode = null)
-        assertEquals(listOf(VersionStatus.UpToDate, VersionStatus.Unknown), rows.map { it.status })
+    fun `without a version announced, the newest version seen is the reference`() {
+        val rows = appVersionRows(
+            listOf(member("a"), member("b"), member("c")),
+            listOf(seen("a", 43), seen("b", 41)),
+            latestVersionCode = null,
+        )
+        assertEquals(listOf(VersionStatus.UpToDate, VersionStatus.Behind, VersionStatus.Unknown), rows.map { it.status })
+    }
+
+    @Test
+    fun `without a version announced, someone who left does not raise the reference`() {
+        val rows = appVersionRows(listOf(member("a")), listOf(seen("a", 41), seen("gone", 50)), latestVersionCode = null)
+        assertEquals(listOf(VersionStatus.UpToDate), rows.map { it.status })
     }
 
     @Test

@@ -4,7 +4,7 @@
 import { after, before, beforeEach, describe, test } from 'node:test';
 import { assertFails, assertSucceeds } from '@firebase/rules-unit-testing';
 import { deleteDoc, doc, getDoc, getDocs, collection, serverTimestamp, setDoc, Timestamp } from 'firebase/firestore';
-import { ADMIN, ADULT, OTHER_ADULT, SECOND_ADMIN, STRANGER, as, createEnv, seed } from './helpers.mjs';
+import { ADMIN, ADULT, OTHER_ADULT, SECOND_ADMIN, STRANGER, adultDoc, as, createEnv, seed } from './helpers.mjs';
 
 let env;
 before(async () => { env = await createEnv(); });
@@ -40,6 +40,27 @@ describe('writing', () => {
 
   test('someone outside the family writes nothing', async () => {
     await assertFails(setDoc(version(as(env, STRANGER), 'uid-stranger'), sent()));
+  });
+});
+
+describe('a member of two families (lead test, 20/12)', () => {
+  // adult2 is also in family f2, under another id there.
+  beforeEach(async () => {
+    await env.withSecurityRulesDisabled(async (ctx) => {
+      const db = ctx.firestore();
+      await setDoc(doc(db, 'families/f2'), { name: 'Famille 2', colorIndex: 5 });
+      await setDoc(doc(db, `families/f2/memberEmails/${OTHER_ADULT.email}`), { memberId: 'x9' });
+      await setDoc(doc(db, 'families/f2/members/x9'), adultDoc({ ...OTHER_ADULT, memberId: 'x9' }, { householdId: 'h9' }));
+    });
+  });
+
+  test('writes their version in the other family too, under who they are there', async () => {
+    await assertSucceeds(setDoc(doc(as(env, OTHER_ADULT), 'families/f2/appVersions/x9'), sent()));
+  });
+
+  test('never under the id of the first family, and never by someone outside f2', async () => {
+    await assertFails(setDoc(doc(as(env, OTHER_ADULT), `families/f2/appVersions/${OTHER_ADULT.memberId}`), sent()));
+    await assertFails(setDoc(doc(as(env, ADULT), `families/f2/appVersions/${ADULT.memberId}`), sent()));
   });
 });
 
