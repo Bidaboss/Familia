@@ -726,7 +726,7 @@ fun FamiliaApp(
             PostEditSheet(
                 container = container,
                 currentMember = currentMember,
-                postId = which.takeIf { it != PostSheetNew && it != PostSheetDefi },
+                postId = which.takeIf { it != PostSheetNew && it != PostSheetDefi && it != PostSheetTale },
                 onClose = {
                     postSheet = null
                     sheetPhotos = emptyList()
@@ -734,6 +734,8 @@ fun FamiliaApp(
                 },
                 // « Partager … » of the défi of the month (récit 35 ter): its chip on from the start.
                 withDefi = which == PostSheetDefi,
+                // « L'histoire sans fin » (récit 158): opened on the story, from its tile or Ma journée.
+                withTale = which == PostSheetTale,
                 // « 📊 Faire un sondage » (l'admin, 30/11): drawn in the sheet itself since the v1 of 05/12.
                 canPoll = canAskPoll(currentMember),
                 sharedPhotos = sheetPhotos,
@@ -909,6 +911,7 @@ fun FamiliaApp(
                         onPublishPost = { postSheet = PostSheetNew },
                         onEditPost = { id -> postSheet = id },
                         onJoinChallenge = { postSheet = PostSheetDefi },
+                        onWriteTale = { postSheet = PostSheetTale },
                     )
                     planningGraph(navController, container, currentMember, planningStart = { planningStart }, onPlanningStartShown = { planningStart = null })
                     pollsGraph(navController, container, currentMember)
@@ -1310,3 +1313,6 @@ private const val PostSheetNew = ""
 
 /** A new publication for the défi of the month: not an id (ids are letters and digits only). */
 private const val PostSheetDefi = "#defi"
+
+/** The sheet opened on « L'histoire sans fin » (récit 158). */
+private const val PostSheetTale = "#tale"

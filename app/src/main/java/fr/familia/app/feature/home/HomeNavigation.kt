@@ -51,6 +51,7 @@ fun NavGraphBuilder.homeGraph(
     onPublishPost: () -> Unit,
     onEditPost: (String) -> Unit,
     onJoinChallenge: () -> Unit,
+    onWriteTale: () -> Unit = {},
 ) {
     composable<HomeTabRoute> {
         val shownPhoto = photo()
@@ -93,6 +94,7 @@ fun NavGraphBuilder.homeGraph(
                 onOpenMonth = { month -> navController.navigate(MonthSlideshowDestination(month.year, month.monthValue)) },
                 onJoinMe = { navController.navigate(JoinMeDestination) { launchSingleTop = true } },
                 onJoinChallenge = onJoinChallenge,
+                onWriteTale = onWriteTale,
                 onOpenRecipe = { id -> navController.navigate(RecipeDetailDestination(id)) },
                 onOpenChallenges = { navController.navigate(ChallengesDestination) { launchSingleTop = true } },
                 onOpenYear = { year -> navController.navigate(YearInReviewDestination(year)) { launchSingleTop = true } },

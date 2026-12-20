@@ -63,7 +63,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.ui.layout.onSizeChanged
 import fr.familia.app.R
+import fr.familia.app.feature.photothrow.ThrowButton
+import fr.familia.app.feature.photothrow.countsThrowTouches
+import fr.familia.app.feature.photothrow.rememberThrowSecret
 import fr.familia.app.core.album.IndexedPhoto
 import fr.familia.app.core.data.GazetteThread
 import fr.familia.app.core.model.Member
@@ -126,10 +130,15 @@ fun AlbumPhotoViewer(
         val photo = photos.getOrNull(page)
         var commenting by rememberSaveable { mutableStateOf<String?>(null) }
         var playing by rememberSaveable { mutableStateOf<String?>(null) }
+        // Lancer une photo (PRODUIT-10): 5 quick touches show « ✨ Lancer », hidden otherwise.
+        val secret = rememberThrowSecret()
+        var footHeight by remember { mutableStateOf(0.dp) }
+        val density = LocalDensity.current
         Box(
             Modifier
                 .fillMaxSize()
                 .background(Color.Black)
+                .countsThrowTouches(secret)
                 .draggable(
                     state = rememberDraggableState { delta -> pulled = (pulled + delta).coerceAtLeast(0f) },
                     orientation = Orientation.Vertical,
@@ -205,6 +214,7 @@ fun AlbumPhotoViewer(
                         .fillMaxWidth()
                         // Dark enough for white text on any photo (contrast 4.5:1).
                         .background(Color.Black.copy(alpha = 0.75f))
+                        .onSizeChanged { footHeight = with(density) { it.height.toDp() } }
                         .safeDrawingPadding()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -225,6 +235,8 @@ fun AlbumPhotoViewer(
                     }
                 }
             }
+            // Above the author and the J'aime, which the safe area already holds.
+            ThrowButton(secret, photo?.takeUnless { it.isVideo }?.path, above = if (photo != null) footHeight else 0.dp)
             val thread = commenting
             if (social != null && thread != null) {
                 AlbumCommentsSheet(listOf(CommentThread(thread)), social, onClose = { commenting = null })

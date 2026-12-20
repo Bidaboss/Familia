@@ -63,12 +63,14 @@ fun HomeR1bisScreen(
     travelLine: MyDayLine? = null,
     /** AUDIT-28: « Mes premiers pas », a line of the banner. */
     firstStepsLine: MyDayLine? = null,
+    /** « L'histoire sans fin continue », an answer of the banner. */
+    taleLine: MyDayLine? = null,
 ) {
     val ready = state as? HomeUiState.Ready ?: return
     val days = ready.days.ifEmpty { emptyHomeDays(ready.today) }
     // La gazette est l'Accueil (récit 115) and « Ma journée » is its banner (piste B, 29/11): no
     // zipper, no screen of its own.
-    val lines = myDayLines(ready, days, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, defiLine, custodyLine = custodyLine, travelLine = travelLine, firstStepsLine = firstStepsLine)
+    val lines = myDayLines(ready, days, mySurprises, surprisesToRate, actions, r1, onOpenChallenge, defiLine, custodyLine = custodyLine, travelLine = travelLine, firstStepsLine = firstStepsLine, taleLine = taleLine)
     val waiting = lines.answers.size
     // Folded when nothing waits (l'admin, 01/12), even if the member left it unfolded earlier: it
     // opens by itself only for an answer to give or a « rejoins-moi », else on a touch.
