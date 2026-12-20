@@ -1694,6 +1694,9 @@ Module `tales`. La famille écrit une histoire une phrase à la fois ; chacun ne
 ### `taleLines/{taleId}` (lu par personne)
 `{ starterId, lines: [{ text, authorId, byId? }] }` : les phrases cachées.
 
+### `taleLock/open` (lu par personne)
+`{ taleId, at }` : la dernière histoire commencée. Chaque `start` lit ce document dans sa transaction : deux débuts au même instant se heurtent dessus, le second voit le premier et reçoit `open` (une requête vide lue en transaction ne verrouille rien).
+
 ### La fonction `tale`
 Entrée `{ familyId, action, … }` ; l'appelant doit être membre de la famille (son adresse Google vérifiée dans ses `memberEmails`), ou l'admin principal pour ce qui lui revient.
 - `start { text }` : première phrase (1 à 200 caractères, retours à la ligne remplacés par une espace). Refus `open` si une histoire est en cours.

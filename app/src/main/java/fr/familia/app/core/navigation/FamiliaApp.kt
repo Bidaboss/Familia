@@ -11,6 +11,9 @@ import fr.familia.app.core.welcome.welcomeFruits
 import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
 import fr.familia.app.core.data.OfflineDocuments
+import fr.familia.app.core.data.VersionTarget
+import fr.familia.app.core.data.reportEverywhere
+import fr.familia.app.core.family.otherFamiliesOf
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -547,12 +550,18 @@ fun FamiliaApp(
     // The journal of the map of a trip (retour du 01/12) goes to « Plantages » for the admin only.
     SideEffect { MapJournal.enabled = currentMember.isAdmin }
     // « Versions de l'appli » (l'admin, 20/12): the family's app tells which version it runs, once a
-    // launch. A test APK never does, it is not the family's app.
+    // launch, in every family of the member (lead test, 20/12). A test APK never does, it is not the
+    // family's app.
     LaunchedEffect(container, currentMember.id) {
         if (BuildConfig.DOWNLOAD_URL.isBlank()) return@LaunchedEffect
         val versions = container?.appVersionRepository ?: return@LaunchedEffect
-        runCatching { versions.report(currentMember.id, BuildConfig.VERSION_CODE.toLong(), BuildConfig.VERSION_NAME) }
-            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+        val elsewhere = otherFamiliesOf(container, currentMember)?.second.orEmpty()
+            .mapNotNull { other -> other.container.appVersionRepository?.let { VersionTarget(it, other.meId) } }
+        reportEverywhere(
+            listOf(VersionTarget(versions, currentMember.id)) + elsewhere,
+            BuildConfig.VERSION_CODE.toLong(),
+            BuildConfig.VERSION_NAME,
+        )
     }
     LaunchedEffect(container, currentMember.id) {
         val crashes = container?.crashRepository ?: return@LaunchedEffect

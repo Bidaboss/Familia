@@ -44,6 +44,13 @@ import type { Sender } from './store';
 export const TALES = 'tales';
 export const TALE_LINES = 'taleLines';
 export const TALE_MINE = 'mine';
+/**
+ * `taleLock/open` {taleId}: the one document every « Commencer » reads in its transaction, so two
+ * beginnings at the same moment collide on it and the second one sees the first (a query read in a
+ * transaction locks nothing when it finds nothing). Read by nobody else, no rule.
+ */
+export const TALE_LOCK = 'taleLock';
+export const TALE_LOCK_ID = 'open';
 /** The longest sentence. */
 export const TALE_TEXT_MAX = 200;
 /** Revealed at once when it reaches this many sentences. */
@@ -152,12 +159,21 @@ export async function startTale(db: Firestore, send: Sender, caller: TaleCaller,
   const me = await memberCard(db, caller.memberId);
   if (!me || me.profile === 'childWithoutApp') return { ok: false, reason: 'notAllowed' };
   const ref = db.collection(TALES).doc();
+  const lock = db.collection(TALE_LOCK).doc(TALE_LOCK_ID);
   const started = await db.runTransaction(async (tx) => {
+    // The lock first: its last story still open means one is being written.
+    const held = await tx.get(lock);
+    const lastId = held.get('taleId');
+    if (typeof lastId === 'string' && lastId !== '' && !lastId.includes('/')) {
+      const last = await tx.get(db.collection(TALES).doc(lastId));
+      if (last.exists && last.get('status') === 'open') return false;
+    }
     if ((await openTaleId(db, tx)) !== null) return false;
     const at = Timestamp.fromDate(now);
     tx.create(ref, { status: 'open', count: 1, last: clean, startedAt: at, revealAt: Timestamp.fromDate(taleRevealAt(now)), updatedAt: at });
     tx.create(db.collection(TALE_LINES).doc(ref.id), { starterId: me.id, lines: [{ text: clean, authorId: me.id }] });
     tx.create(ref.collection(TALE_MINE).doc(me.id), { started: true, lastAt: 1, skipped: false });
+    tx.set(lock, { taleId: ref.id, at });
     return true;
   });
   if (!started) return { ok: false, reason: 'open' };
