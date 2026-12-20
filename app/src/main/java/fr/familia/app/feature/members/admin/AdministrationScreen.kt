@@ -115,6 +115,8 @@ fun AdministrationScreen(
     onOpenOfferedSurprises: (() -> Unit)? = null,
     /** « Liens d'agenda » (audit du 17/11): cut an adult's calendar link; hidden when null. */
     calendarLinks: (@Composable () -> Unit)? = null,
+    /** « Versions de l'appli » (l'admin, 20/12): who runs which version, in « Suivi »; hidden when null. */
+    appVersions: (@Composable () -> Unit)? = null,
     /** « Familles » (récit 145): create and open another family; hidden when null. */
     onOpenFamilies: (() -> Unit)? = null,
     /** The screen open at first (screenshots of a tile). */
@@ -170,7 +172,7 @@ fun AdministrationScreen(
                         AdminPage.Challenges -> DefiListSection()
                         AdminPage.Announcements -> AnnouncementsPage(links)
                         AdminPage.Feedback -> FeedbackPage(links)
-                        AdminPage.Follow -> FollowPage(onOpenUsage, consumption)
+                        AdminPage.Follow -> FollowPage(onOpenUsage, consumption, appVersions)
                         AdminPage.Data -> DataPage(links)
                         AdminPage.Secrets -> SecretsPage()
                         // Opened straight from their tile: never a screen of their own.
@@ -381,7 +383,7 @@ private fun FeedbackPage(links: AdminLinks) {
 
 /** 📊 Suivi et coûts: the time spent in the app, what Firebase uses, and its budget (a site). */
 @Composable
-private fun FollowPage(onOpenUsage: (() -> Unit)?, consumption: ConsumptionCard?) {
+private fun FollowPage(onOpenUsage: (() -> Unit)?, consumption: ConsumptionCard?, appVersions: (@Composable () -> Unit)? = null) {
     val uri = LocalUriHandler.current
     AdminBlock(null) {
         if (onOpenUsage != null) {
@@ -396,6 +398,9 @@ private fun FollowPage(onOpenUsage: (() -> Unit)?, consumption: ConsumptionCard?
             subtitle = stringResource(R.string.administration_firebase_budget_help),
             end = LineEnd.Site,
         )
+    }
+    if (appVersions != null) {
+        AdminBlock(stringResource(R.string.app_versions_title)) { appVersions() }
     }
     if (consumption != null) {
         AdminBlock(stringResource(R.string.administration_consumption_title)) { ConsumptionSection(consumption) }

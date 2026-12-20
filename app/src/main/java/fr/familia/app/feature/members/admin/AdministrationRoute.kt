@@ -100,6 +100,7 @@ fun AdministrationRoute(
         onOpenOfferedSurprises = onOpenOfferedSurprises.takeIf { container?.surpriseRepository != null },
         // No « Ordre d'À découvrir » any more (l'admin, 1/12): the section hides without its callback.
         calendarLinks = dataCards(container, currentMember, family),
+        appVersions = appVersionsCard(container, family),
         onOpenFamilies = onOpenFamilies.takeIf { container?.familiesRepository != null },
     )
 }
@@ -116,6 +117,19 @@ private fun dataCards(container: AppContainer?, me: Member, family: Family?): (@
             CustodyAdminSection(rememberCustody(container), me, family, custody)
             links?.invoke()
         }
+    }
+}
+
+/** « Versions de l'appli » (l'admin, 20/12): each member's version against the one announced in config/app. */
+private fun appVersionsCard(container: AppContainer?, family: Family?): (@Composable () -> Unit)? {
+    val versions = container?.appVersionRepository ?: return null
+    if (family == null) return null
+    return {
+        val seenFlow = remember(versions) { versions.observeAll().catch { emit(emptyList()) } }
+        val seen by seenFlow.collectAsStateWithLifecycle(initialValue = emptyList())
+        val configFlow = remember(container) { container.appConfigRepository?.observeAppConfig()?.catch { } ?: flowOf(null) }
+        val config by configFlow.collectAsStateWithLifecycle(initialValue = null)
+        AppVersionsSection(family, appVersionRows(family.members, seen, config?.latestVersionCode))
     }
 }
 
