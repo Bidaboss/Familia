@@ -61,6 +61,17 @@ class DesignLocksTest {
     }
 
     @Test
+    fun `a TextStyle written on a screen keeps the font of the theme`() {
+        val found = sources().filterNot { it.path() == "fr/familia/app/core/theme/Type.kt" }
+            .flatMap { file -> bareTextStyles(file.readText()).map { "${file.path()}:$it" } }.toList()
+        assertTrue(
+            "${found.size} TextStyle(...) sans police, donc en Roboto (audit design 20/12). " +
+                "Ajoute .inRunningFont(), .inLabelFont() ou .inTitleFont() : ${found.joinToString()}",
+            found.isEmpty(),
+        )
+    }
+
+    @Test
     fun `the threshold of large text is isLargeText`() {
         val written = Regex("""fontScale\s*(>=|>|<=|<)\s*\d""")
         val found = sources().flatMap { file ->
@@ -122,6 +133,32 @@ class DesignLocksTest {
             }
             val args = source.substring(call.range.last + 1, end)
             if ("Modifier.weight(1f)" in args) source.substring(0, call.range.first).count { it == '\n' } + 1 else null
+        }.toList()
+
+        private val textStyleCall = Regex("""(?<![\w.])(?:androidx\.compose\.ui\.text\.)?TextStyle\(""")
+        private val themedFont = Regex("""^\.in(Running|Label|Title)Font\(\)""")
+
+        /**
+         * The lines of [source] where a TextStyle(...) has no fontFamily and is neither given the font of
+         * the theme (.inRunningFont() and its sisters) nor merged into a style that has one. A measure
+         * (an emoji, a drop) needs no font.
+         */
+        fun bareTextStyles(source: String): List<Int> = textStyleCall.findAll(source).mapNotNull { call ->
+            val lineStart = source.lastIndexOf('\n', call.range.first) + 1
+            val before = source.substring(lineStart, call.range.first)
+            var end = call.range.last + 1
+            var depth = 1
+            while (depth > 0 && end < source.length) {
+                when (source[end]) {
+                    '(' -> depth++
+                    ')' -> depth--
+                }
+                end++
+            }
+            val args = source.substring(call.range.last + 1, end)
+            val skip = before.trimStart().startsWith("import") || "fontFamily" in args || "merge(" in before || "measure(" in before ||
+                themedFont.containsMatchIn(source.substring(end, minOf(source.length, end + 20)))
+            if (skip) null else source.substring(0, call.range.first).count { it == '\n' } + 1
         }.toList()
 
         /** The edit forms dressed in glass (AUDIT-12, maquette validée le 11/12). */

@@ -20,6 +20,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -46,6 +47,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inLabelFont
 import fr.familia.app.core.theme.specialDark
 
 /*
@@ -62,7 +64,9 @@ private val PartMargin = 2.dp
 private val PartPadding = 2.dp
 
 /** The words of the parts: 15 sp, weight 900 (rule 10). */
-private val AnswerWordStyle = TextStyle(fontSize = FamSize.Text, fontWeight = FontWeight.Black, textAlign = TextAlign.Center)
+private val AnswerWordStyle: TextStyle
+    @Composable @ReadOnlyComposable
+    get() = TextStyle(fontSize = FamSize.Text, fontWeight = FontWeight.Black, textAlign = TextAlign.Center).inLabelFont()
 
 /** The room a word has in one of the three parts of a track [width] wide (rule 10). */
 internal fun answerPartRoom(width: Dp): Dp = (width - (TrackEdge + TrackInset) * 2) / 3 - (PartMargin + PartPadding) * 2
@@ -90,10 +94,11 @@ fun FamAnswerSegment(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val haptic = LocalHapticFeedback.current
+    val wordStyle = AnswerWordStyle
     BoxWithConstraints(modifier.fillMaxWidth().alpha(if (enabled) 1f else 0.45f)) {
         val room = with(density) { answerPartRoom(maxWidth).toPx() }
-        val stacked = remember(words, room, density.fontScale) {
-            words.any { measurer.measure(it, AnswerWordStyle, softWrap = false, maxLines = 1).size.width > room }
+        val stacked = remember(words, room, density.fontScale, wordStyle) {
+            words.any { measurer.measure(it, wordStyle, softWrap = false, maxLines = 1).size.width > room }
         }
         val choose: (Int) -> Unit = { index ->
             if (enabled && index != chosen) {

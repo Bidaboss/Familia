@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.theme.titleFontFamily
 import fr.familia.app.core.ui.BackButton
 import fr.familia.app.core.ui.form.StickyActionBar
@@ -219,7 +220,7 @@ internal fun TripSearchField(label: String, value: String, onValueChange: (Strin
         value = value,
         onValueChange = onValueChange,
         singleLine = true,
-        textStyle = TextStyle(fontSize = FamSize.Body, color = TripPathColors.Ink),
+        textStyle = TextStyle(fontSize = FamSize.Body, color = TripPathColors.Ink).inRunningFont(),
         cursorBrush = SolidColor(TripPathColors.Ink),
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Search),
         modifier = modifier.fillMaxWidth().semantics { contentDescription = label },

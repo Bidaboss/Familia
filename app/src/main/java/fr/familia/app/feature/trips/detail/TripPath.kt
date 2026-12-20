@@ -1,6 +1,7 @@
 package fr.familia.app.feature.trips.detail
 
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.feature.trips.step.placeName
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -136,8 +137,8 @@ fun TripPathIllustration(
     val measurer = rememberTextMeasurer()
     val chosenIndex = days.indexOf(chosen).coerceAtLeast(0)
     val shown = TripDays.window(days.size, chosenIndex)
-    val numberStyle = TextStyle(color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
-    val labelStyle = TextStyle(color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
+    val numberStyle = TextStyle(color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold).inRunningFont()
+    val labelStyle = TextStyle(color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold).inRunningFont()
     Canvas(modifier.fillMaxWidth().height(300.dp).clearAndSetSemantics { }) {
         val sx = size.width / 390f
         val sy = size.height / 420f

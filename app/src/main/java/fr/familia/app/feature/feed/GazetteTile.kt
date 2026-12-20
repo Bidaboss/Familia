@@ -74,6 +74,8 @@ import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamGazetteShapes
 import fr.familia.app.core.theme.FamPastels
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inRunningFont
+import fr.familia.app.core.theme.inTitleFont
 import fr.familia.app.core.ui.FamiliaPicto
 import fr.familia.app.core.ui.LocalMemberPhotos
 import fr.familia.app.core.ui.Picto
@@ -245,7 +247,7 @@ fun GazetteMemberBand(
             Column(Modifier.weight(1f).padding(vertical = 6.dp)) {
                 Text(
                     name,
-                    style = TextStyle(fontSize = FamSize.Text, lineHeight = 19.sp, fontWeight = FontWeight.Black),
+                    style = TextStyle(fontSize = FamSize.Text, lineHeight = 19.sp, fontWeight = FontWeight.Black).inRunningFont(),
                     color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
@@ -253,7 +255,7 @@ fun GazetteMemberBand(
                 // 14 sp and not the 13 of the maquette: no text of the app under 14 sp (AUDIT-9, DesignLocksTest).
                 Text(
                     subtitle,
-                    style = TextStyle(fontSize = FamSize.Note, lineHeight = 17.5.sp, fontWeight = FontWeight.Bold),
+                    style = TextStyle(fontSize = FamSize.Note, lineHeight = 17.5.sp, fontWeight = FontWeight.Bold).inRunningFont(),
                     color = Color.White.copy(alpha = 0.95f),
                 )
             }
@@ -308,7 +310,7 @@ private fun BandPicto(emoji: String) {
 @Composable
 fun GazetteLightBand(title: String, label: String?, emoji: String, band: GazetteBand) {
     val big = gazetteBigFont()
-    val titleStyle = TextStyle(fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow)
+    val titleStyle = TextStyle(fontSize = 19.sp, lineHeight = 23.sp, fontWeight = FontWeight.Black, shadow = BandShadow).inTitleFont()
     if (big) {
         Column(
             Modifier
@@ -403,7 +405,7 @@ fun GazetteAvatar(member: Member?, name: String, size: Dp = 58.dp, rim: Dp = 3.d
             fontSize = initial,
             fontWeight = FontWeight.Black,
             // The initial stays inside its round, whatever the font.
-            style = TextStyle(lineHeight = initial),
+            style = TextStyle(lineHeight = initial).inRunningFont(),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

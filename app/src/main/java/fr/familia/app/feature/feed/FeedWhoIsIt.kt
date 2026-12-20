@@ -42,6 +42,7 @@ import fr.familia.app.core.data.gazetteThreadId
 import fr.familia.app.core.model.WhoIsItPost
 import fr.familia.app.core.model.whoIsItDaysLeft
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inTitleFont
 import fr.familia.app.core.ui.LocalIsOwner
 import fr.familia.app.core.ui.formatTime
 import kotlinx.coroutines.delay
@@ -161,7 +162,7 @@ class WhoIsItFeedCard(val post: WhoIsItPost) : FeedCard {
                             fontSize = 64.sp,
                             fontWeight = FontWeight.Black,
                             shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.30f), androidx.compose.ui.geometry.Offset(0f, 2f), 8f),
-                        ),
+                        ).inTitleFont(),
                         modifier = Modifier.align(Alignment.Center).clearAndSetSemantics { },
                     )
                 }

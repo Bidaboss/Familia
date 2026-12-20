@@ -33,6 +33,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -64,6 +65,8 @@ import fr.familia.app.core.data.GazetteReactions
 import fr.familia.app.core.theme.Fam
 import fr.familia.app.core.theme.FamSize
 import fr.familia.app.core.theme.LocalSpecialLook
+import fr.familia.app.core.theme.inLabelFont
+import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.ui.ClaySpacing
 import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.animationsOff
@@ -110,7 +113,9 @@ private val FootPadding = 6.dp
 private val FootIconGap = 6.dp
 
 /** 15 sp extra-bold (rule 3). */
-private val FootWord = TextStyle(fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold)
+private val FootWord: TextStyle
+    @Composable @ReadOnlyComposable
+    get() = TextStyle(fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold).inLabelFont()
 
 /**
  * Words or icons alone, for the whole phone (rule « mots ou icônes »): « 💬 Commenter » measured at
@@ -172,7 +177,7 @@ private fun FootSummary(state: FootState, iconsOnly: Boolean, ink: Color, onWho:
     val closed = state.comments == FootComments.Closed
     val comments = state.comments == FootComments.Open && state.commentCount > 0
     if (state.reactionCount == 0 && !comments && !closed) return
-    val style = TextStyle(fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = ink)
+    val style = TextStyle(fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold, color = ink).inRunningFont()
     val whoTitle = stringResource(R.string.feed_who_reacted_title)
     val reactionsSpoken = pluralStringResource(R.plurals.feed_reactors_count, state.reactionCount, state.reactionCount)
     val commentsWord = pluralStringResource(R.plurals.feed_social_comments, state.commentCount, state.commentCount)

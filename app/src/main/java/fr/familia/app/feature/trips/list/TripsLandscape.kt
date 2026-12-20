@@ -24,6 +24,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import fr.familia.app.core.model.TripLandscape
 import fr.familia.app.core.theme.FamSize
+import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.feature.trips.detail.TripPathColors
 import fr.familia.app.feature.trips.detail.drawLandscape
 import fr.familia.app.feature.trips.detail.palette
@@ -49,9 +50,9 @@ sealed interface LandscapeGoal {
 fun TripsLandscape(goal: LandscapeGoal, todayLabel: String, modifier: Modifier = Modifier, landscape: TripLandscape = TripLandscape.Dunes) {
     val palette = landscape.palette
     val measurer = rememberTextMeasurer()
-    val bubbleStyle = TextStyle(color = TripPathColors.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Bold)
-    val todayStyle = TextStyle(color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold)
-    val numberStyle = TextStyle(color = TripPathColors.Ink, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold)
+    val bubbleStyle = TextStyle(color = TripPathColors.Ink, fontSize = FamSize.Text, fontWeight = FontWeight.Bold).inRunningFont()
+    val todayStyle = TextStyle(color = Color.White, fontSize = FamSize.Note, fontWeight = FontWeight.Bold).inRunningFont()
+    val numberStyle = TextStyle(color = TripPathColors.Ink, fontSize = FamSize.Note, fontWeight = FontWeight.ExtraBold).inRunningFont()
     Canvas(modifier.fillMaxWidth().height(330.dp).clearAndSetSemantics { }) {
         val sx = size.width / 390f
         val sy = size.height / 420f

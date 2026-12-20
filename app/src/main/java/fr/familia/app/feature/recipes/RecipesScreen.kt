@@ -1,6 +1,7 @@
 package fr.familia.app.feature.recipes
 
 import androidx.compose.foundation.background
+import fr.familia.app.core.theme.inRunningFont
 import fr.familia.app.core.ui.elidedStringResource
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -279,7 +280,7 @@ private fun SearchField(state: RecipesUiState.Ready, onSearch: (String) -> Unit,
                 value = state.query,
                 onValueChange = onSearch,
                 singleLine = true,
-                textStyle = TextStyle(color = GlassColors.Brown, fontWeight = FontWeight.Bold, fontSize = FamSize.Body),
+                textStyle = TextStyle(color = GlassColors.Brown, fontWeight = FontWeight.Bold, fontSize = FamSize.Body).inRunningFont(),
                 cursorBrush = SolidColor(GlassColors.Brown),
                 keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { focus.clearFocus() }),
