@@ -361,8 +361,11 @@ val WIKIMEDIA_WIDTHS = listOf(20, 40, 60, 120, 250, 330, 500, 960, 1280, 1920, 3
 /**
  * The User-Agent of every call to Wikipedia, Wikivoyage and Commons, images included: the policy of
  * Wikimedia refuses the default one of a library (« okhttp/… »). Generic: nothing about the family.
+ * Retour du 20/12 (HTTP 429 on the image of the day): the policy also asks for a contact, without one the
+ * traffic counts as unidentified and gets the lowest limits. The contact is the public repository, as
+ * the server's (THIS_DAY_USER_AGENT in thisDay.ts): no name, no address of a person.
  */
-const val WIKIMEDIA_USER_AGENT = "Familia/1.0 (application familiale Android)"
+const val WIKIMEDIA_USER_AGENT = "Familia/1.0 (https://github.com/Bidaboss/Familia; application familiale Android)"
 
 /** The summary address of a Wikipedia page: spaces become underscores, the rest is encoded. */
 fun photoSummaryUrl(title: String): String =

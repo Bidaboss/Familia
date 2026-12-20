@@ -2,6 +2,7 @@ package fr.familia.app.feature.home
 
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.text.style.TextAlign
+import fr.familia.app.core.ui.ModuleEmoji
 import fr.familia.app.core.ui.form.RsvpChoices
 import fr.familia.app.core.ui.elidedStringResource
 import fr.familia.app.core.model.RsvpStatus
@@ -251,7 +252,7 @@ private fun BannerRow(line: MyDayLine) {
     if (onAnswer != null) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 48.dp)) {
-                Text(line.emoji, fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
+                ModuleEmoji(line.emoji, FamSize.Figure)
                 Column(Modifier.padding(start = 12.dp).weight(1f)) {
                     Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = if (isLargeText()) 4 else 2, overflow = TextOverflow.Ellipsis)
                     line.detail?.let {
@@ -287,7 +288,7 @@ private fun BannerRow(line: MyDayLine) {
     }
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp)) {
-            Text(line.emoji, fontSize = FamSize.Figure, modifier = Modifier.clearAndSetSemantics { })
+            ModuleEmoji(line.emoji, FamSize.Figure)
             Column(Modifier.padding(start = 12.dp).weight(1f)) {
                 Text(line.title, color = BannerBrown, fontSize = FamSize.Text, fontWeight = FontWeight.ExtraBold, maxLines = if (big) 4 else 2, overflow = TextOverflow.Ellipsis)
                 line.detail?.let {
