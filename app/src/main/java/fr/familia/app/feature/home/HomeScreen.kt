@@ -161,6 +161,7 @@ fun HomeRoute(
                     rsvps = container?.rsvpRepository,
                     trips = container?.tripRepository,
                     polls = container?.pollRepository,
+                    bring = container?.bringRepository,
                 )
             }
         },

@@ -81,6 +81,8 @@ export async function comingMembers(db: Firestore, eventId: string, members?: Me
 export async function deleteEventAnswers(db: Firestore, eventId: string): Promise<void> {
   await db.recursiveDelete(db.collection('events').doc(eventId).collection('rsvps'));
   await db.recursiveDelete(db.collection('events').doc(eventId).collection('bring'));
+  // « Non concerné » (19/12): who said the list was not for them.
+  await db.recursiveDelete(db.collection('events').doc(eventId).collection('bringOut'));
   // « À apporter » (récit 155): its card leaves the gazette.
   await db.collection('bringLists').doc(eventId).delete();
   // « On y va ensemble » (récit 52): its cars and requests for a seat.

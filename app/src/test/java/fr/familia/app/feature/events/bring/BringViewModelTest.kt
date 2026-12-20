@@ -71,14 +71,35 @@ class BringViewModelTest {
     }
 
     @Test
-    fun `whoever manages the event frees and deletes any line`() = runTest {
-        val repo = FakeBring(listOf(BringItem("b1", "Le vin", "adult2", "adult2", "Adult2")))
+    fun `whoever manages the event never frees a line someone took, and deletes only a free one`() = runTest {
+        val repo = FakeBring(listOf(BringItem("b1", "Le vin", "adult2", "adult2", "Adult2"), BringItem("b2", "Le pain", "adult2", null, null)))
         val viewModel = BringViewModel(repo, FakeMembers(), "admin1", "e1", canManageEvent = true)
         backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
         viewModel.release("b1")
-        assertNull(repo.items.value.single().takerId)
         viewModel.delete("b1")
-        assertTrue(repo.items.value.isEmpty())
+        assertEquals("adult2", repo.items.value.first().takerId)
+        viewModel.delete("b2")
+        assertEquals(listOf("b1"), repo.items.value.map { it.id })
+    }
+
+    @Test
+    fun `the author of a line « plusieurs possibles » takes nobody off`() = runTest {
+        val repo = FakeBring(listOf(BringItem("b1", "Les boissons", "adult1", null, null, many = true, takerIds = listOf("adult2"))))
+        val viewModel = BringViewModel(repo, FakeMembers(), "adult1", "e1", canManageEvent = true)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        viewModel.leave("b1", forId = "adult2")
+        assertEquals(listOf("adult2"), repo.items.value.single().takerIds)
+    }
+
+    @Test
+    fun `« Non concerné » is said, read back, then taken back`() = runTest {
+        val repo = FakeBring(listOf(BringItem("b1", "Le pain", "adult2", null, null)))
+        val viewModel = BringViewModel(repo, FakeMembers(), "adult1", "e1", canManageEvent = false)
+        backgroundScope.launch(UnconfinedTestDispatcher(testScheduler)) { viewModel.uiState.collect {} }
+        viewModel.setOut(true)
+        assertEquals(setOf("adult1"), viewModel.uiState.value.outIds)
+        viewModel.setOut(false)
+        assertTrue(viewModel.uiState.value.outIds.isEmpty())
     }
 
     @Test

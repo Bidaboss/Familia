@@ -554,9 +554,22 @@ Une chose à apporter à l'événement. Visible dans l'événement une fois le m
 | `takerIds` | liste de `memberId` (30 au plus), avec `many` | Ceux qui l'apportent ; `takerId` et `takerName` restent null. Comptée prise dès le premier |
 | `createdAt`, `updatedAt` | horodatage serveur | |
 
-Droits : tous les membres avec l'appli (enfants compris) lisent, ajoutent une ligne (libre ou prise par eux) et prennent une ligne libre, pour eux ou pour un enfant dont ils répondent (« Pour qui ? », récit 155 : `takerName` est alors le prénom de l'enfant). Une ligne prise se libère par celui qui l'a prise (ou son adulte), l'auteur de la ligne, ou ceux qui gèrent l'événement (« Modifier »). Sur une ligne « plusieurs possibles », chacun s'ajoute ou se retire (lui ou son enfant), un à la fois ; l'auteur et ceux qui gèrent l'événement retirent n'importe qui. La ligne se retire par son auteur ou ceux qui gèrent l'événement. Répondre « Je viens » avant de prendre est une règle de l'écran, pas des règles Firestore.
+Droits : tous les membres avec l'appli (enfants compris) lisent, ajoutent une ligne (libre ou prise par eux) et prennent une ligne libre, pour eux ou pour un enfant dont ils répondent (« Pour qui ? », récit 155 : `takerName` est alors le prénom de l'enfant). Une ligne prise se libère seulement par celui qui l'a prise, ou l'adulte qui répond pour lui (19/12 : « seul un membre ayant sélectionné un article peut le libérer »). Sur une ligne « plusieurs possibles », chacun s'ajoute ou se retire (lui ou son enfant), un à la fois, et personne d'autre ne retire un preneur. La ligne se retire par son auteur ou ceux qui gèrent l'événement (« Modifier »), seulement tant que personne ne l'a prise. Répondre « Je viens » avant de prendre est une règle de l'écran, pas des règles Firestore.
 
 Serveur : le rappel de la veille (`dayBeforeReminder`) ajoute « Tu apportes : … » quand le module est allumé (chacun des preneurs d'une ligne « plusieurs possibles » aussi), et prévient aussi celui qui a pris une ligne sans avoir répondu « Je viens » (pas s'il a dit non). La liste part avec l'événement ; ce qu'un membre retiré avait pris redevient libre, et il quitte les preneurs des lignes « plusieurs possibles » (`releaseBringOf`, index `bring.takerId` et `bring.takerIds` en groupe de collections).
+
+### `events/{eventId}/bringOut/{memberId}` (« Non concerné », 19/12)
+
+Un membre a répondu « Non concerné » à la liste « À apporter » de l'événement. La liste quitte son « Ma journée » (Accueil) et le rappel de J-2 ne le prévient pas ; pour les autres, la liste ne change pas (même compteur « 3 sur 7 pris ») et on lit « Non concernés : … » sous les lignes (jamais quelqu'un qui apporte quand même quelque chose).
+
+| Champ | Type | Description |
+|---|---|---|
+| `saidBy` | `memberId` | Qui l'a dit (le membre, ou l'adulte qui répond pour lui) |
+| `updatedAt` | horodatage serveur | |
+
+Droits : lu par tous les membres ; écrit et retiré (« Annuler ») par le membre ou l'adulte qui répond pour lui. Part avec l'événement.
+
+Accueil : tant que je viens (« Je viens » ou « Peut-être »), qu'il reste une ligne libre, que je n'apporte rien (ni un enfant sans l'appli dont je réponds) et que je n'ai pas dit « Non concerné », la ligne « 🧺 À apporter : … » est dans les choses à répondre de « Ma journée ».
 
 ### `bringLists/{eventId}` (« À apporter » dans la gazette, récit 155)
 
