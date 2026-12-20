@@ -39,16 +39,20 @@ data class AppVersionRow(val member: Member, val seen: AppVersionSeen?, val stat
 /**
  * The lines of « Versions de l'appli » (l'admin, 20/12): every member who may have the app (not a
  * child without it), with the version their phone last wrote. [latestVersionCode] is the version
- * announced in config/app: at or above it, up to date. Never seen means a version from before this
- * list existed, so not up to date either.
+ * announced in config/app: at or above it, up to date. Without one (config/app not read yet, or
+ * empty), the newest version seen in the family stands in, so a phone left behind still shows as
+ * behind (lead test, 20/12): this list decides when the Drive can go. Never seen means a version
+ * from before this list existed, so not up to date either.
  */
 fun appVersionRows(members: List<Member>, seen: List<AppVersionSeen>, latestVersionCode: Long?): List<AppVersionRow> {
     val byMember = seen.associateBy { it.memberId }
-    return members.filter { it.profile != MemberProfile.ChildWithoutApp }.map { member ->
+    val withApp = members.filter { it.profile != MemberProfile.ChildWithoutApp }
+    val reference = latestVersionCode ?: withApp.mapNotNull { byMember[it.id]?.versionCode }.maxOrNull()
+    return withApp.map { member ->
         val mine = byMember[member.id]
         val status = when {
             mine == null -> VersionStatus.Unknown
-            latestVersionCode == null || mine.versionCode >= latestVersionCode -> VersionStatus.UpToDate
+            reference == null || mine.versionCode >= reference -> VersionStatus.UpToDate
             else -> VersionStatus.Behind
         }
         AppVersionRow(member, mine, status)

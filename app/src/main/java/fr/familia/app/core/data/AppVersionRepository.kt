@@ -4,6 +4,7 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import fr.familia.app.core.family.FamilyRoot
 import fr.familia.app.core.usage.meteredListener
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.callbackFlow
@@ -55,3 +56,23 @@ class FirestoreAppVersionRepository(db: FamilyRoot) : AppVersionRepository {
         return AppVersionSeen(doc.id, code, doc.getString("versionName").orEmpty(), doc.getTimestamp("seenAt")?.toInstant())
     }
 }
+
+/** Where a phone writes its version: one family's list, and who the member is in that family. */
+data class VersionTarget(val repository: AppVersionRepository, val memberId: String)
+
+/**
+ * Writes the version in every family of the member (lead test, 20/12): a member of several families
+ * appears in each admin's list, not only in the family open on their phone. A family that refuses
+ * (offline, rules) does not stop the others. Returns how many families took it.
+ */
+suspend fun reportEverywhere(targets: List<VersionTarget>, versionCode: Long, versionName: String): Int =
+    targets.count { target ->
+        try {
+            target.repository.report(target.memberId, versionCode, versionName)
+            true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            false
+        }
+    }
