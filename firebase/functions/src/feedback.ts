@@ -22,7 +22,7 @@ export interface FeedbackData {
 const PREVIEW = 120;
 
 function preview(text: string): string {
-  const line = text.trim().replace(/\s+/g, ' ');
+  const line = text.trim().replace(/[^\S\u00A0]+/g, ' ');
   return line.length > PREVIEW ? `${line.slice(0, PREVIEW - 1)}…` : line;
 }
 

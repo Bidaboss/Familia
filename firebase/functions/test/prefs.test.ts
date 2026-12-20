@@ -206,7 +206,7 @@ describe('my notification settings against the emulator', () => {
     assert.equal(sent.length, 0);
     assert.equal(await sendHeldNotices(db, send, morning), 2);
     assert.equal(sent[0].notice.title, 'Cette nuit dans Familia');
-    assert.match(sent[0].notice.body, /^3 notifications : /);
+    assert.match(sent[0].notice.body, /^3 notifications : /);
     assert.equal(sent[1].notice.channel, 'gifts');
   });
 

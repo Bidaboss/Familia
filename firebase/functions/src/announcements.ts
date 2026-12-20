@@ -29,7 +29,7 @@ const MAX_BODY = 180;
 
 /** The title of the admin, then the message on the phone, cut like the other notices. */
 export function announcementNotice(id: string, a: AnnouncementData): Notice {
-  const line = a.text.replace(/\s+/g, ' ').trim();
+  const line = a.text.replace(/[^\S\u00A0]+/g, ' ').trim();
   const body = line.length <= MAX_BODY ? line : `${line.slice(0, MAX_BODY - 1).trimEnd()}…`;
   return { channel: 'admin', title: a.title.trim(), body, announcementId: id, direct: true };
 }

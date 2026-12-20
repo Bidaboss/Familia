@@ -44,7 +44,7 @@ const PREVIEW_LENGTH = 100;
 
 /** The text on one line, cut at about 100 characters. */
 export function preview(text: string): string {
-  const line = text.replace(/\s+/g, ' ').trim();
+  const line = text.replace(/[^\S\u00A0]+/g, ' ').trim();
   return line.length <= PREVIEW_LENGTH ? line : `${line.slice(0, PREVIEW_LENGTH - 1).trimEnd()}…`;
 }
 
