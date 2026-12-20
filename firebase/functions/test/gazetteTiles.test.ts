@@ -39,7 +39,7 @@ describe('the notice of a tile', () => {
     assert.equal(one?.title, 'Inès a ajouté une recette');
     assert.equal(one?.gazetteThreadId, 'recipe:r1');
     assert.equal(one?.postDigest, true);
-    assert.equal(gazetteDigestNotice('noe', [], tiles)?.body, '2 nouveautés : Inès a ajouté une recette · Nouveau défi du mois');
+    assert.equal(gazetteDigestNotice('noe', [], tiles)?.body, '2 nouveautés : Inès a ajouté une recette · Nouveau défi du mois');
     assert.equal(gazetteDigestNotice('camille', [], tiles), null);
   });
 });
@@ -93,7 +93,7 @@ describe('each tile against the emulator', () => {
     assert.deepEqual(tokens(sent), ['phone-jules', 'phone-noe']);
   });
 
-  test('a recipe and a « Qui est-ce ? »: everyone with the app but the author', async () => {
+  test('a recipe and a « Qui est-ce ? »: everyone with the app but the author', async () => {
     const { sent, send } = fakeSender();
     await announceRecipe(db, send, 'r1', { title: 'Tarte aux pommes', authorId: 'ines', authorName: 'Inès' }, NOON);
     assert.deepEqual(tokens(sent), ['phone-camille', 'phone-jules', 'phone-noe']);
@@ -103,7 +103,7 @@ describe('each tile against the emulator', () => {
     assert.equal(sent.length, 0);
     await announceWhoIsIt(db, send, 'w1', { authorId: 'noe', authorName: 'Noé' }, NOON);
     assert.deepEqual(tokens(sent), ['phone-camille', 'phone-ines', 'phone-jules']);
-    assert.equal(sent[0][1].title, 'Noé lance un « Qui est-ce ? »');
+    assert.equal(sent[0][1].title, 'Noé lance un « Qui est-ce ? »');
     assert.equal(sent[0][1].gazetteThreadId, 'whoisit:w1');
   });
 
@@ -114,7 +114,7 @@ describe('each tile against the emulator', () => {
     // Jules is of another household: the event is not his.
     assert.deepEqual(tokens(sent), ['phone-camille', 'phone-noe']);
     assert.equal(sent[0][1].title, 'Inès a ajouté des photos');
-    assert.equal(sent[0][1].body, 'Album : Raclette');
+    assert.equal(sent[0][1].body, 'Album : Raclette');
     assert.equal(sent[0][1].gazetteThreadId, 'album:events:e1:2026-12-18');
     sent.length = 0;
     await announceEventPhotos(db, send, 'e1', 'noe', NOON);
@@ -124,10 +124,10 @@ describe('each tile against the emulator', () => {
   test('the word of a step: those who read the trip only', async () => {
     const { sent, send } = fakeSender();
     await db.doc('trips/t1').set({ title: 'Lisbonne', readerIds: ['camille', 'jules', 'nina'] });
-    await announceStepWord(db, send, 't1', 's1', { text: 'Quelle vue !', authorId: 'camille', authorName: 'Camille' }, NOON);
+    await announceStepWord(db, send, 't1', 's1', { text: 'Quelle vue !', authorId: 'camille', authorName: 'Camille' }, NOON);
     assert.deepEqual(tokens(sent), ['phone-jules']);
-    assert.equal(sent[0][1].title, 'Lisbonne : le mot de l\'étape');
-    assert.equal(sent[0][1].body, 'Camille : Quelle vue !');
+    assert.equal(sent[0][1].title, 'Lisbonne : le mot de l\'étape');
+    assert.equal(sent[0][1].body, 'Camille : Quelle vue !');
   });
 
   test('the défi and « Notre année »: the whole family, the night waits for 8 h', async () => {
@@ -135,7 +135,7 @@ describe('each tile against the emulator', () => {
     await db.doc('defis/2026-12').set({ title: 'Le mois de Noël', emoji: '🎄', sentence: 'Montrez Noël chez vous.' });
     await announceDefi(db, send, '2026-12', NOON);
     assert.deepEqual(tokens(sent), people.map((id) => `phone-${id}`).sort());
-    assert.equal(sent[0][1].title, 'Nouveau défi du mois : Le mois de Noël 🎄');
+    assert.equal(sent[0][1].title, 'Nouveau défi du mois : Le mois de Noël 🎄');
     sent.length = 0;
     await announceYearTile(db, send, 2026, NOON);
     assert.equal(sent.length, 4);

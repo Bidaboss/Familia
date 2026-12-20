@@ -18,7 +18,7 @@ function share(overrides: Partial<JoinMeData> = {}): JoinMeData {
 describe('text', () => {
   test('it says who and where, then the note', () => {
     const n = joinMeNotice('j1', share({ note: 'Au poste de secours' }));
-    assert.equal(n.title, 'Camille : rejoins-moi');
+    assert.equal(n.title, 'Camille : rejoins-moi');
     assert.equal(n.body, 'Plage des Sables · 1 promenade de la Mer\nAu poste de secours');
     assert.equal(n.channel, 'joinMe');
     assert.equal(n.joinMeId, 'j1');

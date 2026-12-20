@@ -19,7 +19,7 @@ describe('la bienvenue, without the emulator', () => {
   test('it names the newcomer and opens their page', () => {
     const n = welcomeNotice('Noé', 'noe');
     assert.equal(n.title, 'Noé vient d\'arriver');
-    assert.equal(n.body, 'Dis-lui bonjour !');
+    assert.equal(n.body, 'Dis-lui bonjour !');
     assert.equal(n.channel, 'welcome');
     assert.equal(n.welcomeOf, 'noe');
   });
@@ -116,7 +116,7 @@ describe('la bienvenue grouped, without the emulator', () => {
     assert.equal(welcomeGroupNotice(['Inès', 'Noé', 'Sam'], ['ines', 'noe', 'sam']).title, "Inès, Noé et Sam viennent d'arriver");
     const four = welcomeGroupNotice(['Inès', 'Noé', 'Sam', 'Jules'], ['ines', 'noe', 'sam', 'jules']);
     assert.equal(four.title, "Inès et 3 autres viennent d'arriver");
-    assert.equal(four.body, 'Dis-leur bonjour !');
+    assert.equal(four.body, 'Dis-leur bonjour !');
     assert.equal(four.welcomeOf, undefined);
     const one = welcomeGroupNotice(['Noé'], ['noe']);
     assert.equal(one.title, "Noé vient d'arriver");

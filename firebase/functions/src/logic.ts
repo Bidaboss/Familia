@@ -278,12 +278,12 @@ export function reminders(
       const withChildren = children.length > 0 && selfComing ? ` (avec ${joinNames(children)})` : '';
       const items = bringing.get(recipientId) ?? [];
       const lines = [details];
-      if (items.length > 0) lines.push(`Tu apportes : ${items.join(', ')}`);
+      if (items.length > 0) lines.push(`Tu apportes : ${items.join(', ')}`);
       lines.push(...(rides.get(recipientId) ?? []));
       const body = lines.join('\n');
       return {
         recipientId,
-        notice: { channel: 'reminders', title: `Demain : ${event.title}${forChildren}${withChildren}`, body, eventId },
+        notice: { channel: 'reminders', title: `Demain : ${event.title}${forChildren}${withChildren}`, body, eventId },
       };
     });
 }

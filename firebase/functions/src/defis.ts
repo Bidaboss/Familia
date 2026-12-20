@@ -46,18 +46,18 @@ export const DEFI_REMINDER_DAY = 15;
  * Put in defiList once, when the list has never been filled; then it is the admin's.
  */
 export const STARTING_LIST: DefiItem[] = [
-  { title: 'Le mois de Noël', sentence: 'Décorations, traditions, recettes de Noël : montrez Noël chez vous.', emoji: '🎄', color: 'forest', button: 'Partager Noël chez moi', participation: 'photoOrWord' },
+  { title: 'Le mois de Noël', sentence: 'Décorations, traditions, recettes de Noël : montrez Noël chez vous.', emoji: '🎄', color: 'forest', button: 'Partager Noël chez moi', participation: 'photoOrWord' },
   { title: 'Le mois des souhaits', sentence: 'Chacun partage son souhait pour l\'année, en photo ou en quelques mots.', emoji: '🌟', color: 'night', button: 'Partager mon souhait', participation: 'photoOrWord' },
   { title: 'Le mois de la cuisine', sentence: 'Cuisinez une recette d\'un autre foyer, en photo, avec un « merci pour la recette ».', emoji: '🍲', color: 'rust', button: 'Je partage mon plat', participation: 'photoOrWord' },
-  { title: 'Le mois de la nature', sentence: 'Chacun fait comme il le souhaite : une fleur, une balade, un bourgeon.', emoji: '🌱', color: 'teal', button: 'Partager un coin de nature', participation: 'photoOrWord' },
+  { title: 'Le mois de la nature', sentence: 'Chacun fait comme il le souhaite : une fleur, une balade, un bourgeon.', emoji: '🌱', color: 'teal', button: 'Partager un coin de nature', participation: 'photoOrWord' },
   { title: 'Le mois du jeu', sentence: 'Proposez un jeu ou une devinette, les autres répondent en commentaire.', emoji: '🎲', color: 'plum', button: 'Proposer un jeu', participation: 'photoOrWord' },
   { title: 'Le mois de la musique', sentence: 'Partagez une chanson que vous aimez, avec un mot.', emoji: '🎵', color: 'berry', button: 'Partager une chanson', participation: 'photoOrWord' },
   { title: 'Le mois du dehors', sentence: 'Une sortie ou une marche, avec une photo.', emoji: '🥾', color: 'forest', button: 'Partager ma sortie', participation: 'photoOrWord' },
   { title: 'Le mois des vacances', sentence: 'Une photo ou un mot de l\'endroit où vous êtes.', emoji: '🏖️', color: 'ocean', button: 'Partager mes vacances', participation: 'photoOrWord' },
   { title: 'Le mois des vacances, la suite', sentence: 'Une photo ou un mot de l\'endroit où vous êtes.', emoji: '⛱️', color: 'teal', button: 'Partager mes vacances', participation: 'photoOrWord' },
   { title: 'Le mois de la rentrée', sentence: 'Une photo de rentrée.', emoji: '🎒', color: 'night', button: 'Partager ma rentrée', participation: 'photoOrWord' },
-  { title: 'Le mois des couleurs', sentence: 'Feuilles, ciel, arbres d\'automne : une photo quand vous en croisez une belle, plusieurs si vous voulez.', emoji: '🍂', color: 'rust', button: 'Partager une couleur', participation: 'photoOrWord' },
-  { title: 'Le mois du souvenir', sentence: 'Un souvenir partagé : une photo ancienne, un objet, une histoire.', emoji: '📜', color: 'cocoa', button: 'Partager un souvenir', participation: 'photoOrWord' },
+  { title: 'Le mois des couleurs', sentence: 'Feuilles, ciel, arbres d\'automne : une photo quand vous en croisez une belle, plusieurs si vous voulez.', emoji: '🍂', color: 'rust', button: 'Partager une couleur', participation: 'photoOrWord' },
+  { title: 'Le mois du souvenir', sentence: 'Un souvenir partagé : une photo ancienne, un objet, une histoire.', emoji: '📜', color: 'cocoa', button: 'Partager un souvenir', participation: 'photoOrWord' },
 ];
 
 // config/ is shared by every family (familyScope SHARED): each family has its own marker, or the

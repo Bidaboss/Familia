@@ -19,14 +19,14 @@ describe('departures, without the emulator', () => {
     assert.equal(departureDue(step('train', '10:00'), 'morning', '10:30'), false);
   });
 
-  test('« Corse : départ demain », « Vol pour Ajaccio à 8 h 15. »', () => {
+  test('« Corse : départ demain », « Vol pour Ajaccio à 8 h 15. »', () => {
     const eve = departureNotice('t1', { title: 'Corse' }, step('flight', '08:15'), 'eve');
-    assert.equal(eve.title, 'Corse : départ demain');
+    assert.equal(eve.title, 'Corse : départ demain');
     assert.equal(eve.body, 'Vol pour Ajaccio à 8 h 15.');
     assert.equal(eve.tripId, 't1');
     assert.equal(eve.channel, 'trips');
     const morning = departureNotice('t1', { title: 'Corse' }, step('bus', null, 'Calvi'), 'morning');
-    assert.equal(morning.title, "Corse : départ aujourd'hui");
+    assert.equal(morning.title, "Corse : départ aujourd'hui");
     assert.equal(morning.body, 'Bus pour Calvi.');
     assert.ok(departureNotice('t1', { title: 'Corse' }, step('boat', '20:00', 'Bastia'), 'eve').body.startsWith('Bateau pour Bastia à 20'));
   });
@@ -63,10 +63,10 @@ describe('departures against the emulator', () => {
     assert.deepEqual(bodies, []);
     await sendDepartureReminders(db, sender, new Date('2027-07-09T16:00:00Z')); // 18 h
     await sendDepartureReminders(db, sender, new Date('2027-07-09T16:30:00Z')); // 18 h 30: already sent
-    assert.deepEqual(bodies, ['Corse : départ demain | Vol pour Ajaccio à 10 h 15.']);
+    assert.deepEqual(bodies, ['Corse : départ demain | Vol pour Ajaccio à 10 h 15.']);
     bodies.length = 0;
     await sendDepartureReminders(db, sender, new Date('2027-07-10T06:00:00Z')); // 8 h on the day
     await sendDepartureReminders(db, sender, new Date('2027-07-10T06:30:00Z'));
-    assert.deepEqual(bodies, ["Corse : départ aujourd'hui | Vol pour Ajaccio à 10 h 15."]);
+    assert.deepEqual(bodies, ["Corse : départ aujourd'hui | Vol pour Ajaccio à 10 h 15."]);
   });
 });

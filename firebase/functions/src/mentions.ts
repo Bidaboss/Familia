@@ -40,7 +40,7 @@ const NOTE_PREVIEW = 120;
 
 /** The note on one line, cut at [NOTE_PREVIEW] characters. */
 export function notePreview(note: string | null | undefined): string {
-  const line = (note ?? '').replace(/\s+/g, ' ').trim();
+  const line = (note ?? '').replace(/[^\S\u00A0]+/g, ' ').trim();
   return line.length <= NOTE_PREVIEW ? line : `${line.slice(0, NOTE_PREVIEW - 1).trimEnd()}…`;
 }
 

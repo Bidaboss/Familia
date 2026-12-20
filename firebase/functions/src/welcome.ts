@@ -22,7 +22,7 @@ export function isFirstSignIn(before: { uid?: unknown } | undefined, after: { ui
 }
 
 export function welcomeNotice(firstName: string, memberId: string): Notice {
-  return { channel: 'welcome', title: `${firstName} vient d'arriver`, body: 'Dis-lui bonjour !', welcomeOf: memberId };
+  return { channel: 'welcome', title: `${firstName} vient d'arriver`, body: 'Dis-lui bonjour !', welcomeOf: memberId };
 }
 
 /**
@@ -73,7 +73,7 @@ export function welcomeGroupNotice(names: string[], ids: string[]): Notice & { w
   const who = names.length <= 3
     ? `${names.slice(0, -1).join(', ')} et ${names[names.length - 1]}`
     : `${names[0]} et ${names.length - 1} autres`;
-  return { channel: 'welcome', title: `${who} viennent d'arriver`, body: 'Dis-leur bonjour !', welcomeNames: names };
+  return { channel: 'welcome', title: `${who} viennent d'arriver`, body: 'Dis-leur bonjour !', welcomeNames: names };
 }
 
 /**

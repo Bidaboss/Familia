@@ -49,8 +49,8 @@ export function packingMessages(tripId: string, title: string, participantIds: s
     const parts: string[] = [];
     if (own > 0) parts.push(own === 1 ? 'il reste 1 objet dans ta valise' : `il reste ${own} objets dans ta valise`);
     for (const child of children.sort((a, b) => a.localeCompare(b, 'fr'))) parts.push(`la valise de ${child} n'est pas prête`);
-    const body = `${title} : ${parts.join(', ')}.`;
-    return { recipientId, notice: { channel: 'trips', title: 'Demain, on part !', body: body.charAt(0).toUpperCase() + body.slice(1), tripId } };
+    const body = `${title} : ${parts.join(', ')}.`;
+    return { recipientId, notice: { channel: 'trips', title: 'Demain, on part !', body: body.charAt(0).toUpperCase() + body.slice(1), tripId } };
   });
 }
 

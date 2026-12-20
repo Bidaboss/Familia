@@ -291,7 +291,7 @@ export function burstNotices<N extends Filtered & { title: string; body: string;
   // group: it comes first, and the group says that an answer is waiting.
   const asks = shared.filter(asksAnswer);
   const titles = [...new Set([...asks, ...shared.filter((n) => !asksAnswer(n))].map((n) => n.title))].join(' · ');
-  const body = `${asks.length > 0 ? 'Une demande attend ta réponse. ' : ''}${shared.length} notifications : ${titles}`;
+  const body = `${asks.length > 0 ? 'Une demande attend ta réponse. ' : ''}${shared.length} notifications : ${titles}`;
   // With a demand inside, the group is aimed at me too: it rings at night as the demand alone would.
   const one = { channel, title: heading, body: body.length > MAX_BODY ? `${body.slice(0, MAX_BODY - 1)}…` : body, ...(asks.length > 0 ? { direct: true } : {}) } as N;
   return [one, ...surprises];
@@ -358,7 +358,7 @@ export function morningNotices<N extends Filtered & { title: string; body: strin
   return [...byChannel.values()].map((group) => {
     if (group.length === 1) return group[0];
     const titles = [...new Set(group.map((n) => n.title))].join(' · ');
-    const body = `${group.length} notifications : ${titles}`;
+    const body = `${group.length} notifications : ${titles}`;
     return { channel: group[0].channel, title: heading, body: body.length > MAX_BODY ? `${body.slice(0, MAX_BODY - 1)}…` : body } as N;
   });
 }

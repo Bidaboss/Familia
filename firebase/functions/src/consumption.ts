@@ -125,23 +125,23 @@ export function alertNotice(alert: Limit | 'cost', use: DayUse, cost: number, do
   const title = 'Familia approche d\'une limite gratuite';
   switch (alert) {
     case 'reads':
-      return { channel: 'admin', title, body: `Lectures hier : ${number(use.reads)} sur ${number(FREE.reads)} gratuites (${share(use.reads, FREE.reads)}).` };
+      return { channel: 'admin', title, body: `Lectures hier : ${number(use.reads)} sur ${number(FREE.reads)} gratuites (${share(use.reads, FREE.reads)}).` };
     case 'writes':
-      return { channel: 'admin', title, body: `Écritures hier : ${number(use.writes)} sur ${number(FREE.writes)} gratuites (${share(use.writes, FREE.writes)}).` };
+      return { channel: 'admin', title, body: `Écritures hier : ${number(use.writes)} sur ${number(FREE.writes)} gratuites (${share(use.writes, FREE.writes)}).` };
     case 'deletes':
-      return { channel: 'admin', title, body: `Suppressions hier : ${number(use.deletes)} sur ${number(FREE.deletes)} gratuites (${share(use.deletes, FREE.deletes)}).` };
+      return { channel: 'admin', title, body: `Suppressions hier : ${number(use.deletes)} sur ${number(FREE.deletes)} gratuites (${share(use.deletes, FREE.deletes)}).` };
     case 'storage': {
       const bytes = use.storageBytes ?? 0;
-      return { channel: 'admin', title, body: `Taille de la base : ${megabytes(bytes)} sur 1 Go gratuit (${share(bytes, FREE.storage)}).` };
+      return { channel: 'admin', title, body: `Taille de la base : ${megabytes(bytes)} sur 1 Go gratuit (${share(bytes, FREE.storage)}).` };
     }
     case 'photos': {
       const bytes = use.photoBytes ?? 0;
-      return { channel: 'admin', title, body: `Photos gardées : ${gigabytes(bytes)} sur 5 Go gratuits (${share(bytes, FREE.photos)}).` };
+      return { channel: 'admin', title, body: `Photos gardées : ${gigabytes(bytes)} sur 5 Go gratuits (${share(bytes, FREE.photos)}).` };
     }
     case 'downloads':
-      return { channel: 'admin', title, body: `Photos téléchargées ce mois-ci : ${gigabytes(downloads)} sur 100 Go gratuits (${share(downloads, FREE.downloads)}).` };
+      return { channel: 'admin', title, body: `Photos téléchargées ce mois-ci : ${gigabytes(downloads)} sur 100 Go gratuits (${share(downloads, FREE.downloads)}).` };
     case 'cost':
-      return { channel: 'admin', title: 'Familia commence à coûter', body: `Coût estimé du mois : ${euros(cost)}. L'alerte de Google arrive à 1 €.` };
+      return { channel: 'admin', title: 'Familia commence à coûter', body: `Coût estimé du mois : ${euros(cost)}. L'alerte de Google arrive à 1 €.` };
   }
 }
 

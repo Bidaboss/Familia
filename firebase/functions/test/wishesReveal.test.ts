@@ -237,12 +237,12 @@ describe('wishes reveal', () => {
     assert.equal(sent.length, 0);
   });
 
-  test('« Tu l\'as offert ? » asks each holder whose notebook does not say « Offert » yet', async () => {
+  test('« Tu l\'as offert ? » asks each holder whose notebook does not say « Offert » yet', async () => {
     for (const id of ['camille', 'jules']) await db.doc(`members/${id}/devices/token-${id}`).set({});
     await db.doc(`notebooks/camille/entries/${notebookEntryId(LIST, 'book')}`).set({ status: 'given' });
     const { sent, send } = fakeSender();
     await revealWishes(db, send, DAY_AFTER);
-    const asks = sent.filter((s) => s.notice.title === 'Tu l\'as offert ?');
+    const asks = sent.filter((s) => s.notice.title === 'Tu l\'as offert ?');
     // Camille already said « Offert »; Jules, responsible of the joint gift, is asked; never Inès.
     assert.deepEqual(asks.map((s) => s.token), ['token-jules']);
     assert.match(asks[0].notice.body, /Une écharpe/);
@@ -305,7 +305,7 @@ describe('wishes reveal', () => {
     const { sent, send } = fakeSender();
     assert.equal(await thankGivers(db, send, LIST, before, after), 2);
     assert.deepEqual(sent.map((s) => s.token).sort(), ['token-camille', 'token-jules']);
-    assert.equal(sent[0].notice.title, 'Inès te dit merci !');
+    assert.equal(sent[0].notice.title, 'Inès te dit merci !');
     assert.equal(sent[0].notice.body, 'Merci pour « Une écharpe ».');
     // Already thanked: nothing more.
     assert.equal(await thankGivers(db, send, LIST, after, after), 0);

@@ -89,7 +89,7 @@ describe('beginning a story', () => {
     const taleId = await begin('camille', send);
     assert.deepEqual(tokens(sent), ['phone-ines', 'phone-lou', 'phone-noe']);
     assert.equal(sent[0][1].title, 'L\'histoire sans fin commence');
-    assert.equal(sent[0][1].body, 'À toi d\'écrire la suite ?');
+    assert.equal(sent[0][1].body, 'À toi d\'écrire la suite ?');
     assert.equal(sent[0][1].gazetteThreadId, `tale:${taleId}`);
     assert.ok(!JSON.stringify(sent[0][1]).includes('amille'));
     const tale = (await db.doc(`${TALES}/${taleId}`).get()).data();
@@ -197,7 +197,7 @@ describe('writing the next sentence', () => {
     assert.equal(tale?.status, 'revealed');
     assert.equal(tale?.lines.length, 30);
     assert.equal(sent.length, 4);
-    assert.equal(sent[0][1].body, '30 phrases, 4 auteurs. Qui a écrit quoi ?');
+    assert.equal(sent[0][1].body, '30 phrases, 4 auteurs. Qui a écrit quoi ?');
     assert.deepEqual(await write(taleId, 'ines', 'Trop tard.'), { ok: false, reason: 'closed' });
   });
 });
@@ -212,7 +212,7 @@ describe('the reveal', () => {
     assert.deepEqual(await revealTaleNow(db, send, as('camille'), taleId, LATER), { ok: true, taleId });
     assert.deepEqual(tokens(sent), ['phone-camille', 'phone-ines', 'phone-lou', 'phone-noe']);
     assert.equal(sent[0][1].title, 'L\'histoire sans fin est prête');
-    assert.equal(sent[0][1].body, '2 phrases, 2 auteurs. Qui a écrit quoi ?');
+    assert.equal(sent[0][1].body, '2 phrases, 2 auteurs. Qui a écrit quoi ?');
     const tale = (await db.doc(`${TALES}/${taleId}`).get()).data();
     assert.equal(tale?.status, 'revealed');
     assert.equal(tale?.starterId, 'camille');

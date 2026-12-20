@@ -231,7 +231,7 @@ export function offeredNotice(surpriseId: string, byName: string, beneficiaryNam
   return {
     channel: 'gifts',
     title: 'Surprise offerte',
-    body: `${byName} a confirmé : les cadeaux de ${beneficiaryName} sont offerts.`,
+    body: `${byName} a confirmé : les cadeaux de ${beneficiaryName} sont offerts.`,
     surpriseId,
   };
 }
@@ -332,7 +332,7 @@ export async function onSurpriseOffered(db: Firestore, send: Sender, surpriseId:
 export function cancelNotice(surpriseId: string, title: string): Notice {
   return {
     channel: 'gifts',
-    title: `« ${title} » : à confirmer de nouveau`,
+    title: `« ${title} » : à confirmer de nouveau`,
     body: 'L\'administrateur a annulé « C\'est offert ». Confirme-le une fois les cadeaux donnés.',
     surpriseId,
     tag: `surprise-${surpriseId}`,
@@ -420,7 +420,7 @@ export function withdrawNotice(surpriseId: string, title: string, name: string):
 
 export function wishChangedNotice(surpriseId: string, title: string, wishTitle: string, itemId = ''): Notice {
   return {
-    channel: 'gifts', title: `« ${title} »`, body: `Une envie a changé : « ${wishTitle} ».`, surpriseId,
+    channel: 'gifts', title: `« ${title} »`, body: `Une envie a changé : « ${wishTitle} ».`, surpriseId,
     tag: `surprise-${surpriseId}-wish${itemId ? `-${itemId}` : ''}`,
   };
 }
@@ -440,7 +440,7 @@ async function wishNoticeDue(db: Firestore, surpriseId: string, now: Date): Prom
 
 export function dateChangedNotice(surpriseId: string, title: string, date: string): Notice {
   const [y, m, d] = date.split('-');
-  return { channel: 'gifts', title: `« ${title} »`, body: `Nouvelle date : le ${d}/${m}/${y}.`, surpriseId, tag: `surprise-${surpriseId}-date` };
+  return { channel: 'gifts', title: `« ${title} »`, body: `Nouvelle date : le ${d}/${m}/${y}.`, surpriseId, tag: `surprise-${surpriseId}-date` };
 }
 
 async function tellOthers(db: Firestore, send: Sender, surprise: DocumentSnapshot, skip: string[], notice: Notice): Promise<number> {
@@ -531,7 +531,7 @@ export function reminderKind(daysLeft: number): ReminderKind | null {
 /** The text stays neutral: the lock screen of a shared phone shows no gift (audit 2.2, PRIVATE_CHANNELS). */
 export function surpriseReminderNotice(surpriseId: string, title: string, daysLeft: number): Notice {
   if (daysLeft <= 0) {
-    return { channel: 'gifts', title: `« ${title} » : c'est le jour J`, body: 'Une fois les cadeaux donnés, confirme « C\'est offert ».', surpriseId, tag: `surprise-${surpriseId}` };
+    return { channel: 'gifts', title: `« ${title} » : c'est le jour J`, body: 'Une fois les cadeaux donnés, confirme « C\'est offert ».', surpriseId, tag: `surprise-${surpriseId}` };
   }
   const when = daysLeft === 1 ? 'demain' : `dans ${daysLeft} jours`;
   return {

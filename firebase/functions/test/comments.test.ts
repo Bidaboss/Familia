@@ -24,9 +24,9 @@ describe('text', () => {
   });
 
   test('a member named « @Prénom » is told directly, with the event', () => {
-    const n = commentMentionNotice('e1', 'Pique-nique', comment({ text: '@Noé tu prends le pain ?' }));
+    const n = commentMentionNotice('e1', 'Pique-nique', comment({ text: '@Noé tu prends le pain ?' }));
     assert.equal(n.title, 'Inès t\'a nommé dans un commentaire');
-    assert.equal(n.body, '« Pique-nique » : @Noé tu prends le pain ?');
+    assert.equal(n.body, '« Pique-nique » : @Noé tu prends le pain ?');
     assert.equal(n.direct, true);
     assert.equal(n.eventId, 'e1');
   });

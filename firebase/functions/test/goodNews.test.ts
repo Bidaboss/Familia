@@ -40,7 +40,7 @@ describe('who is told what', () => {
   test('a good news for a child names the child', () => {
     const [message] = goodNewsMessages('n1', news({ forMemberId: 'lou', authorId: 'ines', authorName: 'Inès' }), members, none);
     assert.equal(message.notice.title, 'Actualité pour Lou');
-    assert.equal(message.notice.body, 'Inès : Premier tour de vélo sans roulettes');
+    assert.equal(message.notice.body, 'Inès : Premier tour de vélo sans roulettes');
   });
 
   test('those who turned the good news off are not told', () => {

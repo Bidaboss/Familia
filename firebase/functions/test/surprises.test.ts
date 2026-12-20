@@ -238,7 +238,7 @@ describe('functions', () => {
     assert.equal((await db.doc(`notebooks/ines/entries/${surpriseEntryId('s1', 'wish-i1')}`).get()).get('status'), 'given');
     // Jade only: not Inès who confirmed, not Hugo who declined, never Camille.
     assert.deepEqual(sent.map((s) => s.token), ['token-jade']);
-    assert.match(sent[0].notice.body, /Inès a confirmé : les cadeaux de Camille sont offerts/);
+    assert.match(sent[0].notice.body, /Inès a confirmé : les cadeaux de Camille sont offerts/);
   });
 
   test('« Annuler C\'est offert » by the admin: everything back as it was, once, the members told', async () => {
@@ -325,7 +325,7 @@ describe('functions', () => {
     assert.equal(await onWishChangedForSurprises(db, send, 'wishes-camille', 'i1', wish, { ...wish, title: 'Un grand livre', price: 30 }), 2);
     const p = await db.doc('surprises/s1/proposals/wish-i1').get();
     assert.deepEqual([p.get('title'), p.get('price')], ['Un grand livre', 30]);
-    assert.match(sent[0].notice.body, /Une envie a changé : « Un grand livre »/);
+    assert.match(sent[0].notice.body, /Une envie a changé : « Un grand livre »/);
     assert.equal(sent[0].notice.tag, 'surprise-s1-wish-i1');
     // A second edit within 10 minutes: the proposal follows, nobody is rung again.
     sent.length = 0;

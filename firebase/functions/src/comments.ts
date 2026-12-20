@@ -20,7 +20,7 @@ const PREVIEW = 120;
 
 /** « Camille a commenté « Pique-nique » » and the start of the text. */
 export function commentNotice(eventId: string, eventTitle: string, comment: CommentData): Notice {
-  const text = comment.text.trim().replace(/\s+/g, ' ');
+  const text = comment.text.trim().replace(/[^\S\u00A0]+/g, ' ');
   const body = text.length > PREVIEW ? `${text.slice(0, PREVIEW - 1)}…` : text;
   return { channel: 'comments', title: `${comment.authorName} a commenté « ${eventTitle} »`, body, eventId };
 }
@@ -28,7 +28,7 @@ export function commentNotice(eventId: string, eventTitle: string, comment: Comm
 /** « Camille t'a nommé dans un commentaire », with the event and the start of the text, directly. */
 export function commentMentionNotice(eventId: string, eventTitle: string, comment: CommentData): Notice {
   const { body } = commentNotice(eventId, eventTitle, comment);
-  return { channel: 'comments', title: mentionTitle(comment.authorName), body: `« ${eventTitle} » : ${body}`, eventId, direct: true };
+  return { channel: 'comments', title: mentionTitle(comment.authorName), body: `« ${eventTitle} » : ${body}`, eventId, direct: true };
 }
 
 /** Who is told of [comment] on the event [eventId], before the module switch is applied. */

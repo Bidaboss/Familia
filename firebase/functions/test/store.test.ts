@@ -176,9 +176,9 @@ test('at 18 h, those coming tomorrow are reminded, children without the app thro
   assert.deepEqual(
     sent.map((s) => [s.token, s.notice.title]).sort(),
     [
-      ['token-camille', 'Demain : Repas (pour Noé)'],
-      ['token-ines', 'Demain : Repas'],
-      ['token-old', 'Demain : Repas'],
+      ['token-camille', 'Demain : Repas (pour Noé)'],
+      ['token-ines', 'Demain : Repas'],
+      ['token-old', 'Demain : Repas'],
     ],
   );
 });
@@ -202,7 +202,7 @@ test('the reminder says what each one brings', async () => {
   const { sent, send } = fakeSender();
   await sendDayBeforeReminders(db, send, now);
   const ines = sent.find((s) => s.token === 'token-ines');
-  assert.match(ines!.notice.body, /\nTu apportes : Le pain$/);
+  assert.match(ines!.notice.body, /\nTu apportes : Le pain$/);
   assert.doesNotMatch(sent.find((s) => s.token === 'token-camille')!.notice.body, /apportes/);
 });
 
@@ -211,8 +211,8 @@ test('the reminder names a line « plusieurs possibles » to each of its takers 
   await db.doc('events/meal/bring/b2').set(bring('Le pain', 'ines'));
   const { sent, send } = fakeSender();
   await sendDayBeforeReminders(db, send, now);
-  assert.match(sent.find((s) => s.token === 'token-ines')!.notice.body, /\nTu apportes : Le pain, Les boissons$/);
-  assert.match(sent.find((s) => s.token === 'token-camille')!.notice.body, /\nTu apportes : Les boissons$/);
+  assert.match(sent.find((s) => s.token === 'token-ines')!.notice.body, /\nTu apportes : Le pain, Les boissons$/);
+  assert.match(sent.find((s) => s.token === 'token-camille')!.notice.body, /\nTu apportes : Les boissons$/);
 });
 
 test('deleting an event deletes its list; removing a member frees what they took', async () => {

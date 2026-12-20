@@ -44,7 +44,7 @@ const PREVIEW_LENGTH = 100;
 
 /** The text on one line, cut at about 100 characters. */
 export function preview(text: string): string {
-  const line = text.replace(/\s+/g, ' ').trim();
+  const line = text.replace(/[^\S\u00A0]+/g, ' ').trim();
   return line.length <= PREVIEW_LENGTH ? line : `${line.slice(0, PREVIEW_LENGTH - 1).trimEnd()}…`;
 }
 
@@ -75,7 +75,7 @@ export function goodNewsMessages(
   const messages: GoodNewsMessage[] = [];
   if (others.length > 0) {
     const title = forName ? `Actualité pour ${forName}` : `Actualité de ${n.authorName}`;
-    const body = forName ? `${n.authorName} : ${preview(n.text)}` : preview(n.text);
+    const body = forName ? `${n.authorName} : ${preview(n.text)}` : preview(n.text);
     messages.push({ recipientIds: others, notice: { channel: 'goodNews', title, body, goodNewsId: id } });
   }
   if (parents.length > 0) {

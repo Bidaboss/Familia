@@ -139,8 +139,8 @@ describe('the notice of a new list', () => {
     const { sent, send } = fakeSender();
     await sendBringNotices(db, send, NOW);
     assert.deepEqual(sent.map((s) => s.token).sort(), ['token-ines', 'token-lou', 'token-noe']);
-    assert.equal(sent[0].notice.title, 'Raclette du 26 déc. : qui apporte quoi ?');
-    assert.equal(sent[0].notice.body, 'Camille a fait la liste : 2 choses à apporter. Dis ce que tu prends.');
+    assert.equal(sent[0].notice.title, 'Raclette du 26 déc. : qui apporte quoi ?');
+    assert.equal(sent[0].notice.body, 'Camille a fait la liste : 2 choses à apporter. Dis ce que tu prends.');
     assert.equal(sent[0].notice.eventId, 'e1');
     const again = fakeSender();
     await sendBringNotices(db, again.send, new Date(NOW.getTime() + 15 * 60_000));
@@ -163,7 +163,7 @@ describe('the résumé of the organizer', () => {
     const { sent, send } = fakeSender();
     await sendBringNotices(db, send, NOW);
     assert.deepEqual(sent.map((s) => s.token), ['token-camille']);
-    assert.equal(sent[0].notice.title, 'Raclette du 26 déc. : 2 sur 3 pris');
+    assert.equal(sent[0].notice.title, 'Raclette du 26 déc. : 2 sur 3 pris');
     assert.equal(sent[0].notice.body, 'Inès apporte le fromage, Noé une bouteille de crémant. Noé a rajouté « une bouteille de crémant ».');
     const taken = { ...line('Le pain', 1000), takerId: 'noe', takerName: 'Noé' };
     await syncBringList(db, 'e1', bringChanges(line('Le pain', 1000), taken));
@@ -207,7 +207,7 @@ describe('J-2', () => {
     const { sent, send } = fakeSender();
     await sendBringNotices(db, send, J2);
     assert.deepEqual(sent.map((s) => s.token), ['token-lou']);
-    assert.equal(sent[0].notice.title, 'Raclette du 26 déc. : il reste une chose à apporter');
+    assert.equal(sent[0].notice.title, 'Raclette du 26 déc. : il reste une chose à apporter');
     assert.equal(sent[0].notice.body, 'Le pain. Dis ce que tu prends.');
     const list = await db.doc(`${BRING_LISTS}/e1`).get();
     assert.equal((list.get('resurfacedAt') as Timestamp).toMillis(), J2.getTime());

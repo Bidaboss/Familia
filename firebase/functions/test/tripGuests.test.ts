@@ -31,7 +31,7 @@ describe('tripGuests against the emulator', () => {
   const app = initializeApp({ projectId: 'demo-familia' });
   const db = adminFirestore(app);
   after(() => deleteApp(app));
-  const notice: Notice = { channel: 'trips', title: 'Arrivée à Oslo', body: 'Norvège : Lou a signalé son arrivée.', tripId: 't1' };
+  const notice: Notice = { channel: 'trips', title: 'Arrivée à Oslo', body: 'Norvège : Lou a signalé son arrivée.', tripId: 't1' };
 
   beforeEach(async () => {
     for (const c of ['families', 'members', 'familyAccess', 'memberEmails', 'trips']) await db.recursiveDelete(db.collection(c));
