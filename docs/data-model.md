@@ -1676,7 +1676,7 @@ Module `tales`. La famille écrit une histoire une phrase à la fois ; chacun ne
 ### `tales/{taleId}` (lecture : membres ; écriture : serveur seul)
 - En cours : `{ status: 'open', count, last, startedAt, revealAt, updatedAt }` : le nombre de phrases, la dernière phrase sans auteur, la date de dévoilement (9 h à Paris, 7 jours après le jour du lancement).
 - Dévoilée : `status: 'revealed'`, `revealedAt`, `lines: [{ text, authorId, authorName, byId?, byName?, hidden? }]` (`authorId` = pour qui la phrase compte ; `byId` = le parent qui a écrit pour un enfant sans appli ; `hidden: true` = masquée par l'admin principal, sans texte ni auteur), `starterId`, `starterName`, `authorCount`.
-- Remise dans la gazette (158 bis, une fois) : `souvenirAt`, `souvenirById`, `souvenirByName`.
+- Remise dans la gazette (158 bis, une fois) : `souvenirAt`, `souvenirById`, `souvenirByName`. La gazette lit les histoires remises depuis sa fenêtre (`souvenirAt >= since`, tuile verte X, même fil `tale:{id}`) ; le menu de Tout Familia lit les 60 dernières histoires.
 
 ### `tales/{taleId}/mine/{memberId}` (lecture : ce membre seul ; écriture : serveur seul)
 `{ started?, lastAt?, skipped? }` : « Tu l'as lancée », la place de sa dernière phrase, « Pas cette fois » de Ma journée. L'attente se calcule sur le téléphone : il manque `2` phrases si `lastAt == count`, `1` si `lastAt == count - 1`, sinon on peut écrire.

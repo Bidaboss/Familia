@@ -28,8 +28,17 @@ class FirestoreTaleRepository(private val db: FamilyRoot, private val functions:
         awaitClose { registration.remove() }
     }
 
+    override fun observeSouvenirs(since: java.time.Instant): Flow<List<Tale>> = callbackFlow {
+        val registration = db.collection(TALES).whereGreaterThanOrEqualTo("souvenirAt", com.google.firebase.Timestamp(java.util.Date.from(since)))
+            .orderBy("souvenirAt", Query.Direction.DESCENDING)
+            .meteredListener("FirestoreTaleRepository:34") { snapshot, error ->
+                if (error != null) close(error) else if (snapshot != null) trySend(snapshot.documents.mapNotNull { it.toTale() })
+            }
+        awaitClose { registration.remove() }
+    }
+
     override fun observeTale(id: String): Flow<Tale?> = callbackFlow {
-        val registration = tale(id).meteredListener("FirestoreTaleRepository:32") { snapshot, error ->
+        val registration = tale(id).meteredListener("FirestoreTaleRepository:41") { snapshot, error ->
             when {
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(null)
                 error != null -> close(error)
@@ -40,7 +49,7 @@ class FirestoreTaleRepository(private val db: FamilyRoot, private val functions:
     }
 
     override fun observeMine(taleId: String, memberId: String): Flow<TaleMine?> = callbackFlow {
-        val registration = tale(taleId).collection(MINE).document(memberId).meteredListener("FirestoreTaleRepository:43") { snapshot, error ->
+        val registration = tale(taleId).collection(MINE).document(memberId).meteredListener("FirestoreTaleRepository:52") { snapshot, error ->
             when {
                 // « Voir comme »: the admin reads with their own account, never someone else's part.
                 error?.code == FirebaseFirestoreException.Code.PERMISSION_DENIED -> trySend(null)

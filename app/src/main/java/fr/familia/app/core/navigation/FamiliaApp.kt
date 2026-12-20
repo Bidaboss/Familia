@@ -225,6 +225,8 @@ import fr.familia.app.feature.trips.TripsDestination
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
 import fr.familia.app.feature.whoisit.WhoIsItDestination
+import fr.familia.app.feature.tales.TalesDestination
+import fr.familia.app.feature.tales.talesGraph
 import java.time.LocalDate
 
 
@@ -921,6 +923,7 @@ fun FamiliaApp(
                     recipesGraph(navController, container, currentMember)
                     capsulesGraph(navController, container, currentMember)
                     whoIsItGraph(navController, container, currentMember)
+                    talesGraph(navController, container, currentMember, onWriteTale = { postSheet = PostSheetTale })
                     genealogyGraph(navController, container, currentMember)
                     goodNewsGraph(navController, container, currentMember)
                     membersGraph(
@@ -1253,6 +1256,9 @@ private fun allModules(navController: NavHostController): List<AllModule> = buil
     }
     module(ModuleSpec.WhoIsIt) {
         navController.navigate(WhoIsItDestination) { launchSingleTop = true }
+    }
+    module(ModuleSpec.Tales) {
+        navController.navigate(TalesDestination) { launchSingleTop = true }
     }
 }
 

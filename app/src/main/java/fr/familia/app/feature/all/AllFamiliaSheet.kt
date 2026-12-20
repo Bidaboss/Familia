@@ -619,7 +619,16 @@ private fun ModuleRound(module: AllModule, size: Dp, colors: SheetColors, badge:
                 .clip(CircleShape)
                 .background(module.family.round),
         ) {
-            fr.familia.app.core.ui.ModuleEmoji(module.spec.emoji, size = emoji, double = module.spec.double)
+            val icon = module.spec.icon
+            if (icon != null) {
+                androidx.compose.foundation.Image(
+                    androidx.compose.ui.res.painterResource(icon),
+                    contentDescription = null,
+                    modifier = Modifier.size(size * 0.62f),
+                )
+            } else {
+                fr.familia.app.core.ui.ModuleEmoji(module.spec.emoji, size = emoji, double = module.spec.double)
+            }
         }
         if (badge && module.badge > 0) {
             NewsBadge(module.badge, colors, Modifier.align(Alignment.TopEnd).offset(x = 12.dp, y = (-4).dp))
