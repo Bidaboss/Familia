@@ -544,6 +544,14 @@ fun FamiliaApp(
     }
     // The journal of the map of a trip (retour du 01/12) goes to « Plantages » for the admin only.
     SideEffect { MapJournal.enabled = currentMember.isAdmin }
+    // « Versions de l'appli » (l'admin, 20/12): the family's app tells which version it runs, once a
+    // launch. A test APK never does, it is not the family's app.
+    LaunchedEffect(container, currentMember.id) {
+        if (!BuildConfig.FAMILY_RELEASE) return@LaunchedEffect
+        val versions = container?.appVersionRepository ?: return@LaunchedEffect
+        runCatching { versions.report(currentMember.id, BuildConfig.VERSION_CODE.toLong(), BuildConfig.VERSION_NAME) }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }
+    }
     LaunchedEffect(container, currentMember.id) {
         val crashes = container?.crashRepository ?: return@LaunchedEffect
         val store = PendingCrashStore(context.applicationContext)

@@ -729,6 +729,15 @@
     <string name="crashes_test_confirm">Fermer l’appli</string>
     <string name="crashes_action_failed">Ça n’a pas marché. Vérifie ta connexion et réessaie.</string>
     <string name="feedback_share_chooser">Envoyer la demande et sa capture avec</string>
+    <string name="app_versions_title">Versions de l’appli</string>
+    <string name="app_versions_all_up_to_date">Tout le monde a la dernière version.</string>
+    <plurals name="app_versions_behind">
+        <item quantity="one">%1$d personne n’est pas encore à jour.</item>
+        <item quantity="many">%1$d personnes ne sont pas encore à jour.</item>
+        <item quantity="other">%1$d personnes ne sont pas encore à jour.</item>
+    </plurals>
+    <string name="app_versions_line">Version %1$s · ouverte le %2$s</string>
+    <string name="app_versions_unknown">Ancienne version, pas encore mise à jour</string>
     <string name="share_app_title">Partager Familia</string>
     <string name="share_app_help">Envoie le lien d’installation à toute la famille, par WhatsApp ou SMS.</string>
     <string name="share_app_card_title">La famille a son appli</string>

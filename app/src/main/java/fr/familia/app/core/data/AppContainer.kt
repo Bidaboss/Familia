@@ -231,6 +231,9 @@ interface AppContainer {
     /** « Plantages » (récit 6 sexies, rév. 220). Null in the fakes of the tests. */
     val crashRepository: CrashRepository? get() = null
 
+    /** « Versions de l'appli » (l'admin, 20/12). Null in the fakes of the tests. */
+    val appVersionRepository: AppVersionRepository? get() = null
+
     /** « Envoyer une notification » (récit 69). Null in the fakes of the tests. */
     val announcementRepository: AnnouncementRepository? get() = null
     val joinMeRepository: JoinMeRepository?
@@ -462,6 +465,7 @@ class FirebaseAppContainer(
     /** « Une idée ? Un souci ? » (PRD, récit 6 sexies). */
     override val feedbackRepository: FeedbackRepository? by lazy { familyRoot?.let { FirestoreFeedbackRepository(it, photoStorage) } }
     override val crashRepository: CrashRepository? by lazy { familyRoot?.let { FirestoreCrashRepository(it) } }
+    override val appVersionRepository: AppVersionRepository? by lazy { familyRoot?.let { FirestoreAppVersionRepository(it) } }
 
     /** Annonces de l'admin (PRD, récit 69). */
     override val announcementRepository: AnnouncementRepository? by lazy { familyRoot?.let { FirestoreAnnouncementRepository(it) } }
