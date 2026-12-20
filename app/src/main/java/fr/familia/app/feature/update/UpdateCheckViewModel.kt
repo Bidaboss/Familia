@@ -25,7 +25,7 @@ sealed interface UpdateCheckUiState {
 class UpdateCheckViewModel(
     private val config: AppConfigRepository?,
     private val installedVersionCode: Int,
-    private val downloadUrl: String,
+    private val familyRelease: Boolean,
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow<UpdateCheckUiState>(UpdateCheckUiState.Checking)
@@ -43,7 +43,7 @@ class UpdateCheckViewModel(
                 val latest = withTimeoutOrNull(TIMEOUT_MS) { repo.fetchAppConfig() }
                 when {
                     latest == null -> UpdateCheckUiState.Offline
-                    else -> availableUpdate(latest, installedVersionCode, downloadUrl)
+                    else -> availableUpdate(latest, installedVersionCode, familyRelease)
                         ?.let { UpdateCheckUiState.Available(it) }
                         ?: UpdateCheckUiState.UpToDate
                 }

@@ -2,7 +2,6 @@ package fr.familia.app.feature.update
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -16,20 +15,19 @@ fun UpdateCheckRoute(container: AppContainer?, onBack: () -> Unit) {
     val viewModel: UpdateCheckViewModel = viewModel(
         factory = viewModelFactory {
             initializer {
-                UpdateCheckViewModel(container?.appConfigRepository, BuildConfig.VERSION_CODE, BuildConfig.DOWNLOAD_URL)
+                UpdateCheckViewModel(container?.appConfigRepository, BuildConfig.VERSION_CODE, BuildConfig.FAMILY_RELEASE)
             }
         },
     )
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     val updater = LocalInAppUpdater.current
-    val context = LocalContext.current
     UpdateCheckScreen(
         state = state,
         installedVersion = BuildConfig.VERSION_NAME,
         onCheck = viewModel::check,
-        onUpdate = { url ->
+        onUpdate = {
             val update = (state as? UpdateCheckUiState.Available)?.update
-            if (updater != null && update != null) updater.start(update) else openDownload(context, url)
+            if (updater != null && update != null) updater.start(update)
         },
         onBack = onBack,
     )

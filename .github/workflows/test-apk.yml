@@ -3,10 +3,9 @@ name: APK de test
 # Run by hand from the Actions tab ("Run workflow"), from any branch: main, or the branch of a pull
 # request to try it before it is merged (docs/apk-de-test.md). It builds « Familia Test », the
 # release build installed NEXT TO the family's Familia (fr.familia.app.test, signed with the test
-# key). It never touches the family: no release key, no change to config/app, and never the Drive
-# folder of the family (FAMILIA_DOWNLOAD_URL is not given to it). The APK goes to the artifact
-# « familia-test-apk », and to the separate Drive folder FAMILIA_TEST_DOWNLOAD_URL if that secret
-# exists. Same Firebase project as Familia (DEV-1): what is done in Familia Test is real.
+# key). It never touches the family: no release key, no change to config/app, nothing in Firebase
+# Storage. The APK goes to the artifact « familia-test-apk » only (no more Drive folder of the
+# tests since CADRAGE-1, 20/12). Same Firebase project as Familia (DEV-1): what is done in Familia Test is real.
 on:
   workflow_dispatch:
 
@@ -81,7 +80,7 @@ jobs:
           echo "$FAMILIA_TEST_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/familia-test.jks"
           echo "FAMILIA_TEST_KEYSTORE_PATH=$RUNNER_TEMP/familia-test.jks" >> "$GITHUB_ENV"
 
-      # No FAMILIA_DOWNLOAD_URL and no MAPBOX_PUBLIC_TOKEN: the artifact can be downloaded by anyone
+      # No -PfamiliaRelease and no MAPBOX_PUBLIC_TOKEN: the artifact can be downloaded by anyone
       # signed in to GitHub (public repository, audit 2.4), like the test APKs of the pull requests.
       - name: Build Familia Test
         env:
@@ -135,43 +134,3 @@ jobs:
           name: familia-test-apk
           path: out/*.apk
           retention-days: 3
-
-      # Optional: the separate Drive folder « Familia Test » (docs/apk-de-test.md), easier to open from
-      # the phone than a GitHub artifact. Never the family's folder.
-      - name: Check the Drive folder of the tests
-        id: drive
-        env:
-          FAMILIA_TEST_DOWNLOAD_URL: ${{ secrets.FAMILIA_TEST_DOWNLOAD_URL }}
-          FAMILIA_DOWNLOAD_URL: ${{ secrets.FAMILIA_DOWNLOAD_URL }}
-        run: |
-          test_folder=$(printf '%s' "$FAMILIA_TEST_DOWNLOAD_URL" | grep -oP 'drive/folders/\K[A-Za-z0-9_-]+' || true)
-          family_folder=$(printf '%s' "$FAMILIA_DOWNLOAD_URL" | grep -oP 'drive/folders/\K[A-Za-z0-9_-]+' || true)
-          if [ -z "$test_folder" ]; then
-            echo "Pas de secret FAMILIA_TEST_DOWNLOAD_URL : l'APK reste dans l'artefact (docs/apk-de-test.md)."
-            echo "- Pas de dossier Drive de test : télécharge l'artefact (docs/apk-de-test.md pour en ajouter un)." >> "$GITHUB_STEP_SUMMARY"
-            echo "deposit=false" >> "$GITHUB_OUTPUT"
-          elif [ "$test_folder" = "$family_folder" ]; then
-            echo "::error::FAMILIA_TEST_DOWNLOAD_URL est le dossier Drive de la famille. Donne-lui un dossier à part (docs/apk-de-test.md)."
-            exit 1
-          else
-            echo "deposit=true" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: actions/setup-node@v4
-        if: ${{ steps.drive.outputs.deposit == 'true' }}
-        with:
-          node-version: "22"
-
-      - name: Put the APK in the Drive folder of the tests
-        if: ${{ steps.drive.outputs.deposit == 'true' }}
-        env:
-          FIREBASE_SECRET_ACCOUNT: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
-          FAMILIA_TEST_DOWNLOAD_URL: ${{ secrets.FAMILIA_TEST_DOWNLOAD_URL }}
-        run: |
-          key="$RUNNER_TEMP/firebase-key.json"
-          trap 'rm -f "$key"' EXIT
-          printf '%s' "$FIREBASE_SECRET_ACCOUNT" > "$key"
-          FOLDER_ID=$(printf '%s' "$FAMILIA_TEST_DOWNLOAD_URL" | grep -oP 'drive/folders/\K[A-Za-z0-9_-]+')
-          FOLDER_ID="$FOLDER_ID" GOOGLE_APPLICATION_CREDENTIALS="$key" \
-            node scripts/deposit-test-apk.mjs
-          echo "- Déposé dans le dossier Drive « Familia Test » sous le nom \`$APK_FILE\`." >> "$GITHUB_STEP_SUMMARY"

@@ -141,7 +141,7 @@ class MainScreensAccessibilityTest {
 
     @Test
     fun `my photo with the yellow dot of a new version`() = compose.checkAccessibility {
-        CompositionLocalProvider(LocalUpdateOffer provides AppUpdate("1.0.12", "https://drive.google.com/drive/folders/x")) {
+        CompositionLocalProvider(LocalUpdateOffer provides AppUpdate("1.0.12")) {
             AccountButton(me) {}
         }
     }

@@ -15,6 +15,8 @@ import fr.familia.app.BuildConfig
 import fr.familia.app.R
 import fr.familia.app.core.data.AppContainer
 import fr.familia.app.core.model.Member
+import fr.familia.app.core.share.installedApkUri
+import fr.familia.app.core.share.sendWithApk
 import fr.familia.app.core.ui.Confirmation
 
 /**
@@ -52,12 +54,12 @@ fun MemberEditRoute(
     )
 }
 
-/** Opens the Android share sheet (WhatsApp, SMS…) with the invitation text. */
+/**
+ * Opens the Android share sheet (WhatsApp, mail…) with the invitation and the file of the app itself
+ * (CADRAGE-1: no more Drive link). Only the family's app attaches its file: a test APK never does.
+ */
 internal fun shareInvitation(context: Context, firstName: String, email: String) {
-    val link = BuildConfig.DOWNLOAD_URL
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, context.getString(R.string.invite_message, firstName, link, email))
-    }
+    val apk = if (BuildConfig.FAMILY_RELEASE) installedApkUri(context) else null
+    val send = sendWithApk(context.getString(R.string.invite_message, firstName, email), apk)
     context.startActivity(Intent.createChooser(send, context.getString(R.string.invite_chooser)))
 }

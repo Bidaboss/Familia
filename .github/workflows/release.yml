@@ -1,7 +1,7 @@
 name: APK de publication
 
 # Run by hand from the Actions tab ("Run workflow"), from main (docs/mise-a-jour.md). It numbers
-# the version by itself, builds and signs the APK, replaces the APK of the family's Drive folder,
+# the version by itself, builds and signs the APK, puts it in Firebase Storage (releases/, CADRAGE-1),
 # then announces the version in config/app: everyone sees « Nouvelle version disponible ».
 # Only this workflow sees the release key; pull requests never do.
 on:
@@ -59,10 +59,9 @@ jobs:
           FAMILIA_KEY_ALIAS: ${{ secrets.FAMILIA_KEY_ALIAS }}
           FAMILIA_KEY_PASSWORD: ${{ secrets.FAMILIA_KEY_PASSWORD }}
           FIREBASE_SECRET_ACCOUNT: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
-          FAMILIA_DOWNLOAD_URL: ${{ secrets.FAMILIA_DOWNLOAD_URL }}
         run: |
           missing=0
-          for name in FAMILIA_KEYSTORE_BASE64 FAMILIA_KEYSTORE_PASSWORD FAMILIA_KEY_ALIAS FAMILIA_KEY_PASSWORD FIREBASE_SECRET_ACCOUNT FAMILIA_DOWNLOAD_URL; do
+          for name in FAMILIA_KEYSTORE_BASE64 FAMILIA_KEYSTORE_PASSWORD FAMILIA_KEY_ALIAS FAMILIA_KEY_PASSWORD FIREBASE_SECRET_ACCOUNT; do
             if [ -z "${!name}" ]; then
               echo "::error::Le secret GitHub $name manque (Settings, Secrets and variables, Actions)."
               missing=1
@@ -93,10 +92,9 @@ jobs:
           FAMILIA_KEYSTORE_PASSWORD: ${{ secrets.FAMILIA_KEYSTORE_PASSWORD }}
           FAMILIA_KEY_ALIAS: ${{ secrets.FAMILIA_KEY_ALIAS }}
           FAMILIA_KEY_PASSWORD: ${{ secrets.FAMILIA_KEY_PASSWORD }}
-          FAMILIA_DOWNLOAD_URL: ${{ secrets.FAMILIA_DOWNLOAD_URL }}
           # Optional: the public token (pk.) of the street map. Without it the drawn map stays.
           MAPBOX_PUBLIC_TOKEN: ${{ secrets.MAPBOX_PUBLIC_TOKEN }}
-        run: ./gradlew --no-daemon assembleRelease -PfamiliaVersionCode="$VERSION_CODE" -PfamiliaVersionName="$FAMILIA_VERSION_NAME"
+        run: ./gradlew --no-daemon assembleRelease -PfamiliaRelease=true -PfamiliaVersionCode="$VERSION_CODE" -PfamiliaVersionName="$FAMILIA_VERSION_NAME"
 
       - name: Check the signature and name the file
         run: |
@@ -119,7 +117,7 @@ jobs:
             echo '```'
             grep -E "SHA-256|SHA-1" signature.txt
             echo '```'
-            echo "L'APK est rangé dans le stockage Firebase, déposé dans le dossier Drive et annoncé à la famille (étape « Publish to the family »)."
+            echo "L'APK est rangé dans le stockage Firebase et annoncé à la famille (étape « Publish to the family »)."
             echo "Il reste aussi téléchargeable 24 h dans l'artefact **familia-apk** ci-dessous."
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -132,7 +130,7 @@ jobs:
         with:
           name: familia-apk
           path: out/*.apk
-          # Public repository (audit 2.4): the APK lives in the Drive folder; this copy lasts a day.
+          # Public repository (audit 2.4): the APK lives in Firebase Storage; this copy lasts a day.
           retention-days: 1
 
       - uses: actions/setup-node@v4
@@ -144,19 +142,15 @@ jobs:
       - run: npm ci
         working-directory: firebase/functions
 
-      # The Drive folder comes from the secret FAMILIA_DOWNLOAD_URL, the link built into the app
-      # and the invitation.
       - name: Publish to the family
         working-directory: firebase/functions
         env:
           FIREBASE_SECRET_ACCOUNT: ${{ secrets.FIREBASE_SECRET_ACCOUNT }}
-          FAMILIA_DOWNLOAD_URL: ${{ secrets.FAMILIA_DOWNLOAD_URL }}
           MANDATORY: ${{ inputs.obligatoire && 'true' || 'false' }}
         run: |
           key="$RUNNER_TEMP/firebase-key.json"
           trap 'rm -f "$key"' EXIT
           printf '%s' "$FIREBASE_SECRET_ACCOUNT" > "$key"
-          FOLDER_ID=$(printf '%s' "$FAMILIA_DOWNLOAD_URL" | grep -oP 'drive/folders/\K[A-Za-z0-9_-]+' || true)
           PROJECT_ID=$(node -p "JSON.parse(require('fs').readFileSync('../.firebaserc', 'utf8')).projects.default")
-          FOLDER_ID="$FOLDER_ID" PROJECT_ID="$PROJECT_ID" GOOGLE_APPLICATION_CREDENTIALS="$key" \
+          PROJECT_ID="$PROJECT_ID" GOOGLE_APPLICATION_CREDENTIALS="$key" \
             node scripts/publish-release.mjs

@@ -10,7 +10,7 @@ import java.security.MessageDigest
 class ApkDownloadException(message: String) : Exception(message)
 
 /**
- * Downloads [apk] from [url] (Firebase Storage or the Drive file) to [target] and checks it (PRD, récit 6 quater). The size and the SHA-256 come from
+ * Downloads [apk] from [url] (the Firebase Storage link) to [target] and checks it (PRD, récit 6 quater). The size and the SHA-256 come from
  * config/app, written by the release workflow: a page of warnings from Google, a cut download or
  * any other file is refused. Android then checks the signature again when installing. Blocking:
  * call it off the main thread. [onProgress] gets a value from 0 to 1.

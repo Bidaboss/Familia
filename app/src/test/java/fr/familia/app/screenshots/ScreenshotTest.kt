@@ -542,7 +542,7 @@ class ScreenshotTest {
     @Test
     @Config(qualifiers = "+night")
     fun updateCheckDark() = capture("verifier_mises_a_jour_sombre", darkTheme = true) {
-        updateCheck(UpdateCheckUiState.Available(AppUpdate("0.2.0", "https://example.com")))
+        updateCheck(UpdateCheckUiState.Available(AppUpdate("0.2.0")))
     }
 
     @Test
@@ -752,7 +752,7 @@ class ScreenshotTest {
     /** The yellow dot on my photo and the first line of my account (maquette mise-a-jour v2, B and B bis). */
     @Composable
     private fun UpdateAccountSample() {
-        CompositionLocalProvider(LocalUpdateOffer provides AppUpdate("1.0.12", "https://drive.google.com/drive/folders/x")) {
+        CompositionLocalProvider(LocalUpdateOffer provides AppUpdate("1.0.12")) {
             Surface {
                 Column(Modifier.padding(12.dp)) {
                     AccountButton(sampleMember) {}

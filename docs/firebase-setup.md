@@ -25,7 +25,7 @@ En secours, la même chose à la main dans la console Firestore :
 Il y a deux clés, chacune stable :
 
 - **La clé de test** signe les APK fabriqués par la CI à chaque pull request. Leur nom de package est `fr.familia.app.test` : ils s'installent à côté de l'appli de la famille sans jamais la remplacer.
-- **La clé de publication** signe seulement les APK déposés dans le Drive pour la famille (lot 10).
+- **La clé de publication** signe seulement les APK de la famille, rangés dans le stockage Firebase (lot 10).
 
 Dans Firebase, ajoute une appli Android pour chaque nom de package (`fr.familia.app` et `fr.familia.app.test`), chacune avec l'empreinte SHA-1 de sa clé, sinon la connexion Google échoue.
 
