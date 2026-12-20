@@ -127,7 +127,7 @@ class FicheEditScreenTest {
         show(FicheEdit(draft().copy(nickname = "Titi"), changed = true, phoneValid = true), cancels = cancels, backs = backs)
         compose.onNodeWithText("Enregistrer").assertIsEnabled()
         compose.onNodeWithContentDescription("Retour").performClick()
-        assertEquals(1, count("Quitter sans enregistrer\u202F?"))
+        assertEquals(1, count("Quitter sans enregistrer\u00A0?"))
         compose.onNodeWithText("Quitter sans enregistrer").performClick()
         assertEquals(1, cancels.size)
         assertTrue(backs.isEmpty())
@@ -138,7 +138,7 @@ class FicheEditScreenTest {
         val cancels = mutableListOf<Unit>()
         show(FicheEdit(draft(), changed = false, phoneValid = true), cancels = cancels)
         compose.onNodeWithText("Annuler").performClick()
-        assertEquals(0, count("Quitter sans enregistrer\u202F?"))
+        assertEquals(0, count("Quitter sans enregistrer\u00A0?"))
         assertEquals(1, cancels.size)
     }
 

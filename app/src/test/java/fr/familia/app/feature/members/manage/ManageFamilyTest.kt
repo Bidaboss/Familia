@@ -76,7 +76,7 @@ class ManageFamilyTest {
             }
         }
         compose.onNodeWithText("Retirer un membre").performClick()
-        compose.onNodeWithText("Qui retirer de Familia\u202F?").assertIsDisplayed()
+        compose.onNodeWithText("Qui retirer de Familia\u00A0?").assertIsDisplayed()
         assertEquals(0, compose.onAllNodes(hasText("Camille")).fetchSemanticsNodes().size)
         compose.onNodeWithText("Noe").performClick()
         assertEquals("noe", edited)

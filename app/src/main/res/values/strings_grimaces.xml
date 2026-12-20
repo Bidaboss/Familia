@@ -39,7 +39,7 @@
     <string name="grimaces_none">Aucun visage trouvé sur cette photo. Tu peux poser une grimace à la main, puis la déplacer.</string>
     <string name="grimaces_cleared">Plus aucune grimace sur cette photo.</string>
     <string name="grimaces_no_room">Plus de place : 6 photos au plus avec les copies. Retire une photo dans Publier pour ajouter celle-ci.</string>
-    <string name="grimaces_for_who">Pour qui ?</string>
+    <string name="grimaces_for_who">Pour qui ?</string>
     <string name="grimaces_everyone">Tout le monde</string>
     <string name="grimaces_face">Visage %d</string>
     <string name="grimaces_choose">Choisis une grimace</string>

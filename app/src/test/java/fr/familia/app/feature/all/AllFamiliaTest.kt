@@ -63,10 +63,10 @@ class AllFamiliaTest {
 
     @Test
     fun `« Qui est-ce ? » with its non-breaking hyphen and space is found with plain ones`() {
-        val named = listOf(module("whoIsIt") to "Qui est\u2011ce\u202F?")
+        val named = listOf(module("whoIsIt") to "Qui est\u2011ce\u00A0?")
         assertEquals(listOf("whoIsIt"), filterModules(named, "qui est-ce ?").map { it.key })
         assertEquals(listOf("whoIsIt"), filterModules(named, "est-ce").map { it.key })
-        val joined = listOf(module("whoIsIt") to "Qui est\u2060-\u2060ce\u202F?")
+        val joined = listOf(module("whoIsIt") to "Qui est\u2060-\u2060ce\u00A0?")
         assertEquals(listOf("whoIsIt"), filterModules(joined, "qui est-ce ?").map { it.key })
     }
 

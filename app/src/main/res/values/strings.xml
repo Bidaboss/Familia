@@ -22,7 +22,7 @@
     <string name="planning_empty_body">Les événements de la famille apparaîtront ici. Touche « Ajouter » pour créer le premier.</string>
     <string name="planning_add">Ajouter</string>
     <!-- Récit 75 : le « + Ajouter » du bas du Planning, et la carte des sondages. -->
-    <string name="planning_add_what">Que veux-tu ajouter ?</string>
+    <string name="planning_add_what">Que veux-tu ajouter ?</string>
     <string name="planning_add_event">Un événement</string>
     <string name="planning_add_event_hint">Une date à mettre au Planning</string>
     <string name="planning_add_poll">Un sondage</string>
@@ -44,7 +44,7 @@
     <string name="event_detail_missing_title">Cet événement n’existe plus</string>
     <string name="event_detail_missing_body">Il a sans doute été supprimé.</string>
     <string name="event_detail_back_to_planning">Retour au planning</string>
-    <string name="rsvp_title">Tu viens ?</string>
+    <string name="rsvp_title">Tu viens ?</string>
     <string name="rsvp_me">Toi</string>
     <!-- AUDIT-2 : un bouton d'une notification (Je viens, Peut-être, J'aime) n'a pas pu envoyer -->
     <string name="notification_action_failed">Ta réponse n’est pas partie. Touche ici pour l’ouvrir dans Familia.</string>
@@ -99,9 +99,9 @@
     <string name="event_for_household">Un foyer</string>
     <string name="event_for_me">Moi</string>
     <string name="event_for_child">Un enfant</string>
-    <string name="event_save_failed">L’événement n’est pas enregistré. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
+    <string name="event_save_failed">L’événement n’est pas enregistré. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="event_delete">Supprimer l’événement</string>
-    <string name="event_delete_title">Supprimer « %1$s » ?</string>
+    <string name="event_delete_title">Supprimer « %1$s » ?</string>
     <string name="event_delete_body">Il disparaît du planning de toute la famille.</string>
     <string name="event_delete_confirm">Supprimer</string>
     <string name="event_tile_event">L’événement</string>
@@ -116,7 +116,7 @@
     <string name="form_place_address">Une adresse</string>
     <string name="form_place_which_household">Chez quel foyer</string>
     <string name="form_place_other_label">Le lieu (au parc, au gymnase…)</string>
-    <string name="event_leave_title">Quitter l’événement ?</string>
+    <string name="event_leave_title">Quitter l’événement ?</string>
     <string name="event_leave_body">Les changements de cet événement ne sont pas enregistrés.</string>
     <string name="error_event_title_missing">Écris un titre.</string>
     <string name="error_event_title_too_long">80 caractères au plus.</string>
@@ -177,8 +177,8 @@
     <string name="members_treasure_tree_open">ouvrir l’arbre généalogique</string>
     <string name="members_treasure_capsules">Capsules</string>
     <string name="members_treasure_capsules_open">ouvrir les capsules</string>
-    <string name="members_treasure_who_is_it">Qui est-ce ?</string>
-    <string name="members_treasure_who_is_it_open">ouvrir « Qui est-ce ? »</string>
+    <string name="members_treasure_who_is_it">Qui est-ce ?</string>
+    <string name="members_treasure_who_is_it_open">ouvrir « Qui est-ce ? »</string>
     <string name="home_new_recipe">Nouvelle recette : %1$s</string>
     <string name="administration_error_body">L’appli n’a pas pu lire la famille. Vérifie ta connexion, puis réessaie.</string>
     <string name="administration_not_allowed_title">Réservé à l’admin principal</string>
@@ -195,7 +195,7 @@
     </plurals>
     <string name="administration_household_add">Ajouter un foyer</string>
     <string name="administration_household_delete_action">Supprimer le foyer %1$s</string>
-    <string name="administration_household_delete_title">Supprimer le foyer %1$s ?</string>
+    <string name="administration_household_delete_title">Supprimer le foyer %1$s ?</string>
     <string name="administration_household_delete_body">Il n’a plus de membres. Ses anciens événements restent dans le planning.</string>
     <string name="administration_household_delete_confirm">Supprimer</string>
     <string name="administration_search_hint">Chercher un réglage…</string>
@@ -266,19 +266,19 @@
     <string name="families_add_existing">Ajouter un membre existant à %1$s</string>
     <string name="families_add_existing_none">Tous les membres des autres familles sont déjà dans celle-ci.</string>
     <string name="families_add_existing_parents">Ses parents dans cette famille</string>
-    <string name="families_add_existing_household">Dans quel foyer ?</string>
+    <string name="families_add_existing_household">Dans quel foyer ?</string>
     <string name="families_add_existing_action">Ajouter</string>
     <string name="families_added_existing">%1$s fait maintenant partie de %2$s.</string>
     <string name="families_already_there">Cette personne est déjà dans la famille.</string>
-    <string name="families_open_title">Ouvrir « %1$s » ?</string>
+    <string name="families_open_title">Ouvrir « %1$s » ?</string>
     <string name="families_open_body">L’appli redémarre sur cette famille : sa gazette, ses foyers et ses membres. Tu reviens à l’autre famille d’ici.</string>
     <string name="families_open_action">Ouvrir</string>
     <string name="families_empty">Ta famille actuelle n’a pas encore de nom. Donne-lui un nom, puis crée la nouvelle famille.</string>
     <string name="families_failed">Ça n’a pas marché. Vérifie le réseau et réessaie.</string>
     <string name="families_created">« %1$s » est créée. Ouvre-la pour y ajouter ses foyers et ses membres.</string>
     <string name="families_delete_action">Supprimer</string>
-    <string name="families_delete_title">Supprimer « %1$s » ?</string>
-    <string name="families_delete_body">Seulement si plus personne d’autre que toi n’y est. Elle disparaît de l’appli ; les autres familles ne changent pas.</string>
+    <string name="families_delete_title">Supprimer « %1$s » ?</string>
+    <string name="families_delete_body">Seulement si plus personne d’autre que toi n’y est. Elle disparaît de l’appli ; les autres familles ne changent pas.</string>
     <string name="families_deleted">« %1$s » est supprimée.</string>
     <string name="families_not_empty">Cette famille a encore des membres. Retire-les d’abord depuis Membres, en l’ouvrant.</string>
     <string name="administration_tile_view_as_help">Essayer l’appli d’un autre</string>
@@ -325,7 +325,7 @@
     <string name="trip_countdown_tomorrow">Demain, c’est le départ</string>
     <string name="trip_countdown_today">C’est le jour J</string>
     <string name="trip_countdown_during">Jour %1$d sur %2$d</string>
-    <string name="trip_destination_title">Où allez-vous ?</string>
+    <string name="trip_destination_title">Où allez-vous ?</string>
     <string name="trip_destination_searching">Recherche en cours…</string>
     <string name="trip_destination_none">Aucun lieu trouvé. Essaie un autre nom, ou tape le nom du voyage toi-même.</string>
     <string name="trip_destination_hint">Jusqu’à 5 propositions pendant que tu écris.</string>
@@ -397,7 +397,7 @@
     <string name="voice_play">Écouter</string>
     <string name="voice_stop_playing">Arrêter l’écoute</string>
     <string name="voice_delete">Supprimer la note vocale</string>
-    <string name="voice_delete_confirm">Supprimer cette note vocale ?</string>
+    <string name="voice_delete_confirm">Supprimer cette note vocale ?</string>
     <string name="voice_delete_yes">Supprimer</string>
     <string name="quick_add_quiet">Rangé sous la destination du jour. Les photos sont annoncées une seule fois, toutes ensemble.</string>
     <string name="timeline_photo_add">Ajouter des photos à %1$s</string>
@@ -474,7 +474,7 @@
     <string name="place_article_loading">On cherche des infos sur ce lieu…</string>
     <string name="place_article_more">Lire la suite</string>
     <string name="place_article_source">Source : Wikivoyage · CC BY-SA</string>
-    <string name="place_anecdote_title">Le saviez-vous ?</string>
+    <string name="place_anecdote_title">Le saviez-vous ?</string>
     <string name="place_anecdote_source">Source : Wikipédia · CC BY-SA</string>
     <string name="weather_title">Météo et heure sur place</string>
     <string name="weather_source">Météo : %1$s · CC BY 4.0</string>
@@ -561,7 +561,7 @@
     <string name="genealogy_kin_add">Ajouter un proche sans compte</string>
     <string name="genealogy_kin_edit">Modifier sa fiche</string>
     <string name="genealogy_word_title">Ton mot pour %1$s</string>
-    <string name="genealogy_word_help">Comment l’appelles-tu ? « Mamie », « bonus-maman », un surnom… Toi seul le vois. Laisse vide pour le retirer.</string>
+    <string name="genealogy_word_help">Comment l’appelles-tu ? « Mamie », « bonus-maman », un surnom… Toi seul le vois. Laisse vide pour le retirer.</string>
     <string name="genealogy_word_label">Ton mot</string>
     <string name="genealogy_word_action">Choisir ton mot pour %1$s</string>
     <string name="genealogy_save">Enregistrer</string>
@@ -573,16 +573,16 @@
     <string name="tree_of_life_roots">Nos racines</string>
     <string name="tree_of_life_couple">%1$s et %2$s</string>
     <string name="genealogy_join_members">Relier deux membres</string>
-    <string name="genealogy_join_title">Qui veux-tu relier ?</string>
+    <string name="genealogy_join_title">Qui veux-tu relier ?</string>
     <string name="genealogy_join_next">Suivant</string>
     <string name="genealogy_link_add">Ajouter un lien</string>
     <string name="genealogy_link_title">Relier quelqu’un à %1$s</string>
-    <string name="genealogy_link_who">Qui ?</string>
+    <string name="genealogy_link_who">Qui ?</string>
     <string name="genealogy_link_new_kin">Un proche sans compte, à créer</string>
     <string name="genealogy_link_confirm">Relier</string>
     <string name="genealogy_link_remove">Retirer</string>
     <string name="genealogy_link_remove_described">Retirer le lien %1$s</string>
-    <string name="genealogy_link_remove_title">Retirer le lien entre %1$s et %2$s ?</string>
+    <string name="genealogy_link_remove_title">Retirer le lien entre %1$s et %2$s ?</string>
     <string name="genealogy_link_remove_body">Le lien disparaît de l’arbre pour toute la famille. Tu pourras le refaire.</string>
     <string name="genealogy_relation_parent">Un parent de %1$s</string>
     <string name="genealogy_relation_child">Un enfant de %1$s</string>
@@ -601,7 +601,7 @@
     <string name="genealogy_kin_photo">Photo</string>
     <string name="genealogy_kin_photo_add">Ajouter une photo (facultatif)</string>
     <string name="genealogy_kin_remove">Retirer de l’arbre</string>
-    <string name="genealogy_kin_remove_title">Retirer %1$s de l’arbre ?</string>
+    <string name="genealogy_kin_remove_title">Retirer %1$s de l’arbre ?</string>
     <string name="genealogy_kin_remove_body">Sa fiche, sa photo et ses liens disparaissent de l’arbre pour toute la famille.</string>
     <string name="household_rename_action">Renommer le foyer %1$s</string>
     <string name="household_rename_title">Renommer le foyer</string>
@@ -613,7 +613,7 @@
     <string name="member_parents">Adultes responsables</string>
     <string name="member_parents_help">Ils voient et gèrent ce qui concerne l’enfant. Coche au moins une personne.</string>
     <string name="member_color_hint">Sa couleur, dans le planning et l’arbre</string>
-    <string name="member_tile_who">Qui est-ce ?</string>
+    <string name="member_tile_who">Qui est-ce ?</string>
     <string name="member_tile_household">Son foyer</string>
     <string name="member_locked_fields">Les champs grisés ne peuvent être changés que par l’admin principal.</string>
     <string name="member_color_n">Couleur %1$d</string>
@@ -642,10 +642,10 @@
     <string name="member_added_body_no_app">%1$s n’a pas l’appli. Ses adultes responsables voient et gèrent son planning.</string>
     <string name="member_remove">Retirer de la famille</string>
     <string name="member_remove_blocked">Ajoute d’abord un autre adulte responsable pour : %1$s.</string>
-    <string name="member_remove_title">Retirer %1$s de la famille ?</string>
+    <string name="member_remove_title">Retirer %1$s de la famille ?</string>
     <string name="member_remove_body">La fiche de %1$s, ses envies, ses photos, ses commentaires et les recettes notées disparaissent de Familia, et cette adresse n’ouvre plus l’appli. Cela ne peut pas se défaire.</string>
     <string name="member_remove_confirm">Retirer</string>
-    <string name="feedback_title">Une idée ? Un souci ?</string>
+    <string name="feedback_title">Une idée ? Un souci ?</string>
     <string name="feedback_intro">Dis-nous ce qui te plaît, ce qui manque ou ce qui ne marche pas : l’admin de la famille le reçoit.</string>
     <string name="feedback_kind_idea">Une idée</string>
     <string name="feedback_kind_problem">Un problème</string>
@@ -653,10 +653,10 @@
     <string name="feedback_field_problem">Ce qui ne marche pas</string>
     <string name="feedback_private">Seuls toi et l’admin de la famille le lisent.</string>
     <string name="feedback_send">Envoyer</string>
-    <string name="feedback_sent">Merci ! C’est envoyé à l’admin de la famille.</string>
+    <string name="feedback_sent">Merci ! C’est envoyé à l’admin de la famille.</string>
     <string name="feedback_back">Retour</string>
     <string name="feedback_failed">Ton message n’est pas parti. Vérifie ta connexion, puis réessaie.</string>
-    <string name="feedback_refused_failed">Familia n’a pas accepté ce message. Réessaie dans un moment ; si ça recommence, signale-le à l’admin de vive voix.</string>
+    <string name="feedback_refused_failed">Familia n’a pas accepté ce message. Réessaie dans un moment ; si ça recommence, signale-le à l’admin de vive voix.</string>
     <string name="feedback_sent_without_screenshot">La capture n’a pas pu partir, mais ton texte est bien arrivé. Si elle compte, décris ce qu’elle montre dans un autre message.</string>
     <string name="feedback_list_title">Retours</string>
     <string name="feedback_list_help">Les idées et les problèmes envoyés par la famille.</string>
@@ -666,7 +666,7 @@
     <string name="feedback_list_error_body">Vérifie la connexion, puis rouvre cet écran.</string>
     <string name="feedback_version">version %1$s</string>
     <string name="feedback_remove">Supprimer</string>
-    <string name="feedback_remove_title">Supprimer ce retour ?</string>
+    <string name="feedback_remove_title">Supprimer ce retour ?</string>
     <string name="feedback_again">Envoyer une autre demande</string>
     <string name="feedback_context">La version de l’appli, celle d’Android, le modèle du téléphone et l’écran d’où tu écris sont ajoutés tout seuls, pour aider à comprendre.</string>
     <string name="feedback_mine_title">Mes demandes</string>
@@ -679,7 +679,7 @@
     <string name="feedback_status_done">Faite</string>
     <string name="feedback_status_declined">Pas retenue</string>
     <string name="feedback_answer">Répondre</string>
-    <string name="feedback_answer_title">Où en est cette demande ?</string>
+    <string name="feedback_answer_title">Où en est cette demande ?</string>
     <string name="feedback_note_field">Un mot pour son auteur (facultatif)</string>
     <string name="feedback_answer_told">Son auteur reçoit une notification si l’état change.</string>
     <string name="feedback_answer_save">Enregistrer</string>
@@ -721,10 +721,10 @@
     <string name="crashes_last">Dernière fois le %1$s</string>
     <string name="crashes_screen">écran %1$s</string>
     <string name="crashes_settle">Marquer comme réglé</string>
-    <string name="crashes_settle_title">Marquer comme réglé ?</string>
+    <string name="crashes_settle_title">Marquer comme réglé ?</string>
     <string name="crashes_settle_body">Les rapports de « %1$s » sont effacés. S’il revient, il réapparaîtra comme nouveau et tu seras prévenu.</string>
     <string name="crashes_test">Faire un essai</string>
-    <string name="crashes_test_title">Faire planter l’appli ?</string>
+    <string name="crashes_test_title">Faire planter l’appli ?</string>
     <string name="crashes_test_body">L’appli va se fermer exprès. Rouvre-la : un plantage « CrashTestException » apparaîtra ici, et tu recevras une notification s’il n’y en a pas eu d’autre aujourd’hui.</string>
     <string name="crashes_test_confirm">Fermer l’appli</string>
     <string name="crashes_action_failed">Ça n’a pas marché. Vérifie ta connexion et réessaie.</string>
@@ -745,15 +745,15 @@
     <string name="share_app_card_button">Installe Familia</string>
     <string name="share_app_chooser">Partager Familia avec</string>
     <string name="share_app_owner_unknown">l’admin de la famille</string>
-    <string name="share_app_message">Bonjour à tous ! On a maintenant Familia, l’appli rien que pour notre famille.\n\n1. Télécharge l’appli : %1$s\n2. Ouvre le fichier et accepte l’installation si ton téléphone le demande.\n3. Ouvre Familia et connecte-toi avec ton compte Google.\n\nSi ton adresse n’est pas inscrite, demande à %2$s.</string>
+    <string name="share_app_message">Bonjour à tous ! On a maintenant Familia, l’appli rien que pour notre famille.\n\n1. Télécharge l’appli : %1$s\n2. Ouvre le fichier et accepte l’installation si ton téléphone le demande.\n3. Ouvre Familia et connecte-toi avec ton compte Google.\n\nSi ton adresse n’est pas inscrite, demande à %2$s.</string>
     <string name="invite_send">Envoyer l’invitation</string>
     <string name="invite_chooser">Envoyer l’invitation avec</string>
-    <string name="invite_message">Bonjour %1$s ! Bienvenue dans Familia, l’appli de notre famille.\n\n1. Ouvre ce lien et touche le fichier Familia : %2$s\n2. Touche « Télécharger », puis « Installer ». Si le téléphone dit que l’installation est bloquée, touche « Paramètres », autorise cette source, puis reviens en arrière.\n3. Ouvre Familia et connecte-toi avec ton compte Google %3$s.</string>
-    <string name="member_leave_title">Quitter la fiche ?</string>
+    <string name="invite_message">Bonjour %1$s ! Bienvenue dans Familia, l’appli de notre famille.\n\n1. Ouvre ce lien et touche le fichier Familia : %2$s\n2. Touche « Télécharger », puis « Installer ». Si le téléphone dit que l’installation est bloquée, touche « Paramètres », autorise cette source, puis reviens en arrière.\n3. Ouvre Familia et connecte-toi avec ton compte Google %3$s.</string>
+    <string name="member_leave_title">Quitter la fiche ?</string>
     <string name="member_leave_body">Les changements de cette fiche ne sont pas enregistrés.</string>
     <string name="member_leave_keep">Continuer la fiche</string>
     <string name="member_leave_discard">Abandonner</string>
-    <string name="member_save_failed">La fiche n’est pas enregistrée. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
+    <string name="member_save_failed">La fiche n’est pas enregistrée. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="error_first_name_missing">Écris un prénom.</string>
     <string name="error_first_name_too_long">40 caractères au plus.</string>
     <string name="error_email_invalid">Écris une adresse complète, par exemple prenom@gmail.com.</string>
@@ -825,10 +825,10 @@
     <string name="manage_add_body">Un adulte, un enfant avec ou sans l’appli</string>
     <string name="manage_move">Changer un membre de foyer</string>
     <string name="manage_move_body">Quand quelqu’un déménage</string>
-    <string name="manage_move_pick">Qui change de foyer ?</string>
+    <string name="manage_move_pick">Qui change de foyer ?</string>
     <string name="manage_remove">Retirer un membre</string>
     <string name="manage_remove_body">Avec confirmation. Sa fiche disparaît.</string>
-    <string name="manage_remove_pick">Qui retirer de Familia ?</string>
+    <string name="manage_remove_pick">Qui retirer de Familia ?</string>
     <string name="profile_adult">Adulte</string>
     <string name="profile_child_with_app">Enfant, avec l’appli</string>
     <string name="profile_child_without_app">Enfant, sans l’appli</string>
@@ -865,7 +865,7 @@
     <string name="channel_help_requests">Entraide</string>
     <string name="channel_help_requests_description">Coups de main, bons plans et objets prêtés</string>
     <string name="export_title">Sauvegarde des données</string>
-    <string name="export_body">Un fichier avec toutes les données de la famille, à garder pour toi ; les capsules temporelles des autres y restent scellées.</string>
+    <string name="export_body">Un fichier avec toutes les données de la famille, à garder pour toi ; les capsules temporelles des autres y restent scellées.</string>
     <string name="export_action">Créer la sauvegarde</string>
     <string name="export_in_progress">Sauvegarde en cours…</string>
     <string name="export_done">Sauvegarde enregistrée.</string>
@@ -928,8 +928,8 @@
     <string name="onboarding_answer_body_child">Sur un événement, réponds « Je viens », « Peut-être » ou « Non ».</string>
     <string name="onboarding_gifts_title">Les cadeaux</string>
     <string name="onboarding_gifts_body">Note tes idées dans « Mes envies » pour que la famille trouve quoi t’offrir. Réserve un cadeau pour quelqu’un : la personne ne le voit pas.</string>
-    <string name="onboarding_help_title">Un coup de main ?</string>
-    <string name="onboarding_help_body">Besoin d’un coup de main pour garder les enfants ou faire un trajet ? Demande-le avec « ＋ Publier », puis « 📊 Sondage » : la famille répond « Je peux » sur l’Accueil.</string>
+    <string name="onboarding_help_title">Un coup de main ?</string>
+    <string name="onboarding_help_body">Besoin d’un coup de main pour garder les enfants ou faire un trajet ? Demande-le avec « ＋ Publier », puis « 📊 Sondage » : la famille répond « Je peux » sur l’Accueil.</string>
     <string name="onboarding_notifications_title">Rester prévenu</string>
     <string name="onboarding_notifications_body">Familia te prévient des nouveautés et te rappelle la veille d’un événement. Autorise les notifications pour ne rien manquer. Tes réglages sont derrière ta photo, en haut à droite.</string>
     <!-- Mon compte et réglages, derrière la photo (DESIGN-12) -->
@@ -945,7 +945,7 @@
     <string name="gallery_copy_intro_off">Éteindre</string>
     <string name="account_group_familia">Familia</string>
     <string name="account_group_help">Aide et retours</string>
-    <string name="account_whats_new">Quoi de neuf ?</string>
+    <string name="account_whats_new">Quoi de neuf ?</string>
     <!-- Aide (spec « tuto et aide », récits 26 et 27) -->
     <string name="help_button">Aide sur cet écran</string>
     <string name="help_all">Toute l’aide</string>
@@ -954,7 +954,7 @@
     <string name="help_replay_onboarding">Revoir le tuto</string>
     <string name="help_topic_open">Déplié</string>
     <string name="help_topic_closed">Replié</string>
-    <string name="help_contact_title">Un souci ?</string>
+    <string name="help_contact_title">Un souci ?</string>
     <string name="help_contact_body">Demande à %1$s, qui gère l’appli pour la famille.</string>
     <string name="help_contact_body_unknown">Demande à un chef de foyer, qui gère l’appli.</string>
     <string name="help_screen_planning_title">Le planning</string>
@@ -965,8 +965,8 @@
     <string name="help_screen_event_edit_body">• Titre et date : obligatoires\n• Heure, lieu, note : facultatifs\n• Pour qui : toi, ton foyer, un de tes enfants ou toute la famille\n• La famille est prévenue dès que tu enregistres</string>
     <string name="help_screen_family_title">La famille</string>
     <string name="help_screen_administration_title">L’administration</string>
-    <string name="help_screen_administration_body">• Touche une tuile pour ouvrir ses réglages, ou cherche un réglage en haut\n• Carte jaune « À traiter » : retours non lus et plantages\n• Un chef de foyer renomme son foyer et gère ses événements\n• Seul l’admin principal ajoute, modifie ou retire un membre\n• Le crayon renomme un foyer ; un foyer vide peut être supprimé</string>
-    <string name="help_screen_family_body">• Les membres, rangés par foyer\n• « Arbre » : l’arbre de la famille\n• Recettes, capsule et « Qui est-ce ? » : dans « Tout Familia »\n• Tes réglages : ta photo, en haut à droite\n• Seul l’admin principal ajoute un membre, dans « Gérer »\n• Un parent ou un chef de foyer complète la fiche des enfants de son foyer : surnom, photo, envies</string>
+    <string name="help_screen_administration_body">• Touche une tuile pour ouvrir ses réglages, ou cherche un réglage en haut\n• Carte jaune « À traiter » : retours non lus et plantages\n• Un chef de foyer renomme son foyer et gère ses événements\n• Seul l’admin principal ajoute, modifie ou retire un membre\n• Le crayon renomme un foyer ; un foyer vide peut être supprimé</string>
+    <string name="help_screen_family_body">• Les membres, rangés par foyer\n• « Arbre » : l’arbre de la famille\n• Recettes, capsule et « Qui est-ce ? » : dans « Tout Familia »\n• Tes réglages : ta photo, en haut à droite\n• Seul l’admin principal ajoute un membre, dans « Gérer »\n• Un parent ou un chef de foyer complète la fiche des enfants de son foyer : surnom, photo, envies</string>
     <string name="help_screen_gifts_title">Cadeaux</string>
     <string name="help_screen_gifts_body">• En haut : les prochains anniversaires\n• Dessous : la liste de chacun\n• « Mes envies » : à remplir toute l’année\n• Listes d’occasion (Noël…) : « Nouvelle liste » pour en créer une</string>
     <string name="help_screen_gift_list_title">Une liste</string>
@@ -976,11 +976,11 @@
     <string name="help_screen_gift_item_edit_title">Une idée de cadeau</string>
     <string name="help_screen_gift_item_edit_body">• Seul le titre est obligatoire\n• Ajoute un lien, un prix, une note (taille, couleur)\n• Une idée ajoutée sur la liste d’un autre reste cachée à la personne</string>
     <string name="help_screen_notebook_title">Mes cadeaux à offrir</string>
-    <string name="help_screen_notebook_body">• Ton carnet est à toi seul : ni la personne, ni l’admin ne le voient\n• Tes réservations et tes parts de cadeaux communs s’y ajoutent toutes seules\n• Choisis l’occasion, touche un cadeau : idée, acheté, emballé ou offert\n• Une idée à toi peut être proposée à la famille : la personne ne la voit pas\n• Sans réseau, elle part au retour de la connexion ; si la liste a disparu entre-temps, l’idée est perdue : note-la ailleurs</string>
+    <string name="help_screen_notebook_body">• Ton carnet est à toi seul : ni la personne, ni l’admin ne le voient\n• Tes réservations et tes parts de cadeaux communs s’y ajoutent toutes seules\n• Choisis l’occasion, touche un cadeau : idée, acheté, emballé ou offert\n• Une idée à toi peut être proposée à la famille : la personne ne la voit pas\n• Sans réseau, elle part au retour de la connexion ; si la liste a disparu entre-temps, l’idée est perdue : note-la ailleurs</string>
     <string name="help_topic_planning_title">Le planning</string>
     <string name="help_topic_planning_body">• Les événements à venir, en liste ou par mois\n• Les anniversaires de chacun, chaque année\n• Lisible sans réseau, avec les dernières données reçues</string>
     <string name="help_topic_add_title">Ajouter un événement</string>
-    <string name="help_topic_add_body">• Touche « Ajouter »\n• Titre et date obligatoires ; heure, lieu, note facultatifs\n• Pour qui : toi, ton foyer, un enfant ou toute la famille</string>
+    <string name="help_topic_add_body">• Touche « Ajouter »\n• Titre et date obligatoires ; heure, lieu, note facultatifs\n• Pour qui : toi, ton foyer, un enfant ou toute la famille</string>
     <string name="help_topic_edit_title">Modifier ou supprimer</string>
     <string name="help_topic_edit_body">• Peuvent le faire : l’auteur, les parents de l’enfant concerné, les chefs du foyer de l’auteur, l’admin principal\n• Une suppression prévient la famille</string>
     <string name="help_topic_answers_title">Qui vient</string>
@@ -1021,7 +1021,7 @@
     <string name="gifts_surprise_prepared">Une surprise est déjà en préparation</string>
     <string name="gifts_preparing_for">Pour %1$s</string>
     <string name="surprise_pick_title">Préparer une surprise</string>
-    <string name="surprise_pick_question">Pour qui ?</string>
+    <string name="surprise_pick_question">Pour qui ?</string>
     <string name="surprise_pick_next">Prochain anniversaire</string>
     <string name="surprise_pick_error">Impossible d’afficher la famille. Vérifie ta connexion, puis réessaie.</string>
     <!-- Créer une surprise (brief Cadeaux et Surprise du 25/11, fiches C2 et C3). -->
@@ -1047,7 +1047,7 @@
     <string name="surprise_error_date_past">Cette date est déjà passée.</string>
     <string name="surprise_save_failed">La surprise n’est pas enregistrée. Vérifie ta connexion, puis réessaie.</string>
     <string name="surprise_delete">Supprimer la surprise</string>
-    <string name="surprise_delete_title">Supprimer « %1$s » ?</string>
+    <string name="surprise_delete_title">Supprimer « %1$s » ?</string>
     <string name="surprise_delete_body">Les idées, les notes et les parts de cette surprise disparaissent pour tout le monde.</string>
     <string name="surprise_exists_title">Une surprise pour %1$s existe déjà</string>
     <string name="surprise_exists_body">« %1$s », lancée par %2$s. Tu peux la rejoindre plutôt que d’en préparer une deuxième.</string>
@@ -1099,7 +1099,7 @@
     <string name="surprise_best">Meilleure note</string>
     <string name="surprise_unanimous">Unanimité</string>
     <string name="surprise_remove_action">Retirer %1$s de la liste</string>
-    <string name="surprise_remove_title">Retirer « %1$s » ?</string>
+    <string name="surprise_remove_title">Retirer « %1$s » ?</string>
     <string name="surprise_remove_wish_body">Il ne sera pas offert dans cette surprise. Il reste dans les envies de %1$s, et tu peux le remettre.</string>
     <string name="surprise_remove_idea_body">Elle ne sera pas offerte dans cette surprise. Elle reste dans les idées de son auteur, et tu peux la remettre.</string>
     <string name="surprise_remove_confirm">Retirer</string>
@@ -1133,17 +1133,17 @@
     <string name="surprise_member_declined">Ne participe pas</string>
     <string name="surprise_ready">Tout le monde a validé : la surprise est prête. Rien n’est bloqué, vous pouvez encore changer.</string>
     <string name="surprise_decline_action">Je ne participe pas</string>
-    <string name="surprise_decline_title">Ne pas participer ?</string>
+    <string name="surprise_decline_title">Ne pas participer ?</string>
     <string name="surprise_decline_body">C’est définitif : tu ne pourras plus noter, prendre un cadeau ni mettre une part. Ce que tu as pris sera libéré. Seul le créateur de la surprise peut te réinviter.</string>
     <string name="surprise_decline_confirm">Je ne participe pas</string>
     <string name="surprise_reinvite">Réinviter</string>
     <string name="surprise_mute">Rappels en sourdine</string>
     <string name="surprise_declined_notice">Tu ne participes pas à cette surprise. Seul son créateur peut te réinviter.</string>
-    <string name="surprise_day_title">C’est le jour J !</string>
-    <string name="surprise_day_question">Les cadeaux ont-ils été remis à %1$s ?</string>
+    <string name="surprise_day_title">C’est le jour J !</string>
+    <string name="surprise_day_question">Les cadeaux ont-ils été remis à %1$s ?</string>
     <string name="surprise_offered_action">C’est offert</string>
     <string name="surprise_day_hint">Un seul membre suffit : la surprise est alors confirmée pour tout le monde et la tuile disparaît de Cadeaux.</string>
-    <string name="surprise_offered_confirm_title">Les cadeaux de %1$s sont offerts ?</string>
+    <string name="surprise_offered_confirm_title">Les cadeaux de %1$s sont offerts ?</string>
     <string name="surprise_offered_confirm_body">C’est confirmé pour tout le monde : les cadeaux pris passent dans « Déjà offert à %1$s » et la surprise se termine. Plus rien ne pourra être changé.</string>
     <string name="surprise_tile_to_confirm">Surprise à confirmer</string>
     <string name="surprise_tile_day">Pour %1$s · c’est le jour J : touche « C’est offert » une fois les cadeaux remis</string>
@@ -1156,9 +1156,9 @@
     <string name="gift_wishes_of">Envies de %1$s</string>
     <string name="gift_wishes_subtitle">Toute la famille la voit</string>
     <string name="gift_surprise_for">Surprise pour %1$s</string>
-    <string name="gift_item_occasion_label">C’est pour quand ?</string>
-    <string name="gift_item_target_label">C’est pour qui ?</string>
-    <string name="wish_form_family">Pour quelle famille ?</string>
+    <string name="gift_item_occasion_label">C’est pour quand ?</string>
+    <string name="gift_item_target_label">C’est pour qui ?</string>
+    <string name="wish_form_family">Pour quelle famille ?</string>
     <string name="gift_item_target_me">Pour moi</string>
     <string name="gift_item_target_idea">Une idée pour %1$s</string>
     <string name="gift_wish_anytime">Quand tu veux</string>
@@ -1250,7 +1250,7 @@
     <string name="notebook_status_bought">Acheté</string>
     <string name="notebook_status_wrapped">Emballé</string>
     <string name="notebook_status_given">Offert</string>
-    <string name="notebook_status_title">Où en est ce cadeau ?</string>
+    <string name="notebook_status_title">Où en est ce cadeau ?</string>
     <string name="notebook_open_list">Voir la liste</string>
     <string name="notebook_gift_line">%1$s, %2$s</string>
     <string name="notebook_add_idea">Ajouter une idée</string>
@@ -1268,7 +1268,7 @@
     <string name="notebook_idea_status">Où en est-il</string>
     <string name="notebook_idea_tile">L’idée</string>
     <string name="notebook_idea_delete">Retirer l’idée</string>
-    <string name="notebook_idea_delete_title">Retirer « %1$s » ?</string>
+    <string name="notebook_idea_delete_title">Retirer « %1$s » ?</string>
     <string name="notebook_idea_unavailable_title">Idée introuvable</string>
     <string name="notebook_idea_unavailable_body">Elle a été retirée entre-temps.</string>
     <string name="notebook_idea_lock">🔒 Toi seul·e verras cette idée. %1$s et les autres ne la voient pas.</string>
@@ -1283,7 +1283,7 @@
     <string name="notebook_archive">Archives (%1$d)</string>
     <string name="notebook_propose_idea">L’idée</string>
     <string name="notebook_propose_body">L’idée rejoint la liste de %1$s, sans qu’il ou elle la voie. Elle quitte ton carnet.</string>
-    <string name="notebook_propose_where">Sur quelle liste ?</string>
+    <string name="notebook_propose_where">Sur quelle liste ?</string>
     <string name="notebook_propose_take_it">Je le prends moi-même</string>
     <string name="notebook_propose_note_kept">Ta note privée n’est pas recopiée.</string>
     <string name="notebook_propose_confirm">Proposer</string>
@@ -1320,7 +1320,7 @@
     <string name="gift_list_add_household">+ %1$s</string>
     <string name="gift_list_viewers_none">Personne</string>
     <string name="gift_list_delete">Supprimer la liste</string>
-    <string name="gift_list_delete_title">Supprimer « %1$s » ?</string>
+    <string name="gift_list_delete_title">Supprimer « %1$s » ?</string>
     <string name="gift_list_delete_body">Ses articles et ses réservations seront supprimés aussi.</string>
     <string name="gift_save_failed">Ce n’est pas enregistré. Vérifie ta connexion, puis réessaie.</string>
     <string name="gift_item_new_title">Nouvel article</string>
@@ -1335,11 +1335,11 @@
     <!-- The tiles of a wish (refonte globale, lot 2, maquette lot-2-envie). -->
     <string name="gift_item_tile_wish">L’envie</string>
     <string name="gift_item_tile_where">Où le trouver</string>
-    <string name="gift_item_tile_joint">Cadeau commun ?</string>
-    <string name="gift_item_tile_bought">Déjà acheté ?</string>
+    <string name="gift_item_tile_joint">Cadeau commun ?</string>
+    <string name="gift_item_tile_bought">Déjà acheté ?</string>
     <string name="gift_item_co_choice">Avec %1$s</string>
     <string name="gift_item_add">Ajouter l’envie</string>
-    <string name="gift_item_delete_title">Supprimer « %1$s » ?</string>
+    <string name="gift_item_delete_title">Supprimer « %1$s » ?</string>
     <string name="gift_item_unavailable_title">Article introuvable</string>
     <string name="gift_item_unavailable_body">Il a été supprimé, réservé entre-temps, ou la liste est archivée.</string>
     <string name="error_gift_title_missing">Indique un titre.</string>
@@ -1366,7 +1366,7 @@
     <string name="photo_unreadable_title">Cette photo ne s’ouvre pas</string>
     <string name="photo_unreadable_body">Choisis-en une autre, ou prends une nouvelle photo.</string>
     <string name="photo_add">Ajouter une photo</string>
-    <string name="photo_remove_confirm_title">Retirer la photo ?</string>
+    <string name="photo_remove_confirm_title">Retirer la photo ?</string>
     <string name="photo_remove_confirm_body">La photo disparaîtra quand tu enregistreras.</string>
     <string name="photo_remove_confirm">Retirer la photo</string>
     <string name="photo_chosen">Photo choisie</string>
@@ -1394,7 +1394,7 @@
     <string name="goodnews_remove">Supprimer</string>
     <string name="goodnews_hide">Masquer pour moi</string>
     <string name="goodnews_unhide">Afficher à nouveau pour moi</string>
-    <string name="goodnews_remove_title">Supprimer cette actualité ?</string>
+    <string name="goodnews_remove_title">Supprimer cette actualité ?</string>
     <string name="goodnews_remove_body">Elle disparaîtra pour toute la famille, avec ses photos.</string>
     <string name="goodnews_remove_confirm">Supprimer</string>
     <string name="goodnews_action_failed_title">Ça n’a pas marché</string>
@@ -1512,7 +1512,7 @@
     <string name="gazette_post_published_place">a partagé sa position</string>
     <string name="gazette_post_photos_fixed">Les photos restent comme elles sont : seul le texte se modifie.</string>
     <string name="gazette_post_error_empty">Écris un mot, ajoute une photo ou dis où tu es.</string>
-    <string name="gazette_post_leave_title">Abandonner cette publication ?</string>
+    <string name="gazette_post_leave_title">Abandonner cette publication ?</string>
     <string name="gazette_post_failed_title">Publication impossible</string>
     <string name="gazette_post_failed">La publication n’est pas partie. Vérifie le réseau et réessaie.</string>
     <string name="gazette_post_missing_title">Publication introuvable</string>
@@ -1533,7 +1533,7 @@
     <string name="gazette_post_menu_count_defi">🏆 Compter pour le défi</string>
     <string name="gazette_post_count_defi_failed">Impossible de rattacher au défi pour l’instant. Réessaie dans un moment.</string>
     <string name="gazette_post_menu_remove">🗑 Supprimer</string>
-    <string name="gazette_post_remove_title">Supprimer cette publication ?</string>
+    <string name="gazette_post_remove_title">Supprimer cette publication ?</string>
     <string name="gazette_post_remove_body">Ses photos, ses J’aime et ses commentaires seront supprimés pour toute la famille. Impossible de revenir en arrière.</string>
     <string name="gazette_post_remove_confirm">Supprimer</string>
     <string name="gazette_post_remove_failed">La suppression n’a pas pu se faire. Réessaie.</string>
@@ -1561,7 +1561,7 @@
     <!-- Tags de type des tuiles de la gazette (spec du 30/11) -->
     <string name="feed_tag_event">Événement</string>
     <string name="feed_tag_poll">Sondage</string>
-    <string name="feed_tag_whoisit">Qui est-ce ?</string>
+    <string name="feed_tag_whoisit">Qui est-ce ?</string>
     <string name="feed_tag_photos">Photos</string>
     <!-- Tuile envies (04/12) : après 2 envies, le lien qui replie la liste. -->
     <string name="feed_wishes_less">Voir moins</string>
@@ -1575,7 +1575,7 @@
     <string name="feed_tag_place">Où je suis</string>
     <string name="feed_label_weekly">Question de la semaine</string>
     <string name="feed_weekly_answer">Répondre</string>
-    <string name="goodnews_comments_empty">Pas encore de commentaire. Un bravo, un souvenir, une question ?</string>
+    <string name="goodnews_comments_empty">Pas encore de commentaire. Un bravo, un souvenir, une question ?</string>
     <string name="goodnews_missing_body">Elle a été retirée, ou elle n’est pas encore arrivée sur ce téléphone.</string>
     <string name="goodnews_text_field">Ton actualité</string>
     <string name="goodnews_text_hint">Raconte en quelques mots</string>
@@ -1589,7 +1589,7 @@
     <string name="goodnews_photo_remove">Retirer la photo %1$d</string>
     <string name="goodnews_error_no_photo">Ajoute au moins une photo</string>
     <string name="goodnews_photos_fixed">Les photos ne se changent pas. Pour en mettre d’autres, retire cette actualité et publies-en une nouvelle.</string>
-    <string name="goodnews_for">De qui est cette nouvelle ?</string>
+    <string name="goodnews_for">De qui est cette nouvelle ?</string>
     <string name="goodnews_for_me">Moi</string>
     <string name="goodnews_tile_more">En plus</string>
     <string name="goodnews_mentions">Pour nommer quelqu’un, écris « @ » puis son prénom.</string>
@@ -1597,15 +1597,15 @@
     <string name="goodnews_save_action">Enregistrer</string>
     <string name="goodnews_saving">Publication…</string>
     <string name="goodnews_sending_photo">Envoi de la photo %1$d sur %2$d…</string>
-    <string name="goodnews_leave_title">Abandonner cette actualité ?</string>
+    <string name="goodnews_leave_title">Abandonner cette actualité ?</string>
     <string name="goodnews_waiting_network">Plus de réseau : l’envoi reprendra tout seul dès son retour. Garde cet écran ouvert.</string>
     <string name="goodnews_cancel_sending">Annuler l’envoi</string>
     <string name="goodnews_photo_unreadable">Une des photos n’a pas pu être lue. Retire-la ou choisis-en une autre.</string>
     <string name="goodnews_publish_failed">L’actualité n’a pas pu être publiée. Ton texte et tes photos sont gardés : touche « Publier » pour réessayer.</string>
-    <string name="goodnews_home_empty">Rien de neuf depuis deux semaines. Partage une photo ou une actualité !</string>
+    <string name="goodnews_home_empty">Rien de neuf depuis deux semaines. Partage une photo ou une actualité !</string>
     <string name="goodnews_home_all">Toutes les actualités</string>
     <string name="goodnews_home_compact_label">Actualité</string>
-    <string name="goodnews_home_compact_empty">Rien de neuf. Partage la tienne !</string>
+    <string name="goodnews_home_compact_empty">Rien de neuf. Partage la tienne !</string>
     <string name="goodnews_home_row_title">%1$s · %2$s</string>
     <string name="channel_good_news">Actualités</string>
     <string name="channel_good_news_description">Quand quelqu’un de la famille partage une actualité</string>
@@ -1652,7 +1652,7 @@
         <item quantity="other">jours</item>
     </plurals>
     <string name="trips_figure_km">kilomètres</string>
-    <string name="trips_next_adventure">Et la prochaine aventure ?</string>
+    <string name="trips_next_adventure">Et la prochaine aventure ?</string>
     <string name="trips_none_coming">Aucun voyage prévu pour l’instant. Touche « Nouveau voyage » pour préparer le prochain.</string>
     <string name="trips_none_coming_child">Aucun voyage prévu pour l’instant. Va voir tes souvenirs de voyage en haut.</string>
     <string name="trips_day_of">Jour %1$d sur %2$d</string>
@@ -1672,7 +1672,7 @@
     <string name="destination_departure_a11y">Départ : %1$s. Toucher pour changer les nuits.</string>
     <string name="destination_departure_title">Départ de %1$s</string>
     <string name="destination_arrival_first">Le début suit les dates du voyage : touche-les en haut pour les changer.</string>
-    <string name="destination_arrival_follows">L’arrivée suit l’étape d’avant ; le départ change les nuits et décale la suite.</string>
+    <string name="destination_arrival_follows">L’arrivée suit l’étape d’avant ; le départ change les nuits et décale la suite.</string>
     <string name="destination_lodging">Hébergement</string>
     <string name="destination_restaurants">Restaurants</string>
     <string name="destination_spots">Spots</string>
@@ -1750,9 +1750,9 @@
     <string name="trip_checklist_add">Ajouter à la liste</string>
     <string name="trip_checklist_edit_title">Modifier la ligne</string>
     <string name="trip_checklist_edit_action">Modifier « %1$s »</string>
-    <string name="trip_checklist_label">Quoi ?</string>
+    <string name="trip_checklist_label">Quoi ?</string>
     <string name="trip_checklist_label_hint">80 caractères au plus</string>
-    <string name="trip_checklist_who">Qui s’en occupe ?</string>
+    <string name="trip_checklist_who">Qui s’en occupe ?</string>
     <string name="trip_checklist_nobody">Personne pour l’instant</string>
     <string name="trip_checklist_assignee">%1$s s’en occupe</string>
     <string name="trip_checklist_in_charge">Responsable : %1$s</string>
@@ -1761,7 +1761,7 @@
     <string name="trip_checklist_todo">À faire</string>
     <string name="trip_checklist_delete">Retirer de la liste</string>
     <string name="trip_checklist_edit">Modifier</string>
-    <string name="trip_checklist_delete_title">Retirer « %1$s » ?</string>
+    <string name="trip_checklist_delete_title">Retirer « %1$s » ?</string>
     <string name="trip_checklist_delete_body">La ligne disparaît de la liste pour tout le voyage.</string>
     <string name="trip_checklist_delete_confirm">Retirer</string>
     <string name="trip_checklist_delete_keep">Garder</string>
@@ -1782,9 +1782,9 @@
     <string name="trip_day_title">Jour %1$d : %2$s</string>
     <string name="trip_day_today_place">Aujourd’hui, %1$s</string>
     <plurals name="trip_title_people">
-        <item quantity="one">%1$d personne</item>
-        <item quantity="many">%1$d personnes</item>
-        <item quantity="other">%1$d personnes</item>
+        <item quantity="one">%1$d personne</item>
+        <item quantity="many">%1$d personnes</item>
+        <item quantity="other">%1$d personnes</item>
     </plurals>
     <plurals name="trip_people_more">
         <item quantity="one">%1$s et %2$d autre</item>
@@ -1816,9 +1816,9 @@
     <!-- Photo albums, shared by the trips (récit 15) and later the events (récit 41). -->
     <string name="album_photos_add">Ajouter des photos</string>
     <string name="album_photos_full">Tu as ajouté tes %1$d photos. Retire-en une pour en mettre une autre.</string>
-    <string name="album_photos_send_failed">Une photo n’a pas pu être envoyée. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
+    <string name="album_photos_send_failed">Une photo n’a pas pu être envoyée. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="album_photos_unreadable">Une photo n’a pas pu être lue sur le téléphone : c’est peut-être une vidéo, ou une photo que ce téléphone ne sait pas ouvrir. Les autres partent. Essaie avec une autre.</string>
-    <string name="album_photos_refused">Familia n’a pas accepté cette photo. Réessayer ne changera rien : choisis-en une autre, ou dis-le dans « Une idée ? Un souci ? ».</string>
+    <string name="album_photos_refused">Familia n’a pas accepté cette photo. Réessayer ne changera rien : choisis-en une autre, ou dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="album_photos_too_many">%1$d photos par personne au plus : seules les premières ont été gardées.</string>
     <string name="album_photos_remove_failed">La photo n’a pas pu être retirée. Vérifie ta connexion, puis réessaie.</string>
     <string name="album_photos_ok">OK</string>
@@ -1899,9 +1899,9 @@
     </plurals>
     <string name="album_undo">Annuler</string>
     <plurals name="album_delete_title">
-        <item quantity="one">Supprimer cette photo ?</item>
-        <item quantity="many">Supprimer ces %d photos ?</item>
-        <item quantity="other">Supprimer ces %d photos ?</item>
+        <item quantity="one">Supprimer cette photo ?</item>
+        <item quantity="many">Supprimer ces %d photos ?</item>
+        <item quantity="other">Supprimer ces %d photos ?</item>
     </plurals>
     <plurals name="album_delete_body">
         <item quantity="one">Elle disparaît définitivement, pour tout le monde.</item>
@@ -1933,7 +1933,7 @@
     <string name="album_rename">Renommer l’album</string>
     <string name="album_rename_go">Renommer</string>
     <string name="album_delete_album">Supprimer l’album</string>
-    <string name="album_delete_album_title">Supprimer cet album ?</string>
+    <string name="album_delete_album_title">Supprimer cet album ?</string>
     <string name="album_delete_album_body">Les photos rangées dedans retournent d’où elles viennent : rien n’est perdu.</string>
     <!-- Albums v2, PR 5 : les commentaires, les mêmes que dans la gazette. -->
     <string name="album_comments_title">Commentaires · %1$d</string>
@@ -1957,7 +1957,7 @@
     <string name="album_photo_position">%1$d sur %2$d</string>
     <string name="album_photo_remove">Supprimer</string>
     <string name="album_photo_more">Plus d’actions sur la photo</string>
-    <string name="album_photo_remove_title">Supprimer cette photo ?</string>
+    <string name="album_photo_remove_title">Supprimer cette photo ?</string>
     <string name="album_photo_remove_body">Elle disparaît définitivement de l’album, pour tout le monde.</string>
     <string name="album_photo_keep">Garder</string>
     <string name="album_photo_remove_confirm">Supprimer la photo</string>
@@ -2055,7 +2055,7 @@
     <string name="recipe_comment_send">Publier le commentaire</string>
     <string name="recipe_comment_send_failed">Le commentaire n’a pas pu être envoyé. Vérifie la connexion et réessaie.</string>
     <string name="recipe_comment_remove">Retirer</string>
-    <string name="recipe_comment_remove_title">Retirer ce commentaire ?</string>
+    <string name="recipe_comment_remove_title">Retirer ce commentaire ?</string>
     <string name="recipe_comment_remove_failed">Le commentaire n’a pas pu être retiré. Vérifie ta connexion, puis réessaie.</string>
     <string name="recipe_category_aperitif">Apéritif</string>
     <string name="recipe_category_entree">Entrée</string>
@@ -2122,7 +2122,7 @@
     <string name="recipes_who">Qui</string>
     <string name="recipes_who_count">Qui · %1$d</string>
     <string name="recipes_who_description">Choisir de qui sont les recettes</string>
-    <string name="recipes_who_title">Recettes de qui ?</string>
+    <string name="recipes_who_title">Recettes de qui ?</string>
     <string name="recipes_who_none">pas de recette</string>
     <string name="recipes_added_by">Ajoutée par %1$s</string>
     <string name="recipes_nothing_else">Rien d’autre ne correspond. Touche ✕ pour tout revoir.</string>
@@ -2294,7 +2294,7 @@
     <string name="profile_edit_lock_address">Seul l’administrateur peut changer l’adresse du foyer. Le chef de foyer peut seulement renommer le foyer.</string>
     <string name="profile_edit_phone_hint">06 12 34 56 78</string>
     <string name="profile_edit_phone_invalid">Des chiffres seulement, avec des espaces si tu veux.</string>
-    <string name="profile_edit_leave_title">Quitter sans enregistrer ?</string>
+    <string name="profile_edit_leave_title">Quitter sans enregistrer ?</string>
     <string name="profile_edit_leave_body">Tes changements seront perdus.</string>
     <string name="profile_edit_leave_stay">Rester</string>
     <string name="profile_edit_leave_go">Quitter</string>
@@ -2305,7 +2305,7 @@
     <string name="profile_edit_remove_section">Retirer de Familia</string>
     <string name="profile_edit_remove_self">Tu es l’administrateur principal : tu ne peux pas être retiré.</string>
     <string name="profile_edit_remove_button">Retirer %1$s de Familia</string>
-    <string name="profile_edit_remove_title">Retirer %1$s ?</string>
+    <string name="profile_edit_remove_title">Retirer %1$s ?</string>
     <string name="profile_edit_remove_body">Sa fiche et tout ce qu’il a partagé (recettes, photos, commentaires) disparaissent de Familia. Cela ne peut pas se défaire.</string>
     <string name="profile_removed">%1$s est retiré de Familia, avec tout ce qu’il a partagé (recettes, photos, commentaires).</string>
     <string name="profile_edit_phone_theirs">C’est %1$s qui donne son numéro, depuis sa fiche.</string>
@@ -2333,7 +2333,7 @@
     <string name="recipe_written_by">Notée par %1$s</string>
     <string name="recipe_edit">Modifier la recette</string>
     <string name="recipe_remove">Supprimer la recette</string>
-    <string name="recipe_remove_title">Supprimer « %1$s » ?</string>
+    <string name="recipe_remove_title">Supprimer « %1$s » ?</string>
     <string name="recipe_remove_body">Elle disparaît du carnet pour toute la famille.</string>
     <string name="recipe_remove_confirm">Supprimer</string>
     <string name="recipe_remove_failed">La recette n’a pas pu être supprimée. Vérifie la connexion et réessaie.</string>
@@ -2341,14 +2341,14 @@
     <string name="recipe_missing_body">Elle a peut-être été retirée du carnet.</string>
     <string name="recipe_author_only">Seule la personne qui l’a notée peut la modifier ou la retirer.</string>
     <string name="recipe_story_quote">« %1$s »</string>
-    <string name="recipe_leave_title">Quitter sans enregistrer ?</string>
+    <string name="recipe_leave_title">Quitter sans enregistrer ?</string>
     <string name="recipe_leave_body">Ce que tu as écrit sera perdu.</string>
     <string name="recipe_tile_main">La recette</string>
     <string name="recipe_add_confirm">Ajouter la recette</string>
     <string name="recipe_servings_less">Une part de moins</string>
     <string name="recipe_servings_more">Une part de plus</string>
     <string name="recipe_field_title">Nom de la recette</string>
-    <string name="recipe_field_origin">D’où vient la recette ? (facultatif)</string>
+    <string name="recipe_field_origin">D’où vient la recette ? (facultatif)</string>
     <string name="recipe_field_origin_example">Mamie Jeanne</string>
     <string name="recipe_field_category">Catégorie</string>
     <string name="error_recipe_category_missing">Choisis une catégorie.</string>
@@ -2526,7 +2526,7 @@
     <string name="expenses_edit_shares">Modifier les parts</string>
     <string name="expenses_close">Clôturer les comptes</string>
     <string name="expenses_reopen">Rouvrir les comptes</string>
-    <string name="expenses_close_title">Clôturer les comptes ?</string>
+    <string name="expenses_close_title">Clôturer les comptes ?</string>
     <string name="expenses_close_body">Le solde sera figé : plus personne ne pourra ajouter, modifier ou rembourser. Tu pourras les rouvrir.</string>
     <string name="expenses_shares_title">Parts de chacun</string>
     <string name="expenses_shares_body">Par défaut, chacun vaut 1 part, enfants compris. Le foyer compte la somme des parts de ses membres, et chaque dépense partagée « en parts » suit ces poids.</string>
@@ -2564,7 +2564,7 @@
     <string name="expense_field_category">La catégorie</string>
     <string name="expense_field_split">Le partage</string>
     <string name="expense_field_currency">La devise</string>
-    <string name="expenses_write_failed">Ce changement n’est pas passé. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
+    <string name="expenses_write_failed">Ce changement n’est pas passé. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="expense_category_lodging">Logement</string>
     <string name="expense_category_transport">Transport</string>
     <string name="expense_category_groceries">Courses</string>
@@ -2576,7 +2576,7 @@
     <string name="expense_unavailable_body">Elle a été supprimée, les comptes sont clôturés, ou seul son auteur et le créateur du voyage peuvent la modifier.</string>
     <string name="expense_unavailable_body_event">Elle a été supprimée, les comptes sont clôturés, ou seul son auteur et l’organisateur de l’événement peuvent la modifier.</string>
     <string name="expense_tile_main">La dépense</string>
-    <string name="expense_title_field">Quoi ?</string>
+    <string name="expense_title_field">Quoi ?</string>
     <string name="expense_amount_field">Montant</string>
     <string name="expense_currency_field">Devise</string>
     <string name="expense_currency_eur">€ Euro</string>
@@ -2588,7 +2588,7 @@
     <string name="expense_rate_field">Valeur de 1 %1$s en euros</string>
     <string name="expense_rate_hint">Tape le taux du jour, par exemple 0,92. Le montant est compté en euros.</string>
     <string name="expense_date_field">Date de la dépense</string>
-    <string name="expense_payer">Qui a payé ?</string>
+    <string name="expense_payer">Qui a payé ?</string>
     <string name="expense_category">Catégorie</string>
     <string name="expense_split">Partagée entre</string>
     <string name="expense_split_shares">Selon les parts</string>
@@ -2596,7 +2596,7 @@
     <string name="expense_split_amounts">Montants à la main</string>
     <string name="expense_household_amount">Part de %1$s, en euros</string>
     <string name="expense_delete">Supprimer la dépense</string>
-    <string name="expense_delete_title">Supprimer « %1$s » ?</string>
+    <string name="expense_delete_title">Supprimer « %1$s » ?</string>
     <string name="expense_delete_body">Elle disparaîtra des comptes pour tout le monde, et les soldes seront recalculés.</string>
     <string name="expense_error_title">Donne un titre à la dépense, 80 caractères au plus.</string>
     <string name="expense_error_amount">Tape un montant, par exemple 12,50.</string>
@@ -2608,7 +2608,7 @@
     <string name="expense_error_amounts">Les parts doivent faire le montant total, en euros.</string>
     <string name="event_comments_title">Commentaires</string>
     <string name="event_comments_more">Voir les commentaires plus anciens</string>
-    <string name="event_comments_empty">Pas encore de commentaire. Une question, une idée, un « j’ai hâte » ?</string>
+    <string name="event_comments_empty">Pas encore de commentaire. Une question, une idée, un « j’ai hâte » ?</string>
     <string name="event_comment_edit">Modifier</string>
     <string name="event_comment_edit_title">Modifier ton commentaire</string>
     <string name="event_comment_edit_save">Enregistrer</string>
@@ -2649,7 +2649,7 @@
     <string name="trip_arrived_by_at">Bien arrivé, signalé par %1$s le %2$s</string>
     <string name="trip_arrived_undo">Annuler « Bien arrivé »</string>
     <string name="trip_not_arrived">Pas encore signalé.</string>
-    <string name="trip_arrival_failed">Ce changement n’est pas passé. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
+    <string name="trip_arrival_failed">Ce changement n’est pas passé. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="trip_add_title">Nouveau voyage</string>
     <string name="trip_edit_title">Le voyage</string>
     <string name="trip_field_title">Nom du voyage</string>
@@ -2659,7 +2659,7 @@
     <string name="trip_aboard_ship">À bord · %1$s</string>
     <string name="trip_title_hint">Il deviendra le nom du voyage pour toute la famille : en haut du voyage, dans la liste et dans la gazette. Tu pourras le changer plus tard.</string>
     <string name="trip_form_no_night">Aller-retour dans la journée</string>
-    <string name="trip_past_days_title">Combien de jours ?</string>
+    <string name="trip_past_days_title">Combien de jours ?</string>
     <string name="trip_past_days_less">Un jour de moins</string>
     <string name="trip_past_days_more">Un jour de plus</string>
     <string name="trip_past_days_hint">Pour un voyage déjà fait : la date de retour suit le nombre de jours.</string>
@@ -2690,15 +2690,15 @@
     <string name="trip_readers_change">Changer</string>
     <string name="trip_readers_fold">Replier</string>
     <string name="trip_readers_hidden">Ceux qui ne suivent pas ne voient ni le voyage, ni ses étapes, ni ses photos.</string>
-    <string name="trip_field_participants">Qui part ?</string>
-    <string name="trip_field_readers">Qui suit le voyage ?</string>
+    <string name="trip_field_participants">Qui part ?</string>
+    <string name="trip_field_readers">Qui suit le voyage ?</string>
     <string name="trip_reader_participant">Part en voyage</string>
-    <string name="trip_save_failed">Le voyage n’est pas enregistré. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
-    <string name="trip_leave_title">Quitter sans enregistrer ?</string>
+    <string name="trip_save_failed">Le voyage n’est pas enregistré. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
+    <string name="trip_leave_title">Quitter sans enregistrer ?</string>
     <string name="trip_leave_body">Tes changements seront perdus.</string>
     <string name="trip_leave_keep">Continuer</string>
     <string name="trip_delete">Supprimer le voyage</string>
-    <string name="trip_delete_title">Supprimer « %1$s » ?</string>
+    <string name="trip_delete_title">Supprimer « %1$s » ?</string>
     <string name="trip_delete_body">Le voyage, ses étapes et ses photos seront supprimés pour tout le monde.</string>
     <string name="trip_step_add_title">Nouvelle étape</string>
     <string name="trip_step_edit_title">L’étape</string>
@@ -2771,8 +2771,8 @@
     <string name="trip_map_unplaced_hint">Le téléphone n’a pas trouvé ce lieu. Précise-le dans l’étape pour qu’il apparaisse.</string>
     <string name="trip_map_empty_title">Pas encore de carte</string>
     <string name="trip_map_empty_body">Les étapes dont le lieu est trouvé apparaissent ici, reliées dans l’ordre.</string>
-    <string name="trip_step_tile_type">Quel type d’étape ?</string>
-    <string name="trip_step_tile_where">Où ?</string>
+    <string name="trip_step_tile_type">Quel type d’étape ?</string>
+    <string name="trip_step_tile_where">Où ?</string>
     <string name="trip_step_place_hint">Les deux villes du trajet.</string>
     <string name="trip_step_route_from">Départ de</string>
     <string name="trip_step_route_to">Arrivée à</string>
@@ -2780,7 +2780,7 @@
     <string name="trip_step_route_to_example">Bordeaux</string>
     <string name="trip_step_place_example">Nom du lieu</string>
     <string name="trip_step_place_hint_lodging">Une ville, une région ou un pays : « La Samoure », « Toscane »</string>
-    <string name="trip_step_tile_when">Quand ?</string>
+    <string name="trip_step_tile_when">Quand ?</string>
     <string name="trip_step_day">Jour</string>
     <string name="trip_step_time">Heure</string>
     <string name="trip_step_clear_depart_time">Retirer l’heure de départ</string>
@@ -2822,7 +2822,7 @@
     <string name="trip_step_field_arrive">Arrivée prévue</string>
     <string name="trip_step_field_arrive_help">Avec une heure d’arrivée, ceux qui partent reçoivent un rappel 3 h après s’ils n’ont pas dit « Bien arrivé ». La famille n’est pas alertée.</string>
     <string name="trip_step_delete">Supprimer l’étape</string>
-    <string name="trip_step_delete_title">Supprimer « %1$s » ?</string>
+    <string name="trip_step_delete_title">Supprimer « %1$s » ?</string>
     <string name="trip_step_delete_body">Cela disparaîtra du carnet pour tout le monde.</string>
     <string name="trip_step_unavailable_title">Cette étape n’est plus disponible</string>
     <string name="trip_step_unavailable_body">Elle a été supprimée, ou seuls ceux qui partent peuvent la modifier.</string>
@@ -2838,13 +2838,13 @@
     <string name="help_screen_trips_title">Les voyages</string>
     <string name="help_screen_trips_body">• Les voyages que tu suis : en cours, à venir, passés\n• Touche un voyage : ses étapes\n• Un adulte touche « Nouveau voyage » pour en préparer un</string>
     <string name="help_screen_trip_detail_title">Le voyage</string>
-    <string name="help_screen_trip_detail_body">• Les étapes, dans l’ordre\n• Tu pars ? Touche « Bien arrivé » à l’arrivée : la famille est prévenue, aucune position n’est envoyée\n• « À prévoir » : ce qu’il ne faut pas oublier, et qui s’en occupe\n• Photos : jusqu’à 30 chacun, vues par ceux qui suivent le voyage\n• « Faire le film » : une vidéo sur ton téléphone\n• Seul celui qui l’a préparé le modifie</string>
+    <string name="help_screen_trip_detail_body">• Les étapes, dans l’ordre\n• Tu pars ? Touche « Bien arrivé » à l’arrivée : la famille est prévenue, aucune position n’est envoyée\n• « À prévoir » : ce qu’il ne faut pas oublier, et qui s’en occupe\n• Photos : jusqu’à 30 chacun, vues par ceux qui suivent le voyage\n• « Faire le film » : une vidéo sur ton téléphone\n• Seul celui qui l’a préparé le modifie</string>
     <string name="help_screen_trip_edit_title">Préparer un voyage</string>
     <string name="help_screen_trip_edit_body">• Un nom et des dates\n• Coche qui part, tous foyers confondus\n• Toute la famille suit le voyage par défaut : décoche ceux qui ne doivent pas le voir\n• Ceux qui partent le suivent toujours</string>
     <string name="help_screen_trip_step_title">Une étape</string>
     <string name="help_screen_trip_step_body">• Choisis le type, le lieu, le départ et l’arrivée prévue\n• Avec une heure d’arrivée : rappel 3\u00A0h après si tu n’as pas dit « Bien arrivé »</string>
     <string name="help_screen_event_album_title">Les photos de l’événement</string>
-    <string name="help_screen_event_album_body">• Les plus récentes en premier\n• Tu viens ? Ajoute jusqu’à 30 photos dès le jour de l’événement\n• Touche une photo pour la voir en grand\n• « Faire le film » : une vidéo sur ton téléphone, à regarder ou à partager</string>
+    <string name="help_screen_event_album_body">• Les plus récentes en premier\n• Tu viens ? Ajoute jusqu’à 30 photos dès le jour de l’événement\n• Touche une photo pour la voir en grand\n• « Faire le film » : une vidéo sur ton téléphone, à regarder ou à partager</string>
     <string name="help_screen_month_title">Le diaporama du mois</string>
     <string name="help_screen_month_body">• Les photos du mois : voyages que tu suis, événements qui te concernent\n• Les anniversaires du mois\n• « Faire le film » : une vidéo sur ton téléphone\n• Pour changer une photo, va dans son voyage ou son événement</string>
     <string name="help_topic_trips_title">Les voyages</string>
@@ -2939,7 +2939,7 @@
     </plurals>
     <string name="home_photo_feed_none">Rien de nouveau depuis ta dernière visite</string>
     <string name="home_r1_todo">À faire</string>
-    <string name="home_r1_calm">Rien à faire aujourd’hui. Profites-en pour le défi !</string>
+    <string name="home_r1_calm">Rien à faire aujourd’hui. Profites-en pour le défi !</string>
     <string name="home_r1_day_none">%1$s, rien de prévu</string>
     <plurals name="home_r1_day_events">
         <item quantity="one">%1$s, %2$d événement</item>
@@ -2972,7 +2972,7 @@
     <string name="all_recipes">Recettes</string>
     <string name="all_capsule">Capsule</string>
     <!-- The hyphen of the font held by two word joiners (U+2060): « Qui » then « est-ce ? », never « est- / ce » (feuille v2, 19/12). A non-breaking hyphen (U+2011) is missing from Nunito. -->
-    <string name="all_who_is_it">Qui est⁠-⁠ce ?</string>
+    <string name="all_who_is_it">Qui est⁠-⁠ce ?</string>
     <string name="all_year_in_review">Notre année</string>
     <string name="all_challenges">Défis</string>
     <string name="all_albums">Albums</string>
@@ -3029,7 +3029,7 @@
     <string name="home_birthdays_title">Anniversaires à venir</string>
     <string name="home_open_wishes">voir ses envies</string>
     <string name="home_open_list">ouvrir la liste</string>
-    <string name="home_occasion_today">C’est aujourd’hui !</string>
+    <string name="home_occasion_today">C’est aujourd’hui !</string>
     <string name="home_occasion_tomorrow">C’est demain</string>
     <plurals name="home_occasion_in_days">
         <item quantity="one">Dans %d jour</item>
@@ -3049,7 +3049,7 @@
     <string name="help_screen_home_title">La gazette</string>
     <string name="help_screen_home_body">• Les nouvelles de la famille, les plus récentes en haut\n• ♡ aimer, 💬 commenter, @ mentionner\n• « ＋ Publier » : un mot, des photos, où tu es, un sondage\n• « À la une » : ce qui t’attend aujourd’hui</string>
     <string name="help_topic_home_title">La gazette</string>
-    <string name="help_topic_home_body">• Le fil de la famille : photos, mots, événements, étapes de voyage\n• Plusieurs photos : une mosaïque ; touche pour ouvrir la publication\n• « ＋ Publier » pour partager\n• « À la une » : ce que tu as à faire aujourd’hui</string>
+    <string name="help_topic_home_body">• Le fil de la famille : photos, mots, événements, étapes de voyage\n• Plusieurs photos : une mosaïque ; touche pour ouvrir la publication\n• « ＋ Publier » pour partager\n• « À la une » : ce que tu as à faire aujourd’hui</string>
     <!-- Thèmes au choix (DESIGN-7) -->
     <string name="appearance_title">Apparence</string>
     <string name="appearance_theme_title">Thème</string>
@@ -3157,7 +3157,7 @@
     <string name="help_topic_calendar_title">Ajouter à mon agenda</string>
     <string name="help_topic_calendar_body">• Touche « Ajouter à mon agenda » sur un événement ou un anniversaire\n• L’agenda de ton téléphone s’ouvre déjà rempli : valide\n• C’est une copie : si l’événement change, refais l’ajout\n• Après « Je viens », Familia te le propose une fois. « Ne plus proposer » l’arrête : tu le rallumes depuis ton rond en haut de l’écran</string>
     <string name="calendar_none">Aucune appli d’agenda sur ce téléphone.</string>
-    <string name="calendar_prompt_text">Tu viens ! Tu l’ajoutes à l’agenda de ton téléphone ?</string>
+    <string name="calendar_prompt_text">Tu viens ! Tu l’ajoutes à l’agenda de ton téléphone ?</string>
     <string name="calendar_prompt_never">Ne plus proposer</string>
     <string name="calendar_prompt_close">Fermer</string>
     <string name="calendar_prompt_setting">Proposer l’agenda après « Je viens »</string>
@@ -3188,7 +3188,7 @@
     <string name="souvenir_hint_first_weekly_answer">Réponds à une question de la semaine.</string>
     <string name="souvenir_hint_first_arrival">Dis « bien arrivé » pendant un voyage.</string>
     <string name="souvenir_hint_one_year">Il viendra pour ton premier anniversaire dans Familia.</string>
-    <string name="souvenir_bravo_title">Bravo !</string>
+    <string name="souvenir_bravo_title">Bravo !</string>
     <string name="souvenir_bravo_private">Ce souvenir est à toi. Personne ne le voit tant que tu ne le montres pas.</string>
     <string name="souvenir_bravo_shown">La famille le voit sur ta fiche.</string>
     <string name="souvenir_bravo_close">Fermer</string>
@@ -3219,11 +3219,11 @@
     <string name="polls_section_open">En cours</string>
     <!-- « Demander un coup de main », 3e type de sondage (récit 129 bis) -->
     <string name="poll_kind_help">Demander un coup de main</string>
-    <string name="poll_kind_help_hint">Qui peut aider ? Un trajet, une garde, un meuble…</string>
-    <string name="poll_help_question_hint">Qui peut garder Noé vendredi soir ?</string>
+    <string name="poll_kind_help_hint">Qui peut aider ? Un trajet, une garde, un meuble…</string>
+    <string name="poll_help_question_hint">Qui peut garder Noé vendredi soir ?</string>
     <string name="poll_help_send">Publier la demande</string>
     <string name="poll_help_details">Précisions (facultatif)</string>
-    <string name="poll_help_details_hint">Il dîne à 19 h 30. Merci !</string>
+    <string name="poll_help_details_hint">Il dîne à 19 h 30. Merci !</string>
     <string name="poll_help_when">Quand</string>
     <string name="poll_help_today">Aujourd’hui</string>
     <string name="poll_help_tomorrow">Demain</string>
@@ -3234,7 +3234,7 @@
     <string name="poll_help_from_pick">Heure de début</string>
     <string name="poll_help_to">À %1$s</string>
     <string name="poll_help_to_pick">Heure de fin</string>
-    <string name="poll_help_how_many">De combien de personnes as-tu besoin ?</string>
+    <string name="poll_help_how_many">De combien de personnes as-tu besoin ?</string>
     <string name="poll_help_less">Une personne de moins</string>
     <string name="poll_help_more">Une personne de plus</string>
     <string name="poll_help_how_many_hint">Dès que c’est complet, l’événement se crée au Planning, pour toi et ceux qui ont dit oui.</string>
@@ -3252,11 +3252,11 @@
     <string name="poll_help_cannot">Je ne peux pas</string>
     <string name="poll_help_said_yes">✓ Tu as dit oui. Tu peux changer d’avis tant que ce n’est pas complet.</string>
     <string name="poll_help_said_no">Réponse envoyée : pas cette fois.</string>
-    <string name="poll_help_section_withdraw">Un empêchement ?</string>
+    <string name="poll_help_section_withdraw">Un empêchement ?</string>
     <string name="poll_help_withdraw_hint">Si tu ne peux plus, la personne qui a demandé est prévenue, et tu sors de l’événement.</string>
     <string name="poll_help_withdraw">Je ne peux plus</string>
     <string name="poll_help_withdraw_for">%1$s ne peut plus</string>
-    <string name="poll_help_close_hint">Pas assez de monde ? Termine la demande : l’événement se crée avec ceux qui ont dit oui.</string>
+    <string name="poll_help_close_hint">Pas assez de monde ? Termine la demande : l’événement se crée avec ceux qui ont dit oui.</string>
     <string name="poll_help_close_body">Plus personne ne pourra répondre. Ceux qui ont dit oui sont prévenus, et l’événement se crée au Planning s’il y a un jour.</string>
     <string name="poll_help_any_day">Pas de date ni heure</string>
     <string name="poll_help_when_range">%1$s, %2$s – %3$s</string>
@@ -3298,23 +3298,23 @@
     <!-- Form -->
     <string name="poll_new_title">Nouveau sondage</string>
     <string name="event_polls_title">Sondages</string>
-    <string name="poll_kind">Quel sondage ?</string>
+    <string name="poll_kind">Quel sondage ?</string>
     <string name="poll_kind_date_hint">oui, peut-être ou non</string>
     <string name="poll_kind_choice_hint">un lieu, un menu…</string>
     <string name="poll_planned_free">Rien de prévu au Planning</string>
     <string name="poll_question">Question</string>
-    <string name="poll_question_hint_date">Quand fait-on le repas de Noël ?</string>
-    <string name="poll_question_hint_choice">Quel restaurant pour l’anniversaire ?</string>
+    <string name="poll_question_hint_date">Quand fait-on le repas de Noël ?</string>
+    <string name="poll_question_hint_choice">Quel restaurant pour l’anniversaire ?</string>
     <!-- Sondage lancé depuis un événement (retour du 18/11) -->
     <string name="poll_for_event">Pour : %1$s · %2$s</string>
-    <string name="poll_motive">De quoi parle le sondage ?</string>
+    <string name="poll_motive">De quoi parle le sondage ?</string>
     <string name="poll_motive_date">La date</string>
     <string name="poll_motive_place">Le lieu</string>
     <string name="poll_motive_menu">Le menu</string>
     <string name="poll_motive_other">Autre question sur %1$s</string>
-    <string name="poll_motive_q_date">Quelle date pour %1$s ?</string>
-    <string name="poll_motive_q_place">Où fait-on %1$s ?</string>
-    <string name="poll_motive_q_menu">Que mange-t-on pour %1$s ?</string>
+    <string name="poll_motive_q_date">Quelle date pour %1$s ?</string>
+    <string name="poll_motive_q_place">Où fait-on %1$s ?</string>
+    <string name="poll_motive_q_menu">Que mange-t-on pour %1$s ?</string>
     <string name="poll_question_hint_event">Une question sur %1$s</string>
     <string name="poll_dates">Les dates proposées</string>
     <string name="poll_dates_hint">De 2 à 5 dates. L’heure est facultative.</string>
@@ -3326,7 +3326,7 @@
     <string name="poll_remove_option">Retirer %1$s</string>
     <string name="poll_add_time">Ajouter une heure</string>
     <string name="poll_multiple">Plusieurs réponses possibles</string>
-    <string name="poll_asked">Qui répond ?</string>
+    <string name="poll_asked">Qui répond ?</string>
     <string name="poll_asked_hint">Les parents répondent pour leurs enfants qui n’ont pas l’appli.</string>
     <string name="poll_asked_everyone">Toute la famille</string>
     <string name="poll_closes">Fin des réponses</string>
@@ -3343,7 +3343,7 @@
     <string name="poll_closes_never">Sans fin</string>
     <string name="poll_closes_3_days">Dans 3 jours</string>
     <string name="poll_closes_week">Dans une semaine</string>
-    <string name="poll_leave_title">Abandonner ce sondage ?</string>
+    <string name="poll_leave_title">Abandonner ce sondage ?</string>
     <string name="poll_leave_body">Le sondage n’est pas envoyé.</string>
     <string name="poll_error_question_missing">Écris la question.</string>
     <string name="poll_error_question_too_long">La question est trop longue (120 caractères au plus).</string>
@@ -3358,7 +3358,7 @@
     <string name="poll_unavailable_body">Il a été supprimé, ou il ne t’est pas destiné.</string>
     <string name="poll_detail_title">Sondage</string>
     <string name="poll_modify_title">Modifier le sondage</string>
-    <string name="poll_modify_leave_title">Abandonner les modifications ?</string>
+    <string name="poll_modify_leave_title">Abandonner les modifications ?</string>
     <string name="poll_modify_leave_body">Le sondage reste comme avant.</string>
     <string name="poll_save_changes">Enregistrer</string>
     <string name="poll_question_locked">Des réponses sont arrivées : la question ne change plus.</string>
@@ -3407,22 +3407,22 @@
     <string name="poll_everyone_answered">Tout le monde a répondu.</string>
     <string name="poll_by_household">Par foyer</string>
     <string name="poll_choose_date">Choisir cette date</string>
-    <string name="poll_choose_title">Retenir le %1$s ?</string>
+    <string name="poll_choose_title">Retenir le %1$s ?</string>
     <string name="poll_choose_body">Le sondage se termine et l’événement s’ajoute au planning. Ceux qui ont dit oui ou peut-être y sont inscrits avec leur réponse, et prévenus une fois.</string>
     <string name="poll_choose_event_title">Nom de l’événement</string>
     <string name="poll_choose_confirm">Ajouter au planning</string>
     <string name="poll_close">Terminer le sondage</string>
-    <string name="poll_close_title">Terminer le sondage ?</string>
+    <string name="poll_close_title">Terminer le sondage ?</string>
     <string name="poll_close_body">Plus personne ne pourra répondre. Tout le monde voit le résultat.</string>
     <string name="poll_close_confirm">Terminer</string>
     <string name="poll_delete">Supprimer le sondage</string>
-    <string name="poll_delete_title">Supprimer ce sondage ?</string>
+    <string name="poll_delete_title">Supprimer ce sondage ?</string>
     <string name="poll_delete_body">Le sondage et toutes les réponses disparaissent. Personne n’est prévenu.</string>
     <string name="poll_delete_confirm">Supprimer</string>
     <string name="poll_see_event">Voir l’événement</string>
     <string name="poll_action_failed">Ça n’a pas marché. Vérifie ta connexion, puis réessaie.</string>
     <string name="help_topic_polls_title">Les sondages</string>
-    <string name="help_topic_polls_body">• Lance-le avec « ＋ Publier », puis « 📊 Sondage »\n• Trouver une date : jusqu’à 5 dates, chacun répond oui, peut-être ou non\n• Choix libre : jusqu’à 6 réponses\n• Coup de main : « qui peut m’aider ? », avec le nombre de personnes voulues\n• Les sondages en cours s’affichent aussi en haut du Planning\n• Les parents répondent pour leurs enfants sans l’appli\n• Celui qui l’a lancé le termine ; pour une date, il l’ajoute au planning</string>
+    <string name="help_topic_polls_body">• Lance-le avec « ＋ Publier », puis « 📊 Sondage »\n• Trouver une date : jusqu’à 5 dates, chacun répond oui, peut-être ou non\n• Choix libre : jusqu’à 6 réponses\n• Coup de main : « qui peut m’aider ? », avec le nombre de personnes voulues\n• Les sondages en cours s’affichent aussi en haut du Planning\n• Les parents répondent pour leurs enfants sans l’appli\n• Celui qui l’a lancé le termine ; pour une date, il l’ajoute au planning</string>
     <!-- Qui apporte quoi (récit 4 bis) -->
     <string name="bring_title">À apporter</string>
     <string name="bring_empty">Ajoute ce qu’il faut apporter : entrée, plat, dessert, boissons, pain… Chacun coche ce dont il se charge.</string>
@@ -3433,7 +3433,7 @@
     <string name="bring_take">Je l’apporte</string>
     <string name="bring_release_mine">Je ne l’apporte plus</string>
     <string name="bring_delete">Retirer %1$s de la liste</string>
-    <string name="bring_delete_title">Retirer « %1$s » de la liste ?</string>
+    <string name="bring_delete_title">Retirer « %1$s » de la liste ?</string>
     <string name="bring_delete_confirm">Retirer</string>
     <string name="bring_failed">Ça n’a pas marché. Vérifie ta connexion, puis réessaie.</string>
     <string name="bring_join_recipe">Joindre une recette</string>
@@ -3457,10 +3457,10 @@
     </plurals>
     <string name="bring_took">✓ Tu apportes : %1$s</string>
     <string name="bring_undo">Annuler</string>
-    <string name="bring_answer_first">Tu viens ? Réponds d’abord pour prendre quelque chose.</string>
+    <string name="bring_answer_first">Tu viens ? Réponds d’abord pour prendre quelque chose.</string>
     <string name="bring_coming">Je viens</string>
     <string name="bring_maybe">Peut-être</string>
-    <string name="bring_for_who">Pour qui ?</string>
+    <string name="bring_for_who">Pour qui ?</string>
     <string name="bring_for_me">Moi</string>
     <string name="bring_done">Tout est prévu</string>
     <string name="bring_mine_done">Toi : %1$s</string>
@@ -3500,7 +3500,7 @@
     <string name="tree_top">Il a atteint sa plus belle taille.</string>
     <string name="tree_challenge">Défi du mois : %1$s %2$s</string>
     <string name="tree_challenge_progress">%1$d sur %2$d</string>
-    <string name="tree_host_turn">C’est à vous de lancer le défi %1$s !</string>
+    <string name="tree_host_turn">C’est à vous de lancer le défi %1$s !</string>
     <string name="tree_host_turn_help">Préparez-le ensemble : tout le foyer peut aider, un adulte le publie.</string>
     <string name="tree_host_prepare">Préparer le défi</string>
     <string name="tree_join_challenge">Participer au défi</string>
@@ -3509,19 +3509,19 @@
     <string name="host_step">Étape %1$d sur 4</string>
     <string name="host_next">Suivant</string>
     <string name="host_skip">Passer notre tour</string>
-    <string name="host_skip_title">Passer votre tour ?</string>
+    <string name="host_skip_title">Passer votre tour ?</string>
     <string name="host_skip_body">Le défi prévu par Familia sera celui du mois. Personne dans la famille n’est prévenu.</string>
     <string name="host_skip_confirm">Passer notre tour</string>
     <string name="host_failed_title">Pas enregistré</string>
     <string name="host_failed_body">Le défi n’a pas pu être enregistré. Vérifie ta connexion, puis réessaie.</string>
-    <string name="host_kind_title">Quel genre de défi ?</string>
+    <string name="host_kind_title">Quel genre de défi ?</string>
     <string name="host_kind_help">Choisissez un défi que tout le monde peut relever, petits et grands, sans rien acheter.</string>
     <string name="host_kind_photo">Photos</string>
     <string name="host_kind_outing">Sorties au grand air</string>
     <string name="host_kind_cooking">Cuisine</string>
     <string name="host_kind_kindness">Gentillesse</string>
     <string name="host_kind_creative">Créations</string>
-    <string name="host_target_title">Quel objectif ?</string>
+    <string name="host_target_title">Quel objectif ?</string>
     <string name="host_target_help">Une actualité avec photo fait avancer la jauge d’un cran. Familia propose à peu près une par personne de la famille sur le mois.</string>
     <string name="host_target_less">Un de moins</string>
     <string name="host_target_more">Un de plus</string>
@@ -3543,7 +3543,7 @@
     <string name="host_save_draft">Garder en brouillon</string>
     <string name="host_save_for_adults">Enregistrer pour le foyer</string>
     <string name="host_child_note">Un adulte du foyer le publiera.</string>
-    <string name="tree_challenge_done">Défi réussi : l’arbre est en fleurs !</string>
+    <string name="tree_challenge_done">Défi réussi : l’arbre est en fleurs !</string>
     <!-- R1 bis, maquette R7 : l'écran Défis -->
     <string name="challenges_title">Défis</string>
     <string name="challenges_month_label">Défi %1$s</string>
@@ -3593,7 +3593,7 @@
     <string name="recap_title">La semaine de la famille</string>
     <string name="channel_birthdays">Vœux d’anniversaire</string>
     <string name="gift_mark_received">Je l’ai reçue</string>
-    <string name="gift_mark_received_title">Tu l’as déjà reçue ?</string>
+    <string name="gift_mark_received_title">Tu l’as déjà reçue ?</string>
     <string name="gift_mark_received_text">Elle sera rangée comme reçue.</string>
     <string name="gift_mark_received_confirm">Oui, reçue</string>
     <!-- Nouvel onglet Cadeaux (PRODUIT-119 et 120) -->
@@ -3631,7 +3631,7 @@
         <item quantity="many">%d nouvelles</item>
         <item quantity="other">%d nouvelles</item>
     </plurals>
-    <string name="feature_who_is_it">Qui est-ce ?</string>
+    <string name="feature_who_is_it">Qui est-ce ?</string>
     <string name="channel_welcome">Bienvenue</string>
     <string name="channel_welcome_description">Quand un membre de la famille arrive dans Familia</string>
     <string name="goodnews_little_ones_switch">Dans « Les petits » : un dessin ou une réussite à garder</string>
@@ -3662,7 +3662,7 @@
     <string name="year_ago_event">Une photo de %1$s</string>
     <string name="year_ago_dismiss">Ne plus me montrer ce souvenir</string>
     <string name="year_ago_hide_all">Retirer ce souvenir pour tous</string>
-    <string name="year_ago_hide_all_title">Retirer ce souvenir pour toute la famille ?</string>
+    <string name="year_ago_hide_all_title">Retirer ce souvenir pour toute la famille ?</string>
     <string name="year_ago_hide_all_text">Plus personne ne le verra dans « Il y a N ans ». La photo ou l’actualité reste à sa place.</string>
     <string name="year_ago_hide_all_confirm">Retirer pour tous</string>
     <string name="year_ago_hide_failed">Le souvenir n’a pas pu être retiré. Vérifie ta connexion, puis réessaie.</string>
@@ -3718,7 +3718,7 @@
     <string name="joinme_send_open">Dire où je suis</string>
     <string name="joinme_unavailable_title">Rejoignez-moi n’est pas disponible</string>
     <string name="joinme_unavailable_body">Vérifie ta connexion, puis réessaie.</string>
-    <string name="joinme_where">Où ?</string>
+    <string name="joinme_where">Où ?</string>
     <string name="joinme_source_here">Ma position</string>
     <string name="joinme_source_elsewhere">Un autre endroit</string>
     <string name="joinme_locate">Prendre ma position</string>
@@ -3737,7 +3737,7 @@
     <string name="joinme_note">Un mot (facultatif)</string>
     <string name="joinme_note_hint">On est près du poste de secours</string>
     <string name="joinme_note_too_long">200 caractères au plus.</string>
-    <string name="joinme_who">À qui ?</string>
+    <string name="joinme_who">À qui ?</string>
     <string name="joinme_tile_words">Le lieu en quelques mots</string>
     <string name="joinme_who_household">Mon foyer</string>
     <string name="joinme_who_family">Toute la famille</string>
@@ -3750,15 +3750,15 @@
     <string name="capsule_missing_title">Capsule introuvable</string>
     <string name="capsule_missing_body">Elle a été supprimée, ou elle n’est pas encore ouverte.</string>
     <string name="capsule_remove">Supprimer la capsule</string>
-    <string name="capsule_remove_title">Supprimer cette capsule ?</string>
+    <string name="capsule_remove_title">Supprimer cette capsule ?</string>
     <string name="capsule_remove_body">Le message et ses photos seront effacés pour de bon. Les destinataires ne la recevront jamais.</string>
     <string name="capsule_remove_confirm">Supprimer</string>
     <string name="capsule_remove_failed">La capsule n’a pas été supprimée. Vérifie ta connexion, puis réessaie.</string>
     <string name="capsule_edit_text">Ton message</string>
     <string name="capsule_edit_count">%1$d / %2$d</string>
-    <string name="capsule_edit_who">Pour qui ?</string>
+    <string name="capsule_edit_who">Pour qui ?</string>
     <string name="capsule_edit_no_recipient">Choisis au moins une personne.</string>
-    <string name="capsule_edit_when">Quand l’ouvrir ?</string>
+    <string name="capsule_edit_when">Quand l’ouvrir ?</string>
     <string name="capsule_edit_pick_day">Choisir le jour</string>
     <string name="capsule_edit_when_hint">Entre le %1$s et le %2$s. Elle s’ouvre ce jour-là.</string>
     <string name="capsule_edit_no_date">Choisis un jour entre un mois et cinq ans d’ici.</string>
@@ -3790,7 +3790,7 @@
     </plurals>
     <string name="capsule_remaining_one">Elle s’ouvrira dans %1$s.</string>
     <string name="capsule_remaining_two">Elle s’ouvrira dans %1$s et %2$s.</string>
-    <string name="capsule_seal_confirm_title">Sceller pour le %1$s ?</string>
+    <string name="capsule_seal_confirm_title">Sceller pour le %1$s ?</string>
     <string name="capsule_seal_confirm">🔏 Sceller</string>
     <!-- Administration : capsules d'un membre retiré (PRD rév. 184) -->
     <string name="capsule_leftovers_title">Capsules d’anciens membres</string>
@@ -3807,9 +3807,9 @@
     </plurals>
     <string name="capsule_leftovers_deleting">Suppression en cours…</string>
     <plurals name="capsule_leftovers_confirm_title">
-        <item quantity="one">Supprimer %1$d capsule sans la lire ?</item>
-        <item quantity="many">Supprimer %1$d capsules sans les lire ?</item>
-        <item quantity="other">Supprimer %1$d capsules sans les lire ?</item>
+        <item quantity="one">Supprimer %1$d capsule sans la lire ?</item>
+        <item quantity="many">Supprimer %1$d capsules sans les lire ?</item>
+        <item quantity="other">Supprimer %1$d capsules sans les lire ?</item>
     </plurals>
     <plurals name="capsule_leftovers_confirm_body">
         <item quantity="one">Laissée par %1$s, elle ne s’ouvrira jamais. Ni toi ni personne ne pourra la lire. C’est définitif.</item>
@@ -3818,7 +3818,7 @@
     </plurals>
     <string name="capsule_leftovers_confirm">Supprimer</string>
     <!-- Régler mes notifications (récit 6 quinquies). -->
-    <string name="notifications_level_title">Combien de notifications ?</string>
+    <string name="notifications_level_title">Combien de notifications ?</string>
     <string name="notifications_level_all">Tout</string>
     <string name="notifications_level_all_help">Tout ce qui se passe dans la famille.</string>
     <string name="notifications_level_essential">L’essentiel</string>
@@ -3851,7 +3851,7 @@
     <string name="notifications_details_title">Précisions</string>
     <!-- À découvrir (AVIS-19) -->
     <!-- Quoi de neuf ? (PRD, récit 6 septies) -->
-    <string name="whats_new_title">Quoi de neuf ?</string>
+    <string name="whats_new_title">Quoi de neuf ?</string>
     <string name="whats_new_position">%1$d sur %2$d</string>
     <plurals name="whats_new_swipe_hint">
         <item quantity="one">Fais glisser la carte vers la gauche : encore %1$d nouveauté →</item>
@@ -3887,8 +3887,8 @@
     <!-- « Qui est-ce ? » (récit 43). -->
     <string name="who_is_it_photo">Vieille photo à deviner</string>
     <string name="who_is_it_by">Photo partagée par %1$s</string>
-    <string name="who_is_it_guess_who">Qui est-ce, à ton avis ?</string>
-    <string name="who_is_it_guess_year">En quelle année ? (facultatif)</string>
+    <string name="who_is_it_guess_who">Qui est-ce, à ton avis ?</string>
+    <string name="who_is_it_guess_year">En quelle année ? (facultatif)</string>
     <string name="who_is_it_year_help">Par exemple 1962. Laisse vide si tu ne sais pas.</string>
     <string name="who_is_it_year_invalid">Écris une année entre 1850 et aujourd’hui.</string>
     <string name="who_is_it_guess">Envoyer ma réponse</string>
@@ -3903,7 +3903,7 @@
     <string name="who_is_it_no_guess_yet">Personne n’a encore deviné.</string>
     <string name="who_is_it_dismiss">Ne plus me montrer</string>
     <string name="who_is_it_remove">Retirer la photo</string>
-    <string name="who_is_it_remove_title">Retirer cette photo ?</string>
+    <string name="who_is_it_remove_title">Retirer cette photo ?</string>
     <string name="who_is_it_remove_body">La photo, sa réponse et ce que la famille a deviné disparaissent pour tout le monde.</string>
     <!-- « Qui est-ce ? » v2 (récit 131) : dévoilement à date fixe, à 18 h. -->
     <plurals name="who_is_it_locked_days">
@@ -3913,11 +3913,11 @@
     </plurals>
     <string name="who_is_it_locked_today">🔒 Dévoilé aujourd’hui à %1$s</string>
     <string name="who_is_it_locked_tomorrow">🔒 Dévoilé demain à %1$s</string>
-    <string name="who_is_it_revealed">✅ Dévoilé !</string>
+    <string name="who_is_it_revealed">✅ Dévoilé !</string>
     <plurals name="feed_who_is_it_answered">
-        <item quantity="one">%1$d personne a répondu</item>
-        <item quantity="many">%1$d personnes ont répondu</item>
-        <item quantity="other">%1$d personnes ont répondu</item>
+        <item quantity="one">%1$d personne a répondu</item>
+        <item quantity="many">%1$d personnes ont répondu</item>
+        <item quantity="other">%1$d personnes ont répondu</item>
     </plurals>
     <plurals name="who_is_it_answered_count">
         <item quantity="one">%1$d sur %2$d a répondu</item>
@@ -3934,7 +3934,7 @@
     <string name="who_is_it_cancel_change">Garder ma réponse</string>
     <string name="who_is_it_my_solution">Ta réponse, cachée jusqu’au dévoilement</string>
     <string name="who_is_it_reveal_now">Dévoiler maintenant</string>
-    <string name="who_is_it_reveal_now_title">Dévoiler maintenant ?</string>
+    <string name="who_is_it_reveal_now_title">Dévoiler maintenant ?</string>
     <string name="who_is_it_reveal_now_body">La réponse et ce que chacun a dit apparaissent pour tout le monde, et la famille est prévenue.</string>
     <string name="who_is_it_postpone">Repousser le dévoilement</string>
     <string name="who_is_it_reveal_failed">Ça n’a pas marché. Vérifie le réseau et réessaie.</string>
@@ -3943,14 +3943,14 @@
     <string name="who_is_it_badge_found">✓ Trouvé</string>
     <string name="who_is_it_badge_year">🎯 Bonne année</string>
     <string name="who_is_it_badge_dont_know">Ne sait pas</string>
-    <string name="who_is_it_tile_reveal">Quand dévoiler ?</string>
+    <string name="who_is_it_tile_reveal">Quand dévoiler ?</string>
     <string name="who_is_it_reveal_3days">Dans 3 jours</string>
     <string name="who_is_it_reveal_sunday">Dimanche prochain</string>
     <string name="who_is_it_reveal_date">Choisir une date</string>
     <string name="who_is_it_reveal_on">Dévoilé %1$s à 18 h</string>
     <string name="who_is_it_reveal_day_missing">Choisis une date, dans les 30 jours.</string>
     <!-- « Qui est-ce ? » v2, refonte des écrans (maquette qui-est-ce-v2). -->
-    <string name="who_is_it_tag">🧐 Qui est-ce ?</string>
+    <string name="who_is_it_tag">🧐 Qui est-ce ?</string>
     <string name="who_is_it_section_to_guess">À deviner</string>
     <string name="who_is_it_section_revealed">Déjà dévoilés</string>
     <string name="who_is_it_row_not_answered">Pas encore répondu</string>
@@ -3962,7 +3962,7 @@
         <item quantity="many">%1$d réponses</item>
         <item quantity="other">%1$d réponses</item>
     </plurals>
-    <string name="who_is_it_section_guess">Ta réponse ?</string>
+    <string name="who_is_it_section_guess">Ta réponse ?</string>
     <string name="who_is_it_section_my_answer">Ta réponse</string>
     <string name="who_is_it_change_until">Tu peux la changer jusqu’au dévoilement.</string>
     <string name="who_is_it_section_answered">Ont répondu · %1$d sur %2$d</string>
@@ -3973,7 +3973,7 @@
     <string name="who_is_it_missing_body">Elle a peut-être été retirée.</string>
     <string name="who_is_it_error_title">Les photos ne s’affichent pas</string>
     <string name="who_is_it_error_body">L’appli n’a pas pu lire les photos. Vérifie ta connexion, puis réessaie.</string>
-    <string name="who_is_it_empty_title">Une vieille photo à deviner ?</string>
+    <string name="who_is_it_empty_title">Une vieille photo à deviner ?</string>
     <string name="who_is_it_empty_body">Scanne une vieille photo de famille : les autres devineront qui est dessus.</string>
     <string name="who_is_it_open">Ouvrir la photo</string>
     <string name="who_is_it_add">Publier une photo</string>
@@ -3985,12 +3985,12 @@
     <string name="who_is_it_tile_hint">Pour aider à deviner</string>
     <string name="who_is_it_hint">Un indice (facultatif)</string>
     <string name="who_is_it_hint_help">Par exemple : un mariage, au printemps.</string>
-    <string name="who_is_it_answer_who">Qui est dessus ?</string>
+    <string name="who_is_it_answer_who">Qui est dessus ?</string>
     <string name="who_is_it_answer_who_help">La famille ne le verra qu’au dévoilement.</string>
-    <string name="who_is_it_answer_year_label">En quelle année ? (facultatif)</string>
+    <string name="who_is_it_answer_year_label">En quelle année ? (facultatif)</string>
     <string name="who_is_it_needs_network">Il faut du réseau pour envoyer la photo.</string>
     <string name="who_is_it_photo_unreadable">Cette photo n’a pas pu être lue. Choisis-en une autre.</string>
-    <string name="who_is_it_failed">La photo n’a pas été publiée. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
+    <string name="who_is_it_failed">La photo n’a pas été publiée. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="who_is_it_sending">Envoi en cours…</string>
     <string name="who_is_it_publish">Publier</string>
     <string name="send_lost_title">Pas parti</string>
@@ -4026,16 +4026,16 @@
     <string name="calendar_feed_renew_title">Changer de lien</string>
     <string name="calendar_feed_renew_body">Si tu as donné ton lien par erreur, fais-en un nouveau : l’ancien ne marchera plus.</string>
     <string name="calendar_feed_renew">Nouveau lien</string>
-    <string name="calendar_feed_renew_confirm_title">Faire un nouveau lien ?</string>
+    <string name="calendar_feed_renew_confirm_title">Faire un nouveau lien ?</string>
     <string name="calendar_feed_renew_confirm_body">L’ancien lien ne marchera plus. Il faudra ajouter le nouveau dans ton agenda.</string>
     <string name="calendar_feed_remove_title">Supprimer mon lien</string>
     <string name="calendar_feed_remove">Supprimer mon lien</string>
-    <string name="calendar_feed_remove_confirm_title">Supprimer ton lien ?</string>
+    <string name="calendar_feed_remove_confirm_title">Supprimer ton lien ?</string>
     <string name="calendar_feed_remove_body">Le lien ne marchera plus, et l’agenda Familia ne se mettra plus à jour. Google garde ce qu’il a déjà lu : retire aussi l’agenda Familia de Google Agenda.</string>
     <string name="calendar_links_title">Liens d’agenda</string>
     <string name="calendar_links_help">Si un adulte a perdu son téléphone ou donné son lien d’agenda à quelqu’un, coupe son lien ici : son agenda Familia ne se mettra plus à jour. Il pourra en créer un nouveau.</string>
     <string name="calendar_links_cut">Couper le lien de %1$s</string>
-    <string name="calendar_links_confirm_title">Couper le lien de %1$s ?</string>
+    <string name="calendar_links_confirm_title">Couper le lien de %1$s ?</string>
     <string name="calendar_links_confirm_body">Son agenda Familia ne se mettra plus à jour. S’il n’avait pas de lien, rien ne change.</string>
     <string name="calendar_links_confirm">Couper</string>
     <string name="calendar_links_cut_done">Le lien de %1$s est coupé.</string>
@@ -4074,7 +4074,7 @@
     </plurals>
     <string name="error_event_repeat_end">La fin doit venir après le premier jour, et le nombre de fois aller de 2 à 200.</string>
     <string name="event_scope_save_title">Modifier un événement qui revient</string>
-    <string name="event_scope_save_body">Ce changement vaut pour cette fois seulement, ou pour celle-ci et les suivantes ?</string>
+    <string name="event_scope_save_body">Ce changement vaut pour cette fois seulement, ou pour celle-ci et les suivantes ?</string>
     <string name="event_scope_delete_title">Supprimer un événement qui revient</string>
     <string name="event_scope_delete_body">Ceux qui avaient dit qu’ils venaient seront prévenus. « Celle-ci et les suivantes » retire aussi les fois changées à la main.</string>
     <string name="event_scope_this">Cette fois seulement</string>
@@ -4085,7 +4085,7 @@
     <string name="carpool_offer_confirm">Proposer</string>
     <string name="carpool_edit">Modifier</string>
     <string name="carpool_withdraw">Retirer ma proposition</string>
-    <string name="carpool_withdraw_title">Retirer ta proposition ?</string>
+    <string name="carpool_withdraw_title">Retirer ta proposition ?</string>
     <string name="carpool_withdraw_body">Ceux qui montaient avec toi seront prévenus.</string>
     <string name="carpool_my_car">Ma voiture</string>
     <string name="carpool_car_of">Voiture de %1$s</string>
@@ -4111,11 +4111,11 @@
     <string name="carpool_let_out">Faire descendre %1$s</string>
     <string name="carpool_get_in">Je monte</string>
     <string name="carpool_get_out">Je descends</string>
-    <string name="carpool_who_gets_in">Qui monte ?</string>
-    <string name="carpool_choose_title">Qui monte avec %1$s ?</string>
+    <string name="carpool_who_gets_in">Qui monte ?</string>
+    <string name="carpool_choose_title">Qui monte avec %1$s ?</string>
     <string name="carpool_need">J’ai besoin d’une place</string>
     <string name="carpool_need_cancel">Je n’ai plus besoin de place</string>
-    <string name="carpool_need_title">Qui a besoin d’une place ?</string>
+    <string name="carpool_need_title">Qui a besoin d’une place ?</string>
     <string name="carpool_needs">Cherchent une place : %1$s</string>
     <string name="carpool_failed">Ça n’a pas marché. Il n’y a peut-être plus de place : regarde la fiche à nouveau.</string>
     <!-- Récit 55 : Notre année en famille -->
@@ -4146,12 +4146,12 @@
     <string name="first_steps_to_do">À faire</string>
     <string name="first_steps_later">Plus tard</string>
     <string name="first_steps_never">Ne plus afficher</string>
-    <string name="first_steps_bravo_title">Bravo, c’est parti !</string>
-    <string name="first_steps_bravo_body">La famille te reconnaît déjà. Bonne découverte de Familia !</string>
+    <string name="first_steps_bravo_title">Bravo, c’est parti !</string>
+    <string name="first_steps_bravo_body">La famille te reconnaît déjà. Bonne découverte de Familia !</string>
     <string name="first_steps_close">Fermer</string>
-    <string name="first_steps_banner_count">Fait : %1$d sur %2$d</string>
+    <string name="first_steps_banner_count">Fait : %1$d sur %2$d</string>
     <string name="first_steps_continue">Continuer</string>
-    <string name="first_steps_photo_failed">La photo n’a pas pu être enregistrée. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
+    <string name="first_steps_photo_failed">La photo n’a pas pu être enregistrée. Vérifie ta connexion, puis réessaie. Si ça recommence, dis-le dans « Une idée ? Un souci ? ».</string>
     <string name="gift_item_already_bought_check">Je l’ai déjà acheté, une participation me ferait plaisir</string>
     <string name="gift_item_already_bought_locked">Des proches participent déjà : la case reste cochée.</string>
     <string name="gift_already_bought_label">Déjà acheté, participation bienvenue</string>
@@ -4230,7 +4230,7 @@
     <string name="documents_title">Documents</string>
     <string name="documents_round_label">Documents</string>
     <string name="documents_round_description">Billets, réservations et papiers du voyage</string>
-    <string name="documents_intro">Billets, réservations et papiers du voyage. Chacun est privé, sauf si tu le partages avec d’autres voyageurs ; jamais avec ceux qui suivent le voyage sans partir.</string>
+    <string name="documents_intro">Billets, réservations et papiers du voyage. Chacun est privé, sauf si tu le partages avec d’autres voyageurs ; jamais avec ceux qui suivent le voyage sans partir.</string>
     <string name="documents_add">Ajouter un document</string>
     <string name="documents_sending">Envoi en cours…</string>
     <string name="documents_limits">PDF, JPEG ou PNG, 5 Mo au plus.</string>
@@ -4250,7 +4250,7 @@
     <string name="documents_send">Envoyer</string>
     <string name="documents_cancel">Annuler</string>
     <string name="documents_ok">OK</string>
-    <string name="documents_delete_title">Supprimer ce document ?</string>
+    <string name="documents_delete_title">Supprimer ce document ?</string>
     <string name="documents_delete_body">« %1$s » ne sera plus visible par personne.</string>
     <string name="documents_delete_confirm">Supprimer</string>
     <string name="documents_too_big">Ce fichier dépasse 5 Mo.</string>
@@ -4267,7 +4267,7 @@
     <string name="documents_no_viewer">Aucune application du téléphone ne sait ouvrir ce fichier.</string>
     <string name="documents_delete_failed">Le document n’a pas pu être supprimé. Réessayez.</string>
     <!-- DESIGN-105 : un document est privé par défaut, ou partagé avec les voyageurs choisis. -->
-    <string name="documents_who">Qui le voit ?</string>
+    <string name="documents_who">Qui le voit ?</string>
     <string name="documents_private_choice">Privé : toi seul</string>
     <string name="documents_shared_choice">Partagé avec…</string>
     <string name="documents_all_travellers">Tous les voyageurs</string>
@@ -4280,7 +4280,7 @@
     <string name="documents_shared_line">Partagé avec %1$s</string>
     <string name="documents_shared_left">Partagé avec des voyageurs qui ne partent plus</string>
     <string name="documents_share">Partager…</string>
-    <string name="documents_share_title">Qui voit « %1$s » ?</string>
+    <string name="documents_share_title">Qui voit « %1$s » ?</string>
     <string name="documents_share_save">Enregistrer</string>
     <string name="documents_share_failed">Le partage n’a pas pu être changé. Vérifiez la connexion.</string>
     <string name="packing_round_ready">Valise, tout est prêt</string>
@@ -4301,7 +4301,7 @@
     <string name="packing_add_label">Objet</string>
     <string name="packing_add_confirm">Ajouter</string>
     <string name="packing_remove_action">Retirer %1$s de la valise</string>
-    <string name="packing_remove_title">Retirer « %1$s » de la valise ?</string>
+    <string name="packing_remove_title">Retirer « %1$s » de la valise ?</string>
     <string name="packing_remove_confirm">Retirer</string>
     <string name="packing_keep">Garder comme ma liste de départ</string>
     <string name="packing_kept">Ta prochaine valise partira de cette liste.</string>
@@ -4352,7 +4352,7 @@
     <string name="offered_surprises_for_on">Pour %1$s · le %2$s</string>
     <string name="offered_surprises_offered_on">« C’est offert » le %1$s</string>
     <string name="offered_surprises_cancel">Annuler « C’est offert »</string>
-    <string name="offered_surprises_cancel_title">Annuler « C’est offert » ?</string>
+    <string name="offered_surprises_cancel_title">Annuler « C’est offert » ?</string>
     <string name="offered_surprises_cancel_body">« %1$s » pour %2$s revient « À confirmer » en haut de Cadeaux, et ses membres sont prévenus.</string>
     <string name="offered_surprises_cancel_asked">Annulation demandée : la surprise revient « À confirmer ».</string>
     <string name="offered_surprises_failed">L’annulation n’est pas passée. Vérifie ta connexion et réessaie.</string>
@@ -4379,9 +4379,9 @@
         <item quantity="other">Envoyer à %1$d personnes</item>
     </plurals>
     <plurals name="announcements_confirm_title">
-        <item quantity="one">Envoyer à %1$d personne ?</item>
-        <item quantity="many">Envoyer à %1$d personnes ?</item>
-        <item quantity="other">Envoyer à %1$d personnes ?</item>
+        <item quantity="one">Envoyer à %1$d personne ?</item>
+        <item quantity="many">Envoyer à %1$d personnes ?</item>
+        <item quantity="other">Envoyer à %1$d personnes ?</item>
     </plurals>
     <string name="announcements_confirm_now">Le message part tout de suite. Tu ne pourras pas le reprendre.</string>
     <string name="announcements_confirm_morning">Il est entre 22 h et 8 h : le message partira à 8 h. Tu ne pourras pas le reprendre.</string>
@@ -4518,8 +4518,8 @@
     </plurals>
     <string name="feed_who_reacted_all">Tous %1$d</string>
     <string name="feed_who_reacted_tab">%1$s : %2$d</string>
-    <string name="feed_birthday_mine">C’est ton anniversaire !</string>
-    <string name="feed_birthday_mine_a11y">Anniversaire. C’est ton anniversaire !</string>
+    <string name="feed_birthday_mine">C’est ton anniversaire !</string>
+    <string name="feed_birthday_mine_a11y">Anniversaire. C’est ton anniversaire !</string>
     <string name="feed_birthday_pill">🎂 Anniversaire · aujourd’hui</string>
     <plurals name="feed_birthday_turns">
         <item quantity="one">%1$s fête son premier anniversaire</item>
@@ -4599,7 +4599,7 @@
     <string name="feed_recipe_origin">La recette de %1$s</string>
     <!-- « Le mot de l'étape » (récit 88) -->
     <string name="word_title">Le mot de l’étape</string>
-    <string name="word_comments_empty">Pas encore de commentaire. Un mot pour la suite, une question, un « j’y étais » ?</string>
+    <string name="word_comments_empty">Pas encore de commentaire. Un mot pour la suite, une question, un « j’y étais » ?</string>
     <string name="word_edit_step">Modifier l’étape</string>
     <string name="word_your_word">Ton mot</string>
     <string name="word_your_word_hint">Quelques mots pour ceux qui suivent</string>
@@ -4615,7 +4615,7 @@
     </plurals>
     <string name="word_photo_pick">Photo de l’album, à choisir</string>
     <string name="word_photo_chosen">Photo choisie, numéro %1$d</string>
-    <string name="word_who_title">Qui le voit ?</string>
+    <string name="word_who_title">Qui le voit ?</string>
     <plurals name="word_who_line">
         <item quantity="one">Ceux qui suivent le voyage · %1$d personne</item>
         <item quantity="many">Ceux qui suivent le voyage · %1$d personnes</item>
@@ -4624,7 +4624,7 @@
     <string name="word_who_hint">Ils pourront mettre un cœur et répondre. Tu peux changer ou retirer ton mot plus tard.</string>
     <string name="word_publish">Publier le mot</string>
     <string name="word_remove">Retirer mon mot</string>
-    <string name="word_remove_title">Retirer ton mot ?</string>
+    <string name="word_remove_title">Retirer ton mot ?</string>
     <string name="word_remove_body">Ses cœurs et ses commentaires partent avec lui.</string>
     <string name="word_remove_confirm">Retirer</string>
     <string name="word_remove_keep">Garder mon mot</string>
@@ -4649,12 +4649,12 @@
     <string name="place_day_none">Pas encore de jour (à caser)</string>
     <string name="place_day_change">Changer</string>
     <string name="place_day_hint">Le jour du séjour où vous y allez. Sans jour, il reste « À caser ».</string>
-    <string name="place_day_question">Quel jour pour « %1$s » ?</string>
+    <string name="place_day_question">Quel jour pour « %1$s » ?</string>
     <string name="place_day_during">Pendant le séjour : %1$s</string>
     <string name="place_tile_nights">Nuits</string>
     <string name="place_nights_change">Changer</string>
     <string name="place_nights_hint">Tout le séjour, sauf si vous dormez à plusieurs endroits.</string>
-    <string name="place_nights_question">Quelles nuits à « %1$s » ?</string>
+    <string name="place_nights_question">Quelles nuits à « %1$s » ?</string>
     <string name="place_nights_arrive">Arrivée</string>
     <string name="place_nights_leave">Départ le matin du</string>
     <string name="place_nights_whole">Tout le séjour</string>
@@ -4689,7 +4689,7 @@
     <string name="place_delete_lodging">Supprimer cet hébergement</string>
     <string name="place_delete_restaurant">Supprimer ce restaurant</string>
     <string name="place_delete_spot">Supprimer ce spot</string>
-    <string name="place_delete_title">Supprimer « %1$s » ?</string>
+    <string name="place_delete_title">Supprimer « %1$s » ?</string>
     <string name="place_delete_body">Il disparaît du programme de la destination pour tout le voyage. Cette action ne peut pas être annulée.</string>
     <string name="place_unavailable_title">Ce lieu n’est plus là</string>
     <string name="place_unavailable_body">Il a été supprimé, ou tu ne suis plus ce voyage.</string>
@@ -4811,7 +4811,7 @@
     <string name="wish_form_bought_sub">Je souhaite une participation de la famille</string>
     <string name="wish_form_bought_info">La famille verra qu’il est déjà acheté et pourra participer à la dépense.</string>
     <string name="wish_form_bought_info_price">La famille verra qu’il est déjà acheté (%1$s) et pourra participer à la dépense.</string>
-    <string name="wish_form_occasion">Pour quelle occasion ?</string>
+    <string name="wish_form_occasion">Pour quelle occasion ?</string>
     <string name="wish_form_note">Un mot pour la famille (facultatif)</string>
     <string name="wish_form_note_hint">Taille, couleur, magasin…</string>
     <string name="wish_form_add_mine">Ajouter à mes envies</string>
@@ -4825,12 +4825,12 @@
     <string name="wish_detail_family_sees">Toute la famille voit cette envie. Toi, tu ne vois jamais qui la réserve.</string>
     <string name="wish_detail_edit">Modifier cette envie</string>
     <string name="wish_detail_remove">Retirer de mes envies</string>
-    <string name="wish_detail_remove_title">Retirer « %1$s » ?</string>
+    <string name="wish_detail_remove_title">Retirer « %1$s » ?</string>
     <string name="wish_detail_remove_body">Elle disparaît de ta liste, pour toute la famille.</string>
     <string name="wish_remove_child_body">Elle disparaît de la liste de %1$s, pour toute la famille.</string>
     <string name="wish_detail_remove_confirm">Retirer</string>
     <string name="wish_detail_keep">Garder</string>
-    <string name="wish_form_where">Où trouver le cadeau ?</string>
+    <string name="wish_form_where">Où trouver le cadeau ?</string>
     <string name="wish_form_where_hint">Magasin, ville, site…</string>
     <string name="my_wish_bar_title">Mon envie</string>
     <string name="wish_where">📍 Où le trouver : %1$s</string>
@@ -4864,7 +4864,7 @@
     <string name="this_day_open_commons">Voir sur Wikimedia Commons ↗</string>
     <string name="this_day_normal_size">Revenir à la taille normale</string>
     <!-- « Qui est-ce ? » dans la gazette (retour du 29/11). -->
-    <string name="feed_detail_who_is_it">Qui est-ce ?</string>
+    <string name="feed_detail_who_is_it">Qui est-ce ?</string>
     <string name="gazette_action_who_is_it">lance un Qui est-ce\u00A0?</string>
     <string name="feed_action_who_is_it">a posé une photo à deviner</string>
     <string name="feed_comments_after_answer">Les commentaires s’ouvrent au dévoilement</string>
@@ -4875,7 +4875,7 @@
     <string name="custody_at">À %1$s</string>
     <string name="custody_source_agenda">d’après l’agenda</string>
     <string name="custody_source_chosen">choisi à la main · jusqu’à minuit</string>
-    <string name="custody_unknown">Où es-tu aujourd’hui ?</string>
+    <string name="custody_unknown">Où es-tu aujourd’hui ?</string>
     <string name="custody_change">Changer</string>
     <string name="custody_mine_title">Ma position</string>
     <string name="custody_mine_button">Je suis à…</string>
@@ -4904,7 +4904,7 @@
     <string name="custody_admin_save">Enregistrer</string>
     <string name="custody_admin_read_now">Lire maintenant</string>
     <string name="custody_admin_remove">Retirer l’adresse</string>
-    <string name="custody_admin_remove_title">Retirer l’adresse de l’agenda ?</string>
+    <string name="custody_admin_remove_title">Retirer l’adresse de l’agenda ?</string>
     <string name="custody_admin_remove_body">L’agenda ne sera plus lu : la pastille, la bande et les jours dorés du Planning disparaissent. Tu pourras recoller l’adresse plus tard.</string>
     <string name="custody_admin_no_url">Aucune adresse enregistrée.</string>
     <string name="custody_admin_not_read">Pas encore lu : la lecture se fait dans la minute.</string>
@@ -5064,6 +5064,6 @@
     <string name="album_video_too_big">Cette vidéo reste trop lourde, même réduite : elle n’est pas partie. Essaie avec une vidéo plus courte.</string>
     <string name="album_video_too_many">Deux vidéos au plus par personne dans un album : seules les premières sont parties.</string>
     <string name="album_video_remove">Supprimer la vidéo</string>
-    <string name="album_video_remove_title">Supprimer cette vidéo ?</string>
+    <string name="album_video_remove_title">Supprimer cette vidéo ?</string>
     <string name="album_video_remove_body">Elle disparaît définitivement de l’album, pour tout le monde.</string>
 </resources>

@@ -100,6 +100,6 @@ class AllFamiliaSheetTest {
     @Test
     fun `« Qui est-ce ? » never breaks inside « est-ce »`() {
         show()
-        compose.onNodeWithText("Qui est\u2060-\u2060ce\u202F?").assertExists()
+        compose.onNodeWithText("Qui est\u2060-\u2060ce\u00A0?").assertExists()
     }
 }

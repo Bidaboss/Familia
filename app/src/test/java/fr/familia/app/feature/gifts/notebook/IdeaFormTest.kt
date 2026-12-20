@@ -136,7 +136,7 @@ class IdeaFormTest {
         assertEquals(1, count("Nouvelle idée"))
         assertEquals(1, count("Toi seul·e verras cette idée. Adult2 et les autres ne la voient pas."))
         assertEquals(1, count("Lien du cadeau"))
-        assertEquals(1, count("Où trouver le cadeau\u202F?"))
+        assertEquals(1, count("Où trouver le cadeau\u00A0?"))
         assertEquals(1, count("Note pour moi"))
         assertEquals(1, count("Enregistrer l’idée"))
         assertEquals(0, count("Pour qui"))
