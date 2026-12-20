@@ -130,14 +130,14 @@ class InAppUpdater internal constructor(
     }
 
     /**
-     * Mise à jour silencieuse: downloads [update] in the background, on a free network only, without
+     * Mise à jour silencieuse: downloads [update] in the background (Wi-Fi, or mobile data after 3 days), without
      * any dialog. Already downloaded and intact, it is kept. A failure stays silent: the next opening
      * tries again.
      */
     fun prepareSilently(update: AppUpdate) {
         val apk = update.apk ?: return
         if (step != UpdateStep.Idle) return
-        if (!SilentUpdate.onFreeNetwork(context)) return
+        if (!SilentUpdate.mayDownload(context, update.versionCode)) return
         silent = true
         inBackground = true
         scope.launch {

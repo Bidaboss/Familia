@@ -109,6 +109,15 @@ class SilentUpdateTest {
     }
 
     @Test
+    fun `Wi-Fi at once, mobile data only after 3 days without Wi-Fi, never offline`() {
+        val day = 24L * 60 * 60 * 1000
+        assertTrue(SilentUpdate.downloadAllowed(online = true, free = true, firstSeenAt = 0, now = 0))
+        assertFalse(SilentUpdate.downloadAllowed(online = true, free = false, firstSeenAt = 0, now = 3 * day - 1))
+        assertTrue(SilentUpdate.downloadAllowed(online = true, free = false, firstSeenAt = 0, now = 3 * day))
+        assertFalse(SilentUpdate.downloadAllowed(online = false, free = true, firstSeenAt = 0, now = 10 * day))
+    }
+
+    @Test
     fun `each version has its own file`() {
         assertEquals("familia-42.apk", SilentUpdate.fileFor(app, 42).name)
         assertEquals("updates", SilentUpdate.fileFor(app, 42).parentFile?.name)

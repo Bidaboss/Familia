@@ -26,7 +26,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Mise à jour silencieuse (CADRAGE-1, 20/12): on Android 12 and later, once the permission « Installer
- * des applis inconnues » is given, a new version downloads by itself on Wi-Fi while the app is open,
+ * des applis inconnues » is given, a new version downloads by itself on Wi-Fi (on mobile data after 3
+ * days without Wi-Fi) while the app is open,
  * then installs without any question [INSTALL_DELAY_MINUTES] minutes after the member left the app.
  * Coming back before cancels it, so a photo being chosen or a form being filled is never cut.
  * If Android still asks or refuses, the version is noted and offered on screen as before.
@@ -39,6 +40,11 @@ object SilentUpdate {
     private const val WORK_NAME = "silent-update"
     private const val PREFS = "familia"
     private const val REFUSED_KEY = "silentUpdateRefused"
+    private const val SEEN_VERSION_KEY = "silentUpdateSeenVersion"
+    private const val SEEN_AT_KEY = "silentUpdateSeenAt"
+
+    /** Without Wi-Fi for 3 days, the silent download goes over mobile data too. */
+    const val MOBILE_DATA_AFTER_MS = 3L * 24 * 60 * 60 * 1000
     internal const val KEY_FILE = "file"
     internal const val KEY_VERSION_CODE = "versionCode"
 
@@ -82,12 +88,35 @@ object SilentUpdate {
     }
 
     /** True on a network that costs nothing by the megabyte (Wi-Fi, mostly): the APK is about 35 MB. */
-    fun onFreeNetwork(context: Context): Boolean {
-        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false
-        val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false
-        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+    fun onFreeNetwork(context: Context): Boolean = network(context).let { (online, free) -> online && free }
+
+    /** (online, free) of the network in use. */
+    private fun network(context: Context): Pair<Boolean, Boolean> {
+        val manager = context.getSystemService(ConnectivityManager::class.java) ?: return false to false
+        val caps = manager.getNetworkCapabilities(manager.activeNetwork) ?: return false to false
+        return caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) to
             caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
     }
+
+    /**
+     * True when the silent download of [versionCode] may start now: on Wi-Fi, or on mobile data once
+     * the version has waited [MOBILE_DATA_AFTER_MS] without Wi-Fi (the admin, 20/12: a phone never on
+     * Wi-Fi still updates by itself). The first time a version is seen on this phone is noted here.
+     */
+    fun mayDownload(context: Context, versionCode: Long, now: Long = System.currentTimeMillis()): Boolean {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        if (prefs.getLong(SEEN_VERSION_KEY, 0L) != versionCode) {
+            prefs.edit {
+                putLong(SEEN_VERSION_KEY, versionCode)
+                putLong(SEEN_AT_KEY, now)
+            }
+        }
+        val (online, free) = network(context)
+        return downloadAllowed(online, free, prefs.getLong(SEEN_AT_KEY, now), now)
+    }
+
+    internal fun downloadAllowed(online: Boolean, free: Boolean, firstSeenAt: Long, now: Long): Boolean =
+        online && (free || now - firstSeenAt >= MOBILE_DATA_AFTER_MS)
 
     /** The member left the app: the downloaded [file] installs after the delay, unless they come back. */
     fun scheduleInstall(context: Context, file: File, versionCode: Long) {

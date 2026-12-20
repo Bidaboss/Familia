@@ -395,12 +395,16 @@ fun FamiliaApp(
     val appConfig by configs.collectAsStateWithLifecycle(initialValue = null)
     val update = appConfig?.let { availableUpdate(it, BuildConfig.VERSION_CODE, BuildConfig.DOWNLOAD_URL) }
     val updater = rememberInAppUpdater()
-    // Mise à jour silencieuse (CADRAGE-1, 20/12): Android 12+, permission given, on Wi-Fi. The APK
+    // Mise à jour silencieuse (CADRAGE-1, 20/12): Android 12+, permission given, on Wi-Fi (mobile data
+    // after 3 days without Wi-Fi). The APK
     // downloads without a word and installs a few minutes after the member left the app.
     val silentRefused by remember(appContext) { SilentUpdate.refusedVersion(appContext) }.collectAsState()
     val silentUpdate = SilentUpdate.applies(appContext, update, silentRefused)
-    // Decided once per version: on Wi-Fi now, nothing is announced; otherwise the pop-up, as before.
-    val silentNow = remember(update?.versionCode, silentUpdate) { silentUpdate && SilentUpdate.onFreeNetwork(appContext) }
+    // Decided once per version: downloading silently now (Wi-Fi, or mobile data after 3 days without
+    // Wi-Fi), nothing is announced; otherwise the pop-up, as before.
+    val silentNow = remember(update?.versionCode, silentUpdate) {
+        silentUpdate && update != null && SilentUpdate.mayDownload(appContext, update.versionCode)
+    }
     LaunchedEffect(appContext) { withContext(Dispatchers.IO) { SilentUpdate.cleanUp(appContext) } }
     LaunchedEffect(silentUpdate, update?.versionCode) {
         if (silentUpdate && update != null) updater.prepareSilently(update) else updater.leaveSilent()
