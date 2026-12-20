@@ -13,6 +13,8 @@ data class AppConfig(
     val latestVersionCode: Long?,
     val latestVersionName: String?,
     val apkFileId: String? = null,
+    /** releases/familia-<versionCode>.apk in Firebase Storage (CADRAGE-1); preferred to the Drive. */
+    val apkStoragePath: String? = null,
     val apkSize: Long? = null,
     val apkSha256: String? = null,
     /** « Quoi de neuf ? » of every version (config/app.whatsNew, written by the workflow). */

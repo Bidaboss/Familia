@@ -16,14 +16,34 @@ class ApkFileTest {
     private val sha = MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
     private val id = "1AbC-dEf_ghIJklmnop"
 
-    private fun config(fileId: String? = id, size: Long? = bytes.size.toLong(), sha256: String? = sha) =
-        AppConfig(2, "0.2.2", apkFileId = fileId, apkSize = size, apkSha256 = sha256)
+    private fun config(fileId: String? = id, size: Long? = bytes.size.toLong(), sha256: String? = sha, path: String? = null) =
+        AppConfig(2, "0.2.2", apkFileId = fileId, apkStoragePath = path, apkSize = size, apkSha256 = sha256)
 
     @Test
     fun `a complete config describes the apk`() {
         val apk = apkFile(config(sha256 = sha.uppercase()))
         assertEquals(ApkFile(id, bytes.size.toLong(), sha), apk)
-        assertEquals("https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t", apk?.downloadUrl)
+        assertEquals("https://drive.usercontent.google.com/download?id=$id&export=download&confirm=t", apk?.driveUrl)
+        assertNull(apk?.storagePath)
+    }
+
+    @Test
+    fun `the place in Firebase Storage is kept, with or without the drive file`() {
+        assertEquals(
+            ApkFile(id, bytes.size.toLong(), sha, "releases/familia-120.apk"),
+            apkFile(config(path = "releases/familia-120.apk")),
+        )
+        val storageOnly = apkFile(config(fileId = null, path = " releases/familia-120.apk "))
+        assertEquals("releases/familia-120.apk", storageOnly?.storagePath)
+        assertNull(storageOnly?.driveUrl)
+    }
+
+    @Test
+    fun `an odd place in Firebase Storage is ignored`() {
+        for (odd in listOf("releases/other.apk", "gazettePosts/a/b/c.jpg", "releases/familia-1.apk/../x", "releases/familia-.apk")) {
+            assertNull(apkFile(config(path = odd))?.storagePath)
+            assertNull(apkFile(config(fileId = null, path = odd)))
+        }
     }
 
     @Test

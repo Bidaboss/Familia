@@ -141,6 +141,12 @@ object Fam {
 
     /** « À apporter »: the background of my own line, [Ink] on it. */
     val BringMine = Color(0xFFFBEFD2)
+
+    /** A group of the sheet « Tout Familia » (feuille v2, 19/12): its beige panel on [Cream]. Never text. */
+    val Panel = Color(0xFFF5EADB)
+
+    /** The title of a group on [Panel]: 5.0:1 on it, 5.6:1 on [Cream]. */
+    val PanelInk = Color(0xFF6B5D4E)
 }
 
 /**
